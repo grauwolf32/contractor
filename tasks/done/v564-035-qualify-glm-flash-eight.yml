@@ -1,0 +1,63 @@
+schema_version: "1.0"
+id: V564-035
+title: "Qualify GLM 5.3 Flash with eight concurrent research members"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-024, V564-030]
+languages: [python]
+goal: "Switch neutral research Evals to GLM 5.3 Flash at concurrency eight and verify delivered concurrency."
+context:
+  authority: >-
+    User 2026-12-14 selected GLM 5.3 Flash and concurrency eight for experiments.
+    Preserve serial Qwen admission outside the campaign. Use the existing demo
+    and focused verification per the user decision of 2026-12-13.
+  review: docs/research/math-hypothesis-cycle-20261214.md
+  finding: >-
+    The original series used one Qwen member at a time. The existing
+    demo has 13 general slots and five slots with the offline Python profile.
+scope:
+  in:
+    - "Duplicate L26, M04 and M05 on their exact datasets. Change model and admission for both variants. Use two repetitions on the two-case transfer panel to fill an eight-member plan."
+    - "Verify debug delivery and model pin on separate pilot inputs. Measure overlapping Runs and model calls, retain all failures and verify Leaderboard and cost coverage."
+    - "Use a bounded managed GLM-only route. Raise shared admission only for the GLM campaign, then restore the unchanged prior revision by compare-and-swap."
+  out:
+    - "No model substitution, Qwen changes, Sandbox profile changes, replacement of old pins, deployment or new stand."
+acceptance_criteria:
+  - id: A1
+    text: "Freeze the comparison before launch, check trace delivery and prepared variants and publish actual concurrency and capacity limits or a reproducible blocker."
+  - id: A2
+    text: "Check official outcomes, external grades, budget, membership, links and restoration of scheduler admission. Preserve failed attempts."
+tests:
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A1, A2]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A2]
+implementation_commit: f68bc339fd768605081fcd3004418eea9a3df371
+verification:
+  results: >-
+    The existing demo finished G01, G02 and G03 with 32 assigned Runs,
+    30 pass assessments and two incomplete assessments. Native verdicts
+    pass, inconclusive and pass. The 212 model spans and 1023769 observed
+    tokens match member usage. Concurrent spans peaked at eight on documents
+    and five on each Python panel. All 21 accepted directed moves agreed
+    with replay. The tariff error persisted without a model.
+  checks: >-
+    Map generation and check, 21 browser tests, 28 map nodes and evidence
+    links, 9 report links, task consistency and score readback passed.
+    Verified two leaderboard rows for each of the six snapshots through the
+    UI ranking code on API responses. Replayed 487 prior Go decisions,
+    including the 71 previously reconstructed L02 snapshots. Verified
+    both temporary agent bindings restored, scheduler back at one, default
+    Qwen unchanged, queue resumed and no trace gaps.
+  limits: >-
+    G02 has complete prices on only one of four pairs. G01 waiting members
+    resumed within the original Eval after the operator script misread
+    settling. Two gateway pilots were cancelled and kept separately.
+    The browser required login, so verification used the actual ranking
+    implementation on API snapshots. The same-version demo Server restart
+    enabled managed local routing. No deployment or migration.

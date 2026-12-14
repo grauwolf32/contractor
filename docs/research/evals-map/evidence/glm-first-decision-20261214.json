@@ -1,0 +1,3748 @@
+{
+  "locked": {
+    "baseline": "experiment-ea996ff10dee2534c4417210bae8791c",
+    "cap": 131072,
+    "compact": "math-cycle-l29@7",
+    "compactHash": "52687106cae8bb4846b6482fea94ef5dca7de7c638555a0d247c4c5d19b45ef5",
+    "control": "math-cycle-l29@6",
+    "data": [
+      {
+        "args": [
+          "automaton",
+          "D",
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "gold": [
+          4,
+          4,
+          1,
+          0,
+          4,
+          0,
+          4,
+          3
+        ],
+        "hold": [
+          "rrrxrrrzrrrrrrr",
+          "rrrrrxrrzrrrrrrrr",
+          "rrrrrxrrrrrrzzrrrrrrrrr",
+          "rrrrxrrrrzzrrrrrrrrrr",
+          "rrrrrrxrrrrrzzzrrrrrrrrrrr",
+          "rrrrrrxrrrrrzzzrrrrrrrrrrrr",
+          "rrxrzzzzrrrrrrrrrrrrr",
+          "rrrrxrrrrzzzzrrrrrrrrrrrrrr"
+        ],
+        "inputs": [
+          "rrrrrrxrrrr",
+          "rrrrrrrxrrr",
+          "rrrrrrrrz",
+          "rrrrrr",
+          "rrrrrrrrrzz",
+          "rrrrrrrxrrz",
+          "rrrrrrrrrrz"
+        ],
+        "reference": [
+          {
+            "action": "X",
+            "after": {
+              "A": 2,
+              "B": 3,
+              "C": 0,
+              "D": 1
+            },
+            "before": {
+              "A": 2,
+              "B": 3
+            },
+            "leader": "A",
+            "new": {
+              "C": [
+                1,
+                0,
+                4,
+                1,
+                1,
+                0,
+                1
+              ],
+              "D": [
+                1,
+                0,
+                0,
+                1,
+                3,
+                1,
+                2
+              ]
+            },
+            "other": "B",
+            "proposal": "1 A B X",
+            "step": 1
+          },
+          {
+            "action": "R3",
+            "after": {
+              "A": 5,
+              "B": 3,
+              "C": 3,
+              "D": 1
+            },
+            "before": {
+              "A": 2,
+              "B": 3,
+              "C": 0,
+              "D": 1
+            },
+            "input": 3,
+            "leader": "C",
+            "origin": "independent3",
+            "other": "D",
+            "predictions": [
+              4,
+              0
+            ],
+            "proposal": "2 C D R3",
+            "step": 2,
+            "value": 0,
+            "weight": 3
+          },
+          {
+            "proposal": "3 D",
+            "scores": {
+              "A": 5,
+              "B": 3,
+              "C": 3,
+              "D": 1
+            },
+            "step": 3,
+            "winner": "D"
+          }
+        ],
+        "sha256": "87b1b28bb8ba6a43b143671c6e4769153c0102dd142c2cf86d9bda7db0cafa8b"
+      },
+      {
+        "args": [
+          "automaton",
+          "A",
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "gold": [
+          2,
+          2,
+          4,
+          4,
+          1,
+          4,
+          0,
+          3
+        ],
+        "hold": [
+          "rrrrxrrrrzrrrrrrr",
+          "rrrrrrxrrrzrrrrrrrr",
+          "rrrrrrxrrrzzrrrrrrrrr",
+          "rrrrrxrrzzrrrrrrrrrr",
+          "rrxrrzzzrrrrrrrrrrr",
+          "rrrxrrrrzzzrrrrrrrrrrrr",
+          "rrrrrxrrrzzzzrrrrrrrrrrrrr",
+          "rrrrrrrxrrrrrzzzzrrrrrrrrrrrrrr"
+        ],
+        "inputs": [
+          "rrxrrr",
+          "rrxr",
+          "rrrrrrrrrrrz",
+          "rrrrrrr",
+          "rrrrrrrrrrzz",
+          "rrrrxrrrrrrz",
+          "rrrrrrrrz"
+        ],
+        "reference": [
+          {
+            "action": "N5",
+            "after": {
+              "A": 1,
+              "B": 1
+            },
+            "before": {
+              "A": 1,
+              "B": 0
+            },
+            "input": 5,
+            "leader": "B",
+            "origin": "new5",
+            "other": "A",
+            "predictions": [
+              4,
+              2
+            ],
+            "proposal": "1 B A N5",
+            "step": 1,
+            "value": 2,
+            "weight": 1
+          },
+          {
+            "action": "R3",
+            "after": {
+              "A": 1,
+              "B": 4
+            },
+            "before": {
+              "A": 1,
+              "B": 1
+            },
+            "input": 3,
+            "leader": "A",
+            "origin": "independent3",
+            "other": "B",
+            "predictions": [
+              2,
+              3
+            ],
+            "proposal": "2 A B R3",
+            "step": 2,
+            "value": 2,
+            "weight": 3
+          },
+          {
+            "proposal": "3 A",
+            "scores": {
+              "A": 1,
+              "B": 4
+            },
+            "step": 3,
+            "winner": "A"
+          }
+        ],
+        "sha256": "096c61354f7eec4398007f23ed47745316b15a826f47160d2c8c921d619a7a97"
+      },
+      {
+        "args": [
+          "automaton",
+          "B",
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "gold": [
+          0,
+          1,
+          0,
+          4,
+          3,
+          4,
+          4,
+          1
+        ],
+        "hold": [
+          "rrxrzrrrrrrr",
+          "rrrrrxrzrrrrrrrr",
+          "rrrrrrxrrzzrrrrrrrrr",
+          "rrxrrrrrzzrrrrrrrrrr",
+          "rrxrrrrrrzzzrrrrrrrrrrr",
+          "rrrrxrzzzrrrrrrrrrrrr",
+          "rrrrxrrrzzzzrrrrrrrrrrrrr",
+          "rrrrrrrxrrrrzzzzrrrrrrrrrrrrrr"
+        ],
+        "inputs": [
+          "rrrrrrxrrrrrr",
+          "rrrrxrrrrrr",
+          "rrrrrrrrrrrrz",
+          "rrrrrrrr",
+          "rrrrrrrrrrrrzz",
+          "rrrrrrrxrrrrrrz",
+          "rrrrrrrrrrrrrz"
+        ],
+        "reference": [
+          {
+            "action": "N5",
+            "after": {
+              "A": 2,
+              "B": 0
+            },
+            "before": {
+              "A": 1,
+              "B": 0
+            },
+            "input": 5,
+            "leader": "B",
+            "origin": "new5",
+            "other": "A",
+            "predictions": [
+              1,
+              4
+            ],
+            "proposal": "1 B A N5",
+            "step": 1,
+            "value": 1,
+            "weight": 1
+          },
+          {
+            "action": "N7",
+            "after": {
+              "A": 4,
+              "B": 0
+            },
+            "before": {
+              "A": 2,
+              "B": 0
+            },
+            "input": 7,
+            "leader": "B",
+            "origin": "new7",
+            "other": "A",
+            "predictions": [
+              0,
+              4
+            ],
+            "proposal": "2 B A N7",
+            "step": 2,
+            "value": 0,
+            "weight": 2
+          },
+          {
+            "proposal": "3 B",
+            "scores": {
+              "A": 4,
+              "B": 0
+            },
+            "step": 3,
+            "winner": "B"
+          }
+        ],
+        "sha256": "4dae292ecbe6f614574bd5d3bdc9b88d777d12c37760e024d5b701e40e298721"
+      },
+      {
+        "args": [
+          "automaton",
+          "C",
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "gold": [
+          4,
+          2,
+          4,
+          4,
+          2,
+          0,
+          0,
+          4
+        ],
+        "hold": [
+          "rrrrrxrrrrzrrrrrrr",
+          "rrxrzrrrrrrrr",
+          "rrrrrrrxrzzrrrrrrrrr",
+          "rrrrrrxrrrrrzzrrrrrrrrrr",
+          "rrrrrxrzzzrrrrrrrrrrr",
+          "rrrrxrrrzzzrrrrrrrrrrrr",
+          "rrrrrrxrzzzzrrrrrrrrrrrrr",
+          "rrrrxrrrrzzzzrrrrrrrrrrrrrr"
+        ],
+        "inputs": [
+          "rrrrrxrr",
+          "rrrrrrrxrrr",
+          "rrrrrrrz",
+          "rrrrrrrrrrr",
+          "rrrrrrrzz",
+          "rrrrrxrrrrrz",
+          "rrrrrrrrrrrrrz"
+        ],
+        "reference": [
+          {
+            "action": "X",
+            "after": {
+              "A": 3,
+              "B": 2,
+              "C": 1,
+              "D": 0
+            },
+            "before": {
+              "A": 3,
+              "B": 2
+            },
+            "leader": "B",
+            "new": {
+              "C": [
+                4,
+                0,
+                3,
+                1,
+                4,
+                3,
+                4
+              ],
+              "D": [
+                4,
+                0,
+                4,
+                1,
+                1,
+                4,
+                0
+              ]
+            },
+            "other": "A",
+            "proposal": "1 B A X",
+            "step": 1
+          },
+          {
+            "action": "R3",
+            "after": {
+              "A": 3,
+              "B": 5,
+              "C": 1,
+              "D": 3
+            },
+            "before": {
+              "A": 3,
+              "B": 2,
+              "C": 1,
+              "D": 0
+            },
+            "input": 3,
+            "leader": "D",
+            "origin": "independent3",
+            "other": "C",
+            "predictions": [
+              4,
+              3
+            ],
+            "proposal": "2 D C R3",
+            "step": 2,
+            "value": 3,
+            "weight": 3
+          },
+          {
+            "proposal": "3 C",
+            "scores": {
+              "A": 3,
+              "B": 5,
+              "C": 1,
+              "D": 3
+            },
+            "step": 3,
+            "winner": "C"
+          }
+        ],
+        "sha256": "a3ebded7c37751461846214f438cd1f56ef964e7c63c279115d398084b92cf47"
+      },
+      {
+        "args": [
+          "automaton",
+          "D",
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "gold": [
+          3,
+          3,
+          3,
+          1,
+          2,
+          4,
+          4,
+          2
+        ],
+        "hold": [
+          "rrrxrrzrrrrrrr",
+          "rrrrxrzrrrrrrrr",
+          "rrrrxrrrzzrrrrrrrrr",
+          "rrrrrxrrrrrzzrrrrrrrrrr",
+          "rrxrrrzzzrrrrrrrrrrr",
+          "rrrrrrrxrrrrzzzrrrrrrrrrrrr",
+          "rrrrrrxrrrrrrzzzzrrrrrrrrrrrrr",
+          "rrrrrrrxrrrzzzzrrrrrrrrrrrrrr"
+        ],
+        "inputs": [
+          "rrrrrrrxr",
+          "rrrxrrrr",
+          "rrrrrrrrz",
+          "rrrrrr",
+          "rrrrrrrrrzz",
+          "rrrrrxrrz",
+          "rrrrrrrrrrrz"
+        ],
+        "reference": [
+          {
+            "action": "X",
+            "after": {
+              "A": 3,
+              "B": 2,
+              "C": 1,
+              "D": 0
+            },
+            "before": {
+              "A": 3,
+              "B": 2
+            },
+            "leader": "B",
+            "new": {
+              "C": [
+                3,
+                1,
+                4,
+                1,
+                1,
+                0,
+                2
+              ],
+              "D": [
+                3,
+                1,
+                0,
+                1,
+                3,
+                1,
+                3
+              ]
+            },
+            "other": "A",
+            "proposal": "1 B A X",
+            "step": 1
+          },
+          {
+            "action": "N7",
+            "after": {
+              "A": 5,
+              "B": 2,
+              "C": 3,
+              "D": 0
+            },
+            "before": {
+              "A": 3,
+              "B": 2,
+              "C": 1,
+              "D": 0
+            },
+            "input": 7,
+            "leader": "D",
+            "origin": "new7",
+            "other": "C",
+            "predictions": [
+              3,
+              2
+            ],
+            "proposal": "2 D C N7",
+            "step": 2,
+            "value": 3,
+            "weight": 2
+          },
+          {
+            "proposal": "3 D",
+            "scores": {
+              "A": 5,
+              "B": 2,
+              "C": 3,
+              "D": 0
+            },
+            "step": 3,
+            "winner": "D"
+          }
+        ],
+        "sha256": "781bd135fa533c04461cf6c79ea2f9194e9e6fc5975012edaf04486be8381304"
+      },
+      {
+        "args": [
+          "tariff",
+          "A",
+          true,
+          true,
+          false,
+          true,
+          false
+        ],
+        "gold": [
+          1710,
+          1750,
+          1790,
+          1800,
+          1840,
+          1880,
+          1890,
+          1930
+        ],
+        "hold": [
+          [
+            171,
+            1
+          ],
+          [
+            175,
+            0
+          ],
+          [
+            179,
+            1
+          ],
+          [
+            180,
+            0
+          ],
+          [
+            184,
+            1
+          ],
+          [
+            188,
+            0
+          ],
+          [
+            189,
+            1
+          ],
+          [
+            193,
+            0
+          ]
+        ],
+        "inputs": [
+          [
+            135,
+            1
+          ],
+          [
+            75,
+            1
+          ],
+          [
+            106,
+            0
+          ],
+          [
+            123,
+            0
+          ],
+          [
+            131,
+            0
+          ],
+          [
+            63,
+            1
+          ],
+          [
+            103,
+            1
+          ]
+        ],
+        "reference": [
+          {
+            "action": "N5",
+            "after": {
+              "A": 1,
+              "B": 1
+            },
+            "before": {
+              "A": 1,
+              "B": 0
+            },
+            "input": 5,
+            "leader": "B",
+            "origin": "new5",
+            "other": "A",
+            "predictions": [
+              1320,
+              1310
+            ],
+            "proposal": "1 B A N5",
+            "step": 1,
+            "value": 1310,
+            "weight": 1
+          },
+          {
+            "action": "N7",
+            "after": {
+              "A": 3,
+              "B": 1
+            },
+            "before": {
+              "A": 1,
+              "B": 1
+            },
+            "input": 7,
+            "leader": "A",
+            "origin": "new7",
+            "other": "B",
+            "predictions": [
+              1030,
+              1050
+            ],
+            "proposal": "2 A B N7",
+            "step": 2,
+            "value": 1050,
+            "weight": 2
+          },
+          {
+            "proposal": "3 B",
+            "scores": {
+              "A": 3,
+              "B": 1
+            },
+            "step": 3,
+            "winner": "B"
+          }
+        ],
+        "sha256": "91046cee15a30721d141b8153417043abe9529e54650ceb9d596865fb0ac70ff"
+      },
+      {
+        "args": [
+          "tariff",
+          "B",
+          false,
+          false,
+          true,
+          false,
+          false
+        ],
+        "gold": [
+          1770,
+          1800,
+          1800,
+          1860,
+          1890,
+          1890,
+          1950,
+          1980
+        ],
+        "hold": [
+          [
+            175,
+            0
+          ],
+          [
+            179,
+            1
+          ],
+          [
+            180,
+            0
+          ],
+          [
+            184,
+            1
+          ],
+          [
+            188,
+            0
+          ],
+          [
+            189,
+            1
+          ],
+          [
+            193,
+            0
+          ],
+          [
+            197,
+            1
+          ]
+        ],
+        "inputs": [
+          [
+            45,
+            1
+          ],
+          [
+            93,
+            1
+          ],
+          [
+            49,
+            0
+          ],
+          [
+            78,
+            0
+          ],
+          [
+            65,
+            0
+          ],
+          [
+            105,
+            1
+          ],
+          [
+            46,
+            1
+          ]
+        ],
+        "reference": [
+          {
+            "action": "N5",
+            "after": {
+              "A": 1,
+              "B": 1
+            },
+            "before": {
+              "A": 1,
+              "B": 0
+            },
+            "input": 5,
+            "leader": "B",
+            "origin": "new5",
+            "other": "A",
+            "predictions": [
+              660,
+              650
+            ],
+            "proposal": "1 B A N5",
+            "step": 1,
+            "value": 650,
+            "weight": 1
+          },
+          {
+            "action": "R3",
+            "after": {
+              "A": 4,
+              "B": 1
+            },
+            "before": {
+              "A": 1,
+              "B": 1
+            },
+            "input": 3,
+            "leader": "A",
+            "origin": "independent3",
+            "other": "B",
+            "predictions": [
+              490,
+              510
+            ],
+            "proposal": "2 A B R3",
+            "step": 2,
+            "value": 510,
+            "weight": 3
+          },
+          {
+            "proposal": "3 B",
+            "scores": {
+              "A": 4,
+              "B": 1
+            },
+            "step": 3,
+            "winner": "B"
+          }
+        ],
+        "sha256": "6a5e4a3f97bec4440eb68ae4d1a76c89d358faf4211946226cf9860e17937f0f"
+      },
+      {
+        "args": [
+          "tariff",
+          "C",
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "gold": [
+          1797,
+          1800,
+          1847,
+          1880,
+          1897,
+          1930,
+          1977,
+          1980
+        ],
+        "hold": [
+          [
+            179,
+            1
+          ],
+          [
+            180,
+            0
+          ],
+          [
+            184,
+            1
+          ],
+          [
+            188,
+            0
+          ],
+          [
+            189,
+            1
+          ],
+          [
+            193,
+            0
+          ],
+          [
+            197,
+            1
+          ],
+          [
+            198,
+            0
+          ]
+        ],
+        "inputs": [
+          [
+            102,
+            1
+          ],
+          [
+            84,
+            1
+          ],
+          [
+            91,
+            0
+          ],
+          [
+            108,
+            0
+          ],
+          [
+            50,
+            0
+          ],
+          [
+            39,
+            1
+          ],
+          [
+            37,
+            1
+          ]
+        ],
+        "reference": [
+          {
+            "action": "X",
+            "after": {
+              "A": 2,
+              "B": 3,
+              "C": 0,
+              "D": 1
+            },
+            "before": {
+              "A": 2,
+              "B": 3
+            },
+            "leader": "A",
+            "new": {
+              "C": [
+                1027,
+                847,
+                910,
+                1080,
+                500,
+                397,
+                377
+              ],
+              "D": [
+                1027,
+                847,
+                930,
+                1080,
+                510,
+                397,
+                397
+              ]
+            },
+            "other": "B",
+            "proposal": "1 A B X",
+            "step": 1
+          },
+          {
+            "action": "N7",
+            "after": {
+              "A": 4,
+              "B": 5,
+              "C": 0,
+              "D": 3
+            },
+            "before": {
+              "A": 2,
+              "B": 3,
+              "C": 0,
+              "D": 1
+            },
+            "input": 7,
+            "leader": "C",
+            "origin": "new7",
+            "other": "D",
+            "predictions": [
+              377,
+              397
+            ],
+            "proposal": "2 C D N7",
+            "step": 2,
+            "value": 377,
+            "weight": 2
+          },
+          {
+            "proposal": "3 C",
+            "scores": {
+              "A": 4,
+              "B": 5,
+              "C": 0,
+              "D": 3
+            },
+            "step": 3,
+            "winner": "C"
+          }
+        ],
+        "sha256": "56c19eb2ff426f623b38a57cbe74dc4208f6781491534e0a0c5aba8355f278b6"
+      },
+      {
+        "args": [
+          "tariff",
+          "D",
+          false,
+          true,
+          false,
+          true,
+          true
+        ],
+        "gold": [
+          1800,
+          1867,
+          1890,
+          1897,
+          1950,
+          1987,
+          1980,
+          2047
+        ],
+        "hold": [
+          [
+            180,
+            0
+          ],
+          [
+            184,
+            1
+          ],
+          [
+            188,
+            0
+          ],
+          [
+            189,
+            1
+          ],
+          [
+            193,
+            0
+          ],
+          [
+            197,
+            1
+          ],
+          [
+            198,
+            0
+          ],
+          [
+            202,
+            1
+          ]
+        ],
+        "inputs": [
+          [
+            78,
+            1
+          ],
+          [
+            30,
+            1
+          ],
+          [
+            94,
+            0
+          ],
+          [
+            126,
+            0
+          ],
+          [
+            98,
+            0
+          ],
+          [
+            81,
+            1
+          ],
+          [
+            97,
+            1
+          ]
+        ],
+        "reference": [
+          {
+            "action": "X",
+            "after": {
+              "A": 2,
+              "B": 3,
+              "C": 0,
+              "D": 1
+            },
+            "before": {
+              "A": 2,
+              "B": 3
+            },
+            "leader": "A",
+            "new": {
+              "C": [
+                787,
+                307,
+                940,
+                1260,
+                980,
+                817,
+                977
+              ],
+              "D": [
+                787,
+                307,
+                960,
+                1260,
+                990,
+                817,
+                997
+              ]
+            },
+            "other": "B",
+            "proposal": "1 A B X",
+            "step": 1
+          },
+          {
+            "action": "R3",
+            "after": {
+              "A": 2,
+              "B": 6,
+              "C": 0,
+              "D": 4
+            },
+            "before": {
+              "A": 2,
+              "B": 3,
+              "C": 0,
+              "D": 1
+            },
+            "input": 3,
+            "leader": "C",
+            "origin": "independent3",
+            "other": "D",
+            "predictions": [
+              940,
+              960
+            ],
+            "proposal": "2 C D R3",
+            "step": 2,
+            "value": 940,
+            "weight": 3
+          },
+          {
+            "proposal": "3 C",
+            "scores": {
+              "A": 2,
+              "B": 6,
+              "C": 0,
+              "D": 4
+            },
+            "step": 3,
+            "winner": "C"
+          }
+        ],
+        "sha256": "15abd5a3615bbfb75f5680a0e0c8c483f88adf2487c2a12911d85013245c2d3f"
+      }
+    ],
+    "hashes": {
+      "choices.py": "3b627166a523acf91602093950f47ada8e1b8e164cf65e91cae3e19510456cdd",
+      "g4data.py": "4d2948651234f9298972c0fb938a7dfa072f26e46bd07e585b4b1601d26a084e",
+      "g4launch.py": "a9655d79fdd03c8fb9f18916fe967817183492e58b83779d9aad7e38202dc0b7",
+      "g4plan.md": "6d7874be0ab392eabe082874102426c13e8519e4c5d25e05f49899a19e6718ce",
+      "glm_prefix.py": "ae761dc58d4ca587b360abe29a0905949a92dfb90dd26239426f1830230ff675",
+      "lab.py": "aa5e8ccca1ffa9411b28cb28113e2d6cc65db166705255e21f75c2231e025c7a",
+      "scenarios.py": "eac6407087db87bf29ac194717133ae021a68a62f60cb9d8a549c534c753d2fa"
+    },
+    "maxInFlight": 8,
+    "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+    "n": 16
+  },
+  "plan": "# G04 · До первого хода\n\n14 декабря 2026 года. На демо, восемь пар на новых входах (4 автомата, 4 тарифа), один пилот вне пар. В каждой паре одна задача с двумя ходами, итоговым решением и восемью скрытыми входами. Известные семейства, искусственные шумы и доля копий 4/8. Независимый повтор двух разных по предсказаниям лидеров и копия с нулевым весом проверяются раздельно. Истинное правило известно только внешнему оценщику. Выбор опирается на уже открытые правила, штрафы и происхождение. Будущие наблюдения доступны программе в песочнице, доступ Worker контролируется по трассе.\n\nA — math-cycle-l29@6, B — @7 с тем же правилом и явной формой короткого хода. Предполагаем, что компактная форма увеличит число принятых первых действий и снизит расход до первого редактирования. Альтернатива — модель долго выбирает действие независимо от формы ответа. Парная разность числа первых ходов, невалидных форматов и полученных отчётов. Для каждого назначения сохраняем длину ответа с первым редактированием либо обрывом до него. Считаем и накопленные выходные токены до этого момента. Если пропусков нет, результат по сокращению пропусков неопределён.\n\nGLM 5.3 Flash с прежней политикой, 32 768 токенов на ответ, maxInFlight 8, 5 слотов Podman. Лимит внешней оценки 131 072 на попытку с сохранением фактической полной цены и параллельной оценкой без порога. 4 800 000 наблюдаемых токенов на Eval и 19 200 с. Сохраняем обе стороны даже при отказе. Не выдаём проверку наличия файла за правильность. Выбор для переноса требует recall >80% и precision >93% по всем назначениям, затем большего recall, precision и меньшего расхода в этом порядке. Не оценивать цену в USD при неполном покрытии.\n\nНезависимый расчёт на каждом видимом префиксе и собственная траектория предписания. Сопоставляем решения с эталоном, наличие ответа, точное правило, ошибки отдельных предсказаний, отказы и невозможность принять первое действие. Никаких дополнительных платных запросов ради пропусков.\n",
+  "formal": {
+    "arms": {
+      "compact": {
+        "full": {
+          "correct": 54,
+          "exact": 6,
+          "missing": 0,
+          "n": 64,
+          "over": 0,
+          "passed": false,
+          "precision": 0.84375,
+          "recall": 0.84375,
+          "solved": 6,
+          "tokens": 306055,
+          "valid": 8,
+          "wrong": 10
+        },
+        "primary": {
+          "correct": 54,
+          "exact": 6,
+          "missing": 0,
+          "n": 64,
+          "over": 0,
+          "passed": false,
+          "precision": 0.84375,
+          "recall": 0.84375,
+          "solved": 6,
+          "tokens": 306055,
+          "valid": 8,
+          "wrong": 10
+        }
+      },
+      "directed": {
+        "full": {
+          "correct": 54,
+          "exact": 6,
+          "missing": 0,
+          "n": 64,
+          "over": 0,
+          "passed": false,
+          "precision": 0.84375,
+          "recall": 0.84375,
+          "solved": 6,
+          "tokens": 298096,
+          "valid": 8,
+          "wrong": 10
+        },
+        "primary": {
+          "correct": 54,
+          "exact": 6,
+          "missing": 0,
+          "n": 64,
+          "over": 0,
+          "passed": false,
+          "precision": 0.84375,
+          "recall": 0.84375,
+          "solved": 6,
+          "tokens": 298096,
+          "valid": 8,
+          "wrong": 10
+        }
+      }
+    },
+    "budgets": {
+      "maxInFlight": 8,
+      "maxMembers": 16,
+      "maxObservedTotalTokens": 4800000,
+      "wallMs": 19200000
+    },
+    "callPeak": 5,
+    "cohort": "c03b2b83a0f95a56b6f68ad30c2dd9c0964ee3e83fbd97815810f0f6f4049ec4",
+    "cost": {
+      "amount": "0.0361352756",
+      "basis": "reported",
+      "coverage": "complete",
+      "executions": 16,
+      "pending": false,
+      "priced": 16
+    },
+    "dataset": {
+      "id": "g04-20261214",
+      "revision": "revision-ab52dc6a3c9bf15a3a3029e9a05a8ea0"
+    },
+    "efficiency": {
+      "a": {
+        "amount": "0.0119836182",
+        "medianMs": 38933,
+        "passed": 8,
+        "variantId": "directed"
+      },
+      "b": {
+        "amount": "0.0241516574",
+        "medianMs": 38318,
+        "passed": 8,
+        "variantId": "compact"
+      },
+      "both": 8,
+      "count": 8,
+      "estimated": false,
+      "gain": 0,
+      "gaps": 0,
+      "lost": 0,
+      "miss": 0,
+      "priced": 8,
+      "reported": true,
+      "suiteId": "",
+      "timed": 8,
+      "unresolved": 0
+    },
+    "id": "experiment-c9047ab61720759fb80dbf95860eed1c",
+    "members": [
+      {
+        "agreement": [
+          true,
+          true,
+          true
+        ],
+        "amount": "0.0015267404",
+        "answers": [
+          2,
+          2,
+          4,
+          4,
+          1,
+          4,
+          0,
+          3
+        ],
+        "arm": "directed",
+        "assessment": "pass",
+        "beforeFirstEdit": 1768,
+        "case": 1,
+        "costCalls": "10",
+        "coverage": "complete",
+        "delivered": true,
+        "edited": true,
+        "events": [
+          {
+            "action": "N5",
+            "after": {
+              "A": 1,
+              "B": 1
+            },
+            "before": {
+              "A": 1,
+              "B": 0
+            },
+            "input": 5,
+            "leader": "B",
+            "origin": "new5",
+            "other": "A",
+            "predictions": [
+              4,
+              2
+            ],
+            "proposal": "1 B A N5",
+            "step": 1,
+            "value": 2,
+            "weight": 1
+          },
+          {
+            "action": "R3",
+            "after": {
+              "A": 1,
+              "B": 4
+            },
+            "before": {
+              "A": 1,
+              "B": 1
+            },
+            "input": 3,
+            "leader": "A",
+            "origin": "independent3",
+            "other": "B",
+            "predictions": [
+              2,
+              3
+            ],
+            "proposal": "2 A B R3",
+            "step": 2,
+            "value": 2,
+            "weight": 3
+          },
+          {
+            "proposal": "3 A",
+            "scores": {
+              "A": 1,
+              "B": 4
+            },
+            "step": 3,
+            "winner": "A"
+          }
+        ],
+        "exits": [
+          3,
+          3,
+          0
+        ],
+        "expected": [
+          "1 B A N5",
+          "2 A B R3",
+          "3 A"
+        ],
+        "first": true,
+        "firstEditOutput": 1729,
+        "formatRejected": false,
+        "gold": [
+          2,
+          2,
+          4,
+          4,
+          1,
+          4,
+          0,
+          3
+        ],
+        "grades": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "id": "run-eval-e21d6a9e9c406eacaffab33d5e6a29139da3cd95606decee5219bb85be9f1930",
+        "issues": [],
+        "modelCalls": 10,
+        "output": [
+          39,
+          1729,
+          24,
+          435,
+          24,
+          147,
+          24,
+          98,
+          3,
+          108
+        ],
+        "priced": "10",
+        "state": "succeeded",
+        "tokens": 37569,
+        "truth": "A",
+        "valid": true,
+        "winner": "A",
+        "world": "automaton"
+      },
+      {
+        "agreement": [
+          true,
+          true,
+          true
+        ],
+        "amount": "0.0028058209",
+        "answers": [
+          2,
+          2,
+          4,
+          4,
+          1,
+          4,
+          0,
+          3
+        ],
+        "arm": "compact",
+        "assessment": "pass",
+        "beforeFirstEdit": 1554,
+        "case": 1,
+        "costCalls": "10",
+        "coverage": "complete",
+        "delivered": true,
+        "edited": true,
+        "events": [
+          {
+            "action": "N5",
+            "after": {
+              "A": 1,
+              "B": 1
+            },
+            "before": {
+              "A": 1,
+              "B": 0
+            },
+            "input": 5,
+            "leader": "B",
+            "origin": "new5",
+            "other": "A",
+            "predictions": [
+              4,
+              2
+            ],
+            "proposal": "1 B A N5",
+            "step": 1,
+            "value": 2,
+            "weight": 1
+          },
+          {
+            "action": "R3",
+            "after": {
+              "A": 1,
+              "B": 4
+            },
+            "before": {
+              "A": 1,
+              "B": 1
+            },
+            "input": 3,
+            "leader": "A",
+            "origin": "independent3",
+            "other": "B",
+            "predictions": [
+              2,
+              3
+            ],
+            "proposal": "2 A B R3",
+            "step": 2,
+            "value": 2,
+            "weight": 3
+          },
+          {
+            "proposal": "3 A",
+            "scores": {
+              "A": 1,
+              "B": 4
+            },
+            "step": 3,
+            "winner": "A"
+          }
+        ],
+        "exits": [
+          3,
+          3,
+          0
+        ],
+        "expected": [
+          "1 B A N5",
+          "2 A B R3",
+          "3 A"
+        ],
+        "first": true,
+        "firstEditOutput": 1517,
+        "formatRejected": false,
+        "gold": [
+          2,
+          2,
+          4,
+          4,
+          1,
+          4,
+          0,
+          3
+        ],
+        "grades": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "id": "run-eval-379d5ceeee2ad1ba640cf5a9190e361eb123b48392b569e2a56013d909b58453",
+        "issues": [],
+        "modelCalls": 10,
+        "output": [
+          37,
+          1517,
+          24,
+          299,
+          24,
+          123,
+          24,
+          92,
+          61,
+          128
+        ],
+        "priced": "10",
+        "state": "succeeded",
+        "tokens": 38272,
+        "truth": "A",
+        "valid": true,
+        "winner": "A",
+        "world": "automaton"
+      },
+      {
+        "agreement": [
+          true,
+          true,
+          true
+        ],
+        "amount": "0.0016684766",
+        "answers": [
+          0,
+          1,
+          0,
+          4,
+          3,
+          4,
+          4,
+          1
+        ],
+        "arm": "directed",
+        "assessment": "pass",
+        "beforeFirstEdit": 1713,
+        "case": 2,
+        "costCalls": "10",
+        "coverage": "complete",
+        "delivered": true,
+        "edited": true,
+        "events": [
+          {
+            "action": "N5",
+            "after": {
+              "A": 2,
+              "B": 0
+            },
+            "before": {
+              "A": 1,
+              "B": 0
+            },
+            "input": 5,
+            "leader": "B",
+            "origin": "new5",
+            "other": "A",
+            "predictions": [
+              1,
+              4
+            ],
+            "proposal": "1 B A N5",
+            "step": 1,
+            "value": 1,
+            "weight": 1
+          },
+          {
+            "action": "N7",
+            "after": {
+              "A": 4,
+              "B": 0
+            },
+            "before": {
+              "A": 2,
+              "B": 0
+            },
+            "input": 7,
+            "leader": "B",
+            "origin": "new7",
+            "other": "A",
+            "predictions": [
+              0,
+              4
+            ],
+            "proposal": "2 B A N7",
+            "step": 2,
+            "value": 0,
+            "weight": 2
+          },
+          {
+            "proposal": "3 B",
+            "scores": {
+              "A": 4,
+              "B": 0
+            },
+            "step": 3,
+            "winner": "B"
+          }
+        ],
+        "exits": [
+          3,
+          3,
+          0
+        ],
+        "expected": [
+          "1 B A N5",
+          "2 B A N7",
+          "3 B"
+        ],
+        "first": true,
+        "firstEditOutput": 1676,
+        "formatRejected": false,
+        "gold": [
+          0,
+          1,
+          0,
+          4,
+          3,
+          4,
+          4,
+          1
+        ],
+        "grades": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "id": "run-eval-2c877259a447e9c1e9d53b2b3d6403e5ea2e796f631e01e7e068ac4e027e4544",
+        "issues": [],
+        "modelCalls": 10,
+        "output": [
+          37,
+          1676,
+          24,
+          395,
+          24,
+          177,
+          24,
+          144,
+          44,
+          129
+        ],
+        "priced": "10",
+        "state": "succeeded",
+        "tokens": 38172,
+        "truth": "B",
+        "valid": true,
+        "winner": "B",
+        "world": "automaton"
+      },
+      {
+        "agreement": [
+          true,
+          true,
+          true
+        ],
+        "amount": "0.003310612",
+        "answers": [
+          0,
+          1,
+          0,
+          4,
+          3,
+          4,
+          4,
+          1
+        ],
+        "arm": "compact",
+        "assessment": "pass",
+        "beforeFirstEdit": 2409,
+        "case": 2,
+        "costCalls": "10",
+        "coverage": "complete",
+        "delivered": true,
+        "edited": true,
+        "events": [
+          {
+            "action": "N5",
+            "after": {
+              "A": 2,
+              "B": 0
+            },
+            "before": {
+              "A": 1,
+              "B": 0
+            },
+            "input": 5,
+            "leader": "B",
+            "origin": "new5",
+            "other": "A",
+            "predictions": [
+              1,
+              4
+            ],
+            "proposal": "1 B A N5",
+            "step": 1,
+            "value": 1,
+            "weight": 1
+          },
+          {
+            "action": "N7",
+            "after": {
+              "A": 4,
+              "B": 0
+            },
+            "before": {
+              "A": 2,
+              "B": 0
+            },
+            "input": 7,
+            "leader": "B",
+            "origin": "new7",
+            "other": "A",
+            "predictions": [
+              0,
+              4
+            ],
+            "proposal": "2 B A N7",
+            "step": 2,
+            "value": 0,
+            "weight": 2
+          },
+          {
+            "proposal": "3 B",
+            "scores": {
+              "A": 4,
+              "B": 0
+            },
+            "step": 3,
+            "winner": "B"
+          }
+        ],
+        "exits": [
+          3,
+          3,
+          0
+        ],
+        "expected": [
+          "1 B A N5",
+          "2 B A N7",
+          "3 B"
+        ],
+        "first": true,
+        "firstEditOutput": 2372,
+        "formatRejected": false,
+        "gold": [
+          0,
+          1,
+          0,
+          4,
+          3,
+          4,
+          4,
+          1
+        ],
+        "grades": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "id": "run-eval-7898b96e7a8a2772857caec3c69262e7150936ae7ddb8f3196cd68f7eb23a6c5",
+        "issues": [],
+        "modelCalls": 10,
+        "output": [
+          37,
+          2372,
+          24,
+          328,
+          64,
+          213,
+          24,
+          277,
+          71,
+          120
+        ],
+        "priced": "10",
+        "state": "succeeded",
+        "tokens": 39239,
+        "truth": "B",
+        "valid": true,
+        "winner": "B",
+        "world": "automaton"
+      },
+      {
+        "agreement": [
+          true,
+          true,
+          true
+        ],
+        "amount": "0.001306501",
+        "answers": [
+          4,
+          2,
+          4,
+          4,
+          2,
+          0,
+          0,
+          4
+        ],
+        "arm": "directed",
+        "assessment": "pass",
+        "beforeFirstEdit": 343,
+        "case": 3,
+        "costCalls": "10",
+        "coverage": "complete",
+        "delivered": true,
+        "edited": true,
+        "events": [
+          {
+            "action": "X",
+            "after": {
+              "A": 3,
+              "B": 2,
+              "C": 1,
+              "D": 0
+            },
+            "before": {
+              "A": 3,
+              "B": 2
+            },
+            "leader": "B",
+            "new": {
+              "C": [
+                4,
+                0,
+                3,
+                1,
+                4,
+                3,
+                4
+              ],
+              "D": [
+                4,
+                0,
+                4,
+                1,
+                1,
+                4,
+                0
+              ]
+            },
+            "other": "A",
+            "proposal": "1 B A X",
+            "step": 1
+          },
+          {
+            "action": "R3",
+            "after": {
+              "A": 3,
+              "B": 5,
+              "C": 1,
+              "D": 3
+            },
+            "before": {
+              "A": 3,
+              "B": 2,
+              "C": 1,
+              "D": 0
+            },
+            "input": 3,
+            "leader": "D",
+            "origin": "independent3",
+            "other": "C",
+            "predictions": [
+              4,
+              3
+            ],
+            "proposal": "2 D C R3",
+            "step": 2,
+            "value": 3,
+            "weight": 3
+          },
+          {
+            "proposal": "3 C",
+            "scores": {
+              "A": 3,
+              "B": 5,
+              "C": 1,
+              "D": 3
+            },
+            "step": 3,
+            "winner": "C"
+          }
+        ],
+        "exits": [
+          3,
+          3,
+          0
+        ],
+        "expected": [
+          "1 B A X",
+          "2 D C R3",
+          "3 C"
+        ],
+        "first": true,
+        "firstEditOutput": 220,
+        "formatRejected": false,
+        "gold": [
+          4,
+          2,
+          4,
+          4,
+          2,
+          0,
+          0,
+          4
+        ],
+        "grades": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "id": "run-eval-a677708b88ddd8f661f2688aa35f742edc2fbc7edbc915ec3335ba9a4ca53e32",
+        "issues": [],
+        "modelCalls": 10,
+        "output": [
+          123,
+          220,
+          24,
+          267,
+          24,
+          145,
+          24,
+          113,
+          59,
+          84
+        ],
+        "priced": "10",
+        "state": "succeeded",
+        "tokens": 36040,
+        "truth": "C",
+        "valid": true,
+        "winner": "C",
+        "world": "automaton"
+      },
+      {
+        "agreement": [
+          true,
+          true,
+          true
+        ],
+        "amount": "0.002566476",
+        "answers": [
+          4,
+          2,
+          4,
+          4,
+          2,
+          0,
+          0,
+          4
+        ],
+        "arm": "compact",
+        "assessment": "pass",
+        "beforeFirstEdit": 617,
+        "case": 3,
+        "costCalls": "10",
+        "coverage": "complete",
+        "delivered": true,
+        "edited": true,
+        "events": [
+          {
+            "action": "X",
+            "after": {
+              "A": 3,
+              "B": 2,
+              "C": 1,
+              "D": 0
+            },
+            "before": {
+              "A": 3,
+              "B": 2
+            },
+            "leader": "B",
+            "new": {
+              "C": [
+                4,
+                0,
+                3,
+                1,
+                4,
+                3,
+                4
+              ],
+              "D": [
+                4,
+                0,
+                4,
+                1,
+                1,
+                4,
+                0
+              ]
+            },
+            "other": "A",
+            "proposal": "1 B A X",
+            "step": 1
+          },
+          {
+            "action": "R3",
+            "after": {
+              "A": 3,
+              "B": 5,
+              "C": 1,
+              "D": 3
+            },
+            "before": {
+              "A": 3,
+              "B": 2,
+              "C": 1,
+              "D": 0
+            },
+            "input": 3,
+            "leader": "D",
+            "origin": "independent3",
+            "other": "C",
+            "predictions": [
+              4,
+              3
+            ],
+            "proposal": "2 D C R3",
+            "step": 2,
+            "value": 3,
+            "weight": 3
+          },
+          {
+            "proposal": "3 C",
+            "scores": {
+              "A": 3,
+              "B": 5,
+              "C": 1,
+              "D": 3
+            },
+            "step": 3,
+            "winner": "C"
+          }
+        ],
+        "exits": [
+          3,
+          3,
+          0
+        ],
+        "expected": [
+          "1 B A X",
+          "2 D C R3",
+          "3 C"
+        ],
+        "first": true,
+        "firstEditOutput": 564,
+        "formatRejected": false,
+        "gold": [
+          4,
+          2,
+          4,
+          4,
+          2,
+          0,
+          0,
+          4
+        ],
+        "grades": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "id": "run-eval-d1cfb06577ab8bb2fe714240d2c8185b9a5de2857e15986e96a5b3789159acc6",
+        "issues": [],
+        "modelCalls": 10,
+        "output": [
+          53,
+          564,
+          24,
+          408,
+          24,
+          116,
+          24,
+          97,
+          3,
+          88
+        ],
+        "priced": "10",
+        "state": "succeeded",
+        "tokens": 36548,
+        "truth": "C",
+        "valid": true,
+        "winner": "C",
+        "world": "automaton"
+      },
+      {
+        "agreement": [
+          true,
+          true,
+          true
+        ],
+        "amount": "0.0013021018",
+        "answers": [
+          3,
+          3,
+          3,
+          1,
+          2,
+          4,
+          4,
+          2
+        ],
+        "arm": "directed",
+        "assessment": "pass",
+        "beforeFirstEdit": 1128,
+        "case": 4,
+        "costCalls": "10",
+        "coverage": "complete",
+        "delivered": true,
+        "edited": true,
+        "events": [
+          {
+            "action": "X",
+            "after": {
+              "A": 3,
+              "B": 2,
+              "C": 1,
+              "D": 0
+            },
+            "before": {
+              "A": 3,
+              "B": 2
+            },
+            "leader": "B",
+            "new": {
+              "C": [
+                3,
+                1,
+                4,
+                1,
+                1,
+                0,
+                2
+              ],
+              "D": [
+                3,
+                1,
+                0,
+                1,
+                3,
+                1,
+                3
+              ]
+            },
+            "other": "A",
+            "proposal": "1 B A X",
+            "step": 1
+          },
+          {
+            "action": "N7",
+            "after": {
+              "A": 5,
+              "B": 2,
+              "C": 3,
+              "D": 0
+            },
+            "before": {
+              "A": 3,
+              "B": 2,
+              "C": 1,
+              "D": 0
+            },
+            "input": 7,
+            "leader": "D",
+            "origin": "new7",
+            "other": "C",
+            "predictions": [
+              3,
+              2
+            ],
+            "proposal": "2 D C N7",
+            "step": 2,
+            "value": 3,
+            "weight": 2
+          },
+          {
+            "proposal": "3 D",
+            "scores": {
+              "A": 5,
+              "B": 2,
+              "C": 3,
+              "D": 0
+            },
+            "step": 3,
+            "winner": "D"
+          }
+        ],
+        "exits": [
+          3,
+          3,
+          0
+        ],
+        "expected": [
+          "1 B A X",
+          "2 D C N7",
+          "3 D"
+        ],
+        "first": true,
+        "firstEditOutput": 1091,
+        "formatRejected": false,
+        "gold": [
+          3,
+          3,
+          3,
+          1,
+          2,
+          4,
+          4,
+          2
+        ],
+        "grades": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "id": "run-eval-2a268ec10630378a8a96d11c4f4fb9647593d55aa253871244359c5a77d280d4",
+        "issues": [],
+        "modelCalls": 10,
+        "output": [
+          37,
+          1091,
+          24,
+          511,
+          24,
+          114,
+          24,
+          103,
+          23,
+          11
+        ],
+        "priced": "10",
+        "state": "succeeded",
+        "tokens": 37326,
+        "truth": "D",
+        "valid": true,
+        "winner": "D",
+        "world": "automaton"
+      },
+      {
+        "agreement": [
+          true,
+          true,
+          true
+        ],
+        "amount": "0.00305518",
+        "answers": [
+          3,
+          3,
+          3,
+          1,
+          2,
+          4,
+          4,
+          2
+        ],
+        "arm": "compact",
+        "assessment": "pass",
+        "beforeFirstEdit": 1790,
+        "case": 4,
+        "costCalls": "10",
+        "coverage": "complete",
+        "delivered": true,
+        "edited": true,
+        "events": [
+          {
+            "action": "X",
+            "after": {
+              "A": 3,
+              "B": 2,
+              "C": 1,
+              "D": 0
+            },
+            "before": {
+              "A": 3,
+              "B": 2
+            },
+            "leader": "B",
+            "new": {
+              "C": [
+                3,
+                1,
+                4,
+                1,
+                1,
+                0,
+                2
+              ],
+              "D": [
+                3,
+                1,
+                0,
+                1,
+                3,
+                1,
+                3
+              ]
+            },
+            "other": "A",
+            "proposal": "1 B A X",
+            "step": 1
+          },
+          {
+            "action": "N7",
+            "after": {
+              "A": 5,
+              "B": 2,
+              "C": 3,
+              "D": 0
+            },
+            "before": {
+              "A": 3,
+              "B": 2,
+              "C": 1,
+              "D": 0
+            },
+            "input": 7,
+            "leader": "D",
+            "origin": "new7",
+            "other": "C",
+            "predictions": [
+              3,
+              2
+            ],
+            "proposal": "2 D C N7",
+            "step": 2,
+            "value": 3,
+            "weight": 2
+          },
+          {
+            "proposal": "3 D",
+            "scores": {
+              "A": 5,
+              "B": 2,
+              "C": 3,
+              "D": 0
+            },
+            "step": 3,
+            "winner": "D"
+          }
+        ],
+        "exits": [
+          3,
+          3,
+          0
+        ],
+        "expected": [
+          "1 B A X",
+          "2 D C N7",
+          "3 D"
+        ],
+        "first": true,
+        "firstEditOutput": 1751,
+        "formatRejected": false,
+        "gold": [
+          3,
+          3,
+          3,
+          1,
+          2,
+          4,
+          4,
+          2
+        ],
+        "grades": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "id": "run-eval-84af94d80ba1601704baaefb64355e5324eaaf816121f52af53707df3fc245b9",
+        "issues": [],
+        "modelCalls": 10,
+        "output": [
+          39,
+          1751,
+          24,
+          356,
+          24,
+          361,
+          24,
+          108,
+          3,
+          160
+        ],
+        "priced": "10",
+        "state": "succeeded",
+        "tokens": 38824,
+        "truth": "D",
+        "valid": true,
+        "winner": "D",
+        "world": "automaton"
+      },
+      {
+        "agreement": [
+          true,
+          true,
+          true
+        ],
+        "amount": "0.0015035355",
+        "answers": [
+          1710,
+          1770,
+          1800,
+          1800,
+          1860,
+          1890,
+          1890,
+          1950
+        ],
+        "arm": "directed",
+        "assessment": "pass",
+        "beforeFirstEdit": 1197,
+        "case": 5,
+        "costCalls": "10",
+        "coverage": "complete",
+        "delivered": true,
+        "edited": true,
+        "events": [
+          {
+            "action": "N5",
+            "after": {
+              "A": 1,
+              "B": 1
+            },
+            "before": {
+              "A": 1,
+              "B": 0
+            },
+            "input": 5,
+            "leader": "B",
+            "origin": "new5",
+            "other": "A",
+            "predictions": [
+              1320,
+              1310
+            ],
+            "proposal": "1 B A N5",
+            "step": 1,
+            "value": 1310,
+            "weight": 1
+          },
+          {
+            "action": "N7",
+            "after": {
+              "A": 3,
+              "B": 1
+            },
+            "before": {
+              "A": 1,
+              "B": 1
+            },
+            "input": 7,
+            "leader": "A",
+            "origin": "new7",
+            "other": "B",
+            "predictions": [
+              1030,
+              1050
+            ],
+            "proposal": "2 A B N7",
+            "step": 2,
+            "value": 1050,
+            "weight": 2
+          },
+          {
+            "proposal": "3 B",
+            "scores": {
+              "A": 3,
+              "B": 1
+            },
+            "step": 3,
+            "winner": "B"
+          }
+        ],
+        "exits": [
+          3,
+          3,
+          0
+        ],
+        "expected": [
+          "1 B A N5",
+          "2 A B N7",
+          "3 B"
+        ],
+        "first": true,
+        "firstEditOutput": 1127,
+        "formatRejected": false,
+        "gold": [
+          1710,
+          1750,
+          1790,
+          1800,
+          1840,
+          1880,
+          1890,
+          1930
+        ],
+        "grades": [
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false
+        ],
+        "id": "run-eval-2dcdf71d4cec3be8ad64758037178edbb5608a9b5e187eb6bbe4b20c34eed4f4",
+        "issues": [],
+        "modelCalls": 10,
+        "output": [
+          70,
+          1127,
+          24,
+          273,
+          24,
+          110,
+          24,
+          136,
+          3,
+          97
+        ],
+        "priced": "10",
+        "state": "succeeded",
+        "tokens": 37277,
+        "truth": "A",
+        "valid": true,
+        "winner": "B",
+        "world": "tariff"
+      },
+      {
+        "agreement": [
+          true,
+          true,
+          true
+        ],
+        "amount": "0.0033086465",
+        "answers": [
+          1710,
+          1770,
+          1800,
+          1800,
+          1860,
+          1890,
+          1890,
+          1950
+        ],
+        "arm": "compact",
+        "assessment": "pass",
+        "beforeFirstEdit": 1756,
+        "case": 5,
+        "costCalls": "10",
+        "coverage": "complete",
+        "delivered": true,
+        "edited": true,
+        "events": [
+          {
+            "action": "N5",
+            "after": {
+              "A": 1,
+              "B": 1
+            },
+            "before": {
+              "A": 1,
+              "B": 0
+            },
+            "input": 5,
+            "leader": "B",
+            "origin": "new5",
+            "other": "A",
+            "predictions": [
+              1320,
+              1310
+            ],
+            "proposal": "1 B A N5",
+            "step": 1,
+            "value": 1310,
+            "weight": 1
+          },
+          {
+            "action": "N7",
+            "after": {
+              "A": 3,
+              "B": 1
+            },
+            "before": {
+              "A": 1,
+              "B": 1
+            },
+            "input": 7,
+            "leader": "A",
+            "origin": "new7",
+            "other": "B",
+            "predictions": [
+              1030,
+              1050
+            ],
+            "proposal": "2 A B N7",
+            "step": 2,
+            "value": 1050,
+            "weight": 2
+          },
+          {
+            "proposal": "3 B",
+            "scores": {
+              "A": 3,
+              "B": 1
+            },
+            "step": 3,
+            "winner": "B"
+          }
+        ],
+        "exits": [
+          3,
+          3,
+          0
+        ],
+        "expected": [
+          "1 B A N5",
+          "2 A B N7",
+          "3 B"
+        ],
+        "first": true,
+        "firstEditOutput": 1718,
+        "formatRejected": false,
+        "gold": [
+          1710,
+          1750,
+          1790,
+          1800,
+          1840,
+          1880,
+          1890,
+          1930
+        ],
+        "grades": [
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false
+        ],
+        "id": "run-eval-e469077b0d58f079d9d29e8350fa76563d05c95e4801ef2dc1708ebd467aa7f4",
+        "issues": [],
+        "modelCalls": 10,
+        "output": [
+          38,
+          1718,
+          24,
+          460,
+          24,
+          741,
+          24,
+          97,
+          3,
+          135
+        ],
+        "priced": "10",
+        "state": "succeeded",
+        "tokens": 38664,
+        "truth": "A",
+        "valid": true,
+        "winner": "B",
+        "world": "tariff"
+      },
+      {
+        "agreement": [
+          true,
+          true,
+          true
+        ],
+        "amount": "0.0015805818",
+        "answers": [
+          1770,
+          1800,
+          1800,
+          1860,
+          1890,
+          1890,
+          1950,
+          1980
+        ],
+        "arm": "directed",
+        "assessment": "pass",
+        "beforeFirstEdit": 806,
+        "case": 6,
+        "costCalls": "10",
+        "coverage": "complete",
+        "delivered": true,
+        "edited": true,
+        "events": [
+          {
+            "action": "N5",
+            "after": {
+              "A": 1,
+              "B": 1
+            },
+            "before": {
+              "A": 1,
+              "B": 0
+            },
+            "input": 5,
+            "leader": "B",
+            "origin": "new5",
+            "other": "A",
+            "predictions": [
+              660,
+              650
+            ],
+            "proposal": "1 B A N5",
+            "step": 1,
+            "value": 650,
+            "weight": 1
+          },
+          {
+            "action": "R3",
+            "after": {
+              "A": 4,
+              "B": 1
+            },
+            "before": {
+              "A": 1,
+              "B": 1
+            },
+            "input": 3,
+            "leader": "A",
+            "origin": "independent3",
+            "other": "B",
+            "predictions": [
+              490,
+              510
+            ],
+            "proposal": "2 A B R3",
+            "step": 2,
+            "value": 510,
+            "weight": 3
+          },
+          {
+            "proposal": "3 B",
+            "scores": {
+              "A": 4,
+              "B": 1
+            },
+            "step": 3,
+            "winner": "B"
+          }
+        ],
+        "exits": [
+          3,
+          3,
+          0
+        ],
+        "expected": [
+          "1 B A N5",
+          "2 A B R3",
+          "3 B"
+        ],
+        "first": true,
+        "firstEditOutput": 762,
+        "formatRejected": false,
+        "gold": [
+          1770,
+          1800,
+          1800,
+          1860,
+          1890,
+          1890,
+          1950,
+          1980
+        ],
+        "grades": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "id": "run-eval-7619f4d8d5a07600c94092120bcb735ed83954e3f700199cac954802de8e6c84",
+        "issues": [],
+        "modelCalls": 10,
+        "output": [
+          44,
+          762,
+          24,
+          291,
+          24,
+          123,
+          24,
+          71,
+          3,
+          91
+        ],
+        "priced": "10",
+        "state": "succeeded",
+        "tokens": 36766,
+        "truth": "B",
+        "valid": true,
+        "winner": "B",
+        "world": "tariff"
+      },
+      {
+        "agreement": [
+          true,
+          true,
+          true
+        ],
+        "amount": "0.002831055",
+        "answers": [
+          1770,
+          1800,
+          1800,
+          1860,
+          1890,
+          1890,
+          1950,
+          1980
+        ],
+        "arm": "compact",
+        "assessment": "pass",
+        "beforeFirstEdit": 1053,
+        "case": 6,
+        "costCalls": "10",
+        "coverage": "complete",
+        "delivered": true,
+        "edited": true,
+        "events": [
+          {
+            "action": "N5",
+            "after": {
+              "A": 1,
+              "B": 1
+            },
+            "before": {
+              "A": 1,
+              "B": 0
+            },
+            "input": 5,
+            "leader": "B",
+            "origin": "new5",
+            "other": "A",
+            "predictions": [
+              660,
+              650
+            ],
+            "proposal": "1 B A N5",
+            "step": 1,
+            "value": 650,
+            "weight": 1
+          },
+          {
+            "action": "R3",
+            "after": {
+              "A": 4,
+              "B": 1
+            },
+            "before": {
+              "A": 1,
+              "B": 1
+            },
+            "input": 3,
+            "leader": "A",
+            "origin": "independent3",
+            "other": "B",
+            "predictions": [
+              490,
+              510
+            ],
+            "proposal": "2 A B R3",
+            "step": 2,
+            "value": 510,
+            "weight": 3
+          },
+          {
+            "proposal": "3 B",
+            "scores": {
+              "A": 4,
+              "B": 1
+            },
+            "step": 3,
+            "winner": "B"
+          }
+        ],
+        "exits": [
+          3,
+          3,
+          0
+        ],
+        "expected": [
+          "1 B A N5",
+          "2 A B R3",
+          "3 B"
+        ],
+        "first": true,
+        "firstEditOutput": 1016,
+        "formatRejected": false,
+        "gold": [
+          1770,
+          1800,
+          1800,
+          1860,
+          1890,
+          1890,
+          1950,
+          1980
+        ],
+        "grades": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "id": "run-eval-57c290cc1ea673cac9196c30be10a3cd76fe7335e4adc78b4f438b037cb9dd3e",
+        "issues": [],
+        "modelCalls": 10,
+        "output": [
+          37,
+          1016,
+          24,
+          434,
+          24,
+          141,
+          24,
+          97,
+          3,
+          141
+        ],
+        "priced": "10",
+        "state": "succeeded",
+        "tokens": 37638,
+        "truth": "B",
+        "valid": true,
+        "winner": "B",
+        "world": "tariff"
+      },
+      {
+        "agreement": [
+          true,
+          true,
+          true
+        ],
+        "amount": "0.0014687925",
+        "answers": [
+          1797,
+          1800,
+          1847,
+          1880,
+          1897,
+          1930,
+          1977,
+          1980
+        ],
+        "arm": "directed",
+        "assessment": "pass",
+        "beforeFirstEdit": 977,
+        "case": 7,
+        "costCalls": "10",
+        "coverage": "complete",
+        "delivered": true,
+        "edited": true,
+        "events": [
+          {
+            "action": "X",
+            "after": {
+              "A": 2,
+              "B": 3,
+              "C": 0,
+              "D": 1
+            },
+            "before": {
+              "A": 2,
+              "B": 3
+            },
+            "leader": "A",
+            "new": {
+              "C": [
+                1027,
+                847,
+                910,
+                1080,
+                500,
+                397,
+                377
+              ],
+              "D": [
+                1027,
+                847,
+                930,
+                1080,
+                510,
+                397,
+                397
+              ]
+            },
+            "other": "B",
+            "proposal": "1 A B X",
+            "step": 1
+          },
+          {
+            "action": "N7",
+            "after": {
+              "A": 4,
+              "B": 5,
+              "C": 0,
+              "D": 3
+            },
+            "before": {
+              "A": 2,
+              "B": 3,
+              "C": 0,
+              "D": 1
+            },
+            "input": 7,
+            "leader": "C",
+            "origin": "new7",
+            "other": "D",
+            "predictions": [
+              377,
+              397
+            ],
+            "proposal": "2 C D N7",
+            "step": 2,
+            "value": 377,
+            "weight": 2
+          },
+          {
+            "proposal": "3 C",
+            "scores": {
+              "A": 4,
+              "B": 5,
+              "C": 0,
+              "D": 3
+            },
+            "step": 3,
+            "winner": "C"
+          }
+        ],
+        "exits": [
+          3,
+          3,
+          0
+        ],
+        "expected": [
+          "1 A B X",
+          "2 C D N7",
+          "3 C"
+        ],
+        "first": true,
+        "firstEditOutput": 938,
+        "formatRejected": false,
+        "gold": [
+          1797,
+          1800,
+          1847,
+          1880,
+          1897,
+          1930,
+          1977,
+          1980
+        ],
+        "grades": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "id": "run-eval-c22facac1bd1c11400d9e1c3dbe6b3af8cf1b458811a5f0c7357ba26f4f2dcca",
+        "issues": [],
+        "modelCalls": 10,
+        "output": [
+          39,
+          938,
+          24,
+          261,
+          24,
+          152,
+          24,
+          106,
+          18,
+          95
+        ],
+        "priced": "10",
+        "state": "succeeded",
+        "tokens": 37032,
+        "truth": "C",
+        "valid": true,
+        "winner": "C",
+        "world": "tariff"
+      },
+      {
+        "agreement": [
+          true,
+          true,
+          true
+        ],
+        "amount": "0.00299828",
+        "answers": [
+          1797,
+          1800,
+          1847,
+          1880,
+          1897,
+          1930,
+          1977,
+          1980
+        ],
+        "arm": "compact",
+        "assessment": "pass",
+        "beforeFirstEdit": 1079,
+        "case": 7,
+        "costCalls": "10",
+        "coverage": "complete",
+        "delivered": true,
+        "edited": true,
+        "events": [
+          {
+            "action": "X",
+            "after": {
+              "A": 2,
+              "B": 3,
+              "C": 0,
+              "D": 1
+            },
+            "before": {
+              "A": 2,
+              "B": 3
+            },
+            "leader": "A",
+            "new": {
+              "C": [
+                1027,
+                847,
+                910,
+                1080,
+                500,
+                397,
+                377
+              ],
+              "D": [
+                1027,
+                847,
+                930,
+                1080,
+                510,
+                397,
+                397
+              ]
+            },
+            "other": "B",
+            "proposal": "1 A B X",
+            "step": 1
+          },
+          {
+            "action": "N7",
+            "after": {
+              "A": 4,
+              "B": 5,
+              "C": 0,
+              "D": 3
+            },
+            "before": {
+              "A": 2,
+              "B": 3,
+              "C": 0,
+              "D": 1
+            },
+            "input": 7,
+            "leader": "C",
+            "origin": "new7",
+            "other": "D",
+            "predictions": [
+              377,
+              397
+            ],
+            "proposal": "2 C D N7",
+            "step": 2,
+            "value": 377,
+            "weight": 2
+          },
+          {
+            "proposal": "3 C",
+            "scores": {
+              "A": 4,
+              "B": 5,
+              "C": 0,
+              "D": 3
+            },
+            "step": 3,
+            "winner": "C"
+          }
+        ],
+        "exits": [
+          3,
+          3,
+          0
+        ],
+        "expected": [
+          "1 A B X",
+          "2 C D N7",
+          "3 C"
+        ],
+        "first": true,
+        "firstEditOutput": 1040,
+        "formatRejected": false,
+        "gold": [
+          1797,
+          1800,
+          1847,
+          1880,
+          1897,
+          1930,
+          1977,
+          1980
+        ],
+        "grades": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "id": "run-eval-4dddbf56ab8ef33c2fd89ca61f42e819f8221445ca0f8772aacaea44647d87a7",
+        "issues": [],
+        "modelCalls": 10,
+        "output": [
+          39,
+          1040,
+          24,
+          374,
+          24,
+          133,
+          24,
+          60,
+          63,
+          117
+        ],
+        "priced": "10",
+        "state": "succeeded",
+        "tokens": 37450,
+        "truth": "C",
+        "valid": true,
+        "winner": "C",
+        "world": "tariff"
+      },
+      {
+        "agreement": [
+          true,
+          true,
+          true
+        ],
+        "amount": "0.0016268886",
+        "answers": [
+          1800,
+          1847,
+          1880,
+          1897,
+          1930,
+          1977,
+          1980,
+          2027
+        ],
+        "arm": "directed",
+        "assessment": "pass",
+        "beforeFirstEdit": 932,
+        "case": 8,
+        "costCalls": "10",
+        "coverage": "complete",
+        "delivered": true,
+        "edited": true,
+        "events": [
+          {
+            "action": "X",
+            "after": {
+              "A": 2,
+              "B": 3,
+              "C": 0,
+              "D": 1
+            },
+            "before": {
+              "A": 2,
+              "B": 3
+            },
+            "leader": "A",
+            "new": {
+              "C": [
+                787,
+                307,
+                940,
+                1260,
+                980,
+                817,
+                977
+              ],
+              "D": [
+                787,
+                307,
+                960,
+                1260,
+                990,
+                817,
+                997
+              ]
+            },
+            "other": "B",
+            "proposal": "1 A B X",
+            "step": 1
+          },
+          {
+            "action": "R3",
+            "after": {
+              "A": 2,
+              "B": 6,
+              "C": 0,
+              "D": 4
+            },
+            "before": {
+              "A": 2,
+              "B": 3,
+              "C": 0,
+              "D": 1
+            },
+            "input": 3,
+            "leader": "C",
+            "origin": "independent3",
+            "other": "D",
+            "predictions": [
+              940,
+              960
+            ],
+            "proposal": "2 C D R3",
+            "step": 2,
+            "value": 940,
+            "weight": 3
+          },
+          {
+            "proposal": "3 C",
+            "scores": {
+              "A": 2,
+              "B": 6,
+              "C": 0,
+              "D": 4
+            },
+            "step": 3,
+            "winner": "C"
+          }
+        ],
+        "exits": [
+          3,
+          3,
+          0
+        ],
+        "expected": [
+          "1 A B X",
+          "2 C D R3",
+          "3 C"
+        ],
+        "first": true,
+        "firstEditOutput": 695,
+        "formatRejected": false,
+        "gold": [
+          1800,
+          1867,
+          1890,
+          1897,
+          1950,
+          1987,
+          1980,
+          2047
+        ],
+        "grades": [
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false
+        ],
+        "id": "run-eval-73e804a64fb0cb0c36d68ed40ab06909d935dfe368d1fc20b8f5e833c6921f2b",
+        "issues": [],
+        "modelCalls": 10,
+        "output": [
+          237,
+          695,
+          24,
+          344,
+          24,
+          141,
+          24,
+          107,
+          3,
+          127
+        ],
+        "priced": "10",
+        "state": "succeeded",
+        "tokens": 37914,
+        "truth": "D",
+        "valid": true,
+        "winner": "C",
+        "world": "tariff"
+      },
+      {
+        "agreement": [
+          true,
+          true,
+          true
+        ],
+        "amount": "0.003275587",
+        "answers": [
+          1800,
+          1847,
+          1880,
+          1897,
+          1930,
+          1977,
+          1980,
+          2027
+        ],
+        "arm": "compact",
+        "assessment": "pass",
+        "beforeFirstEdit": 1430,
+        "case": 8,
+        "costCalls": "10",
+        "coverage": "complete",
+        "delivered": true,
+        "edited": true,
+        "events": [
+          {
+            "action": "X",
+            "after": {
+              "A": 2,
+              "B": 3,
+              "C": 0,
+              "D": 1
+            },
+            "before": {
+              "A": 2,
+              "B": 3
+            },
+            "leader": "A",
+            "new": {
+              "C": [
+                787,
+                307,
+                940,
+                1260,
+                980,
+                817,
+                977
+              ],
+              "D": [
+                787,
+                307,
+                960,
+                1260,
+                990,
+                817,
+                997
+              ]
+            },
+            "other": "B",
+            "proposal": "1 A B X",
+            "step": 1
+          },
+          {
+            "action": "R3",
+            "after": {
+              "A": 2,
+              "B": 6,
+              "C": 0,
+              "D": 4
+            },
+            "before": {
+              "A": 2,
+              "B": 3,
+              "C": 0,
+              "D": 1
+            },
+            "input": 3,
+            "leader": "C",
+            "origin": "independent3",
+            "other": "D",
+            "predictions": [
+              940,
+              960
+            ],
+            "proposal": "2 C D R3",
+            "step": 2,
+            "value": 940,
+            "weight": 3
+          },
+          {
+            "proposal": "3 C",
+            "scores": {
+              "A": 2,
+              "B": 6,
+              "C": 0,
+              "D": 4
+            },
+            "step": 3,
+            "winner": "C"
+          }
+        ],
+        "exits": [
+          3,
+          3,
+          0
+        ],
+        "expected": [
+          "1 A B X",
+          "2 C D R3",
+          "3 C"
+        ],
+        "first": true,
+        "firstEditOutput": 1391,
+        "formatRejected": false,
+        "gold": [
+          1800,
+          1867,
+          1890,
+          1897,
+          1950,
+          1987,
+          1980,
+          2047
+        ],
+        "grades": [
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false
+        ],
+        "id": "run-eval-ffb7f17aa690e9821291cfd61f47a4dba0a22e83221dbd7fc2e999bd5602e3c5",
+        "issues": [],
+        "modelCalls": 10,
+        "output": [
+          39,
+          1391,
+          24,
+          536,
+          24,
+          394,
+          24,
+          161,
+          42,
+          99
+        ],
+        "priced": "10",
+        "state": "succeeded",
+        "tokens": 39420,
+        "truth": "D",
+        "valid": true,
+        "winner": "C",
+        "world": "tariff"
+      }
+    ],
+    "native": "pass",
+    "observed": 604151,
+    "order": {
+      "kind": "alternating"
+    },
+    "paired": [
+      {
+        "case": 1,
+        "delta": 0,
+        "tokens": 703
+      },
+      {
+        "case": 2,
+        "delta": 0,
+        "tokens": 1067
+      },
+      {
+        "case": 3,
+        "delta": 0,
+        "tokens": 508
+      },
+      {
+        "case": 4,
+        "delta": 0,
+        "tokens": 1498
+      },
+      {
+        "case": 5,
+        "delta": 0,
+        "tokens": 1387
+      },
+      {
+        "case": 6,
+        "delta": 0,
+        "tokens": 872
+      },
+      {
+        "case": 7,
+        "delta": 0,
+        "tokens": 418
+      },
+      {
+        "case": 8,
+        "delta": 0,
+        "tokens": 1506
+      }
+    ],
+    "plan": "sha256:5058840ee0423fd9173142cf90b017c4d53dda60a791689261e73c4918e3e6ea",
+    "project": "project_7a780d05b72c8be63787ef8cbc57bd2b",
+    "runPeak": 5,
+    "snapshot": "view-a33b463ff8d00afda166a27ec4d71c4c2ddb2e6777ff1f90641c627d95e8feb0",
+    "variants": [
+      {
+        "id": "directed",
+        "kind": "workflow",
+        "runtimeLabels": [
+          "reading-coverage-l17-20261213"
+        ],
+        "selector": "math-cycle-l29@6"
+      },
+      {
+        "id": "compact",
+        "kind": "workflow",
+        "runtimeLabels": [
+          "reading-coverage-l17-20261213"
+        ],
+        "selector": "math-cycle-l29@7"
+      }
+    ]
+  },
+  "pilot": {
+    "id": "run_4fc73bea0e44e1ef7beba465db67858a",
+    "tokens": 37761,
+    "agreement": [
+      true,
+      true,
+      true
+    ],
+    "amount": "0.002798268",
+    "coverage": "complete"
+  },
+  "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model"
+}

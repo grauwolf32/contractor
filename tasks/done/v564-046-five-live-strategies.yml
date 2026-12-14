@@ -1,0 +1,76 @@
+schema_version: "1.0"
+id: V564-046
+title: Compare five bounded research selectors on GLM and charge decision calls
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-038, V564-045]
+languages: [python]
+goal: >-
+  Measure paired rule recovery, predictive quality and token costs including
+  interactive choices on new neutral synthetic projects under one budget.
+context:
+  authority: >-
+    User 2026-12-14 accepted the proposed live five-way comparison with GLM
+    5.3 Flash on the demo, concurrency eight. Keep the existing Qwen setting
+    outside dispatch windows. Focused gates per user 2026-12-13.
+    The noisy finite projects, budgets and paired controls are agent proposals.
+  review: docs/research/glm-binary-questions-20261214.md
+  finding: >-
+    tools/researchcycle/strategies.py supplies five selectors but its model
+    callback has only been checked with scripted responses. G07 could not
+    distinguish the price of choosing a question from the policy effect.
+  boundary: >-
+    A test-only offline driver feeds a visible turn to the Worker. A numbered
+    choice replays a bounded command history, never model code. Reuse the
+    exact selectors and scorer from V564-045. Preserve historical results.
+scope:
+  in:
+    - "One pilot per interaction protocol. Four native comparisons of naive against each policy on eight new paired projects per comparison."
+    - "At most four paid actions and one stop. Check legal actions, retry identity, no premature observation, final abstention and independent rankings."
+    - "Report all attempts, trace coverage, cost, live vs offline checks, quality and follow-up in the Eval map."
+  out:
+    - "No service change, production default, external target, new credential or deployment."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      A model may only choose visible legal commands. An identical numbered
+      retry must not consume an action, a different replay is rejected and
+      the published transcript is reproducible with the pinned selector.
+  - id: A2
+    text: >-
+      Preserve any failed attempts as missing and reconcile native snapshots,
+      full traces, measured usage, real concurrency and restored demo settings.
+      Count each paired baseline separately. Compare against the fixed quality
+      gate and report sensitivity across projects.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A1, A2]
+implementation_commit: 8b06aaec98cff7a9162bb84313def4db2138c933
+verification:
+  results: >-
+    Two pilots and 64/64 live assignments published on GLM with seven model
+    spans overlapping. All four native pass verdicts are for required artifacts.
+    Five naive assignments violated the literal protocol. All 64 delivered
+    reports matched replay of accepted arguments. Adaptive had 46/64 correct
+    and two incorrect predictions. No strategy passed both gates. See
+    docs/research/glm-five-selectors-20261214.md.
+  checks: >-
+    Ruff lint and format, 24 Python tests, hidden graph regeneration,
+    independent ranking, 64 publication replays, 40320 schedule permutations,
+    eight Leaderboard rows from each snapshot, map build and check, 21 browser
+    tests, 36 map link and node checks, 120 local comparison views and task
+    validation passed. Traces reconcile 1095392 formal tokens across 365 calls.
+    Verified eight restored route bindings across four windows and admission 1.
+  limits: >-
+    There are eight distinct formal projects. Only naive uses GLM to select
+    each action. No re-query of GLM in the exploratory forced opening control.
+    Live browser authentication and the full repository gate were not run.

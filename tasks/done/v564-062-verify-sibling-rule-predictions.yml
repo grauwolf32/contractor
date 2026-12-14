@@ -1,0 +1,67 @@
+schema_version: "1.0"
+id: V564-062
+title: Verify sibling predictions before selecting a fresh observation in rule trees
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: []
+languages: [python]
+goal: >-
+  Measure how often an apparently distinguishing question is actually
+  answered the same way by the two rules being compared.
+context:
+  authority: >-
+    User 2026-12-14 requests the live GLM comparison on fresh problems at
+    equal token budget. The main merge and demo update are a separate
+    operator request. Follow-up proposed after the live two-branch check under
+    the user's request to record research problems and improvements.
+  review: docs/research/glm-rule-tree-20261214.md
+  finding: >-
+    In audit_604c8dbebdb12ea7db0eb035cc2f6ded, H7@1 excludes ordinary
+    orders but its grounds predict a bonus for an ordinary order of 150.
+    H5 and H6 repeat the contradiction. A low-value member order actually
+    distinguishes the two membership leaves. The original profile reference
+    alone did not establish the model on the first technical attempt.
+scope:
+  in:
+    - "Freeze the set of sibling statements. Compare the joint explanation to predictions made from each statement in isolation and to a deterministic reference when the rule is executable. Leave ambiguous thresholds unresolved."
+    - "Check effective model selection at draft creation, per-Run trace aliases and cost coverage before accepting any new live comparison. Keep G17 and the initial technical attempt outside the new test set."
+    - "Use fresh neutral documents, include a duplicate local alias across branches and a missing root link. Separate link correctness, refusal, useful questions, answer consistency and cost. Keep the same overall allowance."
+  out:
+    - "No service updates, global model changes, fabricated outcomes, branch-wide evidence propagation or assertion that a correct graph implies a correct rule."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      A regression case rejects ordinary 150 as a discriminator for H6
+      and H7, preserves member 60 and treats an unspecified threshold as
+      uncertain instead of supplying an answer. Missing and repeated local
+      aliases are separately assessed.
+  - id: A2
+    text: >-
+      Report paired counts of false discriminators, useful questions,
+      unresolved forecasts, model calls, corrected and damaged choices
+      and observed tokens for each new problem family.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+implementation_commit: 74790a1bc3007207a4f48ed9086a023bf5a98108
+verification:
+  results: >-
+    On the demo release 382d4d9e78b2, experiment-a9dc99fe5f6495e690415a0c0333976f
+    ran 32 assignments for 48 fresh tasks. Joint, replay and isolated gave
+    34/0, 32/1 and 30/3 useful/false probes under the same 131072-token
+    scoring threshold. 1084598 tokens over 193 model calls including failures.
+    See docs/research/glm-sibling-forecasts-20261214.md.
+  checks: >-
+    46 Python tests and Ruff passed. Map build and check, 21 browser tests,
+    43 linked views, 180 local G18 views, 816 reference predictions, usage
+    and frozen panel replay passed. Demo admission and agent routes restored.
+  limits: >-
+    One lost result per arm, 42 tasks with common delivery, 12 rule families.
+    Costs are per shared block, not attributable to individual tasks.
+    The matched selector is a table replay. The controlled comparison does
+    not test open hypothesis generation or correctness after the next answer.

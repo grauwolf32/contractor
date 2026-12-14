@@ -1,0 +1,3174 @@
+{
+  "beforeFlush": {
+    "files": 0,
+    "phases": {
+      "compaction": {
+        "durationMs": 0,
+        "inputTokens": 0,
+        "modelCalls": 0,
+        "outputTokens": 0,
+        "tokenUsageUnavailable": 0,
+        "totalTokens": 0
+      },
+      "finalization": {
+        "durationMs": 0,
+        "inputTokens": 0,
+        "modelCalls": 0,
+        "outputTokens": 0,
+        "tokenUsageUnavailable": 0,
+        "totalTokens": 0
+      },
+      "main": {
+        "durationMs": 2280522,
+        "inputTokens": 23526,
+        "modelCalls": 6,
+        "outputTokens": 452555,
+        "tokenUsageUnavailable": 1,
+        "totalTokens": 476081
+      },
+      "summarization": {
+        "inputTokens": 0,
+        "modelCalls": 0,
+        "outputTokens": 0,
+        "tokenUsageUnavailable": 0,
+        "totalTokens": 0
+      }
+    },
+    "runId": "run-eval-736803e5ee62d0df07763a0bd9a5e0f3ca0505bbe45609f3533aca9f9b6854e1",
+    "sizes": [
+      215
+    ],
+    "snapshot": 1797201247.230168,
+    "state": "running",
+    "traceReceiver": true,
+    "versions": 1
+  },
+  "model": "Qwen4",
+  "project": "project_7a780d05b72c8be63787ef8cbc57bd2b",
+  "pilots": [
+    {
+      "id": "run_dff9938f29d1a223a15a5b0bd234777b",
+      "tokens": 24994,
+      "spans": 18
+    },
+    {
+      "id": "run_6aea27d57233bc123cd9581788fdeac5",
+      "spans": 11,
+      "tokens": 14561
+    },
+    {
+      "id": "run_135410b6049ad4d002eecb563b38602b",
+      "spans": 11,
+      "tokens": 14094
+    },
+    {
+      "id": "run_c77d9a5923c57ff68591a8fc50ff82c0",
+      "spans": 11,
+      "tokens": 13948
+    }
+  ],
+  "preflightFailure": {
+    "id": "run_be63e8b4eaca2a7674889c588a8ca861",
+    "code": "worker_execution_config_unavailable",
+    "modelCalls": 0
+  },
+  "cases": [
+    [
+      [
+        1,
+        2,
+        2
+      ],
+      [
+        4,
+        1,
+        1
+      ],
+      [
+        3,
+        3,
+        3
+      ],
+      [
+        4,
+        4,
+        2
+      ],
+      [
+        6,
+        3,
+        3
+      ],
+      [
+        11,
+        12,
+        10
+      ],
+      [
+        12,
+        12,
+        12
+      ],
+      [
+        18,
+        15,
+        12
+      ]
+    ],
+    [
+      [
+        3,
+        2,
+        1
+      ],
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        4,
+        3,
+        3
+      ],
+      [
+        6,
+        4,
+        2
+      ],
+      [
+        6,
+        6,
+        6
+      ],
+      [
+        15,
+        11,
+        9
+      ],
+      [
+        16,
+        12,
+        8
+      ],
+      [
+        20,
+        20,
+        20
+      ]
+    ],
+    [
+      [
+        1,
+        3,
+        3
+      ],
+      [
+        2,
+        3,
+        2
+      ],
+      [
+        4,
+        4,
+        4
+      ],
+      [
+        8,
+        4,
+        4
+      ],
+      [
+        6,
+        6,
+        4
+      ],
+      [
+        14,
+        13,
+        12
+      ],
+      [
+        18,
+        12,
+        12
+      ],
+      [
+        24,
+        18,
+        12
+      ]
+    ]
+  ],
+  "truth": [
+    [
+      2,
+      0,
+      16,
+      11,
+      4,
+      14795660,
+      129186596,
+      7114687904
+    ],
+    [
+      1,
+      5,
+      18,
+      3,
+      1948,
+      4948944,
+      1930064,
+      785869931659980
+    ],
+    [
+      2,
+      4,
+      70,
+      10,
+      336,
+      706721600,
+      306926526,
+      24397163270
+    ]
+  ],
+  "inputHashes": {
+    "PLAN.md": "71e7ee4630c46cd1994c568ac48862e7a02af01780274b824a78b3e9f2e861e1",
+    "case0.zip": "50ed854e660b2d2110f65f0ca8486758cfa738213a7b76ca2f718cd811f9f0dd",
+    "case1.json": "cbf781eed98009fe8e1f533ee2e4c86ac4193bb206c045178e91916664b4296b",
+    "case1.zip": "eef287ba5e7d9cf7355f4ad643dc96fd35dc1139ae7445e182becd7ae50406e2",
+    "case2.json": "04508de5aaef439c37acf6ed38320dd528f6bc771fc6e3ed8a8b3950aee84fa8",
+    "case2.zip": "7828b7e60ee30da01795bd43bd40fb95c846024375f33956a029b9cbec5d7bf6",
+    "case3.json": "84b21bc6351e38db0e819ed60a6c590321061ebf5126957c6d46363943b3fff6",
+    "case3.zip": "1d1bf10cde2146bf2f62b87bd873e8e900de1f7f9c3ada0b626da6a75ee2a0ab",
+    "create.py": "906e8125d6f56996d9bc6c79ea67af51bc42478d84baeccaf5927b780219deb8",
+    "direct1.yaml": "035bb4da7fc5c4aa2792297338239f3f0d1c4cec3f8cb4de1723353ae65895f3",
+    "direct2.yaml": "1eab0e7d32e0f4e1f0dc0df515f94fdae7cb593e697046bf8c7054ba1edd91f7",
+    "evaluate.py": "7c8b337627c9e5e53f6d8063c1bc63b86c3d86c5389fd6e7c537f10bdfd2a2d5",
+    "measure.py": "e270d7e273d3eed972ed85ab1faf43e4379829d60d072e145e1460bebfd499b0",
+    "oracle.py": "8bdb43792c769bdc2939a04a21b5d9394bc3951e6d4b1671c4de76549d1d8ee8",
+    "python1.yaml": "bdc7f7a6ca353c77d10209631417cf3934a13f884ea42f3064b194db656c95f2",
+    "python2.yaml": "c977f4f61a6467387262ee0cb13f3f3bdce189f73e71447af3c8e0555602843b"
+  },
+  "panels": {
+    "sandbox": {
+      "experiment": "experiment-1939c1b7430f38069b8d03fa21e11c7f",
+      "state": "finished",
+      "observed": 394267,
+      "plan": "sha256:439cfc47d9de223d3a07b37c8134ce7fe5cc3bffcae70b3a01da0bd8b20948b2",
+      "native": "pass",
+      "cost": {
+        "amount": "0.0508717",
+        "basis": "estimated",
+        "coverage": "complete",
+        "executions": 6,
+        "pending": false,
+        "priced": 6
+      },
+      "runs": [
+        {
+          "case": "pack1",
+          "variant": "plain",
+          "state": "succeeded",
+          "native": "pass",
+          "id": "run-eval-ff4dcd0433f3d37e341ae085fac01d67604bb0bb901fc662dde695b61fee1066",
+          "workflow": "ring-solver-l27-20261213@1",
+          "error": null,
+          "tokens": 139205,
+          "reportedCostCoverage": "complete",
+          "modelCalls": [
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "tool_call",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 901,
+              "prompt": 3834,
+              "generated": 52
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 30068,
+              "prompt": 4784,
+              "generated": 6757
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 3743,
+              "prompt": 4983,
+              "generated": 821
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 6954,
+              "prompt": 5825,
+              "generated": 1680
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 713,
+              "prompt": 7025,
+              "generated": 70
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 514,
+              "prompt": 7220,
+              "generated": 54
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1465,
+              "prompt": 9455,
+              "generated": 206
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 543,
+              "prompt": 9600,
+              "generated": 57
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 22940,
+              "prompt": 9768,
+              "generated": 5439
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 4400,
+              "prompt": 11194,
+              "generated": 912
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 820,
+              "prompt": 11305,
+              "generated": 124
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1719,
+              "prompt": 11486,
+              "generated": 313
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1285,
+              "prompt": 11758,
+              "generated": 240
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text"
+              ],
+              "finish": [
+                "stop"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 2112,
+              "prompt": 12254,
+              "generated": 425
+            },
+            {
+              "responseError": null,
+              "phase": "finalization",
+              "parts": [
+                "text"
+              ],
+              "finish": [],
+              "status": "succeeded",
+              "elapsedMs": 4111,
+              "prompt": 557,
+              "generated": 1007
+            }
+          ],
+          "tools": [
+            {
+              "name": "read_file",
+              "status": "succeeded"
+            },
+            {
+              "name": "read_file",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "exec_command",
+              "status": "succeeded"
+            },
+            {
+              "name": "read_file",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "exec_command",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "exec_command",
+              "status": "succeeded"
+            },
+            {
+              "name": "write_artifact",
+              "status": "succeeded"
+            },
+            {
+              "name": "append_memory",
+              "status": "failed"
+            },
+            {
+              "name": "write_memory",
+              "status": "succeeded"
+            }
+          ],
+          "commands": [
+            {
+              "check": true,
+              "exact": true,
+              "exit": 1,
+              "marker": null
+            },
+            {
+              "check": true,
+              "exact": true,
+              "exit": 1,
+              "marker": null
+            },
+            {
+              "check": true,
+              "exact": true,
+              "exit": 0,
+              "marker": null
+            }
+          ],
+          "reportBinding": null,
+          "delivered": true,
+          "values": [
+            2,
+            0,
+            16,
+            11,
+            4,
+            14795660,
+            129186596,
+            7114687904
+          ],
+          "correct": 8,
+          "wrong": 0,
+          "absent": 0,
+          "phases": {
+            "compaction": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "finalization": {
+              "inputTokens": 557,
+              "modelCalls": 1,
+              "outputTokens": 1007,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 1564
+            },
+            "main": {
+              "inputTokens": 120491,
+              "modelCalls": 14,
+              "outputTokens": 17150,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 137641
+            },
+            "summarization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            }
+          }
+        },
+        {
+          "case": "pack1",
+          "variant": "hint",
+          "state": "succeeded",
+          "native": "pass",
+          "id": "run-eval-c631eeb829b6a0e6ca064137647db8c3dc97b53a1a931b0c2b1b66260b81cf06",
+          "workflow": "ring-solver-l27-20261213@2",
+          "error": null,
+          "tokens": 33448,
+          "reportedCostCoverage": "complete",
+          "modelCalls": [
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 968,
+              "prompt": 3888,
+              "generated": 59
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 24984,
+              "prompt": 4838,
+              "generated": 5701
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 709,
+              "prompt": 5527,
+              "generated": 57
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 783,
+              "prompt": 5637,
+              "generated": 103
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text"
+              ],
+              "finish": [
+                "stop"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 2022,
+              "prompt": 5805,
+              "generated": 404
+            },
+            {
+              "responseError": null,
+              "phase": "finalization",
+              "parts": [
+                "text"
+              ],
+              "finish": [],
+              "status": "succeeded",
+              "elapsedMs": 3643,
+              "prompt": 536,
+              "generated": 893
+            }
+          ],
+          "tools": [
+            {
+              "name": "read_file",
+              "status": "succeeded"
+            },
+            {
+              "name": "read_file",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "exec_command",
+              "status": "succeeded"
+            },
+            {
+              "name": "write_artifact",
+              "status": "succeeded"
+            }
+          ],
+          "commands": [
+            {
+              "check": true,
+              "exact": true,
+              "exit": 0,
+              "marker": null
+            }
+          ],
+          "reportBinding": null,
+          "delivered": true,
+          "values": [
+            2,
+            0,
+            16,
+            11,
+            4,
+            14795660,
+            129186596,
+            7114687904
+          ],
+          "correct": 8,
+          "wrong": 0,
+          "absent": 0,
+          "phases": {
+            "compaction": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "finalization": {
+              "inputTokens": 536,
+              "modelCalls": 1,
+              "outputTokens": 893,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 1429
+            },
+            "main": {
+              "inputTokens": 25695,
+              "modelCalls": 5,
+              "outputTokens": 6324,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 32019
+            },
+            "summarization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            }
+          }
+        },
+        {
+          "case": "pack2",
+          "variant": "plain",
+          "state": "succeeded",
+          "native": "pass",
+          "id": "run-eval-bb0919161a725dd2cc37fbcb7a22e208d066e6379cc3fb0fc2b7120f2c8b000a",
+          "workflow": "ring-solver-l27-20261213@1",
+          "error": null,
+          "tokens": 47743,
+          "reportedCostCoverage": "complete",
+          "modelCalls": [
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call",
+                "tool_call",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1088,
+              "prompt": 3831,
+              "generated": 83
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 17173,
+              "prompt": 4808,
+              "generated": 3919
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 7398,
+              "prompt": 5631,
+              "generated": 1586
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 3984,
+              "prompt": 5805,
+              "generated": 881
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 510,
+              "prompt": 5979,
+              "generated": 53
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1901,
+              "prompt": 6090,
+              "generated": 399
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text"
+              ],
+              "finish": [
+                "stop"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 2017,
+              "prompt": 6849,
+              "generated": 407
+            },
+            {
+              "responseError": null,
+              "phase": "finalization",
+              "parts": [
+                "text"
+              ],
+              "finish": [],
+              "status": "succeeded",
+              "elapsedMs": 3498,
+              "prompt": 540,
+              "generated": 882
+            }
+          ],
+          "tools": [
+            {
+              "name": "read_file",
+              "status": "succeeded"
+            },
+            {
+              "name": "read_file",
+              "status": "succeeded"
+            },
+            {
+              "name": "list_memories",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "exec_command",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "exec_command",
+              "status": "succeeded"
+            },
+            {
+              "name": "write_artifact",
+              "status": "succeeded"
+            },
+            {
+              "name": "write_memory",
+              "status": "succeeded"
+            }
+          ],
+          "commands": [
+            {
+              "check": true,
+              "exact": false,
+              "exit": 0,
+              "marker": 1
+            },
+            {
+              "check": true,
+              "exact": false,
+              "exit": 0,
+              "marker": 0
+            }
+          ],
+          "reportBinding": null,
+          "delivered": true,
+          "values": [
+            1,
+            5,
+            18,
+            3,
+            1948,
+            4948944,
+            1930064,
+            785869931659980
+          ],
+          "correct": 8,
+          "wrong": 0,
+          "absent": 0,
+          "phases": {
+            "compaction": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "finalization": {
+              "inputTokens": 540,
+              "modelCalls": 1,
+              "outputTokens": 882,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 1422
+            },
+            "main": {
+              "inputTokens": 38993,
+              "modelCalls": 7,
+              "outputTokens": 7328,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 46321
+            },
+            "summarization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            }
+          }
+        },
+        {
+          "case": "pack2",
+          "variant": "hint",
+          "state": "succeeded",
+          "native": "pass",
+          "id": "run-eval-c8cbd7e65857a9ec84425e1f0ed19ef3fe1bdc8a72ddc9d9cc4993d9d2802f20",
+          "workflow": "ring-solver-l27-20261213@2",
+          "error": null,
+          "tokens": 36925,
+          "reportedCostCoverage": "complete",
+          "modelCalls": [
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1072,
+              "prompt": 3891,
+              "generated": 81
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 14286,
+              "prompt": 4581,
+              "generated": 3249
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 643,
+              "prompt": 5325,
+              "generated": 65
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 767,
+              "prompt": 5593,
+              "generated": 106
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1843,
+              "prompt": 5760,
+              "generated": 371
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text"
+              ],
+              "finish": [
+                "stop"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 2062,
+              "prompt": 6369,
+              "generated": 427
+            },
+            {
+              "responseError": null,
+              "phase": "finalization",
+              "parts": [
+                "text"
+              ],
+              "finish": [],
+              "status": "succeeded",
+              "elapsedMs": 2365,
+              "prompt": 555,
+              "generated": 552
+            }
+          ],
+          "tools": [
+            {
+              "name": "exec_command",
+              "status": "succeeded"
+            },
+            {
+              "name": "list_memories",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "exec_command",
+              "status": "succeeded"
+            },
+            {
+              "name": "write_artifact",
+              "status": "succeeded"
+            },
+            {
+              "name": "write_memory",
+              "status": "succeeded"
+            }
+          ],
+          "commands": [
+            {
+              "check": false,
+              "exact": false,
+              "exit": 1,
+              "marker": null
+            },
+            {
+              "check": true,
+              "exact": false,
+              "exit": 0,
+              "marker": null
+            }
+          ],
+          "reportBinding": null,
+          "delivered": true,
+          "values": [
+            1,
+            5,
+            18,
+            3,
+            1948,
+            4948944,
+            1930064,
+            785869931659980
+          ],
+          "correct": 8,
+          "wrong": 0,
+          "absent": 0,
+          "phases": {
+            "compaction": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "finalization": {
+              "inputTokens": 555,
+              "modelCalls": 1,
+              "outputTokens": 552,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 1107
+            },
+            "main": {
+              "inputTokens": 31519,
+              "modelCalls": 6,
+              "outputTokens": 4299,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 35818
+            },
+            "summarization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            }
+          }
+        },
+        {
+          "case": "pack3",
+          "variant": "plain",
+          "state": "succeeded",
+          "native": "pass",
+          "id": "run-eval-bc5702e5a6e042d58dae1ddb67310249ab5a12aef043c1faf6f493bd8809ea9d",
+          "workflow": "ring-solver-l27-20261213@1",
+          "error": null,
+          "tokens": 98535,
+          "reportedCostCoverage": "complete",
+          "modelCalls": [
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call",
+                "tool_call",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1164,
+              "prompt": 3830,
+              "generated": 78
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 18007,
+              "prompt": 4809,
+              "generated": 4200
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 612,
+              "prompt": 5737,
+              "generated": 57
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 2917,
+              "prompt": 5905,
+              "generated": 626
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 574,
+              "prompt": 6030,
+              "generated": 57
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 6993,
+              "prompt": 6198,
+              "generated": 1554
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 3580,
+              "prompt": 8074,
+              "generated": 756
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 2469,
+              "prompt": 8316,
+              "generated": 547
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 16137,
+              "prompt": 8843,
+              "generated": 3664
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 527,
+              "prompt": 9033,
+              "generated": 57
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 784,
+              "prompt": 9144,
+              "generated": 105
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text"
+              ],
+              "finish": [
+                "stop"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 2773,
+              "prompt": 9312,
+              "generated": 613
+            },
+            {
+              "responseError": null,
+              "phase": "finalization",
+              "parts": [
+                "text"
+              ],
+              "finish": [],
+              "status": "succeeded",
+              "elapsedMs": 1907,
+              "prompt": 544,
+              "generated": 446
+            }
+          ],
+          "tools": [
+            {
+              "name": "read_file",
+              "status": "succeeded"
+            },
+            {
+              "name": "read_file",
+              "status": "succeeded"
+            },
+            {
+              "name": "list_memories",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "exec_command",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "exec_command",
+              "status": "succeeded"
+            },
+            {
+              "name": "read_file",
+              "status": "succeeded"
+            },
+            {
+              "name": "exec_command",
+              "status": "succeeded"
+            },
+            {
+              "name": "exec_command",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "exec_command",
+              "status": "succeeded"
+            },
+            {
+              "name": "write_artifact",
+              "status": "succeeded"
+            }
+          ],
+          "commands": [
+            {
+              "check": true,
+              "exact": true,
+              "exit": 1,
+              "marker": null
+            },
+            {
+              "check": true,
+              "exact": true,
+              "exit": 1,
+              "marker": null
+            },
+            {
+              "check": false,
+              "exact": false,
+              "exit": 0,
+              "marker": null
+            },
+            {
+              "check": false,
+              "exact": false,
+              "exit": 0,
+              "marker": null
+            },
+            {
+              "check": true,
+              "exact": true,
+              "exit": 0,
+              "marker": null
+            }
+          ],
+          "reportBinding": null,
+          "delivered": true,
+          "values": [
+            2,
+            4,
+            70,
+            10,
+            336,
+            706721600,
+            306926526,
+            24397163270
+          ],
+          "correct": 8,
+          "wrong": 0,
+          "absent": 0,
+          "phases": {
+            "compaction": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "finalization": {
+              "inputTokens": 544,
+              "modelCalls": 1,
+              "outputTokens": 446,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 990
+            },
+            "main": {
+              "inputTokens": 85231,
+              "modelCalls": 12,
+              "outputTokens": 12314,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 97545
+            },
+            "summarization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            }
+          }
+        },
+        {
+          "case": "pack3",
+          "variant": "hint",
+          "state": "succeeded",
+          "native": "pass",
+          "id": "run-eval-5bc6e20b51ff63d8c03b82b2b24547132d0d8f8d5778f14e041f376352ee8bd2",
+          "workflow": "ring-solver-l27-20261213@2",
+          "error": null,
+          "tokens": 38411,
+          "reportedCostCoverage": "complete",
+          "modelCalls": [
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call",
+                "tool_call",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1024,
+              "prompt": 3891,
+              "generated": 79
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 19448,
+              "prompt": 4870,
+              "generated": 4557
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 652,
+              "prompt": 5490,
+              "generated": 57
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 653,
+              "prompt": 5600,
+              "generated": 104
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1326,
+              "prompt": 5764,
+              "generated": 241
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text"
+              ],
+              "finish": [
+                "stop"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1966,
+              "prompt": 6208,
+              "generated": 424
+            },
+            {
+              "responseError": null,
+              "phase": "finalization",
+              "parts": [
+                "text"
+              ],
+              "finish": [],
+              "status": "succeeded",
+              "elapsedMs": 2450,
+              "prompt": 558,
+              "generated": 568
+            }
+          ],
+          "tools": [
+            {
+              "name": "read_file",
+              "status": "succeeded"
+            },
+            {
+              "name": "read_file",
+              "status": "succeeded"
+            },
+            {
+              "name": "list_memories",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "edit",
+              "status": "succeeded"
+            },
+            {
+              "name": "exec_command",
+              "status": "succeeded"
+            },
+            {
+              "name": "write_artifact",
+              "status": "succeeded"
+            },
+            {
+              "name": "write_memory",
+              "status": "succeeded"
+            }
+          ],
+          "commands": [
+            {
+              "check": true,
+              "exact": true,
+              "exit": 0,
+              "marker": null
+            }
+          ],
+          "reportBinding": null,
+          "delivered": true,
+          "values": [
+            2,
+            4,
+            70,
+            10,
+            336,
+            706721600,
+            306926526,
+            24397163270
+          ],
+          "correct": 8,
+          "wrong": 0,
+          "absent": 0,
+          "phases": {
+            "compaction": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "finalization": {
+              "inputTokens": 558,
+              "modelCalls": 1,
+              "outputTokens": 568,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 1126
+            },
+            "main": {
+              "inputTokens": 31823,
+              "modelCalls": 6,
+              "outputTokens": 5462,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 37285
+            },
+            "summarization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            }
+          }
+        }
+      ],
+      "budgets": {
+        "maxInFlight": 1,
+        "maxMembers": 6,
+        "maxObservedTotalTokens": 1800000,
+        "wallMs": 7200000
+      },
+      "finalizationTokens": 7638
+    },
+    "direct": {
+      "experiment": "experiment-89b1fef22fe41f0a674b22e2a71defa2",
+      "state": "finished",
+      "observed": 248722,
+      "plan": "sha256:e087657ebbe9e8ede042292a5a211a7876c0ab83de74ba1439def958182804b9",
+      "native": "inconclusive",
+      "cost": {
+        "amount": "0.064281799999999998",
+        "basis": "estimated",
+        "coverage": "complete",
+        "executions": 6,
+        "pending": false,
+        "priced": 6
+      },
+      "runs": [
+        {
+          "case": "pack1",
+          "variant": "plain",
+          "state": "failed",
+          "native": "incomplete",
+          "id": "run-eval-be28a7cabaadab2c7b827d07e92a6f50dbe9723891a6d15da901ecb5c7e9c21a",
+          "workflow": "ring-direct-l27-20261213@1",
+          "error": "worker_output_limit_exceeded",
+          "tokens": 41328,
+          "reportedCostCoverage": "complete",
+          "modelCalls": [
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 947,
+              "prompt": 3980,
+              "generated": 39
+            },
+            {
+              "responseError": "OutputTokenLimitExceeded",
+              "phase": "main",
+              "parts": [
+                "reasoning"
+              ],
+              "finish": [
+                "length"
+              ],
+              "status": "failed",
+              "elapsedMs": 128925,
+              "prompt": 4541,
+              "generated": 32768
+            }
+          ],
+          "tools": [
+            {
+              "name": "read_artifact",
+              "status": "succeeded"
+            }
+          ],
+          "commands": [],
+          "reportBinding": false,
+          "delivered": false,
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "correct": 0,
+          "wrong": 0,
+          "absent": 8,
+          "phases": {
+            "compaction": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "finalization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "main": {
+              "inputTokens": 8521,
+              "modelCalls": 2,
+              "outputTokens": 32807,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 41328
+            },
+            "summarization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            }
+          }
+        },
+        {
+          "case": "pack1",
+          "variant": "hint",
+          "state": "failed",
+          "native": "incomplete",
+          "id": "run-eval-19e9426942efc8da8c55e251f202571a8964ecde1a3aca3ffc864201069bfe73",
+          "workflow": "ring-direct-l27-20261213@2",
+          "error": "worker_output_limit_exceeded",
+          "tokens": 41472,
+          "reportedCostCoverage": "complete",
+          "modelCalls": [
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1103,
+              "prompt": 4046,
+              "generated": 46
+            },
+            {
+              "responseError": "OutputTokenLimitExceeded",
+              "phase": "main",
+              "parts": [
+                "reasoning"
+              ],
+              "finish": [
+                "length"
+              ],
+              "status": "failed",
+              "elapsedMs": 137696,
+              "prompt": 4612,
+              "generated": 32768
+            }
+          ],
+          "tools": [
+            {
+              "name": "read_artifact",
+              "status": "succeeded"
+            }
+          ],
+          "commands": [],
+          "reportBinding": false,
+          "delivered": false,
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "correct": 0,
+          "wrong": 0,
+          "absent": 8,
+          "phases": {
+            "compaction": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "finalization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "main": {
+              "inputTokens": 8658,
+              "modelCalls": 2,
+              "outputTokens": 32814,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 41472
+            },
+            "summarization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            }
+          }
+        },
+        {
+          "case": "pack2",
+          "variant": "plain",
+          "state": "failed",
+          "native": "incomplete",
+          "id": "run-eval-f9dd636ebcf42f1def4571c962e71d85ec4b2865236ac7e073f7126d1842e0b5",
+          "workflow": "ring-direct-l27-20261213@1",
+          "error": "worker_output_limit_exceeded",
+          "tokens": 41329,
+          "reportedCostCoverage": "complete",
+          "modelCalls": [
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1139,
+              "prompt": 3981,
+              "generated": 39
+            },
+            {
+              "responseError": "OutputTokenLimitExceeded",
+              "phase": "main",
+              "parts": [
+                "reasoning"
+              ],
+              "finish": [
+                "length"
+              ],
+              "status": "failed",
+              "elapsedMs": 142579,
+              "prompt": 4541,
+              "generated": 32768
+            }
+          ],
+          "tools": [
+            {
+              "name": "read_artifact",
+              "status": "succeeded"
+            }
+          ],
+          "commands": [],
+          "reportBinding": false,
+          "delivered": false,
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "correct": 0,
+          "wrong": 0,
+          "absent": 8,
+          "phases": {
+            "compaction": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "finalization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "main": {
+              "inputTokens": 8522,
+              "modelCalls": 2,
+              "outputTokens": 32807,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 41329
+            },
+            "summarization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            }
+          }
+        },
+        {
+          "case": "pack2",
+          "variant": "hint",
+          "state": "failed",
+          "native": "incomplete",
+          "id": "run-eval-7f6f108932c819319511edab3299371e4d0ff9427d2f9fe3c4c97d6431ec4823",
+          "workflow": "ring-direct-l27-20261213@2",
+          "error": "worker_output_limit_exceeded",
+          "tokens": 41799,
+          "reportedCostCoverage": "complete",
+          "modelCalls": [
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1889,
+              "prompt": 4043,
+              "generated": 216
+            },
+            {
+              "responseError": "OutputTokenLimitExceeded",
+              "phase": "main",
+              "parts": [
+                "reasoning"
+              ],
+              "finish": [
+                "length"
+              ],
+              "status": "failed",
+              "elapsedMs": 143790,
+              "prompt": 4772,
+              "generated": 32768
+            }
+          ],
+          "tools": [
+            {
+              "name": "read_artifact",
+              "status": "succeeded"
+            }
+          ],
+          "commands": [],
+          "reportBinding": false,
+          "delivered": false,
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "correct": 0,
+          "wrong": 0,
+          "absent": 8,
+          "phases": {
+            "compaction": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "finalization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "main": {
+              "inputTokens": 8815,
+              "modelCalls": 2,
+              "outputTokens": 32984,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 41799
+            },
+            "summarization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            }
+          }
+        },
+        {
+          "case": "pack3",
+          "variant": "plain",
+          "state": "failed",
+          "native": "incomplete",
+          "id": "run-eval-df9e8d83f503b5f273e075dbcd2c64c9dc4c2f8f47cadf76cb60c4a233a5f913",
+          "workflow": "ring-direct-l27-20261213@1",
+          "error": "worker_output_limit_exceeded",
+          "tokens": 41331,
+          "reportedCostCoverage": "complete",
+          "modelCalls": [
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1111,
+              "prompt": 3981,
+              "generated": 39
+            },
+            {
+              "responseError": "OutputTokenLimitExceeded",
+              "phase": "main",
+              "parts": [
+                "reasoning"
+              ],
+              "finish": [
+                "length"
+              ],
+              "status": "failed",
+              "elapsedMs": 141886,
+              "prompt": 4543,
+              "generated": 32768
+            }
+          ],
+          "tools": [
+            {
+              "name": "read_artifact",
+              "status": "succeeded"
+            }
+          ],
+          "commands": [],
+          "reportBinding": false,
+          "delivered": false,
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "correct": 0,
+          "wrong": 0,
+          "absent": 8,
+          "phases": {
+            "compaction": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "finalization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "main": {
+              "inputTokens": 8524,
+              "modelCalls": 2,
+              "outputTokens": 32807,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 41331
+            },
+            "summarization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            }
+          }
+        },
+        {
+          "case": "pack3",
+          "variant": "hint",
+          "state": "failed",
+          "native": "incomplete",
+          "id": "run-eval-03bd2c82c00d6b3e31f2383a399e0c359cb49618875c01bafb787ccd208436d4",
+          "workflow": "ring-direct-l27-20261213@2",
+          "error": "worker_output_limit_exceeded",
+          "tokens": 41463,
+          "reportedCostCoverage": "complete",
+          "modelCalls": [
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1231,
+              "prompt": 4038,
+              "generated": 61
+            },
+            {
+              "responseError": "OutputTokenLimitExceeded",
+              "phase": "main",
+              "parts": [
+                "reasoning"
+              ],
+              "finish": [
+                "length"
+              ],
+              "status": "failed",
+              "elapsedMs": 139378,
+              "prompt": 4596,
+              "generated": 32768
+            }
+          ],
+          "tools": [
+            {
+              "name": "read_artifact",
+              "status": "succeeded"
+            }
+          ],
+          "commands": [],
+          "reportBinding": false,
+          "delivered": false,
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "correct": 0,
+          "wrong": 0,
+          "absent": 8,
+          "phases": {
+            "compaction": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "finalization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "main": {
+              "inputTokens": 8634,
+              "modelCalls": 2,
+              "outputTokens": 32829,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 41463
+            },
+            "summarization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            }
+          }
+        }
+      ],
+      "budgets": {
+        "maxInFlight": 1,
+        "maxMembers": 6,
+        "maxObservedTotalTokens": 1800000,
+        "wallMs": 7200000
+      },
+      "finalizationTokens": 0
+    },
+    "limit64": {
+      "experiment": "experiment-021de79879989d8e0231daf72c59d319",
+      "state": "cancelled",
+      "observed": 32035,
+      "plan": "sha256:88e9ba4f507fc89494155a9ea51ce28270151a8bfab7ec03586c0c249509bf25",
+      "native": "inconclusive",
+      "cost": {
+        "amount": "0.007872699999999999",
+        "basis": "estimated",
+        "coverage": "complete",
+        "executions": 1,
+        "pending": false,
+        "priced": 1
+      },
+      "runs": [
+        {
+          "case": "pack1",
+          "variant": "plain",
+          "state": "failed",
+          "native": "incomplete",
+          "id": "run-eval-8115dddf159cc6fe7b4c100f00dc8cffb188a131a580baec875be4763fbbc47c",
+          "workflow": "ring-direct-l27-20261213@5",
+          "error": "worker_result_missing",
+          "tokens": 32035,
+          "reportedCostCoverage": "complete",
+          "modelCalls": [
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1681,
+              "prompt": 3980,
+              "generated": 220
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning"
+              ],
+              "finish": [
+                "stop"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 583890,
+              "prompt": 4709,
+              "generated": 23126
+            }
+          ],
+          "tools": [
+            {
+              "name": "read_artifact",
+              "status": "succeeded"
+            }
+          ],
+          "commands": [],
+          "reportBinding": false,
+          "delivered": false,
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "correct": 0,
+          "wrong": 0,
+          "absent": 8,
+          "phases": {
+            "compaction": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "finalization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "main": {
+              "inputTokens": 8689,
+              "modelCalls": 2,
+              "outputTokens": 23346,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 32035
+            },
+            "summarization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            }
+          }
+        },
+        {
+          "case": "pack1",
+          "variant": "hint",
+          "state": "not_submitted",
+          "native": "unscored"
+        },
+        {
+          "case": "pack2",
+          "variant": "plain",
+          "state": "not_submitted",
+          "native": "unscored"
+        },
+        {
+          "case": "pack2",
+          "variant": "hint",
+          "state": "not_submitted",
+          "native": "unscored"
+        },
+        {
+          "case": "pack3",
+          "variant": "plain",
+          "state": "not_submitted",
+          "native": "unscored"
+        },
+        {
+          "case": "pack3",
+          "variant": "hint",
+          "state": "not_submitted",
+          "native": "unscored"
+        }
+      ],
+      "budgets": {
+        "maxInFlight": 1,
+        "maxMembers": 6,
+        "maxObservedTotalTokens": 1800000,
+        "wallMs": 7200000
+      },
+      "finalizationTokens": 0
+    },
+    "limit256": {
+      "experiment": "experiment-4fd5aa11a437273a580fe6129feb2bc6",
+      "state": "finished",
+      "observed": 115551,
+      "plan": "sha256:f3b9bce6ec6e194e38cd98d6fc4b124088b2f7610fdc9623412612d666915203",
+      "native": "inconclusive",
+      "cost": {
+        "amount": "0.031228899999999999",
+        "basis": "estimated",
+        "coverage": "complete",
+        "executions": 2,
+        "pending": false,
+        "priced": 2
+      },
+      "runs": [
+        {
+          "case": "pack1",
+          "variant": "plain",
+          "state": "failed",
+          "native": "incomplete",
+          "id": "run-eval-fb9c275222e78e09717a5b0105f55e4ea8f030956c4bae62c5265af422eb3227",
+          "workflow": "ring-direct-l27-20261213@7",
+          "error": "worker_result_missing",
+          "tokens": 57655,
+          "reportedCostCoverage": "complete",
+          "modelCalls": [
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 885,
+              "prompt": 3979,
+              "generated": 39
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning"
+              ],
+              "finish": [
+                "stop"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 213841,
+              "prompt": 4539,
+              "generated": 49098
+            }
+          ],
+          "tools": [
+            {
+              "name": "read_artifact",
+              "status": "succeeded"
+            }
+          ],
+          "commands": [],
+          "reportBinding": false,
+          "delivered": false,
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "correct": 0,
+          "wrong": 0,
+          "absent": 8,
+          "phases": {
+            "compaction": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "finalization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "main": {
+              "inputTokens": 8518,
+              "modelCalls": 2,
+              "outputTokens": 49137,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 57655
+            },
+            "summarization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            }
+          }
+        },
+        {
+          "case": "pack1",
+          "variant": "hint",
+          "state": "failed",
+          "native": "incomplete",
+          "id": "run-eval-f2e9c56b1c6fa44ec851996b4975a1d3a3ed7e0e568733959092359ce8612ba8",
+          "workflow": "ring-direct-l27-20261213@8",
+          "error": "worker_result_missing",
+          "tokens": 57896,
+          "reportedCostCoverage": "complete",
+          "modelCalls": [
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1153,
+              "prompt": 4048,
+              "generated": 39
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning"
+              ],
+              "finish": [
+                "stop"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 215220,
+              "prompt": 4616,
+              "generated": 49193
+            }
+          ],
+          "tools": [
+            {
+              "name": "read_artifact",
+              "status": "succeeded"
+            }
+          ],
+          "commands": [],
+          "reportBinding": false,
+          "delivered": false,
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "correct": 0,
+          "wrong": 0,
+          "absent": 8,
+          "phases": {
+            "compaction": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "finalization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "main": {
+              "inputTokens": 8664,
+              "modelCalls": 2,
+              "outputTokens": 49232,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 57896
+            },
+            "summarization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            }
+          }
+        }
+      ],
+      "budgets": {
+        "maxInFlight": 1,
+        "maxMembers": 2,
+        "maxObservedTotalTokens": 3000000,
+        "wallMs": 9000000
+      },
+      "finalizationTokens": 0
+    },
+    "retry": {
+      "experiment": "experiment-6c8929f14048dd14085a177a686ad5d7",
+      "state": "finished",
+      "observed": 662539,
+      "plan": "sha256:f402af36dd7046debc176308143e9b4ffa9903497c4da3bca8480d7d639347c7",
+      "native": "inconclusive",
+      "cost": {
+        "amount": "0.189129099999999998",
+        "basis": "estimated",
+        "coverage": "complete",
+        "executions": 2,
+        "pending": false,
+        "priced": 2
+      },
+      "runs": [
+        {
+          "case": "pack1",
+          "variant": "plain",
+          "state": "failed",
+          "native": "incomplete",
+          "id": "run-eval-736803e5ee62d0df07763a0bd9a5e0f3ca0505bbe45609f3533aca9f9b6854e1",
+          "workflow": "ring-direct-l27-20261213@9",
+          "error": "worker_summarization_failed",
+          "tokens": 586188,
+          "reportedCostCoverage": "complete",
+          "modelCalls": [
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 859,
+              "prompt": 3740,
+              "generated": 39
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "truncated"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 1172817,
+              "prompt": 4305,
+              "generated": 206203
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 292795,
+              "prompt": 4543,
+              "generated": 68177
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 177191,
+              "prompt": 5256,
+              "generated": 41427
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "truncated"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 636875,
+              "prompt": 5682,
+              "generated": 136709
+            },
+            {
+              "responseError": "EmptyModelResponse",
+              "phase": "main",
+              "parts": [
+                "reasoning"
+              ],
+              "finish": [
+                "stop"
+              ],
+              "status": "failed",
+              "elapsedMs": 396106,
+              "prompt": 6841,
+              "generated": 91260
+            },
+            {
+              "responseError": null,
+              "phase": "summarization",
+              "parts": [],
+              "finish": [],
+              "status": "failed",
+              "elapsedMs": 36130,
+              "prompt": 3814,
+              "generated": 8192
+            }
+          ],
+          "tools": [
+            {
+              "name": "read_artifact",
+              "status": "succeeded"
+            },
+            {
+              "name": "write_text_artifact",
+              "status": "succeeded"
+            },
+            {
+              "name": "read_artifact",
+              "status": "succeeded"
+            },
+            {
+              "name": "read_artifact",
+              "status": "succeeded"
+            },
+            {
+              "name": "append_memory",
+              "status": "failed"
+            },
+            {
+              "name": "append_memory",
+              "status": "failed"
+            }
+          ],
+          "commands": [],
+          "reportBinding": true,
+          "delivered": false,
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "correct": 0,
+          "wrong": 0,
+          "absent": 8,
+          "phases": {
+            "compaction": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "finalization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "main": {
+              "inputTokens": 30367,
+              "modelCalls": 6,
+              "outputTokens": 543815,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 574182
+            },
+            "summarization": {
+              "inputTokens": 3814,
+              "modelCalls": 1,
+              "outputTokens": 8192,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 12006
+            }
+          },
+          "versions": [
+            {
+              "correct": 7,
+              "digest": "ec0f8a72a7392eb1d75a0298f7f60d96d91666b6d6a82ee4fc18c227fdddfc91",
+              "published": false,
+              "size": 215,
+              "time": "2026-12-13T22:14:38.933038Z",
+              "values": [
+                2,
+                0,
+                16,
+                11,
+                4,
+                14795660,
+                129186593,
+                7114687904
+              ],
+              "wrong": 1
+            }
+          ]
+        },
+        {
+          "case": "pack1",
+          "variant": "hint",
+          "state": "succeeded",
+          "native": "pass",
+          "id": "run-eval-4f4deab2d701c04bf761cb02ee4662f06c224dc6212a6b3db290ab8dcd1bc5db",
+          "workflow": "ring-direct-l27-20261213@10",
+          "error": null,
+          "tokens": 76351,
+          "reportedCostCoverage": "complete",
+          "modelCalls": [
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 926,
+              "prompt": 3799,
+              "generated": 52
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text",
+                "tool_call"
+              ],
+              "finish": [
+                "tool_calls"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 264081,
+              "prompt": 4362,
+              "generated": 60897
+            },
+            {
+              "responseError": null,
+              "phase": "main",
+              "parts": [
+                "reasoning",
+                "text"
+              ],
+              "finish": [
+                "stop"
+              ],
+              "status": "succeeded",
+              "elapsedMs": 2265,
+              "prompt": 5268,
+              "generated": 414
+            },
+            {
+              "responseError": null,
+              "phase": "finalization",
+              "parts": [
+                "text"
+              ],
+              "finish": [],
+              "status": "succeeded",
+              "elapsedMs": 3951,
+              "prompt": 553,
+              "generated": 1006
+            }
+          ],
+          "tools": [
+            {
+              "name": "read_artifact",
+              "status": "succeeded"
+            },
+            {
+              "name": "write_text_artifact",
+              "status": "succeeded"
+            }
+          ],
+          "commands": [],
+          "reportBinding": true,
+          "delivered": true,
+          "values": [
+            2,
+            0,
+            16,
+            11,
+            4,
+            14795660,
+            129186596,
+            7114687904
+          ],
+          "correct": 8,
+          "wrong": 0,
+          "absent": 0,
+          "phases": {
+            "compaction": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            },
+            "finalization": {
+              "inputTokens": 553,
+              "modelCalls": 1,
+              "outputTokens": 1006,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 1559
+            },
+            "main": {
+              "inputTokens": 13429,
+              "modelCalls": 3,
+              "outputTokens": 61363,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 74792
+            },
+            "summarization": {
+              "inputTokens": 0,
+              "modelCalls": 0,
+              "outputTokens": 0,
+              "tokenUsageUnavailable": 0,
+              "totalTokens": 0
+            }
+          },
+          "versions": [
+            {
+              "correct": 8,
+              "digest": "714c160f55dde1f466472f8df6c94fecf86d50e3855a8b75d9c36b66201d4b41",
+              "published": true,
+              "size": 215,
+              "time": "2026-12-13T22:44:46.045613Z",
+              "values": [
+                2,
+                0,
+                16,
+                11,
+                4,
+                14795660,
+                129186596,
+                7114687904
+              ],
+              "wrong": 0
+            }
+          ]
+        }
+      ],
+      "budgets": {
+        "maxInFlight": 1,
+        "maxMembers": 2,
+        "maxObservedTotalTokens": 3000000,
+        "wallMs": 9000000
+      },
+      "finalizationTokens": 1559
+    }
+  },
+  "recovery": {
+    "followups": 0,
+    "deliveredAfterFollowup": 0,
+    "template": "ring_document_l27@1"
+  },
+  "limits": {
+    "context": 262144,
+    "output": [
+      32768,
+      65536,
+      256000
+    ],
+    "timeoutsSeconds": {
+      "CloudLiteLLMDefault": {
+        "new": 2400,
+        "old": 240
+      },
+      "CloudLiteLLMWorker": {
+        "new": 2400,
+        "old": 240
+      },
+      "stageTimeoutSeconds": {
+        "default": 1800,
+        "direct7_8": 3600
+      },
+      "workerRequestTimeout": {
+        "new": 2700,
+        "old": 900
+      }
+    },
+    "concurrent": 1
+  },
+  "plans": {
+    "PLAN.md": "71e7ee4630c46cd1994c568ac48862e7a02af01780274b824a78b3e9f2e861e1",
+    "LIMIT.md": "0dedeca809599c40fbd579d0ecb16a7852052a05711539aa195f838febe95906",
+    "MAX.md": "65296819dd19df8b22f06b83967edc66f9192a69062bcf7a055b0dd2b7632085",
+    "RETRY.md": "1c7daa0c34f5ba3781cd2c65e32cc6853d4f8f3b79bc1ea8ccb3ea6caa0fce4b"
+  }
+}

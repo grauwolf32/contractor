@@ -1,0 +1,64 @@
+schema_version: "1.0"
+id: V564-030
+title: "Observe candidate choice, tests and revision on hidden counting rules"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: []
+languages: [python]
+goal: "Reconstruct each research decision from measurable actions and outcomes and compare it with a simple loop."
+context:
+  authority: >-
+    User 2026-12-14 asked to debug the research cycle itself and see the
+    hypotheses investigated by the agent. Use the existing demo with Qwen4,
+    one Run at a time and focused checks. No change to production defaults.
+    User 2026-12-14 also requested varied tasks. Add a preselected transfer
+    pair of domains, a state machine and a tariff, with unchanged policies.
+  review: "v31 and the direct and sandbox math series. A numerical answer alone cannot establish hypothesis testing."
+  finding: >-
+    Without predictions before observation and a decision afterwards, a trace
+    cannot distinguish discrimination, revision or blind recalculation.
+scope:
+  in:
+    - "Test a transparent small analogue of v31 on mathematical equivalence rules. Four observations, two paid decisions and a final selection. Separate exact rule and held-out predictions."
+    - "Use the dedicated offline math Worker after repeat qualification. Four paired scenarios with shared and independent observations. One technical qualification and eight formal Runs with a trace-verified ledger. Follow with four transfer Runs on two domains, using the same workflow versions."
+    - "Compare a free simple loop and a directed policy at the same allowance. Check the deterministic policy separately from adherence. Preserve all failures, repeated-source dependence and transfer limits."
+  out:
+    - "No hidden reasoning extraction, no model changes, live targets or new platform API. No claim of global optimality."
+acceptance_criteria:
+  - id: A1
+    text: "Freeze the comparison, inputs, eligibility, costs and outcome rule before assignment. Compare choices on known controls without dispatch."
+  - id: A2
+    text: "Check trace order against each decision, pair, predicted outcome, actual observation and verdict. Flag any access outside the protocol. Retain origin IDs and repeated-source handling."
+  - id: A3
+    text: "Publish selected versions, native verdicts, numeric outcomes and limitations in the map."
+tests:
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A1, A2, A3]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A3]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A3]
+implementation_commit: 26e5b3c82baafbad4f4c0d14f464c7e6a0b5b7bb
+verification:
+  results: >-
+    One pilot, eight ring Runs and four transfer Runs on the existing demo.
+    Both native Evals passed file delivery. Twelve trace-verified ledgers.
+    On rings the directed policy selected 4/4 rules versus 2/4 free.
+    Both selected 1/2 on transfer. All 18 accepted directed moves agreed
+    with the decision policy. Four invalid separators were corrected.
+  checks: >-
+    Seven fixtures including out-of-order, intermediate and final replay.
+    Recomputed the six action pairs, independent reference scores, noise
+    and dependence controls and the graph calibration. Map build and
+    check, 21 browser tests, task checks, 25 node links, interactive
+    15-panel local dashboard with six cutoffs and local links at 390,
+    760 and 1440 px passed. Private trace collector closed at 187 Runs
+    across the campaign, with no gap flag.
+  limits: >-
+    The transfer examples were chosen as stress cases. Eight forecasts
+    depend on a single rule choice. In the six scripted cases expanding
+    always with the origin-aware question reproduced the same directed
+    outcomes. V564-034 proposes a discriminating comparison.

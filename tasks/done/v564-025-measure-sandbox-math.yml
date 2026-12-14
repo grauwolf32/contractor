@@ -1,0 +1,74 @@
+schema_version: "1.0"
+id: V564-025
+title: "Test a reusable hard mathematics Workflow with offline Python on the demo"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: []
+languages: [python]
+goal: >-
+  Give Qwen4 a nontrivial mathematical algorithm problem and distinguish
+  final numeric accuracy from publishing an artifact or passing a small example.
+context:
+  authority: >-
+    User 2026-12-13 requested harder mathematical problems, sandbox execution
+    and a new workflow developed alongside the current demo series. Keep the
+    demo, configured model and serial admission. Focused checks per 2026-12-13.
+    User 2026-12-14 requested diagnosing absent publications and raising the
+    generation limit up to the Qwen4 context and the request timeouts. Use
+    separate managed policies, keep the same model and record old attempts.
+    Include one direct pair on the previously failing first packet. The 64K
+    series was superseded and stopped after its first admitted member settled.
+    Treat the unassigned cases as unscored. No release or schema change.
+    User 2026-12-14 requested recovery after an empty answer and documentation
+    of effective limits and encountered failures. Add a task-owned operator
+    template on demo with document@1, excluding the ineligible list_artifacts.
+    Reuse the same input and policy on the first packet. Keep the ability to
+    fail after one follow-up to an empty turn. Do not retry the whole Stage.
+  review: "Separate task-owned live Workflow. Existing AgentTemplates and sandbox profiles stay unchanged."
+  finding: >-
+    Simple extraction can reach a ceiling. Comparing a direct response,
+    offline execution and a guided algorithm tests a different source of error.
+scope:
+  in:
+    - "Publish immutable task-owned Workflow versions for known neutral Python fixtures on the existing demo. Keep execution confined to offline Podman. Check debug traces and independent answers."
+    - "Use a technical qualification and at most 18 formal Runs. Reserve one member at a time across both research campaigns. Record model/tool use, cost, failures and exact numeric coverage."
+    - "Keep an exportable workflow and input recipe in the local archive. Publish a compact result in the research map."
+    - "Record the per-response token limits, the shared transport timeout changes in the operations log, fresh trace qualification and the distinction between retries, tool writes, finalization and publication."
+  out:
+    - "No untrusted packages, host execution of model code, egress from code, release changes, model changes or edits to shipped configurations."
+acceptance_criteria:
+  - id: A1
+    text: "Verify reference answers independently, prepare and validate a task-owned workflow and retain its selection, inputs and a replay procedure."
+  - id: A2
+    text: "Compare direct numeric answers and sandbox variants on matched tasks or report concrete unavailability. Verify model identity, execution status and available traces, distinguishing artifact presence from correctness."
+  - id: A3
+    text: "Check compact evidence, map links and task records."
+tests:
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A1, A2, A3]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A3]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A3]
+implementation_commit: 94f03810b1821bc0fa337c889032dfe649b9b983
+verification:
+  results: >-
+    Five native demo Evals with 17 admitted members plus five unsubmitted.
+    M01 Python delivered 24/24 in each arm. Direct M01 delivered no reports.
+    Both 256000-token direct controls stopped without a tool write. With the
+    recovery template one arm delivered 8/8 before any recovery and the other
+    lost an internal 7/8 file to the separate 8192-token summarizer limit.
+    Stored the timeout changes and versioned settings with their scope.
+  checks: >-
+    Checked two independent counting implementations and exhaustive enumeration
+    of 120 small compositions. Reconciled all 17 assigned traces and costs
+    with native totals, including separate summarization. Map build and check,
+    21 browser tests, 15 cards and evidence links, 390/760/1440 layouts and
+    tracker checks passed.
+  limits: >-
+    Counts are synthetic. Five M01b members were not assigned. The timed-out
+    transport attempt has unknown usage and two long trace bodies are truncated.
+    No attribution of the successful Run to a recovery call.

@@ -1,0 +1,43 @@
+schema_version: "1.0"
+id: V564-032
+title: "Isolate the pre-admission rejection of the 65536-token math profile"
+milestone: label-driven-runtime-configuration
+epic: runtime-config
+kind: chore
+priority: P2
+status: pending
+depends_on: []
+languages: [go]
+goal: "Identify the specific resolution failure before deciding which component to change."
+context:
+  authority: >-
+    User 2026-12-13 requested tasks for observed problems. User 2026-12-14
+    requested reliable execution and documented limits. Agent proposal for an
+    isolated regression and diagnosis, with no change to admission policy.
+  review: "M02 preflight IDs run_01c5dd08bb0de6a5ca37907850a4dc68 and run_1308c32aa9e1e45629b186844f291721"
+  finding: >-
+    internal/controlplane/placement_candidates.go:60 and
+    internal/scheduler/stage_preparation.go:170 collapse unavailable
+    resolutions into worker_execution_config_unavailable. Two attempts
+    stopped before a single model call. The same 65536 pin had worked on
+    direct documents. After the server reconnect, the second failure occurred
+    with four idle agents. Both policy references and model aliases were in
+    the managed authorization read. The 32768 control switched both policy
+    and route binding and succeeded. Neither the ceiling nor Podman is yet
+    established as the cause.
+scope:
+  in:
+    - "Reproduce with test-only document and offline Python fixtures on PostgreSQL, exact primary and summary policies, telemetry labels and equivalent managed authorization."
+    - "Hold the route constant across the two policy limits, test both fresh and reloaded catalogs, and compare the underlying typed errors. Include an intentionally missing auxiliary pin as a negative control."
+  out:
+    - "No live credentials or requests, broader access, changes to error contracts, retry policy or live catalog."
+acceptance_criteria:
+  - id: A1
+    text: "Trace a controlled rejection to a categorized cause or record which preconditions remain unavailable. Distinguish capacity and readiness from incompatible configuration."
+  - id: A2
+    text: "Exercise the managed credential lookup and the assignment path against disposable PostgreSQL. Preserve the absence of allocation and inference on definite rejection. Print no configuration contents or sensitive data."
+tests:
+  - command: "go test -count=1 -run '^TestPlacementManagedCredentials' ./internal/controlplane"
+    covers: [A1, A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A1, A2]

@@ -1,0 +1,52 @@
+schema_version: "1.0"
+id: V564-068
+title: Rank surviving prefixes by the evidence mass of distinct rules
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-067]
+languages: [python]
+goal: >-
+  Determine whether accumulated evidence is useful for retaining promising
+  branches independently of the final selector and observation budget.
+context:
+  authority: >-
+    On 2026-12-14 the user asked if the evidence can identify more promising
+    branches. Policy variants and noise parameters are proposed comparisons.
+  review: docs/research/finite-tree-recovery-20261214.md
+scope:
+  in:
+    - "Replay the G23 measurements with the identical terminal rule. Compare best fit, aggregate evidence, an independence assumption and adaptive retention. Count work, losses, gains and ignored shared sources."
+    - "Keep unknown answers hidden. Preserve total prior under duplication and compare both question orders. Report costs and failures separately."
+  out:
+    - "No service updates, new LLM calls or real-world probability claim."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Unit tests compare weights against explicit marginalization, require
+      duplicate invariance and check that future answers cannot change a choice.
+  - id: A2
+    text: >-
+      Enumerate paired outcomes and compare gains, pruned truths, declines,
+      work and precision for one and four prefixes and adaptive retention.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+implementation_commit: 728af38ccf5c5bd3378d97ccefebc278d5652f75
+verification:
+  results: >-
+    Joint evidence lowered early loss from 11.83% to 5.12% at width four
+    under a shared cause without a verified relation. The terminal accuracy
+    did not change. With the verified relation and re-ranking across prefixes,
+    both orderings passed the targets. See finite-branch-evidence-20261214.
+  checks: >-
+    72 module tests, Ruff, replay of 24 overlapping G23 controls, 144 primary
+    and 270 additional summaries, map build and check, 21 browser tests and 49
+    evidence links passed.
+  limits: >-
+    One known channel and catalog. The relation is additional information
+    across panels. Re-ranking work is measured in candidate comparisons.
