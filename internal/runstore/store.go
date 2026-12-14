@@ -148,6 +148,10 @@ func (s *PostgresStore) insertRun(
 	if parameters == nil {
 		parameters = map[string]string{}
 	}
+	budget, err := record.initialTokenBudget()
+	if err != nil {
+		return WorkflowRun{}, false, err
+	}
 	encodedParameters, err := json.Marshal(parameters)
 	if err != nil {
 		return WorkflowRun{}, false, fmt.Errorf("%s: encode parameters: %w", operation, err)
@@ -176,7 +180,7 @@ FROM inserted_run`,
 		record.idempotencyKey, record.requestDigest,
 		string(publicationMode), record.auditExecutionID, record.auditSubmissionKey, string(record.LaneClass),
 		append([]string{}, record.RequiredPlacementLabels...),
-		append([]string{}, record.EngagementCredentialIDs...),
+		append([]string{}, record.EngagementCredentialIDs...), budget,
 	))
 	if err == nil {
 		return result, true, nil
