@@ -1,3 +1,6 @@
+import { OperationPicker } from "./operation-picker";
+import { addOperation } from "./operations";
+import type { Operation } from "./operation-catalog";
 import { useEffect, useId, useMemo, useState } from "react";
 import { Link, useBlocker, useSearchParams } from "react-router";
 import { Dialog, DialogHeader } from "../../app/dialog";
@@ -152,13 +155,15 @@ export function StudioRoute() {
     setSelected(node.id);
     if (showProperties) setPane("Properties");
   };
-  const add = (type: BlockType) => {
+  const add = (type: BlockType, operation?: Operation, alternative = 0) => {
     if (pendingYAML) {
       setNotice("Apply or revert the YAML edits before changing the graph.");
       return;
     }
     try {
-      const next = addBlock(draft, type);
+      const next = operation
+        ? addOperation(draft, operation, alternative)
+        : addBlock(draft, type);
       push(next.draft);
       setSelected(pathID(next.path));
       setPane("Properties");
@@ -434,6 +439,12 @@ export function StudioRoute() {
                 + {label}
               </button>
             ))}
+            {draft.kind === "Workflow" && (
+              <OperationPicker
+                disabled={pendingYAML}
+                choose={(op, index) => add("stage", op, index)}
+              />
+            )}
             <h3>Definition</h3>
             <Field label="Name" className="studio-field">
               {(control) => (

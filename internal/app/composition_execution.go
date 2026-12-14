@@ -109,12 +109,21 @@ func configureExecutors(
 	if err != nil {
 		return executorServices{}, err
 	}
-	modules := []operations.Operation{artifactcopy.New(pool, storage), memorysnapshot.New(plannerMemoryStore), sitemapjoin.NewJoin(projectsitemap.NewService(pool, storage)), sitemapjoin.NewApply(projectsitemap.NewService(pool, storage)), openapiwork.New(pool, storage), publishfindings.New(findings)}
-	operationRegistry, err := operations.NewRegistry(append(modules, transform.Modules(pool, storage)...)...)
+	operationRegistry, err := operations.NewRegistry(operationModules(pool, storage, plannerMemoryStore, findings)...)
 	if err != nil {
 		return executorServices{}, err
 	}
 	return executorServices{registry: plannerRegistry, operations: operationRegistry, sessions: plannerSessions}, nil
+}
+
+func operationModules(pool *pgxpool.Pool, storage *artifactpostgres.Storage, memory *plannermemory.PostgresStore, findings *findingintake.Service) []operations.Operation {
+	maps := projectsitemap.NewService(pool, storage)
+	direct := []operations.Operation{
+		artifactcopy.New(pool, storage), memorysnapshot.New(memory),
+		sitemapjoin.NewJoin(maps), sitemapjoin.NewApply(maps),
+		openapiwork.New(pool, storage), publishfindings.New(findings),
+	}
+	return append(direct, transform.Modules(pool, storage)...)
 }
 
 // plannerAdapters are the dependencies of the composed PlannerFactories.

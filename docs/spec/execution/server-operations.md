@@ -35,6 +35,12 @@ registers modules. Scheduler contains no operation-name or artifact-format
 branches. Artifact reads, publication, retention and accounting remain owned by
 ArtifactStore. Domain services own their classified mutations and common receipts.
 
+The build projects exact references, authoring guidance and slot shapes into
+the public schema and Node Studio. The projection must match the installed
+modules and their contracts in both directions. It grants no execution
+authority. Studio can use this fixed set offline. Revisit discovery if
+installations can load different operation sets independently of the build.
+
 **SOP-R5.** A call finishes synchronously under Stage cancellation/deadline; no
 operation work survives its return. Domain writes verify the current Run claim,
 Stage execution and lifecycle in the same transaction. Cancellation, claim loss
@@ -172,8 +178,8 @@ through ordinary Stage bindings.
 
 **SOP-R14.** The operations in this table take ordinary visible exact Stage
 inputs, except for the parameter-only prelude in SOP-R38. Arguments are empty
-except for the literal strategy in SOP-R29, policy in SOP-R37 and collected
-input in SOP-R38. Results are required, use the media types below and
+except for the document parameters in SOP-R26, literal strategy in SOP-R29,
+policy in SOP-R37 and collected input in SOP-R38. Results are required, use the media types below and
 have distinct explicit bindings. The Server verifies input selection, result
 bindings, operation and claim against the persisted Stage. It calculates results
 outside write transactions. The operation publishes its complete output set in a

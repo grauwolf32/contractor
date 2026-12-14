@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: []
 languages: [go, typescript, yaml, json, markdown]
 goal: Authors can see what a Stage reads, returns and changes before selecting its exact operation in Node Studio.
@@ -15,8 +15,8 @@ demonstration: >-
   separate actions that write shared data.
 context:
   authority: >-
-    User 2026-12-14 requested grouped tasks with minimal passes and planning only.
-    The offline catalog, group names and recommendations below are proposals. Existing exact selections remain authoritative.
+    User 2026-12-14 first requested planning only, then selected V576-001, V576-002 with a Studio picker and V576-004 for implementation in two passes.
+    Use a local catalog for the picker. Existing exact selections remain authoritative.
   review: docs/plans/2026-12-14-server-operations.md
   specification:
     - docs/spec/configuration/workflows.md#WFL-R89
@@ -28,9 +28,8 @@ context:
     At a532e6f86087 internal/contracts/server_operation.go defines 24 transform shapes.
     internal/app/composition_execution.go:112 adds six direct registrations. The OpenAPI ref enum is
     separate. Studio renders exact refs in the graph but its inspector offers Planner controls on operation Stages.
-  decision_needed: >-
-    Before implementation choose a local generated catalog with a picker for operation Stages (recommended)
-    or a read-only reference panel. The panel costs less but keeps manual selector entry. A local picker
+  decision: >-
+    User 2026-12-14 selected a local generated picker for operation Stages over a read-only panel. The panel costs less but keeps manual selector entry. A local picker
     works offline and needs drift checks against the Server. The Server remains the publication authority.
   boundary: >-
     Extend the existing contracts and composition. Derive descriptions for Studio and public schema documentation

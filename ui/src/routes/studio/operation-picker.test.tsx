@@ -1,0 +1,218 @@
+import { readFileSync } from "node:fs";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { parse, stringify } from "yaml";
+import transforms from "../../../../api/testdata/server-operation-transforms.json";
+import { conformsTo } from "../../api/contract";
+import { renderWithAPI, testSession } from "../../test/render";
+import { StudioRoute } from ".";
+import { at, patchDraft, readDraft, record, starter } from "./document";
+import { operationFor, operations } from "./operation-catalog";
+import { OperationPicker } from "./operation-picker";
+import { addOperation, operationIssues } from "./operations";
+import { validateDraft } from "./validation";
+
+const join = readFileSync(
+  "../internal/config/testdata/server-operations/workflows/join.yaml",
+  "utf8",
+);
+const mount = () =>
+  renderWithAPI(null, {
+    path: "/catalog/studio",
+    session: testSession(),
+    routes: [{ path: "/catalog/studio", element: <StudioRoute /> }],
+  });
+const click = (name: string) =>
+  fireEvent.click(screen.getByRole("button", { name }));
+function apply(source: string) {
+  click("YAML");
+  fireEvent.change(screen.getByLabelText("Authored YAML"), {
+    target: { value: source },
+  });
+  click("Apply YAML");
+}
+function yaml() {
+  return (screen.getByLabelText("Authored YAML") as HTMLTextAreaElement).value;
+}
+
+describe("Server operation catalog", () => {
+  it("authors the exact shared comparison accepted by the Server loader", () => {
+    const expected = parse(transforms["artifact-text-diff@1"]);
+    const start = structuredClone(expected);
+    start.spec.stages = {};
+    mount();
+    expect(screen.getByLabelText("Planner")).toBeVisible();
+    expect(screen.queryByText("Change operation")).toBeNull();
+    apply(stringify(start));
+    click("+ Server operation");
+    expect(screen.getByLabelText("Operation")).toHaveValue(
+      "artifact-text-diff@1",
+    );
+    click("Add operation");
+    expect(screen.queryByLabelText("Planner")).toBeNull();
+    fireEvent.blur(screen.getByLabelText("Objective"), {
+      target: { value: expected.spec.stages.transform.objective },
+    });
+    fireEvent.change(screen.getByLabelText("Bind workflow output"), {
+      target: { value: "patch" },
+    });
+    expect(parse(yaml())).toEqual(expected);
+    expect(validateDraft(readDraft(yaml()))).toEqual([]);
+  });
+  it("keeps the original merge and untouched YAML on cancel, then edits only the exact ref", async () => {
+    const { user } = mount();
+    const source = "# Keep this comment\n" + transforms["document-merge@1"];
+    const path = ["spec", "stages", "merge"];
+    const input = patchDraft(readDraft(source), [...path, "future"], {
+      key: "kept",
+    });
+    apply(input.source);
+    const node = Array.from(
+      document.querySelectorAll(".studio-node-select"),
+    ).find((n) => n.textContent?.includes("document-merge@1"))!;
+    fireEvent.click(node);
+    click("Change operation");
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByLabelText("Operation")).toHaveValue("document-merge@1");
+    await user.type(dialog.getByLabelText("Find an operation"), "merge@2");
+    await user.keyboard("{Escape}");
+    expect(yaml()).toBe(input.source);
+    click("Change operation");
+    fireEvent.change(screen.getByLabelText("Operation"), {
+      target: { value: "document-apply@1" },
+    });
+    click("Use operation");
+    expect(screen.getByText(/Check incoming file/)).toBeVisible();
+    expect(yaml()).toContain("# Keep this comment");
+    expect(parse(yaml())).toEqual(
+      patchDraft(input, [...path, "operation", "ref"], "document-apply@1")
+        .value,
+    );
+  });
+  it("shows a map preview, adds optional results and keeps the preview on cancellation", () => {
+    mount();
+    apply(join);
+    const node = Array.from(
+      document.querySelectorAll(".studio-node-select"),
+    ).find((n) => n.textContent?.includes("sitemap-openapi-join@1"))!;
+    fireEvent.click(node);
+    expect(screen.getByText(/live map stays unchanged/)).toBeVisible();
+    click("Change operation");
+    fireEvent.change(screen.getByLabelText("Operation"), {
+      target: { value: "sitemap-apply-openapi@1" },
+    });
+    expect(screen.getByText(/Updates the Project map/)).toBeVisible();
+    click("Cancel");
+    expect(yaml()).toBe(join);
+    click("Add result report");
+    const stage = parse(yaml()).spec.stages["join-api"];
+    expect(stage.operation.ref).toBe("sitemap-openapi-join@1");
+    expect(stage.result.artifacts.report.from).toEqual({
+      namespace: "join-api",
+      name: "report",
+    });
+    expect(operationIssues(stage)).toEqual([]);
+  });
+  it("distinguishes preview and writes and preserves gates and arguments", () => {
+    let draft = readDraft(join);
+    const p = ["spec", "stages", "join-api"];
+    draft = patchDraft(draft, [...p, "resultGate"], { future: true });
+    const changed = patchDraft(
+      draft,
+      [...p, "operation", "ref"],
+      "artifact-copy@1",
+    );
+    const stage = record(at(changed.value, p));
+    expect(stage.resultGate).toEqual({ future: true });
+    expect(record(stage.operation).arguments).toEqual(
+      at(draft.value, [...p, "operation", "arguments"]),
+    );
+    expect(operationIssues(stage).join(" ")).toMatch(/argument names/);
+    expect(operationFor("sitemap-openapi-join@1")!.write).toBe("");
+    expect(
+      operations
+        .filter((o) => o.write)
+        .map((o) => o.ref)
+        .sort(),
+    ).toEqual([
+      "document-apply@1",
+      "publish-findings@1",
+      "sitemap-apply-openapi@1",
+    ]);
+  });
+  it("offers every exact selector, preserves both merges and separates comparison and research choices", async () => {
+    const user = userEvent.setup(),
+      choose = vi.fn();
+    render(<OperationPicker choose={choose} />);
+    click("+ Server operation");
+    expect(screen.getAllByRole("option")).toHaveLength(operations.length);
+    for (const op of operations)
+      expect(
+        conformsTo("ServerOperationConfig", { ref: op.ref, arguments: {} }),
+      ).toBe(true);
+    const refs = operations.map((op) => op.ref);
+    expect(refs.indexOf("document-merge@2")).toBeLessThan(
+      refs.indexOf("document-merge@1"),
+    );
+    expect(
+      operations.filter((op) => op.group === "Compare").map((op) => op.title),
+    ).toEqual(["Text", "Source", "OpenAPI", "Audit report"]);
+    expect(
+      new Set(
+        operations
+          .filter((op) => op.ref.startsWith("research-"))
+          .map((op) => op.group),
+      ).size,
+    ).toBe(4);
+    await user.type(
+      screen.getByLabelText("Find an operation"),
+      "publish-findings",
+    );
+    expect(screen.getByText(/already committed/)).toBeVisible();
+    await user.selectOptions(screen.getByLabelText("Input group"), "1");
+    click("Add operation");
+    expect(choose).toHaveBeenCalledWith(operationFor("publish-findings@1"), 1);
+  });
+  it("round-trips both publication alternatives and zero-output map stages", () => {
+    const source = starter("Workflow");
+    for (const [ref, index] of [
+      ["publish-findings@1", 0],
+      ["publish-findings@1", 1],
+      ["sitemap-openapi-join@1", 0],
+      ["sitemap-apply-openapi@1", 0],
+    ] as const) {
+      const next = addOperation(source, operationFor(ref)!, index);
+      const stage = record(at(next.draft.value, next.path));
+      expect(stage.result).toEqual({ artifacts: {} });
+      expect(operationIssues(stage)).toEqual([]);
+      if (ref === "publish-findings@1")
+        expect(Object.keys(record(record(stage.context).artifacts))).toEqual(
+          index === 0 ? ["candidates", "evidence"] : ["materials"],
+        );
+    }
+  });
+  it("keeps optional baselines restricted to text and OpenAPI and rejects mismatched results", () => {
+    for (const op of operations.filter((op) => op.group === "Compare")) {
+      const added = addOperation(starter("Workflow"), op, 0);
+      const stage = record(at(added.draft.value, added.path));
+      expect(
+        Object.hasOwn(record(record(stage.context).artifacts), "before"),
+      ).toBe(["source-diff@1", "audit-report-diff@1"].includes(op.ref));
+      const invalid = patchDraft(
+        added.draft,
+        [
+          ...added.path,
+          "result",
+          "artifacts",
+          op.outputs[0]!.name,
+          "mediaTypes",
+        ],
+        ["image/png"],
+      );
+      expect(
+        operationIssues(record(at(invalid.value, added.path))).join(" "),
+      ).toContain("media types");
+    }
+  });
+});

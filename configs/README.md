@@ -899,6 +899,31 @@ native human score and does not establish universal superiority. Keep the
 configured model and local Qwen admission at 1; use the existing bounded budget
 context and pre-save validation. Other profile families are not changed.
 
+## Choose a Server operation in Node Studio
+
+Open **Blocks → + Server operation** in a Workflow. Search by group, name or
+purpose. The picker works offline and shows the exact reference, required
+bindings and effects before adding a Stage. A direct Project write is
+independent of ordinary Workflow output publication. For example, previewing
+map changes leaves the live map alone. Applying them updates it even when
+you request no result files.
+
+To compare two texts, declare `before` and `after` text inputs and a
+`patch` output of type `text/x-diff`. Choose **Compare → Text**. Check
+the two incoming names, bind the Workflow output to `patch` and connect
+the Stage or make it the entry. Remove an unused starter Stage. Validate
+the draft on Server. For a comparison without a baseline, omit `before`
+only for Text or OpenAPI.
+
+**Change operation** keeps the existing wires and transitions. Review
+incompatible fields and conditional arguments in the inspector or block
+YAML. Cancelling leaves the draft unchanged. Existing merge versions remain
+pinned. For a new merge, the first choice includes a review report.
+
+The [operation contracts](../docs/spec/execution/server-operations.md) own
+the detailed rules. After changing authoring metadata or registered shapes,
+run `make operation-catalog` followed by `make generate-public-client ui-generate`.
+
 ## Compare and package exact documents
 
 The following Workflows run on Server without a Runtime or model. Document rebase and apply require a Project.
