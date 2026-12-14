@@ -22,7 +22,6 @@ import {
   DetailPane,
   EmptyState,
   Facts,
-  Field,
   IdChip,
   Kbd,
   ListPane,
@@ -151,6 +150,27 @@ export function EvalListRoute() {
         ) : null}
       </>
     ) : undefined;
+  const workspacePicker = (
+    <label className="eh-select">
+      <Icon name="projects" size={15} />
+      <select
+        aria-label="Evaluation workspace"
+        value={projectId ?? ""}
+        onChange={(e) => filter("projectId", e.target.value)}
+      >
+        <option value="">All workspaces</option>
+        {projectId &&
+          !projects.data?.some((p) => p.projectId === projectId) && (
+            <option value={projectId}>{projectId}</option>
+          )}
+        {projects.data?.map((p) => (
+          <option key={p.projectId} value={p.projectId}>
+            {p.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
   if (!selectedId)
     return (
       <EvalHub>
@@ -179,21 +199,7 @@ export function EvalListRoute() {
               />
             </label>
             <div className="eh-tools">
-              <label className="eh-select">
-                <Icon name="projects" size={15} />
-                <select
-                  aria-label="Evaluation workspace"
-                  value={projectId ?? ""}
-                  onChange={(e) => filter("projectId", e.target.value)}
-                >
-                  <option value="">All workspaces</option>
-                  {projects.data?.map((p) => (
-                    <option key={p.projectId} value={p.projectId}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              {workspacePicker}
               <OutcomePicker
                 value={outcome}
                 pick={(v) => filter("outcome", v)}
@@ -243,57 +249,35 @@ export function EvalListRoute() {
     );
   const listPane = (
     <ListPane
-      header={
-        <header className="ui-list-pane-header eval-list-header">
-          <div className="eval-list-title-row">
-            <h1 className="ui-list-pane-title">Experiments</h1>
-            <ButtonLink variant="primary" size="sm" to="/evals/new">
-              New experiment
-            </ButtonLink>
-          </div>
-          <p className="ui-list-pane-subtitle">
-            Compare execution quality, cost and coverage across two variants.
-          </p>
-        </header>
+      title="Experiments"
+      actions={
+        <ButtonLink
+          className="eval-create"
+          variant="primary"
+          size="sm"
+          to="/evals/new"
+        >
+          <Icon name="plus" size={14} />
+          New experiment
+        </ButtonLink>
       }
-      toolbar={
-        <div className="ui-stack eval-list-toolbar" data-gap="2">
-          <nav className="eval-collections" aria-label="Evaluation collections">
-            <Link to={selection(undefined)}>All experiments</Link>
-            <Link
-              to={
-                "/evals/leaderboard?experiment=" +
-                encodeURIComponent(selectedId ?? "")
-              }
-            >
-              Leaderboard
-            </Link>
-          </nav>
-          <details className="eval-filters" open={filtered}>
-            <summary>
-              <span>Filter experiments{filtered ? " · active" : ""}</span>
-            </summary>
-            <div className="eval-filter-fields">
-              <Field label="Evaluation workspace">
-                {(control) => (
-                  <select
-                    {...control}
-                    value={projectId ?? ""}
-                    onChange={(e) => filter("projectId", e.target.value)}
-                  >
-                    <option value="">All workspaces</option>
-                    {projects.data?.map((p) => (
-                      <option key={p.projectId} value={p.projectId}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </Field>
-            </div>
-          </details>
-        </div>
+      navigation={
+        <nav className="ui-pane-views" aria-label="Evaluation collections">
+          <Link to={selection(undefined)} aria-current="location">
+            <Icon name="evals" size={15} />
+            All experiments
+          </Link>
+          <Link
+            to={
+              "/evals/leaderboard?experiment=" + encodeURIComponent(selectedId)
+            }
+          >
+            <Icon name="trophy" size={15} />
+            Leaderboard
+          </Link>
+        </nav>
       }
+      toolbar={workspacePicker}
       footer={footer}
     >
       <EvalError

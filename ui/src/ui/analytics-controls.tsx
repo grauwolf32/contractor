@@ -1,5 +1,7 @@
 import { Icon } from "../app/icon";
 import type { Spend } from "../api/run-spend";
+import { Button } from "./button";
+
 export function AnalyticsControls({
   scope,
   projectId,
@@ -71,8 +73,9 @@ export function RunScopePicker({
           ["eval", "Evals"],
         ] as const
       ).map(([id, label]) => (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="xs"
           key={id}
           aria-pressed={scope === id}
           onClick={() => {
@@ -80,7 +83,7 @@ export function RunScopePicker({
           }}
         >
           {label}
-        </button>
+        </Button>
       ))}
     </div>
   );

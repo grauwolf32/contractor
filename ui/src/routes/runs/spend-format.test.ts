@@ -1,13 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  average,
-  comparable,
-  dateLabel,
-  delta,
-  money,
-  pct,
-  units,
-} from "./spend-format";
+import { average, comparable, delta, money, pct, units } from "./spend-format";
 
 describe("Run spend", () => {
   it("excludes missing and partial prices from Run averages but attributes all priced calls", () => {
@@ -47,8 +39,5 @@ describe("Run spend", () => {
     expect(comparable({ current: full, previous: full })).toBe(true);
     expect(comparable({ current: partial, previous: full })).toBe(false);
     expect(comparable({ current: full, previous: partial })).toBe(false);
-  });
-  it("compares whole UTC dates across the year boundary", () => {
-    expect(dateLabel("2027-01-03", -7)).toBe("27 Dec");
   });
 });

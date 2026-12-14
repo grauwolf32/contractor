@@ -876,7 +876,11 @@ func TestRunFailuresCursorAndScope(t *testing.T) {
 }
 
 func TestRunSpendScopeAndKeyset(t *testing.T) {
-	fixture := newHandlerFixture(t)
+	now := time.Date(2026, 12, 14, 7, 21, 33, 123456789, time.UTC)
+	cutoff := now.Truncate(time.Microsecond)
+	fixture := newHandlerFixtureWithAuth(t, "../../config/testdata/valid", newTestAuthentication(t), mustTestOrigins(t), false, nil, func(s *testServices) {
+		s.Now = func() time.Time { return now }
+	})
 	const path = "/v1/run-spend?"
 	var reads []runstore.SpendQuery
 	fixture.runs.spendRead = func(q runstore.SpendQuery) (runstore.SpendOverview, error) {
@@ -891,6 +895,7 @@ func TestRunSpendScopeAndKeyset(t *testing.T) {
 	const filters = "limit=1&days=30&scope=eval&projectId=shop&group=run&order=latest&facet=model&value=model:abc"
 	first := serveQuery(t, fixture.handler, path+filters)
 	var page struct {
+		AsOf  time.Time           `json:"asOf"`
 		Items []runstore.SpendRow `json:"items"`
 		Page  pageInfoResponse    `json:"page"`
 	}
@@ -899,9 +904,10 @@ func TestRunSpendScopeAndKeyset(t *testing.T) {
 		t.Fatalf("first: %d %+v", first.Code, page)
 	}
 	q := reads[0]
-	if q.OwnerID != "user-1" || q.Scope != "eval" || q.Days != 30 || q.End.Hour() != 0 || q.ProjectID != "shop" || q.Value != "model:abc" || q.Limit != 2 {
+	if q.OwnerID != "user-1" || q.Scope != "eval" || q.Days != 30 || !q.End.Equal(cutoff) || !page.AsOf.Equal(cutoff) || q.ProjectID != "shop" || q.Value != "model:abc" || q.Limit != 2 {
 		t.Fatalf("scope: %+v", q)
 	}
+	now = now.Add(24 * time.Hour)
 	cursor := "&cursor=" + url.QueryEscape(*page.Page.NextCursor)
 	if r := serveQuery(t, fixture.handler, path+strings.Replace(filters, "scope=eval", "scope=all", 1)+cursor); r.Code != 400 {
 		t.Fatal("evaluation cursor accepted for all Runs")
@@ -915,10 +921,28 @@ func TestRunSpendScopeAndKeyset(t *testing.T) {
 		t.Fatalf("second: %d %+v", r.Code, reads)
 	}
 	unknown := path + strings.Replace(filters, "model:abc", "unattributed", 1)
-	if r := serveQuery(t, fixture.handler, unknown); r.Code != 200 || reads[len(reads)-1].Value != "unattributed" {
+	if r := serveQuery(t, fixture.handler, unknown); r.Code != 200 || reads[len(reads)-1].Value != "unattributed" || !reads[len(reads)-1].End.Equal(cutoff.AddDate(0, 0, 1)) {
 		t.Fatalf("unattributed tokens: %d %+v", r.Code, reads)
 	}
 	if r := serveQuery(t, fixture.handler, unknown+cursor); r.Code != 400 {
 		t.Fatal("cursor for named model reused for unattributed usage")
+	}
+}
+
+func TestRunPerformanceCutoff(t *testing.T) {
+	fixture := newHandlerFixture(t)
+	response := serveQuery(t, fixture.handler, "/v1/run-performance?days=7")
+	var page struct {
+		runstore.PerformanceOverview
+		AsOf time.Time `json:"asOf"`
+	}
+	decodeQueryResponse(t, response, &page)
+	if response.Code != http.StatusOK || !page.AsOf.Equal(time.Date(2026, 8, 29, 12, 0, 0, 0, time.UTC)) || len(page.Daily) != 7 || page.Daily[0].Day != "2026-08-23" || page.Daily[6].Day != "2026-08-29" {
+		t.Fatalf("performance: %d %+v", response.Code, page)
+	}
+	// Date-only cursors used the following midnight as an exclusive bound.
+	legacy, err := parseRunAnalyticsCutoff("2026-08-29")
+	if err != nil || !legacy.Add(time.Microsecond).Equal(page.AsOf.Truncate(24*time.Hour)) {
+		t.Fatalf("legacy cutoff: %v %v", legacy, err)
 	}
 }

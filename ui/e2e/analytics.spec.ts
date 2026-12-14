@@ -1,3 +1,4 @@
+import { expectRunScope } from "./support/run-scope";
 import { expect, test } from "@playwright/test";
 import { installEvalFixture } from "./support/evals";
 import {
@@ -63,6 +64,7 @@ for (const width of [390, 1440]) {
           moreProjects: false,
           driver,
           selected: 3,
+          asOf: "2026-12-12T11:21:34Z",
           daily: Array.from({ length: days }, (_, i) => ({
             day: new Date(Date.UTC(2026, 11, 13 - days + i))
               .toISOString()
@@ -87,11 +89,14 @@ for (const width of [390, 1440]) {
       });
       await page.goto("/runs?view=performance");
       const panel = page.getByRole("region", { name: "Performance analytics" });
+      await expect(panel).toContainText("6 Dec – 12 Dec · 11:21:34 UTC");
       await expect(panel.getByText("Largest slowdown")).toBeVisible();
+      await expectRunScope(panel, "Projects");
       await panel
         .getByRole("group", { name: "Run scope" })
         .getByRole("button", { name: "All", exact: true })
         .click();
+      await expectRunScope(panel, "All");
       await expect(
         panel.getByRole("region", { name: "By scope" }),
       ).toContainText("1 run · P90");

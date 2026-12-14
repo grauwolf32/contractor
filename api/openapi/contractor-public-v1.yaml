@@ -5471,8 +5471,9 @@ paths:
       operationId: getCheckEfficiency
       summary: Compare Check spend and current outcomes by original attribution
       description: >
-        Active owner Projects only, excluding evaluations. The window ends at
-        midnight UTC today. Signed continuations pin the time and filters.
+        Active owner Projects only, excluding evaluations. Include 7 or 30 UTC
+        dates through asOf by finish time. Shift both inclusive bounds back by
+        that many days for comparison. Signed continuations pin the time and filters.
         Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
       parameters:
         - $ref: '#/components/parameters/Limit'
@@ -5511,9 +5512,11 @@ paths:
   /v1/run-performance:
     get:
       operationId: getRunPerformance
-      summary: Compare Run timings over equal full UTC windows by finish time
+      summary: Compare Run timings over equal elapsed UTC windows by finish time
       description: >
-        Owner and scope apply to both periods. Missing or inconsistent starts are
+        Include 7 or 30 UTC dates through asOf and shift both inclusive bounds
+        back by that many days for comparison. Owner and scope apply to both
+        periods. Missing or inconsistent starts are
         excluded from averages and nearest-rank P90. Timing filters are missing
         and p90 (current P90 and above). Cursors bind filters, owner and window.
       parameters:
@@ -5559,7 +5562,8 @@ paths:
       operationId: getRunSpend
       summary: Compare known LLM spend for retained finished Runs
       description: >
-        Two adjacent windows of 7 or 30 full UTC days before today, by finish time.
+        Include 7 or 30 UTC dates through asOf by finish time. Compare with
+        both inclusive bounds shifted back by that many days.
         Project and discovery scope apply to both. Group, ordering and optional Run
         selection affect the breakdown only. Model and price-source selections
         attribute only matching charges, even in a Run with several models.
@@ -18433,6 +18437,10 @@ components:
       additionalProperties: false
       required: [current, previous, selected, daily, projects, moreProjects, items, page]
       properties:
+        asOf:
+          type: string
+          format: date-time
+          description: Inclusive finish cutoff pinned across continuation pages.
         byScope:
           type: object
           description: Current window by source when scope is all. Missing sources have no Runs.
@@ -18519,6 +18527,10 @@ components:
       additionalProperties: false
       required: [current, previous, failed, selection, reported, estimated, daily, projects, moreProjects, items, page]
       properties:
+        asOf:
+          type: string
+          format: date-time
+          description: Inclusive finish cutoff pinned across continuation pages.
         byScope:
           type: object
           description: Current window by source when scope is all. Missing sources have no Runs.

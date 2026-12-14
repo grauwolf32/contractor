@@ -1,3 +1,4 @@
+import { expectRunScope } from "./support/run-scope";
 import { ARTIFACT_STORAGE_TIMESTAMPS, project } from "../src/test/builders";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -414,6 +415,7 @@ test("Failures keeps the period totals and source page when drilling into a caus
     .getByRole("link", { name: "Failures" })
     .click();
   const panel = page.getByRole("region", { name: "Failure analytics" });
+  await expectRunScope(panel, "Projects");
   await expect(panel.getByText("20.0%", { exact: true })).toBeVisible();
   await expect(panel.getByText("+10.0 pp vs prior 7 days")).toBeVisible();
   await expect(panel.getByText("1 partial · 1 unpriced")).toBeVisible();
@@ -457,6 +459,9 @@ test("Failures keeps the period totals and source page when drilling into a caus
     .getByRole("button", { name: "Evals" })
     .click();
   await expect(panel.getByText("No failed runs in this period.")).toBeVisible();
+  await expectRunScope(panel, "Evals");
+  await page.setViewportSize({ width: 320, height: 740 });
+  await expectRunScope(panel, "Evals");
   expect(reads.at(-1)?.searchParams.has("projectId")).toBe(false);
   expect(reads.at(-1)?.searchParams.has("cause")).toBe(false);
 });
@@ -617,6 +622,11 @@ test("Completed keeps a usable page with unavailable project names and missing t
 test("Spend reconciles the chart and follows model charges into the original Run list", async ({
   page,
 }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("contractor.theme", "dark"),
+  );
+  await page.clock.install();
+  let asOf = "2026-12-13T23:59:50Z";
   const reads: URL[] = [];
   await mockAPI(page, async (route, _request, url) => {
     if (url.pathname === "/v1/queue/control")
@@ -711,17 +721,22 @@ test("Spend reconciles the chart and follows model charges into the original Run
       reported: empty ? null : current.amount,
       estimated: null,
       ...(empty ? {} : { driver }),
-      daily: Array.from({ length: days }, (_, i) => ({
-        day: new Date(Date.UTC(2026, 11, 13 - days + i))
-          .toISOString()
-          .slice(0, 10),
-        count: i === days - 1 ? current.count : 0,
-        amount: i === days - 1 ? current.amount : "0",
-        previous: i === days - 1 ? "2" : "0",
-        succeeded: i === days - 1 ? current.amount : "0",
-        failed: "0",
-        cancelled: "0",
-      })),
+      asOf,
+      daily: Array.from({ length: days }, (_, i) => {
+        const date = new Date(asOf);
+        date.setUTCDate(date.getUTCDate() + 1 - days + i);
+        const day = date.toISOString().slice(0, 10);
+        const charged = day === "2026-12-12";
+        return {
+          day,
+          count: charged ? current.count : 0,
+          amount: charged ? current.amount : "0",
+          previous: charged ? "2" : "0",
+          succeeded: charged ? current.amount : "0",
+          failed: "0",
+          cancelled: "0",
+        };
+      }),
       projects: empty ? [] : [{ projectId: "project-a", name: "Checkout" }],
       moreProjects: false,
       items: empty ? [] : [row],
@@ -734,6 +749,18 @@ test("Spend reconciles the chart and follows model charges into the original Run
     .getByRole("link", { name: "Spend" })
     .click();
   const panel = page.getByRole("region", { name: "Spend analytics" });
+  await expect(panel).toContainText("7 Dec – 13 Dec · 23:59:50 UTC");
+  asOf = "2026-12-14T00:00:10Z";
+  await page.clock.fastForward(20_001);
+  await expect(panel).toContainText("8 Dec – 14 Dec · 00:00:10 UTC");
+  await panel.locator(".coverage").click();
+  await expect(panel).toContainText("1 Dec – 7 Dec · 00:00:10 UTC");
+  await panel.locator(".coverage").click();
+  await page.screenshot({
+    path: test.info().outputPath("spend-today.png"),
+    animations: "disabled",
+  });
+  await expectRunScope(panel, "Projects");
   await expect(
     panel.getByRole("button", { name: /Total spend/ }),
   ).toContainText("$3.00");
@@ -800,5 +827,8 @@ test("Spend reconciles the chart and follows model charges into the original Run
   await expect(
     panel.getByText("No finished runs", { exact: true }),
   ).toBeVisible();
+  await expectRunScope(panel, "Evals");
+  await page.setViewportSize({ width: 320, height: 740 });
+  await expectRunScope(panel, "Evals");
   expect(reads.at(-1)?.searchParams.has("projectId")).toBe(false);
 });

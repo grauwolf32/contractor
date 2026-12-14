@@ -177,6 +177,20 @@
   outline-offset: -2px;
   border-radius: 6px;
 }
+/* The same scope control appears in the analytics and failure toolbars. */
+.runs-scope-picker {
+  display: inline-flex;
+  flex: none;
+  grid-column: 1 / -1;
+  gap: var(--space-1);
+  padding: 3px;
+  border-radius: var(--radius-lg);
+  background: var(--chrome);
+}
+.runs-scope-picker .ui-btn {
+  flex: 1 0 auto;
+  font-weight: 600;
+}
 #analytics .picker {
   position: relative;
   min-width: 0;
@@ -897,19 +911,8 @@
 }
 @container (max-width:640px) {
   #analytics .controls {
-    grid-template-columns: 1fr 1.5fr;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 7px;
-  }
-  #analytics .controls .picker:first-child {
-    grid-row: 1;
-    grid-column: 1;
-  }
-  #analytics .controls .picker:last-child {
-    grid-row: 1;
-    grid-column: 2;
-  }
-  #analytics .controls .picker:nth-child(2) {
-    grid-column: 1/-1;
   }
   #analytics .data-row {
     position: relative;

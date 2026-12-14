@@ -13,6 +13,16 @@ import (
 	"github.com/grauwolf32/contractor/internal/runstore"
 )
 
+// A signed date-only continuation from a previous release used an exclusive
+// midnight. Its last included PostgreSQL timestamp preserves that snapshot.
+func parseRunAnalyticsCutoff(value string) (time.Time, error) {
+	if len(value) == len(time.DateOnly) {
+		end, err := time.Parse(time.DateOnly, value)
+		return end.Add(-time.Microsecond), err
+	}
+	return time.Parse(time.RFC3339Nano, value)
+}
+
 func validSpendFacet(facet, value string) bool {
 	switch facet {
 	case "project":
@@ -45,7 +55,7 @@ func (h *runHandlers) runSpend(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	p := runstore.SpendQuery{OwnerID: principalUserID(r.Context()), Scope: scope, Days: 7, End: h.Now().UTC().Truncate(24 * time.Hour),
+	p := runstore.SpendQuery{OwnerID: principalUserID(r.Context()), Scope: scope, Days: 7, End: h.Now().UTC().Truncate(time.Microsecond),
 		ProjectID: q.Get("projectId"), Group: q.Get("group"), Order: q.Get("order"), Facet: q.Get("facet"), Value: q.Get("value"), Limit: pagelimit.FetchRows(limit)}
 	if q.Get("days") == "30" {
 		p.Days = 30
@@ -79,7 +89,7 @@ func (h *runHandlers) runSpend(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	if len(cursor) > 0 {
-		p.End, err = time.Parse(time.DateOnly, cursor[0])
+		p.End, err = parseRunAnalyticsCutoff(cursor[0])
 		if err != nil {
 			return errInvalidRequest
 		}
@@ -90,7 +100,7 @@ func (h *runHandlers) runSpend(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	items, page, err := paginate(h.cursors, value.Items, limit, kind, func(last runstore.SpendRow) []string {
-		return []string{p.End.Format(time.DateOnly), last.Score, last.Tie}
+		return []string{p.End.Format(time.RFC3339Nano), last.Score, last.Tie}
 	})
 	if err != nil {
 		return err
@@ -98,7 +108,8 @@ func (h *runHandlers) runSpend(w http.ResponseWriter, r *http.Request) error {
 	value.Items = items
 	writeJSON(w, http.StatusOK, struct {
 		runstore.SpendOverview
+		AsOf time.Time        `json:"asOf"`
 		Page pageInfoResponse `json:"page"`
-	}{value, page})
+	}{value, p.End, page})
 	return nil
 }

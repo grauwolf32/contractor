@@ -8,6 +8,9 @@ const analyticsBaseSQL = `
 WITH bounds AS (
  SELECT $3::timestamptz AS at, date_trunc('day',$3::timestamptz,'UTC') AS stop,
         $4::int * interval '24 hours' AS span
+), periods AS (
+ SELECT n,stop+interval '24 hours'-(n+1)*span AS lower_at,at-n*span AS upper_at
+ FROM bounds CROSS JOIN generate_series(0,1) n
 ), visible AS (
  SELECT project_id,name FROM projects
  WHERE owner_id=$1 AND kind='project' AND lifecycle_state='active'
@@ -18,11 +21,11 @@ WITH bounds AS (
 ), finished AS (
  SELECT a.audit_id,a.project_id,p.name AS project_name,a.profile_name,
         a.state,a.finished_at,a.llm_cost AS cost,a.outstanding_run_count,
-        a.finished_at >= b.stop-b.span AS current_period
- FROM audits a JOIN visible p USING(project_id) CROSS JOIN bounds b
+        b.n=0 AS current_period
+ FROM audits a JOIN visible p USING(project_id)
+ JOIN periods b ON a.finished_at BETWEEN b.lower_at AND b.upper_at
  WHERE a.owner_id=$1 AND ($2='' OR a.project_id=$2)
  AND a.state IN ('completed','cancelled','failed')
- AND a.finished_at>=b.stop-2*b.span AND a.finished_at<b.stop
  AND NOT contractor_eval_labels(coalesce(a.baseline_snapshot->'labels',a.input_selection->'labels'))
 ), canonical AS (
  SELECT f.project_id,p.name AS project_name,f.finding_id,f.title,f.created_at,

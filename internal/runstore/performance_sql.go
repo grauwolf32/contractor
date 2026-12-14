@@ -7,28 +7,23 @@ const timingTotalsSQL = `jsonb_build_object(
  'beforeMs',avg(pre),'afterMs',avg(post),'elapsedMs',avg(elapsed),
  'p90Ms',percentile_disc(0.9) WITHIN GROUP (ORDER BY elapsed))`
 
-// Two complete UTC windows. The page key is independent of the grouping
+// Two equal elapsed UTC windows. The page key is independent of the grouping
 // order, including for ties, missing measurements and negative changes.
 // The overview, slowdown and day series never depend on the drill-down.
-const performanceSQL = `
-WITH bounds AS (
- SELECT ($3::timestamptz AT TIME ZONE 'UTC')::date AS hi
-), by_source AS (
+const performanceSQL = runAnalyticsPeriodsSQL + `, by_source AS (
  SELECT CASE WHEN ` + evalRunPredicate + ` THEN 'eval' ELSE 'project' END AS run_scope,
  run_id,project_id,state,created_at,started_at,finished_at,workflow_name,workflow_version,
- (finished_at AT TIME ZONE 'UTC')::date AS day,hi
- FROM workflow_runs CROSS JOIN bounds
+ (finished_at AT TIME ZONE 'UTC')::date AS day,cur
+ FROM workflow_runs JOIN periods ON finished_at BETWEEN lower_at AND upper_at
  WHERE owner_id=$1 AND state IN ('failed','cancelled','succeeded')
-   AND finished_at>=((hi-2*$4::int)::timestamp AT TIME ZONE 'UTC')
-   AND finished_at<(hi::timestamp AT TIME ZONE 'UTC')
 ), visible AS MATERIALIZED (
  SELECT * FROM by_source WHERE $2::text='all' OR run_scope=coalesce(nullif($2,''),'project')
 ), available_projects AS (
  SELECT p.project_id,p.name FROM projects p
- JOIN (SELECT DISTINCT project_id FROM visible WHERE day>=hi-$4) v USING(project_id)
+ JOIN (SELECT DISTINCT project_id FROM visible WHERE cur) v USING(project_id)
  WHERE p.owner_id=$1 ORDER BY (p.project_id=$5) DESC,p.name,p.project_id LIMIT 201
 ), base AS MATERIALIZED (
- SELECT *,day>=hi-$4 AS cur,coalesce(project_id,'~standalone') AS project_key,
+ SELECT *,coalesce(project_id,'~standalone') AS project_key,
  CASE WHEN started_at BETWEEN created_at AND finished_at THEN extract(epoch FROM started_at-created_at)*1000 END pre,
  CASE WHEN started_at BETWEEN created_at AND finished_at THEN extract(epoch FROM finished_at-started_at)*1000 END post,
  CASE WHEN started_at BETWEEN created_at AND finished_at THEN extract(epoch FROM finished_at-created_at)*1000 END elapsed

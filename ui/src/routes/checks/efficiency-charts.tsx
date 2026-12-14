@@ -4,14 +4,10 @@ import type { Efficiency } from "../../api/review-analytics";
 import { formatNumber as nf, formatUSD, usdUnits } from "../../app/format";
 import { Icon } from "../../app/icon";
 import { auditPresetLabel } from "../../modules/checks/labels";
+import { period } from "../../ui/analytics-helpers";
 import { Coverage, Metric } from "../../ui/analytics";
 import { Ring, Delta, Tabs } from "../../widgets/analytics/dashboard";
-import {
-  percent,
-  period,
-  shares,
-  type Filters,
-} from "../../widgets/analytics/filters";
+import { percent, shares, type Filters } from "../../widgets/analytics/filters";
 import { average, complete, change, pending, type Drill } from "./efficiency";
 
 type Props = { data: Efficiency; drill: Drill; filters: Filters };
@@ -94,6 +90,7 @@ export function EfficiencySummary({ data: d, drill, filters: f }: Props) {
         extra={"USD · LLM only" + (a.estimated ? " · Includes estimates" : "")}
       >
         <b>What counts toward efficiency</b>
+        <p>Previous period · {period(d.asOf, f.days, true)}</p>
         <p>
           All checks that ended in the period contribute, including failed and
           cancelled checks. Each check includes its child runs once. {a.partial}{" "}

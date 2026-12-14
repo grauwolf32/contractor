@@ -93,3 +93,62 @@ for (const width of [390, 1280]) {
     await expect(page).toHaveURL(/experiment-1\/overview$/);
   });
 }
+
+test("Experiment preview keeps collection links and workspace in reach", async ({
+  page,
+}, info) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("contractor.theme", "dark"),
+  );
+  await installEvalFixture(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/evals?experiment=experiment-1");
+  const pane = page.getByRole("region", { name: "Experiments", exact: true });
+  const nav = pane.getByRole("navigation", { name: "Evaluation collections" });
+  const list = nav.getByRole("link", { name: "All experiments" });
+  const board = nav.getByRole("link", { name: "Leaderboard" });
+  const workspace = pane.getByRole("combobox", {
+    name: "Evaluation workspace",
+  });
+  await expect(board).toHaveAttribute(
+    "href",
+    "/evals/leaderboard?experiment=experiment-1",
+  );
+  await expect(list).toHaveAttribute("aria-current", "location");
+  await expect(workspace).toBeVisible();
+  await workspace.selectOption("evaluation-1");
+  await expect(list).toHaveAttribute("href", "/evals?projectId=evaluation-1");
+  await expect(
+    pane.getByRole("link", { name: "Trace instructions" }),
+  ).toBeVisible();
+  for (const width of [1440, 1024, 821]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(workspace).toBeVisible();
+    const [title, action, a, b, picker] = await Promise.all([
+      pane.getByRole("heading", { name: "Experiments" }).boundingBox(),
+      pane.getByRole("link", { name: "New experiment" }).boundingBox(),
+      list.boundingBox(),
+      board.boundingBox(),
+      workspace.boundingBox(),
+    ]);
+    expect(title!.y).toBeLessThan(action!.y + action!.height);
+    expect(action!.y).toBeLessThan(title!.y + title!.height);
+    expect(a!.y).toBe(b!.y);
+    expect(a!.x + a!.width).toBeLessThan(b!.x);
+    expect(b!.y + b!.height).toBeLessThanOrEqual(picker!.y);
+    expect(await pane.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+      true,
+    );
+    const box = (await pane.boundingBox())!;
+    await page.screenshot({
+      clip: { ...box, height: 300 },
+      path: info.outputPath(`experiments-${width}.png`),
+      animations: "disabled",
+    });
+  }
+  await list.click();
+  await expect(page).toHaveURL(/\/evals\?projectId=evaluation-1$/);
+  await expect(
+    page.getByLabel("Evaluation workspace", { exact: true }),
+  ).toHaveValue("evaluation-1");
+});

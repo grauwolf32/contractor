@@ -1,0 +1,61 @@
+schema_version: "1.0"
+id: V497-054
+title: Align experiment navigation and workspace selection in the Evals pane
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P2
+status: completed
+implementation_commit: 954cdb03247516f4d41cc6f6472188e1e9b2b978
+depends_on: [V497-049]
+languages: [typescript]
+goal: Readers can return to experiments, open their leaderboard and see the active workspace directly.
+demonstration: Select an experiment in a filtered collection, follow the comparison link and return to the same list.
+context:
+  authority: User screenshot of the selected experiment on 2026-12-14.
+  specification: docs/spec/ui/ui.md#UI-R48
+  decision: Share the existing pane navigation style and reuse the collection workspace filter.
+scope:
+  in: [Experiment list pane, shared pane navigation, workspace selector]
+  out: [Experiment execution, scoring, API changes]
+requirements:
+  - id: R1
+    text: Keep navigation separate from filtering and distinguish the current collection.
+  - id: R2
+    text: Keep the experiment in the Leaderboard URL and the collection parameters on return.
+failure_outcomes:
+  - operation: Select a workspace
+    permanent: Preserve the existing error notice for unavailable data.
+    retryable: Keep the list retry action.
+    cancelled: Abort stale list reads on navigation.
+    timeout: Preserve the public client timeout.
+    ambiguous: Read-only.
+cardinality:
+  - collection: Collection links
+    expected: Two
+    maximum: 2
+    bound: The experiment preview links to the list and the leaderboard.
+lifecycle:
+  - entity: Selection
+    delete: Remove the experiment parameter on return.
+    cascade: None
+    retention: The existing URL preserves the other list parameters.
+acceptance_criteria:
+  - id: A1
+    given: A selected experiment in the wide layout
+    when: Inspecting the list
+    then: Two keyboard-accessible links with icons fit above a visible workspace picker.
+  - id: A2
+    given: A selected experiment and a workspace
+    when: Following a link
+    then: The destination keeps the appropriate selection or filter.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2]
+  - command: corepack pnpm exec playwright test e2e/evals-design.spec.ts
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
+verification:
+  result: >-
+    Chromium verified aligned title actions, navigation, workspace filtering and retained selection at 821, 1024 and 1440 px, plus the 390 and 1280 px Evals layout tests. All 23 selected browser scenarios passed. make -j4 lint, make ui-gates and make ui-verify passed with 2782 Vitest passes, one expected failure and 17 server tests.

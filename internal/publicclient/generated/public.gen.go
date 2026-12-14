@@ -12264,6 +12264,9 @@ type RunPage struct {
 
 // RunPerformance defines model for RunPerformance.
 type RunPerformance struct {
+	// AsOf Inclusive finish cutoff pinned across continuation pages.
+	AsOf *time.Time `json:"asOf,omitempty"`
+
 	// ByScope Current window by source when scope is all. Missing sources have no Runs.
 	ByScope *struct {
 		Eval    *RunTimingTotals `json:"eval,omitempty"`
@@ -12388,6 +12391,9 @@ type RunRuntimeConfiguration struct {
 
 // RunSpend defines model for RunSpend.
 type RunSpend struct {
+	// AsOf Inclusive finish cutoff pinned across continuation pages.
+	AsOf *time.Time `json:"asOf,omitempty"`
+
 	// ByScope Current window by source when scope is all. Missing sources have no Runs.
 	ByScope *struct {
 		Eval    *RunSpendTotals `json:"eval,omitempty"`
@@ -20478,7 +20484,7 @@ type ClientInterface interface {
 
 	// GetCheckEfficiency Compare Check spend and current outcomes by original attribution
 	//
-	// Active owner Projects only, excluding evaluations. The window ends at midnight UTC today. Signed continuations pin the time and filters. Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
+	// Active owner Projects only, excluding evaluations. Include 7 or 30 UTC dates through asOf by finish time. Shift both inclusive bounds back by that many days for comparison. Signed continuations pin the time and filters. Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
 	//
 	// Corresponds with GET /v1/check-efficiency (the `GetCheckEfficiency` operationId).
 	GetCheckEfficiency(ctx context.Context, params *GetCheckEfficiencyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -21350,16 +21356,16 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/run-failures (the `GetRunFailures` operationId).
 	GetRunFailures(ctx context.Context, params *GetRunFailuresParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetRunPerformance Compare Run timings over equal full UTC windows by finish time
+	// GetRunPerformance Compare Run timings over equal elapsed UTC windows by finish time
 	//
-	// Owner and scope apply to both periods. Missing or inconsistent starts are excluded from averages and nearest-rank P90. Timing filters are missing and p90 (current P90 and above). Cursors bind filters, owner and window.
+	// Include 7 or 30 UTC dates through asOf and shift both inclusive bounds back by that many days for comparison. Owner and scope apply to both periods. Missing or inconsistent starts are excluded from averages and nearest-rank P90. Timing filters are missing and p90 (current P90 and above). Cursors bind filters, owner and window.
 	//
 	// Corresponds with GET /v1/run-performance (the `GetRunPerformance` operationId).
 	GetRunPerformance(ctx context.Context, params *GetRunPerformanceParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetRunSpend Compare known LLM spend for retained finished Runs
 	//
-	// Two adjacent windows of 7 or 30 full UTC days before today, by finish time. Project and discovery scope apply to both. Group, ordering and optional Run selection affect the breakdown only. Model and price-source selections attribute only matching charges, even in a Run with several models. Signed cursors bind the owner, windows, scope, grouping, filter and order.
+	// Include 7 or 30 UTC dates through asOf by finish time. Compare with both inclusive bounds shifted back by that many days. Project and discovery scope apply to both. Group, ordering and optional Run selection affect the breakdown only. Model and price-source selections attribute only matching charges, even in a Run with several models. Signed cursors bind the owner, windows, scope, grouping, filter and order.
 	//
 	// Corresponds with GET /v1/run-spend (the `GetRunSpend` operationId).
 	GetRunSpend(ctx context.Context, params *GetRunSpendParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -22546,7 +22552,7 @@ func (c *Client) GetSession(ctx context.Context, reqEditors ...RequestEditorFn) 
 
 // GetCheckEfficiency Compare Check spend and current outcomes by original attribution
 //
-// Active owner Projects only, excluding evaluations. The window ends at midnight UTC today. Signed continuations pin the time and filters. Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
+// Active owner Projects only, excluding evaluations. Include 7 or 30 UTC dates through asOf by finish time. Shift both inclusive bounds back by that many days for comparison. Signed continuations pin the time and filters. Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
 //
 // Corresponds with GET /v1/check-efficiency (the `GetCheckEfficiency` operationId).
 func (c *Client) GetCheckEfficiency(ctx context.Context, params *GetCheckEfficiencyParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -24688,9 +24694,9 @@ func (c *Client) GetRunFailures(ctx context.Context, params *GetRunFailuresParam
 	return c.Client.Do(req)
 }
 
-// GetRunPerformance Compare Run timings over equal full UTC windows by finish time
+// GetRunPerformance Compare Run timings over equal elapsed UTC windows by finish time
 //
-// Owner and scope apply to both periods. Missing or inconsistent starts are excluded from averages and nearest-rank P90. Timing filters are missing and p90 (current P90 and above). Cursors bind filters, owner and window.
+// Include 7 or 30 UTC dates through asOf and shift both inclusive bounds back by that many days for comparison. Owner and scope apply to both periods. Missing or inconsistent starts are excluded from averages and nearest-rank P90. Timing filters are missing and p90 (current P90 and above). Cursors bind filters, owner and window.
 //
 // Corresponds with GET /v1/run-performance (the `GetRunPerformance` operationId).
 func (c *Client) GetRunPerformance(ctx context.Context, params *GetRunPerformanceParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -24707,7 +24713,7 @@ func (c *Client) GetRunPerformance(ctx context.Context, params *GetRunPerformanc
 
 // GetRunSpend Compare known LLM spend for retained finished Runs
 //
-// Two adjacent windows of 7 or 30 full UTC days before today, by finish time. Project and discovery scope apply to both. Group, ordering and optional Run selection affect the breakdown only. Model and price-source selections attribute only matching charges, even in a Run with several models. Signed cursors bind the owner, windows, scope, grouping, filter and order.
+// Include 7 or 30 UTC dates through asOf by finish time. Compare with both inclusive bounds shifted back by that many days. Project and discovery scope apply to both. Group, ordering and optional Run selection affect the breakdown only. Model and price-source selections attribute only matching charges, even in a Run with several models. Signed cursors bind the owner, windows, scope, grouping, filter and order.
 //
 // Corresponds with GET /v1/run-spend (the `GetRunSpend` operationId).
 func (c *Client) GetRunSpend(ctx context.Context, params *GetRunSpendParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -38347,7 +38353,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetCheckEfficiencyWithResponse Compare Check spend and current outcomes by original attribution
 	//
-	// Active owner Projects only, excluding evaluations. The window ends at midnight UTC today. Signed continuations pin the time and filters. Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
+	// Active owner Projects only, excluding evaluations. Include 7 or 30 UTC dates through asOf by finish time. Shift both inclusive bounds back by that many days for comparison. Signed continuations pin the time and filters. Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -39355,9 +39361,9 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/run-failures (the `GetRunFailures` operationId).
 	GetRunFailuresWithResponse(ctx context.Context, params *GetRunFailuresParams, reqEditors ...RequestEditorFn) (*GetRunFailuresResponse, error)
 
-	// GetRunPerformanceWithResponse Compare Run timings over equal full UTC windows by finish time
+	// GetRunPerformanceWithResponse Compare Run timings over equal elapsed UTC windows by finish time
 	//
-	// Owner and scope apply to both periods. Missing or inconsistent starts are excluded from averages and nearest-rank P90. Timing filters are missing and p90 (current P90 and above). Cursors bind filters, owner and window.
+	// Include 7 or 30 UTC dates through asOf and shift both inclusive bounds back by that many days for comparison. Owner and scope apply to both periods. Missing or inconsistent starts are excluded from averages and nearest-rank P90. Timing filters are missing and p90 (current P90 and above). Cursors bind filters, owner and window.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -39366,7 +39372,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetRunSpendWithResponse Compare known LLM spend for retained finished Runs
 	//
-	// Two adjacent windows of 7 or 30 full UTC days before today, by finish time. Project and discovery scope apply to both. Group, ordering and optional Run selection affect the breakdown only. Model and price-source selections attribute only matching charges, even in a Run with several models. Signed cursors bind the owner, windows, scope, grouping, filter and order.
+	// Include 7 or 30 UTC dates through asOf by finish time. Compare with both inclusive bounds shifted back by that many days. Project and discovery scope apply to both. Group, ordering and optional Run selection affect the breakdown only. Model and price-source selections attribute only matching charges, even in a Run with several models. Signed cursors bind the owner, windows, scope, grouping, filter and order.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -65144,7 +65150,7 @@ func (c *ClientWithResponses) GetSessionWithResponse(ctx context.Context, reqEdi
 
 // GetCheckEfficiencyWithResponse Compare Check spend and current outcomes by original attribution
 //
-// Active owner Projects only, excluding evaluations. The window ends at midnight UTC today. Signed continuations pin the time and filters. Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
+// Active owner Projects only, excluding evaluations. Include 7 or 30 UTC dates through asOf by finish time. Shift both inclusive bounds back by that many days for comparison. Signed continuations pin the time and filters. Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -66914,9 +66920,9 @@ func (c *ClientWithResponses) GetRunFailuresWithResponse(ctx context.Context, pa
 	return ParseGetRunFailuresResponse(rsp)
 }
 
-// GetRunPerformanceWithResponse Compare Run timings over equal full UTC windows by finish time
+// GetRunPerformanceWithResponse Compare Run timings over equal elapsed UTC windows by finish time
 //
-// Owner and scope apply to both periods. Missing or inconsistent starts are excluded from averages and nearest-rank P90. Timing filters are missing and p90 (current P90 and above). Cursors bind filters, owner and window.
+// Include 7 or 30 UTC dates through asOf and shift both inclusive bounds back by that many days for comparison. Owner and scope apply to both periods. Missing or inconsistent starts are excluded from averages and nearest-rank P90. Timing filters are missing and p90 (current P90 and above). Cursors bind filters, owner and window.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -66931,7 +66937,7 @@ func (c *ClientWithResponses) GetRunPerformanceWithResponse(ctx context.Context,
 
 // GetRunSpendWithResponse Compare known LLM spend for retained finished Runs
 //
-// Two adjacent windows of 7 or 30 full UTC days before today, by finish time. Project and discovery scope apply to both. Group, ordering and optional Run selection affect the breakdown only. Model and price-source selections attribute only matching charges, even in a Run with several models. Signed cursors bind the owner, windows, scope, grouping, filter and order.
+// Include 7 or 30 UTC dates through asOf by finish time. Compare with both inclusive bounds shifted back by that many days. Project and discovery scope apply to both. Group, ordering and optional Run selection affect the breakdown only. Model and price-source selections attribute only matching charges, even in a Run with several models. Signed cursors bind the owner, windows, scope, grouping, filter and order.
 //
 // Returns a wrapper object for the known response body format(s).
 //

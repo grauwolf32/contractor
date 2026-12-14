@@ -11512,6 +11512,7 @@
         "page"
       ],
       "properties": {
+        "asOf": { "type": "string", "format": "date-time" },
         "byScope": {
           "type": "object",
           "additionalProperties": false,
@@ -11711,6 +11712,7 @@
         "page"
       ],
       "properties": {
+        "asOf": { "type": "string", "format": "date-time" },
         "byScope": {
           "type": "object",
           "additionalProperties": false,

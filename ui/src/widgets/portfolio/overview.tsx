@@ -25,9 +25,9 @@ export function QueueViews({
   });
   if (projectId) params.set("projectId", projectId);
   return (
-    <nav className="pf-views" aria-label={section + " views"}>
+    <nav className="ui-pane-views" aria-label={section + " views"}>
       <Link
-        className={selected ? undefined : "pf-present"}
+        aria-current={selected ? undefined : "page"}
         to={listUrl + (listUrl.includes("?") ? "&" : "?") + "summary=1"}
       >
         <Icon name="catalog" size={15} />

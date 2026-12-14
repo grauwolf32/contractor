@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { formatUSD as usd } from "../../app/format";
+import { period } from "../../ui/analytics-helpers";
 import { Icon } from "../../app/icon";
 import {
   type Analytics,
@@ -7,7 +8,6 @@ import {
   capital,
   comparable,
   complete,
-  dateLabel,
   full,
   money,
   nf,
@@ -50,8 +50,7 @@ export function SpendSummary({ data, drill }: Analytics) {
   const days = daily.length;
   const all = complete(t);
   const canCompare = comparable(data);
-  const from = daily[0]?.day;
-  const to = daily.at(-1)?.day;
+  const end = data.asOf ?? daily.at(-1)?.day;
   const card = (
     title: string,
     icon: "money" | "runs" | "avg" | "fail",
@@ -149,7 +148,9 @@ export function SpendSummary({ data, drill }: Analytics) {
           <Icon name={all ? "info" : "alert"} size={15} />
           <span>
             {all
-              ? "All " + nf(t.count) + " runs priced"
+              ? t.count === 1
+                ? "1 run priced"
+                : "All " + nf(t.count) + " runs priced"
               : nf(full(t)) +
                 " fully priced · " +
                 nf(t.partial) +
@@ -161,11 +162,7 @@ export function SpendSummary({ data, drill }: Analytics) {
           </span>
           <Icon name="chevron-down" size={14} />
         </button>
-        {from && to && (
-          <span>
-            {dateLabel(from)} – {dateLabel(to)} · UTC
-          </span>
-        )}
+        {end && <span>{period(end, days)}</span>}
       </div>
       {expanded && (
         <section className="explain">
@@ -178,12 +175,7 @@ export function SpendSummary({ data, drill }: Analytics) {
               comparisons require complete pricing in both periods.
             </p>
             <p>
-              {from && to && (
-                <>
-                  Previous period · {dateLabel(from, -days)} –{" "}
-                  {dateLabel(to, -days)} UTC.{" "}
-                </>
-              )}
+              {end && <>Previous period · {period(end, days, true)}. </>}
               Providers report charges and the gateway estimates costs using
               model rates.
             </p>

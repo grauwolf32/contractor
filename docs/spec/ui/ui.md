@@ -471,6 +471,9 @@ remain inspectable, with shared Project editing and confirmed deletion.
 Experiments, Leaderboard, Efficiency, Findings, Datasets and Workspaces
 share the Evals navigation. The experiment table, search and outcome
 counts describe the current page. Workspace selection filters on the server.
+The experiment preview keeps the workspace selector visible in its list
+pane. All experiments restores the filtered collection and Leaderboard
+carries the selected experiment.
 `/evals/leaderboard` uses snapshot-pinned efficiency totals for a selected
 finished experiment and up to seven potential peers among the latest 50.
 Only current resolved pairs with the same workspace, execution kind, mode,
@@ -925,7 +928,7 @@ backlog. Confirmation rate excludes duplicates. Review covers 7 or 30 UTC
 dates through the current time, with an equal elapsed prior period. Show the
 last update and refresh the visible first page every 20 seconds. Pause on
 signed continuation pages and offer a return to the latest first page with
-the same filters. Check efficiency keeps its complete UTC days and shows
+the same filters. Check efficiency uses the same windows by finish time and shows
 attributed confirmations and review coverage by type, Project or Check.
 Incomplete spend is a known subtotal only. Suppress incomplete cost ratios
 and comparisons, and distinguish missing prices from zero. The pending link
@@ -971,7 +974,10 @@ and distinguish partial or unavailable prices. A Run opens with its source
 page, including filters, and a return link.
 
 Spend at `/runs?view=spend` compares known LLM costs of retained finished
-Runs over 7 or 30 full UTC days, excluding today. It separates reported and
+Runs over 7 or 30 UTC dates including today through the server cutoff.
+Both bounds shift by 7 or 30 days for the prior period, ending at the same
+time of day. Show the UTC cutoff in Spend, Performance and Check efficiency.
+Keep it fixed for signed pages. Spend separates reported and
 estimated charges, shows pricing coverage and suppresses monetary changes for a total or group
 with incomplete pricing in either period. Selecting a day, state, coverage,
 source or group opens matching Runs without changing the overview. The same

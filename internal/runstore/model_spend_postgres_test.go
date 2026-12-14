@@ -35,7 +35,7 @@ func TestPostgresRunSpendPartialPhasesKeepMeasuredZero(t *testing.T) {
 		t.Fatal(err)
 	}
 	for group, key := range map[string]string{"run": "run-1", "model": "model:primary"} {
-		q := SpendQuery{OwnerID: "owner", End: at.Truncate(24 * time.Hour).Add(24 * time.Hour), Days: 7, Group: group, Order: "spend", Limit: 100}
+		q := SpendQuery{OwnerID: "owner", End: at.Add(time.Second), Days: 7, Group: group, Order: "spend", Limit: 100}
 		rows, err := store.RunSpend(ctx, q)
 		if err != nil {
 			t.Fatal(err)
@@ -57,7 +57,7 @@ func TestPostgresRunSpendModelTokens(t *testing.T) {
 	ctx := t.Context()
 	pool := isolatedRunStorePool(t, ctx)
 	store, at, _ := seedRunAnalytics(t, pool)
-	q := SpendQuery{OwnerID: "owner", End: at.Truncate(24 * time.Hour).Add(24 * time.Hour), Days: 7, Group: "model", Order: "spend", Limit: 100}
+	q := SpendQuery{OwnerID: "owner", End: at.Add(time.Second), Days: 7, Group: "model", Order: "spend", Limit: 100}
 	read := func() SpendOverview {
 		t.Helper()
 		v, err := store.RunSpend(ctx, q)

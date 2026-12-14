@@ -1633,7 +1633,7 @@ export interface paths {
         };
         /**
          * Compare Check spend and current outcomes by original attribution
-         * @description Active owner Projects only, excluding evaluations. The window ends at midnight UTC today. Signed continuations pin the time and filters. Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
+         * @description Active owner Projects only, excluding evaluations. Include 7 or 30 UTC dates through asOf by finish time. Shift both inclusive bounds back by that many days for comparison. Signed continuations pin the time and filters. Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
          */
         get: operations["getCheckEfficiency"];
         put?: never;
@@ -1652,8 +1652,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Compare Run timings over equal full UTC windows by finish time
-         * @description Owner and scope apply to both periods. Missing or inconsistent starts are excluded from averages and nearest-rank P90. Timing filters are missing and p90 (current P90 and above). Cursors bind filters, owner and window.
+         * Compare Run timings over equal elapsed UTC windows by finish time
+         * @description Include 7 or 30 UTC dates through asOf and shift both inclusive bounds back by that many days for comparison. Owner and scope apply to both periods. Missing or inconsistent starts are excluded from averages and nearest-rank P90. Timing filters are missing and p90 (current P90 and above). Cursors bind filters, owner and window.
          */
         get: operations["getRunPerformance"];
         put?: never;
@@ -1673,7 +1673,7 @@ export interface paths {
         };
         /**
          * Compare known LLM spend for retained finished Runs
-         * @description Two adjacent windows of 7 or 30 full UTC days before today, by finish time. Project and discovery scope apply to both. Group, ordering and optional Run selection affect the breakdown only. Model and price-source selections attribute only matching charges, even in a Run with several models. Signed cursors bind the owner, windows, scope, grouping, filter and order.
+         * @description Include 7 or 30 UTC dates through asOf by finish time. Compare with both inclusive bounds shifted back by that many days. Project and discovery scope apply to both. Group, ordering and optional Run selection affect the breakdown only. Model and price-source selections attribute only matching charges, even in a Run with several models. Signed cursors bind the owner, windows, scope, grouping, filter and order.
          */
         get: operations["getRunSpend"];
         put?: never;
@@ -6329,6 +6329,11 @@ export interface components {
             page: components["schemas"]["PageInfo"];
         };
         RunPerformance: {
+            /**
+             * Format: date-time
+             * @description Inclusive finish cutoff pinned across continuation pages.
+             */
+            asOf?: string;
             /** @description Current window by source when scope is all. Missing sources have no Runs. */
             byScope?: {
                 project?: components["schemas"]["RunTimingTotals"];
@@ -6398,6 +6403,11 @@ export interface components {
             usage?: components["schemas"]["RunSpendUsage"];
         };
         RunSpend: {
+            /**
+             * Format: date-time
+             * @description Inclusive finish cutoff pinned across continuation pages.
+             */
+            asOf?: string;
             /** @description Current window by source when scope is all. Missing sources have no Runs. */
             byScope?: {
                 project?: components["schemas"]["RunSpendTotals"];

@@ -26,15 +26,6 @@ export function average(t: Totals, model = false) {
 }
 export const money = (v: bigint | null) =>
   v === null ? "—" : v === 0n ? "$0.00" : formatUSDUnits(v);
-export function dateLabel(iso: string, offset = 0) {
-  const d = new Date(iso);
-  d.setUTCDate(d.getUTCDate() + offset);
-  return d.toLocaleDateString("en-GB", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-}
 export function capital(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }

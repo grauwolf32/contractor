@@ -1,4 +1,4 @@
-import { duration } from "../../ui/analytics-helpers";
+import { dateLabel, duration, period } from "../../ui/analytics-helpers";
 import { useState, type CSSProperties } from "react";
 import type {
   Performance,
@@ -7,7 +7,7 @@ import type {
 import { Icon } from "../../app/icon";
 import { ComparisonLine } from "../../ui/comparison-line";
 import { Coverage, Metric, Difference } from "../../ui/analytics";
-import { nf, dateLabel } from "./spend-format";
+import { nf } from "./spend-format";
 
 export type TimingDrill = (
   facet: PerformanceFilters["facet"] | undefined,
@@ -20,7 +20,7 @@ type Stats = Performance["current"];
 export function TimingSummary({ data, drill }: Props) {
   const { current: a, previous: b, daily } = data;
   const days = daily.length;
-  const start = daily[0]!.day;
+  const end = data.asOf ?? daily[days - 1]!.day;
   const missing = a.count - a.timed;
   const card = (
     k: "elapsedMs" | "beforeMs" | "afterMs" | "p90Ms",
@@ -65,8 +65,8 @@ export function TimingSummary({ data, drill }: Props) {
         {card("p90Ms", "P90 elapsed", "trend", "gold")}
       </div>
       <Coverage
-        title={`${nf(a.timed)} of ${nf(a.count)} runs timed · ${dateLabel(start)} – ${dateLabel(start, days - 1)} UTC`}
-        extra={`vs ${dateLabel(start, -days)} – ${dateLabel(start, -1)}`}
+        title={`Timed ${nf(a.timed)}/${nf(a.count)} · ${period(end, days)}`}
+        extra={`vs ${period(end, days, true)}`}
         warn={missing > 0 || b.timed < b.count}
       >
         <b>How time is measured</b>

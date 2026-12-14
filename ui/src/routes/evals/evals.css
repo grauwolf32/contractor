@@ -56,7 +56,7 @@
   padding: var(--space-5) var(--ui-pad-end) 1.75rem var(--ui-pad-start);
 }
 
-:is(.eval-page, .eval-preview, .eval-list-toolbar) {
+:is(.eval-page, .eval-preview) {
   font-size: var(--text-md);
   line-height: 1.5;
 }
@@ -202,7 +202,7 @@
 }
 
 /* Buttons and button links wrap instead of overflowing narrow screens. */
-:is(.eval-page, .eval-preview, .eval-list-toolbar) .ui-btn {
+:is(.eval-page, .eval-preview) .ui-btn {
   max-width: 100%;
   height: auto;
   min-height: var(--control-md);
@@ -212,12 +212,12 @@
   white-space: normal;
 }
 
-:is(.eval-page, .eval-preview, .eval-list-toolbar) .ui-btn[data-size="sm"] {
+:is(.eval-page, .eval-preview) .ui-btn[data-size="sm"] {
   min-height: var(--control-sm);
   padding-block: var(--space-1);
 }
 
-:is(.eval-page, .eval-preview, .eval-list-toolbar) .ui-btn[data-size="xs"] {
+:is(.eval-page, .eval-preview) .ui-btn[data-size="xs"] {
   min-height: var(--control-xs);
   padding-block: var(--space-1);
 }
@@ -399,7 +399,7 @@
 
 /* The shared field look (ui-primitives.css), at the V3B control size. Every
    selector stays inside an Evals container, so other areas keep theirs. */
-:is(.eval-page, .eval-list-toolbar)
+.eval-page
   :is(.ui-field, .eval-key-value)
   :is(
     input:not(
@@ -538,7 +538,6 @@
 }
 
 .eval-disclosure > summary,
-.eval-filters > summary,
 .eval-data-table > summary {
   display: flex;
   align-items: center;
@@ -554,12 +553,11 @@
   padding: var(--space-2-5) var(--space-3-5);
 }
 
-:is(.eval-disclosure, .eval-filters, .eval-data-table)
-  > summary::-webkit-details-marker {
+:is(.eval-disclosure, .eval-data-table) > summary::-webkit-details-marker {
   display: none;
 }
 
-:is(.eval-disclosure, .eval-filters, .eval-data-table) > summary::before {
+:is(.eval-disclosure, .eval-data-table) > summary::before {
   flex: none;
   width: 0.375rem;
   height: 0.375rem;
@@ -570,7 +568,7 @@
   content: "";
 }
 
-:is(.eval-disclosure, .eval-filters, .eval-data-table)[open] > summary::before {
+:is(.eval-disclosure, .eval-data-table)[open] > summary::before {
   transform: rotate(45deg);
 }
 
@@ -587,50 +585,21 @@
 
 /* ---------- Experiments list (PaneLayout) ---------- */
 
-.ui-list-pane-header.eval-list-header {
-  flex-direction: column;
-  flex-wrap: nowrap;
-  align-items: stretch;
-  gap: var(--space-0-5);
+@media (max-width: 1100px) {
+  .ui-btn.eval-create[data-size="sm"] {
+    padding-inline: var(--space-2);
+  }
+
+  .eval-create svg {
+    display: none;
+  }
 }
 
-.eval-list-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-3);
+.ui-list-pane-toolbar .eh-select {
+  background: var(--sunken);
 }
-
-.eval-collections {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3-5);
-  font-size: var(--text-sm);
-  font-weight: 700;
-}
-
-.eval-filters > summary {
-  width: fit-content;
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-
-.eval-filters > summary:hover {
-  color: var(--text);
-}
-
-.eval-filters[open] {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2-5);
-}
-
-.eval-filter-fields {
-  display: grid;
-  gap: var(--space-2);
-  width: 100%;
+.ui-list-pane-toolbar .eh-select select {
+  max-width: none;
 }
 
 .eval-pages {

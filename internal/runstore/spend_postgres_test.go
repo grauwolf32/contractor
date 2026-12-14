@@ -9,7 +9,7 @@ func TestPostgresRunSpend(t *testing.T) {
 	ctx := t.Context()
 	pool := isolatedRunStorePool(t, ctx)
 	store, at, snapshot := seedRunAnalytics(t, pool)
-	q := SpendQuery{OwnerID: "owner", End: at.Truncate(24 * time.Hour).Add(24 * time.Hour), Days: 7, Group: "project", Order: "spend", Limit: 10}
+	q := SpendQuery{OwnerID: "owner", End: at.Add(time.Second), Days: 7, Group: "project", Order: "spend", Limit: 10}
 	read := func() SpendOverview {
 		t.Helper()
 		v, err := store.RunSpend(ctx, q)
@@ -88,14 +88,14 @@ func TestPostgresRunSpend(t *testing.T) {
 	if source := read(); source.Selection.Count != 2 || *source.Selection.Amount != *source.Estimated {
 		t.Fatalf("source: %+v", source)
 	}
-	q.End = at.Truncate(24 * time.Hour)
+	q.End = at.Truncate(24 * time.Hour).Add(-time.Microsecond)
 	q.Facet, q.Value = "", ""
 	if prior := read(); prior.Current.Count != 2 || prior.Current.Partial != 0 {
-		t.Fatal("excluded today")
+		t.Fatal("previous UTC day cutoff")
 	}
 
 	seedManyTerminalRuns(t, pool, snapshot, at)
-	q = SpendQuery{OwnerID: "many", End: at.Truncate(24 * time.Hour).Add(24 * time.Hour), Days: 30, Group: "run", Order: "latest", Limit: 26}
+	q = SpendQuery{OwnerID: "many", End: at.Add(time.Second), Days: 30, Group: "run", Order: "latest", Limit: 26}
 	many := read()
 	if many.Current.Count != 1000 || many.Current.Unavailable != 999 || many.Current.Amount == nil || *many.Current.Amount != "0" || len(many.Items) != 26 {
 		t.Fatalf("unpriced and known zero: %+v", many.Current)
@@ -104,5 +104,39 @@ func TestPostgresRunSpend(t *testing.T) {
 	q.Order = "change"
 	if groups := read(); len(groups.Items) != 1 || groups.Items[0].Current.Count != 1000 || groups.Items[0].Current.Amount == nil {
 		t.Fatal("workflow totals depend on page size")
+	}
+}
+
+func TestPostgresRunComparisonCutoffs(t *testing.T) {
+	ctx := t.Context()
+	pool := isolatedRunStorePool(t, ctx)
+	store, at, _ := seedRunAnalytics(t, pool)
+	for _, days := range []int{7, 30} {
+		for _, cutoff := range []time.Time{at.Add(123456 * time.Microsecond), at.Truncate(24 * time.Hour)} {
+			start := cutoff.Truncate(24*time.Hour).AddDate(0, 0, 1-days)
+			prior := cutoff.AddDate(0, 0, -days)
+			// The gap between the prior cutoff and the current start belongs to neither period.
+			dates := []time.Time{start, cutoff, cutoff.Add(time.Microsecond), start.Add(-time.Microsecond), prior, prior.Add(time.Microsecond), start.AddDate(0, 0, -days), start.AddDate(0, 0, -days).Add(-time.Microsecond)}
+			if _, err := pool.Exec(ctx, `UPDATE workflow_runs r SET finished_at=d.at,started_at=d.at-interval '1 second'
+       FROM unnest($1::timestamptz[]) WITH ORDINALITY AS d(at,i) WHERE r.run_id='run-'||d.i`, dates); err != nil {
+				t.Fatal(err)
+			}
+			q := SpendQuery{OwnerID: "owner", End: cutoff, Days: days, Group: "run", Order: "latest", Limit: 25}
+			spend, err := store.RunSpend(ctx, q)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if spend.Current.Count != 2 || spend.Previous.Count != 2 || len(spend.Items) != 2 || len(spend.Daily) != days || spend.Daily[0].Day != start.Format(time.DateOnly) || spend.Daily[days-1].Day != cutoff.Format(time.DateOnly) || spend.Daily[days-1].Count != 1 || spend.Daily[days-1].Previous == nil || *spend.Daily[days-1].Previous != "0.1" {
+				t.Fatalf("spend %dd through %v: current %d previous %d daily %+v", days, cutoff, spend.Current.Count, spend.Previous.Count, spend.Daily)
+			}
+			q.Order, q.Facet, q.Value = "elapsed", "day", cutoff.Format(time.DateOnly)
+			perf, err := store.RunPerformance(ctx, PerformanceQuery(q))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if perf.Current.Timed != 2 || perf.Previous.Timed != 2 || len(perf.Items) != 1 || perf.Items[0].Key != "run-2" || len(perf.Daily) != days || perf.Daily[days-1].Stats.Count != 1 || perf.Daily[days-1].Day != q.Value {
+				t.Fatalf("timing %dd through %v: %+v", days, cutoff, perf)
+			}
+		}
 	}
 }
