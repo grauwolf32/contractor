@@ -400,7 +400,7 @@ encoding of the resolved Workflow (CAT-R33), never in the text PostgreSQL
 returns for the stored `jsonb`, which spaces separators and expands numbers.
 WorkflowCatalog rejects a Workflow whose resolved catalog snapshot exceeds
 the bound, so the configuration set does not load (CAT-R24). Run Workflow
-resolution measures the snapshot after materializing captured deployment defaults
+resolution measures the snapshot after materializing captured execution defaults
 and before any credential lookup, so Run creation, eval preflight and the
 repeat draft reject an oversized snapshot before a Run exists; `POST /v1/runs`
 answers the permanent `400 invalid_request` and stores nothing. Audit-managed
@@ -462,23 +462,46 @@ the configuration resource cannot change an existing Run
 
 ### Deployment model compilation
 
-**CAT-R80.** Deployment model sources under `deploy/models/` separate model
-connection/capability profiles, bootstrap role selection and portable role
-budgets. Offline generation produces normal ModelPolicy manifests, a safe
-model-choice catalog and LiteLLM routes. Profiles contain symbolic API-key
-environment names, never credential values. All deployed model profiles have
-separate digest-qualified routes and exact role policy selectors; changing
-selection never retargets another profile's alias. Run/Eval execution selections
-pin resolved policies under [TPL-R79](agent-templates.md); an opaque route does
-not prove a provider weights revision ([EVM-R61](../evals/managed-evals.md)).
+**CAT-R80.** Deployment sources under `deploy/models/` separate immutable
+profiles (`catalog/<id>.yaml`) and versioned budgets and generation
+parameters (`roles.yaml`) from `selection.yaml`. The latter must supply
+only `initialSelection` for first installation ([OPS-R224](../operations/operations.md)).
+Profiles name API-key environment variables symbolically. No credential
+values or live concurrency settings belong in these inputs. Generation emits
+exact model-specific policies, digest-qualified LiteLLM routes and a safe
+model-choice catalog. A route cannot establish a provider weights revision
+([EVM-R61](../evals/managed-evals.md)).
+
+**CAT-R89.** The compiler must publish the full set of exact inference
+aliases per profile in the internal model-choice catalog, including the
+compactor when compatible (LIM-CAT-16). Keep this index separate from the
+selectable role map. Validate uniqueness and exact agreement with the
+generated policies and route metadata at load. Each effective alias,
+including one reused by an authored policy, maps to exactly one profile.
+Never parse an alias suffix, derive capacity from an upstream name or split
+capacity by credential or role. Reject ambiguous mappings, unknown executable
+aliases and drift at validation and publication. A role policy used only
+as an inherited budget contributes no inference alias. A deployment with
+no compiled catalog uses [OPS-R50](../operations/operations.md).
+
+**CAT-R90.** Changing a valid bootstrap choice, including one role override,
+must leave every other output and the catalog fingerprint unchanged.
+The generator must never reconstruct standard policy manifests from this
+choice. Existing standard policy bodies and their locked Workflow closures
+remain immutable catalog inputs (CAT-R74). A standard role reference
+identifies its budget by exact role ID and version. Validate budget agreement
+independently of profile capacity and resolve each eligible role and selected
+profile into the exact model-specific policy at new execution resolution
+([TPL-R111](agent-templates.md)). A changed budget requires a new version
+and new consuming manifests. Never edit an existing role policy, infer a
+match across versions or generate a policy per Project.
 
 **CAT-R81.** Model compilation accepts at most 32 profiles (LIM-CAT-6), reads
 at most 64 KiB per source (LIM-CAT-7), and generates policies for Planner,
 Worker, summarizer, Audit completion Worker and compactor. The first four roles
 participate in deployment selection; compactor selection belongs to execution
 configuration. It generates up to five compatible model-specific
-policies per profile and seven shared outputs, at most 167 files of at most 1 MiB
-each (LIM-CAT-8); cleanup examines at most 256 generated policy files to recover
+policies per profile plus the catalog and route file (LIM-CAT-8); cleanup examines at most 256 generated policy files to recover
 an interrupted generation (LIM-CAT-9). Unknown fields, duplicate keys, YAML
 indirection, invalid capabilities/budgets, unsafe endpoints, missing selections
 and symlink targets reject generation before writes. A role's output budget
@@ -504,7 +527,10 @@ Generated model aliases must fit the existing public model-name bound. The
 catalog's bootstrap selection initializes durable Server settings under
 [OPS-R224](../operations/operations.md); changing files does not overwrite a
 saved selection. Deployed routes and policies needed by pinned executions must
-remain available until those executions no longer need them.
+remain available until those executions no longer need them. Registration
+and removal of profile identities must obey [OPS-R228](../operations/operations.md).
+A removed profile referenced only by an ordinary Project preference makes
+that preference unavailable under [PRJ-R108](../artifacts/projects.md).
 
 ### Immutability
 
@@ -817,7 +843,7 @@ root reload/drift checks, durable writer, recovery and atomic snapshot swap.
 Resolution uses one reconciled catalog under the lock. All resulting discovery,
 template bindings and Eval capabilities follow the new snapshot. The response is
 201 WorkflowResource, with Idempotency-Replayed on replay. Internal equality is
-contentdigest.JSON of the resolved Workflow before deployment defaults, as in
+contentdigest.JSON of the resolved Workflow before deployment and Project defaults, as in
 the operator catalog lock. It adds no public Workflow digest or execution identity.
 Equivalent formatting/aliases replay; different content or an operator-owned
 identity conflicts. Canonical persisted YAML obeys LIM-CAT-5 and must resolve to

@@ -1,0 +1,87 @@
+schema_version: "1.0"
+id: V577-007
+title: "Omit redundant auxiliary selectors in new Workflow authoring"
+milestone: model-settings-2026-12
+epic: workflows
+kind: chore
+priority: P1
+status: pending
+depends_on: [V577-001]
+languages: [go, typescript, yaml, markdown]
+goal: >-
+  Make the ordinary authoring path use canonical summary and compactor budgets without repeating
+  them in every binding or changing effective behavior.
+demonstration: >-
+  Author and validate an otherwise identical pair of fixture Workflows in Studio and the real
+  catalog. One omits redundant selectors. Compare resolved policy identities, inherited inference
+  sources and active profile sets on base and escalation attempts.
+context:
+  authority: >-
+    On 2026-12-14 the user chose one place per distinct model per active Run step
+    and requested specifications and implementation tasks including config simplification.
+    Local Qwen stays at one under the 2026-12-11 decision. The agent proposed the Project
+    inheritance rules, the delivery split and the deterministic checks in this plan.
+  verification: >-
+    Add the named regressions with the implementation. Verify that every intended test runs.
+    An empty selection or a skipped required database check cannot establish acceptance.
+  proposal: docs/proposals/0070-model-concurrency.md
+  specification:
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/configuration/catalog.md#CAT-R90
+    - docs/spec/configuration/agent-templates.md#TPL-R72
+    - docs/spec/configuration/agent-templates.md#TPL-R79
+    - docs/spec/configuration/agent-templates.md#TPL-R112
+    - docs/spec/configuration/agent-templates.md#TPL-R117
+    - docs/spec/configuration/agent-templates.md#TPL-R121
+    - docs/spec/configuration/workflows.md#WFL-R93
+    - docs/spec/configuration/workflows.md#WFL-R94
+    - docs/spec/configuration/runtime-config.md#RCF-R8
+  finding: >-
+    The a532e6f86 inventory counted 62 explicit summarizer@1 and 49 compactor@1
+    selections. internal/config/execution_config.go:55 already supplies omitted
+    auxiliary policies. Counts identify candidates, not a bulk edit list.
+    New authoring guidance follows the accepted simplification.
+scope:
+  in:
+    - >-
+      Use existing loader rules. Update authoring examples, Studio new drafts and validation tests
+      for omission. Provide a concrete valid minimal and explicit-exception pair in testdata and the
+      author guide. Remove empty leaves and maps only where legal.
+    - >-
+      Cover Worker terminal, Worker and Planner compact, none, tool-only, mixed consumers, inherited
+      explicit selectors, canonical reset of a different override and summary continuation. Preserve
+      author intent and mandatory exact main, Gateway and credential refs.
+    - >-
+      Compare effective budget, inferred route, capability checks and role limits. Allow a new
+      authoring origin and consequent digest changes only for the new version. Record the inventory
+      and the rule for the next new shipped versions.
+  out:
+    - >-
+      No mass version bumps, rewriting locked YAML, reformatting existing drafts, implicit Gateway
+      credentials, live config reads in tests, default route change or extra provider role.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      New drafts and examples omit redundant selectors. The fixture pair resolves to the same
+      effective choices and capacities. A negative fixture proves an explicit reset cannot be
+      removed if the inherited choice differs.
+  - id: A2
+    text: >-
+      Round-trip existing explicit policies in Studio. Reject incompatible or missing required
+      auxiliary policies. An omitted auxiliary cannot enable a disabled behavior or sneak into a
+      model-free binding.
+  - id: A3
+    text: >-
+      All locked policy and Workflow identities are unchanged. Shipped validation and focused
+      compiler, Go and UI checks pass. No bootstrap switch changes any role budget.
+tests:
+  - command: "go test -count=1 ./internal/config -run '^(TestAuxiliary|TestCompactorModelPolicySelectionPrecedence|TestSimplifiedModelAuthoring)'"
+    covers: [A1, A2]
+  - command: "cd ui && corepack pnpm exec vitest run src/routes/studio/advanced-forms.test.tsx src/routes/studio/model-defaults.test.tsx"
+    covers: [A1, A2]
+  - command: "cd runtime && uv run python -m unittest discover -s ../scripts -p 'test_generate_model_config.py'"
+    covers: [A3]
+  - command: "make model-config-check"
+    covers: [A3]
+  - command: "go run ./cmd/contractor server config validate --root ./configs"
+    covers: [A3]

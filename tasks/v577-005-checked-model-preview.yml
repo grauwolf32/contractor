@@ -1,0 +1,143 @@
+schema_version: "1.0"
+id: V577-005
+title: "Preview effective Project models and reject stale Run and Audit submissions"
+milestone: model-settings-2026-12
+epic: projects-artifacts
+kind: feature
+priority: P1
+status: pending
+depends_on: [V577-004]
+languages: [go, openapi, typescript, markdown]
+goal: >-
+  Before creating work show when an explicit Workflow choice or possible continuation can send work
+  to a different model and require review of a changed choice.
+demonstration: >-
+  Preview a Project with a local default and one explicit cloud role. Change the inherited server
+  default in a second session. A stale new request creates nothing, a reviewed request pins once and
+  a lost-response retry returns the original result.
+context:
+  authority: >-
+    On 2026-12-14 the user chose one place per distinct model per active Run step
+    and requested specifications and implementation tasks including config simplification.
+    Local Qwen stays at one under the 2026-12-11 decision. The agent proposed the Project
+    inheritance rules, the delivery split and the deterministic checks in this plan.
+  verification: >-
+    Add the named regressions with the implementation. Verify that every intended test runs.
+    An empty selection or a skipped required database check cannot establish acceptance.
+  proposal: docs/proposals/0070-model-concurrency.md
+  specification:
+    - docs/spec/artifacts/projects.md#PRJ-R108
+    - docs/spec/artifacts/projects.md#PRJ-R109
+    - docs/spec/artifacts/projects.md#PRJ-R110
+    - docs/spec/configuration/agent-templates.md#TPL-R122
+    - docs/spec/execution/runs.md#RUN-R4
+    - docs/spec/audits/audits.md#AUD-R20
+    - docs/spec/ui/ui.md#UI-R260
+    - docs/spec/ui/journeys.md#UIJ-R8
+    - docs/spec/api/public-api.md#API-R3
+    - docs/spec/api/public-api.md#API-R69
+    - docs/spec/platform/limits.md
+    - docs/spec/platform/failure-model.md
+scope:
+  in:
+    - >-
+      Extend the owner projection for one exact workflow or auditProfile selector, with bounded
+      grouped origins and distinct base and alternative use. Share resolution with creation. Read no
+      secret bytes, install no dependencies and make no provider request.
+    - >-
+      Add expectedModelSelectionDigest to Project Run and Audit draft creation only. Bind to
+      idempotency, compare after replay lookup, and serialize the final revision check with
+      persistence. Never accept execution overrides. Keep standalone and prepared Eval paths
+      unchanged.
+    - >-
+      Deliver public OpenAPI, generated Go and TS clients, UI Run setup, Repeat and check creation
+      together. Show explicit alternate routes, stale confirmation and review. Cover changed
+      underlying error code documentation through internal/apierror and make docs-error-registry.
+  out:
+    - >-
+      No persisted preview, second policy resolver, new model permission, provider weights
+      assertion, Workflow editor or runtime inference.
+requirements:
+  - id: R1
+    text: >-
+      Digest includes relevant choice revisions, catalog identity, Project, exact selector and
+      effective set, independently of occupancy or saved capacity. A limit-only change must not
+      invalidate review.
+  - id: R2
+    text: >-
+      Show affected origin and unavailable status, defaults and possible alternate profiles. Avoid
+      presenting a local default as a guarantee for every Stage.
+failure_outcomes:
+  - operation: >-
+      Read preview and commit reviewed work
+    permanent: >-
+      Reject malformed selectors or digest with 400, unauthenticated 401, foreign Project 404 and
+      stale review 412. A conflict writes no pins, child or receipt.
+    retryable: >-
+      Retry bounded failed reads with backoff. Preserve retryable 503 transaction conflict. Require
+      explicit review after a changed preview.
+    ambiguous: >-
+      Reconcile lost creation by the same idempotency key and digest before any mutable read. Never
+      blindly create again.
+    cancelled: >-
+      Abort stale UI reads and prevent late responses replacing a newer selection. Join server work
+      and roll back unfinished writes.
+    timeout: >-
+      Use the existing read and creation deadlines. Resolve only one exact selection.
+cardinality:
+  - collection: >-
+      Selections for one Project operation
+    expected: >-
+      One Workflow or Audit profile with a few roles
+    maximum: >-
+      LIM-PRJ-7, LIM-CAT-4 and the existing per-profile closure bounds
+    bound: >-
+      Aggregate profiles and origins before encoding, enforce the byte bound and avoid per-role
+      queries. No scan of historical Runs or entire Workflow collections.
+lifecycle:
+  - entity: >-
+      Review precondition
+    delete: >-
+      Recomputed from authoritative choices, no delete surface.
+    cascade: >-
+      Reset the UI draft on Project or selector replacement. No new persistent object.
+    retention: >-
+      Retain only the request digest and existing accepted snapshots.
+acceptance_criteria:
+  - id: A1
+    given: >-
+      Exact main and auxiliary selections, escalation, conflicting server and Project defaults and a
+      tool Stage
+    when: >-
+      Review Run, Repeat and Audit setup
+    then: >-
+      The actual pinned sources match the preview. Alternates are distinct. A limits-only edit
+      changes no precondition. Bound a maximum profile set and reject foreign reads.
+  - id: A2
+    given: >-
+      Two sessions and a creation race
+    when: >-
+      Change selection before commit, lose an accepted response and repeat with the same or another
+      digest
+    then: >-
+      Real PostgreSQL proves 412 without effects, original replay despite later changes and ordinary
+      idempotency conflict on altered payload.
+  - id: A3
+    given: >-
+      A slow or failed preview and a subsequent different selector
+    when: >-
+      Load both wizard paths and retry
+    then: >-
+      No stale approval, misleading local-only claim or dropped edits. Require review after 412.
+      Both generated clients match the public schema.
+tests:
+  - command: "make require-database"
+    covers: [A1, A2]
+  - command: "go test -tags=integration -race -count=1 ./internal/runservice ./internal/auditservice -run '^TestProjectModelPreview'"
+    covers: [A1, A2]
+  - command: "go test -count=1 ./internal/httpapi/public -run '^(TestProjectModelPreview|TestRouteTableMatchesOpenAPI|TestProjectRunHandlersConformToOpenAPI|TestErrorEnvelopesComeFromTheRegistry)'"
+    covers: [A1, A3]
+  - command: "make generate-public-client-check ui-generate-check"
+    covers: [A3]
+  - command: "cd ui && corepack pnpm exec vitest run src/routes/projects/model-preview.test.tsx"
+    covers: [A1, A3]

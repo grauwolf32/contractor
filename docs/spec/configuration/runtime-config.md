@@ -343,7 +343,7 @@ LLMGatewayConfig contains no credential selector.
 bound to that Gateway. A credential is valid only with the exact Gateway to
 which it is bound.
 
-**RCF-R30.** Run initialization resolves the authored Workflow selections and captured deployment defaults, under the layering owned
+**RCF-R30.** Run initialization resolves the authored Workflow selections and captured Project or server defaults, under the layering owned
 by [Agent templates](agent-templates.md). It pins the non-secret credential ID
 selected beside the exact LLMGatewayConfig. The immutable Run snapshot stores
 those non-secret refs but never the token.

@@ -978,6 +978,11 @@ are invalid.
 `$task.objective` substitutes the visible objective.
 
 **EVM-R133.** Workflow variants select exact authored Workflow refs; Audit variants select exact AuditProfile refs. Neither accepts execution overrides. Compare model policies by selecting distinct Workflows with compatible contracts; preparation retains their exact effective selections and submission consumes those pins.
+Resolve canonical policies against one consistent server selection at
+preparation. Neither the source Project, evaluation workspace nor a
+member's execution Project may replace those choices. A change to profile
+capacity affects future Stage admission only. It must not alter variants,
+comparison identity, the frozen `maxInFlight` budget or prepared pins.
 For compiled calls the captured graph includes every pinned alternative,
 its selector table and its branch-local dependencies. The execution comparison
 includes the gate, Run allowance and participant grants when present.

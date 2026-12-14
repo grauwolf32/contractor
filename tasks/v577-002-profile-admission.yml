@@ -1,0 +1,194 @@
+schema_version: "1.0"
+id: V577-002
+title: "Admit mixed-model Runs atomically and replace the scalar concurrency setting end to end"
+milestone: model-settings-2026-12
+epic: execution-core
+kind: feature
+priority: P1
+status: pending
+depends_on: [V577-001]
+languages: [go, sql, openapi, typescript, markdown]
+goal: >-
+  Run unrelated profiles concurrently while sharing one limit across every role, owner and Project
+  using a profile.
+demonstration: >-
+  Start with a barrier-controlled production process test. Hold profile A at 1, queue A+B, then
+  B-only. With B at 4 the latter starts without the mixed Stage reserving B. Release A and verify
+  the exact two-place grant and a separate tool Stage.
+context:
+  authority: >-
+    On 2026-12-14 the user chose one place per distinct model per active Run step
+    and requested specifications and implementation tasks including config simplification.
+    Local Qwen stays at one under the 2026-12-11 decision. The agent proposed the Project
+    inheritance rules, the delivery split and the deterministic checks in this plan.
+  verification: >-
+    Add the named regressions with the implementation. Verify that every intended test runs.
+    An empty selection or a skipped required database check cannot establish acceptance.
+  proposal: docs/proposals/0070-model-concurrency.md
+  specification:
+    - docs/spec/execution/scheduler.md#SCH-R115
+    - docs/spec/execution/scheduler.md#SCH-R127
+    - docs/spec/execution/scheduler.md#SCH-R135
+    - docs/spec/execution/scheduler.md#SCH-R189
+    - docs/spec/execution/scheduler.md#SCH-R190
+    - docs/spec/execution/scheduler.md#SCH-R191
+    - docs/spec/execution/scheduler.md#SCH-R192
+    - docs/spec/operations/operations.md#OPS-R47
+    - docs/spec/operations/operations.md#OPS-R49
+    - docs/spec/operations/operations.md#OPS-R55
+    - docs/spec/operations/operations.md#OPS-R64
+    - docs/spec/configuration/catalog.md#CAT-R89
+    - docs/spec/audits/execution.md#AUX-R3
+    - docs/spec/audits/execution.md#AUX-R6
+    - docs/spec/platform/persistence.md#PER-R1
+    - docs/spec/platform/persistence.md#PER-R23
+    - docs/spec/api/public-api.md#API-R3
+    - docs/spec/platform/limits.md
+    - docs/spec/platform/failure-model.md
+    - docs/spec/platform/lifecycle.md
+  boundary: >-
+    The scalar sizes both the Scheduler and the transactional Audit producer window.
+    Replace its write, reads, public consumers and admission together. Otherwise a
+    successful settings save would advertise capacity the Server cannot enforce.
+    Start with A1 before expanding. V577-003 adds adversarial process proofs,
+    V577-006 adds live observations and V577-008 qualifies inventory transfer.
+scope:
+  in:
+    - >-
+      Use the current Scheduler, claims and lane pools. Compute the current effective model set in
+      Go before placement and confirm it against allocations. Keep one reservation per exact Stage
+      owner, including cancellation, Gateway waits and unadmitted rollback. Retain the independent
+      tool pool.
+    - >-
+      Replace the scalar in settingsstore and scheduler_settings, scheduler supervisor, Audit
+      reconcile hints and locked reservation. Supply a forward-only migration with explicit
+      validated input for initialized stores and fail closed on missing input. Never clone the old
+      limit. Maintain table ownership and regenerate the ERD if usage changes.
+    - >-
+      Replace GET/PUT in the public OpenAPI, Go handlers, both generated clients, settings forms and
+      all direct callers atomically. Save every profile plus maxConcurrentToolRuns. Remove
+      omitted-tool behavior. Reuse profile grammar, strict decoding, matching event and audit
+      mechanisms. Update API fixtures, request matrices, generated error registry via its owner if
+      needed, UI version and current release selections.
+    - >-
+      Update process helpers in scheduler_concurrency, runtime_slots, runtime_memory, podman_sandbox
+      and research_collection_process, browser fixtures and CLI consumers. Cover
+      api/testdata/model-capacity.json on each affected side.
+  out:
+    - >-
+      No second queue, durable grant table, per-HTTP-call counters, owner quotas, extra Runtime
+      protocol, deployment or live selection change.
+requirements:
+  - id: R1
+    text: >-
+      One settings revision and catalog-bound ETag protect a complete replacement. Use the reserved
+      shared entry only on installations without a catalog. Missing routes fail closed. Keep limits
+      outside all pins.
+  - id: R2
+    text: >-
+      Apply the technical cap and drain formula under SCH-R135. A mixed Stage holds one lane. Do not
+      retain partial places, Runtime slots or a model placement hold while capacity-deferred.
+      Preserve cancellation and recovery priority.
+  - id: R3
+    text: >-
+      Reuse one window derivation for Audit hints and transactional reservations from the saved sum
+      without drain excess. Keep existing intent and child accounting and frozen Eval budgets.
+failure_outcomes:
+  - operation: >-
+      Replace or load admission settings
+    permanent: >-
+      Reject malformed, out-of-range, missing or surplus fields (400), auth and media errors and
+      stale revisions or catalogs (412) atomically.
+    retryable: >-
+      Return 503 storage_transaction_conflict for definite races. On failed refresh suspend new
+      normal work and reconcile at the next poll.
+    ambiguous: >-
+      Read the revision and complete limits before retry. A no-op keeps timestamp and emits nothing.
+    cancelled: >-
+      Roll back unfinished writes, join request work and keep cleanup available.
+    timeout: >-
+      Use existing store and HTTP operation budgets. No automatic blind PUT.
+  - operation: >-
+      Reserve places and place the Stage
+    permanent: >-
+      Reject invalid pinned identities under SCH-R102 before model calls.
+    retryable: >-
+      Saturation rotates the deferred Run without consuming a retry. Preserve separate Gateway and
+      Runtime outcomes.
+    ambiguous: >-
+      Reconcile the same claim, Stage, intent and allocation records before retry or release.
+    cancelled: >-
+      Join or fence model work, then release exactly the owned set.
+    timeout: >-
+      Unadmitted work consumes no Stage deadline. Respect placement, admission and active Stage budgets.
+cardinality:
+  - collection: >-
+      Profiles, aliases, Scheduler ownership and Audit windows
+    expected: >-
+      Two profiles, one or two places per Stage
+    maximum: >-
+      LIM-CAT-6, LIM-CAT-16, LIM-SCH-6, LIM-SCH-28 and LIM-AUX-1
+    bound: >-
+      One bounded map per revision and set per Stage from the current bounded snapshot only. No
+      queue scan, per-model query or lock across I/O. Bound requests by LIM-API-1.
+lifecycle:
+  - entity: >-
+      Scheduler revision and Stage reservation
+    delete: >-
+      No settings DELETE. The exact Stage owner releases its set.
+    cascade: >-
+      Retain across invocation recovery. Discard provisional holds on denial. Process restart
+      interrupts prior invocations.
+    retention: >-
+      LIFE-OPS-5 and LIFE-SCH-7. Existing Runs and drafts keep only model identity.
+acceptance_criteria:
+  - id: A1
+    given: >-
+      Two deployed fixture profiles and three independent real Runs
+    when: >-
+      The demonstration runs through Server, Runtime and PostgreSQL
+    then: >-
+      Same-profile roles consume one place, mixed use is atomic, unrelated work can start and all
+      counters return to zero.
+  - id: A2
+    given: >-
+      Fresh, initialized and catalog-free stores
+    when: >-
+      Operators race replacements and restart under a changed catalog
+    then: >-
+      Exercise both bounds, strict set equality, no-op, stale, malformed, old shape, missing
+      settings, transfer refusal and lost response. Verify real SQL constraints and no false
+      invalidation.
+  - id: A3
+    given: >-
+      Ordinary, Audit and Eval Runs plus mixed and tool-only Workflows
+    when: >-
+      Settings change in both commit orders around Audit reservations
+    then: >-
+      The saved capped sum controls outstanding children only. Prove no overfill, budget
+      duplication, changed pins or starvation of tools.
+  - id: A4
+    given: >-
+      Generated clients and an operator in a browser
+    when: >-
+      A complete map replaces one revision
+    then: >-
+      Both client contracts, strict public errors, draft conflicts and confirmed limits agree. All
+      old scalar callers are removed.
+tests:
+  - command: "make require-database"
+    covers: [A1, A2, A3]
+  - command: "make test-scheduler-concurrency-process"
+    covers: [A1, A3]
+  - command: "go test -race -tags=integration -count=1 ./internal/settingsstore ./internal/scheduler ./internal/auditstore/internal/pgstore -run '^(TestPostgresSchedulerSettings|TestPostgresSchedulerSupervisor|TestModelCapacityAuditWindow)'"
+    covers: [A1, A2, A3]
+  - command: "go test -count=1 ./internal/httpapi/public -run '^(TestSchedulerSettings|TestModelCapacity|TestOperationsSettingsKeepUnsupportedMediaType)'"
+    covers: [A2, A4]
+  - command: "go test -count=1 ./internal/httpapi/public -run '^(TestPublicOpenAPIContractIsValidAndPolicySafe|TestRouteTableMatchesOpenAPI|TestPublicOperationsConformToOpenAPI|TestProjectRunHandlersConformToOpenAPI|TestOperationsSettingsKeepUnsupportedMediaType)$'"
+    covers: [A4]
+  - command: "make generate-public-client-check ui-generate-check"
+    covers: [A4]
+  - command: "cd ui && corepack pnpm exec vitest run src/routes/operations/settings/settings.test.tsx"
+    covers: [A2, A4]
+  - command: "go test -tags=e2e -count=1 -timeout=12m ./tests/e2e -run '^(TestRuntimeAllocationSlotsAcrossProductionProcesses|TestResearchCollectionAcrossProductionProcesses|TestPodmanSandboxAcrossProductionProcesses)$'"
+    covers: [A1, A4]

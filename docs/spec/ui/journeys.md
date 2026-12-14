@@ -173,7 +173,9 @@ the selected Workflow contract.
 **UIJ-R7.** For an input, the user can upload a UserScope Artifact or select an
 existing exact version.
 
-**UIJ-R8.** The user selects an authored Workflow, including a distinct Workflow for a model experiment. The surface shows its pinned execution policies and inline escalation variants; Run setup has no execution override controls.
+**UIJ-R8.** The user selects an authored Workflow, including a distinct Workflow for a model experiment. The surface shows its pinned execution policies and inline escalation variants; Run setup has no execution override controls. For a Project the owner
+can inspect effective defaults, exceptions and shared limits and review
+changes before creating a Run or check ([UI-R260](ui.md)).
 
 **UIJ-R9.** The user can select zero or more active `runtimeLabels`, such as
 `debug` or `caido`, for the concrete Run, and the surface shows their exact
