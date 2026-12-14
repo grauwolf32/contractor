@@ -69,6 +69,68 @@ This profile collects explanations and forecasts. It does not reveal the
 unknown outcome, accept a winning rule, perform an automatic join or run the
 four strategy comparisons. A parent gives no extra vote.
 
+## Compile registry hypotheses before observing answers
+
+Use [research-forecast@1](../../configs/workflows/research_forecast.yaml) in
+the same ordinary Project as the Audit. It reads the accepted registry once,
+runs a single interpreter Worker and calculates the forecasts on Server.
+The model sees the field vocabulary and one statement with scope at a time.
+The checking inputs stay in the Server stage. Keep answers out of the
+statements, field descriptions and menu.
+
+Bind two exact JSON inputs. Use [the example menu](../../api/testdata/research-forecast/menu.json)
+as `menu`. For `selection`, substitute the actual Audit ID and current numeric
+Audit revision in this example and bind the original Project artifact.
+
+```json
+{
+  "schema": "contractor.research.registry-selection.v1",
+  "auditId": "audit_shop",
+  "auditRevision": 12,
+  "fields": {
+    "amount": "Integer order total",
+    "member": "1 for members, 0 otherwise"
+  }
+}
+```
+
+The registry must be a complete single-root tree of 1–16 accepted versions.
+Every parent must still be present at the pinned revision. Missing parents
+or overflow require a different selection. Server preserves the link and
+assigns each card its Audit ordinal. It does not expose storage IDs or
+earlier evidence to the interpreter through the card.
+
+For the [example registry](../../api/testdata/research-forecast/registry.json)
+these are the native tool arguments for H4 after the earlier cards.
+
+```json
+{
+  "key": "H4",
+  "terms": [
+    {"field": "amount", "op": "ge", "value": 100},
+    {"field": "member", "op": "eq", "value": 1}
+  ]
+}
+```
+
+The Worker calls `next_hypothesis()` to begin, then `record_rule` or
+`leave_open` per card. The latter accepts a key and a short reason. The
+tool returns progress and the next card. Runtime saves the complete
+[rules](../../api/testdata/research-forecast/rules.json) on the last answer.
+The fixed input binding is `registry` and the saved binding is
+`interpreter/rules`. See [ART-R150](../../docs/spec/artifacts/artifact-store.md#ART-R150).
+
+Inspect the primary output schema. Only `contractor.research.tree.v1` can
+be used as `tree` below. For the example the ordered columns are H2, H3
+and H4 and the rows are `100`, `110`, `101`. H1 remains structural. Node names
+carry a digest suffix so a changed menu cannot reuse old readings by ID.
+Freeze the exact tree before requesting answers. The separate subsequent Run
+needs its own selection of retained measurements. If every interpretation
+is open the output is `contractor.research.open.v1`. Inspect the saved
+reasons, clarify the source text or vocabulary and start a fresh translation.
+The [Server contract](../../docs/spec/execution/server-operations.md#SOP-R33)
+describes the limits and the distinction between an open result and an error.
+
 ## Prioritize branches on Server
 
 Use the standalone [research-frontier@1](../../configs/workflows/research_frontier.yaml)
@@ -118,9 +180,8 @@ Workflow in a Project when observations have already been retained. Pin the
 any answers. A Worker can submit branches through `audit-proposals@1` and
 read selected prior checks through `read_hypothesis_results` when enabled.
 The [example author](../../configs/agent-templates/research_rule_author.yaml)
-only submits proposals. The tree producer still maps exact revisions to
-columns and computes the forecasts. Server never guesses predictions from
-their text.
+only submits proposals. Use the forecast Workflow above or supply the exact tree yourself.
+The preparation operation only resolves measurements.
 
 Store each answer in its own exact `application/json` material. For the
 unmodified bonus example the first measurement is

@@ -1,0 +1,53 @@
+{
+  "schema": "contractor.research.rules.v1",
+  "registryDigest": "sha256:da6e364d234fe6662916b4cdeffef23cb9315e082118545695b4778c29e71c14",
+  "rules": [
+    {
+      "key": "H1",
+      "mode": "unknown",
+      "terms": [],
+      "reason": "Missing threshold"
+    },
+    {
+      "key": "H2",
+      "mode": "all",
+      "terms": [
+        {
+          "field": "amount",
+          "op": "ge",
+          "value": 100
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "key": "H3",
+      "mode": "all",
+      "terms": [
+        {
+          "field": "amount",
+          "op": "gt",
+          "value": 100
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "key": "H4",
+      "mode": "all",
+      "terms": [
+        {
+          "field": "amount",
+          "op": "ge",
+          "value": 100
+        },
+        {
+          "field": "member",
+          "op": "eq",
+          "value": 1
+        }
+      ],
+      "reason": ""
+    }
+  ]
+}
