@@ -1,5 +1,5 @@
 schema_version: "1.0"
-id: V564-112
+id: V564-114
 title: "Execute bounded repeats inside a Server-owned Workflow"
 milestone: research-context-2026-12
 epic: evals
@@ -29,6 +29,10 @@ context:
     stopping conditions and budget; Server owns iteration state, recovery and
     cancellation; Worker performs the domain measurement via ordinary artifacts.
     An external Python process may not own the universal cycle lifecycle.
+  identity: >-
+    Renumbered from V564-112 on 2026-12-14 during the user-requested merge:
+    main had independently assigned V564-112 to hierarchical rule research.
+    Earlier commits mentioning V564-112 in this branch refer to this cycle task.
   reviewed_prerequisite: >-
     The V564-101 example and V564-108/111 artifact handoffs are available in this
     branch and their acceptance gates remain required. V564-113 supplies the

@@ -6,7 +6,7 @@ epic: evals
 kind: feature
 priority: P2
 status: pending
-depends_on: [V564-101, V564-102, V564-103, V564-104, V564-105, V564-112, V564-113]
+depends_on: [V564-101, V564-102, V564-103, V564-104, V564-105, V564-114, V564-113]
 languages: [go, python]
 goal: >-
   Let a Workflow distinguish a request for further evidence, a justified conclusion and explicit abstention, with the supporting observations visible for review.
@@ -15,7 +15,7 @@ demonstration: >-
 context:
   updated_direction: >-
     User decision 2026-12-14 assigns a universal bounded Server-owned Workflow cycle to
-    V564-112 now. This does not resolve evidence sufficiency, hypothesis recovery,
+    V564-114 now. This does not resolve evidence sufficiency, hypothesis recovery,
     provenance weighting or action utility. Reuse the general Workflow repeat when
     integrating researched policy; do not rebuild an F01-specific loop.
   specification: docs/spec/execution/server-operations.md#SOP-R29
@@ -25,7 +25,7 @@ context:
     The user chose a Server step for experiment selection. Later on 2026-12-14
     the user explicitly assigned a universal repeat inside Workflow on Server:
     Workflow declares steps, stopping conditions and budget; Server owns iteration
-    state, recovery and cancellation. This is implemented separately by V564-112
+    state, recovery and cancellation. This is implemented separately by V564-114
     and V564-113. Evidence acceptance and broader research policy remain proposals
     pending the comparisons; the user excluded live runs and research here.
     The specific design, limits and prioritization below are proposals.

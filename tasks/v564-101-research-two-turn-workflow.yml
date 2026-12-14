@@ -15,7 +15,7 @@ demonstration: >-
 context:
   updated_direction: >-
     User decision 2026-12-14: the delivered F01/two-turn path is a technical
-    example, not the general cycle contract. V564-112 now owns the universal
+    example, not the general cycle contract. V564-114 now owns the universal
     bounded Server-owned Workflow repeat; V564-113 keeps domain measurement in the fixture.
     Do not promote the F01 code set or a two-turn limit into shared behavior.
   specification: docs/spec/execution/server-operations.md#SOP-R29
@@ -29,7 +29,7 @@ context:
     Later on 2026-12-14 the user explicitly required an F01-independent,
     non-two-turn cycle inside Workflow on Server. Server owns iterations,
     recovery and cancellation; Workers return ordinary domain artifacts.
-    This task remains the F01 test example; V564-112/113 implement that direction.
+    This task remains the F01 test example; V564-114/113 implement that direction.
   implementation_boundary: >-
     Reuse artifact-archive@1 to hand exact JSON inputs to the existing Podman
     execution sandbox. Runtime owns extraction. No new operation or host executor.

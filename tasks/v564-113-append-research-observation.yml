@@ -28,7 +28,7 @@ context:
     internal/operations/transform adapts exact current-Run inputs and publication.
     Runtime owns the domain measurement. Reuse common parsers, limits, Artifact
     publication receipts and claim fencing. V564-101's unrolled example and
-    V564-112's repeat are callers; no separate store or cross-Run read.
+    V564-114's repeat are callers; no separate store or cross-Run read.
 scope:
   in:
     - "A registered synchronous research-observe@1 operation over exact proposals, decision and measurement artifacts; one updated proposals output."
