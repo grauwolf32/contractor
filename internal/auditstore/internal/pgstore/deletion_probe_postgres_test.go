@@ -394,18 +394,18 @@ func TestPostgresAuditDeletionProbeTraversesRunsInOriginalOrder(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer func() { _ = tx.Rollback(context.WithoutCancel(f.ctx)) }()
-		passes := func(sql string) bool {
-			var projectID string
-			err := tx.QueryRow(f.ctx, sql, f.claim.AuditID, f.claim.HolderID, f.claim.Epoch).Scan(&projectID)
+		passes := func(sql, expected string) bool {
+			var result string
+			err := tx.QueryRow(f.ctx, sql, f.claim.AuditID, f.claim.HolderID, f.claim.Epoch).Scan(&result)
 			if errors.Is(err, pgx.ErrNoRows) {
 				return false
 			}
-			if err != nil || projectID != f.project.ProjectID {
-				t.Fatalf("purge gate = (%q, %v)", projectID, err)
+			if err != nil || result != expected {
+				t.Fatalf("purge gate = (%q, %v)", result, err)
 			}
 			return true
 		}
-		return passes(purgeClaimedAuditSQL), passes(originalPurgeClaimedAuditSQL)
+		return passes(purgeClaimedAuditSQL, "1"), passes(originalPurgeClaimedAuditSQL, f.project.ProjectID)
 	}
 	lost := f.claim
 	lost.Epoch++

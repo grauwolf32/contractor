@@ -199,25 +199,29 @@ func TestTrustedPrimitivesValidateBeforeRepository(t *testing.T) {
 			return err
 		}
 	}
-	frozenImport := fork(LineageAuditImport, project, project, audit)
+	frozenImport := fork(LineageAuditImport, project, project, notes)
 	frozenImport.Frozen = true
+	forbidden := frozenImport
+	forbidden.TargetRef = audit
 	tests := map[string]struct {
 		call func(*Service) error
 		want error
 	}{
-		"create in Run outputs":                 {create(run, output, payload, false), ErrReservedNamespace},
-		"frozen create in Run outputs":          {create(run, output, payload, true), ErrReservedNamespace},
-		"unfrozen create in an Audit Namespace": {create(project, audit, payload, false), ErrReservedNamespace},
-		"versioned create target":               {create(user, exactRef("docs", "notes", "revision-1"), payload, false), ErrVersionedWriteTarget},
-		"create without a scope":                {create(Scope{}, notes, payload, false), ErrInvalidScope},
-		"create with an invalid media type":     {create(user, notes, Payload{MediaType: "*/*"}, false), ErrInvalidMediaType},
-		"fork of an unknown kind":               {forkCall(fork("copy", run, run, output)), ErrInvalidName},
-		"fork across Runs":                      {forkCall(fork(LineageOutputBind, otherRun, run, output)), ErrInvalidScope},
-		"fork into a UserScope":                 {forkCall(fork(LineageInputFork, run, user, input)), ErrInvalidScope},
-		"unfrozen fork within a Project":        {forkCall(fork(LineageAuditImport, project, project, audit)), ErrInvalidScope},
-		"fork across Projects":                  {forkCall(fork(LineageAuditImport, project, mustScope(t)(ProjectScope("other-project")), audit)), ErrInvalidScope},
-		"versioned fork target":                 {forkCall(fork(LineageOutputBind, run, run, source)), ErrVersionedWriteTarget},
-		"unfrozen fork into an Audit Namespace": {forkCall(fork(LineageAuditImport, run, project, audit)), ErrReservedNamespace},
+		"create in Run outputs":                       {create(run, output, payload, false), ErrReservedNamespace},
+		"frozen create in Run outputs":                {create(run, output, payload, true), ErrReservedNamespace},
+		"frozen fork to reserved Project namespace":   {forkCall(forbidden), ErrReservedNamespace},
+		"frozen create in reserved Project namespace": {create(project, audit, payload, true), ErrReservedNamespace},
+		"unfrozen create in an Audit Namespace":       {create(project, audit, payload, false), ErrReservedNamespace},
+		"versioned create target":                     {create(user, exactRef("docs", "notes", "revision-1"), payload, false), ErrVersionedWriteTarget},
+		"create without a scope":                      {create(Scope{}, notes, payload, false), ErrInvalidScope},
+		"create with an invalid media type":           {create(user, notes, Payload{MediaType: "*/*"}, false), ErrInvalidMediaType},
+		"fork of an unknown kind":                     {forkCall(fork("copy", run, run, output)), ErrInvalidName},
+		"fork across Runs":                            {forkCall(fork(LineageOutputBind, otherRun, run, output)), ErrInvalidScope},
+		"fork into a UserScope":                       {forkCall(fork(LineageInputFork, run, user, input)), ErrInvalidScope},
+		"unfrozen fork within a Project":              {forkCall(fork(LineageAuditImport, project, project, audit)), ErrInvalidScope},
+		"fork across Projects":                        {forkCall(fork(LineageAuditImport, project, mustScope(t)(ProjectScope("other-project")), audit)), ErrInvalidScope},
+		"versioned fork target":                       {forkCall(fork(LineageOutputBind, run, run, source)), ErrVersionedWriteTarget},
+		"unfrozen fork into an Audit Namespace":       {forkCall(fork(LineageAuditImport, run, project, audit)), ErrReservedNamespace},
 		"freeze of an invalid Namespace": {func(s *Service) error {
 			return s.Freeze(ctx, run, "outputs/all")
 		}, ErrInvalidName},
@@ -241,7 +245,7 @@ func TestTrustedPrimitivesValidateBeforeRepository(t *testing.T) {
 	versionless.SourceRef = ArtifactRef{Namespace: "docs", Name: "spec"}
 	published := fork(LineageProjectOutputPublish, run, project, output)
 	published.SourceFrozen = true
-	imported := fork(LineageAuditImport, run, project, audit)
+	imported := fork(LineageAuditImport, run, project, notes)
 	imported.Frozen = true
 	repository := &fakeRepository{}
 	service := NewService(repository)
@@ -253,7 +257,7 @@ func TestTrustedPrimitivesValidateBeforeRepository(t *testing.T) {
 			t.Errorf("valid fork %+v: %v", valid, err)
 		}
 	}
-	if err := create(project, audit, payload, true)(service); err != nil {
+	if err := create(mustScope(t)(AuditScope("audit-one")), audit, payload, true)(service); err != nil {
 		t.Errorf("frozen create in an Audit Namespace: %v", err)
 	}
 	if repository.forkCalls != 6 || repository.createFrozenCalls != 1 {

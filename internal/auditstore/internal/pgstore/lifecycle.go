@@ -75,10 +75,9 @@ func (s *ClaimStore) NextLiveRunForDeletion(
 	return "", false, nil
 }
 
-// PurgeClaimed removes a bounded batch of one drained Audit's owned artifacts,
-// private Audit bindings and domain rows. The claim row is cascaded last,
-// so the caller treats a
-// subsequent ReleaseClaim miss as the expected successful terminal outcome.
+// PurgeClaimed removes a bounded batch of one drained Audit's private
+// bindings and domain rows. The claim row is cascaded last. The caller treats
+// a subsequent ReleaseClaim miss as the expected successful terminal outcome.
 func (s *ClaimStore) PurgeClaimed(
 	ctx context.Context, claim auditstore.ControllerClaim,
 ) error {

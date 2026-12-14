@@ -10,6 +10,8 @@ import (
 	"fmt"
 	"image"
 	"image/png"
+	"reflect"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -17,6 +19,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
+	"github.com/grauwolf32/contractor/internal/artifacts/blob"
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
@@ -109,9 +112,17 @@ func TestFindingExportFreezesDuplicateOptionAndCanonicalProjectAssessment(t *tes
 	}
 	reassessed := decideFindingForTest(t, ctx, service, owner, "audit-two", peer, confirmed.Revision, "negative", auditstore.VerdictNeedsEvidence, nil, nil)
 
-	replay, err := publisher.PublishFindingExport(ctx, owner, audit, request)
-	if err != nil || !replay.Replayed || replay.Artifact.Digest != published.Artifact.Digest {
-		t.Fatalf("triage refreshed snapshot: %+v %v", replay, err)
+	// Race a reordered retry against a changed selection after live triage.
+	same := request
+	same.Findings = []findingexport.Selection{request.Findings[2], request.Findings[0], request.Findings[1]}
+	changed = request
+	changed.Findings = request.Findings[:1]
+	wg.Go(func() { results[0], failures[0] = publisher.PublishFindingExport(ctx, owner, audit, same) })
+	wg.Go(func() { results[1], failures[1] = publisher.PublishFindingExport(ctx, owner, audit, changed) })
+	wg.Wait()
+	published.Replayed = true
+	if failures[0] != nil || !reflect.DeepEqual(results[0], published) || !errors.Is(failures[1], findingintake.ErrCollectionKeyConflict) {
+		t.Fatalf("recovery after triage = %+v, %v", results, failures)
 	}
 	after, err := publisher.ReadFindingExport(ctx, owner, audit, published.ExportID, "export")
 	if err != nil || !bytes.Equal(original.Read.Payload.Data, after.Read.Payload.Data) {
@@ -380,5 +391,86 @@ func TestFindingExportRetainsResolvedCodeAndSafeHTTPAfterSourceDeletion(t *testi
 	}
 	if !retainedScreenshot {
 		t.Fatal("screenshot absent from retained Finding evidence")
+	}
+}
+
+// A missing accepted link, damaged descriptor or even a byte-identical newer
+// revision cannot serve as the original response. Corruption bypasses guards
+// only in the isolated test schema.
+func TestFindingExportExactGroupRejectsDamagedParts(t *testing.T) {
+	for _, damage := range []string{"missing link", "unlinked group", "missing binding", "replaced revision", "corrupt digest", "corrupt bytes", "wrong length", "wrong type"} {
+		t.Run(damage, func(t *testing.T) {
+			ctx, pool := collectionTestPool(t)
+			createCorrelationAudit(t, ctx, pool, "owner", "project", "audit")
+			publisher := newCollectionTestPublisher(t, pool)
+			request := findingexport.Request{ClientKey: "exact", Format: "sarif", Profile: "generic", Findings: []findingexport.Selection{}}
+			published, err := publisher.PublishFindingExport(ctx, "owner", "audit", request)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var exact bool
+			if err := pool.QueryRow(ctx, `SELECT
+ (SELECT count(*)=3 AND bool_and(scope_kind='audit' AND scope_id='audit' AND frozen) FROM artifact_bindings WHERE namespace=$1)
+ AND (SELECT count(*)=3 AND bool_and(hold_count=0 AND scope_kind='audit' AND scope_id='audit') FROM artifact_binding_revisions WHERE namespace=$1)
+ AND (SELECT count(*)=3 AND bool_and(artifact_scope='audit') FROM audit_artifact_links WHERE logical_key LIKE 'finding-export/%')
+ AND NOT EXISTS(SELECT FROM artifact_bindings WHERE scope_kind='project' AND namespace LIKE 'audit-%')`, auditdomain.ArtifactNamespace("audit")).Scan(&exact); err != nil || !exact {
+				t.Fatalf("expected exactly three private links and bindings: %v", err)
+			}
+			service := &Service{storage: artifactpgtest.NewStorage(), pool: pool}
+			ref := published.Diagnostics.Ref
+			key := auditstore.FindingExportPrefix + ref.Name
+			if _, err := service.ReadArtifact(ctx, "owner", "audit", key, *ref.Revision); !errors.Is(err, auditstore.ErrNotFound) {
+				t.Fatalf("bypassed export group verification: %v", err)
+			}
+			page, err := service.reads().ListMaterials(ctx, auditstore.MaterialListParams{OwnerID: "owner", AuditID: "audit", Limit: 20})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, item := range page.Items {
+				if strings.HasPrefix(item.Key, auditstore.FindingExportPrefix) {
+					t.Fatalf("export exposed as research material: %s", item.Key)
+				}
+			}
+
+			exec := func(q string, args ...any) {
+				t.Helper()
+				if _, err := pool.Exec(ctx, q, args...); err != nil {
+					t.Fatal(err)
+				}
+			}
+			switch damage {
+			case "missing link":
+				exec(`DELETE FROM audit_artifact_links WHERE logical_key=$1`, key)
+			case "unlinked group":
+				exec(`DELETE FROM audit_artifact_links WHERE logical_key LIKE 'finding-export/%'`)
+			case "missing binding":
+				exec(`DELETE FROM artifact_bindings WHERE name=$1`, ref.Name)
+			case "replaced revision":
+				exec(`INSERT INTO artifact_binding_revisions(scope_kind,scope_id,namespace,name,revision,version_id)
+ SELECT scope_kind,scope_id,namespace,name,'replacement',version_id FROM artifact_binding_revisions WHERE name=$1`, ref.Name)
+				exec(`ALTER TABLE artifact_bindings DISABLE TRIGGER artifact_bindings_protect_identity`)
+				exec(`UPDATE artifact_bindings SET current_revision='replacement',retained_revisions=2 WHERE name=$1`, ref.Name)
+			case "corrupt bytes":
+				exec(`ALTER TABLE artifact_blobs DISABLE TRIGGER artifact_blobs_immutable`)
+				exec(`ALTER TABLE artifact_blobs DROP CONSTRAINT artifact_blobs_storage_check`)
+				exec(`UPDATE artifact_blobs SET payload=set_byte(payload,0,33) WHERE sha256=decode(substr($1,8),'hex')`, published.Diagnostics.Digest)
+			default:
+				exec(`ALTER TABLE audit_artifact_links DISABLE TRIGGER audit_document_identity`)
+				switch damage {
+				case "corrupt digest":
+					exec(`UPDATE audit_artifact_links SET artifact_digest='sha256:'||repeat('0',64) WHERE logical_key=$1`, key)
+				case "wrong length":
+					exec(`UPDATE audit_artifact_links SET size_bytes=size_bytes+1 WHERE logical_key=$1`, key)
+				case "wrong type":
+					exec(`UPDATE audit_artifact_links SET media_type='text/plain' WHERE logical_key=$1`, key)
+				}
+			}
+			if _, err := publisher.PublishFindingExport(ctx, "owner", "audit", request); !errors.Is(err, blob.ErrIntegrity) {
+				t.Fatalf("damaged replay: %v", err)
+			}
+			if _, err := publisher.ReadFindingExport(ctx, "owner", "audit", published.ExportID, "export"); !errors.Is(err, blob.ErrIntegrity) {
+				t.Fatalf("partial download: %v", err)
+			}
+		})
 	}
 }

@@ -26,9 +26,8 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// TestAuditStartRetryReusesStagedPackages covers AUD-R225: task packages and
-// the worklist are staged frozen before the start transaction, so a start
-// whose transaction fails leaves them staged and its retry writes none again.
+// Starting an Audit commits the exact baseline atomically. No separate
+// worklist or package is staged by a failed start (AUD-R225).
 func TestAuditStartRetriesAtomicActivationWithoutStagedPackages(t *testing.T) {
 	ctx := t.Context()
 	pool := isolatedAuditServicePool(t, ctx, os.Getenv("CONTRACTOR_TEST_DATABASE_URL"))
@@ -43,7 +42,7 @@ func TestAuditStartRetriesAtomicActivationWithoutStagedPackages(t *testing.T) {
 	if err != nil || current.State != auditstore.AuditDraft || current.Revision != draft.Revision || current.BaselineSnapshot != nil {
 		t.Fatalf("partially activated draft=%+v error=%v", current, err)
 	}
-	if staged := auditBindingRevisions(t, ctx, pool, project.ProjectID); len(staged) != 0 {
+	if staged := auditBindingRevisions(t, ctx, pool, project.ProjectID, draft.AuditID); len(staged) != 0 {
 		t.Fatalf("invented staged packages: %v", staged)
 	}
 	started, err := service.Start(ctx, params)
@@ -52,10 +51,7 @@ func TestAuditStartRetriesAtomicActivationWithoutStagedPackages(t *testing.T) {
 	}
 }
 
-// TestAuditStartStagingWaitsForPurge covers the AUD-R225 staging fence: start
-// stages under FOR KEY SHARE on the draft row, so an Audit purge that holds
-// the row either removes what was staged or, as here, removes the Audit
-// first; the start then fails without leaving a binding behind.
+// An activation waiting on a purged draft cannot leave a binding in either scope.
 func TestAuditStartStagingWaitsForPurge(t *testing.T) {
 	databaseURL := os.Getenv("CONTRACTOR_TEST_DATABASE_URL")
 	if databaseURL == "" {
@@ -93,7 +89,7 @@ func TestAuditStartStagingWaitsForPurge(t *testing.T) {
 	if err := <-done; !errors.Is(err, auditstore.ErrNotFound) {
 		t.Fatalf("start of a purged draft = %v", err)
 	}
-	if staged := auditBindingRevisions(t, ctx, pool, project.ProjectID); len(staged) != 0 {
+	if staged := auditBindingRevisions(t, ctx, pool, project.ProjectID, draft.AuditID); len(staged) != 0 {
 		t.Fatalf("start staged %v for a purged Audit", staged)
 	}
 }
@@ -181,13 +177,13 @@ func createStartStagingDraftWithSelection(
 
 // auditBindingRevisions lists every Audit-managed revision of projectID as
 // name@revision.
-func auditBindingRevisions(t *testing.T, ctx context.Context, pool *pgxpool.Pool, projectID string) []string {
+func auditBindingRevisions(t *testing.T, ctx context.Context, pool *pgxpool.Pool, projectID, auditID string) []string {
 	t.Helper()
 	rows, err := pool.Query(ctx, `
 SELECT name || '@' || revision
   FROM artifact_binding_revisions
- WHERE scope_kind = 'project' AND scope_id = $1 AND starts_with(namespace, 'audit-')
- ORDER BY name, revision`, projectID)
+ WHERE (scope_kind = 'project' AND scope_id = $1 AND starts_with(namespace, 'audit-')) OR (scope_kind='audit' AND scope_id=$2)
+ ORDER BY name, revision`, projectID, auditID)
 	if err != nil {
 		t.Fatal(err)
 	}
