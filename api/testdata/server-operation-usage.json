@@ -1,0 +1,7 @@
+{
+  "since": "2026-09-06T10:00:00Z",
+  "rows": [
+    {"ref":"artifact-copy@1","succeeded":2,"failed":1,"errors":1,"cancelled":1,"deadlines":1,"elapsedSeconds":1.5},
+    {"ref":"document-merge@2","succeeded":0,"failed":0,"errors":0,"cancelled":0,"deadlines":0,"elapsedSeconds":0}
+  ]
+}

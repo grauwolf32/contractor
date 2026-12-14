@@ -13107,45 +13107,56 @@
         }
       }
     },
+    "ServerOperationConfigRef": {
+      "type": "string",
+      "enum": [
+        "artifact-text-diff@1",
+        "source-diff@1",
+        "openapi-diff@1",
+        "audit-report-diff@1",
+        "document-merge@2",
+        "document-merge@1",
+        "document-rebase@1",
+        "document-apply@1",
+        "document-compose@1",
+        "artifact-copy@1",
+        "memory-snapshot@1",
+        "artifact-manifest@1",
+        "artifact-archive@1",
+        "material-set-merge@1",
+        "workspace-overlay-merge@1",
+        "analysis-provenance-check@1",
+        "sitemap-openapi-join@1",
+        "sitemap-apply-openapi@1",
+        "openapi-prepare-work@1",
+        "publish-findings@1",
+        "research-registry@1",
+        "research-predict@1",
+        "research-compare@1",
+        "research-select@1",
+        "research-observe@1",
+        "research-forecast@1",
+        "research-prepare@1",
+        "research-frontier@1",
+        "research-input@1",
+        "research-next@1"
+      ]
+    },
+    "PerformanceOperationRows": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "items": {
+        "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PerformanceOperationTotals"
+      }
+    },
     "ServerOperationConfig": {
       "type": "object",
       "additionalProperties": false,
       "required": ["ref", "arguments"],
       "properties": {
         "ref": {
-          "type": "string",
-          "enum": [
-            "artifact-text-diff@1",
-            "source-diff@1",
-            "openapi-diff@1",
-            "audit-report-diff@1",
-            "document-merge@2",
-            "document-merge@1",
-            "document-rebase@1",
-            "document-apply@1",
-            "document-compose@1",
-            "artifact-copy@1",
-            "memory-snapshot@1",
-            "artifact-manifest@1",
-            "artifact-archive@1",
-            "material-set-merge@1",
-            "workspace-overlay-merge@1",
-            "analysis-provenance-check@1",
-            "sitemap-openapi-join@1",
-            "sitemap-apply-openapi@1",
-            "openapi-prepare-work@1",
-            "publish-findings@1",
-            "research-registry@1",
-            "research-predict@1",
-            "research-compare@1",
-            "research-select@1",
-            "research-observe@1",
-            "research-forecast@1",
-            "research-prepare@1",
-            "research-frontier@1",
-            "research-input@1",
-            "research-next@1"
-          ]
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ServerOperationConfigRef"
         },
         "arguments": {
           "type": "object",
@@ -14750,6 +14761,53 @@
         }
       }
     },
+    "PerformanceOperationTotals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "succeeded",
+        "failed",
+        "errors",
+        "cancelled",
+        "deadlines",
+        "elapsedSeconds"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ServerOperationConfigRef"
+        },
+        "succeeded": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PerformanceInteger"
+        },
+        "failed": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PerformanceInteger"
+        },
+        "errors": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PerformanceInteger"
+        },
+        "cancelled": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PerformanceInteger"
+        },
+        "deadlines": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PerformanceInteger"
+        },
+        "elapsedSeconds": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PerformanceNumber"
+        }
+      }
+    },
+    "PerformanceOperationUsage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["since", "rows"],
+      "properties": {
+        "since": { "type": "string", "format": "date-time" },
+        "rows": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PerformanceOperationRows"
+        }
+      }
+    },
     "PerformanceSnapshot": {
       "type": "object",
       "additionalProperties": false,
@@ -14769,6 +14827,9 @@
         "sampleIntervalSeconds": { "type": "integer", "const": 15 },
         "databaseIntervalSeconds": { "type": "integer", "const": 60 },
         "databaseSizeIntervalSeconds": { "type": "integer", "const": 300 },
+        "operationUsage": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PerformanceOperationUsage"
+        },
         "current": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PerformanceSample"
         },
@@ -14779,7 +14840,12 @@
       "oneOf": [
         {
           "properties": { "enabled": { "type": "boolean", "const": false } },
-          "not": { "required": ["current"] }
+          "not": {
+            "anyOf": [
+              { "required": ["current"] },
+              { "required": ["operationUsage"] }
+            ]
+          }
         },
         { "properties": { "enabled": { "type": "boolean", "const": true } } }
       ]

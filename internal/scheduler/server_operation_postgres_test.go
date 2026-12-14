@@ -23,6 +23,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/operations"
 	"github.com/grauwolf32/contractor/internal/operations/sitemapjoin"
+	"github.com/grauwolf32/contractor/internal/performance"
 	postgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/projectsitemap"
 	"github.com/grauwolf32/contractor/internal/projectstore"
@@ -251,6 +252,7 @@ func TestPostgresServerOperationStagePublishesWithoutPlannerOrRuntime(t *testing
 func TestPostgresServerOperationRecoveryReplaysReceipt(t *testing.T) {
 	h := newOperationHarness(t, true)
 	fault := &finalizationWriteFault{PostgresPersistence: h.transactions}
+	metrics := performance.New(performance.Options{Operations: h.registry.EnableUsage(time.Now)})
 	calls := 0
 	executor := operationCallFunc(func(ctx context.Context, ref string, call operations.Call) (stageresult.StageContentResult, error) {
 		calls++
@@ -271,6 +273,16 @@ func TestPostgresServerOperationRecoveryReplaysReceipt(t *testing.T) {
 	second, err := project.Metadata(t.Context(), contracts.ArtifactRef{Namespace: "sitemap", Name: "map"})
 	if err != nil || !first.Ref.SameExact(second.Ref) || calls != 2 {
 		t.Fatalf("recovery republished: calls=%d %v", calls, err)
+	}
+	usage := performance.NewReadService(true, metrics, nil, nil, time.Now).Snapshot().OperationUsage
+	var observed uint64
+	for _, row := range usage.Rows {
+		if row.Ref == contracts.SitemapApplyOpenAPIOperation {
+			observed = row.Succeeded
+		}
+	}
+	if observed != 2 {
+		t.Fatalf("replayed calls = %d", observed)
 	}
 	run, _ := h.store.GetRun(t.Context(), "operation-run")
 	if run.State != runstore.RunSucceeded {
