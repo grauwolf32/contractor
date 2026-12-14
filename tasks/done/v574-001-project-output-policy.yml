@@ -5,7 +5,8 @@ milestone: project-materials-2026-12
 epic: projects-artifacts
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: e19fa4b5ac796644cab2b39e0267a8265cd2f6d8
 depends_on: []
 languages: [go, typescript, yaml, json, markdown]
 goal: >-
