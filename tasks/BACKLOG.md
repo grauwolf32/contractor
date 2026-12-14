@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-146 open tasks: 25 in progress, 99 pending, 4 partial, 18 deferred. 2241 finished: 2216 completed, 25 archived.
+145 open tasks: 24 in progress, 99 pending, 4 partial, 18 deferred. 2242 finished: 2217 completed, 25 archived.
 
 ## In progress
 
@@ -28,7 +28,6 @@ the epics are in [epics.yml](epics.yml).
 | [V563-108](v563-108-retire-catalog-versions.yml) | workflows | chore | P2 | Retire superseded AuditProfile and Workflow versions from the shipped catalog |
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
-| [V564-123](v564-123-account-cycle-token-budget.yml) | execution-core | feature | P2 | Account for reservations and settled token usage across one complete Workflow Run |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
@@ -45,9 +44,9 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
-| [V564-125](v564-125-select-next-research-action.yml) | feature | P2 | V564-123 | Choose the next permitted action and target with a pinned research-next strategy |
+| [V564-125](v564-125-select-next-research-action.yml) | feature | P2 | — | Choose the next permitted action and target with a pinned research-next strategy |
 | [V564-126](v564-126-update-research-state.yml) | feature | P2 | V564-124, V564-125 | Apply one verified action result with research-update and carry the full research state |
-| [V564-130](v564-130-verify-cycle-reserve-across-actions.yml) | chore | P2 | V564-123, V564-124, V564-125, V564-126 | Verify the last affordable check across action selection, dispatch and recovery |
+| [V564-130](v564-130-verify-cycle-reserve-across-actions.yml) | chore | P2 | V564-124, V564-125, V564-126 | Verify the last affordable check across action selection, dispatch and recovery |
 | [V564-131](v564-131-assemble-research-result.yml) | feature | P2 | V564-106, V564-126 | Publish a deterministic research result with a bounded index of the exact history |
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with one global concurrency budget |
@@ -61,7 +60,7 @@ the epics are in [epics.yml](epics.yml).
 | [V420-004](v420-004-planner-compaction-diagnostics.yml) | feature | P1 | — | Expose bounded truthful Planner compaction diagnostics |
 | [V469-001](v469-001-opencode-audit-prototype.yml) | chore | P1 | — | Prove two ordinary Runs can reuse one OpenCode Audit container |
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
-| [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | V564-123 | Enforce the remaining cycle allowance before every paid model attempt |
+| [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | — | Enforce the remaining cycle allowance before every paid model attempt |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
 
 ### Runtime labels, configuration and credentials (`runtime-config`)
@@ -269,7 +268,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 12 | 63 | 97 | 68 | 137 |
+| Run execution core (`execution-core`) | 11 | 63 | 97 | 68 | 137 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 64 | 82 | 67 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
