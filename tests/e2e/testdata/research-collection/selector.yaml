@@ -1,0 +1,26 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: research-collection-select, version: '1'}
+spec:
+  parameters: {}
+  inputs:
+    source: {required: true, mediaTypes: [application/json]}
+  outputs:
+    decision: {required: true, mediaTypes: [application/json]}
+  entryStage: select
+  stages:
+    select:
+      operation:
+        ref: research-select@1
+        arguments: {strategy: {source: literal, value: explore_verify}}
+      context:
+        artifacts:
+          proposals: {namespace: inputs, name: source, required: true}
+      result:
+        artifacts:
+          decision: {required: true, mediaTypes: [application/json], from: {namespace: select, name: decision}}
+      workflowOutputs: {decision: decision}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

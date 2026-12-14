@@ -24,6 +24,7 @@ MODULE = "github.com/grauwolf32/contractor/"
 # Process e2e roots selected by release-verify, including the real Audit
 # browser journey in the browser stage (it shares the e2e process harness).
 EXPECTED_PROCESS_TESTS = {
+    "TestResearchCollectionAcrossProductionProcesses",
     "TestAuditResearchUIAcrossProductionProcesses",
     "TestWorkflowMaterialSetsAcrossProductionProcesses",
     "TestAuditHypothesisContinuationAcrossProductionProcesses",
