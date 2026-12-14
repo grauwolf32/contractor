@@ -1,3 +1,4 @@
+import { dateLabel } from "../../ui/analytics-helpers";
 import { SpendTokens } from "./spend-tokens";
 import { groups, sortOptions } from "./spend-view";
 import { useState, type ReactNode } from "react";
@@ -11,7 +12,6 @@ import {
   capital,
   comparable,
   complete,
-  dateLabel,
   delta,
   full,
   money,

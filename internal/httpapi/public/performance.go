@@ -29,7 +29,7 @@ func (h *runHandlers) runPerformance(w http.ResponseWriter, r *http.Request) err
 	if err != nil {
 		return err
 	}
-	p := runstore.PerformanceQuery{OwnerID: principalUserID(r.Context()), Scope: scope, Days: 7, End: h.Now().UTC().Truncate(24 * time.Hour),
+	p := runstore.PerformanceQuery{OwnerID: principalUserID(r.Context()), Scope: scope, Days: 7, End: h.Now().UTC().Truncate(time.Microsecond),
 		ProjectID: q.Get("projectId"), Group: q.Get("group"), Order: q.Get("order"), Facet: q.Get("facet"), Value: q.Get("value"), Limit: pagelimit.FetchRows(limit)}
 	if q.Get("days") == "30" {
 		p.Days = 30
@@ -63,7 +63,7 @@ func (h *runHandlers) runPerformance(w http.ResponseWriter, r *http.Request) err
 		return err
 	}
 	if len(cursor) > 0 {
-		p.End, err = time.Parse(time.DateOnly, cursor[0])
+		p.End, err = parseRunAnalyticsCutoff(cursor[0])
 		if err != nil {
 			return errInvalidRequest
 		}
@@ -74,7 +74,7 @@ func (h *runHandlers) runPerformance(w http.ResponseWriter, r *http.Request) err
 		return err
 	}
 	items, page, err := paginate(h.cursors, value.Items, limit, kind, func(last runstore.TimingRow) []string {
-		return []string{p.End.Format(time.DateOnly), last.Score, last.Tie}
+		return []string{p.End.Format(time.RFC3339Nano), last.Score, last.Tie}
 	})
 	if err != nil {
 		return err
@@ -82,7 +82,8 @@ func (h *runHandlers) runPerformance(w http.ResponseWriter, r *http.Request) err
 	value.Items = items
 	writeJSON(w, http.StatusOK, struct {
 		runstore.PerformanceOverview
+		AsOf time.Time        `json:"asOf"`
 		Page pageInfoResponse `json:"page"`
-	}{value, page})
+	}{value, p.End, page})
 	return nil
 }

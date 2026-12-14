@@ -1541,7 +1541,7 @@ func (f *fakeRunStore) RunSpend(_ context.Context, q runstore.SpendQuery) (runst
 	zero := "0"
 	empty := runstore.SpendTotals{Amount: &zero, CompleteAmount: "0", PricedCalls: "0"}
 	value := runstore.SpendOverview{Current: empty, Previous: empty, Failed: empty, Selection: empty, Projects: []runstore.FailureProject{}, Items: []runstore.SpendRow{}}
-	for i := -q.Days; i < 0; i++ {
+	for i := 1 - q.Days; i <= 0; i++ {
 		value.Daily = append(value.Daily, runstore.SpendDay{Day: q.End.AddDate(0, 0, i).Format(time.DateOnly), Amount: &zero, Previous: &zero, Succeeded: &zero, Failed: &zero, Cancelled: &zero})
 	}
 	return value, nil
@@ -1549,7 +1549,7 @@ func (f *fakeRunStore) RunSpend(_ context.Context, q runstore.SpendQuery) (runst
 
 func (f *fakeRunStore) RunPerformance(_ context.Context, q runstore.PerformanceQuery) (runstore.PerformanceOverview, error) {
 	v := runstore.PerformanceOverview{Projects: []runstore.FailureProject{}, Items: []runstore.TimingRow{}}
-	for i := -q.Days; i < 0; i++ {
+	for i := 1 - q.Days; i <= 0; i++ {
 		v.Daily = append(v.Daily, runstore.TimingDay{Day: q.End.AddDate(0, 0, i).Format(time.DateOnly)})
 	}
 	return v, nil

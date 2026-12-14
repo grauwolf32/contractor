@@ -9,29 +9,24 @@ const spendTotalsSQL = `jsonb_build_object(
  'unavailable',count(*) FILTER(WHERE coverage='unavailable'),
  'pricedCalls',coalesce(sum(calls),0)::text)`
 
-// $1 owner, $2 evaluation scope, $3 exclusive end, $4 days, $5 Project.
+// $1 owner, $2 evaluation scope, $3 inclusive cutoff, $4 days, $5 Project.
 // $6 grouping, $7 order, $8/$9 optional Run filter, $10/$11 keyset, $12 limit.
 // Attribute a model/source's own charges before grouping back to one row
 // per Run. Neither a multi-model Run nor a retry inflates global totals.
-const spendSQL = `
-WITH bounds AS (
- SELECT ($3::timestamptz AT TIME ZONE 'UTC')::date AS hi
-), by_source AS (
+const spendSQL = runAnalyticsPeriodsSQL + `, by_source AS (
  SELECT CASE WHEN ` + evalRunPredicate + ` THEN 'eval' ELSE 'project' END AS run_scope,
  run_id,project_id,state,finished_at,workflow_name,workflow_version,llm_cost AS cost,
- (finished_at AT TIME ZONE 'UTC')::date AS day,hi
- FROM workflow_runs CROSS JOIN bounds
+ (finished_at AT TIME ZONE 'UTC')::date AS day,cur
+ FROM workflow_runs JOIN periods ON finished_at BETWEEN lower_at AND upper_at
  WHERE owner_id=$1 AND state IN ('failed','cancelled','succeeded')
-   AND finished_at>=((hi-2*$4::int)::timestamp AT TIME ZONE 'UTC')
-   AND finished_at<(hi::timestamp AT TIME ZONE 'UTC')
 ), visible AS MATERIALIZED (
  SELECT * FROM by_source WHERE $2::text='all' OR run_scope=coalesce(nullif($2,''),'project')
 ), available_projects AS (
  SELECT p.project_id,p.name FROM projects p
- JOIN (SELECT DISTINCT project_id FROM visible WHERE day>=hi-$4) v USING(project_id)
+ JOIN (SELECT DISTINCT project_id FROM visible WHERE cur) v USING(project_id)
  WHERE p.owner_id=$1 ORDER BY (p.project_id=$5) DESC,p.name,p.project_id LIMIT 201
 ), priced AS (
- SELECT f.*,day>=hi-$4 AS cur,coalesce((cost->>'pricedCalls')::numeric,0) calls,
+ SELECT f.*,coalesce((cost->>'pricedCalls')::numeric,0) calls,
  coalesce(project_id,'~standalone') AS project_key,` + runPriceSQL + `
  FROM visible f WHERE $5::text='' OR project_id=$5
 ), base AS MATERIALIZED (

@@ -1,3 +1,4 @@
+import { period } from "../../ui/analytics-helpers";
 import { analyticsScope } from "./analytics-params";
 import { ScopeBreakdown } from "./analytics-scope";
 import { useQuery } from "@tanstack/react-query";
@@ -95,7 +96,8 @@ export function RunSpendPanel() {
           <RefreshButton
             size="sm"
             isFetching={isFetching}
-            onRefresh={() => void refetch()}
+            {...(pages.cursor ? { label: "Resume live" } : {})}
+            onRefresh={() => (pages.cursor ? update({}) : void refetch())}
           />
         </h2>
         <AnalyticsControls {...{ scope, projectId, days, filter, data }} />
@@ -129,7 +131,7 @@ export function RunSpendPanel() {
               <h3>{blank ? "No finished runs" : "No recorded cost"}</h3>
               <p>
                 {blank
-                  ? "No runs finished in this period."
+                  ? period(data.asOf ?? data.daily[days - 1]!.day, days)
                   : "None of the " +
                     nf(data.current.count) +
                     " runs have a known price."}
@@ -176,7 +178,7 @@ export function RunSpendPanel() {
             </section>
           )}
           <div className="method">
-            Finished runs · Last {days} full UTC days · USD
+            Finished runs · Last {days} UTC days · USD
           </div>
         </>
       )}

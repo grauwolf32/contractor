@@ -50,17 +50,6 @@ export function useDashboardFilters() {
   };
 }
 export type Filters = ReturnType<typeof useDashboardFilters>;
-export const dateLabel = (iso: string, offset = 0) => {
-  const d = new Date(iso);
-  d.setUTCDate(d.getUTCDate() + offset);
-  return d.toLocaleDateString("en-GB", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-};
-export const period = (iso: string, days: number) =>
-  dateLabel(iso, -days) + " – " + dateLabel(iso, -1) + " UTC";
 export function elapsed(seconds: number | undefined) {
   if (seconds === undefined || seconds < 0) return "—";
   const m = Math.floor(seconds / 60),

@@ -550,8 +550,10 @@ when every failed Run lacks a price, and zero when no Run failed.
 
 ### Run spend analytics
 
-`GET /v1/run-spend` compares the last 7 or 30 full UTC days before today
-with the preceding equal period by finish time. It includes retained terminal
+`GET /v1/run-spend` covers 7 or 30 UTC dates by finish time, beginning at
+00:00 UTC six or twenty-nine days before today and ending at `asOf` inclusive.
+The comparison shifts both endpoints back seven or thirty days, so today's
+unfinished hours are also excluded from the prior period. It includes retained terminal
 Runs of the authenticated owner, scoped as in failure analytics. The query
 reads existing LLM cost totals at one snapshot. Zero, missing and partial
 prices follow the same rules as failure analytics. Averages use fully priced
@@ -571,7 +573,8 @@ legacy Stage counters contribute partial unattributed direct usage only
 when durable usage is absent. Group the 64 highest-spend named models for
 the current scope, breaking ties by identifier, and put the rest in `other`.
 The separate `unattributed` key never identifies a model. A signed cursor
-binds the owner, UTC boundary, filters and sort. The limit applies only to
+binds the owner, exact UTC cutoff, filters and sort. A legacy date-only
+continuation ends one microsecond before the previously exclusive UTC midnight. The limit applies only to
 the breakdown, with at most 200 project choices returned independently.
 
 `GET /v1/review-analytics` and `GET /v1/check-efficiency` cover 7 or 30
@@ -591,8 +594,8 @@ excluded. All is the union of incoming, decisions and open. A day selects
 the union of both series. Severity pairs require both levels and confirmation.
 Titles in the page stop at 4096 characters.
 
-Efficiency compares complete UTC days before today with the preceding equal
-period by finish time, including failed and cancelled Checks. A Check's
+Efficiency uses those same inclusive windows by finish time, including
+failed and cancelled Checks. A Check's
 inclusive USD ledger counts once. Assign each current outcome to its first
 receipt's linked Check, accepting a unique retained hold for a legacy receipt
 without a Check ID. Disclose ambiguous or missing assignments in the selected

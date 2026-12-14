@@ -6,7 +6,8 @@ import { formatNumber as nf } from "../../app/format";
 import { ComparisonLine } from "../../ui/comparison-line";
 import { Coverage, Metric } from "../../ui/analytics";
 import { Ring, Delta, Tabs } from "../../widgets/analytics/dashboard";
-import { dateLabel, elapsed, percent } from "../../widgets/analytics/filters";
+import { dateLabel } from "../../ui/analytics-helpers";
+import { elapsed, percent } from "../../widgets/analytics/filters";
 
 type Props = {
   data: Review;

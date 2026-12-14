@@ -1,3 +1,4 @@
+import { dateLabel } from "../../ui/analytics-helpers";
 import { TERMINAL_RUN_STATES as states } from "../../api/runs";
 import { ComparisonLine } from "../../ui/comparison-line";
 import { useState, type CSSProperties } from "react";
@@ -9,7 +10,6 @@ import {
   capital,
   comparable,
   complete,
-  dateLabel,
   delta,
   full,
   money,

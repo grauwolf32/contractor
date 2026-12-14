@@ -9,7 +9,7 @@ func TestPostgresRunPerformance(t *testing.T) {
 	ctx := t.Context()
 	pool := isolatedRunStorePool(t, ctx)
 	store, at, _ := seedRunAnalytics(t, pool)
-	q := PerformanceQuery{OwnerID: "owner", End: at.Truncate(24 * time.Hour).Add(24 * time.Hour), Days: 7, Group: "workflow", Order: "elapsed", Limit: 10}
+	q := PerformanceQuery{OwnerID: "owner", End: at.Add(time.Second), Days: 7, Group: "workflow", Order: "elapsed", Limit: 10}
 	read := func() PerformanceOverview {
 		t.Helper()
 		v, err := store.RunPerformance(ctx, q)
@@ -81,7 +81,7 @@ func TestPostgresRunAnalyticsNumericCursor(t *testing.T) {
 	}
 	for _, order := range []string{"before", "spend"} {
 		t.Run(order, func(t *testing.T) {
-			q := SpendQuery{OwnerID: "owner", End: at.Truncate(24 * time.Hour).Add(24 * time.Hour), Days: 7, Group: "run", Order: order, Limit: 2}
+			q := SpendQuery{OwnerID: "owner", End: at.Add(time.Second), Days: 7, Group: "run", Order: order, Limit: 2}
 			for _, want := range []string{"run-1", "run-2"} {
 				var got string
 				if order == "before" {

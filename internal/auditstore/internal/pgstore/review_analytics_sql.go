@@ -1,12 +1,7 @@
 package pgstore
 
 const reviewAnalyticsSQL = analyticsBaseSQL + `,
--- Include today through the signed cutoff. Shift both ends together for
--- comparisons, leaving the shared finished-Check cohort on complete days.
-periods AS (
- SELECT n,stop+interval '24 hours'-(n+1)*span AS lower_at,at-n*span AS upper_at
- FROM bounds CROSS JOIN generate_series(0,1) n
-), issues AS (
+issues AS (
  SELECT c.*, b.at-created_at AS age,
    state IN ('review','needs-evidence') AS pending,
    state<>'info' AND created_at BETWEEN lower_at AND upper_at AS incoming,

@@ -1,6 +1,6 @@
 import { analyticsScope } from "./analytics-params";
 import { ScopeBreakdown } from "./analytics-scope";
-import { duration, jumpTo } from "../../ui/analytics-helpers";
+import { duration, jumpTo, period } from "../../ui/analytics-helpers";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 import { useRef, useState } from "react";
@@ -197,7 +197,8 @@ export function RunPerformancePanel() {
           <RefreshButton
             size="sm"
             isFetching={isFetching}
-            onRefresh={() => void refetch()}
+            {...(pages.cursor ? { label: "Resume live" } : {})}
+            onRefresh={() => (pages.cursor ? update({}) : void refetch())}
           />
         </h2>
         <AnalyticsControls {...{ scope, days, projectId, data, filter }} />
@@ -231,7 +232,7 @@ export function RunPerformancePanel() {
             <section className="panel blank">
               <Icon name="calendar" size={28} />
               <h3>No finished runs</h3>
-              <p>No runs finished in this period.</p>
+              <p>{period(data.asOf ?? data.daily[days - 1]!.day, days)}</p>
               {projectId ? (
                 <button className="go" onClick={() => filter("projectId", "")}>
                   Show all projects

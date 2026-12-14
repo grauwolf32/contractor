@@ -416,6 +416,35 @@ VALUES ($1,$2,$3,'fixture','1','v1','{}','{}',$4::jsonb,
 		if err != nil || len(next.Items) != 1 || next.Items[0].Key != "audit-owner-01" {
 			t.Fatalf("numeric cursor: %v %+v", err, next.Items)
 		}
+		t.Run("finished checks through the same UTC instant", func(t *testing.T) {
+			cutoff := time.Now().UTC().Truncate(24*time.Hour).AddDate(0, 0, 120).Add(7*time.Hour + 21*time.Minute + 123*time.Microsecond)
+			for _, days := range []int{7, 30} {
+				prev := cutoff.AddDate(0, 0, -days)
+				for _, offset := range []time.Duration{0, time.Microsecond} {
+					if _, err := pool.Exec(ctx, `UPDATE audits SET finished_at=CASE audit_id WHEN 'audit-owner-00' THEN $1::timestamptz ELSE $2::timestamptz END
+         WHERE audit_id IN ('audit-owner-00','audit-owner-01')`, cutoff.Add(offset), prev.Add(offset)); err != nil {
+						t.Fatal(err)
+					}
+					q := auditstore.AnalyticsQuery{OwnerID: owner, AsOf: cutoff, Days: days, Group: "check", Order: "spend", Limit: 10}
+					cost, err := service.CheckEfficiency(ctx, q)
+					if err != nil {
+						t.Fatal(err)
+					}
+					want := int64(1)
+					if offset > 0 {
+						want = 0
+					}
+					if cost.Current.Checks != want || cost.Previous.Checks != want || cost.Selected != want {
+						t.Fatalf("%dd offset %v: current %d previous %d selected %d", days, offset, cost.Current.Checks, cost.Previous.Checks, cost.Selected)
+					}
+					q.Group, q.Order = "cohort", "oldest"
+					linked, err := service.ReviewAnalytics(ctx, q)
+					if err != nil || (want == 1 && linked.Selected == 0) || linked.Selected != cost.Current.Review+cost.Current.Evidence {
+						t.Fatalf("pending cohort: %d vs %+v, %v", linked.Selected, cost.Current, err)
+					}
+				}
+			}
+		})
 	})
 
 	t.Run("review through the current UTC day", func(t *testing.T) {

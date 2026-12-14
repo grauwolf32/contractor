@@ -148,6 +148,7 @@ for (const width of [320, 390, 840, 1440]) {
       }
       await page.goto("/checks?view=efficiency");
       await expect(panel.locator(".kpi").last()).toContainText("$1.63");
+      await expect(panel).toContainText("7 Dec – 13 Dec · 10:00:00 UTC");
       await capture("checks");
       await panel
         .getByLabel("Project", { exact: true })
