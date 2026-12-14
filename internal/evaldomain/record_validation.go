@@ -289,7 +289,7 @@ func validateChildren(kind string, value map[string]any) error {
 			}
 		}
 		return typedCheck(value["page"], validatePage)
-	case "DatasetPage", "CasePage", "ExperimentPage", "ExecutionPage", "Capabilities":
+	case "DatasetPage", "CasePage", "ExperimentPage", "LeaderboardSeriesPage", "LeaderboardEntryPage", "ExecutionPage", "Capabilities":
 		if page, exists := value["page"]; exists {
 			return typedCheck(page, validatePage)
 		}
