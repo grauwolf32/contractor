@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-143 open tasks: 27 in progress, 94 pending, 4 partial, 18 deferred. 2239 finished: 2214 completed, 25 archived.
+147 open tasks: 27 in progress, 98 pending, 4 partial, 18 deferred. 2239 finished: 2214 completed, 25 archived.
 
 ## In progress
 
@@ -49,6 +49,8 @@ the epics are in [epics.yml](epics.yml).
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
 | [V564-125](v564-125-select-next-research-action.yml) | feature | P2 | V564-122, V564-123 | Choose the next permitted action and target with a pinned research-next strategy |
 | [V564-126](v564-126-update-research-state.yml) | feature | P2 | V564-124, V564-125 | Apply one verified action result with research-update and carry the full research state |
+| [V564-130](v564-130-verify-cycle-reserve-across-actions.yml) | chore | P2 | V564-122, V564-123, V564-124, V564-125, V564-126 | Verify the last affordable check across action selection, dispatch and recovery |
+| [V564-131](v564-131-assemble-research-result.yml) | feature | P2 | V564-106, V564-126 | Publish a deterministic research result with a bounded index of the exact history |
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with one global concurrency budget |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
@@ -172,6 +174,8 @@ the epics are in [epics.yml](epics.yml).
 | [V564-107](v564-107-qualify-research-cycle.yml) | feature | P2 | V564-106 | Compare long research strategies and a compact loop under equal per-Run token caps |
 | [V564-109](v564-109-compare-parallel-proposals.yml) | chore | P2 | — | Measure the separate effects of splitting generation, changing roles and overlapping Workers |
 | [V564-127](v564-127-compare-calibrated-action-strategies.yml) | feature | P2 | V564-105, V564-126 | Qualify UCB and expected information per token as optional research-next strategies |
+| [V564-129](v564-129-seed-cycle-from-collected-proposals.yml) | feature | P2 | V564-125 | Seed a research state from isolated proposals without losing their origins |
+| [V564-132](v564-132-verify-research-history.yml) | feature | P2 | V564-131 | Independently verify retained research decisions and evidence history |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
 
 ### Podman sandbox (`sandbox`)
@@ -266,7 +270,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 10 | 61 | 97 | 67 | 137 |
+| Run execution core (`execution-core`) | 12 | 62 | 97 | 68 | 137 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 64 | 82 | 67 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
@@ -279,7 +283,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 10 | 58 | 41 | 28 | 61 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 6 | 50 | 51 | 27 | 92 |
 | Audits (`audits`) | 17 | 94 | 117 | 50 | 206 |
-| Evaluations (`evals`) | 33 | 59 | 74 | 108 | 96 |
+| Evaluations (`evals`) | 35 | 61 | 74 | 108 | 96 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 83 | 101 | 56 | 109 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 72 | 24 | 53 |
