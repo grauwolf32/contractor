@@ -1,0 +1,146 @@
+schema_version: "1.0"
+id: V574-006
+title: Keep Finding history in PostgreSQL and use accepted results for replay
+milestone: project-materials-2026-12
+epic: findings
+kind: feature
+priority: P1
+status: pending
+depends_on: []
+languages: [go, sql, typescript, yaml, json, python, markdown]
+goal: >-
+  Keep complete source history and exact prior conclusions available after Run
+  deletion without filling Project materials with launch files or confirmations.
+demonstration: >-
+  Save a conclusion, lose the reply, retry, save a different conclusion and remove
+  the first producer. Select the first conclusion through the ordinary history UI.
+  Verify its original inputs and evidence and zero finding-history Artifact writes.
+context:
+  authority: >-
+    User 2026-12-14 excluded service files from Project Artifacts and requested
+    eliminating separate receipts wherever no guarantee is lost. Typed immutable
+    source history with exact result selection is an agent proposal. Keep a separate
+    proof only for a demonstrated guarantee that the owning result cannot represent.
+  proposal: docs/proposals/0069-project-materials.md
+  specification:
+    - docs/spec/findings/findings.md#FND-R211
+    - docs/spec/findings/findings.md#FND-R219
+    - docs/spec/findings/findings.md#FND-R244
+    - docs/spec/findings/findings.md#FND-R249
+    - docs/spec/findings/findings.md#FND-R254
+    - docs/spec/platform/persistence.md#PER-R23
+    - docs/spec/platform/persistence.md#PER-R24
+    - docs/spec/platform/failure-model.md#FAIL-FND-10
+  finding: >-
+    internal/findingintake/project_sources.go:195 pages Artifact metadata by prefix.
+    internal/auditservice/result_owner.go:180 lists and decodes acknowledgements to
+    recover links. internal/findingintake/check_baseline.go:26 selects a judgment
+    by an acknowledgement Artifact and also forks the launch at replay.
+  boundary: >-
+    Preserve finding_proposal_receipts as independent source/provenance identities
+    under FND-R211. Reuse the owner of the actual result for replay. A single
+    indexed history relation is justified only for multi-entry facts with their
+    own reader and lifetime. Neither a mutable latest pointer nor execution rows
+    deleted with the Run can represent the retained facts. Reopen if retention changes.
+  verification: >-
+    Extend the affected cases below with the stated regressions. Use a disposable
+    PostgreSQL database for store and process checks. Verify each selected case
+    executed, including new cases. A skipped case or empty selection is not evidence.
+    Add TestPostgresFindingHistoryMigration for the populated conversion and recovery cases.
+scope:
+  in:
+    - Inventory every FindingHistoryNamespace reader and writer including launch, discovery, execution on deletion, evidence, judgment and corrections, operation references, Audit import, direct verification and analyst edits.
+    - Replace metadata wrappers with typed history reads and exact selection. Update public and private contracts, CLI, generated clients, UI, shared fixtures, FND-R211 to R219, R241, R243 to R255 and affected retention rules together.
+    - Cover migration, indexes, strict read and write validation, ownership registry, ERD, changed SQL and bounded parent purge. Preserve pending work on operation provenance without taking it over.
+  out:
+    - Changing assessments, history semantics, physical evidence bytes, downstream models, tool execution, global receipt cleanup or the unrelated Audit creation and start task V518-001.
+requirements:
+  - id: R1
+    text: >-
+      Give immutable business facts their original scoped key, normalized intent
+      and exact result. Use existing source and history identities where possible.
+      Keep query keys and relationships typed, bounded nested details strictly
+      validated. No generic JSON bucket, check controller or parallel log. Remove
+      redundant confirmation files and prefix scans. Do not create a second row
+      that only confirms an already durable identical result.
+  - id: R2
+    text: >-
+      The accepted result and exact evidence references commit together with
+      the existing Project fence. Enforce uniqueness under concurrency, replay
+      before a new effect or quota charge and reject changed intent. For every
+      separate confirmation retained, show a failing case without it and why
+      its lifetime or response cannot be represented by the result. Preserve the
+      existing keyed reply if a mutable assessment alone loses an earlier response.
+  - id: R3
+    text: >-
+      Use an immutable result reference in history and baseline selection. Prove
+      Project, Finding, source, assertion, launch configuration and exact evidence
+      membership after creator deletion. Preserve all prior selectable judgments.
+      If the existing consumer needs a file, prepare the bounded launch projection
+      in its own Run from the selected row. Never expose a database handle to Runtime.
+      Preserve the existing current-revision check and private data restrictions.
+  - id: R4
+    text: >-
+      Exercise a populated conversion with both blob backends and earlier exact
+      references. Preserve pins and original identities or block cutover with the
+      precise unresolved dependency. Remove superseded readers together, with no
+      dual reader, shadow writes, content guessing or silent substitution.
+failure_outcomes:
+  - operation: Append or replay a source fact, list history or select a baseline
+    permanent: Invalid selection 400, foreign or unavailable exact selection 404, changed intent or stale revision 409 under the existing owner contract. Reject corrupt linkage without publication.
+    retryable: Existing bounded transaction policy and 503 storage_transaction_conflict. No automatic replay of producer actions.
+    ambiguous: Resolve by the same owner, request identity and immutable result before another effect. Return the original version after newer edits or write fencing.
+    cancelled: Join work before release. Roll back incomplete history and evidence changes. Preserve acknowledged results on failed or cancelled Runs.
+    timeout: Keep separate allocation, API, database and purge budgets. Deadline loss cannot authorize a new attempt under a different key.
+cardinality:
+  - collection: Source history of one Project and accepted results of a single check Run
+    expected: A launch and a few independent facts per check
+    maximum: 64 history items plus sentinel per public page, 1 MiB launch, 256 admitted records and sources within the existing 8 MiB check budget
+    bound: >-
+      Preserve source selection limits and the reserved conclusion slot and bytes.
+      Use indexed keyset pages, exact lookups and bounded metadata before hydration.
+      Bound projected page bytes explicitly. Test thousands of unrelated rows without
+      a lifetime history scan, per-entry queries or nested pool acquisition.
+lifecycle:
+  - entity: Immutable source history and accepted check result
+    delete: Existing Project deletion blocks new facts and owns bounded cleanup. No independent delete API.
+    cascade: Run and Audit purge retain history and referenced Project evidence. Project purge releases all holds, facts and related rows in dependency order.
+    retention: Retain original launch identity and accepted results through subsequent edits, retries and producer deletion. Never copy credentials into metadata.
+acceptance_criteria:
+  - id: A1
+    given: Populated history for every producer above, multiple pages and two independent conclusions on one source
+    when: Browse, edit, delete the original Run and choose the earlier conclusion for either supported baseline reader
+    then: >-
+      Exact launch, outcome, history ordering and evidence remain correct. No
+      finding-history or launch file appears in Project storage, UI, picker or API.
+      User-uploaded JSON and intentionally retained proof documents stay accessible.
+  - id: A2
+    given: Equal and conflicting concurrent submissions, lost commit reply, later corrections, quota boundary and a stale or foreign selection
+    when: Replay before and after the write fence
+    then: >-
+      One durable effect and one fence advance per new fact, original response on
+      replay, conflict on changed intent, no quota inflation and no second producer
+      action. Prove every retained exception with a counterexample.
+  - id: A3
+    given: Both backends, active holds, historical baselines, one pooled connection and a fully populated Project
+    when: Run the migration, page large history, inject failure and purge the parent
+    then: No lost exact selection, partial conversion, unbounded fetch, orphan or held parent. Corruption blocks the operation.
+tests:
+  - command: make require-database
+    covers: [A1, A2, A3]
+  - command: go test -count=1 -tags=integration -run '^Test(ProjectFindingEdit|SharedPostgresFindingCheck|SharedPostgresJudgment)' ./internal/auditservice
+    covers: [A1, A2, A3]
+  - command: go test -count=1 -tags=integration -run '^Test(SharedWorkerOperationHistory|PostgresOperationHistory|ProjectFinding)' ./internal/findingintake
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(PublicProjectFindingPagesAndDirectCanonicalEdit|SharedPublicRequestAndHistoryContracts)' ./internal/httpapi/public
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(PostgresFindingHistoryMigration|PostgresMigrationRunCommitsEveryPendingMigrationOrNone)' ./internal/persistence/postgres
+    covers: [A3]
+  - command: go test -tags=e2e -count=1 -timeout=18m -run '^Test(FindingSourceValidationAndRetestAcrossProcesses|FindingSourceDiscoveryRetestAcrossProcesses|FindingValidationUncertainAndCancelledAcrossProcesses|FindingHTTPRetestAfterFixAcrossProcesses)$' ./tests/e2e
+    covers: [A1, A2]
+  - command: make generate-public-client-check ui-generate-check ui-typecheck
+    covers: [A1, A2]
+  - command: cd ui && corepack pnpm test --run src/routes/issues/finding-check.test.tsx src/routes/decisions/project-finding-decision.test.tsx
+    covers: [A1, A2]
+  - command: python3 scripts/check_database_erd.py
+    covers: [A3]
