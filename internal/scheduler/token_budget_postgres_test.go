@@ -1,14 +1,11 @@
 package scheduler
 
 import (
-	"context"
 	"testing"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts/reporting"
-	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/runcost"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/jackc/pgx/v5"
@@ -35,18 +32,6 @@ func TestPostgresRunTokenBudgetAdmission(t *testing.T) {
 				s.TokenGrant = &resolved.TokenGrant{Agents: map[string]int64{"builder": 8000}, Verification: tc.verification}
 				w.Stages["copy"] = s
 			})
-			// Include the pre-admission cost slot written by actual placement.
-			participants := runcost.NewParticipants(h.pool, artifactpgtest.NewStorage())
-			h.workers.allocator.pin = func(ctx context.Context, rs []controlplane.Reservation) error {
-				return pgx.BeginFunc(ctx, h.pool, func(tx pgx.Tx) error {
-					for _, r := range rs {
-						if err := participants.RecordStageAllocation(ctx, tx, stageAllocationFromReservation(r)); err != nil {
-							return err
-						}
-					}
-					return nil
-				})
-			}
 			if tc.name == "zero" {
 				if _, err := h.pool.Exec(ctx, "UPDATE workflow_runs SET state='pending',started_at=NULL WHERE run_id='run-1'"); err != nil {
 					t.Fatal(err)

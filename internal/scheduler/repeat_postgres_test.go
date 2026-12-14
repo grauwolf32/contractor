@@ -20,6 +20,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/operations"
 	"github.com/grauwolf32/contractor/internal/operations/artifactcopy"
 	"github.com/grauwolf32/contractor/internal/projectstore"
+	"github.com/grauwolf32/contractor/internal/runcost"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/runstore/runstoretest"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig/runtimeconfigtest"
@@ -87,7 +88,7 @@ func newSelectionHarness(t *testing.T, data, ref string, manifests []string) *op
 	if err != nil {
 		t.Fatal(err)
 	}
-	tx, _ := NewPostgresPersistence(pool, storage)
+	tx, _ := NewPostgresPersistence(pool, storage, runcost.ProjectParents)
 	return &operationHarness{pool: pool, store: store, artifacts: service, workflow: workflow, registry: registry, transactions: tx}
 }
 

@@ -243,6 +243,61 @@ func (f costParticipantFixture) finishAndDeleteCostRun(t *testing.T, amount, unk
 	f.requireCosts(t, amount, unknown, "2", coverage, true)
 }
 
+func TestSharedPostgresDiscardUnadmittedCost(t *testing.T) {
+	f := newCostParticipantFixture(t)
+	ctx := t.Context()
+	for _, name := range []string{"first", "second"} {
+		f.allocation.LogicalAgentName, f.allocation.Namespace, f.allocation.AllocationID = name, name, name
+		if err := f.registerWorker(t); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Preserve the original Worker and its report during release.
+	f.allocation.LogicalAgentName, f.allocation.Namespace, f.allocation.AllocationID = "builder", "builder", f.worker.AllocationID
+	if err := f.registerWorker(t); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.reports.RecordAllocationReport(ctx, f.worker); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.runs.MarkStageAllocationReleaseAttempt(ctx, f.worker.AllocationID); err != nil {
+		t.Fatal(err)
+	}
+	f.requireCosts(t, "0.1", "2", "3", "partial", false)
+	discard := func(rejectParent bool) error {
+		return persistencepostgres.InTx(ctx, f.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
+			store := runstore.NewPostgresTxStore(tx, nil)
+			if _, err := store.LockRunState(ctx, f.runID); err != nil {
+				return err
+			}
+			change, err := store.DiscardUnadmittedAllocations(ctx, f.runID, "cost-stage")
+			if err != nil {
+				return err
+			}
+			if rejectParent {
+				if _, err := tx.Exec(ctx, `UPDATE projects SET llm_cost='{"currency":"EUR"}'::jsonb WHERE project_id=$1`, f.audit.ProjectID); err != nil {
+					return err
+				}
+			}
+			return runcost.ProjectParents(ctx, tx, change)
+		})
+	}
+	if err := discard(true); err == nil {
+		t.Fatal("discard succeeded with an invalid parent aggregate")
+	}
+	f.requireCosts(t, "0.1", "2", "3", "partial", false)
+	for range 2 {
+		if err := discard(false); err != nil {
+			t.Fatal(err)
+		}
+		f.requireCosts(t, "0.1", "0", "1", "pending", false)
+		rows, err := f.runs.ListStageAllocations(ctx, "cost-stage")
+		if err != nil || len(rows) != 1 || rows[0].AllocationID != f.worker.AllocationID {
+			t.Fatalf("remaining placements: %d, %v", len(rows), err)
+		}
+	}
+}
+
 func TestSharedPostgresExpectedCostSlotsReplayRollbackAndLateDelivery(t *testing.T) {
 	f := newCostParticipantFixture(t)
 	ctx := t.Context()

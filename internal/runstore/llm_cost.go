@@ -24,19 +24,18 @@ type LLMCostReport struct {
 }
 
 type LLMCostChange struct {
-	RunID, OwnerID, Role        string
+	RunID, OwnerID              string
 	ProjectID, AuditExecutionID *string
-	Previous                    *reporting.CostContribution
-	Next                        reporting.CostContribution
-	RunTotal                    reporting.LLMCostSnapshot
-	Changed                     bool
+	reporting.CostDelta
+	RunTotal reporting.LLMCostSnapshot
+	Changed  bool
 }
 
 // ApplyLLMCostReport runs inside the report composition's transaction. The
 // existing Run row serializes its participants; their last counted snapshots
 // survive expiring diagnostic reports without another receipt table.
 func (s *PostgresStore) ApplyLLMCostReport(ctx context.Context, p LLMCostReport) (LLMCostChange, error) {
-	result := LLMCostChange{Next: p.Contribution, Role: "planner"}
+	result := LLMCostChange{CostDelta: reporting.CostDelta{Next: &p.Contribution, Role: "planner"}}
 	if _, ok := s.db.(pgx.Tx); !ok {
 		return result, ErrInvalid
 	}
@@ -89,7 +88,7 @@ func (s *PostgresStore) ApplyLLMCostReport(ctx context.Context, p LLMCostReport)
 	if !result.Changed {
 		return result, nil
 	}
-	result.RunTotal, err = reporting.UpdateRunLLMCostTotals(total, result.Previous, &result.Next, result.Role, result.AuditExecutionID != nil)
+	result.RunTotal, err = reporting.UpdateRunLLMCostTotals(total, result.CostDelta, result.AuditExecutionID != nil)
 	if err != nil {
 		return result, err
 	}

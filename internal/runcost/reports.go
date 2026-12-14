@@ -13,18 +13,27 @@ import (
 // scopes in the caller's transaction; it never changes another store's tables.
 func ApplyReport(ctx context.Context, tx pgx.Tx, p runstore.LLMCostReport) error {
 	change, err := runstore.NewPostgresStore(tx, nil).ApplyLLMCostReport(ctx, p)
-	if err != nil || !change.Changed {
+	if err != nil {
 		return err
+	}
+	return ProjectParents(ctx, tx, change)
+}
+
+// ProjectParents applies the Run delta in the same transaction, including
+// when Scheduler discards a placement before the Workers could start.
+func ProjectParents(ctx context.Context, tx pgx.Tx, change runstore.LLMCostChange) error {
+	if !change.Changed {
+		return nil
 	}
 	// Audit execution updates dirty Eval projections; their queue must not be
 	// held while waiting for Project cost, the earlier Eval admission fence.
 	if change.ProjectID != nil {
-		if err := projectstore.NewPostgresStore(tx).ApplyLLMCost(ctx, change.OwnerID, *change.ProjectID, change.Role, change.AuditExecutionID != nil, change.Previous, &change.Next); err != nil {
+		if err := projectstore.NewPostgresStore(tx).ApplyLLMCost(ctx, change.OwnerID, *change.ProjectID, change.CostDelta, change.AuditExecutionID != nil); err != nil {
 			return err
 		}
 	}
 	if change.AuditExecutionID != nil {
-		return hookstore.NewRunCostsTx(tx).Apply(ctx, *change.AuditExecutionID, change.RunID, change.Role, change.Previous, &change.Next, change.RunTotal)
+		return hookstore.NewRunCostsTx(tx).Apply(ctx, *change.AuditExecutionID, change.RunID, change.CostDelta, change.RunTotal)
 	}
 	return nil
 }

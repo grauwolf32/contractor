@@ -56,7 +56,11 @@ func (p *PostgresPersistence) DiscardUnadmittedPlacement(
 		if _, err := lockClaimedRun(ctx, store, runID, runstore.RunPending); err != nil {
 			return err
 		}
-		if err := store.DiscardUnadmittedAllocations(ctx, runID, stageID); err != nil {
+		change, err := store.DiscardUnadmittedAllocations(ctx, runID, stageID)
+		if err != nil {
+			return err
+		}
+		if err := p.projectCosts(ctx, tx, change); err != nil {
 			return err
 		}
 		return discard()

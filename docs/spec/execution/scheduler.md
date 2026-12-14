@@ -1633,7 +1633,8 @@ does for lack of capacity, and admission still rechecks it atomically. When a
 pause commits after placement became durable but before admission, admission
 observes the pause and Scheduler discards that never admitted, unprepared
 placement: under the exact Run claim and the Run-then-Stage locks, it deletes
-its durable allocation rows, relinquishes any recovery probe its admission
+its durable allocation rows and retracts their expected cost reports from
+all owning totals in the same transaction. It relinquishes any recovery probe its admission
 reserved and drops its live reservation, so no slot stays reserved for the
 pause. A failure before the live discard keeps the placement durable and live.
 If COMMIT rolls back after the live discard, its rows can remain without
