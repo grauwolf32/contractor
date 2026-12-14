@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [python]
 goal: >-
@@ -86,3 +86,17 @@ tests:
     covers: [A1, A2]
   - command: "cd runtime && uv run python ../scripts/check_tasks.py"
     covers: [A1, A2]
+implementation_commit: 2fb75adebdaa933b23c21a1d59ed878fa11f4267
+verification:
+  results: >-
+    The integrated researchcycle tree matches the nine source files from
+    2628c15e3362a08377d14de5406ef8cb251cb2d1 byte for byte. All five
+    selectors use the same action budget and ranker. Independent scoring
+    matches every prefix across 560 scripted trajectories.
+  checks: >-
+    All 16 lab unittests, package Ruff checks and formatting, Runtime Ruff
+    on both new strategy files and task validation passed.
+  limits: >-
+    Offline mechanics only. The naive arm accepts actual model choices
+    from its caller. The tests use scripts. No live model, deployment, new
+    Eval, token cost comparison or changes to the demo.
