@@ -7,6 +7,7 @@
 | Run the first local Server, Runtime and UI | [Local walkthrough](local-stack.md) |
 | Connect to a Server and manage resources from a terminal | [CLI](cli.md) |
 | Generate OpenAPI or LikeC4 and reuse Project outputs | [Project Workflows](project-workflows.md) |
+| Choose a Server operation and check which Workflows use it | [Server operations (Russian)](server-operations.md) |
 | Run an Audit and review findings | [Audits](audits.md) |
 | Attach exact source paths and HTTP evidence to a finding | [Structured finding analysis](finding-analysis.md) |
 | Configure and compare Workflow/Audit experiments | [Managed Evals](evals.md) |

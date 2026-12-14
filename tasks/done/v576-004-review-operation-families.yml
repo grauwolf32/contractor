@@ -5,13 +5,13 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: chore
 priority: P2
-status: pending
+status: completed
 depends_on: [V576-001, V576-002]
 languages: [go, python, markdown]
 goal: Give authors a checked inventory of supported operations and explain which research contracts still have distinct consumers.
 context:
   authority: >-
-    User 2026-12-14 requested grouped tasks with minimal passes and planning only.
+    User 2026-12-14 first requested planning only, then selected V576-001, V576-002 with a Studio picker and V576-004 for implementation in two passes.
     The common research path was selected on 2026-12-14 in V564-135. The existing V564-126 owns
     research-update@1 and its demonstration. This review cannot change those selections.
   review: docs/plans/2026-12-14-server-operations.md
@@ -56,14 +56,48 @@ acceptance_criteria:
   - id: A3
     text: The corrected guidance, Studio demonstration and public operation selectors agree at one revision. Record checks, nonzero selections, skips and remaining decisions without implying deployment.
 tests:
+  - command: go test -count=1 ./internal/config -run '^TestShared(StudioTextComparison|ServerOperationTransformInventory)$'
+    covers: [A1, A3]
   - command: python3 -m unittest scripts.test_dependencies_operations
     covers: [A1, A3]
   - command: make docs-dependencies-check
     covers: [A1, A3]
   - command: go test -count=1 ./internal/artifactops -run '^Test(SharedResearchSelection|SharedResearchObservation|SharedResearchForecast|ResearchPrepare|ResearchFrontierSharedSource|SharedResearchTableDifferentDomains|SharedResearchNextUsesPublishedTable)$'
     covers: [A2]
+  - command: make require-database && go test -count=1 ./internal/artifactops ./internal/operations/memorysnapshot ./internal/operations/transform -run '^Test(SharedResearchTableLoop|ResearchNextFrozenCells|ResearchNextEnvelope|ResearchNextPolicies|SharedPostgresDocumentMerge|PostgresMemorySnapshotSelectsNotesAndReplaysBeforeMutableReads)$'
+    covers: [A1, A2]
   - command: make require-database && go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^Test(ResearchHierarchyAcrossProductionProcesses|ResearchCollectionAcrossProductionProcesses)$'
     covers: [A2]
   - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
     covers: [A1, A3]
-verification: Use an offline inventory against the shipped catalog and fixtures in ordinary tests. Real process cases use a disposable database and scripted responses. Recheck changed projections only.
+implementation_commit: 59a68619f24e5c539a0167eeff43317183bb3407
+verification:
+  outcome: >-
+    Milestone exit met on 2026-12-14. docs/guides/server-operations.md covers every exact
+    registered operation with a shipped caller or distinct example, including all eight
+    zero-reference cases. It records the different evidence, authority and stop semantics,
+    low-use decisions and conditions for reconsideration. No operation was retired or added.
+  baseline: >-
+    Reviewed 70e129289b8fed53effff9e77f88712a8278cfb1 with the unchanged V576-002
+    production code, generated clients and browser checks. The review commit adds only
+    documentation, task records and a fixture inventory check. No Workflow or catalog lock
+    difference from a532e6f86087. Read all shipped workflows offline with the dependency
+    ConfigLoader. Compared each authored Stage ref, input alternative, argument set,
+    binding source, output slots and media against the generated Studio metadata and
+    OpenAPI extension. Matched Stage edges in graph 197e7eaa72e7 and checked each
+    inventory row and relative link. All versions give 91 stages in 60 of 115 versions
+    using 22 refs. Maximum positive integer version per name gives 50 stages in 34 of
+    68 versions using 21 refs. No authored calls. Compiled copies, private catalogs and
+    execution frequency are outside these counts.
+  checks: >-
+    All listed commands passed. Used -v on Go selections and an isolated PostgreSQL 17
+    cluster. Two dependency graph tests, two config tests including shared fixture
+    completeness, seven research cases, six additional stop, grouping, merge and memory
+    cases and both scripted process tests passed without skips. The process hierarchy
+    used the common prediction and comparison Workflows, and collection exercised the
+    handoff and selector. The isolated test database and cluster were removed.
+    Catalog lock validation covered 115 Workflows. Dependency graph, spec and task
+    checks passed. No live model, Eval, deployment, full suite or user data involved.
+  remaining: >-
+    V576-003 and V576-005 through V576-008 remain pending outside the milestone exit.
+    V564-126 remains independent and pending. No new research state update or metrics.

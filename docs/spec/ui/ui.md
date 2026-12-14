@@ -2287,6 +2287,18 @@ last file, set or document omits that optional list. Local checks cover
 list bounds, disjoint paths, duplicate bindings and fixed document roles. The
 Server resolves templates and enforces the effective tool selection.
 
+**UI-R260.** Node Studio offers a local, searchable list of exact
+[Server operations](../execution/server-operations.md#SOP-R4) for a new
+operation Stage or an existing operation selector. Group comparisons by
+subject and distinguish the common, fixed-pool, binary and budgeted research
+families. Show input alternatives, bindings, results, Project requirements,
+direct writes and conflict outcomes before selection. Prefer the reviewed
+merge for a new selection. Opening or cancelling preserves the source. Never
+convert a Planner implicitly. Changing a selector edits only its reference.
+Keep incompatible bindings, transitions, gates and unknown fields visible
+for correction in the inspector or block YAML. Check the local shape under
+UI-R259. Only the Server can confirm support and publish the draft.
+
 **UI-R252.** Node Studio offers Publish for an applied Workflow draft to a
 principal with Operations capability, through CAT-R83. Server is the definitive
 validator; local checks and YAML import/export retain their documented scope.

@@ -6,13 +6,13 @@ epic: workflows
 kind: chore
 introduced_by: V461-003
 priority: P3
-status: pending
+status: completed
 depends_on: []
 languages: [markdown]
 goal: Let authors distinguish a registered operation from an available Workflow and supply the inputs that the Server actually accepts.
 context:
   authority: >-
-    User 2026-12-14 requested grouped tasks with minimal passes and planning only.
+    User 2026-12-14 first requested planning only, then selected V576-001, V576-002 with a Studio picker and V576-004 for implementation in two passes.
     V461-003 retired the settings artifact. V564-135 retained explicit numeric operations while retiring their bundled Workflows.
   review: docs/plans/2026-12-14-server-operations.md
   specification:
@@ -44,3 +44,15 @@ tests:
     covers: [A1, A2]
   - command: python3 scripts/check_spec.py
     covers: [A1, A2]
+implementation_commit: bd151307e191ecdedd286f4b1c3bec179b19862f
+verification:
+  outcome: >-
+    The guide distinguishes the 13 Workflow selections from their ordered Stage references.
+    SOP-R10 and the preparation example now follow ASC-R95. SOP-R32 and SOP-R33 identify
+    separately supplied numeric examples. Checked current preparation and comparison examples,
+    the catalog guide, Project guide, resolved loader and shared preparation fixture.
+    Historical snapshots, lock entries and past reports retain their original identities.
+  checks: >-
+    Both selected config tests passed without skips. The locked catalog validated with
+    115 Workflows. The specification check passed. The generated dependency graph fingerprint
+    was refreshed with the authoring specification in V576-002.
