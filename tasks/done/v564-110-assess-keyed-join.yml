@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: ecafe900ae1b8aa9a44feb07e04e0b0864723b77
 depends_on: [V564-048]
 languages: [python]
 goal: >-
@@ -86,3 +87,14 @@ tests:
     covers: [A1, A3]
   - command: "make lint"
     covers: [A1, A2, A3]
+progress:
+  outcome: >-
+    Retained one strict bounded alignment function in the adapter. The current
+    selector consumes proposals, so a separate generic Server join would add a
+    transfer and still require domain conversion. The proposal records the actual
+    caller and the concrete condition for reconsidering placement.
+  verification: >-
+    The Python researchcycle suite passes all 43 tests, including maximum key
+    counts, reordered forecasts/measurements, duplicates, missing/foreign IDs and
+    legitimate zero values. Full artifactops and resolved configuration suites
+    pass. Common lint passes. No live run or quality comparison was performed.

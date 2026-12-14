@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-125 open tasks: 30 in progress, 75 pending, 2 partial, 18 deferred. 2188 finished: 2164 completed, 24 archived.
+124 open tasks: 29 in progress, 75 pending, 2 partial, 18 deferred. 2189 finished: 2165 completed, 24 archived.
 
 ## In progress
 
@@ -30,7 +30,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V564-101](v564-101-research-two-turn-workflow.yml) | evals | feature | P2 | Carry a Worker forecast through two bounded observation turns |
 | [V564-108](v564-108-collect-parallel-proposals.yml) | evals | feature | P2 | Collect independent hypothesis lists and align forecasts for a shared question |
-| [V564-110](v564-110-assess-keyed-join.yml) | evals | chore | P2 | Check whether the two-input keyed join needs a Server operation |
 | [V564-111](v564-111-pass-collected-output-to-worker.yml) | evals | feature | P2 | Let a downstream Worker read a collected list or joined forecast table |
 | [V564-112](v564-112-generalize-research-cycle.yml) | evals | feature | P2 | Execute bounded repeats inside a Server-owned Workflow |
 | [V564-113](v564-113-append-research-observation.yml) | evals | feature | P2 | Append a validated research measurement on Server |
@@ -251,7 +250,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 8 | 56 | 40 | 28 | 61 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 49 | 51 | 27 | 92 |
 | Audits (`audits`) | 14 | 90 | 116 | 50 | 204 |
-| Evaluations (`evals`) | 30 | 50 | 72 | 77 | 91 |
+| Evaluations (`evals`) | 29 | 50 | 72 | 77 | 91 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 81 | 101 | 56 | 109 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 72 | 23 | 52 |
