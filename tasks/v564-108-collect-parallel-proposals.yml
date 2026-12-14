@@ -92,3 +92,17 @@ tests:
     covers: [A1, A2, A3, A4]
   - command: "make lint"
     covers: [A1, A2, A3, A4]
+
+progress:
+  implementation: >-
+    Implemented frozen bounded assignments, isolated producer Runs, exact-output collection, ordered list concatenation and keyed forecast alignment. Native submission receipts handle lost acknowledgements and cancellation retains unresolved owned work.
+  verification: >-
+    Profiled technical checks passed, including real Server/Runtime/PostgreSQL
+    cases and final lint. See tasks/evidence/v564-technical-20261214.json for
+    the exact gate results, declared skips and cleanup. The common make test-e2e
+    command reached its aggregate 50-minute group-A timeout during Material Sets;
+    groups B/C did not start. No gate waiver: this task remains in_progress.
+  delivery: >-
+    User decision 2026-12-14 explicitly requested merging before the remaining
+    test results. The implementation and verified test repairs are in local main.
+    Live Evals and research remain separate.

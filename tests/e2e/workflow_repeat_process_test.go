@@ -173,8 +173,8 @@ func TestWorkflowRepeatAcrossProductionProcesses(t *testing.T) {
 					case <-time.After(100 * time.Millisecond):
 					}
 				}
-				// Restart between iterations after ordinary report collection and release.
-				// Candidate persistence alone does not mean terminal telemetry has arrived.
+				// Restart between iterations, after bounded report collection and release.
+				// Stopping at candidate persistence can legitimately interrupt final telemetry.
 				waitResearchRelease(t, h)
 				h.restartServer()
 				queue, _ := basicAuditRequest(t, h, http.MethodGet, "/v1/queue/control", nil, "", 0, http.StatusOK)

@@ -126,6 +126,14 @@ progress:
     Final lint and cross-language gates passed: 468 shared fixtures, 536 Go and
     343 Python roots; one optional disk-heavy case was not enabled or counted.
     A final authored-name validation regression passed with all 987 config tests.
-    Native and common process gates remain pending. The native restart fixture
-    now uses the exact queue ETag and waits for the durable validated candidate
-    in finalizing: Queue Pause intentionally defers the progression commit.
+    Native Linux Podman process gate passed all six scenarios (two-turn normal
+    and changed-input controls; F01 three-turn restart, numeric adapter, stop and
+    cancellation). Restart waits for the durable validated candidate and ordinary
+    report collection/allocation release while Queue Pause defers progression.
+    Merged-tree API, UI and lint passed (2787 UI passes, one expected failure);
+    The common process gate ended at its aggregate 50-minute timeout during
+    Material Sets (97 passed test events, 18 completed roots); groups B/C did not
+    start. See tasks/evidence/v564-technical-20261214.json. This task remains
+    in_progress without a gate waiver. The user explicitly requested merging
+    before the remaining results; implementation and verified test repairs are
+    already in main. Owned test databases and the native container are removed.
