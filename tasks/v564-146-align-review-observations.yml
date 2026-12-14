@@ -22,6 +22,13 @@ context:
     Agent proposal from G33R. In run_3d3b678a8d4b5b79388f1174887482bf
     the model reported no observed values even though its input contained
     two, including a separating answer. One example cannot establish cause.
+  evidence: >-
+    In run_7adf85c9be75bfa5a60b7271954e8ef8 the Reviewer explicitly
+    interpreted observed=false as absence. Both Simple pagination trials
+    ignored a distinguishing false while retaining a non-discriminating true.
+    This is not universal. The second Adaptive editor trial used false
+    correctly. Check the original input and compare presentations on the
+    same states before changing the default.
   specification:
     - docs/spec/artifacts/artifact-store.md#ART-R152
     - docs/spec/artifacts/artifact-store.md#ART-R153
@@ -30,6 +37,10 @@ context:
     Derive the view only from the pinned state. Runtime may group measured
     answers with forecasts, provenance and explicit gaps. It must not infer
     independence, promote a winner, decide sufficiency or reveal the oracle.
+    Isolate the ambiguous field name first. Compare the original with an
+    otherwise identical tool presentation using answer or measuredValue.
+    Add a separate field for availability only if missing rows are shown.
+    Test the effect of row alignment separately from renaming.
     Compare with explicit instruction alone. Keep the simpler version on a tie.
 scope:
   in:
