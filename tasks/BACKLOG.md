@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-141 open tasks: 27 in progress, 92 pending, 4 partial, 18 deferred. 2252 finished: 2227 completed, 25 archived.
+142 open tasks: 28 in progress, 92 pending, 4 partial, 18 deferred. 2252 finished: 2227 completed, 25 archived.
 
 ## In progress
 
@@ -38,6 +38,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V574-007](v574-007-project-materials-gate.yml) | quality | chore | P1 | Verify Project material isolation and exact recovery across owners |
+| [V574-011](v574-011-wrap-material-details.yml) | ui | defect | P2 | Keep Run formats and retained Audit material details inside the mobile viewport |
 
 ## Pending
 
@@ -274,7 +275,7 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 35 | 61 | 74 | 108 | 96 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
-| Web UI (`ui`) | 2 | 83 | 101 | 56 | 109 |
+| Web UI (`ui`) | 3 | 83 | 102 | 56 | 110 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 72 | 24 | 53 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |

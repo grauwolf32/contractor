@@ -1,0 +1,55 @@
+schema_version: "1.0"
+id: V574-011
+title: Keep Run formats and retained Audit material details inside the mobile viewport
+milestone: project-materials-2026-12
+epic: ui
+kind: defect
+introduced_by: V429-007
+priority: P2
+status: in_progress
+depends_on: [V574-003]
+languages: [css, typescript]
+goal: Read full output formats and exact retained revisions on a phone without sideways page scrolling.
+context:
+  severity: medium
+  authority: >-
+    Agent-proposed prerequisite discovered during the V574-007 browser checks.
+  specification:
+    - docs/spec/ui/ui.md#UI-R217
+    - docs/spec/ui/ui.md#UI-R234
+  finding: >-
+    Chromium on 26933bd63 with document-merge@3 and a 390 px viewport in
+    light, dark and black measured 531 px page width for Run results and
+    831–836 px for expanded Audit material details. At
+    ui/src/routes/runs/outputs.tsx:114 the joined media types inherit the
+    shared chip's nowrap style from ui/src/ui/ui.css:831. At
+    ui/src/routes/projects/audits/material-card.tsx:313-321 long revision and
+    digest values inside dd/code have no break opportunity.
+  provenance: >-
+    On release/v.2.1, ce2424dc5 introduced the format chip in V429-007.
+    The separate Audit details path came from ad2fdfe3e without a known
+    task, as recorded by V480-003.
+  siblings: >-
+    Check Run output cards and publication refs, Project material listings
+    and Audit material cards. Keep intentional local scrolling for wide
+    Markdown tables and code. Use the existing exact revision actions.
+scope:
+  in:
+    - Allow wrapping only for the affected formats and material identifiers.
+    - Measure real browser page widths and local code and table scrolling with long content.
+  out:
+    - Global overflow suppression, truncated identifiers, changes to API or publication semantics.
+acceptance_criteria:
+  - id: A1
+    text: At 390 and 1440 px in all three themes the Run, Project and Audit views fit the viewport with full technical details.
+  - id: A2
+    text: Wide code and Markdown tables retain their local horizontal scroll and the document stays readable.
+  - id: A3
+    text: The browser regression reproduces the old overflow, records the corrected measurements and covers exact downloads and publication.
+tests:
+  - command: go test -tags=e2e -count=1 -timeout=26m -run '^TestBrowserProjectMaterialIsolation$' ./tests/ui-stack
+    covers: [A1, A2, A3]
+  - command: make ui-typecheck
+    covers: [A1, A2]
+  - command: cd ui && corepack pnpm exec eslint e2e/project-material-isolation.spec.ts
+    covers: [A1, A2]
