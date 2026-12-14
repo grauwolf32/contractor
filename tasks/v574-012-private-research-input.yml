@@ -47,6 +47,19 @@ context:
     A generation with no consumer keeps its result in the assignment journal.
     Parameters are ordinary Run data, never a secret channel. Revisit only
     for larger or sensitive data or a change to the Run input contract.
+  verification: >-
+    On 9e3d5d99a7aa034123173d7710318e23b687c0ca all seven collection, three seed
+    and four reader scenarios passed. The reader used filesystem payloads.
+    Every consumer kept a single exact revision in its Run. PostgreSQL verified
+    that later stages had no raw collected parameter and the only Project
+    binding was the original source, including its intentional user edit.
+    The same reader scenarios also passed with PostgreSQL payloads.
+    The three Python files passed 42 cases. Studio passed 52 cases.
+    At 47636013355cd0aaae2e5b91f652445da985230e reran the expanded configuration
+    selection including the real compiled consumer, seed-right, catalog lock
+    validation and publication regression cases. All focused selections ran
+    without skips. The operation enum and generated clients changed together.
+    The existing Run endpoint, deployment, models and catalog pins did not change.
 scope:
   in:
     - Remove intermediate uploads, metadata reconciliation and legacy paths. Preserve local exact bytes, identity, ordering, recovery and budgets.
