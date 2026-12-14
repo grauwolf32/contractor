@@ -1,0 +1,74 @@
+schema_version: "1.0"
+id: V564-145
+title: "Let the observer select an exact typed outcome by a local option ID"
+milestone: research-context-2026-12
+epic: planner-worker
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-144]
+languages: [python, go]
+goal: >-
+  Preserve the selected value when an observer repeatedly supplies a string
+  for a boolean or number. Keep ambiguous readings open.
+demonstration: >-
+  Show an observer a menu containing false, zero and their string forms.
+  Select each through a distinct ID in a real nested Run. Check the exact
+  scalar on the stored measurement and the state consumed by the Reviewer.
+context:
+  authority: >-
+    Agent proposal after the user-requested G33 repeat on 2026-12-15.
+    run_b1710a88b7602ef48a95f8c1606f58a1 rejected 27 string answers
+    before the observer omitted the value. The action consumed 85201
+    tokens against a grant of 32768. This is one failure mechanism.
+  specification:
+    - docs/spec/artifacts/artifact-store.md#ART-R152
+    - docs/spec/artifacts/artifact-store.md#ART-R154
+    - docs/spec/execution/server-operations.md#SOP-R42
+  boundary: >-
+    Bind display IDs to this invocation's selected outcome list. Resolve
+    the exact value in Runtime. Server keeps validation. Compare with
+    a smaller change giving explicit typed repair feedback on the current
+    tool. Prefer that change if it corrects the same cases without moving
+    errors to option selection. A coercion from strings would merge distinct
+    outcomes. Hard admission on each model call is tracked by V564-124.
+scope:
+  in:
+    - Introduce the alternative through versioned observer and paired callers.
+    - Measure type errors, repeated tool calls, wrong answers, abstentions and spend separately.
+  out:
+    - Changes to global model settings or limits, external data sources, scoring and reviewer policy.
+requirements:
+  - id: R1
+    text: Keep all unselected measurements and predictions hidden. Never take a position, target or value from another invocation.
+failure_outcomes:
+  - operation: Resolve an exact outcome and publish the existing research result.
+    permanent: Invalid or mismatched IDs produce bounded feedback before publication. No concrete reading from missing material.
+    retryable: Use existing artifact client bounds. No new model retries.
+    ambiguous: Preserve the ordinary write receipt and revision checks.
+    cancelled: Join pending work before allocation release.
+    timeout: Use existing invocation and transport deadlines.
+cardinality:
+  - collection: Assigned question
+    expected: Two options
+    maximum: Sixteen typed options from one of at most 24 questions
+    bound: The existing ART-R152 input and ART-R154 result byte limits.
+lifecycle:
+  - entity: Selection
+    delete: The option map ends with the invocation.
+    cascade: Existing Run ownership applies to the reading.
+    retention: Ordinary Run artifact policy.
+acceptance_criteria:
+  - id: A1
+    given: Distinct boolean, integer and string values plus an inconclusive case
+    when: An observer selects a supplied option through its assigned tool
+    then: Each typed reading survives Server update and the inconclusive case casts no vote.
+  - id: A2
+    given: An invented option, wrong target or missing material
+    when: A concrete selection is attempted
+    then: No artifact is written and a corrected selection for valid material can succeed.
+tests:
+  - command: "cd runtime && uv run pytest -q tests/test_research_turn.py -k observation"
+    covers: [A1, A2]
+  - command: "go test -tags=e2e ./tests/e2e -run '^TestResearchPairAcrossProductionProcesses$' -count=1"
+    covers: [A1]

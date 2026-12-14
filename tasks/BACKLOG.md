@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-132 open tasks: 25 in progress, 85 pending, 4 partial, 18 deferred. 2304 finished: 2279 completed, 25 archived.
+134 open tasks: 25 in progress, 87 pending, 4 partial, 18 deferred. 2304 finished: 2279 completed, 25 archived.
 
 ## In progress
 
@@ -61,6 +61,8 @@ the epics are in [epics.yml](epics.yml).
 | [V469-001](v469-001-opencode-audit-prototype.yml) | chore | P1 | — | Prove two ordinary Runs can reuse one OpenCode Audit container |
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
 | [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | — | Enforce the remaining cycle allowance before every paid model attempt |
+| [V564-145](v564-145-select-observation-by-id.yml) | feature | P2 | — | Let the observer select an exact typed outcome by a local option ID |
+| [V564-146](v564-146-align-review-observations.yml) | feature | P2 | — | Test a question-by-question evidence view for the research Reviewer |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
 
 ### Runtime labels, configuration and credentials (`runtime-config`)
@@ -251,7 +253,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 11 | 72 | 99 | 70 | 140 |
-| Planners and the Worker model boundary (`planner-worker`) | 13 | 64 | 84 | 67 | 138 |
+| Planners and the Worker model boundary (`planner-worker`) | 15 | 66 | 84 | 67 | 138 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
