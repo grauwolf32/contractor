@@ -48,6 +48,15 @@ func startConfiguredFindingsHarness(t *testing.T, stages []domainGatewayStage, c
 
 func startFindingsHarnessForBrowser(t *testing.T, stages []domainGatewayStage, browser bool, configure func(string), beforeRuntime ...func(*findingsHarness)) *findingsHarness {
 	t.Helper()
+	budget := 4 * time.Minute
+	if browser {
+		budget = 8 * time.Minute
+	}
+	return startFindingsHarnessWithBudget(t, stages, browser, budget, configure, beforeRuntime...)
+}
+
+func startFindingsHarnessWithBudget(t *testing.T, stages []domainGatewayStage, browser bool, budget time.Duration, configure func(string), beforeRuntime ...func(*findingsHarness)) *findingsHarness {
+	t.Helper()
 	if testing.Short() {
 		t.Fatal("findings process checks cannot run in short mode")
 	}
@@ -57,10 +66,6 @@ func startFindingsHarnessForBrowser(t *testing.T, stages []domainGatewayStage, b
 	}
 	repositoryRoot := repoRoot(t)
 	temporaryRoot := t.TempDir()
-	budget := 4 * time.Minute
-	if browser {
-		budget = 8 * time.Minute
-	}
 	ctx, cancel := context.WithTimeout(context.Background(), budget)
 	t.Cleanup(cancel)
 

@@ -54,7 +54,9 @@ func testResearchUpdatePaid(t *testing.T) {
 	for i := range 13 {
 		script(i+3, 2, fmt.Sprintf("q%d@1", i), `"kind":"reading","observed":1`)
 	}
-	h := startConfiguredFindingsHarness(t, scripts, func(dir string) {
+	// This fixture runs seventeen complete Worker allocations in sequence.
+	// Keep ordinary Scheduler and Runtime deadlines for every allocation.
+	h := startFindingsHarnessWithBudget(t, scripts, false, 12*time.Minute, func(dir string) {
 		write := func(name string, b []byte) {
 			if err := os.WriteFile(filepath.Join(dir, name), b, 0600); err != nil {
 				t.Fatal(err)
@@ -68,6 +70,11 @@ func testResearchUpdatePaid(t *testing.T) {
 			if kind == "update" {
 				data = bytes.Replace(data, []byte("  entryStage: check"), []byte("    third: {workflow: research-propose@1, kind: expand}\n  entryStage: check"), 1)
 			}
+			// The process harness includes installed workflows. Fixture
+			// identities and grants belong exclusively to this test.
+			data = bytes.ReplaceAll(data, []byte("research-cycle"), []byte("fixture-cycle"))
+			data = bytes.ReplaceAll(data, []byte("research-propose"), []byte("fixture-propose"))
+			data = bytes.ReplaceAll(data, []byte("research-read"), []byte("fixture-read"))
 			write("workflows/"+name, data)
 		}
 	})
@@ -83,7 +90,7 @@ func testResearchUpdatePaid(t *testing.T) {
 			t.Fatal(err)
 		}
 		state := uploadProjectArtifact(t, h.client, h.baseURL, key, "application/json", raw)
-		body, _ := json.Marshal(map[string]any{"workflow": "research-cycle@1", "parameters": map[string]string{}, "artifacts": map[string]artifactRef{"state": state, "source": src}})
+		body, _ := json.Marshal(map[string]any{"workflow": "fixture-cycle@1", "parameters": map[string]string{}, "artifacts": map[string]artifactRef{"state": state, "source": src}})
 		req, err := http.NewRequestWithContext(h.ctx, http.MethodPost, h.baseURL+"/v1/runs", bytes.NewReader(body))
 		if err != nil {
 			t.Fatal(err)

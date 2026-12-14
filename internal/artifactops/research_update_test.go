@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 )
@@ -237,5 +238,33 @@ func TestResearchSeedDeduplication(t *testing.T) {
 	in["comparison"] = in["state"]
 	if _, err = SeedResearch(in, facts, facts); err == nil {
 		t.Fatal("stale comparison")
+	}
+}
+
+func TestSharedResearchUpdateStartsWithoutRules(t *testing.T) {
+	f := nextCase(t)
+	file := func(name string) []byte {
+		return contractstest.ReadFile(t, "api", "testdata", "research-cycle", name+".json")
+	}
+	f.source = doc("application/json", string(file("source")))
+	f.state = cycleState{}
+	if err := json.Unmarshal(file("state"), &f.state); err != nil {
+		t.Fatal(err)
+	}
+	f.actions["second"] = contracts.ResearchAction{Kind: "discriminate"}
+	const proposals = `"kind":"candidates","candidates":[{"key":"red","rule":"red","assumptions":"","scope":"all","reserve":false,"predictions":{}},{"key":"blue","rule":"blue","assumptions":"","scope":"all","reserve":false,"predictions":{}}],"checks":[{"id":"light","question":"Observed signal?","group":"sensor","channel":"evidence","outcomes":["red","blue","green"],"predictions":{"red":{"value":"red"},"blue":{"value":"blue"}}}]`
+	in, w := updateCase(t, f, proposals)
+	in["result"] = doc("application/json", string(bytes.Replace(in["result"].Data, []byte(`"evidence"`), []byte(`"fact"`), 1)))
+	if _, err := UpdateResearch(in, w); err == nil {
+		t.Fatal("proposal created a hard constraint")
+	}
+	applyTurn(t, &f, proposals)
+	if d := f.run(t, "split_classes"); d.Target != "light@1" {
+		t.Fatal("missing new check")
+	}
+	applyTurn(t, &f, `"kind":"reading","observed":"green"`)
+	v, err := f.state.view()
+	if err != nil || v.leader != "" || len(v.live) != 2 || len(f.state.Observations) != 1 {
+		t.Fatal("invented a winner outside the pool", err)
 	}
 }

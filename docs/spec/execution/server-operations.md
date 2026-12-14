@@ -804,7 +804,7 @@ forecasts when applicable. `stop` has `outcome` and `phase` equal to `abstain`
 and no action. Distinguish `finish`, `turn_limit`, `empty_pool`, `exhausted`,
 `insufficient_evidence` and `budget`. No stop implies a proven hypothesis.
 
-**SOP-R38.** `research-update@1` is an argument-free Server transformation
+**SOP-R39.** `research-update@1` is an argument-free Server transformation
 under SOP-R14 and [LIM-SOP-10](../platform/limits.md). It spends no model
 tokens, including at a zero or uncertain balance. Publish one successor or
 return an invalid input failure without partial output. Use the existing

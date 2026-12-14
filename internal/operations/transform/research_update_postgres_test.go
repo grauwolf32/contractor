@@ -92,6 +92,20 @@ func TestSharedPostgresResearchUpdate(t *testing.T) {
 	}
 	ctx := t.Context()
 	const ref = contracts.ResearchUpdate
+	t.Run("publication conflict", func(t *testing.T) {
+		registry, call, _, store := owned(t, ref, docs[ref], seedInputs(t), true)
+		head, err := store.Write(ctx, call.Outputs["state"], payload("application/json", "{}"), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = registry.Run(ctx, ref, call); err == nil {
+			t.Fatal("overwrote unrelated output")
+		}
+		current, err := store.Metadata(ctx, call.Outputs["state"])
+		if err != nil || !current.Ref.SameExact(head.Ref) {
+			t.Fatal("changed existing revision", err)
+		}
+	})
 	registry, call, runs, store := owned(t, ref, docs[ref], seedInputs(t), true)
 	bad := call
 	bad.TokenBudget = nil

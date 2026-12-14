@@ -91,6 +91,11 @@ func (s *cycleState) extend(t *researchTable, r cycleDelta, actions map[string]c
 		t.Checks = append(t.Checks, q)
 		s.offer(actions, q.ID+"@1", contracts.ResearchAction.Verification)
 	}
+	// Validate the producer's complete forecasts before masking observed
+	// cells, including the first table built from an empty pool.
+	t.Registry, _ = contentdigest.JSON(t.Versions)
+	t.Rules, _ = contentdigest.JSON(s.Candidates)
+	t.Menu, _ = contentdigest.JSON(t.Checks)
 	if !t.valid() {
 		return errResearch
 	}
@@ -107,8 +112,6 @@ func (s *cycleState) extend(t *researchTable, r cycleDelta, actions map[string]c
 	if len(r.Candidates) > 0 {
 		s.Incumbent = v.leader
 	}
-	t.Registry, _ = contentdigest.JSON(t.Versions)
-	t.Rules, _ = contentdigest.JSON(s.Candidates)
 	t.Menu, _ = contentdigest.JSON(t.Checks)
 	return nil
 }
