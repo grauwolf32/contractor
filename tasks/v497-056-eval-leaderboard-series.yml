@@ -1,0 +1,59 @@
+schema_version: "1.0"
+id: V497-056
+title: Browse complete comparable Eval series on the Leaderboard
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V497-055]
+languages: [go, typescript]
+goal: Find and compare compatible experiments independently of recency in the experiment list.
+demonstration: Open a series older than fifty unrelated experiments, switch the series and inspect a ranked variant.
+context:
+  authority: User request to select and refresh full comparison groups on 2026-12-14.
+  specification: docs/spec/ui/ui.md#UI-R48
+  decision: Server groups immutable setups and reads bounded pages of published totals. Keep the existing experiment list independent.
+scope:
+  in: [Server series selection, paired totals, public contract, UI and tests]
+  out: [Running experiments, changing scoring, new persisted state]
+requirements:
+  - id: R1
+    text: Select current finished owner-visible series across history with exact compatibility and counts.
+  - id: R2
+    text: Refresh the selected ranking while visible and preserve experiment and variant links.
+failure_outcomes:
+  - operation: Read Leaderboard
+    permanent: Show a missing experiment or invalid cursor.
+    retryable: Retry the full query on manual refresh. Reject mixed pages.
+    ambiguous: Read only.
+    cancelled: Abort subsequent pages.
+    timeout: Bound server aggregation time and surface an error.
+cardinality:
+  - collection: Series and paired totals
+    expected: Several series of a few experiments
+    maximum: Up to 100 records per public page
+    bound: Signed continuation and UI page budget with explicit incomplete-list errors.
+lifecycle:
+  - entity: Leaderboard
+    delete: Exclude experiments pending deletion.
+    cascade: Follows source visibility.
+    retention: No new stored state.
+acceptance_criteria:
+  - id: A1
+    given: Old and new series in multiple workspaces
+    when: Reading through every page
+    then: Compatible experiments beyond the former limits are included and foreign or incompatible results are excluded.
+  - id: A2
+    given: A selected experiment or variant
+    when: Loading and refreshing the ranking
+    then: Show the series size, last refresh, exact paired totals, exclusions and links into Efficiency.
+tests:
+  - command: make verify-public-api
+    covers: [A1]
+  - command: go test ./internal/httpapi/public -run Leaderboard
+    covers: [A1]
+  - command: make ui-verify
+    covers: [A2]
+  - command: make lint
+    covers: [A1, A2]

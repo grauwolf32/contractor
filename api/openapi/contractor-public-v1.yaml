@@ -2783,6 +2783,236 @@ paths:
       }
     }
   }
+  /v1/eval-leaderboard/series: {
+    "get": {
+      "operationId": "listEvalLeaderboardSeries",
+      "tags": [
+        "Evals"
+      ],
+      "summary": "listEvalLeaderboardSeries",
+      "parameters": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 25
+          }
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Owner-scoped evaluation response",
+          "headers": {
+            "X-Contractor-API-Version": {
+              "$ref": "#/components/headers/ContractorAPIVersion"
+            },
+            "X-Request-ID": {
+              "$ref": "#/components/headers/RequestId"
+            },
+            "Cache-Control": {
+              "$ref": "#/components/headers/NoStore"
+            },
+            "Idempotency-Replayed": {
+              "$ref": "#/components/headers/IdempotencyReplayed"
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvalLeaderboardSeriesPage"
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "#/components/responses/Error400"
+        },
+        "401": {
+          "$ref": "#/components/responses/Error401"
+        },
+        "403": {
+          "$ref": "#/components/responses/Error403"
+        },
+        "404": {
+          "$ref": "#/components/responses/Error404"
+        },
+        "409": {
+          "$ref": "#/components/responses/Error409"
+        },
+        "412": {
+          "$ref": "#/components/responses/Error412"
+        },
+        "422": {
+          "$ref": "#/components/responses/Error422"
+        },
+        "500": {
+          "$ref": "#/components/responses/Error500"
+        },
+        "405": {
+          "description": "Method is not allowed",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        },
+        "428": {
+          "description": "Evaluation revision precondition is required",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Evaluation service is unavailable or a database transaction conflict requires retry",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  /v1/eval-experiments/{id}/leaderboard: {
+    "get": {
+      "operationId": "listEvalLeaderboard",
+      "tags": [
+        "Evals"
+      ],
+      "summary": "listEvalLeaderboard",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/EvalOpaque"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 25
+          }
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Owner-scoped evaluation response",
+          "headers": {
+            "X-Contractor-API-Version": {
+              "$ref": "#/components/headers/ContractorAPIVersion"
+            },
+            "X-Request-ID": {
+              "$ref": "#/components/headers/RequestId"
+            },
+            "Cache-Control": {
+              "$ref": "#/components/headers/NoStore"
+            },
+            "Idempotency-Replayed": {
+              "$ref": "#/components/headers/IdempotencyReplayed"
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvalLeaderboardEntryPage"
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "#/components/responses/Error400"
+        },
+        "401": {
+          "$ref": "#/components/responses/Error401"
+        },
+        "403": {
+          "$ref": "#/components/responses/Error403"
+        },
+        "404": {
+          "$ref": "#/components/responses/Error404"
+        },
+        "409": {
+          "$ref": "#/components/responses/Error409"
+        },
+        "412": {
+          "$ref": "#/components/responses/Error412"
+        },
+        "422": {
+          "$ref": "#/components/responses/Error422"
+        },
+        "500": {
+          "$ref": "#/components/responses/Error500"
+        },
+        "405": {
+          "description": "Method is not allowed",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        },
+        "428": {
+          "description": "Evaluation revision precondition is required",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Evaluation service is unavailable or a database transaction conflict requires retry",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
   /v1/eval-experiments/{id}/efficiency: {
     "get": {
       "operationId": "listEvalEfficiency",
@@ -10049,8 +10279,21 @@ components:
       ],
       "allOf": [
         {
-          "if": {"properties": {"evaluator": {type: string, "const": "human-review@1"}}},
-          "then": {"properties": {"parameters": {"maxProperties": 0}}}
+          "if": {
+            "properties": {
+              "evaluator": {
+                "const": "human-review@1",
+                "type": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "maxProperties": 0
+              }
+            }
+          }
         }
       ],
       "additionalProperties": false
@@ -10119,7 +10362,8 @@ components:
           "if": {
             "properties": {
               "kind": {
-                type: string, "const": "seeded_shuffle"
+                "const": "seeded_shuffle",
+                "type": "string"
               }
             }
           },
@@ -10329,10 +10573,12 @@ components:
       "type": "object",
       "properties": {
         "schema_version": {
-          type: string, "const": "playground.public-projection/v1"
+          "const": "playground.public-projection/v1",
+          "type": "string"
         },
         "source_schema_version": {
-          type: string, "const": "playground.plan/v1"
+          "const": "playground.plan/v1",
+          "type": "string"
         },
         "source_record_sha256": {
           "$ref": "#/components/schemas/EvalDigest"
@@ -10431,7 +10677,8 @@ components:
       "type": "object",
       "properties": {
         "schemaVersion": {
-          type: string, "const": "contractor.eval-registration/v1"
+          "const": "contractor.eval-registration/v1",
+          "type": "string"
         },
         "sourcePlanSha256": {
           "$ref": "#/components/schemas/EvalDigest"
@@ -10521,7 +10768,8 @@ components:
         {
           "properties": {
             "controlMode": {
-              type: string, "const": "server"
+              "const": "server",
+              "type": "string"
             }
           },
           "required": [
@@ -10536,7 +10784,8 @@ components:
         {
           "properties": {
             "controlMode": {
-              type: string, "const": "external"
+              "const": "external",
+              "type": "string"
             }
           },
           "required": [
@@ -10945,7 +11194,8 @@ components:
       "type": "object",
       "properties": {
         "schemaVersion": {
-          type: string, "const": "contractor.eval-result-input/v1"
+          "const": "contractor.eval-result-input/v1",
+          "type": "string"
         },
         "planSha256": {
           "$ref": "#/components/schemas/EvalDigest"
@@ -11124,7 +11374,8 @@ components:
           "if": {
             "properties": {
               "kind": {
-                type: string, "const": "external"
+                "const": "external",
+                "type": "string"
               }
             }
           },
@@ -11157,7 +11408,8 @@ components:
       "type": "object",
       "properties": {
         "schemaVersion": {
-          type: string, "const": "contractor.eval-assessment-input/v1"
+          "const": "contractor.eval-assessment-input/v1",
+          "type": "string"
         },
         "source": {
           "$ref": "#/components/schemas/EvalAssessmentSource"
@@ -11197,13 +11449,15 @@ components:
       "type": "object",
       "properties": {
         "schemaVersion": {
-          type: string, "const": "contractor.eval-check-request/v1"
+          "const": "contractor.eval-check-request/v1",
+          "type": "string"
         },
         "source": {
           "type": "object",
           "properties": {
             "kind": {
-              type: string, "const": "native"
+              "const": "native",
+              "type": "string"
             }
           },
           "required": [
@@ -11987,7 +12241,8 @@ components:
           "if": {
             "properties": {
               "controlMode": {
-                type: string, "const": "server"
+                "const": "server",
+                "type": "string"
               },
               "state": {
                 "enum": [
@@ -12663,7 +12918,8 @@ components:
       "type": "object",
       "properties": {
         "schemaVersion": {
-          type: string, "const": "contractor.eval-report/v1"
+          "const": "contractor.eval-report/v1",
+          "type": "string"
         },
         "experimentId": {
           "$ref": "#/components/schemas/EvalOpaque"
@@ -13091,10 +13347,12 @@ components:
         {
           "properties": {
             "chart": {
-              type: string, "const": "quality"
+              "const": "quality",
+              "type": "string"
             },
             "unit": {
-              type: string, "const": "fraction"
+              "const": "fraction",
+              "type": "string"
             }
           },
           "required": [
@@ -13123,7 +13381,8 @@ components:
         {
           "properties": {
             "chart": {
-              type: string, "const": "pair-deltas"
+              "const": "pair-deltas",
+              "type": "string"
             }
           },
           "required": [
@@ -13134,10 +13393,12 @@ components:
         {
           "properties": {
             "chart": {
-              type: string, "const": "progress"
+              "const": "progress",
+              "type": "string"
             },
             "unit": {
-              type: string, "const": "members"
+              "const": "members",
+              "type": "string"
             }
           },
           "required": [
@@ -14033,6 +14294,122 @@ components:
           "type": "array",
           "items": {
             "$ref": "#/components/schemas/EvalEfficiencyItem"
+          },
+          "maxItems": 100
+        },
+        "page": {
+          "$ref": "#/components/schemas/EvalPage"
+        }
+      }
+    }
+    EvalLeaderboardSeries: {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seriesId",
+        "experimentId",
+        "name",
+        "projectId",
+        "experimentCount",
+        "updatedAt"
+      ],
+      "properties": {
+        "seriesId": {
+          "$ref": "#/components/schemas/EvalDigest"
+        },
+        "experimentId": {
+          "$ref": "#/components/schemas/EvalOpaque"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "projectId": {
+          "$ref": "#/components/schemas/EvalOpaque"
+        },
+        "dataset": {
+          "$ref": "#/components/schemas/EvalDatasetRef"
+        },
+        "experimentCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "updatedAt": {
+          "$ref": "#/components/schemas/EvalTimestamp"
+        }
+      }
+    }
+    EvalLeaderboardSeriesPage: {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "page"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/EvalLeaderboardSeries"
+          },
+          "maxItems": 100
+        },
+        "page": {
+          "$ref": "#/components/schemas/EvalPage"
+        }
+      }
+    }
+    EvalLeaderboardEntry: {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seriesId",
+        "experimentId",
+        "name",
+        "viewSnapshot",
+        "a",
+        "b",
+        "total"
+      ],
+      "properties": {
+        "seriesId": {
+          "$ref": "#/components/schemas/EvalDigest"
+        },
+        "experimentId": {
+          "$ref": "#/components/schemas/EvalOpaque"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "viewSnapshot": {
+          "$ref": "#/components/schemas/EvalOpaque"
+        },
+        "a": {
+          "$ref": "#/components/schemas/EvalSelector"
+        },
+        "b": {
+          "$ref": "#/components/schemas/EvalSelector"
+        },
+        "total": {
+          "$ref": "#/components/schemas/EvalEfficiencyTotals"
+        }
+      }
+    }
+    EvalLeaderboardEntryPage: {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "page"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/EvalLeaderboardEntry"
           },
           "maxItems": 100
         },

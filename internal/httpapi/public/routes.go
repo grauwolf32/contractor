@@ -166,6 +166,8 @@ func (c contextHandlers) routes() []route {
 		{"GET", "/v1/projects/{projectId}/eval-datasets/{datasetId}/revisions/{revision}/cases",
 			"listEvalCases", evalRoute(serve(c.evals.listEvalCases))},
 		{"POST", "/v1/projects/{projectId}/eval-experiments", "createEvalExperiment", evalRoute(serve(c.evals.createEvalExperiment))},
+		{"GET", "/v1/eval-leaderboard/series", "listEvalLeaderboardSeries", evalRoute(serve(c.evals.evalLeaderboard))},
+		{"GET", "/v1/eval-experiments/{id}/leaderboard", "listEvalLeaderboard", evalRoute(serve(c.evals.evalLeaderboard))},
 		{"GET", "/v1/eval-experiments", "listEvalExperiments", evalRoute(serve(c.evals.listEvalExperiments))},
 		{"GET", "/v1/eval-experiments/{id}", "getEvalExperiment", evalRoute(serve(c.evals.getEvalExperiment))},
 		{"PATCH", "/v1/eval-experiments/{id}", "updateEvalDraft", evalRoute(serve(c.evals.updateEvalDraft))},

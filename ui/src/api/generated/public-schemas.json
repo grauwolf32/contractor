@@ -1547,7 +1547,7 @@
         {
           "if": {
             "properties": {
-              "evaluator": { "type": "string", "const": "human-review@1" }
+              "evaluator": { "const": "human-review@1", "type": "string" }
             }
           },
           "then": { "properties": { "parameters": { "maxProperties": 0 } } }
@@ -1585,7 +1585,7 @@
         {
           "if": {
             "properties": {
-              "kind": { "type": "string", "const": "seeded_shuffle" }
+              "kind": { "const": "seeded_shuffle", "type": "string" }
             }
           },
           "then": { "required": ["seed"] },
@@ -1751,12 +1751,12 @@
       "type": "object",
       "properties": {
         "schema_version": {
-          "type": "string",
-          "const": "playground.public-projection/v1"
+          "const": "playground.public-projection/v1",
+          "type": "string"
         },
         "source_schema_version": {
-          "type": "string",
-          "const": "playground.plan/v1"
+          "const": "playground.plan/v1",
+          "type": "string"
         },
         "source_record_sha256": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalDigest"
@@ -1839,8 +1839,8 @@
       "type": "object",
       "properties": {
         "schemaVersion": {
-          "type": "string",
-          "const": "contractor.eval-registration/v1"
+          "const": "contractor.eval-registration/v1",
+          "type": "string"
         },
         "sourcePlanSha256": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalDigest"
@@ -1912,14 +1912,14 @@
       "oneOf": [
         {
           "properties": {
-            "controlMode": { "type": "string", "const": "server" }
+            "controlMode": { "const": "server", "type": "string" }
           },
           "required": ["draft"],
           "not": { "required": ["registration"] }
         },
         {
           "properties": {
-            "controlMode": { "type": "string", "const": "external" }
+            "controlMode": { "const": "external", "type": "string" }
           },
           "required": ["registration"],
           "not": { "required": ["draft"] }
@@ -2180,8 +2180,8 @@
       "type": "object",
       "properties": {
         "schemaVersion": {
-          "type": "string",
-          "const": "contractor.eval-result-input/v1"
+          "const": "contractor.eval-result-input/v1",
+          "type": "string"
         },
         "planSha256": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalDigest"
@@ -2309,7 +2309,7 @@
       "allOf": [
         {
           "if": {
-            "properties": { "kind": { "type": "string", "const": "external" } }
+            "properties": { "kind": { "const": "external", "type": "string" } }
           },
           "then": { "required": ["producerId", "recordSha256"] },
           "else": {
@@ -2327,8 +2327,8 @@
       "type": "object",
       "properties": {
         "schemaVersion": {
-          "type": "string",
-          "const": "contractor.eval-assessment-input/v1"
+          "const": "contractor.eval-assessment-input/v1",
+          "type": "string"
         },
         "source": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalAssessmentSource"
@@ -2366,12 +2366,12 @@
       "type": "object",
       "properties": {
         "schemaVersion": {
-          "type": "string",
-          "const": "contractor.eval-check-request/v1"
+          "const": "contractor.eval-check-request/v1",
+          "type": "string"
         },
         "source": {
           "type": "object",
-          "properties": { "kind": { "type": "string", "const": "native" } },
+          "properties": { "kind": { "const": "native", "type": "string" } },
           "required": ["kind"],
           "additionalProperties": false
         },
@@ -2875,7 +2875,7 @@
         {
           "if": {
             "properties": {
-              "controlMode": { "type": "string", "const": "server" },
+              "controlMode": { "const": "server", "type": "string" },
               "state": { "enum": ["draft", "preparing"], "type": "string" }
             }
           },
@@ -3358,8 +3358,8 @@
       "type": "object",
       "properties": {
         "schemaVersion": {
-          "type": "string",
-          "const": "contractor.eval-report/v1"
+          "const": "contractor.eval-report/v1",
+          "type": "string"
         },
         "experimentId": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalOpaque"
@@ -3623,8 +3623,8 @@
       "oneOf": [
         {
           "properties": {
-            "chart": { "type": "string", "const": "quality" },
-            "unit": { "type": "string", "const": "fraction" }
+            "chart": { "const": "quality", "type": "string" },
+            "unit": { "const": "fraction", "type": "string" }
           },
           "required": ["quality"]
         },
@@ -3636,14 +3636,14 @@
         },
         {
           "properties": {
-            "chart": { "type": "string", "const": "pair-deltas" }
+            "chart": { "const": "pair-deltas", "type": "string" }
           },
           "required": ["differences", "page"]
         },
         {
           "properties": {
-            "chart": { "type": "string", "const": "progress" },
-            "unit": { "type": "string", "const": "members" }
+            "chart": { "const": "progress", "type": "string" },
+            "unit": { "const": "members", "type": "string" }
           },
           "required": ["points", "bucketMs"]
         }
@@ -4187,6 +4187,105 @@
           "type": "array",
           "items": {
             "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalEfficiencyItem"
+          },
+          "maxItems": 100
+        },
+        "page": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalPage"
+        }
+      }
+    },
+    "EvalLeaderboardSeries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seriesId",
+        "experimentId",
+        "name",
+        "projectId",
+        "experimentCount",
+        "updatedAt"
+      ],
+      "properties": {
+        "seriesId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalDigest"
+        },
+        "experimentId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalOpaque"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "projectId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalOpaque"
+        },
+        "dataset": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalDatasetRef"
+        },
+        "experimentCount": { "type": "integer", "minimum": 1 },
+        "updatedAt": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalTimestamp"
+        }
+      }
+    },
+    "EvalLeaderboardSeriesPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["items", "page"],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalLeaderboardSeries"
+          },
+          "maxItems": 100
+        },
+        "page": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalPage"
+        }
+      }
+    },
+    "EvalLeaderboardEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seriesId",
+        "experimentId",
+        "name",
+        "viewSnapshot",
+        "a",
+        "b",
+        "total"
+      ],
+      "properties": {
+        "seriesId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalDigest"
+        },
+        "experimentId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalOpaque"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "viewSnapshot": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalOpaque"
+        },
+        "a": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalSelector"
+        },
+        "b": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalSelector"
+        },
+        "total": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalEfficiencyTotals"
+        }
+      }
+    },
+    "EvalLeaderboardEntryPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["items", "page"],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalLeaderboardEntry"
           },
           "maxItems": 100
         },

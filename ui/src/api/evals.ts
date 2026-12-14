@@ -1,5 +1,5 @@
 import type { PublicAPI } from "./client";
-import { requireData } from "./error";
+import { PublicAPIError, requireData } from "./error";
 import { loadCompletePages, type PageLoader } from "./pages";
 import type { components, operations } from "./generated/public";
 
@@ -160,6 +160,68 @@ export async function listEvalExperiments(
         ...(signal ? { signal } : {}),
       }),
     ),
+  );
+}
+
+export type EvalSeries = Schema["EvalLeaderboardSeries"];
+export type EvalEntry = Schema["EvalLeaderboardEntry"];
+
+// If membership changed between pages, discard every page and start once
+// with a new snapshot. The rejected continuation must never be reused.
+async function leaderboardPages<T>(
+  what: string,
+  load: PageLoader<T>,
+  signal: AbortSignal,
+) {
+  try {
+    return await loadCompletePages(what, load, { signal });
+  } catch (error) {
+    if (!(
+      error instanceof PublicAPIError &&
+      error.status === 409 &&
+      error.code === "eval_view_changed"
+    ))
+      throw error;
+    return loadCompletePages(what, load, { signal });
+  }
+}
+
+export function evalSeries(api: PublicAPI, signal: AbortSignal) {
+  return leaderboardPages<EvalSeries>(
+    "Comparison series",
+    async (cursor) =>
+      requireData(
+        await api.request((client) =>
+          client.GET("/v1/eval-leaderboard/series", {
+            params: { query: { limit: 100, ...(cursor ? { cursor } : {}) } },
+            signal,
+          }),
+        ),
+      ),
+    signal,
+  );
+}
+
+export function evalLeaderboard(
+  api: PublicAPI,
+  id: string,
+  signal: AbortSignal,
+) {
+  return leaderboardPages<EvalEntry>(
+    "This comparison",
+    async (cursor) =>
+      requireData(
+        await api.request((client) =>
+          client.GET("/v1/eval-experiments/{id}/leaderboard", {
+            params: {
+              path: { id },
+              query: { limit: 50, ...(cursor ? { cursor } : {}) },
+            },
+            signal,
+          }),
+        ),
+      ),
+    signal,
   );
 }
 

@@ -3,8 +3,8 @@ package evalstore
 // Read the owner's frozen matrix and its unique parent submission per member.
 // The parent Audit already includes its child Runs. Grouping sets return the
 // experiment and both arms in one snapshot, independent of view pagination.
-const memberCostsSQL = `
-WITH parent AS (
+const memberCostsCTE = `
+parent AS (
   SELECT m.ordinal,m.case_id,m.sample,m.variant_id, sub.state AS submission, sub.execution_id,
          COALESCE(r.llm_cost, a.llm_cost) AS cost,
          CASE WHEN r.run_id IS NOT NULL THEN
@@ -14,12 +14,12 @@ WITH parent AS (
               ELSE true END AS has_work,
          (sub.state = 'intent' OR r.state NOT IN ('succeeded','failed','cancelled')
           OR a.state IN ('active','finalizing','cancelling') OR a.outstanding_run_count > 0) AS pending
-    FROM eval_experiments e
+    FROM eval_experiments e JOIN metric_source ms ON ms.experiment_id=e.experiment_id
     LEFT JOIN eval_members m ON m.experiment_id = e.experiment_id
     LEFT JOIN eval_submissions sub ON sub.experiment_id = m.experiment_id AND sub.member_id = m.member_id
     LEFT JOIN workflow_runs r ON m.execution_kind = 'run' AND r.run_id = sub.execution_id AND r.owner_id = e.owner_id
     LEFT JOIN audits a ON m.execution_kind = 'audit' AND a.audit_id = sub.execution_id AND a.owner_id = e.owner_id
-   WHERE e.owner_id=$1 AND e.experiment_id=$2
+   WHERE e.owner_id=$1
 ), amounts AS (
   SELECT ordinal,case_id,sample,variant_id, (execution_id IS NOT NULL OR submission = 'intent') AS started, pending,
          CASE WHEN cost IS NULL THEN NULL
@@ -36,7 +36,7 @@ WITH parent AS (
 )`
 
 // Aggregate all parent ledgers before any pagination.
-const evalCostSQL = memberCostsSQL + `
+const evalCostSQL = "WITH metric_source AS (SELECT $2::text AS experiment_id)," + memberCostsCTE + `
 SELECT variant_id, count(*) FILTER (WHERE started) AS executions,
        count(amount) AS priced, CASE WHEN count(*) FILTER (WHERE started) = 0 THEN '0'
          ELSE trim_scale(sum(amount))::text END AS amount,
