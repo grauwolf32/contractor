@@ -155,6 +155,9 @@ func testPostgresSchedulerPublication(t *testing.T, scenario schedulerPublicatio
 	trace := &cancelPublicationTrace{}
 	pool := isolatedSchedulerPoolWithOptions(t, ctx, postgrestest.Options{Configure: func(cfg *pgxpool.Config) { cfg.ConnConfig.Tracer = trace }})
 	workflow := loadSchedulerWorkflow(t)
+	slot := workflow.Outputs["result"]
+	slot.ProjectMaterial = new(true)
+	workflow.Outputs["result"] = slot
 	workflow.StageTimeoutSeconds = scenario.stageTimeout
 	for name, stage := range workflow.Stages {
 		stage.StageTimeoutSeconds = scenario.stageTimeout
@@ -471,8 +474,8 @@ func TestPostgresProjectOutputPublicationRaceKeepsBothRunsSucceeded(t *testing.T
 	}
 
 	contractsByName := map[string]resolved.ArtifactSlot{
-		"result":   {Required: true, MediaTypes: []string{"text/plain"}},
-		"optional": {Required: false, MediaTypes: []string{"text/plain"}},
+		"result":   {Required: true, ProjectMaterial: new(true), MediaTypes: []string{"text/plain"}},
+		"optional": {Required: false, ProjectMaterial: new(true), MediaTypes: []string{"text/plain"}},
 	}
 	start := make(chan struct{})
 	errorsFound := make(chan error, 2)
@@ -549,7 +552,7 @@ func TestPostgresProjectOutputPublicationRollsBackWithTerminalTransactionAndRetr
 	runID := "run-publication-retry"
 	createBoundProjectRunOutput(t, ctx, pool, service, runID, projectID, "result", "retry\n")
 	contractsByName := map[string]resolved.ArtifactSlot{
-		"result": {Required: true, MediaTypes: []string{"text/plain"}},
+		"result": {Required: true, ProjectMaterial: new(true), MediaTypes: []string{"text/plain"}},
 	}
 	progression := StageProgression{
 		TerminalRunState: runstore.RunSucceeded,
@@ -641,7 +644,7 @@ FOR EACH ROW EXECUTE FUNCTION reject_test_project_output_publication()`); err !=
 		t.Fatal(err)
 	}
 	contractsByName := map[string]resolved.ArtifactSlot{
-		"result": {Required: true, MediaTypes: []string{"text/plain"}},
+		"result": {Required: true, ProjectMaterial: new(true), MediaTypes: []string{"text/plain"}},
 	}
 	err = persistencepostgres.InTx(ctx, pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
 		if _, err := runstore.NewPostgresTxStore(tx, artifactpgtest.NewStorage()).LockRunState(ctx, runID, runstore.RunRunning); err != nil {
@@ -683,7 +686,7 @@ func TestPostgresProjectOutputPublicationRecordsPermanentFailureOnce(t *testing.
 	service := artifacts.NewService(artifactpgtest.NewStorage().Repository(pool))
 	store := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
 	contractsByName := map[string]resolved.ArtifactSlot{
-		"result": {Required: true, MediaTypes: []string{"text/plain"}},
+		"result": {Required: true, ProjectMaterial: new(true), MediaTypes: []string{"text/plain"}},
 	}
 	projects := projectstore.NewPostgresStore(pool)
 	createProject := func(projectID, digest string) projectstore.Project {

@@ -21,10 +21,12 @@ spec:
   outputs:
     likec4:
       required: true
+      projectMaterial: true
       primary: true
       mediaTypes: [text/vnd.likec4]
     likec4_validation_report:
       required: true
+      projectMaterial: true
       mediaTypes: [text/markdown]
 
   executionConfig:

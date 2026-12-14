@@ -21,10 +21,12 @@ spec:
   outputs:
     openapi:
       required: true
+      projectMaterial: true
       primary: true
       mediaTypes: [application/yaml]
     openapi_validation_report:
       required: true
+      projectMaterial: true
       mediaTypes: [text/markdown]
 
   executionConfig:

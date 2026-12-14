@@ -15,7 +15,7 @@ import (
 	publicapi "github.com/grauwolf32/contractor/internal/publicclient/generated"
 )
 
-// Exercise the shipped Workflow through the public API without a Runtime or
+// Exercise a private selection of document Workflow outputs without a Runtime or
 // model. Only ordinary Project artifacts cross the boundary between Runs.
 func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 	if testing.Short() || os.Getenv("CONTRACTOR_TEST_DATABASE_URL") == "" {
@@ -27,6 +27,11 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 			data, err := os.ReadFile(filepath.Join(root, "configs", "workflows", name))
 			if err != nil {
 				t.Fatal(err)
+			}
+			// Only the document and its secondary patch are reusable in this fixture.
+			for _, slot := range []string{"merged_document", "merge_patch", "rebased_document", "rebase_patch"} {
+				marker := []byte("    " + slot + ":\n")
+				data = bytes.Replace(data, marker, append(marker, []byte("      projectMaterial: true\n")...), 1)
 			}
 			if err := os.WriteFile(filepath.Join(target, "workflows", name), data, 0600); err != nil {
 				t.Fatal(err)
@@ -244,6 +249,21 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 		t.Helper()
 		return submit(key, "document-rebase@1", proposal, map[string]artifactRef{"current": head})
 	}
+	private := source(startA, "merge_report")
+	failed(apply("private-apply", head, private), "invalid_request")
+	failed(rebase("private-rebase", private), "invalid_request")
+	for _, id := range []string{startA, startB, startC} {
+		status := h.terminal(t, id, "succeeded")
+		if len(status.Outputs) != 3 || len(status.OutputPublications) != 2 {
+			t.Fatalf("expected three results and two material outcomes, got %+v", status.OutputPublications)
+		}
+		for _, pub := range status.OutputPublications {
+			if pub.Output != "merged_document" && pub.Output != "merge_patch" {
+				t.Fatalf("private publication: %+v", pub)
+			}
+		}
+	}
+	h.operations.request(http.MethodGet, "/v1/projects/"+project.ProjectID+"/artifacts/outputs/merge_report", nil, http.StatusNotFound, nil)
 	// Require an explicit slot only when the producer had multiple different
 	// versions of the target. An arbitrary slot in that Run is insufficient.
 	ambiguous := source(merge("many-bases", "document-merge@2", head, proposalB), "merged_document")

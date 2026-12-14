@@ -10,6 +10,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifactops"
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
+	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
@@ -128,6 +129,10 @@ func (t stageTx) selectDocument(ctx context.Context, c operations.Call, apply bo
 		return d, err
 	}
 	if run.State != runstore.RunSucceeded || run.PublicationMode != runstore.PublicationOrdinary {
+		return d, invalid()
+	}
+	workflow, err := resolved.DecodeResolvedWorkflowSnapshot(run.WorkflowSnapshot)
+	if err != nil || workflow.Ref.Name != run.WorkflowName || workflow.Ref.Version != run.WorkflowVersion || !workflow.Outputs[name].IsProjectMaterial() {
 		return d, invalid()
 	}
 	d.source, err = t.service.Run(id)

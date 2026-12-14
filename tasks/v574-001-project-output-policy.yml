@@ -111,15 +111,15 @@ acceptance_criteria:
 tests:
   - command: make require-database
     covers: [A1, A2, A3]
-  - command: go test -count=1 -tags=integration -run '^Test(DecodeResolvedWorkflowSnapshot|WorkflowPrimaryMarker|WorkflowGraphRejectsOutputMappedTwice|WorkflowTransitionRejects|WorkflowProjectMaterial|WorkflowPresentationIsOptional)' ./internal/config
+  - command: go test -count=1 -tags=integration -run '^Test(DecodeResolvedWorkflowSnapshot|WorkflowPrimaryMarker|WorkflowGraphRejectsOutputMappedTwice|WorkflowTransitionRejects|WorkflowProjectMaterial|SharedWorkflowProjectMaterial|WorkflowPresentationIsOptional)' ./internal/config
     covers: [A1, A2]
-  - command: go test -count=1 -tags=integration -run '^TestProjectMaterial' ./internal/config/resolved
+  - command: go test -count=1 -tags=integration -run '^Test(Shared)?ProjectMaterial' ./internal/config/resolved
     covers: [A1, A2]
   - command: go test -count=1 -tags=integration -run '^Test(PostgresProjectOutputPublication|PostgresScheduler.*Publication|AuditManagedRunSkipsGenericProjectOutputPublication|PostgresRequiredWorkflowOutputs|OutputForksBindAndPublishOnlyExactOutputs)' ./internal/scheduler
     covers: [A1, A2, A3]
   - command: go test -count=1 -tags=integration -run '^Test(SharedDocumentApplyTransaction|DocumentAncestorSelection|SharedPostgresDocumentMerge)' ./internal/operations/transform
     covers: [A2, A3]
-  - command: go test -count=1 -tags=integration -run '^Test(WorkflowDetailProjectsSafe|PublicWorkflowPublication|WorkflowQueries)' ./internal/httpapi/public
+  - command: go test -count=1 -tags=integration -run '^Test(WorkflowDetailProjectsSafe|PublicWorkflowPublication|SharedPublicWorkflowProjectMaterial|WorkflowQueries)' ./internal/httpapi/public
     covers: [A1, A2]
   - command: go test -tags=e2e -count=1 -timeout=18m -run '^Test(ProjectWorkspaceLifecycleAcrossProductionProcesses|DocumentMergeAcrossProjectRuns)$' ./tests/e2e
     covers: [A1, A2]

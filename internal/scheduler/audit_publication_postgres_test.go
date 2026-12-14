@@ -139,7 +139,7 @@ func TestAuditManagedRunSkipsGenericProjectOutputPublication(t *testing.T) {
 	}
 	if err := persistencepostgres.InTx(ctx, pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
 		return publishProjectOutputs(ctx, tx, runID, map[string]resolved.ArtifactSlot{
-			"result": {Required: true, MediaTypes: []string{"text/plain"}},
+			"result": {Required: true, ProjectMaterial: new(true), MediaTypes: []string{"text/plain"}},
 		}, 0, artifactpgtest.NewStorage())
 	}); err != nil {
 		t.Fatalf("skip Audit-managed output publication: %v", err)

@@ -626,8 +626,10 @@ WHERE run_id = $1`, runID).Scan(&projectID, &publicationMode); err != nil {
 		return err
 	}
 	names := make([]string, 0, len(outputContracts))
-	for name := range outputContracts {
-		names = append(names, name)
+	for name, output := range outputContracts {
+		if output.IsProjectMaterial() {
+			names = append(names, name)
+		}
 	}
 	sort.Strings(names)
 	for _, name := range names {

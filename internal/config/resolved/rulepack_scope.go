@@ -14,6 +14,9 @@ func (s *ArtifactSlot) UnmarshalJSON(data []byte) error {
 	if err != nil {
 		return err
 	}
+	if fields["projectMaterial"] != nil && value.ProjectMaterial == nil {
+		return fmt.Errorf("projectMaterial must be a boolean")
+	}
 	if fields["sourceScope"] != nil && value.SourceScope != "user" {
 		return fmt.Errorf("sourceScope must select user")
 	}

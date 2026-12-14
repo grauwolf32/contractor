@@ -81,6 +81,10 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 		if err != nil {
 			t.Fatal(err)
 		}
+		output := producer.Outputs["merged_document"]
+		output.Primary = false
+		output.ProjectMaterial = new(true)
+		producer.Outputs["merged_document"] = output
 		document = prepareDocument(t, service, store, producer, *projectID)
 		if len(fixture) > 0 {
 			*fixture[0] = document
