@@ -7,6 +7,7 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
+	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/contracts"
@@ -206,4 +207,45 @@ func (s *Service) ListProjectSourceHistory(ctx context.Context, ownerID, project
 		return ProjectSourceHistoryPage{}, err
 	}
 	return ProjectSourceHistoryPage{Items: items, ProjectRevision: revision}, nil
+}
+
+// ProjectFactSources returns only selected exact materials of published
+// informational receipts. The caller holds the active Project fence. As in
+// GetProjectReceipt, the proposal itself, never the current card, owns severity.
+func ProjectFactSources(ctx context.Context, tx pgx.Tx, storage *artifactpostgres.Storage, ownerID, projectID string, ids []string) (map[string][]ExactArtifact, error) {
+	if len(ids) == 0 || len(ids) > artifacts.MaxExactReadBatchSize {
+		return nil, ErrInvalid
+	}
+	allowed, err := authorizedCollectionReceipts(ctx, tx, ownerID, CollectionSelection{Kind: "project", ID: projectID}, ids)
+	if err != nil {
+		return nil, err
+	}
+	if len(allowed) != len(ids) {
+		return nil, ErrNotFound
+	}
+	selected, err := readCollectionReceipts(ctx, tx, ownerID, ids, "project")
+	if err != nil {
+		return nil, err
+	}
+	batch := make([]Receipt, 0, len(ids))
+	for _, id := range ids {
+		r := selected[id]
+		if r.ProjectID == nil || *r.ProjectID != projectID || r.FindingID == nil || r.ProjectProposal == nil ||
+			r.ProjectProposal.SizeBytes > MaxFactAuthoredBytes || len(r.ProjectEvidence) == 0 || len(r.ProjectEvidence) > MaxFactEvidenceRefs {
+			return nil, ErrInvalid
+		}
+		batch = append(batch, r)
+	}
+	hydrated, err := hydrateProposals(ctx, storage.Repository(tx), batch)
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[string][]ExactArtifact, len(batch))
+	for _, r := range hydrated {
+		if r.Document.SeveritySuggestion != "informational" {
+			return nil, ErrInvalid
+		}
+		out[r.ReceiptID] = r.ProjectEvidence
+	}
+	return out, nil
 }

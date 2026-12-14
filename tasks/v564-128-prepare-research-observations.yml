@@ -25,6 +25,7 @@ context:
   specification:
     - docs/spec/execution/server-operations.md#SOP-R14
     - docs/spec/execution/server-operations.md#SOP-R31
+    - docs/spec/execution/server-operations.md#SOP-R32
     - docs/spec/findings/findings.md#FND-R210
     - docs/spec/findings/findings.md#FND-R242
     - docs/spec/audits/worker-completion.md#AWC-R59
@@ -74,7 +75,7 @@ acceptance_criteria:
 tests:
   - command: "go test -count=1 ./internal/artifactops ./internal/config ./internal/config/resolved -run 'Research|Frontier|SharedServerOperation|TransformStage'"
     covers: [A1, A2]
-  - command: "go test -count=1 -tags=integration ./internal/operations/transform ./internal/findingintake ./internal/auditservice -run 'TestSharedPostgresArtifactTransforms|TestSharedPostgresResearch|TestPostgresFactEvidenceEquality|TestSharedPostgresIncrementalEvidenceExactReplay'"
+  - command: "go test -count=1 -tags=integration ./internal/operations/transform ./internal/findingintake ./internal/auditservice -run 'TestSharedPostgresArtifactTransforms|TestSharedPostgresResearch|TestPostgresFactEvidenceEquality|TestSharedPostgresIncrementalEvidenceExactReplay|TestSharedPostgresEvidenceAndFactRetainOneObservation|TestSharedPostgresDocumentMerge|TestSharedDocumentApplyTransaction'"
     covers: [A1, A2]
   - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
     covers: [A2]
@@ -83,4 +84,8 @@ tests:
   - command: "cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts"
     covers: [A2]
   - command: "python3 scripts/check_spec.py"
+    covers: [A2]
+  - command: "make docs-dependencies-check"
+    covers: [A2]
+  - command: "go test -count=1 ./internal/archtest -run 'TestLayerDependencies|TestForbiddenImports|TestLocalsDoNotShadowImportedPackages'"
     covers: [A2]

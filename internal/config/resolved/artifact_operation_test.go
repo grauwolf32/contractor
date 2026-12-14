@@ -75,6 +75,16 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 				}
 				stage.Result.Artifacts[key] = slot
 			}
+			if ref == contracts.ResearchPrepare {
+				pin := stage.Context.Artifacts["selection"]
+				changed := pin
+				changed.Namespace = "writer"
+				stage.Context.Artifacts["selection"] = changed
+				if ValidateStageExecutor(stage) == nil {
+					t.Fatal("accepted a Worker selection as Project authority")
+				}
+				stage.Context.Artifacts["selection"] = pin
+			}
 			for key, input := range stage.Context.Artifacts {
 				if shape.Inputs != nil && !shape.Inputs[key] {
 					continue
