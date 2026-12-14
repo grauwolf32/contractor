@@ -1950,3 +1950,21 @@ and Runtime invocations through the existing absolute deadline. A modeled
 Planner must not reapply a smaller process-default wall allowance to an explicit
 Workflow selection. Summary continuation also applies SCH-R172. Physical model
 request, finalization, abort and joined cleanup budgets stay separate.
+
+### Exact-result repeat progression
+
+**SCH-R188.** A compiled Workflow `resultGate` is evaluated only for a successful,
+non-summarized Stage result. Scheduler verifies its exact named Artifact revision,
+JSON media type and 32 KiB metadata limit before reading and validating the bytes.
+A permanent rejection follows the existing `result_contract_violation` abort;
+transient storage failure follows existing candidate-verification handling. Before
+committing a finalizing candidate, recovery reads the same immutable revision and
+selects the same ordinary `next` action. The existing finalization deadline bounds
+transient retries; invalid durable state cannot cause repeated interpretation.
+
+The accepted result and chosen progression use the existing atomic transaction
+and source-execution transition receipt. No new loop table, claim or controller is
+created. Cancellation takes precedence and suppresses progression. A lost commit
+acknowledgement reconciles the already recorded Stage transition, and a restart
+uses the pinned expanded graph without rerunning accepted iterations. Iteration
+names describe graph positions, not retry attempts or evidence sufficiency.

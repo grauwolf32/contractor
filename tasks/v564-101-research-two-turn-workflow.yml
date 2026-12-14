@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V564-048]
 languages: [go, python]
 goal: >-
@@ -13,12 +13,28 @@ goal: >-
 demonstration: >-
   Use the F01 editor. A Worker submits three predictions, research-select@1 selects ALN, the driver measures one line break, and a second pinned selection chooses ETL. A different first measurement must be able to change the second decision on a control fixture.
 context:
+  updated_direction: >-
+    User decision 2026-12-14: the delivered F01/two-turn path is a technical
+    example, not the general cycle contract. V564-114 now owns the universal
+    bounded Server-owned Workflow repeat; V564-113 keeps domain measurement in the fixture.
+    Do not promote the F01 code set or a two-turn limit into shared behavior.
   specification: docs/spec/execution/server-operations.md#SOP-R29
   proposal: docs/proposals/0067-research-cycle.md
   authority: >-
+    On 2026-12-14 the user assigned technical delivery of V564-101 and V564-108,
+    followed by V564-110, in one pass. Live Runs, Evals and quality research remain excluded.
     On 2026-12-14 the user requested a documented comparison and follow-up tasks.
     The user chose a distinct Server selection Stage on 2026-12-14.
     The specific design, limits and prioritization below are proposals.
+    Later on 2026-12-14 the user explicitly required an F01-independent,
+    non-two-turn cycle inside Workflow on Server. Server owns iterations,
+    recovery and cancellation; Workers return ordinary domain artifacts.
+    This task remains the F01 test example; V564-114/113 implement that direction.
+  implementation_boundary: >-
+    Reuse artifact-archive@1 to hand exact JSON inputs to the existing Podman
+    execution sandbox. Runtime owns extraction. No new operation or host executor.
+    The additional process gate requires the ordinary preinstalled pinned Podman
+    image, so it remains separate from the no-Podman release gate.
   boundary: >-
     Compose ordinary Run artifacts and explicitly unrolled Stages under WFL-R89. Use the existing operation unchanged. Run store tests with CONTRACTOR_TEST_DATABASE_URL set to a disposable database and require the selected tests to execute. A domain-specific, bounded driver maps IDs to text inputs. Start with a process fixture and report any missing execution capability separately.
 scope:
@@ -64,6 +80,8 @@ acceptance_criteria:
     then: "Only the bounded proposal publishes. A cancelled attempt leaves no orphan work."
 tests:
   - command: "go test -count=1 ./internal/config ./internal/config/resolved ./internal/operations/transform"
+    covers: [A1, A2, A3]
+  - command: "make test-research-turn-e2e"
     covers: [A1, A2, A3]
   - command: "make test-e2e"
     covers: [A1, A2]

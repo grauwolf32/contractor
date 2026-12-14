@@ -6776,6 +6776,7 @@ export interface components {
             summarized?: components["schemas"]["WorkflowSummaryTransition"];
         };
         WorkflowStageContract: {
+            resultGate?: components["schemas"]["WorkflowResultGate"];
             stageTimeoutSeconds?: components["schemas"]["WorkflowStageTimeoutSeconds"];
             objective: string;
             instructions?: components["schemas"]["InstructionsRef"];
@@ -6808,9 +6809,16 @@ export interface components {
             /** @constant */
             session?: "isolated";
         });
+        /** @description Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise on.succeeded applies. */
+        WorkflowResultGate: {
+            artifact: components["schemas"]["ArtifactName"];
+            field: string;
+            equals: string;
+            nextStage: components["schemas"]["ConfigId"];
+        };
         ServerOperationConfig: {
             /** @enum {string} */
-            ref: "artifact-copy@1" | "sitemap-openapi-join@1" | "sitemap-apply-openapi@1" | "openapi-prepare-work@1" | "publish-findings@1" | "memory-snapshot@1" | "openapi-diff@1" | "source-diff@1" | "audit-report-diff@1" | "artifact-manifest@1" | "artifact-text-diff@1" | "document-compose@1" | "material-set-merge@1" | "artifact-archive@1" | "workspace-overlay-merge@1" | "analysis-provenance-check@1" | "research-select@1" | "document-merge@1" | "document-merge@2" | "document-rebase@1" | "document-apply@1";
+            ref: "artifact-copy@1" | "sitemap-openapi-join@1" | "sitemap-apply-openapi@1" | "openapi-prepare-work@1" | "publish-findings@1" | "memory-snapshot@1" | "openapi-diff@1" | "source-diff@1" | "audit-report-diff@1" | "artifact-manifest@1" | "artifact-text-diff@1" | "document-compose@1" | "material-set-merge@1" | "artifact-archive@1" | "workspace-overlay-merge@1" | "analysis-provenance-check@1" | "research-select@1" | "research-observe@1" | "document-merge@1" | "document-merge@2" | "document-rebase@1" | "document-apply@1";
             arguments: {
                 [key: string]: components["schemas"]["ArgumentBinding"] & unknown;
             };

@@ -1,0 +1,169 @@
+{
+  "description": "Sanitized deterministic replay vector; identities and timestamps are fixtures, not a live Eval.",
+  "plan": {
+    "schema": "research.assignment.v1",
+    "id": "test",
+    "projectId": "project",
+    "source": {
+      "ref": {
+        "namespace": "input",
+        "name": "source",
+        "revision": "original"
+      },
+      "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "purpose": "selection",
+    "mode": "concurrent",
+    "deadline": 2000000000,
+    "pollLimit": 20,
+    "requestAttempts": 3,
+    "tokenBudget": 300,
+    "measurementReserve": 100,
+    "producers": [
+      {
+        "position": "left",
+        "workflow": "producer@1",
+        "contractDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "role": "ordinary",
+        "tokenAllowance": 100,
+        "output": "result",
+        "candidates": [
+          "A"
+        ]
+      },
+      {
+        "position": "right",
+        "workflow": "producer@1",
+        "contractDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "role": "exception",
+        "tokenAllowance": 100,
+        "output": "result",
+        "candidates": [
+          "B"
+        ]
+      }
+    ],
+    "observations": [],
+    "checks": [
+      "amount_99",
+      "amount_100",
+      "amount_101"
+    ],
+    "selector": {
+      "workflow": "select@1",
+      "contractDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "output": "decision"
+    },
+    "reader": null
+  },
+  "outputs": {
+    "left": {
+      "schema": "research.forecast.v1",
+      "assignment": "test",
+      "snapshot": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "candidates": [
+        {
+          "id": "candidate",
+          "rule": ">=100",
+          "predictions": [
+            {
+              "id": "amount_99",
+              "value": 0
+            },
+            {
+              "id": "amount_100",
+              "value": 1
+            },
+            {
+              "id": "amount_101",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    "right": {
+      "schema": "research.forecast.v1",
+      "assignment": "test",
+      "snapshot": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "candidates": [
+        {
+          "id": "candidate",
+          "rule": ">100",
+          "predictions": [
+            {
+              "id": "amount_99",
+              "value": 0
+            },
+            {
+              "id": "amount_100",
+              "value": 0
+            },
+            {
+              "id": "amount_101",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "checks": [
+      {
+        "id": "amount_99",
+        "predictions": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "amount_100",
+        "predictions": [
+          1,
+          0
+        ]
+      },
+      {
+        "id": "amount_101",
+        "predictions": [
+          1,
+          1
+        ]
+      }
+    ],
+    "hypotheses": [
+      "A",
+      "B"
+    ],
+    "observations": [],
+    "schema": "contractor.research.proposals.v1"
+  },
+  "lineage": [
+    {
+      "runId": "run-left",
+      "revision": "exact-left",
+      "digest": "ba6f0f971423d46c85093325e4aaeb748b588915bb41c6349d49f7ad2a3d4340",
+      "position": "A",
+      "localId": "candidate",
+      "rule": ">=100"
+    },
+    {
+      "runId": "run-right",
+      "revision": "exact-right",
+      "digest": "7c726aed697f092df04d2d3f85295c1f10a697aab916e3cc6e0afefcce525afb",
+      "position": "B",
+      "localId": "candidate",
+      "rule": ">100"
+    }
+  ],
+  "terminalCauses": {
+    "left": "succeeded",
+    "right": "succeeded"
+  },
+  "accounting": {
+    "fixtureModelCallsPerProducer": 4,
+    "fixtureTokensPerProducer": 64,
+    "realPrice": "unavailable"
+  }
+}

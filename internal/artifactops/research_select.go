@@ -37,18 +37,18 @@ type forecast struct {
 }
 
 type hypothesisRank struct {
-	ID            string `json:"id"`
-	Disagreements int    `json:"disagreements"`
+	ID            string `json:"id" strictjson:"required"`
+	Disagreements int    `json:"disagreements" strictjson:"required"`
 	column        int
 }
 
 type probeDecision struct {
-	Schema   string           `json:"schema"`
-	Strategy string           `json:"strategy"`
-	Kind     string           `json:"kind"`
+	Schema   string           `json:"schema" strictjson:"required"`
+	Strategy string           `json:"strategy" strictjson:"required"`
+	Kind     string           `json:"kind" strictjson:"required"`
 	Choice   string           `json:"choice,omitempty"`
-	Reason   string           `json:"reason"`
-	Rank     []hypothesisRank `json:"rank"`
+	Reason   string           `json:"reason" strictjson:"required"`
+	Rank     []hypothesisRank `json:"rank" strictjson:"required"`
 }
 
 func (p proposalSet) rank() ([]hypothesisRank, error) {

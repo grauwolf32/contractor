@@ -24,6 +24,8 @@ MODULE = "github.com/grauwolf32/contractor/"
 # Process e2e roots selected by release-verify, including the real Audit
 # browser journey in the browser stage (it shares the e2e process harness).
 EXPECTED_PROCESS_TESTS = {
+    "TestResearchReaderAcrossProductionProcesses",
+    "TestResearchCollectionAcrossProductionProcesses",
     "TestAuditResearchUIAcrossProductionProcesses",
     "TestWorkflowMaterialSetsAcrossProductionProcesses",
     "TestAuditHypothesisContinuationAcrossProductionProcesses",
@@ -121,6 +123,14 @@ EXPECTED_CONFIG_TESTS = {
 # opt-in target that selects it and why release-verify cannot run it; every
 # other e2e-tagged test must be selected by release-verify.
 OPT_IN_E2E_TESTS = {
+    "TestWorkflowRepeatAcrossProductionProcesses": (
+        "test-research-turn-e2e",
+        "executes bounded domain adapters inside real Linux Podman with a digest-pinned image",
+    ),
+    "TestResearchTwoTurnAcrossProductionProcesses": (
+        "test-research-turn-e2e",
+        "executes the pinned text driver inside real Podman with a digest-pinned image",
+    ),
     "TestFFUFEngagementAcrossProductionProcesses": (
         "test-pentest-scanner-e2e",
         "requires the provisioned ffuf 2.3.0 engine on PATH",

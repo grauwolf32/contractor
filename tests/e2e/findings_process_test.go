@@ -178,14 +178,16 @@ func startFindingsHarnessForBrowser(t *testing.T, stages []domainGatewayStage, b
 	})
 
 	gateway.releaseBlockedRequest()
-	return &findingsHarness{browser: transport, ctx: ctx, server: server, runtimeProcess: runtimeProcess,
+	harness := &findingsHarness{browser: transport, ctx: ctx, server: server, runtimeProcess: runtimeProcess,
 		gateway: gateway, client: client, baseURL: publicBaseURL, databaseURL: isolateURL, configRoot: configRoot,
-		restartServer: func() {
-			server.stop(t)
-			server = startServer()
-			waitForHTTP(t, ctx, server, client, publicBaseURL+"/readyz", http.StatusOK)
-		},
 	}
+	harness.restartServer = func() {
+		server.stop(t)
+		server = startServer()
+		harness.server = server
+		waitForHTTP(t, ctx, server, client, publicBaseURL+"/readyz", http.StatusOK)
+	}
+	return harness
 }
 
 const findingsSource = `from fastapi import FastAPI

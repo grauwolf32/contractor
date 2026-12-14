@@ -230,6 +230,15 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 		if err := validateResolvedStageMappings(name, stage, workflow.Outputs); err != nil {
 			return err
 		}
+		if err := validateResultGate(stage); err != nil {
+			return fmt.Errorf("Stage %q: %w", name, err)
+		}
+		if gate := stage.ResultGate; gate != nil {
+			if _, ok := workflow.Stages[gate.NextStage]; !ok {
+				return fmt.Errorf("Stage %q resultGate target does not exist", name)
+			}
+			adjacency[name][gate.NextStage] = struct{}{}
+		}
 		for _, check := range stage.On.Actions() {
 			allowed := map[TransitionKind]bool{TransitionNext: true, TransitionRetry: true, TransitionEscalate: true, TransitionFail: true}
 			if check.Outcome == "succeeded" {
@@ -306,6 +315,11 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 			name, stage.On.Succeeded, succeeded, workflow.Outputs, flows,
 		); err != nil {
 			return err
+		}
+		if gate := stage.ResultGate; gate != nil {
+			if err := applyWorkflowTransition(name, TransitionAction{Kind: TransitionNext, NextStage: gate.NextStage}, succeeded, workflow.Outputs, flows); err != nil {
+				return err
+			}
 		}
 		for _, named := range stage.On.Actions() {
 			if named.Outcome == "succeeded" || named.Outcome == "summarized" {

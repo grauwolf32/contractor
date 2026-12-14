@@ -815,3 +815,7 @@ func (laneNoopPersistence) DiscardUnadmittedPlacement(context.Context, string, s
 func (laneNoopPersistence) ReconcileModelWait(context.Context, string, string, string) error {
 	return nil
 }
+
+func (laneNoopArtifacts) ReadExactJSON(context.Context, string, contracts.ArtifactRef, int) ([]byte, error) {
+	return nil, fmt.Errorf("unexpected condition read")
+}

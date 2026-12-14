@@ -1,0 +1,13 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: research_collection_producer, version: '1'}
+spec:
+  description: Produces a bounded neutral hypothesis list or forecast
+  runtime: adk@1
+  instructions: {ref: instructions/research-collection.md}
+  toolsets:
+    - ref: run-artifacts@1
+      tools: [read_artifact]
+    - ref: text-artifacts@1
+      tools: [write_text_artifact]
+  sandboxProfile: local-workdir@1

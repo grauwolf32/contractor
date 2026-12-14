@@ -6,18 +6,28 @@ epic: evals
 kind: feature
 priority: P2
 status: pending
-depends_on: [V564-101, V564-102, V564-103, V564-104, V564-105]
+depends_on: [V564-101, V564-102, V564-103, V564-104, V564-105, V564-114, V564-113]
 languages: [go, python]
 goal: >-
   Let a Workflow distinguish a request for further evidence, a justified conclusion and explicit abstention, with the supporting observations visible for review.
 demonstration: >-
   Run a bounded editor example with one insufficient unique leader and one adequately supported candidate. The former gets another permitted check or abstains. The latter produces a reproducible conclusion linked to its exact supporting observations.
 context:
+  updated_direction: >-
+    User decision 2026-12-14 assigns a universal bounded Server-owned Workflow cycle to
+    V564-114 now. This does not resolve evidence sufficiency, hypothesis recovery,
+    provenance weighting or action utility. Reuse the general Workflow repeat when
+    integrating researched policy; do not rebuild an F01-specific loop.
   specification: docs/spec/execution/server-operations.md#SOP-R29
   proposal: docs/proposals/0067-research-cycle.md
   authority: >-
     On 2026-12-14 the user requested a documented comparison and follow-up tasks.
-    The user chose a Server step for experiment selection. Moving broader control and acceptance to the Server is an additional design proposal.
+    The user chose a Server step for experiment selection. Later on 2026-12-14
+    the user explicitly assigned a universal repeat inside Workflow on Server:
+    Workflow declares steps, stopping conditions and budget; Server owns iteration
+    state, recovery and cancellation. This is implemented separately by V564-114
+    and V564-113. Evidence acceptance and broader research policy remain proposals
+    pending the comparisons; the user excluded live runs and research here.
     The specific design, limits and prioritization below are proposals.
   boundary: >-
     Keep algorithms with their domain owner, data interpretation with the Worker, and scheduling and publication on the existing Stage path. Reuse artifacts and exact receipts. Document the smallest contract with a concrete consumer before changing public behavior.
@@ -46,7 +56,7 @@ failure_outcomes:
 cardinality:
   - collection: "One finite research Workflow"
     expected: "One to two selection and measurement pairs"
-    maximum: "At most three explicit pairs per fixture, four candidates, eight active observations and sixteen checks per selector invocation."
+    maximum: "A declared Workflow repeat budget within WFL-R102 and the remaining SOP-R29 capacity: four candidates, eight observations and sixteen checks per selector invocation."
     bound: "Preserve LIM-SOP-5 and the pinned total cost cap. Any larger bound requires a separate proposal."
 lifecycle:
   - entity: "Decision and explanation artifacts"

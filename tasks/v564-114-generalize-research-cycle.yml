@@ -1,0 +1,131 @@
+schema_version: "1.0"
+id: V564-114
+title: "Execute bounded repeats inside a Server-owned Workflow"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: in_progress
+depends_on: [V564-048]
+languages: [go, python, typescript]
+goal: >-
+  Let a Workflow author declare repeated steps, exact carried artifacts, a stop
+  condition and an iteration budget. Server owns execution, restart and cancellation.
+  F01 is one test adapter, not the cycle mechanism.
+demonstration: >-
+  Run three causally ordered observations inside one ordinary Run, restart Server
+  between iterations and finish without duplicate measurements. Reuse the same
+  repeat mechanism for F01 and a neutral numeric adapter; stop before another
+  measurement when the declared condition matches.
+context:
+  specification: docs/spec/configuration/workflows.md#WFL-R102
+  design: docs/spec/execution/scheduler.md#SCH-R3
+  proposal: docs/proposals/0067-research-cycle.md
+  authority: >-
+    On 2026-12-14 the user changed the current technical goal: make the cycle
+    universal now, without an F01 or two-turn binding; keep F01 as a test example
+    and live runs/research separate. The user then explicitly confirmed that the
+    cycle is part of Workflow on Server. Workflow declares repeated steps,
+    stopping conditions and budget; Server owns iteration state, recovery and
+    cancellation; Worker performs the domain measurement via ordinary artifacts.
+    An external Python process may not own the universal cycle lifecycle.
+  identity: >-
+    Renumbered from V564-112 on 2026-12-14 during the user-requested merge:
+    main had independently assigned V564-112 to hierarchical rule research.
+    Earlier commits mentioning V564-112 in this branch refer to this cycle task.
+  reviewed_prerequisite: >-
+    The V564-101 example and V564-108/111 artifact handoffs are available in this
+    branch and their acceptance gates remain required. V564-113 supplies the
+    research-state transformation for the concrete caller. Co-delivery is part
+    of the user's requested single technical pass.
+  boundary: >-
+    Implementation decision: Server expands one bounded repeat block into its
+    immutable ordinary Stage graph, with unique per-iteration bindings and an
+    exact-result stop gate. Existing Stage executions and transition decisions
+    are durable iteration state; no extra controller, table, receipt or Python
+    owner. The first body Stage checks the stop condition; one carried artifact
+    passes through the ordered body, with distinct terminal stop and exhausted
+    exits. This is the smallest contract needed by the concrete research caller.
+    Stage/Worker budgets and deadlines remain native. Domain observation
+    interpretation stays in the Worker; research-state assembly belongs to the
+    Artifact domain through V564-113. A dynamic loop store is a larger alternative
+    only needed if a concrete caller requires a graph not bounded before a Run.
+scope:
+  in:
+    - "A bounded repeat declaration in Workflow, Server-owned expansion, exact carried state and a declared stop condition over an exact JSON result."
+    - "Reuse native Stage identities, progression commits, cancellation, recovery, metrics, Artifact revisions and deletion. Update source/resolved/public contracts and affected UI projections together."
+    - "A real Server/Runtime/PostgreSQL proof of three turns, restart, stop and cancellation; F01 remains test data."
+  out:
+    - "No external lifecycle driver, unbounded next-cycle, expression language, nested repeat, new persistence subsystem, live Eval, demo rollout, active security operation, model-route change or research policy."
+requirements:
+  - id: R1
+    text: "Freeze repeat body, carried initial/next bindings, stop condition and positive iteration budget in the Workflow snapshot. Bound expansion and validate every resulting graph path, result binding and namespace."
+  - id: R2
+    text: "Each iteration has separate ordinary Stage identities and output bindings. Carry only the exact prior state. Matching the stop condition skips all remaining measurement steps. The budget has a distinct exhausted exit, without claiming evidence sufficiency."
+  - id: R3
+    text: "Read stop data from the successful Stage's exact named JSON result under a byte bound. Missing, malformed or wrong-typed data is permanent failure; never read latest or guess an outcome. Reuse the native atomic terminal/progression decision."
+  - id: R4
+    text: "A restart resumes native pending work and cannot duplicate an accepted iteration. Cancellation suppresses transitions, fences output and releases owned allocations. Do not overload retry attempts with iteration meaning."
+failure_outcomes:
+  - operation: "Compile the repeat and commit a conditional Stage progression"
+    permanent: "Reject invalid graphs, conflicting bindings, unsupported conditions, oversized or malformed result data. Surface the ordinary classified failure without an endless retry."
+    retryable: "Preserve existing bounded Stage/store transient handling and exact input pins."
+    ambiguous: "Reconcile the existing Stage finalization and transition receipt; do not create an alternate next iteration."
+    cancelled: "The existing cancelling Run path suppresses progression and joins allocations. No late result advances the cycle."
+    timeout: "Native admission, Stage execution and hydration deadlines apply independently; the fixed iteration count bounds total work."
+cardinality:
+  - collection: "One repeat block in one Workflow"
+    expected: "Two to three iterations of selection, measurement and update"
+    maximum: "One non-nested block, one to sixteen iterations and two to eight body Stages; final snapshot and all existing graph/binding limits still apply. Stop JSON at most 32 KiB."
+    bound: "Expand once under the existing immutable snapshot byte limit. One Stage is active at a time; no growing controller scan or additional journal."
+lifecycle:
+  - entity: "Ordinary Run and expanded Stage executions"
+    delete: "Use existing Run/Project deletion and retention; tests own disposable resources."
+    cascade: "Existing Run, Stage, allocation and artifact cascade rules apply without new entities."
+    retention: "Keep the pinned graph, per-iteration exact artifacts, transitions and metrics under ordinary retention."
+acceptance_criteria:
+  - id: A1
+    given: "A Workflow with a three-iteration budget and two neutral domain adapters"
+    when: "Run through real Server, Runtime and disposable PostgreSQL"
+    then: "Execute the same reusable mechanism beyond two turns, with no F01 code in shared orchestration. Preserve carried state and original predictions; stop before extra work on the declared condition."
+  - id: A2
+    given: "A restart between iterations, a lost progression acknowledgement, cancellation and a late Worker result"
+    when: "Recover or close the Run"
+    then: "Use the existing durable decision once, preserve completed iterations and metrics, reject stale writes and verify allocation release."
+  - id: A3
+    given: "Maximum expansion, oversized condition data, invalid JSON/types, missing state, duplicate namespaces and an invalid body graph"
+    when: "Validate and execute the Workflow"
+    then: "Accept the bounded valid case and reject invalid cases at their owning boundary. Public projection and UI graph report the real possible exits."
+tests:
+  - command: "go test -count=1 ./internal/config/... ./internal/scheduler ./internal/runstore"
+    covers: [A1, A2, A3]
+  - command: "make test-research-turn-e2e"
+    covers: [A1, A2]
+  - command: "make test-e2e"
+    covers: [A1, A2]
+  - command: "make verify-public-api"
+    covers: [A3]
+  - command: "make ui-verify"
+    covers: [A3]
+  - command: "make lint"
+    covers: [A1, A2, A3]
+progress:
+  implementation: >-
+    Added Server compilation of one bounded repeat, explicit carried state,
+    distinct terminal stop/exhausted exits and exact JSON result gates. Reused
+    native Stage snapshots, candidate finalization and progression receipts.
+    Public projections, generated clients and Studio edges/renames retain the
+    condition. There is no new table, controller, Runtime wire field or external
+    lifecycle owner. The F01 and numeric examples share one authored repeat.
+  verification: >-
+    Full touched Go configuration/Scheduler/Run-store/public suites passed:
+    2933 tests with disposable PostgreSQL enabled, no skips. Public API and UI
+    checks passed: 2786 UI tests plus one pre-existing expected failure. The
+    145-Stage configuration bound, strict condition inputs and real PostgreSQL
+    lost-commit/restart/cancel cases pass. Shipped catalog validation passes.
+    Final lint and cross-language gates passed: 468 shared fixtures, 536 Go and
+    343 Python roots; one optional disk-heavy case was not enabled or counted.
+    A final authored-name validation regression passed with all 987 config tests.
+    Native and common process gates remain pending. The native restart fixture
+    now uses the exact queue ETag and waits for the durable validated candidate
+    in finalizing: Queue Pause intentionally defers the progression commit.

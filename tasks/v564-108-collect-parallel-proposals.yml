@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V564-048]
 languages: [python, go]
 goal: >-
@@ -20,6 +20,9 @@ context:
   specification: docs/spec/execution/server-operations.md#SOP-R29
   proposal: docs/proposals/0068-parallel-research-workers.md
   authority: >-
+    On 2026-12-14 the user assigned this technical implementation with V564-101,
+    V564-110 and V564-111. Preserve the same-day list-concatenation clarification
+    from 50966c649e96ab36b7ef18c72a86fca4baf7d164; quality studies stay separate.
     On 2026-12-14 the user requested separate technical and research work
     for parallel Workers. On the same date the user requested plain list
     concatenation for independent hypotheses. The driver and bounds are proposals.

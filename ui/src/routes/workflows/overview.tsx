@@ -258,6 +258,14 @@ export function WorkflowOverview({
                         </div>
                       )}
                       <div className="library-stage-edges">
+                        {stage.resultGate && (
+                          <span>
+                            stop when {stage.resultGate.artifact}.
+                            {stage.resultGate.field} ={" "}
+                            {JSON.stringify(stage.resultGate.equals)} →{" "}
+                            <code>{stage.resultGate.nextStage}</code>
+                          </span>
+                        )}
                         {Object.entries(stage.on).flatMap(
                           ([outcome, transition]) =>
                             transition.kind === "next"

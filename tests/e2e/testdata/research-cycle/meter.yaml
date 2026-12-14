@@ -1,0 +1,18 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata:
+  name: research_meter
+  version: '1'
+spec:
+  description: Bounded neutral research fixture
+  runtime: adk@1
+  instructions:
+    ref: instructions/research-fixture.md
+  toolsets:
+  - ref: code-execution@1
+    tools:
+    - exec_command
+  - ref: run-artifacts@1
+    tools:
+    - write_artifact
+  sandboxProfile: podman@1

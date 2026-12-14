@@ -19,6 +19,7 @@ import (
 	artifactpreview "github.com/grauwolf32/contractor/internal/artifacts/preview"
 	"github.com/grauwolf32/contractor/internal/auditservice"
 	"github.com/grauwolf32/contractor/internal/auditstore"
+	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 	"github.com/grauwolf32/contractor/internal/contracts/llmgateway"
@@ -37,6 +38,7 @@ import (
 // (TestSharedAuditTextBoundsCountUTF8Bytes), and LIM-RCF-23
 // carries two bounds (credential tests).
 var utf8ByteBoundOwners = map[string]int{
+	"LIM-WFL-15": resolved.MaxResultGateEqualsBytes,
 	"LIM-CAT-14": maxWorkflowIssueBytes,
 	"LIM-FND-61": contracts.MaxFindingCheckAssertionBytes,
 	"LIM-ACT-3":  -1, // Common schema conformance and TestSharedPublicAuditTaskSchemasMatchCommonContract.

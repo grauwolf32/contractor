@@ -89,6 +89,20 @@ export function buildGraph(draft: Draft): StudioGraph {
       names = Object.keys(stages);
     files("inputs");
     files("parameters");
+    const repeat = record(spec.repeat),
+      body = Array.isArray(repeat.stages) ? repeat.stages : [];
+    if (body.length) {
+      edge(
+        ["spec", "stages", textValue(body[0])],
+        ["spec", "stages", textValue(repeat.onStop)],
+        `stop: ${textValue(record(repeat.until).field)} = ${textValue(record(repeat.until).equals)}`,
+      );
+      edge(
+        ["spec", "stages", textValue(body[body.length - 1])],
+        ["spec", "stages", textValue(body[0])],
+        `repeat · maximum ${textValue(repeat.maxIterations)}`,
+      );
+    }
     names.forEach((name) => {
       const stage = record(stages[name]),
         path: Path = ["spec", "stages", name];
