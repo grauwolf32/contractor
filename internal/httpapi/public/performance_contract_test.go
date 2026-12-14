@@ -41,7 +41,16 @@ func TestPerformancePublicContracts(t *testing.T) {
 	for _, name := range []string{"PerformanceSnapshot", "PerformanceHistory", "AllocationResourceSummary"} {
 		validate(name, document.Components.Schemas[name].Value.Example, true)
 	}
-	collector := performance.New(performance.Options{})
+	usage := performance.NewOperationUsage([]string{"artifact-copy@1"}, time.Unix(100, 0))
+	usage.Observe("artifact-copy@1", time.Second, false, nil)
+	collector := performance.New(performance.Options{Operations: usage})
+	observed := performance.NewReadService(true, collector, nil, nil, time.Now).Snapshot()
+	validate("PerformanceSnapshot", observed, true)
+	observed.Enabled = false
+	validate("PerformanceSnapshot", observed, false)
+	observed.Enabled = true
+	observed.OperationUsage.Rows[0].Ref = "unknown@1"
+	validate("PerformanceSnapshot", observed, false)
 	collector.Collect()
 	if collector.Snapshot().Current == nil {
 		t.Fatal("real process sample unavailable")
@@ -117,6 +126,11 @@ func TestPerformanceReadHandlersAndAllocationHistoryCursor(t *testing.T) {
 			}
 		},
 	)
+	unauthenticated := httptest.NewRecorder()
+	fixture.handler.ServeHTTP(unauthenticated, httptest.NewRequest(http.MethodGet, "/v1/operations/performance", nil))
+	if unauthenticated.Code != http.StatusUnauthorized {
+		t.Fatalf("anonymous performance = %d", unauthenticated.Code)
+	}
 	current := httptest.NewRecorder()
 	fixture.handler.ServeHTTP(current, authenticatedRequest(http.MethodGet, "/v1/operations/performance", bytes.NewReader(nil)))
 	if current.Code != http.StatusOK {

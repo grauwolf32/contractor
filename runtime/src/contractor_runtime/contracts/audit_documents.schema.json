@@ -906,6 +906,11 @@
                 "allowed",
                 "prohibited"
               ]
+            },
+            "hypothesis_tree": {
+              "enum": [
+                "single_seed"
+              ]
             }
           },
           "required": [

@@ -1,0 +1,176 @@
+schema_version: "1.0"
+id: V577-004
+title: "Choose one Project model and pin it consistently in new Runs and check drafts"
+milestone: model-settings-2026-12
+epic: projects-artifacts
+kind: feature
+priority: P1
+status: pending
+depends_on: [V577-002]
+languages: [go, sql, openapi, typescript, markdown]
+goal: >-
+  Let an authorized Project owner choose a model independently of other Projects while every
+  execution shares deployment capacity.
+demonstration: >-
+  Leave one Project on server defaults with a role exception and explicitly choose the same primary
+  model in a second Project. Change the server default. Compare new Runs and check drafts against
+  the first two snapshots.
+context:
+  authority: >-
+    On 2026-12-14 the user chose one place per distinct model per active Run step
+    and requested specifications and implementation tasks including config simplification.
+    Local Qwen stays at one under the 2026-12-11 decision. The agent proposed the Project
+    inheritance rules, the delivery split and the deterministic checks in this plan.
+  verification: >-
+    Add the named regressions with the implementation. Verify that every intended test runs.
+    An empty selection or a skipped required database check cannot establish acceptance.
+  proposal: docs/proposals/0070-model-concurrency.md
+  specification:
+    - docs/spec/artifacts/projects.md#PRJ-R106
+    - docs/spec/artifacts/projects.md#PRJ-R107
+    - docs/spec/artifacts/projects.md#PRJ-R108
+    - docs/spec/configuration/agent-templates.md#TPL-R79
+    - docs/spec/configuration/agent-templates.md#TPL-R111
+    - docs/spec/configuration/agent-templates.md#TPL-R121
+    - docs/spec/configuration/agent-templates.md#TPL-R122
+    - docs/spec/execution/runs.md#RUN-R4
+    - docs/spec/audits/audits.md#AUD-R20
+    - docs/spec/evals/managed-evals.md#EVM-R133
+    - docs/spec/evals/managed-evals.md#EVM-R238
+    - docs/spec/ui/ui.md#UI-R118
+    - docs/spec/operations/operations.md#OPS-R224
+    - docs/spec/api/public-api.md#API-R3
+    - docs/spec/platform/persistence.md#PER-R23
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R40
+    - docs/spec/platform/limits.md
+    - docs/spec/platform/failure-model.md
+  boundary: >-
+    Project owns a nullable profile ID and the existing revision. Catalog resolves role
+    choices. RuntimeConfig owns transport. Scheduler owns all places. The current
+    internal/runservice/public.go and internal/auditservice/service.go resolve the
+    Workflow or profile before reading mutable Project settings. Preserve replay first.
+scope:
+  in:
+    - >-
+      Extend the existing Project row and revision-checked PATCH with modelId and the owner read
+      with the saved preference. Provide PRJ-R109's unqualified safe GET with current defaults,
+      source and shared limits. Preserve no-store reads and owner isolation. Use Operations for
+      eligible profile enumeration.
+    - >-
+      Use one selection resolver across Run, Repeat, Audit, pinned submissions and Eval. Recheck
+      relevant revisions at create. Capture Project or server origin without changing specialized
+      policies, default auxiliary inheritance, credentials or Gateway bindings. Cover child,
+      trusted, prepared and standalone paths.
+    - >-
+      Deliver OpenAPI, both generated clients, Project Settings single picker and read-only state
+      together. Use the existing Project revision conflict handling. Include Project lifecycle,
+      database ownership, migration, ERD if affected, UI version, server and browser fixtures.
+  out:
+    - >-
+      No per-Project quotas, selectable role matrix in Projects, raw provider configuration, new
+      Eval overrides, repinning on start or edits to saved business data. V577-005 adds concrete
+      selector previews.
+requirements:
+  - id: R1
+    text: >-
+      Omitted PATCH field leaves the preference, null clears it. An explicit matching default is
+      still a selection. Authority requires owner and Operations for writes. Inheritance uses the
+      whole server role mapping, explicit uses the one compatible default without server overrides.
+  - id: R2
+    text: >-
+      Isolate the evaluation workspace and prepared member paths. Missing or incompatible saved
+      selections must remain visible and correctable. Preserve tool-only work and exact replay
+      before mutable lookup.
+failure_outcomes:
+  - operation: >-
+      Read, set or clear a Project preference
+    permanent: >-
+      400 invalid_request for unsupported selection or kind, 401/403 for auth, owner-safe 404, 409
+      project_deleting and 412 for stale preference writes. Reject combined invalid PATCH
+      atomically.
+    retryable: >-
+      Surface storage_transaction_conflict as 503 and back off failed reads. No silent overwrite.
+    ambiguous: >-
+      GET the Project and revision again after a lost write response.
+    cancelled: >-
+      Join request work and roll back unfinished writes.
+    timeout: >-
+      Use the existing Project request and database budgets.
+  - operation: >-
+      Resolve and pin Project defaults
+    permanent: >-
+      Fail affected incompatible work before durable effects. Never substitute a different model.
+    retryable: >-
+      Classify credential and store outages under existing service rules. Re-review changed revisions.
+    ambiguous: >-
+      Recover an accepted request with the original idempotency key before reading settings.
+    cancelled: >-
+      Roll back all uncommitted pins and input forks together.
+    timeout: >-
+      Use the existing bounded creation operation. Reuse its transaction and connection.
+cardinality:
+  - collection: >-
+      Owned Projects, choices and pinned policies
+    expected: >-
+      One Project, two deployed profiles
+    maximum: >-
+      LIM-PRJ-7, LIM-CAT-4, LIM-CAT-6 and LIM-CAT-10
+    bound: >-
+      One consistent preference read per selected Project. No per-row catalog expansion or
+      per-binding DB read. Apply ordinary Workflow and Audit snapshot limits.
+lifecycle:
+  - entity: >-
+      Project preference and captured choices
+    delete: >-
+      Owner with Operations can clear the preference. Project deletion follows its current fence.
+    cascade: >-
+      Purge removes the preference. No profile, unrelated Project or deployment limit changes.
+    retention: >-
+      LIFE-PRJ-5. Prior Run, Audit and Eval snapshots retain exact identities.
+acceptance_criteria:
+  - id: A1
+    given: >-
+      Two Projects, a standalone Run and combined metadata edits
+    when: >-
+      Set, inherit, reset and race PATCH, including a foreign operator, ordinary owner and deleting
+      Project
+    then: >-
+      Only the authorized owner writes. No partial edits. Missing selection is visible and
+      clearable. Test no catalog, evaluation kind and purge on PostgreSQL.
+  - id: A2
+    given: >-
+      Server role overrides and a Project choice
+    when: >-
+      Create and repeat Runs and Audit drafts, then change defaults before start, replay or resume
+    then: >-
+      Verify exact main, explicit, inherited auxiliary, escalation and completion policies and
+      credential checks. Check consistent capture and immutable replay under concurrent changes.
+  - id: A3
+    given: >-
+      A prepared native Eval and both variant kinds
+    when: >-
+      Dispatch after changing Project and server defaults and limits
+    then: >-
+      Prepared policies and comparison identity remain exact. A new preparation uses server choices
+      only, and Stage capacity remains shared.
+  - id: A4
+    given: >-
+      Eligible and read-only users
+    when: >-
+      Inspect the picker, saved origins, refresh, failed save and conflict
+    then: >-
+      No role or quota editor, no leakage of admin catalog data. OpenAPI and generated clients agree
+      and unsaved edits survive refresh.
+tests:
+  - command: "make require-database"
+    covers: [A1, A2, A3]
+  - command: "go test -race -tags=integration -count=1 ./internal/projectstore ./internal/runservice ./internal/auditservice ./internal/evalservice -run '^TestProjectModel'"
+    covers: [A1, A2, A3]
+  - command: "go test -count=1 ./internal/config -run '^(TestDeploymentModelSelection|TestProjectModel|TestAuxiliaryInheritance)'"
+    covers: [A2, A3]
+  - command: "go test -count=1 ./internal/httpapi/public -run '^(TestProjectModel|TestProjectRunHandlersConformToOpenAPI|TestRouteTableMatchesOpenAPI)'"
+    covers: [A1, A4]
+  - command: "make generate-public-client-check ui-generate-check"
+    covers: [A4]
+  - command: "cd ui && corepack pnpm exec vitest run src/routes/projects/model-editor.test.tsx src/routes/projects/projects.test.tsx"
+    covers: [A1, A4]

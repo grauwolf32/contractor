@@ -1,0 +1,100 @@
+schema_version: "1.0"
+id: V577-009
+title: "Verify shared model capacity and Project choices across production processes"
+milestone: model-settings-2026-12
+epic: quality
+kind: chore
+priority: P1
+status: pending
+depends_on: [V577-001, V577-002, V577-003, V577-004, V577-005, V577-006, V577-007, V577-008]
+languages: [go, typescript, markdown]
+goal: >-
+  Prove the accepted configuration, user journeys, admission and transfer rules together before a
+  separate deployment decision.
+demonstration: >-
+  Two Projects choose different defaults under one catalog. A local step blocks a mixed step, an
+  unrelated cloud step proceeds, and changing a preference and a limit has different effects on
+  existing and new work.
+context:
+  authority: >-
+    On 2026-12-14 the user chose one place per distinct model per active Run step
+    and requested specifications and implementation tasks including config simplification.
+    Local Qwen stays at one under the 2026-12-11 decision. The agent proposed the Project
+    inheritance rules, the delivery split and the deterministic checks in this plan.
+  proposal: docs/proposals/0070-model-concurrency.md
+  specification:
+    - docs/spec/configuration/catalog.md#CAT-R90
+    - docs/spec/configuration/agent-templates.md#TPL-R122
+    - docs/spec/execution/scheduler.md#SCH-R127
+    - docs/spec/execution/scheduler.md#SCH-R192
+    - docs/spec/operations/operations.md#OPS-R228
+    - docs/spec/operations/operations.md#OPS-R229
+    - docs/spec/artifacts/projects.md#PRJ-R110
+    - docs/spec/audits/execution.md#AUX-R3
+    - docs/spec/evals/managed-evals.md#EVM-R133
+    - docs/spec/ui/ui.md#UI-R261
+    - docs/spec/configuration/workflows.md#WFL-R93
+  review: >-
+    Final deterministic acceptance only. Named new tests below are deliverables,
+    registered in the existing release graph with real fixture inputs. Do not start
+    a live Eval, demo deployment, full component suite or full verification.
+scope:
+  in:
+    - >-
+      Extend the V577-006 focused browser lane and add the named Project and mixed process checks.
+      Follow actual transport, production PostgreSQL and a scripted Gateway across two Projects and
+      standalone, Audit and prepared Eval paths. Include both model classes and model-free work.
+    - >-
+      Verify OpenAPI and generated clients, settings inventory and transfer evidence, catalog lock,
+      fixture readers, task dependencies and affected scale checks. Review every direct scalar
+      caller and hard-coded test name. Keep the aggregate pool technical only.
+    - >-
+      Record actual commands, assertions, skipped cases and unresolved limits. Require a matching
+      nonzero selection per intended named test. Use one owned disposable database and explicitly
+      clean up processes, volumes and database.
+  out:
+    - >-
+      No live GPU throughput claim, distributed admission, test-wide verification, deployment,
+      repeat of real Evals or change to a user's chosen model.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Prove the demonstration, all-or-none occupancy, drain, tool progress, incident recovery and
+      one admission mechanism across producers. Check both Audit window limits and held native Eval
+      membership.
+  - id: A2
+    text: >-
+      At 390 and desktop widths in light, dark and black, inspect inheritance, authored exceptions,
+      limits, waiting, unavailable choices, revision conflicts, read-only permissions, reload and
+      repeat. No false success or stale preview submission.
+  - id: A3
+    text: >-
+      Verify fresh and transferred installation, generated model artifacts, minimal Workflow
+      authoring and exact snapshots after restart. No live scalar model input, compatibility reader
+      or unprotected migration remains.
+  - id: A4
+    text: >-
+      All named focused checks pass with no missing database or process coverage. Record concrete
+      evidence and separately identify unrun live tests. Update the proposal and operations guide
+      with the observed result.
+tests:
+  - command: "make require-database"
+    covers: [A1, A2, A3]
+  - command: "make test-scheduler-concurrency-process"
+    covers: [A1]
+  - command: "go test -tags=e2e -count=1 -timeout=12m ./tests/e2e -run '^(TestModelCapacityAcrossProducers|TestModelCapacityOfflineTransfer|TestModelCapacityMixedStages)$'"
+    covers: [A1, A3]
+  - command: "go test -tags=e2e -count=1 -timeout=15m ./tests/ui-stack -run '^(TestBrowserModelSettings|TestBrowserProjectModelSelection)$'"
+    covers: [A2]
+  - command: "cd runtime && uv run python -m unittest discover -s ../scripts -p 'test_generate_model_config.py'"
+    covers: [A3]
+  - command: "make model-config-check"
+    covers: [A3]
+  - command: "go run ./cmd/contractor server config validate --root ./configs"
+    covers: [A3]
+  - command: "go test -count=1 ./internal/httpapi/public -run '^(TestPublicOpenAPIContractIsValidAndPolicySafe|TestRouteTableMatchesOpenAPI|TestPublicOperationsConformToOpenAPI|TestProjectRunHandlersConformToOpenAPI|TestOperationsSettingsKeepUnsupportedMediaType)$'"
+    covers: [A2, A4]
+  - command: "make generate-public-client-check ui-generate-check"
+    covers: [A2, A4]
+  - command: "python3 scripts/check_spec.py && python3 scripts/check_release_verify_graph.py && (cd runtime && uv run python ../scripts/check_tasks.py)"
+    covers: [A4]

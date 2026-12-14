@@ -40,6 +40,8 @@ The [research cycle proposal](proposals/0067-research-cycle.md) distinguishes
 the fixed-pool Server selector from proposed evidence checks, alternative
 generation and stopping decisions. It separates experimental comparisons from
 the [technical plan for parallel Workers](proposals/0068-parallel-research-workers.md).
+The [model settings proposal](proposals/0070-model-concurrency.md) describes
+how Projects could select a model and share its capacity across active Run steps.
 
 Accepted contracts belong in the specification; implementation status belongs
 in [task files](../tasks/) governed by [tasks/index.yml](../tasks/index.yml).
@@ -50,7 +52,7 @@ current readiness:
   themes, vocabulary and the Workflow/Audit/Agent editor studio.
 - [Plans](plans/) hold the plans of open or deferred task series:
   [ScanTools](plans/2026-09-19-scan-tools.md) (V55),
-  [run-scoped toolset configuration](plans/2026-09-19-toolset-runtime-configuration.md) (V61),
+  [LiteLLM MCP Gateway and the Runtime MCP client](plans/2026-09-19-toolset-runtime-configuration.md) (V61),
   [Audit preparation and Workflow composition](plans/2026-09-20-audit-workflow-composition.md) (V62),
   [Audit redesign](plans/2026-10-31-audit-redesign.md) (common Audit model and V64),
   [schema reduction](plans/2026-10-04-schema-reduction.md) (V365)

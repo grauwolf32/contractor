@@ -500,6 +500,33 @@ replays an append. Native error details have exactly bounded `code`, explicit
 and optional bounded `RetryInfo` are validated before their values reach a
 caller. Remote status text never becomes a domain diagnostic.
 
+**CTL-R180.** The Server emits one operator warning per failed allocation
+lifecycle call and none on success. A pre-dispatch failure without an
+attributable call emits one batch warning. The warning records only the
+existing bounded `request_id`, `allocation_id`, `runtime_instance_id` and
+the following classifications. Invalid or unavailable resource IDs are
+omitted or empty. The outgoing request and its warning use the same request ID.
+
+- `operation` is `prepare`, `finalize`, `abort` or `release`. Each has its own
+  record. Failed-prepare cleanup never replaces the initial failure.
+- `phase` is `validation`, `prepare_spec`, `lease`, `admission`, `encode`,
+  `channel`, `invoke`, `decode` or `response` (domain and identity checks).
+- `grpc_status` uses only canonical gRPC names. Use `none` before an RPC
+  status exists, `Canceled` or `DeadlineExceeded` for local cancellation or
+  timeout, `Unknown` for unclassified invocation errors and `OK` for a
+  successful transport whose reply fails decoding or validation.
+- `acceptance` is `not_sent` before invocation. Once invoked it remains
+  `unknown` on failure except for an explicit pre-dispatch refusal with a
+  valid error detail matching the outgoing request ID. Only non-retryable
+  `InvalidArgument` with `invalid_request` and retryable `ResourceExhausted`
+  with `control_rpc_capacity` establish `rejected`. A status alone, missing
+  reply or invalid response cannot prove acceptance or rejection.
+
+No error text, remote code, payload, endpoint, credential or configuration
+value enters this warning. It provides no receipt or authority to retry,
+release or change placement. Live heartbeats do not prove delivery of a
+Server-initiated RPC.
+
 **CTL-R11.** On process start a Runtime Agent generates a fresh random
 `instance_id`. It retains that value in memory across registration retries and
 Control Plane reconnects, but does not reuse it after its own restart.
@@ -1516,7 +1543,7 @@ the Worker AllocationSpec includes the complete `summarizerModelPolicy`. It
 requires a summary-enabled model Worker and a compatible one-shot policy.
 Runtime verifies its digest and uses it only in a private copy of the Worker
 build context; it must not mutate the digest-bearing AgentTemplate. Neither
-Runtime nor Control Plane consults current deployment defaults. Effective
+Runtime nor Control Plane consults current Project or server defaults. Effective
 summary policy participates in credential authorization and Gateway recovery
 route tracking, alongside the main policy. For `compact@1` the sibling
 `compactorModelPolicy` field carries the pinned model selection separately

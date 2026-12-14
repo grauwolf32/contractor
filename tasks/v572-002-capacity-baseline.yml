@@ -13,7 +13,13 @@ context:
   authority: >-
     On 2026-12-13 the user requested scaling tasks assuming an unconstrained
     LLM proxy. This scope and its targets are proposals for later work.
+    On 2026-12-14 the user accepted shared limits per model and one place per
+    distinct model in the active Stage. Keep the synthetic proxy unconstrained
+    while measuring Contractor admission under the applicable settings contract.
   specification:
+    - docs/spec/execution/scheduler.md#SCH-R189
+    - docs/spec/execution/scheduler.md#SCH-R190
+    - docs/spec/operations/operations.md#OPS-R47
     - docs/spec/execution/scheduler.md#SCH-R128
     - docs/spec/execution/scheduler.md#SCH-R139
     - docs/spec/execution/control-plane.md#CTL-R143
@@ -42,7 +48,9 @@ scope:
       Isolate short independent Runs, repeated source ZIPs and distinct inputs,
       short Audit children across independent Projects, and mixed small and large
       transfers. Contrast cold and warm caches, one and several Runtime processes,
-      model and tool lanes. Include same-total-slot controls and one skewed Project mix.
+      model and tool lanes. Record the complete profile allocation and its capped
+      aggregate separately from actual occupancy. Hold both fixed for matched
+      measurements. Include same-total-slot controls and one skewed Project mix.
     - >-
       Record successful Runs/minute, queue growth and drain, p50/p95/p99 waits
       and duration with sample counts, Planner and Worker slot time held versus busy,

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-132 open tasks: 24 in progress, 86 pending, 4 partial, 18 deferred. 2266 finished: 2241 completed, 25 archived.
+140 open tasks: 24 in progress, 94 pending, 4 partial, 18 deferred. 2285 finished: 2260 completed, 25 archived.
 
 ## In progress
 
@@ -46,10 +46,11 @@ the epics are in [epics.yml](epics.yml).
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
 | [V564-130](v564-130-verify-cycle-reserve-across-actions.yml) | chore | P2 | V564-124 | Verify the last affordable check across action selection, dispatch and recovery |
 | [V564-131](v564-131-assemble-research-result.yml) | feature | P2 | — | Publish a deterministic research result with a bounded index of the exact history |
-| [V564-136](v564-136-validate-research-parent.yml) | defect | P1 | — | Reject a disconnected family while the research author can still correct it |
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
-| [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with one global concurrency budget |
+| [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with shared profile and lane limits |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
+| [V577-002](v577-002-profile-admission.yml) | feature | P1 | V577-001 | Admit mixed-model Runs atomically and replace the scalar concurrency setting end to end |
+| [V577-003](v577-003-profile-admission-recovery.yml) | chore | P1 | V577-002 | Prove place ownership through cancellation, drain, replay and restart |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 
@@ -61,6 +62,7 @@ the epics are in [epics.yml](epics.yml).
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
 | [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | — | Enforce the remaining cycle allowance before every paid model attempt |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
+| [V577-001](v577-001-model-bootstrap.yml) | defect | P1 | — | Separate first-install model selection from immutable policies and identify every inference route |
 
 ### Runtime labels, configuration and credentials (`runtime-config`)
 
@@ -102,6 +104,7 @@ the epics are in [epics.yml](epics.yml).
 | [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
+| [V577-007](v577-007-simplify-workflow-models.yml) | chore | P1 | V577-001 | Omit redundant auxiliary selectors in new Workflow authoring |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -112,6 +115,9 @@ the epics are in [epics.yml](epics.yml).
 | [V572-009](v572-009-transfer-byte-budget.yml) | feature | P1 | V572-007, V572-008 | Bound simultaneous Artifact transfers by bytes and operation count |
 | [V572-011](v572-011-object-storage.yml) | feature | P2 | V572-010 | Store and restore large Artifacts in an optional S3-compatible backend |
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
+| [V576-007](v576-007-material-selection-operations.yml) | feature | P2 | — | Select and compare exact materials for a named downstream Workflow |
+| [V577-004](v577-004-project-model-choice.yml) | feature | P1 | V577-002 | Choose one Project model and pin it consistently in new Runs and check drafts |
+| [V577-005](v577-005-checked-model-preview.yml) | feature | P1 | V577-004 | Preview effective Project models and reject stale Run and Audit submissions |
 
 ### Audits (`audits`)
 
@@ -156,7 +162,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-109](v564-109-compare-parallel-proposals.yml) | chore | P2 | — | Measure the separate effects of splitting generation, changing roles and overlapping Workers |
 | [V564-127](v564-127-compare-calibrated-action-strategies.yml) | feature | P2 | — | Qualify UCB and expected information per token as optional research-next strategies |
 | [V564-132](v564-132-verify-research-history.yml) | feature | P2 | V564-131 | Independently verify retained research decisions and evidence history |
-| [V564-137](v564-137-check-translation-fidelity.yml) | chore | P2 | — | Measure lost and invented predictions separately from final answer quality |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
 
 ### Podman sandbox (`sandbox`)
@@ -180,6 +185,8 @@ the epics are in [epics.yml](epics.yml).
 | [V572-002](v572-002-capacity-baseline.yml) | chore | P0 | V572-001 | Measure throughput and queueing at 10, 50, 100 and 200 offered Runs |
 | [V572-010](v572-010-single-server-capacity-gate.yml) | chore | P1 | V572-003, V572-004, V572-005, V572-006, V572-009 | Publish the measured capacity envelope for one active Server |
 | [V572-017](v572-017-scale-out-gate.yml) | chore | P2 | V572-010, V572-012, V572-013, V572-015, V572-016 | Verify selected scale-out paths and document safe rollback |
+| [V577-006](v577-006-model-occupancy.yml) | feature | P1 | V577-002 | Show observed model occupancy, capacity waits and drain in Operations |
+| [V577-008](v577-008-model-settings-transfer.yml) | feature | P1 | V577-002, V577-004 | Validate explicit profile allocation during installation and catalog changes |
 
 ### Public API and wire contracts (`api-contracts`)
 
@@ -208,6 +215,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
+| [V577-009](v577-009-model-settings-gate.yml) | chore | P1 | V577-001, V577-002, V577-003, V577-004, V577-005, V577-006, V577-007, V577-008 | Verify shared model capacity and Project choices across production processes |
 
 ## Partial (non-blocking)
 
@@ -226,15 +234,15 @@ Accepted partial delivery; remaining gaps are recorded in each task.
 | --- | --- | --- | --- |
 | [V40-002](v40-002-agent-instruction-paired-runner.yml) | evals | 2026-12-03 | The user selects a concrete unanswered instruction question and explicitly resumes the series after reviewing a current-contract experiment with new immutable identities, caller mappings, denominator, budgets and gates. |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | evals | 2026-12-03 | The user selects a concrete unanswered instruction question and explicitly resumes the series after reviewing a current-contract experiment with new immutable identities, caller mappings, denominator, budgets and gates. |
-| [V61-001](v61-001-toolset-configuration-contracts.yml) | runtime-config | 2026-10-11 | Explicit user decision that external MCP tools are needed (for example for autonomous pentest Audits, proposal 0033); then port the branch onto main rather than reimplementing, renumber its migration and rerun the V61-009 release gate. |
-| [V61-002](v61-002-toolset-runtime-config-store.yml) | runtime-config | 2026-10-11 | Explicit user decision that external MCP tools are needed (for example for autonomous pentest Audits, proposal 0033); then port the branch onto main rather than reimplementing, renumber its migration and rerun the V61-009 release gate. |
-| [V61-003](v61-003-run-toolset-pinning-allocation.yml) | runtime-config | 2026-10-11 | Explicit user decision that external MCP tools are needed (for example for autonomous pentest Audits, proposal 0033); then port the branch onto main rather than reimplementing, renumber its migration and rerun the V61-009 release gate. |
-| [V61-004](v61-004-allocation-tool-discovery.yml) | runtime-config | 2026-10-11 | Explicit user decision that external MCP tools are needed (for example for autonomous pentest Audits, proposal 0033); then port the branch onto main rather than reimplementing, renumber its migration and rerun the V61-009 release gate. |
-| [V61-005](v61-005-mcp-session-lifecycle.yml) | runtime-config | 2026-10-11 | Explicit user decision that external MCP tools are needed (for example for autonomous pentest Audits, proposal 0033); then port the branch onto main rather than reimplementing, renumber its migration and rerun the V61-009 release gate. |
-| [V61-006](v61-006-mcp-tools-adk.yml) | runtime-config | 2026-10-11 | Explicit user decision that external MCP tools are needed (for example for autonomous pentest Audits, proposal 0033); then port the branch onto main rather than reimplementing, renumber its migration and rerun the V61-009 release gate. |
-| [V61-007](v61-007-toolset-configuration-read-api.yml) | runtime-config | 2026-10-11 | Explicit user decision that external MCP tools are needed (for example for autonomous pentest Audits, proposal 0033); then port the branch onto main rather than reimplementing, renumber its migration and rerun the V61-009 release gate. |
-| [V61-008](v61-008-toolset-connections-ui.yml) | runtime-config | 2026-10-11 | Explicit user decision that external MCP tools are needed (for example for autonomous pentest Audits, proposal 0033); then port the branch onto main rather than reimplementing, renumber its migration and rerun the V61-009 release gate. |
-| [V61-009](v61-009-toolset-configuration-release.yml) | runtime-config | 2026-10-11 | Explicit user decision that external MCP tools are needed (for example for autonomous pentest Audits, proposal 0033); then port the branch onto main rather than reimplementing, renumber its migration and rerun the V61-009 release gate. |
+| [V61-001](v61-001-toolset-configuration-contracts.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
+| [V61-002](v61-002-toolset-runtime-config-store.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
+| [V61-003](v61-003-run-toolset-pinning-allocation.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
+| [V61-004](v61-004-allocation-tool-discovery.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
+| [V61-005](v61-005-mcp-session-lifecycle.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
+| [V61-006](v61-006-mcp-tools-adk.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
+| [V61-007](v61-007-toolset-configuration-read-api.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
+| [V61-008](v61-008-toolset-connections-ui.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
+| [V61-009](v61-009-toolset-configuration-release.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
 | [V62-008](v62-008-project-analysis-preparation.yml) | audits | 2026-09-20 | Explicit user approval of standalone analysis-report reuse and the additional two-Workflow chain. |
 | [V365-016](v365-016-fold-planner-execution-reports.yml) | persistence | 2026-10-04 | Explicit user approval of making Planner reports a mutable slot on stage_metrics. |
 | [V410-008](v410-008-sitemap-caido-history.yml) | http-tools | 2026-12-12 | The user explicitly selects incremental Caido history for a concrete consumer. |
@@ -250,23 +258,23 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 10 | 66 | 98 | 68 | 138 |
-| Planners and the Worker model boundary (`planner-worker`) | 13 | 64 | 82 | 67 | 135 |
+| Run execution core (`execution-core`) | 11 | 68 | 99 | 70 | 140 |
+| Planners and the Worker model boundary (`planner-worker`) | 14 | 64 | 84 | 67 | 137 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
 | Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 8 | 33 |
 | Code analysis and taint annotations (`code-analysis`) | 2 | 15 | 19 | 3 | 25 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
-| Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
+| Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 8 | 59 | 42 | 28 | 62 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 50 | 51 | 28 | 92 |
+| Workflow catalog and document workflows (`workflows`) | 9 | 61 | 43 | 33 | 63 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 8 | 54 | 51 | 28 | 92 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
-| Evaluations (`evals`) | 30 | 61 | 74 | 109 | 97 |
+| Evaluations (`evals`) | 29 | 61 | 74 | 111 | 98 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
-| Web UI (`ui`) | 2 | 83 | 102 | 56 | 110 |
-| Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 72 | 24 | 53 |
+| Web UI (`ui`) | 2 | 83 | 103 | 56 | 111 |
+| Operations, authentication, CLI and deployment (`operations`) | 8 | 27 | 73 | 24 | 54 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
-| Quality, CI and process (`quality`) | 15 | 2 | 41 | 184 | 35 |
+| Quality, CI and process (`quality`) | 16 | 2 | 41 | 185 | 35 |

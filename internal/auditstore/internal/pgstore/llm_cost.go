@@ -16,13 +16,13 @@ type RunCosts struct{ store }
 
 func NewRunCostsTx(tx pgx.Tx) *RunCosts { return &RunCosts{store: store{db: tx}} }
 
-func (s *RunCosts) Apply(ctx context.Context, executionID, runID, role string, old, next *reporting.CostContribution, runTotal reporting.LLMCostSnapshot) error {
+func (s *RunCosts) Apply(ctx context.Context, executionID, runID string, delta reporting.CostDelta, runTotal reporting.LLMCostSnapshot) error {
 	var auditID string
 	var raw []byte
 	if err := s.db.QueryRow(ctx, lockAuditCostSQL, executionID, runID).Scan(&auditID, &raw); err != nil {
 		return err
 	}
-	updated, err := reporting.UpdateLLMCostTotals(raw, old, next, role, true)
+	updated, err := reporting.UpdateLLMCostTotals(raw, delta, true)
 	if err != nil {
 		return err
 	}

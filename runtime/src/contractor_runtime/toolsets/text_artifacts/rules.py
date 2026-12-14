@@ -22,6 +22,8 @@ from contractor_runtime.toolsets.common.tool_base import ArtifactTool
 from contractor_runtime.toolsets.common.versions import ModelArtifacts
 
 LIMIT = 32768
+_OPEN_REASON_LIMIT = 160
+_OPEN_REASON_REQUIREMENT = f"a nonblank reason of 1-{_OPEN_REASON_LIMIT} Unicode characters"
 
 
 class Term(BaseModel):
@@ -330,8 +332,8 @@ class RecordExpectations(_RuleTool):
 
 class LeaveOpen(_RuleTool):
     name = "leave_open"
-    description = """Keep the displayed version open when its scope, rule or threshold
-    is unclear or cannot be expressed. Give its key and a short reason.
+    description = f"""Keep the displayed version open when its scope, rule or threshold
+    is unclear or cannot be expressed. Give its key and {_OPEN_REASON_REQUIREMENT}.
     Returns the next card or done."""
     result_correction_tool = True
 
@@ -340,10 +342,10 @@ class LeaveOpen(_RuleTool):
             if (
                 type(reason) is not str
                 or not reason.strip()
-                or len(reason) > 160
+                or len(reason) > _OPEN_REASON_LIMIT
                 or any(0xD800 <= ord(c) <= 0xDFFF for c in reason)
             ):
-                raise ToolInputError("Explain what is unclear in 1-160 characters")
+                raise ToolInputError(f"Give {_OPEN_REASON_REQUIREMENT} explaining what is unclear")
             result = await self.session.record(key, "unknown", [], reason)
             call.succeed({"remaining": result.get("remaining", 0)})
             return result

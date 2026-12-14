@@ -15,11 +15,14 @@ const (
 	ArtifactManifest             = "artifact-manifest@1"
 	ArtifactTextDiff             = "artifact-text-diff@1"
 	DocumentCompose              = "document-compose@1"
+	JSONMerge                    = "json-merge@1"
 	DocumentMerge                = "document-merge@1"
 	DocumentMergeReview          = "document-merge@2"
 	DocumentRebase               = "document-rebase@1"
 	DocumentApply                = "document-apply@1"
 	MaterialSetMerge             = "material-set-merge@1"
+	ArtifactManifestCheck        = "artifact-manifest-check@1"
+	DocumentValidate             = "document-validate@1"
 	ArtifactArchive              = "artifact-archive@1"
 	WorkspaceOverlayMerge        = "workspace-overlay-merge@1"
 	ResearchInput                = "research-input@1"
@@ -66,14 +69,19 @@ type TransformShape struct {
 func ArtifactTransforms() map[string]TransformShape {
 	pair := map[string]bool{"before": true, "after": true}
 	baseline := map[string]bool{"before": false, "after": true}
+	merge := map[string]bool{"base": true, "left": true, "right": true}
 	comparison := map[string][]string{"diff": {"application/json"}, "report": {"text/markdown"}}
 	return map[string]TransformShape{
+		JSONMerge: {
+			Inputs:  merge,
+			Outputs: map[string][]string{"document": {"application/json"}},
+		},
 		DocumentMerge: {
-			Inputs:  map[string]bool{"base": true, "left": true, "right": true},
+			Inputs:  merge,
 			Outputs: map[string][]string{"document": DocumentMergeMediaTypes()},
 		},
 		DocumentMergeReview: {
-			Inputs:  map[string]bool{"base": true, "left": true, "right": true},
+			Inputs:  merge,
 			Outputs: map[string][]string{"document": DocumentMergeMediaTypes(), "report": {"application/json"}},
 		},
 		DocumentRebase: {
@@ -91,6 +99,8 @@ func ArtifactTransforms() map[string]TransformShape {
 		ArtifactTextDiff:        {baseline, map[string][]string{"patch": {"text/x-diff"}}},
 		DocumentCompose:         {nil, map[string][]string{"document": {"text/markdown"}}},
 		MaterialSetMerge:        {map[string]bool{"left": true, "right": true}, map[string][]string{"materials": {"application/json"}}},
+		ArtifactManifestCheck:   {nil, map[string][]string{"report": {"application/json"}}},
+		DocumentValidate:        {map[string]bool{"document": true}, map[string][]string{"report": {"application/json"}}},
 		ArtifactArchive:         {nil, map[string][]string{"archive": {"application/zip"}}},
 		WorkspaceOverlayMerge:   {map[string]bool{"source": true, "left": true, "right": true}, map[string][]string{"state": {OverlayMediaType}}},
 		ResearchRegistry:        {map[string]bool{"selection": true}, map[string][]string{"registry": {"application/json"}}},

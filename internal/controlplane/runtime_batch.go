@@ -42,6 +42,7 @@ type AllocationRegistry interface {
 // unrelated store-operation budget.
 type RuntimeBatchController struct {
 	runtime        RuntimeLifecycle
+	logger         *slog.Logger
 	registry       AllocationRegistry
 	now            func() time.Time
 	nowMu          sync.Mutex
@@ -55,6 +56,7 @@ type RuntimeBatchController struct {
 // runtimeLifecycle.prepareTimeout and runtimeLifecycle.cleanupTimeout. Both are
 // required: the process configuration owns their defaults.
 type RuntimeBatchOptions struct {
+	Logger         *slog.Logger
 	Now            func() time.Time
 	NewID          func(string) (string, error)
 	PrepareTimeout time.Duration
@@ -69,6 +71,9 @@ func NewRuntimeBatchController(
 	if runtime == nil || registry == nil {
 		return nil, errors.New("Runtime lifecycle and allocation registry are required")
 	}
+	if options.Logger == nil {
+		options.Logger = slog.Default()
+	}
 	if options.Now == nil {
 		options.Now = time.Now
 	}
@@ -79,7 +84,7 @@ func NewRuntimeBatchController(
 		return nil, errors.New("Runtime batch prepare and cleanup timeouts must be positive")
 	}
 	return &RuntimeBatchController{
-		runtime: runtime, registry: registry, now: options.Now,
+		runtime: runtime, registry: registry, logger: options.Logger, now: options.Now,
 		newID: options.NewID, prepareTimeout: options.PrepareTimeout,
 		cleanupTimeout: options.CleanupTimeout,
 	}, nil
@@ -96,17 +101,22 @@ func (c *RuntimeBatchController) PrepareAll(
 	ctx, cancel := context.WithTimeout(ctx, c.prepareTimeout)
 	defer cancel()
 	if err := validateReservationBatch(reservations); err != nil {
+		c.beforeRPCFailure(ctx, AllocationGrant{}, "prepare", "validation", err)
 		return nil, err
 	}
 	// Validate the whole settings map before any Runtime call; a mismatch
 	// found mid-batch would leave earlier Agents prepared and active.
 	for _, reservation := range reservations {
 		if _, ok := settings[reservation.Grant.LogicalAgentName]; !ok {
-			return nil, fmt.Errorf("missing execution settings for logical Agent %q", reservation.Grant.LogicalAgentName)
+			err := fmt.Errorf("missing execution settings for logical Agent %q", reservation.Grant.LogicalAgentName)
+			c.beforeRPCFailure(ctx, reservation.Grant, "prepare", "validation", err)
+			return nil, err
 		}
 	}
 	if len(settings) != len(reservations) {
-		return nil, errors.New("Worker execution settings contain an unknown logical Agent")
+		err := errors.New("Worker execution settings contain an unknown logical Agent")
+		c.beforeRPCFailure(ctx, AllocationGrant{}, "prepare", "validation", err)
+		return nil, err
 	}
 	// Workers only prepare; active-phase observations are committed by the
 	// coordinator after the whole batch joins. A late reply cannot race cleanup.
@@ -131,6 +141,7 @@ func (c *RuntimeBatchController) PrepareAll(
 				logicalName := reservation.Grant.LogicalAgentName
 				refreshed, err := c.registry.PrepareReservation(reservation)
 				if err != nil {
+					c.beforeRPCFailure(prepareContext, reservation.Grant, "prepare", "lease", err)
 					results[index].err = fmt.Errorf("refresh prepare lease for logical Agent %q: %w", logicalName, err)
 					stopPrepare(results[index].err)
 					return
@@ -138,6 +149,8 @@ func (c *RuntimeBatchController) PrepareAll(
 				reservations[index] = refreshed
 				if err = prepareContext.Err(); err == nil {
 					results[index].value, err = c.runtime.Prepare(prepareContext, refreshed, settings[logicalName])
+				} else {
+					c.beforeRPCFailure(prepareContext, refreshed.Grant, "prepare", "admission", err)
 				}
 				if err != nil {
 					results[index].err = fmt.Errorf("prepare logical Agent %q: %w", logicalName, err)
@@ -162,6 +175,7 @@ func (c *RuntimeBatchController) PrepareAll(
 		}
 	}
 	if len(failures) == 0 && cause != nil {
+		c.beforeRPCFailure(ctx, AllocationGrant{}, "prepare", "admission", cause)
 		failures = append(failures, cause)
 	}
 	if len(failures) > 0 {
@@ -218,12 +232,13 @@ func (c *RuntimeBatchController) terminateAll(
 ) (map[string]reporting.AllocationFinalReport, error) {
 	ctx, cancel := context.WithDeadline(ctx, deadline)
 	defer cancel()
-	if err := validateReservationBatch(reservations); err != nil {
-		return nil, err
-	}
 	operation, reportKind := "finalize", "final"
 	if phase == AllocationAborting {
 		operation, reportKind = "abort", "abort"
+	}
+	if err := validateReservationBatch(reservations); err != nil {
+		c.beforeRPCFailure(ctx, AllocationGrant{}, operation, "validation", err)
+		return nil, err
 	}
 	var failures []error
 	for _, reservation := range reservations {
@@ -259,6 +274,7 @@ func (c *RuntimeBatchController) ReleaseAll(ctx context.Context, reservations []
 	ctx, cancel := context.WithTimeout(ctx, c.cleanupTimeout)
 	defer cancel()
 	if err := validateReservationBatch(reservations); err != nil {
+		c.beforeRPCFailure(ctx, AllocationGrant{}, "release", "validation", err)
 		return err
 	}
 	var failures []error
@@ -328,6 +344,7 @@ func (c *RuntimeBatchController) cleanupFailedPrepare(reservations []Reservation
 		result := cleanupResult{}
 		if abortIDErrors[index] != nil {
 			result.abortErr = fmt.Errorf("create cleanup abort ID: %w", abortIDErrors[index])
+			c.beforeRPCFailure(callContext, reservation.Grant, "abort", "validation", result.abortErr)
 		} else {
 			result.report, result.abortErr = c.runtime.Abort(
 				callContext, reservation, abortIDs[index], reason, deadline,
@@ -376,7 +393,7 @@ func (c *RuntimeBatchController) cleanupFailedPrepare(reservations []Reservation
 func (c *RuntimeBatchController) releaseAfterRuntimeFailure(allocationID string, runtimeErr error) error {
 	released, err := c.registry.ReleaseLost(allocationID)
 	if released {
-		slog.Warn("released allocation after Runtime lease loss", "allocation_id", allocationID)
+		c.logger.Warn("released allocation after Runtime lease loss", "allocation_id", allocationID)
 		return nil
 	}
 	if errors.Is(err, ErrAllocationNotFound) {

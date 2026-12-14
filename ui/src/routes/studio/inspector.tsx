@@ -17,6 +17,9 @@ import {
 import { nodeValue, type StudioNode } from "./graph";
 
 import { CatalogField, type CatalogKind } from "./catalog-picker";
+import { OperationInspector } from "./operation-picker";
+import { operationFor } from "./operation-catalog";
+import { resultFor } from "./operations";
 import { WorkspaceForm } from "./workspace-form";
 import {
   EscalationForm,
@@ -53,6 +56,7 @@ export function Inspector({
     );
   const value = record(nodeValue(draft, node)),
     p = node.path;
+  const operation = operationFor(record(value.operation).ref);
   const editor: FormEditor = {
     draft,
     onPatch,
@@ -148,44 +152,50 @@ export function Inspector({
           {node.type === "stage" ? (
             <>
               {field("Objective", [...p, "objective"], true)}
-              {field("Planner", [...p, "planner"])}
-              {select(
-                "Session",
-                [...p, "session"],
-                ["isolated", "shared"],
-                "isolated",
-              )}
-              {field("Instructions file", [...p, "instructions", "ref"])}
               <Button
                 onClick={() => onPatch(["spec", "entryStage"], node.title)}
                 disabled={record(draft.value.spec).entryStage === node.title}
               >
                 Use as entry stage
               </Button>
-              <h3>Agents</h3>
-              {Object.keys(record(value.agents)).map((name) => (
-                <div key={name} className="studio-group">
-                  <strong>{name}</strong>
-                  {catalogField(
-                    "Template",
-                    [...p, "agents", name, "template"],
-                    "agent-templates",
+              {value.operation !== undefined ? (
+                <OperationInspector editor={editor} path={p} />
+              ) : (
+                <>
+                  {field("Planner", [...p, "planner"])}
+                  {select(
+                    "Session",
+                    [...p, "session"],
+                    ["isolated", "shared"],
+                    "isolated",
                   )}
-                  {field("Namespace", [...p, "agents", name, "namespace"])}
-                  {remove([...p, "agents", name], `agent ${name}`)}
-                </div>
-              ))}
-              <Button
-                onClick={() => {
-                  const name = uniqueName(value.agents, "agent");
-                  onPatch([...p, "agents", name], {
-                    template: "worker@1",
-                    namespace: name,
-                  });
-                }}
-              >
-                Add agent
-              </Button>
+                  {field("Instructions file", [...p, "instructions", "ref"])}
+                  <h3>Agents</h3>
+                  {Object.keys(record(value.agents)).map((name) => (
+                    <div key={name} className="studio-group">
+                      <strong>{name}</strong>
+                      {catalogField(
+                        "Template",
+                        [...p, "agents", name, "template"],
+                        "agent-templates",
+                      )}
+                      {field("Namespace", [...p, "agents", name, "namespace"])}
+                      {remove([...p, "agents", name], `agent ${name}`)}
+                    </div>
+                  ))}
+                  <Button
+                    onClick={() => {
+                      const name = uniqueName(value.agents, "agent");
+                      onPatch([...p, "agents", name], {
+                        template: "worker@1",
+                        namespace: name,
+                      });
+                    }}
+                  >
+                    Add agent
+                  </Button>
+                </>
+              )}
               <h3>Outcome transitions</h3>
               {OUTCOMES.map((outcome) => {
                 if (outcome === "conflict" && !supportsConflict(value))
@@ -336,23 +346,52 @@ export function Inspector({
                   </div>
                 ),
               )}
-              <Button
-                onClick={() => {
-                  const name = uniqueName(
-                    record(value.context).artifacts,
-                    "file",
-                  );
-                  onPatch([...p, "context", "artifacts", name], {
-                    namespace: "inputs",
-                    name:
-                      Object.keys(record(record(draft.value.spec).inputs))[0] ??
-                      "source",
-                    required: true,
-                  });
-                }}
-              >
-                Add incoming file
-              </Button>
+              {operation &&
+              !operation.inputs[0]?.some((s) => s.name === "*") ? (
+                operation.inputs
+                  .flat()
+                  .filter(
+                    (slot) =>
+                      !Object.hasOwn(
+                        record(record(value.context).artifacts),
+                        slot.name,
+                      ),
+                  )
+                  .map((slot) => (
+                    <Button
+                      key={slot.name}
+                      onClick={() =>
+                        onPatch([...p, "context", "artifacts", slot.name], {
+                          namespace: "inputs",
+                          name: slot.name,
+                          required: slot.required,
+                        })
+                      }
+                    >
+                      Add incoming {slot.name}
+                    </Button>
+                  ))
+              ) : (
+                <Button
+                  onClick={() => {
+                    const name = uniqueName(
+                      record(value.context).artifacts,
+                      "file",
+                    );
+                    onPatch([...p, "context", "artifacts", name], {
+                      namespace: "inputs",
+                      name:
+                        Object.keys(
+                          record(record(draft.value.spec).inputs),
+                        )[0] ?? "source",
+                      required: true,
+                    });
+                  }}
+                >
+                  Add incoming file
+                </Button>
+              )}
+
               <h3>Result files</h3>
               {Object.entries(record(record(value.result).artifacts)).map(
                 ([name, slot]) => (
@@ -395,28 +434,53 @@ export function Inspector({
                   </div>
                 ),
               )}
-              <Button
-                onClick={() => {
-                  const name = uniqueName(
-                      record(value.result).artifacts,
-                      "result",
-                    ),
-                    agent = Object.entries(record(value.agents))[0];
-                  onPatch([...p, "result", "artifacts", name], {
-                    required: true,
-                    mediaTypes: ["application/yaml"],
-                    from: {
-                      namespace:
-                        textValue(record(agent?.[1]).namespace) ||
-                        agent?.[0] ||
-                        "worker",
-                      name,
-                    },
-                  });
-                }}
-              >
-                Add result file
-              </Button>
+              {operation ? (
+                operation.outputs
+                  .filter(
+                    (slot) =>
+                      !Object.hasOwn(
+                        record(record(value.result).artifacts),
+                        slot.name,
+                      ),
+                  )
+                  .map((slot) => (
+                    <Button
+                      key={slot.name}
+                      onClick={() =>
+                        onPatch(
+                          [...p, "result", "artifacts", slot.name],
+                          resultFor(slot, node.title),
+                        )
+                      }
+                    >
+                      Add result {slot.name}
+                    </Button>
+                  ))
+              ) : (
+                <Button
+                  onClick={() => {
+                    const name = uniqueName(
+                        record(value.result).artifacts,
+                        "result",
+                      ),
+                      agent = Object.entries(record(value.agents))[0];
+                    onPatch([...p, "result", "artifacts", name], {
+                      required: true,
+                      mediaTypes: ["application/yaml"],
+                      from: {
+                        namespace:
+                          textValue(record(agent?.[1]).namespace) ||
+                          agent?.[0] ||
+                          "worker",
+                        name,
+                      },
+                    });
+                  }}
+                >
+                  Add result file
+                </Button>
+              )}
+
               <h3>Workflow output bindings</h3>
               {Object.entries(record(value.workflowOutputs)).map(([name]) => (
                 <div className="studio-group" key={name}>
@@ -457,8 +521,13 @@ export function Inspector({
                   </select>
                 )}
               </Field>
-              <WorkspaceForm editor={editor} stagePath={p} />
-              <StageExecutionForm editor={editor} name={node.title} />
+              {value.operation === undefined && (
+                <>
+                  {" "}
+                  <WorkspaceForm editor={editor} stagePath={p} />
+                  <StageExecutionForm editor={editor} name={node.title} />
+                </>
+              )}
             </>
           ) : null}
           {node.type === "input" || node.type === "output" ? (

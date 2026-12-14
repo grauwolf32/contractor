@@ -1,0 +1,148 @@
+schema_version: "1.0"
+id: V576-005
+title: Check selected artifact contents and structured documents before sharing results
+milestone: server-operations-2026-12
+epic: projects-artifacts
+kind: feature
+priority: P2
+status: completed
+depends_on: [V576-002]
+languages: [go, yaml, json, typescript, markdown]
+goal: Let authors catch a substituted document or a syntactically invalid merge before a reviewer adopts or packages it.
+demonstration: >-
+  In an opt-in Workflow compare a separately supplied manifest with the selected source and document before
+  packaging them. In a structured-document Workflow check the exact merged or rebased JSON or YAML before
+  returning the reviewed result. A mismatched input or a clean line merge that breaks syntax must stop
+  the corresponding path. Ordinary document adoption remains explicit.
+context:
+  authority: >-
+    User 2026-12-14 selected V576-003, V576-005 and V576-006 in one pass with Workflow updates
+    after the original planning request. The decisions below specify the implementation scope.
+  review: docs/plans/2026-12-14-server-operations.md
+  specification:
+    - docs/spec/execution/server-operations.md#SOP-R14
+    - docs/spec/execution/server-operations.md#SOP-R18
+    - docs/spec/execution/server-operations.md#SOP-R23
+    - docs/spec/execution/server-operations.md#SOP-R27
+    - docs/spec/execution/server-operations.md#SOP-R39
+    - docs/spec/execution/server-operations.md#SOP-R40
+    - docs/spec/configuration/workflows.md#WFL-R69
+    - docs/spec/configuration/catalog.md#CAT-R74
+  decision: >-
+    Ship opt-in artifact-archive@3 with independently selected manifest, source and document,
+    document-merge@4 and document-rebase@3 for JSON or YAML. Preserve prior selections.
+    Validate one UTF-8 document, unique string keys, no trailing document, alias, anchor,
+    explicit tag or merge key. Limit depth to 64 and syntax nodes to 250000 including keys.
+    Treat manifests as content comparisons only. Use an exact copy after validation for release.
+    Check reports stay Run-local. Earlier unstructured versions remain available.
+  boundary: >-
+    Reuse artifactops.Check, domain parsers, the transform registration, Studio projection and ordinary
+    ArtifactStore publication. Match proves content agreement only. Validation is local syntax checking.
+    Existing analysis and line-merge contracts, including the optional manifest outcome, stay exact.
+    Reopen schema semantics only for a separately identified consumer.
+scope:
+  in:
+    - >-
+      For artifact-manifest-check@1 require a manifest and an explicit set of named current-Run inputs.
+      Compare slot membership, digest, media type and length against pinned descriptors. Reject missing,
+      ambiguous, extra or mismatched entries under the complete-set rule. Keep the existing
+      analysis-provenance-check@1 profile distinct. Never follow Run IDs in the manifest.
+    - >-
+      For document-validate@1 check one selected JSON or YAML document. Specify duplicate-key, UTF-8,
+      trailing-document, tag, alias, depth and expansion policy before registration. Reuse strict JSON
+      and a bounded YAML reader. Preserve the exact bytes and bind the report to that revision.
+    - >-
+      Declare only selected refs, contracts, domain limits, failure outcomes, fixture cases, generated
+      projections and new immutable Workflow callers together. Use config lock and regenerate the existing
+      dependency view. Keep technical reports Run-local including through aliases and copies.
+  out:
+    - Publishing build manifests, reading sibling Runs, accepting a manifest as authority, schema compatibility claims, changing document-apply, implicit Project writes, external resolution or model calls.
+requirements:
+  - id: R1
+    text: >-
+      Only compare independently supplied content. A producer's private document_manifest cannot be
+      assumed available to another Run. Check the same pinned inputs downstream. Keep a passing
+      verification report distinct from producer authentication or a domain verdict.
+  - id: R2
+    text: >-
+      Keep unverified intermediate documents in ordinary Stage bindings. Export the reviewed document
+      only on a successful checked path. Prove the final mapping is legal under WFL-R70 and WFL-R71
+      using existing bindings or an explicit exact copy. Preserve the merge conflict handler and the
+      separate stale-head check on adoption. Earlier committed Stage artifacts remain Run-owned.
+  - id: R3
+    text: Publish one bounded deterministic JSON report per successful check. Define content-free failure locations and stable codes. Include the selected roles and exact IDs in shared api/testdata fixtures.
+failure_outcomes:
+  - operation: Resolve the selected exact inputs, check contents and publish through SOP-R14
+    permanent: Invalid format, mismatched selections or exceeded limits give invalid_request. A conflicting binding is permanent. No positive report or downstream release on failure.
+    retryable: Only existing classified storage failures within the current Stage budget.
+    ambiguous: Verify identical destination, media, size and digest through existing artifact reconciliation. Never append another revision.
+    cancelled: Check context during bounded work, join before returning and verify Project, Run, Stage and claim before commit. No rollback of earlier accepted Stages.
+    timeout: Preserve the admitted Stage deadline and existing storage timeouts. No independent timer or background work.
+cardinality:
+  - collection: One manifest comparison or one syntax check in a Workflow
+    expected: A manifest plus two descriptors, or one structured document.
+    maximum: Up to 31 selected inputs plus a manifest within LIM-SOP-1. Bound manifest metadata to 1 MiB. Document ceiling 4 MiB under LIM-SOP-3.
+    bound: Check sizes before payload reads. Bound parse depth, tokens or nodes, alias expansion and diagnostic bytes in the limit registry. Reject overflow without truncating accepted data.
+lifecycle:
+  - entity: Ordinary reports and checked outputs
+    delete: Existing Run and Project owners enforce retention, deletion and exact holds.
+    cascade: Purge private reports with the Run. Independent accepted copies preserve ordinary lineage.
+    retention: No new journal, validity cache or cross-Run hold. New identities preserve all historical catalog digests.
+acceptance_criteria:
+  - id: A1
+    given: Matching pinned materials in a new caller, and variants with a changed byte, missing entry, wrong media, extra slot or forged reference
+    when: Run through the real loader, Server and ArtifactStore
+    then: Only a complete match reaches packaging. Existing analysis-only behavior including unverified and the private build-manifest rule remain unchanged.
+  - id: A2
+    given: Valid JSON and YAML, a clean line merge with invalid syntax, duplicate keys, ambiguous YAML, an over-budget document and a true edit conflict
+    when: Execute the structured review path
+    then: Only valid content reaches review as an eligible Workflow result. Syntax errors, merge conflicts and a stale apply remain distinct. The shared document does not advance on failure.
+  - id: A3
+    given: Lost acknowledgement, claim loss, cancellation, collision and producer purge
+    when: Recover and read through real PostgreSQL and the ordinary Workflow result path
+    then: Exact outputs are stable. No partial check result, private alias escape or additional Project write occurs.
+  - id: A4
+    given: Selected operations with real callers
+    when: Validate the locked catalog and compare shared cases in Server, API and Studio
+    then: Every selected identity resolves with its declared contract. Existing pins remain byte-identical. Unselected ideas have no registration.
+tests:
+  - command: go test -count=1 ./internal/artifactops -run '^Test(ManifestAndPackaging|DocumentMerge|DocumentReviewConflicts|ArtifactManifestCheck|StructuredDocumentValidation)$'
+    covers: [A1, A2]
+  - command: go test -count=1 ./internal/config/resolved -run '^Test(TransformStageRejectsWrongBindings|SharedProjectMaterial|ProjectMaterialPortableAnalysis|ProjectMaterialSourceRoles)$'
+    covers: [A1, A2, A4]
+  - command: make require-database && go test -tags=integration -count=1 ./internal/operations/transform -run '^Test(SharedPostgresArtifactTransforms|SharedPostgresDocumentMerge|SharedDocumentApplyTransaction|SharedDocumentApplyTransactionRejectsPrivateDocument|SharedPostgresCheckedDocumentOutputs)$'
+    covers: [A1, A2, A3]
+  - command: make require-database && go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^Test(CheckedDocumentWorkflows|DocumentMergeAcrossProjectRuns|CatalogProjectMaterials)$'
+    covers: [A1, A2, A3, A4]
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+    covers: [A4]
+  - command: go test -count=1 ./internal/httpapi/public -run '^TestPublicServerOperationProjectionContracts$' && make generate-public-client-check ui-generate-check docs-dependencies-check
+    covers: [A4]
+  - command: cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts src/routes/studio/operation-picker.test.tsx
+    covers: [A4]
+implementation_commit: 23d252addf8a97ef2656fabe3449a1ff8b5598ab
+verification:
+  outcome: >-
+    Added artifact-manifest-check@1 and document-validate@1 in Studio, Server and both
+    clients. The three new Workflow versions retain all previous catalog identities.
+    The independent manifest proves content equality only. The checked merge and rebase
+    validate the exact clean result before generating the patch and releasing its bytes.
+    A validation report stays Run-local, including through aliases and copy chains.
+  checks: >-
+    Listed selections passed without skips. Five domain tests covered complete selection,
+    zero length, malformed refs, depth, width, UTF-8, document size and syntax. Five
+    transform tests on isolated PostgreSQL 17 covered all registered transforms and
+    replay, invalid input, collision, claim loss, cancellation and adoption restrictions.
+    Process tests exercised JSON and YAML, duplicate keys created by two valid edits,
+    true conflicts, exact rebase after producer purge, stale adoption and matching
+    archive bytes. Rejected altered files, missing and extra entries, media mismatch
+    and malformed references. No full suite, models or deployment.
+  catalog: >-
+    Ran config lock, locked validation, operation-catalog-check, both client checks,
+    check_spec.py, docs-dependencies-check and the two scripts.test_dependencies_operations
+    tests. Only three new lock entries relative to integrated main. TestCatalogBindings,
+    TestServerOperationCatalogParity, TestSharedServerOperationTransformInventory,
+    TestRetiredCatalogVersionsAreFixtureOnly and TestCatalogProjectMaterials passed.
+    Cross-checked the 32 exact operation references against the 118 Workflow versions
+    and generated graph. The Studio picker passed six mocked Chromium scenarios at
+    390 and 1440 px in light, dark and black, with TypeScript and ESLint passing.

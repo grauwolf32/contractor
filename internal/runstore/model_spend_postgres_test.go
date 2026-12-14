@@ -27,7 +27,7 @@ func TestPostgresRunSpendPartialPhasesKeepMeasuredZero(t *testing.T) {
 		ModelCalls: calls, Usage: m.TokenContribution(),
 		Cost: &reporting.LLMCost{Calls: calls, Currency: "USD", Groups: []reporting.LLMCostGroup{}},
 	}
-	ledger, err := reporting.UpdateRunLLMCostTotals([]byte("{}"), nil, &c, "worker", false)
+	ledger, err := reporting.UpdateRunLLMCostTotals([]byte("{}"), reporting.CostDelta{Role: "worker", Next: &c}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -86,7 +86,7 @@ func TestPostgresRunSpendModelTokens(t *testing.T) {
 				Complete: true, ReportID: fmt.Sprint(i), ReceivedAt: at, ModelCalls: 1,
 				Cost: cost, Usage: m.TokenContribution(),
 			}
-			next, err := reporting.UpdateRunLLMCostTotals(raw, nil, &c, "worker", false)
+			next, err := reporting.UpdateRunLLMCostTotals(raw, reporting.CostDelta{Role: "worker", Next: &c}, false)
 			if err != nil {
 				t.Fatal(err)
 			}

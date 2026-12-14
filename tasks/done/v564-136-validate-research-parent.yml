@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V564-135
 priority: P1
-status: pending
+status: completed
 depends_on: [V564-135]
 languages: [python, go]
 goal: >-
@@ -15,7 +15,10 @@ goal: >-
 context:
   authority: >-
     On 2026-12-14 the user requested a live GLM check of the general cycle
-    and recording problems as tasks. The targeted guard is a proposed remedy.
+    and recording problems as tasks. The user then requested V564-136 and
+    V564-137 and a demo repeat. Use a single opt-in program policy because
+    generic proposals also support independent roots. Enforce it in the
+    shared document codec and at intake. A prompt alone lost G30 press.
   review: docs/research/glm-general-cycle-20261214.md
   severity: high
   specification:
@@ -57,3 +60,18 @@ tests:
     covers: [A1, A2, A3]
   - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
     covers: [A1, A2]
+implementation_commit: "189cd7bd8a115a31cf5294ca6346d0fccfe6c88e"
+verification:
+  outcome: >-
+    The process regression first failed at the missing correction. The same
+    case passed on disposable PostgreSQL after the guard. Both branches
+    reached prediction. The direct root test rejected two attempts with no
+    persisted change. Ordinary Programs retain independent roots and edits.
+  checks: >-
+    All three listed commands passed. Additional checks passed for the shared
+    Go and Python documents, both schema projections, make verify-public-api,
+    specification, Ruff, TestSharedSingleSeedRejectsDirectRoot,
+    TestSharedHypothesesInitialAndManualExactPins, TestSharedPostgresResearchRegistry,
+    TestSharedResearchForecast and TestSharedResearchTableBoundsAndFlatPool.
+    Make emitted a pre-existing discovery exception for the backuprestore
+    integration build tag. No full integration gate is claimed.

@@ -23,6 +23,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/gatewayrecovery"
 	"github.com/grauwolf32/contractor/internal/planner"
 	plannersession "github.com/grauwolf32/contractor/internal/planner/session"
+	"github.com/grauwolf32/contractor/internal/runcost"
 	"github.com/grauwolf32/contractor/internal/rundeletion"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/runstore/runstoretest"
@@ -30,6 +31,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/settingsstore"
 	"github.com/grauwolf32/contractor/internal/stageresult"
 	"github.com/grauwolf32/contractor/internal/telemetry"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -182,13 +184,28 @@ func newDeferredPlacementHarness(t *testing.T, ctx context.Context, wrap func(At
 	}
 	clock := staticClock{now: time.Now().UTC()}
 	events := &eventRecorder{}
+	// Include the pre-admission cost slot written by actual placement.
+	participants := runcost.NewParticipants(pool, artifactpgtest.NewStorage())
+	pin := func(ctx context.Context, rs []controlplane.Reservation) error {
+		return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
+			if _, err := runstore.NewPostgresTxStore(tx, nil).LockRunState(ctx, "run-1"); err != nil {
+				return err
+			}
+			for _, r := range rs {
+				if err := participants.RecordStageAllocation(ctx, tx, stageAllocationFromReservation(r)); err != nil {
+					return err
+				}
+			}
+			return nil
+		})
+	}
 	allocator := &memoryAllocator{
 		workflow: workflow, clock: clock, events: events, grants: map[string]controlplane.AllocationGrant{},
-		pin: pinStageAllocations(store),
+		pin: pin,
 	}
 	workers := &memoryWorkers{allocator: allocator, workflow: workflow, clock: clock, events: events}
 	resolver, _ := NewArtifactServiceResolver(artifactService)
-	transactions, _ := NewPostgresPersistence(pool, artifactpgtest.NewStorage())
+	transactions, _ := NewPostgresPersistence(pool, artifactpgtest.NewStorage(), runcost.ProjectParents)
 	var persistence AtomicPersistence = transactions
 	if wrap != nil {
 		persistence = wrap(persistence)

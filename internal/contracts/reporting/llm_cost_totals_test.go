@@ -186,7 +186,7 @@ func TestCountedContributionCannotLoseLogicalCalls(t *testing.T) {
 func TestStoredCostUpdateRejectsInvalidInputAndOverflow(t *testing.T) {
 	next := costTestContribution("next", "0.1", true)
 	for _, raw := range []string{`{"currency":"EUR"}`, `{"currency":"USD","currency":"USD"}`} {
-		if _, err := UpdateLLMCostTotals([]byte(raw), nil, next, "worker", false); err == nil {
+		if _, err := UpdateLLMCostTotals([]byte(raw), CostDelta{Role: "worker", Next: next}, false); err == nil {
 			t.Fatalf("invalid aggregate accepted: %s", raw)
 		}
 	}
@@ -200,7 +200,7 @@ func TestStoredCostUpdateRejectsInvalidInputAndOverflow(t *testing.T) {
 	if _, err = DecodeLLMCostTotals(raw); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = UpdateLLMCostTotals(raw, nil, next, "worker", false); err == nil {
+	if _, err = UpdateLLMCostTotals(raw, CostDelta{Role: "worker", Next: next}, false); err == nil {
 		t.Fatal("counter overflow accepted")
 	}
 }
@@ -216,7 +216,7 @@ func BenchmarkUpdateLLMCostTotals(b *testing.B) {
 				group.Model = fmt.Sprintf("model-%03d", i)
 				prior.Cost.Groups = append(prior.Cost.Groups, group)
 			}
-			seed, err := UpdateLLMCostTotals([]byte("{}"), nil, prior, "worker", false)
+			seed, err := UpdateLLMCostTotals([]byte("{}"), CostDelta{Role: "worker", Next: prior}, false)
 			if err != nil {
 				b.Fatal(err)
 			}
@@ -225,10 +225,23 @@ func BenchmarkUpdateLLMCostTotals(b *testing.B) {
 			next.Cost.Groups[0].Model = "model-000"
 			b.ReportAllocs()
 			for b.Loop() {
-				if _, err := UpdateLLMCostTotals(raw, nil, next, "worker", false); err != nil {
+				if _, err := UpdateLLMCostTotals(raw, CostDelta{Role: "worker", Next: next}, false); err != nil {
 					b.Fatal(err)
 				}
 			}
 		})
+	}
+}
+
+func TestExpectedCostReportDiscardRejectsInvalidDeltas(t *testing.T) {
+	for _, d := range []CostDelta{
+		{Role: "worker", Discarded: 1}, // empty aggregate
+		{Role: "planner", Discarded: 1},
+		{Role: "worker", Discarded: -1},
+		{Role: "worker", Discarded: 1, Next: costTestContribution("next", "0.1", true)},
+	} {
+		if _, err := UpdateRunLLMCostTotals([]byte("{}"), d, false); err == nil {
+			t.Fatalf("invalid discard accepted: %+v", d)
+		}
 	}
 }

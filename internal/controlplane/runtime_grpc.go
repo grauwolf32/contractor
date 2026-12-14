@@ -15,13 +15,14 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-func (c *RuntimeControlClient) callLifecycle(ctx context.Context, origin, allocationID, principal, operation string, request contracts.Validatable, response contracts.Validatable, validate bool) error {
+func (c *RuntimeControlClient) callLifecycle(ctx context.Context, origin, principal string, attempt *lifecycleAttempt, request contracts.Validatable, response contracts.Validatable, validate bool) error {
+	attempt.phase = "channel"
 	if c.channels == nil {
 		return errors.New("Runtime gRPC channels are unavailable")
 	}
 	var input, output proto.Message
 	var method string
-	switch operation {
+	switch attempt.operation {
 	case "prepare":
 		input = &pb.PrepareAllocationRequest{}
 		output = &pb.PrepareAllocationResponse{}
@@ -41,27 +42,35 @@ func (c *RuntimeControlClient) callLifecycle(ctx context.Context, origin, alloca
 	default:
 		return errors.New("unknown Runtime lifecycle operation")
 	}
+	attempt.phase = "encode"
 	defer runtimewire.Clear(input)
 	if err := runtimewire.Encode(request, input); err != nil {
 		return err
 	}
 	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
-	ctx = metadata.AppendToOutgoingContext(ctx, "x-request-id", requestid.Ensure(ctx))
+	attempt.phase = "channel"
+	ctx = metadata.AppendToOutgoingContext(ctx, "x-request-id", attempt.requestID)
 	channel, release, err := c.channels.Borrow(ctx, origin, principal)
 	if err != nil {
+		if st, ok := status.FromError(err); ok {
+			attempt.grpcStatus = boundedLifecycleStatus(st.Code())
+		}
 		return err
 	}
 	defer release()
+	attempt.phase, attempt.acceptance = "invoke", "unknown"
 	if err := channel.Invoke(ctx, method, input, output, grpc.WaitForReady(false)); err != nil {
 		rejected := c.channels.PeerRejected(channel)
 		c.channels.Evict(principal)
 		if rejected {
+			attempt.grpcStatus = codes.Unauthenticated.String()
 			return &RuntimeAPIError{RPCStatus: codes.Unauthenticated, Code: "invalid_worker_handle", Retryable: false}
 		}
-		return decodeLifecycleError(err)
+		return attempt.invokeError(err)
 	}
-	if operation == "release" {
+	attempt.phase, attempt.grpcStatus = "decode", codes.OK.String()
+	if attempt.operation == "release" {
 		if len(output.ProtoReflect().GetUnknown()) != 0 {
 			return runtimewire.ErrInvalid
 		}
@@ -71,6 +80,7 @@ func (c *RuntimeControlClient) callLifecycle(ctx context.Context, origin, alloca
 		c.channels.Evict(principal)
 		return err
 	}
+	attempt.phase = "response"
 	if validate {
 		return response.Validate()
 	}
@@ -82,6 +92,11 @@ func decodeLifecycleError(err error) error {
 	if !ok {
 		return errors.New("Runtime RPC failed")
 	}
+	failure, _ := decodeLifecycleStatus(st)
+	return failure
+}
+
+func decodeLifecycleStatus(st *status.Status) (*RuntimeAPIError, string) {
 	failure := &RuntimeAPIError{RPCStatus: st.Code(), Code: "transport_unavailable", Retryable: st.Code() == codes.Unavailable || st.Code() == codes.DeadlineExceeded || st.Code() == codes.Aborted}
 	details := st.Details()
 	if st.Code() == codes.ResourceExhausted {
@@ -90,23 +105,23 @@ func decodeLifecycleError(err error) error {
 		failure.Code = "invalid_response"
 	}
 	if len(details) == 0 {
-		return failure
+		return failure, ""
 	}
 	failure.Code = "invalid_error_response"
 	failure.Retryable = false
 	if len(details) != 1 {
-		return failure
+		return failure, ""
 	}
 	detail, ok := details[0].(*pb.ErrorDetail)
 	if !ok || detail.Code == nil || detail.Retryable == nil || detail.RequestId == nil || !requestid.Valid(detail.GetRequestId()) || len(detail.ProtoReflect().GetUnknown()) != 0 {
-		return failure
+		return failure, ""
 	}
 	if !validPrivateErrorCode(detail.GetCode()) {
-		return failure
+		return failure, ""
 	}
 	failure.Code = detail.GetCode()
 	failure.Retryable = detail.GetRetryable()
-	return failure
+	return failure, detail.GetRequestId()
 }
 func validPrivateErrorCode(value string) bool {
 	if len(value) == 0 || len(value) > 64 || value[0] < 'a' || value[0] > 'z' {

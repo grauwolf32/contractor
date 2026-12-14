@@ -1,0 +1,54 @@
+schema_version: '1.0'
+id: V577-101
+title: Reject malformed Gateway replies before tool use or recovery
+milestone: model-response-recovery-2026-11
+epic: planner-worker
+kind: defect
+introduced_by: V42-001
+priority: P1
+status: completed
+depends_on: []
+languages:
+- python
+goal: Reject malformed Gateway replies before tool use or recovery.
+context:
+  authority: User decision 2026-12-14 to address the Server and Runtime review in one pass.
+  finding: runtime/src/contractor_runtime/llm/openai.py:360–385 coerces missing, null and empty arguments
+    to an object and discards malformed text parts. V573-001 made recovery of an apparently empty STOP
+    the default.
+  siblings: Use the existing adapter errors before ADK dispatch for all Worker model roles. Preserve reported
+    usage of accepted envelopes and valid empty STOP recovery under WRK-R9 and WRK-R198.
+  severity: high
+scope:
+  in:
+  - Use the existing adapter errors before ADK dispatch for all Worker model roles. Preserve reported
+    usage of accepted envelopes and valid empty STOP recovery under WRK-R9 and WRK-R198.
+  out:
+  - Live model dispatch, deployment, schema changes and per-request token enforcement (V564-124).
+acceptance_criteria:
+- id: A1
+  text: A zero-argument tool only runs for a valid argument object. Bad parts and arguments cause neither
+    tool effects nor extra model calls, including during recovery.
+- id: A2
+  text: Preserve valid text, tool, length-limited and recovery replies. Exercise the HTTP mock through
+    a real ADK Worker and check billing counters.
+- id: A3
+  text: Reproduce the reviewed failure on the old path with the new regression.
+tests:
+- command: runtime/.venv/bin/python -m pytest runtime/tests/test_{openai_gateway_llm,adk_gateway_conformance,document_response_recovery,fact_response_recovery,instrumentation,planner_gateway,gateway_client,gateway_error_classification,gateway_response_bounds,worker_history,adk_runtime_history,audit_completion_continuation}.py
+  covers: &id001
+  - A1
+  - A2
+  - A3
+- command: cd runtime && .venv/bin/lint-imports --no-cache --no-logo
+  covers: *id001
+- command: go test -count=1 -tags=e2e -timeout=5m ./tests/e2e -run '^Test(WorkflowCallAcrossProductionProcesses|FactResponseRecoveryAcrossProcesses)/(paid|model-free|empty|replay)$'
+  covers: *id001
+implementation_commit: cefb046dcc4632afbb19ff51d911c5d100e36ca4
+verification:
+  date: '2026-12-14'
+  result: The new HTTP/ADK and shared cases failed before the fix. With the fix, 392 selected Runtime
+    tests passed, including Planner argument rejection, numeric usage, zero tool calls and empty STOP
+    recovery. Ruff and all four import contracts passed.
+  process: Selected workflow-call and response recovery process scenarios passed with local scripted Gateway
+    responses and disposable PostgreSQL.

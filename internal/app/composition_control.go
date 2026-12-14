@@ -116,7 +116,7 @@ func configureControlPlane(
 	if err != nil {
 		return controlServices{}, fmt.Errorf("configure candidate Runtime placement: %w", err)
 	}
-	runtimeClient, err := controlplane.NewMTLSRuntimeControlClient(files, cfg.RuntimeRequestTimeout, registry, engagementPreparation)
+	runtimeClient, err := controlplane.NewMTLSRuntimeControlClient(files, cfg.RuntimeRequestTimeout, registry, engagementPreparation, logger)
 	if err != nil {
 		return controlServices{}, fmt.Errorf("configure Runtime Agent client: %w", err)
 	}
@@ -124,6 +124,7 @@ func configureControlPlane(
 		runtimeClient,
 		registry,
 		controlplane.RuntimeBatchOptions{
+			Logger:         logger,
 			PrepareTimeout: cfg.Operations.RuntimeLifecycle.PrepareTimeout,
 			CleanupTimeout: cfg.Operations.RuntimeLifecycle.CleanupTimeout,
 		},

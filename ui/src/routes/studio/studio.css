@@ -638,3 +638,14 @@
 .studio-live .ui-toolbar {
   align-items: flex-end;
 }
+.studio-operation {
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.studio-operation dt {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+.studio-operation dd {
+  margin: 0 0 var(--space-2);
+}

@@ -1,3 +1,4 @@
+import { operationIssues } from "./operations";
 import { MEDIA_TYPE_PATTERN } from "../../api/artifacts";
 import {
   CONFIG_NAME_PATTERN,
@@ -316,28 +317,19 @@ export function validateDraft(draft: Draft): Problem[] {
         requiredString([...p, "call", "selector", "field"]);
       } else if (operation) {
         selector([...p, "operation", "ref"]);
+        if (typeof record(stage.operation).ref === "string")
+          for (const issue of operationIssues(stage))
+            error([...p, "operation"], issue);
         if (record(stage.operation).ref === "research-update@1") {
           const inputs = record(record(stage.context).artifacts);
-          const slots = Object.keys(inputs);
-          const complete = (names: string[]) =>
-            names.length === slots.length &&
-            names.every((name) => record(inputs[name]).required === true);
           if (
-            (!complete(["state", "source", "decision", "result"]) &&
-              !complete([
-                "state",
-                "source",
-                "tree",
-                "selection",
-                "comparison",
-              ])) ||
             record(inputs.source).namespace !== "inputs" ||
             ("selection" in inputs &&
               record(inputs.selection).namespace !== "inputs")
           )
             error(
               [...p, "context", "artifacts"],
-              "Bind the state and source with a decision and result or a complete retained comparison.",
+              "Use Workflow inputs for the source and retained selection.",
             );
           if (!spec.tokenBudget)
             error(

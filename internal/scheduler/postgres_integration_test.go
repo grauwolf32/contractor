@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
+	"github.com/grauwolf32/contractor/internal/runcost"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
@@ -220,7 +221,7 @@ func testPostgresSchedulerPublication(t *testing.T, scenario schedulerPublicatio
 	}
 	workers := &memoryWorkers{allocator: allocator, workflow: workflow, clock: clock, events: events}
 	resolver, _ := NewArtifactServiceResolver(artifactService)
-	transactions, _ := NewPostgresPersistence(pool, artifactpgtest.NewStorage())
+	transactions, _ := NewPostgresPersistence(pool, artifactpgtest.NewStorage(), runcost.ProjectParents)
 	workerSelection := workflow.Stages[workflow.EntryStage].ExecutionConfig.Agents["builder"]
 	if workerSelection.Credential == nil || workerSelection.LLMGateway == nil {
 		t.Fatal("test Worker has no complete credential route")
@@ -1065,7 +1066,7 @@ func TestPostgresRetryProgressionAtomicallyCreatesFreshAttempt(t *testing.T) {
 	store := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
 	artifactService := artifacts.NewService(artifactpgtest.NewStorage().Repository(pool))
 	runArtifacts := createSchedulerRun(t, ctx, store, artifactService, workflow)
-	persistence, err := NewPostgresPersistence(pool, artifactpgtest.NewStorage())
+	persistence, err := NewPostgresPersistence(pool, artifactpgtest.NewStorage(), runcost.ProjectParents)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1235,7 +1236,7 @@ func TestPostgresEscalationProgressionIsAtomicAndOrdinalIsUnique(t *testing.T) {
 	store := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
 	artifactService := artifacts.NewService(artifactpgtest.NewStorage().Repository(pool))
 	runArtifacts := createSchedulerRun(t, ctx, store, artifactService, workflow)
-	persistence, err := NewPostgresPersistence(pool, artifactpgtest.NewStorage())
+	persistence, err := NewPostgresPersistence(pool, artifactpgtest.NewStorage(), runcost.ProjectParents)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1422,7 +1423,7 @@ func createRunningStageFixture(t *testing.T, ctx context.Context, pool *pgxpool.
 	if err != nil {
 		t.Fatal(err)
 	}
-	persistence, _ := NewPostgresPersistence(pool, artifactpgtest.NewStorage())
+	persistence, _ := NewPostgresPersistence(pool, artifactpgtest.NewStorage(), runcost.ProjectParents)
 	stage := workflow.Stages["copy"]
 	stageJSON, _ := json.Marshal(stage)
 	executionID := "stage-finalizing"

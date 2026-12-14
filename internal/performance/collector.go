@@ -33,6 +33,7 @@ type Options struct {
 	ReadPool    PoolReader
 	ReadGPU     GPUReader
 	Diagnostics *Diagnostics
+	Operations  *OperationUsage
 }
 
 type storedFrame struct {
@@ -48,6 +49,7 @@ type Collector struct {
 	generation         string
 	http               *HTTPRecorder
 	diagnostics        *Diagnostics
+	operations         *OperationUsage
 	running            atomic.Bool
 	sampleMu           sync.Mutex
 	last               time.Time // retains Go monotonic time; UTC conversion is only for wire fields
@@ -71,7 +73,7 @@ func New(options Options) *Collector {
 	if options.ReadPool == nil {
 		options.ReadPool = WorkingPoolReader(nil)
 	}
-	return &Collector{clock: options.Clock, process: options.ReadProcess, pool: options.ReadPool, gpu: options.ReadGPU, diagnostics: options.Diagnostics, generation: rand.Text(), http: newHTTPRecorder(options.Clock.Now), last: options.Clock.Now()}
+	return &Collector{clock: options.Clock, process: options.ReadProcess, pool: options.ReadPool, gpu: options.ReadGPU, diagnostics: options.Diagnostics, operations: options.Operations, generation: rand.Text(), http: newHTTPRecorder(options.Clock.Now), last: options.Clock.Now()}
 }
 
 func (c *Collector) Wrap(surface Surface, next http.Handler) http.Handler {

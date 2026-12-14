@@ -1,0 +1,115 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: document-rebase
+  version: '3'
+spec:
+  parameters:
+    source_run: {required: true}
+    source_output: {required: true}
+    source_revision: {required: true}
+    base_input: {required: false}
+  inputs:
+    current:
+      required: true
+      mediaTypes: [application/yaml, application/json]
+  outputs:
+    rebased_document:
+      projectMaterial: true
+      required: true
+      mediaTypes: [application/yaml, application/json]
+      primary: true
+    rebase_patch:
+      projectMaterial: true
+      required: true
+      mediaTypes: [text/x-diff]
+    rebase_report:
+      required: true
+      mediaTypes: [application/json]
+  entryStage: rebase
+  stages:
+    rebase:
+      objective: Rebase an exact Run output onto the selected Project revision
+      operation:
+        ref: document-rebase@1
+        arguments:
+          source_run: {source: parameter, name: source_run}
+          source_output: {source: parameter, name: source_output}
+          source_revision: {source: parameter, name: source_revision}
+          base_input: {source: parameter, name: base_input, default: ""}
+      context:
+        artifacts:
+          current: {namespace: inputs, name: current, required: true}
+      result:
+        artifacts:
+          document:
+            required: true
+            mediaTypes: [application/yaml, application/json]
+            from: {namespace: rebase, name: document}
+          report:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: rebase, name: report}
+      workflowOutputs: {rebase_report: report}
+      on:
+        succeeded: {next: validate}
+        conflict: {fail: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    validate:
+      objective: Check the exact rebase result before review
+      operation:
+        ref: document-validate@1
+        arguments: {}
+      context:
+        artifacts:
+          document: {namespace: rebase, name: document, required: true}
+      result:
+        artifacts:
+          report:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: validate, name: report}
+      on:
+        succeeded: {next: review}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    review:
+      objective: Show what accepting the merge would change in the current document
+      operation:
+        ref: artifact-text-diff@1
+        arguments: {}
+      context:
+        artifacts:
+          before: {namespace: inputs, name: current, required: true}
+          after: {namespace: rebase, name: document, required: true}
+      result:
+        artifacts:
+          patch:
+            required: true
+            mediaTypes: [text/x-diff]
+            from: {namespace: review, name: patch}
+      workflowOutputs: {rebase_patch: patch}
+      on:
+        succeeded: {next: release}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    release:
+      objective: Return the exact document that passed validation and review
+      operation:
+        ref: artifact-copy@1
+        arguments: {}
+      context:
+        artifacts:
+          source: {namespace: rebase, name: document, required: true}
+      result:
+        artifacts:
+          copied:
+            required: true
+            mediaTypes: [application/yaml, application/json]
+            from: {namespace: release, name: document}
+      workflowOutputs: {rebased_document: copied}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

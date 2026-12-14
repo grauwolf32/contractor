@@ -36,10 +36,10 @@ context:
     survivor and research-select stop alone never justify acceptance.
     Reuse the existing Scheduler, publication, recovery and budget owners.
   fixture_ownership: >-
-    The existing call example and the new decision example require their
-    sibling Workflow fixtures. Register both with the shared-source checker
-    like the existing catalog join. The first caller already had a Studio
-    reader. The standalone calibration projection lives in api/testdata.
+    The integrated operation catalog keeps shared Workflow drafts in
+    api/testdata. Server tests compare these with the process fixtures
+    before resolving sibling Workflows. Studio reads the same drafts.
+    The tools/researchcycle oracle checks the separate coverage projection.
   decision: >-
     On 2026-12-14 use the narrow, opt-in coverage@1 criterion from
     docs/research/qualification-stop-20261214.md. Its calibration is the
@@ -120,7 +120,7 @@ tests:
     covers: [A1, A3, A4]
   - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_coverage_projection.py'"
     covers: [A1, A3, A4]
-  - command: "go test -count=1 ./internal/config ./internal/config/resolved -run '^Test(ResearchUpdateWorkflow|ResearchNextPinnedChoices|WorkflowCallClosedResultTargets|WorkflowCallPublishedClosure)$'"
+  - command: "go test -count=1 ./internal/config ./internal/config/resolved -run '^Test(SharedResearchUpdateWorkflow|ResearchNextPinnedChoices|WorkflowCallClosedResultTargets|SharedWorkflowCallPublishedClosure)$'"
     covers: [A3]
   - command: "go test -count=1 ./internal/operations/transform -run '^TestSharedPostgresResearch(Next|Update|Coverage)$'"
     covers: [A2, A3, A4]

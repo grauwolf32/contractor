@@ -32,6 +32,9 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 				}
 				stage.Context.Artifacts[key] = ContextArtifact{Namespace: "inputs", Name: key, Required: true}
 			}
+			if ref == contracts.ArtifactManifestCheck {
+				stage.Context.Artifacts["manifest"] = ContextArtifact{Namespace: "inputs", Name: "manifest", Required: true}
+			}
 			if shape.Inputs == nil {
 				stage.Context.Artifacts["source"] = ContextArtifact{Namespace: "inputs", Name: "source", Required: true}
 			}
@@ -99,6 +102,14 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 			for key, input := range stage.Context.Artifacts {
 				if shape.Inputs != nil && !shape.Inputs[key] {
 					continue
+				}
+				if ref == contracts.ArtifactManifestCheck {
+					optional := input
+					optional.Required = false
+					stage.Context.Artifacts[key] = optional
+					if ValidateStageExecutor(stage) == nil {
+						t.Fatal("accepted optional input", key)
+					}
 				}
 				delete(stage.Context.Artifacts, key)
 				if ValidateStageExecutor(stage) == nil {

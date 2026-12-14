@@ -1,0 +1,108 @@
+schema_version: "1.0"
+id: V577-001
+title: "Separate first-install model selection from immutable policies and identify every inference route"
+milestone: model-settings-2026-12
+epic: planner-worker
+kind: defect
+introduced_by: V387-002
+priority: P1
+status: pending
+depends_on: []
+languages: [python, go, yaml, markdown]
+goal: >-
+  Switch the initial model without rewriting any published policy or Workflow and give Scheduler one
+  validated profile identity for every active route.
+demonstration: >-
+  Compile two synthetic profiles, install them on disposable PostgreSQL, create a Run and an Audit
+  draft, change only the initial selection and restart. Compare saved choices, pinned aliases and
+  digests with a fresh installation using the second choice.
+context:
+  authority: >-
+    On 2026-12-14 the user chose one place per distinct model per active Run step
+    and requested specifications and implementation tasks including config simplification.
+    Local Qwen stays at one under the 2026-12-11 decision. The agent proposed the Project
+    inheritance rules, the delivery split and the deterministic checks in this plan.
+  verification: >-
+    Add the named regressions with the implementation. Verify that every intended test runs.
+    An empty selection or a skipped required database check cannot establish acceptance.
+  proposal: docs/proposals/0070-model-concurrency.md
+  specification:
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/configuration/catalog.md#CAT-R80
+    - docs/spec/configuration/catalog.md#CAT-R81
+    - docs/spec/configuration/catalog.md#CAT-R82
+    - docs/spec/configuration/catalog.md#CAT-R89
+    - docs/spec/configuration/catalog.md#CAT-R90
+    - docs/spec/configuration/agent-templates.md#TPL-R111
+    - docs/spec/configuration/agent-templates.md#TPL-R121
+    - docs/spec/operations/operations.md#OPS-R224
+    - docs/spec/platform/limits.md
+  severity: high
+  finding: >-
+    scripts/generate_model_config.py:271-281 rewrites five canonical policies under
+    unchanged versions when selection.yaml changes. Rendering the two profiles at
+    a532e6f86 changed model and contextWindowTokens in all five. V387-002 A2
+    explicitly expected this coupling. Selection-only changes now preserve all identities.
+  siblings: >-
+    Cover default and role changes, inherited and explicit auxiliaries, the compiler's
+    render/check/cleanup paths, Go loader, managed reload, config lock, exact
+    model selection and public safe projections. Compactor has a route but no
+    selectable deployment role.
+scope:
+  in:
+    - >-
+      Keep locked standard bodies byte-identical as immutable inputs. Stop regenerating them from
+      selection. Validate exact budget versions against roles.yaml. Make the model/role pair resolve
+      to the compatible exact policy before snapshot creation.
+    - >-
+      Compile complete alias membership, validate against exact policies on load and reload, and
+      reject unknown effective routes without parsing aliases. Keep the public selectable roles
+      unchanged. Reuse api/testdata/model-profile-id-cases.json and add
+      api/testdata/model-capacity.json for compiler and Go agreement.
+    - >-
+      Update compiler bounds, drift guards, deployment instructions and configs/README.md. Prove the
+      initial selection is a seed only. Use synthetic trees for tests and the normal validation
+      command for shipped configuration.
+  out:
+    - >-
+      No live provider, new role picker, policy edits under existing identities, changed budgets,
+      project preference or concurrency mutation.
+acceptance_criteria:
+  - id: A1
+    given: >-
+      Two profiles, all five roles and a locked fixture
+    when: >-
+      Only the bootstrap default or one compatible role changes
+    then: >-
+      Only initialSelection changes. The test reproduces the original digest drift before the fix.
+      Saved defaults survive restart, a fresh store gets the new choice, exact Run and Audit
+      identities survive.
+  - id: A2
+    given: >-
+      32 profiles, auxiliary sources, model-specific and custom policies sharing an alias
+    when: >-
+      Generation, validation and managed reload run
+    then: >-
+      Prove LIM-CAT-8 and LIM-CAT-16, one owner per route, all five roles covered and only four
+      selectable. Invalid, stale or duplicate routes fail before activation.
+  - id: A3
+    given: >-
+      An interrupted write, changed role budget or renamed profile
+    when: >-
+      Check mode, lock validation and publication run
+    then: >-
+      Report drift deterministically. Require new identities for content changes and keep executable
+      pinned routes. No generated output is edited by hand.
+tests:
+  - command: "cd runtime && uv run python -m unittest discover -s ../scripts -p 'test_generate_model_config.py'"
+    covers: [A1, A2, A3]
+  - command: "make model-config-check"
+    covers: [A1, A3]
+  - command: "go run ./cmd/contractor server config validate --root ./configs"
+    covers: [A2, A3]
+  - command: "go test -count=1 ./internal/config -run '^(TestDeploymentModelSelection|TestModelCapacityCatalog|TestAuxiliaryInheritance)'"
+    covers: [A1, A2]
+  - command: "make require-database"
+    covers: [A1]
+  - command: "go test -tags=integration -count=1 ./internal/config -run '^(TestDeploymentModelSelectionAuditDraftStartsWithCapturedProfile|TestModelCapacityBootstrapRestart)$'"
+    covers: [A1, A3]

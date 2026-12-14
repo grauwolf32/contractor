@@ -151,6 +151,14 @@ func persistHypotheses(ctx context.Context, tx pgx.Tx, audit auditstore.Audit, p
 		var fixed bool
 		err = tx.QueryRow(ctx, `SELECT current_revision,source_key,fixed FROM audit_hypotheses WHERE hypothesis_id=$1 AND audit_id=$2`, h.ID, audit.AuditID).Scan(&current, &source, &fixed)
 		if errors.Is(err, pgx.ErrNoRows) {
+			// The initial checklist seed is the only permitted root. Guard
+			// all new rows, including direct writes bypassing the assembler.
+			if pinned.Program.Policy.HypothesisTree == "single_seed" && h.Parent == nil {
+				seed, ok := pinned.Program.Hypotheses[write.SourceKey]
+				if !initial || !write.Fixed || !ok || h.ID != auditdomain.InitialHypothesis(audit.AuditID, write.SourceKey, seed).ID {
+					return auditstore.ErrInvalid
+				}
+			}
 			if h.Revision != 1 || !initial && (h.Origin.Kind != "manual" || h.Origin.Source != nil || write.Fixed) {
 				return auditstore.ErrInvalid
 			}

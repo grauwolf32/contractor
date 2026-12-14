@@ -226,7 +226,7 @@ repeat, place the call after its producer in the body. The repeat stop
 condition takes precedence and needs no action. When both select the same
 Stage result they use distinct fields in that one exact revision.
 
-**WFL-R107.** When [SOP-R40](../execution/server-operations.md) is enabled,
+**WFL-R107.** When [SOP-R43](../execution/server-operations.md) is enabled,
 require identical evidence, calibration and origin literals across all
 compiled decisions. Start at the selecting Stage with the initial state
 from Workflow inputs. Carry the exact update and source into each subsequent
@@ -243,7 +243,7 @@ match the caller exactly. Require matching media and required slots, with
 ordinary inputs from the parent inputs or producer results. A research
 call may also forward `state` when the required binding is exactly the
 current SOP-R37 producer's carried JSON state. This grants no access to
-other earlier results. An SOP-R39 update requires the same state and
+other earlier results. An SOP-R42 update requires the same state and
 source, the producer's decision and the selected joined result, or the
 exact preceding comparison and its selection and tree. Internal reads
 must follow explicit required outputs. Each terminal maps one required
@@ -610,14 +610,21 @@ summarization remains prohibited.
 
 Every modeled Worker binding requires a compatible effective main
 `modelPolicy` from Workflow executionConfig. A binding using terminal
-summarization also requires `summarizerModelPolicy`; neither selection falls
-back to AgentTemplate. A small model and a stronger model can therefore use the
+summarization also requires an effective `summarizerModelPolicy`.
+The loader supplies the canonical auxiliary budget for an enabled consumer
+when omitted under [TPL-R112 and TPL-R117](agent-templates.md). New shipped
+versions must omit redundant canonical summary and compactor selectors
+when inheritance, behavior and budget are identical. Remove empty selection
+leaves after omission. Preserve explicit exceptions and any selector needed
+to override a different inherited policy. Neither selection falls back to
+AgentTemplate. A small model and a stronger model can therefore use the
 same exact template in different bindings or Workflows (TPL-R15, TPL-R112).
 
 **WFL-R94.** Resolution pins the compactor policy body, the instruction
 ref, digest and text and every resolved member into the Workflow, Run, Stage
-and allocation snapshots. Deployment model selection does not retarget the
-pinned compactor policy. A changed policy or instruction text therefore
+and allocation snapshots. The inherited inference source is captured at execution
+resolution under [TPL-R121](agent-templates.md). Later changes to server
+or Project defaults cannot retarget it. A changed policy or instruction text therefore
 changes the Workflow digest, and an AuditProfile embedding the Workflow reports
 it like any other pinned dependency.
 
@@ -988,7 +995,8 @@ one. [Projects](../artifacts/projects.md) owns recommendation and publication
 **WFL-R69.** Check the trusted producer when resolving and reading a
 Workflow. Workspace state and changes, reserved internal bindings, tool
 receipts, control decisions, material-set descriptors, work queues, memory
-snapshots, technical manifests, provenance checks, research handoffs and
+snapshots, technical manifests, provenance checks, manifest and document
+validation reports from SOP-R39 and SOP-R40, research handoffs and
 apply confirmations cannot opt in. They may remain inspectable Run outputs.
 An alias, another mapping of the same binding or an exact copy chain shares
 the restriction. Reject conflicting declarations even across branches.

@@ -13,16 +13,6 @@ import (
 	"github.com/grauwolf32/contractor/internal/runstore"
 )
 
-// A signed date-only continuation from a previous release used an exclusive
-// midnight. Its last included PostgreSQL timestamp preserves that snapshot.
-func parseRunAnalyticsCutoff(value string) (time.Time, error) {
-	if len(value) == len(time.DateOnly) {
-		end, err := time.Parse(time.DateOnly, value)
-		return end.Add(-time.Microsecond), err
-	}
-	return time.Parse(time.RFC3339Nano, value)
-}
-
 func validSpendFacet(facet, value string) bool {
 	switch facet {
 	case "project":
@@ -89,7 +79,7 @@ func (h *runHandlers) runSpend(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	if len(cursor) > 0 {
-		p.End, err = parseRunAnalyticsCutoff(cursor[0])
+		p.End, err = time.Parse(time.RFC3339Nano, cursor[0])
 		if err != nil {
 			return errInvalidRequest
 		}

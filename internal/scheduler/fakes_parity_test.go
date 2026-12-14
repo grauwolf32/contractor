@@ -11,6 +11,7 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/runcost"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
@@ -184,7 +185,7 @@ func TestMemoryAtomicPersistenceAbortRunStatesMatchPostgres(t *testing.T) {
 	}
 
 	pool := isolatedSchedulerPool(t, ctx)
-	persistence, err := NewPostgresPersistence(pool, artifactpgtest.NewStorage())
+	persistence, err := NewPostgresPersistence(pool, artifactpgtest.NewStorage(), runcost.ProjectParents)
 	if err != nil {
 		t.Fatal(err)
 	}

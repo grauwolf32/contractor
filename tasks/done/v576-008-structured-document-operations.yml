@@ -1,0 +1,116 @@
+schema_version: "1.0"
+id: V576-008
+title: Merge independent JSON field edits in a reviewable Workflow
+milestone: server-operations-2026-12
+epic: workflows
+kind: feature
+priority: P2
+status: completed
+depends_on: [V576-002]
+languages: [go, yaml, json, typescript, markdown]
+goal: Merge independent edits to fields in one JSON object and show a patch against the current version before manual adoption.
+demonstration: >-
+  The existing line merge rejects a one-line object with independent changes to name and count.
+  Use document-merge-json@1 with a common base, current left and proposed right. Show both
+  changes in merged_document, review merge_patch against left, and reject incompatible edits.
+context:
+  authority: >-
+    User 2026-12-15 selected only JSON field merge and the new document-merge-json@1 Workflow.
+    Arrays are atomic, deletion differs from null, incompatible edits conflict and adoption
+    remains explicit. Leave V576-007 open. The 2026-12-14 request originally covered planning.
+  review: docs/plans/2026-12-14-server-operations.md
+  specification:
+    - docs/spec/execution/server-operations.md#SOP-R14
+    - docs/spec/execution/server-operations.md#SOP-R21
+    - docs/spec/execution/server-operations.md#SOP-R24
+    - docs/spec/execution/server-operations.md#SOP-R28
+    - docs/spec/execution/server-operations.md#SOP-R41
+    - docs/spec/configuration/workflows.md#WFL-R70
+    - docs/spec/configuration/workflows.md#WFL-R71
+  decision: >-
+    Add json-merge@1 to one new opt-in Workflow. Merge nested objects by decoded member names.
+    Use exact numeric tokens to avoid rounding. Reject ambiguous concurrent additions to one
+    absent key or incompatible type changes. Keep unchanged left bytes, otherwise return compact
+    JSON with sorted keys and a final LF. Review through artifact-text-diff@1 and release the
+    exact result via artifact-copy@1 only after the patch succeeds.
+  boundary: >-
+    The existing strict bounded JSON reader owns syntax. Artifact transformations own field
+    semantics and exact publication. Line merges remain available for other formats. The
+    demonstrated same-line gap cannot be solved by document-validate@1 after a line conflict.
+    Reopen Markdown or generic constraints only for a separate confirmed Workflow.
+scope:
+  in:
+    - Merge three exact application/json objects with a common base, returning one document or a permanent content-free conflict.
+    - Ship the consumer, limits, fixtures, registration, Studio selection and both clients together without modifying any existing Workflow.
+  out:
+    - Markdown section replacement (document-section-replace@1), generic artifact checks (artifact-check@1), filtering and comparing selections, implicit adoption, schema evaluation and changing previous versions.
+requirements:
+  - id: R1
+    text: Preserve exact sources and unchanged content under the approved format rule. Reject duplicate keys and incompatible edits without a partial document. Keep diagnostics bounded and free of input text.
+  - id: R2
+    text: Review successful edits through artifact-text-diff. Keep a check result separate from the edited document. Only the ordinary guarded adoption step can replace a Project version.
+failure_outcomes:
+  - operation: Compute, check and publish a selected Run document
+    permanent: Invalid input, unsupported structure and limit overflow fail with invalid_request. Incompatible edits or destination collisions are permanent conflicts. Never emit a partial document.
+    retryable: Existing transient storage errors within the Stage budget. No parser retries.
+    ambiguous: Reconcile exact media, length and digest at the original binding under SOP-R14.
+    cancelled: Poll the Stage context during bounded work, join before return and recheck all ownership fences before publication.
+    timeout: Existing admitted Stage deadline. No background continuation.
+cardinality:
+  - collection: One JSON merge
+    expected: Three exact object revisions and one result.
+    maximum: Three inputs and one output, each up to 4 MiB, 65,536 lines, depth 64 and 250,000 nodes including keys.
+    bound: Compare shared objects once by key, treating arrays as indivisible values. Bound work by the sum of input trees and deterministic key sorting. Reject excessive output before publication.
+lifecycle:
+  - entity: Merged document and review patch
+    delete: Run and Project owners keep their existing deletion controls.
+    cascade: Run-local artifacts purge normally. An adopted revision follows Project ownership.
+    retention: No new history, hidden reader, cross-Run hold or implicit Project publication.
+acceptance_criteria:
+  - id: A1
+    given: Each approved caller, valid inputs and a concrete gap in the existing path
+    when: Execute the selected operation, inspect the patch or check result and replay
+    then: The expected content and exact bindings are stable. Unchanged left content keeps its original bytes. Golden examples cover nested fields, deletion, null, arrays and numbers. No unused operation is exposed.
+  - id: A2
+    given: Ambiguous or conflicting edits, unsupported inputs, maximum and excessive work, cancellation, stale claim and a changed Project head
+    when: Execute, recover and attempt explicit adoption through the ordinary real-store path
+    then: Invalid results remain unpublished, committed results reconcile once and stale shared revisions cannot be overwritten.
+  - id: A3
+    given: The new exact selection and original authored Workflows
+    when: Check the real catalog and shared contract fixtures
+    then: Every chosen ref round-trips through Studio and the public API without changing previous pins.
+tests:
+  - command: go test -count=1 ./internal/artifactops -run '^Test(DocumentMerge|DocumentReviewConflicts|StructuredDocumentValidation|StructuredDocumentEdits)$'
+    covers: [A1, A2]
+  - command: make require-database && go test -count=1 -tags=integration ./internal/operations/transform -run '^Test(SharedPostgresStructuredDocumentEdits|SharedPostgresArtifactTransforms|SharedPostgresDocumentMerge|SharedPostgresCheckedDocumentOutputs|SharedDocumentApplyTransaction)$'
+    covers: [A1, A2]
+  - command: make require-database && go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^Test(StructuredDocumentConsumer|DocumentMergeAcrossProjectRuns|CheckedDocumentWorkflows|CatalogProjectMaterials|RetiredCatalogVersionsAreFixtureOnly)$'
+    covers: [A1, A2, A3]
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock && make generate-public-client-check ui-generate-check docs-dependencies-check
+    covers: [A3]
+  - command: cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts src/routes/studio/operation-picker.test.tsx
+    covers: [A3]
+implementation_commit: b866a2565c54b7a671866d46c339f2a6d556538f
+verification:
+  outcome: >-
+    The shipped document-merge-json@1 Workflow accepts three JSON objects, compares the
+    result with left and releases the exact merged bytes. The process test used the same
+    revisions for the original line conflict and the new successful field merge. It checked
+    the public selector, both materials, unchanged current head before adoption, explicit
+    document-apply with base_input left, and rejection of a stale second adoption.
+    Only the new Workflow identity was added to the catalog lock.
+  checks: >-
+    Listed tests passed with verbose Go selections and disposable PostgreSQL 17. The final
+    selections ran 29 distinct top-level Go tests with no skips, including four domain,
+    five transform and five catalog or process cases. Exact replay, a destination collision,
+    claim loss, cancellation, duplicate keys, numeric precision, limits, arrays and deletion
+    versus null were covered. Checked the registry, shared transform inventory, public schema,
+    contracts, generated clients, layering, locked catalog and dependency graph. Ran the two
+    scripts.test_dependencies_operations tests and verified all 33 Studio rows against the
+    graph. Regenerated the graph after the final descriptor edit. Removed the test cluster.
+  ui: >-
+    In ui, corepack pnpm exec vitest run src/routes/studio/{server-operation.test.ts,operation-picker.test.tsx,document.test.ts}
+    src/api/performance.test.ts src/routes/operations/performance/performance.test.tsx passed 128 cases.
+    TypeScript, focused ESLint and Prettier passed. The Studio operation picker and Server operation
+    totals passed 12 Playwright cases against local Vite with a mocked API at 390 and 1440 px in
+    light, dark and black themes. No full component suite or live deployment.

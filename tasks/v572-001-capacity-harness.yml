@@ -16,7 +16,13 @@ context:
   authority: >-
     On 2026-12-13 the user requested scaling tasks assuming an unconstrained
     LLM proxy. This scope and its targets are proposals for later work.
+    On 2026-12-14 the user accepted shared limits per model and one place per
+    distinct model in the active Stage. Keep the synthetic proxy unconstrained
+    while measuring Contractor admission under the applicable settings contract.
   specification:
+    - docs/spec/execution/scheduler.md#SCH-R189
+    - docs/spec/execution/scheduler.md#SCH-R190
+    - docs/spec/operations/operations.md#OPS-R47
     - docs/spec/execution/scheduler.md#SCH-R127
     - docs/spec/execution/scheduler.md#SCH-R129
     - docs/spec/execution/control-plane.md#CTL-R143
@@ -54,7 +60,9 @@ requirements:
   - id: R2
     text: >-
       Drive admission with barriers. Check unique Run IDs and terminal results,
-      per-pool lane maxima, compatible slot occupancy, queue drain and cleanup.
+      per-pool lane maxima, distinct per-profile places, compatible slot occupancy,
+      queue drain and cleanup. Use exact fixture profile IDs and include one mixed
+      Stage that cannot acquire all its places.
       Observed times are diagnostics. Never assert a wall-clock speed.
   - id: R3
     text: >-

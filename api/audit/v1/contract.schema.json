@@ -428,6 +428,11 @@
         "policy": {
           "type": "object",
           "properties": {
+            "hypothesis_tree": {
+              "enum": [
+                "single_seed"
+              ]
+            },
             "active_operations": {
               "enum": [
                 "allowed",

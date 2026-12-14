@@ -1,3 +1,4 @@
+import { operationFor } from "./operation-catalog";
 import {
   isAlias,
   isMap,
@@ -13,16 +14,14 @@ export const OUTCOMES = [
   "interrupted",
   "conflict",
 ] as const;
+function conflictMode(stage: unknown) {
+  return operationFor(record(record(stage).operation).ref)?.conflict;
+}
 export function writesConflictReport(stage: unknown): boolean {
-  return ["document-merge@2", "document-rebase@1"].includes(
-    textValue(record(record(stage).operation).ref),
-  );
+  return conflictMode(stage) === "report";
 }
 export function supportsConflict(stage: unknown): boolean {
-  return (
-    writesConflictReport(stage) ||
-    record(record(stage).operation).ref === "document-apply@1"
-  );
+  return Boolean(conflictMode(stage));
 }
 export const KINDS = ["Workflow", "AuditProfile", "AgentTemplate"] as const;
 type Kind = (typeof KINDS)[number];

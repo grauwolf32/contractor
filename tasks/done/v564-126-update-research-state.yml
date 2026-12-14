@@ -14,7 +14,7 @@ demonstration: >-
   On a goal and typed vocabulary supplied by the Project, generate alternatives, choose a distinguishing input, record its answer and reactivate a previously inactive family. Replay a committed update after a lost reply. Close with the last observation visible even if the final iteration spent the remaining allowance.
 context:
   specification:
-    - "docs/spec/execution/server-operations.md#SOP-R39"
+    - "docs/spec/execution/server-operations.md#SOP-R42"
     - "docs/spec/execution/server-operations.md#SOP-R37"
     - "docs/spec/execution/runs.md#RUN-R116"
     - "docs/spec/execution/server-operations.md#SOP-R35"

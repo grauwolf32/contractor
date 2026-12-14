@@ -101,13 +101,8 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 		if stage.On.Succeeded.Next == nil || *stage.On.Succeeded.Next != target {
 			return fmt.Errorf("repeat body must follow its ordered stages then onExhausted")
 		}
-		for _, action := range []*transitionActionSource{stage.On.Failed, stage.On.Interrupted, stage.On.Conflict} {
-			if action != nil && !repeatFailureTerminal(action) {
-				return fmt.Errorf("repeat failure paths must terminate, including after retries")
-			}
-		}
-		if stage.On.Summarized != nil {
-			return fmt.Errorf("repeat body does not support summary escalation")
+		if err := validateRepeatOutcomes(stage.On); err != nil {
+			return err
 		}
 		for logical, binding := range stage.Agents {
 			namespace := logical
@@ -139,13 +134,8 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 		if stage.On == nil || stage.On.Succeeded == nil || stage.On.Succeeded.Succeed == nil {
 			return fmt.Errorf("repeat exits must succeed terminally")
 		}
-		for _, action := range []*transitionActionSource{stage.On.Failed, stage.On.Interrupted, stage.On.Conflict} {
-			if action != nil && !repeatFailureTerminal(action) {
-				return fmt.Errorf("repeat exit failures must terminate")
-			}
-		}
-		if stage.On.Summarized != nil {
-			return fmt.Errorf("repeat exits cannot escalate summaries")
+		if err := validateRepeatOutcomes(stage.On); err != nil {
+			return err
 		}
 		for logical, binding := range stage.Agents {
 			namespace := logical
@@ -240,10 +230,8 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 		if stage.On == nil || stage.On.Succeeded == nil || stage.On.Succeeded.Next == nil {
 			return fmt.Errorf("repeat prelude must lead to its first Stage")
 		}
-		for _, action := range []*transitionActionSource{stage.On.Failed, stage.On.Interrupted, stage.On.Conflict} {
-			if action != nil && !repeatFailureTerminal(action) {
-				return fmt.Errorf("repeat prelude failures must terminate")
-			}
+		if err := validateRepeatOutcomes(stage.On); err != nil {
+			return err
 		}
 		cursor = *stage.On.Succeeded.Next
 	}
@@ -416,6 +404,19 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 		spec.EntryStage = repeatName(1, spec.EntryStage)
 	}
 	spec.Stages = &expanded
+	return nil
+}
+
+// Only the success edge differs between the prelude, body and exits.
+func validateRepeatOutcomes(on *stageTransitionsSource) error {
+	if on.Summarized != nil {
+		return fmt.Errorf("repeat does not support summary escalation")
+	}
+	for _, action := range []*transitionActionSource{on.Failed, on.Interrupted, on.Conflict} {
+		if action != nil && !repeatFailureTerminal(action) {
+			return fmt.Errorf("repeat failure paths must terminate, including after retries")
+		}
+	}
 	return nil
 }
 

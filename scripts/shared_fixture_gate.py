@@ -66,14 +66,6 @@ PATH_JOIN = re.compile(r"\s*[,/]\s*")
 # one side may name, each with the reason it stays there. Any other such file
 # is a shared fixture that belongs under api/testdata with a readers entry.
 OUTSIDE_SHARED = {
-    "internal/config/testdata/workflow-call/caller.yaml": (
-        "the catalog caller is compiled with its sibling order Workflows and installed "
-        "by the process harness. Studio reads the same editable YAML draft"
-    ),
-    "internal/config/testdata/workflow-call/research-decision.yaml": (
-        "the editor cycle compiles with its catalog callees, source and initial state. "
-        "Studio validates the same two exits as the Server process fixture"
-    ),
     "internal/config/testdata/server-operations/workflows/join.yaml": (
         "a Workflow of the Go Server-operation catalog fixture, which the Studio test "
         "parses as its base draft; it moves only with that catalog"

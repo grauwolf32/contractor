@@ -10,6 +10,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/stageresult"
 	"github.com/jackc/pgx/v5"
@@ -413,7 +414,13 @@ func TestPostgresStageAdmissionMarksOnceAndDiscardsOnlyUnadmittedPlacements(t *t
 		releasing := testStageAllocation(stageID, stageID+"-releasing")
 		releasing.LogicalAgentName, releasing.Namespace = "reviewer", "reviewer"
 		for _, allocation := range []StageAllocation{pinned, releasing} {
-			if err := store.RecordStageAllocation(ctx, allocation); err != nil {
+			if err := inRunStoreTx(ctx, pool, func(s *PostgresTxStore) error {
+				if err := s.RecordStageAllocation(ctx, allocation); err != nil {
+					return err
+				}
+				_, err := s.ApplyLLMCostReport(ctx, LLMCostReport{StageExecutionID: stageID, AllocationID: allocation.AllocationID, Contribution: reporting.CostContribution{ReceivedAt: time.Now().UTC()}})
+				return err
+			}); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -441,7 +448,8 @@ func TestPostgresStageAdmissionMarksOnceAndDiscardsOnlyUnadmittedPlacements(t *t
 			if _, err := s.LockRunState(ctx, "run-admission"); err != nil {
 				return err
 			}
-			return s.DiscardUnadmittedAllocations(ctx, runID, stageID)
+			_, err := s.DiscardUnadmittedAllocations(ctx, runID, stageID)
+			return err
 		})
 	}
 	allocations := func(stageID string) []string {

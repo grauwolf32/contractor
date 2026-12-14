@@ -1,0 +1,72 @@
+schema_version: "1.0"
+id: V564-140
+title: "Show the existing limit for leave_open reasons before a Worker submits one"
+milestone: research-context-2026-12
+epic: execution-core
+kind: defect
+introduced_by: V564-133
+priority: P2
+status: completed
+depends_on: []
+languages: [python]
+goal: "Expose the actual size limit for leaving a claim open on the first tool call, while retaining strict validation and correction on the same card."
+context:
+  specification:
+    - docs/spec/artifacts/artifact-store.md#ART-R150
+    - docs/spec/artifacts/artifact-store.md#ART-R151
+  authority: >-
+    Proposed after the live G32 study of 2026-12-15. The user requested
+    simple structured tools and tasks for observed issues. On 2026-12-15 the user requested implementation. No live change
+    or repeat campaign is included.
+  review: docs/research/glm-translation-check-20261215.md
+  severity: medium
+  finding: >-
+    runtime/src/contractor_runtime/toolsets/text_artifacts/rules.py:332-346
+    asks for a short reason but only shows the 1-160 character bound in the
+    rejection. G32 recorded 34 rejected leave_open calls. All gave overlong
+    reasons for H1. For example run_a15b013e9f8da5fadc782e71f3e3aa61
+    recovered on a shorter reason. Shorter descriptions cannot guarantee
+    compliance or establish how many tokens a different prompt would save.
+  siblings: >-
+    Check the shared tool for the rule and expectation modes, rendered ADK
+    declaration, correction response and examples. Preserve the Server bounds
+    and public data shape. The shared tool first appeared in b8557adee.
+scope:
+  in:
+    - "Show the inclusive limit and nonblank requirement in the model-facing description using the validation constant. Keep the error consistent."
+    - "Verify through the actual Runtime tool declaration and invocation with test-only fixtures, including failed writes and corrected submissions."
+  out:
+    - "No truncation, automatic opening of root cards, relaxation of validation, changes to published instruction paths or new model calls."
+acceptance_criteria:
+  - id: A1
+    given: "A model about to translate its first card in either supported mode"
+    when: "Runtime exposes the leave_open tool declaration"
+    then: "A failing-before regression shows the visible 1-160 character bound and nonblank condition before any failed submission."
+  - id: A2
+    given: "A blank, 161-character or invalid Unicode reason followed by a valid 160-character reason"
+    when: "The Worker uses the real shared tool"
+    then: "Invalid input leaves the card unchanged and one valid reason advances it exactly once. No new store or PostgreSQL behavior."
+tests:
+  - command: "cd runtime && uv run pytest -q tests/test_research_rules.py"
+    covers: [A1, A2]
+implementation_commit: "2ba6bb6f0dba4640463509191fd289c74e825fcc"
+verification:
+  date: "2026-12-15"
+  outcome: >-
+    The rendered model declaration omitted the length and nonblank rule in
+    both modes before the change. The same constant now supplies the limit to
+    validation, the tool description and the remedy. Both ADK paths reject
+    empty or whitespace-only text, a 161-character reason and lone surrogates
+    without advancing or writing. Corrected 160-character non-BMP text survives
+    publication unchanged. Replay does not advance twice. One-character
+    reasons work on remaining cards. No schema, acceptance or catalog changes.
+  focused_checks:
+    - "cd runtime && uv run pytest -q -rA tests/test_research_rules.py tests/test_text_artifacts_toolset.py::test_factory_rejects_unknown_tools_and_builtin_registry_matches"
+    - "cd runtime && uv run ruff check src/contractor_runtime/toolsets/text_artifacts/rules.py tests/test_research_rules.py"
+    - "cd runtime && uv run ruff format --check src/contractor_runtime/toolsets/text_artifacts/rules.py tests/test_research_rules.py"
+    - "go test -count=1 -v -run '^TestSharedResearch(Forecast|TableLoop|TableDifferentDomains|TableBoundsAndFlatPool)$' ./internal/artifactops"
+    - "python3 scripts/check_spec.py"
+  results: >-
+    Eight Runtime tests and four shared Server consumer tests passed with no
+    skips. Focused Ruff checks and specification validation passed.
+    Actual model error reduction has not been measured.

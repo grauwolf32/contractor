@@ -35,6 +35,12 @@ registers modules. Scheduler contains no operation-name or artifact-format
 branches. Artifact reads, publication, retention and accounting remain owned by
 ArtifactStore. Domain services own their classified mutations and common receipts.
 
+The build projects exact references, authoring guidance and slot shapes into
+the public schema and Node Studio. The projection must match the installed
+modules and their contracts in both directions. It grants no execution
+authority. Studio can use this fixed set offline. Revisit discovery if
+installations can load different operation sets independently of the build.
+
 **SOP-R5.** A call finishes synchronously under Stage cancellation/deadline; no
 operation work survives its return. Domain writes verify the current Run claim,
 Stage execution and lifecycle in the same transaction. Cancellation, claim loss
@@ -103,12 +109,13 @@ Workflow outputs or selected by subsequent Stage context. The concrete operation
 contracts are [SMT-R26](../artifacts/project-sitemap.md) through
 [SMT-R30](../artifacts/project-sitemap.md).
 
-**SOP-R10.** `openapi-prepare-work@1` reads the declared exact `openapi` input
-and, for `scan-requests` selection, JSON `settings`. Its bound string arguments
-are `workflow` (checking alias), `selection` (`operations` or `scan-requests`),
-and canonical positive decimal `max_items` within LIM-ACT-5. Operation selection
-uses the existing OpenAPI domain parser/resolver; scan-request selection uses
-its existing settings/request preparation. Source archives retain their owning
+**SOP-R10.** `openapi-prepare-work@1` reads the exact `openapi` input. Bind
+the strings `workflow` (checking alias), `selection` (`operations` or
+`scan-requests`) and `max_items` (canonical positive decimal within LIM-ACT-5).
+Operation selection uses the OpenAPI domain parser and resolver. For
+`scan-requests`, supply ordinary string parameters and optionally the exact
+JSON input `request_values` under [ASC-R95](../audits/scans.md).
+Source archives retain their owning
 source-format validation. Conditions, independent operation keys/order and gaps
 are preserved; this Stage performs no target activity or Audit mutation.
 
@@ -171,15 +178,16 @@ through ordinary Stage bindings.
 
 **SOP-R14.** The operations in this table take ordinary visible exact Stage
 inputs, except for the parameter-only prelude in SOP-R38. Arguments are empty
-except for the literal strategy in SOP-R29, policy in SOP-R37 and SOP-R40 and collected
-input in SOP-R38. Results are required, use the media types below and
+except for the document parameters in SOP-R26, literal strategy in SOP-R29,
+policy in SOP-R37 and SOP-R43, and collected input in SOP-R38.
+Results are required, use the media types below and
 have distinct explicit bindings. The Server verifies input selection, result
 bindings, operation and claim against the persisted Stage. It calculates results
 outside write transactions. The operation publishes its complete output set in a
 single fenced transaction under SOP-R5–R9. An identical existing binding must
 verify against the exact stored bytes, media and size on replay. A different
 binding conflicts permanently. Invalid content, incompatible formats, incomplete
-input sets and work beyond [LIM-SOP-1 through LIM-SOP-10](../platform/limits.md)
+input sets and work beyond [LIM-SOP-1 through LIM-SOP-12](../platform/limits.md)
 fail permanently. Outputs use ordinary Run
 retention and publication. A reference inside a document conveys no authority. See SOP-R24 for the
 Run-local diagnostic on an unsuccessful comparison.
@@ -191,6 +199,8 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `source-diff@1` | `before`, `after` source ZIPs | JSON `diff`, unified text `patch` |
 | `audit-report-diff@1` | `before`, `after` JSON report exports | JSON `diff`, Markdown `report` |
 | `artifact-manifest@1` | Named artifacts | JSON `manifest` |
+| `artifact-manifest-check@1` | JSON `manifest` and required named files | Run-local JSON `report` |
+| `document-validate@1` | JSON or YAML `document` | Run-local JSON `report` |
 | `research-input@1` | Required string parameter `collected` | Run-local JSON `handoff/collected` |
 | `research-select@1` | JSON `proposals` | JSON `decision` |
 | `research-next@1` | JSON `state` and Workflow input `source` | JSON `decision` |
@@ -203,6 +213,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `research-frontier@1` | JSON `tree`, `facts`, `evidence` | JSON `frontier` |
 | `research-observe@1` | JSON `proposals`, `decision`, `measurement` | JSON `proposals` |
 | `artifact-text-diff@1` | `before` (optional), `after` UTF-8 documents | Unified text `patch` |
+| `json-merge@1` | `base`, `left`, `right` JSON objects | Merged JSON `document` |
 | `document-merge@1` | `base`, `left`, `right` documents of one type | Merged `document` of that type |
 | `document-merge@2` | `base`, `left`, `right` as in v1 | `document` and JSON `report` on success, Run-local `report` only on conflict |
 | `document-compose@1` | Named Markdown sections | Markdown `document` |
@@ -524,8 +535,8 @@ inputs. Any subsequent action requires an explicit Workflow binding.
 
 **SOP-R32.** The argument-free Server operation `research-prepare@1` binds
 exact `application/json` artifacts `tree` and `selection`. It emits both
-`facts` and `evidence` for SOP-R31 under SOP-R14. The separately pinned Workflow
-`research-frontier@2` passes the same tree and these exact outputs to
+`facts` and `evidence` for SOP-R31 under SOP-R14. In a separately supplied catalog, the example
+Workflow `research-frontier@2` (not shipped) passes the same tree and these exact outputs to
 `research-frontier@1`. The latter operation has no ambient registry access.
 
 The selection must be a declared `inputs` binding whose pinned revision is
@@ -575,7 +586,8 @@ before processing. These tables convey no verdict or new read grant.
 
 ## Translating hypotheses before measuring outcomes
 
-**SOP-R33.** The separately pinned Workflow `research-forecast@1` freezes one small Audit
+**SOP-R33.** The example Workflow `research-forecast@1` requires a separately supplied
+catalog. It is not shipped. It freezes one small Audit
 tree, runs the interpreter in [ART-R150](../artifacts/artifact-store.md) and
 computes its forecasts. Both Server operations use SOP-R14 without arguments.
 Use strict JSON under SOP-R31 and [LIM-SOP-8](../platform/limits.md). No
@@ -637,9 +649,12 @@ argument-free operations under SOP-R14. Apply strict JSON as in SOP-R31 and
 fail with `invalid_request` before publication. Use the same claim, replay,
 transient error, cancellation and retention rules as SOP-R32.
 
-The bundled `research-cycle@1` AuditProfile binds a JSON `vocabulary`
+The bundled `research-cycle@2` AuditProfile binds a JSON `vocabulary`
 and `material` (text/plain or application/json) to two `research-branch@1`
-Runs. They share a structural root. One explores recurring explanations,
+Runs. The profile selects `policy.hypothesis_tree: single_seed` under
+[HG-R20](../audits/hypotheses.md) so each author must link every proposal
+to the pinned seed, directly or through local parents. The author can
+correct a missing parent before the tool saves any output. One explores recurring explanations,
 the other looks for alternatives or exceptions. The material supplies the
 subject. Each assignment requests at most one family and two refinements.
 The Audit cap is seven hypotheses including the root. This is a producer,
@@ -781,7 +796,7 @@ available capacity, preserving the verification reserve for search. Only
 the ordinary Stage admission may reserve or spend tokens.
 
 All arguments are literal strings. `mode` defaults to `choose`. The only other
-mode, `finish`, requires no call or dispatch gate. It abstains unless SOP-R40 applies. Require one
+mode, `finish`, requires no call or dispatch gate. It abstains unless SOP-R43 applies. Require one
 `strategy`. Additional numbers are canonical unsigned decimal strings.
 
 - `round-robin@1` begins at turn modulo menu length, wraps and skips exclusions.
@@ -790,7 +805,7 @@ mode, `finish`, requires no call or dispatch gate. It abstains unless SOP-R40 ap
 - `greedy@1` prefers the leader as target or with a concrete forecast.
 - `epsilon-greedy@1` requires `seed` (0–2147483647) and `epsilonPpm`
   (0–1000000). Hash the encoded policy, turn, state digest and menu digest
-  as a JSON array with SHA-256, omitting the independent SOP-R40 fields from the policy for this draw. Use the first two big-endian 64-bit words
+  as a JSON array with SHA-256, omitting the independent SOP-R43 fields from the policy for this draw. Use the first two big-endian 64-bit words
   modulo one million and the eligible count for the exploration test and
   index in greedy order. Otherwise use greedy.
 - `adaptive@1` restores a viable reserve before reopening an empty pool.
@@ -844,9 +859,88 @@ costs one model-free Stage and a persisted parameter in addition to the
 Run artifact. Revisit this choice if collections exceed the limit or
 require confidentiality beyond ordinary Run access.
 
+## Checking selected files and structured documents
+
+**SOP-R39.** For `artifact-manifest-check@1` require one ordinary
+`application/json` manifest and one or more other named bindings, all
+mandatory. Read only the pinned manifest payload and use exact metadata for
+the files. Require a strict `contractor.artifact-manifest.v1` object, valid
+Run ID and exact descriptors with explicit media type, byte count and digest.
+Require identical sets of slot names and matching media type, size and digest
+for each. Never dereference supplied IDs or revisions. The manifest may
+describe a different Run. Matching content grants no rights and says nothing
+about authorship. The existing optional analysis check keeps its own rules.
+
+Return `status: matched`, the selected `manifest` descriptor and the current
+descriptors keyed by slot in `compared`. The checked archive Workflow selects
+the independent manifest and packages the same pinned source and document.
+The archive contains its own manifest. Keep the check report private under
+[WFL-R69](../configuration/workflows.md).
+
+**SOP-R40.** For `document-validate@1` read exactly one UTF-8 document with
+media type `application/json` or `application/yaml`. Reject trailing documents,
+duplicate decoded keys, invalid Unicode and anything outside
+[LIM-SOP-11](../platform/limits.md). For JSON use strict syntax without
+rounding or interpreting numbers. For YAML require scalar string keys,
+JSON-compatible scalar values under the common YAML scalar rules, and ordinary
+mappings and sequences. Reject merge keys, explicit tags, anchors, aliases and
+complex keys. Never expand aliases, load external data or infer a schema.
+
+Return `status: valid` and the exact `document` descriptor. Keep the report
+Run-local. Checked merge and rebase Workflows validate the clean intermediate
+before generating the review patch. Only after both stages succeed may an
+exact copy of that same binding supply the document output under
+[WFL-R70](../configuration/workflows.md). Keep conflict handling and the
+separate adoption check unchanged. General text merges remain available.
+
+Both checks use SOP-R14 and LIM-SOP-11. Invalid selection, syntax, mismatch
+or overflow fails permanently with `invalid_request` and a fixed diagnostic
+identifying the check without file content or parser messages. No positive
+report or downstream release follows failure. Earlier Stage bindings retain
+ordinary Run ownership. Use the existing claim and exact publication checks
+on cancellation, timeout and replay. No new Project mutation or retention
+owner is introduced.
+
+## Merging JSON fields
+
+**SOP-R41.** For `json-merge@1` require three exact `application/json`
+objects. The caller selects the common ancestor `base`, current `left`
+and proposed `right`. Apply the JSON syntax of SOP-R40 to **all** inputs
+before comparing them, including unchanged versions. Use
+[LIM-SOP-12](../platform/limits.md). Apply the same limits to the result.
+
+Compare decoded keys and strings exactly. Object member order and whitespace
+do not affect equality. Compare numbers by their original tokens, so `1`
+and `1.0` differ and large integers retain their precision. Compare arrays
+as indivisible ordered values. A missing key differs from a key holding
+`null`. For each key present as an object in all three versions, recurse.
+For every other key, accept identical changes once. When only one side differs
+from the base, use that side, including deletion. Otherwise fail with permanent
+`conflict`. In particular, different additions to the same absent key,
+deletion against an edit, or incompatible edits to one array cannot be
+resolved by inferring another base or pairing array elements.
+
+Keep the exact bytes of `left` when the merged value equals it. Otherwise
+encode a compact UTF-8 object with keys sorted by UTF-8 bytes at each level,
+Go JSON string escaping, original number tokens and one final LF. Whitespace
+and key order may change in a modified document. No schema or external
+reference resolution takes place.
+
+Use SOP-R14 for ownership, publication and replay. Invalid media, malformed
+input and overflow fail with permanent `invalid_request`. Incompatible
+changes and destination collisions fail with permanent `conflict`. Return
+no partial document or excerpts. The operation has no conflict report or
+special transition. Use the ordinary failure path.
+
+The separate `document-merge-json@1` Workflow compares the result to the same
+`left` via `artifact-text-diff@1`. After a successful patch, `artifact-copy@1`
+releases that same binding as `merged_document`. The two declared materials
+are the document and `merge_patch`. No stage replaces the selected Project
+head. An explicit adoption uses SOP-R28 with `left` as its source input.
+
 ## Updating one research turn
 
-**SOP-R39.** `research-update@1` is an argument-free Server transformation
+**SOP-R42.** `research-update@1` is an argument-free Server transformation
 under SOP-R14 and [LIM-SOP-10](../platform/limits.md). It spends no model
 tokens, including at a zero or uncertain balance. Publish one successor or
 return an invalid input failure without partial output. Use the existing
@@ -925,11 +1019,11 @@ reading revision and assessments. Trace and seed links are provenance only.
 They never authorize further reads. Reject excess versions, rows, menu
 pairs, turns or bytes without eviction. On stop preserve the exact decision.
 On exhaustion run SOP-R37 finish on the final updated state. Both paths
-abstain by default. SOP-R40 defines the optional exception.
+abstain by default. SOP-R43 defines the optional exception.
 
 ### Scoped evidence decisions
 
-**SOP-R40.** The Workflow author may enable one evidence rule for the entire
+**SOP-R43.** The Workflow author may enable one evidence rule for the entire
 [SOP-R37](server-operations.md) cycle. Pin three literal strings on every
 selection including `finish`. Omit all three to preserve the original policy,
 decision shape and abstention. Reject partial pins and any other values.
@@ -948,7 +1042,7 @@ decision shape and abstention. Reject partial pins and any other values.
 Apply [WFL-R107](../configuration/workflows.md) and
 [LIM-SOP-10](../platform/limits.md). Start with an unmeasured input state.
 Reject an imported history, incumbent, seed or answer. On every subsequent
-assessment require the immediate successful SOP-R39 execution, its accepted
+assessment require the immediate successful SOP-R42 execution, its accepted
 state revision, selection path and same pinned source. A required read
 failure, false origin, malformed trace or stale revision fails the operation
 under [FAIL-SOP-1](../platform/failure-model.md). Existing claim checks,

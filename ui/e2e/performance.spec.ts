@@ -1,3 +1,4 @@
+import operations from "../src/api/generated/server-operations.json" with { type: "json" };
 import { expect, test } from "@playwright/test";
 
 import {
@@ -323,3 +324,66 @@ test("shows only available GPU metrics on desktop and mobile", async ({
     page.getByRole("img", { name: /GPU|VRAM|Temperature/ }),
   ).toHaveCount(0);
 });
+
+for (const width of [390, 1440])
+  for (const theme of ["light", "dark", "black"]) {
+    test(`Server operation totals at ${width}px in ${theme}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.addInitScript(
+        (t) => localStorage.setItem("contractor.theme", t),
+        theme,
+      );
+      await mockAPI(
+        page,
+        async (route, _, url) => {
+          if (url.pathname === "/v1/operations/performance") {
+            const now = new Date().toISOString();
+            return fulfillJSON(route, {
+              ...snapshot(true, now),
+              operationUsage: {
+                since: now,
+                rows: operations.map(({ ref }) => ({
+                  ref,
+                  succeeded: 0,
+                  failed: 0,
+                  errors: 0,
+                  cancelled: 0,
+                  deadlines: 0,
+                  elapsedSeconds: 0,
+                })),
+              },
+            });
+          }
+          if (url.pathname === "/v1/operations/performance/history")
+            return fulfillJSON(route, {
+              ...Object.fromEntries(url.searchParams),
+              points: [],
+            });
+          return fulfillEmptyPageOrNotFound(route);
+        },
+        { session: authSession("operator") },
+      );
+      await page.goto("/operations/performance");
+      await page.getByText("Server operations", { exact: true }).click();
+      await expect(
+        page.getByText("No completed operation attempts yet."),
+      ).toBeVisible();
+      const table = page.getByRole("table", {
+        name: "Server operation attempts",
+      });
+      await expect(table.locator("tbody tr")).toHaveCount(operations.length);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      expect(
+        await table.evaluate(
+          (el) => el.scrollWidth <= el.parentElement!.clientWidth,
+        ),
+      ).toBe(true);
+    });
+  }

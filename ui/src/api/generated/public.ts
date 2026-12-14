@@ -4447,6 +4447,8 @@ export interface components {
         AuditProgramPolicy: {
             /** @enum {string} */
             active_operations: "allowed" | "prohibited";
+            /** @enum {string} */
+            hypothesis_tree?: "single_seed";
         };
         AuditProgramSeedSource: {
             entry_ids?: components["schemas"]["AuditCommonText"][];
@@ -6930,10 +6932,48 @@ export interface components {
             equals: string;
             nextStage: components["schemas"]["ConfigId"];
         };
+        /**
+         * @description - `artifact-text-diff@1` Compare two UTF-8 documents. Without a baseline the patch explains why comparison was skipped.
+         *     - `source-diff@1` Compare two source ZIPs by path and digest. Only text changes produce patch lines.
+         *     - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.
+         *     - `audit-report-diff@1` Compare technical progress in two exported JSON reports from the same Project.
+         *     - `document-merge@2` Merge edits to one document type. A conflict leaves only the Run report.
+         *     - `json-merge@1` Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.
+         *     - `document-merge@1` Merge edits to one document type. Conflicting edits fail without a document or report.
+         *     - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
+         *     - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.
+         *     - `document-validate@1` Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.
+         *     - `document-compose@1` Combine named Markdown sections in slot order with a contents list and sources.
+         *     - `artifact-copy@1` Fork one visible artifact in this Run. The copy keeps its source media type.
+         *     - `memory-snapshot@1` Export selected notes from the Run as JSON.
+         *     - `artifact-manifest@1` List exact revisions, sizes, media types and digests for named files.
+         *     - `artifact-manifest-check@1` Compare all required named files with a separate JSON manifest by size, media type and digest.
+         *     - `artifact-archive@1` Package named files and a manifest in a ZIP.
+         *     - `material-set-merge@1` Combine two distinct material-set inputs into one flat JSON selection without duplicates.
+         *     - `workspace-overlay-merge@1` Merge two overlay states against the same source ZIP. Conflicting edits fail.
+         *     - `analysis-provenance-check@1` Check the source ZIP and two Markdown reports against a JSON manifest. Without it the result is unverified.
+         *     - `sitemap-openapi-join@1` Compare the selected map and OpenAPI contract. The live map stays unchanged. Requires a Project.
+         *     - `sitemap-apply-openapi@1` Apply one contract to the live map. A stale selection fails without refreshing it. Requires a Project. Updates the Project map even when no output files are requested.
+         *     - `openapi-prepare-work@1` Prepare a list from an OpenAPI contract. Request selection uses additional string parameters and optional JSON request values. Requires a Project.
+         *     - `publish-findings@1` Record selected candidates and evidence or one flat material set. Counts appear in the Stage summary. Requires a Project. Writes Project findings. Items already committed remain if a later item fails.
+         *     - `research-registry@1` Freeze selected Project hypotheses in a JSON registry. Requires a Project.
+         *     - `research-predict@1` Build a common prediction table from JSON inputs, including unknown and outside-scope answers.
+         *     - `research-compare@1` Compare selected Project observations with a frozen JSON table by origin group. Requires a Project.
+         *     - `research-select@1` Choose from a fixed JSON proposal pool with a literal strategy.
+         *     - `research-observe@1` Check the JSON decision and measurement and update the proposal pool.
+         *     - `research-forecast@1` Translate a JSON registry with integer rules and a binary menu into a tree or an open result.
+         *     - `research-prepare@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
+         *     - `research-frontier@1` Rank binary forecasts using JSON facts and evidence, accounting for shared noise.
+         *     - `research-input@1` Bind the collected string parameter at entry stage handoff. Pass JSON to the next stage only.
+         *     - `research-next@1` Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.
+         *     - `research-update@1` Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.
+         * @enum {string}
+         */
+        ServerOperationConfigRef: "artifact-text-diff@1" | "source-diff@1" | "openapi-diff@1" | "audit-report-diff@1" | "document-merge@2" | "json-merge@1" | "document-merge@1" | "document-rebase@1" | "document-apply@1" | "document-validate@1" | "document-compose@1" | "artifact-copy@1" | "memory-snapshot@1" | "artifact-manifest@1" | "artifact-manifest-check@1" | "artifact-archive@1" | "material-set-merge@1" | "workspace-overlay-merge@1" | "analysis-provenance-check@1" | "sitemap-openapi-join@1" | "sitemap-apply-openapi@1" | "openapi-prepare-work@1" | "publish-findings@1" | "research-registry@1" | "research-predict@1" | "research-compare@1" | "research-select@1" | "research-observe@1" | "research-forecast@1" | "research-prepare@1" | "research-frontier@1" | "research-input@1" | "research-next@1" | "research-update@1";
+        PerformanceOperationRows: components["schemas"]["PerformanceOperationTotals"][];
         /** @description A model-free Stage selected by an exact operation reference. research-input@1 binds only the required string parameter collected. The value is a JSON array or object of at most 65536 UTF-8 bytes. The entry Stage keeps those exact bytes as handoff/collected in the Run without publishing an output. */
         ServerOperationConfig: {
-            /** @enum {string} */
-            ref: "artifact-copy@1" | "sitemap-openapi-join@1" | "sitemap-apply-openapi@1" | "openapi-prepare-work@1" | "publish-findings@1" | "memory-snapshot@1" | "openapi-diff@1" | "source-diff@1" | "audit-report-diff@1" | "artifact-manifest@1" | "artifact-text-diff@1" | "document-compose@1" | "material-set-merge@1" | "artifact-archive@1" | "workspace-overlay-merge@1" | "analysis-provenance-check@1" | "research-input@1" | "research-select@1" | "research-next@1" | "research-update@1" | "research-observe@1" | "research-registry@1" | "research-forecast@1" | "research-predict@1" | "research-compare@1" | "research-prepare@1" | "research-frontier@1" | "document-merge@1" | "document-merge@2" | "document-rebase@1" | "document-apply@1";
+            ref: components["schemas"]["ServerOperationConfigRef"];
             arguments: {
                 [key: string]: components["schemas"]["ArgumentBinding"] & unknown;
             };
@@ -7549,6 +7589,21 @@ export interface components {
             collectorReason?: components["schemas"]["PerformanceReason"];
             writerReason?: components["schemas"]["PerformanceReason"];
         };
+        PerformanceOperationTotals: {
+            ref: components["schemas"]["ServerOperationConfigRef"];
+            succeeded: components["schemas"]["PerformanceInteger"];
+            failed: components["schemas"]["PerformanceInteger"];
+            errors: components["schemas"]["PerformanceInteger"];
+            cancelled: components["schemas"]["PerformanceInteger"];
+            deadlines: components["schemas"]["PerformanceInteger"];
+            elapsedSeconds: components["schemas"]["PerformanceNumber"];
+        };
+        /** @description Completed attempts since initialization of this Server generation, including replays. Each registered reference occurs once, including zero totals. Elapsed time sums monotonic dispatch durations excluding queue time. Absent when unavailable or disabled. */
+        PerformanceOperationUsage: {
+            /** Format: date-time */
+            since: string;
+            rows: components["schemas"]["PerformanceOperationRows"];
+        };
         /**
          * @example {
          *       "enabled": false,
@@ -7577,6 +7632,7 @@ export interface components {
             databaseIntervalSeconds: 60;
             /** @constant */
             databaseSizeIntervalSeconds: 300;
+            operationUsage?: components["schemas"]["PerformanceOperationUsage"];
             current?: components["schemas"]["PerformanceSample"];
             diagnostics: components["schemas"]["PerformanceDiagnostics"];
         } & ({

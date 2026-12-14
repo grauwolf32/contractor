@@ -245,3 +245,46 @@ func TestSharedWorkflowRepeatDoesNotRepairAuthoredNames(t *testing.T) {
 		})
 	}
 }
+
+func TestWorkflowRepeatRejectsPreludeSummary(t *testing.T) {
+	root, summaryPath := summaryWorkflowFixture(t)
+	readSpec := func(path string) map[string]any {
+		var doc map[string]any
+		if err := yaml.Unmarshal(readFile(t, path), &doc); err != nil {
+			t.Fatal(err)
+		}
+		return doc["spec"].(map[string]any)
+	}
+	summary := readSpec(summaryPath)
+	prelude := summary["stages"].(map[string]any)["copy"].(map[string]any)
+	delete(prelude, "workflowOutputs")
+	on := prelude["on"].(map[string]any)
+	on["succeeded"] = map[string]string{"next": "check"}
+	escalation := on["summarized"]
+	delete(on, "summarized")
+
+	// Start with an otherwise valid passthrough Worker with a summarizer.
+	var doc map[string]any
+	if err := yaml.Unmarshal(readFile(t, "testdata/workflow-repeat/workflow.yaml"), &doc); err != nil {
+		t.Fatal(err)
+	}
+	spec := doc["spec"].(map[string]any)
+	spec["entryStage"], spec["executionConfig"] = "copy", summary["executionConfig"]
+	spec["stages"].(map[string]any)["copy"] = prelude
+	load := func() error {
+		data, err := yaml.Marshal(doc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		writeFile(t, filepath.Join(root, "workflows/repeat.yaml"), data)
+		_, err = LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+		return err
+	}
+	if err := load(); err != nil {
+		t.Fatal(err)
+	}
+	on["summarized"] = escalation
+	if err := load(); err == nil || !strings.Contains(err.Error(), "summary escalation") {
+		t.Fatalf("prelude with summary escalation: %v", err)
+	}
+}

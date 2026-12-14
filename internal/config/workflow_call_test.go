@@ -1,16 +1,18 @@
 package config
 
 import (
+	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 )
 
-func TestWorkflowCallPublishedClosure(t *testing.T) {
+func TestSharedWorkflowCallPublishedClosure(t *testing.T) {
 	root := copyCoreFixture(t)
 	for _, name := range []string{"order-copy.yaml", "order-read.yaml"} {
 		writeFile(t, filepath.Join(root, "workflows", name), readFile(t, "testdata/workflow-call/"+name))
@@ -19,7 +21,14 @@ func TestWorkflowCallPublishedClosure(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	source := string(readFile(t, "testdata/workflow-call/caller.yaml"))
+	var fixture struct{ Workflow string }
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "workflow-call.json"), &fixture); err != nil {
+		t.Fatal(err)
+	}
+	source := fixture.Workflow
+	if source != string(readFile(t, "testdata/workflow-call/caller.yaml")) {
+		t.Fatal("workflow-call fixture differs from the Scheduler and process catalog")
+	}
 	candidate, err := catalog.prepareWorkflowDocument(source)
 	if err != nil {
 		t.Fatal(err)
@@ -175,7 +184,7 @@ func TestResearchNextPinnedChoices(t *testing.T) {
 	}
 }
 
-func TestResearchUpdateWorkflow(t *testing.T) {
+func TestSharedResearchUpdateWorkflow(t *testing.T) {
 	root := copyCoreFixture(t)
 	for _, name := range []string{"research-propose.yaml", "research-read.yaml"} {
 		writeFile(t, filepath.Join(root, "workflows", name), readFile(t, "testdata/workflow-call/"+name))
@@ -186,7 +195,14 @@ func TestResearchUpdateWorkflow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	gated := string(readFile(t, "testdata/workflow-call/research-decision.yaml"))
+	var fixture struct{ Workflow string }
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "research-decision.json"), &fixture); err != nil {
+		t.Fatal(err)
+	}
+	gated := fixture.Workflow
+	if gated != string(readFile(t, "testdata/workflow-call/research-decision.yaml")) {
+		t.Fatal("evidence fixture differs from the process catalog")
+	}
 	decision, err := catalog.prepareWorkflowDocument(gated)
 	if err != nil {
 		t.Fatal(err)
