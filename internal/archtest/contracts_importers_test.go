@@ -86,6 +86,7 @@ var contractsImporters = map[string][]string{
 	"internal/findinganalysis":                    {"ArtifactRef"},
 	"internal/findingexport":                      {"ValidResourceID"},
 	"internal/observations":                       {"ArtifactRef", "ExactArtifact"},
+	"internal/findinghistory":                     {"ArtifactRef", "ExactArtifact", "FindingCheck", "ValidResourceID"},
 	"internal/findingintake":                      {"ArtifactRef", "ToolsetSelection"},
 	"internal/gitimport":                          {"MaxGitImportURLBytes"},
 	"internal/httpapi/privateartifacts":           {"ValidateArtifactListCursor"},
