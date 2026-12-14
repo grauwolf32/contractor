@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-123 open tasks: 25 in progress, 78 pending, 2 partial, 18 deferred. 2207 finished: 2183 completed, 24 archived.
+124 open tasks: 25 in progress, 79 pending, 2 partial, 18 deferred. 2207 finished: 2183 completed, 24 archived.
 
 ## In progress
 
@@ -46,6 +46,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
 | [V564-123](v564-123-account-cycle-token-budget.yml) | feature | P2 | — | Account for reservations and settled token usage across one complete Workflow Run |
+| [V564-125](v564-125-select-next-research-action.yml) | feature | P2 | V564-122, V564-123 | Choose the next permitted action and target with a pinned research-next strategy |
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with one global concurrency budget |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
@@ -236,7 +237,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 8 | 58 | 97 | 67 | 137 |
+| Run execution core (`execution-core`) | 9 | 59 | 97 | 67 | 137 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 64 | 82 | 67 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
