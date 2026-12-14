@@ -525,7 +525,8 @@ is independent of the create-only publication of Workflow outputs.
 **PRJ-R62.** Trusted Audit child Runs use
 `publication_mode=audit-managed`, which suppresses the ordinary
 `outputs/<slot>` publication. Their frozen Run outputs remain ordinary accepted
-outputs.
+outputs, including designated materials eligible for explicit retention
+under PRJ-R105.
 
 Rationale: publication targets the create-only `outputs/<workflow-output>`
 destination, so the outputs of repeated Audit checks would collide.
@@ -825,8 +826,10 @@ The narrow domain surface for safe shared HTTP metadata is specified in
 and ordinary Project input selection.
 
 
-**PRJ-R105.** Explicit publication of accepted exact Audit material follows
-ART-R138 and ART-R139. Its Project-scoped receipt and independently owned
+**PRJ-R105.** Explicit publication of a designated Audit material follows
+[ART-R138 and ART-R139](artifact-store.md). Producer Run deletion preserves
+the exact link and pinned role needed to authorize a new request. Audit
+deletion closes new requests. Its Project-scoped receipt and independently owned
 Artifact remain readable after the source Audit is purged. Automatic ordinary
 Run output publication retains its separate create-only contract; trusted
 Audit child Runs continue using `audit-managed` publication mode.

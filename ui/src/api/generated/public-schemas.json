@@ -8134,8 +8134,9 @@
     "AuditMaterialEntry": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["key", "material", "created_at"],
+      "required": ["key", "material", "created_at", "can_publish"],
       "properties": {
+        "can_publish": { "type": "boolean" },
         "key": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/AuditArtifactKey"
         },
@@ -8764,8 +8765,11 @@
     "AuditMaterialPublicationRequest": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["auditId", "source", "target"],
+      "required": ["auditId", "materialKey", "source", "target"],
       "properties": {
+        "materialKey": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/AuditArtifactKey"
+        },
         "auditId": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"
         },

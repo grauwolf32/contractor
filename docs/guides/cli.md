@@ -113,8 +113,9 @@ contractor audit events "$AUDIT_ID"
 contractor audit report "$AUDIT_ID"
 ```
 
-`publication.json` contains `auditId`, an exact `source` Artifact reference and
-a revision-free `target` reference. Omit `--revision` for create-only publication;
+Select an entry with `can_publish: true` in the materials list. Include
+`auditId` in `publication.json`, copy that entry’s `key` into `materialKey`
+and `material.ref` into `source`, and choose a revision-free `target`. Omit `--revision` for create-only publication;
 provide the exact current **destination Artifact** revision to replace it by CAS.
 The Project receipt replays the same publication without repeating execution.
 Finding edits use `findings edit PROJECT FINDING --request FILE`, the exact

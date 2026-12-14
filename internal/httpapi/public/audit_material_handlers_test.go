@@ -35,10 +35,10 @@ func TestSharedPublicAuditMaterialPublicationContract(t *testing.T) {
 	}
 	management := &materialContractManagement{}
 	fixture := newHandlerFixtureWithAuth(t, "../../config/testdata/valid", newTestAuthentication(t), mustTestOrigins(t), false, nil, func(deps *testServices) { deps.Audits = management })
-	body := `{"auditId":"audit-one","source":{"namespace":"outputs","name":"material","revision":"rev-source"},"target":{"namespace":"materials","name":"selected"}}`
+	body := `{"auditId":"audit-one","materialKey":"execution/e1/output/document","source":{"namespace":"outputs","name":"material","revision":"rev-source"},"target":{"namespace":"materials","name":"selected"}}`
 	path := "/v1/projects/project-one/audit-material-publications"
 	response := contractCall(t, router, fixture.handler, jsonContractRequest(http.MethodPost, path, body, "Idempotency-Key", "publish"), http.StatusCreated)
-	if response.Header().Get("ETag") != `"rev-project"` || management.owner != "user-1" || management.project != "project-one" || management.key != "publish" || management.expected != nil {
+	if response.Header().Get("ETag") != `"rev-project"` || management.request.MaterialKey != "execution/e1/output/document" || management.owner != "user-1" || management.project != "project-one" || management.key != "publish" || management.expected != nil {
 		t.Fatalf("publication context: %+v headers=%v", management, response.Header())
 	}
 	management.replay = true

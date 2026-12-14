@@ -1657,14 +1657,25 @@ recursive reference import participates.
 
 **ART-R138.** An owner may explicitly publish one accepted exact Audit material
 through `POST /v1/projects/{projectId}/audit-material-publications`. The Audit
-must belong to that active owned Project. Creation is create-only; replacement
+must belong to that active owned Project. Supply both the accepted
+`materialKey` and exact `source`. The chosen link, original `audit_output`
+lineage, collector origin and successfully collected execution must agree
+on Audit, Run, output and exact source. Resolve its logical mapping by
+execution role in the verified pinned Program. Only a mapped Workflow
+output marked `projectMaterial: true` qualifies. Work lists, proposals and
+task result envelopes are internal Audit roles. Reject a Program that
+maps a Project material into such a role. There is no implicit designation
+for evidence, staging, private documents or other links. Unknown, foreign,
+mismatched and private selections return the same 404. Creation is create-only. Replacement
 requires the exact destination Artifact `If-Match`. Publication reuses the
 source immutable version/blob, retains independent Project bytes and records
 `audit_publish` lineage. It follows no JSON refs, URLs or implicit dependencies.
 Ordinary explicit multi-input Workflows remain supported.
 
 **ART-R139.** Publication and its Project-scoped keyed receipt commit together.
-A repeated key with the same exact request returns its original destination;
+Request identity includes the accepted key, exact source, destination and
+precondition. Reconcile a committed request under its Project before reading
+mutable source state. The same request returns its original destination and
 a changed request is an idempotency conflict. The receipt survives source Audit
 purge until Project purge and creates no extra hold. Source and destination
 retain independent lifetimes. New `audit_output`, `audit_input`, `audit_publish`
@@ -1673,7 +1684,8 @@ provenance grants no byte access and never resurrects deleted sources.
 
 **ART-R140.** The owner-authenticated committed Artifact read also resolves
 Audit-owned output links by their persisted scope. An unknown scope is invalid;
-reads never probe another scope as a fallback. Staged unaccepted outputs are
+reads never probe another scope as a fallback. Reading an accepted link
+does not authorize publication. Staged unaccepted outputs are
 not public or publishable. Artifact material publication accepts the ordinary 1 MiB JSON bound
 for request metadata; the existing payload and transaction/history limits apply.
 

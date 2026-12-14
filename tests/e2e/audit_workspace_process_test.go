@@ -40,7 +40,23 @@ func TestAuditWorkspaceAcrossProductionProcesses(t *testing.T) {
 	}
 	result := first.Result
 	revision := result.Ref.Revision
-	request := auditservice.MaterialPublicationRequest{AuditID: id, Source: contracts.ArtifactRef{Namespace: result.Ref.Namespace, Name: result.Ref.Name, Revision: revision}, Target: contracts.ArtifactRef{Namespace: "materials", Name: "selected"}}
+	selectMaterial := func(ref contracts.ArtifactRef, allowed bool) string {
+		t.Helper()
+		page, _ := basicAuditRequest(t, h, http.MethodGet, "/v1/audits/"+id+"/materials", nil, "", 0, http.StatusOK)
+		for _, raw := range page["items"].([]any) {
+			entry := raw.(map[string]any)
+			source := entry["material"].(map[string]any)["ref"].(map[string]any)
+			if source["namespace"] == ref.Namespace && source["name"] == ref.Name && source["revision"] == *ref.Revision {
+				if entry["can_publish"] != allowed {
+					t.Fatalf("material action for %v was %v", ref, entry["can_publish"])
+				}
+				return entry["key"].(string)
+			}
+		}
+		t.Fatal("missing material")
+		return ""
+	}
+	request := auditservice.MaterialPublicationRequest{AuditID: id, MaterialKey: selectMaterial(result.Ref, true), Source: contracts.ArtifactRef{Namespace: result.Ref.Namespace, Name: result.Ref.Name, Revision: revision}, Target: contracts.ArtifactRef{Namespace: "materials", Name: "selected"}}
 	published := commonWorkspacePublication(t, h, project.ProjectID, "publish", request, nil, http.StatusCreated)
 	original := published
 	pool, err := pgxpool.New(h.ctx, h.databaseURL)
@@ -58,6 +74,13 @@ func TestAuditWorkspaceAcrossProductionProcesses(t *testing.T) {
 		if tasks[1].Result == nil || tasks[1].GapCode != nil || h.gateway.CompletedStages() != 2 {
 			t.Fatal("ordinary exact-input consumer failed")
 		}
+		private := request
+		private.Source = tasks[1].Result.Ref
+		private.MaterialKey = selectMaterial(private.Source, false)
+		private.Target.Name = "ordinary"
+		commonWorkspacePublication(t, h, project.ProjectID, "private-create", private, nil, http.StatusNotFound)
+		private.Target = request.Target
+		commonWorkspacePublication(t, h, project.ProjectID, "private-replace", private, published.Artifact.Revision, http.StatusNotFound)
 		if !bytes.Equal(basicTaskArtifact(t, h, id, first, "material"), []byte(findingsEvidence)) {
 			t.Fatal("handoff changed bytes")
 		}
@@ -103,6 +126,13 @@ func TestAuditWorkspaceAcrossProductionProcesses(t *testing.T) {
 		for _, run := range runs {
 			deleteASVSBacktraceRun(t, h.ctx, h.client, h.baseURL, run)
 		}
+		after := request
+		after.Target.Name = "after-producer"
+		commonWorkspacePublication(t, h, project.ProjectID, "after-run", after, nil, http.StatusCreated)
+		wrong := request
+		wrong.MaterialKey = "execution/another/output/document"
+		commonWorkspacePublication(t, h, project.ProjectID, "wrong-key", wrong, nil, http.StatusNotFound)
+		commonWorkspacePublication(t, h, project.ProjectID, "publish", wrong, nil, http.StatusConflict)
 		current = basicAuditGet(t, h, id)
 		req, _ := http.NewRequestWithContext(h.ctx, http.MethodDelete, h.baseURL+"/v1/audits/"+id, nil)
 		req.Header.Set("Authorization", "Bearer "+publicToken)
@@ -124,6 +154,7 @@ func TestAuditWorkspaceAcrossProductionProcesses(t *testing.T) {
 		if !replay.Artifact.SameExact(original.Artifact) {
 			t.Fatal("Audit purge changed original Project receipt")
 		}
+		commonWorkspacePublication(t, h, project.ProjectID, "after-audit", request, nil, http.StatusNotFound)
 		data, _ := download(t, h.client, fmt.Sprintf("%s/v1/projects/%s/artifacts/%s/%s?revision=%s", h.baseURL, project.ProjectID, published.Artifact.Namespace, published.Artifact.Name, *published.Artifact.Revision))
 		if !bytes.Equal(data, []byte(findingsEvidence)) {
 			t.Fatal("Project material lost its independent bytes")

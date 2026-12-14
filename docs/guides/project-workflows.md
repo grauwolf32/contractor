@@ -532,8 +532,9 @@ and `likec4_change_patch`.
    It does not submit OpenAPI or LikeC4 work. You can skip this Audit.
 2. Review the overview. Publish the exact accepted Audit material to its
    Project with `POST /v1/projects/{projectId}/audit-material-publications`.
-   Select the source Audit ID, exact retained material descriptor and a
-   destination such as `analysis/project`. Use a fresh idempotency key and
+   From a material with `can_publish: true`, use its `key` as `materialKey`
+   and its exact `material.ref` as `source`. Supply the owning `auditId`
+   and a destination such as `analysis/project`. Use a fresh idempotency key and
    `If-None-Match: *` for creation. Replacing a prior publication requires
    its exact target revision in `If-Match`. Publication preserves the source
    material after Audit deletion.

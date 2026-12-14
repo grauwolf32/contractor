@@ -62,7 +62,12 @@ export function researchFixture(state = "normal") {
       media_type: type,
       size_bytes: new TextEncoder().encode(content).byteLength,
     });
-    const entry = { key, material: m, created_at: at };
+    const entry = {
+      key,
+      material: m,
+      created_at: at,
+      can_publish: name === "order-api-observations",
+    };
     materials.push(entry);
     payloads.set(key, content);
     return m;

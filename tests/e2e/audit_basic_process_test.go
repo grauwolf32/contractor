@@ -382,6 +382,7 @@ func installBasicAuditProgram(t *testing.T, root string) {
 	}
 	copyText := replaceAuditFixture(t, string(copyWorkflow), "name: artifact-report-memory-fixture", "name: basic-copy")
 
+	copyText = replaceAuditFixture(t, copyText, "  outputs:\n    result:\n", "  outputs:\n    result:\n      projectMaterial: true\n")
 	files := map[string]string{"instructions/basic-process-checker.md": "Read the assigned Audit tasks, inspect selected source and record each check with exact evidence. Publish an evidenced problem with finding; finish after all assigned results are recorded.\n", "workflows/basic_copy.yaml": copyText, "agent-templates/basic_check.yaml": basicCheckTemplate, "workflows/basic_check.yaml": basicCheckWorkflow, "audit-profiles/basic_process.yaml": basicProcessProgram}
 	for name, content := range files {
 		if err := os.WriteFile(filepath.Join(root, name), []byte(content), 0600); err != nil {

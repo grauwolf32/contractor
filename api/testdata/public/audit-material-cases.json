@@ -118,7 +118,8 @@
       "target": {
         "namespace": "materials",
         "name": "selected"
-      }
+      },
+      "materialKey": "execution/e1/output/document"
     }
   },
   {
@@ -134,7 +135,8 @@
       "target": {
         "namespace": "materials",
         "name": "selected"
-      }
+      },
+      "materialKey": "execution/e1/output/document"
     }
   },
   {
@@ -152,7 +154,8 @@
         "namespace": "materials",
         "name": "selected",
         "revision": "rev-1"
-      }
+      },
+      "materialKey": "execution/e1/output/document"
     }
   },
   {
@@ -170,7 +173,8 @@
         "namespace": "materials",
         "name": "selected"
       },
-      "scope": "project"
+      "scope": "project",
+      "materialKey": "execution/e1/output/document"
     }
   },
   {
@@ -224,6 +228,59 @@
         "work": "work",
         "proposals": "proposals"
       }
+    }
+  },
+  {
+    "name": "missing-key",
+    "schema": "AuditMaterialPublicationRequest",
+    "valid": false,
+    "value": {
+      "auditId": "audit-one",
+      "source": {
+        "namespace": "materials",
+        "name": "selected",
+        "revision": "rev-1"
+      },
+      "target": {
+        "namespace": "materials",
+        "name": "selected"
+      }
+    }
+  },
+  {
+    "name": "empty-key",
+    "schema": "AuditMaterialPublicationRequest",
+    "valid": false,
+    "value": {
+      "auditId": "audit-one",
+      "source": {
+        "namespace": "materials",
+        "name": "selected",
+        "revision": "rev-1"
+      },
+      "target": {
+        "namespace": "materials",
+        "name": "selected"
+      },
+      "materialKey": ""
+    }
+  },
+  {
+    "name": "long-key",
+    "schema": "AuditMaterialPublicationRequest",
+    "valid": false,
+    "value": {
+      "auditId": "audit-one",
+      "source": {
+        "namespace": "materials",
+        "name": "selected",
+        "revision": "rev-1"
+      },
+      "target": {
+        "namespace": "materials",
+        "name": "selected"
+      },
+      "materialKey": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
     }
   }
 ]

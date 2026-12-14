@@ -1321,7 +1321,7 @@ export interface paths {
         put?: never;
         /**
          * Publish one exact accepted Audit material into its owning Project
-         * @description Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
+         * @description Requires the accepted materialKey and exact source from the same Audit entry. The Server rechecks eligibility. Unknown, private or mismatched selections return 404. Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
          */
         post: operations["publishAuditMaterial"];
         delete?: never;
@@ -5214,6 +5214,8 @@ export interface components {
             replayed: boolean;
         };
         AuditMaterialEntry: {
+            /** @description Whether this accepted link designates a reusable Project material. Rechecked on write. */
+            can_publish: boolean;
             key: components["schemas"]["AuditArtifactKey"];
             material: components["schemas"]["AuditTaskMaterial"];
             /** Format: date-time */
@@ -5423,6 +5425,7 @@ export interface components {
             page: components["schemas"]["PageInfo"];
         };
         AuditMaterialPublicationRequest: {
+            materialKey: components["schemas"]["AuditArtifactKey"];
             auditId: components["schemas"]["ResourceId"];
             source: components["schemas"]["ExactArtifactRef"];
             target: {

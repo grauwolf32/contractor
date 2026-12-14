@@ -1,10 +1,13 @@
 package pgstore
 
 // listResearchMaterialsSQL seeks accepted links before budgeting metadata.
-// Provenance payloads are deliberately not selected or decoded by this list.
+// Restrict origin checks to the candidate window. Unrelated provenance
+// and raw payloads are never returned to the caller.
 const listResearchMaterialsSQL = `
 WITH candidates AS MATERIALIZED (
- SELECT material_ordinal,logical_key,artifact_scope,artifact_ref,artifact_digest,media_type,size_bytes,created_at,
+ SELECT audit_id,material_ordinal,logical_key,artifact_scope,artifact_ref,artifact_digest,media_type,size_bytes,created_at,
+        CASE WHEN artifact_scope='audit' AND logical_key LIKE 'execution/%/output/%'
+             THEN source_provenance END AS source_provenance,
         octet_length(artifact_ref::text)+octet_length(to_jsonb(logical_key)::text)+octet_length(to_jsonb(media_type)::text)+2048 AS bytes
  FROM audit_artifact_links WHERE audit_id=$1 AND material_ordinal>$2
  ORDER BY material_ordinal LIMIT $3
@@ -12,8 +15,10 @@ WITH candidates AS MATERIALIZED (
  SELECT candidates.*,sum(bytes) OVER (ORDER BY material_ordinal) AS used_bytes,
         count(*) OVER () AS candidate_count FROM candidates
 )
-SELECT material_ordinal,logical_key,artifact_scope,artifact_ref,artifact_digest,media_type,size_bytes,created_at,candidate_count
- FROM bounded WHERE used_bytes<=1044480 ORDER BY material_ordinal`
+SELECT link.material_ordinal,link.logical_key,link.artifact_scope,link.artifact_ref,link.artifact_digest,
+       link.media_type,link.size_bytes,link.created_at,link.candidate_count,` + materialColumnsSQL + `
+ FROM bounded link` + materialOriginSQL + `
+ WHERE link.used_bytes<=1044480 ORDER BY link.material_ordinal`
 
 // listTaskAttemptsSQL seeks the bounded ordinary Task membership history;
 // the execution's retained Run ID survives deletion of the source Run.

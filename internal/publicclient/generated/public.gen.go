@@ -8136,7 +8136,9 @@ type AuditLimits struct {
 
 // AuditMaterialEntry defines model for AuditMaterialEntry.
 type AuditMaterialEntry struct {
-	CreatedAt time.Time `json:"created_at"`
+	// CanPublish Whether this accepted link designates a reusable Project material. Rechecked on write.
+	CanPublish bool      `json:"can_publish"`
+	CreatedAt  time.Time `json:"created_at"`
 
 	// Key The logical key of one committed Audit receipt link, at most 512 UTF-8 bytes (LIM-AUD-39).
 	Key      AuditArtifactKey  `json:"key"`
@@ -8160,9 +8162,12 @@ type AuditMaterialPublication struct {
 
 // AuditMaterialPublicationRequest defines model for AuditMaterialPublicationRequest.
 type AuditMaterialPublicationRequest struct {
-	AuditId ResourceId       `json:"auditId"`
-	Source  ExactArtifactRef `json:"source"`
-	Target  struct {
+	AuditId ResourceId `json:"auditId"`
+
+	// MaterialKey The logical key of one committed Audit receipt link, at most 512 UTF-8 bytes (LIM-AUD-39).
+	MaterialKey AuditArtifactKey `json:"materialKey"`
+	Source      ExactArtifactRef `json:"source"`
+	Target      struct {
 		Name      ArtifactName `json:"name"`
 		Namespace ArtifactName `json:"namespace"`
 	} `json:"target"`
@@ -21254,7 +21259,7 @@ type ClientInterface interface {
 
 	// PublishAuditMaterialWithBody Publish one exact accepted Audit material into its owning Project
 	//
-	// Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
+	// Requires the accepted materialKey and exact source from the same Audit entry. The Server rechecks eligibility. Unknown, private or mismatched selections return 404. Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -21263,7 +21268,7 @@ type ClientInterface interface {
 
 	// PublishAuditMaterial Publish one exact accepted Audit material into its owning Project
 	//
-	// Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
+	// Requires the accepted materialKey and exact source from the same Audit entry. The Server rechecks eligibility. Unknown, private or mismatched selections return 404. Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -24272,7 +24277,7 @@ func (c *Client) ListProjectArtifactVersions(ctx context.Context, projectId Proj
 
 // PublishAuditMaterialWithBody Publish one exact accepted Audit material into its owning Project
 //
-// Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
+// Requires the accepted materialKey and exact source from the same Audit entry. The Server rechecks eligibility. Unknown, private or mismatched selections return 404. Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
 //
 // Takes any type of body and a specified content type.
 //
@@ -24291,7 +24296,7 @@ func (c *Client) PublishAuditMaterialWithBody(ctx context.Context, projectId Pro
 
 // PublishAuditMaterial Publish one exact accepted Audit material into its owning Project
 //
-// Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
+// Requires the accepted materialKey and exact source from the same Audit entry. The Server rechecks eligibility. Unknown, private or mismatched selections return 404. Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -39412,7 +39417,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublishAuditMaterialWithBodyWithResponse Publish one exact accepted Audit material into its owning Project
 	//
-	// Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
+	// Requires the accepted materialKey and exact source from the same Audit entry. The Server rechecks eligibility. Unknown, private or mismatched selections return 404. Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -39421,7 +39426,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublishAuditMaterialWithResponse Publish one exact accepted Audit material into its owning Project
 	//
-	// Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
+	// Requires the accepted materialKey and exact source from the same Audit entry. The Server rechecks eligibility. Unknown, private or mismatched selections return 404. Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -67159,7 +67164,7 @@ func (c *ClientWithResponses) ListProjectArtifactVersionsWithResponse(ctx contex
 
 // PublishAuditMaterialWithBodyWithResponse Publish one exact accepted Audit material into its owning Project
 //
-// Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
+// Requires the accepted materialKey and exact source from the same Audit entry. The Server rechecks eligibility. Unknown, private or mismatched selections return 404. Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67174,7 +67179,7 @@ func (c *ClientWithResponses) PublishAuditMaterialWithBodyWithResponse(ctx conte
 
 // PublishAuditMaterialWithResponse Publish one exact accepted Audit material into its owning Project
 //
-// Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
+// Requires the accepted materialKey and exact source from the same Audit entry. The Server rechecks eligibility. Unknown, private or mismatched selections return 404. Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //

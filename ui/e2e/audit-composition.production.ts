@@ -111,6 +111,9 @@ test("common preparation and canonical scanner Findings survive Run deletion", a
   await page
     .getByLabel("Your objective, in your own words")
     .fill("Inspect the exact controlled API target.");
+  await page
+    .getByRole("button", { name: /^Show additional materials/ })
+    .click();
   for (const [label, name] of [
     ["API spec", "openapi"],
     ["Request values", "request-values"],

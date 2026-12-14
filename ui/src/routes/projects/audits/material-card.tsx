@@ -62,6 +62,7 @@ function Publication({
             },
             body: {
               auditId: audit.auditId,
+              materialKey: entry.key,
               source: entry.material.ref,
               target: { namespace: pending.namespace, name: pending.name },
             },
@@ -294,13 +295,15 @@ export function ResearchMaterialCard({
         <Button variant="link" size="sm" onClick={() => setDetails(!details)}>
           details →
         </Button>
-        <Button
-          size="sm"
-          icon={<Icon name="upload" />}
-          onClick={() => setPublishing(true)}
-        >
-          Publish to Project
-        </Button>
+        {entry.can_publish ? (
+          <Button
+            size="sm"
+            icon={<Icon name="upload" />}
+            onClick={() => setPublishing(true)}
+          >
+            Publish to Project
+          </Button>
+        ) : null}
       </footer>
       {details ? (
         <TechnicalDetails
@@ -323,7 +326,7 @@ export function ResearchMaterialCard({
           </dl>
         </TechnicalDetails>
       ) : null}
-      {publishing ? (
+      {publishing && entry.can_publish ? (
         <Publication
           audit={audit}
           entry={entry}

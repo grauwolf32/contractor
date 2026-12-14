@@ -5155,7 +5155,7 @@ paths:
       operationId: publishAuditMaterial
       tags: [Audits]
       summary: Publish one exact accepted Audit material into its owning Project
-      description: Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
+      description: Requires the accepted materialKey and exact source from the same Audit entry. The Server rechecks eligibility. Unknown, private or mismatched selections return 404. Creates an independent binding of the same immutable version. Requires Idempotency-Key. Creation is create-only; replacement requires an explicit target If-Match revision. Project-scoped receipts replay after source Audit deletion. No embedded dependencies are followed.
       x-max-request-body-bytes: 1048576
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -16796,8 +16796,9 @@ components:
     AuditMaterialEntry:
       type: object
       additionalProperties: false
-      required: [key, material, created_at]
+      required: [key, material, created_at, can_publish]
       properties:
+        can_publish: {type: boolean, description: Whether this accepted link designates a reusable Project material. Rechecked on write.}
         key: {$ref: '#/components/schemas/AuditArtifactKey'}
         material: {$ref: '#/components/schemas/AuditTaskMaterial'}
         created_at: {type: string, format: date-time}
@@ -17187,8 +17188,9 @@ components:
     AuditMaterialPublicationRequest:
       type: object
       additionalProperties: false
-      required: [auditId, source, target]
+      required: [auditId, materialKey, source, target]
       properties:
+        materialKey: {$ref: '#/components/schemas/AuditArtifactKey'}
         auditId: {$ref: '#/components/schemas/ResourceId'}
         source: {$ref: '#/components/schemas/ExactArtifactRef'}
         target:
