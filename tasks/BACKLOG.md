@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-144 open tasks: 24 in progress, 98 pending, 4 partial, 18 deferred. 2262 finished: 2237 completed, 25 archived.
+143 open tasks: 24 in progress, 97 pending, 4 partial, 18 deferred. 2263 finished: 2238 completed, 25 archived.
 
 ## In progress
 
@@ -103,7 +103,6 @@ the epics are in [epics.yml](epics.yml).
 | [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
-| [V576-004](v576-004-review-operation-families.yml) | chore | P2 | — | Verify the operation catalog and review specialized research consumers |
 | [V576-006](v576-006-share-publication-bindings.yml) | chore | P3 | — | Share publication bindings when an affected Workflow next changes |
 | [V576-008](v576-008-structured-document-operations.yml) | feature | P2 | — | Apply bounded structural edits only where existing document operations fall short |
 
@@ -272,7 +271,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 11 | 61 | 42 | 31 | 62 |
+| Workflow catalog and document workflows (`workflows`) | 10 | 61 | 42 | 31 | 62 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 7 | 52 | 51 | 28 | 92 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 35 | 61 | 74 | 109 | 97 |
