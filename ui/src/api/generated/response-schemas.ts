@@ -137,6 +137,10 @@ export type PublicSchemaName =
   | "EvalEfficiencySide"
   | "EvalEfficiencyItem"
   | "EvalEfficiency"
+  | "EvalLeaderboardSeries"
+  | "EvalLeaderboardSeriesPage"
+  | "EvalLeaderboardEntry"
+  | "EvalLeaderboardEntryPage"
   | "EvalErrorDetails"
   | "GitKeyState"
   | "GitAnalysis"
@@ -958,6 +962,34 @@ export const RESPONSE_SCHEMAS = {
   },
   "GET /v1/eval-experiments/{id}/charts/{chart}": {
     "200": "EvalChart",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "404": "Error",
+    "405": "Error",
+    "409": "Error",
+    "412": "Error",
+    "422": "Error",
+    "428": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
+  "GET /v1/eval-leaderboard/series": {
+    "200": "EvalLeaderboardSeriesPage",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "404": "Error",
+    "405": "Error",
+    "409": "Error",
+    "412": "Error",
+    "422": "Error",
+    "428": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
+  "GET /v1/eval-experiments/{id}/leaderboard": {
+    "200": "EvalLeaderboardEntryPage",
     "400": "Error",
     "401": "Error",
     "403": "Error",

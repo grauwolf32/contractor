@@ -3,7 +3,7 @@ package evalstore
 // End-to-end eligibility follows evaldomain.EndToEnd. Incomplete assessment
 // is not a failure. A known execution failure is a non-pass.
 // The pair projection already omits incompatible duration measurements.
-const efficiencySQL = memberCostsSQL + `,
+const efficiencyCTE = memberCostsCTE + `,
 facts AS (
  SELECT p.ordinal,p.pair_id,p.suite_id,a.case_id,a.sample,p.variant_a,p.variant_b,
  p.duration_a,p.duration_b,
@@ -22,18 +22,21 @@ facts AS (
  AND p.execution_state_b IN ('succeeded','failed','cancelled')) priced_b,
  a.reported OR b.reported reported,a.estimated OR b.estimated estimated
  FROM eval_view_pairs p
+ JOIN metric_source ms ON ms.experiment_id=p.experiment_id AND ms.generation=p.generation
  JOIN amounts a ON a.ordinal=p.member_ordinal_a AND a.variant_id=p.variant_a
  JOIN amounts b ON b.ordinal=p.member_ordinal_b AND b.variant_id=p.variant_b
- WHERE p.experiment_id=$2 AND p.generation=$3
 ), pairs AS MATERIALIZED (
  SELECT *, CASE WHEN pass_a IS NULL OR pass_b IS NULL THEN 'unresolved'
  WHEN pass_a AND pass_b THEN 'both' WHEN pass_a THEN 'lost'
  WHEN pass_b THEN 'gain' ELSE 'miss' END outcome,
  NOT (priced_a AND priced_b) OR duration_a IS NULL OR duration_b IS NULL AS gap
  FROM facts
-), totals AS (
- SELECT suite_id,jsonb_build_object(
- 'suiteId',coalesce(suite_id,''),'count',count(*),
+)`
+
+// Both queries use the same paired facts and aggregate expression. Only
+// the single-experiment query also groups those facts by suite.
+const efficiencyTotals = `
+ 'count',count(*),
  'priced',count(*) FILTER(WHERE priced_a AND priced_b),
  'timed',count(*) FILTER(WHERE duration_a IS NOT NULL AND duration_b IS NOT NULL),
  'reported',coalesce(bool_or(reported),false),'estimated',coalesce(bool_or(estimated),false),
@@ -44,7 +47,14 @@ facts AS (
  'amount',trim_scale(sum(cost_a))::text,'medianMs',percentile_disc(0.5) WITHIN GROUP (ORDER BY duration_a) FILTER(WHERE duration_b IS NOT NULL)),
  'b',jsonb_build_object('variantId',min(variant_b),'passed',count(*) FILTER(WHERE pass_b),
  'amount',trim_scale(sum(cost_b))::text,'medianMs',percentile_disc(0.5) WITHIN GROUP (ORDER BY duration_b) FILTER(WHERE duration_a IS NOT NULL))) AS stats
- FROM pairs GROUP BY GROUPING SETS ((),(suite_id))
+ FROM pairs`
+
+const efficiencySQL = `
+WITH metric_source AS (SELECT $2::text AS experiment_id,$3::bigint AS generation),
+` + efficiencyCTE + `,
+totals AS (
+ SELECT suite_id,jsonb_build_object('suiteId',coalesce(suite_id,''),` + efficiencyTotals + `
+ GROUP BY GROUPING SETS ((),(suite_id))
 ), filtered AS (
  SELECT * FROM pairs WHERE ($4::text='' OR suite_id=$4)
  AND ($5::text IN ('','all') OR outcome=$5 OR ($5='gaps' AND gap))

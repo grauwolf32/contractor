@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-121 open tasks: 26 in progress, 75 pending, 2 partial, 18 deferred. 2207 finished: 2183 completed, 24 archived.
+127 open tasks: 26 in progress, 81 pending, 2 partial, 18 deferred. 2208 finished: 2184 completed, 24 archived.
 
 ## In progress
 
@@ -46,6 +46,9 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
+| [V564-123](v564-123-account-cycle-token-budget.yml) | feature | P2 | — | Account for reservations and settled token usage across one complete Workflow Run |
+| [V564-125](v564-125-select-next-research-action.yml) | feature | P2 | V564-122, V564-123 | Choose the next permitted action and target with a pinned research-next strategy |
+| [V564-126](v564-126-update-research-state.yml) | feature | P2 | V564-124, V564-125 | Apply one verified action result with research-update and carry the full research state |
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with one global concurrency budget |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
@@ -58,6 +61,7 @@ the epics are in [epics.yml](epics.yml).
 | [V420-004](v420-004-planner-compaction-diagnostics.yml) | feature | P1 | — | Expose bounded truthful Planner compaction diagnostics |
 | [V469-001](v469-001-opencode-audit-prototype.yml) | chore | P1 | — | Prove two ordinary Runs can reuse one OpenCode Audit container |
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
+| [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | V564-122, V564-123 | Enforce the remaining cycle allowance before every paid model attempt |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
 
 ### Run workspaces and project filesystem (`workspaces`)
@@ -94,6 +98,7 @@ the epics are in [epics.yml](epics.yml).
 | [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
+| [V564-122](v564-122-compile-workflow-call.yml) | feature | P2 | — | Compile a bounded workflow-call into one Run and execute the selected branch |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -140,9 +145,10 @@ the epics are in [epics.yml](epics.yml).
 | [V564-103](v564-103-recover-missing-hypotheses.yml) | feature | P2 | — | Recover missing hypotheses while protecting a previously correct leader |
 | [V564-104](v564-104-reconcile-observation-origins.yml) | feature | P2 | — | Reconcile rereads and common origins before updating research beliefs |
 | [V564-105](v564-105-compare-research-actions.yml) | feature | P2 | V564-102, V564-103, V564-104 | Compare the next measurement with a reread and a reserved pool expansion |
-| [V564-106](v564-106-apply-research-decision.yml) | feature | P2 | V564-102, V564-103, V564-104, V564-105 | Expose the tested research decision in a bounded opt-in Workflow |
-| [V564-107](v564-107-qualify-research-cycle.yml) | feature | P2 | V564-106 | Qualify the composed research Workflow against a compact loop on fresh projects |
+| [V564-106](v564-106-apply-research-decision.yml) | feature | P2 | V564-102, V564-103, V564-104, V564-105, V564-126 | Qualify evidence acceptance in the assembled research Workflow |
+| [V564-107](v564-107-qualify-research-cycle.yml) | feature | P2 | V564-106 | Compare long research strategies and a compact loop under equal per-Run token caps |
 | [V564-109](v564-109-compare-parallel-proposals.yml) | chore | P2 | — | Measure the separate effects of splitting generation, changing roles and overlapping Workers |
+| [V564-127](v564-127-compare-calibrated-action-strategies.yml) | feature | P2 | V564-105, V564-126 | Qualify UCB and expected information per token as optional research-next strategies |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
 
 ### Podman sandbox (`sandbox`)
@@ -234,8 +240,8 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 7 | 57 | 97 | 67 | 137 |
-| Planners and the Worker model boundary (`planner-worker`) | 12 | 63 | 82 | 67 | 135 |
+| Run execution core (`execution-core`) | 10 | 60 | 97 | 67 | 137 |
+| Planners and the Worker model boundary (`planner-worker`) | 13 | 64 | 82 | 67 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
@@ -244,12 +250,12 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 8 | 56 | 41 | 28 | 61 |
+| Workflow catalog and document workflows (`workflows`) | 9 | 57 | 41 | 28 | 61 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 49 | 51 | 27 | 92 |
 | Audits (`audits`) | 14 | 91 | 117 | 50 | 206 |
-| Evaluations (`evals`) | 24 | 51 | 74 | 77 | 95 |
+| Evaluations (`evals`) | 25 | 52 | 74 | 77 | 95 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
-| Web UI (`ui`) | 2 | 82 | 101 | 56 | 109 |
+| Web UI (`ui`) | 2 | 83 | 101 | 56 | 109 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 72 | 24 | 53 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |

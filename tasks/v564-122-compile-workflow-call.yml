@@ -1,0 +1,92 @@
+schema_version: "1.0"
+id: V564-122
+title: "Compile a bounded workflow-call into one Run and execute the selected branch"
+milestone: research-context-2026-12
+epic: workflows
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-114, V564-116, V564-117]
+languages: [go, typescript]
+goal: >-
+  Let a Workflow author select exactly one pinned Workflow from a short list using a prior decision artifact. Preserve the Run, its ordinary recovery path and a single typed result for the following Stage.
+demonstration: >-
+  An ordinary neutral Workflow chooses either a numeric summary or a second reading of the same small order file. Change the selector, repeat twice and restart Server after the first choice. Each turn executes exactly the chosen Workflow and the consumer sees its exact output.
+context:
+  specification:
+    - "docs/spec/configuration/workflows.md#WFL-R89"
+    - "docs/spec/configuration/workflows.md#WFL-R102"
+    - "docs/spec/configuration/workflows.md#WFL-R104"
+    - "docs/spec/configuration/workflows.md#WFL-R105"
+    - "docs/spec/execution/server-operations.md#SOP-R5"
+    - "docs/spec/evals/managed-evals.md#EVM-R133"
+  proposal: docs/proposals/0067-research-cycle.md
+  authority: >-
+    On 2026-12-14 the user requested planning for workflow-call, interchangeable research-next
+    strategies, research-update and a shared token budget for the complete cycle.
+    The user wants an action to invoke a Workflow. The proposed first version compiles that invocation inside the parent Run.
+    The mechanisms, names, limits and tests below are proposals. No live dispatch or rollout is assigned.
+  boundary: >-
+    Own call syntax and expansion in Workflow configuration. Reuse ordinary pinned Stages, transition decisions and claims. Reconsider separate child Runs only for independent lifecycle or parallel dispatch. The selector has no execution authority.
+scope:
+  in:
+    - "Define the authored call Stage, action map, required exact input/output mappings and compiled validation in the owning specs. Include an opt-in two-branch fixture with a real downstream consumer and an actual repeat."
+    - "Resolve every callee ref, digest, transitive model, template, policy and permission at publication and snapshot/Prepare. Close catalog dependency checks over inactive choices. Surface selection and its expanded Stages in Run details, Studio validation and dependency tooling. Update OpenAPI, generated clients and shared fixtures together."
+  out:
+    - "No independent Run, blocking operation, nested call, recursive graph, additional controller, model-chosen Workflow reference, new authority or background polling. No policy scoring or accounting algorithm."
+requirements:
+  - id: "R1"
+    text: "Resolve a fixed alias from one top-level string in an exact JSON artifact. Pin all parameter and artifact mappings at compile time. Reject duplicate keys, unknown or empty choices, hidden inputs, incompatible media, undeclared bindings and conflicting names."
+  - id: "R2"
+    text: "Support one selected linear callee per call, including an ordinary Planner or operation. Require compatible terminal output contracts. Preserve Workflow input isolation, roles and namespaces by turn and branch. Refuse unsupported Audit roles, repeats or escalations in callees before execution."
+  - id: "R3"
+    text: "Compile a bounded forward graph with one selected path and a single downstream binding. Reuse ordinary decision receipts. Do not assign a Worker or charge a model on unselected paths. Validate expanded size over every alternative rather than only the one taken."
+failure_outcomes:
+  - operation: "Resolve, validate and snapshot all reachable Workflows"
+    permanent: "Reject invalid configuration and excess expansion at validation or prepare before a Run is admitted. Missing pinned content never resolves to latest."
+    retryable: "Only existing classified catalog/store retries under the calling deadline."
+    ambiguous: "Read the existing revision and Run creation receipt."
+    cancelled: "Abandon the uncommitted resolution."
+    timeout: "The existing request deadline applies."
+  - operation: "Select and complete the branch"
+    permanent: "Malformed selector fails before dispatch. Invalid result or callee failure follows the declared failure path, never a different alias."
+    retryable: "Only existing bounded Stage retries within the Stage and Run limits."
+    ambiguous: "Reconcile the transition and exact publication before resuming the selected Stage."
+    cancelled: "Parent cancellation joins normal branch cleanup and fences late output."
+    timeout: "Keep the ordinary deadline for each Stage and parent limits."
+cardinality:
+  - collection: "Call graph"
+    expected: "Two alternatives of one Stage each"
+    maximum: "Propose up to eight aliases and eight linear Stages each, one call per turn, up to 16 turns."
+    bound: "Apply the tighter expanded WFL-R105 Stage and snapshot bounds to all alternatives including routing and join. Reject oversize before expansion. Selector JSON at most 32 KiB."
+lifecycle:
+  - entity: "Compiled call and exact result"
+    delete: "Ordinary Run and Project owner deletion with existing holds."
+    cascade: "Existing Run purge removes branch state. No child ID, orphan allocation or accessible skipped output."
+    retention: "Keep exact selected alias, source and snapshot with ordinary Run history."
+acceptance_criteria:
+  - id: "A1"
+    given: "Two eligible targets and an older prepared Eval"
+    when: "Invoke each alias and publish a newer callee version between Prepare and execution"
+    then: "Only the chosen pinned version executes, producing one exact result in the parent and one Eval member."
+  - id: "A2"
+    given: "A recursive reference, invalid binding, over-limit graph or unlisted alias"
+    when: "Validate and dispatch at the boundary and one past it"
+    then: "Valid maximum runs. Configuration errors fail before admission and malformed selector data fails before any branch effect. Verify API, CLI and Studio round trip."
+  - id: "A3"
+    given: "A lost transition response, process restart, claim loss, cancellation or purge"
+    when: "Resume a PostgreSQL-backed repeated call with real processes"
+    then: "The branch and original output remain stable without a second dispatch, model charge or late result. Existing repeat tests still pass."
+tests:
+  - command: "go test -count=1 ./internal/config/... ./internal/scheduler ./internal/runstore ./internal/runservice"
+    covers: [A1, A2, A3]
+  - command: "go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestWorkflowCallAcrossProductionProcesses$'"
+    covers: [A1, A2, A3]
+  - command: "make test-research-turn-e2e"
+    covers: [A3]
+  - command: "make verify-public-api generate-public-client-check ui-generate-check"
+    covers: [A1, A2]
+  - command: "make ui-verify"
+    covers: [A2]
+  - command: "python3 scripts/check_spec.py"
+    covers: [A1, A2, A3]

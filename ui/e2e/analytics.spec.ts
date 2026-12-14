@@ -154,9 +154,26 @@ for (const width of [390, 1440]) {
       experiment.allowedCommands = ["duplicate"];
       experiment.expectedMembers = 4;
       experiment.setup!.repetitions = 1;
+      const seriesId = "sha256:" + "a".repeat(64);
+      await page.route("**/v1/eval-leaderboard/series**", (route) =>
+        fulfillJSON(route, {
+          items: [
+            {
+              seriesId,
+              experimentId: experiment.experimentId,
+              name: experiment.name,
+              projectId: experiment.projectId,
+              dataset: experiment.setup!.dataset,
+              experimentCount: 1,
+              updatedAt: experiment.updatedAt,
+            },
+          ],
+          page: { hasMore: false, nextCursor: null },
+        }),
+      );
       let partial = false;
       await page.route(
-        "**/v1/eval-experiments/experiment-1/efficiency**",
+        "**/v1/eval-experiments/experiment-1/{efficiency,leaderboard}**",
         async (route) => {
           const params = new URL(route.request().url()).searchParams;
           const a = {
@@ -187,6 +204,24 @@ for (const width of [390, 1440]) {
             a,
             b,
           };
+          if (
+            new URL(route.request().url()).pathname.endsWith("/leaderboard")
+          ) {
+            return fulfillJSON(route, {
+              items: [
+                {
+                  seriesId,
+                  experimentId: experiment.experimentId,
+                  name: experiment.name,
+                  viewSnapshot: "view-7",
+                  total,
+                  a: "trace-a@1",
+                  b: "trace-b@1",
+                },
+              ],
+              page: { hasMore: false, nextCursor: null },
+            });
+          }
           const items = ["lost", "both"]
             .map((outcome, i) => ({
               pairId: String(i).repeat(64),
@@ -339,52 +374,96 @@ test("Leaderboard compares only matching revisions and opens each variant's own 
       page: { hasMore: false, nextCursor: null },
     });
   });
-  const reads: string[] = [];
-  await page.route("**/v1/eval-experiments/**", async (route) => {
-    const url = new URL(route.request().url());
-    const id = url.pathname.split("/")[3];
-    const i = experiments.findIndex((e) => e.experimentId === id);
+  const group = (i: number) => "sha256:" + (i === 3 ? "b" : "a").repeat(64);
+  await page.clock.install();
+  let seriesReads = 0;
+  let updated = false;
+  let added = false;
+  let conflict = false;
+  await page.route("**/v1/eval-leaderboard/series**", async (route) => {
+    const next = new URL(route.request().url()).searchParams.has("cursor");
+    seriesReads++;
+    const i = next ? 3 : 0;
     const e = experiments[i]!;
-    if (!url.pathname.endsWith("/efficiency")) return fulfillJSON(route, e);
-    expect(url.searchParams.get("viewSnapshot")).toBe(e.viewSnapshot);
-    expect(url.searchParams.get("limit")).toBe("1");
-    reads.push(e.experimentId);
-    const passed = e.summary!.quality.b!.endToEndPass.numerator;
-    const both = Math.min(3, passed);
     return fulfillJSON(route, {
-      viewSnapshot: e.viewSnapshot,
-      freshness: "current",
-      total: {
-        count: 4,
-        priced: 4,
-        timed: 4,
-        reported: true,
-        estimated: false,
-        suiteId: "",
-        both,
-        lost: 3 - both,
-        gain: passed - both,
-        miss: 4 - Math.max(3, passed),
-        unresolved: 0,
-        gaps: 0,
-        a: {
-          variantId: "a",
-          passed: 3,
-          medianMs: 65000,
-          amount: ["0.98", "1.45", "0.58"][i],
+      items: [
+        {
+          seriesId: group(i),
+          experimentId: added && !next ? "experiment-5" : e.experimentId,
+          name: added && !next ? "Newly finished" : e.name,
+          projectId: e.projectId,
+          dataset: e.setup!.dataset,
+          experimentCount: next ? 1 : added ? 4 : 3,
+          updatedAt: e.updatedAt,
         },
-        b: {
-          variantId: "b",
-          passed,
-          medianMs: 35000,
-          amount: ["0.76", "1.6", "0.19"][i],
+      ],
+      page: { hasMore: !next, nextCursor: next ? null : "older" },
+    });
+  });
+  const reads: string[] = [];
+  await page.route("**/v1/eval-experiments/*/leaderboard**", async (route) => {
+    const url = new URL(route.request().url());
+    const id = url.pathname.split("/")[3]!;
+    reads.push(id);
+    const old = id === "experiment-4";
+    const next = url.searchParams.has("cursor");
+    if (conflict && next) {
+      conflict = false;
+      return fulfillError(route, 409, "eval_view_changed", "Series updated", {
+        details: { kind: "eval", recovery: "reload" },
+      });
+    }
+    const more = !old && !next;
+    const items = (old ? [3] : next ? [2] : [0, 1]).map((i) => {
+      const e = experiments[i]!;
+      const passed = e.summary!.quality.b!.endToEndPass.numerator;
+      const both = Math.min(3, passed);
+      return {
+        seriesId: group(i),
+        experimentId: e.experimentId,
+        name: updated && i === 0 ? "Updated entry" : e.name,
+        viewSnapshot: e.viewSnapshot,
+        a: e.setup!.variants[0]!.selector,
+        b: e.setup!.variants[1]!.selector,
+        total: {
+          count: 4,
+          priced: 4,
+          timed: 4,
+          reported: true,
+          estimated: false,
+          suiteId: "",
+          both,
+          lost: 3 - both,
+          gain: passed - both,
+          miss: 4 - Math.max(3, passed),
+          unresolved: 0,
+          gaps: 0,
+          a: {
+            variantId: "a",
+            passed: 3,
+            medianMs: 65000,
+            amount: ["0.98", "1.45", "0.58", "0.7"][i],
+          },
+          b: {
+            variantId: "b",
+            passed,
+            medianMs: 35000,
+            amount: ["0.76", "1.6", "0.19", "0.23"][i],
+          },
         },
-      },
-      suites: [],
-      moreSuites: false,
-      filteredCount: 4,
-      items: [],
-      page: { hasMore: false, nextCursor: null },
+      };
+    });
+    if (added && !old && !next) {
+      items.unshift({
+        ...items[0]!,
+        experimentId: "experiment-5",
+        name: "Newly finished",
+        viewSnapshot: "view-5",
+      });
+    }
+    return fulfillJSON(route, {
+      items,
+      page: { hasMore: more, nextCursor: more ? "more" : null },
     });
   });
   await page.goto("/evals");
@@ -425,6 +504,48 @@ test("Leaderboard compares only matching revisions and opens each variant's own 
     path: info.outputPath("rankings.png"),
     fullPage: true,
   });
+  expect(seriesReads).toBeGreaterThanOrEqual(2);
+  await expect(page.getByText("3 experiments", { exact: true })).toBeVisible();
+  updated = true;
+  conflict = true;
+  const before = reads.length;
+  await page.getByRole("button", { name: "Refresh", exact: true }).click();
+  await expect(board).toContainText("Updated entry");
+  expect(reads.length - before).toBe(4);
+  await expect(
+    page.getByRole("region", { name: "Selected variant" }),
+  ).toContainText("extract-v2@2");
+  added = true;
+  await page.clock.fastForward(21_000);
+  await expect(board.locator(".eh-item")).toHaveCount(8);
+  await expect(page.getByText("4 experiments", { exact: true })).toBeVisible();
+  await expect(page.getByText("Latest · Newly finished")).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Selected variant" }),
+  ).toContainText("extract-v2@2");
+  await page.getByRole("button", { name: /Change series/ }).click();
+  await page.screenshot({
+    path: info.outputPath("series-picker.png"),
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(
+    page.getByRole("searchbox", { name: "Search series" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await page.screenshot({
+    path: info.outputPath("series-phone.png"),
+    fullPage: true,
+  });
+  await page
+    .getByRole("searchbox", { name: "Search series" })
+    .fill("Previous revision");
+  await page.getByRole("button", { name: /Previous revision/ }).click();
+  await expect(page).toHaveURL(/experiment=experiment-4$/);
+  await expect(board.locator(".eh-item")).toHaveCount(2);
+  await expect(board).toContainText("Previous revision");
 });
 
 test("Analytics tabs carry shared filters but drop local drilldown", async ({

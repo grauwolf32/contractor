@@ -4110,6 +4110,122 @@
           "$ref": "#/$defs/Page"
         }
       }
+    },
+    "LeaderboardSeries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seriesId",
+        "experimentId",
+        "name",
+        "projectId",
+        "experimentCount",
+        "updatedAt"
+      ],
+      "properties": {
+        "seriesId": {
+          "$ref": "#/$defs/Digest"
+        },
+        "experimentId": {
+          "$ref": "#/$defs/Opaque"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "projectId": {
+          "$ref": "#/$defs/Opaque"
+        },
+        "dataset": {
+          "$ref": "#/$defs/DatasetRef"
+        },
+        "experimentCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      }
+    },
+    "LeaderboardSeriesPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "page"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LeaderboardSeries"
+          },
+          "maxItems": 100
+        },
+        "page": {
+          "$ref": "#/$defs/Page"
+        }
+      }
+    },
+    "LeaderboardEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seriesId",
+        "experimentId",
+        "name",
+        "viewSnapshot",
+        "a",
+        "b",
+        "total"
+      ],
+      "properties": {
+        "seriesId": {
+          "$ref": "#/$defs/Digest"
+        },
+        "experimentId": {
+          "$ref": "#/$defs/Opaque"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "viewSnapshot": {
+          "$ref": "#/$defs/Opaque"
+        },
+        "a": {
+          "$ref": "#/$defs/Selector"
+        },
+        "b": {
+          "$ref": "#/$defs/Selector"
+        },
+        "total": {
+          "$ref": "#/$defs/EfficiencyTotals"
+        }
+      }
+    },
+    "LeaderboardEntryPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "page"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LeaderboardEntry"
+          },
+          "maxItems": 100
+        },
+        "page": {
+          "$ref": "#/$defs/Page"
+        }
+      }
     }
   }
 }
