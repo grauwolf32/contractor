@@ -1165,6 +1165,91 @@ describe("Project routes", () => {
     });
   });
 
+  it("matches the latest Project versions across all catalog pages using only summaries and material metadata", async () => {
+    const workflows = Array.from({ length: 112 }, (_, index) => ({
+      ref: {
+        name: "sample-" + (index % 67),
+        version: String(1 + Math.floor(index / 67)),
+      },
+      entryStage: "build",
+      parameters: {},
+      inputs: { source: { required: true, mediaTypes: ["application/zip"] } },
+      outputs: {},
+    }));
+    const builder = (version: string) => ({
+      ref: { name: "openapi-from-workspace", version },
+      entryStage: "build",
+      parameters: {},
+      inputs: { source: { required: true, mediaTypes: ["application/zip"] } },
+      outputs: {
+        openapi: {
+          required: true,
+          mediaTypes: ["application/yaml"],
+          primary: true,
+          projectMaterial: version === "9",
+        },
+        document_manifest: { required: true, mediaTypes: ["application/json"] },
+      },
+    });
+    const inventory = [builder("7"), ...workflows, builder("9")];
+    const pages = new Map<string, string[]>();
+    const { api } = fakeAPI(
+      async (request, url) => {
+        const cursor = url.searchParams.get("cursor") ?? "";
+        const path = url.pathname;
+        pages.set(path, [...(pages.get(path) ?? []), cursor]);
+        if (path === "/v1/projects/project_example")
+          return json(project, 200, { ETag: '"1"' });
+        if (path === "/v1/workflows") {
+          const start = Number(cursor);
+          const end = start + 50;
+          return json(
+            page(
+              inventory.slice(start, end),
+              end < inventory.length ? String(end) : undefined,
+            ),
+          );
+        }
+        if (path === "/v1/projects/project_example/artifacts")
+          return json(
+            cursor
+              ? page([build.artifactMetadata("sources", "service")])
+              : page(
+                  [
+                    build.artifactMetadata("uploads", "chosen", {
+                      mediaType: "application/json",
+                    }),
+                  ],
+                  "next",
+                ),
+          );
+        throw new Error(`unexpected ${request.url}`);
+      },
+      { capabilities: ["user", "operations"] },
+    );
+    renderApplication(
+      "/projects/project_example/workflows?workflowQ=openapi-from-workspace",
+      { api },
+    );
+    expect(
+      await screen.findByRole("button", {
+        name: "Configure openapi-from-workspace@9",
+      }),
+    ).toBeEnabled();
+    expect(screen.getByText("68 workflows · 114 versions")).toBeVisible();
+    expect(pages.get("/v1/workflows")).toEqual(["", "50", "100"]);
+    expect(pages.get("/v1/projects/project_example/artifacts")).toEqual([
+      "",
+      "next",
+    ]);
+    expect(
+      [...pages.keys()].filter(
+        (path) =>
+          path.startsWith("/v1/workflows/") || path.includes("/artifacts/"),
+      ),
+    ).toEqual([]);
+  });
+
   it("suppresses an existing primary result only from Recommended", async () => {
     const source = {
       canUploadNewVersion: true,

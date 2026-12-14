@@ -1,0 +1,52 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: openapi-diff
+  version: '2'
+spec:
+  parameters: {}
+  inputs:
+    before:
+      required: true
+      mediaTypes: [application/json, application/yaml]
+    after:
+      required: true
+      mediaTypes: [application/json, application/yaml]
+  outputs:
+    diff:
+      projectMaterial: true
+      required: true
+      mediaTypes: [application/json]
+      primary: true
+    report:
+      projectMaterial: true
+      required: true
+      mediaTypes: [text/markdown]
+  entryStage: transform
+  stages:
+    transform:
+      objective: Compare resolved operations in two OpenAPI documents
+      operation:
+        ref: openapi-diff@1
+        arguments: {}
+      context:
+        artifacts:
+          before: {namespace: inputs, name: before, required: true}
+          after: {namespace: inputs, name: after, required: true}
+      result:
+        artifacts:
+          diff:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: transform, name: diff}
+          report:
+            required: true
+            mediaTypes: [text/markdown]
+            from: {namespace: transform, name: report}
+      workflowOutputs:
+        diff: diff
+        report: report
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

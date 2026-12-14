@@ -23,20 +23,15 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 	}
 	root := repoRoot(t)
 	h := startPlacementStackWithConfiguration(t, func(target string) {
-		for _, name := range []string{"document_merge.yaml", "document_merge_v2.yaml", "document_apply.yaml", "document_rebase.yaml"} {
+		for _, name := range []string{"document_merge.yaml", "document_merge_v3.yaml", "document_apply.yaml", "document_rebase_v2.yaml"} {
 			data, err := os.ReadFile(filepath.Join(root, "configs", "workflows", name))
 			if err != nil {
 				t.Fatal(err)
 			}
-			// Only the document and its secondary patch are reusable in this fixture.
-			for _, slot := range []string{"merged_document", "merge_patch", "rebased_document", "rebase_patch"} {
-				marker := []byte("    " + slot + ":\n")
-				data = bytes.Replace(data, marker, append(marker, []byte("      projectMaterial: true\n")...), 1)
-			}
 			if err := os.WriteFile(filepath.Join(target, "workflows", name), data, 0600); err != nil {
 				t.Fatal(err)
 			}
-			if name == "document_merge_v2.yaml" {
+			if name == "document_merge_v3.yaml" {
 				handler := strings.Replace(string(data), "name: document-merge", "name: document-handler", 1)
 				handler = strings.Replace(handler, "conflict: {fail: {}}", "conflict: {next: inspect}", 1)
 				handler += `    inspect:
@@ -66,7 +61,7 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 	// Reading this via the generated public client exercises the optional
 	// branch independently of the scheduler's private persisted snapshot.
 	var definition publicapi.WorkflowResource
-	if err := json.Unmarshal(h.operations.request(http.MethodGet, "/v1/workflows/document-handler/versions/2", nil, http.StatusOK, nil), &definition); err != nil {
+	if err := json.Unmarshal(h.operations.request(http.MethodGet, "/v1/workflows/document-handler/versions/3", nil, http.StatusOK, nil), &definition); err != nil {
 		t.Fatal(err)
 	}
 	branch := definition.Stages["merge"].On.Conflict
@@ -105,6 +100,9 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 	result := func(id, want string) string {
 		t.Helper()
 		status := h.terminal(t, id, "succeeded")
+		if len(status.OutputPublications) != 0 {
+			t.Fatal("old unmarked version auto-published")
+		}
 		if len(status.Attempts) != 2 {
 			t.Fatalf("got %d attempts, expected merge and review", len(status.Attempts))
 		}
@@ -202,9 +200,9 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 		t.Helper()
 		return submit(key, wf, map[string]string{}, map[string]artifactRef{"base": base, "left": left, "right": right})
 	}
-	startA := merge("first-v2", "document-merge@2", base, proposalA)
-	startB := merge("second-v2", "document-merge@2", base, proposalB)
-	startC := merge("third-v2", "document-merge@2", base, proposalC)
+	startA := merge("first-v3", "document-merge@3", base, proposalA)
+	startB := merge("second-v3", "document-merge@3", base, proposalB)
+	startC := merge("third-v3", "document-merge@3", base, proposalC)
 	source := func(id, name string) map[string]string {
 		t.Helper()
 		status := h.terminal(t, id, "succeeded")
@@ -224,7 +222,9 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 	}
 	published := func(id string, expected artifactRef) artifactRef {
 		t.Helper()
-		h.terminal(t, id, "succeeded")
+		if status := h.terminal(t, id, "succeeded"); len(status.OutputPublications) != 0 {
+			t.Fatal("apply confirmation escaped its Run")
+		}
 		var report struct{ Previous, Published artifactRef }
 		if err := json.Unmarshal([]byte(output(id, "apply_report")), &report); err != nil {
 			t.Fatal(err)
@@ -247,7 +247,7 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 	failed(apply("stale-proposal", head, bSource), "conflict")
 	rebase := func(key string, proposal map[string]string) string {
 		t.Helper()
-		return submit(key, "document-rebase@1", proposal, map[string]artifactRef{"current": head})
+		return submit(key, "document-rebase@2", proposal, map[string]artifactRef{"current": head})
 	}
 	private := source(startA, "merge_report")
 	failed(apply("private-apply", head, private), "invalid_request")
@@ -266,7 +266,7 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 	h.operations.request(http.MethodGet, "/v1/projects/"+project.ProjectID+"/artifacts/outputs/merge_report", nil, http.StatusNotFound, nil)
 	// Require an explicit slot only when the producer had multiple different
 	// versions of the target. An arbitrary slot in that Run is insufficient.
-	ambiguous := source(merge("many-bases", "document-merge@2", head, proposalB), "merged_document")
+	ambiguous := source(merge("many-bases", "document-merge@3", head, proposalB), "merged_document")
 	failed(rebase("ambiguous", ambiguous), "invalid_request")
 	ambiguous["base_input"] = "right"
 	failed(rebase("wrong-slot", ambiguous), "invalid_request")
@@ -280,7 +280,7 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 	var other projectResourceResponse
 	h.decode(t, h.operations.request(http.MethodPost, "/v1/projects", map[string]any{"kind": "project", "name": "Other documents", "description": "Separate Project"}, http.StatusCreated, map[string]string{"Idempotency-Key": "other-merge-project"}), &other)
 	otherDoc := uploadProjectScopeArtifact(t, h.operations.client, h.operations.baseURL, other.ProjectID, "docs", "guide", media, []byte("separate\n"))
-	for _, wf := range []string{"document-apply@1", "document-rebase@1"} {
+	for _, wf := range []string{"document-apply@1", "document-rebase@2"} {
 		raw, err := json.Marshal(map[string]any{"workflow": wf, "parameters": bSource, "artifacts": map[string]artifactRef{"current": otherDoc}})
 		if err != nil {
 			t.Fatal(err)
@@ -317,10 +317,10 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 		return data
 	}
 	checkConflict(conflicted, "rebase")
-	overlap := merge("merge-conflict", "document-merge@2", head, proposalC)
+	overlap := merge("merge-conflict", "document-merge@3", head, proposalC)
 	failed(overlap, "conflict")
 	checkConflict(overlap, "merge")
-	handler := merge("handle", "document-handler@2", head, proposalC)
+	handler := merge("handle", "document-handler@3", head, proposalC)
 	handled := h.terminal(t, handler, "failed")
 	if len(handled.Attempts) != 2 || handled.Attempts[1].Stage != "inspect" {
 		t.Fatal("conflict edge was not followed")
@@ -328,7 +328,7 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 	if data := checkConflict(handler, "merge"); !bytes.Equal(data, h.operations.request(http.MethodGet, "/v1/runs/"+handler+"/artifacts/inspect/received", nil, http.StatusOK, nil)) {
 		t.Fatal("handler did not receive exact report")
 	}
-	failed(merge("invalid", "document-handler@2", head, upload("binary", "invalid\x00")), "invalid_request")
+	failed(merge("invalid", "document-handler@3", head, upload("binary", "invalid\x00")), "invalid_request")
 	published(apply("adopt-rebase", head, accepted), head)
 	if got := h.operations.request(http.MethodGet, "/v1/projects/"+project.ProjectID+"/artifacts/docs/guide", nil, http.StatusOK, nil); string(got) != both {
 		t.Fatalf("wrong final document %q", got)

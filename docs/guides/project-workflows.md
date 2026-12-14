@@ -35,17 +35,19 @@ Project.
 
 The **Recommended Workflows** panel enables only Workflows whose required input
 media types can be satisfied by current Project bindings. Select
-`openapi-from-workspace@7` or `likec4-from-workspace@6`, review the exact
+`openapi-from-workspace@9` or `likec4-from-workspace@8`, review the exact
 revision chosen for each input, and start the Project Run. While it is active,
 the same Run appears in the top-level **Queue** with its safe Project identity.
 Queue is a lifecycle read model, not a second scheduler or a promise of numeric
 position.
 
-After success, return to the Project. Frozen Run outputs are published
-create-only under `outputs/<workflow-output-name>` and retain exact lineage to
-the Run revision. If a primary output already exists, the Workflow moves from
-the recommended list to **All workflows** as an explicit **Run again** action;
-the UI never prevents deliberate recomputation.
+After success, check publication status on the Run. Only outputs marked
+`projectMaterial: true` are eligible. The Server creates a missing
+`outputs/<workflow-output-name>` with lineage to the exact Run revision.
+Existing destinations keep their contents. If all eligible primary outputs
+already exist, use **All workflows** and **Run again**. An eligible secondary
+result such as a patch can be saved too. Technical outputs remain in the Run.
+An earlier version without the marker saves nothing automatically.
 
 An optional Project application target is configured from **Application
 target**. The URL and RuntimeCredential reference are safe metadata. Basic or
@@ -61,7 +63,7 @@ If you already have a successful Run output, you can [use it directly](#review-a
 
 Two Runs start from the same revision of `docs/shared`. The first changes
 the introduction. You accept it as the new revision. The second changes the
-conclusion. Use `document-merge@1` to keep both edits and review the change
+conclusion. Use `document-merge@3` to keep both edits and review the change
 against the version you would replace. The two stages run entirely on Server.
 
 1. Keep the original revision available as `base`. Select the current revision
@@ -76,7 +78,7 @@ against the version you would replace. The two stages run entirely on Server.
 
    ```json
    {
-     "workflow": "document-merge@1",
+     "workflow": "document-merge@3",
      "parameters": {},
      "artifacts": {
        "base":  {"namespace": "docs", "name": "shared", "revision": "original-revision"},
@@ -118,7 +120,7 @@ publication says `already_present`. No download or upload is needed.
 
    ```json
    {
-     "workflow": "document-rebase@1",
+     "workflow": "document-rebase@2",
      "parameters": {
        "source_run": "run-b",
        "source_output": "merged_document",
@@ -157,7 +159,10 @@ publication says `already_present`. No download or upload is needed.
    fails with `conflict`. Rebase and review against the new head before
    trying again. An accepted write persists even if a later Stage fails.
 
-Both operations require a successful ordinary Run in the same Project.
+Both operations require an eligible output of a successful ordinary Run in
+the same Project. The merge and rebase Workflows publish the document and
+review patch. Their status reports and the apply confirmation stay with the
+Run. Applying changes only the selected destination.
 The Server looks up the original Project input with the target namespace
 and name. If the source used multiple distinct revisions, set the parameter
 `base_input` to the input slot that the proposal builds on. For instance,
@@ -167,8 +172,8 @@ If there is no matching original input, use an explicit three-way merge.
 
 ### Handle conflicting edits
 
-`document-merge@2` accepts the same inputs as v1 and returns an additional
-`merge_report`. It and `document-rebase@1` stop on content conflicts. Read the
+`document-merge@3` accepts the same inputs as v1 and returns an additional
+`merge_report`. It and `document-rebase@2` stop on content conflicts. Read the
 failed Run's report with `GET /v1/runs/{runId}/artifacts/merge/report` or
 `GET /v1/runs/{runId}/artifacts/rebase/report`. The report lists conflict
 locations and both replacements. Compare `conflictCount` with the length of
@@ -238,7 +243,7 @@ See [RUN-R112–115](../spec/execution/runs.md#RUN-R112) and the
 
 ## OpenAPI from a standalone Run workspace
 
-Use `openapi-from-workspace@7` for fresh generation and for revising a seed.
+Use `openapi-from-workspace@9` for fresh generation and for revising a seed.
 One isolated builder reads the supplied code. It edits groups of up to eight
 paths, checks the current revision and continues through remaining gaps.
 The builder starts compacting at one eighth of the context window.
@@ -305,7 +310,7 @@ RUN_ID="$(jq -n \
   --argjson source "$SOURCE_REF" \
   --argjson seed "$OPENAPI_SEED_REF" \
   --arg objective 'Document the implemented public HTTP API' \
-  '{workflow:"openapi-from-workspace@7",parameters:{objective:$objective},artifacts:{source:$source,existing_openapi:$seed}}' | \
+  '{workflow:"openapi-from-workspace@9",parameters:{objective:$objective},artifacts:{source:$source,existing_openapi:$seed}}' | \
   curl --fail --silent --show-error \
     -H "Authorization: Bearer $CONTRACTOR_API_TOKEN" \
     -H "Idempotency-Key: openapi-run-$(date +%s)" \
@@ -335,8 +340,12 @@ The final coverage check must pass on the delivered revision. It reports
 only Vacuum errors. A missing or malfunctioning validator cannot certify the
 document. Review unsupported routing constructs and uncertain prefixes in
 the report. Static matching alone cannot prove full coverage. The Server
-records the selected source, document and report in `document_manifest` and
-computes `openapi_change_diff` and `openapi_change_report`.
+records the selected source, document and report in a Run-local
+`document_manifest`. In a Project Run the document, validation report,
+`openapi_change_diff` and `openapi_change_report` are eligible materials.
+After publication, choose the exact `outputs/openapi` revision as `after`
+in `openapi-diff@2`, alongside a previous contract as `before`. A user-uploaded
+JSON contract works too. These inputs survive deletion of the builder Run.
 
 ### Runtime workspace requirements
 
@@ -386,7 +395,7 @@ no Runtime, model, proxy or connection to the API.
 
 | Workflow | Run outputs | Effect on `sitemap/map` |
 | --- | --- | --- |
-| `sitemap-openapi-reconcile@1` | `outputs/sitemap_comparison` and `outputs/sitemap` | Leaves the Project map unchanged |
+| `sitemap-openapi-reconcile@2` | `outputs/sitemap_comparison` and `outputs/sitemap` | Leaves the Project map unchanged |
 | `sitemap-openapi-apply@1` | `outputs/sitemap_publication` with the exact `publication` reference | Updates the selected contract in the Project map |
 
 First run the comparison. Select the full **sitemap/map** revision as
@@ -404,7 +413,7 @@ actual saved revision IDs.
 
 ```json
 {
-  "workflow": "sitemap-openapi-reconcile@1",
+  "workflow": "sitemap-openapi-reconcile@2",
   "parameters": {
     "origin": "https://example.test/api",
     "contract": "inventory",
@@ -432,8 +441,9 @@ even if `outputs/sitemap` appears as another compatible input. Independent
 observations can arrive during the review. The report compares the selected
 inputs and `publication` identifies the map actually saved. If the selected
 source or manual edits changed, review a fresh comparison before applying.
-Use each Run's own outputs for the latest result. Automatic copies under
-Project `outputs/` are create-only.
+The comparison and candidate map can be saved under Project `outputs/`.
+The apply confirmation stays with its Run. Check that Run to see the exact
+map revision written.
 
 ### What a saved selection keeps
 
@@ -459,7 +469,7 @@ separate Project materials.
 
 ## LikeC4 from a standalone Run workspace
 
-Use `likec4-from-workspace@6` for either a new model or an existing draft.
+Use `likec4-from-workspace@8` for either a new model or an existing draft.
 The builder works by subsystem and checks the compiled views after edits.
 Select a [project report](#reusing-explicit-analysis-reports) for orientation
 when one is available. The only required input is the source ZIP.
@@ -494,7 +504,7 @@ RUN_ID="$(jq -n \
   --argjson source "$SOURCE_REF" \
   --argjson seed "$LIKEC4_SEED_REF" \
   --arg objective 'Model the implemented architecture and trust boundaries' \
-  '{workflow:"likec4-from-workspace@6",parameters:{objective:$objective},artifacts:{source:$source,existing_likec4:$seed}}' | \
+  '{workflow:"likec4-from-workspace@8",parameters:{objective:$objective},artifacts:{source:$source,existing_likec4:$seed}}' | \
   curl --fail --silent --show-error \
     -H "Authorization: Bearer $CONTRACTOR_API_TOKEN" \
     -H "Idempotency-Key: likec4-run-$(date +%s)" \
@@ -521,14 +531,25 @@ curl --fail --silent --show-error \
 The builder writes `likec4/architecture` and `likec4/validation-report`.
 One self-contained file must validate and its compiled views must pass
 the check on the current revision. Review the direction of interactions
-and any omitted subsystems. The Server also returns `document_manifest`
-and `likec4_change_patch`.
+and any omitted subsystems. A Project Run can save the model, validation
+report and `likec4_change_patch`. Inspect `document_manifest` on the Run.
 
 ## Reusing explicit analysis reports
 
-1. When a project overview is useful, start the **project-discovery@1**
+For a reusable analysis bundle, run `openapi-from-workspace@8`,
+`likec4-from-workspace@7` or their Streamline variants at `@5` in the Project.
+Select the exact `dependency_report`, `project_report` and `analysis_manifest`
+from this build together with the original source for `openapi-from-analysis@4`
+or `likec4-from-analysis@4`. The check compares the actual contents, sizes and
+types of all three inputs, even after the builder Run has been deleted.
+Mixing reports from different builds can fail the check. The verification
+itself remains Run-local.
+
+For a separate overview with human review, use an Audit.
+
+1. When a project overview is useful, start the **project-discovery@2**
    AuditProfile on the exact Project `source` ZIP. Its single supporting
-   Task runs `project-discovery@1` and retains one Markdown `project_report`.
+   Task runs `project-discovery@2` and retains one Markdown `project_report`.
    It does not submit OpenAPI or LikeC4 work. You can skip this Audit.
 2. Review the overview. Publish the exact accepted Audit material to its
    Project with `POST /v1/projects/{projectId}/audit-material-publications`.
@@ -546,12 +567,12 @@ and `likec4_change_patch`.
 
 For example, with `SOURCE_REF` and `REPORT_REF` set to the chosen Project
 bindings (namespace, name and revision), the following constructs the Run
-request for OpenAPI. Change the selector to `likec4-from-workspace@6` for
+request for OpenAPI. Change the selector to `likec4-from-workspace@8` for
 a model. Omit the report entry for source-only generation.
 
 ```shell
 jq -n --argjson source "$SOURCE_REF" --argjson report "$REPORT_REF" \
-  '{workflow:"openapi-from-workspace@7",parameters:{},artifacts:{source:$source,project_report:$report}}'
+  '{workflow:"openapi-from-workspace@9",parameters:{},artifacts:{source:$source,project_report:$report}}'
 ```
 
 ## Worker invocation budgets

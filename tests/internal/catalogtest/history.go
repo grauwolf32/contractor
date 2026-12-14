@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"go.yaml.in/yaml/v4"
 )
 
 //go:embed testdata/workflows/*.yaml testdata/audit-profiles/*.yaml
@@ -36,4 +38,35 @@ func WithHistory(t testing.TB, source string) string {
 	}
 	AddHistory(t, root)
 	return root
+}
+
+// AddProjectOpenAPI adds the four-stage test builder under its own version.
+// The locked @1 manifest is still available for exact historical replays.
+func AddProjectOpenAPI(t testing.TB, staged string) {
+	t.Helper()
+	raw, err := retired.ReadFile("testdata/workflows/openapi_from_workspace.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc map[string]any
+	if err := yaml.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	doc["metadata"].(map[string]any)["version"] = "1.1"
+	outputs := doc["spec"].(map[string]any)["outputs"].(map[string]any)
+	for _, name := range []string{"openapi", "openapi_validation_report"} {
+		outputs[name].(map[string]any)["projectMaterial"] = true
+	}
+	data, err := yaml.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := os.OpenFile(filepath.Join(staged, "workflows", "project_openapi_fixture.yaml"), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	if _, err := f.Write(data); err != nil {
+		t.Fatal(err)
+	}
 }
