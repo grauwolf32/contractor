@@ -210,36 +210,128 @@
   font-size: var(--text-sm);
 }
 
+/* Keep the native picker and keyboard behaviour, but give WebKit and
+   Chromium the same field geometry and a single chevron. */
 .ops-model-choice {
-  display: grid;
-  gap: var(--space-1);
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.ops-model-picker {
+  position: relative;
   min-width: 0;
 }
-
-.ops-model-choice p {
-  margin: 0;
+.ops-page .ops-model-form .ops-model-picker select {
+  appearance: none;
+  /* WebKit can include the full option text in the page’s scroll width. */
+  overflow: hidden;
+  height: var(--control-lg);
+  padding: 0 2.5rem 0 var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  font-size: var(--text-md);
+  font-weight: 400;
+  cursor: pointer;
+  text-overflow: ellipsis;
 }
-
+.ops-model-picker select:enabled:hover {
+  border-color: var(--accent);
+}
+.ops-model-picker .app-icon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.ops-model-form .ops-model-choice .ui-field-hint {
+  font-size: var(--text-xs);
+}
+.ops-model-capacity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-variant-numeric: tabular-nums;
+}
+.ops-model-capacity b {
+  font-weight: 600;
+  color: var(--muted-strong);
+}
+.ops-model-form .ui-tech > summary {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-height: var(--control-sm);
+}
+.ops-model-form .ui-tech-label {
+  text-decoration: none;
+  font-weight: 550;
+}
+.ops-model-form .ui-tech-body {
+  padding: var(--space-2) 0 0;
+}
+.ops-model-roles {
+  border-block: 1px solid var(--line);
+  padding-block: var(--space-2);
+}
+.ops-model-roles .ui-tech-label {
+  color: var(--text);
+}
+.ops-model-roles .ui-tech-description {
+  padding: var(--space-0-5) var(--space-2);
+  background: var(--chrome);
+  border-radius: var(--radius-full);
+  font-weight: 500;
+  font-size: var(--text-2xs);
+}
 .ops-model-role-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-  gap: var(--space-4);
-  padding: var(--space-3) 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
 }
-
-.ops-model-preview {
+.ops-model-review {
   display: grid;
-  gap: var(--space-2);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
   padding: var(--space-3);
-  border: 1px solid var(--sel-bar);
-  border-radius: var(--radius-xl);
+  border: 1px solid var(--sel-line);
+  border-radius: var(--radius-lg);
   background: var(--sel);
 }
-
-.ops-model-preview p {
+.ops-model-preview {
+  display: grid;
+  gap: var(--space-1-5);
+  font-size: var(--text-sm);
+}
+.ops-model-preview .ui-facts > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+.ops-model-preview .ui-facts[data-size="sm"] dd {
   margin: 0;
   color: var(--muted);
-  font-size: var(--text-sm);
+  font-weight: 400;
+  min-width: 0;
+}
+.ops-model-preview strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.ops-model-info .ui-tech-body {
+  display: grid;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.ops-model-info p {
+  margin: 0;
 }
 
 @media (max-width: 1100px) {
@@ -425,7 +517,7 @@
   min-width: var(--control-sm);
   padding-inline: var(--space-1);
 }
-.ops-setting-form .ops-form-actions {
+.ops-setting-form > .ops-form-actions {
   padding: var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -437,11 +529,6 @@
 }
 .ops-setting-refresh .ui-btn {
   font-size: var(--text-2xs);
-}
-.ops-page .ops-model-role-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-  padding-block: var(--space-3);
 }
 .ops-page .ops-theme-options {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -532,9 +619,6 @@
   .ops-setting-card-head > .ops-scope {
     margin-left: auto;
   }
-  .ops-page .ops-model-role-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .ops-scheduling-lanes > .ui-field {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -542,6 +626,9 @@
     grid-column: 1;
     grid-row: auto;
     justify-content: flex-end;
+  }
+  .ops-page .ops-model-form .ops-model-picker select {
+    font-size: var(--text-base);
   }
   .ops-setting-form .ops-form-actions > .ui-btn {
     flex: 1 1 auto;

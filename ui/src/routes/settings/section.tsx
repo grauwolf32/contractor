@@ -13,7 +13,8 @@ const SECTION_ICONS: Readonly<Record<string, IconName>> = {
 };
 
 const SECTION_INTROS: Readonly<Record<string, string>> = {
-  "model-selection": "One default for new Runs and checks.",
+  "model-selection":
+    "For new runs and checks in projects that use server defaults.",
   "workflow-scheduling": "Separate lanes for model and tool work.",
   "repository-access":
     "For private Git imports. Public HTTPS repositories do not need a key.",
@@ -44,7 +45,7 @@ export function SettingSection({
   title: ReactNode;
   /** Who the setting applies to: "Server-wide", "This browser", … */
   scope: ReactNode;
-  about: ReactNode;
+  about?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -62,11 +63,13 @@ export function SettingSection({
         </header>
         <div className="ops-setting-copy">
           <p>{SECTION_INTROS[id]}</p>
-          <TechnicalDetails
-            summary={`About ${typeof title === "string" ? title.toLowerCase() : "this setting"}`}
-          >
-            {about}
-          </TechnicalDetails>
+          {about && (
+            <TechnicalDetails
+              summary={`About ${typeof title === "string" ? title.toLowerCase() : "this setting"}`}
+            >
+              {about}
+            </TechnicalDetails>
+          )}
         </div>
       </div>
       <div className="ops-setting-editor">{children}</div>

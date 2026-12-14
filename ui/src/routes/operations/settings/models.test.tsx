@@ -84,7 +84,7 @@ describe("Server model selection", () => {
       name: "Default model",
     });
     fireEvent.change(model, { target: { value: "beta" } });
-    fireEvent.click(screen.getByText("Models by role · all use default"));
+    fireEvent.click(screen.getByText("Models by role"));
     expect(
       screen.getByRole("option", { name: "Use Worker model" }),
     ).toBeInTheDocument();
@@ -112,6 +112,36 @@ describe("Server model selection", () => {
           new URL(request.url).pathname.endsWith("/models"),
       ),
     ).toHaveLength(1);
+  });
+
+  it("keeps the saved choice distinct from preview capacity and discards locally", async () => {
+    const { requests } = renderApplication(
+      "/operations/settings#model-selection",
+      {
+        capabilities: ["user", "operations"],
+        server: {
+          ...common,
+          "GET /v1/operations/settings/models": () =>
+            response({ defaultModel: "alpha", roles: { worker: "beta" } }, "1"),
+        },
+      },
+    );
+    const model = await screen.findByRole("combobox", {
+      name: "Default model",
+    });
+    expect(model).toHaveAccessibleDescription(/128,000/);
+    fireEvent.change(model, { target: { value: "beta" } });
+    expect(model).toHaveAccessibleDescription(/1,000,000/);
+    fireEvent.click(screen.getByText("Saved selection and limits"));
+    const saved = screen.getByLabelText("Saved model selection");
+    expect(saved).toHaveTextContent(/Saved default\s*alpha/);
+    expect(saved).toHaveTextContent(/128,000 tokens/);
+    expect(saved).toHaveTextContent(/Worker\s*beta/);
+    fireEvent.click(screen.getByRole("button", { name: "Discard changes" }));
+    expect(model).toHaveValue("alpha");
+    expect(model).toHaveAccessibleDescription(/128,000/);
+    expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument();
+    expect(requests.some((r) => r.method === "PUT")).toBe(false);
   });
 
   it("preserves a draft on a stale revision and reloads the saved value before reset", async () => {

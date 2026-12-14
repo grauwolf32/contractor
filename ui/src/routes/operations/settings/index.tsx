@@ -557,7 +557,6 @@ export function OperationsSettingsRoute() {
               <span>
                 <Icon name="operations" size={16} /> Execution
               </span>
-              <small>Server-wide</small>
             </div>
             <ModelSettings />
             <SchedulerSettings />
