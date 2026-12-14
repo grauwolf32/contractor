@@ -1,0 +1,97 @@
+schema_version: "1.0"
+id: V564-126
+title: "Apply one verified action result with research-update and carry the full research state"
+milestone: research-context-2026-12
+epic: execution-core
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-113, V564-124, V564-125]
+languages: [go, typescript]
+goal: >-
+  Run a bounded end-to-end loop in which one exact action result advances the visible state once. Preserve alternatives and the prior leader so a new observation can reactivate an ignored branch.
+demonstration: >-
+  On a neutral bonus rule, generate alternatives, choose a distinguishing input, record its answer and reactivate a previously inactive family. Replay a committed update after a lost reply. Close with the last observation visible even if the final iteration spent the remaining allowance.
+context:
+  specification:
+    - "docs/spec/execution/server-operations.md#SOP-R14"
+    - "docs/spec/execution/server-operations.md#SOP-R30"
+    - "docs/spec/execution/server-operations.md#SOP-R31"
+    - "docs/spec/configuration/workflows.md#WFL-R102"
+    - "docs/spec/configuration/workflows.md#WFL-R103"
+    - "docs/spec/configuration/workflows.md#WFL-R104"
+    - "docs/spec/audits/hypotheses.md#HG-R20"
+  proposal: docs/proposals/0067-research-cycle.md
+  authority: >-
+    On 2026-12-14 the user requested planning for workflow-call, interchangeable research-next
+    strategies, research-update and a shared token budget for the complete cycle.
+    The user intends to keep tree management on Server and compare long cycles under the same budget. The proposed technical demonstrator permits conservative abstention until the separate sufficiency policy is ready.
+    The mechanisms, names, limits and tests below are proposals. No live dispatch or rollout is assigned.
+  boundary: >-
+    The producer interprets material and emits a typed result. The research domain validates and applies that delta. Authoritative spend comes from Run accounting. Reuse exact Artifact publication and existing Stage recovery. The Audit registry remains independent.
+scope:
+  in:
+    - "Define the typed result envelope, exact state transition and turn invariant. Register research-update@1 as an ordinary Server transformation, including Workflow validation, Studio, public API and generated clients. Ship a new pinned neutral example using decide, call, update, both terminal paths and the shared token allowance."
+    - "Support candidate sets with predictions, measurements and original rereads. Cover an empty result, equivalent rules, a stale forecast, a missing true version, a corrected child and a no-progress response. Preserve receipts and history when a retry crosses a restart."
+  out:
+    - "No mutation of existing Audit hypotheses, interpretation of raw source prose, new storage owner or self-authorized action. No assertion of truth from one remaining rule. Keep research-observe@1 and its limits unchanged."
+requirements:
+  - id: "R1"
+    text: "Bind previous state, decision, successful selected Workflow result and the exact Server accounting snapshot to one turn. Check execution membership, input fingerprints, action alias, target version, forecast and paid attempt. Reject stop, cross-turn substitution and unbound deltas. Replay uses the original pinned selection inputs."
+  - id: "R2"
+    text: "Accept a new bounded revision without erasing old versions. Keep prediction timing explicit. Evidence already seen when repairing a rule is not independent validation. Keep the prior leader available until a fresh comparison. Never transfer a refutation down a parent link. On updated readings recompute from the entire retained pool, including inactive branches."
+  - id: "R3"
+    text: "Verify the selected measurement against its prospective forecasts, deduplicate identical observation IDs and reject conflicting reuse. A corrected reread has its own revision and supersedes only the active contribution for the same origin. Keep copies in a common source group. Do not treat distinct identifiers as proof of independence."
+  - id: "R4"
+    text: "Publish a single next-state artifact. Mark valid no-progress results and suppress identical ineffective choices until relevant inputs change. Use the existing stop exit and execute finish on the exhausted exit against the final updated state. Emit no additional charge on either terminal path."
+failure_outcomes:
+  - operation: "Validate and commit the next state"
+    permanent: "Stale or forged data, malformed forecasts, conflicting measurement or bounds violations fail with invalid_request before publication. A valid no-change reply is a recorded domain transition."
+    retryable: "Use existing bounded Stage retries for transient storage errors only."
+    ambiguous: "Check the existing exact output receipt. Never rerun the paid action to recover the update."
+    cancelled: "Lost ownership or cancellation blocks new writes without undoing settled usage."
+    timeout: "Normal Stage and Run deadlines apply. No unrecorded background continuation."
+  - operation: "Finish a repeated trajectory"
+    permanent: "Missing, failed or mismatched action output remains an execution error. Never synthesize a measurement or quality refusal."
+    retryable: "Only declared ordinary retry behavior before the deadline."
+    ambiguous: "Resume the persisted transition and selected exit."
+    cancelled: "Cancel and join owned work through the existing Run path."
+    timeout: "An interrupted path stays distinct from exhausted iterations or funds."
+cardinality:
+  - collection: "One transition"
+    expected: "One selected target, a measurement or three new candidates"
+    maximum: "One state up to 64 KiB, one decision and one result up to 32 KiB each, one next state up to 64 KiB, at most 16 turns."
+    bound: "Verify sizes before reading. Keep bounded summaries and exact history links. Honor the existing 64 candidate, 127 node, depth six, 24 forecast frontier limits when using that projection. Reject excess without silent eviction."
+lifecycle:
+  - entity: "State, delta and observation bindings"
+    delete: "Existing Run and Project deletion, holds and ownership checks."
+    cascade: "Purge derived artifacts, original links and retained exact outputs under existing Artifact rules."
+    retention: "Keep the state chain, failed delivery status and charged usage for the ordinary retention period."
+acceptance_criteria:
+  - id: "A1"
+    given: "A short and a maximum-length fixture with mixed actions"
+    when: "Run the selected branches through real Server, Runtime and PostgreSQL"
+    then: "Every later decision sees exactly the selected output and prior state. With new evidence the inactive family can return. A final observation reaches finish."
+  - id: "A2"
+    given: "A duplicate answer, corrected reread, copied source, forged turn or unusable result"
+    when: "Apply one update and replay after a lost reply"
+    then: "The accepted revision is stable. A reread changes one contribution. Invalid cases produce no next state and no extra vote or charge."
+  - id: "A3"
+    given: "No progress, loss of a claim, cancellation, a failed publication and an exhausted allowance"
+    when: "Settle, restart and purge under ordinary Run lifecycle"
+    then: "No infinite loop, repeated charge, stale output or lost accounting. State and usage are reproducible, terminal reasons remain distinct."
+tests:
+  - command: "go test -count=1 ./internal/artifactops ./internal/operations/transform ./internal/config/..."
+    covers: [A1, A2, A3]
+  - command: "make require-database && go test -count=1 -tags=integration ./internal/operations/transform -run '^TestSharedPostgresResearchUpdate$'"
+    covers: [A2, A3]
+  - command: "go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestResearchUpdateAcrossProductionProcesses$'"
+    covers: [A1, A2, A3]
+  - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
+    covers: [A1, A2]
+  - command: "make verify-public-api generate-public-client-check ui-generate-check"
+    covers: [A1, A2]
+  - command: "cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts"
+    covers: [A1, A2]
+  - command: "python3 scripts/check_spec.py"
+    covers: [A1, A2, A3]
