@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: research_measure, version: "2"}
+spec:
+  description: Report only the assigned observation
+  runtime: adk@1
+  instructions: {ref: instructions/research-measure-v2.md}
+  toolsets:
+    - ref: text-artifacts@1
+      tools: [read_research_context, record_research_observation]
+  sandboxProfile: local-workdir@1

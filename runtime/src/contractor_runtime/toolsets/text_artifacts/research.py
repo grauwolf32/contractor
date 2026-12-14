@@ -15,6 +15,12 @@ from contractor_runtime.toolsets.common.versions import ModelArtifacts
 _RESEARCH = {"state", "decision", "source"}
 _OBSERVE = {"state", "decision", "measurements"}
 _REVIEW = {"state"}
+_ROLES = {
+    "author": _RESEARCH,
+    "interpreter": _RESEARCH | {"draft"},
+    "observer": _OBSERVE,
+    "review": _REVIEW,
+}
 _MAX_OBSERVATIONS = 24
 MAX_REASON = 1024
 
@@ -95,11 +101,9 @@ class ResearchInputs:
         self.client = client
         self.resources = resources
 
-    async def load(self, *, review: bool = False) -> tuple[dict, dict]:
+    async def load(self, *, role: str | None = None) -> tuple[dict, dict]:
         refs = self.resources.invocation_artifacts
-        if refs.keys() not in (_RESEARCH, _RESEARCH | {"draft"}, _OBSERVE, _REVIEW) or (
-            review and refs.keys() != _REVIEW
-        ):
+        if refs.keys() not in _ROLES.values() or (role is not None and refs.keys() != _ROLES[role]):
             raise ToolInputError("Expected the assigned research inputs")
         raw = {}
         for name, ref in refs.items():

@@ -47,18 +47,19 @@ def measured():
     return state
 
 
-async def assigned(tmp_path, state, **other):
+async def assigned(tmp_path, state, *, writer="record_research_review", **other):
     runtime = WorkerState()
     client = MemoryArtifactClient()
     refs = {}
     for key, value in {"state": state, **other}.items():
-        raw = json.dumps(value).encode()
-        refs[key] = client.seed("inputs", key, "application/json", raw)
+        raw = value.encode() if key == "draft" else json.dumps(value).encode()
+        media = "text/plain" if key == "draft" else "application/json"
+        refs[key] = client.seed("inputs", key, media, raw)
         client.seed("inputs", key, "application/json", b"{}")
     runtime.resources.invocation_artifacts = refs
     runtime.resources.selected_versions.assign(list(refs.values()))
     tools = await TextArtifactsToolsetFactory(lambda *_: client).create_selected(
-        selected=["read_research_context", "record_research_review"],
+        selected=["read_research_context", writer],
         allocation_id="allocation-1",
         run_id="run-1",
         namespace="judge",
@@ -66,7 +67,7 @@ async def assigned(tmp_path, state, **other):
         workspace=AllocationWorkspace(root=tmp_path, path=tmp_path),
         resources=runtime.resources,
     )
-    return tools["read_research_context"], tools["record_research_review"], client, refs
+    return tools["read_research_context"], tools[writer], client, refs
 
 
 def test_observer_sees_only_exact_selected_material(tmp_path):
@@ -197,5 +198,169 @@ def test_review_at_maximum_table_size(tmp_path):
         read, _, _, _ = await assigned(tmp_path, state)
         with pytest.raises(ToolInputError):
             await read()
+
+    asyncio.run(scenario())
+
+
+def selection(state, action, target, source=None):
+    decision = {
+        "schema": "contractor.research.next.v1",
+        "kind": "execute",
+        "turn": state["turn"],
+        "action": action,
+        "target": target,
+        "state": {"digest": digest(json.dumps(state).encode())},
+    }
+    if source is not None:
+        decision["source"] = {"digest": digest(json.dumps(source).encode())}
+    return decision
+
+
+@pytest.mark.parametrize("value", [False, 0, "0"])
+def test_observation_binds_exact_reading_without_model_supplied_destination(tmp_path, value):
+    async def scenario():
+        state = measured()
+        row = state["table"]["checks"][0]
+        row["outcomes"] = [True, value]
+        params = dict(
+            writer="record_research_observation",
+            decision=selection(state, "observe", "morning@1"),
+            measurements={
+                "morning": {"group": "camera", "question": "First shift?", "material": "meter"}
+            },
+        )
+        _, record, client, _ = await assigned(tmp_path, state, **params)
+        for bad in [v for v in (False, 0, "0", 1) if type(v) is not type(value) or v != value]:
+            with pytest.raises(ToolInputError):
+                await record("meter", bad)
+        with pytest.raises(ToolInputError):
+            await record("я" * 161, value)
+        assert client.write_calls == 0
+        result = await record("meter", value)
+        assert result["artifact"]["name"] == "observation"
+        doc = json.loads(client.bindings["judge", "observation"].data)
+        assert doc == dict(
+            schema="contractor.research.result.v1",
+            kind="reading",
+            turn=2,
+            action="observe",
+            target="morning@1",
+            reason="meter",
+            observed=value,
+        )
+        assert type(doc["observed"]) is type(value)
+        params["measurements"]["morning"]["group"] = "another"
+        _, record, client, _ = await assigned(tmp_path, state, **params)
+        with pytest.raises(ToolInputError):
+            await record("guess", value)
+        assert client.write_calls == 0
+        await record("missing")
+        doc = json.loads(client.bindings["judge", "observation"].data)
+        assert doc["kind"] == "inconclusive" and "observed" not in doc
+
+    asyncio.run(scenario())
+
+
+def test_initial_proposals_freeze_questions_and_correct_before_write(tmp_path):
+    async def scenario():
+        state = measured()
+        del state["table"]
+        state.update(turn=0, observations=[], candidates=[])
+        source = {
+            "checks": [
+                dict(id=f"q{i}", question=f"Reading {i}?", group="meter", outcomes=[True, False])
+                for i in range(24)
+            ]
+        }
+        args = dict(decision=selection(state, "explore", "behavior@1", source), source=source)
+        _, draft, client, _ = await assigned(
+            tmp_path, state, writer="record_research_draft", **args
+        )
+        with pytest.raises(ToolInputError):
+            await draft("я" * 16385)
+        await draft("compare two schedules")
+        assert client.bindings["judge", "draft"].data == b"compare two schedules"
+        _, record, client, _ = await assigned(
+            tmp_path, state, writer="record_research_candidates", **args
+        )
+        with pytest.raises(ToolInputError):
+            await record([], "author cannot interpret")
+        assert client.write_calls == 0
+        _, record, client, _ = await assigned(
+            tmp_path, state, writer="record_research_candidates", draft="draft", **args
+        )
+        fc = [dict(check=q["id"], value=True) for q in reversed(source["checks"])]
+        first = dict(rule="always on", assumptions="nominal", scope="local", forecasts=fc)
+        for bad in [
+            fc[:-1],
+            fc[1:] + fc[1:2],
+            [dict(check="unknown", value=True), *fc[1:]],
+            [dict(check="q23", value=1), *fc[1:]],
+            [dict(check="q23", value=False, unknown="maybe"), *fc[1:]],
+        ]:
+            with pytest.raises(ToolInputError):
+                await record([dict(first, forecasts=bad)], "bad")
+        for bad in [
+            dict(first, predictions={}),
+            dict(first, scope="я" * 129),
+            dict(first, parent=None),
+        ]:
+            with pytest.raises(ToolInputError):
+                await record([bad], "bad")
+        assert client.write_calls == 0
+        second = dict(
+            first,
+            rule="depends",
+            forecasts=[
+                dict(check="q23", unknown="missing"),
+                dict(check="q22", outside="holiday"),
+                *fc[2:],
+            ],
+        )
+        await record([first, second], "contrast")
+        doc = json.loads(client.bindings["judge", "proposals"].data)
+        assert doc["kind"] == "candidates" and doc["target"] == "behavior@1"
+        assert all(c["predictions"] == {} and "parent" not in c for c in doc["candidates"])
+        assert [q["id"] for q in doc["checks"]] == [q["id"] for q in source["checks"]]
+        assert all(q["channel"] == "evidence" for q in doc["checks"])
+        assert doc["checks"][-1]["predictions"] == {
+            "proposal_1": {"value": True},
+            "proposal_2": {"unknown": "missing"},
+        }
+        assert doc["checks"][-2]["predictions"]["proposal_2"] == {"outside": "holiday"}
+
+    asyncio.run(scenario())
+
+
+def test_refinement_preserves_target_and_only_adds_a_column(tmp_path):
+    async def scenario():
+        state = measured()
+        source = {}
+        args = dict(
+            decision=selection(state, "refine", "week@2", source), source=source, draft="refine"
+        )
+        _, record, client, _ = await assigned(
+            tmp_path, state, writer="record_research_candidates", **args
+        )
+        candidate = dict(
+            rule="before noon",
+            assumptions="",
+            scope="hours",
+            forecasts=[dict(check="morning", value=True), dict(check="weekend", value=False)],
+        )
+        await record([candidate], "time of day")
+        doc = json.loads(client.bindings["judge", "proposals"].data)
+        assert doc["checks"] == []
+        assert doc["candidates"][0]["parent"] == "week@2"
+        assert doc["candidates"][0]["predictions"] == {
+            "morning": {"value": True},
+            "weekend": {"value": False},
+        }
+        _, record, client, _ = await assigned(
+            tmp_path, state, writer="record_research_observation", **args
+        )
+        with pytest.raises(ToolInputError):
+            await record("wrong role", True)
+        assert client.write_calls == 0
 
     asyncio.run(scenario())

@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: research_translate, version: "2"}
+spec:
+  description: Translate a draft into typed forecasts before observation
+  runtime: adk@1
+  instructions: {ref: instructions/research-translate-v3.md}
+  toolsets:
+    - ref: text-artifacts@1
+      tools: [read_research_context, record_research_candidates]
+  sandboxProfile: local-workdir@1

@@ -81,6 +81,8 @@ imported external results with source digests.
 
 [G32 · Проверка перевода гипотез на известных фактах](glm-translation-check-20261215.md) · [Измерения](evals-map/evidence/glm-translation-check-20261215.json).
 
+[G33 · Сбои при передаче результатов Simple и Adaptive](glm-research-bindings-20261215.md) · [Семь калибровочных Run](evals-map/evidence/glm-research-bindings-20261215.json).
+
 [Исследовательские циклы до v31, 13 декабря 2026](research-cycle-program.md) ·
 [Сводные данные серий](evals-map/evidence/research-cycles-20261213.json).
 Сравнение с простым циклом на синтетических задачах и отдельные проверки на демо.

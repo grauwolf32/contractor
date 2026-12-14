@@ -37,8 +37,8 @@ Neither command submits new Runs or calls a model.
 
 ### Simple and Adaptive
 
-Choose [research-simple@1](../../configs/workflows/research_simple.yaml) or
-[research-adaptive@1](../../configs/workflows/research_adaptive.yaml) for **one
+Choose [research-simple@2](../../configs/workflows/research_simple_v2.yaml) or
+[research-adaptive@2](../../configs/workflows/research_adaptive_v2.yaml) for **one
 ordinary Run per strategy**. Use these same three exact JSON inputs for both.
 
 | Binding | Example input | Responsibility |
@@ -57,12 +57,19 @@ Both graphs use one `research-next@1` selection, one call, then one
 `research-update@1` per completed action. Simple prefers search on turn
 zero, then verification in menu order. Adaptive prefers an available
 split over a common prediction. Both can call
-[research-search@1](../../configs/workflows/research_search.yaml) for
-`explore` or `refine`. A researcher drafts text and an interpreter supplies a
-typed delta. [research-measure@1](../../configs/workflows/research_measure.yaml)
-handles `observe`. Its tool returns just the selected material and question,
-without forecasts. Newly proposed checks have evidence reliability. Scope
-and origin labels depend on the input producer. A matching label alone
+[research-search@2](../../configs/workflows/research_search_v2.yaml) for
+`explore` or `refine`. The author uses
+`record_research_draft`. The interpreter uses `record_research_candidates`
+with rule, assumptions, scope and one forecast per public check. Use
+`{"check":"morning","value":true}` for a concrete forecast. For a gap,
+give `unknown` or `outside` with a short explanation instead of `value`.
+The first action freezes the complete public menu. Later proposals add
+columns to that menu. [research-measure@2](../../configs/workflows/research_measure_v2.yaml)
+shows only the selected measurement. Its observer calls
+`record_research_observation` with a reason and the exact typed observed
+outcome, omitting it if inconclusive. [Runtime](../../docs/spec/artifacts/artifact-store.md#ART-R154)
+binds the output and constructs the action document. New questions have
+evidence reliability. Scope and origin labels depend on the input producer. A matching label alone
 cannot prove source independence.
 
 At most three actions precede an independent Reviewer invocation. Its

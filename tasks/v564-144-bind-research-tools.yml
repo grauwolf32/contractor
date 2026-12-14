@@ -1,0 +1,68 @@
+schema_version: "1.0"
+id: V564-144
+title: "Publish paired research actions through typed, role-bound tools"
+milestone: research-context-2026-12
+epic: execution-core
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V564-142]
+languages: [python, go]
+goal: >-
+  Preserve the selected answer when the model would otherwise invent the output
+  name or put valid predictions in the wrong part of the transfer document.
+demonstration: >-
+  Run Simple and Adaptive against the same material through production
+  processes. Models supply text, typed predictions, observations and judgement.
+  The Runtime publishes the required artifacts and the Server verifies the transitions.
+context:
+  authority: >-
+    User 2026-12-15 asked for a tool or finalizer without workarounds after
+    G33. Proposal: bind each action to its only output, like the existing review.
+  specification: docs/spec/artifacts/artifact-store.md#ART-R152
+  boundary: >-
+    In run_8607c780baef750c23551e67482aa563 the model correctly reported true
+    under observation_q3. An intermediate Stage has no terminal correction.
+    Other pilots duplicated forecasts. Avoid guessing a name, relaxing
+    validation, or adding another model call. Retain the general writer
+    for other consumers. Revisit if a role needs multiple selectable outputs.
+scope:
+  in:
+    - New immutable paired workflows and tools for draft, interpretation and observation.
+    - Reuse the review, ordinary artifact client and Server policy and update checks.
+  out:
+    - Rule compilation from a vocabulary remains separate (V564-143). No retries or new stores.
+requirements:
+  - id: R1
+    text: Bind outputs from the exact selected role. Keep unselected materials hidden. Validate typed values before writes.
+failure_outcomes:
+  - operation: Read pinned inputs and publish an ordinary text artifact.
+    permanent: Invalid arguments yield a correctable tool error with no write.
+    retryable: Existing client attempt bounds and allocation deadline.
+    ambiguous: Preserve the ordinary exact write receipt and revision checks.
+    cancelled: Existing Worker joins the artifact operation before release.
+    timeout: Invocation and transport deadlines apply unchanged.
+cardinality:
+  - collection: Paired cycle
+    expected: Two proposals and four checks
+    maximum: Two proposals per action, 16 versions, 24 questions, 16 outcomes each
+    bound: Four exact reads of at most 64 KiB state and 32 KiB per other input. Output up to 32 KiB.
+lifecycle:
+  - entity: Ordinary Run artifacts
+    delete: Run deletion
+    cascade: Existing retention rules
+    retention: No new persistence
+acceptance_criteria:
+  - id: A1
+    given: Both policies on the same initial input
+    when: Workers give typed alternatives and observed answers
+    then: Runtime fills the exact slots and selected IDs. Server accepts both orders and an inconclusive case.
+  - id: A2
+    given: A wrong role, duplicate or omitted check, missing material or wrong scalar type
+    when: A model tries to submit a concrete value
+    then: Reject before publication and permit correction in the same invocation.
+tests:
+  - command: "go test -tags=e2e ./tests/e2e -run '^TestResearchPairAcrossProductionProcesses$' -count=1"
+    covers: [A1]
+  - command: "cd runtime && uv run pytest -q tests/test_research_turn.py tests/test_text_artifacts_toolset.py::test_factory_rejects_unknown_tools_and_builtin_registry_matches tests/test_capabilities.py::test_shared_toolset_descriptor_parity"
+    covers: [A1, A2]
