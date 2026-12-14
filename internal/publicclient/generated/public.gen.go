@@ -5574,6 +5574,7 @@ const (
 	ServerOperationConfigRefPublishFindings1         ServerOperationConfigRef = "publish-findings@1"
 	ServerOperationConfigRefResearchFrontier1        ServerOperationConfigRef = "research-frontier@1"
 	ServerOperationConfigRefResearchObserve1         ServerOperationConfigRef = "research-observe@1"
+	ServerOperationConfigRefResearchPrepare1         ServerOperationConfigRef = "research-prepare@1"
 	ServerOperationConfigRefResearchSelect1          ServerOperationConfigRef = "research-select@1"
 	ServerOperationConfigRefSitemapApplyOpenapi1     ServerOperationConfigRef = "sitemap-apply-openapi@1"
 	ServerOperationConfigRefSitemapOpenapiJoin1      ServerOperationConfigRef = "sitemap-openapi-join@1"
@@ -5619,6 +5620,8 @@ func (e ServerOperationConfigRef) Valid() bool {
 	case ServerOperationConfigRefResearchFrontier1:
 		return true
 	case ServerOperationConfigRefResearchObserve1:
+		return true
+	case ServerOperationConfigRefResearchPrepare1:
 		return true
 	case ServerOperationConfigRefResearchSelect1:
 		return true
