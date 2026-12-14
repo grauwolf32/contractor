@@ -6,7 +6,7 @@ epic: quality
 kind: chore
 priority: P1
 status: in_progress
-depends_on: [V574-001, V574-002, V574-003, V574-004, V574-005, V574-006, V574-008, V574-009, V574-010, V574-011]
+depends_on: [V574-001, V574-002, V574-003, V574-004, V574-005, V574-006, V574-008, V574-009, V574-010, V574-011, V574-012]
 languages: [go, typescript, markdown]
 goal: Prove that the Project contains useful materials only and that removing service files has not weakened replay, history, or recovery.
 context:
@@ -19,7 +19,9 @@ context:
     The agent proposes this deterministic release gate. Catalog changes in main
     on 2026-12-14 required verification of the new inter-Run research materials.
     The browser gate exposed viewport overflow in the expanded Run and Audit views.
-    Include both corrections before acceptance.
+    Include both corrections before acceptance. On 2026-12-14 the user also
+    requested private research handoff after new seed support landed in main.
+    Verify all purposes without direct uploads before closing this gate.
   proposal: docs/proposals/0069-project-materials.md
   specification:
     - docs/spec/artifacts/projects.md#PRJ-R52
