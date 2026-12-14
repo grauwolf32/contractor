@@ -1,5 +1,25 @@
 # Contractor research cycles
 
+## Historical regressions with GLM (G31)
+
+[Study design and outcomes](../../docs/research/glm-regression-cycles-20261214.md)
+cover four cycles. `field_cycles.py` defines the external policy for a direct
+Worker, a tree with a fixed question order, a tree with Server-selected checks
+and conditional reopening. Only the evaluator sees the hidden labels.
+`regression_replay.py` checks the recorded decisions, receipts and scores offline.
+Each policy bears the full cost of any shared stages it uses. The supplemental
+direct Worker comparison has a separate denominator.
+
+```sh
+data=docs/research/evals-map/evidence/glm-regression-cycles-20261214.json
+python3 -B tools/researchcycle/regression_replay.py "$data"
+runtime/.venv/bin/python -B tools/researchcycle/field_regressions.py --verify "$data"
+```
+
+The second command requires local Git history and Runtime dependencies. It
+runs the functions from the pinned revision pairs on the recorded inputs.
+Neither command submits new Runs or calls a model.
+
 ## Common research cycle
 
 The `research-cycle@2` profile selects a single pinned seed. Set the family
