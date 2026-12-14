@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-135 open tasks: 24 in progress, 89 pending, 4 partial, 18 deferred. 2263 finished: 2238 completed, 25 archived.
+134 open tasks: 24 in progress, 88 pending, 4 partial, 18 deferred. 2264 finished: 2239 completed, 25 archived.
 
 ## In progress
 
@@ -152,9 +152,8 @@ the epics are in [epics.yml](epics.yml).
 | [V564-061](v564-061-test-local-alternatives-to-advice.yml) | chore | P2 | — | Test whether changing one uncertain condition protects against partial advice errors |
 | [V564-063](v564-063-recheck-disputed-question.yml) | chore | P2 | — | Recheck a disputed question without recomputing every sibling prediction |
 | [V564-074](v564-074-qualify-when-to-reopen-generation.yml) | chore | P2 | — | Confirm when to reopen generation after switching to verification |
-| [V564-104](v564-104-reconcile-observation-origins.yml) | feature | P2 | — | Reconcile rereads and common origins before updating research beliefs |
-| [V564-105](v564-105-compare-research-actions.yml) | feature | P2 | V564-104 | Compare the next measurement with a reread and a reserved pool expansion |
-| [V564-106](v564-106-apply-research-decision.yml) | feature | P2 | V564-104, V564-105 | Qualify evidence acceptance in the assembled research Workflow |
+| [V564-105](v564-105-compare-research-actions.yml) | feature | P2 | — | Compare the next measurement with a reread and a reserved pool expansion |
+| [V564-106](v564-106-apply-research-decision.yml) | feature | P2 | V564-105 | Qualify evidence acceptance in the assembled research Workflow |
 | [V564-107](v564-107-qualify-research-cycle.yml) | feature | P2 | V564-106 | Compare long research strategies and a compact loop under equal per-Run token caps |
 | [V564-109](v564-109-compare-parallel-proposals.yml) | chore | P2 | — | Measure the separate effects of splitting generation, changing roles and overlapping Workers |
 | [V564-127](v564-127-compare-calibrated-action-strategies.yml) | feature | P2 | V564-105 | Qualify UCB and expected information per token as optional research-next strategies |
@@ -266,7 +265,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 8 | 59 | 42 | 28 | 62 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 50 | 51 | 28 | 92 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
-| Evaluations (`evals`) | 33 | 61 | 74 | 109 | 97 |
+| Evaluations (`evals`) | 32 | 61 | 74 | 109 | 97 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 83 | 102 | 56 | 110 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 72 | 24 | 53 |
