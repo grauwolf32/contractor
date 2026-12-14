@@ -1,3 +1,4 @@
+import { expectRunScope } from "./support/run-scope";
 import { ARTIFACT_STORAGE_TIMESTAMPS, project } from "../src/test/builders";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -414,6 +415,7 @@ test("Failures keeps the period totals and source page when drilling into a caus
     .getByRole("link", { name: "Failures" })
     .click();
   const panel = page.getByRole("region", { name: "Failure analytics" });
+  await expectRunScope(panel, "Projects");
   await expect(panel.getByText("20.0%", { exact: true })).toBeVisible();
   await expect(panel.getByText("+10.0 pp vs prior 7 days")).toBeVisible();
   await expect(panel.getByText("1 partial · 1 unpriced")).toBeVisible();
@@ -457,6 +459,9 @@ test("Failures keeps the period totals and source page when drilling into a caus
     .getByRole("button", { name: "Evals" })
     .click();
   await expect(panel.getByText("No failed runs in this period.")).toBeVisible();
+  await expectRunScope(panel, "Evals");
+  await page.setViewportSize({ width: 320, height: 740 });
+  await expectRunScope(panel, "Evals");
   expect(reads.at(-1)?.searchParams.has("projectId")).toBe(false);
   expect(reads.at(-1)?.searchParams.has("cause")).toBe(false);
 });
@@ -617,6 +622,9 @@ test("Completed keeps a usable page with unavailable project names and missing t
 test("Spend reconciles the chart and follows model charges into the original Run list", async ({
   page,
 }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("contractor.theme", "dark"),
+  );
   const reads: URL[] = [];
   await mockAPI(page, async (route, _request, url) => {
     if (url.pathname === "/v1/queue/control")
@@ -734,6 +742,7 @@ test("Spend reconciles the chart and follows model charges into the original Run
     .getByRole("link", { name: "Spend" })
     .click();
   const panel = page.getByRole("region", { name: "Spend analytics" });
+  await expectRunScope(panel, "Projects");
   await expect(
     panel.getByRole("button", { name: /Total spend/ }),
   ).toContainText("$3.00");
@@ -800,5 +809,8 @@ test("Spend reconciles the chart and follows model charges into the original Run
   await expect(
     panel.getByText("No finished runs", { exact: true }),
   ).toBeVisible();
+  await expectRunScope(panel, "Evals");
+  await page.setViewportSize({ width: 320, height: 740 });
+  await expectRunScope(panel, "Evals");
   expect(reads.at(-1)?.searchParams.has("projectId")).toBe(false);
 });

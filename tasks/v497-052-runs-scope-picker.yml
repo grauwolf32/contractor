@@ -1,0 +1,42 @@
+schema_version: "1.0"
+id: V497-052
+title: Keep Run scope options separate and show the selected scope
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+introduced_by: V497-049
+priority: P2
+status: in_progress
+depends_on: [V497-049]
+languages: [typescript]
+goal: Readers can distinguish All, Projects and Evals at any supported dashboard width.
+context:
+  severity: medium
+  finding: >-
+    On Runs → Spend, the button reset in ui/src/ui/analytics.css:164 overrides
+    ui/src/routes/runs/runs.css:2230–2248. The options from
+    ui/src/ui/analytics-controls.tsx:66 touch and lose their active surface.
+  siblings: >-
+    Performance uses the same analytics shell. Failures uses the same picker
+    outside that shell. Issues and Checks use the shared filters without a scope.
+scope:
+  in:
+    - Preserve spacing and pressed state on all three Runs dashboards.
+    - Keep the scope and both dropdowns readable on phones.
+    - Exercise the built UI using mocked Playwright data.
+  out:
+    - Server queries, default scope, navigation and analytics totals.
+acceptance_criteria:
+  - id: A1
+    text: Each option has its own padded target and the active one has a distinct fill.
+  - id: A2
+    text: All three dashboards keep their filters inside the available width on desktop and phones.
+  - id: A3
+    text: Browser checks detect the original styling failure and verify changing the selected scope.
+tests:
+  - command: cd ui && corepack pnpm exec playwright test e2e/runs-navigation.spec.ts e2e/analytics.spec.ts
+    covers: [A1, A2, A3]
+  - command: make ui-verify
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]

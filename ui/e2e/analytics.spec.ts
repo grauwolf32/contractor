@@ -1,3 +1,4 @@
+import { expectRunScope } from "./support/run-scope";
 import { expect, test } from "@playwright/test";
 import { installEvalFixture } from "./support/evals";
 import {
@@ -88,10 +89,12 @@ for (const width of [390, 1440]) {
       await page.goto("/runs?view=performance");
       const panel = page.getByRole("region", { name: "Performance analytics" });
       await expect(panel.getByText("Largest slowdown")).toBeVisible();
+      await expectRunScope(panel, "Projects");
       await panel
         .getByRole("group", { name: "Run scope" })
         .getByRole("button", { name: "All", exact: true })
         .click();
+      await expectRunScope(panel, "All");
       await expect(
         panel.getByRole("region", { name: "By scope" }),
       ).toContainText("1 run · P90");
