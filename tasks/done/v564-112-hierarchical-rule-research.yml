@@ -5,7 +5,18 @@ milestone: research-context-2026-12
 epic: audits
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 9ce3b21dd47e868e877614146e2eb9622c456c91
+verification: >-
+  All listed tests passed on 2026-12-14. The deterministic process test
+  admitted one authored root, two branches and four leaves in two Runs.
+  A separate PostgreSQL test edited both child and parent, replayed both
+  receipts and verified the original parent revision and stable ordinal.
+  The public contract, shared fixtures and three 390px browser themes passed.
+  The separate full Runtime run reported 7633 passed, 161 skipped and 17
+  failures exclusively in test_ffuf_engagement.py. The same 17 test IDs
+  failed on the untouched base 23c3ee4d79f4738af6e59f016272b1873a148a53.
+  No deployment, live model evaluation or quality claim.
 depends_on: []
 languages: [go, python, typescript]
 goal: >-
