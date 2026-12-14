@@ -1875,7 +1875,10 @@ the existing Project fence and algorithms; equal qualified publications attach
 independent receipts to one identity. Weak or unavailable keys never merge by
 prose or inferred semantic similarity. Evidence-only equality applies solely to
 producer-informational submissions.
-Replay adds neither a source nor another material binding.
+Replay adds neither a source nor another material binding. Each
+`finding_proposal_receipts` row identifies an independent observation. Two
+observations can share the same exact evidence and canonical Finding while
+requiring different origin, execution membership and result history.
 
 **FND-R212.** The owner edits the canonical Project Finding directly with a current
 revision and idempotency key: true positive plus severity, false positive, needs
@@ -1884,7 +1887,11 @@ and time are authoritative. Verdict/state, severity and duplicate target form on
 closed coherent shape. Foreign targets, self references, cycles and paths exceeding
 127 target records fail without a partial edit. The existing keyed mutation receipt
 captures the returned revision; replay returns that exact snapshot even after later
-edits. A stale revision never overwrites a newer assessment. No Finding review
+edits. The history row belongs to one Finding revision. The keyed reply
+belongs to the request, which can also confirm several duplicate links in
+one group. A later edit changes the current result, and one member cannot
+reconstruct that group response. Keep PER-R24 while those scopes differ.
+A stale revision never overwrites a newer assessment. No Finding review
 request, expiration, renewal or confirmation policy participates.
 
 **FND-R213.** Current Project, Audit, owner list, UI and command readers select the
@@ -1899,7 +1906,7 @@ Artifacts before the producing Run/Audit can release its execution holds. Readin
 creates no hold. Source Run or Audit purge does not remove the Project Finding,
 its independent receipts, evidence or accepted results, including incidental
 discoveries. Project deletion clears duplicate edges and releases sources,
-Findings, receipts and ordinary Artifacts through bounded owner cleanup; no orphan
+history facts, Findings, receipts and ordinary Artifacts through bounded owner cleanup; no orphan
 hold may block the parent. A deleting Project admits no new publication or edit.
 
 **FND-R215.** The pre-release cutover is one atomic transformation after current
@@ -1964,10 +1971,29 @@ their independent execution results; they do not copy current analyst state.
 Frozen exports and collections describe an explicit historical capture and never
 authorize a future mutation.
 
-**FND-R219.** Source/result/analyst-edit history uses the ordinary immutable Artifact
-metadata, exact reads, publication and retention mechanisms. History listing does
-not deserialize an old Finding model or hydrate a whole source fanout. Source
-history is historical data, never a second executable assessment ledger.
+**FND-R219.** The Project owns one immutable `finding_source_history`
+relation indexed by Project, source receipt and stable history ID. It stores
+the facts needed beyond producer deletion. These are source discovery,
+operations, Audit import, direct verification, check launch, evidence,
+judgment, terminal execution and analyst edit. Only the matching typed
+details may be present. Validate exact descriptors and the source-specific
+identity on write and read. Original history IDs preserve bytewise keyset
+order and are independent of material references. The public history page
+includes the selected facts and exact references. It omits executable
+snapshots and private submission provenance. Bound the indexed window to
+64 rows plus one sentinel and at most 1 MiB of projected items including
+space for page metadata. Stop before either bound. Fetch no artifact payload
+to list a page. An accepted result, its source footprint and submission
+provenance share a single row. A mutable latest pointer would lose a prior
+selection. Reconsider retention if source history ceases to outlive its Run.
+
+The offline conversion checks exact source ownership and preserves the
+original record ID and creation time. An active hold, a lineage dependency,
+an unavailable blob or an immutable retest embedding a retired confirmation
+reference blocks the entire cutover with the affected identity. Preserve
+the original store and resolve the dependency before retrying. No online
+reader or writer uses the retired `finding-history` namespace. Shared bytes
+and ordinary user uploads retain their bindings.
 
 ## Common Audit Task provenance
 
@@ -2283,7 +2309,7 @@ in request size and replay identity. The Server checks the allocating Worker
 namespace, exact metadata, size, media type and allocation/invocation-bound name.
 Server operations cannot submit Worker records. The Server forks each Run
 record once into frozen Project materials, reusing that exact version across
-receipts. One ordinary `contractor.finding.source-history.v1` record with kind
+receipts. One source fact with kind
 `operations`, `receiptId`, `runId` and `operations` (exact Project materials)
 is retained atomically with the proposal. Invalid provenance aborts the write.
 The records describe the observation. They consume no primary evidence slots
@@ -2365,20 +2391,21 @@ independent of canonical analyst assessment. Later analyst edits do not change
 accepted historical results or their launch revision.
 
 **FND-R244.** Ordinary check evidence and judgments use the common strict
-normalization, prospective bounds, corrections, exact Artifact CAS and natural
-receipt reconciliation. Their immutable Project finding-materials bindings and
-finding-history acknowledgements commit together before success is returned.
-Only the selected source receipt's indexed history is extended, using a bounded
-Run-specific prefix; admission never hydrates lifetime Finding history. The
-existing Project fence serializes publication with deletion and advances once
-per new acknowledgement. Replay changes neither materials nor the fence and
-remains available after allocation write fencing. No target or model execution
-repairs uncertain persistence. See FAIL-FND-10 and LIFE-FND-8.
+normalization, prospective bounds, corrections and exact Artifact CAS. The
+accepted source result commits its exact frozen Project material, bounded
+source charge and normalized provenance in one transaction. Its scoped
+natural key is the Project, receipt, Run and submission key. Reconcile
+against that same result before charging quota or performing another write.
+Changed intent conflicts. Identical replay returns the original revision
+even after a later correction or allocation write fencing. Only the selected
+Run's indexed result window participates in admission. The Project fence
+serializes deletion and advances once for every new fact. No target or model
+execution repairs uncertain persistence. See FAIL-FND-10 and LIFE-FND-8.
 
 **FND-R245.** Ordinary check admission shares LIM-AWC-2 through LIM-AWC-6 and
 reserves one conclusion slot and LIM-AWC-13's execution byte reserve from early
 evidence. Audit alone owns its aggregate budgets, Task identities and lifecycle.
-Ordinary check receipts instead identify the existing Finding and carry no Task
+Ordinary check results identify the existing Finding and carry no Task
 identity. A Run's failed/cancelled/interrupted outcome does not discard its
 acknowledged partial evidence or accepted judgments. Existing Project retention
 owns those bytes after permitted Run purge. Public source/history and ordinary
@@ -2412,15 +2439,15 @@ Supported/refuted conclusions require evidence and tested conditions; unknown
 preconditions cannot become proof of remediation (ACT-R4). A generic Run repeat
 draft is blocked for this caller because another check needs explicit selection.
 
-**FND-R248.** Before admission returns, one ordinary `finding-history` Artifact
+**FND-R248.** Before admission returns, one immutable source fact
 retains `kind=validation`, the selection, Run ID, resolved Workflow/template
 closure, safe target/credential reference and exact proposal/evidence descriptors.
 Its canonical encoded payload is at most 1 MiB; selected source bytes obey the
-existing 256-reference/32 MiB collection bounds. This launch artifact and common
-acknowledged evidence/judgment records use the existing selected-receipt history
+existing 256-reference/32 MiB collection bounds. This launch and the accepted
+evidence and judgment records use the existing selected-receipt history
 reader. Terminal Run deletion retains `kind=execution`, Run ID, selection,
 terminal state, reason code and finish time in that same history transaction;
-Project purge skips this unnecessary write and releases all ordinary bindings.
+Project purge skips this write and deletes source facts in bounded batches before receipts.
 Run success and a semantic conclusion remain separate. These records survive
 source/check Run deletion and concurrent analyst edits without changing current
 Finding assessment. No check entity, controller or independent receipt store is
@@ -2429,13 +2456,12 @@ requirement rather than extending this first HTTP profile speculatively.
 
 
 **FND-R249.** HTTP retest uses the existing Project Run creation command with
-`findingCheck.baseline`: the exact frozen `finding-history` judgment
-acknowledgement returned by the selected receipt's ordinary history reader.
-The acknowledgement is the natural result receipt, not a mutable latest-result
-alias. Its trusted link supplies the accepted result and provenance without a
-history scan, comparison index or new endpoint. Server verifies its canonical
-receipt/Run/key name, same Project/Finding/receipt and unchanged assertion,
-strict result membership, retained launch and exact metadata. The request uses
+`findingCheck.baseline` set to the exact frozen judgment Artifact reference
+from `artifact.ref` on an accepted judgment in source history. The indexed
+source result supplies its provenance without a history scan or a separate
+confirmation. Server verifies the exact revision and metadata, submission
+identity, Project, Finding, receipt, assertion, result membership and
+retained launch. The request uses
 the current Finding revision independently of the baseline's historical revision.
 Explicit null or inexact baseline is invalid; missing/foreign baseline is 404;
 stale Finding or changed launch payload conflicts. A Run without an accepted
@@ -2457,14 +2483,15 @@ the ordinary Run owner. Historical credentials and cookies are evidence only;
 they are never installed into the new session.
 
 **FND-R251.** Retest forks the accepted baseline result into `inputs/baseline`,
-its retained launch into `inputs/baseline-launch`, and selected evidence into
-ordinary frozen Run inputs. The trusted common context lists those exact local
+and selected evidence into ordinary frozen Run inputs. It prepares the
+bounded `inputs/baseline-launch` projection directly in the new Run from
+the selected source history and pinned executor. The trusted common context lists those exact local
 materials. Only validated common evidence from the selected baseline Run can
 supply its HTTP-method evidence, which is required for this first executor pair;
 older comparison material remains opaque and introduces no ancestry traversal.
 Metadata and payload reads use existing bounded Artifact batches. Before reading
 additional payloads, admission checks LIM-FND-63. It retains `kind=retest` in
-ordinary launch history with the exact baseline acknowledgement descriptor,
+source history with the exact accepted result descriptor,
 current target and full current executor closure. The two ordinary exact result
 reads plus this immutable parent link are the comparison: rationale, tested
 conditions, evidence and limitations explain supported/refuted/inconclusive.
@@ -2512,7 +2539,7 @@ remain attributed. No network or code-execution tools belong to the shipped
 source profiles.
 
 **FND-R254.** Accepted source-check retest selects the same exact judgment
-acknowledgement as HTTP retest and verifies its retained source profile and
+revision as HTTP retest and verifies its retained source profile and
 archive. The supported pair is v2 to v3; repeated v3 needs the identical retained
 v3 template digest. Method compatibility, baseline/result/launch selection,
 prospective 256-reference/32 MiB input bounds, batched evidence reads and
@@ -2525,8 +2552,9 @@ is introduced.
 `source_findings_reviewer@1` Worker may be retested with the source retest profile.
 The exact selected source receipt's retained proposal is the explicit `baseline`,
 and its immutable title is the assertion. During ordinary intake, that concrete
-family retains a `source-discovery` history Artifact with the full resolved
-Workflow/AgentTemplate closure, trusted origin and exact proposal/evidence.
+family retains a `source-discovery` fact with the full resolved
+Workflow/AgentTemplate closure and exact proposal/evidence. The source receipt
+supplies its immutable origin to the new Run's launch projection.
 The record is at most 1 MiB and shares the existing transaction and Project fence;
 if the closure cannot fit, the Finding remains publishable but discovery retest
 is unsupported. Admission requires this protected record, matching source archive,

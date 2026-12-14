@@ -201,6 +201,7 @@ var layers = []layerSpec{
 			"internal/evalcoordinator",
 			"internal/evalservice",
 			"internal/evalstore",
+			"internal/findinghistory",
 			"internal/findingintake",
 			"internal/observations",
 			"internal/gitimport",

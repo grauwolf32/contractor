@@ -142,8 +142,8 @@ quiet disclosures and linked rows separated by rules rather than nested cards.
 History keeps the existing paged source/history readers. `finding-check-command`
 owns the ordinary Project Run request and idempotency key across dialog/section
 changes. `finding-check-launch` reviews current configuration; the Server pins
-it at admission. `finding-check-history` opens exact retained acknowledgements,
-common results and at most one comparison parent on demand. It reuses Run status
+it at admission. `finding-check-history` shows typed retained facts and opens
+exact accepted results and one comparison parent on demand. It reuses Run status
 queries and `EvidenceFile` previews; no Audit/Task is fabricated and the analyst
 decision remains independent. Closing a disclosure cancels its reads.
 

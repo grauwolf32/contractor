@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import {
-  artifactMetadata,
   DIGEST,
   finding,
   findingSource,
@@ -14,7 +13,6 @@ import {
 import { ownerListResponse } from "../src/test/owner-lists";
 import {
   fulfillJSON,
-  fulfillContent,
   fulfillEmptyPageOrNotFound,
   mockAPI,
 } from "./support/mock-api";
@@ -74,27 +72,21 @@ for (const width of [390, 1440]) {
         audits: [],
         findings: [current],
       };
-      const historyRef = {
-        namespace: "finding-history",
-        name: "completed-check",
-        revision: "ack-r1",
-      };
       const exact = (name: string, mediaType: string) => ({
         ref: { namespace: "finding-materials", name, revision: "rev-1" },
         mediaType,
         digest: DIGEST,
         sizeBytes: 128,
       });
-      const body = JSON.stringify({
-        schema: "contractor.finding.source-history.v1",
+      const metadata = {
         kind: "direct-verification",
         receiptId: first.receiptId,
-        original: {
-          auditId: "audit_original",
+        id: "direct",
+        createdAt: current.createdAt,
+        auditId: "audit_original",
+        direct: {
           recordId: "assessment_original",
           semanticAssessment: "inconclusive",
-        },
-        materials: {
           result: exact(
             "observation",
             "application/vnd.contractor.audit.direct-verifications+json",
@@ -104,15 +96,9 @@ for (const width of [390, 1440]) {
             "application/vnd.contractor.audit.direct-verification-contract+json",
           ),
         },
-      });
-      const metadata = artifactMetadata(historyRef.namespace, historyRef.name, {
-        artifact: historyRef,
-        frozen: true,
-        mediaType: "application/json",
-        size: body.length,
-      });
+      };
       const reads: string[] = [];
-      const records: ReturnType<typeof artifactMetadata>[] = [];
+      const records: (typeof metadata)[] = [];
       let historyReads = 0;
       await mockAPI(page, async (route, request, url) => {
         expect(request.method()).toBe("GET");
@@ -122,13 +108,6 @@ for (const width of [390, 1440]) {
           url.pathname === "/v1/configurations/model-policies/worker/versions/1"
         )
           return fulfillJSON(route, findingCheckPolicy);
-        const detail = `/v1/projects/${current.projectId}/artifacts/${historyRef.namespace}/${historyRef.name}`;
-        if (url.pathname === detail || url.pathname === detail + "/metadata") {
-          expect(url.searchParams.get("revision")).toBe(historyRef.revision);
-          return url.pathname === detail
-            ? fulfillContent(route, body, "application/json")
-            : fulfillJSON(route, metadata);
-        }
         const owner = ownerListResponse(url, data);
         if (owner !== undefined) return fulfillJSON(route, await owner.json());
         if (url.pathname === "/v1/projects")

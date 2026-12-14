@@ -9,9 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-
 	"github.com/grauwolf32/contractor/internal/artifacts"
+	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/auditstore/hookstore"
 	"github.com/grauwolf32/contractor/internal/contracts"
@@ -171,7 +170,7 @@ func TestProjectFindingEditRollsBackWithItsHistoryAndReceipt(t *testing.T) {
 		t.Fatal(err)
 	}
 	var countBefore int
-	if err = f.pool.QueryRow(f.ctx, `SELECT count(*) FROM artifact_bindings WHERE scope_kind='project' AND scope_id=$1 AND namespace='finding-history'`, f.project).Scan(&countBefore); err != nil {
+	if err = f.pool.QueryRow(f.ctx, `SELECT count(*) FROM finding_source_history WHERE project_id=$1`, f.project).Scan(&countBefore); err != nil {
 		t.Fatal(err)
 	}
 	p := f.edit(t, 1, "atomic", auditstore.VerdictTruePositive)
@@ -183,7 +182,7 @@ func TestProjectFindingEditRollsBackWithItsHistoryAndReceipt(t *testing.T) {
 		t.Fatalf("failed keyed mutation changed canonical state: %+v %v", after, err)
 	}
 	var history, receipts int
-	if err = f.pool.QueryRow(f.ctx, `SELECT (SELECT count(*) FROM artifact_bindings WHERE scope_kind='project' AND scope_id=$1 AND namespace='finding-history'),(SELECT count(*) FROM mutation_receipts WHERE operation='finding.assess')`, f.project).Scan(&history, &receipts); err != nil || history != countBefore || receipts != 0 {
+	if err = f.pool.QueryRow(f.ctx, `SELECT (SELECT count(*) FROM finding_source_history WHERE project_id=$1),(SELECT count(*) FROM mutation_receipts WHERE operation='finding.assess')`, f.project).Scan(&history, &receipts); err != nil || history != countBefore || receipts != 0 {
 		t.Fatalf("failed mutation leaked history=%d/%d receipts=%d: %v", history, countBefore, receipts, err)
 	}
 	if _, err = f.pool.Exec(f.ctx, `DROP TRIGGER refuse_finding_receipt ON mutation_receipts`); err != nil {

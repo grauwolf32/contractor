@@ -6,11 +6,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/grauwolf32/contractor/internal/artifacts"
-	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
-	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
-	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/findinghistory"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -54,7 +51,7 @@ func (s *FindingEventsTx) LockFindingCorrelationFence(ctx context.Context, proje
 }
 
 // CommitDirectFindingAssessment retains a historical source conclusion as
-// an ordinary Project Artifact. It changes no current Finding state.
+// an immutable source result. It changes no current Finding state.
 func (s *FindingEventsTx) CommitDirectFindingAssessment(ctx context.Context, assessment auditstore.DirectFindingAssessment) error {
 	result, contract := assessment.Result, assessment.Contract
 	resultRef, err := json.Marshal(result.Artifact.Ref)
@@ -70,26 +67,10 @@ func (s *FindingEventsTx) CommitDirectFindingAssessment(ctx context.Context, ass
 		contract.LogicalKey, contractRef, contract.Artifact.Digest, contract.Artifact.MediaType, contract.Artifact.SizeBytes, []byte(contract.SourceProvenance), contract.DisplayRef); err != nil {
 		return err
 	}
-	body, err := json.Marshal(struct {
-		Schema    string         `json:"schema"`
-		ReceiptID string         `json:"receiptId"`
-		Kind      string         `json:"kind"`
-		Original  map[string]any `json:"original"`
-		Materials map[string]any `json:"materials"`
-	}{auditdomain.FindingSourceHistorySchema, assessment.ReceiptID, "direct-verification",
-		map[string]any{"auditId": assessment.AuditID, "recordId": assessment.AssessmentID, "semanticAssessment": assessment.SemanticAssessment},
-		map[string]any{"result": result.Artifact, "contract": contract.Artifact}})
-	if err != nil {
-		return err
-	}
-	scope, err := artifacts.ProjectScope(assessment.ProjectID)
-	if err != nil {
-		return err
-	}
-	service := artifacts.NewService(s.storage.Repository(s.tx))
-	if _, err := service.CreateFrozen(ctx, scope, contracts.ArtifactRef{Namespace: artifactpolicy.FindingHistoryNamespace,
-		Name: auditdomain.FindingSourceHistoryName(assessment.ReceiptID, "direct-verification", assessment.AssessmentID)},
-		artifacts.Payload{MediaType: "application/json", Data: body}); err != nil {
+	if err := findinghistory.Append(ctx, s.tx, assessment.ProjectID, findinghistory.Record{
+		Kind: "direct-verification", ReceiptID: assessment.ReceiptID, AuditID: assessment.AuditID,
+		Direct: &findinghistory.Direct{RecordID: assessment.AssessmentID, Semantic: assessment.SemanticAssessment, Result: result.Artifact, Contract: contract.Artifact},
+	}, nil); err != nil {
 		return err
 	}
 	if err := s.recordDirectFindingAssessment(ctx, directFindingAssessmentEvent{AuditID: assessment.AuditID,

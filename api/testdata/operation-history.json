@@ -28,7 +28,8 @@
     "revision": "op-r1"
   },
   "history": {
-    "schema": "contractor.finding.source-history.v1",
+    "id": "s.kiz8hP1k6PX-SKmldL6oKZEBF8lTtdey_AAdC__vC9w.operations.98f_AOR0ROazymVLzA71OYEsWl7WLhFlixT8KM_ceGc",
+    "createdAt": "2026-12-13T00:00:01Z",
     "kind": "operations",
     "receiptId": "receipt-example",
     "runId": "run-example",

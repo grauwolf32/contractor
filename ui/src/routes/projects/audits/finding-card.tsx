@@ -93,7 +93,7 @@ function SourceHistory({
           records.data?.pages
             .flatMap((page) => page.items)
             .map((record) => {
-              const identity = `${record.artifact.namespace}/${record.artifact.name}@${record.artifact.revision}`;
+              const identity = record.id;
               return (
                 <li key={identity}>
                   <FindingCheckHistoryRecord

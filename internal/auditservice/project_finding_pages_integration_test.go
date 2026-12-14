@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/findingintake"
@@ -362,15 +361,13 @@ func TestProjectFindingPagesStayBoundedAtTenThousandFindingsAndFiftyThousandSour
 		t.Fatal("a canonical edit did not invalidate the paginated Project snapshot")
 	}
 
-	// History uses ordinary Artifact metadata pages. Replicate a real retained
-	// edit version as immutable aliases to stress listing independently of fact
-	// production, whose operation identity/replay is covered by edit tests.
+	// Exercise independent keyset history windows at realistic cardinality.
 	historySeed := auditdomain.FindingSourceHistoryName("receipt-shared-a", "analyst-edit", f.finding+":2")
 	prefix := auditdomain.FindingSourceHistoryPrefix("receipt-shared-a")
 	if _, err := f.pool.Exec(ctx, projectFindingScaleHistorySQL, f.project, historySeed, prefix); err != nil {
 		t.Fatal(err)
 	}
-	for _, table := range []string{"artifact_bindings", "artifact_binding_revisions"} {
+	for _, table := range []string{"finding_source_history"} {
 		if _, err := f.pool.Exec(ctx, "ANALYZE "+table); err != nil {
 			t.Fatal(err)
 		}
@@ -390,7 +387,7 @@ func TestProjectFindingPagesStayBoundedAtTenThousandFindingsAndFiftyThousandSour
 		}
 		historyRevision = &page.ProjectRevision
 		for _, probe := range trace.reads {
-			if strings.Contains(probe.sql, "artifact_bindings") && strings.Contains(probe.sql, "LIMIT") {
+			if strings.Contains(probe.sql, "finding_source_history") && strings.Contains(probe.sql, "LIMIT") {
 				copy := probe
 				if firstHistory == nil {
 					firstHistory = &copy
@@ -403,18 +400,18 @@ func TestProjectFindingPagesStayBoundedAtTenThousandFindingsAndFiftyThousandSour
 			t.Fatal("oversized history page")
 		}
 		for _, record := range page.Items {
-			if historySeen[record.Ref.Name] || !record.Frozen || !strings.HasPrefix(record.Ref.Name, prefix) {
+			if historySeen[record.ID] || !strings.HasPrefix(record.ID, prefix) {
 				t.Fatal("history cursor repeated or crossed source")
 			}
-			historySeen[record.Ref.Name] = true
+			historySeen[record.ID] = true
 		}
 		if len(page.Items) < 64 {
 			break
 		}
-		afterName = page.Items[len(page.Items)-1].Ref.Name
+		afterName = page.Items[len(page.Items)-1].ID
 	}
 	if len(historySeen) != 10001 {
-		t.Fatalf("reached %d of 10001 history artifacts", len(historySeen))
+		t.Fatalf("reached %d of 10001 history rows", len(historySeen))
 	}
 	for _, probe := range []*correlationQueryTrace{firstHistory, lastHistory} {
 		if probe == nil {
@@ -424,9 +421,9 @@ func TestProjectFindingPagesStayBoundedAtTenThousandFindingsAndFiftyThousandSour
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, table := range []string{"artifact_bindings", "artifact_binding_revisions"} {
-			if reads := plan.Reads.Of(table); reads > 80 {
-				t.Fatalf("history page read %d %s rows, budget 80\n%s", reads, table, plan.Plan.String())
+		for _, table := range []string{"finding_source_history"} {
+			if reads := plan.Reads.Of(table); reads > 130 {
+				t.Fatalf("history page read %d %s rows, budget 130\n%s", reads, table, plan.Plan.String())
 			}
 		}
 	}

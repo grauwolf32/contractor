@@ -44,8 +44,8 @@ export async function readProjectDocument(
       getProjectArtifactMetadata(api, { projectId, ...ref, signal }),
     staleTime: Infinity,
   });
-  if (ref.namespace === "finding-history" && !metadata.frozen)
-    throw new Error("The source history record is not frozen");
+  if (ref.namespace === "finding-materials" && !metadata.frozen)
+    throw new Error("The accepted material is not frozen");
   if (
     metadata.mediaType !== "application/json" ||
     metadata.size > auditSchema["x-maxEncodedBytes"]
@@ -73,28 +73,9 @@ export async function readFindingResult(
   ref: ExactArtifactRef,
   signal: AbortSignal,
 ) {
-  if (ref.namespace !== "finding-history")
-    throw new Error("Select a retained source history acknowledgement");
-  const ack = await cache.fetchQuery({
-    queryKey: projectDocumentKey(projectId, ref),
-    queryFn: () => readProjectDocument(api, cache, projectId, ref, signal),
-    staleTime: Infinity,
-  });
-  if (
-    !isRecord(ack) ||
-    ack.schema !== "contractor.finding.source-history.v1" ||
-    ack.kind !== "judgment" ||
-    ack.receiptId !== receiptId ||
-    typeof ack.runId !== "string" ||
-    !isRecord(ack.link) ||
-    ack.link.scope !== "project" ||
-    !isRecord(ack.link.artifact) ||
-    schemaViolation("FindingExactArtifact", ack.link.artifact) !== undefined
-  )
-    throw new Error(
-      "Select an accepted check result from this source's history",
-    );
-  const resultRef = exactRef(ack.link.artifact.ref);
+  if (ref.namespace !== "finding-materials")
+    throw new Error("Select an exact accepted result");
+  const resultRef = ref;
   const doc = await cache.fetchQuery({
     queryKey: projectDocumentKey(projectId, resultRef),
     queryFn: () =>
@@ -106,14 +87,13 @@ export async function readFindingResult(
   if (
     items.length !== 1 ||
     !item?.verdict ||
-    item.origin.run_id !== ack.runId ||
     item.origin.finding?.findingId !== findingId ||
     item.origin.finding.receiptId !== receiptId
   )
     throw new Error(
       "The accepted result does not belong to this Finding and source",
     );
-  return { item, ref, resultRef, runId: ack.runId };
+  return { item, resultRef, runId: item.origin.run_id };
 }
 
 type Material = components["schemas"]["AuditTaskMaterial"];

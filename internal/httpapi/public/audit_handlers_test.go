@@ -12,10 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
+	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/auditservice"
 	"github.com/grauwolf32/contractor/internal/auditstandards"
 	"github.com/grauwolf32/contractor/internal/auditstore"
@@ -23,6 +22,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/config/auditprofile"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
+	"github.com/grauwolf32/contractor/internal/findinghistory"
 	"github.com/grauwolf32/contractor/internal/findingintake"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 	"github.com/grauwolf32/contractor/internal/helpers/pagelimit"
@@ -614,7 +614,7 @@ func (f *fakeFindingProposalManagement) ListProjectSourceHistory(ctx context.Con
 	if _, err := f.GetProjectReceipt(ctx, owner, project, id); err != nil {
 		return findingintake.ProjectSourceHistoryPage{}, err
 	}
-	return findingintake.ProjectSourceHistoryPage{Items: []artifacts.Metadata{}, ProjectRevision: 1}, nil
+	return findingintake.ProjectSourceHistoryPage{Items: []findinghistory.Record{}, ProjectRevision: 1}, nil
 }
 
 func (f *fakeAuditManagement) PublishMaterial(context.Context, string, string, string, auditservice.MaterialPublicationRequest, *string) (auditservice.MaterialPublication, error) {

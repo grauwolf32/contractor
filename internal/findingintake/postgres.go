@@ -17,6 +17,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/auditstore/hookstore"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
+	"github.com/grauwolf32/contractor/internal/findinghistory"
 	"github.com/grauwolf32/contractor/internal/helpers/pagelimit"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	"github.com/grauwolf32/contractor/internal/observations"
@@ -638,21 +639,10 @@ RETURNING created_at`, receiptID, request.AuditID, projectID, proposalJSON, reta
 		if err != nil {
 			return AuditHold{}, false, err
 		}
-		scope, scopeErr := artifacts.ProjectScope(projectID)
-		if scopeErr != nil {
-			return AuditHold{}, false, scopeErr
-		}
-		history, historyErr := json.Marshal(map[string]any{
-			"schema": auditdomain.FindingSourceHistorySchema, "receiptId": receiptID, "kind": "audit-import",
-			"original":  map[string]any{"auditId": request.AuditID, "runId": request.RunID},
-			"materials": map[string]any{"proposal": result.Proposal, "evidence": result.Evidence},
-		})
-		if historyErr != nil {
-			return AuditHold{}, false, historyErr
-		}
-		if _, err := artifactService.CreateFrozen(ctx, scope, contracts.ArtifactRef{Namespace: artifactpolicy.FindingHistoryNamespace,
-			Name: auditdomain.FindingSourceHistoryName(receiptID, "audit-import", request.AuditID)},
-			artifacts.Payload{MediaType: "application/json", Data: history}); err != nil {
+		if err := findinghistory.Append(ctx, tx, projectID, findinghistory.Record{
+			Kind: "audit-import", ReceiptID: receiptID, AuditID: request.AuditID, RunID: request.RunID,
+			Imported: &findinghistory.Materials{Proposal: result.Proposal, Evidence: result.Evidence},
+		}, nil); err != nil {
 			return AuditHold{}, false, err
 		}
 		if err := hookstore.NewFindingEventsTx(tx, s.storage).RecordFindingSourceAdded(ctx, request.AuditID, receiptID, request.RunID); err != nil {

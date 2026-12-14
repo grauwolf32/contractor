@@ -13,13 +13,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/artifactstest"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob/backends/filesystem"
 	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
+	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/auditstore/auditstoretest"
@@ -422,10 +421,10 @@ func TestPostgresFindingReceiptAuditImportDirectVerificationAndRunDeletion(t *te
 	if len(facts) != 1 {
 		t.Fatalf("direct histories=%+v", facts)
 	}
-	directAssessmentID = facts[0].Original.RecordID
-	resultRefJSON, _ = json.Marshal(facts[0].Materials.Result.Ref)
-	contractRefJSON, _ = json.Marshal(facts[0].Materials.Contract.Ref)
-	directResultDigest, directContractDigest = facts[0].Materials.Result.Digest, facts[0].Materials.Contract.Digest
+	directAssessmentID = facts[0].Direct.RecordID
+	resultRefJSON, _ = json.Marshal(facts[0].Direct.Result.Ref)
+	contractRefJSON, _ = json.Marshal(facts[0].Direct.Contract.Ref)
+	directResultDigest, directContractDigest = facts[0].Direct.Result.Digest, facts[0].Direct.Contract.Digest
 	var directResultRef, directContractRef contracts.ArtifactRef
 	if json.Unmarshal(resultRefJSON, &directResultRef) != nil ||
 		json.Unmarshal(contractRefJSON, &directContractRef) != nil ||
@@ -512,9 +511,9 @@ SELECT count(*) FROM audit_artifact_links
 	if len(otherFacts) != 1 {
 		t.Fatalf("other direct history=%+v", otherFacts)
 	}
-	otherAssessmentID = otherFacts[0].Original.RecordID
-	otherResultJSON, _ = json.Marshal(otherFacts[0].Materials.Result.Ref)
-	otherContractJSON, _ = json.Marshal(otherFacts[0].Materials.Contract.Ref)
+	otherAssessmentID = otherFacts[0].Direct.RecordID
+	otherResultJSON, _ = json.Marshal(otherFacts[0].Direct.Result.Ref)
+	otherContractJSON, _ = json.Marshal(otherFacts[0].Direct.Contract.Ref)
 	var otherResultRef, otherContractRef contracts.ArtifactRef
 	if err := json.Unmarshal(otherResultJSON, &otherResultRef); err != nil {
 		t.Fatal(err)
