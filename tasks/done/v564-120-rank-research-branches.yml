@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-048, V564-112, V564-113]
 languages: [go]
 goal: >-
@@ -83,3 +83,17 @@ tests:
     covers: [A2]
   - command: "python3 scripts/check_spec.py"
     covers: [A1, A2]
+implementation_commit: 84a642f593776507b1bc53aca1d92bb274a902ce
+verification:
+  result: >-
+    The shipped research-frontier@1 Workflow accepts three frozen artifacts.
+    A fresh independent reading in the example changes the priority from
+    membership to amount. The registry remains unchanged.
+  checks: >-
+    Focused Go and PostgreSQL tests, config validation with lock, public API
+    and both generated clients passed. 39 Studio tests and the specification
+    check passed. All 1024 observation patterns agreed with direct enumeration.
+    The database test uses TestShared naming to participate in fixture checks.
+  limits: >-
+    Inputs are explicit binary projections. Source rates and the designation
+    of facts come from the producer. No automatic Audit import or verdict.
