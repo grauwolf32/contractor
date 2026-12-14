@@ -672,6 +672,18 @@ holds, links, missing data or inconsistent counts block cutover. Only after
 validation does it release the old page bindings and unreferenced versions
 and blobs. Independent bindings survive even when they share content.
 
+Private Audit documents (REV-R146, FND-R200) move once under the same
+migration lock. Cutover preserves revision IDs, timestamps, versions and
+blobs. It checks both report links against their original build and verifies
+each complete export against its original publication proof before dropping
+the redundant fourth binding. The converter reads at most one group of four
+bounded export documents at once. The existing assertion-source fork keeps
+its Audit owner. Its link must match both the baseline and the exact frozen
+input. Unknown owners, incomplete groups, mismatched data, conflicting
+destinations, held generations, lineage and exact Eval references to a
+moving revision block cutover. Resolve the cause on the previous deployment
+before retrying. No runtime reader probes the former Project location.
+
 **PER-R31.** The migration budget is the operation budget (PER-R19) of the
 migrator's transaction. The operator chooses it for each run, with
 `--statement-timeout` and `--lock-timeout` or with

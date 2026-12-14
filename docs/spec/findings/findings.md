@@ -1559,22 +1559,34 @@ remain in output properties, and all canonical decisions remain in the
 snapshot. `true` emits every selected finding. The option does not change canonical
 Finding state, and `resultCount` may be below `selectedCount`.
 
-**FND-R200.** Snapshot, SARIF, diagnostics and replay receipt publish atomically
-as frozen bindings in the existing ProjectScope namespace of the owning Audit;
-no new table or independent lifecycle is introduced (LIFE-FND-7). The
-Audit-local `clientKey` and normalized request determine export identity. Omitted
-and explicit false duplicate inclusion normalize identically; changing the
-option or selection with the same key returns permanent `idempotency_conflict`.
-Replay verifies immutable descriptors/digests and returns original bytes before
-reading live findings, source evidence or current analyst fields (FAIL-FND-8).
+**FND-R200.** Snapshot, SARIF and diagnostics publish atomically in
+AuditScope as three frozen bindings with three exact Audit links
+(LIFE-FND-7). The owning Audit and `clientKey` determine the export ID.
+The immutable snapshot binds that ID to the normalized request and capture
+time. Omitted and explicit false duplicate inclusion normalize identically.
+A changed selection or option under the same key returns permanent
+`idempotency_conflict`.
+
+Replay verifies each original revision, frozen state, type, length, digest
+and bytes before consulting any live Finding. It recovers the selected
+count and timestamp from the snapshot, the actual result count from the
+stored SARIF run and the warning count from diagnostics. The SARIF
+properties must match the request, exact snapshot digest, timestamp and
+counts. Changed grouping rules, renderer versions or live assessments cannot
+change a response. These existing records suffice without a fourth binding
+or a second ledger. Revisit this decision only if a new response field cannot
+be recovered from the immutable group. An incomplete group, orphan binding,
+replacement revision or corrupted part is an integrity failure (FAIL-FND-8).
 
 **FND-R201.** The public collection is
 `POST /v1/audits/{auditId}/findings/exports`. It returns 201 for publication,
 200 for replay and `Location` pointing to
 `GET /v1/audits/{auditId}/findings/exports/{exportId}/content`.
 The `/snapshot` and `/diagnostics` sibling resources download the original JSON.
-All downloads check current Audit ownership/deletion state, serve attachments
-with Artifact transfer/storage/write budgets and never regenerate content.
+All downloads check current Audit ownership and deletion state, verify the
+whole group, serve attachments with Artifact transfer, storage and write
+budgets and never regenerate content. A foreign or absent export remains
+unavailable. No read or failed publication creates an additional hold.
 The OpenAPI document owns exact fields, headers and classified errors, including
 retryable 503 `storage_transaction_conflict` with `Retry-After`.
 

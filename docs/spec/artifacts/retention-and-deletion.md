@@ -167,12 +167,12 @@ scope purge removes the revisions of its own scope whatever their holds
 | Planner session completed result, scan plan, scan inputs and reports | `planner_sessions.state` | Planner session store | lenient; the StageExecution's candidate proves what it accepts | the state that replaces them, or Run purge |
 | Run Skill sources | `workflow_runs.skill_snapshot` | Run creation | lenient; Run initialization reports a missing source | Run deletion |
 | Audit-owned input materialization exact local closure | `workflow_runs.audit_input_materialization.refs` | Audit materializer while the child remains initializing | strict; acquired atomically with progress | Run purge |
-| Settled-Round source pages/root and selected result/attachment copies | Protected frozen Audit namespace bindings and existing retained ArtifactLinks | Audit capture/publication; ordinary collection/import retains selected sources | existing protected current pointers and source/target lineage; JSON source provenance is inert | Existing Audit namespace/row purge after drain |
+| Settled-Round source pages/root and selected result/attachment copies | Protected frozen AuditScope bindings and existing retained ArtifactLinks | Audit capture/publication; ordinary collection/import retains selected sources | existing protected current pointers and source/target lineage; JSON source provenance is inert | Existing AuditScope and row purge after drain |
 | Audit selected inputs and baseline inputs | `audits.input_selection`, `audits.baseline_snapshot` | Audit creation and preparation | strict | the update that replaces them, or Audit deletion |
 | Audit baseline Skill sources | `audits.baseline_snapshot` | Audit preparation | lenient | Audit deletion |
 | Finding proposal receipt proposal and evidence | `finding_proposal_receipts` | finding intake, while the source Run holds the receipt | strict | the source Run's purge |
 | Accepted Audit item dependency retained refs | `audit_items` accepted dependency manifest | Trusted next-Round acceptance after exact source retention | strict | Item removal in bounded owning Audit purge |
-| Typed admission selection/prepared pages, roots, source fragments, task packages and decision artifacts | Existing frozen Audit namespace bindings and retained ArtifactLinks | Claimed admission phases | Protected current pointers; required dependency forks and manifests retain their existing exact holds | Owning Audit namespace/row purge after drain; JSON decision provenance grants no byte-read authority |
+| Typed admission selection/prepared pages, roots, source fragments, task packages and decision artifacts | Existing frozen AuditScope bindings and retained ArtifactLinks | Claimed admission phases | Protected current pointers; required dependency forks and manifests retain their existing exact holds | Owning AuditScope and row purge after drain; JSON decision provenance grants no byte-read authority |
 
 Rationale: every holder increments one counter per revision in the
 transaction that records it, so retention decides eligibility from an
@@ -293,10 +293,9 @@ the lineage edges into its revisions and ordinary lineage out of them and the bi
 revision it holds, then the revisions. Their versions and blobs are then
 locked in one global order and the unreferenced ones deleted, at most one
 batch of them per statement. A Run purge stays the one transaction of DEL-R22:
-the Run revision limit (LIM-ART-6) bounds its batches. An Audit namespace
-purge commits at most one batch per transaction while the owning Audit stays
-deleting; its domain rows are removed in subsequent bounded work and the
-Audit row is removed last ([REV-R160](../audits/review-and-reports.md)).
+the Run revision limit (LIM-ART-6) bounds its batches. An AuditScope
+purge commits at most one batch per transaction after bounded domain and
+hold cleanup. The Audit stays deleting until its row is removed last ([REV-R160](../audits/review-and-reports.md)).
 
 Rationale: a statement per batch keeps every statement and lock set bounded,
 and each batch's key range starts behind the rows earlier batches deleted, so
@@ -660,8 +659,10 @@ existing owning lifecycles.
 
 
 **DEL-R68.** Drained Audit deletion purges its ordinary Artifact scope in
-bounded batches through ArtifactStore before deleting the Audit row, alongside
-its remaining purpose-managed Project namespace. Source Run/Audit purge keeps
+bounded batches through ArtifactStore before deleting the Audit row. This
+includes recovery staging, original report pairs and export groups. The
+Project deletion controller waits for the same owner cleanup. There is no
+Project namespace sweep. Source Run/Audit purge keeps
 new Audit fork/publication edges whose destination survives. Their source
 identity is historical provenance; strict source validation applies at creation,
 and a later read of deleted source bytes reports unavailable. The target edge

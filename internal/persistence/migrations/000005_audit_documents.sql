@@ -35,6 +35,7 @@ LEFT JOIN audits a ON a.project_id = r.scope_id AND r.namespace = 'audit-' ||
 WHERE r.scope_kind = 'project' AND r.namespace LIKE 'audit-%';
 
 CREATE UNIQUE INDEX private_document_part ON private_documents(audit_id, export_id, part) NULLS NOT DISTINCT;
+ANALYZE private_documents;
 
 DO $$
 BEGIN
@@ -168,6 +169,25 @@ INSERT INTO artifact_bindings(scope_kind,scope_id,namespace,name,current_revisio
 SELECT 'audit',audit_id,namespace,name,revision,true,created_at,updated_at,1,retained_bytes,material_rank
 FROM private_documents WHERE part<>'proof';
 
+-- Activation previously stored a correct frozen Audit input and baseline
+-- but omitted the link scope column. Repair only a proven exact match. The
+-- owner constraint below rejects any unproven Project assertion link.
+UPDATE audit_artifact_links l SET artifact_scope='audit'
+FROM audits a
+JOIN artifact_bindings b ON b.scope_kind='audit' AND b.scope_id=a.audit_id
+    AND b.namespace='inputs' AND b.name='assertion-source' AND b.frozen
+JOIN artifact_binding_revisions r ON (r.scope_kind,r.scope_id,r.namespace,r.name,r.revision)=
+    (b.scope_kind,b.scope_id,b.namespace,b.name,b.current_revision)
+JOIN artifact_versions v USING(version_id)
+JOIN artifact_blobs bytes ON bytes.sha256=v.blob_sha256
+WHERE l.audit_id=a.audit_id AND l.logical_key='assertion-source' AND l.artifact_scope='project'
+  AND l.artifact_ref=jsonb_build_object('namespace',r.namespace,'name',r.name,'revision',r.revision)
+  AND l.artifact_digest='sha256:'||encode(v.blob_sha256,'hex') AND l.media_type=v.media_type
+  AND l.size_bytes=bytes.size_bytes
+  AND l.source_provenance->'source'=a.baseline_snapshot #> '{initial_assertions,source}'
+  AND l.source_provenance->'source'=jsonb_build_object('scope_kind','audit','scope_id',a.audit_id,
+      'ref',l.artifact_ref,'digest',l.artifact_digest,'media_type',l.media_type,'size_bytes',l.size_bytes);
+
 UPDATE audit_artifact_links SET artifact_scope='audit' WHERE logical_key IN ('report/machine','report/summary');
 INSERT INTO audit_artifact_links(audit_id,artifact_scope,logical_key,artifact_ref,artifact_digest,media_type,
                                  size_bytes,source_provenance,created_at)
@@ -206,11 +226,11 @@ CREATE TRIGGER artifact_scopes_project_admission BEFORE INSERT ON artifact_scope
     FOR EACH ROW EXECUTE FUNCTION contractor_guard_project_artifact_admission();
 
 ALTER TABLE audit_artifact_links ADD CONSTRAINT audit_private_document_owner
-    CHECK (artifact_scope='audit' OR (logical_key NOT IN ('report/machine','report/summary')
+    CHECK (artifact_scope='audit' OR (logical_key NOT IN ('report/machine','report/summary','assertion-source')
         AND logical_key NOT LIKE 'finding-export/%'));
 CREATE TRIGGER audit_document_identity BEFORE UPDATE OF audit_id,logical_key,artifact_scope,artifact_ref,
     artifact_digest,media_type,size_bytes ON audit_artifact_links
-    FOR EACH ROW WHEN (OLD.logical_key IN ('report/machine','report/summary') OR OLD.logical_key LIKE 'finding-export/%')
+    FOR EACH ROW WHEN (OLD.logical_key IN ('report/machine','report/summary','assertion-source') OR OLD.logical_key LIKE 'finding-export/%')
     EXECUTE FUNCTION contractor_protect_immutable_history();
 CREATE INDEX audit_artifact_links_public_ordinal_idx ON audit_artifact_links(audit_id,material_ordinal)
     WHERE logical_key NOT LIKE 'finding-export/%';

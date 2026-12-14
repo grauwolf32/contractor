@@ -1,6 +1,7 @@
 package auditservice
 
 import (
+	"bytes"
 	"context"
 	"testing"
 	"time"
@@ -57,5 +58,29 @@ func TestSharedAuditReportSnapshotAcrossPublication(t *testing.T) {
 	ready, err := f.service.GetReport(ctx, audit.OwnerID, audit.AuditID)
 	if err != nil || ready.Status != ReportReady || ready.MachineArtifact == nil || ready.SummaryArtifact == nil {
 		t.Fatalf("new snapshot missed exact pair: %+v %v", ready, err)
+	}
+
+	var private bool
+	if err := pool.QueryRow(ctx, `SELECT
+ (SELECT count(*)=2 AND bool_and(artifact_scope='audit') FROM audit_artifact_links WHERE audit_id=$1 AND logical_key IN ('report/machine','report/summary'))
+ AND (SELECT count(*)=2 AND bool_and(frozen AND retained_revisions=1) FROM artifact_bindings WHERE scope_kind='audit' AND scope_id=$1 AND name LIKE 'report-%-report.%')
+ AND NOT EXISTS(SELECT FROM artifact_bindings WHERE scope_kind='project' AND scope_id=$2 AND namespace LIKE 'audit-%')`, audit.AuditID, audit.ProjectID).Scan(&private); err != nil || !private {
+		t.Fatalf("report leaked into the Project or lost its pair: %v", err)
+	}
+	for _, part := range []struct {
+		key   string
+		exact *auditstore.ExactArtifact
+		data  []byte
+	}{
+		{auditstore.ReportMachineLogicalKey, ready.MachineArtifact, ready.Machine},
+		{auditstore.ReportSummaryLogicalKey, ready.SummaryArtifact, []byte(ready.Summary)},
+	} {
+		read, err := f.service.ReadArtifact(ctx, audit.OwnerID, audit.AuditID, part.key, *part.exact.Ref.Revision)
+		if err != nil || !bytes.Equal(read.Payload.Data, part.data) || !read.Ref.SameExact(part.exact.Ref) {
+			t.Fatalf("download %s = %v", part.key, err)
+		}
+		if _, err := f.service.ReadArtifact(ctx, "foreign", audit.AuditID, part.key, *part.exact.Ref.Revision); err == nil {
+			t.Fatalf("foreign %s download", part.key)
+		}
 	}
 }

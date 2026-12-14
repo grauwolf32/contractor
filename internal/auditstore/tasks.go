@@ -14,7 +14,6 @@ type ActivateParams struct {
 	ExpectedRevision uint64
 	BaselineSnapshot json.RawMessage
 	DeadlineAt       time.Time
-	InitialRetained  []ArtifactLink
 	IdempotencyKey   string
 	RequestDigest    string
 }
