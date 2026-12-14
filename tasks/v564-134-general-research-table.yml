@@ -21,6 +21,9 @@ context:
     and research cycle after merging the interpreter. Keep model judgments
     structured, calculation deterministic and tests focused. The finite
     vocabulary, operations and conservative recommendation are agent choices.
+    On 2026-12-14 the user then requested a complete move to the common path.
+    Use a single case language for integers, booleans and categories. Migrate
+    the bundled producer and startup instructions in a separate catalog task.
   specification:
     - docs/spec/execution/server-operations.md#SOP-R32
     - docs/spec/execution/server-operations.md#SOP-R33
@@ -33,7 +36,7 @@ context:
     binary votes would duplicate evidence. Revisit when continuous outcomes need a distance.
 scope:
   in:
-    - "One immutable table with typed outcomes, source groups, version provenance, unknown and outside-scope cells. Consume existing integer rules and a typed conditional expectation tool."
+    - "One immutable table with typed outcomes, source groups, version provenance, unknown and outside-scope cells. Express numeric boundaries and categorical consequences with the same typed tool."
     - "Publish via Server operations, use retained Project and Audit sources, recompute on the full selection. Include Workflows, fixtures, clients and documentation."
   out:
     - "No live Eval, new store, automatic dispatch, truth verdict or replacement of the budget and strategy tasks."
@@ -73,7 +76,7 @@ acceptance_criteria:
 tests:
   - command: "go test -count=1 ./internal/artifactops ./internal/config ./internal/config/resolved -run 'ResearchTable|ResearchForecast|ResearchFrontier|SharedServerOperationStageCases|TransformStageRejectsWrongBindings|SharedToolsetDescriptorParity'"
     covers: [A1, A2]
-  - command: "make require-database && go test -tags=integration -count=1 ./internal/operations/transform ./internal/auditservice -run 'TestSharedPostgresArtifactTransforms/research-(predict|compare|forecast|registry)|TestSharedPostgresResearchRegistry|TestSharedPostgresResearchPrepareFromAcceptedSources'"
+  - command: "make require-database && go test -tags=integration -count=1 ./internal/operations/transform ./internal/auditservice -run 'TestSharedPostgresArtifactTransforms/research-(predict|compare|forecast|registry)|TestSharedPostgresResearchTable|TestSharedPostgresResearchRegistry|TestSharedPostgresResearchPrepareFromAcceptedSources'"
     covers: [A1, A2]
   - command: "cd runtime && uv run pytest -q tests/test_research_rules.py tests/test_capabilities.py::test_shared_toolset_descriptor_parity tests/test_text_artifacts_toolset.py::test_factory_rejects_unknown_tools_and_builtin_registry_matches"
     covers: [A1]

@@ -642,7 +642,7 @@ same line numbers as the decoded text. The selected reader accepts `start_line`
 `readCursor` and `nextCursor`. Continue with `nextCursor` (optionally repeating matching selectors); Runtime
 preserves the selected version and position. No encoded payload appears in its text response.
 `text-artifacts@1` exposes `write_text_artifact` and the fixed report operation
-in ART-R149 for text authoring. Its optional interpretation tools follow ART-R150. Every text write replaces the whole artifact.
+in ART-R149 for text authoring. Its optional interpretation tools follow ART-R150 and ART-R151. Every text write replaces the whole artifact.
 Before publication, `write_text_artifact` parses `application/json` and `+json`
 media types using the existing strict JSON decoder (duplicate keys and
 nonstandard constants are rejected). Parsing is off the event loop, within the
@@ -1915,3 +1915,24 @@ write completes the pass. The closed document contains schema
 `rules` in registry order. Rows require `key`, `mode`, `terms` and `reason`.
 Concrete rules have an empty reason. See [the common example](../../../api/testdata/research-forecast/rules.json).
 The interpreter cannot authorize material reads from references in prose.
+
+**ART-R151.** The common interpreter uses `next_hypothesis`,
+`record_expectations` and `leave_open`. Reuse ART-R150 invocation isolation,
+key ordering, correction, progress, replay and exact final publication.
+Read exact visible `registry` and `vocabulary` once per invocation under
+[SOP-R35](../execution/server-operations.md). The card adds `goal`, `types`
+and `outcomes` to the ART-R150 fields. Do not select test inputs or readings.
+
+`record_expectations(key, cases, applies_if)` takes one to four cases. Each
+case gives an outcome name `expect` and a conjunction `when` of zero to four
+conditions. The optional scope `applies_if` is another such conjunction.
+The empty conjunction is true. Every condition has `field`, `op` and a
+SOP-R35 scalar `value` of the declared field type. Use `eq` and `ne` for all
+types. Integers also allow `gt`, `ge`, `lt` and `le`. No case has priority.
+An undecidable scope or unsupported claim uses `leave_open`.
+
+The closed `rules` document has schema `contractor.research.expectations.v1`,
+`registryDigest`, `vocabularyDigest` and `rules` in card order. Each rule has
+`key`, `appliesIf`, `cases` and `reason`. Concrete rules have an empty reason.
+Open rules have both arrays empty and a nonblank reason of at most 160
+characters. [Shared example](../../../api/testdata/research-table/rules.json).

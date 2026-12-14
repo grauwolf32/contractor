@@ -353,3 +353,73 @@ func TestSharedPostgresResearchRegistry(t *testing.T) {
 		})
 	}
 }
+
+func TestSharedPostgresResearchTable(t *testing.T) {
+	ctx := t.Context()
+	f, publish := observationFixture(t)
+	service := artifacts.NewService(artifactpgtest.NewStorage().Repository(f.pool))
+	source, err := service.Run(f.grant.RunID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	read := func(k string) []byte {
+		return contractstest.ReadFile(t, "api", "testdata", "research-table", k+".json")
+	}
+	data, err := artifactops.PredictResearch(read("registry"), read("vocabulary"), read("rules"), read("menu"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pin := contentdigest.Bytes(data)
+	save := func(id, value string) (contracts.ExactArtifact, []byte) {
+		raw := fmt.Appendf(nil, `{"schema":"contractor.research.answer.v1","id":%q,"observed":%q,"treeDigest":%q}`, id, value, pin)
+		written, err := source.Write(ctx, contracts.ArtifactRef{Namespace: f.grant.Namespace, Name: id}, artifacts.Payload{MediaType: "application/json", Data: raw}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return contracts.ExactContent(written.Ref, "application/json", raw), raw
+	}
+	a, hard := save("priority", "air")
+	b, soft := save("routine", "rail")
+	record, err := f.service.RecordEvidence(ctx, f.grant, auditcontract.EvidenceSubmission{
+		APIVersion: contracts.APIVersion, InvocationID: "document-read", SubmissionID: "dispatch", ItemKey: auditcontract.ExecutionItemKey(0),
+		Sources: []contracts.ArtifactRef{b.Ref}, Interpretation: "The routine parcel travelled by rail.", TestedConditions: []string{}, Limitations: []string{},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fact, err := publish("receipt", a.Ref, record.SelectedSources[0].Ref)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := configtest.CopyWithPolicies(t, "../config/testdata/valid")
+	var defs map[string]string
+	if err = json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &defs); err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(root, "workflows", "compare.yaml"), []byte(defs[contracts.ResearchCompare]), 0600); err != nil {
+		t.Fatal(err)
+	}
+	catalog, _, err := configload.LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wf, err := catalog.ResolveRunWorkflow(ctx, contracts.ResearchCompare, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(map[string]any{"schema": "contractor.research.selection.v1", "treeDigest": pin,
+		"facts": []map[string]string{{"receiptId": fact.ReceiptID, "sourceDigest": a.Digest}, {"receiptId": fact.ReceiptID, "sourceDigest": b.Digest}},
+		"audit": map[string]any{"auditId": f.audit.AuditID, "executionId": f.execution.ExecutionID,
+			"evidence": []map[string]string{{"recordDigest": record.Material.Digest, "sourceDigest": b.Digest}}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := artifactops.CompareResearch(data, [][]byte{hard}, [][]byte{soft})
+	if err != nil || !bytes.Contains(want, []byte(`"observations":2`)) || !bytes.Contains(want, []byte(`"choice":"remote"`)) {
+		t.Fatal(string(want), err)
+	}
+	inputs := map[string][]byte{"tree": data, "selection": raw}
+	runResearchStages(t, f, wf, f.audit.ProjectID, "compare-normal", false, []string{wf.EntryStage}, inputs, map[string][]byte{"comparison": want})
+	runResearchStages(t, f, wf, f.audit.ProjectID, "compare-forged", true, []string{wf.EntryStage}, inputs, nil)
+}

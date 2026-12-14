@@ -493,6 +493,7 @@
       "tools": [
         "leave_open",
         "next_hypothesis",
+        "record_expectations",
         "record_rule",
         "write_report",
         "write_text_artifact"

@@ -121,6 +121,10 @@ func decodeResearch(data []byte, target any) bool {
 // Validate every chain, including structural nodes without predictions. The
 // height bound rejects cycles and bounds work even with forward references.
 func (p researchTree) branches() (map[string]string, bool) {
+	return p.branchMap(true)
+}
+
+func (p researchTree) branchMap(singleRoot bool) (map[string]string, bool) {
 	parents := make(map[string]string, len(p.Nodes))
 	roots := 0
 	for _, n := range p.Nodes {
@@ -137,7 +141,7 @@ func (p researchTree) branches() (map[string]string, bool) {
 			parents[n.ID] = *n.Parent
 		}
 	}
-	if roots != 1 {
+	if singleRoot && roots != 1 {
 		return nil, false
 	}
 	atLevel := make(map[string]string, len(parents))
