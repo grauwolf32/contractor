@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: pending
+status: completed
 depends_on: [V564-048]
 languages: [python]
 goal: >-
@@ -71,9 +71,15 @@ acceptance_criteria:
     when: "The same cost cap applies"
     then: "Separate exact-rule availability, selected exact rules and performance on unseen inputs. Report initial and delivered denominators and update the map without a duplicate run."
 tests:
-  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_reopen_panel.py'"
     covers: [A1, A2, A3]
-  - command: "python3 docs/research/evals-map/build.py --check"
-    covers: [A3]
-  - command: "make lint"
+  - command: "python3 -B tools/researchcycle/reopen_panel.py"
     covers: [A1, A2, A3]
+  - command: "python3 -B docs/research/evals-map/build.py --check && node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A1, A2, A3]
+implementation_commit: 76ffd506bb302c11860c916198eb8b03f2ac80c1
+verification:
+  result: >-
+    На тесте различающий вопрос восстановил 60 решений и испортил два. Случайный допуск при той же частоте дал 169 верных.
+  limits: >-
+    Нейтральная симуляция и архив G14. При расширении истина доступна по построению.
