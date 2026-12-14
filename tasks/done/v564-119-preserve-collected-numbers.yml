@@ -6,7 +6,8 @@ epic: evals
 kind: defect
 introduced_by: V564-108
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 6c3d83f447a097f8b1252dd1b5308bf382e57080
 depends_on: []
 languages: [python]
 goal: Pass each generation element to the next Worker without rounding or underflow.
@@ -38,3 +39,10 @@ tests:
     covers: [A1, A2, A3]
   - command: "make lint"
     covers: [A1, A2, A3]
+verification:
+  result: >-
+    The original driver changed 9007199254740993.0 to 9007199254740992.0 and
+    1e-500 to zero in the published payload. All 53 research tool tests pass,
+    including exact publication, replay, malformed arrays and byte bounds.
+    The two focused collection and reader process suites passed all 11 scenarios
+    with disposable PostgreSQL. Ruff checks and make -j4 lint passed.
