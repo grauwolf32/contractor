@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-149 open tasks: 25 in progress, 102 pending, 4 partial, 18 deferred. 2266 finished: 2241 completed, 25 archived.
+148 open tasks: 25 in progress, 101 pending, 4 partial, 18 deferred. 2267 finished: 2242 completed, 25 archived.
 
 ## In progress
 
@@ -35,7 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V577-003](v577-003-profile-admission-recovery.yml) | execution-core | chore | P1 | Prove place ownership through cancellation, drain, replay and restart |
+| [V577-004](v577-004-project-model-choice.yml) | projects-artifacts | feature | P1 | Choose one Project model and pin it consistently in new Runs and check drafts |
 
 ## Pending
 
@@ -118,7 +118,6 @@ the epics are in [epics.yml](epics.yml).
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
 | [V576-005](v576-005-verify-artifacts-and-documents.yml) | feature | P2 | — | Check selected artifact contents and structured documents before sharing results |
 | [V576-007](v576-007-material-selection-operations.yml) | feature | P2 | — | Select and compare exact materials for a named downstream Workflow |
-| [V577-004](v577-004-project-model-choice.yml) | feature | P1 | — | Choose one Project model and pin it consistently in new Runs and check drafts |
 | [V577-005](v577-005-checked-model-preview.yml) | feature | P1 | V577-004 | Preview effective Project models and reject stale Run and Audit submissions |
 
 ### Audits (`audits`)
@@ -224,7 +223,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V577-009](v577-009-model-settings-gate.yml) | chore | P1 | V577-003, V577-004, V577-005, V577-006, V577-008 | Verify shared model capacity and Project choices across production processes |
+| [V577-009](v577-009-model-settings-gate.yml) | chore | P1 | V577-004, V577-005, V577-006, V577-008 | Verify shared model capacity and Project choices across production processes |
 
 ## Partial (non-blocking)
 
@@ -267,7 +266,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 12 | 67 | 98 | 69 | 138 |
+| Run execution core (`execution-core`) | 11 | 67 | 98 | 69 | 138 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 64 | 83 | 67 | 136 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |

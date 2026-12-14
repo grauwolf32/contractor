@@ -5,7 +5,8 @@ milestone: model-settings-2026-12
 epic: execution-core
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 6e3f10f9d2d49465bd6844f76361bd9aabf0b1ab
 depends_on: [V577-002]
 languages: [go, markdown]
 goal: >-
@@ -95,3 +96,5 @@ tests:
     covers: [A1, A2, A3]
   - command: "python3 scripts/check_release_verify_graph.py"
     covers: [A1, A2, A3, A4]
+verification_results: >-
+  Race selections covered TestModelCapacity*, claim and lease loss, cancellation, pause, replay, escalation, summary, cleanup and tool handoff. The indexed PostgreSQL claim check used 10,000 rows. At 200 competing offers and 32 profiles the maximum was 32 grants, 32 counters, at most 32 memberships per grant and zero partial holds. Both Audit commit orders and lost-response replay passed. The production process cases MixedStages, CrossOwner and Recovery passed, including a forced Server stop with four B invocations and A active after lowering B to one. The second owner was seeded through ordinary Run and artifact stores. Release graph validation passed.
