@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: execution-core
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 492dc03cb7881344ae7e055e33ed2cc5f79a087b
 depends_on: [V564-125, V564-126, V564-135]
 languages: [go, python]
 goal: >-
