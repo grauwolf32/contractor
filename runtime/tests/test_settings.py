@@ -201,7 +201,7 @@ def settings_files(tmp_path: Path) -> tuple[Path, Path, Path]:
     return paths
 
 
-@pytest.mark.parametrize("slots", [2, 3, 4])
+@pytest.mark.parametrize("slots", [2, 3, 4, 8])
 def test_vpn_rejects_multiple_slots_before_reading_private_config(tmp_path, slots, capsys):
     with pytest.raises(SystemExit):
         parse_settings(
@@ -225,3 +225,11 @@ def test_vpn_settings_require_one_slot_even_for_programmatic_callers(tmp_path):
     with pytest.raises(ValueError, match="requires --allocation-slots 1"):
         replace(settings, http_vpn_config=tmp_path / "sealed.json")
     assert replace(settings, http_vpn_config=tmp_path / "sealed.json", allocation_slots=1)
+
+
+def test_eight_slot_ceiling_is_opt_in(tmp_path):
+    base = base_arguments(tmp_path)
+    assert parse_settings(base, {}).allocation_slots == 4
+    assert parse_settings([*base, "--allocation-slots", "8"], {}).allocation_slots == 8
+    with pytest.raises(SystemExit):
+        parse_settings([*base, "--allocation-slots", "9"], {})

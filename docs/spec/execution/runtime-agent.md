@@ -1102,7 +1102,7 @@ Limits ([registry](../platform/limits.md)):
 - LIM-RTA-9 — one cancellable sampler and a constant-size accumulator per
   measured allocation (RTA-R97).
 - Owned elsewhere: the 60-second confirmed control lease (LIM-CTL-2), at most
-  64 RuntimeAdapter refs (LIM-CTL-3), 1..4 slots per process (LIM-CTL-4) and one
+  64 RuntimeAdapter refs (LIM-CTL-3), 1..8 slots per process (LIM-CTL-4) and one
   Task at a time per Worker (LIM-CTL-6) in [Control Plane](control-plane.md);
   the 4 MiB agent-state body (LIM-WRK-17) in [Worker](worker.md).
 

@@ -124,7 +124,7 @@ AgentRegistration
   supported_runtimes, supported_toolsets, supported_sandbox_profiles
   supported_runtime_adapters, capabilities, workspace_capabilities
   supported_performance_metrics_versions, placement_labels
-  allocation_slots      integer 1..4, immutable for this instance_id
+  allocation_slots      integer 1..8, immutable for this instance_id
   observed_state
   allocations[]         allocation_id, observed_state
 ```
@@ -166,7 +166,7 @@ HeartbeatResponse
   api_version
   ack_seq              equal to the accepted heartbeat_seq
   action               continue | reregister
-  allocation_actions[] at most 8 unique allocation IDs, each drain | release
+  allocation_actions[] at most 16 unique allocation IDs, each drain | release
 ```
 
 ```mermaid
@@ -1274,7 +1274,7 @@ Runtime's card shape and the leak cases in
 ### Capacity and execution scope
 
 **CTL-R112.** One Runtime Agent process supplies the capacity configured at
-startup with `--allocation-slots`: an integer from 1 through 4, default 4
+startup with `--allocation-slots`: an integer from 1 through 8, default 4
 (LIM-CTL-4). Each allocation has one in-process executor and its own
 lifecycle lock. Different Runtime processes may declare different capacities.
 Capacity is part of immutable registration identity; changing it requires a
@@ -1567,7 +1567,7 @@ The private live-state route is
   (CTL-R39, CTL-R48).
 - [LIM-CTL-3](../platform/limits.md): at most 64 RuntimeAdapter refs per
   registration (CTL-R33).
-- [LIM-CTL-4](../platform/limits.md): 1..4 allocation slots per Runtime Agent
+- [LIM-CTL-4](../platform/limits.md): 1..8 allocation slots per Runtime Agent
   process (CTL-R112).
 - [LIM-CTL-5](../platform/limits.md): 16 UTF-8 bytes, the minimum secret
   length matched anywhere inside an Agent Card value and scanned for in every
@@ -1664,7 +1664,7 @@ own the domain policy, private ingress and lifecycle.
    Planner (CTL-R3).
 2. One declared Stage Agent name maps to one allocation and handle
    (CTL-R105).
-3. Each Runtime has 1..4 independent allocation slots. Preparing and cleanup
+3. Each Runtime has 1..8 independent allocation slots. Preparing and cleanup
    consume capacity, and reuse waits for authoritative release confirmation
    (CTL-R112, CTL-R142).
 4. Runtime Agent owns transport and allocation checks. Each prepared
@@ -2090,7 +2090,7 @@ is introduced.
 Boundary decision (2026-11-28): replace framing while preserving the existing
 storage, validation, publication and retention owners. Constant-memory storage
 is a separate outcome requiring a separately requested storage design. Reopen
-this boundary only for that outcome or measured limits of the four-slot shape.
+this boundary only for that outcome or measured limits of the eight-slot shape.
 
 The Go HTTP/2 adapter additionally gates request-body reads by application
 `RecvMsg` completion: grpc-go's eager HTTP request reader may retain at most

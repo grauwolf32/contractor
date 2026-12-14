@@ -23,14 +23,14 @@ func slotRequest(t *testing.T, stage string, count int) ReservationRequest {
 
 func TestRuntimeSlotsReleaseRequiresAddressedAcknowledgement(t *testing.T) {
 	registry := newTestRegistry(t, newTestClock())
-	registration := testRegistration("runtime-four")
-	registration.AllocationSlots = 4
+	registration := testRegistration("runtime-eight")
+	registration.AllocationSlots = 8
 	registerReadyWith(t, registry, registration)
-	placed, err := registry.ReserveAll(slotRequest(t, "stage-four", 4))
+	placed, err := registry.ReserveAll(slotRequest(t, "stage-eight", 8))
 	if err != nil {
 		t.Fatal(err)
 	}
-	observations := make([]control.ObservedAllocation, 4)
+	observations := make([]control.ObservedAllocation, 8)
 	for index, item := range placed {
 		if item.Grant.RuntimeInstanceID != registration.InstanceID {
 			t.Fatal("assignment escaped process")
@@ -43,8 +43,8 @@ func TestRuntimeSlotsReleaseRequiresAddressedAcknowledgement(t *testing.T) {
 	if _, err := registry.Heartbeat(beat); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := registry.ReserveAll(slotRequest(t, "stage-fifth", 1)); !errors.Is(err, ErrInsufficientCapacity) {
-		t.Fatalf("fifth allocation: %v", err)
+	if _, err := registry.ReserveAll(slotRequest(t, "stage-ninth", 1)); !errors.Is(err, ErrInsufficientCapacity) {
+		t.Fatalf("ninth allocation: %v", err)
 	}
 	if err := registry.SetWriteFence(placed[0].Grant.AllocationID); err != nil {
 		t.Fatal(err)
@@ -82,10 +82,10 @@ func TestRuntimeSlotsReleaseRequiresAddressedAcknowledgement(t *testing.T) {
 	if err := snapshot.Validate(); err != nil {
 		t.Fatal(err)
 	}
-	if agent := snapshot.RuntimeAgents[0]; agent.AvailableSlots != 1 || agent.BusySlots != 3 || agent.AllocationSlots != 4 {
+	if agent := snapshot.RuntimeAgents[0]; agent.AvailableSlots != 1 || agent.BusySlots != 7 || agent.AllocationSlots != 8 {
 		t.Fatalf("capacity: %+v", agent)
 	}
-	if _, err := registry.ReserveAll(slotRequest(t, "stage-fifth", 1)); err != nil {
+	if _, err := registry.ReserveAll(slotRequest(t, "stage-ninth", 1)); err != nil {
 		t.Fatal(err)
 	}
 	for _, item := range placed[1:] {

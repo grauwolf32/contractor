@@ -219,7 +219,7 @@
     "allocationSlots": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 4
+      "maximum": 8
     },
     "allocations": {
       "type": "array",
@@ -243,7 +243,7 @@
           }
         }
       },
-      "maxItems": 4
+      "maxItems": 8
     }
   },
   "required": [
@@ -345,6 +345,70 @@
         "properties": {
           "allocations": {
             "maxItems": 3
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "allocationSlots": {
+            "const": 4
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "allocations": {
+            "maxItems": 4
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "allocationSlots": {
+            "const": 5
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "allocations": {
+            "maxItems": 5
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "allocationSlots": {
+            "const": 6
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "allocations": {
+            "maxItems": 6
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "allocationSlots": {
+            "const": 7
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "allocations": {
+            "maxItems": 7
           }
         }
       }

@@ -1,0 +1,96 @@
+schema_version: '1.0'
+id: V487-018
+title: Allow eight independent allocation slots per Runtime process on request
+milestone: runtime-allocation-slots-2026-11
+epic: execution-core
+kind: feature
+priority: P1
+status: completed
+depends_on: [V487-017]
+languages: [go, python]
+goal: >-
+  Let an operator configure a Runtime for eight independent allocations and
+  eight isolated on-demand sandbox resources without changing other hosts.
+demonstration: >-
+  Configure eight slots on each of the two demo gw-home agents. Check the
+  registered capacities and concurrent sandbox isolation with no model calls.
+context:
+  authority: >-
+    User 2026-12-14 asks for eight independent allocations and sandboxes
+    per gw-home Runtime and corresponding experiment concurrency. Preserve
+    four as the default and the existing explicit one-slot constraint.
+    Use focused checks per the 2026-12-13 verification decision.
+  boundary: >-
+    Increase LIM-CTL-4 at both ends and keep the existing lifecycle owners.
+    Extra processes would require separate registrations and routing.
+    No change to model selection, credentials or scheduler defaults.
+scope:
+  in:
+    - "Registration, heartbeat, action bounds, CLI, state, resource channels, public capacity snapshots and shared fixtures."
+    - "Verify eight preparing or active allocations including cancellation, release and independent workspace boundaries."
+  out:
+    - "No new sandbox type, database change or global increase in default allocations."
+requirements:
+  - id: R1
+    text: "Accept 1..8, default 4, limit observations by declared slots and allow at most 16 individually addressed reconciliation actions."
+  - id: R2
+    text: "Keep one private resource per allocation and reject excess or invalid capacity."
+failure_outcomes:
+  - operation: "Register or reserve capacity"
+    permanent: "Reject out-of-range registrations through existing validation."
+    retryable: "No available slot uses the existing capacity wait."
+    ambiguous: "Reconcile observations by existing allocation IDs."
+    cancelled: "Release and join only the addressed allocation."
+    timeout: "Existing lease and release deadlines still apply."
+cardinality:
+  - collection: "One Runtime Agent"
+    expected: "Four allocation slots by default"
+    maximum: "Eight slots and sixteen heartbeat actions"
+    bound: "One executor and at most one private sandbox per allocation."
+lifecycle:
+  - entity: "Allocation"
+    delete: "Release the individual owner."
+    cascade: "Clean only this allocation's resources."
+    retention: "Keep existing fencing until release confirmation."
+acceptance_criteria:
+  - id: A1
+    given: "An eight-slot registration"
+    when: "Preparing or releasing allocations"
+    then: "Eight occupy separate slots, a ninth fails, release permits one replacement."
+  - id: A2
+    given: "The shared runtime-slots-cases fixture"
+    when: "Checking wire and API limits"
+    then: "Go, Python, the private schemas and public API agree and the default remains four."
+tests:
+  - command: "go test -count=1 ./internal/controlplane ./internal/contracts -run 'Slot|Allocation|Capacity'"
+    covers: [A1, A2]
+  - command: "cd runtime && uv run pytest -q tests/test_runtime_slots.py tests/test_settings.py tests/test_runtime_shutdown.py"
+    covers: [A1, A2]
+  - command: "make verify-public-api"
+    covers: [A2]
+  - command: "make test-wire-cross-language"
+    covers: [A2]
+  - command: "python3 scripts/check_spec.py"
+    covers: [A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A1, A2]
+implementation_commit: c02a8298bd6e5d7990deffd7150717d8fa6cd0e1
+verification:
+  outcomes: >-
+    The Server accepted eight slots from each demo gw-home agent. Two
+    simultaneous real Runtime Podman owners ran eight commands each with
+    separate workspaces, removing one allocation per owner, observing
+    successful completion of the other seven and starting a replacement.
+    The barrier used a disposable copy of the real integration test.
+    Deployment 864ef557473b38dc3403518b843beadc0e73d2c1 differs only in
+    test import order from the last code commit. No model was invoked.
+  checks: >-
+    Passed the listed gates, UI and Go generation checks, architecture,
+    Ruff and 62 selected Runtime tests. The shared gate skipped one opt-in
+    disk-heavy test. Fifteen opt-in Podman cases on the Mac were skipped.
+    Independent host qualification on Linux passed twice with the
+    synchronization barrier.
+  limits: >-
+    Concurrent short commands exercise isolation and capacity. The host
+    has eight CPUs and 31 GiB RAM. Sustained throughput under 16 heavy
+    allocations and 21 GLM requests still needs measurement.

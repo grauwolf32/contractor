@@ -933,7 +933,7 @@ model {
     performanceMonitoring.allocationResources -> runtimeOperations.telemetry 'Preserve valid reports and 30-day retention; no second report store or changed Stage outcome'
   }
 
-  runtimeAgent = system 'Python Runtime Agent — 1..4 slots' {
+  runtimeAgent = system 'Python Runtime Agent — 1..8 slots' {
     #contractor
 
     agentControl = component 'Agent control' {
@@ -1780,7 +1780,7 @@ views '01 Overview' {
 
   view runtimeOverview {
     title 'Runtime Agent subsystems'
-    description 'Each process has 1..4 slots. Streamline and Router use a planner@1 slot for the ADK loop and live conversation. Each Worker has a separate slot, possibly on another process.'
+    description 'Each process has 1..8 slots. Streamline and Router use a planner@1 slot for the ADK loop and live conversation. Each Worker has a separate slot, possibly on another process.'
 
     include server with {
       title 'Contractor Server'
@@ -3471,7 +3471,7 @@ views '04 Runtime' {
       navigateTo controlPlane
     }
     include runtimeAgent.agentControl.slotManager with {
-      title 'Allocation Service (1..4 slots)'
+      title 'Allocation Service (1..8 slots)'
       navigateTo runtimeOverview
     }
     include runtimeAgent.workerExecution.workerRuntime with {
@@ -3902,7 +3902,7 @@ views '04 Runtime' {
     description 'Local direct storage includes external writes. Edits and snapshots share workspace ownership. Memory and overlay modes have independent limits.'
 
     include runtimeAgent.agentControl.slotManager with {
-      title 'Allocation Service (1..4 slots)'
+      title 'Allocation Service (1..8 slots)'
     }
     include runtimeAgent.allocationCapabilities.podmanLifecycle with {
       title 'Verified Podman Lifecycle'
@@ -4121,7 +4121,7 @@ views '04 Runtime' {
     description 'A slot owns a private container and local workspace. Optional quotas bound disk per slot. exec_command can wait for completion or keep a foreground session across calls. podman@1 is offline. podman-network@1 selects a separate policy.'
 
     include runtimeAgent.agentControl.slotManager with {
-      title 'Allocation Service (1..4 slots)'
+      title 'Allocation Service (1..8 slots)'
       navigateTo runtimeLifecycle
     }
     include runtimeAgent.agentControl.capabilityProbe with {
@@ -5709,7 +5709,7 @@ views '08 Fleet and configuration' {
 
   view controlPlane {
     title 'Runtime fleet'
-    description 'Run labels cloud or local constrain placement. Every required path must match an advertised placementLabels path. RuntimeConfig bindings are resolved separately. Each Runtime process has 1..4 slots.'
+    description 'Run labels cloud or local constrain placement. Every required path must match an advertised placementLabels path. RuntimeConfig bindings are resolved separately. Each Runtime process has 1..8 slots.'
 
     include server.runtimeOperations.operationsApi with {
       title 'Operations & Config API'
@@ -5737,7 +5737,7 @@ views '08 Fleet and configuration' {
       navigateTo privateTransport
     }
     include runtimeAgent.agentControl.slotManager with {
-      title 'Allocation Service (1..4 slots)'
+      title 'Allocation Service (1..8 slots)'
       navigateTo runtimeLifecycle
     }
     include server.identityConfiguration.runtimeConfigService with {

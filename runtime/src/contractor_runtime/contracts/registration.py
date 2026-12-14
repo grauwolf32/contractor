@@ -49,7 +49,8 @@ class ToolsetCapability(WireModel):
         return self
 
 
-MAX_ALLOCATION_SLOTS = 4
+DEFAULT_ALLOCATION_SLOTS = 4
+MAX_ALLOCATION_SLOTS = 8
 
 
 class ObservedAllocation(WireModel):

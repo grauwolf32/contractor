@@ -916,7 +916,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Runtime adapter metrics** — Per-adapter counters in a Runtime report, keyed by the exact RuntimeAdapter ref selected by trusted Server provenance. Owner: [Observability](platform/observability.md).
 
-**Runtime Agent** — A long-running process with 1..4 slots for allocation-scoped Workers or Planner executors under one confirmed control lease. Owner: [Runtime Agent](execution/runtime-agent.md).
+**Runtime Agent** — A long-running process with 1..8 slots for allocation-scoped Workers or Planner executors under one confirmed control lease. Owner: [Runtime Agent](execution/runtime-agent.md).
 
 **Runtime Agent principal** — The stable runtime_agent_id, lowercase hex SHA-256 of the authenticated leaf certificate's DER SubjectPublicKeyInfo, together with its durable Agent labels. Owner: [Control Plane](execution/control-plane.md).
 
@@ -1007,7 +1007,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **SkillCatalog** — The Server's internal ArtifactStore-backed boundary that discovers bundled sources, validates packages, resolves owner refs and forks exact packages into RunScope, with no HTTP endpoint or database schema of its own. Owner: [Agent Skills](tools/skills.md).
 
-**Slot** — One unit of allocation capacity; each Runtime Agent process declares 1..4 at startup. Owner: [Control Plane](execution/control-plane.md).
+**Slot** — One unit of allocation capacity; each Runtime Agent process declares 1..8 at startup. Owner: [Control Plane](execution/control-plane.md).
 
 **Snapshot revision** — An unsigned decimal counter of the Operations snapshot that every observable registry change advances. Owner: [Operations](operations/operations.md).
 
