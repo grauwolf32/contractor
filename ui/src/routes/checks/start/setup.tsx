@@ -510,6 +510,19 @@ export function SetupFooter({ model }: { model: StartCheck }) {
   const selected = model.slots.filter(
     (slot) => slot.selected !== undefined,
   ).length;
+  const required = model.slots.filter((slot) => slot.input.required);
+  const readyCount = required.filter(
+    (slot) => slot.selected !== undefined,
+  ).length;
+  const optionalCount = model.slots.length - required.length;
+  const materialSummary = [
+    required.length ? `${readyCount} of ${required.length} required` : "",
+    optionalCount
+      ? `${selected - readyCount} of ${optionalCount} optional`
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const ready = model.startBlocker === undefined;
   const scope = scopeSummary(profile);
   return (
@@ -525,7 +538,7 @@ export function SetupFooter({ model }: { model: StartCheck }) {
           <dt>Materials</dt>
           <dd>
             {model.webScan === undefined
-              ? `${selected} of ${model.slots.length} selected`
+              ? materialSummary || "None required"
               : "Target, rules and engagement"}
           </dd>
         </div>

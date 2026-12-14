@@ -24,7 +24,7 @@ export function ProjectRegion({
   action?: ReactNode;
   children: ReactNode;
   id?: string;
-  /** Workspace tab: the tab names the section, actions go to the tab bar. */
+  /** Workspace tab: the tab names the section, show actions in the section. */
   compact?: boolean;
 }) {
   return (

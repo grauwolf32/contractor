@@ -1,0 +1,31 @@
+.projects-filter {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.projects-filter > svg {
+  position: absolute;
+  left: 0.625rem;
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.projects-filter input {
+  width: 100%;
+  min-width: 0;
+  height: 2rem;
+  padding: 0 var(--space-2-5) 0 var(--space-8);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--sunken);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.projects-filter input::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}

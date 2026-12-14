@@ -4,6 +4,7 @@ import { Link, useLocation, useParams, useSearchParams } from "react-router";
 import { useGuardedNavigate } from "../../app/page-location";
 import { PaneLayout } from "../../ui";
 import { useProjectActivity } from "./project-activity";
+import { usePortfolioView } from "./portfolio-data";
 import { ProjectPortfolio } from "./portfolio";
 import { NewProjectDialog } from "./new-project-dialog";
 import { useNewProjectKeys } from "./new-project-keys";
@@ -22,7 +23,9 @@ import "./projects.css";
 export function ProjectsRoute() {
   const { projectId } = useParams();
   const activity = useProjectActivity();
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  const portfolio = usePortfolioView(projectId === undefined, activity);
+  const fromList = state?.projectList != null;
   const navigate = useGuardedNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [creating, setCreating] = useState(false);
@@ -66,7 +69,13 @@ export function ProjectsRoute() {
         backLink={
           projectId === undefined
             ? { to: "/projects?list=1", label: "Project list" }
-            : { to: "/projects", label: "Back to projects" }
+            : {
+                to: fromList ? "/projects?list=1" : "/projects",
+                label: "Back to projects",
+                state: fromList
+                  ? { projectList: state.projectList }
+                  : undefined,
+              }
         }
         list={
           <>
@@ -86,6 +95,7 @@ export function ProjectsRoute() {
         detail={
           projectId === undefined ? (
             <ProjectPortfolio
+              view={portfolio}
               activity={activity}
               onNewProject={() => setCreating(true)}
             />

@@ -510,7 +510,7 @@
   background: none;
   text-align: left;
   border: 0;
-  padding: 1rem 1.25rem;
+  padding: 0.65rem 1rem;
   min-width: 0;
 }
 .eh-kpis > * + * {
@@ -530,7 +530,7 @@
 }
 .eh-kpis b {
   display: block;
-  font-size: 1.8rem;
+  font-size: 1.45rem;
   margin-top: 0.2rem;
   color: var(--text);
 }

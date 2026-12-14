@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { ReactNode } from "react";
-import { useNavigate } from "react-router";
+import { useRef, type ReactNode } from "react";
+import { useListReadingPosition } from "../../app/list-reading-position";
+import { useLocation, useNavigate } from "react-router";
 
 import type { Audit, AuditState } from "../../api/audits";
 import { usePublicAPI } from "../../api/context";
@@ -176,9 +177,30 @@ export function ProjectListPane({
   const api = usePublicAPI();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const pages = useCursorStack();
+  const { state } = useLocation();
+  const saved = state?.projectList;
+  const history: unknown = saved?.cursors;
+  const pages = useCursorStack(
+    Array.isArray(history) &&
+      history.every((value) => typeof value === "string")
+      ? history
+      : [],
+  );
   const cursor = pages.cursor;
-  const search = useProjectSearch("Filter projects", "Project search pages");
+  const search = useProjectSearch(
+    "Filter projects",
+    "Project search pages",
+    typeof saved?.filter === "string" && Number.isSafeInteger(saved?.page)
+      ? saved
+      : undefined,
+  );
+  const listState = {
+    projectList: {
+      filter: search.filter,
+      page: search.page,
+      cursors: pages.cursors,
+    },
+  };
   const { searching, filter } = search;
   const index = useProjectsIndex({ enabled: searching, includeDeleting: true });
   const pageQuery = useQuery({
@@ -205,12 +227,20 @@ export function ProjectListPane({
     : pageQuery;
   const items = query.data?.items ?? [];
   const { visible, count, pagination } = search.results(items);
+  const region = useRef<HTMLDivElement>(null);
+  const remember = useListReadingPosition(
+    region,
+    !selectedId && query.data !== undefined,
+    "a[href]",
+    JSON.stringify(["projects", filter, search.page, cursor]),
+  );
   const { containerProps } = useListNavigation({
     count: visible.length,
     index: visible.findIndex((project) => project.projectId === selectedId),
     onMove: (position) => {
       const project = visible[position];
-      if (project !== undefined) void navigate(projectPath(project.projectId));
+      if (project !== undefined)
+        void navigate(projectPath(project.projectId), { state: listState });
     },
     enabled: keyboard,
   });
@@ -268,7 +298,11 @@ export function ProjectListPane({
         ) : undefined
       }
     >
-      <div className="projects-list-body">
+      <div
+        className="projects-list-body"
+        ref={region}
+        onClickCapture={remember}
+      >
         {query.data === undefined ? (
           query.error === null ? (
             <p className="loading-copy" role={secondary ? undefined : "status"}>
@@ -370,6 +404,7 @@ export function ProjectListPane({
                       <ListRow
                         key={project.projectId}
                         to={projectPath(project.projectId)}
+                        state={listState}
                         selected={project.projectId === selectedId}
                         glyph={<StatusGlyph tone={status.tone} />}
                         title={

@@ -14,6 +14,7 @@ export function sitemapFormatLabel(mediaType: string): string | undefined {
 export const workflowFormats: Record<string, string> = {
   [ENGAGEMENT_MEDIA_TYPE]: "Engagement",
   "application/json": "JSON",
+  "application/pdf": "PDF",
   "application/zip": "ZIP",
   "application/vnd.contractor.agent-skill+zip": "Skill package",
   "application/yaml": "YAML",

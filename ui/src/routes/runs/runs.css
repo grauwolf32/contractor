@@ -1645,9 +1645,9 @@ a.runs-publication-ref {
 .runs-objective-title {
   margin: 0;
   color: var(--text);
-  font-size: var(--text-base);
-  font-weight: 700;
-  line-height: 1.45;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.55;
   overflow-wrap: anywhere;
 }
 
@@ -2251,4 +2251,51 @@ a.runs-publication-ref {
 }
 .runs-by-scope a {
   margin-left: auto;
+}
+
+#analytics .spend-unpriced-key,
+#analytics .spend-date-select {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+#analytics .spend-unpriced-key i,
+#analytics .spend-no-price {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--muted) 0 2px,
+    transparent 2px 4px
+  );
+  height: 8px;
+  width: 16px;
+}
+#analytics .spend-no-price,
+#analytics .spend-zero {
+  width: 65%;
+  max-width: 48px;
+}
+#analytics .spend-zero {
+  height: 2px;
+  background: var(--info);
+}
+#analytics .plot .col[aria-pressed="true"] {
+  background: var(--info-bg);
+  box-shadow: inset 0 -2px var(--info);
+}
+#analytics .col[data-today] .daylabel {
+  font-weight: 700;
+  color: var(--info);
+}
+#analytics .spend-date-select select {
+  min-width: 0;
+  flex: 1;
+  min-height: 2.25rem;
+}
+@media (min-width: 1100px) and (pointer: fine) {
+  #analytics .spend-date-select {
+    display: none;
+  }
 }

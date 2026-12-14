@@ -276,6 +276,13 @@ for (const project of [false, true]) {
       await page.goto("/catalog/workflows/git-review/1#workflow-run-setup");
     await page.locator('[name="parameter-note"]').fill("keep this draft");
     await page
+      .getByRole("button", {
+        name: project
+          ? "Show additional materials (1)"
+          : "Show additional files (1)",
+      })
+      .click();
+    await page
       .locator('[name="artifact-context"]')
       .selectOption("notes/context@rev-context");
     await page.getByRole("button", { name: "Import Git for source" }).click();

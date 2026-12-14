@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 
-import { useSearchParams } from "react-router";
+import { useLocation, useSearchParams } from "react-router";
 import { collectAuditPages } from "../../../api/audit-collections";
 import {
   findingNeedsReview,
@@ -15,6 +15,7 @@ import { FINDING_STATES, isVerdictFilter } from "./finding-options";
 
 export function useProjectFindingView(projectId: string, facts: boolean) {
   const api = usePublicAPI();
+  const { state } = useLocation();
   const client = useQueryClient();
   const [params, setParams] = useSearchParams();
   const queryKey = ["project-findings", projectId, "list"];
@@ -91,7 +92,7 @@ export function useProjectFindingView(projectId: string, facts: boolean) {
         else next.set(name, value);
         return next;
       },
-      { replace: true },
+      { replace: true, state },
     );
   }
   const refresh = () => {
@@ -107,6 +108,6 @@ export function useProjectFindingView(projectId: string, facts: boolean) {
     change,
     refresh,
     total: rows.length,
-    clear: () => setParams({}, { replace: true }),
+    clear: () => setParams({}, { replace: true, state }),
   };
 }

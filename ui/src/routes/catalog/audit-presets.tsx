@@ -176,8 +176,14 @@ export function AuditPresetListRoute() {
             version={selectedVersion}
           />
         ) : (
-          <EmptyState title="Choose a check type">
-            Its purpose and materials will appear here.
+          <EmptyState
+            title={
+              query.data && !shown.length ? "No results" : "Choose a check type"
+            }
+          >
+            {query.data && !shown.length
+              ? "Change the filters or clear your search."
+              : "Its purpose and materials will appear here."}
           </EmptyState>
         )
       }

@@ -71,6 +71,8 @@ export function StudioRoute() {
   const { draft } = state;
   const [selected, setSelected] = useState("");
   const [mode, setMode] = useState(params.has("audit") ? "Live" : "Design");
+  const [expanded, setExpanded] = useState(false);
+  const [consoleOpen, setConsoleOpen] = useState(false);
   const [pane, setPane] = useState("Graph"),
     [tab, setTab] = useState("Problems");
   const [importing, setImporting] = useState(false),
@@ -116,13 +118,15 @@ export function StudioRoute() {
     return () => window.removeEventListener("beforeunload", beforeUnload);
   }, [dirty]);
   useEffect(() => {
-    if (!connect) return;
+    if (!connect && !expanded) return;
     const cancel = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setConnect(undefined);
+      if (event.key !== "Escape") return;
+      if (connect) setConnect(undefined);
+      else setExpanded(false);
     };
     window.addEventListener("keydown", cancel);
     return () => window.removeEventListener("keydown", cancel);
-  }, [connect]);
+  }, [connect, expanded]);
   const push = (next: Draft) => {
     const checked = readDraft(next.source);
     if (checked.source === draft.source) return;
@@ -227,7 +231,7 @@ export function StudioRoute() {
           ];
   const diff = sourceDiff(state.baseline, draft.source);
   return (
-    <div className="studio-page">
+    <div className="studio-page" data-expanded={expanded || undefined}>
       <header className="studio-header">
         <div>
           <Link to="/catalog/workflows">Library</Link>
@@ -235,7 +239,7 @@ export function StudioRoute() {
           <p>Local YAML draft · {dirty ? "Unsaved changes" : "In memory"}</p>
         </div>
         <div className="studio-header-actions">
-          <Field label="Definition">
+          <Field label={<span className="ui-visually-hidden">Definition</span>}>
             {(control) => (
               <select
                 {...control}
@@ -261,6 +265,7 @@ export function StudioRoute() {
             pendingLabel="Checking…"
             disabled={check?.kind === "pending"}
             onClick={() => {
+              setConsoleOpen(true);
               setPane("Console");
               if (pendingYAML) {
                 setTab("YAML");
@@ -384,306 +389,322 @@ export function StudioRoute() {
       ) : null}
       {mode === "Live" ? (
         <StudioLive initialAudit={params.get("audit") ?? ""} draft={draft} />
-      ) : (
-        <>
-          <div
-            className="studio-mobile-tabs"
-            role="group"
-            aria-label="Studio panels"
-          >
-            {["Graph", "Blocks", "Properties", "Console"].map((value) => (
-              <Button
-                key={value}
-                aria-pressed={pane === value}
-                onClick={() => setPane(value)}
-              >
-                {value}
-              </Button>
-            ))}
-          </div>
-          <div className="studio-workspace" data-pane={pane}>
-            <aside className="studio-palette">
-              <h2>Blocks</h2>
-              <p>Add or drag onto the canvas.</p>
-              {blocks.map(([type, label]) => (
-                <button
-                  className="studio-palette-block"
-                  disabled={pendingYAML}
-                  key={type}
-                  draggable={!pendingYAML}
-                  onDragStart={(event) =>
-                    event.dataTransfer.setData(
-                      "application/contractor-studio-block",
-                      type,
-                    )
-                  }
-                  onClick={() => add(type)}
-                >
-                  + {label}
-                </button>
-              ))}
-              <h3>Definition</h3>
-              <Field label="Name" className="studio-field">
-                {(control) => (
-                  <input
-                    {...control}
-                    disabled={pendingYAML}
-                    key={textValue(at(draft.value, ["metadata", "name"]))}
-                    defaultValue={textValue(
-                      at(draft.value, ["metadata", "name"]),
-                    )}
-                    onBlur={(event) => {
-                      if (
-                        event.target.value !==
-                        at(draft.value, ["metadata", "name"])
-                      )
-                        patch(["metadata", "name"], event.target.value);
-                    }}
-                  />
-                )}
-              </Field>
-              <Field label="Version" className="studio-field">
-                {(control) => (
-                  <input
-                    {...control}
-                    disabled={pendingYAML}
-                    key={textValue(at(draft.value, ["metadata", "version"]))}
-                    defaultValue={textValue(
-                      at(draft.value, ["metadata", "version"]),
-                    )}
-                    onBlur={(event) => {
-                      if (
-                        event.target.value !==
-                        at(draft.value, ["metadata", "version"])
-                      )
-                        patch(["metadata", "version"], event.target.value);
-                    }}
-                  />
-                )}
-              </Field>
-              <p>All other authored settings remain available in YAML.</p>
-            </aside>
-            <div className="studio-graph-panel">
-              <StudioCanvas
-                key={state.generation}
-                graph={graph}
-                selected={node?.id ?? ""}
-                onSelect={select}
-                problems={problems}
-                onAdd={add}
-                connect={connect ? JSON.stringify(connect) : undefined}
-                onConnect={(target) => {
-                  if (!connect || pendingYAML) return;
-                  patch([...connect.path, "on", connect.outcome], {
-                    next: target.title,
-                  });
-                  setConnect(undefined);
-                  setNotice(
-                    "Connection added. Local checks have been updated.",
-                  );
-                }}
-              />
-              {connect ? (
-                <Button
-                  className="studio-cancel-connect"
-                  onClick={() => setConnect(undefined)}
-                >
-                  Cancel connection
-                </Button>
-              ) : null}
-            </div>
-            <fieldset
-              className="studio-properties-panel"
-              onInputCapture={invalidate}
-              disabled={pendingYAML}
+      ) : null}
+      <div className="studio-design" hidden={mode === "Live"}>
+        <div
+          className="studio-mobile-tabs"
+          role="group"
+          aria-label="Studio panels"
+        >
+          {["Graph", "Blocks", "Properties", "Console"].map((value) => (
+            <Button
+              key={value}
+              aria-pressed={pane === value}
+              onClick={() => {
+                setPane(value);
+                if (value === "Console") setConsoleOpen(true);
+              }}
             >
-              <Inspector
-                key={node?.id}
-                draft={draft}
-                node={node}
-                onPatch={patch}
-                onReplace={push}
-                onRename={(name) => {
-                  if (!node) return;
-                  try {
-                    push(renameBlock(draft, node.path, name));
-                    setSelected(pathID([...node.path.slice(0, -1), name]));
-                  } catch (error) {
-                    setNotice(
-                      error instanceof Error
-                        ? error.message
-                        : "Could not rename this block.",
-                    );
-                  }
-                }}
-                onRemove={setRemoving}
-                onConnect={(outcome) => {
-                  if (node) setConnect({ path: node.path, outcome });
-                  setPane("Graph");
-                }}
-              />
-            </fieldset>
-            <section className="studio-console" aria-label="Draft console">
-              <div
-                className="studio-console-tabs"
-                role="group"
-                aria-label="Console views"
+              {value}
+            </Button>
+          ))}
+        </div>
+        <div
+          className="studio-workspace"
+          data-pane={pane}
+          data-console={consoleOpen ? "open" : "closed"}
+        >
+          <aside className="studio-palette">
+            <h2>Blocks</h2>
+            <p>Add or drag onto the canvas.</p>
+            {blocks.map(([type, label]) => (
+              <button
+                className="studio-palette-block"
+                disabled={pendingYAML}
+                key={type}
+                draggable={!pendingYAML}
+                onDragStart={(event) =>
+                  event.dataTransfer.setData(
+                    "application/contractor-studio-block",
+                    type,
+                  )
+                }
+                onClick={() => add(type)}
               >
-                {["Problems", "YAML", "Diff"].map((value) => (
-                  <Button
-                    key={value}
-                    aria-pressed={tab === value}
-                    onClick={() => setTab(value)}
-                  >
-                    {value}
-                    {value === "Problems" ? ` (${problems.length})` : ""}
-                  </Button>
-                ))}
-              </div>
-              {pendingYAML ? (
-                <p role="status">
-                  YAML has unapplied changes. Apply or revert them to edit graph
-                  properties.
-                </p>
-              ) : null}
-              {tab === "Problems" ? (
-                <div className="studio-console-body">
-                  <p>
-                    Local structural and graph checks.{" "}
-                    {draft.kind === "Workflow"
-                      ? allowed
-                        ? "Validate checks this draft against the installed catalog. Publish checks it again."
-                        : "Use the configuration CLI to check installed references."
-                      : "Resolve installed selectors, media compatibility, instruction files and runtime capabilities with the configuration CLI before use."}
-                  </p>
-                  {problems.length ? (
-                    <ul>
-                      {problems.map((problem, index) => (
-                        <li key={index} data-severity={problem.severity}>
-                          <button
-                            onClick={() => {
-                              const target = graph.nodes
-                                .filter((node) =>
-                                  node.path.every(
-                                    (part, index) =>
-                                      problem.path[index] === part,
-                                  ),
-                                )
-                                .sort(
-                                  (a, b) => b.path.length - a.path.length,
-                                )[0];
-                              if (target) select(target);
-                              else {
-                                setTab("YAML");
-                                setPane("Console");
-                              }
-                            }}
-                          >
-                            <strong>{problem.severity}</strong> ·{" "}
-                            {problem.path.join(".") || "Workflow"} —{" "}
-                            {problem.message}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p>No errors in local checks.</p>
+                + {label}
+              </button>
+            ))}
+            <h3>Definition</h3>
+            <Field label="Name" className="studio-field">
+              {(control) => (
+                <input
+                  {...control}
+                  disabled={pendingYAML}
+                  key={textValue(at(draft.value, ["metadata", "name"]))}
+                  defaultValue={textValue(
+                    at(draft.value, ["metadata", "name"]),
                   )}
-                </div>
-              ) : null}
-              {tab === "YAML" ? (
-                <div className="studio-console-body">
-                  <Field label="Authored YAML" className="studio-field">
-                    {(control) => (
-                      <textarea
-                        {...control}
-                        className="studio-source"
-                        rows={12}
-                        value={state.buffer}
-                        spellCheck={false}
-                        onChange={(event) =>
-                          setState((current) => ({
-                            ...current,
-                            buffer: event.target.value,
-                          }))
-                        }
-                      />
-                    )}
-                  </Field>
-                  <Button
-                    disabled={!pendingYAML}
-                    onClick={() => {
-                      try {
-                        const next = readDraft(state.buffer);
-                        if (next.kind !== draft.kind) {
-                          setNotice(
-                            "Import a different definition kind using Import YAML.",
-                          );
-                          return;
-                        }
-                        push(next);
-                        setNotice("YAML applied to the graph.");
-                      } catch (error) {
-                        setNotice(
-                          error instanceof Error
-                            ? error.message
-                            : "Invalid YAML.",
-                        );
-                      }
-                    }}
-                  >
-                    Apply YAML
-                  </Button>{" "}
-                  <Button
-                    disabled={!pendingYAML}
-                    onClick={() =>
-                      setState((current) => ({
-                        ...current,
-                        buffer: current.draft.source,
-                      }))
-                    }
-                  >
-                    Revert YAML edits
-                  </Button>
-                </div>
-              ) : null}
-              {tab === "Diff" ? (
-                <div className="studio-console-body">
-                  <p>
-                    Changes since import or New draft.
-                    {pendingYAML
-                      ? " Apply YAML to include pending edits in this diff."
-                      : ""}
-                  </p>
-                  {diff.length ? (
-                    <pre className="studio-diff" aria-label="YAML diff">
-                      {diff.slice(0, 1000).map((line, index) => (
-                        <span key={index} data-change={line.kind}>
-                          {line.kind === "add"
-                            ? "+"
-                            : line.kind === "remove"
-                              ? "−"
-                              : " "}{" "}
-                          {line.line}
-                          {"\n"}
-                        </span>
-                      ))}
-                    </pre>
-                  ) : (
-                    <p>No changes.</p>
+                  onBlur={(event) => {
+                    if (
+                      event.target.value !==
+                      at(draft.value, ["metadata", "name"])
+                    )
+                      patch(["metadata", "name"], event.target.value);
+                  }}
+                />
+              )}
+            </Field>
+            <Field label="Version" className="studio-field">
+              {(control) => (
+                <input
+                  {...control}
+                  disabled={pendingYAML}
+                  key={textValue(at(draft.value, ["metadata", "version"]))}
+                  defaultValue={textValue(
+                    at(draft.value, ["metadata", "version"]),
                   )}
-                  {diff.length > 1000 ? (
-                    <p>
-                      Showing the first 1,000 diff lines. Export YAML for the
-                      full document.
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
-            </section>
+                  onBlur={(event) => {
+                    if (
+                      event.target.value !==
+                      at(draft.value, ["metadata", "version"])
+                    )
+                      patch(["metadata", "version"], event.target.value);
+                  }}
+                />
+              )}
+            </Field>
+            <p>All other authored settings remain available in YAML.</p>
+          </aside>
+          <div className="studio-graph-panel">
+            <StudioCanvas
+              key={state.generation}
+              graph={graph}
+              expanded={expanded}
+              onExpand={() => setExpanded(!expanded)}
+              selected={node?.id ?? ""}
+              onSelect={select}
+              problems={problems}
+              onAdd={add}
+              connect={connect ? JSON.stringify(connect) : undefined}
+              onConnect={(target) => {
+                if (!connect || pendingYAML) return;
+                patch([...connect.path, "on", connect.outcome], {
+                  next: target.title,
+                });
+                setConnect(undefined);
+                setNotice("Connection added. Local checks have been updated.");
+              }}
+            />
+            {connect ? (
+              <Button
+                className="studio-cancel-connect"
+                onClick={() => setConnect(undefined)}
+              >
+                Cancel connection
+              </Button>
+            ) : null}
           </div>
-        </>
-      )}
+          <fieldset
+            className="studio-properties-panel"
+            onInputCapture={invalidate}
+            disabled={pendingYAML}
+          >
+            <Inspector
+              key={node?.id}
+              draft={draft}
+              node={node}
+              onPatch={patch}
+              onReplace={push}
+              onRename={(name) => {
+                if (!node) return;
+                try {
+                  push(renameBlock(draft, node.path, name));
+                  setSelected(pathID([...node.path.slice(0, -1), name]));
+                } catch (error) {
+                  setNotice(
+                    error instanceof Error
+                      ? error.message
+                      : "Could not rename this block.",
+                  );
+                }
+              }}
+              onRemove={setRemoving}
+              onConnect={(outcome) => {
+                if (node) setConnect({ path: node.path, outcome });
+                setPane("Graph");
+              }}
+            />
+          </fieldset>
+          <section className="studio-console" aria-label="Draft console">
+            <div
+              className="studio-console-tabs"
+              role="group"
+              aria-label="Console views"
+            >
+              {["Problems", "YAML", "Diff"].map((value) => (
+                <Button
+                  key={value}
+                  aria-pressed={consoleOpen && tab === value}
+                  onClick={() => {
+                    setTab(value);
+                    setConsoleOpen(true);
+                  }}
+                >
+                  {value}
+                  {value === "Problems" ? ` (${problems.length})` : ""}
+                </Button>
+              ))}
+              {consoleOpen && (
+                <Button
+                  className="studio-hide-console"
+                  size="sm"
+                  onClick={() => setConsoleOpen(false)}
+                >
+                  Hide console
+                </Button>
+              )}
+            </div>
+            {pendingYAML ? (
+              <p role="status">
+                YAML has unapplied changes. Apply or revert them to edit graph
+                properties.
+              </p>
+            ) : null}
+            {tab === "Problems" ? (
+              <div className="studio-console-body">
+                <p>
+                  Local structural and graph checks.{" "}
+                  {draft.kind === "Workflow"
+                    ? allowed
+                      ? "Validate checks this draft against the installed catalog. Publish checks it again."
+                      : "Use the configuration CLI to check installed references."
+                    : "Resolve installed selectors, media compatibility, instruction files and runtime capabilities with the configuration CLI before use."}
+                </p>
+                {problems.length ? (
+                  <ul>
+                    {problems.map((problem, index) => (
+                      <li key={index} data-severity={problem.severity}>
+                        <button
+                          onClick={() => {
+                            const target = graph.nodes
+                              .filter((node) =>
+                                node.path.every(
+                                  (part, index) => problem.path[index] === part,
+                                ),
+                              )
+                              .sort((a, b) => b.path.length - a.path.length)[0];
+                            if (target) select(target);
+                            else {
+                              setTab("YAML");
+                              setConsoleOpen(true);
+                              setPane("Console");
+                            }
+                          }}
+                        >
+                          <strong>{problem.severity}</strong> ·{" "}
+                          {problem.path.join(".") || "Workflow"} —{" "}
+                          {problem.message}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>No errors in local checks.</p>
+                )}
+              </div>
+            ) : null}
+            {tab === "YAML" ? (
+              <div className="studio-console-body">
+                <Field label="Authored YAML" className="studio-field">
+                  {(control) => (
+                    <textarea
+                      {...control}
+                      className="studio-source"
+                      rows={12}
+                      value={state.buffer}
+                      spellCheck={false}
+                      onChange={(event) =>
+                        setState((current) => ({
+                          ...current,
+                          buffer: event.target.value,
+                        }))
+                      }
+                    />
+                  )}
+                </Field>
+                <Button
+                  disabled={!pendingYAML}
+                  onClick={() => {
+                    try {
+                      const next = readDraft(state.buffer);
+                      if (next.kind !== draft.kind) {
+                        setNotice(
+                          "Import a different definition kind using Import YAML.",
+                        );
+                        return;
+                      }
+                      push(next);
+                      setNotice("YAML applied to the graph.");
+                    } catch (error) {
+                      setNotice(
+                        error instanceof Error
+                          ? error.message
+                          : "Invalid YAML.",
+                      );
+                    }
+                  }}
+                >
+                  Apply YAML
+                </Button>{" "}
+                <Button
+                  disabled={!pendingYAML}
+                  onClick={() =>
+                    setState((current) => ({
+                      ...current,
+                      buffer: current.draft.source,
+                    }))
+                  }
+                >
+                  Revert YAML edits
+                </Button>
+              </div>
+            ) : null}
+            {tab === "Diff" ? (
+              <div className="studio-console-body">
+                <p>
+                  Changes since import or New draft.
+                  {pendingYAML
+                    ? " Apply YAML to include pending edits in this diff."
+                    : ""}
+                </p>
+                {diff.length ? (
+                  <pre className="studio-diff" aria-label="YAML diff">
+                    {diff.slice(0, 1000).map((line, index) => (
+                      <span key={index} data-change={line.kind}>
+                        {line.kind === "add"
+                          ? "+"
+                          : line.kind === "remove"
+                            ? "−"
+                            : " "}{" "}
+                        {line.line}
+                        {"\n"}
+                      </span>
+                    ))}
+                  </pre>
+                ) : (
+                  <p>No changes.</p>
+                )}
+                {diff.length > 1000 ? (
+                  <p>
+                    Showing the first 1,000 diff lines. Export YAML for the full
+                    document.
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </section>
+        </div>
+      </div>
       {importing ? (
         <ImportYAML
           onClose={() => setImporting(false)}

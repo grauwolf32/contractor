@@ -419,18 +419,16 @@ describe("Run routes", () => {
             : json(runFixture()),
       }),
     });
-    const stageHeading = {
-      name: "Produce a global architecture review.",
-    };
+    const objective = "Produce a global architecture review.";
     expect(
-      await screen.findByRole("heading", stageHeading),
+      await screen.findByText(objective, { selector: "p" }),
     ).toBeInTheDocument();
     fail = true;
     await view.user.click(screen.getByLabelText("Refresh"));
     expect(
       await screen.findByText(/showing the last loaded data/i),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", stageHeading)).toBeInTheDocument();
+    expect(screen.getByText(objective, { selector: "p" })).toBeInTheDocument();
     expect(
       screen.queryByText("Could not load this Run"),
     ).not.toBeInTheDocument();
@@ -1056,8 +1054,8 @@ describe("Run routes", () => {
       server: runServer(() => currentRun),
     });
     expect(
-      await screen.findByRole("heading", {
-        name: "Produce a global architecture review.",
+      await screen.findByText("Produce a global architecture review.", {
+        selector: "p",
       }),
     ).toBeInTheDocument();
     expect(screen.getByText("Inspect the source tree")).toBeInTheDocument();
@@ -1215,8 +1213,8 @@ describe("Run routes", () => {
       await refetch.promise;
     });
     expect(
-      await screen.findByRole("heading", {
-        name: "Retry the architecture review.",
+      await screen.findByText("Retry the architecture review.", {
+        selector: "p",
       }),
     ).toBeInTheDocument();
     expect(runReads(view)).toBe(2);
@@ -1406,9 +1404,24 @@ describe("Run routes", () => {
       updatedAt: "2026-08-31T12:00:34Z",
       finishedAt: "2026-08-31T12:00:34Z",
     });
-    const view = renderApplication("/runs/run-router", {
-      server: runServer(() => failedRun),
-    });
+    const source = {
+      returnTo: "/runs?view=completed&state=failed",
+      returnLabel: "Completed",
+      runSource: {
+        kind: "completed",
+        label: "Completed",
+        options: { lifecycle: "terminal", state: "failed" },
+      },
+    };
+    const view = renderApplication(
+      { pathname: "/runs/run-router", state: source },
+      {
+        server: {
+          ...runServer(() => failedRun),
+          "GET /v1/runs": () => json({ items: [], page: { hasMore: false } }),
+        },
+      },
+    );
     const heading = await screen.findByRole("heading", {
       name: "Run failed in analysis",
     });
@@ -1433,6 +1446,18 @@ describe("Run routes", () => {
     expect(
       within(triage).getByRole("link", { name: "Inspect focused attempt" }),
     ).toHaveAttribute("href", "#attempt-stage-router-1");
+    await view.user.click(
+      within(triage).getByRole("link", { name: "Inspect focused attempt" }),
+    );
+    await waitFor(() =>
+      expect(view.router.state.location.hash).toBe("#attempt-stage-router-1"),
+    );
+    expect(view.router.state.location.state).toMatchObject(source);
+    for (const link of screen.getAllByRole("link", {
+      name: "Back to Completed",
+    })) {
+      expect(link).toHaveAttribute("href", source.returnTo);
+    }
     expect(
       view.container.querySelector<HTMLDetailsElement>(
         "#attempt-stage-router-1",

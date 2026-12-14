@@ -417,7 +417,7 @@ describe("Project portfolio", () => {
       await screen.findByRole("region", { name: "Project portfolio" }),
     );
     const spend = await area.findByRole("button", {
-      name: /LLM spend.*0.01.*Partial.*Mixed sources.*3 of 4/,
+      name: /Known LLM spend.*0.01.*3 of 4.*Partial.*Mixed sources/,
     });
     await user.click(spend);
     expect(area.getAllByText("<$0.01")).toHaveLength(2);

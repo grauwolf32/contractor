@@ -361,6 +361,19 @@ function ToolExecution({ body }: { body: AgentTemplateBody }) {
   );
 }
 
+function byWorkflow(
+  items: Awaited<ReturnType<typeof listAgentTemplateWorkflowBindings>>["items"],
+) {
+  const groups = new Map<string, typeof items>();
+  for (const binding of items) {
+    const key = binding.workflow.name + "@" + binding.workflow.version;
+    const group = groups.get(key);
+    if (group) group.push(binding);
+    else groups.set(key, [binding]);
+  }
+  return groups;
+}
+
 function AgentUsage({ resource }: { resource: ConfigurationResource }) {
   const api = usePublicAPI();
   const location = useLocation();
@@ -402,12 +415,10 @@ function AgentUsage({ resource }: { resource: ConfigurationResource }) {
       >
         {(data) => (
           <ul className="library-usage-links">
-            {data.items.map((binding) => {
-              const workflow = `${binding.workflow.name}@${binding.workflow.version}`;
+            {Array.from(byWorkflow(data.items), ([workflow, bindings]) => {
+              const binding = bindings[0]!;
               return (
-                <li
-                  key={`${workflow}:${binding.stage}:${binding.logicalWorker}`}
-                >
+                <li key={workflow}>
                   <Link
                     className="library-usage-link"
                     to={`/catalog/workflows/${encodeURIComponent(binding.workflow.name)}/${encodeURIComponent(binding.workflow.version)}`}
@@ -426,9 +437,11 @@ function AgentUsage({ resource }: { resource: ConfigurationResource }) {
                     <Icon name="workflow" />
                     <span>
                       <strong>{workflow}</strong>
-                      <small>
-                        Stage {binding.stage} · Worker {binding.logicalWorker}
-                      </small>
+                      {bindings.map(({ stage, logicalWorker }) => (
+                        <small key={stage + ":" + logicalWorker}>
+                          Stage {stage} · Worker {logicalWorker}
+                        </small>
+                      ))}
                     </span>
                     <span aria-hidden="true">↗</span>
                   </Link>

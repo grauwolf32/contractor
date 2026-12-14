@@ -2,7 +2,7 @@ import { libraryReadableName } from "./presentation";
 import { useLibraryBrowser } from "./browser-state";
 import { useQuery } from "@tanstack/react-query";
 import { useId } from "react";
-import { useParams } from "react-router";
+import { useParams, useNavigate } from "react-router";
 import { agentPath } from "../../api/agents";
 import { usePublicAPI } from "../../api/context";
 import {
@@ -16,7 +16,12 @@ import { compareVersions, plural } from "../../app/format";
 import { QueryView } from "../../app/query-view";
 import { EmptyState } from "../../ui";
 import { AgentDetailRoute } from "./agent-detail";
-import { LibraryBrowser, LibraryInventory, LibraryTag } from "./browser";
+import {
+  LibraryBrowser,
+  LibraryInventory,
+  LibraryTag,
+  LibraryFilters,
+} from "./browser";
 import { LibrarySearch, LibrarySectionHeader } from "./library-parts";
 import { useCatalogQueryState } from "./query-state";
 
@@ -45,18 +50,28 @@ export function AgentListRoute() {
     values.push(item);
     families.set(item.ref.name, values);
   }
-  const shown = [...families.values()].map((items) => {
+  const familiesOnPage = [...families.values()].map((items) => {
     items.sort((a, b) => compareVersions(b.ref.version, a.ref.version));
     return (
       items.find((i) => i.ref.name === name && i.ref.version === version) ??
       items[0]!
     );
   });
+  const navigate = useNavigate();
+  const params = new URLSearchParams(browser.search);
+  const kind = params.get("kind");
+  const mode = kind === "tool" || kind === "model" ? kind : "all";
+  const shown = familiesOnPage.filter(
+    (item) =>
+      mode === "all" ||
+      ((item.body as AgentTemplateBody).runtime === "tool@1") ===
+        (mode === "tool"),
+  );
   const first = shown[0];
   const selectedName = name ?? first?.ref.name;
   const selectedVersion =
     name !== undefined ? (version ?? "") : first?.ref.version;
-  const toolCount = shown.filter(
+  const toolCount = familiesOnPage.filter(
     (i) => (i.body as AgentTemplateBody).runtime === "tool@1",
   ).length;
   return (
@@ -78,15 +93,23 @@ export function AgentListRoute() {
             value={state.draftSearch}
             onChange={state.changeDraftSearch}
           />
-          <div
-            className="library-runtime-composition"
-            aria-label="Agent types on this page"
-          >
-            <LibraryTag tone="blue">
-              Model based {shown.length - toolCount}
-            </LibraryTag>
-            <LibraryTag tone="amber">Tool only {toolCount}</LibraryTag>
-          </div>
+          <LibraryFilters
+            label="Agent types on this page"
+            options={[
+              ["all", "All"],
+              ["model", "Model based " + (familiesOnPage.length - toolCount)],
+              ["tool", "Tool only " + toolCount],
+            ]}
+            value={mode}
+            onChange={(value) => {
+              if (value === "all") params.delete("kind");
+              else params.set("kind", value);
+              void navigate(
+                { pathname: BASE, search: params.toString() },
+                { state: browser.backState, replace: true },
+              );
+            }}
+          />
           <p className="library-inventory-count">
             <span>Page {state.page}</span> · {plural(shown.length, "Agent")} on
             this page
@@ -94,13 +117,15 @@ export function AgentListRoute() {
           <QueryView
             query={query}
             loading={<p role="status">Searching published Agents…</p>}
-            isEmpty={(data) => data.items.length === 0}
+            isEmpty={() => shown.length === 0}
             empty={
               <EmptyState
                 title={
-                  state.committedSearch
-                    ? "No Agents match this search."
-                    : "No Agents published."
+                  mode !== "all"
+                    ? "No matching agents on this page"
+                    : state.committedSearch
+                      ? "No Agents match this search."
+                      : "No Agents published."
                 }
               >
                 Try a name, version or description.

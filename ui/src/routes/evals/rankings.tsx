@@ -212,7 +212,9 @@ export function Rankings({
                 <span>
                   <b title={t[arm].variantId}>{pair[arm]}</b>
                   <small>
-                    {arm === "a" ? "Baseline" : "Candidate"} · {pair.name}
+                    #{Math.floor(row.color / 2) + 1} ·{" "}
+                    {arm === "a" ? "A · Baseline" : "B · Candidate"} ·{" "}
+                    {pair.name}
                   </small>
                 </span>
               </span>

@@ -28,6 +28,7 @@ import { formatBytes } from "../../app/format";
 import { Button } from "../../ui";
 import { artifactFileStem, inferredArtifactMediaType } from "./artifact-file";
 import { MaterialIcon } from "./icons";
+import { formatLabel } from "./kinds";
 import { ArtifactMediaTypeField } from "./media-type-field";
 import "./materials.css";
 
@@ -182,6 +183,7 @@ export function ArtifactWriteForm({
       suggested?.mediaType ??
       "application/octet-stream",
   );
+  const manuallyTyped = useRef(false);
   const preserveMediaType = useRef(
     initialMediaType !== undefined || suggested?.mediaType !== undefined,
   );
@@ -221,7 +223,10 @@ export function ArtifactWriteForm({
     if (next === null) {
       return;
     }
-    if (fixedIdentity === undefined && name.trim() === "") {
+    if (
+      fixedIdentity === undefined &&
+      (name.trim() === "" || (file && name === artifactFileStem(file.name)))
+    ) {
       setName(artifactFileStem(next.name));
     }
     if (fixedMediaType === undefined) {
@@ -230,6 +235,29 @@ export function ArtifactWriteForm({
         mediaType,
         preserveMediaType.current,
       );
+      const suggestedFormat =
+        !manuallyTyped.current && initialMediaType === undefined
+          ? suggested?.namespace
+          : undefined;
+      const filename = next.name.toLowerCase();
+      if (suggestedFormat === "docs") {
+        setMediaType(
+          filename.endsWith(".pdf") || next.type === "application/pdf"
+            ? "application/pdf"
+            : filename.endsWith(".txt")
+              ? "text/plain"
+              : "text/markdown",
+        );
+        return;
+      }
+      if (suggestedFormat === "openapi") {
+        setMediaType(
+          filename.endsWith(".json") || next.type === "application/json"
+            ? "application/json"
+            : "application/yaml",
+        );
+        return;
+      }
       const zipTypes =
         acceptedMediaTypes?.filter((type) => type.endsWith("+zip")) ?? [];
       setMediaType(
@@ -307,6 +335,11 @@ export function ArtifactWriteForm({
   return (
     <form
       className={`${project ? "project-artifact-form" : "artifact-form"} materials-write-form`}
+      onInvalidCapture={(event) => {
+        const target = event.target as HTMLElement;
+        const section = target.closest("details");
+        if (section) section.open = true;
+      }}
       onSubmit={submit}
       aria-labelledby={formId}
     >
@@ -337,26 +370,7 @@ export function ArtifactWriteForm({
           Accepted by this input: {acceptedMediaTypes.join(", ")}
         </small>
       )}
-      <div
-        className={
-          project
-            ? "project-artifact-fields materials-fields"
-            : "materials-fields"
-        }
-      >
-        <label>
-          Namespace
-          <input
-            name="namespace"
-            required
-            maxLength={128}
-            disabled={
-              fixedIdentity !== undefined || fixedNamespace !== undefined
-            }
-            value={fixedIdentity?.namespace ?? fixedNamespace ?? namespace}
-            onChange={(event) => setNamespace(event.target.value)}
-          />
-        </label>
+      <div className="materials-fields">
         <label>
           Name
           <input
@@ -368,15 +382,58 @@ export function ArtifactWriteForm({
             onChange={(event) => setName(event.target.value)}
           />
         </label>
-        <ArtifactMediaTypeField
-          disabled={fixedMediaType !== undefined}
-          value={fixedMediaType ?? mediaType}
-          onChange={(value) => {
-            preserveMediaType.current = true;
-            setMediaType(value);
-          }}
-        />
+        {!update && (
+          <div className="materials-suggested-format">
+            <span className="ui-caption">Selected format</span>
+            <strong>{formatLabel(mediaType)}</strong>
+          </div>
+        )}
       </div>
+      <details
+        className="materials-advanced"
+        open={
+          update ||
+          (!suggested && !headingId) ||
+          excludedNamespaceError ||
+          validationError !== null ||
+          undefined
+        }
+      >
+        <summary>
+          Technical details <span>{namespace}</span>
+        </summary>
+        <div
+          className={
+            project
+              ? "project-artifact-fields materials-fields"
+              : "materials-fields"
+          }
+        >
+          <label>
+            Namespace
+            <input
+              name="namespace"
+              required
+              maxLength={128}
+              disabled={
+                fixedIdentity !== undefined || fixedNamespace !== undefined
+              }
+              value={fixedIdentity?.namespace ?? fixedNamespace ?? namespace}
+              onChange={(event) => setNamespace(event.target.value)}
+            />
+          </label>
+          <ArtifactMediaTypeField
+            disabled={fixedMediaType !== undefined}
+            value={fixedMediaType ?? mediaType}
+            onChange={(value) => {
+              manuallyTyped.current = true;
+              preserveMediaType.current = true;
+              setMediaType(value);
+            }}
+          />
+        </div>
+      </details>
+
       {validationError === null ? null : (
         <p className="form-error" role="alert">
           {validationError}
@@ -412,7 +469,12 @@ export function ArtifactWriteForm({
           pending={mutation.isPending}
           pendingLabel="Uploading…"
         >
-          {submitLabel ?? (update ? "Upload new version" : "Create binding")}
+          {submitLabel ??
+            (update
+              ? "Upload new version"
+              : project
+                ? "Add material"
+                : "Upload file")}
         </Button>
       </div>
     </form>

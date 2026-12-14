@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { usePublicAPI } from "../../api/context";
 import {
   evalInventory,
+  listEvalExperiments,
   getEvalCapabilities,
   getEvalExperiment,
   listEvalCases,
@@ -92,5 +93,20 @@ export function useEvalExperiment(id: string) {
     enabled: !!id,
     queryFn: ({ signal }) => getEvalExperiment(api, id, signal),
     refetchInterval: evalExperimentPollInterval,
+  });
+}
+
+export function useExperimentChoices(enabled: boolean) {
+  const api = usePublicAPI();
+  return useQuery({
+    queryKey: [...queryKeys.evals.all, "experiment-choices"],
+    enabled,
+    staleTime: 60000,
+    retry: false,
+    queryFn: ({ signal }) =>
+      evalInventory(
+        (cursor) => listEvalExperiments(api, cursor ? { cursor } : {}, signal),
+        signal,
+      ),
   });
 }

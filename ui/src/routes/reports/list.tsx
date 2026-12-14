@@ -118,8 +118,8 @@ export function ReportsList({
         {paged && (
           <div className="ui-stack">
             <p className="ui-caption">
-              Reports from checks {start}–{end} of {page.totalChecks} loaded
-              checks. Counts describe this page.
+              Checks {start}–{end} of {page.totalChecks} loaded · Search and
+              counts cover this page.
             </p>
             <nav className="pagination" aria-label="Report pages">
               <Button

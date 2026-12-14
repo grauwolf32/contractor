@@ -1174,3 +1174,49 @@ form.materials-filter.inline-form button {
   font-size: 0.8rem;
   overflow-wrap: anywhere;
 }
+
+.materials-advanced {
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+.materials-advanced summary {
+  cursor: pointer;
+  color: var(--muted-strong);
+  padding-block: var(--space-2);
+}
+.materials-advanced summary span {
+  color: var(--muted);
+  padding-inline-start: var(--space-2);
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.materials-suggested-format {
+  display: grid;
+  align-content: center;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+}
+.materials-advanced .materials-fields label:last-child {
+  grid-column: 1/-1;
+}
+.materials-advanced .materials-fields select {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 640px) {
+  .materials-sheet .materials-write-form > .ui-toolbar {
+    position: sticky;
+    bottom: 0;
+    background: var(--surface);
+    padding-block: var(--space-2);
+    border-top: 1px solid var(--line);
+    z-index: 1;
+  }
+  .materials-suggested-format {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+}

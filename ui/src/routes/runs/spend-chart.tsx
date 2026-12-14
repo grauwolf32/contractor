@@ -32,7 +32,8 @@ function tick(max: bigint) {
   );
 }
 
-function Trend({ data, drill }: Analytics) {
+type ChartProps = Analytics & { selectedDay?: string | undefined };
+function Trend({ data, drill, selectedDay }: ChartProps) {
   const [compare, setCompare] = useState(true);
   const { daily, current, previous } = data;
   const days = daily.length;
@@ -71,6 +72,43 @@ function Trend({ data, drill }: Analytics) {
           </button>
         ))}
       </div>
+      {daily.some((d) => d.count > 0 && d.amount === null) && (
+        <small className="spend-unpriced-key">
+          <i />
+          Unpriced ·{" "}
+          {nf(
+            daily.reduce(
+              (sum, d) => sum + (d.amount === null ? d.count : 0),
+              0,
+            ),
+          )}{" "}
+          runs on days without prices
+        </small>
+      )}
+      {days === 30 && (
+        <label className="spend-date-select">
+          View runs for
+          <select
+            value={selectedDay ?? ""}
+            onChange={(e) => {
+              if (e.target.value) drill("day", e.target.value);
+              else drill();
+            }}
+          >
+            <option value="">All dates</option>
+            {daily.map((d) => (
+              <option key={d.day} value={d.day}>
+                {dateLabel(d.day)} · {nf(d.count)} runs ·{" "}
+                {!d.count
+                  ? "No runs"
+                  : d.amount === null
+                    ? "Unpriced"
+                    : usd(d.amount)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className={"plot" + (days === 30 ? " many" : "")}>
         {[0, 1, 2, 3, 4].map((i) => (
           <div key={i} className="gridline" style={{ bottom: i * 25 + "%" }}>
@@ -86,16 +124,29 @@ function Trend({ data, drill }: Analytics) {
         {daily.map((d, i) => {
           const label = dateLabel(d.day);
           const total = units(d.amount);
-          const title = d.amount === null ? "Unpriced" : usd(d.amount);
+          const title = !d.count
+            ? "No runs"
+            : d.amount === null
+              ? "Unpriced"
+              : usd(d.amount);
           const visible =
             days === 7 || i === days - 1 || (i % 5 === 0 && i !== 25);
           return (
             <button
               key={d.day}
               className="col"
+              aria-pressed={selectedDay === d.day}
+              data-today={d.day === data.asOf?.slice(0, 10) || undefined}
               aria-label={label + " · " + title + " · " + nf(d.count) + " runs"}
               onClick={() => drill("day", d.day)}
             >
+              {d.count > 0 && total === 0n && (
+                <i
+                  className={
+                    d.amount === null ? "spend-no-price" : "spend-zero"
+                  }
+                />
+              )}
               <span
                 className="stack"
                 style={{ height: width(total, scale) + "%" }}
@@ -128,7 +179,9 @@ function Trend({ data, drill }: Analytics) {
                 <b>
                   {label} · {nf(d.count)} runs
                 </b>
-                {d.amount === null && <span className="caution">Unpriced</span>}
+                {d.amount === null && d.count > 0 && (
+                  <span className="caution">Unpriced</span>
+                )}
                 {states.map((s) => (
                   <span key={s}>
                     <i className={"dot " + colors[s]} />
@@ -238,7 +291,7 @@ function Driver({ data, drill }: Analytics) {
   );
 }
 
-export function SpendCharts(props: Analytics) {
+export function SpendCharts(props: ChartProps) {
   return (
     <div className="charts">
       <Trend {...props} />

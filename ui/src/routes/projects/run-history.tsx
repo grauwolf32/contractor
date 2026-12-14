@@ -121,11 +121,14 @@ export function ProjectRunHistory({ projectId }: { projectId: string }) {
         id="project-runs"
         aria-label="Project Runs"
       >
-        <ProjectSectionActions>
-          <ButtonLink size="sm" to={projectPath(projectId, "workflows")}>
-            Choose workflow
-          </ButtonLink>
-        </ProjectSectionActions>
+        <div className="project-section-heading">
+          <h2>Runs</h2>
+          <ProjectSectionActions>
+            <ButtonLink size="sm" to={projectPath(projectId, "workflows")}>
+              Choose workflow
+            </ButtonLink>
+          </ProjectSectionActions>
+        </div>
         <div className="projects-toolbar">
           <FilterChips
             label="Run views"

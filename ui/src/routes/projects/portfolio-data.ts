@@ -1,7 +1,11 @@
+import { useState } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { pollInterval } from "../../app/polling";
-import { CROSS_PROJECT_LIMITS } from "../../api/cross-project";
-import { useState } from "react";
+import {
+  CROSS_PROJECT_LIMITS,
+  useProjectsIndex,
+} from "../../api/cross-project";
+
 import { usePublicAPI } from "../../api/context";
 import { getLLMCost, type LLMCost } from "../../api/llm-cost";
 import { queryKeys } from "../../api/query-keys";
@@ -21,13 +25,55 @@ export const labels = {
 };
 export type Scope = keyof typeof labels;
 const BATCH = 8;
-export function usePortfolioPrices(projects: readonly Project[]) {
+export const ROWS = 12;
+
+/** Keep the user's view and the priced sample stable while visiting a project.
+ * Reordering, refetching activity or returning to the portfolio must not silently
+ * substitute different projects in the subtotal. */
+export function usePortfolioView(enabled: boolean, activity: Activity) {
+  const index = useProjectsIndex({ enabled });
+  const [scope, setScope] = useState<Scope>("attention");
+  const [order, setOrder] = useState<Order>("review");
+  const [limit, setLimit] = useState(ROWS);
+  const [sample, setSample] = useState<string[]>([]);
+  const ids = new Set(index.projects.map((p) => p.projectId));
+  const window = sample.filter((id) => ids.has(id));
+  if (
+    enabled &&
+    activity.settled &&
+    !index.isPending &&
+    window.length < Math.min(ids.size, BATCH)
+  ) {
+    const initial = sortedRows(
+      projectRows(index.projects, activity, new Map()),
+      "all",
+      "review",
+    );
+    setSample(initial.slice(0, BATCH).map((r) => r.project.projectId));
+  }
+  function loadMore(visible: Row[]) {
+    const priority = [...visible.map((row) => row.project.projectId), ...ids];
+    setSample(
+      [...new Set([...window, ...priority])].slice(0, window.length + BATCH),
+    );
+  }
+  return {
+    index,
+    scope,
+    setScope,
+    order,
+    setOrder,
+    limit,
+    setLimit,
+    window,
+    loadMore,
+  };
+}
+
+export function usePortfolioPrices(window: readonly string[], total: number) {
   const api = usePublicAPI();
-  const [limit, setLimit] = useState(BATCH);
-  // Only a user action expands the priced window. Filtering and sorting never change it.
-  const window = projects.slice(0, limit);
   const queries = useQueries({
-    queries: window.map(({ projectId }) => ({
+    queries: window.map((projectId) => ({
       queryKey: queryKeys.llmCost("project", projectId),
       queryFn: ({ signal }: { signal: AbortSignal }) =>
         getLLMCost(api, "project", projectId, signal),
@@ -46,7 +92,7 @@ export function usePortfolioPrices(projects: readonly Project[]) {
     })),
   });
   const prices = new Map(
-    window.map(({ projectId }, index) => [projectId, queries[index]!]),
+    window.map((projectId, index) => [projectId, queries[index]!]),
   );
   const errors = queries.filter((q) => q.isError);
   const fetching = queries.some((q) => q.isFetching);
@@ -54,8 +100,8 @@ export function usePortfolioPrices(projects: readonly Project[]) {
     prices,
     fetching,
     errors: errors.length,
-    more: Math.min(BATCH, projects.length - window.length),
-    load: () => setLimit((n) => n + BATCH),
+    more: Math.min(BATCH, total - window.length),
+    loaded: queries.filter((q) => q.data !== undefined).length,
     retry: () => {
       for (const q of errors.slice(0, BATCH)) void q.refetch();
     },
@@ -126,10 +172,15 @@ export function totals(rows: Row[], incomplete: boolean) {
     sources.add(row.cost!.basis);
   }
   const basis = sources.size > 1 ? "mixed" : ([...sources][0] ?? "none");
-  const caption = [
+  const priceCaption = [
     partial && priced ? "Partial" : "",
     pending ? "Updating" : !priced ? "No recorded cost" : "",
     priced ? costBasis[basis] : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const caption = [
+    priceCaption,
     partial || !priced
       ? priced + " of " + rows.length + (incomplete ? "+" : "")
       : "All time",
@@ -143,6 +194,9 @@ export function totals(rows: Row[], incomplete: boolean) {
     pausedProjects,
     running,
     caption,
+    partial,
+    priced,
+    priceCaption,
     amount: priced ? formatUSDUnits(amount) : pending ? "Pending" : "—",
   };
 }

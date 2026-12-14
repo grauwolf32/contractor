@@ -50,10 +50,10 @@ export function UploadDialog({
           {intro}
         </p>
       )}
+      {children({ ...upload, headingId: heading })}
       <p id={noteId} className="ui-caption">
         {note}
       </p>
-      {children({ ...upload, headingId: heading })}
     </Dialog>
   );
 }

@@ -1,3 +1,5 @@
+import { useLocation, useNavigate } from "react-router";
+import type { MouseEvent } from "react";
 import type { RunStatus } from "../../api/runs";
 import { runStateLabel } from "../../app/vocabulary";
 import { useSession } from "../../auth/session";
@@ -102,6 +104,30 @@ export function RunTriageSummary({
   onOpenAttempt: (stageExecutionId: string) => void;
 }) {
   const { session } = useSession();
+  const location = useLocation();
+  const navigate = useNavigate();
+  // Native hash navigation discards the router state that owns the source list.
+  function jump(
+    event: MouseEvent<HTMLAnchorElement>,
+    id: string,
+    attempt?: string,
+  ) {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.shiftKey
+    )
+      return;
+    event.preventDefault();
+    if (attempt) onOpenAttempt(attempt);
+    void navigate(
+      { search: location.search, hash: "#" + id },
+      { replace: true, state: location.state, preventScrollReset: true },
+    );
+    document.getElementById(id)?.scrollIntoView?.({ block: "start" });
+  }
   if (run.state === "succeeded") return null;
   const canOperate =
     session?.principal.capabilities.includes("operations") === true;
@@ -187,13 +213,20 @@ export function RunTriageSummary({
           {focusedAttempt === undefined ? null : (
             <a
               href={`#attempt-${focusedAttempt}`}
-              onClick={() => onOpenAttempt(focusedAttempt)}
+              onClick={(event) =>
+                jump(event, "attempt-" + focusedAttempt, focusedAttempt)
+              }
             >
               Inspect focused attempt
             </a>
           )}
           {triage.outputCount === 0 ? null : (
-            <a href="#run-outputs">Preview outputs</a>
+            <a
+              href="#run-outputs"
+              onClick={(event) => jump(event, "run-outputs")}
+            >
+              Preview outputs
+            </a>
           )}
         </nav>
       )}

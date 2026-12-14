@@ -899,7 +899,7 @@
   color: var(--muted);
 }
 .ops-bars {
-  margin-top: auto;
+  margin-top: 0;
 }
 .ops-bar-chart {
   position: relative;

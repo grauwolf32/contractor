@@ -16,6 +16,7 @@ import {
   compareVersions,
   formatBytes,
   formatTimeLimit,
+  plural,
 } from "../../app/format";
 import { Icon } from "../../app/icon";
 import { QueryView } from "../../app/query-view";
@@ -123,7 +124,7 @@ function CheckTypeContents({ profile }: { profile: AuditProfile }) {
           >
             <header className="library-design-section-header">
               <h3>What you'll need</h3>
-              <span>{Object.keys(profile.inputs).length} inputs</span>
+              <span>{plural(Object.keys(profile.inputs).length, "input")}</span>
             </header>
             <div className="library-materials">
               {orderedInputs(profile).map(([name, input]) => (

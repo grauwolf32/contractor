@@ -74,15 +74,15 @@ export function ProjectFactsRoute() {
       ref={ref}
       onClickCapture={findingId ? undefined : remember}
     >
-      {!findingId && (
-        <ProjectSectionActions>
-          <Button size="sm" pending={findings.isFetching} onClick={refresh}>
-            Refresh
-          </Button>
-        </ProjectSectionActions>
-      )}
-      <header className="facts-heading">
-        <h2>Facts</h2>
+      <header className="facts-heading project-section-heading">
+        <h2>Facts</h2>{" "}
+        {!findingId && (
+          <ProjectSectionActions>
+            <Button size="sm" pending={findings.isFetching} onClick={refresh}>
+              Refresh
+            </Button>
+          </ProjectSectionActions>
+        )}
       </header>
       <div className="facts-toolbar">
         <label className="facts-search">

@@ -1,0 +1,59 @@
+schema_version: "1.0"
+id: V497-055
+title: Keep navigation and selection visible across UI dashboards and workspaces
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V497-054]
+languages: [typescript]
+goal: Keep the reader oriented while following a result, comparing dashboards and switching between narrow panes.
+demonstration: Open a filtered Run, inspect its attempt, and compare the same project and window across the analytics tabs.
+context:
+  authority: User requested the full 21-point UI review on 2026-12-14.
+  specification: docs/spec/ui/ui.md#UI-R102
+  decision: Keep the existing bounded page contracts. Label page summaries and cost coverage at the point of use.
+scope:
+  in: [Runs, Projects, Studio, Issues, Library, Evals, Reports, Checks, Operations]
+  out: [Changes to execution, scoring, pricing or the public API]
+requirements:
+  - id: R1
+    text: Keep navigation, project search, active filters, attempt context and analytics scope stable.
+  - id: R2
+    text: Distinguish missing prices, partial totals and page counts. Make search and previous navigation accessible.
+  - id: R3
+    text: Keep graph, details and filters usable on narrow screens and simplify material, dashboard and catalog presentation.
+failure_outcomes:
+  - operation: Read existing collections
+    permanent: Preserve existing error notices and manual selection.
+    retryable: Keep query retry bounds and refresh.
+    ambiguous: Read only.
+    cancelled: Reuse the public query client cancellation.
+    timeout: Preserve existing client timeouts.
+cardinality:
+  - collection: Dashboard rows
+    expected: One page
+    maximum: Existing API page limits
+    bound: Paginate with existing cursors and preserve bounded portfolio loading.
+lifecycle:
+  - entity: Selection
+    delete: Remove via reset or replacement selection.
+    cascade: Clear incompatible drilldown on changing view.
+    retention: Route and component state for the current visit.
+acceptance_criteria:
+  - id: A1
+    given: Filtered lists and dashboards
+    when: Opening details or switching analytic views
+    then: Compatible scope is preserved and partial data is explained.
+  - id: A2
+    given: A narrow screen with long titles and expanded controls
+    when: Viewing the graph, filters and details
+    then: Content remains reachable and shortcuts work without horizontal page overflow.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2]
+  - command: make ui-browser-mocked
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]

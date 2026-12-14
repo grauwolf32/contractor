@@ -159,6 +159,31 @@ describe("Experiments list", () => {
     );
   });
 
+  it("steps back one page without losing the workspace or outcome", async () => {
+    const user = userEvent.setup();
+    const router = start(
+      createEvalFixture(),
+      "/evals?projectId=evaluation-1&outcome=finished&cursor=two&cursor=three",
+    );
+    expect(
+      await screen.findByText(
+        /Counts, search and outcomes cover this page only/,
+      ),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Previous" }));
+    await waitFor(() =>
+      expect(router.state.location.search).toBe(
+        "?projectId=evaluation-1&outcome=finished&cursor=two",
+      ),
+    );
+    await user.click(screen.getByRole("button", { name: "First page" }));
+    await waitFor(() =>
+      expect(router.state.location.search).toBe(
+        "?projectId=evaluation-1&outcome=finished",
+      ),
+    );
+  });
+
   it("does not send the removed filters of an older link", async () => {
     const fixture = createEvalFixture();
     start(fixture, "/evals?state=ready&controlMode=external&datasetId=d");
