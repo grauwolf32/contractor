@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: b769738fb2c80f1d85745260be1cbc35c18be81a
 depends_on: [V497-055]
 languages: [go, typescript]
 goal: Find and compare compatible experiments independently of recency in the experiment list.
@@ -57,3 +58,14 @@ tests:
     covers: [A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  result: >-
+    make lint, make verify-public-api and make verify-public-api-postgres passed.
+    Disposable PostgreSQL tests passed for evalstore, evalservice, evaldomain
+    and httpapi/public. An older group retained all 12 members among 73
+    experiments. Owner isolation, stale and deleting rows, cursor conflicts
+    and equality with Efficiency totals were checked.
+    make ui-verify passed with 2790 Vitest passes, one expected failure and
+    17 UI server tests. make ui-gates passed. All nine Chromium cases in
+    analytics and evals-design passed, including automatic updates with
+    retained selection, restart on a changed view and the 390 px layout.
