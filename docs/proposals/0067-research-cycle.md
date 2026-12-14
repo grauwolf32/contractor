@@ -352,7 +352,7 @@ spec:
 
 | Задача | Наблюдаемый результат | Предшественники |
 |---|---|---|
-| [V564-128](../../tasks/v564-128-prepare-research-observations.yml) | Готовим данные из `fact` и `evidence` для ранжирования ветвей в `research-frontier@2` | 120 |
+| [V564-128](../../tasks/done/v564-128-prepare-research-observations.yml) | `research-frontier@2` готовит данные из `fact` и `evidence` и ранжирует ветви | 120 |
 | [V564-122](../../tasks/v564-122-compile-workflow-call.yml) | `workflow-call` выбирает ровно один закреплённый Workflow внутри Run | 114, 116, 117 |
 | [V564-123](../../tasks/v564-123-account-cycle-token-budget.yml) | Общий учёт, резерв и сверка фактического расхода Run | 114 |
 | [V564-124](../../tasks/v564-124-enforce-cycle-token-admission.yml) | Проверка токенного остатка до запроса модели и при восстановлении | 122, 123 |
