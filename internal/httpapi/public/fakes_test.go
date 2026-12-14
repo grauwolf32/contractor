@@ -266,7 +266,7 @@ type fakeSchedulerSettings struct {
 
 func newFakeSchedulerSettings() *fakeSchedulerSettings {
 	return &fakeSchedulerSettings{value: settingsstore.SchedulerSettings{
-		MaxConcurrentRuns:     1,
+		ModelLimits: settingsstore.ModelLimits{"*": 1}, CatalogDigest: settingsstore.CatalogFreeDigest,
 		MaxConcurrentToolRuns: 2,
 		Revision:              1,
 		UpdatedAt:             time.Date(2026, 8, 29, 12, 0, 0, 0, time.UTC),
@@ -287,25 +287,20 @@ func (f *fakeSchedulerSettings) UpdateSchedulerSettings(
 ) (settingsstore.SchedulerSettings, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if params.MaxConcurrentRuns < settingsstore.MinimumConcurrentRuns ||
-		params.MaxConcurrentRuns > settingsstore.MaximumConcurrentRuns || params.ExpectedRevision == 0 ||
-		(params.MaxConcurrentToolRuns != nil &&
-			(*params.MaxConcurrentToolRuns < settingsstore.MinimumConcurrentToolRuns ||
-				*params.MaxConcurrentToolRuns > settingsstore.MaximumConcurrentToolRuns)) {
+	if !params.ModelLimits.Valid() || params.MaxConcurrentToolRuns < 1 || params.MaxConcurrentToolRuns > 32 || params.ExpectedRevision == 0 {
 		return settingsstore.SchedulerSettings{}, settingsstore.ErrInvalid
 	}
-	if params.ExpectedRevision != f.value.Revision {
+	if params.ExpectedRevision != f.value.Revision || params.CatalogDigest != f.value.CatalogDigest {
 		return settingsstore.SchedulerSettings{}, settingsstore.ErrPrecondition
 	}
-	toolRuns := f.value.MaxConcurrentToolRuns
-	if params.MaxConcurrentToolRuns != nil {
-		toolRuns = *params.MaxConcurrentToolRuns
+	if !params.ModelLimits.SameProfiles(f.value.ModelLimits) {
+		return settingsstore.SchedulerSettings{}, settingsstore.ErrInvalid
 	}
-	if params.MaxConcurrentRuns == f.value.MaxConcurrentRuns && toolRuns == f.value.MaxConcurrentToolRuns {
+	if reflect.DeepEqual(params.ModelLimits, f.value.ModelLimits) && params.MaxConcurrentToolRuns == f.value.MaxConcurrentToolRuns {
 		return f.value, nil
 	}
-	f.value.MaxConcurrentRuns = params.MaxConcurrentRuns
-	f.value.MaxConcurrentToolRuns = toolRuns
+	f.value.ModelLimits = params.ModelLimits
+	f.value.MaxConcurrentToolRuns = params.MaxConcurrentToolRuns
 	f.value.Revision++
 	f.value.UpdatedAt = f.value.UpdatedAt.Add(time.Microsecond)
 	f.updates++

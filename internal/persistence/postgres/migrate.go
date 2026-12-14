@@ -98,6 +98,9 @@ CREATE TABLE IF NOT EXISTS contractor_schema_migrations (
 			return err
 		}
 		result.CurrentVersion = state.currentVersion
+		if _, err := tx.Exec(ctx, `SELECT set_config('contractor.fresh_install', $1, true), set_config('contractor.model_allocation', '', true)`, fmt.Sprint(len(applied) == 0)); err != nil {
+			return fmt.Errorf("mark installation state: %w", err)
+		}
 		for _, item := range state.pending {
 			// The composition root supplies any off-database inputs only for
 			// pending files, under the same schema lock and transaction.

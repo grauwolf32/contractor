@@ -426,3 +426,30 @@ func (s *Snapshot) ResolveAuditProfile(_ context.Context, raw string) (auditprof
 	profile.Ref.Digest, err = profile.Digest()
 	return profile, err
 }
+
+// ModelInventory projects the very same catalog used to resolve execution
+// defaults. Inference route metadata never enters the public choice list.
+func (m *Manager) ModelInventory() settingsstore.ModelInventory {
+	return m.modelSelection.inventory()
+}
+
+// ReadModelInventory validates the target catalog for an offline migration.
+func ReadModelInventory(root string, snapshot *Snapshot) (settingsstore.ModelInventory, error) {
+	current, err := readModelChoiceCatalog(root, snapshot)
+	if err != nil {
+		return settingsstore.ModelInventory{}, err
+	}
+	return current.inventory(), nil
+}
+
+func (selection *deploymentModelSelection) inventory() settingsstore.ModelInventory {
+	if selection == nil {
+		return settingsstore.ModelInventory{Digest: settingsstore.CatalogFreeDigest, Defaults: settingsstore.ModelLimits{"*": 1}}
+	}
+	i := settingsstore.ModelInventory{Digest: selection.fingerprint, Defaults: settingsstore.ModelLimits{}, Aliases: map[string]string{}}
+	for alias, r := range selection.catalog.InferenceRoutes {
+		i.Defaults[r.Profile] = 1
+		i.Aliases[alias] = r.Profile
+	}
+	return i
+}

@@ -4554,17 +4554,29 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       }
     },
+    "ModelLimits": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 32,
+      "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 32 }
+    },
     "SchedulerSettings": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "maxConcurrentRuns",
+        "modelLimits",
+        "catalogDigest",
         "maxConcurrentToolRuns",
         "revision",
         "updatedAt"
       ],
       "properties": {
-        "maxConcurrentRuns": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "modelLimits": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ModelLimits"
+        },
+        "catalogDigest": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Digest"
+        },
         "maxConcurrentToolRuns": {
           "type": "integer",
           "minimum": 1,
@@ -4577,9 +4589,11 @@
     "UpdateSchedulerSettingsRequest": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["maxConcurrentRuns"],
+      "required": ["modelLimits", "maxConcurrentToolRuns"],
       "properties": {
-        "maxConcurrentRuns": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "modelLimits": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ModelLimits"
+        },
         "maxConcurrentToolRuns": {
           "type": "integer",
           "minimum": 1,

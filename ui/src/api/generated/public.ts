@@ -2596,7 +2596,7 @@ export interface paths {
         get: operations["getSchedulerSettings"];
         /**
          * CAS-replace the durable global Scheduler admission settings
-         * @description Replaces the complete editable singleton resource under one strong decimal revision. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
+         * @description Replaces the complete editable singleton resource under one strong revision and catalog digest. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
          */
         put: operations["putSchedulerSettings"];
         post?: never;
@@ -4123,19 +4123,21 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
         };
+        /** @description Exact profile IDs, or the sole key * on a catalog-free installation. */
+        ModelLimits: {
+            [key: string]: number;
+        };
         SchedulerSettings: {
-            /** @description Runs that may progress a Stage using a model at the same time. */
-            maxConcurrentRuns: number;
-            /** @description Runs that may progress a Stage without a model, such as a scanner Stage, at the same time. */
+            modelLimits: components["schemas"]["ModelLimits"];
+            catalogDigest: components["schemas"]["Digest"];
             maxConcurrentToolRuns: number;
             revision: string;
             /** Format: date-time */
             updatedAt: string;
         };
         UpdateSchedulerSettingsRequest: {
-            maxConcurrentRuns: number;
-            /** @description Omit to keep the stored value. */
-            maxConcurrentToolRuns?: number;
+            modelLimits: components["schemas"]["ModelLimits"];
+            maxConcurrentToolRuns: number;
         };
         AuditActor: string;
         ConfigId: string;
@@ -14804,7 +14806,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                "If-Match": components["parameters"]["RequiredIfMatch"];
+                "If-Match": components["parameters"]["RequiredModelSelectionIfMatch"];
                 /** @description Required with exact allowlist match when sessionCookie authenticates an unsafe request. */
                 Origin?: components["parameters"]["OptionalOrigin"];
                 /** @description Required for sessionCookie authentication; omitted for bearerAuth. */

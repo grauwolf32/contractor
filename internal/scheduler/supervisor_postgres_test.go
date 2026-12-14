@@ -41,8 +41,8 @@ func newPostgresSupervisor(
 			RuntimeTransport: RuntimeTransportSettings{
 				ArtifactAPIURL: "https://control.test", RequestTimeoutSeconds: 1,
 			},
-			Reports:  telemetry.NewRepository(pool),
-			Settings: settings, Logger: slog.New(slog.NewTextHandler(io.Discard, nil)),
+			Reports:   telemetry.NewRepository(pool),
+			Inventory: testInventory(), Settings: settings, Logger: slog.New(slog.NewTextHandler(io.Discard, nil)),
 		},
 	)
 	if err != nil {
@@ -144,7 +144,7 @@ func TestPostgresSchedulerSupervisorBoundsRealRunClaims(t *testing.T) {
 	}
 	settings := settingsstore.NewPostgresStore(pool)
 	if _, err := settings.UpdateSchedulerSettings(ctx, settingsstore.UpdateSchedulerSettingsParams{
-		MaxConcurrentRuns: 2, ExpectedRevision: 1,
+		ModelLimits: settingsstore.ModelLimits{"*": 2}, CatalogDigest: settingsstore.CatalogFreeDigest, MaxConcurrentToolRuns: 2, ExpectedRevision: 1,
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -215,11 +215,11 @@ func TestPostgresSchedulerSupervisorResizesAndDrainsDurableLanes(t *testing.T) {
 	assertNoClaim(t, store, "migration default admitted a second lane")
 
 	current, err := settings.GetSchedulerSettings(ctx)
-	if err != nil || current.MaxConcurrentRuns != 1 {
+	if err != nil || current.ModelLimits["*"] != 1 {
 		t.Fatalf("initial durable Scheduler settings = (%+v, %v)", current, err)
 	}
 	current, err = settings.UpdateSchedulerSettings(ctx, settingsstore.UpdateSchedulerSettingsParams{
-		MaxConcurrentRuns: 2, ExpectedRevision: current.Revision,
+		ModelLimits: settingsstore.ModelLimits{"*": 2}, CatalogDigest: settingsstore.CatalogFreeDigest, MaxConcurrentToolRuns: 2, ExpectedRevision: current.Revision,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -231,7 +231,7 @@ func TestPostgresSchedulerSupervisorResizesAndDrainsDurableLanes(t *testing.T) {
 	}
 
 	current, err = settings.UpdateSchedulerSettings(ctx, settingsstore.UpdateSchedulerSettingsParams{
-		MaxConcurrentRuns: 1, ExpectedRevision: current.Revision,
+		ModelLimits: settingsstore.ModelLimits{"*": 1}, CatalogDigest: settingsstore.CatalogFreeDigest, MaxConcurrentToolRuns: 2, ExpectedRevision: current.Revision,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -260,7 +260,7 @@ func TestPostgresSchedulerSupervisorResizesAndDrainsDurableLanes(t *testing.T) {
 		t.Fatalf("resized PostgreSQL lane counts active=%d maximum=%d, want 0/2", active, maximum)
 	}
 	persisted, err := settings.GetSchedulerSettings(ctx)
-	if err != nil || persisted.MaxConcurrentRuns != 1 || persisted.Revision != current.Revision {
+	if err != nil || persisted.ModelLimits["*"] != 1 || persisted.Revision != current.Revision {
 		t.Fatalf("persisted drained settings = (%+v, %v), want revision %d at one", persisted, err, current.Revision)
 	}
 }

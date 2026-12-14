@@ -24,6 +24,14 @@ import (
 )
 
 func TestSchedulerConcurrencyAcrossProductionProcesses(t *testing.T) {
+	runSchedulerConcurrency(t, false)
+}
+
+func TestModelCapacityMixedStages(t *testing.T) {
+	runSchedulerConcurrency(t, true)
+}
+
+func runSchedulerConcurrency(t *testing.T, mixed bool) {
 	if testing.Short() {
 		t.Skip("end-to-end process test")
 	}
@@ -71,6 +79,11 @@ func TestSchedulerConcurrencyAcrossProductionProcesses(t *testing.T) {
 		t, filepath.Join(repositoryRoot, "configs", "e2e"),
 		filepath.Join(temporaryRoot, "configs"), gateway.URL(),
 	)
+	firstID := "*"
+	if mixed {
+		firstID = "fixture-a"
+		stageCapacityCatalog(t, configRoot)
+	}
 	publicAddress := freeAddress(t)
 	privateAddress := freeAddress(t)
 	publicBaseURL := "http://" + publicAddress
@@ -98,7 +111,7 @@ func TestSchedulerConcurrencyAcrossProductionProcesses(t *testing.T) {
 	waitForHTTP(t, ctx, server, publicClient, publicBaseURL+"/readyz", http.StatusOK)
 
 	initialSettings, initialETag := getSchedulerSettings(t, publicClient, publicBaseURL)
-	if initialSettings.Maximum != 1 || initialSettings.ToolMaximum != 2 || initialSettings.Revision != "1" || initialETag != `"1"` {
+	if initialSettings.ModelLimits[firstID] != 1 || initialSettings.ToolMaximum != 2 || initialSettings.Revision != "1" || initialETag != `"1:`+strings.TrimPrefix(initialSettings.CatalogDigest, "sha256:")+`"` {
 		t.Fatalf("fresh Scheduler settings = (%+v, %q), want default one", initialSettings, initialETag)
 	}
 
@@ -141,6 +154,45 @@ func TestSchedulerConcurrencyAcrossProductionProcesses(t *testing.T) {
 	)
 
 	uploaded := uploadInput(t, publicClient, publicBaseURL)
+	if mixed {
+		defer gateway.releaseBarrier()
+		var want schedulerSettingsPayload
+		data, err := os.ReadFile(filepath.Join(repositoryRoot, "api/testdata/model-capacity.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(data, &want); err != nil {
+			t.Fatal(err)
+		}
+		saved := replaceSchedulerSettings(t, publicClient, publicBaseURL, initialETag, want.ModelLimits)
+		if saved.ModelLimits["fixture-b"] != 4 || saved.ModelLimits["fixture-a"] != 1 {
+			t.Fatalf("unexpected limits: %+v", saved)
+		}
+		pool, err := pgxpool.New(ctx, isolateURL)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer pool.Close()
+		store := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
+		submit := func(name string) string {
+			return createWorkflowRun(t, publicClient, publicBaseURL, name+"@1", name, uploaded)
+		}
+		a := submit("artifact-report-fixture")
+		waitForGatewayInitialCalls(t, ctx, server, runtimes, gateway, 1)
+		both := submit("fixture-mixed")
+		waitForCapacityDeferral(t, ctx, pool, both)
+		b := submit("fixture-b-only")
+		waitForGatewayInitialCalls(t, ctx, server, runtimes, gateway, 2)
+		all := []string{a, both, b}
+		active, _ := activeAllocatedRuns(t, ctx, store, all)
+		if len(active) != 2 || !active[a] || !active[b] {
+			t.Fatalf("allocation leaked or unrelated work blocked: %v", active)
+		}
+		gateway.releaseBarrier()
+		waitForSchedulerRuns(t, ctx, server, runtimes, gateway, publicClient, publicBaseURL, all)
+		waitForSchedulerConcurrencyReleased(t, ctx, store, all)
+		return
+	}
 	serialRuns := []string{
 		createWorkflowRun(t, publicClient, publicBaseURL, "artifact-report-fixture@1", "scheduler-default-1", uploaded),
 		createWorkflowRun(t, publicClient, publicBaseURL, "artifact-report-fixture@1", "scheduler-default-2", uploaded),
@@ -163,9 +215,9 @@ func TestSchedulerConcurrencyAcrossProductionProcesses(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	updated := replaceSchedulerSettings(t, publicClient, publicBaseURL, initialETag, 2)
-	// The request omits the tool pool size, which keeps its stored value.
-	if updated.Maximum != 2 || updated.ToolMaximum != 2 || updated.Revision != "2" {
+	updated := replaceSchedulerSettings(t, publicClient, publicBaseURL, initialETag, map[string]int{"*": 2})
+	// Replace both settings together, retaining the tool lane count.
+	if updated.ModelLimits["*"] != 2 || updated.ToolMaximum != 2 || updated.Revision != "2" {
 		t.Fatalf("updated Scheduler settings = %+v", updated)
 	}
 
@@ -224,7 +276,7 @@ func TestSchedulerConcurrencyAcrossProductionProcesses(t *testing.T) {
 	)
 	waitForHTTP(t, ctx, server, publicClient, publicBaseURL+"/readyz", http.StatusOK)
 	restarted, restartedETag := getSchedulerSettings(t, publicClient, publicBaseURL)
-	if restarted.Maximum != 2 || restarted.ToolMaximum != 2 || restarted.Revision != "2" || restartedETag != `"2"` {
+	if restarted.ModelLimits["*"] != 2 || restarted.ToolMaximum != 2 || restarted.Revision != "2" || restartedETag != `"2:`+strings.TrimPrefix(restarted.CatalogDigest, "sha256:")+`"` {
 		t.Fatalf("restarted Scheduler settings = (%+v, %q), want durable two", restarted, restartedETag)
 	}
 
@@ -244,10 +296,11 @@ func TestSchedulerConcurrencyAcrossProductionProcesses(t *testing.T) {
 }
 
 type schedulerSettingsPayload struct {
-	Maximum     int       `json:"maxConcurrentRuns"`
-	ToolMaximum int       `json:"maxConcurrentToolRuns"`
-	Revision    string    `json:"revision"`
-	UpdatedAt   time.Time `json:"updatedAt"`
+	ModelLimits   map[string]int `json:"modelLimits"`
+	CatalogDigest string         `json:"catalogDigest"`
+	ToolMaximum   int            `json:"maxConcurrentToolRuns"`
+	Revision      string         `json:"revision"`
+	UpdatedAt     time.Time      `json:"updatedAt"`
 }
 
 func getSchedulerSettings(
@@ -275,10 +328,10 @@ func replaceSchedulerSettings(
 	t *testing.T,
 	client *http.Client,
 	baseURL, etag string,
-	maximum int,
+	limits map[string]int,
 ) schedulerSettingsPayload {
 	t.Helper()
-	body, err := json.Marshal(map[string]int{"maxConcurrentRuns": maximum})
+	body, err := json.Marshal(map[string]any{"modelLimits": limits, "maxConcurrentToolRuns": 2})
 	if err != nil {
 		t.Fatal(err)
 	}

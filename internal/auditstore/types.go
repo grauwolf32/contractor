@@ -441,11 +441,11 @@ type ReconcileSnapshot struct {
 	Audit             Audit
 	ReadyTasks        []Task
 	HasUnsettledTasks bool
-	// MaxConcurrentRuns and MaxConcurrentToolRuns are preflight hints from
+	// ModelWindow and MaxConcurrentToolRuns are preflight hints from
 	// Scheduler settings, the dispatch windows of the `model` and `tool`
 	// classes. The CreateExecutionIntent SQL gate remains authoritative under
 	// races.
-	MaxConcurrentRuns     int
+	ModelWindow           int
 	MaxConcurrentToolRuns int
 
 	Executions []Execution
@@ -466,8 +466,8 @@ func (s ReconcileSnapshot) DispatchWindowOpen(class resolved.LaneClass) bool {
 	case resolved.LaneClassTool:
 		return s.MaxConcurrentToolRuns >= 1 && s.Audit.OutstandingToolRunCount < s.MaxConcurrentToolRuns
 	case resolved.LaneClassModel:
-		return s.MaxConcurrentRuns >= 1 &&
-			s.Audit.OutstandingRunCount-s.Audit.OutstandingToolRunCount < s.MaxConcurrentRuns
+		return s.ModelWindow >= 1 &&
+			s.Audit.OutstandingRunCount-s.Audit.OutstandingToolRunCount < s.ModelWindow
 	default:
 		return false
 	}

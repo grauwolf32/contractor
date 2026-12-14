@@ -126,7 +126,9 @@ async function fixture(
         });
       if (path === "/v1/operations/settings/scheduler")
         return reply(route, {
-          maxConcurrentRuns: 1,
+          modelLimits: { "*": 1 },
+          catalogDigest:
+            "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           maxConcurrentToolRuns: 2,
           revision: "1",
           updatedAt: timestamp,

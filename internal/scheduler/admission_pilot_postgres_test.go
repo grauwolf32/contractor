@@ -193,7 +193,7 @@ func TestPostgresAdmissionPilotSettingsCommitRefreshAndRestart(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer func() { _ = tx.Rollback(context.Background()) }()
-			if _, err := settingsstore.NewPostgresStore(tx).UpdateSchedulerSettings(ctx, settingsstore.UpdateSchedulerSettingsParams{MaxConcurrentRuns: 2, ExpectedRevision: 1}); err != nil {
+			if _, err := settingsstore.NewPostgresStore(tx).UpdateSchedulerSettings(ctx, settingsstore.UpdateSchedulerSettingsParams{ModelLimits: settingsstore.ModelLimits{"*": 2}, CatalogDigest: settingsstore.CatalogFreeDigest, MaxConcurrentToolRuns: 2, ExpectedRevision: 1}); err != nil {
 				t.Fatal(err)
 			}
 			completePollRound(t, ctx, clock, rounds, lanes)
@@ -299,7 +299,7 @@ func TestPostgresAdmissionPilotMaintenanceOutsidePausedLanePools(t *testing.T) {
 	settings := settingsstore.NewPostgresStore(f.h.pool)
 	one := 1
 	if _, err := settings.UpdateSchedulerSettings(ctx, settingsstore.UpdateSchedulerSettingsParams{
-		MaxConcurrentRuns: 1, MaxConcurrentToolRuns: &one, ExpectedRevision: 1,
+		ModelLimits: settingsstore.ModelLimits{"*": 1}, CatalogDigest: settingsstore.CatalogFreeDigest, MaxConcurrentToolRuns: one, ExpectedRevision: 1,
 	}); err != nil {
 		t.Fatal(err)
 	}

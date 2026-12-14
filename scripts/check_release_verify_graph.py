@@ -82,6 +82,7 @@ EXPECTED_PROCESS_TESTS = {
     "TestRuntimePlacementScannerFixture",
     "TestRuntimeAllocationSlotsAcrossProductionProcesses",
     "TestSchedulerConcurrencyAcrossProductionProcesses",
+    "TestModelCapacityMixedStages",
     "TestMemoryMVPProcesses",
     "TestTaintAnnotationsAcrossRealRuntimeProcess",
     "TestWorkerCompactionContinuesIsolatedWorker",

@@ -30,42 +30,56 @@ import { AppearanceSettings } from "../../settings/appearance";
 import { GitKeySettings } from "../../settings/git-key";
 import { SettingSection } from "../../settings/section";
 
-// Each limit sizes one Scheduler lane pool (SCH-R175); its bounds come from
-// UpdateSchedulerSettingsRequest.
-const LIMITS = (
-  [
-    {
-      name: "maxConcurrentRuns",
-      pool: "model",
-      label: "Concurrent Runs using a model",
-      fact: "Using a model",
-      hint: "Runs whose current step calls a model, such as analysis or review. This bounds the load on the LLM Gateway.",
-    },
+function rows(settings?: SchedulerSettingsSnapshot) {
+  return [
+    ...Object.keys(settings?.resource.modelLimits ?? {})
+      .sort()
+      .map((id) => ({
+        name: id,
+        pool: "model",
+        label:
+          id === "*"
+            ? "Concurrent Runs using a model"
+            : `Concurrent steps · ${id}`,
+        fact: id === "*" ? "Using a model" : id,
+        hint:
+          id === "*"
+            ? "Runs whose current step calls a model."
+            : "One place for each active step using this model, shared by all projects.",
+        ...schedulerLimitBounds("modelLimits"),
+      })),
     {
       name: "maxConcurrentToolRuns",
       pool: "tool",
       label: "Concurrent Runs without a model",
       fact: "Without a model",
-      hint: "Runs whose current step calls no model, such as a scanner. Free Runtime Agents bound them as well.",
+      hint: "Runs whose current step calls no model, such as a scanner.",
+      ...schedulerLimitBounds("maxConcurrentToolRuns"),
     },
-  ] as const
-).map((limit) => ({ ...limit, ...schedulerLimitBounds(limit.name) }));
-
-type LimitDraft = Record<keyof SchedulerLimits, string>;
-
+  ];
+}
+type LimitDraft = Record<string, string>;
 function savedDraft(settings: SchedulerSettingsSnapshot): LimitDraft {
   return {
-    maxConcurrentRuns: String(settings.resource.maxConcurrentRuns),
+    ...Object.fromEntries(
+      Object.entries(settings.resource.modelLimits).map(([id, n]) => [
+        id,
+        String(n),
+      ]),
+    ),
     maxConcurrentToolRuns: String(settings.resource.maxConcurrentToolRuns),
   };
 }
 
-function sameDraft(left: LimitDraft, right: LimitDraft): boolean {
-  return LIMITS.every(({ name }) => left[name] === right[name]);
+function sameDraft(left: LimitDraft, right: LimitDraft) {
+  return (
+    Object.keys(left).length === Object.keys(right).length &&
+    Object.keys(left).every((k) => left[k] === right[k])
+  );
 }
 
 function validateLimit(
-  { label, minimum, maximum }: (typeof LIMITS)[number],
+  { label, minimum, maximum }: ReturnType<typeof rows>[number],
   value: string,
 ): string | undefined {
   if (value.trim() === "") {
@@ -88,8 +102,7 @@ function SchedulerSettings() {
     queryKey: queryKeys.operations.schedulerSettings,
     queryFn: () => getSchedulerSettings(api),
   });
-  // One draft holds both limits: a save always sends the pair the operator
-  // sees, against the revision the edit started from.
+  // Keep the entire original inventory visible until the user resets a stale draft.
   const [draft, setDraft] = useState<LimitDraft>();
   const [editBaseline, setEditBaseline] = useState<SchedulerSettingsSnapshot>();
   const [conflict, setConflict] = useState<string>();
@@ -108,7 +121,10 @@ function SchedulerSettings() {
       setConflict(undefined);
       setSaved({
         revision: current.resource.revision,
-        message: `Saved ${current.resource.maxConcurrentRuns} using a model and ${current.resource.maxConcurrentToolRuns} without a model.`,
+        message:
+          current.resource.modelLimits["*"] !== undefined
+            ? `Saved ${current.resource.modelLimits["*"]} using a model and ${current.resource.maxConcurrentToolRuns} without a model.`
+            : "Model and tool limits saved.",
       });
     },
     onError: (error) => {
@@ -117,23 +133,24 @@ function SchedulerSettings() {
         setConflict(
           "Another operator saved Scheduler settings first. The saved values are being reloaded; no overwrite occurred.",
         );
-        void query.refetch();
       }
+      void query.refetch();
     },
   });
 
+  const limits = rows(editBaseline ?? query.data);
   const displayedDraft =
     draft ??
-    (query.data === undefined
-      ? { maxConcurrentRuns: "", maxConcurrentToolRuns: "" }
-      : savedDraft(query.data));
+    (query.data
+      ? savedDraft(query.data)
+      : ({ maxConcurrentToolRuns: "" } as LimitDraft));
   const validationErrors = Object.fromEntries(
-    LIMITS.map((limit) => [
+    limits.map((limit) => [
       limit.name,
-      validateLimit(limit, displayedDraft[limit.name]),
+      validateLimit(limit, displayedDraft[limit.name] ?? ""),
     ]),
-  ) as Record<keyof SchedulerLimits, string | undefined>;
-  const invalid = LIMITS.some(
+  ) as Record<string, string | undefined>;
+  const invalid = limits.some(
     ({ name }) => validationErrors[name] !== undefined,
   );
   const stale =
@@ -164,14 +181,19 @@ function SchedulerSettings() {
     }
     mutation.mutate({
       limits: {
-        maxConcurrentRuns: Number(displayedDraft.maxConcurrentRuns),
+        modelLimits: Object.fromEntries(
+          Object.keys(editBaseline.resource.modelLimits).map((id) => [
+            id,
+            Number(displayedDraft[id]),
+          ]),
+        ),
         maxConcurrentToolRuns: Number(displayedDraft.maxConcurrentToolRuns),
       },
       etag: editBaseline.etag,
     });
   };
 
-  const changeLimit = (name: keyof SchedulerLimits, value: string) => {
+  const changeLimit = (name: string, value: string) => {
     if (query.data === undefined) return;
     const next = { ...displayedDraft, [name]: value };
     if (sameDraft(next, savedDraft(query.data))) {
@@ -206,15 +228,15 @@ function SchedulerSettings() {
       about={
         <>
           <p>
-            Set how many Runs the Scheduler progresses at once. Runs using a
-            model and Runs without one, such as scans, have separate limits, so
-            scans never wait behind model work. Actual throughput can be lower
-            when compatible Runtime Agent slots are unavailable, and one
+            All projects share these limits. A step takes one place on each
+            distinct model it uses and waits until all are available. Steps
+            without a model have a separate limit. Actual throughput can be
+            lower when compatible Runtime Agent slots are unavailable, and one
             Workflow Run may require several agents.
           </p>
 
           <p className="ui-caption">
-            Queue admission remains separate under{" "}
+            Pause your queue separately under{" "}
             <Link to="/runs?view=queue">Runs / Queue</Link>.
           </p>
         </>
@@ -235,9 +257,12 @@ function SchedulerSettings() {
                 className="ops-glance"
                 aria-label="Saved Scheduler settings"
                 items={[
-                  ...LIMITS.map(({ name, fact }) => ({
+                  ...rows(data).map(({ name, fact }) => ({
                     term: fact,
-                    value: data.resource[name],
+                    value:
+                      name === "maxConcurrentToolRuns"
+                        ? data.resource.maxConcurrentToolRuns
+                        : data.resource.modelLimits[name],
                   })),
                   {
                     term: "Last updated",
@@ -245,11 +270,12 @@ function SchedulerSettings() {
                   },
                 ]}
                 technical={[
-                  ...LIMITS.map(({ name, fact, pool }) => ({
+                  ...rows(data).map(({ name, fact, pool }) => ({
                     term: fact,
                     value: (
                       <>
-                        <code>{name}</code>, the <code>{pool}</code> lane pool
+                        <code>{pool === "model" ? "modelLimits" : name}</code>,
+                        the <code>{pool}</code> lane pool
                       </>
                     ),
                   })),
@@ -261,7 +287,7 @@ function SchedulerSettings() {
               />
             </TechnicalDetails>
             <div className="ops-scheduling-lanes">
-              {LIMITS.map((limit) => (
+              {limits.map((limit) => (
                 <Field
                   key={limit.name}
                   className="ops-number-field"
@@ -339,7 +365,7 @@ function SchedulerSettings() {
             <div className="ops-callout">
               <StatusGlyph tone="info" size={15} />
               <div>
-                <strong>Admission, not capacity.</strong>
+                <strong>Changing limits</strong>
                 <p>
                   Lowering a limit drains existing work naturally. It never
                   cancels active Runs or allocations. When both kinds of Run
@@ -369,7 +395,9 @@ function SchedulerSettings() {
                 <Button
                   variant="primary"
                   type="submit"
-                  disabled={invalid || !dirty || stale}
+                  disabled={
+                    invalid || !dirty || stale || conflict !== undefined
+                  }
                   pending={mutation.isPending}
                   pendingLabel="Saving…"
                 >

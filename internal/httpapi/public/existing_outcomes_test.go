@@ -24,7 +24,7 @@ func TestOperationsSettingsKeepUnsupportedMediaType(t *testing.T) {
 		operation, path, body, ifMatch string
 	}{
 		{"putModelSelection", "/v1/operations/settings/models", `{"defaultModel":"fixture-b","roles":{}}`, models.Header().Get("ETag")},
-		{"putSchedulerSettings", "/v1/operations/settings/scheduler", `{"maxConcurrentRuns":2}`, `"1"`},
+		{"putSchedulerSettings", "/v1/operations/settings/scheduler", `{"modelLimits":{"*":2},"maxConcurrentToolRuns":2}`, catalogTag("1")},
 	} {
 		operation := document.Paths.Find(update.path).Put
 		if operation == nil || operation.OperationID != update.operation || operation.Responses.Status(http.StatusUnsupportedMediaType) == nil {

@@ -11487,6 +11487,9 @@ type MetricsSummary struct {
 	Truncated       bool `json:"truncated"`
 }
 
+// ModelLimits Exact profile IDs, or the sole key * on a catalog-free installation.
+type ModelLimits map[string]int
+
 // ModelPolicyBody defines model for ModelPolicyBody.
 type ModelPolicyBody struct {
 	ContextWindowTokens *int `json:"contextWindowTokens,omitempty"`
@@ -13334,13 +13337,13 @@ type SafeReason struct {
 
 // SchedulerSettings defines model for SchedulerSettings.
 type SchedulerSettings struct {
-	// MaxConcurrentRuns Runs that may progress a Stage using a model at the same time.
-	MaxConcurrentRuns int `json:"maxConcurrentRuns"`
+	CatalogDigest         Digest `json:"catalogDigest"`
+	MaxConcurrentToolRuns int    `json:"maxConcurrentToolRuns"`
 
-	// MaxConcurrentToolRuns Runs that may progress a Stage without a model, such as a scanner Stage, at the same time.
-	MaxConcurrentToolRuns int       `json:"maxConcurrentToolRuns"`
-	Revision              string    `json:"revision"`
-	UpdatedAt             time.Time `json:"updatedAt"`
+	// ModelLimits Exact profile IDs, or the sole key * on a catalog-free installation.
+	ModelLimits ModelLimits `json:"modelLimits"`
+	Revision    string      `json:"revision"`
+	UpdatedAt   time.Time   `json:"updatedAt"`
 }
 
 // Selector defines model for Selector.
@@ -13892,10 +13895,10 @@ type UpdateProjectRequest struct {
 
 // UpdateSchedulerSettingsRequest defines model for UpdateSchedulerSettingsRequest.
 type UpdateSchedulerSettingsRequest struct {
-	MaxConcurrentRuns int `json:"maxConcurrentRuns"`
+	MaxConcurrentToolRuns int `json:"maxConcurrentToolRuns"`
 
-	// MaxConcurrentToolRuns Omit to keep the stored value.
-	MaxConcurrentToolRuns *int `json:"maxConcurrentToolRuns,omitempty"`
+	// ModelLimits Exact profile IDs, or the sole key * on a catalog-free installation.
+	ModelLimits ModelLimits `json:"modelLimits"`
 }
 
 // WorkerCompactionProgress defines model for WorkerCompactionProgress.
@@ -15312,7 +15315,7 @@ type PutModelSelectionParams struct {
 
 // PutSchedulerSettingsParams defines parameters for PutSchedulerSettings.
 type PutSchedulerSettingsParams struct {
-	IfMatch RequiredIfMatch `json:"If-Match"`
+	IfMatch RequiredModelSelectionIfMatch `json:"If-Match"`
 
 	// Origin Required with exact allowlist match when sessionCookie authenticates an unsafe request.
 	Origin *OptionalOrigin `json:"Origin,omitempty"`
@@ -21431,7 +21434,7 @@ type ClientInterface interface {
 
 	// PutSchedulerSettingsWithBody CAS-replace the durable global Scheduler admission settings
 	//
-	// Replaces the complete editable singleton resource under one strong decimal revision. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
+	// Replaces the complete editable singleton resource under one strong revision and catalog digest. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -21440,7 +21443,7 @@ type ClientInterface interface {
 
 	// PutSchedulerSettings CAS-replace the durable global Scheduler admission settings
 	//
-	// Replaces the complete editable singleton resource under one strong decimal revision. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
+	// Replaces the complete editable singleton resource under one strong revision and catalog digest. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -24249,7 +24252,7 @@ func (c *Client) GetSchedulerSettings(ctx context.Context, reqEditors ...Request
 
 // PutSchedulerSettingsWithBody CAS-replace the durable global Scheduler admission settings
 //
-// Replaces the complete editable singleton resource under one strong decimal revision. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
+// Replaces the complete editable singleton resource under one strong revision and catalog digest. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
 //
 // Takes any type of body and a specified content type.
 //
@@ -24268,7 +24271,7 @@ func (c *Client) PutSchedulerSettingsWithBody(ctx context.Context, params *PutSc
 
 // PutSchedulerSettings CAS-replace the durable global Scheduler admission settings
 //
-// Replaces the complete editable singleton resource under one strong decimal revision. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
+// Replaces the complete editable singleton resource under one strong revision and catalog digest. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -39567,7 +39570,7 @@ type ClientWithResponsesInterface interface {
 
 	// PutSchedulerSettingsWithBodyWithResponse CAS-replace the durable global Scheduler admission settings
 	//
-	// Replaces the complete editable singleton resource under one strong decimal revision. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
+	// Replaces the complete editable singleton resource under one strong revision and catalog digest. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -39576,7 +39579,7 @@ type ClientWithResponsesInterface interface {
 
 	// PutSchedulerSettingsWithResponse CAS-replace the durable global Scheduler admission settings
 	//
-	// Replaces the complete editable singleton resource under one strong decimal revision. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
+	// Replaces the complete editable singleton resource under one strong revision and catalog digest. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -67194,7 +67197,7 @@ func (c *ClientWithResponses) GetSchedulerSettingsWithResponse(ctx context.Conte
 
 // PutSchedulerSettingsWithBodyWithResponse CAS-replace the durable global Scheduler admission settings
 //
-// Replaces the complete editable singleton resource under one strong decimal revision. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
+// Replaces the complete editable singleton resource under one strong revision and catalog digest. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67209,7 +67212,7 @@ func (c *ClientWithResponses) PutSchedulerSettingsWithBodyWithResponse(ctx conte
 
 // PutSchedulerSettingsWithResponse CAS-replace the durable global Scheduler admission settings
 //
-// Replaces the complete editable singleton resource under one strong decimal revision. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
+// Replaces the complete editable singleton resource under one strong revision and catalog digest. A replacement with the current value is an exact no-op. This changes only future Run admission and never mutates active Runs, Stages or allocations.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //

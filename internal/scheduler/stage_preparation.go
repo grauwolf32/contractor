@@ -161,6 +161,28 @@ func (s *Scheduler) prepareAndPlan(ctx context.Context, run runstore.WorkflowRun
 	if workflow.stage.Operation != nil {
 		return s.executeServerOperation(ctx, run, workflow, execution, deadline)
 	}
+	if resolved.StageLaneClass(workflow.stage) == resolved.LaneClassModel {
+		profiles, err := stageProfiles(workflow.stage.ExecutionConfig, s.options.Inventory)
+		if err != nil {
+			return s.failInvalidRunState(ctx, run.RunID, err)
+		}
+		if !s.capacity.ready() {
+			if _, err := s.readLaneLimits(ctx); err != nil {
+				return err
+			}
+		}
+		claim, err := claimIDForRun(ctx, run.RunID)
+		if err != nil {
+			return err
+		}
+		grant, ok := s.capacity.reserve(execution.StageExecutionID, claim, profiles)
+		if !ok {
+			return ErrDeferred
+		}
+		// Invocation recovery and Gateway waits live inside the call. All work
+		// is joined before returning control to the lane and releasing its claim.
+		defer s.capacity.release(grant)
+	}
 	prepared, err := s.prepareStageWorkers(ctx, run, workflow, execution, deadline)
 	if err != nil || prepared == nil {
 		return err

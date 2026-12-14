@@ -40,7 +40,7 @@ func TestPostgresDeferredRunningRunYieldsToPendingOtherOwner(t *testing.T) {
 			defer cancel()
 			h := newDeferredPlacementHarness(t, ctx, nil)
 			settings, err := settingsstore.NewPostgresStore(h.pool).GetSchedulerSettings(ctx)
-			if err != nil || settings.MaxConcurrentRuns != 1 {
+			if err != nil || settings.ModelLimits["*"] != 1 {
 				t.Fatalf("fixture lane limit = (%+v, %v), want 1", settings, err)
 			}
 			if scenario == "queue-paused" {
@@ -209,7 +209,7 @@ func newDeferredPlacementHarness(t *testing.T, ctx context.Context, wrap func(At
 		PollInterval:    time.Second, LeaseScanInterval: time.Second, ClaimDuration: time.Minute, OperationTimeout: 5 * time.Second,
 		PlannerTimeout: 20 * time.Second, FinalizationTimeout: 5 * time.Second, AbortTimeout: 5 * time.Second,
 		RuntimeTransport: testSchedulerRuntimeTransport(), Credentials: credentialProvider, Clock: clock,
-		Settings: settingsstore.NewPostgresStore(pool), GatewayRecovery: recovery,
+		Inventory: testInventory(), Settings: settingsstore.NewPostgresStore(pool), GatewayRecovery: recovery,
 		Reports: telemetry.NewRepository(pool),
 		NewID: func(prefix string) (string, error) {
 			sequence++

@@ -97,7 +97,7 @@ func TestPostgresAuditDocumentMigration(t *testing.T) {
  VALUES('audit','project','assertion-source',$1::jsonb,$2,$3,$4,jsonb_build_object('source',$5::jsonb))`, source.Ref, source.Digest, source.MediaType, source.SizeBytes, source)
 			link("report/machine", machine)
 			migrate := func(root string) error {
-				_, err := postgres.ApplyMigrations(ctx, pool, postgres.MigrationBudgets{}, artifactpostgres.StageMigrationBlobs(root))
+				_, err := postgres.ApplyMigrations(ctx, pool, postgres.MigrationBudgets{}, fixtureAllocation, artifactpostgres.StageMigrationBlobs(root))
 				return err
 			}
 			blocked := func(root, reason string) {

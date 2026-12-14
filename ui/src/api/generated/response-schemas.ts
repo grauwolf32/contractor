@@ -158,6 +158,7 @@ export type PublicSchemaName =
   | "ModelSelectionValue"
   | "DeployedModelChoice"
   | "ModelSelectionInfo"
+  | "ModelLimits"
   | "SchedulerSettings"
   | "UpdateSchedulerSettingsRequest"
   | "AuditActor"
@@ -2712,7 +2713,7 @@ export const REQUEST_HEADER_SCHEMAS = {
     "X-CSRF-Token": "OptionalCSRFTokenHeader",
   },
   "PUT /v1/operations/settings/scheduler": {
-    "If-Match": "RequiredIfMatchHeader",
+    "If-Match": "RequiredModelSelectionIfMatchHeader",
     Origin: "OptionalOriginHeader",
     "X-CSRF-Token": "OptionalCSRFTokenHeader",
   },

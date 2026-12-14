@@ -6,11 +6,16 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"os"
 	"strings"
 	"time"
 
 	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
+	"github.com/grauwolf32/contractor/internal/config"
+	"github.com/grauwolf32/contractor/internal/configload"
+	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 )
 
 func runMigrateCLI(
@@ -23,12 +28,16 @@ func runMigrateCLI(
 	if err != nil {
 		return err
 	}
+	plan, err := inputs.readModelAllocation()
+	if err != nil {
+		return fmt.Errorf("validate model allocation: %w", err)
+	}
 	pool, err := persistencepostgres.OpenPool(ctx, inputs.databaseURL, persistencepostgres.PoolOptions{Logger: logger})
 	if err != nil {
 		return fmt.Errorf("open migration database: %w", err)
 	}
 	defer pool.Close()
-	result, err := persistencepostgres.ApplyMigrations(ctx, pool, inputs.budgets, artifactpostgres.StageMigrationBlobs(inputs.blobPath))
+	result, err := persistencepostgres.ApplyMigrations(ctx, pool, inputs.budgets, artifactpostgres.StageMigrationBlobs(inputs.blobPath), settingsstore.StageModelAllocation(plan))
 	if err != nil {
 		return fmt.Errorf("migrate database: %w", err)
 	}
@@ -41,9 +50,12 @@ func runMigrateCLI(
 }
 
 type migrationInputs struct {
-	databaseURL string
-	blobPath    string
-	budgets     persistencepostgres.MigrationBudgets
+	allocationPath string
+	operatorRoot   string
+	managedRoot    string
+	databaseURL    string
+	blobPath       string
+	budgets        persistencepostgres.MigrationBudgets
 }
 
 // Format redacts the inputs as a whole for every verb (SEC-R88): the database
@@ -56,9 +68,11 @@ func (migrationInputs) Format(state fmt.State, _ rune) {
 // budgets: schema changes may legitimately run longer than request work.
 func parseMigrationInputs(args []string, getenv func(string) string) (migrationInputs, error) {
 	inputs := migrationInputs{
-		blobPath:    getenv("CONTRACTOR_ARTIFACT_BLOB_PATH"),
-		databaseURL: getenv("CONTRACTOR_DATABASE_URL"),
-		budgets:     persistencepostgres.DefaultMigrationBudgets(),
+		operatorRoot: getenv("CONTRACTOR_OPERATOR_CONFIG_ROOT"),
+		managedRoot:  getenv("CONTRACTOR_MANAGED_CONFIG_ROOT"),
+		blobPath:     getenv("CONTRACTOR_ARTIFACT_BLOB_PATH"),
+		databaseURL:  getenv("CONTRACTOR_DATABASE_URL"),
+		budgets:      persistencepostgres.DefaultMigrationBudgets(),
 	}
 	for _, setting := range []struct {
 		env    string
@@ -77,6 +91,9 @@ func parseMigrationInputs(args []string, getenv func(string) string) (migrationI
 	}
 	flags := flag.NewFlagSet("contractor-server migrate", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
+	flags.StringVar(&inputs.allocationPath, "model-allocation", "", "complete model limits and expected revision for an initialized database")
+	flags.StringVar(&inputs.operatorRoot, "operator-config-root", inputs.operatorRoot, "target operator configuration root")
+	flags.StringVar(&inputs.managedRoot, "managed-config-root", inputs.managedRoot, "managed configuration root")
 	flags.StringVar(&inputs.blobPath, "artifact-blob-path", inputs.blobPath, "existing filesystem blob directory for offline migration")
 	flags.StringVar(&inputs.databaseURL, "database-url", inputs.databaseURL, "PostgreSQL connection URL")
 	flags.DurationVar(&inputs.budgets.StatementTimeout, "statement-timeout", inputs.budgets.StatementTimeout, "per-statement migration timeout")
@@ -97,4 +114,42 @@ func parseMigrationInputs(args []string, getenv func(string) string) (migrationI
 		return migrationInputs{}, err
 	}
 	return inputs, nil
+}
+
+func (inputs migrationInputs) readModelAllocation() (*settingsstore.ModelAllocation, error) {
+	if inputs.allocationPath == "" {
+		return nil, nil
+	}
+	if inputs.operatorRoot == "" {
+		return nil, fmt.Errorf("operator configuration root is required with a model allocation")
+	}
+	if inputs.managedRoot == "" {
+		inputs.managedRoot = defaultManagedConfigRoot(inputs.operatorRoot)
+	}
+	f, err := os.Open(inputs.allocationPath)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	const maxBytes = 16 << 10
+	data, err := io.ReadAll(io.LimitReader(f, maxBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	var plan settingsstore.ModelAllocation
+	if len(data) > maxBytes || strictjson.Decode(data, &plan) != nil {
+		return nil, settingsstore.ErrInvalid
+	}
+	snapshot, _, err := configload.LoadUnionReadOnly(inputs.operatorRoot, inputs.managedRoot)
+	if err != nil {
+		return nil, err
+	}
+	inv, err := config.ReadModelInventory(inputs.operatorRoot, snapshot)
+	if err != nil {
+		return nil, err
+	}
+	if err = plan.Validate(inv); err != nil {
+		return nil, err
+	}
+	return &plan, nil
 }

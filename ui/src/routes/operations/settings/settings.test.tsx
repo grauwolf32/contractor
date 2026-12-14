@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import {
   act,
   fireEvent,
@@ -14,19 +15,24 @@ import type { Routes } from "../../../test/fake-server";
 import { json, preconditionFailed } from "../../../test/responses";
 
 function schedulerSettings(
-  maxConcurrentRuns: number,
+  shared: number | Record<string, number>,
   revision: string,
   maxConcurrentToolRuns = 2,
 ) {
   return json(
     conforming("SchedulerSettings", {
-      maxConcurrentRuns,
+      modelLimits: typeof shared === "number" ? { "*": shared } : shared,
+      catalogDigest:
+        "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       maxConcurrentToolRuns,
       revision,
       updatedAt: `2026-09-06T01:00:0${revision}Z`,
     }),
     200,
-    { ETag: `"${revision}"`, "Cache-Control": "no-store" },
+    {
+      ETag: `"${revision}:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"`,
+      "Cache-Control": "no-store",
+    },
   );
 }
 
@@ -147,6 +153,40 @@ describe("Operations Scheduler settings", () => {
     );
   });
 
+  it("retains untouched model limits when one profile changes", async () => {
+    const fixture = JSON.parse(
+      readFileSync("../api/testdata/model-capacity.json", "utf8"),
+    );
+    const saved = { ...fixture.modelLimits, "fixture-b": 3 };
+    const { sent, user } = renderApplication("/operations/settings", {
+      server: {
+        ...common,
+        "GET /v1/operations/settings/scheduler": () =>
+          schedulerSettings(fixture.modelLimits, "1"),
+        "PUT /v1/operations/settings/scheduler": () =>
+          schedulerSettings(saved, "2"),
+      },
+    });
+    const b = await screen.findByLabelText("Concurrent steps · fixture-b");
+    expect(screen.getByLabelText("Concurrent steps · fixture-a")).toHaveValue(
+      1,
+    );
+    expect(b).toHaveValue(4);
+    fireEvent.change(b, { target: { value: "3" } });
+    await user.click(
+      screen.getByRole("button", { name: "Save scheduling limits" }),
+    );
+    expect(
+      await screen.findByText("Model and tool limits saved."),
+    ).toBeInTheDocument();
+    await expect(
+      sent("PUT", "/v1/operations/settings/scheduler")[0]?.json(),
+    ).resolves.toEqual({
+      modelLimits: saved,
+      maxConcurrentToolRuns: fixture.maxConcurrentToolRuns,
+    });
+  });
+
   it("validates, CAS-saves once and settles on the returned value", async () => {
     let finishPut: ((value: Response) => void) | undefined;
     const pendingPut = new Promise<Response>((resolve) => {
@@ -166,7 +206,7 @@ describe("Operations Scheduler settings", () => {
     expect(
       screen.getByLabelText("Concurrent Runs without a model"),
     ).toHaveValue(2);
-    expect(screen.getByText("Admission, not capacity.")).toBeInTheDocument();
+    expect(screen.getByText("Changing limits")).toBeInTheDocument();
     expect(
       screen.getByText(/one Workflow Run may require several agents/),
     ).toBeInTheDocument();
@@ -194,9 +234,11 @@ describe("Operations Scheduler settings", () => {
     expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled();
     await waitFor(() => expect(puts()).toHaveLength(1));
     const put = puts()[0];
-    expect(put?.headers.get("If-Match")).toBe('"1"');
+    expect(put?.headers.get("If-Match")).toBe(
+      '"1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"',
+    );
     await expect(put?.json()).resolves.toEqual({
-      maxConcurrentRuns: 2,
+      modelLimits: { "*": 2 },
       maxConcurrentToolRuns: 2,
     });
 
@@ -235,7 +277,7 @@ describe("Operations Scheduler settings", () => {
       .getByText("Technical details")
       .closest("details") as HTMLElement;
     expect(details).not.toHaveAttribute("open");
-    expect(details).toHaveTextContent("maxConcurrentRuns, the model lane pool");
+    expect(details).toHaveTextContent("modelLimits, the model lane pool");
     expect(details).toHaveTextContent(
       "maxConcurrentToolRuns, the tool lane pool",
     );
@@ -282,9 +324,11 @@ describe("Operations Scheduler settings", () => {
     ).toBeInTheDocument();
     const puts = sent("PUT", "/v1/operations/settings/scheduler");
     expect(puts).toHaveLength(1);
-    expect(puts[0]?.headers.get("If-Match")).toBe('"1"');
+    expect(puts[0]?.headers.get("If-Match")).toBe(
+      '"1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"',
+    );
     await expect(puts[0]?.json()).resolves.toEqual({
-      maxConcurrentRuns: 1,
+      modelLimits: { "*": 1 },
       maxConcurrentToolRuns: 6,
     });
     expect(input).toHaveValue(6);

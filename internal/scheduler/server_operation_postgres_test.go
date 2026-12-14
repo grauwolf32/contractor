@@ -194,7 +194,7 @@ func TestPostgresServerOperationMaterializesOnlyDeclaredOutputs(t *testing.T) {
 func (h *operationHarness) scheduler(t *testing.T, persistence AtomicPersistence, executor ServerOperationExecutor) *Scheduler {
 	t.Helper()
 	resolver, _ := NewArtifactServiceResolver(h.artifacts)
-	s, err := New(h.store, persistence, resolver, unusedOperationAllocator{}, unusedOperationWorkers{}, unusedOperationPlanners{}, Options{ServerOperations: executor, PlannerSessions: unusedOperationSessions{}, PollInterval: time.Second, LeaseScanInterval: time.Second, ClaimDuration: time.Minute, OperationTimeout: 5 * time.Second, PlannerTimeout: 20 * time.Second, FinalizationTimeout: 5 * time.Second, AbortTimeout: 5 * time.Second, RuntimeTransport: testSchedulerRuntimeTransport(), Settings: settingsstore.NewPostgresStore(h.pool), Reports: telemetry.NewRepository(h.pool), Logger: slog.New(slog.NewTextHandler(io.Discard, nil))})
+	s, err := New(h.store, persistence, resolver, unusedOperationAllocator{}, unusedOperationWorkers{}, unusedOperationPlanners{}, Options{ServerOperations: executor, PlannerSessions: unusedOperationSessions{}, PollInterval: time.Second, LeaseScanInterval: time.Second, ClaimDuration: time.Minute, OperationTimeout: 5 * time.Second, PlannerTimeout: 20 * time.Second, FinalizationTimeout: 5 * time.Second, AbortTimeout: 5 * time.Second, RuntimeTransport: testSchedulerRuntimeTransport(), Inventory: testInventory(), Settings: settingsstore.NewPostgresStore(h.pool), Reports: telemetry.NewRepository(h.pool), Logger: slog.New(slog.NewTextHandler(io.Discard, nil))})
 	if err != nil {
 		t.Fatal(err)
 	}

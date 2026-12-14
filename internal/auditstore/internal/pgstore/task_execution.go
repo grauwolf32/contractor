@@ -126,7 +126,7 @@ func (s *ClaimStore) SelectTasks(ctx context.Context, p auditstore.SelectTasksPa
 			members = append(members, taskExecutionMember{TaskID: task.Document.TaskID, Ordinal: i, Attempt: task.Attempts + 1})
 		}
 		lane := resolved.WorkflowLaneClass(closure)
-		if lane == resolved.LaneClassTool && audit.OutstandingToolRunCount >= settings.MaxConcurrentToolRuns || lane == resolved.LaneClassModel && audit.OutstandingRunCount-audit.OutstandingToolRunCount >= settings.MaxConcurrentRuns || lane != resolved.LaneClassTool && lane != resolved.LaneClassModel {
+		if lane == resolved.LaneClassTool && audit.OutstandingToolRunCount >= settings.MaxConcurrentToolRuns || lane == resolved.LaneClassModel && audit.OutstandingRunCount-audit.OutstandingToolRunCount >= settings.ModelLimits.Lanes(nil) || lane != resolved.LaneClassTool && lane != resolved.LaneClassModel {
 			return auditstore.ErrPrecondition
 		}
 		digest, err := contentdigest.CanonicalJSON(map[string]any{"audit_id": audit.AuditID, "profile_digest": pinned.Ref.Digest, "workflow": first.Document.Workflow, "members": members})

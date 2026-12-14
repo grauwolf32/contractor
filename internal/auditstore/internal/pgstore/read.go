@@ -143,7 +143,7 @@ SELECT `+prefixedAuditColumns("audit")+`
 	if err != nil {
 		return auditstore.ReconcileSnapshot{}, fmt.Errorf("read Audit dispatch window: %w", err)
 	}
-	result.MaxConcurrentRuns = settings.MaxConcurrentRuns
+	result.ModelWindow = settings.ModelLimits.Lanes(nil)
 	result.MaxConcurrentToolRuns = settings.MaxConcurrentToolRuns
 	return s.readTaskReconcileSnapshot(ctx, result)
 }

@@ -11,14 +11,16 @@ const runtimeConfig: RuntimeConfig = {
 };
 
 function settingsResponse(
-  maxConcurrentRuns: number,
+  shared: number,
   revision: string,
   overrides: Record<string, unknown> = {},
   headers: Record<string, string> = {},
 ): Response {
   return new Response(
     JSON.stringify({
-      maxConcurrentRuns,
+      modelLimits: { "*": shared },
+      catalogDigest:
+        "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       maxConcurrentToolRuns: 2,
       revision,
       updatedAt: "2026-09-06T01:00:00Z",
@@ -29,7 +31,7 @@ function settingsResponse(
         "content-type": "application/json",
         "X-Contractor-API-Version": "contractor.public.v1",
         "Cache-Control": "no-store",
-        ETag: `"${revision}"`,
+        ETag: `"${revision}:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"`,
         ...headers,
       },
     },
@@ -54,46 +56,52 @@ describe("Scheduler settings API", () => {
     const current = await getSchedulerSettings(api);
     expect(current).toEqual({
       resource: {
-        maxConcurrentRuns: 1,
+        catalogDigest:
+          "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        modelLimits: { "*": 1 },
         maxConcurrentToolRuns: 2,
         revision: "7",
         updatedAt: "2026-09-06T01:00:00Z",
       },
-      etag: '"7"',
+      etag: '"7:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"',
     });
     // Changing one limit still sends both, so nothing unseen is kept.
     await expect(
       replaceSchedulerSettings(
         api,
-        { maxConcurrentRuns: 1, maxConcurrentToolRuns: 5 },
+        { modelLimits: { "*": 1 }, maxConcurrentToolRuns: 5 },
         current.etag,
       ),
     ).resolves.toMatchObject({
       resource: {
-        maxConcurrentRuns: 1,
+        catalogDigest:
+          "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        modelLimits: { "*": 1 },
         maxConcurrentToolRuns: 5,
         revision: "8",
       },
-      etag: '"8"',
+      etag: '"8:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"',
     });
 
     expect(new URL(requests[0]!.url).pathname).toBe(
       "/v1/operations/settings/scheduler",
     );
     expect(requests[1]?.method).toBe("PUT");
-    expect(requests[1]?.headers.get("If-Match")).toBe('"7"');
+    expect(requests[1]?.headers.get("If-Match")).toBe(
+      '"7:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"',
+    );
     expect(requests[1]?.headers.get("X-CSRF-Token")).toBe("a".repeat(43));
     await expect(requests[1]?.json()).resolves.toEqual({
-      maxConcurrentRuns: 1,
+      modelLimits: { "*": 1 },
       maxConcurrentToolRuns: 5,
     });
   });
 
   it.each([
-    ["maxConcurrentRuns", 0],
-    ["maxConcurrentRuns", 1.5],
-    ["maxConcurrentRuns", 33],
-    ["maxConcurrentRuns", Number.NaN],
+    ["modelLimits", 0],
+    ["modelLimits", 1.5],
+    ["modelLimits", 33],
+    ["modelLimits", Number.NaN],
     ["maxConcurrentToolRuns", 0],
     ["maxConcurrentToolRuns", 1.5],
     ["maxConcurrentToolRuns", 33],
@@ -107,15 +115,19 @@ describe("Scheduler settings API", () => {
       await expect(
         replaceSchedulerSettings(
           api,
-          { maxConcurrentRuns: 1, maxConcurrentToolRuns: 2, [name]: value },
-          '"1"',
+          {
+            modelLimits: { "*": 1 },
+            maxConcurrentToolRuns: 2,
+            [name]: name === "modelLimits" ? { "*": value } : value,
+          },
+          '"1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"',
         ),
       ).rejects.toBeInstanceOf(TypeError);
       expect(fetcher).not.toHaveBeenCalled();
     },
   );
 
-  it.each([[{ maxConcurrentRuns: 3 }], [{ maxConcurrentToolRuns: 3 }]])(
+  it.each([[{ modelLimits: { "*": 3 } }], [{ maxConcurrentToolRuns: 3 }]])(
     "rejects a replacement answered with other values %o",
     async (answered) => {
       const api = new PublicAPI(
@@ -126,8 +138,8 @@ describe("Scheduler settings API", () => {
       await expect(
         replaceSchedulerSettings(
           api,
-          { maxConcurrentRuns: 1, maxConcurrentToolRuns: 2 },
-          '"1"',
+          { modelLimits: { "*": 1 }, maxConcurrentToolRuns: 2 },
+          '"1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"',
         ),
       ).rejects.toMatchObject({ code: "invalid_api_response" });
     },

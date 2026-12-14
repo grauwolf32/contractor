@@ -100,23 +100,23 @@ func TestPostgresSchemaSeedsOneProtectedSchedulerSetting(t *testing.T) {
 	if _, err := ApplyMigrations(ctx, pool, MigrationBudgets{}); err != nil {
 		t.Fatal(err)
 	}
-	var rows, maxConcurrentRuns, maxConcurrentToolRuns int
+	var rows, modelLimit, maxConcurrentToolRuns int
 	var revision string
 	if err := pool.QueryRow(ctx, `
-SELECT count(*), min(max_concurrent_runs), min(max_concurrent_tool_runs), min(revision)::text
+SELECT count(*), min((model_limits->>'*')::integer), min(max_concurrent_tool_runs), min(revision)::text
 FROM scheduler_settings WHERE singleton`,
-	).Scan(&rows, &maxConcurrentRuns, &maxConcurrentToolRuns, &revision); err != nil {
+	).Scan(&rows, &modelLimit, &maxConcurrentToolRuns, &revision); err != nil {
 		t.Fatal(err)
 	}
-	if rows != 1 || maxConcurrentRuns != 1 || maxConcurrentToolRuns != 2 || revision != "1" {
+	if rows != 1 || modelLimit != 1 || maxConcurrentToolRuns != 2 || revision != "1" {
 		t.Fatalf("seeded Scheduler settings = %d rows, max %d, tool max %d, revision %s; want 1 row, max 1, tool max 2, revision 1",
-			rows, maxConcurrentRuns, maxConcurrentToolRuns, revision)
+			rows, modelLimit, maxConcurrentToolRuns, revision)
 	}
 	_, err := pool.Exec(ctx, `DELETE FROM scheduler_settings`)
 	assertSQLState(t, err, SQLStateCheckViolation)
-	_, err = pool.Exec(ctx, `INSERT INTO scheduler_settings (singleton, max_concurrent_runs, max_concurrent_tool_runs, revision) VALUES (true, 2, 2, 1)`)
+	_, err = pool.Exec(ctx, `INSERT INTO scheduler_settings (singleton,model_limits,catalog_digest,max_concurrent_tool_runs,revision) SELECT true,model_limits,catalog_digest,2,1 FROM scheduler_settings`)
 	assertSQLState(t, err, SQLStateUniqueViolation)
-	_, err = pool.Exec(ctx, `INSERT INTO scheduler_settings (singleton, max_concurrent_runs, max_concurrent_tool_runs, revision) VALUES (false, 2, 2, 1)`)
+	_, err = pool.Exec(ctx, `INSERT INTO scheduler_settings (singleton,model_limits,catalog_digest,max_concurrent_tool_runs,revision) SELECT false,model_limits,catalog_digest,2,1 FROM scheduler_settings`)
 	assertSQLState(t, err, SQLStateCheckViolation)
 }
 
