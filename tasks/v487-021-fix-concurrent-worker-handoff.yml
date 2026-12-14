@@ -1,0 +1,91 @@
+schema_version: "1.0"
+id: V487-021
+title: "Prevent loss of Worker invocations during concurrent allocation startup"
+milestone: runtime-allocation-slots-2026-11
+epic: execution-core
+kind: defect
+introduced_by: V487-018
+priority: P1
+status: in_progress
+depends_on: [V487-019]
+languages: [go, python]
+goal: >-
+  Deliver each admitted branch to its own Worker once during a concurrent
+  start, or leave a classified failure when delivery cannot be established.
+  Preserve the evidence needed to distinguish a rejected call from a lost reply.
+context:
+  authority: >-
+    On 2026-12-14 the user requested a fix task after reviewing the two G21
+    Runs. The reproduction and recovery boundaries below are proposed.
+  severity: high
+  specification:
+    - docs/spec/execution/planners.md#PLN-R123
+    - docs/spec/execution/planners.md#PLN-R114
+    - docs/spec/execution/control-plane.md#CTL-R164
+    - docs/spec/execution/scheduler.md#SCH-R82
+  finding: >-
+    G21/16, audit_58a04f0908cb38ae008908a0b2628978. The amount branch
+    run_16287909599dac8630ecfc5b95de994f ended interrupted at generate
+    attempt 1 with worker_unavailable. One a2a.invoke failed in about 31 ms,
+    before the first 100 ms GetTask poll. The Worker reported zero model
+    calls. Runtime logged allocation_stop only. The Audit completed with
+    an execution-failed gap. The successful membership branch
+    run_45fbb9bbc876246f03d7ddba59c0c2e0 was a separate first attempt.
+    internal/planner/a2a/client.go:131,164,249,509 and
+    internal/planner/a2a/grpc.go:48-55 lose the distinction between several
+    possible causes in the recorded result. Acceptance of the request is unknown.
+  evidence: >-
+    On gw-home-1 from 15:23 to 16:17:15 MSK, 2026-12-14, there were 0/36
+    such failures at 1-6 allocations, 1/7 at seven and 2/3 at eight, counting
+    unreleased allocations at creation including the new one. This association
+    does not establish a capacity defect. The introducing change is unknown.
+    Use V487-019 to isolate it and record introduced_by once established.
+  siblings: >-
+    Check client construction, initial SendMessage, Runtime tenant lookup
+    and dispatch (runtime/src/contractor_runtime/a2a_server.py:243-256),
+    GetTask, cancellation and sibling release. The deployed configuration
+    explicitly selects interrupted -> fail in configs/workflows/research_rule_branch.yaml:104
+    and limits Audit attempts to one in configs/audit-profiles/research_rule_tree.yaml:38,67-68.
+    The scheduler followed those settings.
+  retry_policy: >-
+    A separate mitigation to evaluate is a newly versioned research Workflow
+    with up to three Stage attempts including the first. It would cover all
+    retryable interruptions, including possible accepted work. Assess duplicate
+    effects and cost before opting in. A passing later attempt cannot establish
+    that first delivery was fixed.
+scope:
+  in:
+    - "Reproduce the loss identified by V487-019, fix it at the responsible boundary and cover all affected callers."
+    - "Record bounded dispatch phase, safe transport status and known acceptance state using existing correlated diagnostics. Exclude payloads, raw errors, credentials and endpoint details."
+    - "Exercise the real Planner, Runtime and disposable PostgreSQL with a deterministic neutral Worker. Preserve per-attempt counts and existing call and Stage deadlines."
+  out:
+    - "No scored reruns, demo changes, lower slot limits, global retry policy, new receipt store or changes to published Workflow, AuditProfile or Eval pins."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      A controlled concurrent-start regression fails on the affected revision.
+      With the fix, batches of 1, 4 and 8 independent allocations on one Runtime
+      each deliver one invocation and one result per input. Verify the first
+      attempt with retries disabled, isolated results and all slots released.
+  - id: A2
+    text: >-
+      Inject a definite pre-dispatch failure and a lost response after acceptance.
+      Diagnostics distinguish the failure phase and report unknown acceptance
+      when appropriate. Never resend SendMessage on ambiguous acceptance.
+      Reconcile via existing evidence when available or surface the classified
+      interruption. Verify a transient GetTask error polls the same task.
+  - id: A3
+    text: >-
+      Exercise cancellation, expired deadline, permanent rejection and sibling
+      release. No duplicate Worker execution, orphan allocation, cross-branch
+      cancellation or duplicate committed result occurs. Verify persisted
+      attempt history and the Audit gap on exhausted failure in PostgreSQL.
+tests:
+  - command: "go test -race -count=1 ./internal/planner/a2a ./internal/mtls"
+    covers: [A2, A3]
+  - command: "make test-runtime"
+    covers: [A1, A2, A3]
+  - command: "make test-e2e"
+    covers: [A1, A2, A3]
+  - command: "make lint"
+    covers: [A1, A2, A3]
