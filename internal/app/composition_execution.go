@@ -69,6 +69,7 @@ func configureExecutors(
 	runtimeClient *controlplane.RuntimeControlClient,
 	cfg Config,
 	storage *artifactpostgres.Storage,
+	logger *slog.Logger,
 ) (executorServices, error) {
 	files := mtls.Files{Certificate: cfg.CertificateFile, PrivateKey: cfg.PrivateKeyFile, CA: cfg.CAFile}
 	artifactInspector, err := planner.NewArtifactServiceInspector(artifactService)
@@ -89,7 +90,7 @@ func configureExecutors(
 	if err != nil {
 		return executorServices{}, fmt.Errorf("configure Planner sessions: %w", err)
 	}
-	a2aInvoker, err := plannera2a.NewMTLS(files, cfg.RuntimeRequestTimeout, plannera2a.Options{PollInterval: cfg.Operations.A2A.PollInterval})
+	a2aInvoker, err := plannera2a.NewMTLS(files, cfg.RuntimeRequestTimeout, plannera2a.Options{PollInterval: cfg.Operations.A2A.PollInterval, Logger: logger})
 	if err != nil {
 		return executorServices{}, fmt.Errorf("configure A2A client: %w", err)
 	}
@@ -198,7 +199,7 @@ func configureWorkflows(
 	if err != nil {
 		return workflowServices{}, err
 	}
-	planners, err := configureExecutors(pool, catalogs.artifacts, catalogs.findings, control.runtimeClient, cfg, storage)
+	planners, err := configureExecutors(pool, catalogs.artifacts, catalogs.findings, control.runtimeClient, cfg, storage, logger)
 	if err != nil {
 		return workflowServices{}, err
 	}

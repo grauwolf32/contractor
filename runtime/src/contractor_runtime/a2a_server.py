@@ -44,8 +44,7 @@ from contractor_runtime.contracts import (
 from contractor_runtime.contracts.base import RESOURCE_ID_PATTERN, parse_private_rpc_origin
 from contractor_runtime.contracts.codec import decode_private_value
 from contractor_runtime.contracts.grpc_wire.limits import MAX_A2A_BYTES
-
-logger = logging.getLogger(__name__)
+from contractor_runtime.core.diagnostics import event
 
 STAGE_CONTENT_MEDIA_TYPE = "application/vnd.contractor.stage-content+json"
 WORKER_COMPLETION_MEDIA_TYPE = "application/vnd.contractor.worker-completion+json"
@@ -236,24 +235,51 @@ def register_a2a_gateway(server, provider: ActiveA2AProvider) -> None:
     """Route official SDK methods by the active allocation's tenant identity."""
     service = a2a_pb2.DESCRIPTOR.services_by_name["A2AService"]
 
-    async def resolve(request, context):
-        await response_request_id(context)
+    async def resolve(request, context, name):
+        request_id = await response_request_id(context)
         tenant = getattr(request, "tenant", "")
+
+        async def reject(status, code):
+            event(
+                "a2a_lookup",
+                "rejected",
+                level=logging.WARNING,
+                ownerPhase=name,
+                callId=request_id,
+                errorCode=code,
+            )
+            await context.abort(status, code)
+
         if not isinstance(tenant, str) or RESOURCE_ID_PATTERN.fullmatch(tenant) is None:
-            await context.abort(grpc.StatusCode.INVALID_ARGUMENT, "invalid_allocation")
+            await reject(grpc.StatusCode.INVALID_ARGUMENT, "invalid_allocation")
         try:
             handler = await provider.active_a2a_application(tenant)
-        except Exception as error:
-            logger.error("A2A routing failed error_type=%s", type(error).__name__)
-            await context.abort(grpc.StatusCode.INTERNAL, "allocation_lookup_failed")
+        except Exception:
+            await reject(grpc.StatusCode.INTERNAL, "allocation_lookup_failed")
         if handler is None:
-            await context.abort(grpc.StatusCode.FAILED_PRECONDITION, "allocation_not_active")
-        return handler
+            await reject(grpc.StatusCode.FAILED_PRECONDITION, "allocation_not_active")
+        return handler, request_id
 
     def unary(name):
         async def call(request, context):
-            handler = await resolve(request, context)
+            handler, request_id = await resolve(request, context, name)
             response = await getattr(handler, name)(request, context)
+            if name == "SendMessage":
+                # Record the SDK's decision before handing the reply to gRPC.
+                # An accepted Task is not evidence that the Worker completed.
+                outcome = "unknown"
+                if response.HasField("task") and response.task.id and response.task.context_id:
+                    rejected = response.task.status.state == TaskState.TASK_STATE_REJECTED
+                    outcome = "rejected" if rejected else "accepted"
+                elif response.HasField("message") and response.message.task_id:
+                    outcome = "accepted"
+                event(
+                    "a2a_dispatch",
+                    outcome,
+                    level=logging.INFO,
+                    callId=request_id,
+                    allocationId=request.tenant,
+                )
             if response.ByteSize() > MAX_A2A_BYTES:
                 await context.abort(grpc.StatusCode.RESOURCE_EXHAUSTED, "a2a_response_too_large")
             return response
@@ -262,7 +288,7 @@ def register_a2a_gateway(server, provider: ActiveA2AProvider) -> None:
 
     def streaming(name):
         async def call(request, context):
-            handler = await resolve(request, context)
+            handler, _ = await resolve(request, context, name)
             async for item in getattr(handler, name)(request, context):
                 if item.ByteSize() > MAX_A2A_BYTES:
                     await context.abort(

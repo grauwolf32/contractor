@@ -229,3 +229,71 @@ func TestSharedRuntimeChannelMetadataBound(t *testing.T) {
 		t.Fatal("metadata failure replayed mutation")
 	}
 }
+
+func TestInvocationOwnershipAcrossIdleAndAgedChannels(t *testing.T) {
+	owner, origin, principal, _ := nativeChannelFixture(t)
+	now := time.Now()
+	owner.now = func() time.Time { return now }
+	var expire func()
+	owner.afterFunc = func(_ time.Duration, callback func()) *time.Timer { expire = callback; return nil }
+	begin := func() func() {
+		t.Helper()
+		finish, err := owner.RetainInvocation(t.Context(), origin, principal)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return finish
+	}
+	borrow := func() *grpc.ClientConn {
+		t.Helper()
+		conn, release, err := owner.Borrow(t.Context(), origin, principal)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer release()
+		if err := invokeNative(t, conn, "call"); err != nil {
+			t.Fatal(err)
+		}
+		return conn
+	}
+	finishFirst, finishSecond := begin(), begin()
+	first := borrow()
+	finishFirst()
+	finishFirst()
+	if borrow() != first {
+		t.Fatal("sibling release discarded the shared channel")
+	}
+	now = now.Add(privateConnectionIdleReuse)
+	expire()
+	second := borrow()
+	if first == second || invokeNative(t, first, "expired") == nil {
+		t.Fatal("idle channel was still usable")
+	}
+	now = now.Add(privateConnectionReuseLifetime)
+	third := borrow()
+	if second == third || invokeNative(t, second, "aged") == nil {
+		t.Fatal("invocation pinned an aged channel")
+	}
+	finishSecond()
+	if len(owner.entries) != 0 || invokeNative(t, third, "closed") == nil {
+		t.Fatal("last invocation left a channel behind")
+	}
+}
+
+func TestRetainedInvocationAdmissionIsBounded(t *testing.T) {
+	owner, origin, principal, _ := nativeChannelFixture(t)
+	for i := range runtimeAgentTransportCapacity {
+		finish, err := owner.RetainInvocation(t.Context(), fmt.Sprintf("https://runtime-%d.example", i), principal)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer finish()
+	}
+	if _, err := owner.RetainInvocation(t.Context(), origin, principal); status.Code(err) != codes.ResourceExhausted {
+		t.Fatalf("retained endpoint displaced an invocation: %v", err)
+	}
+	owner.Close()
+	if _, err := owner.RetainInvocation(t.Context(), origin, principal); err != ErrRuntimeChannelsClosed {
+		t.Fatalf("closed owner: %v", err)
+	}
+}

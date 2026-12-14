@@ -4,11 +4,11 @@ package a2a
 
 import (
 	"context"
-	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"strings"
 	"syscall"
@@ -16,6 +16,7 @@ import (
 
 	sdk "github.com/a2aproject/a2a-go/v2/a2a"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/helpers/requestid"
 	"github.com/grauwolf32/contractor/internal/mtls"
 	"github.com/grauwolf32/contractor/internal/planner"
 )
@@ -38,6 +39,7 @@ const (
 
 type Options struct {
 	PollInterval time.Duration
+	Logger       *slog.Logger
 }
 
 type protocolClient interface {
@@ -53,14 +55,15 @@ type Invoker struct {
 	build        clientBuilder
 	pollInterval time.Duration
 	requireHTTPS bool
-	tlsConfig    *tls.Config
+	channels     *mtls.RuntimeChannels
+	logger       *slog.Logger
 	timeout      time.Duration
 	// wait, when set, replaces the timer between polls, so a test drives the
 	// poll cadence on a virtual clock.
 	wait func(context.Context, time.Duration) error
 }
 
-// Format redacts the invoker as a whole for every verb (SEC-R88): through the unexported tlsConfig field fmt would print the Control Plane's private key.
+// Format redacts the invoker as a whole for every verb (SEC-R88): its channel owner holds the Control Plane identity.
 func (Invoker) Format(state fmt.State, _ rune) {
 	_, _ = io.WriteString(state, "a2a.Invoker([REDACTED])")
 }
@@ -77,8 +80,12 @@ func NewMTLS(files mtls.Files, timeout time.Duration, options Options) (*Invoker
 	if err != nil {
 		return nil, err
 	}
+	channels, err := mtls.NewRuntimeChannels(tlsConfig)
+	if err != nil {
+		return nil, err
+	}
 	return &Invoker{
-		pollInterval: pollInterval, requireHTTPS: true, tlsConfig: tlsConfig, timeout: timeout,
+		pollInterval: pollInterval, requireHTTPS: true, channels: channels, timeout: timeout, logger: options.Logger,
 	}, nil
 }
 
@@ -98,7 +105,14 @@ func (i *Invoker) Invoke(
 	handle contracts.WorkerHandle,
 	request contracts.StageContentRequest,
 ) (result contracts.WorkerCompletion, runErr error) {
-	if strings.TrimSpace(binding) == "" || strings.TrimSpace(handle.AllocationID) == "" {
+	ctx = requestid.With(ctx, requestid.Ensure(ctx))
+	dispatch := dispatchRecord{phase: "build", acceptance: "not_sent", status: "none"}
+	defer func() {
+		if runErr != nil && i.logger != nil {
+			dispatch.log(ctx, i.logger, handle.AllocationID, runErr)
+		}
+	}()
+	if strings.TrimSpace(binding) == "" || !contracts.ValidResourceID(handle.AllocationID) {
 		return contracts.WorkerCompletion{}, planner.NewError(
 			"invalid_worker_handle", "Worker binding and allocation identity are required", false, nil,
 		)
@@ -113,13 +127,15 @@ func (i *Invoker) Invoke(
 		return contracts.WorkerCompletion{}, err
 	}
 	builder := i.build
-	if i.tlsConfig != nil {
-		channels, ownerErr := mtls.NewRuntimeChannels(i.tlsConfig)
-		if ownerErr != nil {
-			return contracts.WorkerCompletion{}, planner.NewError("worker_unavailable", "A2A client is not configured", false, nil)
+	if i.channels != nil {
+		origin := "https://" + card.SupportedInterfaces[0].URL
+		release, err := i.channels.RetainInvocation(ctx, origin, handle.RuntimeAgentID)
+		if err != nil {
+			dispatch.status = rpcStatus(err)
+			return contracts.WorkerCompletion{}, transportError(ctx, err)
 		}
-		defer channels.Close()
-		builder = sdkClientBuilder(channels, handle.RuntimeAgentID, i.timeout)
+		defer release()
+		builder = sdkClientBuilder(i.channels, handle.RuntimeAgentID, i.timeout, &dispatch)
 	}
 	if builder == nil {
 		return contracts.WorkerCompletion{}, planner.NewError(
@@ -152,6 +168,10 @@ func (i *Invoker) Invoke(
 	part := sdk.NewDataPart(requestValue)
 	part.MediaType = stageContentMediaType
 	message := sdk.NewMessage(sdk.MessageRoleUser, part)
+	if err := ctx.Err(); err != nil {
+		return contracts.WorkerCompletion{}, transportError(ctx, err)
+	}
+	dispatch.phase, dispatch.acceptance = "send_message", "unknown"
 	response, sendErr := client.SendMessage(ctx, &sdk.SendMessageRequest{
 		Tenant:  handle.AllocationID,
 		Message: message,
@@ -163,7 +183,7 @@ func (i *Invoker) Invoke(
 	if sendErr != nil {
 		return contracts.WorkerCompletion{}, transportError(ctx, sendErr)
 	}
-	completion, resolveErr := i.resolve(ctx, client, handle.AllocationID, response, &taskID)
+	completion, resolveErr := i.resolve(ctx, client, handle.AllocationID, response, &taskID, &dispatch)
 	if resolveErr != nil {
 		return contracts.WorkerCompletion{}, resolveErr
 	}
@@ -179,6 +199,7 @@ func (i *Invoker) resolve(
 	allocationID string,
 	response sdk.SendMessageResult,
 	taskID *sdk.TaskID,
+	dispatch *dispatchRecord,
 ) (contracts.WorkerCompletion, error) {
 	var contextID string
 	delay := i.pollInterval
@@ -188,6 +209,7 @@ func (i *Invoker) resolve(
 			if err := validateResultMessageCorrelation(current, "", ""); err != nil {
 				return contracts.WorkerCompletion{}, err
 			}
+			dispatch.acceptance = "accepted"
 			return decodeResultMessage(current)
 		case *sdk.Task:
 			if current == nil || current.ID == "" || current.ContextID == "" {
@@ -202,6 +224,10 @@ func (i *Invoker) resolve(
 				return contracts.WorkerCompletion{}, planner.NewError(
 					"invalid_a2a_response", "Worker changed A2A Task correlation while polling", false, nil,
 				)
+			}
+			dispatch.acceptance = "accepted"
+			if current.Status.State == sdk.TaskStateRejected {
+				dispatch.acceptance = "rejected"
 			}
 			message, _, wait, err := taskMessage(current)
 			if err != nil {
@@ -238,10 +264,12 @@ func (i *Invoker) resolve(
 					"invalid_a2a_response", "Terminal A2A Task has no Contractor result", false, nil,
 				)
 			}
+			dispatch.phase, dispatch.status = "poll_wait", "none"
 			if err := i.sleep(ctx, delay); err != nil {
 				return contracts.WorkerCompletion{}, transportError(ctx, err)
 			}
 			delay = i.nextPollDelay(delay)
+			dispatch.phase = "get_task"
 			next, getErr := i.pollTask(ctx, client, allocationID, *taskID)
 			if getErr != nil {
 				if ctx.Err() == nil && errors.Is(getErr, context.DeadlineExceeded) {
@@ -492,7 +520,7 @@ func decodeResultMessage(message *sdk.Message) (contracts.WorkerCompletion, erro
 }
 
 func transportError(ctx context.Context, cause error) *planner.Error {
-	if errors.Is(cause, sdk.ErrUnauthenticated) || errors.Is(cause, sdk.ErrUnauthorized) {
+	if errors.Is(cause, mtls.ErrRuntimeAgentIdentity) || errors.Is(cause, sdk.ErrUnauthenticated) || errors.Is(cause, sdk.ErrUnauthorized) {
 		return planner.NewError("invalid_worker_handle", "Worker identity or authority was rejected", false, cause)
 	}
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) || errors.Is(cause, context.DeadlineExceeded) {

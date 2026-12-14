@@ -30,6 +30,8 @@ MAX_SNAPSHOT_BYTES = 16 * 1024
 SLOW_PHASE_SECONDS = 30.0
 _PHASES = frozenset(
     {
+        "a2a_lookup",
+        "a2a_dispatch",
         "allocation_prepare",
         "worker_summary_admission",
         "worker_checkpoint_admission",

@@ -38,8 +38,28 @@ context:
     On gw-home-1 from 15:23 to 16:17:15 MSK, 2026-12-14, there were 0/36
     such failures at 1-6 allocations, 1/7 at seven and 2/3 at eight, counting
     unreleased allocations at creation including the new one. This association
-    does not establish a capacity defect. The introducing change is unknown.
-    Use V487-019 to isolate it and record introduced_by once established.
+    does not establish the cause of an individual historical failure.
+  reproduction: >-
+    tasks/evidence/v487-019-worker-handoff.md records two separate 7/8
+    reproductions, including a refusal at the eight-connection TLS listener.
+    Commit 864ef557473b38dc3403518b843beadc0e73d2c1 (V487-018)
+    increased MaxAllocationSlots from four to eight. This allowed ordinary
+    allocation starts to require nine connections including control on a
+    single endpoint. It introduced the capacity mismatch. Acceptance in the
+    historical G15 and G21 interruptions remains unknown.
+  decision: >-
+    Share the A2A invoker's existing bounded gRPC transport by Runtime
+    principal and endpoint for overlapping invocations. Each RPC retains
+    independent admission, identity, deadline and cancellation. The final
+    invocation retires the endpoint. Passthrough, Streamline, Router and
+    Scan all receive that invoker in internal/app/composition_execution.go.
+    This keeps the pre-handshake bound and separate control owner. Reopen
+    the connection budget if the owner topology or slot limit changes.
+  diagnostics: >-
+    Join the Server warning by request_id to Runtime callId for lookup
+    rejection or an SDK dispatch decision. Keep the primary transport
+    status separate from best-effort cancellation. Missing replies with
+    no Task ID cannot be polled. Logs are evidence only, never receipts.
   siblings: >-
     Check client construction, initial SendMessage, Runtime tenant lookup
     and dispatch (runtime/src/contractor_runtime/a2a_server.py:243-256),
@@ -52,7 +72,10 @@ context:
     with up to three Stage attempts including the first. It would cover all
     retryable interruptions, including possible accepted work. Assess duplicate
     effects and cost before opting in. A passing later attempt cannot establish
-    that first delivery was fixed.
+    that first delivery was fixed. Keep the current policy. Three attempts
+    could execute already accepted work twice more and incur up to three
+    Stage budgets. Reconsider only with duplicate-effect controls,
+    an explicit cost budget and a new Workflow identity.
 scope:
   in:
     - "Reproduce the loss identified by V487-019, fix it at the responsible boundary and cover all affected callers."

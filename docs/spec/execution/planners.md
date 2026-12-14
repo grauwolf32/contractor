@@ -569,6 +569,13 @@ quickly is noticed after a few short polls, while a Worker call that runs for
 minutes costs about 30 mTLS requests a minute instead of one per poll
 interval; it is noticed at most one maximal delay after it ends.
 
+An invocation sends `SendMessage` at most once. Transient poll failures may repeat
+only `GetTask` for the same tenant and Task, preserving context correlation
+and the original deadline. Without a returned Task identity the invoker
+cannot infer acceptance or reconcile a lost reply by polling. It reports
+the classified failure (PLN-R123, FAIL-PLN-2). Any fresh Stage attempt
+requires the Workflow transition in [SCH-R82](scheduler.md).
+
 **PLN-R67.** An A2A Task in `INPUT_REQUIRED` or `AUTH_REQUIRED` ends
 the Passthrough invocation promptly with the non-retryable Planner error
 `worker_input_required` or `worker_auth_required` respectively and produces no
