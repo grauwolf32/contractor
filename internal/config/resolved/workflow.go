@@ -222,6 +222,9 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 		if err := ValidateStageExecutor(stage); err != nil {
 			return fmt.Errorf("Stage %q: %w", name, err)
 		}
+		if err := validateResearchHandoff(workflow, name, stage); err != nil {
+			return fmt.Errorf("Stage %q: %w", name, err)
+		}
 		if stage.Operation != nil {
 			if stage.Operation.Ref == contracts.MaterialSetMerge {
 				for _, input := range stage.Context.Artifacts {

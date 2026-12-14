@@ -41,6 +41,94 @@ function isWorkspaceTarget(target: string): boolean {
   );
 }
 
+// Only the entry operation reads the collected string. Other operations
+// consume the resulting Run artifact. The Server resolves template arguments
+// and validates the parameter's actual bytes when executing the Run.
+function validateResearchInput(
+  spec: Record<string, unknown>,
+  stage: Record<string, unknown>,
+  path: Path,
+  error: (path: Path, message: string) => void,
+) {
+  if (path[2] !== "handoff" || spec.entryStage !== "handoff")
+    error(
+      [...path, "operation", "ref"],
+      "Use research-input@1 only in the handoff entry stage.",
+    );
+  const parameter = record(record(spec.parameters).collected);
+  if (parameter.required !== true || Object.keys(parameter).length !== 1)
+    error(
+      ["spec", "parameters", "collected"],
+      "Declare collected as a required string parameter.",
+    );
+  const args = record(record(stage.operation).arguments);
+  const binding = record(args.collected);
+  if (
+    Object.keys(args).length !== 1 ||
+    binding.source !== "parameter" ||
+    binding.name !== "collected" ||
+    Object.keys(binding).length !== 2
+  )
+    error(
+      [...path, "operation", "arguments"],
+      "Bind only collected directly to the collected parameter, without conversion or a default.",
+    );
+  const context = record(stage.context);
+  const nonempty = (value: unknown) =>
+    value !== undefined && (!mapping(value) || Object.keys(value).length !== 0);
+  if (
+    (stage.context !== undefined && !mapping(stage.context)) ||
+    nonempty(context.artifacts) ||
+    context.workspace !== undefined ||
+    context.documents !== undefined
+  )
+    error(
+      [...path, "context"],
+      "The handoff reads a parameter and takes no input files.",
+    );
+  if (
+    stage.planner !== undefined ||
+    nonempty(stage.agents) ||
+    stage.instructions !== undefined ||
+    stage.session === "shared" ||
+    record(stage.on).summarized !== undefined
+  )
+    error(
+      [...path, "operation"],
+      "Use an isolated Server operation without a planner, agents, instructions or summarization.",
+    );
+  const results = record(record(stage.result).artifacts);
+  const result = record(results.collected);
+  const from = record(result.from);
+  if (
+    Object.keys(results).length !== 1 ||
+    result.required !== true ||
+    !Array.isArray(result.mediaTypes) ||
+    result.mediaTypes.length !== 1 ||
+    result.mediaTypes[0] !== "application/json" ||
+    from.namespace !== "handoff" ||
+    from.name !== "collected"
+  )
+    error(
+      [...path, "result", "artifacts"],
+      "Require just the collected JSON result from handoff/collected.",
+    );
+  if (nonempty(stage.workflowOutputs))
+    error(
+      [...path, "workflowOutputs"],
+      "Keep the handoff within this Run. Remove its workflow output mappings.",
+    );
+  if (
+    stage.actionGate !== undefined ||
+    stage.resultGate !== undefined ||
+    typeof record(record(stage.on).succeeded).next !== "string"
+  )
+    error(
+      [...path, "on", "succeeded"],
+      "Continue directly to the next stage without an action or result gate.",
+    );
+}
+
 /** Check input shapes and form controls. The catalog resolves execution selections. */
 export function validateAdvanced(draft: Draft): Problem[] {
   const problems: Problem[] = [];
@@ -114,11 +202,28 @@ export function validateAdvanced(draft: Draft): Problem[] {
           stageSelections(value, [...configPath, "stages", name], false);
         }
     }
+    const hasHandoff =
+      record(record(stages.handoff).operation).ref === "research-input@1";
     for (const [name, value] of Object.entries(stages)) {
       const stage = record(value),
         p: Path = ["spec", "stages", name],
         context = record(stage.context),
         workspace = context.workspace;
+      const operation = record(stage.operation);
+      if (operation.ref === "research-input@1")
+        validateResearchInput(spec, stage, p, error);
+      else if (hasHandoff) {
+        for (const [arg, value] of Object.entries(
+          record(operation.arguments),
+        )) {
+          const binding = record(value);
+          if (binding.source === "parameter" && binding.name === "collected")
+            error(
+              [...p, "operation", "arguments", arg],
+              "Only the handoff may read the collected parameter.",
+            );
+        }
+      }
       if (Object.hasOwn(stage, "executionConfig"))
         error(
           [...p, "executionConfig"],

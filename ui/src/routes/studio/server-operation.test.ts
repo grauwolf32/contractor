@@ -5,7 +5,8 @@ import cases from "../../../../api/testdata/server-operation-stage-cases.json";
 import snapshot from "../../../../api/testdata/server-operation-memory-snapshot.json";
 import copied from "../../../../api/testdata/server-operation-artifact-copy.json";
 import prepared from "../../../../api/testdata/server-operation-openapi-work.json";
-import { at, patchDraft, readDraft, renameBlock } from "./document";
+import { conformsTo } from "../../api/contract";
+import { at, patchDraft, readDraft, renameBlock, type Path } from "./document";
 import { buildGraph } from "./graph";
 import { validateDraft } from "./validation";
 
@@ -123,6 +124,109 @@ describe("shared server operation stage contract", () => {
       (node) => node.type === "stage",
     );
     expect(stage?.subtitle).toContain("sitemap-openapi-join@1");
+  });
+});
+
+describe("private research input", () => {
+  const draft = readDraft(transforms["research-input@1"]);
+  const handoff = ["spec", "stages", "handoff"];
+  const args = [...handoff, "operation", "arguments"];
+  const result = [...handoff, "result", "artifacts"];
+  const collected = [...result, "collected"];
+  const check = (path: Path, value: unknown, expected: Path = path) => {
+    const problems = validateDraft(patchDraft(draft, path, value));
+    expect(
+      problems.filter((p) => p.severity === "error").map((p) => p.path),
+    ).toContainEqual(expected);
+  };
+
+  it("uses the public operation and allows any valid consumer stage name", () => {
+    expect(
+      conformsTo(
+        "ServerOperationConfig",
+        at(draft.value, [...handoff, "operation"]),
+      ),
+    ).toBe(true);
+    const changed = renameBlock(
+      draft,
+      ["spec", "stages", "select"],
+      "interpret",
+    );
+    expect(
+      validateDraft(changed).filter((p) => p.severity === "error"),
+    ).toEqual([]);
+  });
+
+  it("requires the declared entry stage and one mandatory string parameter", () => {
+    const renamed = renameBlock(draft, handoff, "other");
+    expect(
+      validateDraft(renamed)
+        .filter((p) => p.severity === "error")
+        .map((p) => p.path),
+    ).toContainEqual(["spec", "stages", "other", "operation", "ref"]);
+    check(["spec", "entryStage"], "select", [...handoff, "operation", "ref"]);
+    check(["spec", "parameters"], {}, ["spec", "parameters", "collected"]);
+    check(["spec", "parameters", "collected"], { required: false });
+    check(["spec", "parameters", "collected"], {
+      required: true,
+      default: "[]",
+    });
+    check([...handoff, "on", "succeeded"], { succeed: {} });
+    for (const gate of ["actionGate", "resultGate"])
+      check([...handoff, gate], { artifact: "collected" }, [
+        ...handoff,
+        "on",
+        "succeeded",
+      ]);
+    check([...handoff, "session"], "shared", [...handoff, "operation"]);
+    check([...handoff, "planner"], "passthrough@1", [...handoff, "operation"]);
+  });
+
+  it("rejects a fallback, conversion, upload, or extra parameter read", () => {
+    const binding = { source: "parameter", name: "collected" };
+    for (const invalid of [
+      { source: "literal", value: "[]" },
+      { source: "artifact", name: "collected" },
+      { ...binding, name: "other" },
+      { ...binding, default: "[]" },
+      { ...binding, optional: true },
+      { ...binding, parse: "integer" },
+    ])
+      check(args, { collected: invalid });
+    check(args, {});
+    check(args, { collected: binding, other: { ...binding } });
+    check([...handoff, "context"], {
+      artifacts: {
+        extra: { namespace: "inputs", name: "collected", required: true },
+      },
+    });
+    check(
+      ["spec", "stages", "select", "operation", "arguments", "strategy"],
+      binding,
+    );
+  });
+
+  it("keeps a single required exact JSON result private", () => {
+    check(result, {});
+    check([...result, "other"], at(draft.value, collected), result);
+    check([...collected, "required"], false, result);
+    check([...collected, "mediaTypes"], ["text/plain"], result);
+    check(
+      [...collected, "mediaTypes"],
+      ["application/json", "text/plain"],
+      result,
+    );
+    check(
+      [...collected, "from"],
+      { namespace: "handoff", name: "other" },
+      result,
+    );
+    check(
+      [...collected, "from"],
+      { namespace: "other", name: "collected" },
+      result,
+    );
+    check([...handoff, "workflowOutputs"], { decision: "collected" });
   });
 });
 

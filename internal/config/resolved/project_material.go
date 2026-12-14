@@ -85,12 +85,14 @@ func validateProjectMaterials(w ResolvedWorkflow) error {
 				case contracts.MemorySnapshotOperation, contracts.SitemapApplyOpenAPIOperation,
 					contracts.OpenAPIPrepareWorkOperation, contracts.DocumentApply, contracts.WorkspaceOverlayMerge,
 					contracts.MaterialSetMerge, contracts.AnalysisProvenanceCheck,
-					contracts.ResearchSelect, contracts.ResearchObserve, contracts.ResearchPrepare, contracts.ResearchFrontier,
+					contracts.ResearchInput, contracts.ResearchUpdate, contracts.ResearchNext, contracts.ResearchSelect,
+					contracts.ResearchObserve, contracts.ResearchPrepare, contracts.ResearchFrontier,
 					contracts.ResearchRegistry, contracts.ResearchForecast:
 					restrict(*result.From)
 				}
 			}
-			if stage.ResultGate != nil && stage.ResultGate.Artifact == name {
+			if (stage.ResultGate != nil && stage.ResultGate.Artifact == name) ||
+				(stage.ActionGate != nil && stage.ActionGate.Artifact == name) {
 				restrict(*result.From)
 			}
 		}

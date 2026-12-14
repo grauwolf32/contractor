@@ -5,12 +5,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from assignment import Assignment, validate
+from assignment import Assignment, validate, verify_handoff
 from collect import assemble
 from documents import decode
 from experiment import canonical, digest
-from seed_state import seed, verify_free_selection, verify_source
-from test_assignment import Transport
+from seed_state import seed, verify_consumer, verify_free_selection, verify_source
+from test_assignment import Transport, consumer_workflow
 from test_collect import delivery, plan
 
 
@@ -160,6 +160,7 @@ class SeedStateTest(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         api = Transport()
+        api.source = self.raw
         job = Assignment(
             self.plan,
             temp.name,
@@ -178,10 +179,9 @@ class SeedStateTest(unittest.TestCase):
         job.log["preflight"] = True
         submit = job.submit
 
-        def submit_with_frozen_outputs(slot, selection, ref):
-            submit(slot, selection, ref)
+        def submit_with_frozen_outputs(slot, selection):
+            submit(slot, selection)
             record = job.log["runs"][slot]
-            record["sourceVerified"] = True
             if slot != "selector":
                 api.outputs[record["runId"]] = canonical([self.row])
 
@@ -217,10 +217,10 @@ class SeedStateTest(unittest.TestCase):
         job, api = self.job()
         submit = job.submit
 
-        def lost_reply(position, selection, ref):
+        def lost_reply(position, selection):
             if position == "selector" and position not in job.log["runs"]:
                 api.lost = True
-            submit(position, selection, ref)
+            submit(position, selection)
 
         job.submit = lost_reply
         original = api.request
@@ -242,14 +242,7 @@ class SeedStateTest(unittest.TestCase):
                         "unknownReports": "0",
                     }
                 ), {}
-            data, headers = original(method, path, *args)
-            if path == "/v1/runs/run_selector":
-                status = decode(data)
-                status["attempts"] = [
-                    {"attempt": 1, "state": "succeeded", "stageExecutionId": "selected"}
-                ]
-                data = canonical(status)
-            return data, headers
+            return original(method, path, *args)
 
         api.request = answer
         result = job.run()
@@ -261,7 +254,13 @@ class SeedStateTest(unittest.TestCase):
         self.assertEqual(result["runs"]["selector"]["verifiedTokens"], 0)
         self.assertEqual(
             result["runs"]["selector"]["request"]["artifacts"],
-            {"source": self.plan["source"]["ref"], "state": result["collected"]["ref"]},
+            {"source": self.plan["source"]["ref"]},
+        )
+        self.assertEqual(result["runs"]["selector"]["input"], api.handoff_ref)
+        self.assertEqual(result["runs"]["selector"]["original"], api.source_ref)
+        self.assertEqual(
+            api.requests["test-selector"]["parameters"],
+            {"collected": result["collected"]["text"]},
         )
         self.assertEqual(job.run()["state"], "complete")
         self.assertEqual(len(api.posts), 4)
@@ -271,8 +270,8 @@ class SeedStateTest(unittest.TestCase):
             job, api = self.job()
             submit = job.submit
 
-            def deliver(slot, selection, ref):
-                submit(slot, selection, ref)
+            def deliver(slot, selection, submit=submit, mode=mode, api=api):
+                submit(slot, selection)
                 if mode == "empty":
                     api.outputs["run_" + slot] = b"[]"
                 elif slot == "right":
@@ -303,3 +302,57 @@ class SeedStateTest(unittest.TestCase):
                 self.assertIsNone(result["usage"]["slots"]["right"]["tokens"])
             if mode == "overspend":
                 self.assertEqual(result["usage"]["knownTokens"], 121)
+
+    def test_resolved_repeat_uses_the_run_handoff_and_one_project_source(self):
+        wf = consumer_workflow("r1_check", "state")
+        wf["inputs"] = {
+            "source": {"required": True, "mediaTypes": ["application/json"]}
+        }
+        wf["tokenBudget"] = {"maxTotalTokens": 0}
+        stage = wf["stages"]["r1_check"]
+        stage["contextArtifacts"]["source"] = {
+            "required": True,
+            "namespace": "inputs",
+            "name": "source",
+        }
+        stage["actionGate"] = {"choices": {"separate": {"kind": "discriminate"}}}
+        stage["operation"] = {"ref": "research-next@1"}
+        wf["stages"]["r1_update"] = {"operation": {"ref": "artifact-copy@1"}}
+        self.assertIs(verify_handoff(wf, "selector", True), stage)
+        verify_consumer(wf, ["separate"], stage)
+        with self.assertRaises(ValueError):
+            verify_consumer(wf, ["unknown"], stage)
+        stage["contextArtifacts"]["state"] = {
+            "required": True,
+            "namespace": "inputs",
+            "name": "state",
+        }
+        with self.assertRaises(ValueError):
+            verify_consumer(wf, ["separate"], stage)
+
+    def test_seed_rechecks_run_original_and_private_state_bytes(self):
+        for which in ("original", "state"):
+            with self.subTest(which=which):
+                job, api = self.job()
+                original = api.request
+
+                def mismatched(
+                    method, path, *args, original=original, which=which, api=api
+                ):
+                    if path == "/v1/runs/run_selector":
+                        if which == "original":
+                            api.source += b" "
+                        else:
+                            api.handoffs["run_selector"] += b" "
+                    return original(method, path, *args)
+
+                api.request = mismatched
+                result = job.run()
+                self.assertEqual(result["state"], "failed")
+                self.assertEqual(
+                    result["failureDetail"],
+                    "Run snapshot mismatch"
+                    if which == "original"
+                    else "changed Run handoff",
+                )
+                self.assertNotIn("output", result["runs"]["selector"])

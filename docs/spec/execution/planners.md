@@ -251,9 +251,10 @@ exact Stage binding keys from the immutable Run snapshot.
 instructions from the immutable StageSpec, the Run's string parameters from
 StageContext, and the separately pinned artifact refs.
 
-**PLN-R12.** Every Planner receives the complete Workflow parameter
-object as read-only StageContext data. `v1alpha1` has no Stage-local parameter
-projection or expression language.
+**PLN-R12.** Every Planner receives the complete read-only parameter
+mapping pinned in StageContext. It contains the Workflow parameters except
+for the entry-only research input in [SCH-R15](scheduler.md). A Workflow
+cannot define its own parameter projection or expression language.
 
 **PLN-R13.** Parameters are not included in `AllocationSpec`; the
 deterministic Planner adapter delivers the complete immutable StageContext with

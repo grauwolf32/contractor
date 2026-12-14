@@ -88,6 +88,9 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 	service := artifacts.NewService(storage.Repository(pool))
 	var document documentFixture
 	parameters := map[string]string{}
+	if ref == contracts.ResearchInput {
+		parameters["collected"] = string(data["collected"].Data)
+	}
 	if fromRun {
 		producer, err := catalog.ResolveRunWorkflow(ctx, contracts.DocumentMergeReview, nil)
 		if err != nil {
@@ -129,7 +132,9 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 		}
 		call.Arguments["strategy"] = spec.Operation.Arguments["strategy"].Value
 	}
-	if fromRun {
+	if ref == contracts.ResearchInput {
+		call.Arguments["collected"] = parameters["collected"]
+	} else if fromRun {
 		project, _ := artifacts.ProjectScope(*projectID)
 		fork, err := service.Fork(ctx, artifacts.Fork{Source: project, SourceRef: document.head, Target: scope, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: "current"}, Kind: artifacts.LineageInputFork})
 		if err != nil {
@@ -324,6 +329,7 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 	}
 	measurement := fmt.Sprintf(`{"schema":"contractor.research.measurement.v1","id":%q,"observed":0}`, selected.Choice)
 	cases := map[string]map[string]artifacts.Payload{
+		contracts.ResearchInput:           {"collected": jsonDoc(string(proposals[0].Input))},
 		contracts.ResearchNext:            nextInputs(t),
 		contracts.ResearchUpdate:          seedInputs(t),
 		contracts.ResearchPrepare:         prepareInputs(t),

@@ -84,29 +84,26 @@ def verify_source(plan, raw):
     return doc, domains
 
 
-def verify_consumer(wf, actions):
-    """The measured action here is forwarding a frozen decision, with zero share."""
-    stages = wf["stages"]
+def verify_consumer(wf, actions, stage):
+    """The resolved repeat consumes the exact state and original Project fork."""
+    stages = [row for name, row in wf["stages"].items() if name != "handoff"]
     if (
         not 1 <= len(stages) <= 16
-        or set(wf["inputs"]) != {"state", "source"}
-        or wf["parameters"]
         or wf["tokenBudget"]["maxTotalTokens"] != 0
-        or any(
-            x["required"] is not True or x["mediaTypes"] != ["application/json"]
-            for x in wf["inputs"].values()
-        )
+        or stage["operation"]["ref"] != "research-next@1"
+        or stage["contextArtifacts"]
+        != {
+            "state": {"namespace": "handoff", "name": "collected", "required": True},
+            "source": {"namespace": "inputs", "name": "source", "required": True},
+        }
     ):
         raise ValueError("seed consumer contract")
-    operations = [x.get("operation", {}).get("ref") for x in stages.values()]
+    operations = [x.get("operation", {}).get("ref") for x in stages]
     if operations.count("research-next@1") != 1 or not set(operations) <= {
         "research-next@1",
         "artifact-copy@1",
     }:
         raise ValueError("seed consumer must select and copy only")
-    stage = next(
-        x for x in stages.values() if x["operation"]["ref"] == "research-next@1"
-    )
     choices = stage["actionGate"]["choices"]
     for alias in actions:
         if choices.get(alias, {}).get("kind") not in (

@@ -364,10 +364,12 @@ secret channel. Callers must not place credentials or provider tokens in them;
 deployment and allocation-scoped secrets enter Runtime Agent only through
 `RuntimeSettings`.
 
-**RUN-R16.** Structured, repeated or binary input belongs in a
-declared Workflow artifact slot, using an appropriate media type such as
-`application/json`, rather than inside the parameter contract. Contractor does
-not inspect a string merely because its contents happen to resemble JSON.
+**RUN-R16.** Structured, repeated or binary input belongs in a declared
+Workflow artifact slot using an appropriate media type such as `application/json`.
+The sole exception is the bounded collection parameter explicitly consumed
+by [SOP-R38](server-operations.md). Its entry Stage materializes the exact
+Run artifact before consumption. Run creation treats every parameter as a
+string regardless of its contents.
 
 ### Create idempotency
 

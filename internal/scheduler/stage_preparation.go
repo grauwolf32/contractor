@@ -34,6 +34,20 @@ func (s *Scheduler) createStageExecution(
 	return s.persistence.CreateStageWithContext(operationContext, creation.Params, creation.ContextPins)
 }
 
+// Only the research prelude consumes the collected JSON. Later stages pin
+// the resulting artifact and must not also receive it in their prompt.
+func (w executableWorkflow) stageParameters(parameters map[string]string) map[string]string {
+	// The common case is also used during recovery validation. Leave it
+	// allocation-free and clone at the StageContext ownership boundary.
+	entry := w.workflow.Stages[w.workflow.EntryStage].Operation
+	if entry == nil || entry.Ref != contracts.ResearchInput || w.stageName == w.workflow.EntryStage {
+		return parameters
+	}
+	selected := maps.Clone(parameters)
+	delete(selected, contracts.ResearchInputParameter)
+	return selected
+}
+
 func (s *Scheduler) buildStageCreation(
 	ctx context.Context,
 	run runstore.WorkflowRun,
@@ -47,7 +61,7 @@ func (s *Scheduler) buildStageCreation(
 		return NextStageCreation{}, fmt.Errorf("generate StageExecution ID: %w", err)
 	}
 	contextSnapshot := runstore.StageContextSnapshot{
-		Parameters: clone.Map(run.Parameters),
+		Parameters: clone.Map(workflow.stageParameters(run.Parameters)),
 		Artifacts:  make(map[string]runstore.PinnedContextArtifact, len(workflow.stage.Context.Artifacts)),
 	}
 	if configuration.context != nil {

@@ -284,16 +284,16 @@ func TestResearchReaderAcrossProductionProcesses(t *testing.T) {
 					Digest string
 				}
 				Cost     json.RawMessage
-				Attempts []struct{ Metrics struct{ TotalTokens int64 } }
+				Attempts []struct {
+					Stage   string
+					Metrics struct{ TotalTokens int64 }
+				}
 			}
 			type journal struct {
 				State, CollectionState, ConsumerState string
 				Unresolved                            []string
-				Collected                             struct {
-					Ref    artifactRef
-					Digest string
-				}
-				Runs map[string]runRecord
+				Collected                             collectedResearch
+				Runs                                  map[string]runRecord
 			}
 			readLog := func() journal {
 				t.Helper()
@@ -315,16 +315,26 @@ func TestResearchReaderAcrossProductionProcesses(t *testing.T) {
 				}
 			}
 			pinned := readLog().Collected
-			// Advance current after Run creation. The consumer must retain its old fork.
-			request, err := http.NewRequestWithContext(h.ctx, http.MethodPut, h.baseURL+"/v1/projects/"+project.ProjectID+"/artifacts/research/"+pinned.Ref.Name, strings.NewReader("[]"))
+			// Even a user edit to the source during interpretation cannot change the collection.
+			assertProjectInventory(t, h, project.ProjectID, ref)
+			request, err := http.NewRequestWithContext(h.ctx, http.MethodPut, h.baseURL+"/v1/projects/"+project.ProjectID+"/artifacts/research/"+ref.Name, strings.NewReader("[]"))
 			if err != nil {
 				t.Fatal(err)
 			}
 			request.Header.Set("Authorization", "Bearer "+publicToken)
 			request.Header.Set("Content-Type", "application/json")
-			request.Header.Set("If-Match", fmt.Sprintf("%q", *pinned.Ref.Revision))
+			request.Header.Set("If-Match", fmt.Sprintf("%q", *ref.Revision))
 			response := do(t, h.client, request, http.StatusOK)
+			var edited struct {
+				Artifact  artifactRef
+				MediaType string
+				Size      int64
+			}
+			decodeResponse(t, response, &edited)
 			response.Body.Close()
+			if edited.MediaType != "application/json" || edited.Size != 2 {
+				t.Fatal("wrong replacement input metadata")
+			}
 			if scenario.cancel {
 				if err = cmd.Process.Signal(os.Interrupt); err != nil {
 					t.Fatal(err)
@@ -339,19 +349,21 @@ func TestResearchReaderAcrossProductionProcesses(t *testing.T) {
 			}
 			log := readLog()
 			if log.CollectionState != "complete" || log.Collected.Digest != pinned.Digest || len(log.Runs) != 3 {
-				t.Fatalf("collection changed: %+v %s", log, logs.String())
+				t.Fatalf("collection changed: %s", logs.String())
 			}
 			reader := log.Runs["reader"]
+			assertProjectInventory(t, h, project.ProjectID, ref, edited.Artifact)
 			if scenario.cancel {
 				if err == nil || log.State != "cancelled" || log.ConsumerState != "cancelled" || reader.State != "cancelled" || len(log.Unresolved) != 0 {
-					t.Fatalf("cancellation: %+v %v %s", log, err, logs.String())
+					t.Fatalf("cancellation: %v %s", err, logs.String())
 				}
 				waitResearchRelease(t, h)
 				return
 			}
-			if err != nil || log.State != "complete" || log.ConsumerState != "complete" || reader.Input.Revision == nil || len(reader.Cost) == 0 || len(reader.Attempts) != 1 || reader.Attempts[0].Metrics.TotalTokens <= 0 {
-				t.Fatalf("reader delivery: %+v %v %s", log, err, logs.String())
+			if err != nil || log.State != "complete" || log.ConsumerState != "complete" || reader.Input.Revision == nil || len(reader.Cost) == 0 || len(reader.Attempts) != 2 || reader.Attempts[0].Stage != "handoff" || reader.Attempts[1].Stage != "interpret" || reader.Attempts[1].Metrics.TotalTokens <= 0 {
+				t.Fatalf("reader delivery: %v %s", err, logs.String())
 			}
+			log.Collected.assertHandoff(t, h, reader.RunID, reader.Input)
 			report, media := download(t, h.client, h.baseURL+"/v1/runs/"+reader.RunID+"/outputs/report")
 			if media != "text/markdown" || !bytes.Contains(report, []byte(fmt.Sprintf("Check amount_%d:", scenario.threshold))) || !bytes.Contains(report, []byte("Read digest: "+pinned.Digest)) {
 				t.Fatalf("report did not use exact contributions: %s", report)

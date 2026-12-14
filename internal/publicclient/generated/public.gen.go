@@ -5644,6 +5644,7 @@ const (
 	ServerOperationConfigRefResearchCompare1         ServerOperationConfigRef = "research-compare@1"
 	ServerOperationConfigRefResearchForecast1        ServerOperationConfigRef = "research-forecast@1"
 	ServerOperationConfigRefResearchFrontier1        ServerOperationConfigRef = "research-frontier@1"
+	ServerOperationConfigRefResearchInput1           ServerOperationConfigRef = "research-input@1"
 	ServerOperationConfigRefResearchNext1            ServerOperationConfigRef = "research-next@1"
 	ServerOperationConfigRefResearchObserve1         ServerOperationConfigRef = "research-observe@1"
 	ServerOperationConfigRefResearchPredict1         ServerOperationConfigRef = "research-predict@1"
@@ -5697,6 +5698,8 @@ func (e ServerOperationConfigRef) Valid() bool {
 	case ServerOperationConfigRefResearchForecast1:
 		return true
 	case ServerOperationConfigRefResearchFrontier1:
+		return true
+	case ServerOperationConfigRefResearchInput1:
 		return true
 	case ServerOperationConfigRefResearchNext1:
 		return true
@@ -13346,7 +13349,7 @@ type SchedulerSettings struct {
 // Selector defines model for Selector.
 type Selector = string
 
-// ServerOperationConfig defines model for ServerOperationConfig.
+// ServerOperationConfig A model-free Stage selected by an exact operation reference. research-input@1 binds only the required string parameter collected. The value is a JSON array or object of at most 65536 UTF-8 bytes. The entry Stage keeps those exact bytes as handoff/collected in the Run without publishing an output.
 type ServerOperationConfig struct {
 	Arguments map[string]ServerOperationConfig_Arguments_AdditionalProperties `json:"arguments"`
 	Ref       ServerOperationConfigRef                                        `json:"ref"`
@@ -14136,8 +14139,10 @@ type WorkflowStageContract struct {
 	Instructions     *InstructionsRef                   `json:"instructions,omitempty"`
 	Objective        string                             `json:"objective"`
 	On               WorkflowTransitions                `json:"on"`
-	Operation        *ServerOperationConfig             `json:"operation,omitempty"`
-	Planner          *PlannerRef                        `json:"planner,omitempty"`
+
+	// Operation A model-free Stage selected by an exact operation reference. research-input@1 binds only the required string parameter collected. The value is a JSON array or object of at most 65536 UTF-8 bytes. The entry Stage keeps those exact bytes as handoff/collected in the Run without publishing an output.
+	Operation *ServerOperationConfig `json:"operation,omitempty"`
+	Planner   *PlannerRef            `json:"planner,omitempty"`
 
 	// PlannerContextManagement Resolved Planner context management of a Planner Stage (PLN-R125). Always present for a Planner Stage: none keeps the whole Planner conversation, compact@1 carries every threshold explicitly. The compactor ModelPolicy is the Planner execution selection compactorModelPolicy.
 	PlannerContextManagement *PlannerContextManagement          `json:"plannerContextManagement,omitempty"`

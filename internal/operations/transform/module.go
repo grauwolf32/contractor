@@ -91,8 +91,8 @@ func (m *module) fenced(ctx context.Context, c operations.Call, fn func(stageTx)
 		if err != nil || stage.State != runstore.StageRunning || spec.Operation == nil || spec.Operation.Ref != m.ref || len(c.Arguments) != len(spec.Operation.Arguments) || len(c.Outputs) != len(spec.Result.Artifacts) {
 			return invalid()
 		}
-		// A strategy is part of the persisted Workflow. Document selection
-		// comes from the persisted Run parameters.
+		// The persisted Stage pins the strategy or the exact Run parameters
+		// for document selection and the research handoff.
 		for name, binding := range spec.Operation.Arguments {
 			actual, ok := c.Arguments[name].(string)
 			if !ok {
@@ -279,7 +279,12 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	}
 	var outputs map[string][]byte
 	var conflict *artifactops.DocumentConflict
-	if m.ref == contracts.ResearchNext {
+	if m.ref == contracts.ResearchInput {
+		raw, _ := c.Arguments[contracts.ResearchInputParameter].(string)
+		var data []byte
+		data, err = artifactops.ResearchInput(raw)
+		outputs = map[string][]byte{contracts.ResearchInputParameter: data}
+	} else if m.ref == contracts.ResearchNext {
 		var decision []byte
 		decision, err = artifactops.NextResearch(inputs["state"], inputs["source"], policy, choices, *c.TokenBudget)
 		outputs = map[string][]byte{"decision": decision}

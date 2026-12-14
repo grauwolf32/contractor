@@ -38,6 +38,11 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 			for key, media := range shape.Outputs {
 				stage.Result.Artifacts[key] = ArtifactSlot{From: &ArtifactBinding{Namespace: "transformed", Name: key}, MediaTypes: media, Required: true}
 			}
+			if ref == contracts.ResearchInput {
+				stage.Operation.Arguments["collected"] = contracts.ToolArgumentBinding{Source: "parameter", Name: "collected"}
+				stage.Result.Artifacts["collected"].From.Namespace = "handoff"
+				stage.On.Succeeded = TransitionAction{Kind: TransitionNext, NextStage: "select"}
+			}
 			if err := ValidateStageExecutor(stage); err != nil {
 				t.Fatal(err)
 			}
@@ -106,5 +111,29 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 				t.Fatal("accepted undeclared argument")
 			}
 		})
+	}
+}
+
+func TestTransformStageRejectsWrongBindingsAfterResearchInput(t *testing.T) {
+	w := ResolvedWorkflow{EntryStage: "handoff", Stages: map[string]ResolvedStage{
+		"handoff": {Operation: &ServerOperationConfig{Ref: contracts.ResearchInput}},
+	}}
+	args := map[string]contracts.ToolArgumentBinding{"alias": {Source: "parameter", Name: "collected"}}
+	operation := ResolvedStage{Operation: &ServerOperationConfig{Ref: contracts.DocumentApply, Arguments: args}}
+	worker := ResolvedStage{Agents: map[string]ResolvedAgentBinding{
+		"tool": {Template: contracts.ResolvedAgentTemplate{Execution: &contracts.ToolExecutionConfig{Arguments: args}}},
+	}}
+	for _, stage := range []ResolvedStage{operation, worker} {
+		if validateResearchHandoff(w, "later", stage) == nil {
+			t.Fatal("reused the raw parameter downstream")
+		}
+		args["alias"] = contracts.ToolArgumentBinding{Source: "artifact", Name: "collected"}
+		if err := validateResearchHandoff(w, "later", stage); err != nil {
+			t.Fatal(err)
+		}
+		args["alias"] = contracts.ToolArgumentBinding{Source: "parameter", Name: "collected"}
+		if err := validateResearchHandoff(ResolvedWorkflow{}, "ordinary", stage); err != nil {
+			t.Fatal("changed the parameter contract outside research-input", err)
+		}
 	}
 }

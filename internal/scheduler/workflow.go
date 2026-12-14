@@ -152,7 +152,7 @@ func validatePersistedExecution(
 			}
 		}
 	}
-	if !reflect.DeepEqual(execution.StageContext.Parameters, run.Parameters) ||
+	if !reflect.DeepEqual(execution.StageContext.Parameters, workflow.stageParameters(run.Parameters)) ||
 		len(execution.StageContext.Artifacts) != len(workflow.stage.Context.Artifacts) {
 		return fmt.Errorf("persisted StageContext differs from the immutable Run input")
 	}
