@@ -13,6 +13,11 @@ goal: >-
 demonstration: >-
   Use the F01 editor. A Worker submits three predictions, research-select@1 selects ALN, the driver measures one line break, and a second pinned selection chooses ETL. A different first measurement must be able to change the second decision on a control fixture.
 context:
+  updated_direction: >-
+    User decision 2026-12-14: the delivered F01/two-turn path is a technical
+    example, not the general cycle contract. V564-112 now owns the universal
+    bounded coordinator and moves domain interpretation into the fixture.
+    Do not promote the F01 code set or a two-turn limit into shared behavior.
   specification: docs/spec/execution/server-operations.md#SOP-R29
   proposal: docs/proposals/0067-research-cycle.md
   authority: >-

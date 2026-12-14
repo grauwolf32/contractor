@@ -13,6 +13,11 @@ goal: >-
 demonstration: >-
   Run a bounded editor example with one insufficient unique leader and one adequately supported candidate. The former gets another permitted check or abstains. The latter produces a reproducible conclusion linked to its exact supporting observations.
 context:
+  updated_direction: >-
+    User decision 2026-12-14 assigns a universal bounded Server-owned Workflow cycle to
+    V564-112 now. This does not resolve evidence sufficiency, hypothesis recovery,
+    provenance weighting or action utility. Reuse the general Workflow repeat when
+    integrating researched policy; do not rebuild an F01-specific loop.
   specification: docs/spec/execution/server-operations.md#SOP-R29
   proposal: docs/proposals/0067-research-cycle.md
   authority: >-
