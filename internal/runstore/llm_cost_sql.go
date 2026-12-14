@@ -15,6 +15,6 @@ const updateRunCostSQL = `UPDATE workflow_runs SET llm_cost=$2::jsonb,token_budg
 
 // readRunCostSQL reads one bounded parent field, independently of Run ETags.
 const readRunCostSQL = `
-SELECT run.llm_cost,run.state NOT IN ('succeeded','failed','cancelled'),
+SELECT run.llm_cost,run.token_budget,run.state NOT IN ('succeeded','failed','cancelled'),
        EXISTS(SELECT 1 FROM stage_executions stage WHERE stage.run_id=run.run_id)
 FROM workflow_runs run WHERE run.owner_id=$1 AND run.run_id=$2`

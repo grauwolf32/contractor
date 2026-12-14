@@ -4810,6 +4810,21 @@ func (e RunTimingDetailState) Valid() bool {
 	}
 }
 
+// Defines values for RunTokenBalanceVersion.
+const (
+	RunTokenBalanceVersionN1 RunTokenBalanceVersion = 1
+)
+
+// Valid indicates whether the value is a known member of the RunTokenBalanceVersion enum.
+func (e RunTokenBalanceVersion) Valid() bool {
+	switch e {
+	case RunTokenBalanceVersionN1:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RuntimeAdapterDiagnosticLastErrorCode.
 const (
 	CloseFailed    RuntimeAdapterDiagnosticLastErrorCode = "close_failed"
@@ -11252,6 +11267,9 @@ type LLMCostSummary struct {
 	ScopeId          ResourceId                           `json:"scopeId"`
 	StandaloneAmount nullable.Nullable[NullableUSDAmount] `json:"standaloneAmount"`
 
+	// TokenBudget Server accounting snapshot for one budgeted Run. A read grants no spending authority. Unknown or excessive usage blocks further paid admission.
+	TokenBudget *RunTokenBalance `json:"tokenBudget,omitempty"`
+
 	// UnknownReports Participants with no report, an incomplete report, or no cost metadata. Retained after child deletion.
 	UnknownReports CostCounter                  `json:"unknownReports"`
 	UpdatedAt      nullable.Nullable[time.Time] `json:"updatedAt"`
@@ -12644,6 +12662,25 @@ type RunTimingTotals struct {
 	Timed     int64                      `json:"timed"`
 }
 
+// RunTokenBalance Server accounting snapshot for one budgeted Run. A read grants no spending authority. Unknown or excessive usage blocks further paid admission.
+type RunTokenBalance struct {
+	Available              RunTokenCount          `json:"available"`
+	AvailableForGeneration RunTokenCount          `json:"availableForGeneration"`
+	Held                   RunTokenCount          `json:"held"`
+	MaxTotalTokens         RunTokenCount          `json:"maxTotalTokens"`
+	Overrun                bool                   `json:"overrun"`
+	Spent                  string                 `json:"spent"`
+	Uncertain              bool                   `json:"uncertain"`
+	VerificationReserve    RunTokenCount          `json:"verificationReserve"`
+	Version                RunTokenBalanceVersion `json:"version"`
+}
+
+// RunTokenBalanceVersion defines model for RunTokenBalance.Version.
+type RunTokenBalanceVersion int
+
+// RunTokenCount defines model for RunTokenCount.
+type RunTokenCount = int
+
 // RuntimeAdapterDiagnostic defines model for RuntimeAdapterDiagnostic.
 type RuntimeAdapterDiagnostic struct {
 	DroppedSpans *DroppedSpanDiagnosticCounts `json:"droppedSpans,omitempty"`
@@ -13851,6 +13888,7 @@ type WorkflowResource struct {
 	// StageTimeoutSeconds Optional per-Stage-attempt execution allowance in seconds from admission, excluding queue time. Omission uses the Server plannerTimeout default (30 minutes). Summary continuation additionally applies its declared deadlineSeconds; physical model request and cleanup limits remain independent.
 	StageTimeoutSeconds *WorkflowStageTimeoutSeconds     `json:"stageTimeoutSeconds,omitempty"`
 	Stages              map[string]WorkflowStageContract `json:"stages"`
+	TokenBudget         *WorkflowTokenBudget             `json:"tokenBudget,omitempty"`
 }
 
 // WorkflowResultGate Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise actionGate applies when present, then the ordinary on.succeeded path for a Stage without actionGate.
@@ -13902,6 +13940,7 @@ type WorkflowStageContract struct {
 
 	// StageTimeoutSeconds Optional per-Stage-attempt execution allowance in seconds from admission, excluding queue time. Omission uses the Server plannerTimeout default (30 minutes). Summary continuation additionally applies its declared deadlineSeconds; physical model request and cleanup limits remain independent.
 	StageTimeoutSeconds *WorkflowStageTimeoutSeconds `json:"stageTimeoutSeconds,omitempty"`
+	TokenGrant          *WorkflowTokenGrant          `json:"tokenGrant,omitempty"`
 	WorkflowOutputs     map[string]ArtifactName      `json:"workflowOutputs"`
 	union               json.RawMessage
 }
@@ -13953,6 +13992,7 @@ type WorkflowSummary struct {
 
 	// StageTimeoutSeconds Optional per-Stage-attempt execution allowance in seconds from admission, excluding queue time. Omission uses the Server plannerTimeout default (30 minutes). Summary continuation additionally applies its declared deadlineSeconds; physical model request and cleanup limits remain independent.
 	StageTimeoutSeconds *WorkflowStageTimeoutSeconds `json:"stageTimeoutSeconds,omitempty"`
+	TokenBudget         *WorkflowTokenBudget         `json:"tokenBudget,omitempty"`
 }
 
 // WorkflowSummaryTransition defines model for WorkflowSummaryTransition.
@@ -13990,6 +14030,19 @@ type WorkflowTemplateContextManagement struct {
 
 // WorkflowTemplateContextManagementStrategy defines model for WorkflowTemplateContextManagement.Strategy.
 type WorkflowTemplateContextManagementStrategy string
+
+// WorkflowTokenBudget defines model for WorkflowTokenBudget.
+type WorkflowTokenBudget struct {
+	MaxTotalTokens      RunTokenCount `json:"maxTotalTokens"`
+	VerificationReserve RunTokenCount `json:"verificationReserve"`
+}
+
+// WorkflowTokenGrant defines model for WorkflowTokenGrant.
+type WorkflowTokenGrant struct {
+	Agents       map[string]RunTokenCount `json:"agents"`
+	Planner      RunTokenCount            `json:"planner"`
+	Verification bool                     `json:"verification"`
+}
 
 // WorkflowTransitions defines model for WorkflowTransitions.
 type WorkflowTransitions struct {
@@ -19842,6 +19895,13 @@ func (t WorkflowStageContract) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if t.TokenGrant != nil {
+		object["tokenGrant"], err = json.Marshal(t.TokenGrant)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'tokenGrant': %w", err)
+		}
+	}
+
 	if t.WorkflowOutputs != nil {
 		object["workflowOutputs"], err = json.Marshal(t.WorkflowOutputs)
 		if err != nil {
@@ -19958,6 +20018,13 @@ func (t *WorkflowStageContract) UnmarshalJSON(b []byte) error {
 		err = json.Unmarshal(raw, &t.StageTimeoutSeconds)
 		if err != nil {
 			return fmt.Errorf("error reading 'stageTimeoutSeconds': %w", err)
+		}
+	}
+
+	if raw, found := object["tokenGrant"]; found {
+		err = json.Unmarshal(raw, &t.TokenGrant)
+		if err != nil {
+			return fmt.Errorf("error reading 'tokenGrant': %w", err)
 		}
 	}
 

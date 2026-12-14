@@ -468,8 +468,9 @@ the Scheduler's allocation of limits and per-request provider enforcement
 are separate boundaries.
 
 **RUN-R117.** For such a Run, an expected Planner or allocation report
-reserves its token sublimit in the same Run-first transaction that registers
-the participant. Each existing participant identity owns at most one
+uses a participant sublimit reserved in the same Run-first transaction as
+Stage admission. A placement placeholder before admission holds no tokens.
+Registering the Planner after admission reuses the established hold. Each existing participant identity owns at most one
 reservation. The same amount and purpose replay without a new hold, while
 a different request conflicts. Only preparing Stages in pending or running
 Runs may open new reservations. Admission compares the request to the
@@ -488,7 +489,11 @@ and blocks new paid reservations even if the Run total is below the limit.
 Cancellation, timeout and a lost acknowledgement do not release funds.
 Reports for existing reservations can settle after cancellation. Store the
 balance on the Run and the sublimits on their Stage or allocation rows,
-under existing retention and purge ownership.
+under existing retention and purge ownership. The owner Run cost response
+includes one versioned `tokenBudget` snapshot from the same row as its costs.
+Report the known spend as an exact decimal string, the outstanding hold,
+the available remainder for verification and generation separately and the
+uncertainty and overrun flags. Admission rechecks availability under lock.
 
 **RUN-R106.** RunStore alone changes the state of a Run or a
 StageExecution and takes their exclusive row locks

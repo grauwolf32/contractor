@@ -72,6 +72,15 @@ func (l *loader) resolveWorkflow(selector resolved.Selector, spec *workflowSpecS
 		if stageErr != nil {
 			return resolved.ResolvedWorkflow{}, workflowField(fmt.Errorf("spec.stages.%s: %w", name, stageErr), "spec.stages."+name, "Check the Stage fields and execution settings.")
 		}
+		if source.TokenGrant.Kind != 0 {
+			if source.TokenGrant.Kind != yaml.MappingNode || source.Call.Kind != 0 {
+				return resolved.ResolvedWorkflow{}, fmt.Errorf("invalid tokenGrant on %s", name)
+			}
+			stage.TokenGrant = new(resolved.TokenGrant)
+			if err := source.TokenGrant.Load(stage.TokenGrant, yaml.WithKnownFields(), yaml.WithUniqueKeys()); err != nil {
+				return resolved.ResolvedWorkflow{}, err
+			}
+		}
 		stage.StageTimeoutSeconds = stageTimeout
 		stage.MaxSubtasks = maxSubtasks
 		stages[name] = stage
@@ -88,6 +97,20 @@ func (l *loader) resolveWorkflow(selector resolved.Selector, spec *workflowSpecS
 		Outputs:             outputs,
 		EntryStage:          spec.EntryStage,
 		Stages:              stages,
+	}
+	if spec.TokenBudget.Kind != 0 {
+		var b struct {
+			Max     yaml.Node `yaml:"maxTotalTokens"`
+			Reserve yaml.Node `yaml:"verificationReserve"`
+		}
+		if err := spec.TokenBudget.Load(&b, yaml.WithKnownFields(), yaml.WithUniqueKeys()); err != nil {
+			return resolved.ResolvedWorkflow{}, err
+		}
+		budget := new(resolved.TokenBudget)
+		if b.Max.ShortTag() != "!!int" || b.Max.Decode(&budget.MaxTotalTokens) != nil || b.Reserve.Kind != 0 && (b.Reserve.ShortTag() != "!!int" || b.Reserve.Decode(&budget.VerificationReserve) != nil) {
+			return resolved.ResolvedWorkflow{}, fmt.Errorf("tokenBudget requires integer maxTotalTokens and optional verificationReserve")
+		}
+		workflow.TokenBudget = budget
 	}
 	if err := l.resolveWorkflowExecutionConfig(&workflow, spec.ExecutionConfig); err != nil {
 		return resolved.ResolvedWorkflow{}, executionConfigError(err)

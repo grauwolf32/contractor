@@ -17345,11 +17345,46 @@ components:
         basis: {type: string, enum: [none, reported, estimated, mixed]}
         coverage: {type: string, enum: [complete, partial, pending, unavailable]}
         pending: {type: boolean}
+    RunTokenCount:
+      type: integer
+      minimum: 0
+      maximum: 9007199254740991
+    WorkflowTokenBudget:
+      type: object
+      additionalProperties: false
+      required: [maxTotalTokens, verificationReserve]
+      properties:
+        maxTotalTokens: {$ref: '#/components/schemas/RunTokenCount'}
+        verificationReserve: {$ref: '#/components/schemas/RunTokenCount'}
+    WorkflowTokenGrant:
+      type: object
+      additionalProperties: false
+      required: [planner, agents, verification]
+      properties:
+        planner: {$ref: '#/components/schemas/RunTokenCount'}
+        agents: {type: object, additionalProperties: {$ref: '#/components/schemas/RunTokenCount'}}
+        verification: {type: boolean}
+    RunTokenBalance:
+      type: object
+      additionalProperties: false
+      description: Server accounting snapshot for one budgeted Run. A read grants no spending authority. Unknown or excessive usage blocks further paid admission.
+      required: [version, maxTotalTokens, verificationReserve, spent, held, available, availableForGeneration, uncertain, overrun]
+      properties:
+        version: {type: integer, const: 1}
+        maxTotalTokens: {$ref: '#/components/schemas/RunTokenCount'}
+        verificationReserve: {$ref: '#/components/schemas/RunTokenCount'}
+        spent: {type: string, pattern: '^(0|[1-9][0-9]{0,39})$'}
+        held: {$ref: '#/components/schemas/RunTokenCount'}
+        available: {$ref: '#/components/schemas/RunTokenCount'}
+        availableForGeneration: {$ref: '#/components/schemas/RunTokenCount'}
+        uncertain: {type: boolean}
+        overrun: {type: boolean}
     LLMCostSummary:
       type: object
       additionalProperties: false
       required: [scope, scopeId, currency, amount, calls, pricedCalls, reports, unknownReports, basis, coverage, pending, historicalGap, asOf, updatedAt, checksAmount, standaloneAmount, activity, models, executions]
       properties:
+        tokenBudget: {$ref: '#/components/schemas/RunTokenBalance'}
         scope: {type: string, enum: [run, audit, project]}
         scopeId: {$ref: '#/components/schemas/ResourceId'}
         currency: {type: string, const: USD}
@@ -19269,6 +19304,7 @@ components:
       additionalProperties: false
       required: [ref, entryStage, parameters, inputs, outputs]
       properties:
+        tokenBudget: {$ref: '#/components/schemas/WorkflowTokenBudget'}
         stageTimeoutSeconds: {$ref: '#/components/schemas/WorkflowStageTimeoutSeconds'}
         maxSubtasks: {$ref: '#/components/schemas/PlannerSubtaskLimit'}
         ref: {$ref: '#/components/schemas/WorkflowRef'}
@@ -19484,6 +19520,7 @@ components:
             agents: {maxProperties: 0}
             session: {type: string, const: isolated}
       properties:
+        tokenGrant: {$ref: '#/components/schemas/WorkflowTokenGrant'}
         actionGate: {$ref: '#/components/schemas/WorkflowActionGate'}
         resultGate: {$ref: '#/components/schemas/WorkflowResultGate'}
         stageTimeoutSeconds: {$ref: '#/components/schemas/WorkflowStageTimeoutSeconds'}
@@ -19585,6 +19622,7 @@ components:
       additionalProperties: false
       required: [ref, entryStage, parameters, inputs, outputs, stages]
       properties:
+        tokenBudget: {$ref: '#/components/schemas/WorkflowTokenBudget'}
         stageTimeoutSeconds: {$ref: '#/components/schemas/WorkflowStageTimeoutSeconds'}
         maxSubtasks: {$ref: '#/components/schemas/PlannerSubtaskLimit'}
         ref: {$ref: '#/components/schemas/WorkflowRef'}

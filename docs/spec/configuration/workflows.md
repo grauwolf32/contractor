@@ -181,6 +181,24 @@ cancellation, retention and deletion apply. Public read models show both possibl
 success edges. Studio shows the declared repeat bound and both exits; Server
 validation owns compilation and publication.
 
+### Run token accounting
+
+**WFL-R109.** An optional `spec.tokenBudget` object pins `maxTotalTokens`
+and `verificationReserve` (default zero) for the entire Run. Both are exact
+nonnegative integers and the reserve cannot exceed the limit. The limit
+applies across the prelude, repeat iterations, retries and final output.
+A callee with its own limit must match the parent selection. Control flow
+does not replenish tokens. See [Run admission](../execution/runs.md#RUN-R116).
+
+**WFL-R110.** In a budgeted Workflow every modeled Stage declares
+`tokenGrant` with a nonnegative `planner` sublimit, an `agents` map of
+positive sublimits keyed by modeled logical Worker name and a boolean
+`verification` (default false). A model-free Planner has a zero share.
+Declare no grant for a fully model-free Stage. The sum must fit one exact
+integer. Include all planned finalization and auxiliary calls in each
+participant's share. Grants are accounting reservations. They do not prove
+a pre-send provider limit. Escalations changing participants are unsupported.
+
 ### Pinned Workflow calls
 
 **WFL-R106.** An authored Workflow can declare one non-entry `call` Stage

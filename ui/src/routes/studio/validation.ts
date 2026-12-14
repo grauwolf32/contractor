@@ -140,6 +140,23 @@ export function validateDraft(draft: Draft): Problem[] {
         ["spec", "stageTimeoutSeconds"],
         "Enter a whole number of seconds from 1 to 3600.",
       );
+    if (spec.tokenBudget !== undefined) {
+      const b = record(spec.tokenBudget);
+      const maximum = b.maxTotalTokens,
+        reserve =
+          b.verificationReserve === undefined ? 0 : b.verificationReserve;
+      if (
+        !Number.isSafeInteger(maximum) ||
+        Number(maximum) < 0 ||
+        !Number.isSafeInteger(reserve) ||
+        Number(reserve) < 0 ||
+        Number(reserve) > Number(maximum)
+      )
+        error(
+          ["spec", "tokenBudget"],
+          "Use a nonnegative token limit with a verification reserve within that limit.",
+        );
+    }
     slots(["spec", "inputs"]);
     slots(["spec", "outputs"]);
     const stages = record(spec.stages),
@@ -167,6 +184,14 @@ export function validateDraft(draft: Draft): Problem[] {
         p: Path = ["spec", "stages", name];
       const operation = stage.operation !== undefined;
       const call = stage.call !== undefined;
+      if (
+        stage.tokenGrant !== undefined &&
+        (spec.tokenBudget === undefined || call || operation)
+      )
+        error(
+          [...p, "tokenGrant"],
+          "Only a modeled stage within a budgeted workflow may reserve tokens.",
+        );
       if (call) {
         if (
           operation ||

@@ -16,6 +16,10 @@ func (workflow ResolvedWorkflow) Clone() ResolvedWorkflow { return cloneWorkflow
 
 func cloneWorkflow(source ResolvedWorkflow) ResolvedWorkflow {
 	result := source
+	if source.TokenBudget != nil {
+		b := *source.TokenBudget
+		result.TokenBudget = &b
+	}
 	result.AuditTask = cloneAuditTask(source.AuditTask)
 	if source.Presentation != nil {
 		presentation := *source.Presentation
@@ -51,6 +55,11 @@ func CloneArtifactSlots(source map[string]ArtifactSlot) map[string]ArtifactSlot 
 
 func cloneStage(source ResolvedStage) ResolvedStage {
 	result := source
+	if source.TokenGrant != nil {
+		g := *source.TokenGrant
+		g.Agents = maps.Clone(g.Agents)
+		result.TokenGrant = &g
+	}
 	if source.Operation != nil {
 		value := *source.Operation
 		value.Arguments = make(map[string]contracts.ToolArgumentBinding, len(source.Operation.Arguments))

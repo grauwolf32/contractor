@@ -5548,7 +5548,33 @@ export interface components {
             coverage: "complete" | "partial" | "pending" | "unavailable";
             pending: boolean;
         };
+        RunTokenCount: number;
+        WorkflowTokenBudget: {
+            maxTotalTokens: components["schemas"]["RunTokenCount"];
+            verificationReserve: components["schemas"]["RunTokenCount"];
+        };
+        WorkflowTokenGrant: {
+            planner: components["schemas"]["RunTokenCount"];
+            agents: {
+                [key: string]: components["schemas"]["RunTokenCount"];
+            };
+            verification: boolean;
+        };
+        /** @description Server accounting snapshot for one budgeted Run. A read grants no spending authority. Unknown or excessive usage blocks further paid admission. */
+        RunTokenBalance: {
+            /** @constant */
+            version: 1;
+            maxTotalTokens: components["schemas"]["RunTokenCount"];
+            verificationReserve: components["schemas"]["RunTokenCount"];
+            spent: string;
+            held: components["schemas"]["RunTokenCount"];
+            available: components["schemas"]["RunTokenCount"];
+            availableForGeneration: components["schemas"]["RunTokenCount"];
+            uncertain: boolean;
+            overrun: boolean;
+        };
         LLMCostSummary: {
+            tokenBudget?: components["schemas"]["RunTokenBalance"];
             /** @enum {string} */
             scope: "run" | "audit" | "project";
             scopeId: components["schemas"]["ResourceId"];
@@ -6710,6 +6736,7 @@ export interface components {
          */
         PlannerSubtaskLimit: number;
         WorkflowSummary: {
+            tokenBudget?: components["schemas"]["WorkflowTokenBudget"];
             stageTimeoutSeconds?: components["schemas"]["WorkflowStageTimeoutSeconds"];
             maxSubtasks?: components["schemas"]["PlannerSubtaskLimit"];
             ref: components["schemas"]["WorkflowRef"];
@@ -6836,6 +6863,7 @@ export interface components {
             summarized?: components["schemas"]["WorkflowSummaryTransition"];
         };
         WorkflowStageContract: {
+            tokenGrant?: components["schemas"]["WorkflowTokenGrant"];
             actionGate?: components["schemas"]["WorkflowActionGate"];
             resultGate?: components["schemas"]["WorkflowResultGate"];
             stageTimeoutSeconds?: components["schemas"]["WorkflowStageTimeoutSeconds"];
@@ -7026,6 +7054,7 @@ export interface components {
          *     }
          */
         WorkflowResource: {
+            tokenBudget?: components["schemas"]["WorkflowTokenBudget"];
             stageTimeoutSeconds?: components["schemas"]["WorkflowStageTimeoutSeconds"];
             maxSubtasks?: components["schemas"]["PlannerSubtaskLimit"];
             ref: components["schemas"]["WorkflowRef"];

@@ -130,6 +130,7 @@ type workflowDocument struct {
 }
 
 type workflowSpecSource struct {
+	TokenBudget         yaml.Node                       `yaml:"tokenBudget,omitempty"`
 	Actions             yaml.Node                       `yaml:"actions,omitempty"`
 	Repeat              yaml.Node                       `yaml:"repeat,omitempty"`
 	StageTimeoutSeconds yaml.Node                       `yaml:"stageTimeoutSeconds,omitempty"`
@@ -187,7 +188,8 @@ type artifactBindingSource struct {
 }
 
 type stageSource struct {
-	Call yaml.Node `yaml:"call,omitempty"`
+	TokenGrant yaml.Node `yaml:"tokenGrant,omitempty"`
+	Call       yaml.Node `yaml:"call,omitempty"`
 	// ResultGate is generated only by the bounded repeat compiler.
 	ResultGate   *resolved.ResultGate            `yaml:"-"`
 	Operation    *resolved.ServerOperationConfig `yaml:"operation,omitempty"`

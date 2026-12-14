@@ -204,6 +204,11 @@ func (s *Scheduler) prepareStageWorkers(ctx context.Context, run runstore.Workfl
 		admitted, err := s.persistence.AdmitStage(admissionContext, run.RunID, execution.StageExecutionID)
 		cancelAdmission()
 		if err != nil {
+			if errors.Is(err, runstore.ErrRunTokenLimit) {
+				return nil, s.beginAbort(ctx, run, workflow, execution, reservations, planner.Failure{
+					Code: "run_token_limit", Message: "The Run cannot reserve this Stage within its remaining token budget.", Retryable: false,
+				})
+			}
 			if errors.Is(err, runstore.ErrQueuePaused) {
 				// The owner's queue paused between the pre-placement probe and
 				// atomic admission. The Stage was never admitted, so no Runtime

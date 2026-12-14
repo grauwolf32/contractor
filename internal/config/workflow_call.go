@@ -100,6 +100,9 @@ func (l *loader) expandWorkflowCalls(spec *workflowSpecSource, parent *resolved.
 		if !ok || (child.Ref.Name == parent.Ref.Name && child.Ref.Version == parent.Ref.Version) {
 			return fmt.Errorf("missing or recursive call %q", ref)
 		}
+		if child.TokenBudget != nil && (parent.TokenBudget == nil || *child.TokenBudget != *parent.TokenBudget) {
+			return fmt.Errorf("callee token limits must match the parent Run")
+		}
 		if child.AuditTask != nil || len(child.Stages) == 0 || len(child.Stages) > 8 ||
 			len(child.Outputs) != 1 || !child.Outputs["result"].Required ||
 			!maps.Equal(child.Parameters, parent.Parameters) || child.MaxSubtasks != parent.MaxSubtasks ||

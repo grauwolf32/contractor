@@ -23,7 +23,22 @@ type LLMCostExecution struct {
 	Pending     bool    `json:"pending"`
 }
 
+// RunTokenBalance is observed accounting at a single Run revision.
+// Amounts paid and held are disjoint. A read does not grant capacity.
+type RunTokenBalance struct {
+	Version                int    `json:"version"`
+	MaxTotalTokens         int64  `json:"maxTotalTokens"`
+	VerificationReserve    int64  `json:"verificationReserve"`
+	Spent                  string `json:"spent"`
+	Held                   int64  `json:"held"`
+	Available              int64  `json:"available"`
+	AvailableForGeneration int64  `json:"availableForGeneration"`
+	Uncertain              bool   `json:"uncertain"`
+	Overrun                bool   `json:"overrun"`
+}
+
 type LLMCostSummary struct {
+	TokenBudget      *RunTokenBalance   `json:"tokenBudget,omitempty"`
 	Scope            string             `json:"scope"`
 	ScopeID          string             `json:"scopeId"`
 	Currency         string             `json:"currency"`

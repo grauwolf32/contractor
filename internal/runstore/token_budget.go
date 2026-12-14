@@ -125,8 +125,26 @@ func applyTokenReservation(raw, prior, total []byte, p LLMCostReport, old *repor
 	if err := b.validate(); err != nil {
 		return nil, nil, err
 	}
+	// Placement registers an expected Worker before admission. Planner
+	// registration follows admission and must reuse the existing hold.
+	if p.ReserveTokens == nil && !p.Verification && p.Contribution.ReportID == "" {
+		if len(prior) == 0 && p.AllocationID != "" && active {
+			return raw, nil, nil
+		}
+		if len(prior) > 0 {
+			var held participantReservation
+			if err := strictjson.DecodeNonNull(prior, &held); err != nil {
+				return nil, nil, err
+			}
+			if held.Tokens < 0 || held.Tokens > b.Limit {
+				return nil, nil, invalidf("invalid participant hold")
+			}
+			return raw, prior, nil
+		}
+		return nil, nil, invalidf("missing participant token reservation")
+	}
 	var r participantReservation
-	if old == nil {
+	if old == nil && len(prior) == 0 {
 		if len(prior) != 0 || p.ReserveTokens == nil || p.Contribution.ReportID != "" || !active {
 			return nil, nil, invalidf("expected an active Run and initial token reservation")
 		}
@@ -147,7 +165,11 @@ func applyTokenReservation(raw, prior, total []byte, p LLMCostReport, old *repor
 		}
 		b.Held += r.Tokens
 	} else {
-		if err := strictjson.DecodeNonNull(prior, &r); err != nil {
+		if len(prior) == 0 && p.AllocationID != "" && old != nil && old.ReportID == "" && p.Contribution.ReportID != "" {
+			// Cancellation or refusal before admission. Treat an unexpected
+			// positive report as an overrun of the zero grant.
+			r = participantReservation{}
+		} else if err := strictjson.DecodeNonNull(prior, &r); err != nil {
 			return nil, nil, err
 		}
 		if r.Tokens < 0 || r.Tokens > b.Limit {
@@ -181,4 +203,31 @@ func applyTokenReservation(raw, prior, total []byte, p LLMCostReport, old *repor
 	}
 	reservation, err := json.Marshal(r)
 	return budget, reservation, err
+}
+
+func projectTokenBalance(raw []byte, total reporting.LLMCostTotals) (*reporting.RunTokenBalance, error) {
+	if len(raw) == 0 {
+		return nil, nil
+	}
+	var b runTokenBudget
+	if err := strictjson.DecodeNonNull(raw, &b); err != nil {
+		return nil, err
+	}
+	left, err := b.available(total, true)
+	if err != nil {
+		return nil, err
+	}
+	spent := new(big.Int)
+	if total.Usage != nil {
+		for _, g := range total.Usage.Groups {
+			n, ok := new(big.Int).SetString(g.Total.Value, 10)
+			if !ok || n.Sign() < 0 {
+				return nil, invalidf("invalid Run token subtotal")
+			}
+			spent.Add(spent, n)
+		}
+	}
+	return &reporting.RunTokenBalance{Version: 1, MaxTotalTokens: b.Limit, VerificationReserve: b.Protected,
+		Spent: spent.String(), Held: b.Held, Available: left, AvailableForGeneration: max(0, left-b.Protected),
+		Uncertain: b.Uncertain > 0 || total.HistoricalGap, Overrun: b.Overrun}, nil
 }

@@ -80,6 +80,7 @@ type allocationPageResponse struct {
 }
 
 type workflowSummaryResponse struct {
+	TokenBudget         *resolved.TokenBudget             `json:"tokenBudget,omitempty"`
 	StageTimeoutSeconds resolved.StageTimeoutSeconds      `json:"stageTimeoutSeconds,omitempty"`
 	MaxSubtasks         contracts.PlannerSubtaskLimit     `json:"maxSubtasks,omitempty"`
 	Ref                 resolved.WorkflowRef              `json:"ref"`
@@ -166,6 +167,7 @@ func newWorkflowContextManagementResponse(value contracts.WorkerContextManagemen
 }
 
 type workflowStageResponse struct {
+	TokenGrant          *resolved.TokenGrant            `json:"tokenGrant,omitempty"`
 	ActionGate          *resolved.ActionGate            `json:"actionGate,omitempty"`
 	ResultGate          *resolved.ResultGate            `json:"resultGate,omitempty"`
 	StageTimeoutSeconds resolved.StageTimeoutSeconds    `json:"stageTimeoutSeconds,omitempty"`

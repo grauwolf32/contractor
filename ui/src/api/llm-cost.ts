@@ -37,6 +37,22 @@ export async function getLLMCost(
   // Generated schemas check individual fields. The prepared aggregate must
   // also agree with itself and the requested scope; no client-side pricing.
   if (
+    (value.tokenBudget !== undefined &&
+      (scope !== "run" ||
+        value.tokenBudget.verificationReserve >
+          value.tokenBudget.maxTotalTokens ||
+        value.tokenBudget.held > value.tokenBudget.maxTotalTokens ||
+        value.tokenBudget.availableForGeneration !==
+          Math.max(
+            0,
+            value.tokenBudget.available - value.tokenBudget.verificationReserve,
+          ) ||
+        (value.tokenBudget.uncertain || value.tokenBudget.overrun
+          ? value.tokenBudget.available !== 0
+          : BigInt(value.tokenBudget.spent) +
+              BigInt(value.tokenBudget.held) +
+              BigInt(value.tokenBudget.available) !==
+            BigInt(value.tokenBudget.maxTotalTokens)))) ||
     value.scope !== scope ||
     value.scopeId !== id ||
     BigInt(value.pricedCalls) > BigInt(value.calls) ||
