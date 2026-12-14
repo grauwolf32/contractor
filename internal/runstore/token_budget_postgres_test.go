@@ -186,7 +186,22 @@ func TestPostgresRunTokenBudgetConcurrentSettlement(t *testing.T) {
 	requireTokenPost(t, pool, zero, true, nil)
 	requireRunBalance(t, pool, 8000, 14000, 14000)
 	final := tokenSettlement("worker", "final", 5400, true)
-	requireTokenPost(t, pool, final, true, nil)
+	// Concurrent receipt delivery must settle this reservation exactly once.
+	type delivery struct {
+		changed bool
+		err     error
+	}
+	deliveries := make(chan delivery, 2)
+	for range 2 {
+		go func() {
+			changed, err := postTokens(ctx, pool, final)
+			deliveries <- delivery{changed, err}
+		}()
+	}
+	first, second := <-deliveries, <-deliveries
+	if first.err != nil || second.err != nil || first.changed == second.changed {
+		t.Fatalf("concurrent delivery: %+v, %+v", first, second)
+	}
 	// Reopen on a fresh PostgreSQL connection after a lost commit reply.
 	pool.Reset()
 	requireRunBalance(t, pool, 0, 16600, 16600)
