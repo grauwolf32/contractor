@@ -1,0 +1,41 @@
+schema_version: '1.0'
+id: V577-105
+title: Require timestamp cutoffs on signed Run analytics cursors
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+introduced_by: V497-043
+priority: P3
+status: in_progress
+depends_on: []
+languages:
+- go
+goal: Require timestamp cutoffs on signed Run analytics cursors.
+context:
+  authority: User decision 2026-12-14 to address the Server and Runtime review in one pass.
+  finding: internal/httpapi/public/spend.go:16 accepts date-only continuations from an obsolete release
+    despite the project rule against compatibility paths.
+  siblings: Retire the exception in docs/spec/api/public-api.md:576 and both spend and performance handlers.
+    Keep the public opaque cursor and day facet unchanged.
+  severity: low
+scope:
+  in:
+  - Retire the exception in docs/spec/api/public-api.md:576 and both spend and performance handlers. Keep
+    the public opaque cursor and day facet unchanged.
+  out:
+  - Live model dispatch, deployment, schema changes and per-request token enforcement (V564-124).
+acceptance_criteria:
+- id: A1
+  text: Both handlers reject signed date-only cutoffs as invalid requests.
+- id: A2
+  text: Exact UTC timestamps continue to paginate without cutoff drift. Day filters and selection binding
+    keep their contract.
+- id: A3
+  text: Reproduce the reviewed failure on the old path with the new regression.
+tests:
+- command: go test -tags=integration -count=1 -run 'Test(RunSpend|RunPerformance|PostgresRunSpend|PostgresRunPerformance)'
+    ./internal/{httpapi/public,runstore}
+  covers:
+  - A1
+  - A2
+  - A3

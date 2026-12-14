@@ -1,0 +1,45 @@
+schema_version: '1.0'
+id: V577-103
+title: Remove discarded Worker expectations from all cost totals
+milestone: llm-cost-reporting-2026-11
+epic: operations
+kind: defect
+introduced_by: V458-007
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- go
+goal: Remove discarded Worker expectations from all cost totals.
+context:
+  authority: User decision 2026-12-14 to address the Server and Runtime review in one pass.
+  finding: internal/runstore/stage_admission_store.go:50 deletes never-admitted allocations but leaves
+    the cost deltas from internal/runcost/participants.go:49. A pause and resume leaves unknownReports=1
+    after a full report.
+  siblings: Keep expectation registration atomic with placement. Reverse only removed expectations in
+    the same discard transaction for Run, Project and Audit through their owners. Use the existing Stage
+    lock and replay identity per SCH-R152.
+  severity: medium
+scope:
+  in:
+  - Keep expectation registration atomic with placement. Reverse only removed expectations in the same
+    discard transaction for Run, Project and Audit through their owners. Use the existing Stage lock and
+    replay identity per SCH-R152.
+  out:
+  - Live model dispatch, deployment, schema changes and per-request token enforcement (V564-124).
+acceptance_criteria:
+- id: A1
+  text: Real PostgreSQL pause, resume and full report replay produce one priced call and complete coverage.
+    Preserve token holds, probes and attempt identity.
+- id: A2
+  text: Discard replay cannot double subtract. Parent failures roll back the mutation. Check Project and
+    Audit totals and keep other participants intact.
+- id: A3
+  text: Reproduce the reviewed failure on the old path with the new regression.
+tests:
+- command: go test -tags=integration -count=1 -run 'Test(PostgresPausedAdmission|PostgresPauseDiscard|PostgresStageAdmission|PostgresRunTokenBudgetAdmission|PostgresCost|ExpectedCostReport|LLMCost|PostgresDiscard)'
+    ./internal/{scheduler,runstore,telemetry,contracts/reporting}
+  covers:
+  - A1
+  - A2
+  - A3
