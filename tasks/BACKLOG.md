@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-151 open tasks: 25 in progress, 104 pending, 4 partial, 18 deferred. 2264 finished: 2239 completed, 25 archived.
+150 open tasks: 25 in progress, 103 pending, 4 partial, 18 deferred. 2265 finished: 2240 completed, 25 archived.
 
 ## In progress
 
@@ -35,7 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V577-007](v577-007-simplify-workflow-models.yml) | workflows | chore | P1 | Omit redundant auxiliary selectors in new Workflow authoring |
+| [V577-002](v577-002-profile-admission.yml) | execution-core | feature | P1 | Admit mixed-model Runs atomically and replace the scalar concurrency setting end to end |
 
 ## Pending
 
@@ -52,7 +52,6 @@ the epics are in [epics.yml](epics.yml).
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with shared profile and lane limits |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
-| [V577-002](v577-002-profile-admission.yml) | feature | P1 | — | Admit mixed-model Runs atomically and replace the scalar concurrency setting end to end |
 | [V577-003](v577-003-profile-admission-recovery.yml) | chore | P1 | V577-002 | Prove place ownership through cancellation, drain, replay and restart |
 
 ### Planners and the Worker model boundary (`planner-worker`)
@@ -226,7 +225,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V577-009](v577-009-model-settings-gate.yml) | chore | P1 | V577-002, V577-003, V577-004, V577-005, V577-006, V577-007, V577-008 | Verify shared model capacity and Project choices across production processes |
+| [V577-009](v577-009-model-settings-gate.yml) | chore | P1 | V577-002, V577-003, V577-004, V577-005, V577-006, V577-008 | Verify shared model capacity and Project choices across production processes |
 
 ## Partial (non-blocking)
 
@@ -279,7 +278,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 11 | 61 | 42 | 32 | 62 |
+| Workflow catalog and document workflows (`workflows`) | 10 | 61 | 42 | 32 | 62 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 9 | 54 | 51 | 28 | 92 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 35 | 61 | 74 | 109 | 97 |

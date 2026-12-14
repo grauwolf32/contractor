@@ -5,7 +5,8 @@ milestone: model-settings-2026-12
 epic: workflows
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 7f135998739fe29108429086349fbc141e0b18ff
 depends_on: [V577-001]
 languages: [go, typescript, yaml, markdown]
 goal: >-
@@ -85,3 +86,5 @@ tests:
     covers: [A3]
   - command: "go run ./cmd/contractor server config validate --root ./configs"
     covers: [A3]
+verification_results: >-
+  2026-12-14. All listed checks passed with the extended Go selection including default compactor, summary continuation, disabled and incompatible binding cases. Both Studio files passed all 39 cases. The 18 compiler tests, generation drift check and shipped config validation passed. Compared the locked inputs against the branch base a9597b930.
