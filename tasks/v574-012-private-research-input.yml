@@ -18,6 +18,7 @@ context:
     current Run endpoints and do not add a new public input upload API.
   specification:
     - docs/spec/artifacts/projects.md#PRJ-R52
+    - docs/spec/configuration/workflows.md#WFL-R69
     - docs/spec/execution/runs.md#RUN-R14
     - docs/spec/execution/runs.md#RUN-R16
     - docs/spec/execution/planners.md#PLN-R12
@@ -34,7 +35,10 @@ context:
   siblings: >-
     Cover lists with and without a consumer, selector, reader and seeded
     repeat. Keep original user input, explicitly published prediction tables
-    and comparisons unchanged. Do not infer ownership by filename or digest.
+    and comparisons unchanged. Include the action decisions from the new
+    Workflow calls and research-next operation in main. Reject an opt-in
+    even through renamed copies under WFL-R69. Do not infer ownership by
+    filename or digest.
   boundary: >-
     The driver owns assembly and exact byte comparison. A model-free
     research-input@1 prelude accepts the required collected string through
@@ -67,7 +71,7 @@ tests:
     covers: [A1, A2]
   - command: go test -count=1 -tags=integration -run '^Test(SharedPostgresResearchInput|SharedPostgresResearchNext|SharedPostgresArtifactTransforms)$' ./internal/operations/transform
     covers: [A1, A2, A3]
-  - command: go test -count=1 -run '^Test(SharedServerOperationStageCases|TransformStageRejectsWrongBindings|ProjectMaterialSourceRoles)' ./internal/config ./internal/config/resolved
+  - command: go test -count=1 -run '^Test(SharedServerOperationStageCases|TransformStageRejectsWrongBindings|ProjectMaterialSourceRoles|ResearchNextPinnedChoices|WorkflowCallPublishedClosure)' ./internal/config ./internal/config/resolved
     covers: [A2, A3]
   - command: cd ui && corepack pnpm test --run src/routes/studio/server-operation.test.ts
     covers: [A2, A3]

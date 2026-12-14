@@ -54,6 +54,8 @@ func TestProjectMaterialSourceRoles(t *testing.T) {
 		{"receipt", contracts.DocumentApply, ordinary, true},
 		{"manifest", contracts.ArtifactManifest, ordinary, true},
 		{"registry", contracts.ResearchRegistry, ordinary, true},
+		{"action selector", "", ordinary, true},
+		{"research decision", contracts.ResearchNext, ordinary, true},
 		{"research handoff", contracts.ResearchInput, ArtifactBinding{"handoff", "collected"}, true},
 		{"forecast", contracts.ResearchForecast, ordinary, true},
 		{"state", contracts.WorkspaceOverlayMerge, ordinary, true},
@@ -67,6 +69,9 @@ func TestProjectMaterialSourceRoles(t *testing.T) {
 			src := ResolvedStage{Result: StageResultContract{Artifacts: map[string]ArtifactSlot{"first": {From: &tc.from}}}, WorkflowOutputs: map[string]string{}}
 			if tc.operation != "" {
 				src.Operation = &ServerOperationConfig{Ref: tc.operation}
+			}
+			if tc.name == "action selector" {
+				src.ActionGate = &ActionGate{Artifact: "first"}
 			}
 			if tc.name == "conflict" {
 				src.WorkflowOutputs["private"] = "first"

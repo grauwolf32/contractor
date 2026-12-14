@@ -156,6 +156,11 @@ func TestResearchNextPinnedChoices(t *testing.T) {
 			t.Errorf("accepted %v", tc)
 		}
 	}
+	// Both terminal outputs are exact copies of internal control data.
+	marked := strings.Replace(source, "result: {required: true,", "result: {required: true, projectMaterial: true,", 1)
+	if _, err := catalog.prepareWorkflowDocument(marked); err == nil || !strings.Contains(err.Error(), "projectMaterial") {
+		t.Fatalf("copied action decision should remain private: %v", err)
+	}
 	w := good.workflow.Clone()
 	g := w.Stages["r1_check"].ActionGate
 	x := g.Choices["second"]
