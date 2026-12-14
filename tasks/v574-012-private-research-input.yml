@@ -19,6 +19,10 @@ context:
   specification:
     - docs/spec/artifacts/projects.md#PRJ-R52
     - docs/spec/execution/runs.md#RUN-R14
+    - docs/spec/execution/runs.md#RUN-R16
+    - docs/spec/execution/planners.md#PLN-R12
+    - docs/spec/execution/scheduler.md#SCH-R15
+    - docs/spec/execution/server-operations.md#SOP-R38
     - docs/spec/execution/server-operations.md#SOP-R14
     - docs/spec/execution/server-operations.md#SOP-R37
   severity: high
@@ -63,11 +67,19 @@ tests:
     covers: [A1, A2]
   - command: go test -count=1 -tags=integration -run '^Test(SharedPostgresResearchInput|SharedPostgresResearchNext|SharedPostgresArtifactTransforms)$' ./internal/operations/transform
     covers: [A1, A2, A3]
-  - command: go test -count=1 -run '^Test(SharedServerOperationStageCases|TransformStageRejectsWrongBindings)' ./internal/config ./internal/config/resolved
+  - command: go test -count=1 -run '^Test(SharedServerOperationStageCases|TransformStageRejectsWrongBindings|ProjectMaterialSourceRoles)' ./internal/config ./internal/config/resolved
     covers: [A2, A3]
   - command: cd ui && corepack pnpm test --run src/routes/studio/server-operation.test.ts
     covers: [A2, A3]
   - command: make generate-public-client-check ui-generate-check ui-typecheck
     covers: [A3]
-  - command: go test -tags=e2e -count=1 -timeout=26m -run '^Test(ResearchCollection|ResearchReader|CollectedResearchState)AcrossProductionProcesses$' ./tests/e2e
+  - command: go test -count=1 -tags=integration -run '^Test(ResearchInputParametersStayInEntryStage|PostgresWorkflowCall.*|PostgresRepeat.*|PostgresServerOperation.*|DecodeExecutableWorkflow.*|SchedulerManualEscalationResumeKeepsPolicyAndExhaustedBudgetAfterRestart)$' ./internal/scheduler
+    covers: [A1, A2, A3]
+  - command: go test -count=1 -run '^Test(PublicOpenAPIContractIsValidAndPolicySafe|PublicServerOperationProjectionContracts|PublicServerOperationFailOnSuccessContracts)$' ./internal/httpapi/public
+    covers: [A3]
+  - command: go test -tags=e2e -count=1 -timeout=26m -run '^TestResearchCollectionAcrossProductionProcesses$' ./tests/e2e
+    covers: [A1, A2, A3]
+  - command: go test -tags=e2e -count=1 -timeout=26m -run '^TestCollectedResearchStateAcrossProductionProcesses$' ./tests/e2e
+    covers: [A1, A2, A3]
+  - command: go test -tags=e2e -count=1 -timeout=26m -run '^TestResearchReaderAcrossProductionProcesses$' ./tests/e2e
     covers: [A1, A2, A3]

@@ -307,7 +307,10 @@ RunScope revision ([ART-R81](../artifacts/artifact-store.md)). A missing
 optional binding retains its alias with a nil ref in the snapshot and
 [Planner context](../../../internal/scheduler/planner_invocation.go).
 The [Server operation call](../../../internal/scheduler/server_operation.go)
-includes only present artifacts. Summary continuations follow SCH-R173.
+includes only present artifacts. For [SOP-R38](server-operations.md), only
+the entry Stage receives the `collected` parameter. Omit it from every later
+StageContext at creation and require the same projection on recovery.
+Preserve all other parameters. Summary continuations follow SCH-R173.
 
 **SCH-R16.** When a Stage declares a workspace, each Worker allocation
 receives its own projection using the exact StageContext refs
