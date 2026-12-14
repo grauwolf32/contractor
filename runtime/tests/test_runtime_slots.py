@@ -269,6 +269,9 @@ def test_shared_runtime_slot_contracts():
     import json
     from pathlib import Path
 
+    from jsonschema import Draft202012Validator
+    from referencing import Registry, Resource
+
     from contractor_runtime.contracts import (
         AgentHeartbeat,
         AgentRegistration,
@@ -276,9 +279,6 @@ def test_shared_runtime_slot_contracts():
         PrivateProtocolDecodeError,
         decode_private,
     )
-
-    from jsonschema import Draft202012Validator
-    from referencing import Registry, Resource
 
     root = Path(__file__).parents[2] / "api/testdata/v1alpha1"
     schemas = {
