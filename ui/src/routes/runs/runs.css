@@ -1182,6 +1182,12 @@
   min-width: 0;
 }
 
+/* One format hint can contain every allowed media type for an output. */
+.runs-result-actions > .ui-status-chip {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .runs-result-buttons {
   display: flex;
   flex-wrap: wrap;

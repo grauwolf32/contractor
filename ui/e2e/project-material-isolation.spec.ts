@@ -102,10 +102,24 @@ test("Project materials keep marked secondary results and exclude technical file
         { method: "PUT", match: "*", body, type, status: 201 },
       )
     ).artifact;
+  // Require real local horizontal scroll in *both* rendered blocks, even at
+  // desktop width. Neither should force scrolling on the surrounding page.
+  const tableRow = (cell: string) => "|" + (cell + "|").repeat(96);
+  const appendix = [
+    "",
+    "```text",
+    "wide-sample".repeat(40),
+    "```",
+    "",
+    tableRow("Sample"),
+    tableRow("---"),
+    tableRow("Entry"),
+    "",
+  ].join("\n");
   const inputs = {
-    base: await upload("base", "alpha\nmiddle\nomega\n"),
-    left: await upload("left", "one\nmiddle\nomega\n"),
-    right: await upload("right", "alpha\nmiddle\ntwo\n"),
+    base: await upload("base", "alpha\nmiddle\nomega\n" + appendix),
+    left: await upload("left", "one\nmiddle\nomega\n" + appendix),
+    right: await upload("right", "alpha\nmiddle\ntwo\n" + appendix),
   };
   const submit = () =>
     api<{ runId: string }>(root + "/runs", {
@@ -152,7 +166,7 @@ test("Project materials keep marked secondary results and exclude technical file
         "?revision=" +
         ref.revision,
     );
-  expect(await readExact(documentRef)).toBe("one\nmiddle\ntwo\n");
+  expect(await readExact(documentRef)).toBe("one\nmiddle\ntwo\n" + appendix);
 
   const audit = await api<Schema["Audit"]>(root + "/audits", {
     method: "POST",
@@ -213,6 +227,14 @@ test("Project materials keep marked secondary results and exclude technical file
     for (const width of [1440, 390]) {
       await test.step(theme + " at " + width + "px", async () => {
         await page.setViewportSize({ width, height: 1000 });
+        const checkWidth = async (view: string) => {
+          const actual = await page.evaluate(
+            () => document.documentElement.scrollWidth,
+          );
+          expect
+            .soft(actual, view + " in " + theme + " at " + width + "px")
+            .toBe(width);
+        };
         await page.goto("/runs/" + runId);
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         const publications = page.getByRole("region", {
@@ -237,6 +259,30 @@ test("Project materials keep marked secondary results and exclude technical file
             .filter({ hasText: "merge_patch" })
             .first(),
         ).toContainText("Eligible for project");
+        await checkWidth("Run details");
+        const merged = page.getByRole("article", {
+          name: "merged_document",
+          exact: true,
+        });
+        await merged
+          .getByRole("button", { name: "Preview", exact: true })
+          .click();
+        const reader = merged.locator(".markdown-artifact-preview");
+        for (const selector of ["pre", "table"]) {
+          const block = reader.locator(selector);
+          await expect(block).toBeVisible();
+          expect(
+            await block.evaluate((element) => {
+              element.scrollLeft = 40;
+              return (
+                element.scrollLeft > 0 &&
+                getComputedStyle(element).overflowX === "auto"
+              );
+            }),
+            selector + " should scroll independently",
+          ).toBe(true);
+        }
+        await checkWidth("Run preview");
         await page.goto(project + "/artifacts");
         for (const name of [
           "docs/chosen",
@@ -250,6 +296,7 @@ test("Project materials keep marked secondary results and exclude technical file
         await expect(
           page.getByRole("link", { name: "outputs/merge_report" }),
         ).toHaveCount(0);
+        await checkWidth("Project materials");
         await page.goto(auditPage);
         await expect(publish).toBeVisible();
         const privateCard = card(technical.material.ref.name);
@@ -259,6 +306,7 @@ test("Project materials keep marked secondary results and exclude technical file
         ).toHaveCount(0);
         await privateCard.getByRole("button", { name: /details/ }).click();
         await expect(privateCard).toContainText(technical.material.digest);
+        await checkWidth("Audit details");
       });
     }
   }
