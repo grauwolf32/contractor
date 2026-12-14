@@ -70,14 +70,51 @@ has a 64 KiB limit; the SOP-R29 proposal has a separate 32 KiB limit. Oversize
 content fails, without truncation. Source-specific interpretation and rule
 identity stay in this adapter. `collect.align` only aligns keyed values.
 
-The output is published as the Project artifact `research/{id}_collected`.
-Only its checked bytes and exact new input revision reach the selector Run;
-foreign RunScope references never become consumer input authority. The
-journal retains original Run/revision/digest provenance and list index ranges
-or candidate positions. It records each native Stage attempt, execution
-intervals, known tokens and retained LLM-cost coverage separately. Absence of
-pricing stays unknown. The source fork is verified against the frozen digest
-before accepting an output.
+The assignment journal retains the exact UTF-8 collection once in
+`collected.text`, with SHA-256 `digest` and byte count `size`. It also keeps
+each producer's Run, revision, digest and list index ranges or candidate
+positions. Once collection finishes, the driver discards the temporary copies
+of producer text. A generation with no reader ends here. No intermediate
+collection or state enters Project storage.
+
+A consumer receives the text in the required string parameter
+`parameters.collected` of an ordinary Project Run. This parameter is visible
+Run data. Keep secrets out of it and protect the local journal. The driver
+rejects any selected Workflow with an output marked `projectMaterial: true`,
+including secondary outputs. It checks the resolved first Stage against the
+following binding. The next Stage depends on the selected consumer.
+
+```yaml
+parameters:
+  collected: {required: true}
+entryStage: handoff
+stages:
+  handoff:
+    operation:
+      ref: research-input@1
+      arguments: {collected: {source: parameter, name: collected}}
+    result:
+      artifacts:
+        collected:
+          required: true
+          mediaTypes: [application/json]
+          from: {namespace: handoff, name: collected}
+    on:
+      succeeded: {next: select}
+      failed: {fail: {}}
+      interrupted: {fail: {}}
+```
+
+The first Stage runs without a Worker, creates only the Run-local JSON artifact
+`handoff/collected` and declares no Workflow output. The direct selector reads
+it through `context.artifacts.proposals`. On success the driver reads the exact
+revision returned in the accepted first Stage result and compares every byte
+with the journal before accepting the consumer output. A consumer's journal
+`input` records this revision. The selector and reader take no input artifacts.
+
+The journal records each Stage attempt, execution interval, known tokens and
+retained LLM-cost coverage separately. Missing prices remain unknown. The driver
+checks each producer's input fork against the frozen source digest.
 
 ```sh
 python3 -B tools/researchcycle/assignment.py frozen-plan.json ./assignment-log \
@@ -87,8 +124,10 @@ python3 -B tools/researchcycle/assignment.py frozen-plan.json ./assignment-log \
 Use a new assignment ID and directory for a different plan. Rerunning the same
 command uses the saved journal and the same creation keys. One local writer
 holds a file lock. HTTP retries are bounded, keep the same request and cannot
-create another branch. Existing output revisions contribute once. CAS upload
-replays check exact content before continuing.
+create another branch. Existing output revisions contribute once. A pending
+consumer request reuses the saved collection. Its mutation digest covers the
+entire request, including the exact parameter. An altered request fails before
+redispatch.
 
 The assignment deadline includes queueing and execution. SIGINT closes the
 assignment, cancels only recorded owned Runs and performs bounded termination
@@ -114,11 +153,12 @@ returning both candidates produce the same selection. A separate list case
 preserves both copies of H2. No live model or quality inference is involved.
 
 ```sh
-python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'
+python3 -B -m unittest discover -s tools/researchcycle -p 'test_assignment.py'
+python3 -B -m unittest discover -s tools/researchcycle -p 'test_collect.py'
+python3 -B -m unittest discover -s tools/researchcycle -p 'test_seed_state.py'
 # CONTRACTOR_TEST_DATABASE_URL must point to disposable PostgreSQL.
-go test -tags=e2e -count=1 -timeout=20m ./tests/e2e \
-  -run '^TestResearchCollectionAcrossProductionProcesses$'
-make test-e2e
+go test -tags=e2e -count=1 -timeout=26m ./tests/e2e \
+  -run '^Test(ResearchCollection|ResearchReader|CollectedResearchState)AcrossProductionProcesses$'
 ```
 
 Production model admission is unchanged. The two-slot test adjusts only its
@@ -133,12 +173,13 @@ starting the assignment, or set it to `null` for ordinary collection/direct
 selection. A reader and a selector are mutually exclusive. For a forecast
 assignment the reader consumes the same validated SOP-R29 document; it does
 not require a selector Run first. Independent lists retain all elements.
-An empty combined list is published as `[]`, recorded as `empty_pool`, and
-never dispatches the reader. A missing branch cannot be mistaken for empty.
+An empty combined list stays in the journal as `[]` with state `empty_pool`.
+The driver skips the reader. A missing branch cannot be mistaken for empty.
 
-The reader Workflow takes only one required `application/json` input named
-`collected`, no string parameters, one isolated passthrough Worker and terminal
-failure transitions. Its allowance is checked against the pinned ModelPolicy
+The reader Workflow routes `handoff` to `interpret`, an isolated passthrough
+Stage with one Worker and terminal failure transitions. The driver charges
+the reader's own Worker metrics and rejects model charges on the first Stage.
+Its allowance is checked against the pinned ModelPolicy
 along with the producers, before any Run is submitted. The
 [example Workflow](../../tests/e2e/testdata/research-collection/reader-workflow.yaml)
 uses the existing restricted files profile: one read-only file at
@@ -148,9 +189,9 @@ producer responses or a hidden answer. File contents reach the model only
 through actual `read_file` results. A reader must follow `nextCursor` when
 present. The list serialization keeps entries on separate lines.
 
-For an already available same-Run output, use its actual binding in
-`context.artifacts.collected` instead of `inputs/collected`; the same
-`workspace.files` declaration applies. This does not grant cross-Run access.
+The reader binds `context.artifacts.collected` to the required
+`handoff/collected` revision. The `workspace.files` declaration still
+selects the same path.
 
 The final poll may collect an existing consumer. Starting a new reader or
 selector requires at least one more poll. If none remains, the complete
@@ -168,7 +209,7 @@ collection and reconciles release. Reopening a closed journal does not dispatch.
 
 [The reader process cases](../../tests/e2e/research_reader_process_test.go)
 exercise both document shapes, four actual cursor pages, a changed threshold
-with unchanged instructions, a newer Project revision after Run creation,
+with unchanged instructions, exact Run-local input bytes,
 lost reader acknowledgement, replay and consumer cancellation. Together with
 the direct-selector cases they verify the two optional paths independently.
 They use scripted model replies and disposable PostgreSQL, not a live Eval.
@@ -190,6 +231,13 @@ followed by observed questions. Give each producer an empty `candidates`
 list, a position, a role and its own token allowance. The selector uses
 zero tokens. Use `reader: null` and `measurementReserve: 0`.
 
+The seeded selector also receives the original authorized Project input
+`source`. Route the first Stage to the repeat's `check` and set
+`repeat.state.initial` to `{namespace: handoff, name: collected}`. The
+resolved first check reads that required `state` and `inputs/source`.
+The driver verifies the exact source fork separately and records its
+revision as `original`.
+
 In `selector` set `workflow`, `contractDigest`, `output` and an ordered
 list of `actions`. Each alias must be pinned in this Workflow as
 `discriminate`, `falsify` or `observe`. The adapter offers each alias
@@ -198,8 +246,8 @@ performs selection and copies the decision. It does not acquire an answer.
 The examples [orders](../../tests/e2e/testdata/research-collection/seed.json)
 and [library](../../tests/e2e/testdata/research-collection/library.json)
 use the same adapter with different questions, response domains and Workflow
-aliases. The [caller fixture](../../internal/config/testdata/workflow-call/research-next.yaml)
-is configured in the process test with a discriminator for each example.
+aliases. The [process test](../../tests/e2e/research_collection_process_test.go)
+configures a discriminator for each example.
 
 Each producer writes a JSON array. For each proposal supply the following
 fields. Replace the illustrative digest with the input SHA-256 without a prefix.

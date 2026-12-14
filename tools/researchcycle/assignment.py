@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import fcntl
 import http.client
+import json
 import os
 import re
 import time
@@ -19,10 +20,18 @@ from pathlib import Path
 
 import seed_state
 from collect import assemble
-from documents import MAX_BYTES, bounded, decode, fields
+from documents import MAX_BYTES, bounded, decode, fields, object_pairs
 from experiment import canonical, digest
 
 LOG_BYTES = 1024 * 1024
+HANDOFF_LIMIT = 2 * MAX_BYTES
+HANDOFF = {"namespace": "handoff", "name": "collected"}
+JSON_SLOT = {"required": True, "mediaTypes": ["application/json"]}
+TERMINAL_TRANSITIONS = {
+    "succeeded": {"kind": "succeed"},
+    "failed": {"kind": "fail"},
+    "interrupted": {"kind": "fail"},
+}
 
 TERMINAL = {"succeeded", "failed", "cancelled"}
 ID = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,47}")
@@ -167,6 +176,82 @@ def validate(plan):
     return plan
 
 
+class AssignmentError(ValueError):
+    """Fixed driver diagnostics that do not interpolate external text."""
+
+
+def _invalid_constant(_):
+    raise AssignmentError("invalid JSON number")
+
+
+def checked_collection(item):
+    """Treat the original UTF-8 bytes as authoritative, including number spelling."""
+    fields(item, "text digest size")
+    if type(item["text"]) is not str:
+        raise AssignmentError("invalid collection")
+    raw = item["text"].encode()
+    if (
+        len(raw) > HANDOFF_LIMIT
+        or type(item["size"]) is not int
+        or item["size"] != len(raw)
+        or item["digest"] != digest(raw)
+    ):
+        raise AssignmentError("collected identity mismatch")
+    try:
+        doc = json.loads(
+            item["text"],
+            object_pairs_hook=object_pairs,
+            parse_int=str,
+            parse_float=str,
+            parse_constant=_invalid_constant,
+        )
+    except RecursionError as exc:
+        raise AssignmentError("invalid collection") from exc
+    if type(doc) not in (dict, list):
+        raise AssignmentError("invalid collection")
+    return raw
+
+
+def verify_handoff(wf, kind, seeded):
+    """Check the resolved first Stage and the exact binding its successor reads."""
+    stages = wf["stages"]
+    entry = stages["handoff"]
+    following = entry["on"]["succeeded"]["nextStage"]
+    stage = stages[following]
+    if (
+        wf["entryStage"] != "handoff"
+        or wf["parameters"] != {"collected": {"required": True}}
+        or wf["inputs"] != ({"source": JSON_SLOT} if seeded else {})
+        or entry["operation"]
+        != {
+            "ref": "research-input@1",
+            "arguments": {"collected": {"source": "parameter", "name": "collected"}},
+        }
+        or entry["contextArtifacts"] != {}
+        or entry["resultArtifacts"] != {"collected": {**JSON_SLOT, "from": HANDOFF}}
+        or entry["workflowOutputs"] != {}
+        or entry["agents"] != {}
+        or entry["session"] != "isolated"
+        or entry["on"]
+        != dict(
+            TERMINAL_TRANSITIONS, succeeded={"kind": "next", "nextStage": following}
+        )
+        or "actionGate" in entry
+        or "resultGate" in entry
+    ):
+        raise AssignmentError("invalid research input prelude")
+    if seeded:
+        return stage
+    alias = "collected" if kind == "reader" else "proposals"
+    if (
+        len(stages) != 2
+        or stage["contextArtifacts"] != {alias: {**HANDOFF, "required": True}}
+        or stage["on"] != TERMINAL_TRANSITIONS
+    ):
+        raise AssignmentError("invalid handoff consumer")
+    return stage
+
+
 def segment(value):
     return urllib.parse.quote(value, safe="")
 
@@ -235,8 +320,10 @@ class Assignment:
         self.path = self.directory / "assignment.json"
         if self.path.exists():
             self.log = decode(bounded(self.path, LOG_BYTES), LOG_BYTES)
-            if self.log["plan"] != plan:
-                raise ValueError("changed assignment on replay")
+            if canonical(self.log["plan"]) != canonical(plan):
+                raise AssignmentError("changed assignment on replay")
+            if "collected" in self.log:
+                checked_collection(self.log["collected"])
         else:
             self.log = {
                 "plan": plan,
@@ -252,7 +339,7 @@ class Assignment:
             self.log["usage"] = seed_state.account(self.log)
         raw = canonical(self.log)
         if len(raw) > LOG_BYTES:
-            raise ValueError("assignment log limit")
+            raise AssignmentError("assignment log limit")
         tmp = self.path.with_suffix(".tmp")
         tmp.write_bytes(raw)
         tmp.replace(self.path)
@@ -280,7 +367,7 @@ class Assignment:
                     record["digest"] != digest(body or b"")
                     or record["attempts"] >= self.plan["requestAttempts"]
                 ):
-                    raise ValueError("mutation retry budget or changed request")
+                    raise AssignmentError("mutation retry budget or changed request")
                 record["attempts"] += 1
                 self.save()  # Persist the key before any ambiguous mutation.
             try:
@@ -317,7 +404,7 @@ class Assignment:
     def read_artifact(self, scope, ref, limit, media="application/json"):
         fields(ref, "namespace name revision")
         if not ref["revision"]:
-            raise ValueError("missing exact revision")
+            raise AssignmentError("missing exact revision")
         base = (
             f"/v1/{scope}/artifacts/{segment(ref['namespace'])}/{segment(ref['name'])}"
         )
@@ -329,13 +416,13 @@ class Assignment:
             or type(metadata["size"]) is not int
             or not 0 <= metadata["size"] <= limit
         ):
-            raise ValueError("artifact descriptor mismatch")
+            raise AssignmentError("artifact descriptor mismatch")
         raw, headers = self.call("GET", base + query, limit=limit)
         if (
             len(raw) != metadata["size"]
             or headers.get("Content-Type", "").split(";")[0] != media
         ):
-            raise ValueError("artifact byte mismatch")
+            raise AssignmentError("artifact byte mismatch")
         return raw
 
     def preflight(self):
@@ -344,7 +431,7 @@ class Assignment:
             "projects/" + segment(self.plan["projectId"]), source["ref"], MAX_BYTES
         )
         if digest(raw) != source["digest"]:
-            raise ValueError("source digest mismatch")
+            raise AssignmentError("source digest mismatch")
         if self.plan["purpose"] == "seed":
             seed_state.verify_source(self.plan, raw)
         selections = [("producer", p) for p in self.plan["producers"]]
@@ -359,40 +446,42 @@ class Assignment:
                 "GET", f"/v1/workflows/{segment(name)}/versions/{segment(version)}"
             )
             if digest(canonical(wf)) != selection["contractDigest"]:
-                raise ValueError("changed or unsupported Workflow")
-            if kind == "selector" and self.plan["purpose"] == "seed":
-                seed_state.verify_consumer(wf, selection["actions"])
-                continue
-            if len(wf["stages"]) != 1:
-                raise ValueError("changed or unsupported Workflow")
-            stage = next(iter(wf["stages"].values()))
-            if kind == "selector":
-                if stage.get("operation", {}).get("ref") != "research-select@1":
-                    raise ValueError("selector must be model-free")
-                continue
+                raise AssignmentError("changed or unsupported Workflow")
+            if selection["output"] not in wf["outputs"] or any(
+                slot.get("projectMaterial", False) is not False
+                for slot in wf["outputs"].values()
+            ):
+                raise AssignmentError("assignment requires Run-only outputs")
+            if kind == "producer":
+                if len(wf["stages"]) != 1:
+                    raise AssignmentError("changed or unsupported Workflow")
+                stage = wf["stages"][wf["entryStage"]]
+            else:
+                seeded = self.plan["purpose"] == "seed"
+                stage = verify_handoff(wf, kind, seeded)
+                if seeded:
+                    seed_state.verify_consumer(wf, selection["actions"], stage)
+                    continue
+                if kind == "selector":
+                    if stage.get("operation", {}).get("ref") != "research-select@1":
+                        raise AssignmentError("selector must be model-free")
+                    continue
             if (
                 stage.get("planner") != {"plannerId": "passthrough", "version": "1"}
                 or len(stage["agents"]) != 1
                 or stage["session"] != "isolated"
             ):
-                raise ValueError("producer must be one isolated passthrough Worker")
+                raise AssignmentError(
+                    "producer must be one isolated passthrough Worker"
+                )
             if (
                 stage["on"]["succeeded"] != {"kind": "succeed"}
                 or stage["on"]["failed"] != {"kind": "fail"}
                 or stage["on"]["interrupted"] != {"kind": "fail"}
             ):
-                raise ValueError(
+                raise AssignmentError(
                     "producer retries must remain inside its frozen allowance"
                 )
-            if kind == "reader":
-                slot = wf["inputs"].get("collected", {})
-                if (
-                    set(wf["inputs"]) != {"collected"}
-                    or slot.get("required") is not True
-                    or slot.get("mediaTypes") != ["application/json"]
-                    or wf["parameters"]
-                ):
-                    raise ValueError("reader requires only the collected JSON input")
             policy = next(iter(stage["executionConfig"]["agents"].values()))[
                 "modelPolicy"
             ]
@@ -406,43 +495,48 @@ class Assignment:
                 or type(cap) is not int
                 or cap > selection["tokenAllowance"]
             ):
-                raise ValueError(
+                raise AssignmentError(
                     "configured producer budget exceeds its reserved share"
                 )
         self.log["preflight"] = True
         self.save()
 
-    def submit(self, position, selection, ref):
+    def submit(self, position, selection):
         if position in self.log["runs"]:
             return
-        params = (
-            {}
-            if position in {"selector", "reader"}
-            else {
-                "assignment": self.plan["id"],
-                "snapshot": self.plan["source"]["digest"],
-                "role": selection["role"],
-                "positions": "-".join(selection["candidates"]),
-            }
-        )
+        consumer = position in {"selector", "reader"}
         request = {
             "workflow": selection["workflow"],
-            "parameters": params,
-            "artifacts": {"collected" if position == "reader" else "source": ref},
+            "artifacts": {},
             "labels": {
                 "research-assignment": self.plan["id"],
                 "research-position": position,
             },
         }
-        if position == "selector" and self.plan["purpose"] == "seed":
-            request["artifacts"] = {"state": ref, "source": self.plan["source"]["ref"]}
+        if not consumer or self.plan["purpose"] == "seed":
+            request["artifacts"]["source"] = self.plan["source"]["ref"]
+        if not consumer:
+            request["parameters"] = {
+                "assignment": self.plan["id"],
+                "snapshot": self.plan["source"]["digest"],
+                "role": selection["role"],
+                "positions": "-".join(selection["candidates"]),
+            }
+        # The exact consumer parameter lives once in collected. The mutation
+        # digest covers the complete wire request, including that parameter.
+        wire = request
+        if consumer:
+            raw = checked_collection(self.log["collected"])
+            wire = dict(request, parameters={"collected": raw.decode()})
         key = self.plan["id"] + "-" + position
-        self.log.setdefault("pending", {})[position] = {"key": key, "request": request}
+        pending = {"key": key, "request": request}
+        if self.log.setdefault("pending", {}).setdefault(position, pending) != pending:
+            raise AssignmentError("changed pending request")
         self.save()
         response = self.json(
             "POST",
             f"/v1/projects/{segment(self.plan['projectId'])}/runs",
-            request,
+            wire,
             key=key,
         )
         self.log["runs"][position] = {
@@ -465,44 +559,36 @@ class Assignment:
             or status.get("projectId") != self.plan["projectId"]
             or status["labels"] != record["request"]["labels"]
         ):
-            raise ValueError("Run ownership mismatch")
+            raise AssignmentError("Run ownership mismatch")
         if status.get("workflow") != record["request"]["workflow"]:
-            raise ValueError("Run Workflow mismatch")
+            raise AssignmentError("Run Workflow mismatch")
         seeded = position == "selector" and self.plan["purpose"] == "seed"
-        input_name = (
-            "state" if seeded else "collected" if position == "reader" else "source"
-        )
+        consumer = position in {"selector", "reader"}
+        inputs = status.get("inputs") or {}
         if (
             not closing
+            and (not consumer or seeded)
             and not record.get("sourceVerified")
-            and status.get("inputs", {}).get(input_name)
+            and inputs.get("source")
         ):
             raw = self.read_artifact(
-                "runs/" + segment(record["runId"]),
-                status["inputs"][input_name],
-                2 * MAX_BYTES,
+                "runs/" + segment(record["runId"]), inputs["source"], MAX_BYTES
             )
-            expected = (
-                self.log["collected"]["digest"]
-                if position in {"selector", "reader"}
-                else self.plan["source"]["digest"]
-            )
-            if digest(raw) != expected:
-                raise ValueError("Run snapshot mismatch")
+            if digest(raw) != self.plan["source"]["digest"]:
+                raise AssignmentError("Run snapshot mismatch")
             if seeded:
-                original = self.read_artifact(
-                    "runs/" + segment(record["runId"]),
-                    status["inputs"]["source"],
-                    MAX_BYTES,
-                )
-                seed_state.verify_source(self.plan, original)
-                record["original"] = status["inputs"]["source"]
+                seed_state.verify_source(self.plan, raw)
             record["sourceVerified"] = True
-            record["input"] = status["inputs"][input_name]
-        if len(status["attempts"]) > (16 if seeded else 1) or (
-            seeded and any(a.get("attempt") != 1 for a in status["attempts"])
+            record["original" if seeded else "input"] = inputs["source"]
+        attempts = status["attempts"]
+        if len(attempts) > (17 if seeded else 2 if consumer else 1) or (
+            consumer
+            and (
+                any(a.get("attempt") != 1 for a in attempts)
+                or len({a["stage"] for a in attempts}) != len(attempts)
+            )
         ):
-            raise ValueError("unexpected Run retry")
+            raise AssignmentError("unexpected Run retry")
         record.update(
             {
                 k: status.get(k)
@@ -514,16 +600,23 @@ class Assignment:
                 k: a.get(k)
                 for k in (
                     "stageExecutionId",
+                    "stage",
                     "state",
                     "createdAt",
                     "plannerStartedAt",
                     "terminalAt",
                     "metrics",
-                    "termination",
                 )
             }
             for a in status["attempts"]
         ]
+        # A termination message may quote a parameter or an external document.
+        for saved, attempt in zip(record["attempts"], attempts, strict=True):
+            if termination := attempt.get("termination"):
+                saved["termination"] = {
+                    k: termination.get(k)
+                    for k in ("outcome", "code", "retryable", "phase", "occurredAt")
+                }
         if status["state"] in TERMINAL:
             try:
                 cost = self.json(
@@ -551,11 +644,15 @@ class Assignment:
         if self.log["state"] != "open" or closing:
             return
         if status["state"] == "succeeded" and "output" not in record:
-            if not record.get("sourceVerified"):
-                raise ValueError("missing Run snapshot")
+            if (not consumer or seeded) and not record.get("sourceVerified"):
+                raise AssignmentError("missing Run snapshot")
+            if consumer:
+                if set(inputs) != ({"source"} if seeded else set()):
+                    raise AssignmentError("unexpected consumer inputs")
+                self.verify_input(record, attempts)
             ref = status["outputs"].get(record["outputSlot"])
             if ref is None:
-                raise ValueError("missing producer output")
+                raise AssignmentError("missing producer output")
             raw = self.read_artifact(
                 "runs/" + segment(record["runId"]),
                 ref,
@@ -570,33 +667,28 @@ class Assignment:
             }
             self.save()
         elif status["state"] in TERMINAL - {"succeeded"}:
-            raise ValueError("delivery failure")
+            raise AssignmentError("delivery failure")
 
-    def publish(self, raw):
-        name = self.plan["id"] + "_collected"
-        base = f"/v1/projects/{segment(self.plan['projectId'])}/artifacts/research/{segment(name)}"
-        # CAS creation and exact read reconcile a lost upload acknowledgement.
-        try:
-            body, _ = self.call(
-                "PUT",
-                base,
-                raw,
-                key="publish-" + self.plan["id"],
-                headers={"Content-Type": "application/json", "If-None-Match": "*"},
-            )
-            ref = decode(body)["artifact"]
-        except HTTPFailure as exc:
-            if exc.status not in {409, 412}:
-                raise
-            ref = self.json("GET", base + "/metadata")["artifact"]
-        saved = self.read_artifact(
-            "projects/" + segment(self.plan["projectId"]), ref, 2 * MAX_BYTES
+    def verify_input(self, record, attempts):
+        if len(attempts) < 2:
+            raise AssignmentError("incomplete consumer")
+        handoff = [a for a in attempts if a["stage"] == "handoff"]
+        if len(handoff) != 1 or handoff[0]["state"] != "succeeded":
+            raise AssignmentError("missing research input")
+        metrics = handoff[0].get("metrics") or {}
+        if metrics.get("modelCalls", 0) or metrics.get("totalTokens", 0):
+            raise AssignmentError("charged research input")
+        refs = handoff[0]["result"]["artifacts"]
+        fields(refs, "collected")
+        ref = refs["collected"]
+        if ref["namespace"] != HANDOFF["namespace"] or ref["name"] != HANDOFF["name"]:
+            raise AssignmentError("wrong research input binding")
+        actual = self.read_artifact(
+            "runs/" + segment(record["runId"]), ref, HANDOFF_LIMIT
         )
-        if saved != raw:
-            raise ValueError("conflicting collected publication")
-        self.log["collected"] = {"ref": ref, "digest": digest(raw), "size": len(raw)}
-        self.save()
-        return ref
+        if actual != checked_collection(self.log["collected"]):
+            raise AssignmentError("changed Run handoff")
+        record["input"] = ref
 
     def close(self, reason):
         self.log["state"] = reason
@@ -647,14 +739,19 @@ class Assignment:
 
     def check_allowance(self, position, allowance):
         record = self.log["runs"][position]
-        metrics = record["attempts"][0].get("metrics") if record["attempts"] else None
+        workers = [
+            a
+            for a in record["attempts"]
+            if position != "reader" or a["stage"] != "handoff"
+        ]
+        metrics = workers[0].get("metrics") if len(workers) == 1 else None
         if (
             metrics is None
             or metrics["reportsComplete"] is not True
             or type(metrics["totalTokens"]) is not int
             or not 0 <= metrics["totalTokens"] <= allowance
         ):
-            raise ValueError("unverified or exceeded branch token allowance")
+            raise AssignmentError("unverified or exceeded branch token allowance")
 
     def collect(self):
         deliveries = {}
@@ -684,11 +781,15 @@ class Assignment:
         if raw is None:
             self.log["collectionState"] = "insufficient_candidates"
         else:
-            if "collected" not in self.log:
-                self.publish(raw)
-            elif digest(raw) != self.log["collected"]["digest"]:
-                raise ValueError("changed collected input")
+            item = {"text": raw.decode(), "digest": digest(raw), "size": len(raw)}
+            checked_collection(item)
+            if self.log.setdefault("collected", item) != item:
+                raise AssignmentError("changed collected input")
             self.log["collectionState"] = "empty_pool" if empty else "complete"
+        # Delivery bytes are only needed while assembling. Retain the exact
+        # producer references, digests and sizes alongside the collected text.
+        for producer in self.plan["producers"]:
+            del self.log["runs"][producer["position"]]["output"]["text"]
         self.save()
 
     def run(self):
@@ -705,7 +806,7 @@ class Assignment:
                 self.log["polls"] += 1
                 self.save()
                 for p in self.plan["producers"]:
-                    self.submit(p["position"], p, self.plan["source"]["ref"])
+                    self.submit(p["position"], p)
                     if (
                         self.plan["mode"] == "serial"
                         and self.log["runs"][p["position"]]["state"] != "succeeded"
@@ -738,9 +839,7 @@ class Assignment:
                             and self.log["polls"] >= self.plan["pollLimit"]
                         ):
                             raise TimeoutError("assignment polling bound")
-                        self.submit(
-                            consumer, self.plan[consumer], self.log["collected"]["ref"]
-                        )
+                        self.submit(consumer, self.plan[consumer])
                         if "output" in self.log["runs"][consumer]:
                             if consumer == "reader":
                                 self.check_allowance(
@@ -765,8 +864,16 @@ class Assignment:
             TypeError,
             KeyboardInterrupt,
         ) as exc:
+            # Arbitrary transport, decoding or lookup errors can include the
+            # entire submitted parameter. Keep only fixed driver diagnostics.
             self.log["failure"] = type(exc).__name__
-            self.log["failureDetail"] = str(exc)[:160]
+            if isinstance(exc, (AssignmentError, HTTPFailure)) or (
+                isinstance(exc, TimeoutError)
+                and str(exc) in ("assignment deadline", "assignment polling bound")
+            ):
+                self.log["failureDetail"] = str(exc)
+            else:
+                self.log["failureDetail"] = "assignment interrupted or invalid data"
             self.close("cancelled" if isinstance(exc, KeyboardInterrupt) else "failed")
             return self.log
 
