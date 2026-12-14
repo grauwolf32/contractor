@@ -921,6 +921,17 @@ the restriction. Reject conflicting declarations even across branches.
 A transformation that creates new content owns the new role. Never infer
 the role from filename, media type, model text or identical content bytes.
 
+An `artifact-manifest@1` result is technical unless its selection is the
+portable set consumed by `analysis-provenance-check@1`. Require exactly
+three required sources. Bind `source` to an ordinary required Workflow input
+and `dependency_report` and `project_report` to the distinct exact bindings
+of their corresponding required Stage results. Both reports must independently
+map to required Project materials with consistent bindings across branches.
+The manifest needs its own opt-in. The reader checks digest, media type and
+size against the supplied source and reports without resolving any prior Run
+reference. A match proves content agreement only. A build manifest recording
+the document and validation report remains private.
+
 **WFL-R70.** Each `workflowOutputs` key must name a declared Workflow
 output, and its value must name a result artifact declared by the same Stage.
 
@@ -962,13 +973,14 @@ catalog ([CAN-R90](../tools/code-analysis.md)) are:
 
 | Workflow | Planner | Discovery AgentTemplate | Placement effect |
 |---|---|---|---|
-| `openapi-from-workspace@5` | `passthrough@1` | `workspace_source_graph_analyst@2` | Selects all eleven operations; waits for complete local graph capacity |
-| `likec4-from-workspace@5` | `passthrough@1` | `workspace_source_graph_analyst@2` | Same graph placement contract |
-| `openapi-from-workspace-streamline@4` | `streamline@1` | `workspace_source_graph_analyst@2` | Same graph placement contract with modeled Stage decomposition |
-| `likec4-from-workspace-streamline@4` | `streamline@1` | `workspace_source_graph_analyst@2` | Same graph placement contract with modeled Stage decomposition |
+| `openapi-from-workspace@5`, `openapi-from-workspace@8` | `passthrough@1` | `workspace_source_graph_analyst@2` | Selects all eleven operations; waits for complete local graph capacity |
+| `likec4-from-workspace@5`, `likec4-from-workspace@7` | `passthrough@1` | `workspace_source_graph_analyst@2` | Same graph placement contract |
+| `openapi-from-workspace-streamline@4`, `openapi-from-workspace-streamline@5` | `streamline@1` | `workspace_source_graph_analyst@2` | Same graph placement contract with modeled Stage decomposition |
+| `likec4-from-workspace-streamline@4`, `likec4-from-workspace-streamline@5` | `streamline@1` | `workspace_source_graph_analyst@2` | Same graph placement contract with modeled Stage decomposition |
 
-**WFL-R78.** Direct builders `openapi-from-workspace@7` and
-`likec4-from-workspace@6` omit the discovery Stages. Historical source-backed
+**WFL-R78.** Direct builders `openapi-from-workspace@7`,
+`openapi-from-workspace@9`, `likec4-from-workspace@6` and
+`likec4-from-workspace@8` omit the discovery Stages. Historical source-backed
 and shallow workspace definitions are outside the default catalog. Their
 former identities remain reserved where locked (CAT-R74).
 

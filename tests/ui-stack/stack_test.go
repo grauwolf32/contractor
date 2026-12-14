@@ -896,6 +896,7 @@ func stageUIStackConfiguration(
 	}
 	// Browser journeys exercise version selection and exact historical repeats.
 	catalogtest.AddHistory(t, target)
+	catalogtest.AddProjectOpenAPI(t, target)
 	// Keep the e2e model and budgets under a distinct fixture identity.
 	workerBytes, err := os.ReadFile(filepath.Join(source, "e2e", "model-policies", "worker.yaml"))
 	if err != nil {

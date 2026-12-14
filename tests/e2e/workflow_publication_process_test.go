@@ -28,6 +28,10 @@ func publishProcessWorkflow(t *testing.T, ctx context.Context, client *http.Clie
 			t.Fatal(err)
 		}
 		document["metadata"].(map[string]any)["name"] = name
+		outputs := document["spec"].(map[string]any)["outputs"].(map[string]any)
+		for _, slot := range []string{"likec4", "likec4_validation_report"} {
+			outputs[slot].(map[string]any)["projectMaterial"] = true
+		}
 		source, err = yaml.Marshal(document)
 		if err != nil {
 			t.Fatal(err)

@@ -1,7 +1,7 @@
 # Contractor configuration
 
-The shipped catalog has 26 AuditProfiles and 78 Workflow versions across
-66 Workflow names. Select the exact published version. Removed identities stay
+The shipped catalog has 27 AuditProfiles and 114 Workflow versions across
+68 Workflow names. Select the exact published version. Removed identities stay
 reserved in `catalog.lock.json`. See [catalog selection](#catalog-selection)
 for the remaining alternatives and the impact on Repeat.
 
@@ -21,32 +21,39 @@ document's directory. Database URLs, public bearer tokens, development LLM
 tokens and all key bytes remain environment/file secrets and are deliberately
 not valid `ServerConfig` fields.
 
+For a Project Run, only outputs declared with `projectMaterial: true` can
+be saved automatically, including secondary results. A primary result may
+still be private. Existing versions keep their declarations and pins. To
+adopt this selection, use a listed successor explicitly or choose the latest
+version in the Project UI. Inspect the Run for exact publication outcomes.
+See [Project workflows](../docs/guides/project-workflows.md).
+
 The following selections cover common uses.
 
 - `openapi-prepare-work@1` for passive deterministic Server preparation of an exact
   OpenAPI document into separately selectable operation work. Supply
   `checking_workflow`, `selection` (`operations` or `scan-requests`) and
   `max_items`; scan-request selection also requires the exact `settings` input.
-  The Workflow creates ordinary JSON materials, without a model or Runtime.
+  The Workflow creates Run-local JSON work items without a model or Runtime.
 
 - `ffuf-wordlist@2` and `web-ffuf-discovery@1` for engagement-controlled path
   discovery with an exact wordlist. Pass `target` including `FUZZ`; the Audit
   retains the scanner report as coverage material, without a vulnerability verdict.
 - `audit-web-nuclei-scan@1` for the `web-scan@1` AuditProfile: one explicit
   target with installed or exact custom rules; see [scanner setup](../runtime/README.md#cli-scanners);
-- Select [`likec4-from-materials@1`](workflows/likec4_from_materials.yaml)
+- Select [`likec4-from-materials@2`](workflows/likec4_from_materials_v2.yaml)
   to build `architecture` and return updated Markdown in `revised`. Supply
   a Markdown `draft`. Optionally select `existing_likec4` and a `references`
   material set. The Worker reads the set under `references/` and saves
   `notes.md` separately. This Workflow accepts no source archive.
-- Select [`openapi-from-materials@1`](workflows/openapi_from_materials.yaml)
+- Select [`openapi-from-materials@2`](workflows/openapi_from_materials_v2.yaml)
   for a checked OpenAPI document with read-only reference files. Supply
   `source` as ZIP and optionally `dependency_report`, `project_report`,
   `requirements`, `architecture` (PNG or JPEG) and `existing_openapi`.
   Only image-capable routes receive the picture. The builder reads reports
   by path and edits a private working copy through targeted OpenAPI tools.
   The only Workflow output is `openapi`.
-- Select `openapi-from-workspace@7` or `likec4-from-workspace@6` to build one
+- Select `openapi-from-workspace@9` or `likec4-from-workspace@8` to build one
   document from a source ZIP. Both accept an optional seed and optional
   Markdown `project_report` and `dependency_report` independently. Neither
   generates a project overview. The isolated builder checks each revision
@@ -55,27 +62,27 @@ The following selections cover common uses.
   LikeC4 starts at one half with up to eight checkpoints. Each returns a
   validation report, document manifest and comparison. Review limitations
   on unsupported source constructs and effective mount paths.
-- For a reusable overview, choose the separate `project-discovery@1`
+- For a reusable overview, choose the separate `project-discovery@2`
   AuditProfile. Its single supporting Task creates one `project_report`.
   [Publish and select the report explicitly](../docs/guides/project-workflows.md#reusing-explicit-analysis-reports)
   if either builder needs it. For combined discovery and generation, select
-  `openapi-from-workspace@5` or `likec4-from-workspace@5`.
-- `security-analysis@6` and `taint-trace-from-workspace@3` for their explicit
-  focused analysis contracts, and `taint-trace-from-workspace-compact@3`, the
+  `openapi-from-workspace@8` or `likec4-from-workspace@7`.
+- `security-analysis@7` and `taint-trace-from-workspace@4` for their explicit
+  focused analysis contracts, and `taint-trace-from-workspace-compact@4`, the
   same trace with opt-in Worker context compaction;
 - `audit-openapi-operation-observe@3` for graph-backed operation analysis in
   the limited `openapi-operation-observe@3` comparison variant;
 - `audit-openapi-operation-trace@3` for graph-backed analysis and finding proposals
-  in `openapi-operation-trace@3`, plus `findings-review@7` for a supplied collection
-  and `source-findings-review@3` for exact source-backed proposal review;
-  `project-findings-review@5` discovers current Project findings and retains an explicit exact selection;
+  in `openapi-operation-trace@3`, plus `findings-review@8` for a supplied collection
+  and `source-findings-review@4` for exact source-backed proposal review;
+  `project-findings-review@6` discovers current Project findings and retains an explicit exact selection;
 - `audit-openapi-nuclei-scan@1` and `audit-openapi-sqlmap-scan@1` for the
   `openapi-nuclei-scan@1` and `openapi-sqlmap-scan@1` AuditProfiles;
 - `finding-http-validation@1` / `finding-http-retest@1` for explicit target checks
   and `finding-source-validation@1` / `finding-source-retest@1` for explicit exact
   source checks of one existing Finding, using common accepted evidence/results;
-- `project-facts-extract@5` for optional observation selection from an exact Memory snapshot, using one passthrough Worker and common fact, with bounded same-Stage response recovery preserving partial publications;
-- `artifact-copy@1` as a deterministic Server copy over an exact source, without a Worker;
+- `project-facts-extract@6` for optional observation selection from an exact Memory snapshot, using one passthrough Worker and common fact, with bounded same-Stage response recovery preserving partial publications;
+- `artifact-copy@2` as a deterministic Server copy over an exact source, without a Worker;
 - `podman-python-check@1` as the explicitly selected offline Podman execution fixture.
 
 Passthrough Stages with a summary-continuation policy retain terminal
@@ -266,7 +273,7 @@ budgets are independent of model context; a larger context can exhaust the
 spending budget before the call budget. Model changes never raise these budgets.
 
 The workspace builders pin `worker@1`. For modeled Stage decomposition,
-`openapi-from-workspace-streamline@4` and `likec4-from-workspace-streamline@4`
+`openapi-from-workspace-streamline@5` and `likec4-from-workspace-streamline@5`
 select `streamline@1` and `planner@1`. Both include discovery and validation.
 Retry limits and continuation policies belong to each exact Workflow.
 
@@ -349,7 +356,7 @@ into the owner Skill catalog without changing existing Workflow selections.
 See [the Skill guide](../docs/guides/agent-skills.md) for selection and execution.
 
 `skills/vulnerability-chaining/` supplies evidence-based composition analysis to
-the opt-in `findings-review@7` and `project-findings-review@5` Workflows. Their
+the opt-in `findings-review@8` and `project-findings-review@6` Workflows. Their
 new analyst templates keep exact finding selections, evidence paging and the
 ordinary Markdown report output. The package checks each capability-to-condition
 bridge, compatible identity/tenant/baseline/session state and missing evidence;
@@ -365,7 +372,7 @@ with its original tools and instructions. The lock reserves the retired
 `fact_extractor@4`, `project-findings-review@1`, `project_findings_analyst@1`
 and `project-facts-extract@4` identities.
 
-`patch-diff-research@1` is an opt-in source-only comparison Workflow. It requires
+`patch-diff-research@2` is an opt-in source-only comparison Workflow. It requires
 an `objective` and two source ZIPs named `vulnerable` and `fixed`, and accepts
 optional advisory text. Those names label the sides rather than attest a defect
 or a complete fix. Its `patch_diff_researcher@1` selects `patch-diff-research`
@@ -376,7 +383,7 @@ comparisons remain proposals; independently assessed variants and coverage gaps
 remain in the report. Source and uploaded revision labels are distinguished.
 
 `auth-v2` and `exploit-v2` are compact rewritten methodology packages for the
-opt-in `audit-wstg-active-http@3` and `security-analysis@6` callers. The former
+opt-in `audit-wstg-active-http@3` and `security-analysis@7` callers. The former
 selects both packages; the latter adds `exploit-v2` alongside its existing Caido
 and web-class guidance. On-demand references cover session prerequisites and
 commit order, actor/action/object authorization, workflow/replay/concurrency
@@ -411,7 +418,7 @@ candidates and boundary crossings, and to load the package's
 when materials include a LikeC4 model. STRIDE report shapes remain analysis
 aids; the generator publishes hypothesis proposals only.
 
-`security-analysis@6` is an opt-in single-Stage workflow for authorized HTTP
+`security-analysis@7` is an opt-in single-Stage workflow for authorized HTTP
 and Caido analysis. It requires the caller to provide `objective`, `target` and
 `authorization_scope` string parameters, accepts one optional text context
 artifact, and freezes one Markdown report. Its `caido_analyst@3` template pins
@@ -576,9 +583,12 @@ Select from the installed manifests. The [dependency graph](../docs/spec/audit-w
 shows their exact bindings. The highest version alone does not describe the
 available contracts.
 
-- The combined workspace builders at `@5` also deliver discovery reports and
-  an analysis manifest. The direct builders accept reports independently.
+- The combined builders `openapi-from-workspace@8` and
+  `likec4-from-workspace@7` also publish two discovery reports and their
+  analysis manifest. The direct builders accept reports independently.
 - `document-merge@1` and `document-merge@2` have different merge contracts.
+  `document-merge@3` retains the second contract and also marks the merged
+  document and review patch as Project materials.
   Existing source review and retest callers also use `source-findings-review@1`.
 - Audit programs and evaluation comparisons retain specific checker,
   generator, scan and preparation versions. Follow each caller's binding.
@@ -626,16 +636,16 @@ establish complete live coverage or a measured gain in model quality.
 
 ## Supporting documents for workspace modeling
 
-`openapi-from-workspace@7` and `likec4-from-workspace@6`, the combined
-`@5` variants and the two `@4` Streamline variants accept optional `material`
+`openapi-from-workspace@9` and `likec4-from-workspace@8`, their combined
+`@8` and `@7` variants and the two `@5` Streamline variants accept optional `material`
 (text, Markdown, JSON, YAML or LikeC4 text) and `materials` (an exact material
 set). Documents clarify intent. Implementation claims still require source
 evidence. Omit these inputs for ordinary source-only work.
 
 ## Supporting documents for investigations
 
-`taint-trace-from-workspace@3`, `taint-trace-from-workspace-compact@3`,
-`security-analysis@6` and `project-findings-review@5` accept optional `material`
+`taint-trace-from-workspace@4`, `taint-trace-from-workspace-compact@4`,
+`security-analysis@7` and `project-findings-review@6` accept optional `material`
 and `materials` using the same exact-document contracts as workspace modeling.
 Their existing `read_artifact` readers inspect relevant selected documents.
 
@@ -652,14 +662,14 @@ definitions at those identities have a separate history.
 
 ## Supporting documents for analysis-based modeling and preparation
 
-`openapi-from-analysis@3` and `likec4-from-analysis@3` accept optional
+`openapi-from-analysis@4` and `likec4-from-analysis@4` accept optional
 `material` and `materials` alongside the exact source archive, selected analysis
 reports and optional domain seed. Both build and validation read the selection
 through their existing artifact tools. LikeC4 keeps its archive readers; OpenAPI
 keeps its hydrated workspace. Documents clarify intended contracts and terminology;
 implementation claims still require source evidence.
 
-`source-openapi-prepare-work@3` accepts the same supplementary documents for its
+`source-openapi-prepare-work@4` accepts the same supplementary documents for its
 OpenAPI build/validation Stages. Dependency/project discovery and the deterministic
 Server preparation operation receive their original context. The exact generated
 OpenAPI and existing selection arguments still bound the prepared work; documents
@@ -670,7 +680,7 @@ additional authority. Process checks use scripted model responses.
 
 ## Combined document and Skill investigation callers
 
-`security-analysis@6`, `project-findings-review@5` and `findings-review@7`
+`security-analysis@7`, `project-findings-review@6` and `findings-review@8`
 accept optional `material` and `materials` alongside their existing Skills.
 
 Supplementary documents remain declared context. They do not prove a deployed
@@ -716,7 +726,7 @@ note before final submission; it has no finding mutations or proposal tools.
 
 The `vulnerability-chaining@1` AuditProfile binds a required brief and engagement,
 optional source/documents, initial dynamic observations and bounded native
-continuation. `vulnerability-chain-proposals@1` passively proposes ordinary chain
+continuation. `vulnerability-chain-proposals@2` passively proposes ordinary chain
 and bridge Hypotheses from exact settled observations; Audit owns identity and
 checking admission. Empty decisions are valid and all work shares six Task/Run
 slots. Scoped bridge results do not implicitly confirm a parent chain.
@@ -748,7 +758,7 @@ are useful and graph-capable local Runtime capacity is available. The Scheduler
 requires those capabilities. Missing or truncated graph results require source
 inspection and uncertainty; they do not prove safety.
 
-`semgrep-source-review@1` runs the existing model-free `semgrep-scan@1` once,
+`semgrep-source-review@2` runs the existing model-free `semgrep-scan@1` once,
 then one ordinary source review using `source_findings_reviewer@6`. Supply an
 exact source ZIP and optional exact rulepack and supporting documents. Its
 Markdown `report` and JSON `scan_report` are ordinary exact outputs. The scanner
@@ -761,11 +771,11 @@ provide capabilities; live quality is measured separately.
 
 ## Saved sitemap and OpenAPI documents
 
-Use [sitemap-openapi-reconcile@1](workflows/sitemap_openapi_reconcile.yaml)
+Use [sitemap-openapi-reconcile@2](workflows/sitemap_openapi_reconcile_v2.yaml)
 to compare a full saved Project map and OpenAPI contract. Use
 [sitemap-openapi-apply@1](workflows/sitemap_openapi_apply.yaml) for an explicit
-guarded update. Both run entirely on Server. Distinct report slots keep their
-Project output bindings and recommendations independent. See the
+guarded update. Both run entirely on Server. The comparison and candidate map are
+Project materials. The apply confirmation stays with its Run. See the
 [Project Run example](../docs/guides/project-workflows.md#compare-and-apply-a-saved-openapi-contract).
 
 ## Controlled HTTP discovery followed by review
@@ -818,7 +828,7 @@ the gate fails when it is missing and does not download or update rules.
 
 ## Passive HTTP/cache evidence review
 
-`findings-review@7` selects `findings_analyst@6` with the
+`findings-review@8` selects `findings_analyst@6` with the
 `http-boundary-review` Skill. Its two optional references cover cache-key,
 actor and component-interpretation evidence.
 
@@ -841,7 +851,7 @@ selection adds no target transport or automatic Finding decision.
 
 ## Passive browser and WebSocket/SSE evidence review
 
-`findings-review@7` includes `browser-evidence-review` for context and
+`findings-review@8` includes `browser-evidence-review` for context and
 client/server effects and `websocket-sse-review` for connection/message
 policy and actual event delivery. Both use optional references.
 
@@ -856,7 +866,7 @@ synthetic controls, private expectations and process-proof limits.
 controls, supported violations and unseen premises. New source checklist/graph,
 WSTG, ASVS and Top10 Profile versions select the immutable successors while
 preserving all tools, models, standard denominators, material mappings and
-native evidence/results. `findings-review@7` adds `vuln-scan-v2` to passive
+native evidence/results. `findings-review@8` uses `vuln-scan-v2` for passive
 retained-observation review, with source optional on that path.
 
 No active probe, annotation/status grammar, weighted score or new result format
@@ -891,24 +901,24 @@ artifacts through ordinary Run creation.
 
 | Workflow | Supply | Receive |
 | --- | --- | --- |
-| `openapi-diff@1` | `before` and `after` YAML or JSON | JSON operation changes and a Markdown report |
-| `source-diff@1` | `before` and `after` source ZIPs | File status and digests, with a unified patch for text files |
-| `audit-report-diff@1` | Two exported same-Project `report.json` documents as `before` and `after` | Technical progress comparison in JSON and Markdown |
-| `artifact-manifest@1` | `source`, optionally `dependency_report`, `project_report`, `document` | Exact content manifest |
-| `artifact-text-diff@1` | `before` and `after` text | Unified patch |
-| [`document-merge@1`](../docs/guides/project-workflows.md#merge-independent-document-edits) | Exact common `base`, current `left` and proposed `right` | `merged_document` with the input media type and `merge_patch` against `left`, or a conflict |
-| [`document-merge@2`](../docs/guides/project-workflows.md#review-and-apply-run-outputs) | Same inputs as v1 | Merged document, patch and JSON report, or a Run-local conflict report |
-| `document-rebase@1` | `current` Project document and an exact contribution from another Run | Rebased document, review patch and report, or a Run-local conflict report |
-| `document-apply@1` | `current` Project document and the reviewed exact Run output | Conditional replacement with lineage and an application report |
-| `document-compose@1` | Markdown `first`, `second`, optional `third` | One Markdown document with contents and sources |
-| `material-set-merge@1` | Exact material sets `left` and `right` | Reusable selection with duplicates collapsed |
-| `artifact-archive@1` | `source`, optionally `document`, `report`, `changes` | ZIP with a manifest and files named by slot |
+| `openapi-diff@2` | `before` and `after` YAML or JSON | JSON operation changes and a Markdown report |
+| `source-diff@2` | `before` and `after` source ZIPs | File status and digests, with a unified patch for text files |
+| `audit-report-diff@2` | Two exported same-Project `report.json` documents as `before` and `after` | Technical progress comparison in JSON and Markdown |
+| `artifact-manifest@1` | `source`, optionally `dependency_report`, `project_report`, `document` | Run-local content manifest |
+| `artifact-text-diff@2` | `before` and `after` text | Unified patch |
+| [`document-merge@3`](../docs/guides/project-workflows.md#merge-independent-document-edits) | Exact common `base`, current `left` and proposed `right` | `merged_document` with the input media type and `merge_patch` against `left`, with a Run-local JSON review report, or a conflict |
+| `document-rebase@2` | `current` Project document and an exact contribution from another Run | Rebased document and review patch. Success and conflict reports stay with the Run |
+| `document-apply@1` | `current` Project document and the reviewed exact Run output | Conditional replacement with lineage and a Run-local application report |
+| `document-compose@2` | Markdown `first`, `second`, optional `third` | One Markdown document with contents and sources |
+| `material-set-merge@1` | Exact material sets `left` and `right` | Run-local selection with duplicates collapsed |
+| `artifact-archive@2` | `source`, optionally `document`, `report`, `changes` | ZIP with a manifest and files named by slot |
 | `workspace-overlay-merge@1` | Exact managed text ZIP `source` and two cumulative states `left`, `right` | Canonical merged state, or failure on conflict |
 | `analysis-provenance-check@1` | `source`, `dependency_report`, `project_report`, `manifest` | Confirmation that all three selected contents match the supplied manifest |
 
-The historical workspace and Streamline versions at `@4` produced an
-`analysis_manifest` for the analysis-only versions at `@3`. These pins
-remain distinct from the direct builders' `document_manifest`. Direct
+Combined builders and their Streamline variants publish the portable
+`analysis_manifest` alongside both discovery reports. Supply all three and
+the original source to an analysis-only builder at `@4`. Its verification
+result and the direct builders' `document_manifest` stay with their Runs. Direct
 builders compare the checked output with the selected seed, or record
 that no baseline was supplied. OpenAPI produces `openapi_change_diff`
 and `openapi_change_report`. LikeC4 produces `likec4_change_patch`.

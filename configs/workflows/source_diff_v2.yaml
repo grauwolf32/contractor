@@ -1,0 +1,52 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: source-diff
+  version: '2'
+spec:
+  parameters: {}
+  inputs:
+    before:
+      required: true
+      mediaTypes: [application/zip]
+    after:
+      required: true
+      mediaTypes: [application/zip]
+  outputs:
+    diff:
+      projectMaterial: true
+      required: true
+      mediaTypes: [application/json]
+      primary: true
+    patch:
+      projectMaterial: true
+      required: true
+      mediaTypes: [text/x-diff]
+  entryStage: transform
+  stages:
+    transform:
+      objective: Compare files in two exact source archives
+      operation:
+        ref: source-diff@1
+        arguments: {}
+      context:
+        artifacts:
+          before: {namespace: inputs, name: before, required: true}
+          after: {namespace: inputs, name: after, required: true}
+      result:
+        artifacts:
+          diff:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: transform, name: diff}
+          patch:
+            required: true
+            mediaTypes: [text/x-diff]
+            from: {namespace: transform, name: patch}
+      workflowOutputs:
+        diff: diff
+        patch: patch
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
