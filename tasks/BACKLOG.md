@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-120 open tasks: 24 in progress, 76 pending, 2 partial, 18 deferred. 2202 finished: 2178 completed, 24 archived.
+120 open tasks: 25 in progress, 75 pending, 2 partial, 18 deferred. 2202 finished: 2178 completed, 24 archived.
 
 ## In progress
 
@@ -20,6 +20,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
 | [V458-021](v458-021-model-token-attribution.yml) | operations | feature | P2 | Preserve token usage by selected model for Runs and Spend |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
+| [V487-019](v487-019-qualify-eight-live-worker-invocations.yml) | execution-core | chore | P1 | Locate pre-model Worker invocation loss at eight live allocation slots |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
 | [V547-001](v547-001-long-source-cycle-eval.yml) | evals | chore | P1 | Compare long source hypothesis cycles under shared real compaction and accumulating results |
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
@@ -44,7 +45,6 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
-| [V487-019](v487-019-qualify-eight-live-worker-invocations.yml) | chore | P1 | — | Locate pre-model Worker invocation loss at eight live allocation slots |
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with one global concurrency budget |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |

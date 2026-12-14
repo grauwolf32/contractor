@@ -5,7 +5,7 @@ milestone: runtime-allocation-slots-2026-11
 epic: execution-core
 kind: chore
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V487-018]
 languages: [go, python]
 goal: >-
