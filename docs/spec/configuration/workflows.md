@@ -596,14 +596,21 @@ summarization remains prohibited.
 
 Every modeled Worker binding requires a compatible effective main
 `modelPolicy` from Workflow executionConfig. A binding using terminal
-summarization also requires `summarizerModelPolicy`; neither selection falls
-back to AgentTemplate. A small model and a stronger model can therefore use the
+summarization also requires an effective `summarizerModelPolicy`.
+The loader supplies the canonical auxiliary budget for an enabled consumer
+when omitted under [TPL-R112 and TPL-R117](agent-templates.md). New shipped
+versions must omit redundant canonical summary and compactor selectors
+when inheritance, behavior and budget are identical. Remove empty selection
+leaves after omission. Preserve explicit exceptions and any selector needed
+to override a different inherited policy. Neither selection falls back to
+AgentTemplate. A small model and a stronger model can therefore use the
 same exact template in different bindings or Workflows (TPL-R15, TPL-R112).
 
 **WFL-R94.** Resolution pins the compactor policy body, the instruction
 ref, digest and text and every resolved member into the Workflow, Run, Stage
-and allocation snapshots. Deployment model selection does not retarget the
-pinned compactor policy. A changed policy or instruction text therefore
+and allocation snapshots. The inherited inference source is captured at execution
+resolution under [TPL-R121](agent-templates.md). Later changes to server
+or Project defaults cannot retarget it. A changed policy or instruction text therefore
 changes the Workflow digest, and an AuditProfile embedding the Workflow reports
 it like any other pinned dependency.
 

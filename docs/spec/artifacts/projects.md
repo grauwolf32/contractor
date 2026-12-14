@@ -85,6 +85,7 @@ Project
   name             non-empty display name
   description      optional bounded text
   http_target      optional safe URL + RuntimeCredential ref
+  model_id         optional deployment profile ID for an ordinary Project
   lifecycle_state  active | deleting
   revision         opaque optimistic-concurrency token
   created_at
@@ -200,6 +201,57 @@ of UTF-8 (LIM-PRJ-5).
 `description` may be updated with `If-Match` against the current Project
 revision. A stale `If-Match` fails with `409` or `412` and mutates no metadata
 (FAIL-PRJ-1).
+
+**PRJ-R106.** An ordinary Project starts with no `modelId`. Absence
+inherits the current server default and role overrides. A saved profile
+ID replaces that entire default set for new Project Runs and Audit drafts.
+The same ID as today's default remains an explicit choice after a server
+change. Specialized Workflow policies still win and auxiliaries follow
+[TPL-R111 and TPL-R121](../configuration/agent-templates.md). A Project
+must never store a private concurrency limit, per-role preferences,
+provider settings or a copy of the server defaults.
+
+**PRJ-R107.** Only the owner with Operations capability may set or clear
+`modelId` on an active `project` through the existing revision-checked
+PATCH. Omission leaves it unchanged and explicit null restores inheritance.
+A string must be one compatible deployed profile (LIM-CAT-10, OPS-R224).
+Validate as a default with no role overrides. Reject the entire patch on
+any failure, including when combined with other edits. Preserve owner
+isolation, deletion fences and Project revision semantics (FAIL-PRJ-7).
+An `evaluation` workspace cannot set this field. Managed Eval submissions
+use their prepared choices irrespective of the execution Project
+([EVM-R133](../evals/managed-evals.md)). Retention follows LIFE-PRJ-5.
+
+**PRJ-R108.** The owner must see the saved preference and a bounded,
+read-only projection of effective defaults, source and shared limits
+(LIM-PRJ-7). No administrative catalog, credentials, endpoints, other
+owners' workload or live occupancy is disclosed. A missing or incompatible
+saved profile remains visible as unavailable. Block new work that needs
+that choice with `400 invalid_request` until corrected. Preserve exact
+pins, unrelated edits and model-free work. A catalog-free installation
+offers no selectable profiles.
+
+**PRJ-R109.** GET `/v1/projects/{projectId}/model-selection` returns the
+owner projection without caching. An optional single exact `workflow`
+or `auditProfile` selector previews that published selection using the
+same resolver as creation. Report distinct effective profiles and origins,
+including authored exceptions, auxiliary sources and possible escalation
+alternatives separately from base use. Collapse duplicate consumers.
+Return a digest over the Project ID, exact selector, relevant choice
+revisions, catalog identity and resolved model choices for a concrete
+preview. Exclude concurrency settings. Return no model choice for a
+model-free selection. There is no provider request or persistent draft.
+Project lists must not resolve preferences per row.
+
+**PRJ-R110.** Project Run and Audit draft creation may supply the preview's
+`expectedModelSelectionDigest` as a precondition only. Bind it to the
+request digest. Lookup of an already accepted idempotency key comes first.
+For a fresh request, resolve once and recheck relevant revisions within
+the creation transaction before writing the immutable snapshot. Reject a
+changed preview or racing choice with `412 precondition_failed` before
+durable effects. A request without a preview uses the current consistent
+selection. A relevant selection change must not masquerade as an unknown
+Workflow or AuditProfile (FAIL-PRJ-7).
 
 **PRJ-R5.** An unknown or foreign Project identifier yields an
 owner-safe `404` (FAIL-PRJ-1, FAIL-PRJ-2).
@@ -718,7 +770,8 @@ public API conventions are in [Public API](../api/public-api.md).
 | Endpoint | Use | Requirements |
 | --- | --- | --- |
 | `/v1/projects` | Owner-isolated Project collection with a `kind` filter | PRJ-R8, PRJ-R9 |
-| `/v1/projects/{project_id}` | One Project; revision-checked PATCH of `name`, `description` and `httpTarget`; deletion ([retention and deletion](retention-and-deletion.md)) | PRJ-R4, PRJ-R65 |
+| `/v1/projects/{project_id}` | One Project; revision-checked PATCH of `name`, `description`, `activeChecks`, `modelId` and `httpTarget` and deletion ([retention and deletion](retention-and-deletion.md)) | PRJ-R4, PRJ-R65 |
+| `/v1/projects/{project_id}/model-selection` | Effective defaults and optional exact preview | PRJ-R108, PRJ-R109 |
 | `/v1/projects/{project_id}/artifacts` | Project Artifact API over ProjectScope | PRJ-R17, PRJ-R18 |
 | `/v1/projects/{project_id}/runs` | Create a Project Run | PRJ-R22, PRJ-R97 |
 | `/v1/queue` | Owner-scoped Queue | PRJ-R93 |
@@ -730,6 +783,9 @@ provenance and `publication_mode=audit-managed` on trusted Audit child Runs.
 
 Registry entries owned by this document:
 
+- [LIM-PRJ-7](../platform/limits.md), [FAIL-PRJ-7](../platform/failure-model.md)
+  and [LIFE-PRJ-5](../platform/lifecycle.md) govern model preference and
+  checked preview (PRJ-R107 to PRJ-R110).
 - [LIM-PRJ-1](../platform/limits.md): at most one HTTP target per Project
   (PRJ-R64).
 - [LIM-PRJ-2](../platform/limits.md): one publication result per present

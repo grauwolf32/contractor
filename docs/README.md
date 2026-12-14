@@ -40,6 +40,8 @@ The [research cycle proposal](proposals/0067-research-cycle.md) distinguishes
 the fixed-pool Server selector from proposed evidence checks, alternative
 generation and stopping decisions. It separates experimental comparisons from
 the [technical plan for parallel Workers](proposals/0068-parallel-research-workers.md).
+The [model settings proposal](proposals/0070-model-concurrency.md) describes
+how Projects could select a model and share its capacity across active Run steps.
 
 Accepted contracts belong in the specification; implementation status belongs
 in [task files](../tasks/) governed by [tasks/index.yml](../tasks/index.yml).

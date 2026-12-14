@@ -1,0 +1,134 @@
+schema_version: "1.0"
+id: V577-006
+title: "Show observed model occupancy, capacity waits and drain in Operations"
+milestone: model-settings-2026-12
+epic: operations
+kind: feature
+priority: P1
+status: pending
+depends_on: [V577-002]
+languages: [go, openapi, typescript, markdown]
+goal: >-
+  Explain a capacity wait and show actual usage per profile without guessing from running records or
+  Runtime slots.
+demonstration: >-
+  Set B to four, hold three distinct Stages, lower the limit to two and observe three of two during
+  drain. Show why A+B is waiting while B-only work was able to start when A was full.
+context:
+  authority: >-
+    On 2026-12-14 the user chose one place per distinct model per active Run step
+    and requested specifications and implementation tasks including config simplification.
+    Local Qwen stays at one under the 2026-12-11 decision. The agent proposed the Project
+    inheritance rules, the delivery split and the deterministic checks in this plan.
+  verification: >-
+    Add the named regressions with the implementation. Verify that every intended test runs.
+    An empty selection or a skipped required database check cannot establish acceptance.
+  proposal: docs/proposals/0070-model-concurrency.md
+  specification:
+    - docs/spec/operations/operations.md#OPS-R24
+    - docs/spec/operations/operations.md#OPS-R64
+    - docs/spec/operations/operations.md#OPS-R229
+    - docs/spec/execution/scheduler.md#SCH-R129
+    - docs/spec/execution/scheduler.md#SCH-R191
+    - docs/spec/ui/ui.md#UI-R165
+    - docs/spec/ui/ui.md#UI-R166
+    - docs/spec/api/public-api.md#API-R3
+    - docs/spec/platform/limits.md
+    - docs/spec/platform/lifecycle.md
+scope:
+  in:
+    - >-
+      Expose one consistent bounded Scheduler sample in the Operations snapshot with application
+      revision, catalog digest, timestamp, occupied per-profile places and tool lane count. Include
+      a bounded current blocker sample. Keep Control Plane paging revisions and settings ETags
+      independent.
+    - >-
+      Render the confirmed model source, separate role choices, per-profile saved and draft values
+      and tool row. Mark pending application, unavailable observation, over-limit drain and stale
+      catalog. Refetch on hints, back off on failure, stop unnecessary reads and preserve edited
+      rows.
+    - >-
+      Update OpenAPI, regenerate both clients and include the UI changes in the release build.
+      Add TestBrowserModelSettings as a focused case under tests/ui-stack using the existing
+      browser harness. Keep the Project view owner-safe and free of cross-owner occupancy.
+  out:
+    - >-
+      No allocation polling loop per profile, historical metrics store, operator force actions,
+      fabricated position, quota or GPU estimate.
+requirements:
+  - id: R1
+    text: >-
+      Capture counters once without network or SQL under a lock. Bound blocker evidence and never
+      expose provider addresses, request content or credentials.
+  - id: R2
+    text: >-
+      Show occupancy only for matching catalog and settings revision. After any failed or stale
+      read, clearly distinguish the last observation from the current state.
+failure_outcomes:
+  - operation: >-
+      Read Scheduler sample and refresh the view
+    permanent: >-
+      Deny unauthorized callers. Absent or incompatible observations are unknown, never zero.
+    retryable: >-
+      Use current Operations refresh budgets and backoff. Reconcile missed invalidations with GET.
+    ambiguous: >-
+      Read-only refresh can be repeated. Reconcile an uncertain edit using the saved settings ETag.
+    cancelled: >-
+      Cancel stale UI requests on unmount and ignore late samples by generation and revision.
+    timeout: >-
+      Use existing Operations snapshot deadline. A sampling failure cannot interfere with scheduling.
+cardinality:
+  - collection: >-
+      Live profile and blocker samples
+    expected: >-
+      Two profiles plus tool usage
+    maximum: >-
+      LIM-CAT-6 and LIM-SCH-28 with at most one current blocker per profile
+    bound: >-
+      Read the bounded in-memory counts once without queue or allocation traversal. Test the maximum
+      encoded snapshot delta.
+lifecycle:
+  - entity: >-
+      Live occupancy observation
+    delete: >-
+      Cleared on expiry or by the owning attempt or generation change.
+    cascade: >-
+      Remove stale samples when the attempt ends or settings change.
+    retention: >-
+      Process-local only under LIFE-SCH-7. No history or new delete endpoint.
+acceptance_criteria:
+  - id: A1
+    given: >-
+      Mixed roles, a deferred Run and a draining profile
+    when: >-
+      Take snapshots through the API
+    then: >-
+      Per-profile occupancy counts each Stage once. Reasons clear on release, cancellation, expiry
+      and restart. Missing samples stay unknown.
+  - id: A2
+    given: >-
+      A stale or newer settings revision, concurrent operators and an interrupted PUT
+    when: >-
+      Refresh the form under the three themes at 390 and desktop widths
+    then: >-
+      The form retains drafts, distinguishes drain from failed save, reconciles conflicts and never
+      shows usage against the wrong limits.
+  - id: A3
+    given: >-
+      The maximum profile set and active grants
+    when: >-
+      Page Operations during heavy updates
+    then: >-
+      Check counts and encoded bytes, stable registry cursors and no per-Run reads or blocking of
+      claim renewal. Generated clients and committed contract agree.
+tests:
+  - command: "go test -race -count=1 ./internal/scheduler ./internal/httpapi/public -run '^TestModelCapacityObservation'"
+    covers: [A1, A3]
+  - command: "go test -count=1 ./internal/httpapi/public -run '^(TestPublicOpenAPIContractIsValidAndPolicySafe|TestRouteTableMatchesOpenAPI|TestPublicOperationsConformToOpenAPI|TestProjectRunHandlersConformToOpenAPI|TestOperationsSettingsKeepUnsupportedMediaType)$'"
+    covers: [A1, A3]
+  - command: "make generate-public-client-check ui-generate-check"
+    covers: [A3]
+  - command: "cd ui && corepack pnpm exec vitest run src/routes/operations/settings/settings.test.tsx src/routes/operations/settings/models.test.tsx"
+    covers: [A1, A2]
+  - command: "go test -tags=e2e -count=1 -timeout=12m ./tests/ui-stack -run '^TestBrowserModelSettings$'"
+    covers: [A1, A2]

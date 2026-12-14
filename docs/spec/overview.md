@@ -190,7 +190,9 @@ Skill selections together. A replay with the same owner, key and request
 digest returns that Run. The Scheduler initializes any selected Skills
 before starting the first Stage.
 
-A lane claims the Run and selects its active Stage (SYS-R25). For a Planner
+A lane claims the Run and selects its active Stage (SYS-R25). Before placing a model
+Stage the [Scheduler](execution/scheduler.md#global-concurrency-limits)
+reserves one place per distinct effective profile, all or none. For a Planner
 Stage, the Control Plane matches all roles to available slots. Run placement
 labels constrain the machines. [RuntimeConfig bindings](configuration/runtime-config.md)
 supply settings for each candidate. The Scheduler checks model routes before

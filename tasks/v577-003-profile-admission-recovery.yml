@@ -1,0 +1,97 @@
+schema_version: "1.0"
+id: V577-003
+title: "Prove place ownership through cancellation, drain, replay and restart"
+milestone: model-settings-2026-12
+epic: execution-core
+kind: chore
+priority: P1
+status: pending
+depends_on: [V577-002]
+languages: [go, markdown]
+goal: >-
+  Demonstrate that no current or stale attempt can leak or double-spend a place, including during
+  placement loss or a settings change.
+demonstration: >-
+  Hold four B Stages, lower B to one, and admit A while B drains. Interrupt one B invocation and
+  restart the Server before cleanup completes.
+context:
+  authority: >-
+    On 2026-12-14 the user chose one place per distinct model per active Run step
+    and requested specifications and implementation tasks including config simplification.
+    Local Qwen stays at one under the 2026-12-11 decision. The agent proposed the Project
+    inheritance rules, the delivery split and the deterministic checks in this plan.
+  verification: >-
+    Add the named regressions with the implementation. Verify that every intended test runs.
+    An empty selection or a skipped required database check cannot establish acceptance.
+  proposal: docs/proposals/0070-model-concurrency.md
+  specification:
+    - docs/spec/execution/scheduler.md#SCH-R100
+    - docs/spec/execution/scheduler.md#SCH-R119
+    - docs/spec/execution/scheduler.md#SCH-R120
+    - docs/spec/execution/scheduler.md#SCH-R123
+    - docs/spec/execution/scheduler.md#SCH-R135
+    - docs/spec/execution/scheduler.md#SCH-R164
+    - docs/spec/execution/scheduler.md#SCH-R181
+    - docs/spec/execution/scheduler.md#SCH-R189
+    - docs/spec/execution/scheduler.md#SCH-R190
+    - docs/spec/execution/scheduler.md#SCH-R191
+    - docs/spec/execution/scheduler.md#SCH-R192
+    - docs/spec/execution/control-plane.md#CTL-R155
+    - docs/spec/audits/execution.md#AUX-R6
+    - docs/spec/platform/persistence.md#PER-R1
+    - docs/spec/platform/limits.md
+    - docs/spec/platform/failure-model.md
+  finding: >-
+    A claim may survive cancellation until cleanup joins. A new lane or another
+    attempt must never take capacity on behalf of that claim. The combined
+    supervisor and model bounds need a real-store and process proof.
+scope:
+  in:
+    - >-
+      Use deterministic barriers, injected clocks, scripted Gateway replies and disposable
+      PostgreSQL. Exercise both settings and claim ordering, placement conflicts, pause after
+      provisional placement, cancellation, project deletion, lease loss and duplicate cleanup.
+    - >-
+      Check the Runtime model hold, clearance before placement, post-placement admission ambiguity,
+      mixed role aliases, explicit auxiliary policy, retry, summary continuation, escalation,
+      resume, tool handoff, Gateway backoff and Server interruption.
+    - >-
+      Add the named tests below. Extend existing hardening matrices and release graph selectors
+      without broadening their default invocation. Record query, membership, memory and maximum
+      observed ownership bounds.
+  out:
+    - >-
+      No production-only test hooks, additional recovery state, timed assertions, fairness policy,
+      heavy disk fixtures or live Gateway calls.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      With 200 offered Runs, saturated A and eligible B, indexed deferral rotates, cancellation wins
+      and a blocked mixed Run holds no capacity. Exercise 32 profiles, a sum over the lane ceiling,
+      two owners and both lane classes.
+  - id: A2
+    text: >-
+      Lower B from four to one. A stays eligible, B accepts no new place until below one and the
+      ceiling always holds. Simulate lost wake, failed read, restored revision and committed change
+      immediately before restart.
+  - id: A3
+    text: >-
+      At every fault barrier prove unique Stage ownership, exact release, joined calls and bounded
+      cleanup. No held probe or slot remains on denial. A stale completion cannot release its
+      successor's set. The next variant is charged only for its actual profiles.
+  - id: A4
+    text: >-
+      Race both Audit reservation orders, replay after a lost commit response, and check a
+      one-profile Audit with a larger aggregate window. No duplicate intent, child or consumed
+      submission budget. A tool-only role still progresses.
+tests:
+  - command: "make require-database"
+    covers: [A1, A2, A3, A4]
+  - command: "go test -race -count=1 -tags=integration ./internal/scheduler -run '^TestModelCapacity(Drain|Ownership|Deferral|Recovery|Variant)'"
+    covers: [A1, A2, A3]
+  - command: "go test -race -count=1 -tags=integration ./internal/auditstore/internal/pgstore -run '^TestModelCapacityAuditWindow'"
+    covers: [A4]
+  - command: "go test -tags=e2e -count=1 -timeout=8m ./tests/e2e -run '^TestModelCapacity(Recovery|CrossOwner|MixedStages)'"
+    covers: [A1, A2, A3]
+  - command: "python3 scripts/check_release_verify_graph.py"
+    covers: [A1, A2, A3, A4]
