@@ -384,3 +384,23 @@ def test_shared_tool_resolves_configured_roles_cas_and_cumulative_selections():
         assert client.writes == 3
 
     asyncio.run(scenario())
+
+
+def test_shared_exact_parent_on_an_accepted_assertion():
+    fixture = Path(__file__).parents[2] / "api/testdata/audit-common/boundaries.json"
+    h = json.loads(fixture.read_text())["hypothesis"]
+    h["parent"] = {"id": "parent-1", "revision": 1}
+
+    def read():
+        return decode_audit_document(json.dumps(h).encode(), schema=h["schema"])
+
+    with pytest.raises(ValueError, match="parent"):
+        read()
+    h["origin"].update(kind="run", task_id="task-1", run_id="run-1")
+    assert read()["parent"] == h["parent"]
+    h["parent"]["revision"] = 2
+    with pytest.raises(ValueError, match="parent"):
+        read()
+    h["parent"].update(id=h["id"], revision=1)
+    with pytest.raises(ValueError, match="parent"):
+        read()

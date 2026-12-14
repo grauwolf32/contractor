@@ -29,6 +29,7 @@ EXPECTED_PROCESS_TESTS = {
     "TestAuditHypothesisContinuationAcrossProductionProcesses",
     "TestAuditBasicExactHandoffAcrossProductionProcesses",
     "TestAuditFixedHypothesesAcrossProductionProcesses",
+    "TestResearchHierarchyAcrossProductionProcesses",
     "TestAuditIncrementalEvidenceAcrossProcesses",
     "TestAuditPartialJudgmentsAcrossProcesses",
     "TestAuditCompactionPreservesTrustedCompletionAcrossProcesses",

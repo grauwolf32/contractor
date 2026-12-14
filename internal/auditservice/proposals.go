@@ -215,9 +215,22 @@ func (s *Service) AcceptProposals(ctx context.Context, claim auditstore.Controll
 	}
 	params := auditstore.AcceptTasksParams{OwnerID: audit.OwnerID, AuditID: audit.AuditID, Claim: &claim, IdempotencyKey: key, RequestDigest: digest, PreparedProgress: &auditstore.PreparedWorkProgress{ExecutionID: execution.ExecutionID, From: 0, To: len(work)}, AssertionSnapshots: map[string]auditcontract.Hypothesis{}}
 	hypotheses := map[string]auditcontract.Hypothesis{}
+	proposedID := func(alias string) string {
+		return auditdomain.DeterministicID("hypothesis", audit.AuditID, execution.ExecutionID, alias)
+	}
 	for _, alias := range slices.Sorted(maps.Keys(proposed.Hypotheses)) {
 		seed := proposed.Hypotheses[alias]
-		h := auditcontract.Hypothesis{Schema: auditcontract.HypothesisSchema, ID: auditdomain.DeterministicID("hypothesis", audit.AuditID, execution.ExecutionID, alias), Revision: 1, Statement: seed.Statement, Scope: seed.Scope, Grounds: seed.Grounds, Origin: auditcontract.HypothesisOrigin{Kind: "run", AuditID: audit.AuditID, TaskID: members[0].Document.TaskID, RunID: *execution.RunID, Source: &source}}
+		h := auditcontract.Hypothesis{Schema: auditcontract.HypothesisSchema, ID: proposedID(alias), Revision: 1, Statement: seed.Statement, Scope: seed.Scope, Grounds: seed.Grounds, Origin: auditcontract.HypothesisOrigin{Kind: "run", AuditID: audit.AuditID, TaskID: members[0].Document.TaskID, RunID: *execution.RunID, Source: &source}}
+		if seed.Parent != "" {
+			// Proposal order is irrelevant. Local names and pinned aliases are disjoint.
+			id := proposedID(seed.Parent)
+			if root, ok := pinned.Program.Hypotheses[seed.Parent]; ok {
+				id = auditdomain.InitialHypothesis(audit.AuditID, seed.Parent, root).ID
+			} else if _, ok := proposed.Hypotheses[seed.Parent]; !ok {
+				return auditstore.TaskIntakeResult{}, ErrInvalid
+			}
+			h.Parent = &auditcontract.HypothesisRef{ID: id, Revision: 1}
+		}
 		grounds := &contracts.MaterialBudget{}
 		for _, handle := range seed.Sources {
 			material := contextValue.Materials[handle]

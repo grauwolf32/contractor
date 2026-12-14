@@ -9,6 +9,7 @@
       "TestAuditCommonObservationProfilesAcrossProductionProcesses/observe",
       "TestAuditCommonObservationProfilesAcrossProductionProcesses/trace",
       "TestAuditFixedHypothesesAcrossProductionProcesses",
+      "TestResearchHierarchyAcrossProductionProcesses",
       "TestAuditHypothesisContinuationAcrossProductionProcesses",
       "TestAuditHypothesisContinuationAcrossProductionProcesses/initial=false",
       "TestAuditHypothesisContinuationAcrossProductionProcesses/initial=true",

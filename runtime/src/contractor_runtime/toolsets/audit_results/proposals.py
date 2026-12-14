@@ -94,7 +94,7 @@ def _proposal_schema_error(error):
         if len(path) == 2 and path[0] == "hypotheses" and issue.validator == "additionalProperties":
             return _ProposalBindingError(
                 "hypotheses_json[<name>]",
-                "A hypothesis accepts only statement, scope, grounds and optional sources. "
+                "A hypothesis accepts statement, scope, grounds and optional sources and parent. "
                 "Remove extra properties; place checking instructions in work_json.",
             )
         handle_field = None
@@ -160,6 +160,9 @@ class SubmitHypothesisProposalsTool(ArtifactTool):
     Every hypothesis requires statement and grounds strings and a scope object
     whose values are strings (for example actor, operation and conditions).
     Optional sources list exact opaque context material handles, not Artifact paths.
+    Optional parent names one pinned program hypothesis or another local alias
+    from this submission. Omit it for a root. Do not send IDs, revisions or cycles.
+    A parent records derivation only and contributes no supporting evidence.
     work_json is a JSON-encoded array (use [] when no checks are proposed),
     whose entries contain key/workflow/objective,
     optional hypothesis alias and inputs mapping checking slots to handles.
@@ -362,6 +365,20 @@ def assemble_proposals(
     ):
         raise ValueError("proposal bounds or alias collision")
     aliases = set(seeds) | set(program["hypotheses"])
+    # Each link ends at a pinned root, a local root or an already verified path.
+    verified = set(program["hypotheses"])
+    for start in seeds:
+        current = start
+        path = set()
+        while current is not None and current not in verified:
+            if current not in seeds or current in path:
+                raise _ProposalBindingError(
+                    "hypotheses_json[<name>].parent",
+                    "Use a local or pinned hypothesis alias without cycles. Omit parent for roots.",
+                )
+            path.add(current)
+            current = seeds[current].get("parent")
+        verified.update(path)
     keys, contents = set(), set()
     for item in proposed["work"]:
         if item["key"] in keys:

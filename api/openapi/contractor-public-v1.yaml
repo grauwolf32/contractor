@@ -14677,6 +14677,8 @@ components:
           - kind
           - audit_id
           type: object
+        parent:
+          $ref: '#/components/schemas/AuditHypothesisParent'
         revision:
           maximum: 9007199254740991
           minimum: 1
@@ -14704,6 +14706,19 @@ components:
       - origin
       type: object
       x-maxEncodedBytes: 32768
+    AuditHypothesisParent:
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/AuditCommonResourceId'
+        revision:
+          maximum: 9007199254740991
+          minimum: 1
+          type: integer
+      required:
+      - id
+      - revision
+      type: object
     AuditMaterialScopeId:
       minLength: 1
       pattern: \S
