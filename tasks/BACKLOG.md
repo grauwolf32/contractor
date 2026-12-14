@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-148 open tasks: 25 in progress, 101 pending, 4 partial, 18 deferred. 2267 finished: 2242 completed, 25 archived.
+147 open tasks: 25 in progress, 100 pending, 4 partial, 18 deferred. 2268 finished: 2243 completed, 25 archived.
 
 ## In progress
 
@@ -35,7 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V577-004](v577-004-project-model-choice.yml) | projects-artifacts | feature | P1 | Choose one Project model and pin it consistently in new Runs and check drafts |
+| [V577-005](v577-005-checked-model-preview.yml) | projects-artifacts | feature | P1 | Preview effective Project models and reject stale Run and Audit submissions |
 
 ## Pending
 
@@ -118,7 +118,6 @@ the epics are in [epics.yml](epics.yml).
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
 | [V576-005](v576-005-verify-artifacts-and-documents.yml) | feature | P2 | — | Check selected artifact contents and structured documents before sharing results |
 | [V576-007](v576-007-material-selection-operations.yml) | feature | P2 | — | Select and compare exact materials for a named downstream Workflow |
-| [V577-005](v577-005-checked-model-preview.yml) | feature | P1 | V577-004 | Preview effective Project models and reject stale Run and Audit submissions |
 
 ### Audits (`audits`)
 
@@ -194,7 +193,7 @@ the epics are in [epics.yml](epics.yml).
 | [V572-017](v572-017-scale-out-gate.yml) | chore | P2 | V572-010, V572-012, V572-013, V572-015, V572-016 | Verify selected scale-out paths and document safe rollback |
 | [V576-003](v576-003-operation-usage.yml) | feature | P2 | — | Show observed Server operation calls and elapsed time by exact ref |
 | [V577-006](v577-006-model-occupancy.yml) | feature | P1 | — | Show observed model occupancy, capacity waits and drain in Operations |
-| [V577-008](v577-008-model-settings-transfer.yml) | feature | P1 | V577-004 | Validate explicit profile allocation during installation and catalog changes |
+| [V577-008](v577-008-model-settings-transfer.yml) | feature | P1 | — | Validate explicit profile allocation during installation and catalog changes |
 
 ### Public API and wire contracts (`api-contracts`)
 
@@ -223,7 +222,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V577-009](v577-009-model-settings-gate.yml) | chore | P1 | V577-004, V577-005, V577-006, V577-008 | Verify shared model capacity and Project choices across production processes |
+| [V577-009](v577-009-model-settings-gate.yml) | chore | P1 | V577-005, V577-006, V577-008 | Verify shared model capacity and Project choices across production processes |
 
 ## Partial (non-blocking)
 
@@ -277,7 +276,7 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
 | Workflow catalog and document workflows (`workflows`) | 10 | 61 | 42 | 32 | 62 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 9 | 54 | 51 | 28 | 92 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 8 | 54 | 51 | 28 | 92 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 35 | 61 | 74 | 109 | 97 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |

@@ -5,7 +5,8 @@ milestone: model-settings-2026-12
 epic: projects-artifacts
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 951ee8f50a056ffab36b1c509d33e974bf52915b
 depends_on: [V577-002]
 languages: [go, sql, openapi, typescript, markdown]
 goal: >-
@@ -174,3 +175,5 @@ tests:
     covers: [A4]
   - command: "cd ui && corepack pnpm exec vitest run src/routes/projects/model-editor.test.tsx src/routes/projects/projects.test.tsx"
     covers: [A1, A4]
+verification_results: >-
+  Test(Shared)?ProjectModel and captured selection race checks passed with isolated PostgreSQL for preference CAS, missing and deleting Projects, commit ordering, explicit versus inherited policy origins, Audit replay and both prepared Eval variants. The Eval test uses the required shared fixture prefix. Targeted public, repeat, app, persistence, generated client, layer and request contract checks passed. Model editor and Project route Vitest passed 21 tests and both TypeScript projects typechecked. Regenerated the ERD at version 7.
