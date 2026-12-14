@@ -2,7 +2,7 @@
   "apiVersion": "contractor/v1alpha1",
   "kind": "AuditProfile",
   "metadata": {
-    "name": "research-rule-tree",
+    "name": "research-cycle",
     "version": "1"
   },
   "spec": {
@@ -14,11 +14,17 @@
           "text/plain",
           "application/json"
         ]
+      },
+      "vocabulary": {
+        "required": true,
+        "media_types": [
+          "application/json"
+        ]
       }
     },
     "workflows": {
       "generate": {
-        "ref": "research-rule-branch@1",
+        "ref": "research-branch@1",
         "inputs": {
           "material": {
             "source": "audit-input",
@@ -29,6 +35,10 @@
           },
           "analysis": {
             "source": "prior-results"
+          },
+          "vocabulary": {
+            "source": "audit-input",
+            "name": "vocabulary"
           }
         },
         "parameters": {},
@@ -40,23 +50,23 @@
     },
     "hypotheses": {
       "root": {
-        "statement": "An order bonus is determined by the order amount, membership status or both.",
+        "statement": "The supplied observations may admit competing explanations relevant to the research goal.",
         "scope": {
-          "domain": "order bonus"
+          "domain": "supplied material"
         },
-        "grounds": "Compare competing explanations of the supplied order examples."
+        "grounds": "Separate candidate explanations through observable consequences. This root organizes the search."
       }
     },
     "initial_work": [
       {
-        "key": "amount",
+        "key": "explain",
         "workflow": "generate",
-        "objective": "Investigate the order amount. Contrast inclusive and exclusive thresholds that fit the observed amounts. Propose the family under root and refinements under that family."
+        "objective": "Derive a simple explanation from recurring observations. Develop testable refinements and name a condition that would distinguish them."
       },
       {
-        "key": "membership",
+        "key": "challenge",
         "workflow": "generate",
-        "objective": "Investigate membership status. Contrast a membership rule with an interaction between status and amount. Propose the family under root and refinements under that family."
+        "objective": "Look for exceptions, alternative causes or missing conditions. Propose a competing explanation that makes a different observable prediction on a plausible case."
       }
     ],
     "limits": {

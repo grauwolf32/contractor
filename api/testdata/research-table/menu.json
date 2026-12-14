@@ -1,0 +1,65 @@
+{
+  "schema": "contractor.research.questions.v1",
+  "checks": [
+    {
+      "id": "routine",
+      "question": "How is a standard remote parcel routed?",
+      "channel": "evidence",
+      "group": "staff",
+      "outcomes": [
+        "rail",
+        "road",
+        "air"
+      ],
+      "values": {
+        "zone": "remote",
+        "urgent": false
+      }
+    },
+    {
+      "id": "priority",
+      "question": "How is a priority local parcel routed?",
+      "channel": "fact",
+      "group": "register",
+      "outcomes": [
+        "rail",
+        "road",
+        "air"
+      ],
+      "values": {
+        "zone": "local",
+        "urgent": true
+      }
+    },
+    {
+      "id": "local",
+      "question": "How is a standard local parcel routed?",
+      "channel": "evidence",
+      "group": "staff",
+      "outcomes": [
+        "rail",
+        "road",
+        "air"
+      ],
+      "values": {
+        "zone": "local",
+        "urgent": false
+      }
+    },
+    {
+      "id": "remote",
+      "question": "How is a priority remote parcel routed?",
+      "channel": "evidence",
+      "group": "dispatch",
+      "outcomes": [
+        "rail",
+        "road",
+        "air"
+      ],
+      "values": {
+        "zone": "remote",
+        "urgent": true
+      }
+    }
+  ]
+}

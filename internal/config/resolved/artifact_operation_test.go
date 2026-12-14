@@ -78,7 +78,7 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 				}
 				stage.Result.Artifacts[key] = slot
 			}
-			if ref == contracts.ResearchPrepare || ref == contracts.ResearchRegistry {
+			if ref == contracts.ResearchPrepare || ref == contracts.ResearchCompare || ref == contracts.ResearchRegistry {
 				pin := stage.Context.Artifacts["selection"]
 				changed := pin
 				changed.Namespace = "writer"

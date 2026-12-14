@@ -1,4 +1,115 @@
-# A shared decision for counting experiments
+# Contractor research cycles
+
+## Common research cycle
+
+Use the same path for each subject. Only the inputs and the method for
+obtaining an observation change. Each handoff below is explicit. The Audit
+ends after authoring. Prediction and comparison are ordinary Project Runs.
+
+| Step | Exact inputs | Result |
+|---|---|---|
+| [research-cycle@1](../../configs/audit-profiles/research_cycle.yaml) | `material` as text/plain or application/json, `vocabulary` as application/json | Accepted versions and parent links in one Project Audit |
+| [research-predict@1](../../configs/workflows/research_predict.yaml) | Project `selection` for this Audit, the same `vocabulary`, `menu` without measurements | `tree` containing `contractor.research.table.v1` |
+| [research-compare@1](../../configs/workflows/research_compare.yaml) | Exact `tree` and a Project `selection` of retained measurements | `comparison` suggesting a check, clarification, expansion or stop |
+| Continue | Acquire the selected measurement separately, retain its source through `fact` or `evidence` and compare the same table with the full updated selection | A new comparison with one contribution per observed question |
+
+### Hypothesis tree
+
+Author [the vocabulary](../../api/testdata/research-table/vocabulary.json)
+with the research goal, field types and allowed outcomes. Keep future answers
+separate. Two [producer Runs](../../configs/workflows/research_branch.yaml)
+share the material and vocabulary. One looks for an explanation and the
+other for an alternative or exception. Each can submit a family under the
+structural `root` and up to two refinements using local parent aliases.
+Neither role is assigned a domain field. A family can remain open.
+
+### Compile registry hypotheses before observing answers
+
+After the Audit settles, create a Project JSON artifact of this form with
+the actual ID and revision. Field names must agree with the vocabulary.
+
+```json
+{
+  "schema": "contractor.research.registry-selection.v1",
+  "auditId": "audit_dispatch",
+  "auditRevision": 14,
+  "fields": {"zone": "Delivery area", "urgent": "Priority service requested"}
+}
+```
+
+Pass it as `selection` together with the original vocabulary and a
+[menu](../../api/testdata/research-table/menu.json). The interpreter receives
+the [registry snapshot](../../api/testdata/research-table/registry.json)
+and vocabulary. The [tool](../../runtime/src/contractor_runtime/toolsets/text_artifacts/rules.py)
+takes one judgment per version and publishes [rules](../../api/testdata/research-table/rules.json)
+on the final answer. For example, “For local shipments only, urgent parcels
+go by air” gives this call.
+
+```json
+{
+  "key": "H4",
+  "applies_if": [{"field": "zone", "op": "eq", "value": "local"}],
+  "cases": [{"when": [{"field": "urgent", "op": "eq", "value": true}], "expect": "air"}]
+}
+```
+
+For local standard shipments the prediction is unknown. A remote shipment
+is outside scope. Neither counts as a contrary prediction. A document
+state can instead depend on `reviewers ge 2` or `language eq "fr"` using the
+same tool and operations. Strings, signed 32-bit integers and booleans are
+distinct. Unsupported conditions stay open with their reason.
+
+### Compare and repeat
+
+Retain the output in this Project without re-encoding it. Hash the exact
+bytes using SHA-256. The initial comparison takes this table as `tree`
+and the following Project artifact as `selection`. Replace the digest with
+the actual `sha256:` value.
+
+```json
+{"schema":"contractor.research.selection.v1","treeDigest":"sha256:<table hash>","facts":[]}
+```
+
+For the shipping example the first choice is `priority`. H2 and H4 predict
+air, H3 predicts road. This splits two pairs. H1 supplies no prediction.
+After independently obtaining a result, retain a JSON material such as
+
+```json
+{"schema":"contractor.research.answer.v1","treeDigest":"sha256:<table hash>","id":"priority","observed":"air"}
+```
+
+Only a Project receipt can satisfy this predeclared hard check. A noisy
+check can also use accepted Audit evidence. For a second comparison put the
+retained references in the selection. Omit `audit` if there are no Audit
+measurements. All digests refer to exact retained bytes.
+
+```json
+{
+  "schema":"contractor.research.selection.v1",
+  "treeDigest":"sha256:<table hash>",
+  "facts":[{"receiptId":"<receipt>","sourceDigest":"sha256:<priority material>"}],
+  "audit":{
+    "auditId":"<audit>","executionId":"<execution>",
+    "evidence":[{"recordDigest":"sha256:<record>","sourceDigest":"sha256:<routine material>"}]
+  }
+}
+```
+
+With only the hard air observation H3 is excluded and the next check
+is `routine`. With an additional `routine` answer the next choice is
+`remote` from a fresh group. A corrected selection can restore a version.
+Keep the full selection for each turn. Repeating the same observation
+does not strengthen it. A changed table needs a new binding. A digest
+alone cannot establish chronological order or justify a final verdict.
+
+See [comparison semantics](../../docs/spec/execution/server-operations.md#SOP-R36),
+[the multi-turn tests](../../internal/artifactops/research_table_test.go)
+and [the process test](../../tests/e2e/research_hierarchy_process_test.go).
+The separate binary Workflows and the original order profile are no longer
+shipped. Their fixed Server operations and historical studies have separate
+contracts. The following sections describe offline experiments.
+
+## Historical counting experiments
 
 The simulator calls [simulate](experiment.py). The offline Python Worker calls
 [check.py](check.py) in its disposable workspace. Both call the same
@@ -13,235 +124,6 @@ can differ from the initial leader. A tie yields no prediction.
 
 For a variable action budget and a model-directed control, see the
 [five research strategies](strategies.md).
-
-## Hypothesis tree
-
-Use the opt-in [research-rule-tree@1](../../configs/audit-profiles/research_rule_tree.yaml)
-AuditProfile to study a shop's bonus rule. Upload the
-[example](../../configs/fixtures/bonus-rule-examples.txt) as a Project artifact
-of type `text/plain`. Create an Audit with this profile and bind the exact
-artifact as `material`. The profile also accepts a JSON document. A collected
-list can be supplied explicitly in this slot.
-
-The pinned alias `root` represents a possible dependency on amount or membership.
-Two initial tasks use [research-rule-branch@1](../../configs/workflows/research_rule_branch.yaml).
-One examines the amount boundary. The other examines membership and its
-interaction with amount. Both see the same material and root. They run in
-separate Runs subject to normal admission. No workflow spawns another producer.
-
-For example, the amount Worker can supply this object as the encoded
-`hypotheses_json` argument to `submit_hypothesis_proposals`, with `work_json`
-set to `[]`.
-
-```json
-{
-  "family": {
-    "parent": "root",
-    "statement": "A threshold on the order amount explains the bonus.",
-    "scope": {"variable": "order amount"},
-    "grounds": "99 has no bonus and 101 does. Membership also varies."
-  },
-  "inclusive": {
-    "parent": "family",
-    "statement": "The bonus starts at 100 inclusive.",
-    "scope": {"variable": "order amount"},
-    "grounds": "Predict a bonus at 100. That outcome has not been observed."
-  },
-  "exclusive": {
-    "parent": "family",
-    "statement": "The order amount must exceed 100.",
-    "scope": {"variable": "order amount"},
-    "grounds": "Predict no bonus at 100. Keep membership fixed for the test."
-  }
-}
-```
-
-Open the Audit assertions to see the accepted branches. For example, `H7@2`
-denotes revision 2 of the seventh assertion admitted to this Audit. Ordinals
-depend on admission order. Each producer may use the same local aliases.
-Server resolves `parent` to an exact ID and revision. The displayed parent
-stays at its original revision after an edit. A root omits `parent`.
-
-The profile permits two producer Runs and seven hypotheses including the
-authored root. Instructions request up to three proposals per Run. Only the
-overall limit is enforced by the Audit. A valid empty branch is possible.
-This profile collects explanations and forecasts. It does not reveal the
-unknown outcome, accept a winning rule, perform an automatic join or run the
-four strategy comparisons. A parent gives no extra vote.
-
-## Compile registry hypotheses before observing answers
-
-Use [research-forecast@1](../../configs/workflows/research_forecast.yaml) in
-the same ordinary Project as the Audit. It reads the accepted registry once,
-runs a single interpreter Worker and calculates the forecasts on Server.
-The model sees the field vocabulary and one statement with scope at a time.
-The checking inputs stay in the Server stage. Keep answers out of the
-statements, field descriptions and menu.
-
-Bind two exact JSON inputs. Use [the example menu](../../api/testdata/research-forecast/menu.json)
-as `menu`. For `selection`, substitute the actual Audit ID and current numeric
-Audit revision in this example and bind the original Project artifact.
-
-```json
-{
-  "schema": "contractor.research.registry-selection.v1",
-  "auditId": "audit_shop",
-  "auditRevision": 12,
-  "fields": {
-    "amount": "Integer order total",
-    "member": "1 for members, 0 otherwise"
-  }
-}
-```
-
-The registry must be a complete single-root tree of 1–16 accepted versions.
-Every parent must still be present at the pinned revision. Missing parents
-or overflow require a different selection. Server preserves the link and
-assigns each card its Audit ordinal. It does not expose storage IDs or
-earlier evidence to the interpreter through the card.
-
-For the [example registry](../../api/testdata/research-forecast/registry.json)
-these are the native tool arguments for H4 after the earlier cards.
-
-```json
-{
-  "key": "H4",
-  "terms": [
-    {"field": "amount", "op": "ge", "value": 100},
-    {"field": "member", "op": "eq", "value": 1}
-  ]
-}
-```
-
-The Worker calls `next_hypothesis()` to begin, then `record_rule` or
-`leave_open` per card. The latter accepts a key and a short reason. The
-tool returns progress and the next card. Runtime saves the complete
-[rules](../../api/testdata/research-forecast/rules.json) on the last answer.
-The fixed input binding is `registry` and the saved binding is
-`interpreter/rules`. See [ART-R150](../../docs/spec/artifacts/artifact-store.md#ART-R150).
-
-Inspect the primary output schema. Only `contractor.research.tree.v1` can
-be used as `tree` below. For the example the ordered columns are H2, H3
-and H4 and the rows are `100`, `110`, `101`. H1 remains structural. Node names
-carry a digest suffix so a changed menu cannot reuse old readings by ID.
-Freeze the exact tree before requesting answers. The separate subsequent Run
-needs its own selection of retained measurements. If every interpretation
-is open the output is `contractor.research.open.v1`. Inspect the saved
-reasons, clarify the source text or vocabulary and start a fresh translation.
-The [Server contract](../../docs/spec/execution/server-operations.md#SOP-R33)
-describes the limits and the distinction between an open result and an error.
-
-## Prioritize branches on Server
-
-Use the standalone [research-frontier@1](../../configs/workflows/research_frontier.yaml)
-Workflow to choose which branches to examine next. It runs one Server
-operation without a model. Bind the following exact JSON files as Project
-artifacts of type `application/json`.
-
-| Input | Bonus-rule example |
-| --- | --- |
-| `tree` | [Branches, forecasts and error assumptions](../../internal/artifactops/testdata/frontier/tree.json) |
-| `facts` | [Verified order below the threshold](../../internal/artifactops/testdata/frontier/facts.json) |
-| `evidence` | [Two reports from one ledger](../../internal/artifactops/testdata/frontier/evidence.json) |
-
-The four columns represent an inclusive amount threshold, a strict amount
-threshold, membership alone and membership with the inclusive threshold.
-A member below the threshold received no bonus. That fact excludes the
-membership-only rule. Its child remains eligible, so the membership branch
-can still rank first. The ledger may contain a common error. The first
-frontier activates `member` then `amount` with three distinct classes.
-
-For another Run keep the tree and facts and bind [updated evidence](../../internal/artifactops/testdata/frontier/updated.json)
-instead. It includes both original readings and a fresh independent answer.
-The `amount` branch now covers 971662 millionths and alone exceeds the
-example target of 950000. These rates are illustrative model inputs.
-A fraction of the remaining model weight cannot establish a conclusion.
-
-Keep the full forecast table and cumulative readings for every new decision.
-Identical copies of a reading use its original ID. Group dependent readings
-under their shared source. Only place a confirmed constraint in `facts`.
-After a deliberate tree change compute the new digest over its exact file
-bytes and revalidate every reading against its question before rebinding it.
-Changing the digest by itself cannot establish that the predictions were
-made before measurement.
-
-The Workflow consumes a normalized projection. It does not import prose
-or traverse an Audit registry. When projecting an Audit, map each exact
-hypothesis revision to a distinct local ID and preserve the original
-links. Use separate stages for any follow-up question or revision.
-See [SOP-R31](../../docs/spec/execution/server-operations.md#SOP-R31)
-for the ranking, assumptions and limits.
-
-## Prepare a frontier from fact and evidence
-
-Use the two-stage [research-frontier@2](../../configs/workflows/research_frontier_v2.yaml)
-Workflow in a Project when observations have already been retained. Pin the
-[tree](../../internal/artifactops/testdata/frontier/tree.json) before observing
-any answers. A Worker can submit branches through `audit-proposals@1` and
-read selected prior checks through `read_hypothesis_results` when enabled.
-The [example author](../../configs/agent-templates/research_rule_author.yaml)
-only submits proposals. Use the forecast Workflow above or supply the exact tree yourself.
-The preparation operation only resolves measurements.
-
-Store each answer in its own exact `application/json` material. For the
-unmodified bonus example the first measurement is
-
-```json
-{
-  "schema": "contractor.research.reading.v1",
-  "treeDigest": "sha256:866c49c94a95bef525f2350226779e04cd396227eb344104f452a2766173d511",
-  "id": "member_low",
-  "observed": 0
-}
-```
-
-For the other two materials change the ID to `ordinary_at` and
-`ordinary_over` respectively. Keep the two zero answers and the digest.
-
-1. Select the first two materials in a Project `fact`. Keep its `receipt_id`
-   and the digests of the selected revisions. The shared intake represents
-   this as a published informational submission. Other informational
-   submissions must meet the same material requirements.
-2. Select the last two materials in one Audit `evidence` call. Wait for
-   `persistence=accepted`. Keep the Audit and execution IDs, the record
-   digest from `material.digest` and the matching digests from `sources`.
-3. Replace the placeholders below with those returned values. Store the
-   selection in the same Project. Bind its original Project revision as
-   `selection` and the exact forecast file as `tree` in an ordinary Project
-   Run. Both inputs are JSON. A Run-local selection cannot grant access.
-
-```json
-{
-  "schema": "contractor.research.selection.v1",
-  "treeDigest": "sha256:866c49c94a95bef525f2350226779e04cd396227eb344104f452a2766173d511",
-  "facts": [
-    {"receiptId": "<receipt>", "sourceDigest": "<member_low digest>"},
-    {"receiptId": "<receipt>", "sourceDigest": "<ordinary_at digest>"}
-  ],
-  "audit": {
-    "auditId": "<audit>",
-    "executionId": "<execution>",
-    "evidence": [
-      {"recordDigest": "<record digest>", "sourceDigest": "<ordinary_at digest>"},
-      {"recordDigest": "<record digest>", "sourceDigest": "<ordinary_over digest>"}
-    ]
-  }
-}
-```
-
-The [PostgreSQL example](../../internal/auditservice/research_prepare_postgres_test.go)
-runs both stages and replays them. `research-prepare@1` emits one constraint
-and two noisy readings. The shared answer counts once. The existing
-`research-frontier@1` operation returns the same ordering as the manual
-example. The two tables are intermediate artifacts. A conflict rejects
-both tables. An unanswered question contributes nothing.
-
-Use `facts: []` for Audit-only input. Omit `audit` for Project-only input.
-Select at most 24 materials total from the Project and one Audit execution.
-Only a Project receipt can supply a predeclared hard constraint. Use a
-separate question for a genuine independent observation. See
-[SOP-R32](../../docs/spec/execution/server-operations.md#SOP-R32) for the
-strict formats, access checks and size limits.
 
 ## Decision contract
 

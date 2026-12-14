@@ -1,0 +1,90 @@
+{
+  "schema": "contractor.research.expectations.v1",
+  "registryDigest": "sha256:64549b82d54a75ae32e60c648cd51bc896e4c7306cf6a824aaa456910f8b0124",
+  "vocabularyDigest": "sha256:be7e5d58898020a0dc548148386259d19aa7d50407a9495f99d0dd67e6ca970e",
+  "rules": [
+    {
+      "key": "H1",
+      "appliesIf": [],
+      "cases": [],
+      "reason": "No specific consequence"
+    },
+    {
+      "key": "H2",
+      "appliesIf": [],
+      "cases": [
+        {
+          "when": [
+            {
+              "field": "urgent",
+              "op": "eq",
+              "value": true
+            }
+          ],
+          "expect": "air"
+        },
+        {
+          "when": [
+            {
+              "field": "urgent",
+              "op": "eq",
+              "value": false
+            }
+          ],
+          "expect": "rail"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "key": "H3",
+      "appliesIf": [],
+      "cases": [
+        {
+          "when": [
+            {
+              "field": "zone",
+              "op": "eq",
+              "value": "local"
+            }
+          ],
+          "expect": "road"
+        },
+        {
+          "when": [
+            {
+              "field": "zone",
+              "op": "ne",
+              "value": "local"
+            }
+          ],
+          "expect": "rail"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "key": "H4",
+      "appliesIf": [
+        {
+          "field": "zone",
+          "op": "eq",
+          "value": "local"
+        }
+      ],
+      "cases": [
+        {
+          "when": [
+            {
+              "field": "urgent",
+              "op": "eq",
+              "value": true
+            }
+          ],
+          "expect": "air"
+        }
+      ],
+      "reason": ""
+    }
+  ]
+}

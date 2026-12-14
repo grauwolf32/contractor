@@ -223,7 +223,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			}
 			limit := int64(contracts.MaxArtifactPayloadBytes)
 			switch m.ref {
-			case contracts.ResearchSelect, contracts.ResearchObserve, contracts.ResearchFrontier, contracts.ResearchPrepare, contracts.ResearchRegistry, contracts.ResearchForecast, contracts.ResearchNext:
+			case contracts.ResearchSelect, contracts.ResearchObserve, contracts.ResearchFrontier, contracts.ResearchPrepare, contracts.ResearchRegistry, contracts.ResearchForecast, contracts.ResearchPredict, contracts.ResearchCompare, contracts.ResearchNext:
 				limit = artifactops.MaxResearchBytes
 				if m.ref == contracts.ResearchNext && names[i] == "state" {
 					limit = artifactops.MaxResearchStateBytes
@@ -265,7 +265,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			registry, err = m.registryView(ctx, t, c, inputs["selection"].Data)
 			return err
 		}
-		if m.ref == contracts.ResearchPrepare {
+		if m.ref == contracts.ResearchPrepare || m.ref == contracts.ResearchCompare {
 			readings, err = m.selectedReadings(ctx, t, c, inputs)
 			return err
 		}
@@ -289,6 +289,14 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		var data []byte
 		data, err = registry.Encode()
 		outputs = map[string][]byte{"registry": data}
+	} else if m.ref == contracts.ResearchPredict {
+		var data []byte
+		data, err = artifactops.PredictResearch(inputs["registry"].Data, inputs["vocabulary"].Data, inputs["rules"].Data, inputs["menu"].Data)
+		outputs = map[string][]byte{"tree": data}
+	} else if m.ref == contracts.ResearchCompare {
+		var data []byte
+		data, err = artifactops.CompareResearch(inputs["tree"].Data, readings.facts, readings.evidence)
+		outputs = map[string][]byte{"comparison": data}
 	} else if m.ref == contracts.ResearchForecast {
 		var data []byte
 		data, err = artifactops.ForecastResearch(inputs["registry"].Data, inputs["rules"].Data, inputs["menu"].Data)

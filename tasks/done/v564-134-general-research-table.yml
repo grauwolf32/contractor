@@ -1,0 +1,102 @@
+schema_version: "1.0"
+id: V564-134
+title: Compare testable consequences across domains with one frozen table
+milestone: research-context-2026-12
+epic: execution-core
+kind: feature
+priority: P2
+status: completed
+depends_on: [V564-133]
+languages: [go, python, typescript]
+goal: >-
+  Change the subject, observations and hypothesis language without changing
+  how we compare versions and choose the next informative check.
+demonstration: >-
+  Translate routing hypotheses, freeze expectations, select a check, then
+  replay with retained observations. Use the same comparison on document
+  states and on exact numerical rules. Keep unresolved hypotheses visible.
+context:
+  authority: >-
+    On 2026-12-14 the user requested a task-independent representation
+    and research cycle after merging the interpreter. Keep model judgments
+    structured, calculation deterministic and tests focused. The finite
+    vocabulary, operations and conservative recommendation are agent choices.
+    On 2026-12-14 the user then requested a complete move to the common path.
+    Use a single case language for integers, booleans and categories. Migrate
+    the bundled producer and startup instructions in a separate catalog task.
+  specification:
+    - docs/spec/execution/server-operations.md#SOP-R32
+    - docs/spec/execution/server-operations.md#SOP-R33
+    - docs/spec/execution/server-operations.md#SOP-R34
+    - docs/spec/artifacts/artifact-store.md#ART-R150
+  proposal: docs/proposals/0067-research-cycle.md
+  boundary: >-
+    Separate interpretation, compilation and comparison. Preserve the specialized binary
+    frontier for its own noise model. Splitting a categorical observation into independent
+    binary votes would duplicate evidence. Revisit when continuous outcomes need a distance.
+scope:
+  in:
+    - "One immutable table with typed outcomes, source groups, version provenance, unknown and outside-scope cells. Express numeric boundaries and categorical consequences with the same typed tool."
+    - "Publish via Server operations, use retained Project and Audit sources, recompute on the full selection. Include Workflows, fixtures, clients and documentation."
+  out:
+    - "No live Eval, new store, automatic dispatch, truth verdict or replacement of the budget and strategy tasks."
+requirements:
+  - id: R1
+    text: "Freeze the predictions before observing. Keep existing integer tools intact. Only the interpreter sees the statements and vocabulary together. Code owns the table."
+  - id: R2
+    text: "Compare concrete forecasts by type and value, count behavioral classes once, never infer a negative from a missing rule. Return a next check or an explicit reason to revise or stop."
+  - id: R3
+    text: "Reuse selection authorization, hard versus soft channels and artifact replay. Enforce limits and validate even unresolved cells."
+failure_outcomes:
+  - operation: "Translate, freeze and compare"
+    permanent: "Reject stale, foreign, malformed and incomplete inputs with invalid_request and no partial outputs. Correct bad tool arguments locally."
+    retryable: "Existing bounded Stage retries for transient storage errors only."
+    ambiguous: "Reuse exact Artifact publication, invocation and claim reconciliation."
+    cancelled: "Discard incomplete local drafts, fence publication by the Stage claim."
+    timeout: "Ordinary Stage deadlines. No detached execution."
+cardinality:
+  - collection: "A single frozen comparison"
+    expected: "Four versions and three checks"
+    maximum: "16 versions, eight predicates, 16 outcomes, four cases per hypothesis, 24 questions and selected sources, 32 KiB per artifact."
+    bound: "Validate metadata before payloads. Validate the product before pair comparisons. No history scans."
+lifecycle:
+  - entity: "Table and comparisons"
+    delete: "Reuse Run and Project holds and deletion."
+    cascade: "No writes to Audit or Project registry."
+    retention: "Keep exact artifacts under existing Run retention. Discard local drafts on release."
+acceptance_criteria:
+  - id: A1
+    given: "Different domains, integer and conditional interpreters, a partially specified family"
+    when: "Translate and compare through the same contract"
+    then: "A shared fixture agrees across Runtime and Server. Menus and outcomes stay hidden from the model apart from the vocabulary. No domain-specific choice in comparison."
+  - id: A2
+    given: "Repeated or conflicting readings, stale inputs, correlated evidence, copies, unknown and outside scope"
+    when: "Recompute after a new observation, including PostgreSQL publication and replay"
+    then: "Only a hard contradiction excludes, only unequal concrete forecasts separate. Reject bad bindings. A lone or tied class is never proof."
+tests:
+  - command: "go test -count=1 ./internal/artifactops ./internal/config ./internal/config/resolved -run 'ResearchTable|ResearchForecast|ResearchFrontier|SharedServerOperationStageCases|TransformStageRejectsWrongBindings|SharedToolsetDescriptorParity'"
+    covers: [A1, A2]
+  - command: "make require-database && go test -tags=integration -count=1 ./internal/operations/transform ./internal/auditservice -run 'TestSharedPostgresArtifactTransforms/research-(predict|compare|forecast|registry)|TestSharedPostgresResearchTable|TestSharedPostgresResearchRegistry|TestSharedPostgresResearchPrepareFromAcceptedSources'"
+    covers: [A1, A2]
+  - command: "cd runtime && uv run pytest -q tests/test_research_rules.py tests/test_capabilities.py::test_shared_toolset_descriptor_parity tests/test_text_artifacts_toolset.py::test_factory_rejects_unknown_tools_and_builtin_registry_matches"
+    covers: [A1]
+  - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
+    covers: [A1]
+  - command: "make verify-public-api generate-public-client-check ui-generate-check docs-dependencies-check"
+    covers: [A1]
+implementation_commit: 9f1427f13ff3f23daa8344c48b15f63d9ff07fb8
+verification:
+  outcome: >-
+    The shipping fixture selects priority by two distinct pairs. A hard
+    observation then changes the next check and replacing it restores a
+    previously excluded candidate. A document-state task distinguishes
+    zero, false and a string. An open parent alone cannot force another turn.
+  checks: >-
+    All listed commands passed. Fifteen targeted Go tests, four PostgreSQL
+    tests including exact replay, three architecture checks, seven Runtime
+    tests, 44 Studio cases, focused Ruff, spec check, catalog, generated
+    clients and dependency graph passed.
+  limits: >-
+    Scripted tool arguments and real PostgreSQL, no live model. A caller
+    still supplies the menu and chooses which exact observations to retain.
+    A recommendation is not permission to execute a check.

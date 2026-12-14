@@ -1,0 +1,98 @@
+schema_version: "1.0"
+id: V564-135
+title: Start and continue every bundled research cycle from its supplied goal
+milestone: research-context-2026-12
+epic: execution-core
+kind: feature
+priority: P2
+status: completed
+depends_on: [V564-134]
+languages: [go]
+goal: >-
+  Let a Project use one research profile and comparison path for different
+  subjects. Remove prescribed explanations, fields and outcomes from the
+  bundled research entry points.
+demonstration: >-
+  Submit a new vocabulary and material. Two independent workers propose
+  explanations and alternatives, preserving local parents. Translate the
+  accepted versions and obtain a first check from the common table in the
+  same Project under scripted model responses.
+context:
+  authority: >-
+    On 2026-12-14 the user requested complete migration to the common
+    research cycle without task-specific assumptions. Keep checks narrow.
+    The two perspectives and shared vocabulary are implementation choices.
+  specification:
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/execution/server-operations.md#SOP-R35
+    - docs/spec/execution/server-operations.md#SOP-R36
+    - docs/spec/artifacts/artifact-store.md#ART-R151
+  proposal: docs/proposals/0067-research-cycle.md
+  boundary: >-
+    Ship one authoring profile, prediction and comparison path. Keep fixed
+    operation contracts available for explicit numeric analysis. Preserve
+    pinned snapshots and lock entries. Do not silently substitute a new
+    identity in Repeat. Revisit if a task needs a different observation type.
+scope:
+  in:
+    - "Replace the bundled order-specific author and dedicated binary Workflows. Update catalog guidance, diagram, pending action contracts and process test."
+  out:
+    - "No migration of operator-owned catalogs, demo, historical Evals, model settings or dispatcher. Measurement is supplied by the caller."
+requirements:
+  - id: R1
+    text: "Two roles use only the goal, material, assigned task and the registered root. Keep original hypotheses and local parent scoping."
+  - id: R2
+    text: "Use the same vocabulary and compare path across subjects. Keep task names in fixtures only. Avoid any new implicit Workflow calls."
+failure_outcomes:
+  - operation: "Start an Audit and continue through Project Runs"
+    permanent: "Reject missing inputs or stale selections. No substitution for absent retired identities."
+    retryable: "No new retry policy. Keep one attempt per initial assignment."
+    ambiguous: "Use ordinary Project, Audit and Run idempotency."
+    cancelled: "Ordinary controller and Stage cancellation. No detached work."
+    timeout: "One bounded Audit, ordinary deadlines for later Runs."
+cardinality:
+  - collection: "Hypotheses per Audit"
+    expected: "A root and two families"
+    maximum: "Two author Runs, seven versions, up to 24 menu items under LIM-SOP-9."
+    bound: "A family and two refinements per initial assignment, subject to the Audit limit. No implicit branches."
+lifecycle:
+  - entity: "Published identities and Run artifacts"
+    delete: "Keep retired keys reserved. Normal Project holds govern deletion."
+    cascade: "No additional stores or external services."
+    retention: "Preserve historical selections and ordinary outputs under their original owners."
+acceptance_criteria:
+  - id: A1
+    given: "A subject outside the previous fixture and repeated local names"
+    when: "Exercise the new profile and continue with the accepted registry through real processes"
+    then: "Two scoped branches reach the common prediction and comparison Workflows, with a discriminating check and no prescribed domain fields."
+  - id: A2
+    given: "A new immutable catalog and previous identities"
+    when: "Validate, inspect previous lock entries and regenerate the graph"
+    then: "One research path is shipped. Old digests stay reserved. The documented handoffs match the actual stages."
+tests:
+  - command: "make require-database && go test -tags=e2e -count=1 -timeout=90s ./tests/e2e -run '^TestResearchHierarchyAcrossProductionProcesses$'"
+    covers: [A1]
+  - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
+    covers: [A2]
+  - command: "make docs-dependencies-check"
+    covers: [A2]
+implementation_commit: 7d801069d1f14fe249af9306583c1cf992a99467
+verification:
+  outcome: >-
+    The two scripted authors proposed distinct families and reused local
+    names correctly. The interpreter left the root open and recorded six
+    consequences. Server grouped these into two behavioral classes and
+    selected the only discriminating input in the document-routing fixture.
+  checks: >-
+    All listed commands passed. The first scripted final step incorrectly
+    required a visible file binding. It now checks the terminal tool receipt
+    and verifies the actual downstream outputs. The targeted process test
+    passed with PostgreSQL, Server and Runtime. The locked catalog contains
+    80 Workflows and 26 profiles. All 490 previous digests remain reserved.
+    Checked the regenerated graph, specification, four Mermaid diagrams
+    and local documentation links.
+  limits: >-
+    The process test uses scripted model responses. No demo rollout, paid
+    calls or quality claims. The caller transfers exact Project artifacts
+    between Runs and collects new observations. Retired configurations
+    are unavailable to Repeat when absent from the operator catalog.

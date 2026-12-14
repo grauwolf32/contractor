@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: completed
+status: pending
 depends_on: [V564-108, V564-111, V564-125]
 languages: [python, go]
 goal: >-
@@ -20,10 +20,12 @@ context:
     On 2026-12-14 the user requested separate follow-ups for completed work.
     This proposed consumer extends the use of V564-108 and V564-111. It keeps
     the existing plain list concatenation and selection modes unchanged.
+    The common SOP-R35 table selected on 2026-12-14 bounds the imported list by 16 versions and 24 total checks.
   specification:
     - docs/spec/artifacts/artifact-store.md#ART-R8
     - docs/spec/execution/server-operations.md#SOP-R2
-    - docs/spec/execution/server-operations.md#SOP-R31
+    - docs/spec/execution/server-operations.md#SOP-R35
+    - docs/spec/execution/server-operations.md#SOP-R37
   proposal:
     - docs/proposals/0067-research-cycle.md
     - docs/proposals/0068-parallel-research-workers.md
@@ -54,7 +56,7 @@ failure_outcomes:
 cardinality:
   - collection: "One assignment and one consumer"
     expected: "Two lists, one candidate each and one three-question menu"
-    maximum: "Two producers and one consumer. At most 64 candidate versions and 24 checks within the 64 KiB state and all smaller collector or operation limits."
+    maximum: "Two producers and one consumer. At most 16 candidate versions and 24 checks including known observations within the 64 KiB state and all smaller collector or operation limits."
     bound: "Read only the declared outputs after validating metadata. Reject excess without truncating originals."
 lifecycle:
   - entity: "Materialized initial state"
@@ -83,9 +85,3 @@ tests:
     covers: [A1, A2]
   - command: "python3 scripts/check_release_verify_graph.py"
     covers: [A1, A2]
-implementation_commit: 8faf327ae571000790ef2681b230214ea9744aca
-verification:
-  result: >-
-    Two scripted Workers completed in either order. The exact same four versions, two scoped parent links and a single observation reached research-next through the public API. The operation chose amount_100@1 and a lost consumer reply was retried with the original key. Adapter checks covered empty lists, invalid cells, stale inputs, incomplete and excessive usage, and an unpriced free selection.
-  limits: >-
-    Real Server, Runtime and disposable PostgreSQL with scripted responses. The free consumer copies one committed decision. No live model or subsequent measurement. The assignment verifies recorded usage after delivery and does not qualify a hard pre-send route.

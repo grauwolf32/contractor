@@ -1,0 +1,13 @@
+{
+  "schema": "contractor.research.vocabulary.v1",
+  "goal": "Predict the mode of transport for each shipment.",
+  "types": {
+    "zone": "string",
+    "urgent": "boolean"
+  },
+  "outcomes": {
+    "air": "air",
+    "rail": "rail",
+    "road": "road"
+  }
+}

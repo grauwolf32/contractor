@@ -19,7 +19,7 @@ Three purposes share submission, collection and recovery.
   still enter the selector and can produce `no_discriminator`.
 
 - `seed` takes two independently generated lists through a domain adapter into
-  [research-next](../../docs/spec/execution/server-operations.md#SOP-R35).
+  [research-next](../../docs/spec/execution/server-operations.md#SOP-R37).
   Each producer can use its own local names. Only the collected state and the
   original material enter the selector.
 

@@ -26,6 +26,8 @@ const (
 	ResearchSelect               = "research-select@1"
 	ResearchObserve              = "research-observe@1"
 	ResearchRegistry             = "research-registry@1"
+	ResearchPredict              = "research-predict@1"
+	ResearchCompare              = "research-compare@1"
 	ResearchForecast             = "research-forecast@1"
 	ResearchPrepare              = "research-prepare@1"
 	ResearchFrontier             = "research-frontier@1"
@@ -88,6 +90,8 @@ func ArtifactTransforms() map[string]TransformShape {
 		ArtifactArchive:         {nil, map[string][]string{"archive": {"application/zip"}}},
 		WorkspaceOverlayMerge:   {map[string]bool{"source": true, "left": true, "right": true}, map[string][]string{"state": {OverlayMediaType}}},
 		ResearchRegistry:        {map[string]bool{"selection": true}, map[string][]string{"registry": {"application/json"}}},
+		ResearchPredict:         {map[string]bool{"registry": true, "vocabulary": true, "rules": true, "menu": true}, map[string][]string{"tree": {"application/json"}}},
+		ResearchCompare:         {map[string]bool{"tree": true, "selection": true}, map[string][]string{"comparison": {"application/json"}}},
 		ResearchForecast:        {map[string]bool{"registry": true, "rules": true, "menu": true}, map[string][]string{"tree": {"application/json"}}},
 		ResearchPrepare:         {map[string]bool{"tree": true, "selection": true}, map[string][]string{"facts": {"application/json"}, "evidence": {"application/json"}}},
 		ResearchFrontier:        {map[string]bool{"tree": true, "facts": true, "evidence": true}, map[string][]string{"frontier": {"application/json"}}},

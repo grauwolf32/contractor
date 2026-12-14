@@ -20,19 +20,33 @@ from contractor_runtime.workspace import AllocationWorkspace
 FIXTURE = Path(__file__).resolve().parents[2] / "api/testdata/research-forecast"
 
 
-async def session(tmp_path, *, assigned=True, native=False):
+async def session(tmp_path, *, assigned=True, native=False, conditional=False):
+    fixture = FIXTURE.parent / "research-table" if conditional else FIXTURE
     client = MemoryArtifactClient()
     state = WorkerState()
     ref = client.seed(
-        "registry", "snapshot", "application/json", (FIXTURE / "registry.json").read_bytes()
+        "registry", "snapshot", "application/json", (fixture / "registry.json").read_bytes()
     )
     if assigned:
         state.resources.selected_versions.assign([ref])
         state.resources.invocation_artifacts = {"registry": ref}
+        if conditional:
+            vocab = client.seed(
+                "inputs",
+                "vocabulary",
+                "application/json",
+                (fixture / "vocabulary.json").read_bytes(),
+            )
+            state.resources.selected_versions.assign([ref, vocab])
+            state.resources.invocation_artifacts = {"registry": ref, "vocabulary": vocab}
     # Never consult the current head of the binding.
     client.seed("registry", "snapshot", "application/json", b"{}")
     created = await TextArtifactsToolsetFactory(lambda *_: client).create_selected(
-        selected=["next_hypothesis", "record_rule", "leave_open"],
+        selected=[
+            "next_hypothesis",
+            "record_expectations" if conditional else "record_rule",
+            "leave_open",
+        ],
         allocation_id="allocation-1",
         run_id="run-1",
         namespace="interpreter",
@@ -175,5 +189,58 @@ def test_shared_research_draft_stays_with_its_invocation(tmp_path):
             await tools["leave_open"]("H2", "stale")
         assert (await tools["next_hypothesis"]())["key"] == "H1"
         assert client.write_calls == 0
+
+    asyncio.run(scenario())
+
+
+def test_shared_research_table_expectations(tmp_path):
+    async def scenario():
+        tools, client = await session(tmp_path, conditional=True)
+        declarations = [t._get_declaration() for t in tools.values()]
+        schemas = {
+            item["function"]["name"]: item["function"]["parameters"]
+            for item in _tools([types.Tool(function_declarations=declarations)])
+        }
+        schema = schemas["record_expectations"]
+        assert set(schema["properties"]) == {"key", "cases", "applies_if"}
+        assert set(schema["$defs"]["Condition"]["properties"]) == {"field", "op", "value"}
+        assert set(schema["$defs"]["Consequence"]["properties"]) == {"when", "expect"}
+
+        async def call(name, **args):
+            return await tools[name].run_async(args=args, tool_context=object())
+
+        expected = json.loads((FIXTURE.parent / "research-table/rules.json").read_bytes())
+        card = await call("next_hypothesis")
+        assert set(card) == {
+            "types",
+            "goal",
+            "outcomes",
+            "fields",
+            "key",
+            "statement",
+            "scope",
+            "remaining",
+        }
+        assert card["types"] == {"zone": "string", "urgent": "boolean"}
+        await call("leave_open", key="H1", reason=expected["rules"][0]["reason"])
+        for x in [0, "true", None]:
+            with pytest.raises(ToolInputError):
+                await call(
+                    "record_expectations",
+                    key="H2",
+                    cases=[
+                        {"when": [{"field": "urgent", "op": "eq", "value": x}], "expect": "air"}
+                    ],
+                )
+        with pytest.raises(ToolInputError):
+            await call("record_expectations", key="H2", cases=[{"when": [], "expect": "truck"}])
+        for r in expected["rules"][1:]:
+            assert client.write_calls == 0
+            args = {"key": r["key"], "cases": r["cases"], "applies_if": r["appliesIf"]}
+            result = await call("record_expectations", **args)
+            assert result == await call("record_expectations", **args)
+        assert result == {"done": True, "translated": 3, "open": 1}
+        assert client.write_calls == 1 and client.read_calls == 2
+        assert json.loads(client.bindings["interpreter", "rules"].data) == expected
 
     asyncio.run(scenario())

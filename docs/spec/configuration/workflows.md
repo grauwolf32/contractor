@@ -211,7 +211,7 @@ a pre-send provider limit. Escalations changing participants are unsupported.
 **WFL-R106.** An authored Workflow can declare one non-entry `call` Stage
 and `spec.actions` with one to eight distinct alias keys. Each value contains
 `workflow` with an exact installed selector. Only for a
-[SOP-R35](../execution/server-operations.md) producer, also require `kind`
+[SOP-R37](../execution/server-operations.md) producer, also require `kind`
 on every alias. Pin the sum of all participant grants in each callee and
 verify it on snapshot read. Each paid Stage must match its action's
 verification class. Reject paid retry paths in those callees. Use
