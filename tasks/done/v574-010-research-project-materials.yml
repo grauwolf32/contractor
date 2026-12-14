@@ -5,7 +5,8 @@ milestone: project-materials-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 42d52f02197430d044818907b444b66da32ceac8
 depends_on: [V574-003]
 languages: [yaml, json, go, markdown]
 goal: >-
@@ -31,6 +32,15 @@ context:
     - docs/spec/artifacts/projects.md#PRJ-R53
     - docs/spec/execution/server-operations.md#SOP-R35
     - docs/spec/execution/server-operations.md#SOP-R36
+  verification: >-
+    The shipped tree has 115 Workflow versions, 68 names and 210 outputs.
+    Exactly 75 outputs in 35 versions opt in, including 42 secondary outputs.
+    All 534 previous digests match and only the two new Workflow keys were
+    added. The scripted local process check on disposable PostgreSQL found
+    only tree and comparison outside explicit inputs in the Project. Their
+    exact bytes and lineage matched the original Runs. The comparison used
+    the published tree revision directly and chose the expected split. Both
+    branch Runs kept their proposals private. No live execution was needed.
   boundary: >-
     The existing research-compare operation consumes the original prediction
     table and verifies its digest. People use comparison to select the next
