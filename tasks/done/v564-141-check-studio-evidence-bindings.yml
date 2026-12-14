@@ -6,7 +6,7 @@ epic: ui
 kind: defect
 introduced_by: V564-106
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V564-106]
 languages: [typescript]
 goal: "Keep Studio's two-exit evidence checks usable with strict TypeScript and incomplete drafts."
@@ -44,3 +44,10 @@ tests:
     covers: [A2]
   - command: "cd ui && corepack pnpm exec eslint src/routes/studio/{operation-picker.test.tsx,server-operation.test.ts,validation.ts} && corepack pnpm exec prettier --check src/routes/studio/{operation-picker.test.tsx,server-operation.test.ts,validation.ts}"
     covers: [A1, A2]
+implementation_commit: 4caefe492ad8a102e84046cc7b4f1a2281add627
+verification:
+  outcome: >-
+    The original code failed strict indexing checks. The fixed version
+    passed the focused TypeScript check, ESLint, formatting and all 70
+    selected Studio tests. The new draft cases cover matching invalid
+    origins and a missing terminal selection.
