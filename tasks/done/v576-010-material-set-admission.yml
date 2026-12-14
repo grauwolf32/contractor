@@ -1,0 +1,56 @@
+schema_version: "1.0"
+id: V576-010
+title: Apply the declared material set contract in Eval readiness and Run admission
+milestone: server-operations-2026-12
+epic: projects-artifacts
+kind: defect
+introduced_by: V64-033
+priority: P1
+status: completed
+implementation_commit: 41be19ac1af80e6dfcaddfcd18ab807aa08e0ce0
+depends_on: []
+languages: [go]
+goal: Accept the JSON descriptor of a material set in Prepare and reject mismatched members permanently before Run dispatch.
+context:
+  tracking: Originally committed as V576-009 on the feature branch. Main assigned that ID to the release checks before integration.
+  severity: medium
+  authority: User 2026-12-15 selected type-based document assembly and requested a live A/B. This is a prerequisite identified during V576-007.
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R96
+    - docs/spec/artifacts/artifact-store.md#ART-R143
+  finding: >-
+    internal/evalservice/preflight_cases.go:69 compares the container type to the member
+    media list. A JSON set declared with */* is unsupported while a non-JSON container can
+    be accepted for a text-only set. internal/artifacts/material_set.go:101 returns a raw
+    ErrExactArtifactMismatch for supplied member metadata. The real Project Run request
+    for a forged digest returned HTTP 500 internal_error with retryable=true.
+  siblings: >-
+    The ordinary, Project and Audit paths share the member check. Compare Workflow inputs
+    through ArtifactSlot.AcceptsInputMediaType. Output contracts and stored blob integrity
+    checks are separate. Preserve the exact mismatch cause for Eval reconciliation.
+scope:
+  in:
+    - Use the existing slot reader in case eligibility. Classify user descriptor mismatch at the ArtifactStore selection boundary.
+    - Cover exact member type, size and digest errors on PostgreSQL and eligibility for mixed and typed selections.
+  out:
+    - No authority change or reinterpretation of transport, persistence, output or immutable pin failures.
+acceptance_criteria:
+  - id: A1
+    text: Prepare accepts the JSON container of a set, rejects a non-JSON container and preserves singleton input semantics.
+  - id: A2
+    text: A supplied descriptor mismatch is invalid_request, keeps the exact mismatch cause and creates no Run.
+  - id: A3
+    text: A real Project request proves the rejection status and valid authorized assembly in the consuming task.
+tests:
+  - command: go test -count=1 ./internal/evalservice -run '^Test(MaterialSelectionEligibility|AuditOutputEligibilityMatchesCollectedArtifacts)$'
+    covers: [A1]
+  - command: go test -count=1 -tags=integration ./internal/runservice -run '^TestPostgresMaterialSetsUseOrdinaryRunCreationAndAtomicRejection$'
+    covers: [A2]
+  - command: go test -count=1 -tags=e2e ./tests/e2e -run '^TestMaterialSelectionConsumer$'
+    covers: [A3]
+verification: >-
+  Before the fix a mixed set was unsupported, a Markdown container was eligible for a
+  Markdown set and forged metadata missed the permanent validation classification.
+  Focused integration and e2e selections passed with disposable PostgreSQL. The
+  incremental Project process test in V576-007 returned HTTP 400 instead of HTTP 500.
+  Also checked the ordinary Run set budget and selected Eval input scope cases.

@@ -80,6 +80,7 @@ func TestCatalogProjectMaterials(t *testing.T) {
 		materials []string
 	}{
 		"artifact-archive@3":                   {"", []string{"archive"}},
+		"document-compose-materials@1":         {"", []string{"document"}},
 		"document-merge-json@1":                {"", []string{"merged_document", "merge_patch"}},
 		"document-merge@4":                     {"", []string{"merged_document", "merge_patch"}},
 		"document-rebase@3":                    {"", []string{"rebased_document", "rebase_patch"}},

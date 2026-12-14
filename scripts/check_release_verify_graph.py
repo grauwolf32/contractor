@@ -60,6 +60,7 @@ EXPECTED_PROCESS_TESTS = {
     "TestDocumentMergeAcrossProjectRuns",
     "TestCheckedDocumentWorkflows",
     "TestStructuredDocumentConsumer",
+    "TestMaterialSelectionConsumer",
     "TestProjectSitemapServerOperationsAcrossProductionProcesses",
     "TestOpenAPIPreparedWorkServerOperation",
     "TestAuditProgramCatalogReplacementRestartsServer",

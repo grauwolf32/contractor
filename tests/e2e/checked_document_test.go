@@ -6,6 +6,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	"maps"
 	"net/http"
@@ -279,4 +280,92 @@ func TestStructuredDocumentConsumer(t *testing.T) {
 	if shared() != want {
 		t.Fatal("stale adoption replaced the accepted document")
 	}
+}
+
+func TestMaterialSelectionConsumer(t *testing.T) {
+	h, project := checkedDocumentStack(t, "document_compose_materials.yaml")
+	var definition publicapi.WorkflowResource
+	h.decode(t, h.operations.request(http.MethodGet, "/v1/workflows/document-compose-materials/versions/1", nil, http.StatusOK, nil), &definition)
+	if op := definition.Stages["transform"].Operation; op == nil || !op.Ref.Valid() || string(op.Ref) != contracts.DocumentComposeMaterials {
+		t.Fatal("missing selection composer")
+	}
+	upload := func(name, media, body string) contracts.MaterialDescriptor {
+		t.Helper()
+		ref := uploadProjectScopeArtifact(t, h.operations.client, h.operations.baseURL, project, "docs", name, media, []byte(body))
+		exact := contracts.ExactContent(contracts.ArtifactRef{Namespace: ref.Namespace, Name: ref.Name, Revision: ref.Revision}, media, []byte(body))
+		return contracts.MaterialDescriptor{ScopeKind: "project", ScopeID: project, Ref: exact.Ref, Digest: exact.Digest, MediaType: media, SizeBytes: exact.SizeBytes}
+	}
+	first := upload("a", "text/markdown", "Alpha")
+	last := upload("z", "text/markdown", "Omega")
+	other := upload("b.md", "text/plain", "SKIP")
+	same := upload("c", "text/markdown", "Alpha")
+	request := func(key string, members ...contracts.MaterialDescriptor) []byte {
+		t.Helper()
+		raw := mustBasicJSON(t, contracts.MaterialSet{Schema: contracts.MaterialSetSchema, Materials: members})
+		selection := uploadProjectScopeArtifact(t, h.operations.client, h.operations.baseURL, project, "selections", key, "application/json", raw)
+		return mustBasicJSON(t, map[string]any{"workflow": "document-compose-materials@1", "artifacts": map[string]artifactRef{"materials": selection}})
+	}
+	run := func(key string, members ...contracts.MaterialDescriptor) string {
+		t.Helper()
+		return postProjectRun(t, h.operations.client, h.operations.baseURL, project, key, request(key, members...), false)
+	}
+	var previous string
+	for key, members := range map[string][]contracts.MaterialDescriptor{
+		"all":       {last, first, other, same, last},
+		"reordered": {other, same, first, last},
+	} {
+		id := run(key, members...)
+		status := h.terminal(t, id, "succeeded")
+		if len(status.Outputs) != 1 || len(status.OutputPublications) != 1 {
+			t.Fatal(status.Outputs)
+		}
+		text := string(h.operations.request(http.MethodGet, "/v1/runs/"+id+"/artifacts/outputs/document", nil, http.StatusOK, nil))
+		if strings.Count(text, "Alpha") != 2 || strings.Count(text, "Omega") != 1 || strings.Contains(text, "SKIP") || strings.Contains(text, "b.md") || strings.Index(text, "docs/a") >= strings.Index(text, "docs/c") || strings.Index(text, "docs/c") >= strings.Index(text, "docs/z") {
+			t.Fatal(text)
+		}
+		for _, m := range []contracts.MaterialDescriptor{first, same, last} {
+			if !strings.Contains(text, *m.Ref.Revision) || !strings.Contains(text, m.Digest) {
+				t.Fatal("missing exact source", text)
+			}
+		}
+		if previous != "" && previous != text {
+			t.Fatal("input order affected assembly")
+		}
+		previous = text
+	}
+	id := run("empty", other)
+	status := h.terminal(t, id, "failed")
+	stages, err := h.store.ListStageExecutions(h.ctx, id)
+	if err != nil || len(stages) != 1 || stages[0].Termination == nil || stages[0].Termination.Code != "invalid_request" || stages[0].Termination.Retryable || len(status.Outputs) != 0 || len(status.OutputPublications) != 0 {
+		t.Fatal("empty selection must fail without output", err)
+	}
+	reject := func(key string, members ...contracts.MaterialDescriptor) {
+		t.Helper()
+		var body map[string]any
+		if err := json.Unmarshal(request(key, members...), &body); err != nil {
+			t.Fatal(err)
+		}
+		var result struct {
+			Code      string
+			Retryable bool
+		}
+		h.decode(t, h.operations.request(http.MethodPost, "/v1/projects/"+project+"/runs", body, http.StatusBadRequest, map[string]string{"Idempotency-Key": key}), &result)
+		if result.Code != "invalid_request" || result.Retryable {
+			t.Fatalf("expected permanent rejection: %+v", result)
+		}
+	}
+	// An excluded member must pass the same admission checks as a selected one.
+	other.Digest = first.Digest
+	reject("forged", first, other)
+	var many []contracts.MaterialDescriptor
+	for i := range contracts.MaxSelectedMaterials {
+		many = append(many, upload(fmt.Sprintf("chapter-%02d", i), "text/markdown", "Same content."))
+	}
+	id = run("at-limit", many...)
+	h.terminal(t, id, "succeeded")
+	text := string(h.operations.request(http.MethodGet, "/v1/runs/"+id+"/artifacts/outputs/document", nil, http.StatusOK, nil))
+	if strings.Count(text, "Same content.") != len(many) || !strings.Contains(text, "## part-32") {
+		t.Fatal("truncated selection")
+	}
+	reject("over-limit", append(many, first)...)
 }

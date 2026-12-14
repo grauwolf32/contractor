@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-131 open tasks: 24 in progress, 85 pending, 4 partial, 18 deferred. 2296 finished: 2271 completed, 25 archived.
+130 open tasks: 24 in progress, 84 pending, 4 partial, 18 deferred. 2298 finished: 2273 completed, 25 archived.
 
 ## In progress
 
@@ -111,7 +111,6 @@ the epics are in [epics.yml](epics.yml).
 | [V572-009](v572-009-transfer-byte-budget.yml) | feature | P1 | V572-007, V572-008 | Bound simultaneous Artifact transfers by bytes and operation count |
 | [V572-011](v572-011-object-storage.yml) | feature | P2 | V572-010 | Store and restore large Artifacts in an optional S3-compatible backend |
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
-| [V576-007](v576-007-material-selection-operations.yml) | feature | P2 | — | Select and compare exact materials for a named downstream Workflow |
 
 ### Audits (`audits`)
 
@@ -260,7 +259,7 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
 | Workflow catalog and document workflows (`workflows`) | 8 | 61 | 43 | 33 | 63 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 6 | 54 | 51 | 28 | 93 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 52 | 28 | 94 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 29 | 61 | 74 | 111 | 99 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |

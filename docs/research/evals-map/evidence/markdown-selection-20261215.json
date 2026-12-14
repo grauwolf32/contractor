@@ -1,0 +1,3180 @@
+{
+  "date": "2026-12-15",
+  "serverRevision": "411a78285b9e8167d4ae62b194909e6de8c93c2f",
+  "experiment": {
+    "experimentId": "experiment-8698b7bb421c7e040d5b07e3da3ed822",
+    "projectId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+    "name": "Markdown · явные входы и отбор по типу · 8 × 3",
+    "state": "finished",
+    "freshness": "current",
+    "controlMode": "server",
+    "executionKind": "workflow",
+    "planSha256": "sha256:d1564df4ea6f0f3e43eed89c81d8ed2fce1295d33c7fb9d85b0d29e3aa9741b0",
+    "viewSnapshot": "view-56c9284770e5554a5a837d2280d8dd0aae68fb604a7bc26a3f34864bb3d454ea",
+    "startedAt": "2026-12-14T21:50:21.496399Z",
+    "updatedAt": "2026-12-14T21:52:03.527786Z",
+    "deletionRequestedAt": null,
+    "expectedMembers": 48,
+    "summary": {
+      "counts": {
+        "a": {
+          "expected": 24,
+          "eligible": 24,
+          "unsupported": 0,
+          "blocked": 0,
+          "submitted": 24,
+          "terminal": 24,
+          "missing": 0,
+          "conflicting": 0,
+          "collectionComplete": 24,
+          "scored": 24,
+          "qualityPassed": 24,
+          "executionSucceeded": 24,
+          "endToEndPassed": 24
+        },
+        "b": {
+          "expected": 24,
+          "eligible": 24,
+          "unsupported": 0,
+          "blocked": 0,
+          "submitted": 24,
+          "terminal": 24,
+          "missing": 0,
+          "conflicting": 0,
+          "collectionComplete": 24,
+          "scored": 24,
+          "qualityPassed": 24,
+          "executionSucceeded": 24,
+          "endToEndPassed": 24
+        }
+      },
+      "quality": {
+        "a": {
+          "executionSuccess": {
+            "numerator": 24,
+            "denominator": 24,
+            "value": 1
+          },
+          "endToEndPass": {
+            "numerator": 24,
+            "denominator": 24,
+            "value": 1
+          },
+          "conditionalQuality": {
+            "numerator": 24,
+            "denominator": 24,
+            "value": 1
+          }
+        },
+        "b": {
+          "executionSuccess": {
+            "numerator": 24,
+            "denominator": 24,
+            "value": 1
+          },
+          "endToEndPass": {
+            "numerator": 24,
+            "denominator": 24,
+            "value": 1
+          },
+          "conditionalQuality": {
+            "numerator": 24,
+            "denominator": 24,
+            "value": 1
+          }
+        }
+      },
+      "terminalPairs": 24,
+      "completeQualityPairs": 24,
+      "completeTokenPairs": 0,
+      "conclusion": "pass"
+    },
+    "observedTokens": 0
+  },
+  "dataset": {
+    "datasetId": "markdown-selection",
+    "name": "Markdown · 8 смешанных выборок",
+    "projectId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+    "revision": "revision-f8805a4c305c98f7013fb1d3d64c1ff4",
+    "visibleSha256": "sha256:698f319a3792dea3566a5eabfe7a911ea2cf6cc039d49c7b73e4f921b5e3edf6",
+    "caseCount": 8
+  },
+  "plan": {
+    "dataset": {
+      "id": "markdown-selection",
+      "revision": "revision-f8805a4c305c98f7013fb1d3d64c1ff4"
+    },
+    "caseIds": [
+      "mixed",
+      "reordered",
+      "exact-duplicate",
+      "same-bytes",
+      "namespaces",
+      "extensions",
+      "revisions",
+      "empty-section"
+    ],
+    "variants": [
+      {
+        "id": "a",
+        "kind": "workflow",
+        "selector": "eval-v576-compose-slots@1",
+        "runtimeLabels": [
+          "facts-ab-debug"
+        ]
+      },
+      {
+        "id": "b",
+        "kind": "workflow",
+        "selector": "eval-v576-compose-set@1",
+        "runtimeLabels": [
+          "facts-ab-debug"
+        ]
+      }
+    ],
+    "repetitions": 3,
+    "order": {
+      "kind": "alternating"
+    },
+    "checks": [
+      {
+        "id": "markdown",
+        "evaluator": "media-type@1",
+        "parameters": {
+          "output": "document",
+          "mediaType": "text/markdown"
+        },
+        "required": true
+      }
+    ],
+    "comparison": {
+      "baseline": "a",
+      "candidate": "b",
+      "gates": {
+        "minCandidateEndToEndPass": 1,
+        "maxQualityDrop": 0
+      },
+      "requiredEqual": [
+        "source",
+        "tasks",
+        "scorers",
+        "tools",
+        "skills",
+        "runtime-config",
+        "models",
+        "sampling"
+      ],
+      "allowedDifferences": [
+        "execution",
+        "instructions"
+      ]
+    },
+    "budgets": {
+      "maxMembers": 48,
+      "maxInFlight": 1,
+      "wallMs": 1800000,
+      "maxObservedTotalTokens": null
+    }
+  },
+  "readiness": {
+    "pins": [
+      {
+        "dimension": "execution",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "expected",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "instructions",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "different"
+      },
+      {
+        "dimension": "model-revision",
+        "requiredEqual": false,
+        "baselineOrigin": "unavailable",
+        "candidateOrigin": "unavailable",
+        "status": "unavailable"
+      },
+      {
+        "dimension": "models",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "runtime-build",
+        "requiredEqual": false,
+        "baselineOrigin": "unavailable",
+        "candidateOrigin": "unavailable",
+        "status": "unavailable"
+      },
+      {
+        "dimension": "runtime-config",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "sampling",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "scorers",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "skills",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "source",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "standards",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "tasks",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "tool-docstrings",
+        "requiredEqual": false,
+        "baselineOrigin": "unavailable",
+        "candidateOrigin": "unavailable",
+        "status": "unavailable"
+      },
+      {
+        "dimension": "tools",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      }
+    ],
+    "arms": [
+      {
+        "variantId": "a",
+        "expected": 24,
+        "eligible": 24,
+        "unsupported": 0,
+        "blocked": 0
+      },
+      {
+        "variantId": "b",
+        "expected": 24,
+        "eligible": 24,
+        "unsupported": 0,
+        "blocked": 0
+      }
+    ]
+  },
+  "runtime": {
+    "label": "facts-ab-debug",
+    "bindingRevision": "1",
+    "config": {
+      "name": "facts-ab-demo-debug-20261128",
+      "version": "1",
+      "digest": "sha256:d1166bcb531f1f5758c04de9145fa7e0de15b89b486d83295baf92fda18cabc2"
+    }
+  },
+  "series": {
+    "seriesId": "sha256:06020c2f42c3fcab7bcfdca86c484daccdc002e6d671f0cbf655388cb9599857",
+    "experimentId": "experiment-8698b7bb421c7e040d5b07e3da3ed822",
+    "name": "Markdown · явные входы и отбор по типу · 8 × 3",
+    "projectId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+    "dataset": {
+      "id": "markdown-selection",
+      "revision": "revision-f8805a4c305c98f7013fb1d3d64c1ff4"
+    },
+    "experimentCount": 1,
+    "updatedAt": "2026-12-14T21:52:03.534828Z"
+  },
+  "leaderboard": {
+    "seriesId": "sha256:06020c2f42c3fcab7bcfdca86c484daccdc002e6d671f0cbf655388cb9599857",
+    "experimentId": "experiment-8698b7bb421c7e040d5b07e3da3ed822",
+    "name": "Markdown · явные входы и отбор по типу · 8 × 3",
+    "viewSnapshot": "view-56c9284770e5554a5a837d2280d8dd0aae68fb604a7bc26a3f34864bb3d454ea",
+    "a": "eval-v576-compose-slots@1",
+    "b": "eval-v576-compose-set@1",
+    "total": {
+      "suiteId": "",
+      "count": 24,
+      "priced": 0,
+      "timed": 24,
+      "reported": false,
+      "estimated": false,
+      "both": 24,
+      "lost": 0,
+      "gain": 0,
+      "miss": 0,
+      "unresolved": 0,
+      "gaps": 24,
+      "a": {
+        "variantId": "a",
+        "passed": 24,
+        "amount": null,
+        "medianMs": 73
+      },
+      "b": {
+        "variantId": "b",
+        "passed": 24,
+        "amount": null,
+        "medianMs": 74
+      }
+    }
+  },
+  "cost": {
+    "total": {
+      "amount": null,
+      "coverage": "unavailable",
+      "basis": "none",
+      "executions": 48,
+      "priced": 0,
+      "pending": false
+    },
+    "variants": {
+      "a": {
+        "amount": null,
+        "coverage": "unavailable",
+        "basis": "none",
+        "executions": 24,
+        "priced": 0,
+        "pending": false
+      },
+      "b": {
+        "amount": null,
+        "coverage": "unavailable",
+        "basis": "none",
+        "executions": 24,
+        "priced": 0,
+        "pending": false
+      }
+    }
+  },
+  "productionWorkflows": {
+    "a": "document-compose@2",
+    "b": "document-compose-materials@1"
+  },
+  "operations": {
+    "a": "document-compose@1",
+    "b": "document-compose@2"
+  },
+  "pilot": {
+    "caseId": "mixed",
+    "arm": "b",
+    "selector": "document-compose-materials@1",
+    "runId": "run_5a8abd7fbd041fe9c067ed00ca1fc04d",
+    "state": "succeeded",
+    "createdAt": "2026-12-15T00:49:51.284586+03:00",
+    "durationMs": 80,
+    "inputs": 1,
+    "correct": true,
+    "outputRevision": "rev_bb9abb5f0c83422b599df0bb7f39b42f",
+    "outputSha256": "sha256:087f143457fd4032e030e57a461baa3533ea55612ac9b97d8546d7ac35f441ca",
+    "projectPublication": "published",
+    "citesProjectRevisions": true,
+    "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n- [part-03](#section-3)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/02-details.md` · revision `rev_977ca3ebcb7234292deb8be87bfaefe9` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-3\"></a>\n\n## part-03\n\nSource `docs/03-notes.md` · revision `rev_0ffad56136a9291cde267503d9741253` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n"
+  },
+  "projectOutput": {
+    "namespace": "outputs",
+    "name": "document",
+    "revision": "rev_5e4cbcfe9cab89d5ca8b7904d2ae7474"
+  },
+  "managedOperationUsage": {
+    "before": [
+      {
+        "ref": "document-compose@1",
+        "succeeded": 0,
+        "failed": 0,
+        "errors": 0,
+        "cancelled": 0,
+        "deadlines": 0,
+        "elapsedSeconds": 0
+      },
+      {
+        "ref": "document-compose@2",
+        "succeeded": 1,
+        "failed": 0,
+        "errors": 0,
+        "cancelled": 0,
+        "deadlines": 0,
+        "elapsedSeconds": 0.007446875
+      }
+    ],
+    "after": [
+      {
+        "ref": "document-compose@1",
+        "succeeded": 24,
+        "failed": 0,
+        "errors": 0,
+        "cancelled": 0,
+        "deadlines": 0,
+        "elapsedSeconds": 0.12211808600000001
+      },
+      {
+        "ref": "document-compose@2",
+        "succeeded": 25,
+        "failed": 0,
+        "errors": 0,
+        "cancelled": 0,
+        "deadlines": 0,
+        "elapsedSeconds": 0.17989971000000002
+      }
+    ]
+  },
+  "measurements": {
+    "managed": {
+      "a": {
+        "count": 24,
+        "bindings": 78,
+        "p50Ms": 73,
+        "p90Ms": 85,
+        "originalRevisionsCited": 0,
+        "exact": 24
+      },
+      "b": {
+        "count": 24,
+        "bindings": 78,
+        "p50Ms": 74,
+        "p90Ms": 82,
+        "originalRevisionsCited": 24,
+        "exact": 24
+      }
+    },
+    "ordinary": {
+      "a": {
+        "count": 8,
+        "bindings": 18,
+        "p50Ms": 38,
+        "p90Ms": 53,
+        "originalRevisionsCited": 0,
+        "exact": 8
+      },
+      "b": {
+        "count": 8,
+        "bindings": 8,
+        "p50Ms": 46,
+        "p90Ms": 64,
+        "originalRevisionsCited": 8,
+        "exact": 8
+      }
+    }
+  },
+  "sourceDocuments": {
+    "intro": "Intro\n",
+    "details": "Details\n",
+    "notes": "Заметки\n",
+    "plain": "DO-NOT-INCLUDE\n",
+    "json": "{\"note\":\"exclude\"}\n",
+    "twin": "Details\n",
+    "other": "Another source\n",
+    "bare": "No final line feed",
+    "empty": "",
+    "new": "New introduction\n"
+  },
+  "sources": {
+    "intro": {
+      "namespace": "docs",
+      "name": "01-intro",
+      "revision": "rev_d129b92f69aa1313d5de940fd45c5708",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 6,
+      "sha256": "sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff"
+    },
+    "details": {
+      "namespace": "docs",
+      "name": "02-details.md",
+      "revision": "rev_977ca3ebcb7234292deb8be87bfaefe9",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 8,
+      "sha256": "sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884"
+    },
+    "notes": {
+      "namespace": "docs",
+      "name": "03-notes.md",
+      "revision": "rev_0ffad56136a9291cde267503d9741253",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 15,
+      "sha256": "sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262"
+    },
+    "plain": {
+      "namespace": "docs",
+      "name": "00-extra.md",
+      "revision": "rev_4f34a38cf5fc3e9d38a2cb9c31ca052c",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/plain",
+      "sizeBytes": 15,
+      "sha256": "sha256:70da561e4ae1508802176fb3bafbaadb49b5d53659892b893b036bd997673f46"
+    },
+    "json": {
+      "namespace": "docs",
+      "name": "04-more.md",
+      "revision": "rev_9e99f2c0ee477ebf0b26b57c595af989",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "application/json",
+      "sizeBytes": 19,
+      "sha256": "sha256:39e6d98f922bf2086db3dbc25793f4695063269b0473655234fcaa2fcd317526"
+    },
+    "twin": {
+      "namespace": "docs",
+      "name": "05-copy",
+      "revision": "rev_f6cf84a2a388e5a7b2094f5083c17104",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 8,
+      "sha256": "sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884"
+    },
+    "other": {
+      "namespace": "summary",
+      "name": "01-intro",
+      "revision": "rev_19d57906ee1470f3f4cc2c600f279fd5",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 15,
+      "sha256": "sha256:ed00e02a2708256bc785b7668207e454ad2e7ee8473070cad16364d126dac340"
+    },
+    "bare": {
+      "namespace": "docs",
+      "name": "06-end.txt",
+      "revision": "rev_15422817409a4437b39927bdde445c02",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 18,
+      "sha256": "sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4"
+    },
+    "empty": {
+      "namespace": "docs",
+      "name": "07-empty.md",
+      "revision": "rev_806e7ad1c613a3bdc095c650725d7205",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 0,
+      "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "new": {
+      "namespace": "docs",
+      "name": "01-intro",
+      "revision": "rev_42c1376bf03c9862f074e3bfcfb78b70",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 17,
+      "sha256": "sha256:8c021515fb11b1a9e03214c5646e93ccc00dc311ed18fe3b42b0d6b7e0dd9b01"
+    }
+  },
+  "cases": {
+    "mixed": {
+      "raw": [
+        "notes",
+        "plain",
+        "intro",
+        "json",
+        "details"
+      ],
+      "expected": [
+        "intro",
+        "details",
+        "notes"
+      ],
+      "inputs": {
+        "materials": {
+          "namespace": "sets",
+          "name": "mixed",
+          "revision": "rev_242bf4108d041555583d0c66b8cc374a",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "application/json",
+          "sizeBytes": 1574,
+          "sha256": "sha256:6fb2bc2c8f48d29f643b0ced2596c261081dbd5d7b34ded40d1f1fa1219b85e4"
+        },
+        "first": {
+          "namespace": "docs",
+          "name": "01-intro",
+          "revision": "rev_d129b92f69aa1313d5de940fd45c5708",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 6,
+          "sha256": "sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff"
+        },
+        "second": {
+          "namespace": "docs",
+          "name": "02-details.md",
+          "revision": "rev_977ca3ebcb7234292deb8be87bfaefe9",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 8,
+          "sha256": "sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884"
+        },
+        "third": {
+          "namespace": "docs",
+          "name": "03-notes.md",
+          "revision": "rev_0ffad56136a9291cde267503d9741253",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 15,
+          "sha256": "sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262"
+        }
+      }
+    },
+    "reordered": {
+      "raw": [
+        "details",
+        "json",
+        "intro",
+        "notes",
+        "plain"
+      ],
+      "expected": [
+        "intro",
+        "details",
+        "notes"
+      ],
+      "inputs": {
+        "materials": {
+          "namespace": "sets",
+          "name": "reordered",
+          "revision": "rev_cc63cfae3d11c9613e49fef768a90f22",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "application/json",
+          "sizeBytes": 1574,
+          "sha256": "sha256:295e2ae8c869f5a46e82e2e7f378eeda5239257359a6318b4106964799dd6053"
+        },
+        "first": {
+          "namespace": "docs",
+          "name": "01-intro",
+          "revision": "rev_d129b92f69aa1313d5de940fd45c5708",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 6,
+          "sha256": "sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff"
+        },
+        "second": {
+          "namespace": "docs",
+          "name": "02-details.md",
+          "revision": "rev_977ca3ebcb7234292deb8be87bfaefe9",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 8,
+          "sha256": "sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884"
+        },
+        "third": {
+          "namespace": "docs",
+          "name": "03-notes.md",
+          "revision": "rev_0ffad56136a9291cde267503d9741253",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 15,
+          "sha256": "sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262"
+        }
+      }
+    },
+    "exact-duplicate": {
+      "raw": [
+        "intro",
+        "intro",
+        "plain",
+        "notes",
+        "notes"
+      ],
+      "expected": [
+        "intro",
+        "notes"
+      ],
+      "inputs": {
+        "materials": {
+          "namespace": "sets",
+          "name": "exact-duplicate",
+          "revision": "rev_7cebc848b840344f47d99f015e989dee",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "application/json",
+          "sizeBytes": 1567,
+          "sha256": "sha256:41b4f8bbce2d9cf49d0f7098e3ae52871d5424c082a620425378ef2c5cbd42b1"
+        },
+        "first": {
+          "namespace": "docs",
+          "name": "01-intro",
+          "revision": "rev_d129b92f69aa1313d5de940fd45c5708",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 6,
+          "sha256": "sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff"
+        },
+        "second": {
+          "namespace": "docs",
+          "name": "03-notes.md",
+          "revision": "rev_0ffad56136a9291cde267503d9741253",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 15,
+          "sha256": "sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262"
+        }
+      }
+    },
+    "same-bytes": {
+      "raw": [
+        "twin",
+        "json",
+        "details",
+        "plain"
+      ],
+      "expected": [
+        "details",
+        "twin"
+      ],
+      "inputs": {
+        "materials": {
+          "namespace": "sets",
+          "name": "same-bytes",
+          "revision": "rev_7524fbf63e756fe1ba1e22ce0385cca1",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "application/json",
+          "sizeBytes": 1268,
+          "sha256": "sha256:8bd41f855a037158b4db4022f4c7ae7a5474bec6e26ae6070448718b2af7da1d"
+        },
+        "first": {
+          "namespace": "docs",
+          "name": "02-details.md",
+          "revision": "rev_977ca3ebcb7234292deb8be87bfaefe9",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 8,
+          "sha256": "sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884"
+        },
+        "second": {
+          "namespace": "docs",
+          "name": "05-copy",
+          "revision": "rev_f6cf84a2a388e5a7b2094f5083c17104",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 8,
+          "sha256": "sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884"
+        }
+      }
+    },
+    "namespaces": {
+      "raw": [
+        "other",
+        "intro",
+        "plain"
+      ],
+      "expected": [
+        "intro",
+        "other"
+      ],
+      "inputs": {
+        "materials": {
+          "namespace": "sets",
+          "name": "namespaces",
+          "revision": "rev_514757b56e13432545271d28000557b1",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "application/json",
+          "sizeBytes": 961,
+          "sha256": "sha256:18de2642913431c9e579f28f80e4f3a1afbc9d99250d5f03d753260adff7ae16"
+        },
+        "first": {
+          "namespace": "docs",
+          "name": "01-intro",
+          "revision": "rev_d129b92f69aa1313d5de940fd45c5708",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 6,
+          "sha256": "sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff"
+        },
+        "second": {
+          "namespace": "summary",
+          "name": "01-intro",
+          "revision": "rev_19d57906ee1470f3f4cc2c600f279fd5",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 15,
+          "sha256": "sha256:ed00e02a2708256bc785b7668207e454ad2e7ee8473070cad16364d126dac340"
+        }
+      }
+    },
+    "extensions": {
+      "raw": [
+        "bare",
+        "json",
+        "plain",
+        "notes"
+      ],
+      "expected": [
+        "notes",
+        "bare"
+      ],
+      "inputs": {
+        "materials": {
+          "namespace": "sets",
+          "name": "extensions",
+          "revision": "rev_f772f18010a0b30859021cab53fd7ed7",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "application/json",
+          "sizeBytes": 1271,
+          "sha256": "sha256:7eb33c6fd2e31dab0ddcfe1901cc27fd1ae50fb7117051ab060a3cde6336f7d5"
+        },
+        "first": {
+          "namespace": "docs",
+          "name": "03-notes.md",
+          "revision": "rev_0ffad56136a9291cde267503d9741253",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 15,
+          "sha256": "sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262"
+        },
+        "second": {
+          "namespace": "docs",
+          "name": "06-end.txt",
+          "revision": "rev_15422817409a4437b39927bdde445c02",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 18,
+          "sha256": "sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4"
+        }
+      }
+    },
+    "revisions": {
+      "raw": [
+        "new",
+        "intro",
+        "new",
+        "json"
+      ],
+      "expected": [
+        "new",
+        "intro"
+      ],
+      "inputs": {
+        "materials": {
+          "namespace": "sets",
+          "name": "revisions",
+          "revision": "rev_e493f34e0a1b665a8db411be746a8ddc",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "application/json",
+          "sizeBytes": 1265,
+          "sha256": "sha256:4e1b7f116a5fb8c7ccf2912211c96371ab0cf66ae7c0c7b3c466c2d281d9b952"
+        },
+        "first": {
+          "namespace": "docs",
+          "name": "01-intro",
+          "revision": "rev_42c1376bf03c9862f074e3bfcfb78b70",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 17,
+          "sha256": "sha256:8c021515fb11b1a9e03214c5646e93ccc00dc311ed18fe3b42b0d6b7e0dd9b01"
+        },
+        "second": {
+          "namespace": "docs",
+          "name": "01-intro",
+          "revision": "rev_d129b92f69aa1313d5de940fd45c5708",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 6,
+          "sha256": "sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff"
+        }
+      }
+    },
+    "empty-section": {
+      "raw": [
+        "empty",
+        "bare",
+        "plain"
+      ],
+      "expected": [
+        "bare",
+        "empty"
+      ],
+      "inputs": {
+        "materials": {
+          "namespace": "sets",
+          "name": "empty-section",
+          "revision": "rev_a384c5a8c618cb15ef793159160d8314",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "application/json",
+          "sizeBytes": 963,
+          "sha256": "sha256:235e8b3a1976367adbd309862dea523bf2a0905c46c9c50263771473145e2f55"
+        },
+        "first": {
+          "namespace": "docs",
+          "name": "06-end.txt",
+          "revision": "rev_15422817409a4437b39927bdde445c02",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 18,
+          "sha256": "sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4"
+        },
+        "second": {
+          "namespace": "docs",
+          "name": "07-empty.md",
+          "revision": "rev_806e7ad1c613a3bdc095c650725d7205",
+          "scope": "project",
+          "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+          "mediaType": "text/markdown",
+          "sizeBytes": 0,
+          "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  },
+  "managed": [
+    {
+      "caseId": "mixed",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-7ba32a385703297e9f5f9f7997b2e08b7cf599d56822994f143c5b580d5bd8ae",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:22.553523+03:00",
+      "durationMs": 85,
+      "inputs": 4,
+      "correct": true,
+      "outputRevision": "rev_543b355bee191a067c4f39ff22831a1e",
+      "outputSha256": "sha256:4843ce0abe5d6466779caa935627fa65e3c2179fee56c30dfe1f5373b20b7997",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n- [third](#section-3)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_47ac800664df6d4c23ea16a49c726ce0` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_2e289b5c5e6a6b09d6750c56861a5d47` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-3\"></a>\n\n## third\n\nSource `inputs/third` · revision `rev_b06e05f403669058019eecc910468f04` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 1,
+      "memberId": "dd4065938e79a10302b6c9dfaaabed3317bec9755055100a8b033a7db05edeb3",
+      "pairId": "59b8a6210be5557e0ffe13bb3d696c89917b3a75911d30eef7fcba625e9dfcda",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:22ee684494e90b7d9648795a72b0163a99d853e6462b4bd244e4407afe7ddf9a",
+      "localInputRevisions": {
+        "first": "rev_47ac800664df6d4c23ea16a49c726ce0",
+        "materials": "rev_42a6e0f1ed5d6d3eb58d627a2fc8de27",
+        "second": "rev_2e289b5c5e6a6b09d6750c56861a5d47",
+        "third": "rev_b06e05f403669058019eecc910468f04"
+      }
+    },
+    {
+      "caseId": "mixed",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-f1bed5c5021ad895aa3ed69249399088e8176994b12faf5e0f3c14c31543aa0e",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:24.707598+03:00",
+      "durationMs": 78,
+      "inputs": 4,
+      "correct": true,
+      "outputRevision": "rev_dc2a68a5514d25ab398be577cede8eb9",
+      "outputSha256": "sha256:087f143457fd4032e030e57a461baa3533ea55612ac9b97d8546d7ac35f441ca",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n- [part-03](#section-3)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/02-details.md` · revision `rev_977ca3ebcb7234292deb8be87bfaefe9` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-3\"></a>\n\n## part-03\n\nSource `docs/03-notes.md` · revision `rev_0ffad56136a9291cde267503d9741253` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 1,
+      "memberId": "58856c273654eeb9b5deddade97801ed953c8956e71d9a48f3ea2433f2780de2",
+      "pairId": "59b8a6210be5557e0ffe13bb3d696c89917b3a75911d30eef7fcba625e9dfcda",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:26c9bfafcdd38c74ea1d9de40a5f03890b6664f3f7bde654b18e901c0349dcbb",
+      "localInputRevisions": {
+        "first": "rev_e04454713bbe1325a0798a2d5213dc8f",
+        "materials": "rev_1d78dca6b7cb2201dd030e97928efddf",
+        "second": "rev_9b3a0cd8c3fe1e4a2c408f58a25ec6d5",
+        "third": "rev_03e8ffa5ff71be486ea8126e1ab21bbb"
+      }
+    },
+    {
+      "caseId": "mixed",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-7473c92f66dd2aa6bb0803826ba85e1183826a1392bf4eb999cd5e6c462134be",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:26.867201+03:00",
+      "durationMs": 81,
+      "inputs": 4,
+      "correct": true,
+      "outputRevision": "rev_2fbec149124b88a5939613c7b5127d0f",
+      "outputSha256": "sha256:28ca0cd569abc51c5e043b2654b2bbe6ace872992202c206d5a6143a3d06dbc3",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n- [third](#section-3)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_941b4797cfdcb092f5e243a5d85805ee` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_e7982f868f2fdb3dc24e1e8533bc6a8c` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-3\"></a>\n\n## third\n\nSource `inputs/third` · revision `rev_488cb6e99db3fdf4dcb1fdfc7a87bc41` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 2,
+      "memberId": "91a1d229ed30c4555f462fc0afdc9a4c5e6eef8eae588d63707086d4bfb9f930",
+      "pairId": "2c6a09eb1f39de0586e79aa0424da5cb356451782814d232020c5dd87c10c012",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:7d92f205fb42a91a0e01aae7729f0c1bec03b450848f792b1273f76c9d600b5d",
+      "localInputRevisions": {
+        "first": "rev_941b4797cfdcb092f5e243a5d85805ee",
+        "materials": "rev_2b78b88a7a2c38b21e430f28f7412534",
+        "second": "rev_e7982f868f2fdb3dc24e1e8533bc6a8c",
+        "third": "rev_488cb6e99db3fdf4dcb1fdfc7a87bc41"
+      }
+    },
+    {
+      "caseId": "mixed",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-a9b0d7c004a9703e887add2e8c116b57d53c0e1583c1ad798a0e766c811f277c",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:28.971277+03:00",
+      "durationMs": 82,
+      "inputs": 4,
+      "correct": true,
+      "outputRevision": "rev_f408537d5e6771dceb18c563dce983c9",
+      "outputSha256": "sha256:087f143457fd4032e030e57a461baa3533ea55612ac9b97d8546d7ac35f441ca",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n- [part-03](#section-3)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/02-details.md` · revision `rev_977ca3ebcb7234292deb8be87bfaefe9` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-3\"></a>\n\n## part-03\n\nSource `docs/03-notes.md` · revision `rev_0ffad56136a9291cde267503d9741253` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 2,
+      "memberId": "40b243fcca639a435a3be5063f461ab896101ace530162e80d0208df4e766fee",
+      "pairId": "2c6a09eb1f39de0586e79aa0424da5cb356451782814d232020c5dd87c10c012",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:bf3bcd962f390f64c626bb80cd30f64afd5caa7db5fddfdb8784e416b2850713",
+      "localInputRevisions": {
+        "first": "rev_8e98bc64ea838f28fb5c9207cab3725c",
+        "materials": "rev_fdb4f546246bf2213c8eace234ed281d",
+        "second": "rev_f80b7dfb9b4c472b7a01eed4cbf94b88",
+        "third": "rev_01340e9ce636a9a1ef5523446b4a9e7e"
+      }
+    },
+    {
+      "caseId": "mixed",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-d4a3483a905cb0703fed4c231e820ce4080c1d3666fe6eb10f9ff6fe15fe16fe",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:31.102984+03:00",
+      "durationMs": 85,
+      "inputs": 4,
+      "correct": true,
+      "outputRevision": "rev_b1fd67e68af69c418383d470684843c8",
+      "outputSha256": "sha256:f1b63d4d2c23d1cff390be5802e81e0b911e11e9e12db614ff88071a8cdd48a9",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n- [third](#section-3)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_2fd5387681f030e9a3a5551d19ce9479` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_3d8b165e9ade5e38f7ac8d88e7ba16d8` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-3\"></a>\n\n## third\n\nSource `inputs/third` · revision `rev_1cfd059df89bf90efb244dd36c9d09b8` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 3,
+      "memberId": "2078ece9fe14c2a522cdaaba06edb9c790ae025411dd309151f2785596369a1d",
+      "pairId": "f425408c80775e4f07ec2a08cab74a40cf25363ca36824df9922ad79365fbcd9",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:d94513a7191c300e59fbb71500852b28c8f651472c96a8ea64a4a94c76827cdb",
+      "localInputRevisions": {
+        "first": "rev_2fd5387681f030e9a3a5551d19ce9479",
+        "materials": "rev_1328e285a2a947285edf216167fd402d",
+        "second": "rev_3d8b165e9ade5e38f7ac8d88e7ba16d8",
+        "third": "rev_1cfd059df89bf90efb244dd36c9d09b8"
+      }
+    },
+    {
+      "caseId": "mixed",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-8faaa5b278680fa1c8bd20155e328b7f8acfbea0af2c318cda274474f7696bb0",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:33.218547+03:00",
+      "durationMs": 75,
+      "inputs": 4,
+      "correct": true,
+      "outputRevision": "rev_fb0c91305f8416f6e727a248bd73ae8d",
+      "outputSha256": "sha256:087f143457fd4032e030e57a461baa3533ea55612ac9b97d8546d7ac35f441ca",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n- [part-03](#section-3)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/02-details.md` · revision `rev_977ca3ebcb7234292deb8be87bfaefe9` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-3\"></a>\n\n## part-03\n\nSource `docs/03-notes.md` · revision `rev_0ffad56136a9291cde267503d9741253` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 3,
+      "memberId": "49578bffa10e0c3b46201d37d29d3ca30d2f36ca7bf08d367d94381b9c2dc587",
+      "pairId": "f425408c80775e4f07ec2a08cab74a40cf25363ca36824df9922ad79365fbcd9",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:06a2cbc3e19651b2e79d2aa54e971cd168f1750fd3983f0c9417fb1b1c35b2b7",
+      "localInputRevisions": {
+        "first": "rev_0b70fce0ed92e691140205de09b7054e",
+        "materials": "rev_d49af5ef251db8cd2c62ba24a910044e",
+        "second": "rev_45d3ac4bfc2a9b196d104a1d0586d01a",
+        "third": "rev_60e31926fa1b8b01a35410f788dfff4c"
+      }
+    },
+    {
+      "caseId": "reordered",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-03015b16e79713a7250d77c53019a5c63ec5a20b8ec53d0d4d819397cc2f502c",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:35.338954+03:00",
+      "durationMs": 73,
+      "inputs": 4,
+      "correct": true,
+      "outputRevision": "rev_eeda9aaea661377e855a9a981ae85669",
+      "outputSha256": "sha256:1a99e95fe1b6cc517c57239b4c28d0ac6c30d9730ffa02f23184d8c24e60a41b",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n- [third](#section-3)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_324fa762b5691c9d7f6239c09e5aa2a8` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_688446760e8ffc9d7a4ae4fb22bedc7d` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-3\"></a>\n\n## third\n\nSource `inputs/third` · revision `rev_382135c25c0ad7e1c54c33af24722c86` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 1,
+      "memberId": "6420fc8bbc863e680706bab377af46e7d149c9c7e8b36f0a848652c097132f4b",
+      "pairId": "a59efcc0bcd806e5a1370b2e0ddde5a604694bd93d68180009ed69b292a18124",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:9878b327a9025da105689ac2c12c894e93d4010393faf5b2a5d59aa69a50a14c",
+      "localInputRevisions": {
+        "first": "rev_324fa762b5691c9d7f6239c09e5aa2a8",
+        "materials": "rev_75674c806e7d73ee68fc0c419af04049",
+        "second": "rev_688446760e8ffc9d7a4ae4fb22bedc7d",
+        "third": "rev_382135c25c0ad7e1c54c33af24722c86"
+      }
+    },
+    {
+      "caseId": "reordered",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-e93a940018feb230d0fa31e4abaaa4c59f8f1048622a1ba89fd530d02d555539",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:37.462239+03:00",
+      "durationMs": 72,
+      "inputs": 4,
+      "correct": true,
+      "outputRevision": "rev_7078ca26592944b5e6551e458fe8797a",
+      "outputSha256": "sha256:087f143457fd4032e030e57a461baa3533ea55612ac9b97d8546d7ac35f441ca",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n- [part-03](#section-3)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/02-details.md` · revision `rev_977ca3ebcb7234292deb8be87bfaefe9` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-3\"></a>\n\n## part-03\n\nSource `docs/03-notes.md` · revision `rev_0ffad56136a9291cde267503d9741253` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 1,
+      "memberId": "473f2cd33ef07ab0ce8aac875f7e9703f4a8fa459c569c292f76f5fc7d09a575",
+      "pairId": "a59efcc0bcd806e5a1370b2e0ddde5a604694bd93d68180009ed69b292a18124",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:02ea7063f19dc70076c68cf4b500eca630656d4b50b4a38f423cbf88ce7658d1",
+      "localInputRevisions": {
+        "first": "rev_ee3d7226da72ad9083039a93e5a45000",
+        "materials": "rev_20e7ce685e26288dd37a39d5588168c9",
+        "second": "rev_b138c70e022bc35e7e9ca3d8d84cdd16",
+        "third": "rev_2a2415864160c2996286e27f3da4b523"
+      }
+    },
+    {
+      "caseId": "reordered",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-2e98a44b86dadcf197a429ad797c634e790eb55d375fb0cf9c53fed4135f7aba",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:39.589096+03:00",
+      "durationMs": 73,
+      "inputs": 4,
+      "correct": true,
+      "outputRevision": "rev_77446af0d6e7ba34283d82efbaf944f6",
+      "outputSha256": "sha256:8c3d85c3f4d071734a027db537a988ef852181abd5bfa5c26e2fc23317fa3c3c",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n- [third](#section-3)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_ad9ecf04fad826306f874e2900358fb5` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_b4aff020396cf407e93de800067da8dd` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-3\"></a>\n\n## third\n\nSource `inputs/third` · revision `rev_9a066a7e98d73634cb9cec0e4d82db02` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 2,
+      "memberId": "1c171265d4978cc69344a809269e1f6ae030b604e9b7e07147eec5fa1bc56f88",
+      "pairId": "ca930c4b587c839e033aa5b94c562121778c899afd7ac07eacffa8ef015d0d25",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:7ce85a3a10baae0135dca5a95e237d3880733e93b1c5ac7f3fce74227f78bf94",
+      "localInputRevisions": {
+        "first": "rev_ad9ecf04fad826306f874e2900358fb5",
+        "materials": "rev_83b776b049aced508f13188ae05f3239",
+        "second": "rev_b4aff020396cf407e93de800067da8dd",
+        "third": "rev_9a066a7e98d73634cb9cec0e4d82db02"
+      }
+    },
+    {
+      "caseId": "reordered",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-1b2c0ad8d2bca83574cb861034b737a22a38d98d39c43617631c96cd1d8b379c",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:41.747728+03:00",
+      "durationMs": 76,
+      "inputs": 4,
+      "correct": true,
+      "outputRevision": "rev_941eb5761f9eb1d12309abac4da668d9",
+      "outputSha256": "sha256:087f143457fd4032e030e57a461baa3533ea55612ac9b97d8546d7ac35f441ca",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n- [part-03](#section-3)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/02-details.md` · revision `rev_977ca3ebcb7234292deb8be87bfaefe9` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-3\"></a>\n\n## part-03\n\nSource `docs/03-notes.md` · revision `rev_0ffad56136a9291cde267503d9741253` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 2,
+      "memberId": "efe30075108e715de19fbb92b497108eaa5cce82e2ea43132e71adda8e65849f",
+      "pairId": "ca930c4b587c839e033aa5b94c562121778c899afd7ac07eacffa8ef015d0d25",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:076f87822495be3cee3d2335e7feff6295b6840274de7f9fc345228d0e32d135",
+      "localInputRevisions": {
+        "first": "rev_0f070e23a477e0dde9ca3c66337bfe1b",
+        "materials": "rev_d11971f3d860d15fbcf6406861b489f9",
+        "second": "rev_c80ea9bbb54ad873134b2e71ae8df8b7",
+        "third": "rev_8b3e6c3a098f70f51d233b5363146be5"
+      }
+    },
+    {
+      "caseId": "reordered",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-9b6de791c6eb907886e7e3861eb4355fbed4e4c6423e6496b29acdef8d575949",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:43.891381+03:00",
+      "durationMs": 90,
+      "inputs": 4,
+      "correct": true,
+      "outputRevision": "rev_6a9c4db13f3ff00f8a4e904cf3c0db79",
+      "outputSha256": "sha256:0eefb6545cacb034037e0e9684ca650f4ba3df8df4e97d6e6f63264022d701bc",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n- [third](#section-3)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_7e73d46c8eca6405ce4d6368e2c8a101` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_210816c524ef80b3949ac5c1a33d32c9` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-3\"></a>\n\n## third\n\nSource `inputs/third` · revision `rev_11ba4ce13f043af2a3383d5a07ae0a3c` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 3,
+      "memberId": "8244794bf14a98de19dee7e162882c4a9e912a23c37faeb316afd2912a60a4cc",
+      "pairId": "100a4398151b6f146e4dc430193b70e1e84a35ba2b0ae804902dbcc542982408",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:64714866821df8c7553439fa4e1a3a3825ea61c13cc16c40551c7e8f11885c6e",
+      "localInputRevisions": {
+        "first": "rev_7e73d46c8eca6405ce4d6368e2c8a101",
+        "materials": "rev_a2bdeb99071d1f045b7424a0a7812fa1",
+        "second": "rev_210816c524ef80b3949ac5c1a33d32c9",
+        "third": "rev_11ba4ce13f043af2a3383d5a07ae0a3c"
+      }
+    },
+    {
+      "caseId": "reordered",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-54fc604f019e8bd9806703b1f15946e333f11b2b185f25a0bde37fdfb78a0efd",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:46.048784+03:00",
+      "durationMs": 96,
+      "inputs": 4,
+      "correct": true,
+      "outputRevision": "rev_6aec0862b6f44d3b489fd81f196f096d",
+      "outputSha256": "sha256:087f143457fd4032e030e57a461baa3533ea55612ac9b97d8546d7ac35f441ca",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n- [part-03](#section-3)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/02-details.md` · revision `rev_977ca3ebcb7234292deb8be87bfaefe9` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-3\"></a>\n\n## part-03\n\nSource `docs/03-notes.md` · revision `rev_0ffad56136a9291cde267503d9741253` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 3,
+      "memberId": "c77a5407d94eb960bf7dae6c32381a0ac9aed91612d707aed88f8d46c418bf72",
+      "pairId": "100a4398151b6f146e4dc430193b70e1e84a35ba2b0ae804902dbcc542982408",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:45ca94b622c9460dfdaf31643d10b5897e12253b208fdeca62dfc9a2da46f30a",
+      "localInputRevisions": {
+        "first": "rev_870a9dea2173edbf99a1017295c5864c",
+        "materials": "rev_c9fbb15cb1a63a56203de20a85bfaa31",
+        "second": "rev_af9911ecc4f64746c8d54ae19190c1ce",
+        "third": "rev_b44aec1841f34e451db4a14f964845dd"
+      }
+    },
+    {
+      "caseId": "exact-duplicate",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-e09b449b5dcd1d28cf2981f69d2abad891bb032d7ece7877a29800f5c0d9b643",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:48.188+03:00",
+      "durationMs": 79,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_30b475f0b6b084527f8842725df0c9d8",
+      "outputSha256": "sha256:861d47d24de0363bc1bb94b5920f98e3e244c4bcd44e2a3263b0eb4afe0c099c",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_8324a022d65334ed9d7fed2b6daaf74e` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_2bf9ef9b7d9e272a0eaaa7f836d7a684` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 1,
+      "memberId": "e86facf36d28cfc82d85b16c6a410b0cfb4c720be1779144c45dd7f1bea3fc4a",
+      "pairId": "c959e6f356d84d6cd63beb3cbe7e9b7991c2893565fcbbeee67b78bfc2b7d970",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:3fa0c951660a812b2fbe4c33a951683fb8556d1a93c83567161c0484067f5e2c",
+      "localInputRevisions": {
+        "first": "rev_8324a022d65334ed9d7fed2b6daaf74e",
+        "materials": "rev_65367f9878fa35dbc3a2f2b4cad7f1b7",
+        "second": "rev_2bf9ef9b7d9e272a0eaaa7f836d7a684"
+      }
+    },
+    {
+      "caseId": "exact-duplicate",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-27229c7949a49f0f96c239efc52f8ff740663c62c357de4fe487376cddada517",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:50.331629+03:00",
+      "durationMs": 82,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_723df10592e412469ea9df286bb15791",
+      "outputSha256": "sha256:b42db36d8dd4e3a1e1b0c87254f88dcd30d8d470b9a013be1f4e257afd2e5f45",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/03-notes.md` · revision `rev_0ffad56136a9291cde267503d9741253` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 1,
+      "memberId": "c3b6c0dd8365282c65576426180d03a0c3a72eff21d0671b18f40f7036837425",
+      "pairId": "c959e6f356d84d6cd63beb3cbe7e9b7991c2893565fcbbeee67b78bfc2b7d970",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:25a851c28bda8acf1adb3454b50cf5c2c01fbce565916249717b6bd4965819d9",
+      "localInputRevisions": {
+        "first": "rev_69bcf7fc11e82778e8ec09bee6354fe3",
+        "materials": "rev_e155166c9051d764eec6b8f5ef4ded9c",
+        "second": "rev_c3079ec1f68abfc9ed1f355653a8a251"
+      }
+    },
+    {
+      "caseId": "exact-duplicate",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-eb833bbec50f1ae927b9a7600ac838d77f56d81c8e1ac652eea4afcffa845e23",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:52.475181+03:00",
+      "durationMs": 82,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_69d66d19cdcc6017586389dfa063c3ee",
+      "outputSha256": "sha256:0c77f8cce3d8c18239d7a4c6d8a6c6e8f99bda62a2869197909e3c268c6b0ca3",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_591cbafccb017d0b42e4d0038818781b` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_ee604b4fdbf363409748f8092d0a33d7` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 2,
+      "memberId": "f2d236ee33e3a891c47dafba292cb2290e0d827b49fbfa1b8956f59243ebe17f",
+      "pairId": "d63b3c94af109bfac534a4a09bbc7874162f2938a25595fbe47768475d411a6b",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:91ac62f244a370e1ab18b9312b5c46e576bb5987cad70caeed699e5d27e2414b",
+      "localInputRevisions": {
+        "first": "rev_591cbafccb017d0b42e4d0038818781b",
+        "materials": "rev_cf614870edb8ea5800ffbbd402f47596",
+        "second": "rev_ee604b4fdbf363409748f8092d0a33d7"
+      }
+    },
+    {
+      "caseId": "exact-duplicate",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-b47907aa6978f922b09e08fc5034befdea0fa1f96b61a7e68078c4d4bc2624ae",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:54.602974+03:00",
+      "durationMs": 72,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_df4e7e3d301ed3596a4da8ed5d89ba71",
+      "outputSha256": "sha256:b42db36d8dd4e3a1e1b0c87254f88dcd30d8d470b9a013be1f4e257afd2e5f45",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/03-notes.md` · revision `rev_0ffad56136a9291cde267503d9741253` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 2,
+      "memberId": "4bb6f3e1b97bec8cadcbc92797b06e5d8a9421f1fefad8ecf413f4c470aad839",
+      "pairId": "d63b3c94af109bfac534a4a09bbc7874162f2938a25595fbe47768475d411a6b",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:f4157e238142cc04bb1d035eec42c86f442e8e5d7906b520970f14ec1cf5763c",
+      "localInputRevisions": {
+        "first": "rev_37cee0a38c0fa1dddbe5a4b0a2a66405",
+        "materials": "rev_c61da899dfd658bbb1ec9aa457380edd",
+        "second": "rev_be444e4bf33a2a462d231c110174d7ed"
+      }
+    },
+    {
+      "caseId": "exact-duplicate",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-a449b8d342f0294c5025bf41364fe9c75077e6a67a10cb403bb1f7bda9900841",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:56.726907+03:00",
+      "durationMs": 48,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_a0b90c5fc603398e444f69f6d97a5855",
+      "outputSha256": "sha256:472ab78ae33e67c37241d869e1b4fe25463f33c352d2fa6a17da9490bc151ffa",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_1deb9b2449544138f7ab2ed7c8dcecbb` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_ca9393dd69d2d8194f6a12c25feedc70` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 3,
+      "memberId": "50dca90435f1b4e403ae24adb44ac9c521b55235d4c317f9ee107659f132f99f",
+      "pairId": "0d0f2956c614ff81a3f7da89647a8ab5c3ac221f16e5cca2ca1c0e32421eb13a",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:c787e64857490f5934608947f5bbbda38f3ff5f1885870b46da8888be4eb0b91",
+      "localInputRevisions": {
+        "first": "rev_1deb9b2449544138f7ab2ed7c8dcecbb",
+        "materials": "rev_391326dee73d00c554582de0c76181ff",
+        "second": "rev_ca9393dd69d2d8194f6a12c25feedc70"
+      }
+    },
+    {
+      "caseId": "exact-duplicate",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-658c6a40509d6e65f52557a3f4204592fc12792666762f7c98afdaae192b2be5",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:50:58.835456+03:00",
+      "durationMs": 42,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_e2ed9a76ddafa24e0d1c843ac9565e6f",
+      "outputSha256": "sha256:b42db36d8dd4e3a1e1b0c87254f88dcd30d8d470b9a013be1f4e257afd2e5f45",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/03-notes.md` · revision `rev_0ffad56136a9291cde267503d9741253` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "sample": 3,
+      "memberId": "a3fb42068fb65323e9ad296ea43bd2eac4ad2891c4f3696962607bb73f8d46c1",
+      "pairId": "0d0f2956c614ff81a3f7da89647a8ab5c3ac221f16e5cca2ca1c0e32421eb13a",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:179293f0c7294c38c4a80ec90fe6ecbbffc5e9dbd0a281eccaee317eb0728279",
+      "localInputRevisions": {
+        "first": "rev_40a86a380fb5bb4bdcb38ac409213e16",
+        "materials": "rev_adb5f6735073fa28a3d8e6257df913e0",
+        "second": "rev_718b9f0c2f3f4570e71bb4a5778ede17"
+      }
+    },
+    {
+      "caseId": "same-bytes",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-ccfd766a595afdc201cbcd609e4b6bcbdf0233e546da962fb89642a6728afe4a",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:00.930293+03:00",
+      "durationMs": 43,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_2fa945c9f4f4e9505dea4357647a382c",
+      "outputSha256": "sha256:b99feac1b3d985546c2228d6ac464003088b8c6f3d54280402d91488d79bc76d",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_26323362dc6fb24b66591e7bf0fb1507` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_7b7faa27750d2c3c5cb4d7edf003b247` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n",
+      "sample": 1,
+      "memberId": "ad30d710fdc38ce14262ed5b7cf427de4e69b81f749eb1ee89c33dcaa73aa247",
+      "pairId": "566e80b1cab695a5a1a7b44a5c4851cab98266ddd5b27758de8094b03853c976",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:dd065702714a2a14a5916e109e9e5dad40a08d645812549097c450cd64051a17",
+      "localInputRevisions": {
+        "first": "rev_26323362dc6fb24b66591e7bf0fb1507",
+        "materials": "rev_4af1d8eef729eec514d443d741ee32e0",
+        "second": "rev_7b7faa27750d2c3c5cb4d7edf003b247"
+      }
+    },
+    {
+      "caseId": "same-bytes",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-47561d5b1ac0813018241f20d9dbe269c92b87b25ae7bc5f35b722f132a0e15c",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:03.044606+03:00",
+      "durationMs": 44,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_0a9421f4b69656e7b513d3c51a8358c1",
+      "outputSha256": "sha256:5f63cabb83b848cdea1d55439453959cedc28da43b45656bda008f8c9f61e282",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/02-details.md` · revision `rev_977ca3ebcb7234292deb8be87bfaefe9` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/05-copy` · revision `rev_f6cf84a2a388e5a7b2094f5083c17104` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n",
+      "sample": 1,
+      "memberId": "6fb4b68573f6b26813b81d61c2c0ea7362e4960b603dcd6d69109d82b00d468b",
+      "pairId": "566e80b1cab695a5a1a7b44a5c4851cab98266ddd5b27758de8094b03853c976",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:dba21a4835129d20dfa9ab0116668ecb4a37daa06c9163b6e7eb8c9602264fd7",
+      "localInputRevisions": {
+        "first": "rev_f95d908f7f4fb95f16d008416c46cfee",
+        "materials": "rev_2f66611156832116c71bc31367cce28c",
+        "second": "rev_15ffe756cce9ddc914939945e95c78e5"
+      }
+    },
+    {
+      "caseId": "same-bytes",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-9ea095378714c2cc23853039b632b13effe40fef70ef5a1d698c00a53e97eaff",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:05.196147+03:00",
+      "durationMs": 71,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_1320e54bf4bd63c700eaebf66de05f8c",
+      "outputSha256": "sha256:6672d8eea7e55d06a2375a8f11db6a093cb4d8d8b1cdda772b5518a323410bdd",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_60496be2baaad7090429962c8ffe0b1a` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_518097f30deb4d6afe6447b4a62df1a5` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n",
+      "sample": 2,
+      "memberId": "d503837d87e318e4f98c8d73190e0087209cc8f2703872fe59812f9b6d869fa0",
+      "pairId": "8538fd1967986d3705a9f49e4bdf7fba0acb175a4f305697570f77434b3d5268",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:f70a30bcbbc66db624673979fc7ba90f5a780c8035212b6b5ca82f7fea7932f9",
+      "localInputRevisions": {
+        "first": "rev_60496be2baaad7090429962c8ffe0b1a",
+        "materials": "rev_3cf1c8ced3c228e5fcee2284a06b08c8",
+        "second": "rev_518097f30deb4d6afe6447b4a62df1a5"
+      }
+    },
+    {
+      "caseId": "same-bytes",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-1a0cf54855f5370fc4ec7054dd9de53a3f6491c06e80d3decddbad44bf0b18c3",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:07.346589+03:00",
+      "durationMs": 73,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_c8d502d5fb4080b9877c7e29ab6e64fc",
+      "outputSha256": "sha256:5f63cabb83b848cdea1d55439453959cedc28da43b45656bda008f8c9f61e282",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/02-details.md` · revision `rev_977ca3ebcb7234292deb8be87bfaefe9` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/05-copy` · revision `rev_f6cf84a2a388e5a7b2094f5083c17104` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n",
+      "sample": 2,
+      "memberId": "82ea90155b188424dc80bba6bd2f62d3e9250ea946d66aff433bea4fdac6e8cf",
+      "pairId": "8538fd1967986d3705a9f49e4bdf7fba0acb175a4f305697570f77434b3d5268",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:e3dd7e3b4d93f29a96de683705634a7c8a2050795774ca4bc6791680f7c9b96c",
+      "localInputRevisions": {
+        "first": "rev_ff012d938f74e744020e674385b0cd7a",
+        "materials": "rev_cf1d05a134c8a2dc1bad9583bc521f13",
+        "second": "rev_19c6f8d205c0e3fd34aea7855bd55940"
+      }
+    },
+    {
+      "caseId": "same-bytes",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-8c40b05442d3e5a578bb2c40b747b4b13c79dd883ab8e6eee46e0a0191c09ee2",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:09.45876+03:00",
+      "durationMs": 78,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_30753bca43c86e1678e346c45e41bb48",
+      "outputSha256": "sha256:4d3a9a59a6cf64c5d16807333f2fac3ed1fb90c49b908fb13f6dbdb28729308a",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_e9ed58f80077e6e2ffe504b95a078098` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_0bbaecb911d86dbb889bcac715b4359f` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n",
+      "sample": 3,
+      "memberId": "1fe4e4394e29ff236cd65d0a6ca45f89aec70a5fcb4076ce5ee9c65d80525b9f",
+      "pairId": "54b0413509432198530ab566b9c8bd63737d86b4ca6de86b6151ae12fb096e25",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:f801ca3c7060a647b83f411a58949551aaa26135efaba266ed6ab6de5b201ab0",
+      "localInputRevisions": {
+        "first": "rev_e9ed58f80077e6e2ffe504b95a078098",
+        "materials": "rev_b32817d23343f3c0ca8b95492b12437a",
+        "second": "rev_0bbaecb911d86dbb889bcac715b4359f"
+      }
+    },
+    {
+      "caseId": "same-bytes",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-01b8cb6dfe850f05662fa1a28732ae0b885f80522e1efc89895613dfed240820",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:11.570119+03:00",
+      "durationMs": 78,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_b7a3d7c2a0d3feacc4524162b88785b4",
+      "outputSha256": "sha256:5f63cabb83b848cdea1d55439453959cedc28da43b45656bda008f8c9f61e282",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/02-details.md` · revision `rev_977ca3ebcb7234292deb8be87bfaefe9` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/05-copy` · revision `rev_f6cf84a2a388e5a7b2094f5083c17104` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n",
+      "sample": 3,
+      "memberId": "8eee3a2cd720cbbedef2a10f4036d9bd2d35483dad5ab989551e5043da4edf0c",
+      "pairId": "54b0413509432198530ab566b9c8bd63737d86b4ca6de86b6151ae12fb096e25",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:b2a957088591f0e088039fc9ba12d1eae3f6bbcd133876424c363ed1a4e33c63",
+      "localInputRevisions": {
+        "first": "rev_3294339f71a1686cd76fc43a983d328c",
+        "materials": "rev_8899a7f3e1eec1bd88527e292a46f63e",
+        "second": "rev_971c7274eeba04f54690060c403a5098"
+      }
+    },
+    {
+      "caseId": "namespaces",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-8ce20e02edd79413f631f8f4a1ea77dfa5b34a2b3f1a9bcbe513ea66b24e710c",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:13.717149+03:00",
+      "durationMs": 65,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_e2c11ab294587b9ab6a16fdea685f831",
+      "outputSha256": "sha256:c53ab42e6169c64afaec36681d6fabc2d3320231c09202050f7a0d24bd1e8e59",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_2763af94a847fd87e6c202298b195c14` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_f8e7ee9bdcb4ce8e745caafd0be682eb` · `sha256:ed00e02a2708256bc785b7668207e454ad2e7ee8473070cad16364d126dac340`\n\nAnother source\n\n",
+      "sample": 1,
+      "memberId": "1398faf71a6b2287678e9d919db92e28ea3ffcc34304ec80e846378ba0429798",
+      "pairId": "69b600dc097affbdd8ab75b35410d0bc46804446467938edbd8581058533dbeb",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:c6923cc769da0b5c34f191c3743d41e7fd80a42f6bb39a5d959ba005b0dbe5d8",
+      "localInputRevisions": {
+        "first": "rev_2763af94a847fd87e6c202298b195c14",
+        "materials": "rev_f70c5a95e87a8aa36183bdad775d6a24",
+        "second": "rev_f8e7ee9bdcb4ce8e745caafd0be682eb"
+      }
+    },
+    {
+      "caseId": "namespaces",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-38faa3acda71deff925f618018e492135c74362fca8b91d0d7c3cb0deda81ce3",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:15.8479+03:00",
+      "durationMs": 72,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_021f9e54b1d7d5aee17ca965581712ff",
+      "outputSha256": "sha256:cab621a574e3e8d56fd833735272b5ec6c4e8032a612441e5795fb13c50824af",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `summary/01-intro` · revision `rev_19d57906ee1470f3f4cc2c600f279fd5` · `sha256:ed00e02a2708256bc785b7668207e454ad2e7ee8473070cad16364d126dac340`\n\nAnother source\n\n",
+      "sample": 1,
+      "memberId": "e0700c3b4ae706125c4ffcbf257d1014471cd3e2e0e27553850cbf3c444ff7a2",
+      "pairId": "69b600dc097affbdd8ab75b35410d0bc46804446467938edbd8581058533dbeb",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:bc83a4b5244ea60f03ce43ec73eba3cc96332453c6abce34472da4047ff29051",
+      "localInputRevisions": {
+        "first": "rev_1fb6ccc3beceff1c3f5cac32310be3ec",
+        "materials": "rev_c5237ae6b0c8bb3ab08d8ff009a67328",
+        "second": "rev_6bb16d42e80897302122b7873513665c"
+      }
+    },
+    {
+      "caseId": "namespaces",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-a07585cb7056e672b0b86b87f405481bc9377c3cd8508ae0be5cd6474c0bec4c",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:17.967664+03:00",
+      "durationMs": 62,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_c052aef1a2f9027b9511ae457a733360",
+      "outputSha256": "sha256:8d5ecd6856a60fa77220f0e56069474a436e507a58af7663348de54bbcb42fcd",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_48c9d029df1b71b08fbdc5770e360094` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_a9bdb3136dfe11585b2b919177196d21` · `sha256:ed00e02a2708256bc785b7668207e454ad2e7ee8473070cad16364d126dac340`\n\nAnother source\n\n",
+      "sample": 2,
+      "memberId": "90b388fee1cfa07f643455f9487595a9b61eae5772fbdd93f611ecf971a06d8f",
+      "pairId": "e48f1456a987e50423161edd44484a869ea9e6917c0687adf8821c4d71fb271f",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:babb49807bf7182032c4a1f84ac2f772a6666037e5f6d10628c31992411df74b",
+      "localInputRevisions": {
+        "first": "rev_48c9d029df1b71b08fbdc5770e360094",
+        "materials": "rev_c4be8ac96fd5c92de7fe570301f76d61",
+        "second": "rev_a9bdb3136dfe11585b2b919177196d21"
+      }
+    },
+    {
+      "caseId": "namespaces",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-a16aa7fea819d12299a4a314e6d5cc646e48da409b193d940659edf334149b7e",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:20.109046+03:00",
+      "durationMs": 75,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_d652cc3f1c0730af0344d7d56e033fdd",
+      "outputSha256": "sha256:cab621a574e3e8d56fd833735272b5ec6c4e8032a612441e5795fb13c50824af",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `summary/01-intro` · revision `rev_19d57906ee1470f3f4cc2c600f279fd5` · `sha256:ed00e02a2708256bc785b7668207e454ad2e7ee8473070cad16364d126dac340`\n\nAnother source\n\n",
+      "sample": 2,
+      "memberId": "e8658b2c57a6dd319363a03c056ca5707e8d1e20dcccc984caf5c4b72122866d",
+      "pairId": "e48f1456a987e50423161edd44484a869ea9e6917c0687adf8821c4d71fb271f",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:b6b849c75af051308ed817a9791c91d0400591fa6c06b5f05c1db15ce7b37e00",
+      "localInputRevisions": {
+        "first": "rev_572e541a9734f2509f4b1d1ebe351bbc",
+        "materials": "rev_b5dde8c81d540170e5368ea761bba8d8",
+        "second": "rev_343ed5a54b106455adfcc0ff8498b93c"
+      }
+    },
+    {
+      "caseId": "namespaces",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-6c287534b2bfe35a78e4650f077ab1309e768a3149c04b8bbae83786f3e422e2",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:22.223749+03:00",
+      "durationMs": 53,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_2366fef1f908637b847465710e512a4a",
+      "outputSha256": "sha256:9e0578507ca06e94f6b2996527bc26d8bed324c76ce13c6f197af0e14761d9a5",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_0b03e22e808875cea0253547374a6a47` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_3422c0dee91c0484e6a240b6abc3bc39` · `sha256:ed00e02a2708256bc785b7668207e454ad2e7ee8473070cad16364d126dac340`\n\nAnother source\n\n",
+      "sample": 3,
+      "memberId": "7d652ecc21671f2df8ffee11bbdf33e09121c4bd2fe36a14b74a738013f2dc65",
+      "pairId": "a13141b292db794c48fb87af3f92565c376dbc1ce49878fb20cf471776998874",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:af335a55cad07e3688929a89584c909dafc2f6760599786f9d3bd14f59d88bd3",
+      "localInputRevisions": {
+        "first": "rev_0b03e22e808875cea0253547374a6a47",
+        "materials": "rev_030897061294829c66ae1ace0416c42a",
+        "second": "rev_3422c0dee91c0484e6a240b6abc3bc39"
+      }
+    },
+    {
+      "caseId": "namespaces",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-2d651c44f73a2ba0ff8d19f6fa65d08360328c415b742384f80038535269b204",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:24.308401+03:00",
+      "durationMs": 66,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_247c8774f0aa55ca0ff902f1bdd96bc0",
+      "outputSha256": "sha256:cab621a574e3e8d56fd833735272b5ec6c4e8032a612441e5795fb13c50824af",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `summary/01-intro` · revision `rev_19d57906ee1470f3f4cc2c600f279fd5` · `sha256:ed00e02a2708256bc785b7668207e454ad2e7ee8473070cad16364d126dac340`\n\nAnother source\n\n",
+      "sample": 3,
+      "memberId": "74f9de8d80466d04c98f70b7d75d2018cdca9cfffb374fa718cc56db7efdf294",
+      "pairId": "a13141b292db794c48fb87af3f92565c376dbc1ce49878fb20cf471776998874",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:c77c5dc0f3cbb114e829996a6a7f695819123a00f93366f9c5ec5e6bf2469788",
+      "localInputRevisions": {
+        "first": "rev_e886d5530d327794de089f55ab164590",
+        "materials": "rev_1bf53ab956749537e9b4d32087c208bb",
+        "second": "rev_147d1189743a615f1711930faa794c63"
+      }
+    },
+    {
+      "caseId": "extensions",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-791f4f031f723aa912039f4819169b11037b83fc78b250ec0bdb79e104d2d5a0",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:26.416739+03:00",
+      "durationMs": 73,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_1468ec8a4025ef8a34cfa1575153e7ba",
+      "outputSha256": "sha256:0d3313bfa2b36916effe8112392cd8c92fddbd6575a47f2b984d7b5a1cbc66d5",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_e44ce60a114305320e53c07fc2ebe0e7` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_b165673b4fec76825758ac71a8ba16d0` · `sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4`\n\nNo final line feed\n",
+      "sample": 1,
+      "memberId": "d4481df63bccca83fe452335ea9a8bd53ef3b1e036efc7329e6da1d5958c6ffb",
+      "pairId": "77abe6cd03524391c6d4cd8e79671a2ae324abbb62048af16e4c7e96de3cf3de",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:1399310fa281b21b4df0f0f2b43c7a478552ca64d071fc6ed6524f04fb91e25f",
+      "localInputRevisions": {
+        "first": "rev_e44ce60a114305320e53c07fc2ebe0e7",
+        "materials": "rev_825759d5bd044b2ea55211d3c8358869",
+        "second": "rev_b165673b4fec76825758ac71a8ba16d0"
+      }
+    },
+    {
+      "caseId": "extensions",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-fbe5f6e0064b7082f36f78aa79858c93559ab72f9642f2b816eaba899ef30563",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:28.532437+03:00",
+      "durationMs": 76,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_7ac3f38fa061c4ed445831ca45f18fa8",
+      "outputSha256": "sha256:a7aa49378527a261c65e69fde4b421a635647b5b9e0c7f0d23a342bcad38e5c3",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/03-notes.md` · revision `rev_0ffad56136a9291cde267503d9741253` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/06-end.txt` · revision `rev_15422817409a4437b39927bdde445c02` · `sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4`\n\nNo final line feed\n",
+      "sample": 1,
+      "memberId": "f25539978c81fff654f7575674b5dd9bdb54f28ec2739201f4ff7639bddd4a36",
+      "pairId": "77abe6cd03524391c6d4cd8e79671a2ae324abbb62048af16e4c7e96de3cf3de",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:626618796e81de3c59be7a82611bffb259072ffa95a0be62c804d64cb5dc00a2",
+      "localInputRevisions": {
+        "first": "rev_48b3d6e0a304b4ac47c7b3f6cc2a6ab9",
+        "materials": "rev_f23f491683bcff27ef3401f4a07b6ab6",
+        "second": "rev_62fd450f358d95f0cdbd9e81e3ec100d"
+      }
+    },
+    {
+      "caseId": "extensions",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-f01fcd4492181a04ea58ea987533bc281834ec6d19d0fbbd842f9ffcf9f67975",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:30.651679+03:00",
+      "durationMs": 72,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_e15b8e283650e82715f950493ea1c064",
+      "outputSha256": "sha256:828a4306c03ae2d3f95cba26789a1d84fec46f6d6ea2939a6c9850eb0f0b212f",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_05259609de1dd18844a632cbdd5bece5` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_1a017672aa4a6973db47ad37370e37c9` · `sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4`\n\nNo final line feed\n",
+      "sample": 2,
+      "memberId": "bef89d3d4c982899f1917f65b8ec17ee9b236b5f3b1cf18cc0bb01980f952cf7",
+      "pairId": "b1a0accdf69e89542c12da70a242d0404c5019960c9a2294910abe9916b59983",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:f82b526d50c682f57ccc6e39c14e9ead74f2045a2d5b0a741b05e2f90da2a2a4",
+      "localInputRevisions": {
+        "first": "rev_05259609de1dd18844a632cbdd5bece5",
+        "materials": "rev_d1ebb0d798ddfa095f6e4c49e0de1687",
+        "second": "rev_1a017672aa4a6973db47ad37370e37c9"
+      }
+    },
+    {
+      "caseId": "extensions",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-097ad77f8b3a2fddd4fe525925653868fce9fcd1f08db87ac0ac46f4f6082eb6",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:32.817711+03:00",
+      "durationMs": 79,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_567b49003db666cfd7f111548072a7a8",
+      "outputSha256": "sha256:a7aa49378527a261c65e69fde4b421a635647b5b9e0c7f0d23a342bcad38e5c3",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/03-notes.md` · revision `rev_0ffad56136a9291cde267503d9741253` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/06-end.txt` · revision `rev_15422817409a4437b39927bdde445c02` · `sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4`\n\nNo final line feed\n",
+      "sample": 2,
+      "memberId": "27631a0e3cdff0a55d9d1240160a6b44706783bb5d90f7e68f8f40f68df807e5",
+      "pairId": "b1a0accdf69e89542c12da70a242d0404c5019960c9a2294910abe9916b59983",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:d9e0fdea353640893133c107cbf5fc56957dd7ec87d679afe820ed5eafdcace2",
+      "localInputRevisions": {
+        "first": "rev_113f9578089fc6b0f767d666e18271a5",
+        "materials": "rev_2f39ecbf4db54e57abdd91604a4a2ec9",
+        "second": "rev_9966f0d2149dfa59b2a96fd8d5946729"
+      }
+    },
+    {
+      "caseId": "extensions",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-169c2dba5124e4c9a58bfb6f442ae2d96ddbea3afe0ae2f9abacaa28067cc57b",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:34.936065+03:00",
+      "durationMs": 78,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_a83d544a12e37388b137840b06d322b8",
+      "outputSha256": "sha256:fb742760623effe9894bb205b96c4708249ec054e9ea77da765d33613127d3e5",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_675a4146b582f9c97994249e534b8d34` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_a09fc4e8622048ad82b6c7e332ec8725` · `sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4`\n\nNo final line feed\n",
+      "sample": 3,
+      "memberId": "2e486860489cd9e9e531441c2d4583ee449eb492cc9e29c53028e2f97e56bc76",
+      "pairId": "76b2cf7bc616a14c107bf252920d45caa803550f9641164021e014f1b4a11b13",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:e52ce5e6dc2931298faa4ddf0971104a1b53402c32fb6f3b4d8f936ed8627000",
+      "localInputRevisions": {
+        "first": "rev_675a4146b582f9c97994249e534b8d34",
+        "materials": "rev_c4e4fb40f308f6bac679cdda5252b19c",
+        "second": "rev_a09fc4e8622048ad82b6c7e332ec8725"
+      }
+    },
+    {
+      "caseId": "extensions",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-447f67b407dbb2e215beac425467022dd71039bf8872274d33715685d786bbcc",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:37.054153+03:00",
+      "durationMs": 72,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_4afcea4d2fa8d1e84f61b0921a25b5e3",
+      "outputSha256": "sha256:a7aa49378527a261c65e69fde4b421a635647b5b9e0c7f0d23a342bcad38e5c3",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/03-notes.md` · revision `rev_0ffad56136a9291cde267503d9741253` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/06-end.txt` · revision `rev_15422817409a4437b39927bdde445c02` · `sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4`\n\nNo final line feed\n",
+      "sample": 3,
+      "memberId": "f638a9cd085725201637a7f9dfc4e31d660772bacceaffe2ee1f782d61e6e808",
+      "pairId": "76b2cf7bc616a14c107bf252920d45caa803550f9641164021e014f1b4a11b13",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:952f2f11352435965b08f0c19a851feef37a3bf870f3baeec95e471ba601dd6d",
+      "localInputRevisions": {
+        "first": "rev_28e0312df077ea4b0037bff4a343890b",
+        "materials": "rev_6c046514cc5f9b45a15641bfb95efa81",
+        "second": "rev_080ed9b3a307905698ed2964ac2f8081"
+      }
+    },
+    {
+      "caseId": "revisions",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-70b3a5989ec82e56dde3c63991caecb18f23cc944809679232c80ceaf8a90ca1",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:39.170989+03:00",
+      "durationMs": 67,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_373ba4da4bc3eed188e5755bea6431ad",
+      "outputSha256": "sha256:f14a5ca6c3581aa78c62db2763c4e21b83df2618f78235d60db975721a633f9e",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_c7c862041acab876bd31652ac30d51f9` · `sha256:8c021515fb11b1a9e03214c5646e93ccc00dc311ed18fe3b42b0d6b7e0dd9b01`\n\nNew introduction\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_44bc407593a72c3a548e032dfa956b6a` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n",
+      "sample": 1,
+      "memberId": "2646453bb18665a60b252f1e769c2c3f25bc1e8738c5be59af3babb10b4f7e30",
+      "pairId": "4cb10cd6aaab90b9eae35f4e35de9f5a1f842d00c7e29cc424cef0da2b625ff6",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:9e3e58a0980dd6c327fa99b4ae7456e9fc1b3991faaeb4f921cf2b97502525aa",
+      "localInputRevisions": {
+        "first": "rev_c7c862041acab876bd31652ac30d51f9",
+        "materials": "rev_30070f394b20538c256b947df0c9c5b6",
+        "second": "rev_44bc407593a72c3a548e032dfa956b6a"
+      }
+    },
+    {
+      "caseId": "revisions",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-a230e9ed4fdbb8087a5e239735613e0827df580cfb2d714d74a284021accd567",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:41.278356+03:00",
+      "durationMs": 78,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_edbe1ac118b596b0e2e984709cb48cf2",
+      "outputSha256": "sha256:dcde195a669c5bf6444b74bf856279761effa7fcb6c198c675c670c6bb98fe50",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_42c1376bf03c9862f074e3bfcfb78b70` · `sha256:8c021515fb11b1a9e03214c5646e93ccc00dc311ed18fe3b42b0d6b7e0dd9b01`\n\nNew introduction\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n",
+      "sample": 1,
+      "memberId": "7befc579c4142afd110112ca11e7932a8cea3dd8efc5822a5be6e169f6d0dfda",
+      "pairId": "4cb10cd6aaab90b9eae35f4e35de9f5a1f842d00c7e29cc424cef0da2b625ff6",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:9e194f7cb8130178f1fdb79b68bbb38b0ceacc4827c64e78a96d1207a8cd8f03",
+      "localInputRevisions": {
+        "first": "rev_c84cfd0c521e1e607b44bcc7d996dfa2",
+        "materials": "rev_0a277cca979cbaab3423e0a029eacf7e",
+        "second": "rev_2c4a08eb5923ea31ed68717a7df527c7"
+      }
+    },
+    {
+      "caseId": "revisions",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-cc43ea9424f6055d4c440dbee8689bd1f773e47d9876fbefdd5e6b6af126c58c",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:43.404745+03:00",
+      "durationMs": 74,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_23af63a2dd1c849bf6382bcb21f801cf",
+      "outputSha256": "sha256:b45d7fb82bc5c64511763009ba7b8ac9b966f2428d841021076671b84450312a",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_024a89c0fb11d1f2f29e8ad79cb52eea` · `sha256:8c021515fb11b1a9e03214c5646e93ccc00dc311ed18fe3b42b0d6b7e0dd9b01`\n\nNew introduction\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_65425490cd2181dcc0de62c6937fe52d` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n",
+      "sample": 2,
+      "memberId": "0a77955555ee17444992124d93191540df2c067ce4a4d2332750512a0eeae0f2",
+      "pairId": "7c9b2e2d73492cec71bb1ee63eedad44de60bf8bca57ef05a6da2b56077432ee",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:abdf039bb61348253388b31106f758b167410aae675e3aade0f8bf56dcc625aa",
+      "localInputRevisions": {
+        "first": "rev_024a89c0fb11d1f2f29e8ad79cb52eea",
+        "materials": "rev_6d8b2ad1c5cfd41a17dd2fe2a1212477",
+        "second": "rev_65425490cd2181dcc0de62c6937fe52d"
+      }
+    },
+    {
+      "caseId": "revisions",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-b1518b1a29dcc1f7af827352a44ddbba7177f9fe318e10be90c214e016e6271b",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:45.527527+03:00",
+      "durationMs": 72,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_ec4fe595e404c593e55e7c62855c810f",
+      "outputSha256": "sha256:dcde195a669c5bf6444b74bf856279761effa7fcb6c198c675c670c6bb98fe50",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_42c1376bf03c9862f074e3bfcfb78b70` · `sha256:8c021515fb11b1a9e03214c5646e93ccc00dc311ed18fe3b42b0d6b7e0dd9b01`\n\nNew introduction\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n",
+      "sample": 2,
+      "memberId": "ed5ebf37b03179acdc53bef14b8f68322a86e13bb52ba77c7ab799ef815f11bc",
+      "pairId": "7c9b2e2d73492cec71bb1ee63eedad44de60bf8bca57ef05a6da2b56077432ee",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:9f1e2606558edd2222e05d346d1f3edf3a3f4a9d8f755f88c93ebaa58dc7d309",
+      "localInputRevisions": {
+        "first": "rev_3738e494435dc2a4813baa821dcaed21",
+        "materials": "rev_fb89329a51aaa4624a967baf8198dded",
+        "second": "rev_f2658018606f523a15e0294ffd172fb5"
+      }
+    },
+    {
+      "caseId": "revisions",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-c33826a5c0a50a276d612d62c20e3cde4a02b33574ae008045d6a16817913be3",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:47.641539+03:00",
+      "durationMs": 59,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_c8c12cb572424f39749485d874947650",
+      "outputSha256": "sha256:9f7f4cabc0b9210bb134ce32ce908eb152028e87d850c5c3d3ddd6afc8729048",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_057c45965646d5532c15024584a5fe82` · `sha256:8c021515fb11b1a9e03214c5646e93ccc00dc311ed18fe3b42b0d6b7e0dd9b01`\n\nNew introduction\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_f28009e9a27e209868622ef76af4649f` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n",
+      "sample": 3,
+      "memberId": "177c96519eaadeb2101a0f9f173f42346d5cd6c06453ec36e798b8e8766bd132",
+      "pairId": "288feaab04c00d84299b47112c61e1e0cf31e9e36045ec73de9149f89f59e3fd",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:906e97fd38373e1deffeffd1bd5eddda6f7c28cb40fb475d7b18b184bf8c26e6",
+      "localInputRevisions": {
+        "first": "rev_057c45965646d5532c15024584a5fe82",
+        "materials": "rev_7899906953f046cbabd830dbbb936b95",
+        "second": "rev_f28009e9a27e209868622ef76af4649f"
+      }
+    },
+    {
+      "caseId": "revisions",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-f76ebaf942f8326ccbc5ed038e427b1f8cc9c37395f71a48ad8f603c89ada13c",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:49.745478+03:00",
+      "durationMs": 77,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_45e4caa8f3520f8545c96d37b95fc11b",
+      "outputSha256": "sha256:dcde195a669c5bf6444b74bf856279761effa7fcb6c198c675c670c6bb98fe50",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_42c1376bf03c9862f074e3bfcfb78b70` · `sha256:8c021515fb11b1a9e03214c5646e93ccc00dc311ed18fe3b42b0d6b7e0dd9b01`\n\nNew introduction\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n",
+      "sample": 3,
+      "memberId": "64c19beae0f33b9defd7a344e9faca453d2b5574b1a1c366eb2673408ce1b413",
+      "pairId": "288feaab04c00d84299b47112c61e1e0cf31e9e36045ec73de9149f89f59e3fd",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:5b49bd7ec7cd6beefc05c3be159d9de8ffd05d966b4e3381159bc3443ac96fcf",
+      "localInputRevisions": {
+        "first": "rev_0726c10b410c6b5e7fc6478d21bd6476",
+        "materials": "rev_3feda3550df298a163fe75454eabfc0f",
+        "second": "rev_2b5bb79df622fa825bb46f4a4a447b4b"
+      }
+    },
+    {
+      "caseId": "empty-section",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-9efab93cfcb5a0037b7d6d97ea63f79d68d405267c449ab862a7ba7f151107b1",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:51.8728+03:00",
+      "durationMs": 63,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_07c2f3e113cf6db451853aa3c4f6067e",
+      "outputSha256": "sha256:42b0daf01cc93a9428df71ecb7312c69c87661c65fe503d715131beb85ebc02b",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_45b5a0f906362a551e2c9d2a858d958b` · `sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4`\n\nNo final line feed\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_73bf34df61e64fc234505d5d717fc98c` · `sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`\n\n\n",
+      "sample": 1,
+      "memberId": "be3fb8bfcb612d52324c5f77ff3dada3966513a2c567ad59dbab58cf1ee50e5a",
+      "pairId": "b75a847ab5a38db838148ae97d7920b4e2a179b442d40d70471573978adf2af5",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:f8cb1ced81f7d5fbc6f179bb8d9e576571302bacde1f9b1449e11cc8c9886db0",
+      "localInputRevisions": {
+        "first": "rev_45b5a0f906362a551e2c9d2a858d958b",
+        "materials": "rev_ae65f393620c369406d673df71a3eee2",
+        "second": "rev_73bf34df61e64fc234505d5d717fc98c"
+      }
+    },
+    {
+      "caseId": "empty-section",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-9e544771f570450c68e50684aa71cd91f52ab8d99f74978a6c99420e190bcf93",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:53.981949+03:00",
+      "durationMs": 71,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_afbae0dfb438948155faba8e114953b2",
+      "outputSha256": "sha256:0686e47a0d4b029cb77b25ed1a049a0fd5762a9748d64c48419e9b1471ac775d",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/06-end.txt` · revision `rev_15422817409a4437b39927bdde445c02` · `sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4`\n\nNo final line feed\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/07-empty.md` · revision `rev_806e7ad1c613a3bdc095c650725d7205` · `sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`\n\n\n",
+      "sample": 1,
+      "memberId": "646b62c24c914dda18961a8c8e5531d45d49ae0cac84ecac050b334aeb70dbc2",
+      "pairId": "b75a847ab5a38db838148ae97d7920b4e2a179b442d40d70471573978adf2af5",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:5aa0165e330a09163057b0c5255f81c1b4de3a83c92ce11d66591ac5f9c5c879",
+      "localInputRevisions": {
+        "first": "rev_167cda74164794f8ea03f060ddd4719f",
+        "materials": "rev_201af1a1c367c350a4a14d4640bdbf43",
+        "second": "rev_d73f63a1560a8fdd9967622cc4d67e09"
+      }
+    },
+    {
+      "caseId": "empty-section",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-e1ddac3edc833ef5b0bb6c0785a3c8276fee7d1901055cc24e4c55d58aa4eea8",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:56.102469+03:00",
+      "durationMs": 77,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_16b47fe45954afb1122ccfdf974d5eac",
+      "outputSha256": "sha256:8c5a44055d1e0603e68b5a39c4c56386bece0b3c0d06c9c3e99e7985d5e92f10",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_2b9566a40ab3e332affc5a9cd3aa8c06` · `sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4`\n\nNo final line feed\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_e015b26aaf04295e3dd249bd3e2589ee` · `sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`\n\n\n",
+      "sample": 2,
+      "memberId": "5857e3bb79f481b6fc3ad346779eac4700041e17fa5d2ee1bb6139a144f11c87",
+      "pairId": "b1a9259ef36182725aeb612807a376aad52f6da5d68cd9afcb27877c010e57d2",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:3edacd251ea0dc31a02ecb3db4bedc02dc2c03a7e96f755870c76aae21bba495",
+      "localInputRevisions": {
+        "first": "rev_2b9566a40ab3e332affc5a9cd3aa8c06",
+        "materials": "rev_edce09c4c1bb7f684b692bae0395c1e1",
+        "second": "rev_e015b26aaf04295e3dd249bd3e2589ee"
+      }
+    },
+    {
+      "caseId": "empty-section",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-a92b038ef50bcf5a5bcdfeb61e4e0b2a39991a8c5edc21a12387e584d304b848",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:51:58.210674+03:00",
+      "durationMs": 49,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_d92aa182c393238bfad8552bfde7a10e",
+      "outputSha256": "sha256:0686e47a0d4b029cb77b25ed1a049a0fd5762a9748d64c48419e9b1471ac775d",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/06-end.txt` · revision `rev_15422817409a4437b39927bdde445c02` · `sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4`\n\nNo final line feed\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/07-empty.md` · revision `rev_806e7ad1c613a3bdc095c650725d7205` · `sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`\n\n\n",
+      "sample": 2,
+      "memberId": "6be4a8aa74d9ad2c016a50e8a3eb229120cd49b90d3baaccd2baa2d2f3d04321",
+      "pairId": "b1a9259ef36182725aeb612807a376aad52f6da5d68cd9afcb27877c010e57d2",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:78a5518d6b2805c76d5ca99ce37675a8670fd8735fc6672717f74771718c7dad",
+      "localInputRevisions": {
+        "first": "rev_25bb2255cf5a741de00dd94e6804faa4",
+        "materials": "rev_c5ede09e395ce73b93c1ace443882131",
+        "second": "rev_3bb2da50cbf8f5eee3dc5c341bf282cf"
+      }
+    },
+    {
+      "caseId": "empty-section",
+      "arm": "a",
+      "selector": "eval-v576-compose-slots@1",
+      "runId": "run-eval-8a975fc310015a40745255f9595d262f7d14434f97f86d159e7887ec498c3c17",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:00.331026+03:00",
+      "durationMs": 73,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_a9fafd5aa8500dc6d3da1fa7534d5d03",
+      "outputSha256": "sha256:7eb13e4ba505e58e432f91fa12b714f2ec65b59c7a30daf1ec4cd53d7fabd6c4",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_a1984d22660f320c011acdecc8536ca7` · `sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4`\n\nNo final line feed\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_bc84e26870b60b4b29626546f4b6dbf2` · `sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`\n\n\n",
+      "sample": 3,
+      "memberId": "8f1f17c7301248aab471e3f9437abd90e93b63486e75567d898205085a49479f",
+      "pairId": "981cb0a77a5cd606929a73ee6b6d84cb59dc8ebfeb733fa925d541742ba0ccda",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:3a7c741437cf86d7af8b32e0a7e5fd9181a550d18578e1058288d32f3cdae386",
+      "resultSha256": "sha256:2cd49c4ad637c3f0d6681d24aa806eeb076f79261f6c6552d22bd8daf3c20b3f",
+      "localInputRevisions": {
+        "first": "rev_a1984d22660f320c011acdecc8536ca7",
+        "materials": "rev_de523d8156838c22747acdb2147d869b",
+        "second": "rev_bc84e26870b60b4b29626546f4b6dbf2"
+      }
+    },
+    {
+      "caseId": "empty-section",
+      "arm": "b",
+      "selector": "eval-v576-compose-set@1",
+      "runId": "run-eval-9838a7ae3ae3bb03b9d069c8453f6e6471bd771a59db337ab32ce2d058bb3749",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:02.446572+03:00",
+      "durationMs": 74,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_be9a9fc8a365b7fb5cda075c40561d0a",
+      "outputSha256": "sha256:0686e47a0d4b029cb77b25ed1a049a0fd5762a9748d64c48419e9b1471ac775d",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/06-end.txt` · revision `rev_15422817409a4437b39927bdde445c02` · `sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4`\n\nNo final line feed\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/07-empty.md` · revision `rev_806e7ad1c613a3bdc095c650725d7205` · `sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`\n\n\n",
+      "sample": 3,
+      "memberId": "dd062ae5713c9517d83180d266c4af9446268bad4d132022638b1a8d6ee616d5",
+      "pairId": "981cb0a77a5cd606929a73ee6b6d84cb59dc8ebfeb733fa925d541742ba0ccda",
+      "assessment": "pass",
+      "nativePass": true,
+      "priced": false,
+      "bindingSha256": "sha256:b9d96a0d78020ed20bc33e9c5d5d03d36aec7fe81e7bfd2636c625cf50371537",
+      "resultSha256": "sha256:1d983e60e34f5894e250d427865ed9a71dd18e9fffdb89830b8aebb0c1d23554",
+      "localInputRevisions": {
+        "first": "rev_f0abb4e4ef15db1ed784de64d8187f32",
+        "materials": "rev_5f68c6abded8a9e1e5f53034608692d1",
+        "second": "rev_17b6fe1581eedf3598b152988491ba8a"
+      }
+    }
+  ],
+  "ordinary": [
+    {
+      "caseId": "mixed",
+      "arm": "a",
+      "selector": "document-compose@2",
+      "runId": "run_1794df7d1be6e17091d6af8f5c353604",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:06.449205+03:00",
+      "durationMs": 41,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_adb9b2c37d8155bd73eea44bdae513aa",
+      "outputSha256": "sha256:24c48208eeb79155b0165c16206083e3547e81218104d135b634d8fe7bf2b885",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n- [third](#section-3)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_3e112b9baee494c800dde2e40dd5b535` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_3a0ca46245012c8e7c259d72205c564c` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-3\"></a>\n\n## third\n\nSource `inputs/third` · revision `rev_965ffd010c3658d9c4ab975a94aa07d7` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "localInputRevisions": {
+        "first": "rev_3e112b9baee494c800dde2e40dd5b535",
+        "second": "rev_3a0ca46245012c8e7c259d72205c564c",
+        "third": "rev_965ffd010c3658d9c4ab975a94aa07d7"
+      }
+    },
+    {
+      "caseId": "mixed",
+      "arm": "b",
+      "selector": "document-compose-materials@1",
+      "runId": "run_5b88fd02fb4fcbf028fba631c0212bb8",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:06.839525+03:00",
+      "durationMs": 46,
+      "inputs": 1,
+      "correct": true,
+      "outputRevision": "rev_5842fa7977b87283a730c736a494c0db",
+      "outputSha256": "sha256:087f143457fd4032e030e57a461baa3533ea55612ac9b97d8546d7ac35f441ca",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n- [part-03](#section-3)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/02-details.md` · revision `rev_977ca3ebcb7234292deb8be87bfaefe9` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-3\"></a>\n\n## part-03\n\nSource `docs/03-notes.md` · revision `rev_0ffad56136a9291cde267503d9741253` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "localInputRevisions": {
+        "materials": "rev_d6a963ccdad137d6c0cc8506ebe646ff"
+      }
+    },
+    {
+      "caseId": "reordered",
+      "arm": "a",
+      "selector": "document-compose@2",
+      "runId": "run_6ed95f1234dd90367f8dc1ea92e2bd43",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:07.236522+03:00",
+      "durationMs": 34,
+      "inputs": 3,
+      "correct": true,
+      "outputRevision": "rev_f7c682c3c8401b97fe12dee5e59b4897",
+      "outputSha256": "sha256:907af8698ef8552126054df99e941a959d37b2a954556f286cae7af9a1899665",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n- [third](#section-3)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_2ac38b8dcc4dcb925d7c17754f7cc81e` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_f79084210186aedfef69c05915d24e77` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-3\"></a>\n\n## third\n\nSource `inputs/third` · revision `rev_1f7d2851ab79f79e4944cc9a24e644b5` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "localInputRevisions": {
+        "first": "rev_2ac38b8dcc4dcb925d7c17754f7cc81e",
+        "second": "rev_f79084210186aedfef69c05915d24e77",
+        "third": "rev_1f7d2851ab79f79e4944cc9a24e644b5"
+      }
+    },
+    {
+      "caseId": "reordered",
+      "arm": "b",
+      "selector": "document-compose-materials@1",
+      "runId": "run_21a3d1ec49a01292c7e83e9b7116d44a",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:07.618604+03:00",
+      "durationMs": 48,
+      "inputs": 1,
+      "correct": true,
+      "outputRevision": "rev_f8f0bd665e722cf1fa4d02dda62ed66a",
+      "outputSha256": "sha256:087f143457fd4032e030e57a461baa3533ea55612ac9b97d8546d7ac35f441ca",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n- [part-03](#section-3)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/02-details.md` · revision `rev_977ca3ebcb7234292deb8be87bfaefe9` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-3\"></a>\n\n## part-03\n\nSource `docs/03-notes.md` · revision `rev_0ffad56136a9291cde267503d9741253` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "localInputRevisions": {
+        "materials": "rev_afe495addbdbb96b3b8bfda39c788d22"
+      }
+    },
+    {
+      "caseId": "exact-duplicate",
+      "arm": "a",
+      "selector": "document-compose@2",
+      "runId": "run_d172f3a31d119b87ba6caafc5ba044c5",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:08.016986+03:00",
+      "durationMs": 33,
+      "inputs": 2,
+      "correct": true,
+      "outputRevision": "rev_a4967304d1b1fb4501a587e2abcf9952",
+      "outputSha256": "sha256:a694f6f39cf6bf9a957e06ab14c16c05d5c627dd4809ff76fb2a373fde6253b8",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_0f8f25497dca60b3dadf639dcc921d0b` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_64a1e2f0b1eadf48625dd7f68ce1e00f` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "localInputRevisions": {
+        "first": "rev_0f8f25497dca60b3dadf639dcc921d0b",
+        "second": "rev_64a1e2f0b1eadf48625dd7f68ce1e00f"
+      }
+    },
+    {
+      "caseId": "exact-duplicate",
+      "arm": "b",
+      "selector": "document-compose-materials@1",
+      "runId": "run_bba686154585723d9b272bb3fe52d262",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:08.399809+03:00",
+      "durationMs": 42,
+      "inputs": 1,
+      "correct": true,
+      "outputRevision": "rev_f39e883ea34a25a8be30166c2dbf964d",
+      "outputSha256": "sha256:b42db36d8dd4e3a1e1b0c87254f88dcd30d8d470b9a013be1f4e257afd2e5f45",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/03-notes.md` · revision `rev_0ffad56136a9291cde267503d9741253` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n",
+      "localInputRevisions": {
+        "materials": "rev_3b99346bef7cf36ed5c0a221202575c7"
+      }
+    },
+    {
+      "caseId": "same-bytes",
+      "arm": "a",
+      "selector": "document-compose@2",
+      "runId": "run_7112f9712e5fcfda9b27f17125c95f01",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:08.788594+03:00",
+      "durationMs": 42,
+      "inputs": 2,
+      "correct": true,
+      "outputRevision": "rev_70c2837e3700f97e34434decf75b16db",
+      "outputSha256": "sha256:669210629be63e3942d6587c99ec11922eb64e78f77d8e869f6aaa104c25662c",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_4d49c521b1be6e4c7899edf03ee12924` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_e056a4ebfe4dc8add1fbd0dcdf8b843b` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n",
+      "localInputRevisions": {
+        "first": "rev_4d49c521b1be6e4c7899edf03ee12924",
+        "second": "rev_e056a4ebfe4dc8add1fbd0dcdf8b843b"
+      }
+    },
+    {
+      "caseId": "same-bytes",
+      "arm": "b",
+      "selector": "document-compose-materials@1",
+      "runId": "run_f48c53690db5a6222c6e180c1d5d09bc",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:09.17796+03:00",
+      "durationMs": 45,
+      "inputs": 1,
+      "correct": true,
+      "outputRevision": "rev_ff326112b32f31ae522b5af8393bb61f",
+      "outputSha256": "sha256:5f63cabb83b848cdea1d55439453959cedc28da43b45656bda008f8c9f61e282",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/02-details.md` · revision `rev_977ca3ebcb7234292deb8be87bfaefe9` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/05-copy` · revision `rev_f6cf84a2a388e5a7b2094f5083c17104` · `sha256:985a09fd6745d5ab6ac820b41435fa21c648f5d42d43a4ad5d907e408d6ec884`\n\nDetails\n\n",
+      "localInputRevisions": {
+        "materials": "rev_5e41de9f82778db4d06255bd0169e819"
+      }
+    },
+    {
+      "caseId": "namespaces",
+      "arm": "a",
+      "selector": "document-compose@2",
+      "runId": "run_e50122a8a70bc5a3a24552da52b620ee",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:09.575832+03:00",
+      "durationMs": 40,
+      "inputs": 2,
+      "correct": true,
+      "outputRevision": "rev_b9661fce9db1fb2818e8a897b92efddf",
+      "outputSha256": "sha256:7a89d22de879929e4ba47dc4f4cd0478341e2352928cc139197ed0f9a50f09b9",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_27c39085ca5acb108830f34103abb92d` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_88ec8325643d148d4d6479a8c5e81778` · `sha256:ed00e02a2708256bc785b7668207e454ad2e7ee8473070cad16364d126dac340`\n\nAnother source\n\n",
+      "localInputRevisions": {
+        "first": "rev_27c39085ca5acb108830f34103abb92d",
+        "second": "rev_88ec8325643d148d4d6479a8c5e81778"
+      }
+    },
+    {
+      "caseId": "namespaces",
+      "arm": "b",
+      "selector": "document-compose-materials@1",
+      "runId": "run_6858a371df3cf01f93c68fe24ebc9870",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:09.965826+03:00",
+      "durationMs": 50,
+      "inputs": 1,
+      "correct": true,
+      "outputRevision": "rev_99f262ac8f164113b42b86e496d94dbc",
+      "outputSha256": "sha256:cab621a574e3e8d56fd833735272b5ec6c4e8032a612441e5795fb13c50824af",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `summary/01-intro` · revision `rev_19d57906ee1470f3f4cc2c600f279fd5` · `sha256:ed00e02a2708256bc785b7668207e454ad2e7ee8473070cad16364d126dac340`\n\nAnother source\n\n",
+      "localInputRevisions": {
+        "materials": "rev_c9e94c148b80ab5596a1f94531f58066"
+      }
+    },
+    {
+      "caseId": "extensions",
+      "arm": "a",
+      "selector": "document-compose@2",
+      "runId": "run_982d1a724a822d79a0716c1b429bcf70",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:10.370855+03:00",
+      "durationMs": 53,
+      "inputs": 2,
+      "correct": true,
+      "outputRevision": "rev_fa7a5f52f031eef58b0888976beabad6",
+      "outputSha256": "sha256:2a46d3057645f01854fae800c3e72692373abd0381c80a007ce0fd86920ebc4d",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_1a01fb1d4c972e75660dd4b76d2a29ca` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_cb67cfdb0db343efa61a5b026436d19d` · `sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4`\n\nNo final line feed\n",
+      "localInputRevisions": {
+        "first": "rev_1a01fb1d4c972e75660dd4b76d2a29ca",
+        "second": "rev_cb67cfdb0db343efa61a5b026436d19d"
+      }
+    },
+    {
+      "caseId": "extensions",
+      "arm": "b",
+      "selector": "document-compose-materials@1",
+      "runId": "run_8a65309873ceb482a3321f12296462a2",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:10.772946+03:00",
+      "durationMs": 64,
+      "inputs": 1,
+      "correct": true,
+      "outputRevision": "rev_6c9d9a9b7225d12b51b5e1ddc4d617a9",
+      "outputSha256": "sha256:a7aa49378527a261c65e69fde4b421a635647b5b9e0c7f0d23a342bcad38e5c3",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/03-notes.md` · revision `rev_0ffad56136a9291cde267503d9741253` · `sha256:d1df181bebd6fb05c3ae38cd799d93dc5fb654d44db5c821e5c29832f37e8262`\n\nЗаметки\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/06-end.txt` · revision `rev_15422817409a4437b39927bdde445c02` · `sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4`\n\nNo final line feed\n",
+      "localInputRevisions": {
+        "materials": "rev_79ffcbae57bf4691f5e6c46e09cc1173"
+      }
+    },
+    {
+      "caseId": "revisions",
+      "arm": "a",
+      "selector": "document-compose@2",
+      "runId": "run_21f92ad0c9b824860053e5e01359ca8a",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:11.176291+03:00",
+      "durationMs": 38,
+      "inputs": 2,
+      "correct": true,
+      "outputRevision": "rev_306cec79418a3ccf4bfc6cac4aeb6c14",
+      "outputSha256": "sha256:da2b6457c69166dc08d9d6ba25013cb2731aab35228ad53d7fb010ad68792e18",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_319ea30577f39edc011ff3581217d166` · `sha256:8c021515fb11b1a9e03214c5646e93ccc00dc311ed18fe3b42b0d6b7e0dd9b01`\n\nNew introduction\n\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_6a9bb8b922147ca19935b2aa55b5db63` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n",
+      "localInputRevisions": {
+        "first": "rev_319ea30577f39edc011ff3581217d166",
+        "second": "rev_6a9bb8b922147ca19935b2aa55b5db63"
+      }
+    },
+    {
+      "caseId": "revisions",
+      "arm": "b",
+      "selector": "document-compose-materials@1",
+      "runId": "run_fee3a71d6d44b0934aef1b3035ec6946",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:11.562737+03:00",
+      "durationMs": 46,
+      "inputs": 1,
+      "correct": true,
+      "outputRevision": "rev_b9c29dc0b5d4505752349369619d0214",
+      "outputSha256": "sha256:dcde195a669c5bf6444b74bf856279761effa7fcb6c198c675c670c6bb98fe50",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/01-intro` · revision `rev_42c1376bf03c9862f074e3bfcfb78b70` · `sha256:8c021515fb11b1a9e03214c5646e93ccc00dc311ed18fe3b42b0d6b7e0dd9b01`\n\nNew introduction\n\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/01-intro` · revision `rev_d129b92f69aa1313d5de940fd45c5708` · `sha256:a8ce85a5484af260d225c2ec0203b33bed1c80a7b24729e0cb372517fc3f2aff`\n\nIntro\n\n",
+      "localInputRevisions": {
+        "materials": "rev_f7923d35c3f3506184620d14546aa4a8"
+      }
+    },
+    {
+      "caseId": "empty-section",
+      "arm": "a",
+      "selector": "document-compose@2",
+      "runId": "run_359ea71d6014058b6a174528bab98f62",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:11.95369+03:00",
+      "durationMs": 38,
+      "inputs": 2,
+      "correct": true,
+      "outputRevision": "rev_1ab1bdcb5e2b7f6d31e6d944922e0c77",
+      "outputSha256": "sha256:dd635b1f553a442b06606133fa3730f880bf0b0f3cd94a5185af862cbb64c2dc",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": false,
+      "document": "# Contents\n\n- [first](#section-1)\n- [second](#section-2)\n\n<a id=\"section-1\"></a>\n\n## first\n\nSource `inputs/first` · revision `rev_805a249044e88a056420e854787346ce` · `sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4`\n\nNo final line feed\n\n<a id=\"section-2\"></a>\n\n## second\n\nSource `inputs/second` · revision `rev_0359f677b60c6b740c53ff66211c181c` · `sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`\n\n\n",
+      "localInputRevisions": {
+        "first": "rev_805a249044e88a056420e854787346ce",
+        "second": "rev_0359f677b60c6b740c53ff66211c181c"
+      }
+    },
+    {
+      "caseId": "empty-section",
+      "arm": "b",
+      "selector": "document-compose-materials@1",
+      "runId": "run_ad469522188046deecfd7cd265007c4c",
+      "state": "succeeded",
+      "createdAt": "2026-12-15T00:52:12.340004+03:00",
+      "durationMs": 41,
+      "inputs": 1,
+      "correct": true,
+      "outputRevision": "rev_90f92fa2f7be266e1c4bfebf2e9eb15c",
+      "outputSha256": "sha256:0686e47a0d4b029cb77b25ed1a049a0fd5762a9748d64c48419e9b1471ac775d",
+      "projectPublication": "already_present",
+      "citesProjectRevisions": true,
+      "document": "# Contents\n\n- [part-01](#section-1)\n- [part-02](#section-2)\n\n<a id=\"section-1\"></a>\n\n## part-01\n\nSource `docs/06-end.txt` · revision `rev_15422817409a4437b39927bdde445c02` · `sha256:fa755f35ec0f0e26e0382335f3e49deb3200905b6a17b9e63be9ed9377749af4`\n\nNo final line feed\n\n<a id=\"section-2\"></a>\n\n## part-02\n\nSource `docs/07-empty.md` · revision `rev_806e7ad1c613a3bdc095c650725d7205` · `sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`\n\n\n",
+      "localInputRevisions": {
+        "materials": "rev_0ce4f3b6ac11e6d682121bf7b43bfec2"
+      }
+    }
+  ],
+  "boundarySources": [
+    {
+      "namespace": "chapters",
+      "name": "chapter-00",
+      "revision": "rev_2f067f965bd24d251cb76eb452ca7a49",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:067deb6182b761492aa840335d70f91c358539ab37094119b2340ce62299eedb"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-01",
+      "revision": "rev_bae59939bfdc574e8222f4de050f28ad",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:d3e687a62268e5e05e5b95ebfc646f5546fe752e1d9e1514865de7b7e419b23d"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-02",
+      "revision": "rev_4c2b91c5a6b91fb81ad36bc0ca9b990b",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:9719fe57213e8da1332a3fd88bc452f7ff2f3f3acc477ba298f3ea0e23b8b5de"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-03",
+      "revision": "rev_1ff3e21de3eaed338dde312c5b251775",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:d378d0fe3e29772ef83f3e0c7d11b48920ec96410e4f1497ee60f87ee9924759"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-04",
+      "revision": "rev_cdaa66be43875039e7329c5289413882",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:b9c73ac20ef14520c767069c500fcb6de4cce170b4489a9d013d58c41e58cf54"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-05",
+      "revision": "rev_2442ccbd9539b2e5c60dd1eb36397800",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:185444ac86fc12a6cc2d8346ced7c23baea290eadcf0a365334f8f479ee04eca"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-06",
+      "revision": "rev_3cfc09d640f7b36873bbfea95a7fc6f3",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:73c181b81cd80d1499a48e2d837cf77e11272e5b8693e33fd0739564429d3804"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-07",
+      "revision": "rev_e611ab06a28f5eae5f23570dcd107666",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:6fa1c84450c492cef69cff37d3e3746d9356de15e04397c669911e682c4c6afe"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-08",
+      "revision": "rev_e981d89c918ecbcafdcaf19661cab115",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:c5fc2631f99f8ad7c922ddf2c40ba4d73b899a87572082ecbb928f309a68279d"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-09",
+      "revision": "rev_a7fb8d06978c9e62fdc69a84b76b6a27",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:f038554ec97ad3548705df72a12dc1efe4d937e403890704b6754aee30587e4b"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-10",
+      "revision": "rev_93ecafc285e41461017fc3dfaaf439b2",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:e2e160c216e711640f2f6cfd6dc9385a5b0101fd7722070bbf3ca6e794e2a18e"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-11",
+      "revision": "rev_85b0afac1c39cb2328ff058161c408ea",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:648dc2383ebcebafbcfdd16c1497774b309690d701f4afdb227ac2acb0c6c2d6"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-12",
+      "revision": "rev_2a6a3b3bcd66a39c676342cbf7f54da1",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:ea6dbb0905253606a5e9cf93d6d5eda1bbbd951a8c7d6bb8f556dc116cd750dd"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-13",
+      "revision": "rev_b6274a0ffa19f7f6cd6d04c946b3430b",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:6c57e35ebed4a027c4c84f4ab093b1c57cc61ec24cdd1759e4d4a9fe4ee75705"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-14",
+      "revision": "rev_3c57e25db61a4f591254c614e256c740",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:32c8092b447efbfd357449bad4fb67f3f5b504b4f5b6e9ff773602d2ec454a93"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-15",
+      "revision": "rev_c2d76c44993fa9a8f7dc5a0424cecfe8",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:412855c7aefd348ba00391e4234dba1447a03816335add6bd44a61ed3c4b2db4"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-16",
+      "revision": "rev_6c706ba1f53df6de93ca3e20b7744999",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:cac145660effafaf9ddc1e1980faa1da00a4ef59d2bf54967391b2d1a20f4755"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-17",
+      "revision": "rev_9a29dc952ebce54e1d152dad576c63f8",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:ef6fe90587ce3b196d9fb4c7623c0ae8b9fc94ae73db4a66acfc84639db3809b"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-18",
+      "revision": "rev_cb813a057a50f5bfb952d07ffcbd3bef",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:8244cff2ae8417457ed91db843655c8e38c6ec559c755b506c1a9b45b352ec10"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-19",
+      "revision": "rev_533b0e83b8f5ac7b74f0a2ceb77003ec",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:0b39c422c0aa7e1506ddb2f86b091d67d4589b8e39d7471415149984665eb1c7"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-20",
+      "revision": "rev_2f6bee3c36663d5d9dfcc8b030d239e0",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:e8aad0e3c37a5cb6d231eca2ebbb2c52164b53d99f19c9dd5e928f03389c88b3"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-21",
+      "revision": "rev_20945487cc6ff58b7e82c8c406c6567a",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:65fdc197f054b069d6b94dc134a06bf350e6212bf91b8f46eaf086686fd87e92"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-22",
+      "revision": "rev_2bb1c04c8be95ef44ef44cccf8330351",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:d56aee0df677cad1f0f2a6efec3ab9b178b7bccbc9e9cc0522516513861ea4c7"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-23",
+      "revision": "rev_c01e35123e31034c8a96d405cdeae7ff",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:bb7babc8afd7d12d4a1371ad771f22a7a76f930088c9196ce6b34bad592e5099"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-24",
+      "revision": "rev_c3e43f4cc2a228827ee1297f99b1c309",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:afed3206bbdc7a6a6fda6a66c564fb5c1405e9b1b8761a031d445d542a31d54a"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-25",
+      "revision": "rev_f0c22e7f49e4ab870580e02749268d34",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:0c6c1237d2e670f5a5ba4c471b295ebb4d2b3a084ad4848b2b1442e586571971"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-26",
+      "revision": "rev_bff3717151759842ba452c74c12e7eab",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:99311d0fae10a4517759d071b6880039926001b8a292ef0f9c7a0467cd963dec"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-27",
+      "revision": "rev_18c17cdf6d8fce007b5a1b948aadc90b",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:4e673988c7849a6b3b43eb72354dce6296a470e3ea43281aaac2ceaf43c5b54a"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-28",
+      "revision": "rev_43f98551d4ca1fcdbc5a386e19fd9180",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:115290ed0aedd66a180a99cfde39c885a1d53ffde5108a7cde063ffd50d7f4ca"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-29",
+      "revision": "rev_58848c766631d89ac8467e9bf85ed477",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:40fb715f7a5caa79cd4b94e37efdc0c2b2576e5981a9b26852855ee29e420440"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-30",
+      "revision": "rev_4f6a841e5e98a0aa96261268e323eed5",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:ab6085e23f40b0e76b900c3fe1124888de9b5547f2510f9b1efe201b40bddef7"
+    },
+    {
+      "namespace": "chapters",
+      "name": "chapter-31",
+      "revision": "rev_a34be4c71a8b8b6fc504b989d9e2c822",
+      "scope": "project",
+      "scopeId": "project_3ab9b7ad3a9d632a86376c3aaea05f42",
+      "mediaType": "text/markdown",
+      "sizeBytes": 12,
+      "sha256": "sha256:7bacd2b71c82535e656259bf4897d3f6fa3fc90ef544ac8fcee4c3c258498bcc"
+    }
+  ],
+  "boundary": [
+    {
+      "caseId": "zero",
+      "sample": 1,
+      "runId": "run_755ac5f9479db7732322c8987adb486a",
+      "state": "failed",
+      "selection": "rev_e82a78394f5d7313fe8b645c8d1a184f",
+      "matches": 0,
+      "code": "invalid_request",
+      "durationMs": 32,
+      "retryable": false,
+      "outputs": 0,
+      "publications": 0
+    },
+    {
+      "caseId": "zero",
+      "sample": 2,
+      "runId": "run_53572e93dd987d35a589997c5b39a9e8",
+      "state": "failed",
+      "selection": "rev_e82a78394f5d7313fe8b645c8d1a184f",
+      "matches": 0,
+      "code": "invalid_request",
+      "durationMs": 32,
+      "retryable": false,
+      "outputs": 0,
+      "publications": 0
+    },
+    {
+      "caseId": "zero",
+      "sample": 3,
+      "runId": "run_6594024cdd99612b5b96d5c85bc2df8b",
+      "state": "failed",
+      "selection": "rev_e82a78394f5d7313fe8b645c8d1a184f",
+      "matches": 0,
+      "code": "invalid_request",
+      "durationMs": 33,
+      "retryable": false,
+      "outputs": 0,
+      "publications": 0
+    },
+    {
+      "caseId": "single",
+      "sample": 1,
+      "runId": "run_df189bd294296a3239bf5fbe30f58ee8",
+      "state": "succeeded",
+      "selection": "rev_fab8bf04aec282d1ebd20f3c930b24cd",
+      "matches": 1,
+      "sha256": "sha256:213f2340a71c61707be89e35b49b38c750c3db48bd14507565376c87ae653557",
+      "revision": "rev_04398d71e26df6877c8b8f6de8b048e0",
+      "durationMs": 41,
+      "projectPublication": "already_present"
+    },
+    {
+      "caseId": "single",
+      "sample": 2,
+      "runId": "run_c18dc2f09a0606b7c26dc979e838784c",
+      "state": "succeeded",
+      "selection": "rev_fab8bf04aec282d1ebd20f3c930b24cd",
+      "matches": 1,
+      "sha256": "sha256:213f2340a71c61707be89e35b49b38c750c3db48bd14507565376c87ae653557",
+      "revision": "rev_f88ce5ee19073d482e0d6c0ce3e64cb2",
+      "durationMs": 42,
+      "projectPublication": "already_present"
+    },
+    {
+      "caseId": "single",
+      "sample": 3,
+      "runId": "run_e5d9a151ced5399ed43abda936f4a0ff",
+      "state": "succeeded",
+      "selection": "rev_fab8bf04aec282d1ebd20f3c930b24cd",
+      "matches": 1,
+      "sha256": "sha256:213f2340a71c61707be89e35b49b38c750c3db48bd14507565376c87ae653557",
+      "revision": "rev_17df6095fbbb6cb63bc55ec99276ad70",
+      "durationMs": 29,
+      "projectPublication": "already_present"
+    },
+    {
+      "caseId": "four",
+      "sample": 1,
+      "runId": "run_a00cd5a3587dc3eebf66b5ab5f677159",
+      "state": "succeeded",
+      "selection": "rev_90694e25b6500c5c79b744235d49580b",
+      "matches": 4,
+      "sha256": "sha256:61be6e653b2c0ed2cf6cce64bc0df111c590930dddc233a37f7688743e3b8b25",
+      "revision": "rev_f99beaa5be3f4faead9e02f3325d09ab",
+      "durationMs": 47,
+      "projectPublication": "already_present"
+    },
+    {
+      "caseId": "four",
+      "sample": 2,
+      "runId": "run_29c84f7e51ef34c1c4231a5f54a5098a",
+      "state": "succeeded",
+      "selection": "rev_90694e25b6500c5c79b744235d49580b",
+      "matches": 4,
+      "sha256": "sha256:61be6e653b2c0ed2cf6cce64bc0df111c590930dddc233a37f7688743e3b8b25",
+      "revision": "rev_5054ee471a592da1a4ca1480342a9d80",
+      "durationMs": 46,
+      "projectPublication": "already_present"
+    },
+    {
+      "caseId": "four",
+      "sample": 3,
+      "runId": "run_08863abbdb5669b51d28d4d16584fb64",
+      "state": "succeeded",
+      "selection": "rev_90694e25b6500c5c79b744235d49580b",
+      "matches": 4,
+      "sha256": "sha256:61be6e653b2c0ed2cf6cce64bc0df111c590930dddc233a37f7688743e3b8b25",
+      "revision": "rev_901cf78317ec2b5650f6798ea0dc6ee7",
+      "durationMs": 45,
+      "projectPublication": "already_present"
+    },
+    {
+      "caseId": "limit",
+      "sample": 1,
+      "runId": "run_562d03cd77a893867f24d4661edf800f",
+      "state": "succeeded",
+      "selection": "rev_68d84006d8a0db029a8afe1e07357d65",
+      "matches": 32,
+      "sha256": "sha256:53e4265788b59b067569aed7977de58eac0abc5267629aa5910966e496b802d2",
+      "revision": "rev_207b424830ca6f00e1de7b3ca8412b7b",
+      "durationMs": 79,
+      "projectPublication": "already_present"
+    },
+    {
+      "caseId": "limit",
+      "sample": 2,
+      "runId": "run_eb2cc78321bab3fed152e4a966f2941c",
+      "state": "succeeded",
+      "selection": "rev_68d84006d8a0db029a8afe1e07357d65",
+      "matches": 32,
+      "sha256": "sha256:53e4265788b59b067569aed7977de58eac0abc5267629aa5910966e496b802d2",
+      "revision": "rev_d2f50efcc4928b3b036edbf01234a98a",
+      "durationMs": 74,
+      "projectPublication": "already_present"
+    },
+    {
+      "caseId": "limit",
+      "sample": 3,
+      "runId": "run_c924915a0cdba984215a1c42aed22b4d",
+      "state": "succeeded",
+      "selection": "rev_68d84006d8a0db029a8afe1e07357d65",
+      "matches": 32,
+      "sha256": "sha256:53e4265788b59b067569aed7977de58eac0abc5267629aa5910966e496b802d2",
+      "revision": "rev_089d91c86436d339643d3dee8ac5a2dc",
+      "durationMs": 83,
+      "projectPublication": "already_present"
+    }
+  ]
+}

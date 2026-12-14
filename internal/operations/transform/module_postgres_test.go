@@ -145,21 +145,32 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 			call.Arguments[k] = v
 		}
 		call.Arguments["base_input"] = ""
-	} else if ref == contracts.MaterialSetMerge {
+	} else if ref == contracts.MaterialSetMerge || ref == contracts.DocumentComposeMaterials {
 		if err := postgres.InTx(ctx, pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
 			svc := artifacts.NewService(storage.TxRepository(tx))
 			proj, _ := artifacts.ProjectScope("transform-project")
-			written, err := svc.Create(ctx, proj, contracts.ArtifactRef{Namespace: "docs", Name: "source"}, artifacts.Payload{MediaType: "text/plain", Data: []byte("body")})
-			if err != nil {
-				return err
+			source := map[string]artifacts.Payload{"source": {MediaType: "text/plain", Data: []byte("body")}}
+			slots := []string{"left", "right"}
+			if ref == contracts.DocumentComposeMaterials {
+				source = data
+				slots = []string{"materials"}
 			}
-			m := contracts.ExactContent(written.Ref, written.MediaType, []byte("body"))
-			raw, err := json.Marshal(contracts.MaterialSet{Schema: contracts.MaterialSetSchema, Materials: []contracts.MaterialDescriptor{{ScopeKind: "project", ScopeID: "transform-project", Ref: m.Ref, Digest: m.Digest, MediaType: m.MediaType, SizeBytes: m.SizeBytes}}})
+			set := contracts.MaterialSet{Schema: contracts.MaterialSetSchema}
+			for name, body := range source {
+				written, err := svc.Create(ctx, proj, contracts.ArtifactRef{Namespace: "docs", Name: name}, body)
+				if err != nil {
+					return err
+				}
+				m := contracts.ExactContent(written.Ref, written.MediaType, body.Data)
+				member := contracts.MaterialDescriptor{ScopeKind: "project", ScopeID: "transform-project", Ref: m.Ref, Digest: m.Digest, MediaType: m.MediaType, SizeBytes: m.SizeBytes}
+				set.Materials = append(set.Materials, member, member)
+			}
+			raw, err := json.Marshal(set)
 			if err != nil {
 				return err
 			}
 			var inputs []artifacts.MaterialInput
-			for _, name := range []string{"left", "right"} {
+			for _, name := range slots {
 				created, err := svc.Create(ctx, proj, contracts.ArtifactRef{Namespace: "docs", Name: name}, artifacts.Payload{MediaType: "application/json", Data: raw})
 				if err != nil {
 					return err
@@ -329,27 +340,28 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 	}
 	measurement := fmt.Sprintf(`{"schema":"contractor.research.measurement.v1","id":%q,"observed":0}`, selected.Choice)
 	cases := map[string]map[string]artifacts.Payload{
-		contracts.ResearchInput:           {"collected": jsonDoc(string(proposals[0].Input))},
-		contracts.ResearchNext:            nextInputs(t),
-		contracts.ResearchUpdate:          seedInputs(t),
-		contracts.ResearchPrepare:         prepareInputs(t),
-		contracts.ResearchFrontier:        frontierInputs(t),
-		contracts.ResearchObserve:         {"proposals": jsonDoc(string(proposals[0].Input)), "decision": jsonDoc(string(decision)), "measurement": jsonDoc(measurement)},
-		contracts.ResearchSelect:          {"proposals": jsonDoc(string(proposals[0].Input))},
-		contracts.OpenAPIDiff:             {"before": jsonDoc(`{"openapi":"3.1.0","paths":{}}`), "after": jsonDoc(`{"openapi":"3.1.0","paths":{"/sample":{"get":{}}}}`)},
-		contracts.SourceDiff:              {"before": src, "after": zipSource(t, map[string]string{"readme": "two\n"})},
-		contracts.AuditReportDiff:         {"before": export("old"), "after": export("new")},
-		contracts.ArtifactManifest:        {"source": src},
-		contracts.ArtifactTextDiff:        {"before": md, "after": payload("text/plain", "replacement")},
-		contracts.DocumentCompose:         {"first": md, "second": md},
-		contracts.JSONMerge:               {"base": jsonDoc(`{"a":1,"b":2}`), "left": jsonDoc(`{"a":3,"b":2}`), "right": jsonDoc(`{"a":1,"b":4}`)},
-		contracts.DocumentMerge:           {"base": md, "left": payload("text/markdown", "Header\nA document.\n"), "right": payload("text/markdown", "A document.\nEnd\n")},
-		contracts.ArtifactArchive:         {"source": src, "report": md},
-		contracts.MaterialSetMerge:        {},
-		contracts.WorkspaceOverlayMerge:   {"source": src, "left": payload(contracts.OverlayMediaType, fixture.Left), "right": payload(contracts.OverlayMediaType, fixture.Right)},
-		contracts.AnalysisProvenanceCheck: materials,
-		contracts.ArtifactManifestCheck:   materials,
-		contracts.DocumentValidate:        {"document": jsonDoc(`{"ok":true}`)},
+		contracts.DocumentComposeMaterials: {"chapter": {MediaType: "text/markdown", Data: []byte("Accepted")}, "other.md": {MediaType: "text/plain", Data: []byte("Excluded")}},
+		contracts.ResearchInput:            {"collected": jsonDoc(string(proposals[0].Input))},
+		contracts.ResearchNext:             nextInputs(t),
+		contracts.ResearchUpdate:           seedInputs(t),
+		contracts.ResearchPrepare:          prepareInputs(t),
+		contracts.ResearchFrontier:         frontierInputs(t),
+		contracts.ResearchObserve:          {"proposals": jsonDoc(string(proposals[0].Input)), "decision": jsonDoc(string(decision)), "measurement": jsonDoc(measurement)},
+		contracts.ResearchSelect:           {"proposals": jsonDoc(string(proposals[0].Input))},
+		contracts.OpenAPIDiff:              {"before": jsonDoc(`{"openapi":"3.1.0","paths":{}}`), "after": jsonDoc(`{"openapi":"3.1.0","paths":{"/sample":{"get":{}}}}`)},
+		contracts.SourceDiff:               {"before": src, "after": zipSource(t, map[string]string{"readme": "two\n"})},
+		contracts.AuditReportDiff:          {"before": export("old"), "after": export("new")},
+		contracts.ArtifactManifest:         {"source": src},
+		contracts.ArtifactTextDiff:         {"before": md, "after": payload("text/plain", "replacement")},
+		contracts.DocumentCompose:          {"first": md, "second": md},
+		contracts.JSONMerge:                {"base": jsonDoc(`{"a":1,"b":2}`), "left": jsonDoc(`{"a":3,"b":2}`), "right": jsonDoc(`{"a":1,"b":4}`)},
+		contracts.DocumentMerge:            {"base": md, "left": payload("text/markdown", "Header\nA document.\n"), "right": payload("text/markdown", "A document.\nEnd\n")},
+		contracts.ArtifactArchive:          {"source": src, "report": md},
+		contracts.MaterialSetMerge:         {},
+		contracts.WorkspaceOverlayMerge:    {"source": src, "left": payload(contracts.OverlayMediaType, fixture.Left), "right": payload(contracts.OverlayMediaType, fixture.Right)},
+		contracts.AnalysisProvenanceCheck:  materials,
+		contracts.ArtifactManifestCheck:    materials,
+		contracts.DocumentValidate:         {"document": jsonDoc(`{"ok":true}`)},
 	}
 	cases[contracts.DocumentMergeReview] = cases[contracts.DocumentMerge]
 	cases[contracts.DocumentRebase] = nil
@@ -426,6 +438,12 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 			}
 			if ref == contracts.WorkspaceOverlayMerge && string(raw.Payload.Data) != fixture.Merged {
 				t.Fatal("incorrect merge")
+			}
+			if ref == contracts.DocumentComposeMaterials {
+				text := string(raw.Payload.Data)
+				if !strings.Contains(text, "docs/chapter") || strings.Count(text, "Accepted") != 1 || strings.Contains(text, "Excluded") {
+					t.Fatal(text)
+				}
 			}
 			if ref == contracts.MaterialSetMerge {
 				set, err := contracts.DecodeMaterialSet(raw.Payload.Data)
@@ -1207,6 +1225,42 @@ func TestSharedPostgresStructuredDocumentEdits(t *testing.T) {
 				}
 			} else if _, err := store.Metadata(t.Context(), target); !errors.Is(err, artifacts.ErrArtifactNotFound) {
 				t.Fatal("partial document", err)
+			}
+		})
+	}
+}
+
+func TestSharedPostgresMaterialSelectionOperations(t *testing.T) {
+	var docs map[string]string
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &docs); err != nil {
+		t.Fatal(err)
+	}
+	const ref = contracts.DocumentComposeMaterials
+	for name, data := range map[string]map[string]artifacts.Payload{
+		"zero-match": {"readme.md": {MediaType: "text/plain", Data: []byte("not-markdown")}},
+		"invalid":    {"good": {MediaType: "text/markdown", Data: []byte("first")}, "bad": {MediaType: "text/markdown", Data: []byte{0xff}}},
+		"cancel":     {"one": {MediaType: "text/markdown", Data: []byte("first")}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			registry, call, _, store := owned(t, ref, docs[ref], data, true)
+			ctx := t.Context()
+			if name == "cancel" {
+				var cancel context.CancelFunc
+				ctx, cancel = context.WithCancel(ctx)
+				cancel()
+			}
+			result, err := registry.Run(ctx, ref, call)
+			if err == nil || len(result.Artifacts) != 0 {
+				t.Fatal("unexpected output", result, err)
+			}
+			if name != "cancel" {
+				var failure *operations.Failure
+				if !errors.As(err, &failure) || failure.Retryable || failure.Code != "invalid_request" {
+					t.Fatal(err)
+				}
+			}
+			if _, err := store.Metadata(t.Context(), call.Outputs["document"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+				t.Fatalf("unexpected binding: %v", err)
 			}
 		})
 	}

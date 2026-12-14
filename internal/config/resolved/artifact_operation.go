@@ -74,8 +74,8 @@ func validateTransform(stage ResolvedStage, shape contracts.TransformShape) erro
 		if shape.Inputs != nil && !known || artifactpolicy.IsModelHiddenBinding(input.Namespace, input.Name) {
 			return fmt.Errorf("invalid artifact operation input %q", name)
 		}
-		if stage.Operation.Ref == contracts.MaterialSetMerge && input.Namespace != "inputs" {
-			return fmt.Errorf("material merge requires declared Workflow input sets")
+		if (stage.Operation.Ref == contracts.MaterialSetMerge || stage.Operation.Ref == contracts.DocumentComposeMaterials) && input.Namespace != "inputs" {
+			return fmt.Errorf("material operation requires declared Workflow input sets")
 		}
 		required = required || input.Required
 	}

@@ -1,0 +1,144 @@
+schema_version: "1.0"
+id: V576-007
+title: Assemble Markdown from a verified mixed selection in one Workflow
+milestone: server-operations-2026-12
+epic: projects-artifacts
+kind: feature
+priority: P2
+status: completed
+implementation_commit: 9df703074cfe67041c47db11ea65d46596c7808a
+depends_on: [V576-002, V576-010]
+languages: [go, yaml, json, typescript, markdown]
+goal: Assemble all and only text/markdown sections of an exact selection into a reviewable Markdown document.
+demonstration: >-
+  Submit one mixed Project material set to document-compose-materials@1. Inspect the finished
+  document, ordered sections and exact citations. Compare against hand-picked document-compose
+  slots with the same sources and keep the path supported by the evidence.
+context:
+  authority: >-
+    User 2026-12-14 requested grouped tasks with minimal passes and planning only.
+    User 2026-12-15 selected type-based document filtering for a concrete assembly Workflow
+    and requested comparing alternatives through Eval. The agent proposes text/markdown for
+    the existing Markdown composer, with one required explicitly selected flat set.
+    User 2026-12-15 approved updating the shared demo after its queue drained and running
+    the comparison without interrupting other work. No request for selection differences,
+    an intermediate descriptor output or collection.
+  review: docs/plans/2026-12-14-server-operations.md
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R96
+    - docs/spec/configuration/workflows.md#WFL-R69
+    - docs/spec/artifacts/artifact-store.md#ART-R143
+    - docs/spec/execution/server-operations.md#SOP-R19
+    - docs/spec/execution/server-operations.md#SOP-R44
+  decision: >-
+    The real caller is the Run author assembling Markdown sections from a verified mixed set.
+    Compare named inputs against filtering during composition. Use the same typed references,
+    require complete and ordered content, source fidelity and no extra sections before comparing
+    the number of manual bindings, supported sizes and elapsed times. If selection wins, ship
+    one composition operation with its consumer. Preserve existing immutable named Workflows.
+    No broader materialization authority. Reopen separate filtering only for another reader.
+  outcome: >-
+    Select document-compose-materials@1 for retained mixed selections. A and B passed 24/24
+    each. Both had exact content. In eight ordinary Runs per arm B needed eight bindings
+    against eighteen for A and cited original revisions in the document. No speed or price
+    advantage established. Keep document-compose@2 for two or three named inputs in a
+    caller-selected order. Reconsider if a reader needs the intermediate set or if
+    authoring the set outweighs named selection for the target use.
+  evidence: docs/research/markdown-selection-20261215.md
+  boundary: >-
+    ArtifactStore owns member authority, metadata and lineage. Domain transformations operate on
+    exact authorized selections. A JSON list cannot authorize reading its members. Retain the
+    canonical descriptor identity instead of matching filenames or payload digests alone.
+scope:
+  in:
+    - Filter by exact text/markdown only after the entire set and its original lineage validate.
+    - Deduplicate by full descriptor. Keep different revisions and same-byte sources. Sort by namespace, name and revision. Reject zero matches.
+    - Read only accepted, already-forked Run bindings. Render one bounded Markdown document through the existing composer.
+    - Cover loader, operation contracts, generated clients, immutable catalog, Studio, real store and Run consumption.
+  out:
+    - No separate material-set-filter, material-set-diff or artifact-collect. No selection report or intermediate reader.
+    - Recursive sets, unbounded namespace enumeration, arbitrary expressions, an independent set store, generic foreign Run access, private Project publication or automatic dispatch.
+requirements:
+  - id: R1
+    text: Select only visible exact Markdown inputs. Preserve distinct source identities and revisions. Collapse exact duplicates deterministically. Require at least one match.
+  - id: R2
+    text: Require downstream validation using existing authority and holds. Keep descriptors private through aliases and copies. Document each unselected proposal and the existing path that covers it.
+failure_outcomes:
+  - operation: Read checked Markdown members and publish one assembled document
+    permanent: Reject no matching members, missing members, stale input, foreign authority and overflow before publication. Conflicting destinations remain permanent.
+    retryable: Common classified storage retries only under the admitted Stage budget.
+    ambiguous: Reconcile the original exact output binding and bytes. Never resolve a newer member or append a new result on replay.
+    cancelled: Join work before release and enforce Project, Run, Stage and claim fences in the existing publication transaction.
+    timeout: Ordinary Stage deadline including metadata preparation. No additional job.
+cardinality:
+  - collection: All named sources and members in one Run selection
+    expected: One explicitly selected mixed set.
+    maximum: LIM-ART-14 across sets and singleton inputs, at most 32 distinct descriptors and 1 MiB cumulative canonical descriptor bytes. Respect LIM-SOP-13 for aggregate selected bytes and the final document independently.
+    bound: Bound raw descriptors before deduplication, use batched exact metadata reads under LIM-ART-8 and bound output bytes. No excluded file bodies.
+lifecycle:
+  - entity: Assembled document in RunScope
+    delete: The Run owner purges the derived document with ordinary artifacts.
+    cascade: A list alone cannot pin a producer. Consumer acceptance must hold or fork actual members under existing rules.
+    retention: Preserve only ordinary binding and lineage retention. No new expiry policy.
+acceptance_criteria:
+  - id: A1
+    given: A named composition consumer, duplicates, reordered rows, two revisions and zero matching members
+    when: Run the chosen path through the real loader, Server, PostgreSQL and downstream reader
+    then: Membership, citations and ordering match the recorded rule. Verify a consumer actually uses the result. Unselected refs remain absent.
+  - id: A2
+    given: Exact count and byte limits, one member over, forged or private members and a deleted producer
+    when: Validate, publish, cancel and retry a lost acknowledgement
+    then: No new authority, leaked private output, silent truncation, duplicate binding or dangling unvalidated read. Confirm retention after an accepted fork.
+  - id: A3
+    given: The selected refs and their fixtures
+    when: Check registration, API, Studio, catalog and exact pins
+    then: One shared contract is visible to every consumer. Existing versions remain unchanged.
+tests:
+  - command: >-
+      go test -count=1 -v ./internal/artifactops ./internal/contracts ./internal/config ./internal/config/resolved ./internal/app ./internal/httpapi/public ./internal/operations -run '^Test(MarkdownSections|ManifestAndPackaging|SharedMaterialSetDescriptorsAndCumulativeLimits|SharedMarkdownSelectionBindings|SharedServerOperationTransformInventory|TransformStageRejectsWrongBindings|SharedProjectMaterial|ProjectMaterialSourceRoles|MaterialDeclarations|ServerOperationCatalogParity|PublicServerOperationProjectionContracts|PublicServerOperationFailOnSuccessContracts|RegistryOperationUsage)$'
+    covers: [A1, A2, A3]
+  - command: >-
+      make require-database && go test -count=1 -tags=integration -v ./internal/runservice ./internal/evalservice ./internal/operations/transform -run '^Test(MaterialSelectionEligibility|AuditOutputEligibilityMatchesCollectedArtifacts|PostgresMaterialSetsUseOrdinaryRunCreationAndAtomicRejection|SharedPostgresEvalProjectRulepackIsUnsupportedBeforeSubmission|SharedPostgresInputMappingVerifiesDeclaredSetRewriteAfterRestart|SharedPostgresArtifactTransforms|SharedPostgresMaterialSelectionOperations|SharedPostgresRetainedSingletonSharesOriginalMaterialSetBudget)$'
+    covers: [A1, A2]
+  - command: >-
+      go test -count=1 -tags=integration -v ./internal/artifacts/postgres -run '^TestPostgres(MaterialSetSourcePurgeRacePreservesForksOrRejectsPreparation|IntegrationProjectInputForkPinsExactAndCurrentRevisions)$'
+    covers: [A2]
+  - command: >-
+      go test -count=1 -tags=e2e -v -timeout=15m ./tests/e2e -run '^Test(MaterialSelectionConsumer|CatalogProjectMaterials|RetiredCatalogVersionsAreFixtureOnly)$'
+    covers: [A1, A2, A3]
+  - command: >-
+      go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock && runtime/.venv/bin/python scripts/check_spec.py && make generate-public-client-check ui-generate-check docs-dependencies-check
+    covers: [A3]
+  - command: >-
+      python3 scripts/check_release_verify_graph.py
+    covers: [A1, A3]
+  - command: >-
+      cd ui && corepack pnpm exec vitest run src/routes/studio/operation-picker.test.tsx src/routes/studio/server-operation.test.ts src/routes/workflows/cards.test.tsx src/routes/workflows/workflows.test.tsx && corepack pnpm typecheck
+    covers: [A3]
+  - command: >-
+      cd ui && corepack pnpm exec playwright test e2e/studio-operations.spec.ts e2e/performance.spec.ts --project chromium --workers 1 -g 'Studio operation picker|Server operation totals'
+    covers: [A3]
+verification:
+  delivery: >-
+    Feature commit 029e9c11b341db279f54216520e19cc89087851d. Registered the consumer
+    in the release graph in the closing test commit. V576-010 corrected two pre-existing
+    material admission errors encountered during the real process and Eval checks.
+  server: >-
+    Passed 26 selected top-level Go cases across 12 packages without skips, using
+    disposable PostgreSQL for store, integration and e2e paths. Covered current and
+    historical source revisions, purge before and after preparation, retained forks,
+    malformed and forged excluded members, cancellation, lost acknowledgement, zero
+    matches, 32 and 33 materials, byte budgets, invalid UTF-8 and ordered exact output.
+    No private intermediate output. The release graph selects the new case once.
+  catalog: >-
+    Locked catalog validation, public Go and UI generation checks, specification and
+    dependency checks passed. Verified 35 rows against all 123 Workflow versions and
+    the latest 73. Passed 113 focused Vitest cases, TypeScript and 12 Chromium cases
+    using local Vite with a mocked API at 390 and 1440 px in light, dark and black.
+  live: >-
+    Verified the new card and Leaderboard on demo. Experiment
+    experiment-8698b7bb421c7e040d5b07e3da3ed822 finished current with native pass
+    and 24 resolved pairs. Checked all 48 exact documents, 16 ordinary comparison
+    Runs and 12 boundary Runs, including three expected permanent refusals with no output.
+    Pilot excluded. No priced members. Rebuilt and checked the research map and both
+    evidence links. All 21 map browser cases passed. No full component suite.

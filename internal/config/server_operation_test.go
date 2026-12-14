@@ -288,3 +288,31 @@ func TestSharedServerOperationTransformInventory(t *testing.T) {
 		t.Errorf("missing example for %s", ref)
 	}
 }
+
+func TestSharedMarkdownSelectionBindings(t *testing.T) {
+	var docs map[string]string
+	if err := strictjson.Decode(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &docs); err != nil {
+		t.Fatal(err)
+	}
+	source := docs[contracts.DocumentComposeMaterials]
+	for name, change := range map[string][2]string{
+		"valid":          {},
+		"ordinary":       {"      materialSet: true\n", ""},
+		"other-stage":    {"namespace: inputs, name: materials", "namespace: scratch, name: materials"},
+		"wrong-argument": {"arguments: {}", "arguments: {filter: {source: literal, value: any}}"},
+		"optional":       {"name: materials, required: true", "name: materials, required: false"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			doc := strings.Replace(source, change[0], change[1], 1)
+			if name != "valid" && doc == source {
+				t.Fatal("missing mutation")
+			}
+			root := copyCoreFixture(t)
+			writeFile(t, filepath.Join(root, "workflows", "compose.yaml"), []byte(doc))
+			_, err := LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+			if (err == nil) != (name == "valid") {
+				t.Fatalf("unexpected validation for %s: %v", name, err)
+			}
+		})
+	}
+}

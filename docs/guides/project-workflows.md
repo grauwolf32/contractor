@@ -57,11 +57,33 @@ selected AgentTemplate actually exposes `http_request`. It is never a Project
 artifact and is not sent to Planner, unrelated Workers, model requests or UI
 query state.
 
+## Assemble Markdown from a mixed selection
+
+Choose [`document-compose-materials@1`](../../configs/workflows/document_compose_materials.yaml)
+when you have an exact selection containing both Markdown and other files.
+Bind `materials` to an `application/json` revision of
+[`contractor.material-set.v1`](../spec/configuration/workflows.md). Include
+the full source descriptors for at most 32 distinct materials. A list of names
+or a reference to another Run cannot stand in for the selection.
+
+For example, select `docs/02-notes` and `docs/01-introduction` as
+`text/markdown` and `docs/data.md` as `text/plain`. The resulting `document`
+contains the introduction followed by the notes. The extension of `data.md`
+does not override its media type. Each section cites its original revision
+and digest. Exact duplicates appear once. Distinct revisions stay separate.
+
+The entire selection must be valid, including the files that will be skipped.
+If no Markdown matches, choose a different selection. The Run produces no
+empty document. For a custom order, bind two or three Markdown inputs directly
+in the [`document-compose@2` Workflow](../../configs/workflows/document_compose_v2.yaml).
+
 ## Merge independent document edits
 
 If you already have a successful Run output, you can [use it directly](#review-and-apply-run-outputs). The example below covers three documents already in the Project.
 
-Two Runs start from the same revision of `docs/shared`. The first changes
+For JSON objects, choose [`document-merge-json@1`](#merge-json-objects). For YAML or an array at the root of a JSON document, choose `document-merge@4` for line-based edits with syntax validation.
+
+In this Markdown example, two Runs start from the same revision of `docs/shared`. The first changes
 the introduction. You accept it as the new revision. The second changes the
 conclusion. Use `document-merge@3` to keep both edits and review the change
 against the version you would replace. The two stages run entirely on Server.
@@ -170,9 +192,9 @@ choose `"base_input": "left"` when applying the result of a three-way merge
 that used both `base` and a newer `left` revision of the same document.
 If there is no matching original input, use an explicit three-way merge.
 
-### Handle conflicting edits
+### Merge JSON objects
 
-For independent changes to keys in a JSON object, choose
+For three JSON objects, use
 [`document-merge-json@1`](../../configs/workflows/document_merge_json.yaml).
 Select the common `base`, current `left` and proposed `right` as exact
 `application/json` revisions. A single line can contain both changes.
@@ -192,6 +214,8 @@ the distinction between `1` and `1.0`. Incompatible edits stop before
 release. If you accept the result, select the exact `merged_document` in
 `document-apply@1` and use `base_input=left` with that current revision.
 A moved head requires a fresh review.
+
+### Handle conflicting edits
 
 For line-based JSON or YAML edits, choose `document-merge@4` or `document-rebase@3` to check
 the exact result before creating a patch. A clean line merge can still
