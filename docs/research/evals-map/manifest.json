@@ -804,7 +804,7 @@
     },
     "g31Report": {
       "path": "docs/research/glm-regression-cycles-20261214.md",
-      "sha256": "607368420ea5c4b8c01a7e741ce825473596af8fabeabfae61611488fb0d90b2"
+      "sha256": "b9cf8251207c762e34c859aa85b105246dd2b8144011c3c4e998b7c0e4d46d01"
     },
     "g31Data": {
       "path": "docs/research/evals-map/evidence/glm-regression-cycles-20261214.json",
