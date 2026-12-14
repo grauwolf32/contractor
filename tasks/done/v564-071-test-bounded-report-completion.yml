@@ -1,0 +1,69 @@
+schema_version: "1.0"
+id: V564-071
+title: Test report completion separately from rule generation
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-070]
+languages: [python]
+goal: >-
+  Decide whether allowing an extra finalization call or accepting a
+  validated publication earlier would improve delivery and exact
+  decisions on neutral Boolean rules.
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-14 after the user requested compact
+    continuation, 32768 output tokens and diagnosis of failing tools.
+    This proposes an experiment, not a change to how Run outputs commit.
+  review: docs/research/glm-conditional-expansion-20261214.md
+  finding: >-
+    In G26 main all eight unsuccessful Runs had a valid report write.
+    Run run_8ab12a13b31413c9b6b441d1fd27c63a spent three admissions
+    then failed before finalization. Run run_68bce7f1f67a8adf5b85cff5a99bb654
+    made three writes and failed with ineffective compaction. Compare
+    WRK-R185, WRK-R186, WRK-R189 and the intentional capacity check in
+    runtime/tests/test_worker_compaction.py. A saved revision can be
+    superseded or factually wrong. Do not equate any write with success.
+scope:
+  in:
+    - "Use the G26 receipt diagnostics to select new neutral controls for initial text, one write, changed content, malformed arguments, duplicate writes and genuine compaction. Keep the tool schema exact."
+    - "Freeze a demo comparison of three versus four admissions per window, the same aggregate cap and model, with the same instruction and question menu. Separate attempts that genuinely compact from those ending on finalization. Include a diagnostic replay of early acceptance after structural and visible-fact validation."
+    - "Measure finalizer calls, pre-dispatch failures, all spent attempts, missing outputs, exact answers and errors. Keep the transfer set blind. If the total cannot be bounded before dispatch, report that gap explicitly."
+  out:
+    - "No implicit publication of failed outputs, changes to the platform contract, new global defaults or live recovery of old Runs."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      The diagnostic replay reconciles revisions and actual Run outputs
+      independently of quality. Identify both improved and spoiled decisions
+      and any extra wrong answers due to accepting provisional content.
+  - id: A2
+    text: >-
+      The report separates published and hypothetical outcomes, call-window
+      and token failures, aggregate costs including compactor, and states
+      whether improved delivery changed the choice of strategy on transfer.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+implementation_commit: bb8ba77ba96049d235d904120bae574f405e0eb8
+verification:
+  results: >-
+    On two separate eight-project panels four admissions increased
+    qualifying delivery from 11 to 14 out of 16. Exact decisions fell
+    from 6 to 4. Both arms physically exceeded the inclusion allowance
+    on one project. Earlier structurally valid writes increased wrong
+    decisions in both groups. Retain the three-admission control.
+    See docs/research/glm-finish-window-20261214.md.
+  checks: >-
+    All 92 researchcycle tests, focused Ruff, map build and --check,
+    21 browser tests, 52 map and evidence links, and task checks passed.
+    Independent replay covered 144 paths over both experiments. All 32
+    G27 assignments reconciled with traces and charges.
+  limits: >-
+    Window size cannot force the model to reserve one admission for
+    finalization. One stochastic sample per instruction and project.
+    Compaction happened in calibration only.

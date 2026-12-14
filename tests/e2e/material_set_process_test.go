@@ -17,21 +17,37 @@ import (
 )
 
 func TestWorkflowMaterialSetsAcrossProductionProcesses(t *testing.T) {
-	t.Run("vuln-scan-review", testVulnScanReview)
-	t.Run("browser-stream-review", testBrowserStreamReview)
-	t.Run("graphql-oidc-review", testGraphQLOIDCReview)
-	t.Run("http-boundary-review", testHTTPBoundaryReview)
-	t.Run("source-checklist-documents", testSourceChecklistDocuments)
-	t.Run("source-evidence-method", testSourceEvidenceMethod)
-	t.Run("source-leads", testSourceLeads)
-	t.Run("http-discovery", testHTTPDiscovery)
-	t.Run("source-standard-documents", testSourceStandardDocuments)
-	t.Run("workspace-documents", testWorkspaceDocuments)
-	t.Run("workspace-materials", testWorkspaceMaterials)
-	t.Run("investigation-documents", testInvestigationDocuments)
-	t.Run("analysis-documents", testAnalysisDocuments)
-	t.Run("skill-documents", testSkillDocuments)
-	t.Run("openapi-documents", testOpenAPIDocuments)
+	// Each suite owns its database and processes. Keep the slot until its
+	// cleanup stack has run, even on failure. Cases within a suite can share
+	// a scripted Gateway and must stay in order.
+	slots := make(chan struct{}, 4)
+	run := func(name string, suite func(*testing.T)) {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			slots <- struct{}{}
+			t.Cleanup(func() { <-slots })
+			suite(t)
+		})
+	}
+	run("vuln-scan-review", testVulnScanReview)
+	run("browser-stream-review", testBrowserStreamReview)
+	run("graphql-oidc-review", testGraphQLOIDCReview)
+	run("http-boundary-review", testHTTPBoundaryReview)
+	run("source-checklist-documents", testSourceChecklistDocuments)
+	run("source-evidence-method", testSourceEvidenceMethod)
+	run("source-leads", testSourceLeads)
+	run("http-discovery", testHTTPDiscovery)
+	run("source-standard-documents", testSourceStandardDocuments)
+	run("workspace-documents", testWorkspaceDocuments)
+	run("workspace-materials", testWorkspaceMaterials)
+	run("investigation-documents", testInvestigationDocuments)
+	run("analysis-documents", testAnalysisDocuments)
+	run("skill-documents", testSkillDocuments)
+	run("openapi-documents", testOpenAPIDocuments)
+	run("material-set", testOrdinaryMaterialSet)
+}
+
+func testOrdinaryMaterialSet(t *testing.T) {
 	ordinary := domainGatewayStage{name: "ordinary-material-set", tools: []string{"read_artifact", "write_text_artifact"}}
 	ordinary.steps = materialSetReadSteps()
 	ordinary.steps = append(ordinary.steps, toolGatewayStep("write_text_artifact", fixedArguments(map[string]any{"name": "report", "media_type": "text/plain", "text": "Read exact members from one ordinary set"})), finalGatewayStep("Materials read", map[string]domainArtifactBinding{"report": {namespace: "reader", name: "report"}}))

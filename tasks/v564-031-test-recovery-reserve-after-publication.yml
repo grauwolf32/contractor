@@ -1,0 +1,65 @@
+schema_version: "1.0"
+id: V564-031
+title: "Measure when terminal summarization displaces document recovery"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P1
+status: pending
+depends_on: [V564-025]
+languages: [python]
+goal: "Identify a policy that leaves room for a useful recovery turn after an accepted write."
+demonstration: >-
+  Replay the long direct M01d boundary with scripted ADK model responses and
+  an actual artifact receipt. Show which model is dispatched after an empty
+  reply at 6143, 6144 and 6145 tokens of effective context and after a 6841
+  token input with a 256000-token response allowance.
+context:
+  authority: >-
+    User 2026-12-13 requested tasks for observed problems and improvements.
+    User 2026-12-14 requested reliable completion, recovery and documentation.
+    This is an agent proposal for a bounded comparison before a product decision.
+  review: docs/research/math-model-limits-20261214.md
+  finding: >-
+    M01d had a 7/8 file before two redundant reads, two failed Memory calls,
+    an empty stop and an 8192-token summarizer failure. The first file was
+    not necessarily correct. A receipt alone cannot establish task success.
+scope:
+  in:
+    - "Test interaction of output reserve, document@1, the terminal summarizer and bounded compaction using test-only fixtures."
+  out:
+    - "No live model, automatic promotion of a draft, implicit retries or changes to shared limits."
+requirements:
+  - id: R1
+    text: "Compare 32768, 65536 and 256000 per-turn ceilings in the same 262144 window. Vary fresh versus stale or absent receipts and empty stop versus length."
+  - id: R2
+    text: "Log model phase, main versus auxiliary totals and terminal result. Distinguish an attempted continuation from an actual second main response."
+failure_outcomes:
+  - operation: "Scripted response or failed publication"
+    permanent: "Reject an invalid receipt and record the actual Worker error."
+    retryable: "Only the configured recovery allowance with the original budget."
+    ambiguous: "Check the existing receipt and original revision."
+    cancelled: "Join producers and do not accept a later result."
+    timeout: "The original invocation deadline bounds every continuation."
+cardinality:
+  - collection: "Offline scenarios"
+    expected: "Three reserves and both trigger types."
+    maximum: "144 cases, eight scripted steps per case."
+    bound: "One fixture per invocation with bounded observations and no live catalog."
+lifecycle:
+  - entity: "Scripted replay"
+    delete: "Test cleanup removes temporary files."
+    cascade: "No live Run mutations."
+    retention: "Keep deterministic examples and aggregated counts."
+acceptance_criteria:
+  - id: A1
+    given: "An accepted file and an empty model reply near the continuation threshold"
+    when: "The same sequence runs with each reserve"
+    then: "Identify exactly which phase consumed the next call and which receipts were preserved."
+  - id: A2
+    given: "No file, a stale file, an invalid file or an exhausted continuation"
+    when: "The session terminates"
+    then: "No stale delivery becomes success and no model call escapes its deadline or budget."
+tests:
+  - command: "cd runtime && uv run --frozen pytest -q tests/test_document_response_recovery.py tests/test_worker_summarizer.py tests/test_worker_compaction.py"
+    covers: [A1, A2]

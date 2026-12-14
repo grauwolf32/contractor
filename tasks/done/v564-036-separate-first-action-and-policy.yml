@@ -1,0 +1,90 @@
+schema_version: "1.0"
+id: V564-036
+title: "Measure first-action failures separately from hypothesis selection"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: completed
+depends_on: [V564-035]
+languages: [python]
+goal: "Determine whether a smaller decision prompt improves delivered predictions without changing the research policy."
+demonstration: >-
+  For identical visible states, compare an instruction given to the Worker
+  with the same instruction and a compact decision form. Replay the specified
+  policy independently from visible states and report differences before the
+  first action, during observation selection and after the final choice.
+context:
+  authority: >-
+    The user requested GLM 5.3 Flash at concurrency eight on 2026-12-14 and
+    asked about the strategy adapter. This is a proposed neutral experiment,
+    using the existing demo with debug delivery, focused verification and
+    unchanged serial Qwen settings outside the GLM campaign.
+  review: docs/research/research-glm-flash-20261214.md
+  finding: >-
+    In G02 directed case 2 the second call used all 32768 output tokens
+    after two reads and before the first accepted move. The existing
+    StrategyReplay client selects continuation materials for Audit, and
+    cannot replay a choice between expanding a rule set and observing a value.
+scope:
+  in:
+    - "Freeze fresh paired neutral problems, pin the same model, tools, caps, action policy and observations. Vary only the instruction for emitting the next move."
+    - "Compute a separate deterministic reference over visible state only. Use this same reference on recorded prefixes and on its own trajectories."
+    - "Include cases where an independent repeat is informative and where it is a copy. Do not expose hidden truth or later responses in the policy snapshot."
+  out:
+    - "No new production policy API, Audit changes, extra retries, higher token cap, model substitution or treatment of an offline decision as a paid Run."
+requirements:
+  - id: R1
+    text: "Verify invariance of the next action under changes to unseen future answers. Distinguish a missing first move, a rejected format, a wrong move, a wrong rule and failed publication."
+  - id: R2
+    text: "Publish intent-to-treat exact rules, held-out recall and precision, costs, native verdicts, paired changes and first-action output lengths. Report peak concurrent model calls separately from admission."
+failure_outcomes:
+  - operation: "Submit and score a pinned pair on the demo"
+    permanent: "Keep terminal failures and the number of unserved predictions in the assigned denominator."
+    retryable: "Only configured recovery within the same attempt and budget."
+    ambiguous: "Reconcile the existing receipt and event log before proceeding."
+    cancelled: "Retain the assignment and report the last accepted move."
+    timeout: "Respect the frozen per-stage and common Eval limits and record missing token coverage."
+cardinality:
+  - collection: "One paired series"
+    expected: "Eight new projects with eight held-out predictions per member"
+    maximum: "Sixteen members with two questions and one final decision each"
+    bound: "Read a page of at most 16 members and one bounded trace at a time. Limit each model reply to 32768 tokens and count all calls against the common cap."
+lifecycle:
+  - entity: "Experiment and trace"
+    delete: "Retain immutable demo Runs and Evals under the existing policy."
+    cascade: "No changes to previous projects or experiments."
+    retention: "Keep traces private. Publish aggregate evidence and reproducible identifiers in the Eval map."
+acceptance_criteria:
+  - id: A1
+    given: "Two snapshots sharing the same visible prefix and different unseen observations"
+    when: "The deterministic rule is replayed"
+    then: "Verify identical actions and independent checks of tie, copy and independent-repeat cases before dispatch."
+  - id: A2
+    given: "The frozen pair and failure classifications"
+    when: "All assigned members settle"
+    then: "Report the effect on first-move completion and final quality together, retain missing predictions and avoid attributing failures before the first move to a bad choice."
+tests:
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A1, A2]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A1, A2]
+implementation_commit: 5c34f79bac478677e02759f18aecf21a7f89fcd5
+verification:
+  results: >-
+    The existing demo ran G04 as 16 GLM assignments on eight paired inputs
+    at maxInFlight 8. Both arms succeeded on every first move, matched
+    all 24 prescribed decisions each and published 8/8 reports. Six exact
+    rules and 54 of 64 held-out predictions per side. Both missed precision.
+    The second form used 7959 more tokens. No first-move loss was reproduced.
+  checks: >-
+    Hidden-field substitution and independent prefix replay passed.
+    Map build and check, 21 browser tests, 29 nodes and evidence links,
+    task consistency and offline leaderboard ranking on actual API snapshots
+    passed. Trace and member totals agree on 604151 tokens.
+  limits: >-
+    Eight new inputs from two familiar families. Zero initial failures on
+    both sides leave the effect on rare truncations undetermined. The
+    browser UI required login and was not used for live ranking.

@@ -1,0 +1,47 @@
+schema_version: "1.0"
+id: V564-057
+title: Test pre-answer validation and recovery when all proposed rules fail
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V564-056]
+languages: [python]
+goal: >-
+  Preserve the advantage of autonomous rule discovery while preventing
+  publication of a formula that contradicts a verified fresh answer.
+context:
+  authority: >-
+    The user requested research follow-ups as tasks. This paired experiment
+    is proposed from G15 on 2026-12-14. No default Server behavior change.
+  review: docs/research/glm-booking-hypotheses-20261214.md
+  finding: >-
+    G15 case 6 seeded retained two proposals predicting zero and published
+    one after observing one. Case 1 seeded repaired an invalid expression
+    after observing the answer. In the first case no threshold could select
+    a correct answer from that pair. In the second the initial state was
+    not executable before disclosure.
+scope:
+  in:
+    - "Validate a well-formed proposal and persist its forecasts before revealing the chosen answer. Keep original outcomes when a commitment is missing or malformed."
+    - "On new tasks compare no gate, a hard consistency gate and one bounded revision after a verified contradiction. Give revision one unused observation and a matched cost control. Separate stale unverified source claims."
+    - "Assess discovery, delivery and repair separately under a fixed per-task token budget. Retain the first-attempt denominator. Verify traces before a live series."
+  out:
+    - "No blanket veto for noisy sources, deployment, unrestricted retries, changes to G15 or threshold tuning on test tasks."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      A malformed pair cannot observe the answer. Unit cases cover both
+      wrong, one correct, compatible agreement and uncertain noisy evidence.
+  - id: A2
+    text: >-
+      Report every paired outcome, corrections and harms, sparse strata,
+      forecast and exact-rule metrics, costs and qualification limitations.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A2]

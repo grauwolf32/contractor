@@ -10,6 +10,7 @@ import (
 )
 
 type EvalManagement interface {
+	Leaderboard(context.Context, evalstore.LeaderboardParams) (evalstore.LeaderboardPage, error)
 	Efficiency(context.Context, evalservice.MemberPageParams) (evalservice.Efficiency, error)
 	ExperimentCost(context.Context, string, string) (evalstore.ExperimentCost, error)
 	Get(context.Context, string, string) (evalservice.ExperimentView, error)

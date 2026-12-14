@@ -3,7 +3,9 @@ package public
 import (
 	"bytes"
 	"fmt"
+	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -318,4 +320,25 @@ func TestSharedEvalPostgresEfficiency(t *testing.T) {
 	h.request(t, "GET", base+"?filter=unknown", nil, "", "", 422)
 	h.request(t, "GET", base+"?viewSnapshot=other", nil, "", "", 409)
 	h.request(t, "GET", base+"?filter=lost&cursor="+url.QueryEscape(*v.Page.NextCursor), nil, "", "", 422)
+}
+
+func TestSharedEvalPostgresLeaderboard(t *testing.T) {
+	h, e, _ := completedEvalFixture(t)
+	base := "/v1/eval-experiments/" + e.ID
+	get := func(path string) *httptest.ResponseRecorder { return h.request(t, "GET", path, nil, "", "", 200) }
+	series := apiDecode[struct{ Items []evalstore.LeaderboardSeries }](t, get("/v1/eval-leaderboard/series"))
+	if len(series.Items) != 1 || series.Items[0].ExperimentCount != 1 || series.Items[0].ExperimentID != e.ID || series.Items[0].Dataset == nil {
+		t.Fatalf("series %+v", series)
+	}
+	board := apiDecode[struct{ Items []evalstore.LeaderboardEntry }](t, get(base+"/leaderboard"))
+	if len(board.Items) != 1 {
+		t.Fatal(board)
+	}
+	entry := board.Items[0]
+	efficiency := apiDecode[evalservice.Efficiency](t, get(base+"/efficiency"))
+	if entry.SeriesID != series.Items[0].SeriesID || entry.Snapshot != efficiency.Snapshot || !reflect.DeepEqual(entry.Total, efficiency.Total) {
+		t.Fatalf("totals %+v vs %+v", entry, efficiency)
+	}
+	h.request(t, "GET", base+"/leaderboard?filter=failed", nil, "", "", 422)
+	h.request(t, "GET", "/v1/eval-experiments/missing/leaderboard", nil, "", "", 404)
 }

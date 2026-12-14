@@ -1,0 +1,6193 @@
+{
+  "choice": {
+    "holdout": "e02622b87079af335fe789c6141180e43a0c681ddd1215e98e095142a82198e0",
+    "lock": "c44e919aa387c9a0ad208fb967583e0452699a169a4c5b2826d466a61f7d0647",
+    "main": "4e130b858b4fd0be1d8b7154cd531f0e91db4b8395e91034f5f17d7870c031ed",
+    "winner": "links"
+  },
+  "concurrency": 1,
+  "formal": {
+    "amount": "0.1936115",
+    "counts": {
+      "cursor": 4,
+      "inputTokens": 1588865,
+      "modelCalls": 386,
+      "nativePass": 95,
+      "outputTokens": 115750,
+      "presentations": 192,
+      "reads": 98,
+      "succeeded": 95
+    },
+    "overlap": 0,
+    "runs": 96,
+    "tokens": 1704615
+  },
+  "freeze": {
+    "PLAN.md": "0842de590d6158726428d199851a081ec9c27e56664ba960472ef68fbbcc55f7",
+    "campaign.py": "abc0f0d476810d8c21df0312be1356663e78841b22f4827722fb120976a04de4",
+    "corpus.py": "0c43d8fb77a8a3372c67dc1373044fbf08427bd212d7f5f943a6febc8de39cf8",
+    "demo.py": "d8f911bb47c5482e35f236c292011965720febbd3f9e49961d5e9517f4ceb84f",
+    "diagnostic": "58230867bfda2cf2a52c745d967fdeb677e7be1641d1d608f0acced26e983092",
+    "main": "807b3e8bdc57406b6fdfd6ad877640b7e683c1344e1aabb3975778c66fbb6548",
+    "negative": "62fdfdfb306bf9449ba8d6d5a463e2e61b1643de384f8904f619276d86d1c0df",
+    "score.py": "307900db79bdc4e4c7d4e5b35b3ca4b82e990fd747039acfbe60920e1a3dab66",
+    "selector.py": "2fa85d214a9fc6c4a693ed1f2fd61f244991655ada82d9d1e5158869dfc641ec",
+    "transfer": "e02622b87079af335fe789c6141180e43a0c681ddd1215e98e095142a82198e0"
+  },
+  "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+  "offline": {
+    "fill": {
+      "bytes": 107661,
+      "covered": 160,
+      "different": 96,
+      "direct_expanded": 0,
+      "expanded": 120,
+      "n": 256,
+      "unnecessary": 0
+    },
+    "guard": {
+      "bytes": 139354,
+      "covered": 256,
+      "different": 120,
+      "direct_expanded": 0,
+      "expanded": 120,
+      "n": 256,
+      "unnecessary": 0
+    },
+    "lex": {
+      "bytes": 77206,
+      "covered": 136,
+      "different": 120,
+      "direct_expanded": 0,
+      "expanded": 0,
+      "n": 256,
+      "unnecessary": 0
+    },
+    "links": {
+      "bytes": 110140,
+      "covered": 256,
+      "different": 0,
+      "direct_expanded": 0,
+      "expanded": 120,
+      "n": 256,
+      "unnecessary": 0
+    },
+    "raw": {
+      "bytes": 174562,
+      "covered": 256,
+      "different": 184,
+      "direct_expanded": 64,
+      "expanded": 184,
+      "n": 256,
+      "unnecessary": 64
+    },
+    "sham": {
+      "bytes": 141277,
+      "covered": 211,
+      "different": 165,
+      "direct_expanded": 45,
+      "expanded": 120,
+      "n": 256,
+      "unnecessary": 45
+    }
+  },
+  "paired": {
+    "guard-lex": {
+      "16k": {
+        "gained": 0,
+        "lost": 4
+      },
+      "32k": {
+        "gained": 29,
+        "lost": 0
+      },
+      "full": {
+        "gained": 29,
+        "lost": 0
+      }
+    },
+    "guard-sham": {
+      "16k": {
+        "gained": 0,
+        "lost": 0
+      },
+      "32k": {
+        "gained": 10,
+        "lost": 0
+      },
+      "full": {
+        "gained": 10,
+        "lost": 0
+      }
+    },
+    "lex-raw": {
+      "16k": {
+        "gained": 4,
+        "lost": 0
+      },
+      "32k": {
+        "gained": 0,
+        "lost": 29
+      },
+      "full": {
+        "gained": 0,
+        "lost": 29
+      }
+    },
+    "links-fill": {
+      "16k": {
+        "gained": 0,
+        "lost": 0
+      },
+      "32k": {
+        "gained": 20,
+        "lost": 0
+      },
+      "full": {
+        "gained": 20,
+        "lost": 0
+      }
+    },
+    "links-guard": {
+      "16k": {
+        "gained": 0,
+        "lost": 0
+      },
+      "32k": {
+        "gained": 0,
+        "lost": 0
+      },
+      "full": {
+        "gained": 0,
+        "lost": 0
+      }
+    },
+    "parts-raw": {
+      "16k": {
+        "gained": 0,
+        "lost": 0
+      },
+      "32k": {
+        "gained": 0,
+        "lost": 0
+      },
+      "full": {
+        "gained": 0,
+        "lost": 0
+      }
+    },
+    "transfer": {
+      "16k": {
+        "gained": 0,
+        "lost": 0
+      },
+      "32k": {
+        "gained": 0,
+        "lost": 0
+      },
+      "full": {
+        "gained": 0,
+        "lost": 0
+      }
+    },
+    "verify-raw": {
+      "16k": {
+        "gained": 0,
+        "lost": 0
+      },
+      "32k": {
+        "gained": 0,
+        "lost": 0
+      },
+      "full": {
+        "gained": 0,
+        "lost": 0
+      }
+    }
+  },
+  "panels": {
+    "blind": {
+      "cost": {
+        "amount": "0.0328902",
+        "basis": "estimated",
+        "coverage": "complete",
+        "currency": "USD"
+      },
+      "counts": {
+        "cursor": 0,
+        "inputTokens": 270297,
+        "modelCalls": 64,
+        "nativePass": 16,
+        "outputTokens": 19535,
+        "presentations": 32,
+        "reads": 16,
+        "succeeded": 16
+      },
+      "experiment": "experiment-39205ba428518b1d902ed3bba18c7725",
+      "ledger": "424a075ee8e380c279f72b95a268612c8be11dd544b179b74295f328161221fb",
+      "native": "pass",
+      "plan": "sha256:b168e4fc502d1456a7fec50a47a9bbc6bda1c0c5904db894ef052158adfa8b49",
+      "runs": [
+        [
+          "run-eval-68cf52ef10d1a80acbf61371f2ba5c53fe478d5bad26fb3c41f031de5c39430f",
+          "links",
+          "b01",
+          "succeeded",
+          "pass",
+          17028,
+          1908,
+          4,
+          2,
+          4010,
+          "713cef9f7689609263ae8bb19709c27917e48452a678d6d180aa7d0ffacf0303",
+          "2026-12-14T00:02:15.290318+03:00",
+          "2026-12-14T00:02:24.875124+03:00"
+        ],
+        [
+          "run-eval-7d473bbc393d691e13eb9fa353a569399242bacc40ce18afddd20d7f521787a8",
+          "links",
+          "b06",
+          "succeeded",
+          "pass",
+          16581,
+          1090,
+          4,
+          2,
+          4008,
+          "dac05e34e1686d63cea72b6141463fed0f1dee9cd7b279b0731e9d7dcd297beb",
+          "2026-12-14T00:02:26.393072+03:00",
+          "2026-12-14T00:02:34.045723+03:00"
+        ],
+        [
+          "run-eval-31c9ac8a034219185c323b748bdc6f95016d85e4d05e326c9103446c817f1838",
+          "links",
+          "b03",
+          "succeeded",
+          "pass",
+          16905,
+          1234,
+          4,
+          2,
+          4007,
+          "96171f3e8020d382c1c0e3025a5e0710f93a46960d20c6cd7b6a0fd612535486",
+          "2026-12-14T00:02:35.48162+03:00",
+          "2026-12-14T00:02:43.021538+03:00"
+        ],
+        [
+          "run-eval-acc6e474e31906d480f38e49059206b280da8801ed094961413e65a814106e6a",
+          "raw",
+          "b03",
+          "succeeded",
+          "pass",
+          17039,
+          1192,
+          4,
+          2,
+          4012,
+          "96171f3e8020d382c1c0e3025a5e0710f93a46960d20c6cd7b6a0fd612535486",
+          "2026-12-14T00:02:44.582909+03:00",
+          "2026-12-14T00:02:52.120044+03:00"
+        ],
+        [
+          "run-eval-62c9332ea92a45a3bda468ffa2794b9059f438e626df62d288fbb7c1961c4406",
+          "raw",
+          "b06",
+          "succeeded",
+          "pass",
+          16629,
+          860,
+          4,
+          2,
+          4012,
+          "dac05e34e1686d63cea72b6141463fed0f1dee9cd7b279b0731e9d7dcd297beb",
+          "2026-12-14T00:02:53.692704+03:00",
+          "2026-12-14T00:03:01.249138+03:00"
+        ],
+        [
+          "run-eval-e960891b0e51772f5dbd6a9f707ba928ffd0b88f63fb681bcc8a05d271acdddf",
+          "raw",
+          "b04",
+          "succeeded",
+          "pass",
+          16976,
+          1441,
+          4,
+          2,
+          4009,
+          "412aa0c164bb6a6dd077b019641d195ddc4ccf5085818883902403029d313fbb",
+          "2026-12-14T00:03:02.790702+03:00",
+          "2026-12-14T00:03:12.325398+03:00"
+        ],
+        [
+          "run-eval-659b576707b1a2145c3ba948aaeef9faa8c731b34d1975f98fec0f22edcbb879",
+          "raw",
+          "b01",
+          "succeeded",
+          "pass",
+          16947,
+          1155,
+          4,
+          2,
+          4011,
+          "713cef9f7689609263ae8bb19709c27917e48452a678d6d180aa7d0ffacf0303",
+          "2026-12-14T00:03:13.893858+03:00",
+          "2026-12-14T00:03:21.405694+03:00"
+        ],
+        [
+          "run-eval-448128eb08ed880b42dd30e848185d0cc1192ddad971b9a9269775104ce8e56a",
+          "links",
+          "b05",
+          "succeeded",
+          "pass",
+          16969,
+          1035,
+          4,
+          2,
+          4015,
+          "10b76e8068d208a81fac7b703778d2f1f0029b4030fab2f97834e6f95da17337",
+          "2026-12-14T00:03:23.000008+03:00",
+          "2026-12-14T00:03:30.53863+03:00"
+        ],
+        [
+          "run-eval-a92cf6b44fbf379c5b8a6a251f70f1459f5561ad00c38f4314cd5af0221ea3d1",
+          "links",
+          "b04",
+          "succeeded",
+          "pass",
+          16637,
+          1184,
+          4,
+          2,
+          4012,
+          "412aa0c164bb6a6dd077b019641d195ddc4ccf5085818883902403029d313fbb",
+          "2026-12-14T00:03:32.096563+03:00",
+          "2026-12-14T00:03:39.984779+03:00"
+        ],
+        [
+          "run-eval-3b9bf90a268fc7256a39999df02d75ce9eab641858776c66fe28404c0d590814",
+          "raw",
+          "b08",
+          "succeeded",
+          "pass",
+          16983,
+          1365,
+          4,
+          2,
+          4014,
+          "633dee6c1a3f3ff908ad1ac408ebbbbe02650dd0b4d847aafeac0ccfc2bf4e59",
+          "2026-12-14T00:03:41.245727+03:00",
+          "2026-12-14T00:03:50.898009+03:00"
+        ],
+        [
+          "run-eval-afcb3b353b9b18b090f2a707bf5a63f7701e461efa45f7aeeafb454ea15e52fc",
+          "raw",
+          "b02",
+          "succeeded",
+          "pass",
+          16854,
+          816,
+          4,
+          2,
+          4009,
+          "23c516fdddefe4188a69c23d52357ceeb89ae415dc6499ea10fcb56a2bcce693",
+          "2026-12-14T00:03:52.458317+03:00",
+          "2026-12-14T00:03:59.842966+03:00"
+        ],
+        [
+          "run-eval-a39cb93b3f5fdabb105715836f814a0d1976a687c1cdcc437364f6bbe480de49",
+          "raw",
+          "b05",
+          "succeeded",
+          "pass",
+          16929,
+          1304,
+          4,
+          2,
+          4009,
+          "10b76e8068d208a81fac7b703778d2f1f0029b4030fab2f97834e6f95da17337",
+          "2026-12-14T00:04:01.699458+03:00",
+          "2026-12-14T00:04:10.048999+03:00"
+        ],
+        [
+          "run-eval-62c4ed6c9cf639a83ba1b393c06dc150a32b5ea88cf4fa89f2cb6a849d2b747a",
+          "links",
+          "b08",
+          "succeeded",
+          "pass",
+          16862,
+          866,
+          4,
+          2,
+          4009,
+          "633dee6c1a3f3ff908ad1ac408ebbbbe02650dd0b4d847aafeac0ccfc2bf4e59",
+          "2026-12-14T00:04:11.877792+03:00",
+          "2026-12-14T00:04:19.422673+03:00"
+        ],
+        [
+          "run-eval-03f93fb93f23c40e3c1e4e3218551fa96ce24f6288b9de057dcd9de6b044fd63",
+          "links",
+          "b02",
+          "succeeded",
+          "pass",
+          16997,
+          1447,
+          4,
+          2,
+          4013,
+          "23c516fdddefe4188a69c23d52357ceeb89ae415dc6499ea10fcb56a2bcce693",
+          "2026-12-14T00:04:20.975363+03:00",
+          "2026-12-14T00:04:30.527007+03:00"
+        ],
+        [
+          "run-eval-2df2f7573cfb12408ef2bc0757d87fc9286febd9b46c50a91d93c0237495a863",
+          "raw",
+          "b07",
+          "succeeded",
+          "pass",
+          16978,
+          1183,
+          4,
+          2,
+          4009,
+          "7a3166e686c101b33b0ed977dea48c374ae3921f8afaee6b1f0c315a8b1305c5",
+          "2026-12-14T00:04:32.082128+03:00",
+          "2026-12-14T00:04:39.603434+03:00"
+        ],
+        [
+          "run-eval-65bdbde8a1e3c541fe4ccc35fd8c802cc9381ba8d88283a2e731f01da725f503",
+          "links",
+          "b07",
+          "succeeded",
+          "pass",
+          16983,
+          1455,
+          4,
+          2,
+          4009,
+          "7a3166e686c101b33b0ed977dea48c374ae3921f8afaee6b1f0c315a8b1305c5",
+          "2026-12-14T00:04:41.222195+03:00",
+          "2026-12-14T00:04:50.788699+03:00"
+        ]
+      ],
+      "state": "finished",
+      "tokens": 289832,
+      "totals": {
+        "links": {
+          "16k": {
+            "bycase": {
+              "b01": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b02": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b03": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b04": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b05": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b06": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b07": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b08": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ]
+            },
+            "correct": 0,
+            "false": 0,
+            "missing": 64,
+            "n": 64,
+            "over": 8,
+            "passed": false,
+            "precision": null,
+            "recall": 0.0,
+            "rejected": 0,
+            "solved": 0,
+            "tokens": 145181,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "32k": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b02": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b04": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b06": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b08": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ]
+            },
+            "correct": 64,
+            "false": 0,
+            "missing": 0,
+            "n": 64,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "rejected": 0,
+            "solved": 8,
+            "tokens": 145181,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "diagnostics": {
+            "calls": 32,
+            "inputs": 134962,
+            "outputs": 10219,
+            "supported": 64,
+            "tokensByCase": {
+              "b01": 18936,
+              "b02": 18444,
+              "b03": 18139,
+              "b04": 17821,
+              "b05": 18004,
+              "b06": 17671,
+              "b07": 18438,
+              "b08": 17728
+            },
+            "types": {
+              "0": {
+                "correct": 16
+              },
+              "1": {
+                "correct": 8
+              },
+              "2": {
+                "correct": 8
+              },
+              "3": {
+                "correct": 8
+              },
+              "4": {
+                "correct": 16
+              },
+              "5": {
+                "correct": 8
+              }
+            },
+            "withSupport": {
+              "correct": 64
+            },
+            "withoutSupport": {}
+          },
+          "full": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b02": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b04": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b06": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b08": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ]
+            },
+            "correct": 64,
+            "false": 0,
+            "missing": 0,
+            "n": 64,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "rejected": 0,
+            "solved": 8,
+            "tokens": 145181,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "loo": 8
+        },
+        "raw": {
+          "16k": {
+            "bycase": {
+              "b01": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b02": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b03": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b04": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b05": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b06": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b07": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b08": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ]
+            },
+            "correct": 0,
+            "false": 0,
+            "missing": 64,
+            "n": 64,
+            "over": 8,
+            "passed": false,
+            "precision": null,
+            "recall": 0.0,
+            "rejected": 0,
+            "solved": 0,
+            "tokens": 144651,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "32k": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b02": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b04": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b06": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b08": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ]
+            },
+            "correct": 64,
+            "false": 0,
+            "missing": 0,
+            "n": 64,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "rejected": 0,
+            "solved": 8,
+            "tokens": 144651,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "diagnostics": {
+            "calls": 32,
+            "inputs": 135335,
+            "outputs": 9316,
+            "supported": 64,
+            "tokensByCase": {
+              "b01": 18102,
+              "b02": 17670,
+              "b03": 18231,
+              "b04": 18417,
+              "b05": 18233,
+              "b06": 17489,
+              "b07": 18161,
+              "b08": 18348
+            },
+            "types": {
+              "0": {
+                "correct": 16
+              },
+              "1": {
+                "correct": 8
+              },
+              "2": {
+                "correct": 8
+              },
+              "3": {
+                "correct": 8
+              },
+              "4": {
+                "correct": 16
+              },
+              "5": {
+                "correct": 8
+              }
+            },
+            "withSupport": {
+              "correct": 64
+            },
+            "withoutSupport": {}
+          },
+          "full": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b02": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b04": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b06": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b08": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ]
+            },
+            "correct": 64,
+            "false": 0,
+            "missing": 0,
+            "n": 64,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "rejected": 0,
+            "solved": 8,
+            "tokens": 144651,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "loo": 8
+        }
+      },
+      "units": "8 cases x 8 questions per arm"
+    },
+    "local": {
+      "cost": {
+        "amount": "0.0321417",
+        "basis": "estimated",
+        "coverage": "complete",
+        "currency": "USD"
+      },
+      "counts": {
+        "cursor": 0,
+        "inputTokens": 262323,
+        "modelCalls": 66,
+        "nativePass": 16,
+        "outputTokens": 19698,
+        "presentations": 32,
+        "reads": 18,
+        "succeeded": 16
+      },
+      "experiment": "experiment-26922860fedf5e787ecf1f384b1e3c08",
+      "ledger": "e145b545bffaab06e5a90edf3bab32c9b59767c778882d5ff44a53b426c2c829",
+      "native": "pass",
+      "plan": "sha256:2ba6a9255a8e18199d974c2b9aa1f72bf0c3ac19e0166707dd6be6a6e9ea930a",
+      "runs": [
+        [
+          "run-eval-54450f9311c1d958945e618cb1dcd49b9f8458fe7e6cab75b00a91f7a9beb255",
+          "fill",
+          "b01",
+          "succeeded",
+          "pass",
+          15829,
+          1058,
+          4,
+          2,
+          4008,
+          "e3cd174dac243b3c2e420ced6cb1244a46f4a68e107c7754b2f335872b019290",
+          "2026-12-13T23:54:07.81326+03:00",
+          "2026-12-13T23:54:15.406493+03:00"
+        ],
+        [
+          "run-eval-ac71d8cf16ab9ecabc75383110a5e67daaf2b9d8e8fd53291cfa988091d33fad",
+          "fill",
+          "b03",
+          "succeeded",
+          "pass",
+          15937,
+          1502,
+          4,
+          2,
+          4009,
+          "63e3f3c45afb4431ae45a2515846e3b6044d9855514a641bf6f0f28c1701d381",
+          "2026-12-13T23:54:16.953352+03:00",
+          "2026-12-13T23:54:26.473798+03:00"
+        ],
+        [
+          "run-eval-d6ae51bacf3bc11594f42aeaabfc4ac6918faf923e7d687e50f79f6e76ca1069",
+          "links",
+          "b04",
+          "succeeded",
+          "pass",
+          15713,
+          1264,
+          4,
+          2,
+          4017,
+          "0b687feaf9d83ad5f3d60f4859a9deddae43d7e7faac2fd1b9deef87dab39063",
+          "2026-12-13T23:54:28.053005+03:00",
+          "2026-12-13T23:54:35.634529+03:00"
+        ],
+        [
+          "run-eval-cbcd415227f8cc08502afe31efb78e6b005b1bd870eb8c2e71784f35a60051fb",
+          "fill",
+          "b05",
+          "succeeded",
+          "pass",
+          15968,
+          1481,
+          4,
+          2,
+          4016,
+          "e4c7a5925c519ea981a07a80cdedd7e47d9db5be47e71c15d3058e5dff4d2a22",
+          "2026-12-13T23:54:37.146347+03:00",
+          "2026-12-13T23:54:46.715013+03:00"
+        ],
+        [
+          "run-eval-6ef3dc04c25f8586995cd24e0a7e4b6cbb8c77c3d91f8b042c4a36cf0ea5ec12",
+          "links",
+          "b08",
+          "succeeded",
+          "pass",
+          15802,
+          898,
+          4,
+          2,
+          4007,
+          "fcae8d731015a534dea54d59d93ef2e617cba7fe310dc753f92707695019c031",
+          "2026-12-13T23:54:48.250929+03:00",
+          "2026-12-13T23:54:55.808806+03:00"
+        ],
+        [
+          "run-eval-cd3b3810fd5091c0ded0831512bd4a499d5ebc9e3ff13a1f9eff1c2863b80123",
+          "links",
+          "b02",
+          "succeeded",
+          "pass",
+          15531,
+          1139,
+          4,
+          2,
+          4011,
+          "2b1342ef196aa9a9933502a0e40f714b4714b40e63e1b7c06a7fb5f621451e6d",
+          "2026-12-13T23:54:57.359346+03:00",
+          "2026-12-13T23:55:04.929912+03:00"
+        ],
+        [
+          "run-eval-bb221c0efaf5136eaa95b6e82bf6c5f5f7fe0aed7aaa01201adc197b97fe667c",
+          "fill",
+          "b02",
+          "succeeded",
+          "pass",
+          25457,
+          2050,
+          6,
+          2,
+          4010,
+          "4977e2cdd936268e82844432662842fa9a48a8f3b4464ea5588ab0096a1aeba9",
+          "2026-12-13T23:55:06.455471+03:00",
+          "2026-12-13T23:55:18.018478+03:00"
+        ],
+        [
+          "run-eval-7073b30f0c02f6e653dadedb9a80fcfc4ca6fd6d8ed35c3e317ede92c45b62e5",
+          "links",
+          "b01",
+          "succeeded",
+          "pass",
+          15873,
+          1404,
+          4,
+          2,
+          4010,
+          "e3cd174dac243b3c2e420ced6cb1244a46f4a68e107c7754b2f335872b019290",
+          "2026-12-13T23:55:19.572319+03:00",
+          "2026-12-13T23:55:27.147659+03:00"
+        ],
+        [
+          "run-eval-76c2548c3d2eacc63afc95357aad609076b001a1b099603c6be8801e7e113ca0",
+          "links",
+          "b06",
+          "succeeded",
+          "pass",
+          15438,
+          1062,
+          4,
+          2,
+          4013,
+          "8ce53ce5ee8ae7f7cc30107e537230c3df1c8915a0262dda7067f93b50d79f33",
+          "2026-12-13T23:55:28.682507+03:00",
+          "2026-12-13T23:55:36.17937+03:00"
+        ],
+        [
+          "run-eval-23052a2f1815cba112a2ee72fc5a38afc7ebdbe08829327b1974794f7081839c",
+          "fill",
+          "b08",
+          "succeeded",
+          "pass",
+          15811,
+          977,
+          4,
+          2,
+          4010,
+          "78af5523e5442e2f983e02c2d0992777f154a75a2281f0b5837afe9aaa8d012c",
+          "2026-12-13T23:55:37.932041+03:00",
+          "2026-12-13T23:55:45.486411+03:00"
+        ],
+        [
+          "run-eval-cd7769cbbcea9b9127b567c0708671c18285f84bde4aa23b9baf33eeead65539",
+          "fill",
+          "b07",
+          "succeeded",
+          "pass",
+          15721,
+          1140,
+          4,
+          2,
+          4006,
+          "47512f436ca666d2795cf4687a3ed232e80dc8ca84177b7911b03d4e4819bbdb",
+          "2026-12-13T23:55:47.023237+03:00",
+          "2026-12-13T23:55:54.589146+03:00"
+        ],
+        [
+          "run-eval-468ae2a11aa2e98bbd2e1a84776ac5ee464d9c0683ecc1fc232d572f925d0073",
+          "links",
+          "b05",
+          "succeeded",
+          "pass",
+          16005,
+          1067,
+          4,
+          2,
+          4014,
+          "3c9bda249f9e6081f59cf195350497c7cde951fd179f048d40c54c6614c61686",
+          "2026-12-13T23:55:56.12198+03:00",
+          "2026-12-13T23:56:03.686263+03:00"
+        ],
+        [
+          "run-eval-173c36baf98593c063a2f1c4e7bec9511a8d69c7246c45b6ce592da613c69b7c",
+          "fill",
+          "b06",
+          "succeeded",
+          "pass",
+          15856,
+          1556,
+          4,
+          2,
+          4010,
+          "fe50067d4b09222abcb84912d0b9202c8a6e9196475cd861b268987b09a8cd0d",
+          "2026-12-13T23:56:05.221482+03:00",
+          "2026-12-13T23:56:14.865433+03:00"
+        ],
+        [
+          "run-eval-cfcabe9885fb4a18a924f788e56f8adb2a86881c119b4dc0ef335ef37e108c40",
+          "links",
+          "b03",
+          "succeeded",
+          "pass",
+          15958,
+          970,
+          4,
+          2,
+          4003,
+          "8f1c5d4ddc5e54261eb20858fcfbfac0ec053375f31d2817712933a1cbaf72e9",
+          "2026-12-13T23:56:16.336571+03:00",
+          "2026-12-13T23:56:23.840339+03:00"
+        ],
+        [
+          "run-eval-d29a435ef12f3c55260248ae48a29c8eca3ce6f85ac5e52ef2a83e9083076841",
+          "links",
+          "b07",
+          "succeeded",
+          "pass",
+          15776,
+          947,
+          4,
+          2,
+          4008,
+          "2bb7b6d5f6dfeef8775545f2f50f8ca493ce9b1a9098ca144b2eae651df5ae77",
+          "2026-12-13T23:56:25.434313+03:00",
+          "2026-12-13T23:56:32.919068+03:00"
+        ],
+        [
+          "run-eval-7dd3c8685d407dea90f2fcb5bd9e3daa574f18dd45666136d204a3009c04a885",
+          "fill",
+          "b04",
+          "succeeded",
+          "pass",
+          15648,
+          1183,
+          4,
+          2,
+          4011,
+          "879761d0d057ae3e7c71a8f6d7878866e78a1e36e28953168db82207d0bcd6c8",
+          "2026-12-13T23:56:34.52105+03:00",
+          "2026-12-13T23:56:42.022566+03:00"
+        ]
+      ],
+      "state": "finished",
+      "tokens": 282021,
+      "totals": {
+        "fill": {
+          "16k": {
+            "bycase": {
+              "b01": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b02": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b03": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b04": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b05": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b06": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b07": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b08": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ]
+            },
+            "correct": 0,
+            "false": 0,
+            "missing": 64,
+            "n": 64,
+            "over": 8,
+            "passed": false,
+            "precision": null,
+            "recall": 0.0,
+            "rejected": 0,
+            "solved": 0,
+            "tokens": 147174,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "32k": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b02": [
+                "missing",
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "missing",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "correct"
+              ],
+              "b04": [
+                "missing",
+                "missing",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "missing"
+              ],
+              "b06": [
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "missing",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "correct",
+                "missing"
+              ],
+              "b08": [
+                "wrong",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "missing"
+              ]
+            },
+            "correct": 44,
+            "false": 0,
+            "missing": 19,
+            "n": 64,
+            "over": 0,
+            "passed": false,
+            "precision": 0.9777777777777777,
+            "recall": 0.6875,
+            "rejected": 0,
+            "solved": 1,
+            "tokens": 147174,
+            "unserved": 0,
+            "wrong": 1
+          },
+          "diagnostics": {
+            "calls": 34,
+            "inputs": 136227,
+            "outputs": 10947,
+            "supported": 44,
+            "tokensByCase": {
+              "b01": 16887,
+              "b02": 27507,
+              "b03": 17439,
+              "b04": 16831,
+              "b05": 17449,
+              "b06": 17412,
+              "b07": 16861,
+              "b08": 16788
+            },
+            "types": {
+              "0": {
+                "correct": 16
+              },
+              "1": {
+                "correct": 1,
+                "missing": 7
+              },
+              "2": {
+                "correct": 5,
+                "missing": 3
+              },
+              "3": {
+                "correct": 8
+              },
+              "4": {
+                "correct": 6,
+                "missing": 9,
+                "wrong": 1
+              },
+              "5": {
+                "correct": 8
+              }
+            },
+            "withSupport": {
+              "correct": 44
+            },
+            "withoutSupport": {
+              "missing": 19,
+              "wrong": 1
+            }
+          },
+          "full": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b02": [
+                "missing",
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "missing",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "correct"
+              ],
+              "b04": [
+                "missing",
+                "missing",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "missing"
+              ],
+              "b06": [
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "missing",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "correct",
+                "missing"
+              ],
+              "b08": [
+                "wrong",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "missing"
+              ]
+            },
+            "correct": 44,
+            "false": 0,
+            "missing": 19,
+            "n": 64,
+            "over": 0,
+            "passed": false,
+            "precision": 0.9777777777777777,
+            "recall": 0.6875,
+            "rejected": 0,
+            "solved": 1,
+            "tokens": 147174,
+            "unserved": 0,
+            "wrong": 1
+          },
+          "loo": 0
+        },
+        "links": {
+          "16k": {
+            "bycase": {
+              "b01": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b02": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b03": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b04": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b05": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b06": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b07": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b08": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ]
+            },
+            "correct": 0,
+            "false": 0,
+            "missing": 64,
+            "n": 64,
+            "over": 8,
+            "passed": false,
+            "precision": null,
+            "recall": 0.0,
+            "rejected": 0,
+            "solved": 0,
+            "tokens": 134847,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "32k": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b02": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b04": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b06": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b08": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ]
+            },
+            "correct": 64,
+            "false": 0,
+            "missing": 0,
+            "n": 64,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "rejected": 0,
+            "solved": 8,
+            "tokens": 134847,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "diagnostics": {
+            "calls": 32,
+            "inputs": 126096,
+            "outputs": 8751,
+            "supported": 64,
+            "tokensByCase": {
+              "b01": 17277,
+              "b02": 16670,
+              "b03": 16928,
+              "b04": 16977,
+              "b05": 17072,
+              "b06": 16500,
+              "b07": 16723,
+              "b08": 16700
+            },
+            "types": {
+              "0": {
+                "correct": 16
+              },
+              "1": {
+                "correct": 8
+              },
+              "2": {
+                "correct": 8
+              },
+              "3": {
+                "correct": 8
+              },
+              "4": {
+                "correct": 16
+              },
+              "5": {
+                "correct": 8
+              }
+            },
+            "withSupport": {
+              "correct": 64
+            },
+            "withoutSupport": {}
+          },
+          "full": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b02": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b04": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b06": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b08": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ]
+            },
+            "correct": 64,
+            "false": 0,
+            "missing": 0,
+            "n": 64,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "rejected": 0,
+            "solved": 8,
+            "tokens": 134847,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "loo": 8
+        }
+      },
+      "units": "8 cases x 8 questions per arm"
+    },
+    "method": {
+      "cost": {
+        "amount": "0.0330276",
+        "basis": "estimated",
+        "coverage": "complete",
+        "currency": "USD"
+      },
+      "counts": {
+        "cursor": 0,
+        "inputTokens": 269481,
+        "modelCalls": 64,
+        "nativePass": 16,
+        "outputTokens": 20265,
+        "presentations": 32,
+        "reads": 16,
+        "succeeded": 16
+      },
+      "experiment": "experiment-aa43ede27f6f42d1b32877cdb667fbe4",
+      "ledger": "10a7175f3556856f92a69141c937da03ab577d2b3e67361c5935cb784d1f3c01",
+      "native": "pass",
+      "plan": "sha256:3c61695b1cac8721537947d4612d06a6be763cb84d9c5752c285cad5fa7dc869",
+      "runs": [
+        [
+          "run-eval-b8e8a71ab15c88848dc57fff46080b4a1d879239c6615d5a6eb634ce02aebf99",
+          "verify",
+          "b08",
+          "succeeded",
+          "pass",
+          16879,
+          1255,
+          4,
+          2,
+          4006,
+          "fcae8d731015a534dea54d59d93ef2e617cba7fe310dc753f92707695019c031",
+          "2026-12-13T23:57:06.520956+03:00",
+          "2026-12-13T23:57:14.088194+03:00"
+        ],
+        [
+          "run-eval-ed759df061c35cb57fab97d76fd097e51e3ddb98c7a4ecf100e203c82e8be0e5",
+          "parts",
+          "b06",
+          "succeeded",
+          "pass",
+          16674,
+          1137,
+          4,
+          2,
+          4016,
+          "c4b4c9c75293a9420c1f52bf7f638701e7b16b4615789e0ba86cf76e2a71ef45",
+          "2026-12-13T23:57:15.626271+03:00",
+          "2026-12-13T23:57:23.163183+03:00"
+        ],
+        [
+          "run-eval-e8161ba6e5ae17bdb5a3b4c8e844f94e55e5b9b64b5cd9d8232518753d4b23e5",
+          "parts",
+          "b02",
+          "succeeded",
+          "pass",
+          16737,
+          1032,
+          4,
+          2,
+          4009,
+          "769e5ea226cfc135e89c3e5ecab1987f714d52bb774f252b6a0ac61c1df2d27d",
+          "2026-12-13T23:57:24.713803+03:00",
+          "2026-12-13T23:57:32.177844+03:00"
+        ],
+        [
+          "run-eval-614a4ab1fac9fddf310dcf75a1a3dffc0d002b628f5a9206ffef7f2e85874e63",
+          "verify",
+          "b07",
+          "succeeded",
+          "pass",
+          16952,
+          1348,
+          4,
+          2,
+          4012,
+          "2bb7b6d5f6dfeef8775545f2f50f8ca493ce9b1a9098ca144b2eae651df5ae77",
+          "2026-12-13T23:57:33.832134+03:00",
+          "2026-12-13T23:57:41.339742+03:00"
+        ],
+        [
+          "run-eval-00ad652d8cb852603d4c3206f33527dc817ff36f7dcedfa479ab934d2d9cdf51",
+          "verify",
+          "b01",
+          "succeeded",
+          "pass",
+          16876,
+          1099,
+          4,
+          2,
+          4006,
+          "e3cd174dac243b3c2e420ced6cb1244a46f4a68e107c7754b2f335872b019290",
+          "2026-12-13T23:57:42.938939+03:00",
+          "2026-12-13T23:57:50.477928+03:00"
+        ],
+        [
+          "run-eval-1bbc47ae55b097d240b5843f144e7b3074ab308952ce218b3b33a8b0a35af205",
+          "parts",
+          "b05",
+          "succeeded",
+          "pass",
+          16988,
+          1588,
+          4,
+          2,
+          4013,
+          "a2f48157f8c06f19775c9443707e13347588dc40839c153aaf071a9a086443eb",
+          "2026-12-13T23:57:52.056635+03:00",
+          "2026-12-13T23:58:01.582014+03:00"
+        ],
+        [
+          "run-eval-c1b1920f33347346710d70edf30b15556fd8928a70c0637874818c6bc8aafb03",
+          "parts",
+          "b01",
+          "succeeded",
+          "pass",
+          16766,
+          1082,
+          4,
+          2,
+          4010,
+          "138ac34b19c2287a89c1ce3eafa1104f21a72f0af2a094c28e807dade89f01b9",
+          "2026-12-13T23:58:03.220221+03:00",
+          "2026-12-13T23:58:10.776058+03:00"
+        ],
+        [
+          "run-eval-a8c92536c39b0ef1b1b2e1e7e3574c35cc6d7887bd7e490e71d148d8bd6bfd06",
+          "verify",
+          "b03",
+          "succeeded",
+          "pass",
+          16925,
+          1171,
+          4,
+          2,
+          4006,
+          "8f1c5d4ddc5e54261eb20858fcfbfac0ec053375f31d2817712933a1cbaf72e9",
+          "2026-12-13T23:58:12.32729+03:00",
+          "2026-12-13T23:58:19.884437+03:00"
+        ],
+        [
+          "run-eval-4091a8982b578333795f8475b705b0e5e388b550a6e1556e64c9cf2edb5f4132",
+          "parts",
+          "b03",
+          "succeeded",
+          "pass",
+          16660,
+          1344,
+          4,
+          2,
+          4015,
+          "04b33275640df256236fbbf7cb3972e3aecf9784212231acf11b3c468bbece8f",
+          "2026-12-13T23:58:21.424041+03:00",
+          "2026-12-13T23:58:30.994912+03:00"
+        ],
+        [
+          "run-eval-7a0abb4527bc8654941535ae7c15db2f4254a6173030a195c44e0d8fd88fc345",
+          "verify",
+          "b02",
+          "succeeded",
+          "pass",
+          16941,
+          1679,
+          4,
+          2,
+          4014,
+          "2b1342ef196aa9a9933502a0e40f714b4714b40e63e1b7c06a7fb5f621451e6d",
+          "2026-12-13T23:58:32.574015+03:00",
+          "2026-12-13T23:58:42.123503+03:00"
+        ],
+        [
+          "run-eval-453a204c28d2b65e9a9a29658a60c0e04377fb790b41f2fc158ecb45aab5d939",
+          "parts",
+          "b07",
+          "succeeded",
+          "pass",
+          16731,
+          1099,
+          4,
+          2,
+          4007,
+          "d47932c5995785e30dccfedc371c1e37422939fe63ecb2c8f3c1f1d603b686c5",
+          "2026-12-13T23:58:43.667517+03:00",
+          "2026-12-13T23:58:51.140714+03:00"
+        ],
+        [
+          "run-eval-3955e843c0d003006a5225337eb2075dee02359c87b88ec78513294da91b9efe",
+          "verify",
+          "b05",
+          "succeeded",
+          "pass",
+          16589,
+          1041,
+          4,
+          2,
+          4018,
+          "3c9bda249f9e6081f59cf195350497c7cde951fd179f048d40c54c6614c61686",
+          "2026-12-13T23:58:52.797365+03:00",
+          "2026-12-13T23:59:00.355713+03:00"
+        ],
+        [
+          "run-eval-a929c9f3ba279baf86e56777a3989ebfb6484066cffae24ff467312b13692044",
+          "verify",
+          "b04",
+          "succeeded",
+          "pass",
+          16955,
+          1574,
+          4,
+          2,
+          4013,
+          "0b687feaf9d83ad5f3d60f4859a9deddae43d7e7faac2fd1b9deef87dab39063",
+          "2026-12-13T23:59:01.907317+03:00",
+          "2026-12-13T23:59:11.449733+03:00"
+        ],
+        [
+          "run-eval-e0ce1d3adaf5401456ca344373ebfb109cac6dfcbdb6d765383ef5a1c007b922",
+          "parts",
+          "b04",
+          "succeeded",
+          "pass",
+          16868,
+          1055,
+          4,
+          2,
+          4012,
+          "ea23bf5d7db8dbc061f5f9d27bb3fb0ce23826e92c2e148293ad393163a04f37",
+          "2026-12-13T23:59:13.002872+03:00",
+          "2026-12-13T23:59:20.571059+03:00"
+        ],
+        [
+          "run-eval-d5b2084dd940df82d1b362d9ebad4ace0d88f053f262c41c69b76f75b44af751",
+          "parts",
+          "b08",
+          "succeeded",
+          "pass",
+          17039,
+          1710,
+          4,
+          2,
+          4017,
+          "17320997e2fc06614385a2f7744be20a40bc2a3dfb8ff54f0745b885cf0a4377",
+          "2026-12-13T23:59:22.093004+03:00",
+          "2026-12-13T23:59:31.698564+03:00"
+        ],
+        [
+          "run-eval-3926b60a8a7ea77ace46b107b618593d65f27745a4ad41b70505e32f34b9aba8",
+          "verify",
+          "b06",
+          "succeeded",
+          "pass",
+          16901,
+          1051,
+          4,
+          2,
+          4010,
+          "8ce53ce5ee8ae7f7cc30107e537230c3df1c8915a0262dda7067f93b50d79f33",
+          "2026-12-13T23:59:33.205821+03:00",
+          "2026-12-13T23:59:40.725014+03:00"
+        ]
+      ],
+      "state": "finished",
+      "tokens": 289746,
+      "totals": {
+        "parts": {
+          "16k": {
+            "bycase": {
+              "b01": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b02": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b03": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b04": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b05": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b06": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b07": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b08": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ]
+            },
+            "correct": 0,
+            "false": 0,
+            "missing": 64,
+            "n": 64,
+            "over": 8,
+            "passed": false,
+            "precision": null,
+            "recall": 0.0,
+            "rejected": 0,
+            "solved": 0,
+            "tokens": 144510,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "32k": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b02": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b04": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b06": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b08": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ]
+            },
+            "correct": 64,
+            "false": 0,
+            "missing": 0,
+            "n": 64,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "rejected": 0,
+            "solved": 8,
+            "tokens": 144510,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "diagnostics": {
+            "calls": 32,
+            "inputs": 134463,
+            "operands": {
+              "exact": 64
+            },
+            "outputs": 10047,
+            "supported": 64,
+            "tokensByCase": {
+              "b01": 17848,
+              "b02": 17769,
+              "b03": 18004,
+              "b04": 17923,
+              "b05": 18576,
+              "b06": 17811,
+              "b07": 17830,
+              "b08": 18749
+            },
+            "types": {
+              "0": {
+                "correct": 16
+              },
+              "1": {
+                "correct": 8
+              },
+              "2": {
+                "correct": 8
+              },
+              "3": {
+                "correct": 8
+              },
+              "4": {
+                "correct": 16
+              },
+              "5": {
+                "correct": 8
+              }
+            },
+            "withSupport": {
+              "correct": 64
+            },
+            "withoutSupport": {}
+          },
+          "full": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b02": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b04": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b06": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b08": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ]
+            },
+            "correct": 64,
+            "false": 0,
+            "missing": 0,
+            "n": 64,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "rejected": 0,
+            "solved": 8,
+            "tokens": 144510,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "loo": 8
+        },
+        "verify": {
+          "16k": {
+            "bycase": {
+              "b01": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b02": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b03": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b04": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b05": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b06": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b07": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b08": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ]
+            },
+            "correct": 0,
+            "false": 0,
+            "missing": 64,
+            "n": 64,
+            "over": 8,
+            "passed": false,
+            "precision": null,
+            "recall": 0.0,
+            "rejected": 0,
+            "solved": 0,
+            "tokens": 145236,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "32k": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b02": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b04": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b06": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b08": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ]
+            },
+            "correct": 64,
+            "false": 0,
+            "missing": 0,
+            "n": 64,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "rejected": 0,
+            "solved": 8,
+            "tokens": 145236,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "diagnostics": {
+            "calls": 32,
+            "inputs": 135018,
+            "outputs": 10218,
+            "supported": 64,
+            "tokensByCase": {
+              "b01": 17975,
+              "b02": 18620,
+              "b03": 18096,
+              "b04": 18529,
+              "b05": 17630,
+              "b06": 17952,
+              "b07": 18300,
+              "b08": 18134
+            },
+            "types": {
+              "0": {
+                "correct": 16
+              },
+              "1": {
+                "correct": 8
+              },
+              "2": {
+                "correct": 8
+              },
+              "3": {
+                "correct": 8
+              },
+              "4": {
+                "correct": 16
+              },
+              "5": {
+                "correct": 8
+              }
+            },
+            "withSupport": {
+              "correct": 64
+            },
+            "withoutSupport": {}
+          },
+          "full": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b02": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b04": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b06": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b08": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ]
+            },
+            "correct": 64,
+            "false": 0,
+            "missing": 0,
+            "n": 64,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "rejected": 0,
+            "solved": 8,
+            "tokens": 145236,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "loo": 8
+        }
+      },
+      "units": "8 cases x 8 questions per arm"
+    },
+    "missing": {
+      "cost": {
+        "amount": "0.0324802",
+        "basis": "estimated",
+        "coverage": "complete",
+        "currency": "USD"
+      },
+      "counts": {
+        "cursor": 2,
+        "inputTokens": 269725,
+        "modelCalls": 64,
+        "nativePass": 15,
+        "outputTokens": 18359,
+        "presentations": 32,
+        "reads": 16,
+        "succeeded": 15
+      },
+      "experiment": "experiment-6b67734283b776892960b09d95fde9f0",
+      "ledger": "f59132f0e4541b97496da363353b1595f57eb6d27b27fe7b0b54fff44431fdda",
+      "native": "inconclusive",
+      "plan": "sha256:082ffeee67be333b63d607cc08578eea49b71aa5392a3f7bac8a2d41dc094e47",
+      "runs": [
+        [
+          "run-eval-b19f51c94706ede9d1a180e40454e45f28531a61bfe349eec0ab27084b8c1791",
+          "verify",
+          "b03",
+          "succeeded",
+          "pass",
+          17056,
+          1225,
+          4,
+          2,
+          4014,
+          "ef15ca0ec07ccfcd49a29a2aac1848ee40d973f89d5a63948d2a26caa2936ee5",
+          "2026-12-13T23:59:43.918724+03:00",
+          "2026-12-13T23:59:51.585304+03:00"
+        ],
+        [
+          "run-eval-ce73568bec9fb9ec537a28dabb9cab215aa32fc2b40c772facfa99c3076ee9a8",
+          "verify",
+          "b06",
+          "succeeded",
+          "pass",
+          17019,
+          1384,
+          4,
+          2,
+          4013,
+          "208034d88daf10d10efba43caed1dbe14aa91214215b48c37c485f8a0f18f7f0",
+          "2026-12-13T23:59:53.016287+03:00",
+          "2026-12-14T00:00:02.588941+03:00"
+        ],
+        [
+          "run-eval-2d9289602de000c65a3924518bfe140e664d3296bd6ebd83edeac4789de2bd71",
+          "verify",
+          "b01",
+          "succeeded",
+          "pass",
+          16952,
+          1031,
+          4,
+          2,
+          4017,
+          "b34d5cc2a685b03bf079c19741812a6d92c4fd45259cb7fd8b7ae14d2f03fb75",
+          "2026-12-14T00:00:04.133796+03:00",
+          "2026-12-14T00:00:11.712137+03:00"
+        ],
+        [
+          "run-eval-c566f0586cab6d557c65e3e81e79822207edc114c0d8690bb158edfcff8c15e1",
+          "verify",
+          "b08",
+          "succeeded",
+          "pass",
+          16965,
+          986,
+          4,
+          2,
+          4015,
+          "e3e579d6cdd6bbc8fa9eb789aa7596ed5151c38dfea07987281929f05af0584d",
+          "2026-12-14T00:00:13.225425+03:00",
+          "2026-12-14T00:00:20.77514+03:00"
+        ],
+        [
+          "run-eval-0b2986c64a7085bf08cdccc5c973dc79d2f4df3de001dea04609889b0d3a2c3a",
+          "raw",
+          "b02",
+          "succeeded",
+          "pass",
+          16804,
+          1199,
+          4,
+          2,
+          4007,
+          "5a327a83e57b6fc588a36856067e2025a822a6b9fc97584935f85b7c3cae8b99",
+          "2026-12-14T00:00:22.320512+03:00",
+          "2026-12-14T00:00:29.864882+03:00"
+        ],
+        [
+          "run-eval-3768fb9d0448ceef3754d931eb69435cefea49dfae7fade9679d33b8ca833487",
+          "raw",
+          "b03",
+          "succeeded",
+          "pass",
+          16821,
+          1158,
+          4,
+          2,
+          4011,
+          "ef15ca0ec07ccfcd49a29a2aac1848ee40d973f89d5a63948d2a26caa2936ee5",
+          "2026-12-14T00:00:31.417864+03:00",
+          "2026-12-14T00:00:39.00848+03:00"
+        ],
+        [
+          "run-eval-be485ece765e9a4f7d4512254467c0273161fe5d5f8f783a8cf673d9ea6d8b5d",
+          "verify",
+          "b02",
+          "succeeded",
+          "pass",
+          16931,
+          1107,
+          4,
+          2,
+          4010,
+          "5a327a83e57b6fc588a36856067e2025a822a6b9fc97584935f85b7c3cae8b99",
+          "2026-12-14T00:00:40.524666+03:00",
+          "2026-12-14T00:00:48.078522+03:00"
+        ],
+        [
+          "run-eval-f3747a268eddde468d2eceb556a8933ab1257b2e1a47fc09fe6d9e29f95b8b10",
+          "raw",
+          "b07",
+          "succeeded",
+          "pass",
+          16785,
+          912,
+          4,
+          2,
+          4014,
+          "53918914de9075a0296f81ea364850e38ee33baaea2af9c8aa1b37bfe7f9e906",
+          "2026-12-14T00:00:49.616533+03:00",
+          "2026-12-14T00:00:57.135642+03:00"
+        ],
+        [
+          "run-eval-af92b0942170b32be37cc917a334cd27162030d97d8a516ad804b6c4aca5fd9d",
+          "raw",
+          "b05",
+          "succeeded",
+          "pass",
+          16855,
+          966,
+          4,
+          2,
+          4017,
+          "b4e2aebc42463a21e8e529ec09c6d28920dd783a7e2af36442b0adf43e595c27",
+          "2026-12-14T00:00:58.722136+03:00",
+          "2026-12-14T00:01:06.297303+03:00"
+        ],
+        [
+          "run-eval-d619edb8767da357e6b3bff33d9a68f6045175b06e8ab0778600dbed99c8fae5",
+          "verify",
+          "b04",
+          "succeeded",
+          "pass",
+          16888,
+          1163,
+          4,
+          2,
+          4005,
+          "6803a40a44a437486ed0d0f32b6c7e19d0d271d520cc237ae0d4e59ff2a1e7f5",
+          "2026-12-14T00:01:07.828503+03:00",
+          "2026-12-14T00:01:15.47297+03:00"
+        ],
+        [
+          "run-eval-66593dde7643daa0043e20b4499ce94196e5297da6a7c86aeab1a5a577533cfa",
+          "verify",
+          "b07",
+          "succeeded",
+          "pass",
+          16623,
+          854,
+          4,
+          2,
+          4016,
+          "53918914de9075a0296f81ea364850e38ee33baaea2af9c8aa1b37bfe7f9e906",
+          "2026-12-14T00:01:16.922753+03:00",
+          "2026-12-14T00:01:22.439582+03:00"
+        ],
+        [
+          "run-eval-81cfe21c5ed21594cad2f04526cc6effab5461e9a1f9f7122d581520adbcf3ed",
+          "raw",
+          "b06",
+          "succeeded",
+          "pass",
+          16894,
+          1524,
+          4,
+          2,
+          4010,
+          "208034d88daf10d10efba43caed1dbe14aa91214215b48c37c485f8a0f18f7f0",
+          "2026-12-14T00:01:24.012461+03:00",
+          "2026-12-14T00:01:33.591642+03:00"
+        ],
+        [
+          "run-eval-0d2753e2bc2f81f46d08c679f3e0c2863e43b39012545e0dd79f54c9cd65bb18",
+          "raw",
+          "b08",
+          "succeeded",
+          "pass",
+          16844,
+          1184,
+          4,
+          2,
+          4015,
+          "e3e579d6cdd6bbc8fa9eb789aa7596ed5151c38dfea07987281929f05af0584d",
+          "2026-12-14T00:01:35.11635+03:00",
+          "2026-12-14T00:01:42.719438+03:00"
+        ],
+        [
+          "run-eval-6e6fbadfd3f37344bfb8e466863669c4c17e0d7e5472fb12b2266caaa26fcf31",
+          "raw",
+          "b01",
+          "succeeded",
+          "pass",
+          16946,
+          1493,
+          4,
+          2,
+          4020,
+          "b34d5cc2a685b03bf079c19741812a6d92c4fd45259cb7fd8b7ae14d2f03fb75",
+          "2026-12-14T00:01:44.214961+03:00",
+          "2026-12-14T00:01:53.781932+03:00"
+        ],
+        [
+          "run-eval-157304cf20d515cdf8a9bc3563ae7800fb8eeb13c4897c6025ee743d890efe6c",
+          "verify",
+          "b05",
+          "failed",
+          "incomplete",
+          16973,
+          1404,
+          4,
+          2,
+          4012,
+          null,
+          "2026-12-14T00:01:55.362308+03:00",
+          "2026-12-14T00:02:04.927338+03:00"
+        ],
+        [
+          "run-eval-dda5363943344a04a10d2d8d1351459a78360869d10541adcff739775db2d570",
+          "raw",
+          "b04",
+          "succeeded",
+          "pass",
+          16369,
+          769,
+          4,
+          2,
+          4011,
+          "6803a40a44a437486ed0d0f32b6c7e19d0d271d520cc237ae0d4e59ff2a1e7f5",
+          "2026-12-14T00:02:06.494001+03:00",
+          "2026-12-14T00:02:12.098327+03:00"
+        ]
+      ],
+      "state": "finished",
+      "tokens": 288084,
+      "totals": {
+        "raw": {
+          "16k": {
+            "bycase": {
+              "b01": [
+                "unserved",
+                "unserved",
+                "missing",
+                "unserved",
+                "missing",
+                "missing",
+                "missing",
+                "unserved"
+              ],
+              "b02": [
+                "missing",
+                "unserved",
+                "missing",
+                "missing",
+                "unserved",
+                "unserved",
+                "missing",
+                "unserved"
+              ],
+              "b03": [
+                "missing",
+                "unserved",
+                "missing",
+                "unserved",
+                "missing",
+                "missing",
+                "unserved",
+                "unserved"
+              ],
+              "b04": [
+                "missing",
+                "unserved",
+                "unserved",
+                "unserved",
+                "missing",
+                "unserved",
+                "missing",
+                "missing"
+              ],
+              "b05": [
+                "missing",
+                "unserved",
+                "missing",
+                "missing",
+                "unserved",
+                "missing",
+                "unserved",
+                "unserved"
+              ],
+              "b06": [
+                "missing",
+                "unserved",
+                "missing",
+                "unserved",
+                "missing",
+                "unserved",
+                "missing",
+                "unserved"
+              ],
+              "b07": [
+                "unserved",
+                "missing",
+                "unserved",
+                "missing",
+                "missing",
+                "unserved",
+                "missing",
+                "unserved"
+              ],
+              "b08": [
+                "unserved",
+                "unserved",
+                "missing",
+                "missing",
+                "unserved",
+                "missing",
+                "missing",
+                "unserved"
+              ]
+            },
+            "correct": 0,
+            "false": 0,
+            "missing": 32,
+            "n": 32,
+            "over": 8,
+            "passed": false,
+            "precision": null,
+            "recall": 0.0,
+            "rejected": 0,
+            "solved": 0,
+            "tokens": 143523,
+            "unserved": 32,
+            "wrong": 0
+          },
+          "32k": {
+            "bycase": {
+              "b01": [
+                "rejected",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "correct",
+                "rejected"
+              ],
+              "b02": [
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "rejected",
+                "correct",
+                "rejected"
+              ],
+              "b03": [
+                "correct",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "rejected"
+              ],
+              "b04": [
+                "correct",
+                "rejected",
+                "rejected",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "correct",
+                "rejected",
+                "rejected"
+              ],
+              "b06": [
+                "correct",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "rejected"
+              ],
+              "b07": [
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "correct",
+                "rejected"
+              ],
+              "b08": [
+                "rejected",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected"
+              ]
+            },
+            "correct": 32,
+            "false": 0,
+            "missing": 0,
+            "n": 32,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "rejected": 32,
+            "solved": 8,
+            "tokens": 143523,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "diagnostics": {
+            "calls": 32,
+            "inputs": 134318,
+            "outputs": 9205,
+            "supported": 32,
+            "tokensByCase": {
+              "b01": 18439,
+              "b02": 18003,
+              "b03": 17979,
+              "b04": 17138,
+              "b05": 17821,
+              "b06": 18418,
+              "b07": 17697,
+              "b08": 18028
+            },
+            "types": {
+              "0": {},
+              "1": {},
+              "2": {},
+              "3": {
+                "correct": 8,
+                "rejected": 8
+              },
+              "4": {
+                "correct": 16,
+                "rejected": 16
+              },
+              "5": {
+                "correct": 8,
+                "rejected": 8
+              }
+            },
+            "withSupport": {
+              "correct": 32
+            },
+            "withoutSupport": {}
+          },
+          "full": {
+            "bycase": {
+              "b01": [
+                "rejected",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "correct",
+                "rejected"
+              ],
+              "b02": [
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "rejected",
+                "correct",
+                "rejected"
+              ],
+              "b03": [
+                "correct",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "rejected"
+              ],
+              "b04": [
+                "correct",
+                "rejected",
+                "rejected",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "correct",
+                "rejected",
+                "rejected"
+              ],
+              "b06": [
+                "correct",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "rejected"
+              ],
+              "b07": [
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "correct",
+                "rejected"
+              ],
+              "b08": [
+                "rejected",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected"
+              ]
+            },
+            "correct": 32,
+            "false": 0,
+            "missing": 0,
+            "n": 32,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "rejected": 32,
+            "solved": 8,
+            "tokens": 143523,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "loo": 8
+        },
+        "verify": {
+          "16k": {
+            "bycase": {
+              "b01": [
+                "unserved",
+                "unserved",
+                "missing",
+                "unserved",
+                "missing",
+                "missing",
+                "missing",
+                "unserved"
+              ],
+              "b02": [
+                "missing",
+                "unserved",
+                "missing",
+                "missing",
+                "unserved",
+                "unserved",
+                "missing",
+                "unserved"
+              ],
+              "b03": [
+                "missing",
+                "unserved",
+                "missing",
+                "unserved",
+                "missing",
+                "missing",
+                "unserved",
+                "unserved"
+              ],
+              "b04": [
+                "missing",
+                "unserved",
+                "unserved",
+                "unserved",
+                "missing",
+                "unserved",
+                "missing",
+                "missing"
+              ],
+              "b05": [
+                "missing",
+                "unserved",
+                "missing",
+                "missing",
+                "unserved",
+                "missing",
+                "unserved",
+                "unserved"
+              ],
+              "b06": [
+                "missing",
+                "unserved",
+                "missing",
+                "unserved",
+                "missing",
+                "unserved",
+                "missing",
+                "unserved"
+              ],
+              "b07": [
+                "unserved",
+                "missing",
+                "unserved",
+                "missing",
+                "missing",
+                "unserved",
+                "missing",
+                "unserved"
+              ],
+              "b08": [
+                "unserved",
+                "unserved",
+                "missing",
+                "missing",
+                "unserved",
+                "missing",
+                "missing",
+                "unserved"
+              ]
+            },
+            "correct": 0,
+            "false": 0,
+            "missing": 32,
+            "n": 32,
+            "over": 8,
+            "passed": false,
+            "precision": null,
+            "recall": 0.0,
+            "rejected": 0,
+            "solved": 0,
+            "tokens": 144561,
+            "unserved": 32,
+            "wrong": 0
+          },
+          "32k": {
+            "bycase": {
+              "b01": [
+                "rejected",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "correct",
+                "rejected"
+              ],
+              "b02": [
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "rejected",
+                "correct",
+                "rejected"
+              ],
+              "b03": [
+                "correct",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "rejected"
+              ],
+              "b04": [
+                "correct",
+                "rejected",
+                "rejected",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "missing",
+                "unserved",
+                "missing",
+                "missing",
+                "unserved",
+                "missing",
+                "unserved",
+                "unserved"
+              ],
+              "b06": [
+                "correct",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "rejected"
+              ],
+              "b07": [
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "correct",
+                "rejected"
+              ],
+              "b08": [
+                "rejected",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected"
+              ]
+            },
+            "correct": 28,
+            "false": 0,
+            "missing": 4,
+            "n": 32,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 0.875,
+            "rejected": 28,
+            "solved": 7,
+            "tokens": 144561,
+            "unserved": 4,
+            "wrong": 0
+          },
+          "diagnostics": {
+            "calls": 32,
+            "inputs": 135407,
+            "outputs": 9154,
+            "supported": 32,
+            "tokensByCase": {
+              "b01": 17983,
+              "b02": 18038,
+              "b03": 18281,
+              "b04": 18051,
+              "b05": 18377,
+              "b06": 18403,
+              "b07": 17477,
+              "b08": 17951
+            },
+            "types": {
+              "0": {},
+              "1": {},
+              "2": {},
+              "3": {
+                "correct": 7,
+                "missing": 1,
+                "rejected": 7,
+                "unserved": 1
+              },
+              "4": {
+                "correct": 14,
+                "missing": 2,
+                "rejected": 14,
+                "unserved": 2
+              },
+              "5": {
+                "correct": 7,
+                "missing": 1,
+                "rejected": 7,
+                "unserved": 1
+              }
+            },
+            "withSupport": {
+              "correct": 28,
+              "missing": 4
+            },
+            "withoutSupport": {}
+          },
+          "full": {
+            "bycase": {
+              "b01": [
+                "rejected",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "correct",
+                "rejected"
+              ],
+              "b02": [
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "rejected",
+                "correct",
+                "rejected"
+              ],
+              "b03": [
+                "correct",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "rejected"
+              ],
+              "b04": [
+                "correct",
+                "rejected",
+                "rejected",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "missing",
+                "unserved",
+                "missing",
+                "missing",
+                "unserved",
+                "missing",
+                "unserved",
+                "unserved"
+              ],
+              "b06": [
+                "correct",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "rejected"
+              ],
+              "b07": [
+                "rejected",
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "correct",
+                "rejected"
+              ],
+              "b08": [
+                "rejected",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected",
+                "correct",
+                "correct",
+                "rejected"
+              ]
+            },
+            "correct": 28,
+            "false": 0,
+            "missing": 4,
+            "n": 32,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 0.875,
+            "rejected": 28,
+            "solved": 7,
+            "tokens": 144561,
+            "unserved": 4,
+            "wrong": 0
+          },
+          "loo": 8
+        }
+      },
+      "units": "8 cases x 8 questions per arm"
+    },
+    "read": {
+      "cost": {
+        "amount": "0.0313698",
+        "basis": "estimated",
+        "coverage": "complete",
+        "currency": "USD"
+      },
+      "counts": {
+        "cursor": 2,
+        "inputTokens": 257184,
+        "modelCalls": 64,
+        "nativePass": 16,
+        "outputTokens": 18838,
+        "presentations": 32,
+        "reads": 16,
+        "succeeded": 16
+      },
+      "experiment": "experiment-26d32248019adecc344720498184dfe7",
+      "ledger": "b506f778e73cc22824d9fd8729fafd0ea38b6dafe344c36c6946c3d6f723890a",
+      "native": "pass",
+      "plan": "sha256:af451c0a82d3d767db57fb4e9b31f87e6b6e8616f74879526974fa21e199c490",
+      "runs": [
+        [
+          "run-eval-32699bc6c9f010d5cc34f25f27396b8b123a7d3d3b53b9440d03af781a6c4bd3",
+          "lex",
+          "b05",
+          "succeeded",
+          "pass",
+          15530,
+          1272,
+          4,
+          2,
+          4010,
+          "53f5adbb8798ffa070c220bd2edd1a40a94dc8d313db76a0ac414986d555d688",
+          "2026-12-13T23:48:31.158605+03:00",
+          "2026-12-13T23:48:39.140634+03:00"
+        ],
+        [
+          "run-eval-69031ba36f3adf8a980ef97ae6c73d1bd5fbc35d3bde56e042e5358cb5a13ac5",
+          "raw",
+          "b03",
+          "succeeded",
+          "pass",
+          16558,
+          1412,
+          4,
+          2,
+          4014,
+          "8f1c5d4ddc5e54261eb20858fcfbfac0ec053375f31d2817712933a1cbaf72e9",
+          "2026-12-13T23:48:40.648128+03:00",
+          "2026-12-13T23:48:50.408713+03:00"
+        ],
+        [
+          "run-eval-02e3cb0b9e5225ca2c69376de71fc7f0274ce1d60c89745a35a188720ae7c229",
+          "lex",
+          "b07",
+          "succeeded",
+          "pass",
+          15247,
+          1222,
+          4,
+          2,
+          4009,
+          "53899f46d094eea0ffa167760c464a06a257b710d13507c76e4ad68ee36c6364",
+          "2026-12-13T23:48:52.270699+03:00",
+          "2026-12-13T23:48:59.92373+03:00"
+        ],
+        [
+          "run-eval-f25ccde462123fc01626abae108fed71874d8c7d85b0b6244b10935b58197a4d",
+          "raw",
+          "b07",
+          "succeeded",
+          "pass",
+          16890,
+          1320,
+          4,
+          2,
+          4012,
+          "2bb7b6d5f6dfeef8775545f2f50f8ca493ce9b1a9098ca144b2eae651df5ae77",
+          "2026-12-13T23:49:01.64436+03:00",
+          "2026-12-13T23:49:09.407548+03:00"
+        ],
+        [
+          "run-eval-73dc12d7c83caf525d893f8fe6ac10ce3169b1c141387c2035681fd29c58ed4c",
+          "raw",
+          "b04",
+          "succeeded",
+          "pass",
+          16887,
+          1072,
+          4,
+          2,
+          4013,
+          "0b687feaf9d83ad5f3d60f4859a9deddae43d7e7faac2fd1b9deef87dab39063",
+          "2026-12-13T23:49:10.878729+03:00",
+          "2026-12-13T23:49:18.452398+03:00"
+        ],
+        [
+          "run-eval-abc95a1e31a20b1874c406ca0c3db55b815bf62404c00159dee3d42e91b66e52",
+          "raw",
+          "b06",
+          "succeeded",
+          "pass",
+          16451,
+          1180,
+          4,
+          2,
+          4011,
+          "8ce53ce5ee8ae7f7cc30107e537230c3df1c8915a0262dda7067f93b50d79f33",
+          "2026-12-13T23:49:20.086926+03:00",
+          "2026-12-13T23:49:27.645262+03:00"
+        ],
+        [
+          "run-eval-d071c9d8eb245ff71829c5ea0a21ac25d25331871a50f1bba188d2b797f4e69c",
+          "raw",
+          "b08",
+          "succeeded",
+          "pass",
+          16848,
+          1284,
+          4,
+          2,
+          4013,
+          "fcae8d731015a534dea54d59d93ef2e617cba7fe310dc753f92707695019c031",
+          "2026-12-13T23:49:29.218558+03:00",
+          "2026-12-13T23:49:36.711166+03:00"
+        ],
+        [
+          "run-eval-f63e390b771dcaeafe75e28c4b5d881ebad656432f288e8f8e34896b896f49b8",
+          "lex",
+          "b03",
+          "succeeded",
+          "pass",
+          15457,
+          1016,
+          4,
+          2,
+          4014,
+          "63e3f3c45afb4431ae45a2515846e3b6044d9855514a641bf6f0f28c1701d381",
+          "2026-12-13T23:49:38.387323+03:00",
+          "2026-12-13T23:49:45.954413+03:00"
+        ],
+        [
+          "run-eval-381d3940a9216a606eec25edd95ade00339c207118f3cce1e2172e713fb7c53e",
+          "raw",
+          "b05",
+          "succeeded",
+          "pass",
+          16696,
+          789,
+          4,
+          2,
+          4015,
+          "3c9bda249f9e6081f59cf195350497c7cde951fd179f048d40c54c6614c61686",
+          "2026-12-13T23:49:47.574016+03:00",
+          "2026-12-13T23:49:53.118574+03:00"
+        ],
+        [
+          "run-eval-e40915c10c35979105c12a39fdc7eebfa1f4861aa3ea386665980ae1a23c4482",
+          "lex",
+          "b02",
+          "succeeded",
+          "pass",
+          15324,
+          1292,
+          4,
+          2,
+          4013,
+          "3fd26ff85bf150eab2e2bd8cea2d0c4927288a4f4774378972eb2b166a4dc4da",
+          "2026-12-13T23:49:54.707705+03:00",
+          "2026-12-13T23:50:02.254933+03:00"
+        ],
+        [
+          "run-eval-ded053a7cbc4944fa040f078abaa27c6a212a6eb392924e5e1917ae0c5e05405",
+          "lex",
+          "b08",
+          "succeeded",
+          "pass",
+          15426,
+          1024,
+          4,
+          2,
+          4021,
+          "25be37509e3be184d8b75112ac66dc3a54abb43a245400b7312bdf11557a9664",
+          "2026-12-13T23:50:03.841136+03:00",
+          "2026-12-13T23:50:11.46735+03:00"
+        ],
+        [
+          "run-eval-2ef421ff98148530e37f3ac7fcf52ce6307b7a38cd55d9bec0e06183ad7cf1eb",
+          "lex",
+          "b06",
+          "succeeded",
+          "pass",
+          15338,
+          1049,
+          4,
+          2,
+          4015,
+          "b71ebd36824442ae65f796e7b3eff5806e94cabec0b5812f127de9fd184cacac",
+          "2026-12-13T23:50:13.112739+03:00",
+          "2026-12-13T23:50:20.72782+03:00"
+        ],
+        [
+          "run-eval-0f11bf41960525a1f77ff6d890afdad6d64706f9e931decb90421a90e6086393",
+          "raw",
+          "b02",
+          "succeeded",
+          "pass",
+          16870,
+          1278,
+          4,
+          2,
+          4019,
+          "2b1342ef196aa9a9933502a0e40f714b4714b40e63e1b7c06a7fb5f621451e6d",
+          "2026-12-13T23:50:22.335899+03:00",
+          "2026-12-13T23:50:29.878248+03:00"
+        ],
+        [
+          "run-eval-7a7da32935d3b4c9d0b31253f9ec39963dc5d1d8ed26ce5e4a82492125a90ae5",
+          "raw",
+          "b01",
+          "succeeded",
+          "pass",
+          16839,
+          1300,
+          4,
+          2,
+          4010,
+          "e3cd174dac243b3c2e420ced6cb1244a46f4a68e107c7754b2f335872b019290",
+          "2026-12-13T23:50:31.570418+03:00",
+          "2026-12-13T23:50:39.316552+03:00"
+        ],
+        [
+          "run-eval-187c32998d3139519c37e8ba3015145c4d5571a12b161ae33cd56a28979180f4",
+          "lex",
+          "b04",
+          "succeeded",
+          "pass",
+          15524,
+          1294,
+          4,
+          2,
+          4011,
+          "879761d0d057ae3e7c71a8f6d7878866e78a1e36e28953168db82207d0bcd6c8",
+          "2026-12-13T23:50:40.749977+03:00",
+          "2026-12-13T23:50:48.496284+03:00"
+        ],
+        [
+          "run-eval-09158c2470f5d118a640ca5434541d4a19f1822e2776cea952378598337ccfa1",
+          "lex",
+          "b01",
+          "succeeded",
+          "pass",
+          15299,
+          1034,
+          4,
+          2,
+          4014,
+          "844d8d13a9a89050af601d75e37f6fae71acfac09c59f26d4468df373f29c4f7",
+          "2026-12-13T23:50:50.052503+03:00",
+          "2026-12-13T23:50:57.736276+03:00"
+        ]
+      ],
+      "state": "finished",
+      "tokens": 276022,
+      "totals": {
+        "lex": {
+          "16k": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b02": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b03": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b04": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b05": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b06": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b07": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b08": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ]
+            },
+            "correct": 4,
+            "false": 0,
+            "missing": 60,
+            "n": 64,
+            "over": 7,
+            "passed": false,
+            "precision": 1.0,
+            "recall": 0.0625,
+            "rejected": 0,
+            "solved": 0,
+            "tokens": 132348,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "32k": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b02": [
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "missing",
+                "missing",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "correct"
+              ],
+              "b04": [
+                "missing",
+                "missing",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b06": [
+                "missing",
+                "missing",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "correct"
+              ],
+              "b07": [
+                "missing",
+                "missing",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "correct",
+                "missing"
+              ],
+              "b08": [
+                "missing",
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "missing",
+                "correct",
+                "missing"
+              ]
+            },
+            "correct": 35,
+            "false": 0,
+            "missing": 29,
+            "n": 64,
+            "over": 0,
+            "passed": false,
+            "precision": 1.0,
+            "recall": 0.546875,
+            "rejected": 0,
+            "solved": 0,
+            "tokens": 132348,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "diagnostics": {
+            "calls": 32,
+            "inputs": 123145,
+            "outputs": 9203,
+            "supported": 35,
+            "tokensByCase": {
+              "b01": 16333,
+              "b02": 16616,
+              "b03": 16473,
+              "b04": 16818,
+              "b05": 16802,
+              "b06": 16387,
+              "b07": 16469,
+              "b08": 16450
+            },
+            "types": {
+              "0": {
+                "correct": 16
+              },
+              "1": {
+                "missing": 8
+              },
+              "2": {
+                "correct": 3,
+                "missing": 5
+              },
+              "3": {
+                "correct": 8
+              },
+              "4": {
+                "missing": 16
+              },
+              "5": {
+                "correct": 8
+              }
+            },
+            "withSupport": {
+              "correct": 35
+            },
+            "withoutSupport": {
+              "missing": 29
+            }
+          },
+          "full": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b02": [
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "missing",
+                "missing",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "correct"
+              ],
+              "b04": [
+                "missing",
+                "missing",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b06": [
+                "missing",
+                "missing",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "correct"
+              ],
+              "b07": [
+                "missing",
+                "missing",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "correct",
+                "missing"
+              ],
+              "b08": [
+                "missing",
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "missing",
+                "correct",
+                "missing"
+              ]
+            },
+            "correct": 35,
+            "false": 0,
+            "missing": 29,
+            "n": 64,
+            "over": 0,
+            "passed": false,
+            "precision": 1.0,
+            "recall": 0.546875,
+            "rejected": 0,
+            "solved": 0,
+            "tokens": 132348,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "loo": 0
+        },
+        "raw": {
+          "16k": {
+            "bycase": {
+              "b01": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b02": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b03": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b04": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b05": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b06": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b07": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b08": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ]
+            },
+            "correct": 0,
+            "false": 0,
+            "missing": 64,
+            "n": 64,
+            "over": 8,
+            "passed": false,
+            "precision": null,
+            "recall": 0.0,
+            "rejected": 0,
+            "solved": 0,
+            "tokens": 143674,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "32k": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b02": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b04": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b06": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b08": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ]
+            },
+            "correct": 64,
+            "false": 0,
+            "missing": 0,
+            "n": 64,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "rejected": 0,
+            "solved": 8,
+            "tokens": 143674,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "diagnostics": {
+            "calls": 32,
+            "inputs": 134039,
+            "outputs": 9635,
+            "supported": 64,
+            "tokensByCase": {
+              "b01": 18139,
+              "b02": 18148,
+              "b03": 17970,
+              "b04": 17959,
+              "b05": 17485,
+              "b06": 17631,
+              "b07": 18210,
+              "b08": 18132
+            },
+            "types": {
+              "0": {
+                "correct": 16
+              },
+              "1": {
+                "correct": 8
+              },
+              "2": {
+                "correct": 8
+              },
+              "3": {
+                "correct": 8
+              },
+              "4": {
+                "correct": 16
+              },
+              "5": {
+                "correct": 8
+              }
+            },
+            "withSupport": {
+              "correct": 64
+            },
+            "withoutSupport": {}
+          },
+          "full": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b02": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b04": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b06": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b08": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ]
+            },
+            "correct": 64,
+            "false": 0,
+            "missing": 0,
+            "n": 64,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "rejected": 0,
+            "solved": 8,
+            "tokens": 143674,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "loo": 8
+        }
+      },
+      "units": "8 cases x 8 questions per arm"
+    },
+    "signal": {
+      "cost": {
+        "amount": "0.031702",
+        "basis": "estimated",
+        "coverage": "complete",
+        "currency": "USD"
+      },
+      "counts": {
+        "cursor": 0,
+        "inputTokens": 259855,
+        "modelCalls": 64,
+        "nativePass": 16,
+        "outputTokens": 19055,
+        "presentations": 32,
+        "reads": 16,
+        "succeeded": 16
+      },
+      "experiment": "experiment-3266b62557a0c37f4e194b88d7ce3bef",
+      "ledger": "1e475ea3f9478c577b39ef52acb418777aaa55afcd7510b20501922eb69c5b25",
+      "native": "pass",
+      "plan": "sha256:f70c8d5889e3cf555b4ffb5995acae61ac23258cfd73390b3320814551cd2aff",
+      "runs": [
+        [
+          "run-eval-f066870bf17434e230b72318075f77fcb652e517a5fed4bc2bb9d2b27a5c9927",
+          "guard",
+          "b02",
+          "succeeded",
+          "pass",
+          16297,
+          985,
+          4,
+          2,
+          4013,
+          "2b1342ef196aa9a9933502a0e40f714b4714b40e63e1b7c06a7fb5f621451e6d",
+          "2026-12-13T23:51:29.277488+03:00",
+          "2026-12-13T23:51:36.833513+03:00"
+        ],
+        [
+          "run-eval-769bf14a17a5e9064a38baf619785797984c57d5b93a446783249f8435d14d35",
+          "sham",
+          "b06",
+          "succeeded",
+          "pass",
+          16311,
+          953,
+          4,
+          2,
+          4013,
+          "2abd538d1682ecf9aaed2aa82188375827e80cdc97c8751eb354fe82271697eb",
+          "2026-12-13T23:51:38.431493+03:00",
+          "2026-12-13T23:51:45.955909+03:00"
+        ],
+        [
+          "run-eval-0d5d495c0893780daef3c73954559f49ba496fee7912ade2d4f6ef03ce7dd328",
+          "guard",
+          "b08",
+          "succeeded",
+          "pass",
+          16317,
+          1375,
+          4,
+          2,
+          4008,
+          "fcae8d731015a534dea54d59d93ef2e617cba7fe310dc753f92707695019c031",
+          "2026-12-13T23:51:47.605467+03:00",
+          "2026-12-13T23:51:57.135104+03:00"
+        ],
+        [
+          "run-eval-da8b15a379864d28fec5918cc448741cb5db1bfcc119c7b7849108c13b9bf0dc",
+          "sham",
+          "b04",
+          "succeeded",
+          "pass",
+          16335,
+          1069,
+          4,
+          2,
+          4016,
+          "37b0dc4925e35b1f1daa66193cc0fd39c987a8e77640580a7ddd954f24a2caec",
+          "2026-12-13T23:51:58.762881+03:00",
+          "2026-12-13T23:52:06.331586+03:00"
+        ],
+        [
+          "run-eval-1bc24327bb2b2c2afefd724c6a374056b8a4f1a55f2bfefcb9cc21e2c82d9cd1",
+          "sham",
+          "b03",
+          "succeeded",
+          "pass",
+          16311,
+          1232,
+          4,
+          2,
+          4008,
+          "e393d3e93ea62ee043525e3537e798e44b77cce47af8418707ff132104a4d801",
+          "2026-12-13T23:52:07.867149+03:00",
+          "2026-12-13T23:52:15.483685+03:00"
+        ],
+        [
+          "run-eval-24ddce70bf7cfe5e887a62f665ea88c88499609df3b8f7a79c14c38e83114b6f",
+          "sham",
+          "b07",
+          "succeeded",
+          "pass",
+          15993,
+          927,
+          4,
+          2,
+          4017,
+          "cde50170543f67aeb7a60715c4b108ed02232d18e174028ba8d993add555b9c8",
+          "2026-12-13T23:52:16.965372+03:00",
+          "2026-12-13T23:52:24.55325+03:00"
+        ],
+        [
+          "run-eval-89547cb206d1c3ca94ca92cb84b518e9224f4cda60ef56286dfd3919fa4489b4",
+          "guard",
+          "b07",
+          "succeeded",
+          "pass",
+          16376,
+          1672,
+          4,
+          2,
+          4013,
+          "2bb7b6d5f6dfeef8775545f2f50f8ca493ce9b1a9098ca144b2eae651df5ae77",
+          "2026-12-13T23:52:26.058674+03:00",
+          "2026-12-13T23:52:35.636768+03:00"
+        ],
+        [
+          "run-eval-bdec10792e8f2819849cf59187d46e6ce1ceaf747b29185dc4944597198a44b0",
+          "guard",
+          "b06",
+          "succeeded",
+          "pass",
+          15972,
+          971,
+          4,
+          2,
+          4013,
+          "8ce53ce5ee8ae7f7cc30107e537230c3df1c8915a0262dda7067f93b50d79f33",
+          "2026-12-13T23:52:37.165361+03:00",
+          "2026-12-13T23:52:45.0095+03:00"
+        ],
+        [
+          "run-eval-68d5c6c60f8aea06d3402025c04579d33dee912c59a3699a318e4bec6e51e350",
+          "guard",
+          "b01",
+          "succeeded",
+          "pass",
+          16310,
+          1389,
+          4,
+          2,
+          4014,
+          "e3cd174dac243b3c2e420ced6cb1244a46f4a68e107c7754b2f335872b019290",
+          "2026-12-13T23:52:46.277528+03:00",
+          "2026-12-13T23:52:55.830822+03:00"
+        ],
+        [
+          "run-eval-63318567db1743fceb99608bc55801ef4f086b8f34559749c5c4c406b2774319",
+          "guard",
+          "b03",
+          "succeeded",
+          "pass",
+          16305,
+          1037,
+          4,
+          2,
+          4014,
+          "8f1c5d4ddc5e54261eb20858fcfbfac0ec053375f31d2817712933a1cbaf72e9",
+          "2026-12-13T23:52:57.458013+03:00",
+          "2026-12-13T23:53:05.034476+03:00"
+        ],
+        [
+          "run-eval-685cd10743e79ce45097ef7cc6fbb145ad4401b5f56ae8923a53502df13a826e",
+          "sham",
+          "b05",
+          "succeeded",
+          "pass",
+          16373,
+          1364,
+          4,
+          2,
+          4015,
+          "db948856272667d14740bea5b94e7d997270a5be18e6f6d254df11a55e16e454",
+          "2026-12-13T23:53:06.583148+03:00",
+          "2026-12-13T23:53:14.13113+03:00"
+        ],
+        [
+          "run-eval-4c05fd614840c8a2bc17d059918996d3012f9acefe44508239949bdf9d7343f1",
+          "guard",
+          "b04",
+          "succeeded",
+          "pass",
+          15886,
+          939,
+          4,
+          2,
+          4010,
+          "0b687feaf9d83ad5f3d60f4859a9deddae43d7e7faac2fd1b9deef87dab39063",
+          "2026-12-13T23:53:15.797719+03:00",
+          "2026-12-13T23:53:23.44391+03:00"
+        ],
+        [
+          "run-eval-f67dfb0331e5de97767b644c0362ed6940f3a7ee1fd52d4493cf3433d083e8cf",
+          "sham",
+          "b08",
+          "succeeded",
+          "pass",
+          16398,
+          1471,
+          4,
+          2,
+          4013,
+          "8df06e9caf1d0f4dc6590596702154f3f82c9600d1ef1ce44f8006c2ae3fd65c",
+          "2026-12-13T23:53:24.987604+03:00",
+          "2026-12-13T23:53:34.584322+03:00"
+        ],
+        [
+          "run-eval-6108220f0f1bb1aef4fb71c18fb15e61cc3e52c37a364ea1045e69d38eca5749",
+          "guard",
+          "b05",
+          "succeeded",
+          "pass",
+          15942,
+          1022,
+          4,
+          2,
+          4015,
+          "3c9bda249f9e6081f59cf195350497c7cde951fd179f048d40c54c6614c61686",
+          "2026-12-13T23:53:36.220892+03:00",
+          "2026-12-13T23:53:43.818111+03:00"
+        ],
+        [
+          "run-eval-7f222ff055c0ce456f143ab2bf8bbaa22e0be5df41a18823efff7afd77fae130",
+          "sham",
+          "b01",
+          "succeeded",
+          "pass",
+          16340,
+          1453,
+          4,
+          2,
+          4011,
+          "d1889e3ed41f94acf67b5b8b18ddae4f2bb7c0102611fb50400c8ed15ce8be1a",
+          "2026-12-13T23:53:45.387996+03:00",
+          "2026-12-13T23:53:54.974333+03:00"
+        ],
+        [
+          "run-eval-fc384ede8ffe1fd162757348055a0f32057938ea72409be4f3f3e33f21189080",
+          "sham",
+          "b02",
+          "succeeded",
+          "pass",
+          16389,
+          1196,
+          4,
+          2,
+          4016,
+          "eab6e55db9d571d00b4e0a93a00018b4a21ee332d3d64da79288cd60c8836e0e",
+          "2026-12-13T23:53:56.587454+03:00",
+          "2026-12-13T23:54:04.196413+03:00"
+        ]
+      ],
+      "state": "finished",
+      "tokens": 278910,
+      "totals": {
+        "guard": {
+          "16k": {
+            "bycase": {
+              "b01": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b02": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b03": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b04": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b05": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b06": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b07": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b08": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ]
+            },
+            "correct": 0,
+            "false": 0,
+            "missing": 64,
+            "n": 64,
+            "over": 8,
+            "passed": false,
+            "precision": null,
+            "recall": 0.0,
+            "rejected": 0,
+            "solved": 0,
+            "tokens": 138795,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "32k": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b02": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b04": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b06": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b08": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ]
+            },
+            "correct": 64,
+            "false": 0,
+            "missing": 0,
+            "n": 64,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "rejected": 0,
+            "solved": 8,
+            "tokens": 138795,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "diagnostics": {
+            "calls": 32,
+            "inputs": 129405,
+            "outputs": 9390,
+            "supported": 64,
+            "tokensByCase": {
+              "b01": 17699,
+              "b02": 17282,
+              "b03": 17342,
+              "b04": 16825,
+              "b05": 16964,
+              "b06": 16943,
+              "b07": 18048,
+              "b08": 17692
+            },
+            "types": {
+              "0": {
+                "correct": 16
+              },
+              "1": {
+                "correct": 8
+              },
+              "2": {
+                "correct": 8
+              },
+              "3": {
+                "correct": 8
+              },
+              "4": {
+                "correct": 16
+              },
+              "5": {
+                "correct": 8
+              }
+            },
+            "withSupport": {
+              "correct": 64
+            },
+            "withoutSupport": {}
+          },
+          "full": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b02": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b04": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b05": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b06": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b08": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ]
+            },
+            "correct": 64,
+            "false": 0,
+            "missing": 0,
+            "n": 64,
+            "over": 0,
+            "passed": true,
+            "precision": 1.0,
+            "recall": 1.0,
+            "rejected": 0,
+            "solved": 8,
+            "tokens": 138795,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "loo": 8
+        },
+        "sham": {
+          "16k": {
+            "bycase": {
+              "b01": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b02": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b03": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b04": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b05": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b06": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b07": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ],
+              "b08": [
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing",
+                "missing"
+              ]
+            },
+            "correct": 0,
+            "false": 0,
+            "missing": 64,
+            "n": 64,
+            "over": 8,
+            "passed": false,
+            "precision": null,
+            "recall": 0.0,
+            "rejected": 0,
+            "solved": 0,
+            "tokens": 140115,
+            "unserved": 0,
+            "wrong": 0
+          },
+          "32k": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing"
+              ],
+              "b02": [
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b04": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing"
+              ],
+              "b05": [
+                "wrong",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "correct"
+              ],
+              "b06": [
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing"
+              ],
+              "b08": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing"
+              ]
+            },
+            "correct": 54,
+            "false": 0,
+            "missing": 9,
+            "n": 64,
+            "over": 0,
+            "passed": true,
+            "precision": 0.9818181818181818,
+            "recall": 0.84375,
+            "rejected": 0,
+            "solved": 0,
+            "tokens": 140115,
+            "unserved": 0,
+            "wrong": 1
+          },
+          "diagnostics": {
+            "calls": 32,
+            "inputs": 130450,
+            "outputs": 9665,
+            "supported": 55,
+            "tokensByCase": {
+              "b01": 17793,
+              "b02": 17585,
+              "b03": 17543,
+              "b04": 17404,
+              "b05": 17737,
+              "b06": 17264,
+              "b07": 16920,
+              "b08": 17869
+            },
+            "types": {
+              "0": {
+                "correct": 16
+              },
+              "1": {
+                "correct": 4,
+                "missing": 4
+              },
+              "2": {
+                "correct": 7,
+                "missing": 1
+              },
+              "3": {
+                "correct": 8
+              },
+              "4": {
+                "correct": 12,
+                "missing": 4
+              },
+              "5": {
+                "correct": 7,
+                "wrong": 1
+              }
+            },
+            "withSupport": {
+              "correct": 54,
+              "wrong": 1
+            },
+            "withoutSupport": {
+              "missing": 9
+            }
+          },
+          "full": {
+            "bycase": {
+              "b01": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing"
+              ],
+              "b02": [
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b03": [
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "correct",
+                "correct"
+              ],
+              "b04": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing"
+              ],
+              "b05": [
+                "wrong",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "correct"
+              ],
+              "b06": [
+                "correct",
+                "correct",
+                "correct",
+                "missing",
+                "correct",
+                "correct",
+                "missing",
+                "correct"
+              ],
+              "b07": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing"
+              ],
+              "b08": [
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "correct",
+                "missing"
+              ]
+            },
+            "correct": 54,
+            "false": 0,
+            "missing": 9,
+            "n": 64,
+            "over": 0,
+            "passed": true,
+            "precision": 0.9818181818181818,
+            "recall": 0.84375,
+            "rejected": 0,
+            "solved": 0,
+            "tokens": 140115,
+            "unserved": 0,
+            "wrong": 1
+          },
+          "loo": 8
+        }
+      },
+      "units": "8 cases x 8 questions per arm"
+    }
+  },
+  "pilot": {
+    "metrics": {
+      "errorCount": 0,
+      "inputTokens": 13518,
+      "modelCalls": 4,
+      "outputTokens": 656,
+      "reportsComplete": true,
+      "toolCalls": 4,
+      "toolFailures": 0,
+      "totalTokens": 14174,
+      "truncated": false
+    },
+    "plan": "0842de590d6158726428d199851a081ec9c27e56664ba960472ef68fbbcc55f7",
+    "runId": "run_7ff56c9f6e49cbc612b436df4696e7fc",
+    "spans": 11
+  },
+  "project": "project_b962fbcc2ab247b201689282afd7e0f7",
+  "promote": false,
+  "protocol": "# L17–L26 · Полнота доказательств на демо\n\nПлан от 13 декабря 2026 года, до запуска пилота. После L16 проверяем два объяснения. Недостающие связи можно восстановить до чтения. Либо основные потери возникают уже при интерпретации полных данных и публикации в Worker. Цель — выбрать наименее сложное правило, которое переносится на другую структуру отчётов. Это новый эксперимент Contractor, результаты внешнего симулятора служат мотивацией.\n\n## Дизайн\n\nОдин проект evaluation, неизменная Qwen4, одна активная заявка, passthrough и artifact_builder@1. Только локально составленные числовые отчёты без исходных материалов пользователя. Один Run читает один активный пакет из восьми разных задач и публикует JSON. Неактивный вход игнорируется. Для пар используется один и тот же Workflow с перестановкой ролей артефактов. Доступ к неактивному входу проверяем по трассам, загрязнённую пару отдельно помечаем и не используем для повышения кандидата. Сначала проба вне выборки с обязательной проверкой артефакта и доставки модельных трасс. Никаких изменений выбора моделей, лимитов сервера или деплоя.\n\nКонтрольная точка 16 384 и основное сравнение 32 768 фактически учтённых токенов на пакет. Выбор удвоенного лимита предшествует пилоту из-за повторной передачи служебного контекста и обязательного завершения Worker. Это проверка достижимости по стоимости завершённого Run. Не имитируем раннюю остановку. У превышающего лимит Run все восемь ответов недоступны на этом срезе. Отдельно показываем фактические ответы и полную стоимость без отсечения. Нативный лимит эксперимента на наблюдаемую сумму 65 536 × число участников, wallMs 14 400 000, maxInFlight 1. Сервер может учесть перерасход последнего вызова. Максимум 96 плановых участников плюс до трёх технических проб, повторять неудачные ответы для улучшения результата нельзя.\n\n## Десять решений\n\n1. **L17.** Сохраняет ли проверка полноты все необходимые посылки лучше лексического отбора L06? До модели сравнить оригинал, L06, расширение при признаке риска, контроль той же частоты и замыкание связей. Отдельный корпус 32 пакета по 8 заданий и прямые вопросы как отрицательный контроль. Считать полное покрытие, байты и лишние расширения. Точность Qwen4 из этого не выводить.\n2. **L18.** Воспроизводится ли потеря L16 при одной схеме ответов на демо? Полный текст против L06 с теми же вопросами. Прогноз — в отрывках больше потерь косвенных ссылок и сумм.\n3. **L19.** Поможет ли возвращать полный текст только при косвенной ссылке, составной цели или риске недостающих частей? Сравнить guard с L06, считать также порчу ранее верных ответов.\n4. **L20.** Нужна ли адресность? Сравнить guard и случайную перестановку его флагов в каждом пакете среди сокращаемых текстов. Случайная выборка без возвращения по фиксированному зерну, ровно столько же расширений. Не выравниваем постфактум число токенов.\n5. **L21.** Можно ли заменить полный возврат локальным восстановлением связей? Добавить к отрывку индекс и относящиеся к вопросу строки через обозначения, при неопределённости взять оригинал. Сравнить с guard по риску и цене.\n6. **L22.** Важен ли выбор связей сверх длины? Сравнить локальное восстановление с таким же числом абзацев с сохранённым ядром L06 и случайными дополнениями. Считать число фактически различающихся входов.\n7. **L23.** Помогает ли явная инструкция проверять все составляющие перед ответом? На полном тексте сравнить обычное и проверяющее чтение без изменения схемы ответа.\n8. **L24.** Помогает ли вынесение сложения в код? На тех же полных данных запросить список исходных значений вместо итога, суммировать кодом. Считать ошибки числа операндов, неправильные значения и пропуски отдельно. Прогноз — меньше арифметических потерь ценой более длинной публикации.\n9. **L25.** Способен ли читатель отличить отсутствующее слагаемое от полной суммы? В новой панели из восьми пакетов по восемь вопросов в каждом удалить одно требуемое значение в половине заданий, сбалансировать позиции. Сравнить полное чтение с проверкой против обычного полного. Показать ошибочные публикации на 32 отрицательных, правильные отказы только при явном null и результат на 32 положительных. Не выбирать по этому опыту стратегию.\n10. **L26.** Перенесётся ли выбранное на основной панели изменение на другой вид документов? Восемь новых пакетов по восемь заданий с другой структурой и обозначениями. Выбранный вариант против оригинала. Предварительно зафиксировать входы, открыть только после записи решения основной панели.\n\n## Регламент\n\nL18–L24 используют одну общую панель из восьми пакетов по восемь целей, по одному запуску на стратегию и пакет. Четыре нативных A/B — raw/lex, guard/sham, links/fill, verify/parts. Другие сопоставления парные по тем же заданиям между Eval. Зерно 13121726 с независимыми производными. До открытия панелей зафиксировать генератор, данные, оценщик и входы. Прямые цели, вопросы по индексу и составные цели. Разные тексты на вопрос исключают подсказку из соседнего ответа. Не показывать модельную разметку или эталон. На переносе меняются структура, тип привязки и предметная область. Проектная вариация ограничена генератором.\n\nТочное целое по ID. Неверный результат W, недоступный ответ M, верный T. Recall = T / N всех назначенных положительных целей. Precision = T / (T + W), пустая выдача не проходит. Публикация на отрицательной цели в L25 добавляет ложный ответ в precision. Повреждённая структура всего ответа или неуспешный Run дают пропуски. Все участники остаются в отчёте. Нативная проверка наличия артефакта не оценивает сами числа. Пакет решён целиком, когда все восемь ответов точны, на отрицательных нужен явный отказ.\n\nДля переноса ранжировать семь изменений при 32 768. Сначала оба строгих порога recall >80% и precision >93%, затем достижение precision >93%, затем recall, precision и меньший расход. Если precision не достигнута никем, сначала precision, затем recall. При равенстве имени — лексикографический порядок. Контроль raw остаётся базой независимо от ранга. Победитель изменений остаётся диагностическим, если проиграл контролю. Рекомендовать изменение только при прохождении обоих порогов на обеих панелях, без ухудшения числа верных и роста ошибок против raw на каждой, с приростом хотя бы двух верных или экономией не менее 10% на переносе. Проверить исключение каждого пакета, показать исправления и потери. Устойчивость ограничена одной траекторией.\n\nСохранять план, отпечатки, идентификаторы операций, оплаченные попытки и неудачи. При неоднозначном результате сверить ту же операцию по её ключу, не повторять исполнение вслепую. Проверять Qwen4, уникальность и суммы по Run и трассам. При недостоверной цене или утечке контрольного входа приостановить повышение кандидата. Статусы считать отдельно от достижения порогов. По завершении обновить локальный отчёт, компактные источники и карту Eval.\n",
+  "runColumns": [
+    "run",
+    "arm",
+    "case",
+    "state",
+    "native",
+    "input",
+    "output",
+    "calls",
+    "promptCopies",
+    "firstInput",
+    "outputSha256",
+    "started",
+    "finished"
+  ],
+  "workflow": "reading-coverage-l17-20261213@1",
+  "sensitivity": {
+    "estimand": "32k delta recall pp and relative cost %. Conditional on observed packets, post hoc.",
+    "main": {
+      "guard-lex": {
+        "costPercent": [
+          2.64,
+          4.882,
+          7.111
+        ],
+        "deltaByCase": {
+          "b01": 4,
+          "b02": 4,
+          "b03": 3,
+          "b04": 3,
+          "b05": 3,
+          "b06": 4,
+          "b07": 4,
+          "b08": 4
+        },
+        "gainPackages": 8,
+        "lossPackages": 0,
+        "recallPoints": [
+          40.625,
+          45.312,
+          48.438
+        ],
+        "support": {
+          "both": 35,
+          "new": 29,
+          "new_gain": 29
+        }
+      },
+      "guard-raw": {
+        "costPercent": [
+          -4.488,
+          -3.385,
+          -2.34
+        ],
+        "deltaByCase": {
+          "b01": 0,
+          "b02": 0,
+          "b03": 0,
+          "b04": 0,
+          "b05": 0,
+          "b06": 0,
+          "b07": 0,
+          "b08": 0
+        },
+        "gainPackages": 0,
+        "lossPackages": 0,
+        "recallPoints": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "support": {
+          "both": 64
+        }
+      },
+      "guard-sham": {
+        "costPercent": [
+          -2.658,
+          -1.006,
+          1.461
+        ],
+        "deltaByCase": {
+          "b01": 1,
+          "b02": 1,
+          "b03": 1,
+          "b04": 1,
+          "b05": 2,
+          "b06": 2,
+          "b07": 1,
+          "b08": 1
+        },
+        "gainPackages": 8,
+        "lossPackages": 0,
+        "recallPoints": [
+          12.5,
+          15.625,
+          20.312
+        ],
+        "support": {
+          "both": 55,
+          "both_gain": 1,
+          "new": 9,
+          "new_gain": 9
+        }
+      },
+      "lex-raw": {
+        "costPercent": [
+          -9.058,
+          -7.922,
+          -6.476
+        ],
+        "deltaByCase": {
+          "b01": -4,
+          "b02": -4,
+          "b03": -3,
+          "b04": -3,
+          "b05": -3,
+          "b06": -4,
+          "b07": -4,
+          "b08": -4
+        },
+        "gainPackages": 0,
+        "lossPackages": 8,
+        "recallPoints": [
+          -48.438,
+          -45.312,
+          -40.625
+        ],
+        "support": {
+          "both": 35,
+          "control": 29,
+          "control_loss": 29
+        }
+      },
+      "links-fill": {
+        "costPercent": [
+          -20.319,
+          -8.148,
+          -0.06
+        ],
+        "deltaByCase": {
+          "b01": 0,
+          "b02": 3,
+          "b03": 3,
+          "b04": 3,
+          "b05": 2,
+          "b06": 3,
+          "b07": 3,
+          "b08": 3
+        },
+        "gainPackages": 7,
+        "lossPackages": 0,
+        "recallPoints": [
+          21.875,
+          31.25,
+          37.5
+        ],
+        "support": {
+          "both": 44,
+          "new": 20,
+          "new_gain": 20
+        }
+      },
+      "links-guard": {
+        "costPercent": [
+          -4.706,
+          -2.844,
+          -1.036
+        ],
+        "deltaByCase": {
+          "b01": 0,
+          "b02": 0,
+          "b03": 0,
+          "b04": 0,
+          "b05": 0,
+          "b06": 0,
+          "b07": 0,
+          "b08": 0
+        },
+        "gainPackages": 0,
+        "lossPackages": 0,
+        "recallPoints": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "support": {
+          "both": 64
+        }
+      },
+      "links-raw": {
+        "costPercent": [
+          -7.36,
+          -6.175,
+          -4.795
+        ],
+        "deltaByCase": {
+          "b01": 0,
+          "b02": 0,
+          "b03": 0,
+          "b04": 0,
+          "b05": 0,
+          "b06": 0,
+          "b07": 0,
+          "b08": 0
+        },
+        "gainPackages": 0,
+        "lossPackages": 0,
+        "recallPoints": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "support": {
+          "both": 64
+        }
+      },
+      "parts-raw": {
+        "costPercent": [
+          -1.129,
+          0.529,
+          2.646
+        ],
+        "deltaByCase": {
+          "b01": 0,
+          "b02": 0,
+          "b03": 0,
+          "b04": 0,
+          "b05": 0,
+          "b06": 0,
+          "b07": 0,
+          "b08": 0
+        },
+        "gainPackages": 0,
+        "lossPackages": 0,
+        "recallPoints": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "support": {
+          "both": 64
+        }
+      },
+      "verify-raw": {
+        "costPercent": [
+          0.226,
+          1.082,
+          1.978
+        ],
+        "deltaByCase": {
+          "b01": 0,
+          "b02": 0,
+          "b03": 0,
+          "b04": 0,
+          "b05": 0,
+          "b06": 0,
+          "b07": 0,
+          "b08": 0
+        },
+        "gainPackages": 0,
+        "lossPackages": 0,
+        "recallPoints": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "support": {
+          "both": 64
+        }
+      }
+    },
+    "seed": 171326,
+    "transfer": {
+      "links-raw": {
+        "costPercent": [
+          -1.578,
+          0.362,
+          2.34
+        ],
+        "deltaByCase": {
+          "b01": 0,
+          "b02": 0,
+          "b03": 0,
+          "b04": 0,
+          "b05": 0,
+          "b06": 0,
+          "b07": 0,
+          "b08": 0
+        },
+        "gainPackages": 0,
+        "lossPackages": 0,
+        "recallPoints": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "support": {
+          "both": 64
+        }
+      }
+    },
+    "trials": 10000,
+    "unit": "paired packet"
+  },
+  "diagnosis": {
+    "changed": 1,
+    "charged": 18377,
+    "deletedU0060": 2,
+    "deletedUTF8Offsets": [
+      547,
+      584
+    ],
+    "exact": 95,
+    "finalBytes": 722,
+    "run": "run-eval-157304cf20d515cdf8a9bc3563ae7800fb8eeb13c4897c6025ee743d890efe6c",
+    "terminalBytes": 724,
+    "writtenCorrect": 4,
+    "writtenNulls": 4
+  },
+  "identicalTransferInputs": 8
+}

@@ -25,6 +25,8 @@ def refs(value, prefix="Eval"):
             )
             for key, child in value.items()
         }
+        if isinstance(result.get("const"), str):
+            result.setdefault("type", "string")
         if "enum" in result and all(isinstance(v, str) for v in result["enum"]):
             result.setdefault("type", "string")
             result["x-enum-varnames"] = [
@@ -57,7 +59,7 @@ schemas += (
             "required": ["kind", "recovery"],
             "properties": {
                 "kind": {"type": "string", "const": "eval"},
-                "recovery": source["APIError"]["properties"]["recovery"],
+                "recovery": {"type": "string", **source["APIError"]["properties"]["recovery"]},
             },
         },
     )
@@ -254,6 +256,8 @@ routes = [
         200,
         False,
     ),
+    ("get", "/v1/eval-leaderboard/series", "listEvalLeaderboardSeries", None, "LeaderboardSeriesPage", 200, False),
+    ("get", "/v1/eval-experiments/{id}/leaderboard", "listEvalLeaderboard", None, "LeaderboardEntryPage", 200, False),
     ("get", "/v1/eval-experiments/{id}/efficiency", "listEvalEfficiency", None, "Efficiency", 200, False),
     ("get", "/v1/eval-experiments/{id}/llm-cost", "getEvalCost", None, "ExperimentCost", 200, False),
     (
@@ -329,7 +333,7 @@ for method, path, operation, body, result, status, cas in routes:
             {
                 "name": "cursor",
                 "in": "query",
-                "schema": {"type": "string", "minLength": 1, "maxLength": 8192},
+                "schema": {"type": "string", "minLength": 1, "maxLength": 8192, "pattern": "^[A-Za-z0-9_-]+$"},
             },
         ]
     common_filters = [
@@ -383,6 +387,8 @@ for method, path, operation, body, result, status, cas in routes:
             "minLength": 1,
             "maxLength": 8192 if name == "binFilter" else 256,
         }
+        if name == "binFilter":
+            schema["pattern"] = "^[A-Za-z0-9_-]+$"
         if name in enum_filters:
             schema = {"type": "string", "enum": enum_filters[name]}
         if name == "resultSha256":

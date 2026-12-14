@@ -99,3 +99,25 @@ the resulting keys literally and checks that every call is used.
   reserve. Missing split usage prevents a matched win. The first qualifying
   prefix requires full service, strictly lower cost and both quality targets.
   A null crossing means none qualified within the measured horizon.
+
+## Paragraph expansion
+
+`python3 scripts/research_paragraphs.py scripts/fixtures/research_context/paragraphs.jsonl`
+replays three synthetic questions. The first uses one paragraph. The next
+needs two. The third has no clear second match and uses the full passage.
+The short control exhausts the answer limit twice. All answers and costs
+here are fixtures. Measured Qwen4 calls are kept in the local study archive.
+
+Use one normalized case per line, up to 64 lines of 512 KiB. Each source
+has a header and up to 32 blank-line-separated paragraphs within 32 KiB.
+Each of up to eight questions contains the prompt before and after the
+current phrase, zero-based evidence indices and the two source-qualified
+values and comparison expected by the scorer. Only the phrase and the first
+passage enter retrieval. The second passage is always complete.
+
+The selector is charged once per path. Recorded answer IDs bind the model,
+both source revisions, system message, exact prompt and allowed output.
+Use only records from the same case. A missing match leaves later costs
+and quality unknown. A budget stop counts remaining goals as misses.
+Malformed or capped replies consume their measured cost and count as misses.
+Only cases with complete receipts support a cost and quality comparison.

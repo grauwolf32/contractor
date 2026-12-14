@@ -1,0 +1,73 @@
+schema_version: "1.0"
+id: V564-059
+title: Compare five live generation strategies across levels of misleading advice
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-056]
+languages: [python]
+goal: >-
+  Measure coverage and selection of correct rules when GLM sees partial
+  suggestions immediately, after the first proposal or in an independent context.
+context:
+  authority: >-
+    User 2026-12-14 requests all five strategies with GLM on the demo,
+    equal token budgets and varying hint errors. Balanced blocks, a common
+    blinded selection stage and the specific cases are research choices.
+  review: docs/research/glm-booking-hypotheses-20261214.md
+  boundary: >-
+    Use task-owned immutable identities on the existing demo. Keep
+    generation and selection inputs separate and decisions independently
+    scoreable. Charge all stages and register an identical admission rule.
+scope:
+  in:
+    - "Freeze pilot, new matched problems and conditions. Check compatible but misleading hints, hidden answers, context isolation, route, trace delivery and receipts before dispatch."
+    - "Evaluate the five policy variants on the same problems. Separate proposal recall, decision quality, abstentions, duplicate proposals, delivery and costs. Preserve failed attempts and original denominators."
+    - "Record results, evidence, uncertainty, limitations and the next decision in the research map."
+  out:
+    - "No service updates, model changes, product defaults or new trials to replace formal failures."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Check separate Worker namespaces, trace ordering, formula parsing
+      without execution, a full pilot, and balanced hint masks across
+      independent problem identities with no scoring information leakage.
+  - id: A2
+    text: >-
+      Verify assignments against pinned Eval plans and leaderboards,
+      report coverage and quality by error rate at the common cap, hold
+      out entirely new cases, account for repeats and restore the demo.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A1, A2]
+implementation_commit: e2f73ddfafe911cf49397276ce49183db37387e4
+verification:
+  results: >-
+    Three paired GLM 5.3 Flash demo Evals with frozen plans completed.
+    68 of 72 Runs succeeded. The native file-delivery conclusions were
+    all inconclusive. The primary panel scored 180 assignments separately
+    from 36 repeated controls and three pilots. Early advice plus an
+    alternative led with 18 correct, two false and 16 misses. No policy
+    passed both targets. Admission and both agent bindings were restored.
+  checks: >-
+    Ruff lint and formatting passed on 24 files. All 42 offline unit tests
+    passed. Independently verified 216 decisions, 52,272 held input slots,
+    886 model calls, accounting for 7,210,597 tokens and three leaderboard
+    views of six rows from the same group, plus the old separate control.
+    The local replay and 405 interactive views passed. Rebuilt and checked
+    the map, passed 21 browser tests, checked 41 report links and nodes
+    and ran the task validator. No repository-wide verification.
+  limits: >-
+    Twelve base problems in four families. Nine shared eligible decisions
+    across the five strategies. The equal 131072-token cutoff applies
+    after the fact to each three-task block. Selection used two verified
+    observations. Input messages were unavailable for the last call of
+    210 stages. All costs and original denominators are retained.

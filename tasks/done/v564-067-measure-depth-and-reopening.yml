@@ -1,0 +1,53 @@
+schema_version: "1.0"
+id: V564-067
+title: Separate hierarchy depth from irreversible pruning on a finite tree
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-065]
+languages: [python]
+goal: >-
+  Quantify the cost of deciding too early and of recovering a compact
+  alternative on the same measurements, including a common source error.
+context:
+  authority: >-
+    On 2026-12-14 the user asked if deep trees are dangerous and how to
+    stabilize them. This is a finite mathematical experiment only.
+  review: docs/research/glm-parent-retention-20261214.md
+scope:
+  in:
+    - "Fix 64 equally probable rules, six binary readings and four parity questions. Measure depth 1, 2, 3 and 6 with identical final information and two orders."
+    - "Compare irrevocable descent, four retained branches, delayed selection, rejection and reopening after a mismatch. Count extra work separately from observations. Challenge the independent channel with shared source errors."
+  out:
+    - "No service change, no retry or repair task, no new model calls, no estimate of real agent reliability."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      The search sees only paid observations. Preserve ties, all outcomes
+      and total mass. Distinguish harm from pruning and from wrong evidence.
+  - id: A2
+    text: >-
+      Independently verify the recovery rule and the cost of the trigger,
+      compare precision and recall and give a counterexample to generalization.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+implementation_commit: 1e35fa889f565e9bd5d798fbb8537a0ee21cb707
+verification:
+  results: >-
+    At 6% independent noise six early decisions on one path produced 72.63%
+    recall. An index of 704 signatures recovered the 88.24% flat result at
+    the same ten observations. With a paid eleventh independent parity
+    reading recall and precision were 82.95% and 98.55%. A shared upstream
+    shift invalidated the guarantee. See finite-tree-recovery-20261214.
+  checks: >-
+    69 module tests, Ruff, full comparison of all 1024 signals, matched
+    error marginals and a second enumeration of 917504 weighted cases,
+    map build and check, 21 browser tests and 48 evidence links passed.
+  limits: >-
+    Known finite catalog. Curated parity questions. The additional question
+    and calibrated rejection calculation are exploratory. No live reruns.

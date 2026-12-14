@@ -119,7 +119,14 @@ export function Rankings({
     visible.find((r) => r === rows[1]) ??
     visible[0];
   const incomplete = rows.some((r) => !priced(r.pair.total));
-  const ranked = visible.filter((r) => measure(r, sort) !== null).length;
+  const places = new Map<bigint, number>();
+  let ranked = 0;
+  for (const row of visible) {
+    const score = measure(row, sort);
+    if (score === null) continue;
+    ranked++;
+    if (!places.has(score)) places.set(score, ranked);
+  }
   return (
     <>
       {selected && (
@@ -193,10 +200,7 @@ export function Rankings({
           const { pair, arm } = row,
             t = pair.total;
           const n = measure(row, sort);
-          const place =
-            n === null
-              ? "—"
-              : visible.findIndex((r) => measure(r, sort) === n) + 1;
+          const place = n === null ? "—" : places.get(n);
           return (
             <button
               type="button"
