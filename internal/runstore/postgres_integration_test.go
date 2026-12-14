@@ -1270,7 +1270,7 @@ func TestPostgresDeferredClaimAgesBackIntoItsStateTier(t *testing.T) {
 		if _, err := pool.Exec(ctx, `
 UPDATE workflow_runs
 SET updated_at = clock_timestamp() - ($2::bigint * interval '1 microsecond') - interval '1 second'
-WHERE run_id = $1`, runID, deferredClaimYield.Microseconds()); err != nil {
+WHERE run_id = $1`, runID, DeferredClaimYield.Microseconds()); err != nil {
 			t.Fatal(err)
 		}
 	}

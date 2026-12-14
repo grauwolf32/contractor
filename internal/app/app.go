@@ -188,6 +188,10 @@ func runCLI(
 	if err := configurationManager.ConfigureModelSelection(ctx, settingsstore.NewPostgresStore(pool)); err != nil {
 		return fmt.Errorf("configure deployment model selection: %w", err)
 	}
+	inventory := configurationManager.ModelInventory()
+	if err := settingsstore.NewPostgresStore(pool).BindSchedulerCatalog(ctx, inventory.Digest, inventory.Defaults); err != nil {
+		return fmt.Errorf("configure model capacity: %w", err)
+	}
 	credentialSet, err := configureCredentials(ctx, pool, lease.server, configurationManager, cfg, storage)
 	if err != nil {
 		return err

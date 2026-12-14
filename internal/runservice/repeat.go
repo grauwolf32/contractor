@@ -16,6 +16,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 )
 
 const (
@@ -29,9 +30,7 @@ const (
 // resolves.
 type RepeatWorkflowResolver interface {
 	Workflow(string) (resolved.ResolvedWorkflow, error)
-	ResolveRunWorkflow(
-		context.Context, string, resolved.CredentialLookup,
-	) (resolved.ResolvedWorkflow, error)
+	ResolveProjectRunWorkflow(context.Context, string, resolved.CredentialLookup, *string) (resolved.ResolvedWorkflow, settingsstore.ModelSelectionPin, error)
 }
 
 // RepeatArtifacts reads original input provenance and exact source metadata.
@@ -134,6 +133,7 @@ func (h *RepeatReader) Read(ctx context.Context, ownerID, runID string) (RepeatP
 		response.Notices = append(response.Notices, RepeatNotice{Code: "finding_check_requires_selection", Severity: "blocking", Field: "findingCheck", Message: "Select the Finding and its retained source explicitly to launch another check."})
 		return response, nil
 	}
+	var modelID *string
 	projectUploadsAllowed := false
 	if run.ProjectID != nil {
 		project, projectErr := h.Projects.Get(
@@ -152,6 +152,7 @@ func (h *RepeatReader) Read(ctx context.Context, ownerID, runID string) (RepeatP
 				Message: "The owning Project is deleting and cannot accept another Run.",
 			})
 		} else {
+			modelID = project.ModelID
 			projectUploadsAllowed = true
 		}
 	}
@@ -199,8 +200,8 @@ func (h *RepeatReader) Read(ctx context.Context, ownerID, runID string) (RepeatP
 				draft.Inputs[slot] = RepeatInput{Status: RepeatStatusUnavailable, Code: "input_source_scope_changed", Message: "The Workflow now selects a different source scope. Select the input again before creating another Run."}
 			}
 		}
-		if _, resolveErr := h.Config.ResolveRunWorkflow(
-			ctx, selector, h.Credentials,
+		if _, _, resolveErr := h.Config.ResolveProjectRunWorkflow(
+			ctx, selector, h.Credentials, modelID,
 		); errors.Is(resolveErr, resolved.ErrCredentialLookup) {
 			// An outage is not an unavailable selection; let the client retry.
 			return RepeatProjection{}, resolveErr

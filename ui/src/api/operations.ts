@@ -7,6 +7,7 @@ import {
   RUNTIME_CREDENTIAL_ID,
   RUNTIME_INFRASTRUCTURE_ID,
   schemaEnum,
+  schemaViolation,
   schemaLimit,
   stringRule,
 } from "./contract";
@@ -297,10 +298,11 @@ function requireSchedulerSettings(
   value: SchedulerSettings,
   response: Response,
 ): SchedulerSettingsSnapshot {
-  // The ETag is the settings revision, and the representation is never cached.
+  // Bind the entire draft to both the revision and the exact catalog.
   const etag = response.headers.get("ETag");
   if (
-    etag !== `"${value.revision}"` ||
+    etag !== `"${value.revision}:${value.catalogDigest.slice(7)}"` ||
+    !validLimits(value) ||
     response.headers.get("Cache-Control") !== "no-store"
   ) {
     throw invalidAPIResponse(
@@ -322,36 +324,49 @@ export async function getSchedulerSettings(
   return requireSchedulerSettings(requireData(result), result.response);
 }
 
-/** The two lane pool sizes a Scheduler settings replacement sets together. */
-export type SchedulerLimits = Pick<
-  SchedulerSettings,
-  "maxConcurrentRuns" | "maxConcurrentToolRuns"
->;
+export type SchedulerLimits =
+  components["schemas"]["UpdateSchedulerSettingsRequest"];
 
-const SCHEDULER_LIMITS = [
-  "maxConcurrentRuns",
-  "maxConcurrentToolRuns",
-] as const;
+export function schedulerLimitBounds(name: keyof SchedulerLimits) {
+  function bound(keyword: "minimum" | "maximum") {
+    return name === "modelLimits"
+      ? schemaLimit("ModelLimits", keyword, "additionalProperties")
+      : schemaLimit(
+          "UpdateSchedulerSettingsRequest",
+          keyword,
+          "properties",
+          name,
+        );
+  }
+  return { minimum: bound("minimum"), maximum: bound("maximum") };
+}
 
-/** The inclusive bounds of one limit, as UpdateSchedulerSettingsRequest has them. */
-export function schedulerLimitBounds(name: keyof SchedulerLimits): {
-  minimum: number;
-  maximum: number;
-} {
-  return {
-    minimum: schemaLimit(
-      "UpdateSchedulerSettingsRequest",
-      "minimum",
-      "properties",
-      name,
-    ),
-    maximum: schemaLimit(
-      "UpdateSchedulerSettingsRequest",
-      "maximum",
-      "properties",
-      name,
-    ),
+function validLimits({
+  modelLimits,
+  maxConcurrentToolRuns,
+}: SchedulerLimits): boolean {
+  const valid = (n: number, name: keyof SchedulerLimits) => {
+    const { minimum, maximum } = schedulerLimitBounds(name);
+    return Number.isInteger(n) && n >= minimum && n <= maximum;
   };
+  if (
+    !modelLimits ||
+    typeof modelLimits !== "object" ||
+    Array.isArray(modelLimits)
+  )
+    return false;
+  const rows = Object.entries(modelLimits);
+  return (
+    valid(maxConcurrentToolRuns, "maxConcurrentToolRuns") &&
+    rows.length >= schemaLimit("ModelLimits", "minProperties") &&
+    rows.length <= schemaLimit("ModelLimits", "maxProperties") &&
+    rows.every(
+      ([id, n]) =>
+        (id === "*"
+          ? rows.length === 1
+          : stringRule("ModelProfileId").test(id)) && valid(n, "modelLimits"),
+    )
+  );
 }
 
 export async function replaceSchedulerSettings(
@@ -359,22 +374,12 @@ export async function replaceSchedulerSettings(
   limits: SchedulerLimits,
   etag: string,
 ): Promise<SchedulerSettingsSnapshot> {
-  for (const name of SCHEDULER_LIMITS) {
-    const { minimum, maximum } = schedulerLimitBounds(name);
-    const value = limits[name];
-    if (!Number.isInteger(value) || value < minimum || value > maximum) {
-      throw new TypeError(
-        `${name} must be an integer from ${minimum} through ${maximum}`,
-      );
-    }
-  }
-  // Both limits are sent, so the replacement never keeps a stored value the
-  // operator did not see. The client checks If-Match against the schema.
+  if (!validLimits(limits)) throw new TypeError("Invalid model or tool limits");
   const result = await api.request((client) =>
     client.PUT("/v1/operations/settings/scheduler", {
       params: { header: { "If-Match": etag } },
       body: {
-        maxConcurrentRuns: limits.maxConcurrentRuns,
+        modelLimits: limits.modelLimits,
         maxConcurrentToolRuns: limits.maxConcurrentToolRuns,
       },
     }),
@@ -385,7 +390,13 @@ export async function replaceSchedulerSettings(
   );
   // The replacement answers with the values it was asked to set.
   if (
-    SCHEDULER_LIMITS.some((name) => settings.resource[name] !== limits[name])
+    settings.resource.maxConcurrentToolRuns !== limits.maxConcurrentToolRuns ||
+    Object.keys(settings.resource.modelLimits).length !==
+      Object.keys(limits.modelLimits).length ||
+    Object.entries(limits.modelLimits).some(
+      ([id, n]) => settings.resource.modelLimits[id] !== n,
+    ) ||
+    !etag.endsWith(":" + settings.resource.catalogDigest.slice(7) + '"')
   ) {
     throw invalidAPIResponse(
       result.response.status,
@@ -407,6 +418,9 @@ export async function getOperationsSnapshot(
   );
   const snapshot = requireData(result);
   if (
+    (snapshot.schedulerCapacity !== undefined &&
+      schemaViolation("SchedulerCapacity", snapshot.schedulerCapacity) !==
+        undefined) ||
     !snapshot.runtimeAgents.every(consistentRuntimeAgent) ||
     !snapshot.allocations.every(consistentAllocation)
   ) {

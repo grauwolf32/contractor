@@ -232,7 +232,7 @@ func newLaneTestScheduler(
 			RuntimeTransport: RuntimeTransportSettings{
 				ArtifactAPIURL: "https://control.test", RequestTimeoutSeconds: 1,
 			},
-			Reports: store, Settings: settings, Clock: &unsynchronizedLaneClock{now: time.Now().UTC()},
+			Reports: store, Inventory: testInventory(), Settings: settings, Clock: &unsynchronizedLaneClock{now: time.Now().UTC()},
 			NewID: func(prefix string) (string, error) {
 				sequence++
 				return fmt.Sprintf("%s%d", prefix, sequence), nil
@@ -279,7 +279,7 @@ type mutableSchedulerSettings struct {
 func newMutableSchedulerSettings(value int, advance time.Duration) *mutableSchedulerSettings {
 	return &mutableSchedulerSettings{
 		value: settingsstore.SchedulerSettings{
-			MaxConcurrentRuns: value, MaxConcurrentToolRuns: 1, Revision: 1, UpdatedAt: time.Now().UTC(),
+			ModelLimits: settingsstore.ModelLimits{"*": value}, CatalogDigest: settingsstore.CatalogFreeDigest, MaxConcurrentToolRuns: 1, Revision: 1, UpdatedAt: time.Now().UTC(),
 		},
 		reads: make(chan int, 64), toolReads: make(chan int, 64), advance: advance,
 	}
@@ -293,7 +293,7 @@ func (s *mutableSchedulerSettings) GetSchedulerSettings(ctx context.Context) (se
 	value, err := s.value, s.err
 	s.mu.Unlock()
 	select {
-	case s.reads <- value.MaxConcurrentRuns:
+	case s.reads <- value.ModelLimits["*"]:
 	default:
 	}
 	select {
@@ -305,7 +305,7 @@ func (s *mutableSchedulerSettings) GetSchedulerSettings(ctx context.Context) (se
 
 func (s *mutableSchedulerSettings) set(value int) {
 	s.mu.Lock()
-	s.value.MaxConcurrentRuns = value
+	s.value.ModelLimits = settingsstore.ModelLimits{"*": value}
 	s.value.Revision++
 	s.value.UpdatedAt = s.value.UpdatedAt.Add(s.advance)
 	s.err = nil
@@ -340,7 +340,7 @@ func (s *mutableSchedulerSettings) drainReads() {
 
 func (s *mutableSchedulerSettings) waitRead(t *testing.T, value int, timeout time.Duration) {
 	t.Helper()
-	waitSettingRead(t, s.reads, "maxConcurrentRuns", value, timeout)
+	waitSettingRead(t, s.reads, "modelLimits[*]", value, timeout)
 }
 
 func (s *mutableSchedulerSettings) waitToolRead(t *testing.T, value int, timeout time.Duration) {

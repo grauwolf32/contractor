@@ -4554,17 +4554,92 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       }
     },
+    "ProjectModelOrigins": {
+      "type": "array",
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(planner|worker|summarizer|compactor)\\.(project|server|workflow)$"
+      }
+    },
+    "ProjectModelUse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base", "alternatives"],
+      "properties": {
+        "base": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ProjectModelOrigins"
+        },
+        "alternatives": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ProjectModelOrigins"
+        }
+      }
+    },
+    "ProjectModelSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projectRevision", "source", "available", "modelLimits"],
+      "properties": {
+        "digest": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Digest"
+        },
+        "profiles": {
+          "type": "object",
+          "maxProperties": 32,
+          "additionalProperties": {
+            "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ProjectModelUse"
+          }
+        },
+        "projectRevision": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["server", "project", "workflow"]
+        },
+        "available": { "type": "boolean" },
+        "modelId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ModelProfileId"
+        },
+        "selection": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ModelSelectionValue"
+        },
+        "modelLimits": {
+          "type": "object",
+          "maxProperties": 32,
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          }
+        }
+      }
+    },
+    "ModelLimits": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 32,
+      "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 32 }
+    },
     "SchedulerSettings": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "maxConcurrentRuns",
+        "modelLimits",
+        "catalogDigest",
         "maxConcurrentToolRuns",
         "revision",
         "updatedAt"
       ],
       "properties": {
-        "maxConcurrentRuns": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "modelLimits": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ModelLimits"
+        },
+        "catalogDigest": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Digest"
+        },
         "maxConcurrentToolRuns": {
           "type": "integer",
           "minimum": 1,
@@ -4577,9 +4652,11 @@
     "UpdateSchedulerSettingsRequest": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["maxConcurrentRuns"],
+      "required": ["modelLimits", "maxConcurrentToolRuns"],
       "properties": {
-        "maxConcurrentRuns": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "modelLimits": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ModelLimits"
+        },
         "maxConcurrentToolRuns": {
           "type": "integer",
           "minimum": 1,
@@ -4682,6 +4759,14 @@
         "activeChecks": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ActiveChecksPolicy"
         },
+        "modelId": {
+          "oneOf": [
+            {
+              "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ModelProfileId"
+            },
+            { "type": "null" }
+          ]
+        },
         "httpTarget": {
           "oneOf": [
             {
@@ -4757,6 +4842,9 @@
         "updatedAt"
       ],
       "properties": {
+        "modelId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ModelProfileId"
+        },
         "projectId": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"
         },
@@ -6032,6 +6120,9 @@
       "additionalProperties": false,
       "required": ["profile", "inputs"],
       "properties": {
+        "expectedModelSelectionDigest": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Digest"
+        },
         "parameters": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/AuditLaunchParameters"
         },
@@ -12360,6 +12451,31 @@
       "additionalProperties": false,
       "required": ["workflow"],
       "properties": {
+        "workflow": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Selector"
+        },
+        "runtimeLabels": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/CreateRunRuntimeLabels"
+        },
+        "labels": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunMetadataLabels"
+        },
+        "parameters": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/CreateRunParameters"
+        },
+        "artifacts": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/CreateRunArtifactInputs"
+        }
+      }
+    },
+    "CreateProjectRunRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workflow"],
+      "properties": {
+        "expectedModelSelectionDigest": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Digest"
+        },
         "findingCheck": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/FindingCheck"
         },
@@ -12367,26 +12483,35 @@
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Selector"
         },
         "runtimeLabels": {
-          "type": "array",
-          "maxItems": 32,
-          "uniqueItems": true,
-          "items": {
-            "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ConfigId"
-          }
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/CreateRunRuntimeLabels"
         },
         "labels": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunMetadataLabels"
         },
         "parameters": {
-          "type": ["object", "null"],
-          "additionalProperties": { "type": "string" }
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/CreateRunParameters"
         },
         "artifacts": {
-          "type": ["object", "null"],
-          "additionalProperties": {
-            "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ArtifactRef"
-          }
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/CreateRunArtifactInputs"
         }
+      }
+    },
+    "CreateRunRuntimeLabels": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ConfigId"
+      }
+    },
+    "CreateRunParameters": {
+      "type": ["object", "null"],
+      "additionalProperties": { "type": "string" }
+    },
+    "CreateRunArtifactInputs": {
+      "type": ["object", "null"],
+      "additionalProperties": {
+        "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ArtifactRef"
       }
     },
     "PlannerSubtask": {
@@ -15275,11 +15400,49 @@
         }
       }
     },
+    "SchedulerCapacity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "catalogDigest",
+        "observedAt",
+        "profiles",
+        "toolLanes"
+      ],
+      "properties": {
+        "revision": { "type": "string", "pattern": "^[1-9][0-9]{0,19}$" },
+        "catalogDigest": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Digest"
+        },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "toolLanes": { "type": "integer", "minimum": 0, "maximum": 32 },
+        "profiles": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 32,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["occupied"],
+            "properties": {
+              "occupied": { "type": "integer", "minimum": 0, "maximum": 32 },
+              "blockedRunId": {
+                "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"
+              }
+            }
+          }
+        }
+      }
+    },
     "OperationsSnapshot": {
       "type": "object",
       "additionalProperties": false,
       "required": ["cursor", "runtimeAgents", "allocations"],
       "properties": {
+        "schedulerCapacity": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/SchedulerCapacity"
+        },
         "cursor": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/SnapshotCursor"
         },

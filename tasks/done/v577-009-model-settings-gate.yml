@@ -5,7 +5,8 @@ milestone: model-settings-2026-12
 epic: quality
 kind: chore
 priority: P1
-status: pending
+status: completed
+implementation_commit: dd795f632c4fc95f405f673056f4bf7c5f297ebe
 depends_on: [V577-001, V577-002, V577-003, V577-004, V577-005, V577-006, V577-007, V577-008]
 languages: [go, typescript, markdown]
 goal: >-
@@ -98,3 +99,5 @@ tests:
     covers: [A2, A4]
   - command: "python3 scripts/check_spec.py && python3 scripts/check_release_verify_graph.py && (cd runtime && uv run python ../scripts/check_tasks.py)"
     covers: [A4]
+verification_results: >-
+  All listed selections passed on isolated PostgreSQL with a scripted Gateway. The process trio ran with -v and the browser selection also included TestBrowserProjectMaterialIsolation. A held A and mixed A+B admitted independent B at 1/1 and 1/4, reported only A as blocking, deferred standalone A and allowed the model-free Audit child to complete. Checked stale creation returned 412. TestManagedEvalsNativeStack ran two eight-member native matrices. The Go integration -race selection covered both Audit window orders, prepared Workflow and Audit Eval members, coordinator limits, deferred placement, drain, pause, recovery and occupancy. Offline transfer and exact replay used 257 stored Runs. See V577-003 for owner and restart checks. All three browser cases passed without skips after V576-009 restored the integrated document tests. Production preview Playwright passed 30/30. An exploratory Vite development run observed three Project Overview artifact reads instead of two. The production assertion was retained. The model generator passed 18 tests, config validation with --require-catalog-lock accepted 122 Workflows, public contract and generated clients, typecheck, make verify-architecture, spec, task and release checks passed. The release graph covered 95 process tests and 404 existing selections. Full suites, heavy I/O, live Eval, demo rollout and GPU throughput qualification were outside scope.

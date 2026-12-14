@@ -42,13 +42,18 @@ const common: Routes = {
   "GET /v1/operations/settings/scheduler": () =>
     json(
       {
-        maxConcurrentRuns: 1,
+        modelLimits: { "*": 1 },
+        catalogDigest:
+          "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         maxConcurrentToolRuns: 2,
         revision: "1",
         updatedAt: "2026-10-21T00:00:00Z",
       },
       200,
-      { ETag: '"1"' },
+      {
+        ETag: '"1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"',
+        "Cache-Control": "no-store",
+      },
     ),
 };
 

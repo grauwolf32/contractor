@@ -65,6 +65,24 @@ func ApplyMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationB
 // of the file; every other call of the run is one statement under the client
 // deadline of the statement timeout plus migrationQueryMargin (PER-R31).
 func applyMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationBudgets, available []migration, prepare ...func(context.Context, pgx.Tx, string) error) (MigrationResult, error) {
+	return runMigrations(ctx, pool, budgets, available, 0, nil, prepare...)
+}
+
+// ApplyOfflineMigrations fences the active Server for a deployment cutover.
+// Even with an up-to-date ledger, validate and apply the replacement under
+// the same schema lock, transaction and deadline as the schema changes.
+func ApplyOfflineMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationBudgets, serverKey int64, finish func(context.Context, pgx.Tx) error, prepare ...func(context.Context, pgx.Tx, string) error) (MigrationResult, error) {
+	available, err := loadMigrations()
+	if err != nil {
+		return MigrationResult{}, err
+	}
+	if finish == nil || serverKey == 0 {
+		return MigrationResult{}, errors.New("missing offline migration boundary")
+	}
+	return runMigrations(ctx, pool, budgets, available, serverKey, finish, prepare...)
+}
+
+func runMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationBudgets, available []migration, serverKey int64, finish func(context.Context, pgx.Tx) error, prepare ...func(context.Context, pgx.Tx, string) error) (MigrationResult, error) {
 	ctx, cancel, err := WithMigrationBudgets(ctx, budgets)
 	if err != nil {
 		return MigrationResult{}, err
@@ -76,6 +94,15 @@ func applyMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationB
 	}
 	var result MigrationResult
 	err = InTx(ctx, pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
+		if finish != nil {
+			var exclusive bool
+			if err := tx.QueryRow(ctx, "SELECT pg_try_advisory_xact_lock($1)", serverKey).Scan(&exclusive); err != nil {
+				return err
+			}
+			if !exclusive {
+				return errors.New("stop the active Server before offline migration")
+			}
+		}
 		if err := waitForMigrationLock(ctx, tx); err != nil {
 			return err
 		}
@@ -98,6 +125,9 @@ CREATE TABLE IF NOT EXISTS contractor_schema_migrations (
 			return err
 		}
 		result.CurrentVersion = state.currentVersion
+		if _, err := tx.Exec(ctx, `SELECT set_config('contractor.fresh_install', $1, true), set_config('contractor.model_allocation', '', true)`, fmt.Sprint(len(applied) == 0)); err != nil {
+			return fmt.Errorf("mark installation state: %w", err)
+		}
 		for _, item := range state.pending {
 			// The composition root supplies any off-database inputs only for
 			// pending files, under the same schema lock and transaction.
@@ -119,6 +149,9 @@ CREATE TABLE IF NOT EXISTS contractor_schema_migrations (
 			if item.version > result.CurrentVersion {
 				result.CurrentVersion = item.version
 			}
+		}
+		if finish != nil {
+			return finish(ctx, tx)
 		}
 		return nil
 	})

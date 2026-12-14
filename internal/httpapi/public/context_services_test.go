@@ -6,10 +6,6 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/runservice"
-
-	"github.com/grauwolf32/contractor/internal/httpapi/artifacttransfer"
-
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/auth"
 	"github.com/grauwolf32/contractor/internal/config"
@@ -23,8 +19,11 @@ import (
 	"github.com/grauwolf32/contractor/internal/findingintake"
 	"github.com/grauwolf32/contractor/internal/gatewayrecovery"
 	"github.com/grauwolf32/contractor/internal/gitimport"
+	"github.com/grauwolf32/contractor/internal/httpapi/artifacttransfer"
 	publicevents "github.com/grauwolf32/contractor/internal/httpapi/public/events"
 	"github.com/grauwolf32/contractor/internal/projectstore"
+	"github.com/grauwolf32/contractor/internal/runservice"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 	"github.com/grauwolf32/contractor/internal/telemetry"
 )
 
@@ -32,6 +31,7 @@ import (
 // catalog, Run repeat drafts and Evals read, and what the test Run creator
 // resolves Workflows with.
 type testCatalog interface {
+	projectModelResolver
 	ResolvePinnedRunWorkflow(context.Context, resolved.ResolvedWorkflow, resolved.CredentialLookup) (resolved.ResolvedWorkflow, error)
 	CatalogReader
 	runservice.RepeatWorkflowResolver
@@ -144,7 +144,8 @@ func (s testServices) dependencies() Dependencies {
 			OperationsInvalidator: s.OperationsInvalidator,
 		},
 		Projects: ProjectDependencies{
-			Projects: s.Projects, Editor: testProjectEditor(s.Projects, s.RuntimeCredentials),
+			ModelResolver: s.Config, ModelCredentials: s.Credentials,
+			Projects: s.Projects, Editor: testProjectEditor(s.Projects, s.RuntimeCredentials, s.ModelSelection),
 			Sitemap:                 s.Sitemap,
 			ProjectDeletionNotifier: s.ProjectDeletionNotifier, NewID: s.NewID,
 		},
@@ -171,8 +172,9 @@ func (s testServices) dependencies() Dependencies {
 			Evals: s.Evals, EvalNotifier: s.EvalNotifier, CatalogSnapshot: testCapabilitySnapshot(s.Config),
 		},
 		Operations: OperationsDependencies{
-			ModelSelection: s.ModelSelection,
-			Operations:     s.Operations, Performance: s.Performance,
+			CapacityObservation: func() *settingsstore.CapacityObservation { return nil },
+			ModelSelection:      s.ModelSelection,
+			Operations:          s.Operations, Performance: s.Performance,
 			AllocationResources: s.AllocationResources, SchedulerSettings: s.SchedulerSettings,
 			OperationsInvalidator: s.OperationsInvalidator, RunNotifier: s.RunNotifier, Logger: s.Logger,
 		},
@@ -406,9 +408,15 @@ func testCapabilitySnapshot(catalog testCatalog) func() *config.Snapshot {
 	}
 }
 
-func testProjectEditor(projects projectstore.EditStore, validator testRuntimeCredentials) *projectstore.Editor {
+func testProjectEditor(projects projectstore.EditStore, validator testRuntimeCredentials, models ModelSelectionManagement) *projectstore.Editor {
 	return projectstore.NewEditor(projects, validator, func(ctx context.Context, ownerID string, operations bool, credentialID, kind string) error {
 		return validator.ValidateRuntimeCredentialUse(ctx, credentials.RuntimeCredentialUser{UserID: ownerID, Operations: operations}, credentialID, kind)
+	}, func(ctx context.Context, id string) error {
+		info, err := models.GetModelSelection(ctx)
+		if err != nil {
+			return err
+		}
+		return info.ValidateDefault(id)
 	})
 }
 

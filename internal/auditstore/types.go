@@ -6,12 +6,12 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
-
 	"github.com/grauwolf32/contractor/internal/config/auditprofile"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
 	"github.com/grauwolf32/contractor/internal/runstore"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 )
 
 const (
@@ -201,6 +201,7 @@ type Audit struct {
 }
 
 type CreateDraftParams struct {
+	ModelSelection  settingsstore.ModelSelectionPin
 	AuditID         string
 	OwnerID         string
 	ProjectID       string
@@ -441,11 +442,11 @@ type ReconcileSnapshot struct {
 	Audit             Audit
 	ReadyTasks        []Task
 	HasUnsettledTasks bool
-	// MaxConcurrentRuns and MaxConcurrentToolRuns are preflight hints from
+	// ModelWindow and MaxConcurrentToolRuns are preflight hints from
 	// Scheduler settings, the dispatch windows of the `model` and `tool`
 	// classes. The CreateExecutionIntent SQL gate remains authoritative under
 	// races.
-	MaxConcurrentRuns     int
+	ModelWindow           int
 	MaxConcurrentToolRuns int
 
 	Executions []Execution
@@ -466,8 +467,8 @@ func (s ReconcileSnapshot) DispatchWindowOpen(class resolved.LaneClass) bool {
 	case resolved.LaneClassTool:
 		return s.MaxConcurrentToolRuns >= 1 && s.Audit.OutstandingToolRunCount < s.MaxConcurrentToolRuns
 	case resolved.LaneClassModel:
-		return s.MaxConcurrentRuns >= 1 &&
-			s.Audit.OutstandingRunCount-s.Audit.OutstandingToolRunCount < s.MaxConcurrentRuns
+		return s.ModelWindow >= 1 &&
+			s.Audit.OutstandingRunCount-s.Audit.OutstandingToolRunCount < s.ModelWindow
 	default:
 		return false
 	}

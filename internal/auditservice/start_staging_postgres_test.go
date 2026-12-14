@@ -2,6 +2,7 @@ package auditservice
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -10,9 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-
 	"github.com/grauwolf32/contractor/internal/artifacts"
+	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/config/auditprofile"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
@@ -22,6 +22,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 	"github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/projectstore"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -256,10 +257,10 @@ func (g *failingCredentialGuard) WithRunCreation(ctx context.Context, fn func() 
 // fixture policy, retaining the same model while freezing its default binding.
 type deploymentBoundCatalog struct{ ProfileCatalog }
 
-func (c deploymentBoundCatalog) ResolveAuditProfile(ctx context.Context, selector string) (auditprofile.PinnedProgram, error) {
-	profile, err := c.ProfileCatalog.ResolveAuditProfile(ctx, selector)
+func (c deploymentBoundCatalog) ResolveProjectAuditProfile(ctx context.Context, selector string, id *string) (auditprofile.PinnedProgram, settingsstore.ModelSelectionPin, error) {
+	profile, pin, err := c.ProfileCatalog.ResolveProjectAuditProfile(ctx, selector, id)
 	if err != nil {
-		return profile, err
+		return profile, pin, err
 	}
 	for role, binding := range profile.Workflows {
 		for name, stage := range binding.Stages {
@@ -272,7 +273,7 @@ func (c deploymentBoundCatalog) ResolveAuditProfile(ctx context.Context, selecto
 		profile.Workflows[role] = binding
 	}
 	profile.Ref.Digest, err = profile.Digest()
-	return profile, err
+	return profile, pin, err
 }
 
 func TestAuditDraftCatalogSelectionPrecedesDeploymentBinding(t *testing.T) {
@@ -300,5 +301,80 @@ func TestAuditDraftCatalogSelectionPrecedesDeploymentBinding(t *testing.T) {
 	started, err := service.Start(ctx, StartParams{OwnerID: project.OwnerID, AuditID: draft.AuditID, ExpectedRevision: draft.Revision, IdempotencyKey: "start-bound-selection", RequestDigest: serviceTestDigest("start-bound-selection")})
 	if err != nil || started.Audit.State != auditstore.AuditActive {
 		t.Fatalf("bound Audit start=%s: %v", started.Audit.State, err)
+	}
+}
+
+type changingProjectCatalog struct {
+	ProfileCatalog
+	change func() error
+}
+
+func (c changingProjectCatalog) ResolveProjectAuditProfile(ctx context.Context, raw string, id *string) (auditprofile.PinnedProgram, settingsstore.ModelSelectionPin, error) {
+	p, pin, err := c.ProfileCatalog.ResolveProjectAuditProfile(ctx, raw, id)
+	if err == nil {
+		err = c.change()
+	}
+	return p, pin, err
+}
+
+func TestProjectModelDraftRevisionRace(t *testing.T) {
+	ctx := t.Context()
+	pool := isolatedAuditServicePool(t, ctx, os.Getenv("CONTRACTOR_TEST_DATABASE_URL"))
+	service := newStartStagingService(t, pool, &failingCredentialGuard{})
+	project, draft := createStartStagingDraft(t, ctx, pool, service, "model-race", 1)
+	var selection DraftSelection
+	if err := json.Unmarshal(draft.InputSelection, &selection); err != nil {
+		t.Fatal(err)
+	}
+	service.profiles = changingProjectCatalog{service.profiles, func() error {
+		id := "fixture-a"
+		_, err := projectstore.NewPostgresStore(pool).Update(ctx, projectstore.UpdateParams{ProjectID: project.ProjectID, OwnerID: project.OwnerID, ExpectedRevision: 1, Name: project.Name, ModelID: &id, SetModel: true})
+		return err
+	}}
+	_, created, err := service.CreateDraft(ctx, CreateDraftParams{AuditID: "audit-stale", OwnerID: project.OwnerID, ProjectID: project.ProjectID, Profile: ProfileSelector{Name: "test-checklist", Version: "1"}, Inputs: map[string]contracts.ArtifactRef{"checklist": selection.Inputs["checklist"].Ref}, Scope: Scope{Objective: "Test revision ordering"}, IdempotencyKey: "stale", RequestDigest: serviceTestDigest("stale")})
+	if created || !errors.Is(err, projectstore.ErrPrecondition) {
+		t.Fatalf("stale Audit: %v %v", created, err)
+	}
+}
+
+func TestProjectModelPreview(t *testing.T) {
+	ctx := t.Context()
+	pool := isolatedAuditServicePool(t, ctx, os.Getenv("CONTRACTOR_TEST_DATABASE_URL"))
+	service := newStartStagingService(t, pool, &failingCredentialGuard{})
+	project, draft := createStartStagingDraft(t, ctx, pool, service, "model-review", 1)
+	var selection DraftSelection
+	if err := json.Unmarshal(draft.InputSelection, &selection); err != nil {
+		t.Fatal(err)
+	}
+	profile, pin, err := service.profiles.ResolveProjectAuditProfile(ctx, "test-checklist@1", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pin.ProjectRevision = project.Revision
+	digest, err := pin.ReviewDigest(project.ProjectID, "auditProfile", "test-checklist@1", profile.Ref.Digest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	params := CreateDraftParams{AuditID: "audit-preview", OwnerID: project.OwnerID, ProjectID: project.ProjectID, Profile: ProfileSelector{Name: "test-checklist", Version: "1"}, Inputs: map[string]contracts.ArtifactRef{"checklist": selection.Inputs["checklist"].Ref}, Scope: Scope{Objective: "Test revision ordering"}, IdempotencyKey: "stale", RequestDigest: serviceTestDigest("stale")}
+	submit := func(review string) (auditstore.Audit, bool, error) {
+		params.ExpectedModelSelectionDigest = review
+		params.RequestDigest, err = CreateDraftRequestDigest(params)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return service.CreateDraft(ctx, params)
+	}
+	if _, ok, err := submit(serviceTestDigest("changed")); ok || !errors.Is(err, settingsstore.ErrPrecondition) {
+		t.Fatal(err)
+	}
+	if _, ok, err := submit(digest); !ok || err != nil {
+		t.Fatal(err)
+	}
+	service.profiles = changingProjectCatalog{service.profiles, func() error { t.Fatal("replay read mutable defaults"); return nil }}
+	if a, ok, err := submit(digest); ok || err != nil || a.AuditID != params.AuditID {
+		t.Fatalf("replay: %v", err)
+	}
+	if _, ok, err := submit(serviceTestDigest("changed")); ok || !errors.Is(err, contracts.ErrIdempotencyConflict) {
+		t.Fatalf("changed: %v", err)
 	}
 }

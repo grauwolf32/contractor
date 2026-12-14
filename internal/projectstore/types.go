@@ -50,6 +50,7 @@ type Deletion struct {
 }
 
 type Project struct {
+	ModelID      *string
 	ProjectID    string
 	OwnerID      string
 	Kind         Kind
@@ -76,6 +77,8 @@ type CreateParams struct {
 }
 
 type UpdateParams struct {
+	ModelID          *string
+	SetModel         bool
 	ProjectID        string
 	OwnerID          string
 	ExpectedRevision uint64

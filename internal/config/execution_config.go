@@ -9,6 +9,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/llmgateway"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 	"go.yaml.in/yaml/v4"
 )
 
@@ -118,33 +119,53 @@ func (s *Snapshot) ResolveRunWorkflow(
 	raw string,
 	credentials resolved.CredentialLookup,
 ) (resolved.ResolvedWorkflow, error) {
-	return s.resolveRunWorkflow(ctx, raw, credentials, nil)
+	w, _, err := s.ResolveProjectRunWorkflow(ctx, raw, credentials, nil)
+	return w, err
 }
 
-func (s *Snapshot) resolveRunWorkflow(ctx context.Context, raw string, credentials resolved.CredentialLookup, defaults map[string]contracts.ResolvedModelPolicy) (resolved.ResolvedWorkflow, error) {
+func (m *Manager) ResolveProjectRunWorkflow(ctx context.Context, raw string, credentials resolved.CredentialLookup, id *string) (resolved.ResolvedWorkflow, settingsstore.ModelSelectionPin, error) {
+	return m.Snapshot().resolveProjectRunWorkflow(ctx, raw, credentials, id, m.modelSelection)
+}
+
+func (s *Snapshot) ResolveProjectRunWorkflow(ctx context.Context, raw string, credentials resolved.CredentialLookup, id *string) (resolved.ResolvedWorkflow, settingsstore.ModelSelectionPin, error) {
+	return s.resolveProjectRunWorkflow(ctx, raw, credentials, id, nil)
+}
+
+func (s *Snapshot) resolveProjectRunWorkflow(ctx context.Context, raw string, credentials resolved.CredentialLookup, id *string, selection *deploymentModelSelection) (resolved.ResolvedWorkflow, settingsstore.ModelSelectionPin, error) {
 	workflow, err := s.Workflow(raw)
 	if err != nil {
-		return resolved.ResolvedWorkflow{}, err
+		return workflow, settingsstore.ModelSelectionPin{}, err
+	}
+	defaults, err := selection.defaults(ctx, s, id, resolved.WorkflowLaneClass(workflow) == resolved.LaneClassModel)
+	if err != nil {
+		return workflow, defaults.pin, err
 	}
 	applyModelDefaults(&workflow, defaults)
+	if err := validateRunSelection(ctx, workflow, credentials); err != nil {
+		return resolved.ResolvedWorkflow{}, defaults.pin, err
+	}
+	return workflow, defaults.pin, nil
+}
+
+func validateRunSelection(ctx context.Context, workflow resolved.ResolvedWorkflow, credentials resolved.CredentialLookup) error {
 	if err := resolved.ValidateWorkflowExecutionConfigs(workflow); err != nil {
-		return resolved.ResolvedWorkflow{}, err
+		return err
 	}
 	if err := resolved.ResolveEscalationVariants(&workflow); err != nil {
-		return resolved.ResolvedWorkflow{}, err
+		return err
 	}
 	if err := resolved.ValidateWorkflowGraph(workflow); err != nil {
-		return resolved.ResolvedWorkflow{}, err
+		return err
 	}
 	// Deployment model defaults can enlarge the catalog's snapshot; the
 	// check precedes every credential lookup (CAT-R76).
 	if _, err := resolved.EncodeResolvedWorkflowSnapshot(workflow); err != nil {
-		return resolved.ResolvedWorkflow{}, err
+		return err
 	}
 	if err := resolved.ValidateResolvedWorkflowCredentials(ctx, workflow, credentials); err != nil {
-		return resolved.ResolvedWorkflow{}, err
+		return err
 	}
-	return workflow, nil
+	return nil
 }
 
 func (l *loader) applyExecutionConfigPatch(

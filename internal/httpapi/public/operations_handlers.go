@@ -50,6 +50,7 @@ type ModelSelectionManagement interface {
 // allocation pages, performance and allocation history, and the Scheduler
 // settings.
 type OperationsDependencies struct {
+	CapacityObservation   func() *settingsstore.CapacityObservation
 	ModelSelection        ModelSelectionManagement
 	Operations            OperationsReader
 	Performance           PerformanceReader
@@ -75,9 +76,10 @@ func (h *operationsHandlers) getOperationsSnapshot(w http.ResponseWriter, r *htt
 		return err
 	}
 	writeJSON(w, http.StatusOK, operationsSnapshotResponse{
-		Cursor:        operationsCursor(snapshot.Cursor),
-		RuntimeAgents: snapshot.RuntimeAgents,
-		Allocations:   snapshot.Allocations,
+		SchedulerCapacity: h.CapacityObservation(),
+		Cursor:            operationsCursor(snapshot.Cursor),
+		RuntimeAgents:     snapshot.RuntimeAgents,
+		Allocations:       snapshot.Allocations,
 	})
 	return nil
 }

@@ -148,6 +148,7 @@ func (s *Snapshot) ResolvePinnedAuditProfile(_ context.Context, pinned auditprof
 			if !ok {
 				return auditprofile.PinnedProgram{}, contentdigest.ErrPinnedSelectionChanged
 			}
+			stage.ProjectModelDefaults = retained.ProjectModelDefaults
 			stage.ModelDefaults = retained.ModelDefaults
 			resolved.ApplyStageModelDefaults(&stage)
 			restoreCapturedModelSources(&stage, retained)

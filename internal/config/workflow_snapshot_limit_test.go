@@ -71,7 +71,8 @@ func TestWorkflowSnapshotBoundAppliesToTheSnapshotARunStores(t *testing.T) {
 	}
 	defaults := map[string]contracts.ResolvedModelPolicy{"worker": policy}
 	lookups := lookup.calls.Load()
-	_, err = padded.resolveRunWorkflow(t.Context(), "artifact-copy@1", lookup, defaults)
+	applyModelDefaults(&workflow, modelDefaults{roles: defaults})
+	err = validateRunSelection(t.Context(), workflow, lookup)
 	if !errors.Is(err, resolved.ErrWorkflowSnapshotTooLarge) || errors.Is(err, resolved.ErrCredentialLookup) {
 		t.Fatalf("enlarging model default error = %v, want ErrWorkflowSnapshotTooLarge", err)
 	}

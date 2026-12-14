@@ -5,7 +5,8 @@ milestone: model-settings-2026-12
 epic: projects-artifacts
 kind: feature
 priority: P1
-status: pending
+status: completed
+implementation_commit: 87e3e77c2cb3e6a5db94718fd358ea7176a74d1e
 depends_on: [V577-004]
 languages: [go, openapi, typescript, markdown]
 goal: >-
@@ -141,3 +142,5 @@ tests:
     covers: [A3]
   - command: "cd ui && corepack pnpm exec vitest run src/routes/projects/model-preview.test.tsx"
     covers: [A1, A3]
+verification_results: >-
+  Real PostgreSQL race tests TestProjectModel* in runservice and auditservice proved rejected stale creates, transaction fences, original replay and altered-key conflicts. Public TestProjectModel*, route table, Project Run OpenAPI and registry checks passed, including 32 grouped origins, foreign reads and unchanged review after a capacity edit. Scheduler TestModelCapacity*, CLI and generated client idempotency checks, make generate-public-client-check ui-generate-check, pnpm typecheck and 135 focused Vitest cases in 8 files passed including Run, Repeat and Start. The process and browser gate covers the integrated paths.

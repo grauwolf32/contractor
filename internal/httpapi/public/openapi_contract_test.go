@@ -438,7 +438,7 @@ func TestImplementedPublicHandlersConformToOpenAPI(t *testing.T) {
 		)
 	}
 	putSchedulerSettings := newPublicContractRequest(
-		http.MethodPut, "/v1/operations/settings/scheduler", []byte(`{"maxConcurrentRuns":2}`),
+		http.MethodPut, "/v1/operations/settings/scheduler", []byte(`{"modelLimits":{"*":2},"maxConcurrentToolRuns":2}`),
 	)
 	putSchedulerSettings.Header.Set("Content-Type", "application/json")
 	putSchedulerSettings.Header.Set("If-Match", currentSchedulerSettings.Header().Get("ETag"))

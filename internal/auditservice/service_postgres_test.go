@@ -12,11 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/artifactstest"
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
+	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/auditstore/hookstore"
@@ -35,6 +34,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/persistence/postgrestest"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig/runtimeconfigtest"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -418,8 +418,12 @@ func (c *switchableProfileCatalog) AuditProfile(selector string) (auditprofile.P
 	return c.snapshot.AuditProfile(selector)
 }
 
-func (c *switchableProfileCatalog) ResolveAuditProfile(_ context.Context, selector string) (auditprofile.PinnedProgram, error) {
-	return c.AuditProfile(selector)
+func (c *switchableProfileCatalog) ResolveProjectAuditProfile(_ context.Context, selector string, id *string) (auditprofile.PinnedProgram, settingsstore.ModelSelectionPin, error) {
+	if id != nil {
+		return auditprofile.PinnedProgram{}, settingsstore.ModelSelectionPin{}, settingsstore.ErrModelSelectionInvalid
+	}
+	p, err := c.AuditProfile(selector)
+	return p, settingsstore.ModelSelectionPin{}, err
 }
 
 func (c *switchableProfileCatalog) ResolvePinnedAuditProfile(ctx context.Context, pinned auditprofile.PinnedProgram) (auditprofile.PinnedProgram, error) {

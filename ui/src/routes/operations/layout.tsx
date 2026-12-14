@@ -1,4 +1,5 @@
 import "./styles";
+import { pollInterval } from "../../app/polling";
 import { useDocumentTitle } from "../../app/document-title";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
@@ -325,6 +326,10 @@ export function OperationsLayoutRoute() {
   const query = useQuery({
     ...snapshotQuery(api),
     enabled: authorized && !independentRead,
+    refetchInterval:
+      normalizedPath === SETTINGS_PATH
+        ? pollInterval<OperationsSnapshot>({ interval: 15000 })
+        : false,
   });
   // Bumped to recreate the live subscription, otherwise keyed by generation.
   const [liveEpoch, setLiveEpoch] = useState(0);
@@ -469,6 +474,7 @@ export function OperationsLayoutRoute() {
                         snapshot: snapshot,
                         refresh,
                         refreshing: query.isFetching,
+                        stale: query.isRefetchError,
                       } satisfies OperationsOutletContext
                     }
                   />

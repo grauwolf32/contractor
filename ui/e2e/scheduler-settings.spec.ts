@@ -10,7 +10,7 @@ import {
 } from "./support/mock-api";
 
 for (const theme of ["light", "dark", "black"]) {
-  test(`both scheduling limits fit and save at 390px in ${theme}`, async ({
+  test(`model and tool limits fit and save at 390px in ${theme}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -19,7 +19,9 @@ for (const theme of ["light", "dark", "black"]) {
       theme,
     );
     let settings = {
-      maxConcurrentRuns: 1,
+      catalogDigest:
+        "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      modelLimits: { "fixture-a": 1, "fixture-b": 4 },
       maxConcurrentToolRuns: 2,
       revision: "1",
       updatedAt: "2026-10-23T00:00:00Z",
@@ -41,7 +43,7 @@ for (const theme of ["light", "dark", "black"]) {
           };
         }
         return fulfillJSON(route, settings, 200, {
-          ETag: `"${settings.revision}"`,
+          ETag: `"${settings.revision}:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"`,
           "Cache-Control": "no-store",
         });
       }
@@ -55,7 +57,7 @@ for (const theme of ["light", "dark", "black"]) {
 
     const section = page.locator("#workflow-scheduling");
     const model = section.getByRole("spinbutton", {
-      name: "Concurrent Runs using a model",
+      name: "Concurrent steps · fixture-a",
       exact: true,
     });
     const tool = section.getByRole("spinbutton", {
@@ -71,7 +73,11 @@ for (const theme of ["light", "dark", "black"]) {
     await expect(
       section.getByText("maxConcurrentToolRuns", { exact: true }),
     ).toBeVisible();
-    for (const field of [model, tool]) {
+    for (const field of [
+      model,
+      section.getByLabel("Concurrent steps · fixture-b", { exact: true }),
+      tool,
+    ]) {
       const box = await field.boundingBox();
       expect(box).not.toBeNull();
       expect(box!.x).toBeGreaterThanOrEqual(0);
@@ -91,12 +97,16 @@ for (const theme of ["light", "dark", "black"]) {
       .getByRole("button", { name: "Save scheduling limits" })
       .click();
     await expect(
-      section.getByText("Saved 1 using a model and 6 without a model."),
+      section.getByText("Model and tool limits saved."),
     ).toBeVisible();
     expect(writes).toEqual([
       {
-        ifMatch: '"1"',
-        body: { maxConcurrentRuns: 1, maxConcurrentToolRuns: 6 },
+        ifMatch:
+          '"1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"',
+        body: {
+          modelLimits: { "fixture-a": 1, "fixture-b": 4 },
+          maxConcurrentToolRuns: 6,
+        },
       },
     ]);
     await expect(tool).toHaveValue("6");

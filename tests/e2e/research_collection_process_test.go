@@ -318,8 +318,15 @@ func exerciseResearchCollection(t *testing.T, seeded bool, scenarios []collectio
 					}
 				})
 			}
-			_, etag := getSchedulerSettings(t, h.client, h.baseURL)
-			request, err := http.NewRequest(http.MethodPut, h.baseURL+"/v1/operations/settings/scheduler", strings.NewReader(`{"maxConcurrentRuns":2,"maxConcurrentToolRuns":2}`))
+			savedSettings, etag := getSchedulerSettings(t, h.client, h.baseURL)
+			for id := range savedSettings.ModelLimits {
+				savedSettings.ModelLimits[id] = 2
+			}
+			settingsBody, err := json.Marshal(map[string]any{"modelLimits": savedSettings.ModelLimits, "maxConcurrentToolRuns": savedSettings.ToolMaximum})
+			if err != nil {
+				t.Fatal(err)
+			}
+			request, err := http.NewRequest(http.MethodPut, h.baseURL+"/v1/operations/settings/scheduler", strings.NewReader(string(settingsBody)))
 			if err != nil {
 				t.Fatal(err)
 			}

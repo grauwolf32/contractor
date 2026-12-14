@@ -157,8 +157,8 @@ func TestPodmanSandboxAcrossProductionProcesses(t *testing.T) {
 	target := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
 	t.Cleanup(target.Close)
 	operations := &runtimeOperations{t: t, client: client, baseURL: publicURL}
-	_, etag := getSchedulerSettings(t, client, publicURL)
-	operations.request(http.MethodPut, "/v1/operations/settings/scheduler", map[string]int{"maxConcurrentRuns": 1, "maxConcurrentToolRuns": 3}, http.StatusOK, map[string]string{"If-Match": etag})
+	savedSettings, etag := getSchedulerSettings(t, client, publicURL)
+	operations.request(http.MethodPut, "/v1/operations/settings/scheduler", map[string]any{"modelLimits": savedSettings.ModelLimits, "maxConcurrentToolRuns": 3}, http.StatusOK, map[string]string{"If-Match": etag})
 	scans := []string{}
 	for range 3 {
 		data := operations.request(http.MethodPost, "/v1/runs", map[string]any{"workflow": "placement-probe@1", "parameters": map[string]string{"target": target.URL}, "artifacts": map[string]any{}, "labels": map[string]string{}}, http.StatusAccepted, map[string]string{"Idempotency-Key": "mixed-" + randomHex(t, 8)})
@@ -223,8 +223,14 @@ func TestPodmanSandboxAcrossProductionProcesses(t *testing.T) {
 		t.Fatalf("placement: %v %v", allocations, err)
 	}
 	assertProjectInputLineage(t, ctx, pool, project.ProjectID, runID, "source", input)
-	assertRunProjectAndPublications(t, status, project.ProjectID, map[string]string{"report": "published"})
-	assertProjectArtifactBytes(t, client, publicURL, project.ProjectID, artifactRef{Namespace: "outputs", Name: "report"}, report, "application/json")
+	// The pinned sample does not opt report into Project materials.
+	if status.ProjectID == nil || *status.ProjectID != project.ProjectID || len(status.OutputPublications) != 0 {
+		t.Fatalf("unexpected Project linkage or publication: %+v", status.OutputPublications)
+	}
+	data, media := download(t, client, publicURL+"/v1/runs/"+runID+"/outputs/report")
+	if !bytes.Equal(data, report) || media != "application/json" {
+		t.Fatalf("unexpected Run report: media=%q bytes_equal=%v", media, bytes.Equal(data, report))
+	}
 	waitForObservedRuntimeAgents(t, ctx, server, []*childProcess{runtime}, client, publicURL,
 		func(agents []observedRuntimeAgent) bool {
 			for _, candidate := range agents {

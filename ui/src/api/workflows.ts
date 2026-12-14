@@ -35,6 +35,8 @@ type ConfigurationPage = components["schemas"]["ConfigurationPage"];
 export type ConfigurationResource =
   components["schemas"]["ConfigurationResource"];
 type CredentialPage = components["schemas"]["CredentialPage"];
+export type CreateProjectRunRequest =
+  components["schemas"]["CreateProjectRunRequest"];
 export type CreateRunRequest = components["schemas"]["CreateRunRequest"];
 type CreateRunResponse = components["schemas"]["CreateRunResponse"];
 
@@ -194,7 +196,7 @@ export async function createRun(
 export async function createProjectRun(
   api: PublicAPI,
   projectId: string,
-  request: CreateRunRequest,
+  request: CreateProjectRunRequest,
   idempotencyKey: string,
 ): Promise<CreateRunResponse> {
   if (!RESOURCE_ID.test(projectId)) {

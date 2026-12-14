@@ -20,6 +20,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 )
 
 var (
@@ -33,6 +34,7 @@ type RunReader interface {
 }
 
 type PublicRunWriter interface {
+	CheckModelSelection(context.Context, string, *string, settingsstore.ModelSelectionPin) error
 	PinRuntimeLabels(context.Context, []string, ...bool) (runtimeconfig.RunSnapshot, error)
 	CreateRunIdempotent(context.Context, runstore.CreateRunIdempotentParams) (runstore.WorkflowRun, bool, error)
 	SetRunSkillSelections(context.Context, string, []agentskills.RunSkillSnapshot) error
@@ -66,7 +68,7 @@ type AuditTransaction func(context.Context, func(AuditRunWriter, *artifacts.Serv
 
 type WorkflowResolver interface {
 	ResolvePinnedRunWorkflow(context.Context, resolved.ResolvedWorkflow, resolved.CredentialLookup) (resolved.ResolvedWorkflow, error)
-	ResolveRunWorkflow(context.Context, string, resolved.CredentialLookup) (resolved.ResolvedWorkflow, error)
+	ResolveProjectRunWorkflow(context.Context, string, resolved.CredentialLookup, *string) (resolved.ResolvedWorkflow, settingsstore.ModelSelectionPin, error)
 }
 
 type CredentialGuard interface {
@@ -113,8 +115,9 @@ type Service struct {
 }
 
 type PublicCreateParams struct {
-	requiredPlacementLabels []string
-	FindingCheck            *contracts.FindingCheck
+	ExpectedModelSelectionDigest string
+	requiredPlacementLabels      []string
+	FindingCheck                 *contracts.FindingCheck
 	// Trusted preparation expectations are not public request fields.
 	PinnedWorkflow         *resolved.ResolvedWorkflow
 	ExpectedWorkflowSHA256 string

@@ -69,7 +69,7 @@ func TestPostgresReportPageMigration(t *testing.T) {
 	}
 
 	migrate := func(root string) error {
-		_, err := postgres.ApplyMigrations(ctx, pool, postgres.MigrationBudgets{}, artifactpostgres.StageMigrationBlobs(root))
+		_, err := postgres.ApplyMigrations(ctx, pool, postgres.MigrationBudgets{}, fixtureAllocation, artifactpostgres.StageMigrationBlobs(root))
 		return err
 	}
 	blocked := func(root, reason string) {

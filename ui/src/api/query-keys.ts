@@ -36,6 +36,8 @@ export const queryKeys = {
     list: (kind: string, cursor?: string) =>
       ["projects", "list", kind, cursor ?? null] as const,
     detail: (projectId: string) => ["projects", "detail", projectId] as const,
+    modelSelection: (id: string, revision: string) =>
+      ["projects", "detail", id, "model-selection", revision] as const,
     artifacts: {
       all: (projectId: string) =>
         ["projects", "detail", projectId, "artifacts"] as const,

@@ -350,6 +350,7 @@ type Options struct {
 	PlannerTelemetry   PlannerTelemetryRegistry
 	Reports            ReportStore
 	RunSkills          RunSkillInitializer
+	Inventory          settingsstore.ModelInventory
 	Settings           SchedulerSettingsReader
 	TelemetrySecrets   []string
 	Clock              Clock

@@ -50,7 +50,10 @@ def prepare(api, token_file, folder, trace_directory, release_file, routes_file)
     if (
         queue["paused"]
         or snapshot["allocations"]
-        or scheduler["maxConcurrentRuns"] < protocol["concurrency"]
+        # This fixed protocol has explicit policy pins. Qualify every deployed
+        # route conservatively before freezing a new immutable comparison.
+        or not scheduler["modelLimits"]
+        or min(scheduler["modelLimits"].values()) < protocol["concurrency"]
     ):
         raise ValueError("idle demo/open queue/admission at least12 required")
     if (

@@ -61,7 +61,7 @@ func TestPostgresSchedulerSupervisorClaimsOncePerIdleRoundAndFillsLanes(t *testi
 	postgresStore := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
 	settings := settingsstore.NewPostgresStore(pool)
 	if current, err := settings.GetSchedulerSettings(ctx); err != nil ||
-		current.MaxConcurrentRuns != 1 || current.MaxConcurrentToolRuns != 2 {
+		current.ModelLimits["*"] != 1 || current.MaxConcurrentToolRuns != 2 {
 		t.Fatalf("migrated Scheduler settings = (%+v, %v), want 1 model and 2 tool lanes", current, err)
 	}
 	store := &postgresClaimAttempts{

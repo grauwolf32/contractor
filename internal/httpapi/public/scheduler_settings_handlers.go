@@ -3,6 +3,7 @@ package public
 import (
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/grauwolf32/contractor/internal/apierror"
 	"github.com/grauwolf32/contractor/internal/controlplane"
@@ -34,7 +35,7 @@ func (h *operationsHandlers) putSchedulerSettings(w http.ResponseWriter, r *http
 		writeError(w, apierror.UnsupportedMediaType, "")
 		return nil
 	}
-	expectedRevision, err := schedulerSettingsPrecondition(r)
+	expectedRevision, digest, err := modelSelectionPrecondition(r)
 	if err != nil {
 		return err
 	}
@@ -42,16 +43,23 @@ func (h *operationsHandlers) putSchedulerSettings(w http.ResponseWriter, r *http
 	if err := decodeJSON(w, r, &request); err != nil {
 		return err
 	}
-	if request.MaxConcurrentRuns < settingsstore.MinimumConcurrentRuns ||
-		request.MaxConcurrentRuns > settingsstore.MaximumConcurrentRuns ||
-		(request.MaxConcurrentToolRuns != nil &&
-			(*request.MaxConcurrentToolRuns < settingsstore.MinimumConcurrentToolRuns ||
-				*request.MaxConcurrentToolRuns > settingsstore.MaximumConcurrentToolRuns)) {
+	limits := settingsstore.ModelLimits(request.ModelLimits)
+	if !limits.Valid() || request.MaxConcurrentToolRuns < settingsstore.MinimumConcurrentToolRuns || request.MaxConcurrentToolRuns > settingsstore.MaximumConcurrentToolRuns {
+		return settingsstore.ErrInvalid
+	}
+	before, err := h.SchedulerSettings.GetSchedulerSettings(r.Context())
+	if err != nil {
+		return err
+	}
+	if before.CatalogDigest != digest || before.Revision != expectedRevision {
+		return settingsstore.ErrPrecondition
+	}
+	if !before.ModelLimits.SameProfiles(limits) {
 		return settingsstore.ErrInvalid
 	}
 	settings, err := h.SchedulerSettings.UpdateSchedulerSettings(
 		r.Context(), settingsstore.UpdateSchedulerSettingsParams{
-			MaxConcurrentRuns:     request.MaxConcurrentRuns,
+			ModelLimits: limits, CatalogDigest: digest,
 			MaxConcurrentToolRuns: request.MaxConcurrentToolRuns,
 			ExpectedRevision:      expectedRevision,
 		},
@@ -67,7 +75,7 @@ func (h *operationsHandlers) putSchedulerSettings(w http.ResponseWriter, r *http
 		); err != nil {
 			return err
 		}
-		h.auditSchedulerSettingsMutation(r, settings)
+		h.auditSchedulerSettingsMutation(r, before, settings)
 	}
 	h.writeSchedulerSettings(w, settings)
 	return nil
@@ -75,29 +83,25 @@ func (h *operationsHandlers) putSchedulerSettings(w http.ResponseWriter, r *http
 
 func (h *operationsHandlers) writeSchedulerSettings(w http.ResponseWriter, settings settingsstore.SchedulerSettings) {
 	revision := strconv.FormatUint(settings.Revision, 10)
-	w.Header().Set("ETag", strconv.Quote(revision))
+	w.Header().Set("ETag", strconv.Quote(revision+":"+strings.TrimPrefix(settings.CatalogDigest, "sha256:")))
 	writeJSON(w, http.StatusOK, schedulerSettingsResponse{
-		MaxConcurrentRuns:     settings.MaxConcurrentRuns,
+		ModelLimits: settings.ModelLimits, CatalogDigest: settings.CatalogDigest,
 		MaxConcurrentToolRuns: settings.MaxConcurrentToolRuns,
 		Revision:              revision,
 		UpdatedAt:             settings.UpdatedAt.UTC(),
 	})
 }
 
-func schedulerSettingsPrecondition(r *http.Request) (uint64, error) {
-	return requiredRevision(r, "Scheduler settings replacement")
-}
-
 func (h *operationsHandlers) auditSchedulerSettingsMutation(
 	r *http.Request,
-	settings settingsstore.SchedulerSettings,
+	before, settings settingsstore.SchedulerSettings,
 ) {
 	h.Logger.InfoContext(
 		r.Context(), "Scheduler Operations mutation",
 		"audit_action", "scheduler_settings.replace",
 		"actor_id", principalUserID(r.Context()),
 		"request_id", requestid.From(r.Context()),
-		"max_concurrent_runs", settings.MaxConcurrentRuns,
+		"previous_model_limits", before.ModelLimits, "model_limits", settings.ModelLimits, "previous_max_concurrent_tool_runs", before.MaxConcurrentToolRuns,
 		"max_concurrent_tool_runs", settings.MaxConcurrentToolRuns,
 		"revision", settings.Revision,
 	)

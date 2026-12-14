@@ -6,6 +6,7 @@ import { RUNTIME_CONFIGURATION_PATH } from "../../app/navigation";
 import { useSession } from "../../auth/session";
 import { Button, TechnicalDetails } from "../../ui";
 import { ProjectArtifactRegion } from "./artifact-region";
+import { ProjectModelEditor } from "./model-editor";
 import { ProjectActiveChecksEditor } from "./active-checks-editor";
 import { ProjectAuditWorkspace } from "./audits/list";
 import {
@@ -72,6 +73,13 @@ function ProjectSettings({
   }, [location, navigate, openSheet]);
   return (
     <div className="projects-settings">
+      {project.kind === "project" ? (
+        <ProjectModelEditor
+          key={project.projectId}
+          project={project}
+          operator={operator}
+        />
+      ) : null}
       <section className="projects-panel" aria-labelledby={activeChecks}>
         <div className="projects-section-heading">
           <h3 id={activeChecks}>Active checks</h3>

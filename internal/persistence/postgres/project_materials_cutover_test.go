@@ -216,7 +216,7 @@ func (f cutoverFixture) links() []cutoverLink {
 }
 
 func (f cutoverFixture) migrate(t *testing.T) (postgres.MigrationResult, error) {
-	return postgres.ApplyMigrations(t.Context(), f.pool, postgres.MigrationBudgets{}, artifactpostgres.StageMigrationBlobs(f.path))
+	return postgres.ApplyMigrations(t.Context(), f.pool, postgres.MigrationBudgets{}, fixtureAllocation, artifactpostgres.StageMigrationBlobs(f.path))
 }
 
 func (f cutoverFixture) upgrade(t *testing.T) {

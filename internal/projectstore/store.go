@@ -13,6 +13,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 	"github.com/grauwolf32/contractor/internal/helpers/pagelimit"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -36,7 +37,7 @@ INSERT INTO projects (
 ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 ON CONFLICT DO NOTHING
 RETURNING project_id, owner_id, kind, name, description,
-          http_target_url, http_target_credential_id, http_target_credential_kind, active_checks,
+          http_target_url, http_target_credential_id, http_target_credential_kind, active_checks, model_id,
           lifecycle_state, deletion_phase, deletion_requested_at,
           revision, created_at, updated_at`,
 		params.ProjectID, params.OwnerID, params.Kind, params.Name, params.Description,
@@ -75,7 +76,7 @@ func (s *PostgresStore) Get(ctx context.Context, ownerID, projectID string) (Pro
 	}
 	project, err := scanProject(s.db.QueryRow(ctx, `
 SELECT project_id, owner_id, kind, name, description,
-       http_target_url, http_target_credential_id, http_target_credential_kind, active_checks,
+       http_target_url, http_target_credential_id, http_target_credential_kind, active_checks, model_id,
        lifecycle_state, deletion_phase, deletion_requested_at,
        revision, created_at, updated_at
 FROM projects
@@ -128,7 +129,7 @@ func (s *PostgresStore) lockProject(ctx context.Context, ownerID, projectID stri
 	}
 	project, err := scanProject(s.db.QueryRow(ctx, `
 SELECT project_id, owner_id, kind, name, description,
-       http_target_url, http_target_credential_id, http_target_credential_kind, active_checks,
+       http_target_url, http_target_credential_id, http_target_credential_kind, active_checks, model_id,
        lifecycle_state, deletion_phase, deletion_requested_at,
        revision, created_at, updated_at
 FROM projects
@@ -198,7 +199,7 @@ func (s *PostgresStore) Update(ctx context.Context, params UpdateParams) (Projec
 	}
 	project, err := scanProject(s.db.QueryRow(ctx, updateProjectSQL,
 		params.Name, params.Description, targetURL(params.HTTPTarget), targetCredentialID(params.HTTPTarget),
-		targetCredentialKind(params.HTTPTarget), params.OwnerID, params.ProjectID, params.ExpectedRevision, params.ActiveChecks,
+		targetCredentialKind(params.HTTPTarget), params.OwnerID, params.ProjectID, params.ExpectedRevision, params.ActiveChecks, params.SetModel, params.ModelID,
 	))
 	if err == nil {
 		return project, nil
@@ -265,13 +266,16 @@ func scanProject(row scanner) (Project, error) {
 	var deletionRequestedAt *time.Time
 	err := row.Scan(
 		&project.ProjectID, &project.OwnerID, &project.Kind, &project.Name,
-		&project.Description, &targetURL, &credentialID, &credentialKind, &project.ActiveChecks,
+		&project.Description, &targetURL, &credentialID, &credentialKind, &project.ActiveChecks, &project.ModelID,
 		&project.Lifecycle, &deletionPhase, &deletionRequestedAt,
 		&revision, &project.CreatedAt, &project.UpdatedAt,
 	)
 	if err == nil {
 		if revision <= 0 {
 			return Project{}, errors.New("stored Project revision is invalid")
+		}
+		if project.ModelID != nil && (project.Kind != KindProject || !settingsstore.ValidModelID(*project.ModelID)) {
+			return Project{}, errors.New("invalid stored Project model")
 		}
 		if !project.ActiveChecks.Valid() {
 			return Project{}, errors.New("stored Project active checks policy is invalid")
@@ -347,6 +351,9 @@ func validateCreate(params CreateParams) error {
 }
 
 func validateUpdate(params UpdateParams) error {
+	if params.ModelID != nil && (!params.SetModel || !settingsstore.ValidModelID(*params.ModelID)) {
+		return ErrInvalid
+	}
 	if err := validateIdentity(params.OwnerID, params.ProjectID); err != nil {
 		return err
 	}

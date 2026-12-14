@@ -5,7 +5,10 @@ package settingsstore
 import (
 	"context"
 	"errors"
+	"maps"
 	"os"
+	"reflect"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -25,19 +28,19 @@ func TestPostgresSchedulerSettingsSeedCASRestartAndFailClosed(t *testing.T) {
 	store := NewPostgresStore(pool)
 
 	initial, err := store.GetSchedulerSettings(ctx)
-	if err != nil || initial.MaxConcurrentRuns != 1 || initial.MaxConcurrentToolRuns != 2 || initial.Revision != 1 ||
+	if err != nil || initial.ModelLimits["*"] != 1 || initial.MaxConcurrentToolRuns != 2 || initial.Revision != 1 ||
 		initial.UpdatedAt.IsZero() || initial.UpdatedAt.Location() != time.UTC {
 		t.Fatalf("initial Scheduler settings = (%+v, %v)", initial, err)
 	}
 	unchanged, err := store.UpdateSchedulerSettings(ctx, UpdateSchedulerSettingsParams{
-		MaxConcurrentRuns: 1, ExpectedRevision: initial.Revision,
+		ModelLimits: ModelLimits{"*": 1}, CatalogDigest: CatalogFreeDigest, MaxConcurrentToolRuns: 2, ExpectedRevision: initial.Revision,
 	})
-	if err != nil || unchanged != initial {
+	if err != nil || !reflect.DeepEqual(unchanged, initial) {
 		t.Fatalf("no-op Scheduler settings replacement = (%+v, %v), want %+v", unchanged, err, initial)
 	}
 
 	for _, statement := range []string{
-		`UPDATE scheduler_settings SET max_concurrent_runs = 0, revision = 2 WHERE singleton = true`,
+		`UPDATE scheduler_settings SET model_limits = '{"*":0}', revision = 2 WHERE singleton = true`,
 		`UPDATE scheduler_settings SET max_concurrent_tool_runs = 0, revision = 2 WHERE singleton = true`,
 		`UPDATE scheduler_settings SET max_concurrent_tool_runs = 33, revision = 2 WHERE singleton = true`,
 		`UPDATE scheduler_settings SET revision = 2, updated_at = clock_timestamp() WHERE singleton = true`,
@@ -59,7 +62,7 @@ func TestPostgresSchedulerSettingsSeedCASRestartAndFailClosed(t *testing.T) {
 			defer wait.Done()
 			<-start
 			results[index], errorsByCall[index] = store.UpdateSchedulerSettings(ctx, UpdateSchedulerSettingsParams{
-				MaxConcurrentRuns: value, ExpectedRevision: initial.Revision,
+				ModelLimits: ModelLimits{"*": value}, CatalogDigest: CatalogFreeDigest, MaxConcurrentToolRuns: 2, ExpectedRevision: initial.Revision,
 			})
 		}(index, value)
 	}
@@ -86,11 +89,11 @@ func TestPostgresSchedulerSettingsSeedCASRestartAndFailClosed(t *testing.T) {
 	restartedPool := reopen(t, ctx)
 	defer restartedPool.Close()
 	restarted, err := NewPostgresStore(restartedPool).GetSchedulerSettings(ctx)
-	if err != nil || restarted != committed {
+	if err != nil || !reflect.DeepEqual(restarted, committed) {
 		t.Fatalf("restarted Scheduler settings = (%+v, %v), want %+v", restarted, err, committed)
 	}
 	if _, err := store.UpdateSchedulerSettings(ctx, UpdateSchedulerSettingsParams{
-		MaxConcurrentRuns: committed.MaxConcurrentRuns, ExpectedRevision: initial.Revision,
+		ModelLimits: ModelLimits{"*": committed.ModelLimits["*"]}, CatalogDigest: CatalogFreeDigest, MaxConcurrentToolRuns: 2, ExpectedRevision: initial.Revision,
 	}); !errors.Is(err, ErrPrecondition) {
 		t.Fatalf("stale Scheduler settings update error = %v", err)
 	}
@@ -112,8 +115,8 @@ func TestPostgresSchedulerSettingsSeedCASRestartAndFailClosed(t *testing.T) {
 	}
 }
 
-// TestPostgresSchedulerSettingsToolLanes checks that an update without
-// maxConcurrentToolRuns keeps it, that changing only it is one revision, that
+// TestPostgresSchedulerSettingsToolLanes checks that a complete replacement
+// can retain maxConcurrentToolRuns, that changing only it is one revision, that
 // a stale revision is a precondition failure for it too, and that a restart
 // reads both values (LIM-OPS-34, SCH-R137).
 func TestPostgresSchedulerSettingsToolLanes(t *testing.T) {
@@ -128,31 +131,31 @@ func TestPostgresSchedulerSettingsToolLanes(t *testing.T) {
 	five, six := 5, 6
 
 	kept, err := store.UpdateSchedulerSettings(ctx, UpdateSchedulerSettingsParams{
-		MaxConcurrentRuns: 3, ExpectedRevision: 1,
+		ModelLimits: ModelLimits{"*": 3}, CatalogDigest: CatalogFreeDigest, MaxConcurrentToolRuns: 2, ExpectedRevision: 1,
 	})
-	if err != nil || kept.MaxConcurrentRuns != 3 || kept.MaxConcurrentToolRuns != 2 || kept.Revision != 2 {
+	if err != nil || kept.ModelLimits["*"] != 3 || kept.MaxConcurrentToolRuns != 2 || kept.Revision != 2 {
 		t.Fatalf("update without tool lanes = (%+v, %v)", kept, err)
 	}
 	changed, err := store.UpdateSchedulerSettings(ctx, UpdateSchedulerSettingsParams{
-		MaxConcurrentRuns: 3, MaxConcurrentToolRuns: &five, ExpectedRevision: kept.Revision,
+		ModelLimits: ModelLimits{"*": 3}, CatalogDigest: CatalogFreeDigest, MaxConcurrentToolRuns: five, ExpectedRevision: kept.Revision,
 	})
-	if err != nil || changed.MaxConcurrentRuns != 3 || changed.MaxConcurrentToolRuns != 5 || changed.Revision != 3 ||
+	if err != nil || changed.ModelLimits["*"] != 3 || changed.MaxConcurrentToolRuns != 5 || changed.Revision != 3 ||
 		!changed.UpdatedAt.After(kept.UpdatedAt) {
 		t.Fatalf("update of only tool lanes = (%+v, %v)", changed, err)
 	}
 	unchanged, err := store.UpdateSchedulerSettings(ctx, UpdateSchedulerSettingsParams{
-		MaxConcurrentRuns: 3, MaxConcurrentToolRuns: &five, ExpectedRevision: changed.Revision,
+		ModelLimits: ModelLimits{"*": 3}, CatalogDigest: CatalogFreeDigest, MaxConcurrentToolRuns: five, ExpectedRevision: changed.Revision,
 	})
-	if err != nil || unchanged != changed {
+	if err != nil || !reflect.DeepEqual(unchanged, changed) {
 		t.Fatalf("no-op update = (%+v, %v), want %+v", unchanged, err, changed)
 	}
 	if _, err := store.UpdateSchedulerSettings(ctx, UpdateSchedulerSettingsParams{
-		MaxConcurrentRuns: 3, MaxConcurrentToolRuns: &six, ExpectedRevision: kept.Revision,
+		ModelLimits: ModelLimits{"*": 3}, CatalogDigest: CatalogFreeDigest, MaxConcurrentToolRuns: six, ExpectedRevision: kept.Revision,
 	}); !errors.Is(err, ErrPrecondition) {
 		t.Fatalf("stale tool-lane update error = %v", err)
 	}
 	if _, err := store.UpdateSchedulerSettings(ctx, UpdateSchedulerSettingsParams{
-		MaxConcurrentRuns: 3, MaxConcurrentToolRuns: &five, ExpectedRevision: kept.Revision,
+		ModelLimits: ModelLimits{"*": 3}, CatalogDigest: CatalogFreeDigest, MaxConcurrentToolRuns: five, ExpectedRevision: kept.Revision,
 	}); !errors.Is(err, ErrPrecondition) {
 		t.Fatalf("stale update repeating the stored values: error = %v", err)
 	}
@@ -160,12 +163,12 @@ func TestPostgresSchedulerSettingsToolLanes(t *testing.T) {
 	restartedPool := reopen(t, ctx)
 	defer restartedPool.Close()
 	restarted, err := NewPostgresStore(restartedPool).GetSchedulerSettings(ctx)
-	if err != nil || restarted != changed {
+	if err != nil || !reflect.DeepEqual(restarted, changed) {
 		t.Fatalf("restarted Scheduler settings = (%+v, %v), want %+v", restarted, err, changed)
 	}
 	if err := pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 		locked, err := NewPostgresTxStore(tx).LockSchedulerSettings(ctx)
-		if err == nil && locked != changed {
+		if err == nil && !reflect.DeepEqual(locked, changed) {
 			t.Errorf("locked Scheduler settings = %+v, want %+v", locked, changed)
 		}
 		return err
@@ -193,7 +196,7 @@ func TestPostgresSchedulerSettingsLockOrdersAChange(t *testing.T) {
 	}
 	defer func() { _ = locker.Rollback(context.Background()) }()
 	locked, err := NewPostgresTxStore(locker).LockSchedulerSettings(ctx)
-	if err != nil || locked.MaxConcurrentRuns != 1 || locked.Revision != 1 {
+	if err != nil || locked.ModelLimits["*"] != 1 || locked.Revision != 1 {
 		t.Fatalf("locked Scheduler settings = (%+v, %v)", locked, err)
 	}
 
@@ -213,7 +216,7 @@ func TestPostgresSchedulerSettingsLockOrdersAChange(t *testing.T) {
 	updated := make(chan updateResult, 1)
 	go func() {
 		settings, err := NewPostgresStore(updater).UpdateSchedulerSettings(ctx, UpdateSchedulerSettingsParams{
-			MaxConcurrentRuns: 4, ExpectedRevision: locked.Revision,
+			ModelLimits: ModelLimits{"*": 4}, CatalogDigest: CatalogFreeDigest, MaxConcurrentToolRuns: 2, ExpectedRevision: locked.Revision,
 		})
 		updated <- updateResult{settings: settings, err: err}
 	}()
@@ -236,17 +239,82 @@ SELECT wait_event_type FROM pg_stat_activity WHERE pid = $1`, updaterPID).Scan(&
 		t.Fatal(err)
 	}
 	result := <-updated
-	if result.err != nil || result.settings.MaxConcurrentRuns != 4 || result.settings.Revision != 2 {
+	if result.err != nil || result.settings.ModelLimits["*"] != 4 || result.settings.Revision != 2 {
 		t.Fatalf("settings change after the lock = (%+v, %v)", result.settings, result.err)
 	}
 
 	if err := pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 		relocked, err := NewPostgresTxStore(tx).LockSchedulerSettings(ctx)
-		if err == nil && relocked != result.settings {
+		if err == nil && !reflect.DeepEqual(relocked, result.settings) {
 			t.Errorf("lock after the change = %+v, want %+v", relocked, result.settings)
 		}
 		return err
 	}); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestModelCapacityTransfer(t *testing.T) {
+	url := os.Getenv("CONTRACTOR_TEST_DATABASE_URL")
+	if url == "" {
+		t.Skip("CONTRACTOR_TEST_DATABASE_URL is not set")
+	}
+	ctx := t.Context()
+	pool, _ := isolatedSettingsPool(t, ctx, url)
+	store := NewPostgresStore(pool)
+	if err := store.BindSchedulerCatalog(ctx, CatalogFreeDigest, ModelLimits{"*": 1}); err != nil {
+		t.Fatal(err)
+	}
+	destination := ModelInventory{Digest: "sha256:" + strings.Repeat("a", 64), Defaults: ModelLimits{"a": 1, "b": 1}}
+	plan := ModelAllocation{"1", destination.Digest, ModelLimits{"a": 1, "b": 4}}
+	apply := func(ctx context.Context, abort bool) error {
+		return persistencepostgres.InTx(ctx, pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
+			_, err := NewPostgresTxStore(tx).TransferModelAllocation(ctx, plan, destination)
+			if err == nil && abort {
+				return context.Canceled
+			}
+			return err
+		})
+	}
+	cancelled, cancel := context.WithCancel(ctx)
+	cancel()
+	if err := apply(cancelled, false); err == nil {
+		t.Fatal("cancelled")
+	}
+	if err := apply(ctx, true); !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	if old, err := store.GetSchedulerSettings(ctx); err != nil || old.Revision != 1 {
+		t.Fatal(old, err)
+	}
+	for range 2 {
+		if err := apply(ctx, false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	v, err := store.GetSchedulerSettings(ctx)
+	if err != nil || v.Revision != 2 || v.MaxConcurrentToolRuns != 2 || !maps.Equal(v.ModelLimits, plan.ModelLimits) {
+		t.Fatal(v, err)
+	}
+	plan.ModelLimits["a"] = 2
+	if err = apply(ctx, false); !errors.Is(err, ErrPrecondition) {
+		t.Fatal(err)
+	}
+	destination = ModelInventory{Digest: CatalogFreeDigest, Defaults: ModelLimits{"*": 1}}
+	plan = ModelAllocation{"2", CatalogFreeDigest, ModelLimits{"*": 1}}
+	if err = apply(ctx, false); err != nil {
+		t.Fatal(err)
+	}
+	if err = store.BindSchedulerCatalog(ctx, CatalogFreeDigest, destination.Defaults); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestModelCapacityInventory(t *testing.T) {
+	target := ModelInventory{Digest: "sha256:" + strings.Repeat("c", 64), Defaults: ModelLimits{"a": 1, "b": 1}}
+	for _, limits := range []ModelLimits{nil, {"a": 1}, {"a": 1, "c": 1}, {"a": 1, "b": 33}, {"a": 1, "b": 1, "c": 1}} {
+		if (ModelAllocation{"1", target.Digest, limits}).Validate(target) == nil {
+			t.Fatal(limits)
+		}
 	}
 }

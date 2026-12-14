@@ -12,6 +12,7 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
+	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 	"github.com/grauwolf32/contractor/internal/helpers/pagelimit"
 	"github.com/grauwolf32/contractor/internal/planner"
 	"github.com/grauwolf32/contractor/internal/runservice"
@@ -292,6 +293,12 @@ func (h *runHandlers) createRunFromProject(
 		MetadataLabels: metadataLabels, Parameters: request.Parameters, Inputs: request.Artifacts,
 		IdempotencyKey: idempotencyKey,
 		NewRunID:       func() (string, error) { return h.NewID("run_") },
+	}
+	if d := request.ExpectedModelSelectionDigest; d != nil {
+		if projectID == nil || !contentdigest.Valid(*d) {
+			return errInvalidRequest
+		}
+		params.ExpectedModelSelectionDigest = *d
 	}
 	params.RequestDigest, err = runservice.PublicRequestDigest(params)
 	if err != nil {

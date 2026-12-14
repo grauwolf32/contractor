@@ -29,6 +29,9 @@ func PublicRequestDigest(params PublicCreateParams) (string, error) {
 	canonical := map[string]any{
 		"workflow": params.Workflow, "parameters": parameters, "artifacts": inputs,
 	}
+	if params.ExpectedModelSelectionDigest != "" {
+		canonical["expectedModelSelectionDigest"] = params.ExpectedModelSelectionDigest
+	}
 	if params.FindingCheck != nil {
 		canonical["findingCheck"] = params.FindingCheck
 	}

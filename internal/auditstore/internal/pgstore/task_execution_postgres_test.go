@@ -3,6 +3,7 @@ package pgstore
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -10,6 +11,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -156,5 +158,70 @@ func TestSharedPostgresCommonTaskSelectionRejectsUnattributableBatch(t *testing.
 	var count int
 	if err := f.pool.QueryRow(t.Context(), `SELECT count(*) FROM audit_executions WHERE audit_id=$1`, f.audit.AuditID).Scan(&count); err != nil || count != 0 {
 		t.Fatalf("partial reservation: %d %v", count, err)
+	}
+}
+
+func TestModelCapacityAuditWindowReservationOrder(t *testing.T) {
+	for _, shrinkFirst := range []bool{true, false} {
+		t.Run(map[bool]string{true: "settings-first", false: "intent-first"}[shrinkFirst], func(t *testing.T) {
+			f := newCommonTaskFixture(t, 2)
+			ctx := t.Context()
+			settings := settingsstore.NewPostgresStore(f.pool)
+			digest := "sha256:" + strings.Repeat("a", 64)
+			if err := settings.BindSchedulerCatalog(ctx, digest, settingsstore.ModelLimits{"a": 1, "b": 1}); err != nil {
+				t.Fatal(err)
+			}
+			set := func(rev uint64, b int) {
+				if _, err := settings.UpdateSchedulerSettings(ctx, settingsstore.UpdateSchedulerSettingsParams{ExpectedRevision: rev, CatalogDigest: digest, ModelLimits: settingsstore.ModelLimits{"a": 1, "b": b}, MaxConcurrentToolRuns: 2}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			set(1, 2)
+			accepted, _, err := f.owners.AcceptTasks(ctx, f.acceptance(4, "window"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			store := NewClaimStore(f.pool, artifactpgtest.NewStorage())
+			claims, err := store.Claim(ctx, auditstore.ClaimParams{HolderID: "window", Lease: time.Minute, Limit: 1})
+			if err != nil || len(claims) != 1 {
+				t.Fatalf("claim: %v", err)
+			}
+			reserve := func(i int, allowed bool) {
+				t.Helper()
+				p := auditstore.SelectTasksParams{Claim: claims[0], TaskIDs: accepted.TaskIDs[i : i+1]}
+				x, created, err := store.SelectTasks(ctx, p)
+				if !allowed {
+					if created || !errors.Is(err, auditstore.ErrPrecondition) {
+						t.Fatalf("overfill: %v %v", created, err)
+					}
+					return
+				}
+				if err != nil || !created {
+					t.Fatalf("reserve %d: %v %v", i, created, err)
+				}
+				y, created, err := store.SelectTasks(ctx, p)
+				if err != nil || created || x.ExecutionID != y.ExecutionID || x.SubmissionKey != y.SubmissionKey {
+					t.Fatalf("replayed intent: %v %v", created, err)
+				}
+			}
+			reserve(0, true)
+			reserve(1, true)
+			if shrinkFirst {
+				set(2, 1)
+			}
+			reserve(2, !shrinkFirst)
+			if !shrinkFirst {
+				set(2, 1)
+			}
+			reserve(3, false)
+			a, err := f.reads.Get(ctx, "owner", f.audit.AuditID)
+			want := 3
+			if shrinkFirst {
+				want = 2
+			}
+			if err != nil || int(a.ReservedRunCount) != want || int(a.OutstandingRunCount) != want || a.SubmittedRunCount != 0 {
+				t.Fatalf("counts: %d %d %d %v", a.ReservedRunCount, a.OutstandingRunCount, a.SubmittedRunCount, err)
+			}
+		})
 	}
 }

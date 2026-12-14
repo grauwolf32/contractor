@@ -286,14 +286,9 @@ describe("contract rules", () => {
     expect(resourceId.test("a".repeat(257))).toBe(false);
     expect(resourceId.test("_run")).toBe(false);
     expect(schemaEnum("ProjectKind")).toEqual(["project", "evaluation"]);
-    expect(
-      schemaLimit(
-        "SchedulerSettings",
-        "maximum",
-        "properties",
-        "maxConcurrentRuns",
-      ),
-    ).toBe(32);
+    expect(schemaLimit("ModelLimits", "maximum", "additionalProperties")).toBe(
+      32,
+    );
     expect(() => stringRule("ProjectKind")).not.toThrow();
     expect(() => schemaEnum("ResourceId")).toThrow();
   });

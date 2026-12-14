@@ -69,7 +69,7 @@ func writeModelSelection(w http.ResponseWriter, value config.ModelSelectionInfo)
 }
 
 func modelSelectionPrecondition(r *http.Request) (uint64, string, error) {
-	invalid := fmt.Errorf("%w: model selection replacement requires one current strong If-Match", errInvalidRequest)
+	invalid := fmt.Errorf("%w: settings replacement requires one current strong If-Match", errInvalidRequest)
 	raw, err := httpx.RequiredIfMatch(r.Header)
 	if err != nil {
 		return 0, "", invalid

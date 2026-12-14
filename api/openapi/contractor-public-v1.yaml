@@ -3979,6 +3979,33 @@ paths:
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/StorageTransactionConflict'}
 
+  /v1/projects/{projectId}/model-selection:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: getProjectModelSelection
+      tags: [Projects]
+      summary: Read Project defaults or preview one exact Workflow or Audit profile
+      description: Supply at most one exact selector. A preview groups effective model usage and binds checked creation independently of capacity.
+      parameters:
+        - {in: query, name: workflow, schema: {$ref: '#/components/schemas/Selector'}}
+        - {in: query, name: auditProfile, schema: {$ref: '#/components/schemas/Selector'}}
+      responses:
+        '200':
+          description: Safe model choices for this Project
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProjectModelSelection'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/StorageTransactionConflict'}
+
   /v1/projects/{projectId}:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -4004,7 +4031,7 @@ paths:
     patch:
       operationId: updateProject
       tags: [Projects]
-      summary: CAS-update Project display metadata
+      summary: Update Project metadata and optional model preference at one revision
       x-max-request-body-bytes: 1048576
       parameters:
         - $ref: '#/components/parameters/RequiredIfMatch'
@@ -4377,7 +4404,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/CreateRunRequest'}
+            schema: {$ref: '#/components/schemas/CreateProjectRunRequest'}
       responses:
         '202':
           description: Project Run accepted with its exact inputs isolated in RunScope
@@ -4392,6 +4419,7 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
+        '412': {$ref: '#/components/responses/PreconditionFailed'}
         '413': {$ref: '#/components/responses/PayloadTooLarge'}
         '422': {$ref: '#/components/responses/RunSkillLimitExceeded'}
         '503': {$ref: '#/components/responses/RunCreationUnavailable'}
@@ -4554,6 +4582,7 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
+        '412': {$ref: '#/components/responses/PreconditionFailed'}
         '413': {$ref: '#/components/responses/PayloadTooLarge'}
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/StorageTransactionConflict'}
@@ -7411,12 +7440,12 @@ paths:
       summary: CAS-replace the durable global Scheduler admission settings
       description: >-
         Replaces the complete editable singleton resource under one strong
-        decimal revision. A replacement with the current value is an exact
+        revision and catalog digest. A replacement with the current value is an exact
         no-op. This changes only future Run admission and never mutates active
         Runs, Stages or allocations.
       x-max-request-body-bytes: 1048576
       parameters:
-        - $ref: '#/components/parameters/RequiredIfMatch'
+        - $ref: '#/components/parameters/RequiredModelSelectionIfMatch'
         - $ref: '#/components/parameters/OptionalOrigin'
         - $ref: '#/components/parameters/OptionalCSRFToken'
       requestBody:
@@ -14580,34 +14609,62 @@ components:
         revision: {type: string, pattern: '^[1-9][0-9]{0,19}$'}
         catalogDigest: {$ref: '#/components/schemas/Digest'}
         updatedAt: {type: string, format: date-time}
+    ProjectModelOrigins:
+      type: array
+      maxItems: 12
+      uniqueItems: true
+      items:
+        type: string
+        pattern: '^(planner|worker|summarizer|compactor)\.(project|server|workflow)$'
+    ProjectModelUse:
+      type: object
+      additionalProperties: false
+      required: [base, alternatives]
+      properties:
+        base: {$ref: '#/components/schemas/ProjectModelOrigins'}
+        alternatives: {$ref: '#/components/schemas/ProjectModelOrigins'}
+    ProjectModelSelection:
+      type: object
+      additionalProperties: false
+      required: [projectRevision, source, available, modelLimits]
+      properties:
+        digest: {$ref: '#/components/schemas/Digest'}
+        profiles:
+          type: object
+          maxProperties: 32
+          additionalProperties: {$ref: '#/components/schemas/ProjectModelUse'}
+        projectRevision: {type: string, pattern: '^[1-9][0-9]{0,19}$'}
+        source: {type: string, enum: [server, project, workflow]}
+        available: {type: boolean}
+        modelId: {$ref: '#/components/schemas/ModelProfileId'}
+        selection: {$ref: '#/components/schemas/ModelSelectionValue'}
+        modelLimits:
+          type: object
+          maxProperties: 32
+          additionalProperties: {type: integer, minimum: 1, maximum: 32}
+    ModelLimits:
+      type: object
+      minProperties: 1
+      maxProperties: 32
+      description: Exact profile IDs, or the sole key * on a catalog-free installation.
+      additionalProperties: {type: integer, minimum: 1, maximum: 32}
     SchedulerSettings:
       type: object
       additionalProperties: false
-      required: [maxConcurrentRuns, maxConcurrentToolRuns, revision, updatedAt]
+      required: [modelLimits, catalogDigest, maxConcurrentToolRuns, revision, updatedAt]
       properties:
-        maxConcurrentRuns:
-          type: integer
-          minimum: 1
-          maximum: 32
-          description: Runs that may progress a Stage using a model at the same time.
-        maxConcurrentToolRuns:
-          type: integer
-          minimum: 1
-          maximum: 32
-          description: Runs that may progress a Stage without a model, such as a scanner Stage, at the same time.
+        modelLimits: {$ref: '#/components/schemas/ModelLimits'}
+        catalogDigest: {$ref: '#/components/schemas/Digest'}
+        maxConcurrentToolRuns: {type: integer, minimum: 1, maximum: 32}
         revision: {type: string, pattern: '^[1-9][0-9]{0,19}$'}
         updatedAt: {type: string, format: date-time}
     UpdateSchedulerSettingsRequest:
       type: object
       additionalProperties: false
-      required: [maxConcurrentRuns]
+      required: [modelLimits, maxConcurrentToolRuns]
       properties:
-        maxConcurrentRuns: {type: integer, minimum: 1, maximum: 32}
-        maxConcurrentToolRuns:
-          type: integer
-          minimum: 1
-          maximum: 32
-          description: Omit to keep the stored value.
+        modelLimits: {$ref: '#/components/schemas/ModelLimits'}
+        maxConcurrentToolRuns: {type: integer, minimum: 1, maximum: 32}
     AuditActor:
       type: string
       minLength: 1
@@ -14675,6 +14732,11 @@ components:
         name: {type: string, minLength: 1, maxLength: 160, x-max-utf8-bytes: 160}
         description: {type: string, maxLength: 4096, x-max-utf8-bytes: 4096}
         activeChecks: {$ref: '#/components/schemas/ActiveChecksPolicy'}
+        modelId:
+          description: Only the Project owner with Operations may set a profile or clear it with null. Omission preserves the preference.
+          oneOf:
+            - {$ref: '#/components/schemas/ModelProfileId'}
+            - {type: 'null'}
         httpTarget:
           oneOf:
             - {$ref: '#/components/schemas/ProjectHTTPTarget'}
@@ -14715,6 +14777,7 @@ components:
       additionalProperties: false
       required: [projectId, kind, name, description, activeChecks, lifecycle, revision, createdAt, updatedAt]
       properties:
+        modelId: {$ref: '#/components/schemas/ModelProfileId'}
         projectId: {$ref: '#/components/schemas/ResourceId'}
         kind: {$ref: '#/components/schemas/ProjectKind'}
         name: {type: string, minLength: 1, maxLength: 160, x-max-utf8-bytes: 160}
@@ -15608,6 +15671,7 @@ components:
       additionalProperties: false
       required: [profile, inputs]
       properties:
+        expectedModelSelectionDigest: {$ref: '#/components/schemas/Digest'}
         parameters: {$ref: '#/components/schemas/AuditLaunchParameters'}
         labels: {$ref: '#/components/schemas/AuditLabels'}
         profile: {$ref: '#/components/schemas/AuditProfileSelector'}
@@ -19184,6 +19248,18 @@ components:
       additionalProperties: false
       required: [workflow]
       properties:
+        workflow: {$ref: '#/components/schemas/Selector'}
+        runtimeLabels: {$ref: '#/components/schemas/CreateRunRuntimeLabels'}
+        labels: {$ref: '#/components/schemas/RunMetadataLabels'}
+        parameters: {$ref: '#/components/schemas/CreateRunParameters'}
+        artifacts: {$ref: '#/components/schemas/CreateRunArtifactInputs'}
+
+    CreateProjectRunRequest:
+      type: object
+      additionalProperties: false
+      required: [workflow]
+      properties:
+        expectedModelSelectionDigest: {$ref: '#/components/schemas/Digest'}
         findingCheck:
           description: >-
             Project Run only. Select one existing Finding revision, retained source receipt
@@ -19200,27 +19276,31 @@ components:
             Same-key replay returns the original Run before mutable selection is resolved.
           $ref: '#/components/schemas/FindingCheck'
         workflow: {$ref: '#/components/schemas/Selector'}
-        runtimeLabels:
-          description: >-
-            Runtime labels in any order: at most 32 labels of the label grammar,
-            unique, never the reserved default label (RCF-R117 to RCF-R120). The
-            Server stores and answers them in lexical order.
-          type: array
-          maxItems: 32
-          uniqueItems: true
-          items: {$ref: '#/components/schemas/ConfigId'}
+        runtimeLabels: {$ref: '#/components/schemas/CreateRunRuntimeLabels'}
         labels: {$ref: '#/components/schemas/RunMetadataLabels'}
-        parameters:
-          type: [object, 'null']
-          additionalProperties: {type: string}
-        artifacts:
-          description: >-
-            Bind the Workflow's declared inputs. A single engagement-only typed
-            input selects an exact network policy for this Run (RUN-R112 to
-            RUN-R115), with credential authorization and immutable original-input
-            pinning. The input name is defined by the Workflow.
-          type: [object, 'null']
-          additionalProperties: {$ref: '#/components/schemas/ArtifactRef'}
+        parameters: {$ref: '#/components/schemas/CreateRunParameters'}
+        artifacts: {$ref: '#/components/schemas/CreateRunArtifactInputs'}
+
+    CreateRunRuntimeLabels:
+      description: >-
+        Runtime labels in any order: at most 32 labels of the label grammar,
+        unique, never the reserved default label (RCF-R117 to RCF-R120). The
+        Server stores and answers them in lexical order.
+      type: array
+      maxItems: 32
+      uniqueItems: true
+      items: {$ref: '#/components/schemas/ConfigId'}
+    CreateRunParameters:
+      type: [object, 'null']
+      additionalProperties: {type: string}
+    CreateRunArtifactInputs:
+      description: >-
+        Bind the Workflow's declared inputs. A single engagement-only typed
+        input selects an exact network policy for this Run (RUN-R112 to
+        RUN-R115), with credential authorization and immutable original-input
+        pinning. The input name is defined by the Workflow.
+      type: [object, 'null']
+      additionalProperties: {$ref: '#/components/schemas/ArtifactRef'}
 
     PlannerSubtask:
       type: object
@@ -20794,11 +20874,32 @@ components:
         reason: {$ref: '#/components/schemas/SafeReason'}
         metrics: {$ref: '#/components/schemas/MetricsSummary'}
         exhaustedDimension: {type: string, enum: [model_calls, tool_calls, total_tokens, worker_calls, wall_time]}
+    SchedulerCapacity:
+      type: object
+      additionalProperties: false
+      required: [revision, catalogDigest, observedAt, profiles, toolLanes]
+      properties:
+        revision: {type: string, pattern: '^[1-9][0-9]{0,19}$'}
+        catalogDigest: {$ref: '#/components/schemas/Digest'}
+        observedAt: {type: string, format: date-time}
+        toolLanes: {type: integer, minimum: 0, maximum: 32}
+        profiles:
+          type: object
+          minProperties: 1
+          maxProperties: 32
+          additionalProperties:
+            type: object
+            additionalProperties: false
+            required: [occupied]
+            properties:
+              occupied: {type: integer, minimum: 0, maximum: 32}
+              blockedRunId: {$ref: '#/components/schemas/ResourceId'}
     OperationsSnapshot:
       type: object
       additionalProperties: false
       required: [cursor, runtimeAgents, allocations]
       properties:
+        schedulerCapacity: {$ref: '#/components/schemas/SchedulerCapacity'}
         cursor: {$ref: '#/components/schemas/SnapshotCursor'}
         runtimeAgents: {type: array, maxItems: 10000, items: {$ref: '#/components/schemas/RuntimeAgentObservation'}}
         allocations: {type: array, maxItems: 10000, items: {$ref: '#/components/schemas/AllocationObservation'}}

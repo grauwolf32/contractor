@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"maps"
+	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -61,6 +62,19 @@ func (s *memoryModelSettings) UpdateModelSelection(_ context.Context, value sett
 	return s.copy(), nil
 }
 
+func fixtureModelCatalog(models []ModelChoice, seed settingsstore.ModelSelectionValue) modelChoiceCatalog {
+	routes := map[string]inferenceRoute{}
+	for _, m := range models {
+		roles := maps.Clone(m.Policies)
+		roles["compactor"] = "compactor_" + strings.ReplaceAll(m.ID, "-", "_") + "@1"
+		for role, selector := range roles {
+			alias := m.UpstreamModel + "@" + strings.TrimPrefix(m.Digest, "sha256:")[:16] + "/" + role
+			routes[alias] = inferenceRoute{m.ID, role, selector}
+		}
+	}
+	return modelChoiceCatalog{SchemaVersion: "2", Models: models, InitialSelection: seed, InferenceRoutes: routes}
+}
+
 func modelSelectionFixture(t *testing.T) (string, []ModelChoice) {
 	t.Helper()
 	root := copyCoreFixture(t)
@@ -74,13 +88,17 @@ func modelSelectionFixture(t *testing.T) (string, []ModelChoice) {
 		digest := strings.Repeat(string(rune('a'+index)), 64)
 		window := 131072 / (index + 1)
 		model := ModelChoice{ID: id, Digest: "sha256:" + digest, UpstreamModel: "fixture/" + id, ContextWindowTokens: window, MaxOutputTokens: 8192, Policies: map[string]string{}}
-		for _, role := range modelRoles {
+		for _, role := range append([]string{"compactor"}, modelRoles...) {
 			name := role + "_" + strings.ReplaceAll(id, "-", "_")
 			spec := map[string]any{"model": model.UpstreamModel + "@" + digest[:16] + "/" + role, "contextWindowTokens": window, "maxOutputTokens": 4096, "maxModelCalls": 8, "temperature": 0.1}
 			switch role {
 			case "planner":
 				spec["maxOutputTokens"] = 2048
 				spec["maxWorkerCalls"] = 8
+				spec["maxTotalTokens"] = 32768
+			case "compactor":
+				spec["maxOutputTokens"] = 2048
+				spec["maxModelCalls"] = 1
 				spec["maxTotalTokens"] = 32768
 			case "summarizer":
 				spec["maxOutputTokens"] = 2048
@@ -95,11 +113,13 @@ func modelSelectionFixture(t *testing.T) (string, []ModelChoice) {
 				t.Fatal(err)
 			}
 			writeFile(t, filepath.Join(root, "model-policies", name+".yaml"), data)
-			model.Policies[role] = name + "@1"
-			if index == 0 && role == "planner" {
-				document["metadata"] = map[string]string{"name": "planner", "version": "1"}
+			if role != "compactor" {
+				model.Policies[role] = name + "@1"
+			}
+			if index == 0 && role != "worker" && role != "summarizer" {
+				document["metadata"] = map[string]string{"name": role, "version": "1"}
 				data, _ = json.Marshal(document)
-				writeFile(t, filepath.Join(root, "model-policies/planner.yaml"), data)
+				writeFile(t, filepath.Join(root, "model-policies", role+".yaml"), data)
 			}
 		}
 		models = append(models, model)
@@ -110,7 +130,15 @@ func modelSelectionFixture(t *testing.T) (string, []ModelChoice) {
 	modeled = strings.ReplaceAll(modeled, "planner: passthrough@1", "planner: streamline@1")
 	modeled = strings.Replace(modeled, "  executionConfig:\n", "  executionConfig:\n    planner:\n      modelPolicy: planner@1\n      llmGateway: local-litellm@1\n", 1)
 	writeFile(t, filepath.Join(root, "workflows/artifact_modeled.yaml"), []byte(modeled))
-	catalog := modelChoiceCatalog{SchemaVersion: "1", InitialSelection: settingsstore.ModelSelectionValue{DefaultModel: "fixture-a", Roles: map[string]string{}}, Models: models}
+	for _, id := range []string{"test-worker", "test-domain-worker", "test-strong-worker", "test-planner"} {
+		file := filepath.Join(root, "model-policies", id+".yaml")
+		body := string(readFile(t, file))
+		for _, alias := range []string{"worker-model", "worker-strong-model", "planner-model"} {
+			body = strings.ReplaceAll(body, "model: "+alias, "model: fixture/fixture-a@aaaaaaaaaaaaaaaa/worker")
+		}
+		writeFile(t, file, []byte(body))
+	}
+	catalog := fixtureModelCatalog(models, settingsstore.ModelSelectionValue{DefaultModel: "fixture-a", Roles: map[string]string{}})
 	data, err := json.Marshal(catalog)
 	if err != nil {
 		t.Fatal(err)
@@ -119,7 +147,7 @@ func modelSelectionFixture(t *testing.T) (string, []ModelChoice) {
 	return root, models
 }
 
-func configuredModelManager(t *testing.T, root string, store *memoryModelSettings) *Manager {
+func configuredModelManager(t *testing.T, root string, store ModelSelectionStore) *Manager {
 	t.Helper()
 	manager, err := NewManager(ManagerOptions{OperatorRoot: root, ManagedRoot: filepath.Join(t.TempDir(), "managed")})
 	if err != nil {
@@ -243,7 +271,12 @@ func TestDeploymentModelSelectionRejectsStaleUnknownAndIncompatibleChoices(t *te
 	delete(models[1].Policies, "worker")
 	delete(models[1].Policies, "audit_completion_worker")
 	models[1].MaxOutputTokens = 2048
-	data, _ := json.Marshal(modelChoiceCatalog{SchemaVersion: "1", InitialSelection: *info.Selection, Models: models})
+	for _, role := range []string{"worker", "audit_completion_worker"} {
+		if err := os.Remove(filepath.Join(root, "model-policies", role+"_fixture_b.yaml")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	data, _ := json.Marshal(fixtureModelCatalog(models, *info.Selection))
 	writeFile(t, filepath.Join(root, "model-selection.json"), data)
 	partial := configuredModelManager(t, root, &memoryModelSettings{})
 	partialInfo, _ := partial.GetModelSelection(t.Context())
@@ -353,7 +386,13 @@ func TestDeploymentModelSelectionPinsAuditProfileDigest(t *testing.T) {
 	// Exact selected policy drift invalidates the retained closure even though
 	// a later deployment default is otherwise irrelevant to it.
 	replaceFile(t, filepath.Join(root, "model-policies/worker_fixture_a.yaml"), `"temperature":0.1`, `"temperature":0.2`)
-	restarted := configuredModelManager(t, root, &memoryModelSettings{})
+	restarted, err := NewManager(ManagerOptions{OperatorRoot: root, ManagedRoot: filepath.Join(t.TempDir(), "managed")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := restarted.ConfigureModelSelection(t.Context(), &memoryModelSettings{}); err == nil {
+		t.Fatal("budget drift accepted")
+	}
 	if _, err := restarted.ResolvePinnedAuditProfile(t.Context(), before); !errors.Is(err, contentdigest.ErrPinnedSelectionChanged) {
 		t.Fatalf("changed catalog dependency accepted: %v", err)
 	}
@@ -416,5 +455,125 @@ func TestWorkflowModelPoliciesAreRequiredAndTemplateModelFieldsAreRejected(t *te
 				t.Fatal("invalid model selection accepted")
 			}
 		})
+	}
+}
+
+func TestModelCapacityCatalog(t *testing.T) {
+	root, models := modelSelectionFixture(t)
+	manager := newTestManager(t, root, filepath.Join(t.TempDir(), "managed"), ManagerOptions{})
+	if err := manager.ConfigureModelSelection(t.Context(), &memoryModelSettings{}); err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct{ Roles []string }
+	if err := json.Unmarshal(readFile(t, "../../api/testdata/model-capacity.json"), &fixture); err != nil {
+		t.Fatal(err)
+	}
+	c := manager.modelSelection.catalog
+	if len(c.InferenceRoutes) != len(fixture.Roles)*len(models) {
+		t.Fatal("missing route")
+	}
+	for _, m := range models {
+		if len(m.Policies) != 4 || m.Policies["compactor"] != "" {
+			t.Fatal("compactor must not be selectable")
+		}
+		for _, role := range fixture.Roles {
+			alias := m.UpstreamModel + "@" + strings.TrimPrefix(m.Digest, "sha256:")[:16] + "/" + role
+			if r := c.InferenceRoutes[alias]; r.Profile != m.ID || r.Role != role {
+				t.Fatalf("missing route for %s", role)
+			}
+		}
+	}
+	request := validPolicyPublication("unknown")
+	if _, err := manager.Publish(t.Context(), request); !errors.Is(err, ErrInvalidPublication) {
+		t.Fatalf("unknown alias: %v", err)
+	}
+	request.IdempotencyKey = "shared"
+	request.ModelPolicy.Model = "fixture/fixture-a@aaaaaaaaaaaaaaaa/worker"
+	if _, err := manager.Publish(t.Context(), request); err != nil {
+		t.Fatal(err)
+	}
+	policy, err := manager.ModelPolicy("ui-worker@2")
+	if err != nil || c.InferenceRoutes[policy.Model].Profile != "fixture-a" {
+		t.Fatal("custom policy lost alias owner")
+	}
+	path := filepath.Join(root, "model-selection.json")
+	for _, test := range []string{"missing", "wrong profile", "duplicate", "unknown policy", "missing compactor"} {
+		t.Run(test, func(t *testing.T) {
+			modified := c
+			modified.InferenceRoutes = maps.Clone(c.InferenceRoutes)
+			const alias = "fixture/fixture-a@aaaaaaaaaaaaaaaa/worker"
+			r := modified.InferenceRoutes[alias]
+			switch test {
+			case "missing":
+				delete(modified.InferenceRoutes, alias)
+			case "wrong profile":
+				r.Profile = "fixture-b"
+				modified.InferenceRoutes[alias] = r
+			case "duplicate":
+				modified.InferenceRoutes["unknown"] = r
+			case "unknown policy":
+				r.Policy = "other@1"
+				modified.InferenceRoutes[alias] = r
+			case "missing compactor":
+				delete(modified.InferenceRoutes, "fixture/fixture-a@aaaaaaaaaaaaaaaa/compactor")
+			}
+			data, _ := json.Marshal(modified)
+			writeFile(t, path, data)
+			if err := ValidateModelChoiceCatalog(root, manager.Snapshot()); err == nil {
+				t.Fatal("invalid catalog accepted")
+			}
+			if _, err := manager.Publish(t.Context(), request); err == nil {
+				t.Fatal("publication accepted changed inventory")
+			}
+		})
+	}
+}
+
+func TestProjectModelDefaultsAndCapturedAudit(t *testing.T) {
+	root, _ := modelSelectionFixture(t)
+	modelAuditProfileFixture(t, root)
+	manager := configuredModelManager(t, root, &memoryModelSettings{})
+	ctx := t.Context()
+	credentials := developmentCredentialLookup(t, manager.Snapshot())
+	info, err := manager.GetModelSelection(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = manager.ReplaceModelSelection(ctx, settingsstore.ModelSelectionValue{DefaultModel: "fixture-a", Roles: map[string]string{"planner": "fixture-b", "summarizer": "fixture-b"}}, 1, info.CatalogDigest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	explicit := "fixture-a"
+	w, pin, err := manager.ResolveProjectRunWorkflow(ctx, "artifact-modeled@1", credentials, &explicit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stage := w.Stages["copy"]
+	main := stage.ExecutionConfig.Agents["builder"]
+	if pin.ServerRevision != 0 || !stage.ProjectModelDefaults || len(stage.ModelDefaults) != 3 || main.Origins.ModelPolicy != "project.modelSelection.worker" || stage.ExecutionConfig.Planner.ModelPolicy.Ref.PolicyID != "planner_fixture_a" || main.SummarizerModelPolicy.InferencePolicy().Ref != main.ModelPolicy.Ref {
+		t.Fatal("Project did not replace the entire server mapping")
+	}
+	inherited, pin, err := manager.ResolveProjectRunWorkflow(ctx, "artifact-modeled@1", credentials, nil)
+	if err != nil || pin.ServerRevision != 2 || inherited.Stages["copy"].ExecutionConfig.Planner.ModelPolicy.Ref.PolicyID != "planner_fixture_b" {
+		t.Fatalf("inherited: %v %v", pin, err)
+	}
+	draft, pin, err := manager.ResolveProjectAuditProfile(ctx, "model-checklist@1", &explicit)
+	if err != nil || pin.ServerRevision != 0 {
+		t.Fatalf("audit: %v", err)
+	}
+	_, err = manager.ReplaceModelSelection(ctx, settingsstore.ModelSelectionValue{DefaultModel: "fixture-b", Roles: map[string]string{}}, 2, info.CatalogDigest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := manager.ResolvePinnedRunWorkflow(ctx, w, credentials); err != nil {
+		t.Fatal(err)
+	}
+	restored, err := manager.ResolvePinnedAuditProfile(ctx, draft)
+	if err != nil || restored.Ref.Digest != draft.Ref.Digest {
+		t.Fatalf("audit repinned: %v", err)
+	}
+	missing := "removed"
+	if _, _, err := manager.ResolveProjectRunWorkflow(ctx, "artifact-modeled@1", credentials, &missing); !errors.Is(err, settingsstore.ErrModelSelectionInvalid) {
+		t.Fatalf("missing model: %v", err)
 	}
 }

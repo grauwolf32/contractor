@@ -15,6 +15,7 @@ import (
 )
 
 type Scheduler struct {
+	capacity    modelCapacity
 	store       Store
 	persistence AtomicPersistence
 	artifacts   ArtifactResolver
@@ -57,7 +58,7 @@ func New(
 	options Options,
 ) (*Scheduler, error) {
 	if store == nil || persistence == nil || artifactResolver == nil || allocator == nil ||
-		workers == nil || planners == nil || options.Reports == nil || options.Settings == nil || options.PlannerSessions == nil {
+		workers == nil || planners == nil || options.Reports == nil || options.Settings == nil || !options.Inventory.Defaults.Valid() || options.Inventory.Digest == "" || options.PlannerSessions == nil {
 		return nil, fmt.Errorf("Scheduler dependencies are incomplete")
 	}
 	applyOptionDefaults(&options)
@@ -134,6 +135,7 @@ func (s *Scheduler) Cancel(runID string) {
 		s.options.GatewayRecovery.EndRun(runID)
 	}
 	s.interruptRun(runID, ErrRunCancellationRequested)
+	s.capacity.forget(runID)
 	s.Wake()
 }
 

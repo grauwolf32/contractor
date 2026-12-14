@@ -5,9 +5,14 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/config"
+	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 )
 
 func TestModelSelectionReplaceAndConflictPreserveSavedModels(t *testing.T) {
@@ -67,5 +72,107 @@ func TestModelSelectionReplaceAndConflictPreserveSavedModels(t *testing.T) {
 		if latest.Body.String() != saved.Body.String() {
 			t.Fatal("rejected model replacement changed saved settings")
 		}
+	}
+}
+
+func TestProjectModelSettings(t *testing.T) {
+	fixture := newHandlerFixture(t)
+	fixture.settings.value.ModelLimits = map[string]int{"fixture-a": 1, "fixture-b": 4}
+	fixture.settings.value.CatalogDigest = "sha256:" + strings.Repeat("b", 64)
+	call := func(method, path, body, rev string, want int) []byte {
+		t.Helper()
+		req := authenticatedRequest(method, "/v1/projects"+path, bytes.NewReader([]byte(body)))
+		if method != "GET" {
+			req.Header.Set("Content-Type", "application/json")
+		}
+		if rev != "" {
+			req.Header.Set("If-Match", strconv.Quote(rev))
+		}
+		if method == "POST" {
+			req.Header.Set("Idempotency-Key", "preference")
+		}
+		res := httptest.NewRecorder()
+		fixture.handler.ServeHTTP(res, req)
+		if res.Code != want {
+			t.Fatalf("%s %s: %d %s", method, path, res.Code, res.Body.String())
+		}
+		if method == "GET" && res.Header().Get("Cache-Control") != "no-store" {
+			t.Fatal("cacheable model selection")
+		}
+		return res.Body.Bytes()
+	}
+	call("POST", "", `{"kind":"project","name":"Settings"}`, "", 201)
+	const path = "/project_fixed"
+	get := func(source, id string, limit int) {
+		t.Helper()
+		data := call("GET", path+"/model-selection", "", "", 200)
+		var v projectModelSelection
+		if err := json.Unmarshal(data, &v); err != nil || v.Source != source || !v.Available || v.Selection == nil || v.Selection.DefaultModel != id || len(v.ModelLimits) != 1 || v.ModelLimits[id] != limit || bytes.Contains(data, []byte("upstreamModel")) {
+			t.Fatalf("projection: %s %v", data, err)
+		}
+	}
+	get("server", "fixture-a", 1)
+	call("PATCH", path, `{"name":"bad","modelId":"missing"}`, "1", 400)
+	call("PATCH", path, `{"modelId":"fixture-b"}`, "1", 200)
+	get("project", "fixture-b", 4)
+	call("PATCH", path, `{"modelId":null}`, "1", 412)
+	call("PATCH", path, `{"description":"same choice"}`, "2", 200)
+	get("project", "fixture-b", 4)
+	call("PATCH", path, `{"modelId":null}`, "3", 200)
+	get("server", "fixture-a", 1)
+}
+
+func TestProjectModelPreview(t *testing.T) {
+	f := newHandlerFixture(t)
+	call := func(method, path, body string, want int) projectModelSelection {
+		t.Helper()
+		r := authenticatedRequest(method, "/v1/projects"+path, bytes.NewReader([]byte(body)))
+		if method == "POST" {
+			r.Header.Set("Content-Type", "application/json")
+			r.Header.Set("Idempotency-Key", "preview")
+		}
+		w := httptest.NewRecorder()
+		f.handler.ServeHTTP(w, r)
+		if w.Code != want {
+			t.Fatalf("%s: %d %s", path, w.Code, w.Body.String())
+		}
+		var v projectModelSelection
+		if want == 200 {
+			if err := json.Unmarshal(w.Body.Bytes(), &v); err != nil || v.Profiles == nil || v.Digest == "" {
+				t.Fatalf("%s: %v", w.Body, err)
+			}
+		}
+		return v
+	}
+	call("POST", "", "{\"kind\":\"project\",\"name\":\"preview\"}", 201)
+	const path = "/project_fixed/model-selection?"
+	for _, q := range []string{"workflow=", "workflow=bad", "workflow=x@1&auditProfile=y@1", "workflow=x@1&workflow=x@1"} {
+		call("GET", path+q, "", 400)
+	}
+	call("GET", "/project_foreign/model-selection?workflow=artifact-copy@1", "", 404)
+	v := call("GET", path+"workflow=artifact-copy@1", "", 200)
+	f.settings.value.ModelLimits["*"] = 7
+	changed := call("GET", path+"workflow=artifact-copy@1", "", 200)
+	if v.Digest != changed.Digest || len(*v.Profiles) != 1 || changed.ModelLimits["*"] != 7 {
+		t.Fatalf("capacity changed preview: %+v %+v", v, changed)
+	}
+	call("POST", "/project_fixed/runs", "{\"workflow\":\"artifact-copy@1\",\"expectedModelSelectionDigest\":\""+v.Digest+"\"}", 400)
+}
+
+func TestProjectModelPreviewOrigins(t *testing.T) {
+	inv := settingsstore.ModelInventory{Aliases: map[string]string{}}
+	usage := map[string]*modelUse{}
+	cfg := resolved.ResolvedStageExecutionConfig{Agents: map[string]resolved.ResolvedConsumerExecutionConfig{"tool": {}}}
+	for i := range 32 {
+		id := "model-" + strconv.Itoa(i)
+		inv.Aliases[id] = id
+		cfg.Agents[id] = resolved.ResolvedConsumerExecutionConfig{ModelPolicy: contracts.ResolvedModelPolicy{Model: id}, Origins: resolved.ExecutionConfigOrigins{ModelPolicy: "project.modelSelection.worker"}, CompactorModelPolicy: &contracts.ResolvedModelPolicy{Model: "model-0"}}
+	}
+	var stage resolved.ResolvedStage
+	stage.ExecutionConfig = cfg
+	stage.On.Failed.Escalate = &resolved.EscalateTransition{ExecutionConfig: resolved.ResolvedEscalationExecutionConfig{Effective: resolved.ResolvedStageExecutionConfig{Planner: &resolved.ResolvedConsumerExecutionConfig{ModelPolicy: contracts.ResolvedModelPolicy{Model: "model-1"}}}}}
+	groupModelUse(usage, inv, resolved.ResolvedWorkflow{Stages: map[string]resolved.ResolvedStage{"one": stage, "two": stage}})
+	if len(usage) != 32 || len(usage["model-0"].Base) != 2 || strings.Join(usage["model-1"].Alternatives, ",") != "planner.workflow" || usage["model-1"].Base[0] != "worker.project" {
+		t.Fatal(usage)
 	}
 }

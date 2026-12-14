@@ -20,15 +20,24 @@ func (d *memberResources) binding(ctx context.Context, e evalstore.Experiment, m
 	if err != nil {
 		return BindingSnapshot{}, err
 	}
+	return DecodeBindingSnapshot(resource.Document.Bytes())
+}
+
+// DecodeBindingSnapshot reads the retained execution closure for dispatch and offline validation.
+func DecodeBindingSnapshot(data []byte) (BindingSnapshot, error) {
 	var wrapper struct {
 		Settings struct {
 			Snapshot BindingSnapshot `json:"snapshot"`
 		} `json:"settings"`
 	}
-	if err = json.Unmarshal(resource.Document.Bytes(), &wrapper); err != nil {
+	if err := json.Unmarshal(data, &wrapper); err != nil {
 		return BindingSnapshot{}, err
 	}
-	return wrapper.Settings.Snapshot, nil
+	binding := wrapper.Settings.Snapshot
+	if (binding.Workflow == nil) == (binding.Audit == nil) {
+		return BindingSnapshot{}, evaldomain.Failure("eval_pin_mismatch")
+	}
+	return binding, nil
 }
 
 func (d *memberResources) inputs(ctx context.Context, e evalstore.Experiment, m evalstore.Member, c evalstore.Claim, projectID string, workflow *resolved.ResolvedWorkflow) (map[string]contracts.ArtifactRef, error) {

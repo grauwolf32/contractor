@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
 	"github.com/grauwolf32/contractor/internal/helpers/pagelimit"
 	"github.com/grauwolf32/contractor/internal/projectstore"
@@ -25,6 +26,8 @@ type ProjectEditor interface {
 
 // ProjectDependencies serve the Project resource and start Project deletion.
 type ProjectDependencies struct {
+	ModelResolver           projectModelResolver
+	ModelCredentials        resolved.CredentialLookup
 	Projects                ProjectManagement
 	Sitemap                 ProjectSitemap
 	Editor                  ProjectEditor
@@ -33,6 +36,8 @@ type ProjectDependencies struct {
 }
 
 type projectHandlers struct {
+	models   ModelSelectionManagement
+	settings SchedulerSettingsManagement
 	ProjectDependencies
 	cursors pageCursors
 }
@@ -172,6 +177,7 @@ func (h *projectHandlers) updateProject(w http.ResponseWriter, r *http.Request) 
 	}
 	actor := runtimeCredentialUser(r.Context())
 	project, err := h.Editor.Edit(r.Context(), projectstore.EditParams{
+		ModelID: request.ModelID, SetModel: request.modelSet,
 		OwnerID: actor.UserID, OperationsPrincipal: actor.Operations, ProjectID: r.PathValue("projectId"), ExpectedRevision: revision,
 		Name: request.Name, Description: request.Description, HTTPTarget: target, SetHTTPTarget: request.targetSet, ActiveChecks: request.ActiveChecks,
 	})
@@ -211,6 +217,7 @@ func writeProject(w http.ResponseWriter, status int, project projectstore.Projec
 
 func projectReadModel(project projectstore.Project) projectResponse {
 	result := projectResponse{
+		ModelID:   project.ModelID,
 		ProjectID: project.ProjectID, Kind: project.Kind, Name: project.Name,
 		Description: project.Description, Lifecycle: project.Lifecycle, ActiveChecks: project.ActiveChecks,
 		Revision:   strconv.FormatUint(project.Revision, 10),

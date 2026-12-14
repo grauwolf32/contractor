@@ -19,6 +19,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
 	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/controlplane/controlplanetest"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 )
 
 func TestOperationsSnapshotAndPagesAreCoherentStableAndObserved(t *testing.T) {
@@ -321,5 +322,34 @@ func TestOperationsRoutesRejectMutationAndUnexpectedQuery(t *testing.T) {
 		if response.Code != test.status {
 			t.Errorf("%s %s = %d, want %d: %s", test.method, test.target, response.Code, test.status, response.Body.String())
 		}
+	}
+}
+
+func TestModelCapacityObservation(t *testing.T) {
+	v := &settingsstore.CapacityObservation{Revision: "3", CatalogDigest: settingsstore.CatalogFreeDigest, ObservedAt: time.Unix(99, 0).UTC(), ToolLanes: 32, Profiles: map[string]settingsstore.ProfileOccupancy{}}
+	calls := 0
+	h := operationsHandlers{OperationsDependencies: OperationsDependencies{Operations: newFakeOperationsReader(), CapacityObservation: func() *settingsstore.CapacityObservation { calls++; return v }}}
+	read := func() operationsSnapshotResponse {
+		w := httptest.NewRecorder()
+		if err := h.getOperationsSnapshot(w, httptest.NewRequest("GET", "/v1/operations/snapshot", nil)); err != nil {
+			t.Fatal(err)
+		}
+		var result operationsSnapshotResponse
+		if err := json.Unmarshal(w.Body.Bytes(), &result); err != nil || w.Body.Len() > 16<<10 {
+			t.Fatalf("encoded size %d: %v", w.Body.Len(), err)
+		}
+		return result
+	}
+	for i := range 32 {
+		v.Profiles[fmt.Sprintf("p%02d", i)+strings.Repeat("x", 125)] = settingsstore.ProfileOccupancy{Occupied: 32, BlockedRunID: strings.Repeat("r", 256)}
+	}
+	first := read()
+	if first.SchedulerCapacity.ToolLanes != 32 || len(first.SchedulerCapacity.Profiles) != 32 {
+		t.Fatal(first)
+	}
+	v = nil
+	second := read()
+	if calls != 2 || second.SchedulerCapacity != nil || first.Cursor != second.Cursor {
+		t.Fatal(second)
 	}
 }

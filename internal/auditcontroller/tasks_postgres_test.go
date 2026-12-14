@@ -389,7 +389,7 @@ func TestPostgresCommonControllerModelQueueDoesNotHideToolWork(t *testing.T) {
 	h := newCommonControllerHarness(t)
 	ctx := t.Context()
 	toolRuns := 1
-	if _, err := settingsstore.NewPostgresStore(h.pool).UpdateSchedulerSettings(ctx, settingsstore.UpdateSchedulerSettingsParams{ExpectedRevision: 1, MaxConcurrentRuns: 1, MaxConcurrentToolRuns: &toolRuns}); err != nil {
+	if _, err := settingsstore.NewPostgresStore(h.pool).UpdateSchedulerSettings(ctx, settingsstore.UpdateSchedulerSettingsParams{ExpectedRevision: 1, ModelLimits: settingsstore.ModelLimits{"*": 1}, CatalogDigest: settingsstore.CatalogFreeDigest, MaxConcurrentToolRuns: toolRuns}); err != nil {
 		t.Fatal(err)
 	}
 	c := h.commonController(t)
