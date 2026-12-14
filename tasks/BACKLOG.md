@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-123 open tasks: 27 in progress, 76 pending, 2 partial, 18 deferred. 2199 finished: 2175 completed, 24 archived.
+122 open tasks: 26 in progress, 76 pending, 2 partial, 18 deferred. 2200 finished: 2176 completed, 24 archived.
 
 ## In progress
 
@@ -28,7 +28,6 @@ the epics are in [epics.yml](epics.yml).
 | [V563-108](v563-108-retire-catalog-versions.yml) | workflows | chore | P2 | Retire superseded AuditProfile and Workflow versions from the shipped catalog |
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
-| [V564-117](v564-117-validate-repeat-before-expansion.yml) | execution-core | defect | P1 | Validate required repeat inputs and preserve authored Stage fields |
 | [V564-118](v564-118-resume-interrupted-assignment-closure.yml) | evals | defect | P1 | Resume interrupted assignment cleanup and reserve a consumer poll |
 | [V564-119](v564-119-preserve-collected-numbers.yml) | evals | defect | P2 | Preserve exact JSON numbers when combining producer lists |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
@@ -236,7 +235,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 8 | 57 | 96 | 67 | 136 |
+| Run execution core (`execution-core`) | 7 | 57 | 96 | 67 | 136 |
 | Planners and the Worker model boundary (`planner-worker`) | 12 | 63 | 82 | 67 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |

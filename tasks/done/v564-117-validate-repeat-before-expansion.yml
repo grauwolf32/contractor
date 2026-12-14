@@ -6,7 +6,8 @@ epic: execution-core
 kind: defect
 introduced_by: V564-114
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: f24a7822caaef05892afc90fc074c225af4a9277
 depends_on: []
 languages: [go]
 goal: Reject unavailable required artifacts and malformed authored fields before starting a repeated Workflow.
@@ -43,3 +44,11 @@ tests:
     covers: [A1, A2, A3]
   - command: "make lint"
     covers: [A1, A2, A3]
+verification:
+  result: >-
+    Ten negative loader cases failed on 84657f7b2. The full config suite passed
+    with disposable PostgreSQL (230 roots, no skips). Shipped catalog validation
+    passed for 78 Workflows. Regenerated the dependency graph with make docs-dependencies
+    after clarifying WFL-R103, then make -j4 lint passed. A local benchmark of the
+    145-Stage fixture measured about 0.30 MB allocated per expansion, down from
+    18.54 MB on the review baseline. This measures compilation only.
