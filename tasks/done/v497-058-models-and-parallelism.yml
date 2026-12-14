@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: e1cb00ef4b8b94907b1579d5da2bc840fdfc091a
 depends_on: [V497-057]
 languages: [typescript]
 goal: See model capacity and current use next to the controls, and change several limits without scrolling between two lists.
@@ -63,3 +64,13 @@ tests:
   - command: >-
       node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs"; await runBrowserGate("v497-models", "Models and parallelism", ["e2e/model-selection.spec.ts","e2e/scheduler-settings.spec.ts","e2e/git-artifacts.spec.ts"]);'
     covers: [A1, A2, A3]
+verification:
+  result: >-
+    Vitest passed all 49 cases in the four named files. The Chromium gate passed
+    all 20 cases in the three listed specs. Playwright WebKit passed the three
+    model selection cases against a separate static production build. With mock
+    public API data the catalog tests cover 390, 760, 1120 and 1440 px, three
+    themes, a full 32-model catalog, 75-character names and independent saves.
+    Covered a blocked navigation, a pending write and conflicts affecting one of
+    two drafts. Scoped Prettier, ESLint, check-css.mjs and both TypeScript
+    projects passed. No live server settings, deployments or full suites.
