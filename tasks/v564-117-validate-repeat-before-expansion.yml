@@ -1,0 +1,45 @@
+schema_version: "1.0"
+id: V564-117
+title: Validate required repeat inputs and preserve authored Stage fields
+milestone: research-context-2026-12
+epic: execution-core
+kind: defect
+introduced_by: V564-114
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go]
+goal: Reject unavailable required artifacts and malformed authored fields before starting a repeated Workflow.
+context:
+  authority: User requested the focused P1 and P2 fixes from the v2.3 review on 2026-12-14.
+  specification: docs/spec/configuration/workflows.md#WFL-R103
+  severity: high
+  finding: >-
+    At 84657f7b2 internal/config/workflow_repeat.go:221,238 checks only known body namespaces.
+    A misspelled required stop input passes loading and fails at internal/scheduler/run_execution.go:110.
+    Lines 42 and 295 accept a boolean comparison and repair missing operation arguments respectively.
+  siblings: >-
+    Check the prelude, each body Stage and both exits in the shared catalog compiler.
+    Studio delegates publication validation to Server. Ordinary operations already reject missing
+    arguments and the runtime JSON condition requires a string.
+scope:
+  in:
+    - Check required dependencies in path order, retaining explicit state and guaranteed fixed inputs.
+    - Preserve absent fields and independent bindings without round-tripping each generated Stage through YAML.
+    - Test the actual catalog loader, iteration boundaries and the largest supported expansion.
+  out:
+    - Changes to ordinary Workflow semantics, wire types, Scheduler or stored snapshots.
+acceptance_criteria:
+  - id: A1
+    text: Reject missing and optional producers on required paths. Keep required inputs, preceding results and valid state.
+  - id: A2
+    text: Reject missing arguments and non-string comparisons. Keep quoted comparisons and distinct generated identities.
+  - id: A3
+    text: Reproduce acceptance on the previous compiler and pass the config suite and shipped catalog validation after repair.
+tests:
+  - command: "go test -count=1 ./internal/config"
+    covers: [A1, A2, A3]
+  - command: "go run ./cmd/contractor server config validate --root ./configs"
+    covers: [A1, A2, A3]
+  - command: "make lint"
+    covers: [A1, A2, A3]
