@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-127 open tasks: 26 in progress, 81 pending, 2 partial, 18 deferred. 2208 finished: 2184 completed, 24 archived.
+127 open tasks: 25 in progress, 81 pending, 3 partial, 18 deferred. 2208 finished: 2184 completed, 24 archived.
 
 ## In progress
 
@@ -22,7 +22,6 @@ the epics are in [epics.yml](epics.yml).
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V487-021](v487-021-fix-concurrent-worker-handoff.yml) | execution-core | defect | P1 | Prevent loss of Worker invocations during concurrent allocation startup |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
-| [V513-011](v513-011-bound-material-set-process-concurrency.yml) | quality | chore | P1 | Run independent material-set process fixtures within the existing shard deadline |
 | [V547-001](v547-001-long-source-cycle-eval.yml) | evals | chore | P1 | Compare long source hypothesis cycles under shared real compaction and accumulating results |
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
@@ -208,6 +207,7 @@ Accepted partial delivery; remaining gaps are recorded in each task.
 | Task | Epic | Kind | Priority | Title |
 | --- | --- | --- | --- | --- |
 | [V411-015](v411-015-http-pentest-workflow-presets.yml) | workflows | feature | P1 | Demonstrate an ordinary HTTP Workflow on the lean Audit path |
+| [V513-011](v513-011-bound-material-set-process-concurrency.yml) | quality | chore | P1 | Run independent material-set process fixtures within the existing shard deadline |
 | [V566-025](v566-025-podman-workspace-volumes.yml) | sandbox | feature | P1 | Enforce opt-in limits on Python Podman workspace volumes |
 
 ## Deferred

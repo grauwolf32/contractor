@@ -6,7 +6,7 @@ epic: quality
 kind: chore
 introduced_by: V513-007
 priority: P1
-status: in_progress
+status: partial
 depends_on: [V513-007]
 languages: [go]
 goal: "Complete the existing process gate with all mandatory cases and their report verifiers."
@@ -48,3 +48,15 @@ tests:
     covers: [A2]
   - command: "make lint"
     covers: [A2]
+delivery:
+  decision: >-
+    On 2026-12-14 the user requested merging the fixes and ending the session
+    without waiting for further verification. No automatic continuation.
+  progress: >-
+    d6631054484badd63be6867b21d32d8a73a91b8b passed the focused real-process
+    race run with all 16 groups and 79 passing test identities including the
+    root. No failures or skips. The isolated package finished in 606.97s.
+  remaining: >-
+    The original shard A reached its package deadline twice. The full
+    make test-e2e and make lint runs after the scheduling change were stopped
+    on request. The complete package deadline and report checks remain unproven.
