@@ -42,7 +42,7 @@ type exportedReport struct {
 	Stop        *StopReason                  `json:"stopReason" strictjson:"required,nullable"`
 	Progress    progressCounts               `json:"progress" strictjson:"required"`
 	Tasks       []json.RawMessage            `json:"tasks" strictjson:"required"`
-	Executions  []map[string]json.RawMessage `json:"executions" strictjson:"required"`
+	Executions  []json.RawMessage            `json:"executions" strictjson:"required"`
 	Findings    map[string][]json.RawMessage `json:"findings" strictjson:"required"`
 	Limitations []string                     `json:"limitations" strictjson:"required"`
 }
@@ -88,14 +88,8 @@ func summarizeExport(ctx context.Context, data []byte) (reportSummary, error) {
 		counts.Attempts += task.Attempts
 	}
 	for _, exec := range r.Executions {
-		var id string
-		if len(exec) != 9 || strictjson.Decode(exec["executionId"], &id) != nil || !contracts.ValidResourceID(id) {
+		if !ValidReportExecution(exec) {
 			return result, bad
-		}
-		for _, key := range []string{"runId", "workflowRole", "terminalOutcome", "receiptId", "disposition", "sourceOutput", "sourceDigest", "provenance"} {
-			if exec[key] == nil {
-				return result, bad
-			}
 		}
 	}
 	states := map[string]int{}
@@ -216,4 +210,20 @@ type ReportTaskEntry struct {
 	Findings      *CanonicalFindingResult   `json:"findings" strictjson:"required,nullable"`
 	Stop          *auditcontract.TaskStop   `json:"stop" strictjson:"required,nullable"`
 	Gap           *string                   `json:"gapCode" strictjson:"required,nullable"`
+}
+
+// ValidReportExecution checks the exact report.v3 execution shape on both
+// checkpoint assembly and import. Optional values are present as JSON null.
+func ValidReportExecution(raw json.RawMessage) bool {
+	var exec map[string]json.RawMessage
+	var id string
+	if strictjson.Decode(raw, &exec) != nil || len(exec) != 9 || strictjson.Decode(exec["executionId"], &id) != nil || !contracts.ValidResourceID(id) {
+		return false
+	}
+	for _, key := range []string{"runId", "workflowRole", "terminalOutcome", "receiptId", "disposition", "sourceOutput", "sourceDigest", "provenance"} {
+		if exec[key] == nil {
+			return false
+		}
+	}
+	return true
 }

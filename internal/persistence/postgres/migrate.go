@@ -51,12 +51,12 @@ type migration struct {
 // transaction advisory lock, verifies recorded checksums, and applies every
 // pending embedded migration under the operator-selected statement and lock
 // timeouts of budgets; zero fields keep the defaults.
-func ApplyMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationBudgets) (MigrationResult, error) {
+func ApplyMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationBudgets, prepare ...func(context.Context, pgx.Tx, string) error) (MigrationResult, error) {
 	available, err := loadMigrations()
 	if err != nil {
 		return MigrationResult{}, err
 	}
-	return applyMigrations(ctx, pool, budgets, available)
+	return applyMigrations(ctx, pool, budgets, available, prepare...)
 }
 
 // applyMigrations applies the migrations of available that the ledger lacks
@@ -64,7 +64,7 @@ func ApplyMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationB
 // deadline, while PostgreSQL applies the statement timeout to each statement
 // of the file; every other call of the run is one statement under the client
 // deadline of the statement timeout plus migrationQueryMargin (PER-R31).
-func applyMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationBudgets, available []migration) (MigrationResult, error) {
+func applyMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationBudgets, available []migration, prepare ...func(context.Context, pgx.Tx, string) error) (MigrationResult, error) {
 	ctx, cancel, err := WithMigrationBudgets(ctx, budgets)
 	if err != nil {
 		return MigrationResult{}, err
@@ -99,6 +99,13 @@ CREATE TABLE IF NOT EXISTS contractor_schema_migrations (
 		}
 		result.CurrentVersion = state.currentVersion
 		for _, item := range state.pending {
+			// The composition root supplies any off-database inputs only for
+			// pending files, under the same schema lock and transaction.
+			for _, stage := range prepare {
+				if err := stage(ctx, tx, item.name); err != nil {
+					return fmt.Errorf("prepare migration %s: %w", item.name, err)
+				}
+			}
 			if _, err := tx.Exec(fileCtx, string(item.contents)); err != nil {
 				return fmt.Errorf("apply migration %s: %w", item.name, err)
 			}
