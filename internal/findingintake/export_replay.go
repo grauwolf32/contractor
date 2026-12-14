@@ -3,82 +3,77 @@ package findingintake
 import (
 	"context"
 	"errors"
-	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
 	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
-	"github.com/grauwolf32/contractor/internal/auditdomain"
+	"github.com/grauwolf32/contractor/internal/auditstore"
+	"github.com/grauwolf32/contractor/internal/auditstore/querystore"
 	"github.com/grauwolf32/contractor/internal/findingexport"
+	"github.com/grauwolf32/contractor/internal/findingexport/sarif"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
-	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
+	"github.com/jackc/pgx/v5"
 )
 
-// readExportPublication verifies all four immutable bindings before returning
-// the original bytes. It never asks current findings or the current renderer.
-func readExportPublication(ctx context.Context, repository *artifactpostgres.Repository, scope artifacts.Scope, auditID, id, requestDigest string) (PublishedExport, map[string]artifacts.ReadResult, bool, error) {
+// readExportPublication verifies the exact group before any part is returned.
+// The normalized request and response data live in the captured documents.
+func (p *CollectionPublisher) readExportPublication(ctx context.Context, tx pgx.Tx, scope artifacts.Scope, auditID, id, requestDigest string) (PublishedExport, map[string]artifacts.ReadResult, bool, error) {
 	fail := func(err error) (PublishedExport, map[string]artifacts.ReadResult, bool, error) {
 		return PublishedExport{}, nil, false, err
 	}
-	receiptRef := exportRef(auditID, id, "export-receipt")
-	metadata, err := repository.Metadata(ctx, scope, receiptRef)
-	if errors.Is(err, artifacts.ErrArtifactNotFound) {
-		for _, part := range []string{"export-snapshot", "export", "export-diagnostics"} {
-			_, err := repository.Metadata(ctx, scope, exportRef(auditID, id, part))
-			if err == nil {
-				return fail(ErrConflict)
-			}
-			if !errors.Is(err, artifacts.ErrArtifactNotFound) {
-				return fail(err)
-			}
+	repository := p.storage.Repository(tx)
+	links := querystore.New(tx, p.storage)
+	parts := [3]string{"export-snapshot", "export", "export-diagnostics"}
+	var descriptors [3]ExactArtifact
+	requests := make([]artifactpostgres.ExactReadRequest, 0, len(parts))
+	for i, part := range parts {
+		expected := exportRef(auditID, id, part)
+		link, err := links.GetArtifactLink(ctx, auditID, auditstore.FindingExportPrefix+expected.Name)
+		if errors.Is(err, auditstore.ErrNotFound) {
+			continue
 		}
-		return PublishedExport{}, nil, false, nil
-	}
-	if err != nil {
-		return fail(err)
-	}
-	if !metadata.Frozen || metadata.MediaType != "application/json" || metadata.Size <= 0 || metadata.Size > 8192 {
-		return fail(ErrConflict)
-	}
-	read, err := repository.Read(ctx, scope, metadata.Ref)
-	if err != nil {
-		return fail(err)
-	}
-	if int64(len(read.Payload.Data)) != metadata.Size || contentdigest.Bytes(read.Payload.Data) != metadata.Digest || read.Payload.MediaType != "application/json" {
-		return fail(blob.ErrIntegrity)
-	}
-	var receipt exportPublication
-	if strictjson.DecodeNonNull(read.Payload.Data, &receipt) != nil || receipt.Schema != exportPublicationSchema || !contentdigest.Valid(receipt.RequestDigest) {
-		return fail(ErrConflict)
-	}
-	result := receipt.Published
-	if requestDigest != "" && receipt.RequestDigest != requestDigest {
-		return fail(ErrCollectionKeyConflict)
-	}
-	at, err := time.Parse(time.RFC3339Nano, result.SnapshotAt)
-	if err != nil || at.UTC().Format(time.RFC3339Nano) != result.SnapshotAt || result.ExportID != id || result.SelectedCount < 0 || result.SelectedCount > auditdomain.MaximumCollectionEntries || result.ResultCount < 0 || result.ResultCount > result.SelectedCount || result.WarningCount < 0 || result.WarningCount > 4096 || result.Replayed {
-		return fail(ErrConflict)
-	}
-	descriptors := []ExactArtifact{result.Snapshot, result.Artifact, result.Diagnostics}
-	parts := []string{"export-snapshot", "export", "export-diagnostics"}
-	requests := make([]artifactpostgres.ExactReadRequest, len(descriptors))
-	for i, exact := range descriptors {
-		maximum := int64(findingexport.MaxBytes)
-		if i == 2 {
-			maximum = findingexport.MaxDiagnosticsBytes
-		}
-		expected := exportRef(auditID, id, parts[i])
-		if exact.Ref.ValidateExact() != nil || exact.Ref.Namespace != expected.Namespace || exact.Ref.Name != expected.Name || exact.MediaType != "application/json" || exact.SizeBytes <= 0 || exact.SizeBytes > maximum || !contentdigest.Valid(exact.Digest) {
-			return fail(ErrConflict)
-		}
-		latest, err := repository.Metadata(ctx, scope, expected)
 		if err != nil {
 			return fail(err)
 		}
-		if !latest.Frozen || !latest.Ref.SameExact(exact.Ref) || latest.Digest != exact.Digest || latest.MediaType != exact.MediaType || latest.Size != exact.SizeBytes {
+		exact := link.Artifact
+		maximum := int64(findingexport.MaxBytes)
+		if part == "export-diagnostics" {
+			maximum = findingexport.MaxDiagnosticsBytes
+		}
+		if link.Scope != artifacts.ScopeAudit || exact.Ref.Namespace != expected.Namespace || exact.Ref.Name != expected.Name || exact.Ref.ValidateExact() != nil || exact.MediaType != "application/json" || exact.SizeBytes <= 0 || exact.SizeBytes > maximum || !contentdigest.Valid(exact.Digest) {
 			return fail(blob.ErrIntegrity)
 		}
-		requests[i] = artifactpostgres.ExactReadRequest{Scope: scope, Ref: exact.Ref}
+		metadata, err := repository.Metadata(ctx, scope, exact.Ref)
+		if errors.Is(err, artifacts.ErrArtifactNotFound) {
+			return fail(blob.ErrIntegrity)
+		}
+		if err != nil {
+			return fail(err)
+		}
+		if !metadata.Frozen || !metadata.Current || exact.Verify(metadata.Exact()) != nil {
+			return fail(blob.ErrIntegrity)
+		}
+		descriptors[i] = exact
+		requests = append(requests, artifactpostgres.ExactReadRequest{Scope: scope, Ref: exact.Ref})
+	}
+	if len(requests) == 0 {
+		// Probe presence only. Orphan files may never seed a replacement
+		// publication, even when their bytes happen to match today's output.
+		names := make([]string, len(parts))
+		for i, part := range parts {
+			names[i] = exportRef(auditID, id, part).Name
+		}
+		orphan, err := repository.AnyBinding(ctx, scope, exportRef(auditID, id, parts[0]).Namespace, names)
+		if err != nil {
+			return fail(err)
+		}
+		if orphan {
+			return fail(blob.ErrIntegrity)
+		}
+		return PublishedExport{}, nil, false, nil
+	}
+	if len(requests) != len(parts) {
+		return fail(blob.ErrIntegrity)
 	}
 	reads, err := repository.ReadExactBatch(ctx, requests)
 	if err != nil {
@@ -93,15 +88,15 @@ func readExportPublication(ctx context.Context, repository *artifactpostgres.Rep
 		contents[parts[i]] = value
 	}
 	snapshot, err := findingexport.DecodeSnapshot(contents["export-snapshot"].Payload.Data)
-	if err != nil || snapshot.AuditID != auditID || snapshot.RequestDigest != receipt.RequestDigest || snapshot.SnapshotAt != result.SnapshotAt || exportID(auditID, snapshot.Request.ClientKey) != id || len(snapshot.Results) != result.SelectedCount {
+	if err != nil || snapshot.AuditID != auditID || exportID(auditID, snapshot.Request.ClientKey) != id {
 		return fail(blob.ErrIntegrity)
 	}
-	groups, err := snapshot.ResultGroups()
-	if err != nil || len(groups) != result.ResultCount {
+	count, err := sarif.ResultCount(contents["export"].Payload.Data, snapshot, descriptors[0].Digest)
+	if err != nil {
 		return fail(blob.ErrIntegrity)
 	}
 	diagnostics, err := findingexport.DecodeDiagnostics(contents["export-diagnostics"].Payload.Data)
-	if err != nil || diagnostics.AuditID != auditID || len(diagnostics.Items) != result.WarningCount {
+	if err != nil || diagnostics.AuditID != auditID {
 		return fail(blob.ErrIntegrity)
 	}
 	selected := make(map[string]bool, len(snapshot.Results))
@@ -113,6 +108,10 @@ func readExportPublication(ctx context.Context, repository *artifactpostgres.Rep
 			return fail(blob.ErrIntegrity)
 		}
 	}
-	result.Replayed = true
+	if requestDigest != "" && requestDigest != snapshot.RequestDigest {
+		return fail(ErrCollectionKeyConflict)
+	}
+	result := PublishedExport{ExportID: id, Snapshot: descriptors[0], Artifact: descriptors[1], Diagnostics: descriptors[2], SnapshotAt: snapshot.SnapshotAt,
+		SelectedCount: len(snapshot.Results), ResultCount: count, WarningCount: len(diagnostics.Items), Replayed: true}
 	return result, contents, true, nil
 }

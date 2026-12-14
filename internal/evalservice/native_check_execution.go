@@ -144,7 +144,7 @@ func (c *nativeChecker) validateJSON(ctx context.Context, check evaldomain.Check
 		return "incomplete", "Output exceeds the registered validator's byte bound.", nil
 	}
 	c.remainingBytes -= ref.SizeBytes
-	scope, err := nativeEvidenceScope(ref)
+	scope, err := evalstore.EvidenceScope(ref)
 	if err != nil {
 		return "", "", err
 	}
@@ -169,17 +169,4 @@ func (c *nativeChecker) validateJSON(ctx context.Context, check evaldomain.Check
 		return "fail", "Output does not satisfy the selected structural schema.", nil
 	}
 	return "pass", "", nil
-}
-
-func nativeEvidenceScope(ref evaldomain.Artifact) (artifacts.Scope, error) {
-	switch ref.Scope {
-	case "run":
-		return artifacts.RunScope(ref.ScopeID)
-	case "project":
-		return artifacts.ProjectScope(ref.ScopeID)
-	case "user":
-		return artifacts.UserScope(ref.ScopeID)
-	default:
-		return artifacts.Scope{}, evaldomain.Failure("eval_invalid")
-	}
 }

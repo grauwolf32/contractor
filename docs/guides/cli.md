@@ -113,8 +113,9 @@ contractor audit events "$AUDIT_ID"
 contractor audit report "$AUDIT_ID"
 ```
 
-`publication.json` contains `auditId`, an exact `source` Artifact reference and
-a revision-free `target` reference. Omit `--revision` for create-only publication;
+Select an entry with `can_publish: true` in the materials list. Include
+`auditId` in `publication.json`, copy that entry’s `key` into `materialKey`
+and `material.ref` into `source`, and choose a revision-free `target`. Omit `--revision` for create-only publication;
 provide the exact current **destination Artifact** revision to replace it by CAS.
 The Project receipt replays the same publication without repeating execution.
 Finding edits use `findings edit PROJECT FINDING --request FILE`, the exact
@@ -131,7 +132,7 @@ The common UI flows have direct commands:
 
 ```shell
 contractor workflow list
-contractor workflow get openapi-from-workspace@7
+contractor workflow get openapi-from-workspace@9
 
 PROJECT_ID="$(contractor --output name project create example --kind project)"
 contractor project get "$PROJECT_ID"
@@ -139,7 +140,7 @@ contractor project get "$PROJECT_ID"
 SOURCE_REF="$(contractor --output name source push ./my-repository \
   --project "$PROJECT_ID" --name source)"
 
-RUN_ID="$(contractor --output name run create openapi-from-workspace@7 \
+RUN_ID="$(contractor --output name run create openapi-from-workspace@9 \
   --project "$PROJECT_ID" \
   --artifact "source=$SOURCE_REF" \
   --param 'objective=Document the implemented public HTTP API' \

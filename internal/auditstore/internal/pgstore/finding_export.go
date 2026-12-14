@@ -2,6 +2,7 @@ package pgstore
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 
 	"github.com/grauwolf32/contractor/internal/auditdomain"
@@ -9,19 +10,18 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// FindingExportScope holds the parent against lifecycle transitions while a
-// bounded synchronous export publishes in its managed Artifact namespace.
-func (s *QueryStore) FindingExportScope(ctx context.Context, ownerID, auditID string, lock bool) (string, error) {
+// AuthorizeFindingExport holds the parent against lifecycle transitions while a
+// bounded synchronous export publishes in AuditScope.
+func (s *QueryStore) AuthorizeFindingExport(ctx context.Context, ownerID, auditID string, lock bool) error {
 	query := findingExportScopeSQL
 	if lock {
 		query += " FOR SHARE"
 	}
-	var projectID string
-	err := s.db.QueryRow(ctx, query, ownerID, auditID).Scan(&projectID)
+	err := s.db.QueryRow(ctx, query, ownerID, auditID).Scan(nil)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", auditstore.ErrNotFound
+		return auditstore.ErrNotFound
 	}
-	return projectID, err
+	return err
 }
 
 // ExportFindings reads only explicitly selected findings in one statement. The
@@ -77,4 +77,22 @@ func (s *QueryStore) ExportContributions(ctx context.Context, auditID string, id
 		result[finding] = append(result[finding], receipt)
 	}
 	return result, rows.Err()
+}
+
+// LinkFindingExport pins the three frozen files for the lifetime of the Audit.
+// Replay derives response fields and normalized selection from the files.
+func (s *OwnerTxStore) LinkFindingExport(ctx context.Context, auditID string, parts [3]auditstore.ExactArtifact) error {
+	for _, exact := range parts {
+		if exact.Ref.Namespace != auditdomain.ArtifactNamespace(auditID) || exact.MediaType != "application/json" || exact.Validate() != nil {
+			return auditstore.ErrInvalid
+		}
+		raw, err := json.Marshal(exact.Ref)
+		if err != nil {
+			return err
+		}
+		if _, err := s.tx.Exec(ctx, auditDocumentLinkSQL, auditID, auditstore.FindingExportPrefix+exact.Ref.Name, raw, exact.Digest, exact.MediaType, exact.SizeBytes, []byte("{}")); err != nil {
+			return err
+		}
+	}
+	return nil
 }

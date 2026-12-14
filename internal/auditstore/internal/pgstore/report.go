@@ -131,12 +131,12 @@ func (s *ClaimStore) finalizeReportStep(ctx context.Context, claim auditstore.Co
 			if progress.Rebuilds > reportRebuilds || progress.TotalPages > reportPages || progress.TotalBytes > reportMachineBytes {
 				return errReportBudget
 			}
-			service := artifacts.NewService(s.storage.Repository(tx))
 			if progress.Phase == "publish" {
+				service := artifacts.NewService(s.storage.Repository(tx))
 				err = bound.publishReport(ctx, claim, audit, progress, service)
 				done = err == nil
 			} else {
-				err = bound.prepareReportPage(ctx, audit, &progress, service)
+				err = bound.prepareReportPage(ctx, audit, &progress)
 				if err == nil {
 					encoded, encodeErr := json.Marshal(progress)
 					if encodeErr != nil {

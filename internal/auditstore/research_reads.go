@@ -9,10 +9,11 @@ import (
 // MaterialEntry names an accepted exact material through the ordinary Audit
 // artifact reader. Staged bindings and arbitrary embedded references are absent.
 type MaterialEntry struct {
-	Ordinal   int64                  `json:"-"`
-	Key       string                 `json:"key"`
-	Material  auditcontract.Material `json:"material"`
-	CreatedAt time.Time              `json:"created_at"`
+	CanPublish bool                   `json:"can_publish"`
+	Ordinal    int64                  `json:"-"`
+	Key        string                 `json:"key"`
+	Material   auditcontract.Material `json:"material"`
+	CreatedAt  time.Time              `json:"created_at"`
 }
 
 type MaterialListParams struct {

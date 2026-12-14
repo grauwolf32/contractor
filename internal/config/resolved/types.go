@@ -48,12 +48,13 @@ type ArtifactBinding struct {
 // observations to a result name without asking the Worker model to serialize
 // Contractor transport data.
 type ArtifactSlot struct {
-	MaterialSet bool             `json:"materialSet,omitempty"`
-	SourceScope string           `json:"sourceScope,omitempty"`
-	Required    bool             `json:"required"`
-	MediaTypes  []string         `json:"mediaTypes"`
-	From        *ArtifactBinding `json:"from,omitempty"`
-	Primary     bool             `json:"primary,omitempty"`
+	ProjectMaterial *bool            `json:"projectMaterial,omitempty"`
+	MaterialSet     bool             `json:"materialSet,omitempty"`
+	SourceScope     string           `json:"sourceScope,omitempty"`
+	Required        bool             `json:"required"`
+	MediaTypes      []string         `json:"mediaTypes"`
+	From            *ArtifactBinding `json:"from,omitempty"`
+	Primary         bool             `json:"primary,omitempty"`
 }
 
 // AcceptsInputMediaType checks the bytes bound to an input slot. A material

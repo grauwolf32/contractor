@@ -170,9 +170,10 @@ own the rules of particular state are indexed in the next section.
 | --- | --- |
 | `internal/agentprincipal` | `runtime_agent_principals` |
 | `internal/artifacts/postgres` | `artifact_binding_revisions`, `artifact_bindings`, `artifact_blobs`, `artifact_lineage`, `artifact_scopes`, `artifact_versions` |
-| `internal/auditstore/internal/pgstore` | `audit_artifact_links`, `audit_controller_claims`, `audit_events`, `audit_execution_items`, `audit_executions`, `audit_tasks`, `audit_hypotheses`, `audit_hypothesis_revisions`, `audits`, `finding_correlation_fences`, `project_findings`, `project_finding_sources`, `project_finding_audits` |
+| `internal/auditstore/internal/pgstore` | `audit_artifact_links`, `audit_controller_claims`, `audit_events`, `audit_execution_items`, `audit_executions`, `audit_report_pages`, `audit_tasks`, `audit_hypotheses`, `audit_hypothesis_revisions`, `audits`, `finding_correlation_fences`, `project_findings`, `project_finding_sources`, `project_finding_audits` |
 | `internal/credentials` | `credential_operations`, `git_ssh_keys`, `llm_credentials`, `runtime_credentials` |
 | `internal/evalstore` | `eval_collections`, `eval_commands`, `eval_controller_claims`, `eval_dataset_revisions`, `eval_evidence_refs`, `eval_execution_tombstones`, `eval_experiments`, `eval_member_projections`, `eval_members`, `eval_plan_resources`, `eval_progress_observations`, `eval_projection_queue`, `eval_records`, `eval_submissions`, `eval_suboperations`, `eval_view_charts`, `eval_view_pairs` |
+| `internal/findinghistory` | `finding_source_history` |
 | `internal/findingintake` | `finding_proposal_audit_holds`, `finding_proposal_receipts` |
 | `internal/performance` | `performance_minutes` |
 | `internal/persistence/postgres` | `contractor_schema_migrations` (the migration ledger), `mutation_receipts` |
@@ -651,6 +652,37 @@ requires a verified offline transfer into a separate database after its
 source reaches the exact final schema of the retired chain. Preserve the
 original store and ledger. Refuse cutover on any schema or data mismatch.
 There is no automatic conversion, ledger repair or old-format reader.
+
+A data-moving migration may need bytes in filesystem storage. The offline
+migrator opens the existing `--artifact-blob-path` (or
+`CONTRACTOR_ARTIFACT_BLOB_PATH`) only if that pending file needs such bytes.
+Under the same schema lock it reads at most 32 descriptors per keyset page
+and verifies one object at a time through the ordinary filesystem reader.
+Verified bytes enter transaction-local staging by SHA-256. The migration
+validates eligibility and linkage independently. Missing or corrupt data
+aborts the entire run. No file is written or unlinked by migration. Use the
+ordinary offline blob cleanup after cutover and backup verification.
+
+For private Audit report pages (REV-R196), cutover verifies the Project,
+server-reserved Audit namespace, build identity and original frozen revision.
+All generations move as exact bytes. The migration checks the compact page
+envelope, digest and length, ordinal continuity and active cursor accounting.
+It preserves the cursor unchanged. Ambiguous ownership, extra revisions,
+holds, links, missing data or inconsistent counts block cutover. Only after
+validation does it release the old page bindings and unreferenced versions
+and blobs. Independent bindings survive even when they share content.
+
+Private Audit documents (REV-R146, FND-R200) move once under the same
+migration lock. Cutover preserves revision IDs, timestamps, versions and
+blobs. It checks both report links against their original build and verifies
+each complete export against its original publication proof before dropping
+the redundant fourth binding. The converter reads at most one group of four
+bounded export documents at once. The existing assertion-source fork keeps
+its Audit owner. Its link must match both the baseline and the exact frozen
+input. Unknown owners, incomplete groups, mismatched data, conflicting
+destinations, held generations, lineage and exact Eval references to a
+moving revision block cutover. Resolve the cause on the previous deployment
+before retrying. No runtime reader probes the former Project location.
 
 **PER-R31.** The migration budget is the operation budget (PER-R19) of the
 migrator's transaction. The operator chooses it for each run, with
@@ -1159,8 +1191,8 @@ Limits ([registry](limits.md)):
 - LIM-PER-14 to LIM-PER-21 — stored bounds that no domain requirement states
   (PER-R45): exact Artifact references and descriptors in Audit rows
   (LIM-PER-14), Audit text (LIM-PER-15), Audit snapshots (LIM-PER-16), Audit
-  item and execution JSON (LIM-PER-17), Audit links, events,
-  Round result progress and report pages (LIM-PER-18), credential journal and
+  item and execution JSON (LIM-PER-17), Audit links and events
+  (LIM-PER-18), credential journal and
   metadata (LIM-PER-19), keyed mutation receipts and failed output publications
   (LIM-PER-20), and Managed Eval JSON that is not a portable evaluation document
   (LIM-PER-21).

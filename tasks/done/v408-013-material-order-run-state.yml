@@ -1,0 +1,38 @@
+schema_version: "1.0"
+id: V408-013
+title: Exercise material ranking after a successful ordinary Run
+milestone: test-gate-cost-2026-10
+epic: quality
+kind: chore
+introduced_by: V553-005
+priority: P1
+status: completed
+depends_on: []
+languages: [go]
+goal: Exercise material ranking after a successful ordinary Run.
+context:
+  authority: User decision 2026-12-14 to stop the failing d59137faa release, repair the observed failures and launch the bounded full gate.
+  integration: >-
+    The pre-squash repair 8ad562547c5f6401559a07364873db692e91ae10 was absent
+    from the new root and the same failure reproduced on bcf6b6c1c. Reapply
+    only this test and its task. The current verification is targeted.
+  finding: >-
+    internal/artifacts/postgres/material_order_postgres_test.go:231 attempts replacement from an initializing Run. The real PostgreSQL source predicate now requires successful completion in the same Project.
+scope:
+  in:
+    - Reject replacement before completion and transition the ordinary Run through the real store before retrying the same exact revision.
+    - Retain the bounded page plan checks, Git provenance rank and replacement rank on PostgreSQL.
+  out:
+    - Changing product behavior, skipping cases or relaxing timeouts.
+acceptance_criteria:
+  - id: A1
+    text: Reject replacement before completion and transition the ordinary Run through the real store before retrying the same exact revision.
+  - id: A2
+    text: Retain the bounded page plan checks, Git provenance rank and replacement rank on PostgreSQL.
+tests:
+  - command: >-
+      go test -count=1 -v -run '^(TestPostgresProjectMaterialOrderPagesBeforeHydration|TestSharedMaterialKindMatchesUIFixtures)$' ./internal/artifacts/postgres
+    covers: [A1, A2]
+implementation_commit: 5801be5816aa4518b51df7d8e369ddc3253dd785
+verification:
+  result: Both selected PostgreSQL tests passed with no skips. All 24 focused store, policy and API tests also passed.

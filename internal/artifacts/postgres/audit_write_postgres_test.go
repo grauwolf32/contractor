@@ -2,11 +2,17 @@ package postgres_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"strings"
 	"sync"
 	"testing"
 	"time"
+
+	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
+	"github.com/grauwolf32/contractor/internal/auditstore"
+	"github.com/grauwolf32/contractor/internal/auditstore/auditstoretest"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	. "github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
@@ -39,15 +45,19 @@ func TestPostgresAuditArtifactWriterIsTheOnlyFrozenPath(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			scope := mustProjectScope(t, "audit-writer")
+			scope := testPrivateAuditScope(t, ctx, pool, artifactStorage, "audit-writer")
+			reader, _ := service.Scoped(scope)
 			target := ArtifactRef{Namespace: "audit-writer-test", Name: "task-package"}
 			payload := Payload{MediaType: "application/zip", Data: []byte("task package")}
 
+			if _, err := service.CreateFrozen(ctx, mustProjectScope(t, "audit-writer"), target, payload); !errors.Is(err, ErrReservedNamespace) {
+				t.Fatalf("reserved frozen Project binding: %v", err)
+			}
 			first, err := service.CreateFrozen(ctx, scope, target, payload)
 			if err != nil {
 				t.Fatal(err)
 			}
-			metadata, err := project.Metadata(ctx, target)
+			metadata, err := reader.Metadata(ctx, target)
 			if err != nil || !metadata.Frozen || !metadata.Ref.SameExact(first.Ref) {
 				t.Fatalf("written Audit binding = (%+v, %v), want frozen %+v", metadata, err, first.Ref)
 			}
@@ -89,7 +99,7 @@ func TestPostgresAuditArtifactWriterIsTheOnlyFrozenPath(t *testing.T) {
 			var revisions int
 			if err := pool.QueryRow(ctx, `
 SELECT count(*) FROM artifact_binding_revisions
- WHERE scope_kind = 'project' AND scope_id = 'audit-writer'`).Scan(&revisions); err != nil || revisions != 2 {
+ WHERE scope_kind = 'audit' AND scope_id = 'audit-files'`).Scan(&revisions); err != nil || revisions != 2 {
 				t.Fatalf("Audit binding revisions = (%d, %v), want 2", revisions, err)
 			}
 
@@ -147,4 +157,25 @@ func TestPostgresExactReadVerifiesTheDescriptor(t *testing.T) {
 	if _, err := user.ReadExact(ctx, versionless); !errors.Is(err, blob.ErrIntegrity) {
 		t.Fatalf("versionless exact read = %v", err)
 	}
+}
+
+func testPrivateAuditScope(t *testing.T, ctx context.Context, pool *pgxpool.Pool, artifactStorage *artifactpostgres.Storage, projectID string) Scope {
+	t.Helper()
+	audit, _, err := auditstoretest.NewStore(pool, artifactStorage).CreateDraft(ctx, auditstore.CreateDraftParams{
+		AuditID: "audit-files", OwnerID: "user-1", ProjectID: projectID,
+		Profile:         auditstore.ProfileIdentity{Name: "checklist", Version: "1", Digest: "sha256:" + strings.Repeat("b", 64)},
+		ProfileSnapshot: json.RawMessage(`{"ref":{"name":"checklist","version":"1"}}`),
+		InputSelection:  json.RawMessage(`{}`),
+		Limits: auditstore.Limits{
+			MaxRounds: 1, BatchSize: 1, MaxItemsPerRound: 1, MaxItemsTotal: 1,
+			MaxSubmittedRuns: 1, MaxItemRunAttempts: 1, MaxEvidenceBytes: 1024,
+		},
+		IdempotencyKey: "create-audit-files", RequestDigest: "sha256:" + strings.Repeat("c", 64),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	scope, _ := AuditScope(audit.AuditID)
+	return scope
 }

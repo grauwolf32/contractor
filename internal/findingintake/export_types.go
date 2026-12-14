@@ -11,7 +11,7 @@ import (
 // ExportReviews keeps Audit authority and full decision reads in their owner,
 // using the publisher's repeatable-read transaction rather than another pool.
 type ExportReviews interface {
-	FindingExportScope(context.Context, pgx.Tx, string, string, bool) (string, error)
+	AuthorizeFindingExport(context.Context, pgx.Tx, string, string, bool) error
 	SelectExportFindings(context.Context, pgx.Tx, string, string, []findingexport.Selection) ([]findingexport.Result, error)
 }
 

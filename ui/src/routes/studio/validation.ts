@@ -129,6 +129,24 @@ export function validateDraft(draft: Draft): Problem[] {
         );
       const problem = mediaTypesProblem(row.mediaTypes);
       if (problem !== undefined) error([...p, "mediaTypes"], problem);
+      if (
+        draft.kind === "Workflow" &&
+        !problem &&
+        typeof row.required === "boolean"
+      ) {
+        const schema =
+          path[1] === "outputs"
+            ? "WorkflowOutputArtifactSlot"
+            : path[1] === "inputs"
+              ? "ArtifactSlot"
+              : "StageResultArtifactSlot";
+        if (schemaViolation(schema, row) !== undefined) {
+          error(
+            p,
+            "Check the file settings. Only Workflow outputs accept primary and projectMaterial as booleans.",
+          );
+        }
+      }
     }
   };
   if (draft.kind === "Workflow") {

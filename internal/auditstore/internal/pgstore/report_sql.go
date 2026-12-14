@@ -45,7 +45,28 @@ SELECT execution_id, jsonb_build_object(
  FROM audit_executions WHERE audit_id=$1 AND execution_id>$2
  ORDER BY execution_id LIMIT 200`
 
-// reportLinkSQL publishes one half inside the encompassing pair transaction.
-const reportLinkSQL = `INSERT INTO audit_artifact_links
+// auditDocumentLinkSQL pins one part inside the encompassing group transaction.
+const auditDocumentLinkSQL = `INSERT INTO audit_artifact_links
  (audit_id,artifact_scope,logical_key,artifact_ref,artifact_digest,media_type,size_bytes,source_provenance)
- VALUES ($1,'project',$2,$3::jsonb,$4,$5,$6,$7::jsonb)`
+ VALUES ($1,'audit',$2,$3::jsonb,$4,$5,$6,$7::jsonb)`
+
+// A locked Audit serializes writers. A replay of this key must agree on every
+// byte, including the original encoding. Neither path updates the stored page.
+const saveReportPageSQL = `
+WITH inserted AS (
+ INSERT INTO audit_report_pages(audit_id, audit_revision, project_revision, ordinal, payload, size_bytes, sha256)
+ VALUES ($1, $2, $3, $4, $5, octet_length($5::bytea), sha256($5::bytea))
+ ON CONFLICT DO NOTHING RETURNING true
+)
+SELECT EXISTS (SELECT FROM inserted) OR EXISTS (
+ SELECT FROM audit_report_pages
+ WHERE audit_id=$1 AND audit_revision=$2 AND project_revision=$3 AND ordinal=$4
+   AND payload=$5 AND size_bytes=octet_length($5::bytea) AND sha256=sha256($5::bytea)
+)`
+
+// Read in primary-key order, one bounded batch at a time. The final batch
+// includes room to detect a trailing row beyond the committed cursor.
+const reportPageBatchSQL = `
+SELECT ordinal, payload, size_bytes, sha256 FROM audit_report_pages
+ WHERE audit_id=$1 AND audit_revision=$2 AND project_revision=$3 AND ordinal >= $4
+ ORDER BY ordinal LIMIT $5`

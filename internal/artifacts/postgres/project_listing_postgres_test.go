@@ -44,8 +44,11 @@ func TestPostgresIntegrationProjectListingSkipsAuditNamespacesByIndex(t *testing
 			t.Fatalf("write %s/%s: %v", ref.Namespace, ref.Name, err)
 		}
 	}
-	// Three Audit namespaces of 2,000 bindings each, named as the Server
-	// derives them: audit- and 64 hex characters.
+	// Private Audit documents share the same tables, never the Project scope.
+	scope := testPrivateAuditScope(t, ctx, pool, artifactpgtest.NewStorage(), projectID)
+	if _, err := pool.Exec(ctx, `INSERT INTO artifact_scopes(scope_kind,scope_id) VALUES('audit',$1) ON CONFLICT DO NOTHING`, scope.ID()); err != nil {
+		t.Fatal(err)
+	}
 	for _, statement := range []string{`
 INSERT INTO artifact_blobs (sha256, payload, size_bytes, backend)
 SELECT sha256(convert_to('audit-' || i, 'UTF8')), convert_to('audit-' || i, 'UTF8'),
@@ -55,16 +58,16 @@ INSERT INTO artifact_versions (version_id, blob_sha256, media_type)
 SELECT 'audit-version-' || i, sha256(convert_to('audit-' || i, 'UTF8')), 'application/json'
 FROM generate_series(1, 6000) AS i`, `
 INSERT INTO artifact_binding_revisions (scope_kind, scope_id, namespace, name, revision, version_id)
-SELECT 'project', $1, 'audit-' || encode(sha256(convert_to('audit ' || (i % 3), 'UTF8')), 'hex'),
+SELECT 'audit', $1, 'audit-' || encode(sha256(convert_to('audit ' || (i % 3), 'UTF8')), 'hex'),
        'item-' || i, 'rev-' || i, 'audit-version-' || i
 FROM generate_series(1, 6000) AS i`, `
 INSERT INTO artifact_bindings (scope_kind, scope_id, namespace, name, current_revision, retained_revisions, retained_bytes)
 SELECT scope_kind, scope_id, namespace, name, revision, 1, 0
 FROM artifact_binding_revisions
-WHERE scope_kind = 'project' AND scope_id = $1 AND namespace LIKE 'audit-%'`} {
+WHERE scope_kind = 'audit' AND scope_id = $1 AND namespace LIKE 'audit-%'`} {
 		var arguments []any
 		if strings.Contains(statement, "$1") {
-			arguments = append(arguments, projectID)
+			arguments = append(arguments, scope.ID())
 		}
 		if _, err := pool.Exec(ctx, statement, arguments...); err != nil {
 			t.Fatalf("seed Audit bindings: %v", err)
@@ -105,7 +108,7 @@ FROM pg_stat_xact_user_tables WHERE relname = 'artifact_bindings'`).Scan(&bindin
 	if got := strings.Join(listed, " "); got != want {
 		t.Fatalf("Project listing = %q, want %q", got, want)
 	}
-	// Filtering on the primary key reads all 6,000 Audit bindings once.
+	// AuditScope rows do not contribute to Project page work.
 	if bindingReads > 20 {
 		t.Fatalf("Project listing read %d binding rows for %d listed bindings", bindingReads, len(visible))
 	}

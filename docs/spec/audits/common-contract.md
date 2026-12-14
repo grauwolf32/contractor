@@ -310,6 +310,12 @@ Activity uses the existing paged Audit event history.
 
 `GET /v1/audits/{auditId}/materials` lists only accepted receipt links as exact
 scoped material descriptors and logical keys, without payload/provenance hydration.
+Each item includes `can_publish`, computed by [ART-R138](../artifacts/artifact-store.md)
+from indexed lineage and execution identifiers in the page query and at most
+one decoded pinned Program per page. It grants no authority on a later write.
+The caller supplies the listed key as `materialKey` with that exact revision.
+Aliases remain distinct selections. Do not select an arbitrary matching link
+by its lexical order or store a second copy of the permission.
 It seeks by an internal immutable ordinal, so even a 512-byte logical key fits
 the existing 512-byte signed cursor bound. Candidate selection reads at most
 `limit+1` links (maximum 201); encoded metadata is bounded to 1 MiB including

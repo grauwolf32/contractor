@@ -110,7 +110,7 @@ func TestProjectFindingRetainsExactHypothesisAfterAuditPurge(t *testing.T) {
 		t.Fatal(err)
 	}
 	for pass := 0; pass < 20; pass++ {
-		if err := audits.PurgeClaimed(ctx, claim, auditdomain.ArtifactNamespace(origin.AuditID)); err != nil {
+		if err := audits.PurgeClaimed(ctx, claim); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := audits.Get(ctx, owner, origin.AuditID); errors.Is(err, auditstore.ErrNotFound) {

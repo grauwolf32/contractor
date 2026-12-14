@@ -6,6 +6,7 @@ import (
 	"errors"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
+	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/evaldomain"
 )
@@ -36,24 +37,30 @@ SELECT EXISTS(SELECT 1 FROM workflow_runs WHERE owner_id = $1 AND run_id = $2)`,
 	return ref, nil
 }
 
+// EvidenceScope resolves an already authorized evidence reference for metadata
+// verification and native checks. Input admission is restricted separately.
+func EvidenceScope(ref evaldomain.Artifact) (artifacts.Scope, error) {
+	switch ref.Scope {
+	case "audit":
+		return artifacts.AuditScope(ref.ScopeID)
+	case "run":
+		return artifacts.RunScope(ref.ScopeID)
+	case "project":
+		return artifacts.ProjectScope(ref.ScopeID)
+	case "user":
+		return artifacts.UserScope(ref.ScopeID)
+	default:
+		return artifacts.Scope{}, artifacts.ErrInvalidScope
+	}
+}
+
 // artifactMetadata reads, through the ArtifactStore, the metadata of the
 // binding ref names: of its exact revision when revision is set, otherwise of
 // its current revision.
 func (s *Store) artifactMetadata(
 	ctx context.Context, ref evaldomain.Artifact, revision *string,
 ) (artifacts.Metadata, error) {
-	var scope artifacts.Scope
-	var err error
-	switch ref.Scope {
-	case "run":
-		scope, err = artifacts.RunScope(ref.ScopeID)
-	case "project":
-		scope, err = artifacts.ProjectScope(ref.ScopeID)
-	case "user":
-		scope, err = artifacts.UserScope(ref.ScopeID)
-	default:
-		err = artifacts.ErrInvalidScope
-	}
+	scope, err := EvidenceScope(ref)
 	if err != nil {
 		return artifacts.Metadata{}, err
 	}
@@ -70,21 +77,25 @@ func artifactAbsent(err error) bool {
 }
 
 const auditOutputQuery = `
-SELECT audit.project_id, link.artifact_ref, link.artifact_digest, link.media_type, link.size_bytes
+SELECT link.artifact_ref, link.artifact_digest, link.media_type, link.size_bytes
 FROM audits AS AUDIT
 JOIN audit_artifact_links AS LINK USING (audit_id)
 WHERE audit.owner_id = $1
     AND audit.audit_id = $2
+    AND link.artifact_scope = 'audit'
     AND link.logical_key = $3
 `
 
 // AuditOutput resolves only the importer's accepted output links. Workspace
 // bindings with a similar name cannot substitute for that authority.
 func (s *Store) AuditOutput(ctx context.Context, owner, auditID, logicalKey string) (evaldomain.Artifact, error) {
-	ref := evaldomain.Artifact{Scope: "project"}
+	ref := evaldomain.Artifact{Scope: "audit", ScopeID: auditID}
+	if logicalKey != auditstore.ReportMachineLogicalKey && logicalKey != auditstore.ReportSummaryLogicalKey {
+		return ref, evaldomain.Failure("eval_not_found")
+	}
 	var encodedRef []byte
 	err := s.db.QueryRow(ctx, auditOutputQuery, owner, auditID, logicalKey).Scan(
-		&ref.ScopeID, &encodedRef, &ref.SHA256, &ref.MediaType, &ref.SizeBytes,
+		&encodedRef, &ref.SHA256, &ref.MediaType, &ref.SizeBytes,
 	)
 	if err != nil {
 		return ref, normalize(err)
@@ -94,7 +105,7 @@ func (s *Store) AuditOutput(ctx context.Context, owner, auditID, logicalKey stri
 	if err := json.Unmarshal(encodedRef, &artifactRef); err != nil {
 		return ref, err
 	}
-	if artifactRef.Revision == nil {
+	if artifactRef.Revision == nil || *artifactRef.Revision == "" {
 		return ref, evaldomain.Failure("eval_evidence_unavailable")
 	}
 	ref.Namespace, ref.Name, ref.Revision = artifactRef.Namespace, artifactRef.Name, *artifactRef.Revision
@@ -119,11 +130,13 @@ func (s *Store) VerifyEvidence(ctx context.Context, ref evaldomain.Artifact) err
 }
 
 // AuthorizeEvidence follows retained member associations; a same-owner Run from
-// another case is not evidence for this member. Audit project evidence must be
-// one of the importer's exact accepted links.
+// another case is not evidence for this member. Audit evidence must match
+// the submitted Audit, link scope and exact revision.
 func (s *Store) AuthorizeEvidence(ctx context.Context, owner, id, member string, ref evaldomain.Artifact) error {
 	var allowed bool
-	err := s.db.QueryRow(ctx, authorizeEvidenceSQL, owner, id, member, ref.Scope, ref.ScopeID, ref.Namespace, ref.Name, ref.Revision).Scan(&allowed)
+	err := s.db.QueryRow(ctx, authorizeEvidenceSQL, owner, id, member, ref.Scope, ref.ScopeID,
+		ref.Namespace, ref.Name, ref.Revision, auditstore.ReportMachineLogicalKey, auditstore.ReportSummaryLogicalKey,
+	).Scan(&allowed)
 	if err != nil {
 		return err
 	}

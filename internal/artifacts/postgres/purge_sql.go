@@ -18,17 +18,6 @@ WHERE scope_kind = $1 AND scope_id = $2
 ORDER BY namespace, name, revision
 LIMIT $6`
 
-// purgeNamespaceRevisionBatchSQL is purgeScopeRevisionBatchSQL restricted to
-// namespace $3, after the key ($4, $5) within it. Used by
-// Purger.purgeRevisionBatch for an Audit namespace.
-var purgeNamespaceRevisionBatchSQL = `
-SELECT namespace, name, revision, version_id
-FROM artifact_binding_revisions
-WHERE scope_kind = $1 AND scope_id = $2 AND namespace = $3
-  AND (name, revision) > ($4, $5)
-ORDER BY name, revision
-LIMIT $6`
-
 // purgeTargetLineageSQL deletes the lineage edges of scope ($1, $2) whose
 // target revision lies in the key range (($3, $4, $5), ($6, $7, $8)]. Used by
 // Purger.purgeRevisionBatch.

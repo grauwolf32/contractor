@@ -1,0 +1,37 @@
+schema_version: "1.0"
+id: V574-008
+title: Register the exact lineage read used to authorize Audit material publication
+milestone: project-materials-2026-12
+epic: projects-artifacts
+kind: chore
+introduced_by: V574-002
+priority: P1
+status: completed
+implementation_commit: 52af342b8d7ce6dc79319dc3263611138923a6bc
+depends_on: [V574-002]
+languages: [go, markdown, html]
+goal: Keep the accepted Audit source check visible in the SQL ownership registry and generated database model.
+context:
+  authority: Repository ownership contract and integrated PostgreSQL checks on 8acbe2695.
+  specification: docs/spec/platform/persistence.md#PER-R23
+  finding: >-
+    internal/auditstore/internal/pgstore/material_sql.go:38 reads artifact_lineage.
+    TestSQLAccessFollowsTableOwnership and TestERDUsageMatchesTheSQLScan reported
+    that the cross-owner read and database usage picture were missing.
+scope:
+  in:
+    - Document the read-only join for both one publication and the bounded list, regenerate the ERD and verify the joint checks.
+  out:
+    - Granting any write, locking another owner's rows or changing material eligibility.
+acceptance_criteria:
+  - id: A1
+    text: The registry documents the exact indexed target join, its reason and sole writer. The SQL access and migration ownership checks pass.
+  - id: A2
+    text: The generated usage diagram agrees with the scanner. All existing Audit material tests continue to pass.
+tests:
+  - command: go test -count=1 -tags=integration -run '^Test(SQLAccessFollowsTableOwnership|TableOwnershipMatchesTheSchemaDocuments|SQLPlacementKeepsLongStatementsInSQLFiles|ERDUsageMatchesTheSQLScan|MigrationRoutinesFollowTableOwnership)$' ./internal/persistence
+    covers: [A1, A2]
+  - command: python3 scripts/check_database_erd.py
+    covers: [A2]
+  - command: go test -count=1 -tags=integration -run '^Test(SharedPostgresResearchMaterials|PostgresAuditMaterialPublication)' ./internal/auditstore/internal/pgstore
+    covers: [A1, A2]

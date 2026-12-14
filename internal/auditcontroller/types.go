@@ -57,7 +57,7 @@ type Store interface {
 	SelectTasks(context.Context, auditstore.SelectTasksParams) (auditstore.Execution, bool, error)
 	ReleaseDispatchHold(context.Context, auditstore.ControllerClaim) (auditstore.Audit, bool, error)
 	NextLiveRunForDeletion(context.Context, auditstore.ControllerClaim) (string, bool, error)
-	PurgeClaimed(context.Context, auditstore.ControllerClaim, string) error
+	PurgeClaimed(context.Context, auditstore.ControllerClaim) error
 }
 
 // Reader is what the Controller reads of an Audit outside its reconcile

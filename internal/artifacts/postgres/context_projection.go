@@ -23,7 +23,7 @@ func (r *TxRepository) CreateContextProjection(ctx context.Context, source artif
 	if sourceRef.Revision == nil {
 		return artifacts.WriteResult{}, false, artifacts.ErrExactRevisionRequired
 	}
-	if err := artifacts.ValidateCreate(target, targetRef, payload, true); err != nil {
+	if err := artifacts.ValidateCreate(target, targetRef, payload); err != nil {
 		return artifacts.WriteResult{}, false, err
 	}
 	var member bool

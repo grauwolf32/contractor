@@ -28,6 +28,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/localpki"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/telemetry"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.yaml.in/yaml/v4"
 )
@@ -149,6 +150,7 @@ func TestProjectWorkspaceLifecycleAcrossProductionProcesses(t *testing.T) {
 		t, filepath.Join(repositoryRoot, "configs"),
 		filepath.Join(temporaryRoot, "configs"), gateway.URL(),
 	)
+	catalogtest.AddProjectOpenAPI(t, configRoot)
 	publicAddress := freeAddress(t)
 	privateAddress := freeAddress(t)
 	openAPIRuntimeAddress, likeC4RuntimeAddress := freeAddress(t), freeAddress(t)
@@ -264,7 +266,7 @@ func TestProjectWorkspaceLifecycleAcrossProductionProcesses(t *testing.T) {
 	}
 	t.Cleanup(pool.Close)
 
-	openAPIRunRequest := projectRunRequest("openapi-from-workspace@1", map[string]artifactRef{
+	openAPIRunRequest := projectRunRequest("openapi-from-workspace@1.1", map[string]artifactRef{
 		"source": source, "existing_openapi": openAPISeedRef,
 	})
 	openAPIRunID := postProjectRun(

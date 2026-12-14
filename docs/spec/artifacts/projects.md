@@ -18,7 +18,7 @@ Other documents own the adjacent concepts:
 - The WorkflowRun resource, the create-Run body, idempotency, metadata labels
   and standalone Runs: [Runs](../execution/runs.md).
 - Workflow input and output slots, strict slot matching and the output-slot
-  `primary` field: [Workflows](../configuration/workflows.md).
+  `primary` and `projectMaterial` fields: [Workflows](../configuration/workflows.md).
 - The RuntimeCredential store and lifecycle:
   [RuntimeConfig](../configuration/runtime-config.md).
 - How the HTTP tools use a resolved Project target at Runtime:
@@ -48,15 +48,15 @@ Each term is defined once in the [glossary](../glossary.md).
   `ProjectScope(project_id): outputs/<slot>` that automatic publication creates
   from a successful Project Run output.
 - **Publication result** — the bounded record of one automatic publication
-  attempt for one present declared output: `published`, `already_present` or
+  attempt for one present eligible output: `published`, `already_present` or
   `failed`.
 - **Primary output** — a Workflow output slot marked `primary: true`; it
   identifies a canonical user-facing result.
 - **Recommended group** — the default group of Project Workflow cards for
   compatible Workflows (every required artifact slot has at least one
-  candidate), minus any Workflow that has at least one primary output and whose
-  primary destinations all already exist at
-  `ProjectScope(project_id): outputs/<slot>`. A Workflow with no primary
+  candidate), minus any Workflow that has at least one eligible primary output and whose
+  eligible primary destinations all already exist at
+  `ProjectScope(project_id): outputs/<slot>`. A Workflow with no eligible primary
   output, or with a partially complete set, stays in the group.
 - **Candidate compatibility** — the Run-draft layer meaning only that an
   artifact's stored media type satisfies a Workflow input slot.
@@ -130,7 +130,7 @@ flowchart LR
     PB["ProjectScope(project_id) binding"] -->|"resolve exact revision, validate input slot"| IN["RunScope(run_id): inputs/#lt;slot#gt;"]
     IN --> RUN["Project Run executes like a standalone Run"]
     RUN -->|"succeeded"| OUT["RunScope(run_id): outputs/#lt;slot#gt;@#lt;exact revision#gt;"]
-    OUT -->|"create-only fork, unless publication_mode=audit-managed"| PO["ProjectScope(project_id): outputs/#lt;slot#gt;"]
+    OUT -->|"ordinary mode and projectMaterial=true, create-only fork"| PO["ProjectScope(project_id): outputs/#lt;slot#gt;"]
     RUN -->|"cancelled or failed"| NP["no automatic output publication"]
 ```
 
@@ -431,22 +431,19 @@ batch ProjectLaunch entity and no implicit chain of all compatible Workflows.
 **PRJ-R47.** The ordinary Workflows view and a Project's
 **All workflows** view always permit an explicit Run, including recomputation.
 
-**PRJ-R48.** The output-slot `primary` flag
-([Workflows](../configuration/workflows.md); omission means `false`) marks a
-canonical user-facing result. In a Project it is presentation intent that
-affects only Workflow recommendations.
+**PRJ-R48.** `primary: true` marks a canonical result for display.
+Only primary outputs also marked `projectMaterial: true` count for
+recommendations ([WFL-R66–R69](../configuration/workflows.md)).
 
-**PRJ-R101.** The `primary` flag does not alter Stage acceptance or Run
-success.
+**PRJ-R101.** Neither flag changes Stage acceptance or Run success.
 
-**PRJ-R102.** The `primary` flag does not select which declared outputs are
-published; automatic publication covers every declared output (PRJ-R52).
+**PRJ-R102.** The pinned Workflow grants publication eligibility only
+with `projectMaterial: true`, independently of `primary`.
 
-**PRJ-R49.** A compatible Workflow is omitted from the default
-Recommended group when all of its primary destinations already exist at
-`ProjectScope(project_id): outputs/<slot>`. A Workflow with no primary output
-is not suppressed by this rule, and a Workflow with a partially complete set
-remains recommended.
+**PRJ-R49.** Omit a compatible Workflow from the default Recommended
+group only if it has at least one eligible primary destination and all
+such bindings exist at `ProjectScope(project_id): outputs/<slot>`.
+An incomplete set keeps the Workflow recommended.
 
 **PRJ-R50.** A Workflow suppressed by existing outputs
 remains available through **All workflows**.
@@ -459,19 +456,19 @@ inputs or changed Workflow versions may still make **Run again** useful.
 **PRJ-R51.** Every successful Project Run retains its exact
 frozen outputs in RunScope (LIFE-PRJ-2).
 
-**PRJ-R52.** Additionally, Server attempts a controlled metadata fork
-of each declared Workflow output, technical outputs included, from the exact
-Run output revision to the Project output binding:
+**PRJ-R52.** For successful ordinary Project Runs the Server attempts a
+controlled metadata fork of each present eligible output from its exact Run
+revision to the Project output binding.
 
 ```text
 RunScope(run_id): outputs/<slot>@<exact revision>
   -> ProjectScope(project_id): outputs/<slot>
 ```
 
-Rationale: publishing technical declared outputs keeps them available as
-reusable exact revisions; a Workflow composition or join feature could select
-exact `workspace_state`/`workspace_diff` revisions without changing Project or
-Scheduler identity.
+On every attempt, including recovery, select eligible slots from the pinned
+Workflow before publication metadata reads. Exclusion creates no binding,
+lineage, additional event, outcome or retry. Standalone and Audit-managed
+Runs have no automatic Project publication.
 
 **PRJ-R53.** Automatic publication is create-only. It fills a missing
 Project binding but never silently replaces an existing result (LIFE-PRJ-1).
@@ -484,12 +481,12 @@ both Runs remain `succeeded` (FAIL-PRJ-4).
 auto-publish.
 
 **PRJ-R56.** The terminal Run transaction records one bounded
-publication result per present declared output (LIM-PRJ-2) — `published`,
+publication result per present eligible output (LIM-PRJ-2) — `published`,
 `already_present` or `failed` — together with the exact source revision and,
 when published, the target revision.
 
-**PRJ-R57.** A legitimately absent optional output has no
-publication result, because it has no exact source revision.
+**PRJ-R57.** Excluded and legitimately absent optional outputs have no
+publication result.
 
 **PRJ-R58.** An existing Project output or a publication
 failure cannot rewrite semantic WorkflowRun success: when the destination
@@ -507,16 +504,17 @@ in a store operation of its own, because the aborted transaction keeps
 nothing; an abort it cannot count, because the database is unavailable or the
 claim was lost, does not consume the bound. Once LIM-PRJ-4 aborts are counted,
 the next replay attempts no publication: it records one bounded `failed`
-result with code `publication_attempts_exhausted` per present output and the
+result with code `publication_attempts_exhausted` per present eligible output and the
 Run succeeds (FAIL-PRJ-4).
 
 **PRJ-R59.** Retrying publication is idempotent against the
 recorded exact source.
 
-**PRJ-R60.** The UI exposes the publication result and may
+**PRJ-R60.** The UI distinguishes declared eligibility from recorded
+outcomes, including in Technical details. It may
 offer an explicit CAS-protected replacement through the ordinary Project
 Artifact publication operation. The explicit `document-apply@1` Workflow
-accepts one exact same-Project Run output under
+accepts one exact eligible same-Project Run output under
 [SOP-R26–R28](../execution/server-operations.md). Its conditional write
 is independent of the create-only publication of Workflow outputs.
 
@@ -527,7 +525,8 @@ is independent of the create-only publication of Workflow outputs.
 **PRJ-R62.** Trusted Audit child Runs use
 `publication_mode=audit-managed`, which suppresses the ordinary
 `outputs/<slot>` publication. Their frozen Run outputs remain ordinary accepted
-outputs.
+outputs, including designated materials eligible for explicit retention
+under PRJ-R105.
 
 Rationale: publication targets the create-only `outputs/<workflow-output>`
 destination, so the outputs of repeated Audit checks would collide.
@@ -734,7 +733,7 @@ Registry entries owned by this document:
 - [LIM-PRJ-1](../platform/limits.md): at most one HTTP target per Project
   (PRJ-R64).
 - [LIM-PRJ-2](../platform/limits.md): one publication result per present
-  declared output of a successful Project Run (PRJ-R56).
+  eligible output of a successful ordinary Project Run (PRJ-R56).
 - [LIM-PRJ-3](../platform/limits.md): a Project name has at least one
   character and at most 160 bytes of UTF-8 (PRJ-R2).
 - [LIM-PRJ-4](../platform/limits.md): counted transient publication failures
@@ -827,8 +826,10 @@ The narrow domain surface for safe shared HTTP metadata is specified in
 and ordinary Project input selection.
 
 
-**PRJ-R105.** Explicit publication of accepted exact Audit material follows
-ART-R138 and ART-R139. Its Project-scoped receipt and independently owned
+**PRJ-R105.** Explicit publication of a designated Audit material follows
+[ART-R138 and ART-R139](artifact-store.md). Producer Run deletion preserves
+the exact link and pinned role needed to authorize a new request. Audit
+deletion closes new requests. Its Project-scoped receipt and independently owned
 Artifact remain readable after the source Audit is purged. Automatic ordinary
 Run output publication retains its separate create-only contract; trusted
 Audit child Runs continue using `audit-managed` publication mode.

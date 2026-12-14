@@ -279,12 +279,20 @@ func resolveArtifactSlotMap(
 		if slot.MaterialSet.Kind != 0 && (field != "spec.inputs" || slot.MaterialSet.Kind != yaml.ScalarNode || slot.MaterialSet.Tag != "!!bool" || slot.MaterialSet.Value != "true" || scope != "") {
 			return nil, fmt.Errorf("materialSet true is allowed only on ordinary Workflow inputs")
 		}
+		var material *bool
+		if marker := slot.ProjectMaterial; marker.Kind != 0 {
+			if field != "spec.outputs" || marker.Kind != yaml.ScalarNode || marker.Tag != "!!bool" || (marker.Value != "true" && marker.Value != "false") {
+				return nil, fmt.Errorf("%s.%s.projectMaterial must be a boolean on Workflow outputs only", field, name)
+			}
+			material = new(marker.Value == "true")
+		}
 		primary := false
 		if slot.Primary != nil {
 			primary = *slot.Primary
 		}
 		result[name] = resolved.ArtifactSlot{
-			Required: *slot.Required, MediaTypes: mediaTypes, From: from, Primary: primary, SourceScope: scope, MaterialSet: slot.MaterialSet.Kind != 0,
+			Required: *slot.Required, MediaTypes: mediaTypes, From: from, Primary: primary,
+			ProjectMaterial: material, SourceScope: scope, MaterialSet: slot.MaterialSet.Kind != 0,
 		}
 	}
 	return result, nil

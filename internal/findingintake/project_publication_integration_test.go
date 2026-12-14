@@ -215,7 +215,7 @@ func TestProjectFindingExplicitPublicationRetainsIndependentSources(t *testing.T
 		if err != nil || len(claims) != 1 {
 			t.Fatalf("purge claim: %+v %v", claims, err)
 		}
-		if err := audits.PurgeClaimed(ctx, claims[0], auditdomain.ArtifactNamespace(auditID)); err != nil {
+		if err := audits.PurgeClaimed(ctx, claims[0]); err != nil {
 			t.Fatal(err)
 		}
 		current, err := read.GetProjectFinding(ctx, owner, project, findingID)

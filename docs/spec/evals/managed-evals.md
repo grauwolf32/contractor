@@ -567,6 +567,14 @@ one Run or one whole Audit, and child Runs do not increase the denominator.
 | Evaluation progress | One terminal Run contributes one terminal member | One terminal Audit contributes one terminal member, regardless of child/item counts |
 | Evidence navigation | Exact Run outputs and diagnostics | Exact Audit report/coverage/findings plus bounded child Run/item drill-down |
 
+For Audit outputs, resolve the submitted Audit’s exact `report/machine` or
+`report/summary` link in AuditScope. Coverage and findings refer to the machine
+report by location. An `audit` evidence reference names that Audit and one of
+these linked report revisions. Open its immutable pair in the Audit report
+reader. Project evidence requires a separate exact ProjectScope link. Neither
+Audit nor Run evidence is a dataset input. Deleting a referenced revision
+invalidates the member projection without rewriting its immutable result.
+
 **EVM-R71.** The existing Audit service rejects evaluation Projects as
 execution workspaces, and managed Evals preserve that boundary rather than
 changing Project kind or using a special Audit creation bypass. Input,

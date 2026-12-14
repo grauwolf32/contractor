@@ -335,7 +335,7 @@ system.
 
 **REV-R55.** The canonical edit records authoritative actor/time, rationale, coherent
 verdict/state/severity/duplicate fields and a new Finding revision. Its immutable
-history is an ordinary Project Artifact, not a separate decision state machine.
+history is a typed source fact retained under FND-R219.
 
 **REV-R56.** A verdict requires a rationale; `true_positive` also
 requires a severity from `informational | low | medium | high | critical`. A
@@ -466,34 +466,40 @@ budgets. The Markdown report retains its bounded detailed-summary contract
 Previously accepted report bytes remain immutable; the retained
 projection contract is defined by [PER-R43](../platform/persistence.md#PER-R43).
 
-**REV-R196.** Finalization records ordered Task, execution and Finding pages
-as ordinary frozen Project Artifacts in the Audit's managed namespace. Each
-page has at most 200 entries and 8 MiB of encoded JSON; one pass commits at most
-32 pages and a build has at most 4,096 pages (LIM-REV-9). Task reads also retain
-the existing 1 MiB page bound. Candidate counts are bounded before hydration.
-Prepared page bytes together fit 64 MiB; complete report bytes retain REV-R194.
-A compact `report_progress` cursor on the Audit is committed in the same
-transaction as its page. The next attempt resumes without rereading source
-rows before that cursor. Timeout or a lost reply preserves earlier committed
-checkpoints (FAIL-REV-13). Final assembly reads only the recorded immutable
-pages, within the complete byte/page bounds.
+**REV-R196.** Finalization stores Task, execution and Finding pages in
+`audit_report_pages` (PER-R23). The Audit ID, Audit revision, Project Finding
+revision and zero-based ordinal identify one immutable page. The Audit store
+commits its original JSON bytes, size, SHA-256 and the compact
+`audits.report_progress` cursor together. A repeated key must match the exact
+bytes. A committed cursor resumes without rereading earlier source rows,
+including after timeout or a lost reply (FAIL-REV-13).
 
-**REV-R197.** Pages and their cursor pin both Audit and Project Finding fence
-revisions. A changed revision starts a different immutable build identity.
-Publication locks the live controller claim, Audit and existing Project Finding
-fence, repeats the drain checks, and commits both exact report Artifacts, both
-logical links and `completed` in one transaction. Claim expiry is checked again
-before commit. Cancel/delete winning the Audit lock prevent publication; when
-publication wins, later owner commands obey the completed revision/state CAS.
+Each page holds at most 200 entries and 8 MiB of JSON. One pass commits up
+to 32 pages. Candidate counts are bounded before hydration. Task reads retain
+the 1 MiB page bound. The cumulative allowance follows REV-R205. Assembly
+reads in ordinal order in batches of at most 32 rows, checking contiguous
+ordinals, digests, byte counts, phase order, strict page and entry shapes
+and the final empty Finding probe against the pinned build. Complete report
+bytes retain REV-R194.
+
+**REV-R197.** A changed Audit or Project Finding revision starts a different
+immutable build. Each checkpoint and publication locks the live controller
+claim, Audit and Project Finding fence, repeats the drain checks and verifies
+the claim again before commit. Publication commits both frozen AuditScope report
+revisions, their exact logical links and `completed` together. Cancellation or deletion winning
+the Audit lock prevents publication. If publication wins, later owner commands
+obey the completed revision and state.
+
 Every exit from finalizing clears the cursor in the existing owner, controller
-or deletion state-changing SQL statement; no mutating BEFORE UPDATE trigger
-participates (PER-R22). Prepared
-and abandoned immutable Artifacts remain owned by the Audit until its existing
-bounded managed-namespace purge removes them (LIFE-REV-6); no new page table or
-receipt mechanism is introduced. Derived report/checkpoint bytes use the report
-bounds, independently of the retained source-evidence budget. A permanent input,
-immutable-identity collision or single-build input/size failure rolls back the attempted page/pair
-and transitions to failed with `report-invalid` under the original claim/revision.
+or deletion statement (PER-R22). The Audit retains all private pages, including
+abandoned builds, until bounded purge (LIFE-REV-6). Only the assembler reads
+them. Their keys and the cursor suffice for recovery without an Artifact or
+separate receipt per page. Reconsider storage if pages acquire a public
+consumer or database work exceeds LIM-REV-9. Derived bytes use the report
+bounds independently of the retained source-evidence budget. Invalid input,
+a missing page, integrity failure, conflicting key or single-build size failure
+rolls back the attempted page or pair. The existing claim and revision guard
+the transition to failed with `report-invalid`.
 
 **REV-R205.** One finalization admits at most 32 rebuilds, 4,096 prepared
 page identities and 64 MiB of logical prepared page bytes across all Audit and
@@ -505,9 +511,9 @@ Exhaustion rolls back the attempted checkpoint and transitions to failed with
 `report-budget-exhausted` under the existing claim/revision CAS. No report pair
 is published and REV-R201 reports unavailable. Already retained generations
 remain until ordinary Audit purge. This bounds work; it does not guarantee a
-report under continuous input changes. The counters charge repeated immutable
-page identities even when ordinary blob storage deduplicates equal payloads.
-A same committed page/cursor or publication replay is not a new identity.
+report under continuous input changes. Distinct page keys each consume the full
+original byte count, even for equal payloads. Replaying a committed page and
+cursor or the final publication consumes no additional allowance.
 
 **REV-R206.** The deterministic Markdown report needs no model call. Its
 `Analytics` block precedes all detail sections and reports settled Tasks,
@@ -728,7 +734,7 @@ containing the pinned ResolvedWorkflow, closure digest, selected output declarat
 schema and identity/evidence binding rule.
 
 **REV-R125.** Exact result/contract descriptors and the independent conclusion are stored in an
-ordinary immutable finding-history Artifact. Execution-local Audit links may reference
+immutable direct-verification source fact under FND-R219. Execution-local Audit links may reference
 those bytes, without owning their final lifetime.
 
 **REV-R126.** The bytes of the forked result and the contract artifact
@@ -816,44 +822,41 @@ DEL-R33. An end-to-end example is in
 **REV-R143.** `AuditArtifactLink` retains exact immutable content
 independently of source Run lifetime (LIFE-REV-2).
 
-**REV-R144.** Trusted import forks accepted ordinary role outputs into
-create-only AuditScope bindings and records a receipt (ART-R136). Existing
-check-result packages and their explicit evidence retain their owning protected
-ProjectScope contract.
+**REV-R144.** Trusted import retains accepted ordinary role outputs as
+frozen, create-only AuditScope bindings and records the accepted exact links
+(ART-R136). Independently retained Project Finding evidence keeps its own
+Project owner and lifecycle.
 
-**REV-R145.** Binding keys include the Audit identity and version; a
-collision never overwrites another result.
+**REV-R145.** Binding keys include the owning Audit and immutable input or
+build identity. A collision never overwrites another result.
 
-**REV-R146.** Accepted ordinary role outputs are frozen AuditScope bindings.
-Other Audit-managed bindings are created frozen in the
-Server-derived, reserved `audit-*` Project namespace: imported check results and
-external evidence through the trusted import, and Server-generated material
-(task packages, worklists, execution manifests and task sets, inventories,
-retained standards, direct-verification contracts and reports) through the
-one trusted Audit writer. A generic Project artifact write never creates or
-advances a binding under the reserved prefix.
+**REV-R146.** The trusted writer creates private Audit documents in
+AuditScope. These include selected inputs and retained standards, task
+materials, results, judgments, evidence, both report formats and the three
+Finding export downloads. Start and subsequent Task admission follow
+AUD-R225. The Server derives the scope from the authorized Audit ID.
+No Project writer can bind the reserved prefix (ART-R26).
 
-**REV-R147.** Such a binding may exist briefly as recovery staging
-before its receipt or report-link transaction commits; this is why generic
-Project routes hide the entire reserved prefix (ART-R26).
+**REV-R147.** Before acceptance, any recovery staging stays private to the
+same Audit. A staged binding grants no publication authority. A report pair
+and an export group each commit atomically with their exact links.
 
-**REV-R148.** Owner-facing Audit report and evidence projections
-expose only exact bindings that have a committed `AuditArtifactLink`;
-database-internal staging is not an acceptance signal.
+**REV-R148.** The owner-facing report and evidence projections require
+committed exact links. One scope-aware reader uses the recorded owner,
+revision, digest, length and media type. Private export links remain outside
+the materials list and the single-link download route. Export downloads
+verify the complete group (FND-R201).
 
 **REV-R149.** Crash replay accepts an existing binding only when it is
-frozen and its bytes, media type and size match and, for an imported binding,
-its exact source Run revision and import lineage match as well. Any other
-existing binding is a permanent integrity failure, never overwritten
-(FAIL-REV-8).
+frozen and its bytes, media type and size match. An import also requires
+matching source Run revision and lineage. A mismatch is a permanent
+integrity failure (FAIL-REV-8). The two report links and completion resolve
+a lost publication reply. Export recovery follows FND-R200.
 
 **REV-R150.** Workers see only exact RunScope inputs and have no Audit
-or Project Artifact authority.
-
-Generic Project route hiding, the ban on ordinary public Project Artifact
-mutation writing or deleting Audit-managed bindings, and owner uploads through
-non-reserved namespaces form the explicit reserved-prefix policy of
-[artifact store](../artifacts/artifact-store.md) (ART-R26).
+or Project Artifact authority. A private download grants no permission to
+publish a material. Only an eligible accepted output can be explicitly
+published under the ordinary Project contract (ART-R140).
 
 **REV-R151.** Audit-level credential dispatch holds and evidence holds
 are not released by the same transition.
@@ -919,8 +922,8 @@ phases in order (FAIL-REV-11, LIFE-REV-5):
 1. close dispatch and release future-dispatch credential holds;
 2. cancel, drain and collect owned Runs;
 3. release evidence and accepted-proposal holds;
-4. only then purge AuditScope artifacts, Audit-managed Project bindings and
-   domain rows (DEL-R68).
+4. purge the remaining Audit rows and private AuditScope bindings, then
+   delete the owner (DEL-R68).
 
 Immutable history and item rows that reference a hold are removed in bounded
 steps while releasing that hold; its material stays available until all such
@@ -930,9 +933,9 @@ Every controller publication or retention, including preparation and later
 Round packages and imported reports, locks its live claim and then its Audit
 in the transaction that inserts or replays the binding. The transaction
 rejects a deleting or missing Audit and an expired or replaced claim with
-`ErrClaimLost`. Purge takes the same claim-before-Audit lock order. Start
-staging instead holds the draft Audit row; finding intake holds the Audit
-through its existing decision transaction. Artifact storage never reads Audit
+`ErrClaimLost`. Purge takes the same claim-before-Audit lock order. Activation
+holds the draft Audit row. Finding intake holds the Audit through its
+existing decision transaction. Artifact storage never reads Audit
 tables to infer this authority.
 
 **REV-R160.** Audit purge removes its execution rows, report pages, Audit links
@@ -1155,8 +1158,8 @@ activity (ACT-R9). Project Finding edits use the owner-authenticated command wit
 revision CAS and idempotency (FND-R212). Archived historical facts and consent have
 no current authority (FND-R215). Code, documents
 and HTTP responses are untrusted data (REV-R9). Workers have no
-Audit or Project Artifact authority (REV-R150); generic Project routes
-hide Audit-managed bindings (ART-R26). Lineage rejects references outside the
+Audit or Project Artifact authority (REV-R150). Private Audit documents
+remain outside Project storage (ART-R26). Lineage rejects references outside the
 authorized inputs (REV-R96) and never links proposals to items by
 shared Run, batch, subject or fingerprint (REV-R95); direct
 verification grants no new model authority (REV-R115). Retained

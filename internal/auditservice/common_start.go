@@ -19,7 +19,6 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/credentials"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
-	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	postgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runstore"
@@ -178,15 +177,6 @@ func (s *Service) Start(ctx context.Context, p StartParams) (StartedAudit, error
 			if err := contentdigest.CheckPinnedSelection(p.ExpectedStandardsSHA256, standardSelection); err != nil {
 				return err
 			}
-			links := []auditstore.ArtifactLink{}
-			if baseline.InitialAssertions != nil {
-				source := baseline.InitialAssertions.Source
-				provenance, err := strictjson.Canonical(map[string]any{"source": source})
-				if err != nil {
-					return err
-				}
-				links = append(links, auditstore.ArtifactLink{Scope: artifacts.ScopeAudit, LogicalKey: "assertion-source", Artifact: contracts.ExactArtifact{Ref: source.Ref, Digest: source.Digest, MediaType: source.MediaType, SizeBytes: source.SizeBytes}, SourceProvenance: provenance})
-			}
 			seconds := profile.Program.Limits.DeadlineSeconds
 			if p.DeadlineSeconds != nil {
 				seconds = *p.DeadlineSeconds
@@ -206,7 +196,7 @@ func (s *Service) Start(ctx context.Context, p StartParams) (StartedAudit, error
 			if seconds > 0 {
 				deadline = s.now().UTC().Add(timeDurationSeconds(seconds))
 			}
-			started, created, err := owners.Activate(ctx, auditstore.ActivateParams{OwnerID: p.OwnerID, AuditID: p.AuditID, ExpectedRevision: p.ExpectedRevision, BaselineSnapshot: encoded, DeadlineAt: deadline, InitialRetained: links, IdempotencyKey: p.IdempotencyKey, RequestDigest: p.RequestDigest})
+			started, created, err := owners.Activate(ctx, auditstore.ActivateParams{OwnerID: p.OwnerID, AuditID: p.AuditID, ExpectedRevision: p.ExpectedRevision, BaselineSnapshot: encoded, DeadlineAt: deadline, IdempotencyKey: p.IdempotencyKey, RequestDigest: p.RequestDigest})
 			if err == nil {
 				result = StartedAudit{Audit: started, Replayed: !created}
 			}

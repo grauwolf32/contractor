@@ -174,12 +174,13 @@ type parameterSlotSource struct {
 }
 
 type artifactSlotSource struct {
-	MaterialSet yaml.Node              `yaml:"materialSet,omitempty"`
-	SourceScope yaml.Node              `yaml:"sourceScope,omitempty"`
-	Required    *bool                  `yaml:"required"`
-	MediaTypes  []string               `yaml:"mediaTypes"`
-	From        *artifactBindingSource `yaml:"from,omitempty"`
-	Primary     *bool                  `yaml:"primary,omitempty"`
+	ProjectMaterial yaml.Node              `yaml:"projectMaterial,omitempty"`
+	MaterialSet     yaml.Node              `yaml:"materialSet,omitempty"`
+	SourceScope     yaml.Node              `yaml:"sourceScope,omitempty"`
+	Required        *bool                  `yaml:"required"`
+	MediaTypes      []string               `yaml:"mediaTypes"`
+	From            *artifactBindingSource `yaml:"from,omitempty"`
+	Primary         *bool                  `yaml:"primary,omitempty"`
 }
 
 type artifactBindingSource struct {

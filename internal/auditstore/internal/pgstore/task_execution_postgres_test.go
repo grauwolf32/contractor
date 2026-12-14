@@ -118,7 +118,7 @@ func TestSharedPostgresCommonTaskCollectionAndPurge(t *testing.T) {
 		t.Fatal(err)
 	}
 	for range 10 {
-		if err := claims.PurgeClaimed(ctx, claim, auditdomain.ArtifactNamespace(audit.AuditID)); err != nil {
+		if err := claims.PurgeClaimed(ctx, claim); err != nil {
 			t.Fatal(err)
 		}
 		var exists bool

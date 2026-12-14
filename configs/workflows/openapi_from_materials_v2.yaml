@@ -1,0 +1,73 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: openapi-from-materials
+  version: '2'
+spec:
+  parameters:
+    objective: {required: false}
+  inputs:
+    source: {required: true, mediaTypes: [application/zip]}
+    existing_openapi: {required: false, mediaTypes: [application/yaml, application/json]}
+    dependency_report: {required: false, mediaTypes: [text/markdown]}
+    project_report: {required: false, mediaTypes: [text/markdown]}
+    requirements: {required: false, mediaTypes: [text/plain, text/markdown, application/json, application/yaml]}
+    architecture: {required: false, mediaTypes: [image/png, image/jpeg]}
+  outputs:
+    openapi: {projectMaterial: true, required: true, primary: true, mediaTypes: [application/yaml]}
+  executionConfig:
+    workers:
+      modelPolicy: worker@1
+      llmGateway: local-litellm@1
+      credential: development-worker
+      compactorModelPolicy: compactor@1
+  entryStage: openapi_build
+  stages:
+    openapi_build:
+      objective: Build and verify an OpenAPI document from source and the selected reference files.
+      instructions:
+        ref: instructions/openapi-materials-stage.md
+      planner: passthrough@1
+      agents:
+        builder:
+          template: workspace_openapi_builder@3
+          namespace: openapi
+          contextManagement:
+            strategy: compact@1
+            instructions:
+              ref: instructions/worker-compaction.md
+            includeReasoning: false
+            contextWindowRatio: 0.125
+            keepRecentGroups: 2
+            maxCompactions: 16
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+          dependencies: {namespace: inputs, name: dependency_report, required: false}
+          project: {namespace: inputs, name: project_report, required: false}
+          requirements: {namespace: inputs, name: requirements, required: false}
+          architecture: {namespace: inputs, name: architecture, required: false}
+          baseline: {namespace: inputs, name: existing_openapi, required: false}
+        workspace:
+          mode: overlay
+          sources:
+            - {artifact: source, target: ""}
+          files:
+            - {artifact: dependencies, target: .materials/dependencies.md}
+            - {artifact: project, target: .materials/project.md}
+            - {artifact: requirements, target: .materials/requirements.txt}
+            - {artifact: architecture, target: .materials/architecture.png}
+        documents:
+          - {artifact: baseline, toolset: openapi@1, target: openapi}
+      result:
+        artifacts:
+          openapi:
+            required: true
+            mediaTypes: [application/yaml]
+            from: {namespace: openapi, name: openapi}
+      workflowOutputs:
+        openapi: openapi
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

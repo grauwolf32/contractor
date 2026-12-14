@@ -1,4 +1,5 @@
 import timeouts from "../../../../api/testdata/workflow-stage-timeouts.json";
+import projectMaterials from "../../../../api/testdata/project-material.json";
 import configIdentityCases from "../../../../api/testdata/v1alpha1/config-identity-cases.json";
 import mediaTypeCases from "../../../../api/testdata/v1alpha1/media-type-cases.json";
 import { describe, expect, it } from "vitest";
@@ -47,6 +48,22 @@ function workflowWith(path: Path, value: unknown): Draft {
 }
 
 describe("Studio configuration grammar", () => {
+  it.each(projectMaterials)(
+    "checks project material declarations · $name",
+    (sample) => {
+      const path =
+        sample.location === "result"
+          ? ["spec", "stages", "start", "result", "artifacts", "report"]
+          : ["spec", sample.location + "s", "report"];
+      const draft = workflowWith(path, {
+        required: true,
+        mediaTypes: ["application/json"],
+        ...sample.fields,
+      });
+      expect(errorsAt(draft, path).length === 0).toBe(sample.valid);
+    },
+  );
+
   it.each(timeouts.limits)(
     "checks the shared $name stage attempt time limit",
     (sample) => {

@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/jackc/pgx/v5"
@@ -24,11 +23,11 @@ func TestPostgresAuditReportCumulativeBudgetSurvivesRebuildsAndHandover(t *testi
 		}
 		p := f.progress(t)
 		var pages, bytes int
-		if err := f.pool.QueryRow(ctx, `SELECT count(*),coalesce(sum(retained_bytes),0) FROM artifact_bindings WHERE scope_kind='project' AND scope_id=$1 AND namespace=$2 AND name LIKE 'report-%-page-%'`, f.audit.ProjectID, auditdomain.ArtifactNamespace(f.audit.AuditID)).Scan(&pages, &bytes); err != nil {
+		if err := f.pool.QueryRow(ctx, `SELECT count(*),coalesce(sum(size_bytes),0) FROM audit_report_pages WHERE audit_id=$1`, f.audit.AuditID).Scan(&pages, &bytes); err != nil {
 			t.Fatal(err)
 		}
 		if p.Rebuilds != build || p.TotalPages != pages || p.TotalBytes != bytes || p.Pages != 32 || p.TotalPages != (build+1)*32 {
-			t.Fatalf("lost cumulative charge: %+v, bindings=%d/%d", p, pages, bytes)
+			t.Fatalf("lost cumulative charge: %+v, pages=%d/%d", p, pages, bytes)
 		}
 		if build == 1 {
 			if err := f.claims.ReleaseClaim(ctx, f.claim); err != nil {
@@ -87,7 +86,7 @@ func TestPostgresAuditReportCumulativePageAndByteExhaustionWritesNothing(t *test
 			}
 			assertReportBudgetFailure(t, f)
 			var pages int
-			if err := f.pool.QueryRow(t.Context(), `SELECT count(*) FROM artifact_bindings WHERE scope_kind='project' AND scope_id=$1 AND namespace=$2 AND name LIKE 'report-%-page-%'`, f.audit.ProjectID, auditdomain.ArtifactNamespace(f.audit.AuditID)).Scan(&pages); err != nil || pages != 1 {
+			if err := f.pool.QueryRow(t.Context(), `SELECT count(*) FROM audit_report_pages WHERE audit_id=$1`, f.audit.AuditID).Scan(&pages); err != nil || pages != 1 {
 				t.Fatalf("exhaustion appended a page: %d %v", pages, err)
 			}
 			churnPurge(t, f)
@@ -120,11 +119,11 @@ func TestPostgresAuditReportCheckpointRollbackDoesNotCharge(t *testing.T) {
 	}
 	after := f.progress(t)
 	var pages, bytes int
-	if err := f.pool.QueryRow(t.Context(), `SELECT count(*),sum(retained_bytes) FROM artifact_bindings WHERE scope_kind='project' AND scope_id=$1 AND namespace=$2 AND name LIKE 'report-%-page-%'`, f.audit.ProjectID, auditdomain.ArtifactNamespace(f.audit.AuditID)).Scan(&pages, &bytes); err != nil {
+	if err := f.pool.QueryRow(t.Context(), `SELECT count(*),sum(size_bytes) FROM audit_report_pages WHERE audit_id=$1`, f.audit.AuditID).Scan(&pages, &bytes); err != nil {
 		t.Fatal(err)
 	}
 	if after.TotalPages != before.TotalPages+1 || after.TotalPages != pages || after.TotalBytes != bytes {
-		t.Fatalf("retry charged rolled-back work: before=%+v after=%+v bindings=%d/%d", before, after, pages, bytes)
+		t.Fatalf("retry charged rolled-back work: before=%+v after=%+v pages=%d/%d", before, after, pages, bytes)
 	}
 }
 

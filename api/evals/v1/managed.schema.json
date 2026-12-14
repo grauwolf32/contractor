@@ -61,7 +61,8 @@
           "enum": [
             "user",
             "project",
-            "run"
+            "run",
+            "audit"
           ]
         },
         "scopeId": {

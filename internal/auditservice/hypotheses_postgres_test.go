@@ -199,6 +199,11 @@ func TestSharedAssertionSourcesFreezeRealArtifactsBeforeBoundedAdmission(t *test
 			if _, _, err := ownerstore.New(f.pool, artifactpgtest.NewStorage()).Activate(ctx, activation); err != nil {
 				t.Fatal(err)
 			}
+			source := ownBaseline.InitialAssertions.Source
+			downloaded, err := f.service.ReadArtifact(ctx, "owner", draft.AuditID, "assertion-source", *source.Ref.Revision)
+			if err != nil || contentdigest.Bytes(downloaded.Payload.Data) != source.Digest {
+				t.Fatalf("activated source cannot be read from its Audit scope: %v", err)
+			}
 			// All selected hypotheses are admitted even though the Task budget is one.
 			for range 3 {
 				audit, err := f.service.Get(ctx, "owner", f.audit.AuditID)

@@ -7,17 +7,16 @@ import (
 	"strings"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
-	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
-	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/controlplane"
-	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
+	"github.com/grauwolf32/contractor/internal/findinghistory"
+	"github.com/jackc/pgx/v5"
 )
 
 const (
-	operationMediaType       = "application/vnd.contractor.operation+json"
-	maxOperationBytes        = 256 << 10
-	maxOperationHistoryBytes = 4 << 20
+	operationMediaType       = findinghistory.OperationMediaType
+	maxOperationBytes        = findinghistory.MaxOperationBytes
+	maxOperationHistoryBytes = findinghistory.MaxOperationHistoryBytes
 )
 
 // ValidateOperationRefs checks the optional history list at both frame and intake boundaries.
@@ -48,17 +47,9 @@ func operationName(allocationID, invocationID, digest string) string {
 	return "operation-" + hex.EncodeToString(key[:])
 }
 
-type operationHistory struct {
-	Schema     string                    `json:"schema"`
-	Kind       string                    `json:"kind"`
-	ReceiptID  string                    `json:"receiptId"`
-	RunID      string                    `json:"runId"`
-	Operations []contracts.ExactArtifact `json:"operations"`
-}
-
 // Receipt history links exact shared Project versions. These are provenance,
 // outside the primary material set used for informational correlation.
-func retainOperationHistory(ctx context.Context, service *artifacts.Service, run artifacts.ScopedStore, grant controlplane.AllocationGrant, projectID, receiptID string, input Submission) error {
+func retainOperationHistory(ctx context.Context, tx pgx.Tx, service *artifacts.Service, run artifacts.ScopedStore, grant controlplane.AllocationGrant, projectID, receiptID string, input Submission) error {
 	for _, ref := range input.OperationRefs {
 		if ref.Namespace != grant.Namespace {
 			return ErrAccessDenied
@@ -85,16 +76,5 @@ func retainOperationHistory(ctx context.Context, service *artifacts.Service, run
 	if err != nil {
 		return err
 	}
-	history := operationHistory{Schema: auditdomain.FindingSourceHistorySchema, Kind: "operations", ReceiptID: receiptID, RunID: grant.RunID, Operations: retained}
-	data, err := strictjson.Canonical(history)
-	if err != nil {
-		return err
-	}
-	project, err := artifacts.ProjectScope(projectID)
-	if err != nil {
-		return err
-	}
-	target := contracts.ArtifactRef{Namespace: artifactpolicy.FindingHistoryNamespace, Name: auditdomain.FindingSourceHistoryName(receiptID, history.Kind, grant.RunID)}
-	_, err = service.CreateFrozen(ctx, project, target, artifacts.Payload{MediaType: "application/json", Data: data})
-	return err
+	return findinghistory.Append(ctx, tx, projectID, findinghistory.Record{Kind: "operations", ReceiptID: receiptID, RunID: grant.RunID, Operations: retained}, nil)
 }

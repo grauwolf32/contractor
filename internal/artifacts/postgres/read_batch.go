@@ -232,3 +232,26 @@ func (r *TxRepository) RequireRevisions(ctx context.Context, scope artifacts.Sco
 	}
 	return locked, nil
 }
+
+// AnyBinding tests for orphaned members of a bounded publication without
+// resolving a revision or reading content from an uncommitted group.
+func (r *Repository) AnyBinding(ctx context.Context, scope artifacts.Scope, namespace string, names []string) (bool, error) {
+	if err := artifacts.ValidateScope(scope); err != nil {
+		return false, err
+	}
+	if err := artifacts.ValidateComponent(namespace); err != nil {
+		return false, err
+	}
+	if len(names) > artifacts.MaxExactReadBatchSize {
+		return false, blob.ErrTooLarge
+	}
+	for _, name := range names {
+		if err := artifacts.ValidateComponent(name); err != nil {
+			return false, err
+		}
+	}
+	var found bool
+	err := r.db.QueryRow(ctx, `SELECT EXISTS (SELECT FROM artifact_bindings
+ WHERE scope_kind=$1 AND scope_id=$2 AND namespace=$3 AND name=ANY($4::text[]))`, scope.Kind(), scope.ID(), namespace, names).Scan(&found)
+	return found, err
+}

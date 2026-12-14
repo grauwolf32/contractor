@@ -20,9 +20,10 @@ import (
 )
 
 type MaterialPublicationRequest struct {
-	AuditID string                `json:"auditId"`
-	Source  contracts.ArtifactRef `json:"source"`
-	Target  contracts.ArtifactRef `json:"target"`
+	MaterialKey string                `json:"materialKey" strictjson:"required"`
+	AuditID     string                `json:"auditId"`
+	Source      contracts.ArtifactRef `json:"source"`
+	Target      contracts.ArtifactRef `json:"target"`
 }
 
 type MaterialPublication struct {
@@ -38,7 +39,7 @@ type MaterialPublication struct {
 // reading/reuploading content or repeating the producer.
 func (s *Service) PublishMaterial(ctx context.Context, ownerID, projectID, key string, request MaterialPublicationRequest, expected *string) (MaterialPublication, error) {
 	if !contracts.ValidResourceID(projectID) || !contracts.ValidIdempotencyKey(key) || !contracts.ValidResourceID(request.AuditID) ||
-		request.Source.ValidateExact() != nil || request.Target.Validate() != nil || request.Target.Revision != nil ||
+		request.MaterialKey == "" || len(request.MaterialKey) > auditstore.MaxArtifactLogicalKeyBytes || request.Source.ValidateExact() != nil || request.Target.Validate() != nil || request.Target.Revision != nil ||
 		artifactpolicy.IsPurposeReservedProjectNamespace(request.Target.Namespace) || (expected != nil && *expected == "") {
 		return MaterialPublication{}, ErrInvalid
 	}
@@ -70,7 +71,7 @@ func (s *Service) PublishMaterial(ctx context.Context, ownerID, projectID, key s
 				if audit.ProjectID != projectID || audit.State == auditstore.AuditDeleting {
 					return persistencepostgres.Receipt{}, auditstore.ErrNotFound
 				}
-				exact, err := querystore.New(tx, s.storage).Material(ctx, audit.AuditID, request.Source)
+				exact, err := querystore.New(tx, s.storage).Material(ctx, audit, request.MaterialKey, request.Source)
 				if err != nil {
 					return persistencepostgres.Receipt{}, err
 				}

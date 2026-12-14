@@ -959,7 +959,7 @@ func TestSharedPostgresCancelAfterAuditCreateBeforeStartDrainsThroughOrdinaryDel
 	if err != nil || len(claims) != 1 {
 		t.Fatal(claims, err)
 	}
-	if err = store.PurgeClaimed(t.Context(), claims[0], auditdomain.ArtifactNamespace(claims[0].AuditID)); err != nil {
+	if err = store.PurgeClaimed(t.Context(), claims[0]); err != nil {
 		t.Fatal(err)
 	}
 	tick(t, c)
@@ -1162,7 +1162,7 @@ func (h *serviceHarness) purgeDeletingAuditDrafts(t *testing.T) {
 			t.Fatal(err)
 		}
 		if audit.State == auditstore.AuditDeleting {
-			if err := store.PurgeClaimed(t.Context(), claim, auditdomain.ArtifactNamespace(claim.AuditID)); err != nil {
+			if err := store.PurgeClaimed(t.Context(), claim); err != nil {
 				t.Fatal(err)
 			}
 		} else if err := store.ReleaseClaim(t.Context(), claim); err != nil {

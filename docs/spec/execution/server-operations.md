@@ -328,7 +328,10 @@ and `source_revision` name one exact frozen `outputs/<slot>` revision of an
 ordinary successful Run of the same owner and Project. `base_input` selects
 an original source Run input slot and can default to the empty string.
 Validate bindings against the persisted Stage and source ownership before
-reading the output. The target is the original Project binding of `current`.
+reading the output. Require `projectMaterial: true` for the named output
+in the source Run’s pinned Workflow. Reject a missing or ineligible slot
+with permanent `invalid_request` before reading source metadata or writing
+any artifact. The target is the original Project binding of `current`.
 Reject edited working copies, reserved or hidden targets and cross-Project
 references. From the producer's original input forks select only that same
 Project binding, restricted to the named slot when supplied. Require one
@@ -336,7 +339,7 @@ distinct revision, collapsing duplicates. Reject absent or ambiguous
 ancestry. No artifact body, user-supplied scope or history search grants
 authority. The fork proves an input was selected, not how the producer used it.
 
-**SOP-R27.** Rebase compares the exact retained Project ancestor, selected
+**SOP-R27.** After SOP-R26, rebase compares the exact retained Project ancestor, selected
 Project revision and proposed Run output as base, left and right under
 SOP-R24–R25. Check all three descriptor sizes and types before payload
 reads and revalidate the selection before publication. The shipped Workflow
@@ -344,7 +347,7 @@ returns `rebased_document`, `rebase_report` and `rebase_patch` relative to
 `current`, or leaves only `rebase/report` on conflict. It never advances
 the selected shared binding.
 
-**SOP-R28.** Apply requires the selected ancestor, the `current` fork's
+**SOP-R28.** After SOP-R26, apply requires the selected ancestor, the `current` fork's
 original revision and the actual mutable Project head to agree. Check type,
 size and proposed document text under SOP-R21. Atomically replace by exact
 CAS under [ART-R99](../artifacts/artifact-store.md), create the Run-local

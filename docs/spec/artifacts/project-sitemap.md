@@ -511,14 +511,15 @@ contains the map actually published. Comparison uses the pinned input map. An op
 actual Project publication ref. No report or patch copy is mandatory for the
 underlying operations.
 
-The catalog Workflow `sitemap-openapi-reconcile@1` requires the full map and
-OpenAPI inputs and exports `sitemap_comparison` and a separate `sitemap`.
+The catalog Workflows `sitemap-openapi-reconcile@1` and
+`sitemap-openapi-reconcile@2` require the full map and OpenAPI inputs and
+export `sitemap_comparison` and a separate `sitemap`. Only the second version
+marks both outputs as Project materials (PRJ-R49/R53).
 `sitemap-openapi-apply@1` takes the same inputs and exports only
-`sitemap_publication` with the actual publication ref. A selected context
-snapshot (SMT-R16) cannot replace the full map. Each Workflow has a distinct
-primary report slot because Project output publication is create-only and
-recommendations use the primary destinations (PRJ-R49/R53). Revisit the slot
-separation if that publication and recommendation contract changes.
+`sitemap_publication` with the actual publication ref. This Run-local
+confirmation has no Project output destination. Its eligibility does not
+control the guarded map update. A selected context snapshot (SMT-R16)
+cannot replace the full map.
 
 **SMT-R30.** Artifact reads, ordinary output creation and optional live
 publication share one transaction with the existing Project keyed mutation

@@ -50,6 +50,11 @@ func (w *ResolvedWorkflow) ValidateWorkspaceSetCounts(counts map[string]int) err
 }
 
 func validateStageMaterials(stage ResolvedStage) error {
+	for _, slot := range stage.Result.Artifacts {
+		if slot.ProjectMaterial != nil {
+			return fmt.Errorf("Stage results cannot declare projectMaterial")
+		}
+	}
 	c := stage.Context
 	if !c.UsesMaterials() {
 		for _, a := range stage.Agents {

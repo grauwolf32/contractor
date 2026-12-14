@@ -33,17 +33,20 @@ func (s *QueryStore) ListMaterials(ctx context.Context, p auditstore.MaterialLis
 	}
 	defer rows.Close()
 	page := auditstore.MaterialPage{Items: []auditstore.MaterialEntry{}, AuditRevision: audit.Revision}
+	policy := materialPolicy{audit: audit}
 	var candidates int
 	for rows.Next() {
 		var entry auditstore.MaterialEntry
+		var origin materialOrigin
 		var ref json.RawMessage
 		m := &entry.Material
-		if err := rows.Scan(&entry.Ordinal, &entry.Key, &m.ScopeKind, &ref, &m.Digest, &m.MediaType, &m.SizeBytes, &entry.CreatedAt, &candidates); err != nil {
+		if err := rows.Scan(&entry.Ordinal, &entry.Key, &m.ScopeKind, &ref, &m.Digest, &m.MediaType, &m.SizeBytes, &entry.CreatedAt, &candidates, &origin.role, &origin.logical, &origin.slot); err != nil {
 			return page, err
 		}
 		switch m.ScopeKind {
 		case "audit":
 			m.ScopeID = p.AuditID
+			entry.CanPublish = policy.permits(origin, m.MediaType)
 		case "project":
 			m.ScopeID = audit.ProjectID
 		default:

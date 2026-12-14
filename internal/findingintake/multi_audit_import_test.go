@@ -11,17 +11,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/artifactstest"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
+	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/auditstore/auditstoretest"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/controlplane"
+	"github.com/grauwolf32/contractor/internal/findinghistory"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/jackc/pgx/v5"
@@ -82,7 +82,7 @@ func TestPostgresSameReceiptImportsIntoIndependentAudits(t *testing.T) {
 	if err != nil || len(claims) != 1 {
 		t.Fatalf("purge claim: %+v %v", claims, err)
 	}
-	if err := audits.PurgeClaimed(f.ctx, claims[0], auditdomain.ArtifactNamespace(first.AuditID)); err != nil {
+	if err := audits.PurgeClaimed(f.ctx, claims[0]); err != nil {
 		t.Fatal(err)
 	}
 	receipt, err := readOneAuditReceipt(t, f.intake, f.ctx, f.request.OwnerID, secondAudit, f.receiptID)
@@ -485,28 +485,19 @@ func TestPostgresDirectAssessmentReplayRequiresAuditScopedIdentity(t *testing.T)
 	input := directVerificationInput{ProjectID: "delete-project", AuditID: f.request.AuditID, ReceiptID: f.receiptID}
 	id := deterministicID("direct-assessment", input.AuditID, input.ReceiptID)
 	resultDigest, contractDigest := auditdomain.DigestBytes([]byte("result")), auditdomain.DigestBytes([]byte("contract"))
-	fact := directHistoryFactForTest{Schema: auditdomain.FindingSourceHistorySchema, ReceiptID: input.ReceiptID, Kind: "direct-verification"}
-	fact.Original.AuditID, fact.Original.RecordID, fact.Original.Semantic = input.AuditID, id, "supported"
-	fact.Materials.Result.Digest, fact.Materials.Contract.Digest = resultDigest, contractDigest
-	body, err := json.Marshal(fact)
-	if err != nil {
-		t.Fatal(err)
-	}
-	store := artifacts.NewService(artifactpgtest.NewStorage().Repository(f.pool))
-	scope, err := artifacts.ProjectScope(input.ProjectID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	ref := contracts.ArtifactRef{Namespace: artifactpolicy.FindingHistoryNamespace, Name: auditdomain.FindingSourceHistoryName(input.ReceiptID, "direct-verification", id)}
-	if _, err := store.CreateFrozen(f.ctx, scope, ref, artifacts.Payload{MediaType: "application/json", Data: body}); err != nil {
-		t.Fatal(err)
-	}
 	tx, err := f.pool.Begin(f.ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer tx.Rollback(f.ctx)
-	if replayed, err := directAssessmentReplay(f.ctx, tx, id, input, "supported", resultDigest, contractDigest, artifactpgtest.NewStorage()); err != nil || !replayed {
+	revision := "rev-1"
+	direct := findinghistory.Direct{RecordID: id, Semantic: "supported",
+		Result:   contracts.ExactContent(contracts.ArtifactRef{Namespace: artifactpolicy.FindingMaterialsNamespace, Name: "result", Revision: &revision}, "application/json", []byte("result")),
+		Contract: contracts.ExactContent(contracts.ArtifactRef{Namespace: artifactpolicy.FindingMaterialsNamespace, Name: "contract", Revision: &revision}, "application/json", []byte("contract"))}
+	if err = findinghistory.Append(f.ctx, tx, input.ProjectID, findinghistory.Record{ReceiptID: input.ReceiptID, AuditID: input.AuditID, Kind: "direct-verification", Direct: &direct}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if replayed, err := directAssessmentReplay(f.ctx, tx, id, input, "supported", resultDigest, contractDigest); err != nil || !replayed {
 		t.Fatalf("own replay=%v %v", replayed, err)
 	}
 	for _, change := range []string{"assessment", "result", "contract", "receipt", "audit", "operation"} {
@@ -529,7 +520,7 @@ func TestPostgresDirectAssessmentReplayRequiresAuditScopedIdentity(t *testing.T)
 				changed.AuditID = "other-audit"
 				operation = deterministicID("direct-assessment", changed.AuditID, changed.ReceiptID)
 			}
-			replayed, err := directAssessmentReplay(f.ctx, tx, operation, changed, semantic, result, contract, artifactpgtest.NewStorage())
+			replayed, err := directAssessmentReplay(f.ctx, tx, operation, changed, semantic, result, contract)
 			if change == "receipt" || change == "operation" {
 				if replayed || err != nil {
 					t.Fatalf("foreign lookup=%v %v", replayed, err)
@@ -539,12 +530,8 @@ func TestPostgresDirectAssessmentReplayRequiresAuditScopedIdentity(t *testing.T)
 			}
 		})
 	}
-	project, err := store.Project(input.ProjectID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	read, err := project.Read(f.ctx, ref)
-	if err != nil || !bytes.Equal(read.Payload.Data, body) {
+	record, _, err := findinghistory.Get(f.ctx, tx, input.ProjectID, input.ReceiptID, auditdomain.FindingSourceHistoryName(input.ReceiptID, "direct-verification", id))
+	if err != nil || record.Direct == nil || record.Direct.Result.Verify(direct.Result) != nil || record.Direct.Contract.Verify(direct.Contract) != nil || record.Direct.Semantic != direct.Semantic {
 		t.Fatalf("history changed: %v", err)
 	}
 }

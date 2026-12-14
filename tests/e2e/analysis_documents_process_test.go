@@ -21,13 +21,13 @@ func testAnalysisDocuments(t *testing.T) {
 	for _, c := range []struct{ domain, mode, workflow string }{
 		{"openapi", "absent", "openapi-from-analysis@2"},
 		{"likec4", "set", "likec4-from-analysis@2"},
-		{"openapi", "absent", "openapi-from-analysis@3"},
-		{"likec4", "set", "likec4-from-analysis@3"},
-		{"openapi", "single", "source-openapi-prepare-work@3"},
+		{"openapi", "absent", "openapi-from-analysis@4"},
+		{"likec4", "set", "likec4-from-analysis@4"},
+		{"openapi", "single", "source-openapi-prepare-work@4"},
 	} {
 		t.Run(c.workflow+"-"+c.mode, func(t *testing.T) {
 			const document = "Selected product terminology and architecture intent; implementation still requires source evidence."
-			preparation := c.workflow == "source-openapi-prepare-work@3"
+			preparation := c.workflow == "source-openapi-prepare-work@4"
 			stages := domainGatewayStages()
 			firstModel := 0
 			if preparation {
@@ -111,7 +111,7 @@ func testAnalysisDocuments(t *testing.T) {
 				inputs["project_report"] = uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", "project", "text/markdown", []byte(projectReport))
 			}
 			var manifestRun string
-			if c.workflow == "openapi-from-analysis@3" {
+			if c.workflow == "openapi-from-analysis@4" {
 				selection := map[string]artifactRef{
 					"source": source, "dependency_report": inputs["dependency_report"], "project_report": inputs["project_report"],
 				}
@@ -173,7 +173,19 @@ func testAnalysisDocuments(t *testing.T) {
 				response.Body.Close()
 				h.gateway.releaseBlockedRequest()
 			}
-			waitForFindingsRun(t, h, rid, "succeeded")
+			status := waitForFindingsRun(t, h, rid, "succeeded")
+			if strings.HasSuffix(c.workflow, "@4") {
+				if len(status.OutputPublications) != len(status.Outputs)-1 {
+					t.Fatalf("expected one private result, got %+v", status.OutputPublications)
+				}
+				for _, publication := range status.OutputPublications {
+					if publication.Status != "published" || publication.Output == "work" || publication.Output == "analysis_provenance" {
+						t.Fatalf("unexpected publication: %+v", publication)
+					}
+				}
+			} else if len(status.OutputPublications) != 0 {
+				t.Fatal("historical version published Project output")
+			}
 			if h.gateway.CompletedStages() != len(stages) || len(h.gateway.Failures()) != 0 {
 				t.Fatal("modeling document handoff failed", h.gateway.Failures())
 			}
@@ -181,7 +193,7 @@ func testAnalysisDocuments(t *testing.T) {
 			if !strings.Contains(string(model), "Widget") {
 				t.Fatal("Ordinary domain output missing")
 			}
-			if strings.HasSuffix(c.workflow, "-from-analysis@3") {
+			if strings.HasSuffix(c.workflow, "-from-analysis@4") {
 				raw, _ := download(t, h.client, h.baseURL+"/v1/runs/"+rid+"/outputs/analysis_provenance")
 				var provenance struct{ Status, ManifestRunID string }
 				want := "unverified"

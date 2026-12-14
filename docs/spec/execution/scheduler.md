@@ -201,7 +201,9 @@ and snapshot digest and reuses the validated snapshot on later steps of that
 Run. The reuse is keyed by the Run identity, the Workflow identity and schema
 version the Run records and the SHA-256 digest of the stored snapshot text; any
 difference decodes and validates the snapshot again, and a snapshot that fails
-validation is never kept. Every step works on its own copy. The Scheduler keeps
+validation is never kept. Every step works on its own copy. Terminal processing and recovery use
+this exact snapshot for [Project material eligibility](../artifacts/projects.md)
+(PRJ-R52) after checking and freezing all required Run outputs. The Scheduler keeps
 at most LIM-SCH-16 decoded snapshots and evicts the least recently used Run, so
 an evicted Run is decoded again on its next step.
 
