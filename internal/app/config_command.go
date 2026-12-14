@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
+	"slices"
 
 	contractorconfig "github.com/grauwolf32/contractor/internal/config"
 	"github.com/grauwolf32/contractor/internal/configload"
@@ -109,9 +111,15 @@ func runConfigCLI(args []string, logger *slog.Logger) error {
 			}
 		}
 	}
+	models, err := contractorconfig.ReadOfflineModels(root, snapshot)
+	if err != nil {
+		return err
+	}
 	counts := snapshot.Counts()
 	logger.Info(
 		"configuration valid",
+		"catalog_digest", models.Inventory.Digest,
+		"profile_ids", slices.Sorted(maps.Keys(models.Inventory.Defaults)),
 		"root", root,
 		"managed_root", managedRoot,
 		"workflows", counts.Workflows,

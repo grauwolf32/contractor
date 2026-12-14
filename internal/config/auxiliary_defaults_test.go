@@ -134,3 +134,27 @@ func TestAuxiliaryContinuationCompactorOmission(t *testing.T) {
 		t.Fatal("implicit continuation compactor changed the effective Workflow")
 	}
 }
+
+func TestSimplifiedModelAuthoringPreservesExplicitReset(t *testing.T) {
+	root, _ := modelSelectionFixture(t)
+	body := string(readFile(t, "testdata/auxiliary-defaults/reset.yaml"))
+	writeFile(t, filepath.Join(root, "workflows/reset.yaml"), []byte(body))
+	body = strings.Replace(body, "example-reset", "without-reset", 1)
+	body = strings.Replace(body, "    stages:\n      copy:\n        agents:\n          builder: {summarizerModelPolicy: summarizer@1}\n", "", 1)
+	writeFile(t, filepath.Join(root, "workflows/without-reset.yaml"), []byte(body))
+	manager := configuredModelManager(t, root, &memoryModelSettings{})
+	for selector, want := range map[string]string{"example-reset@1": "fixture-a", "without-reset@1": "fixture-b"} {
+		w, err := manager.ResolveRunWorkflow(t.Context(), selector, developmentCredentialLookup(t, manager.Snapshot()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		s := w.Stages["copy"]
+		for _, cfg := range []resolved.ResolvedStageExecutionConfig{s.ExecutionConfig, s.On.Summarized.Escalate.ExecutionConfig.Effective} {
+			worker := cfg.Agents["builder"]
+			route := manager.modelSelection.catalog.InferenceRoutes[worker.SummarizerModelPolicy.InferencePolicy().Model]
+			if route.Profile != want {
+				t.Fatalf("%s: got %q, want %q", selector, route.Profile, want)
+			}
+		}
+	}
+}

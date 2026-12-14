@@ -2,6 +2,7 @@ package resolved
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
 )
@@ -11,6 +12,10 @@ import (
 // Passthrough-to-Streamline continuation gets the pinned Planner choice.
 // Explicit model-specific policies are preserved.
 func ApplyStageModelDefaults(stage *ResolvedStage) {
+	origin := "server.modelSelection."
+	if stage.ProjectModelDefaults {
+		origin = "project.modelSelection."
+	}
 	replace := func(selection *ResolvedConsumerExecutionConfig, role string) {
 		policy, ok := stage.ModelDefaults[role]
 		if !ok {
@@ -18,7 +23,7 @@ func ApplyStageModelDefaults(stage *ResolvedStage) {
 		}
 		if selection.ModelPolicy.Ref.PolicyID == role && selection.ModelPolicy.Ref.Version == policy.Ref.Version {
 			setConsumerModelPolicy(selection, policy)
-			selection.Origins.ModelPolicy = "server.modelSelection." + role
+			selection.Origins.ModelPolicy = origin + role
 		}
 	}
 	if stage.ExecutionConfig.Planner != nil {
@@ -36,7 +41,7 @@ func ApplyStageModelDefaults(stage *ResolvedStage) {
 			if policy, ok := stage.ModelDefaults["summarizer"]; ok && source.PolicyID == "summarizer" && source.Version == policy.Ref.Version {
 				copy := policy.Clone()
 				selection.SummarizerModelPolicy = &copy
-				selection.Origins.SummarizerModelPolicy = "server.modelSelection.summarizer"
+				selection.Origins.SummarizerModelPolicy = origin + "summarizer"
 			}
 		}
 		stage.ExecutionConfig.Agents[name] = selection
@@ -135,4 +140,38 @@ func validateModelDefaults(defaults map[string]contracts.ResolvedModelPolicy) er
 		}
 	}
 	return nil
+}
+
+// VisitModelRoutes enumerates the effective inference routes for one attempt.
+// A policy budget can inherit its consumer's model, independently of its limits.
+func (cfg ResolvedStageExecutionConfig) VisitModelRoutes(visit func(alias, origin string)) {
+	add := func(role string, c ResolvedConsumerExecutionConfig) {
+		route := func(role string, p *contracts.ResolvedModelPolicy, origin string) {
+			if p == nil {
+				return
+			}
+			if p.ModelSource != nil && p.ModelSource.Ref == c.ModelPolicy.Ref {
+				origin = c.Origins.ModelPolicy
+			}
+			source := "workflow"
+			if strings.HasPrefix(origin, "server.modelSelection.") {
+				source = "server"
+			}
+			if strings.HasPrefix(origin, "project.modelSelection.") {
+				source = "project"
+			}
+			visit(p.InferencePolicy().Model, role+"."+source)
+		}
+		route(role, &c.ModelPolicy, c.Origins.ModelPolicy)
+		route("summarizer", c.SummarizerModelPolicy, c.Origins.SummarizerModelPolicy)
+		route("compactor", c.CompactorModelPolicy, c.Origins.CompactorModelPolicy)
+	}
+	if cfg.Planner != nil {
+		add("planner", *cfg.Planner)
+	}
+	for _, c := range cfg.Agents {
+		if c.ModelPolicy.Model != "" {
+			add("worker", c)
+		}
+	}
 }

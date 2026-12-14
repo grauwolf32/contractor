@@ -8,6 +8,7 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
+	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig"
 	"github.com/jackc/pgx/v5"
 )
@@ -55,6 +56,18 @@ func (s *OwnerStore) CreateDraft(ctx context.Context, params auditstore.CreateDr
 	}
 	return s.keyedAuditMutation(ctx, params.OwnerID, auditstore.MutationCreate, params.IdempotencyKey, params.RequestDigest,
 		func(tx pgx.Tx) (auditMutationResult, error) {
+			if pin := params.ModelSelection; pin.ProjectRevision != 0 {
+				project, err := projectstore.NewPostgresStore(tx).LockActiveAuditProject(ctx, params.OwnerID, params.ProjectID)
+				if err != nil {
+					return auditMutationResult{}, err
+				}
+				if project.Revision != pin.ProjectRevision {
+					return auditMutationResult{}, projectstore.ErrPrecondition
+				}
+				if err = pin.CheckServerSelection(ctx, tx); err != nil {
+					return auditMutationResult{}, err
+				}
+			}
 			audit, err := scanAudit(persistencepostgres.SavepointQueryRow(ctx, tx, createDraftSQL+prefixedAuditColumns("inserted")+` FROM inserted`,
 				params.AuditID, params.OwnerID, params.ProjectID,
 				params.Profile.Name, params.Profile.Version, params.Profile.Digest,

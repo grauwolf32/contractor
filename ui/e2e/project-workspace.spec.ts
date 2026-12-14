@@ -117,6 +117,17 @@ async function installProjectAPI(
   await mockAPI(
     page,
     async (route, request, url) => {
+      if (url.pathname === "/v1/projects/" + PROJECT_ID + "/model-selection") {
+        await fulfillJSON(route, {
+          projectRevision: "1",
+          available: true,
+          source: "server",
+          modelLimits: { local: 1 },
+          profiles: { local: { base: ["worker.server"], alternatives: [] } },
+          digest: "sha256:" + "a".repeat(64),
+        });
+        return;
+      }
       if (
         options.showResult &&
         url.pathname.startsWith("/v1/runs/run_result_browser/artifacts/")
@@ -434,6 +445,7 @@ test("Project recommendation launches an exact Project Run", async ({
   expect(new URL(runRequests[0]!.url).origin).toBe(apiOrigin);
   expect(runRequests[0]!.headers["idempotency-key"]).toMatch(/^run-ui-/);
   expect(runRequests[0]!.body).toMatchObject({
+    expectedModelSelectionDigest: "sha256:" + "a".repeat(64),
     workflow: "openapi-from-source@1",
     artifacts: {
       source: {

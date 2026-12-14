@@ -116,7 +116,8 @@ func (g *schedulerConcurrencyGateway) serveHTTP(w http.ResponseWriter, r *http.R
 		g.respond(w, request, message, "stop")
 		return
 	}
-	if !selectedTools(request, "read_artifact", "write_text_artifact") {
+	if !selectedTools(request, "read_artifact", "write_text_artifact") &&
+		!selectedTools(request, "read_artifact", "write_text_artifact", "read_context_history") {
 		g.fail(w, http.StatusBadRequest, "unexpected Scheduler-concurrency model-visible tools")
 		return
 	}

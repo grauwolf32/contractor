@@ -43,8 +43,8 @@ func startSlotStack(t *testing.T, toolRuns int) *placementProcessHarness {
 			t.Fatal(err)
 		}
 	})
-	_, etag := getSchedulerSettings(t, h.operations.client, h.operations.baseURL)
-	h.operations.request(http.MethodPut, "/v1/operations/settings/scheduler", map[string]int{"maxConcurrentRuns": 1, "maxConcurrentToolRuns": toolRuns}, http.StatusOK, map[string]string{"If-Match": etag})
+	savedSettings, etag := getSchedulerSettings(t, h.operations.client, h.operations.baseURL)
+	h.operations.request(http.MethodPut, "/v1/operations/settings/scheduler", map[string]any{"modelLimits": savedSettings.ModelLimits, "maxConcurrentToolRuns": toolRuns}, http.StatusOK, map[string]string{"If-Match": etag})
 	return h
 }
 

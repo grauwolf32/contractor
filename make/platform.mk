@@ -90,7 +90,7 @@ test-scheduler-concurrency-hardening: test-scheduler-concurrency-matrix require-
 	$(call run-family-test,CONTRACTOR_TEST_DATABASE_URL="$$CONTRACTOR_TEST_DATABASE_URL" go test -tags=integration -race -count=1 ./internal/persistence/postgres ./internal/settingsstore ./internal/runstore ./internal/scheduler ./internal/projectlifecycle -run '^(TestPostgresSchemaSeedsOneProtectedSchedulerSetting|TestPostgresSchedulerSettingsSeedCASRestartAndFailClosed|TestPostgresSchedulerSupervisorBoundsRealRunClaims|TestPostgresSchedulerSupervisorResizesAndDrainsDurableLanes|TestPostgresClaimRunnableRunRotatesAfterDeferredRelease|TestPostgresQueuePauseAllowsTerminalResultCommit|TestPostgresCancelAndSuccessRaceSerializesOnRunRow|TestProjectDeletionCancelsDrainsPurgesAndRetainsSharedResources|TestSchedulerLeaseLossInterruptsPlannerAndStartsBoundedAbort|TestTerminalReleaseFailureDoesNotBlockClaimPath|TestSchedulerSupervisorFailsClosedAndShutdownReleasesClaim)$$')
 
 test-scheduler-concurrency-process: require-database runtime-venv
-	$(call run-family-test,go test -tags=e2e -count=1 -timeout=4m ./tests/e2e -run '^TestSchedulerConcurrencyAcrossProductionProcesses$$')
+	$(call run-family-test,go test -tags=e2e -count=1 -timeout=8m ./tests/e2e -run '^(TestSchedulerConcurrencyAcrossProductionProcesses|TestModelCapacityMixedStages)$$')
 
 # The browser process builds and serves the Node UI independently from the Go API.
 test-scheduler-concurrency-browser: test-ui-stack

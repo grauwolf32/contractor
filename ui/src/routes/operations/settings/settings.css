@@ -577,3 +577,9 @@
   font-size: var(--text-xs);
   font-weight: 500;
 }
+
+.ops-occupancy {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.65;
+}

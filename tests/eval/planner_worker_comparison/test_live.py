@@ -167,7 +167,7 @@ class LiveTests(unittest.TestCase):
                                 "runtimeAgents": [{"availableSlots": 4}] * 4,
                             }
                         if path.endswith("/scheduler"):
-                            return {"maxConcurrentRuns": self.capacity}
+                            return {"modelLimits": {"fixture": self.capacity}}
                         if path.endswith("/control"):
                             return {"paused": False}
                         return {}
@@ -213,7 +213,7 @@ class LiveTests(unittest.TestCase):
                         "runtimeAgents": [{"availableSlots": 4}] * 4,
                     }
                 if path.endswith("/scheduler"):
-                    return {"maxConcurrentRuns": 12}
+                    return {"modelLimits": {"fixture": 12}}
                 if path.endswith("/control"):
                     return {"paused": False}
                 if "/workflows/" in path:

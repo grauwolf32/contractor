@@ -12,9 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-
 	"github.com/grauwolf32/contractor/internal/artifacts"
+	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditservice"
 	"github.com/grauwolf32/contractor/internal/auditstore"
@@ -38,6 +37,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig/runtimeconfigtest"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -432,10 +432,34 @@ func (h *serviceHarness) finishAudits(t *testing.T) {
 }
 
 func TestSharedPostgresNativeEightMembersRecoverLostResponsesAndRestart(t *testing.T) {
+	verifyNativeRestart(t, false)
+}
+
+func TestSharedProjectModelPreparedEvalDoesNotResolveAgain(t *testing.T) {
+	verifyNativeRestart(t, true)
+}
+
+func verifyNativeRestart(t *testing.T, changeSettings bool) {
 	for _, kind := range []string{"workflow", "audit"} {
 		t.Run(kind, func(t *testing.T) {
 			h := newHarness(t)
 			e := h.prepared(t, kind)
+			if changeSettings {
+				ctx := t.Context()
+				settings := settingsstore.NewPostgresStore(h.pool)
+				value := settingsstore.ModelSelectionValue{DefaultModel: "fixture-a", Roles: map[string]string{}}
+				if _, err := settings.InitializeModelSelection(ctx, value); err != nil {
+					t.Fatal(err)
+				}
+				value.DefaultModel = "fixture-b"
+				if _, err := settings.UpdateModelSelection(ctx, value, 1); err != nil {
+					t.Fatal(err)
+				}
+				if _, err := settings.UpdateSchedulerSettings(ctx, settingsstore.UpdateSchedulerSettingsParams{ExpectedRevision: 1, CatalogDigest: settingsstore.CatalogFreeDigest, ModelLimits: settingsstore.ModelLimits{"*": 4}, MaxConcurrentToolRuns: 2}); err != nil {
+					t.Fatal(err)
+				}
+				h.resolver.Catalog = retainedExecutionCatalog{h.resolver.Catalog.(*config.Snapshot)}
+			}
 			h.command(t, e, "start")
 			a, b := h.coordinator(t, "process-a"), h.coordinator(t, "process-b")
 			for n := 0; n < 80; n++ {
@@ -1574,4 +1598,11 @@ func TestSharedPostgresEvalComparesAuthoredWorkflowPoliciesAndSubmitsFrozenBindi
 	if counts["a"] != 4 || counts["b"] != 4 {
 		t.Fatalf("submitted variants: %v", counts)
 	}
+}
+
+func (retainedExecutionCatalog) ResolveProjectRunWorkflow(context.Context, string, resolved.CredentialLookup, *string) (resolved.ResolvedWorkflow, settingsstore.ModelSelectionPin, error) {
+	return resolved.ResolvedWorkflow{}, settingsstore.ModelSelectionPin{}, errors.New("prepared Eval must not read Project choices")
+}
+func (retainedExecutionCatalog) ResolveProjectAuditProfile(context.Context, string, *string) (auditprofile.PinnedProgram, settingsstore.ModelSelectionPin, error) {
+	return auditprofile.PinnedProgram{}, settingsstore.ModelSelectionPin{}, errors.New("prepared Eval must not read Project choices")
 }

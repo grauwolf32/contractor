@@ -151,7 +151,7 @@ func (c *CLI) createRun(ctx context.Context, client *publicclient.Client, printe
 	if err != nil {
 		return err
 	}
-	var body publicapi.CreateRunRequest
+	var body publicapi.CreateProjectRunRequest
 	if requestFile != "" {
 		if len(parameters)+len(artifactValues)+len(labels)+len(runtimeLabels) != 0 {
 			return &UsageError{Message: "--request cannot be combined with --param, --artifact, --label, or --runtime-label"}
@@ -228,7 +228,11 @@ func (c *CLI) createRun(ctx context.Context, client *publicclient.Client, printe
 		}
 		created = response.JSON202
 	} else {
-		response, callErr := client.API.CreateRunWithResponse(ctx, &publicapi.CreateRunParams{IdempotencyKey: key}, body)
+		if body.ExpectedModelSelectionDigest != nil || body.FindingCheck != nil {
+			return &UsageError{Message: "a Project is required for this request"}
+		}
+		standalone := publicapi.CreateRunRequest{Parameters: body.Parameters, Labels: body.Labels, RuntimeLabels: body.RuntimeLabels, Workflow: body.Workflow, Artifacts: body.Artifacts}
+		response, callErr := client.API.CreateRunWithResponse(ctx, &publicapi.CreateRunParams{IdempotencyKey: key}, standalone)
 		if callErr != nil {
 			return callErr
 		}

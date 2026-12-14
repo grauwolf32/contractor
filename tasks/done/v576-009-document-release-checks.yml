@@ -1,0 +1,47 @@
+schema_version: "1.0"
+id: V576-009
+title: Keep document process and material checks effective across catalog changes
+milestone: server-operations-2026-12
+epic: quality
+kind: defect
+introduced_by: V576-005
+priority: P1
+status: completed
+implementation_commit: 01f57f84fd48f81ce643de36a1ae21a992cbfd49
+depends_on: [V576-005, V576-008]
+languages: [go, typescript]
+goal: Preserve the exact material chooser check and run both checked document scenarios in the release graph.
+context:
+  severity: medium
+  finding: >-
+    During integration with main 253d2a2d5, TestBrowserProjectMaterialIsolation timed out
+    at ui/e2e/project-material-isolation.spec.ts:312. The card now selects artifact-archive@3
+    by default and the test expects the version 2 form. scripts/check_release_verify_graph.py
+    also rejected missing process selections for tests/e2e/checked_document_test.go:44
+    (V576-005) and :203 (V576-008) in make/release.mk:103.
+  siblings: >-
+    The two real process cases share the checked document fixture. The only hard-coded
+    artifact-archive@2 browser selector is in the material isolation scenario. Keep
+    explicit document-merge@3 selections and other fixture versions unchanged.
+scope:
+  in:
+    - Select the exact archive version through the existing card before configuring it.
+    - Include both process tests alongside the Project document merge scenario.
+  out:
+    - No changes to application behaviour, published identities or release stage budgets.
+acceptance_criteria:
+  - id: A1
+    text: The browser still verifies promoted materials, omitted technical files and download after deletion on PostgreSQL.
+  - id: A2
+    text: Both document scenarios pass with real processes and the release graph selects each once.
+  - id: A3
+    text: Retain the exact version and material assertions that failed on the integrated tree, with no skipped checks.
+tests:
+  - command: "go test -tags=e2e -count=1 -timeout=15m ./tests/ui-stack -run '^TestBrowserProjectMaterialIsolation$'"
+    covers: [A1, A3]
+  - command: "go test -tags=e2e -count=1 -timeout=12m ./tests/e2e -run '^(TestCheckedDocumentWorkflows|TestStructuredDocumentConsumer)$'"
+    covers: [A2]
+  - command: python3 scripts/check_release_verify_graph.py
+    covers: [A2, A3]
+verification_results: >-
+  Reproduced the timeout on the default archive version and both missing release selections on 8e6cbe760. After the fix TestBrowserProjectMaterialIsolation passed alongside TestBrowserProjectModelSelection and TestBrowserModelSettings, all three with zero skips, retries or unexpected results. TestCheckedDocumentWorkflows and TestStructuredDocumentConsumer passed on PostgreSQL. The release graph covered 95 process tests without duplicate selections. UI typecheck and Prettier checks passed.

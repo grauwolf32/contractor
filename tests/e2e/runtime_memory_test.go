@@ -100,8 +100,8 @@ print(json.dumps({"template-id":"memory-fixture","info":{"severity":"info"}}))
 	if err := os.WriteFile(filepath.Join(h.scannerBin, "nuclei.py"), []byte(script), 0600); err != nil {
 		t.Fatal(err)
 	}
-	_, etag := getSchedulerSettings(t, h.operations.client, h.operations.baseURL)
-	h.operations.request(http.MethodPut, "/v1/operations/settings/scheduler", map[string]int{"maxConcurrentRuns": 1, "maxConcurrentToolRuns": 4}, http.StatusOK, map[string]string{"If-Match": etag})
+	savedSettings, etag := getSchedulerSettings(t, h.operations.client, h.operations.baseURL)
+	h.operations.request(http.MethodPut, "/v1/operations/settings/scheduler", map[string]any{"modelLimits": savedSettings.ModelLimits, "maxConcurrentToolRuns": 4}, http.StatusOK, map[string]string{"If-Match": etag})
 	pids, owners, names := []int{}, []string{}, []string{}
 	for index := range 4 / slots {
 		name, owner := fmt.Sprintf("memory-runtime-%d", index), fmt.Sprintf("memory-%d-%d", os.Getpid(), index)

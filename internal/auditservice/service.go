@@ -27,6 +27,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/projectstore"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -84,6 +85,9 @@ func (s *Service) Profile(selector ProfileSelector) (ProfileProjection, error) {
 func (s *Service) CreateDraft(
 	ctx context.Context, params CreateDraftParams,
 ) (auditstore.Audit, bool, error) {
+	if params.ExpectedModelSelectionDigest != "" && (params.PinnedProfile != nil || !contentdigest.Valid(params.ExpectedModelSelectionDigest)) {
+		return auditstore.Audit{}, false, ErrInvalid
+	}
 	if err := validateCreateParams(params); err != nil {
 		return auditstore.Audit{}, false, err
 	}
@@ -98,6 +102,17 @@ func (s *Service) CreateDraft(
 	); err != nil || found {
 		return replay, false, err
 	}
+	project, err := projectstore.NewPostgresStore(s.pool).Get(ctx, params.OwnerID, params.ProjectID)
+	if err != nil {
+		return auditstore.Audit{}, false, err
+	}
+	if project.Kind != projectstore.KindProject {
+		return auditstore.Audit{}, false, projectstore.ErrNotFound
+	}
+	if project.Lifecycle == projectstore.LifecycleDeleting {
+		return auditstore.Audit{}, false, projectstore.ErrDeleting
+	}
+	var pin settingsstore.ModelSelectionPin
 	selector, _ := normalizeProfileSelector(params.Profile)
 	var profile auditprofile.PinnedProgram
 	if params.PinnedProfile != nil {
@@ -106,13 +121,31 @@ func (s *Service) CreateDraft(
 		}
 		profile, err = s.profiles.ResolvePinnedAuditProfile(ctx, *params.PinnedProfile)
 	} else {
-		profile, err = s.profiles.ResolveAuditProfile(ctx, selector)
+		profile, pin, err = s.profiles.ResolveProjectAuditProfile(ctx, selector, project.ModelID)
+		if pin.CatalogDigest != "" {
+			pin.ProjectRevision = project.Revision
+		}
+		if errors.Is(err, settingsstore.ErrModelSelectionInvalid) {
+			if params.ExpectedModelSelectionDigest != "" {
+				return auditstore.Audit{}, false, settingsstore.ErrPrecondition
+			}
+			return auditstore.Audit{}, false, err
+		}
 	}
 	if err != nil {
-		if errors.Is(err, contentdigest.ErrPinnedSelectionChanged) {
+		if errors.Is(err, settingsstore.ErrModelSelectionRead) || errors.Is(err, contentdigest.ErrPinnedSelectionChanged) {
 			return auditstore.Audit{}, false, err
 		}
 		return auditstore.Audit{}, false, ErrProfileNotFound
+	}
+	if expected := params.ExpectedModelSelectionDigest; expected != "" {
+		digest, err := pin.ReviewDigest(project.ProjectID, "auditProfile", selector, profile.Ref.Digest)
+		if err != nil {
+			return auditstore.Audit{}, false, err
+		}
+		if expected != digest {
+			return auditstore.Audit{}, false, settingsstore.ErrPrecondition
+		}
 	}
 	if _, err := profile.Program.BindParameters(params.Parameters); err != nil {
 		return auditstore.Audit{}, false, ErrInvalid
@@ -126,16 +159,6 @@ func (s *Service) CreateDraft(
 	}
 	if err := contentdigest.CheckPinnedSelection(params.ExpectedProfileSHA256, selectedProfile); err != nil {
 		return auditstore.Audit{}, false, err
-	}
-	project, err := projectstore.NewPostgresStore(s.pool).Get(ctx, params.OwnerID, params.ProjectID)
-	if err != nil {
-		return auditstore.Audit{}, false, err
-	}
-	if project.Kind != projectstore.KindProject {
-		return auditstore.Audit{}, false, projectstore.ErrNotFound
-	}
-	if project.Lifecycle == projectstore.LifecycleDeleting {
-		return auditstore.Audit{}, false, projectstore.ErrDeleting
 	}
 	labels, err := normalizeLabels(params.RuntimeLabels)
 	if err != nil {
@@ -195,7 +218,8 @@ func (s *Service) CreateDraft(
 		return auditstore.Audit{}, false, err
 	}
 	return s.owners().CreateDraft(ctx, auditstore.CreateDraftParams{
-		AuditID: params.AuditID, OwnerID: params.OwnerID, ProjectID: params.ProjectID,
+		ModelSelection: pin,
+		AuditID:        params.AuditID, OwnerID: params.OwnerID, ProjectID: params.ProjectID,
 		Profile: auditstore.ProfileIdentity{
 			Name: profile.Ref.Name, Version: profile.Ref.Version, Digest: profile.Ref.Digest,
 		},

@@ -14,11 +14,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/artifacts/blob"
-	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/artifactstest"
+	"github.com/grauwolf32/contractor/internal/artifacts/blob"
+	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/auth"
 	"github.com/grauwolf32/contractor/internal/config"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
@@ -342,7 +341,7 @@ func TestProjectHTTPTargetRejectsAnotherOwnersCredential(t *testing.T) {
 				Lifecycle: projectstore.LifecycleActive, Name: "Target", Revision: 1, CreatedAt: now, UpdatedAt: now,
 			}
 			current := &projectHandlers{ProjectDependencies: ProjectDependencies{
-				Projects: fixture.projects, Editor: testProjectEditor(fixture.projects, fixture.runtimeCredentials),
+				Projects: fixture.projects, Editor: testProjectEditor(fixture.projects, fixture.runtimeCredentials, newFakeModelSelection()),
 			}}
 			request := httptest.NewRequest(http.MethodPatch, "/v1/projects/project-target", bytes.NewReader([]byte(
 				`{"httpTarget":{"url":"https://attacker.example.test","credential":{"credentialId":"origin","kind":"http-origin-bearer@1"}}}`,

@@ -255,6 +255,7 @@ func configureWorkflows(
 			Reports:             telemetryReports,
 			RunSkills:           &runSkillInitializer{storage: storage, pool: pool},
 			Settings:            schedulerSettings,
+			Inventory:           catalogs.manager.ModelInventory(),
 			TelemetrySecrets: []string{
 				cfg.DatabaseURL.Reveal(), cfg.PublicBearerToken.Reveal(),
 				cfg.DevelopmentWorkerToken.Reveal(), cfg.DevelopmentPlannerToken.Reveal(),

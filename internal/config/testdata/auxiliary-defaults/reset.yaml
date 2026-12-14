@@ -1,0 +1,50 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: example-reset
+  version: "1"
+spec:
+  parameters:
+    objective: {required: false}
+  inputs:
+    source: {required: true, mediaTypes: [text/plain]}
+  outputs:
+    result: {required: true, primary: true, mediaTypes: [text/plain]}
+  executionConfig:
+    workers:
+      llmGateway: local-litellm@1
+      modelPolicy: worker@1
+      summarizerModelPolicy: summarizer_fixture_b@1
+    stages:
+      copy:
+        agents:
+          builder: {summarizerModelPolicy: summarizer@1}
+
+  entryStage: copy
+  stages:
+    copy:
+      objective: Copy the source artifact into the declared result artifact
+      instructions: {ref: instructions/copy-planner.md}
+      planner: passthrough@1
+      agents:
+        builder: {template: artifact_builder@1}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+      result:
+        artifacts:
+          copied: {required: true, mediaTypes: [text/plain], from: {namespace: builder, name: copied}}
+      workflowOutputs: {result: copied}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+        summarized:
+          escalate:
+            maxAttempts: 1
+            planner: streamline@1
+            deadlineSeconds: 600
+            executionConfig:
+              planner:
+                modelPolicy: planner@1
+                llmGateway: local-litellm@1

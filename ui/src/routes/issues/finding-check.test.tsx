@@ -1,7 +1,7 @@
 import operationCase from "../../../../api/testdata/operation-history.json";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { expect, it } from "vitest";
-import type { CreateRunRequest } from "../../api/workflows";
+import type { CreateProjectRunRequest } from "../../api/workflows";
 import { queryKeys } from "../../api/query-keys";
 import {
   artifactMetadata,
@@ -431,7 +431,7 @@ it.each(["http", "source"] as const)(
         }),
       }),
     );
-    let selection: CreateRunRequest | undefined;
+    let selection: CreateProjectRunRequest | undefined;
     const view = setup(
       async ({ request }) => {
         selection = await request.json();
@@ -567,7 +567,7 @@ it("retests an original discovery with its immutable proposal and an explicitly 
       },
     },
   });
-  let selection: CreateRunRequest | undefined;
+  let selection: CreateProjectRunRequest | undefined;
   const view = setup(
     async ({ request }) => {
       selection = await request.json();
@@ -607,7 +607,7 @@ it("retests an original discovery with its immutable proposal and an explicitly 
 });
 
 it("requires an explicit refreshed selection after a revision conflict", async () => {
-  const sent: { key: string | null; body: CreateRunRequest }[] = [];
+  const sent: { key: string | null; body: CreateProjectRunRequest }[] = [];
   const view = setup(async ({ request }) => {
     sent.push({
       key: request.headers.get("Idempotency-Key"),

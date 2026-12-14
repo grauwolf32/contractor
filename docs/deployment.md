@@ -231,8 +231,9 @@ roles:
   summarizer: another-deployed-model
 ```
 
-Run `make model-config` and `make test-config`. Generation creates the existing
-five bootstrap ModelPolicies (including compactor), up to five compatible model-specific ModelPolicies per profile,
+Run `make model-config` and `make model-config-check`. The compiler validates
+the five immutable standard policy versions and budgets against `roles.yaml`.
+It emits up to five compatible model-specific ModelPolicies per profile,
 `configs/model-selection.json` and
 [`deploy/litellm/litellm_config.yaml`](../deploy/litellm/litellm_config.yaml).
 The Server/Runtime continue to consume ordinary resolved ModelPolicies;
@@ -272,8 +273,9 @@ An unauthenticated LM Studio server can use a non-secret placeholder key.
 For `lm_studio/` profiles, HTTP is allowed on loopback/private IP literals,
 `localhost` and `host.containers.internal`; other endpoints require HTTPS.
 Use Operations to select the deployed profile on an existing stand. Changing
-the bootstrap selection is not required and would change canonical policy
-content, which needs new immutable versions.
+the bootstrap selection changes only `initialSelection` for a new installation.
+The internal `inferenceRoutes` index includes exact aliases for all compatible
+roles including compactor. A custom policy must use a deployed alias.
 
 The run script uses digest-pinned LiteLLM
 and PostgreSQL images, retains LiteLLM's virtual-key database in a named Podman
@@ -382,6 +384,56 @@ The binary from release/v.2.2 alone cannot reach version 10.
    admission paused. Resume only after verification. Before new writes,
    roll back by selecting the retained original installation as a unit.
    After new writes, reconcile them before any rollback.
+
+## Transfer model capacity offline
+
+On a new installation run ordinary migrations. The first Server start binds
+one place per deployed profile and two tool lanes. A deployment without a
+model catalog uses the single shared key `*`. A change to the bootstrap
+selection alone preserves the catalog digest and existing choices.
+
+Before migrating an initialized database from a shared limit or changing
+profile IDs, identities or routes, stop all writers and keep the original
+roots, binaries and a verified recoverable backup together. Restore into an
+isolated database first and include any external blobs in the rehearsal.
+Use the target binary and the exact roots intended for startup.
+
+1. Run `contractor server config validate --root ./configs --managed-root ./managed-configs`.
+   Record `catalog_digest` and `profile_ids`. Read the source row with
+   `SELECT revision, max_concurrent_tool_runs FROM scheduler_settings WHERE singleton`.
+   Review the source model allocation separately. Never distribute an old
+   total automatically. Keep local Qwen at one on the home GPU.
+2. Write an allocation file containing exactly the target IDs. Replace the
+   example digest and revision with the verified values. Four places on the
+   other route are illustrative and require an operator capacity decision.
+
+   ```json
+   {
+     "expectedRevision": "3",
+     "catalogDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "modelLimits": {"qwen4-orcarouter": 1, "glm-5.3-flash": 4}
+   }
+   ```
+
+3. Run `contractor server migrate --operator-config-root ./configs --managed-config-root ./managed-configs --model-allocation ./allocation.json`.
+   The migrator excludes the active Server, checks the ledger and validates
+   saved server choices and executable Runs, checks and prepared bindings
+   in the migration transaction. Pages cover up to four Run snapshots, one
+   Audit snapshot or sixteen prepared bindings, at most 16 MiB per page.
+   A missing required route blocks activation. Restore it in the target or
+   finish dependent work on the source first. A removed Project preference
+   stays recorded as unavailable and its owner can return to inheritance.
+   Review the reported count. The tool limit stays unchanged.
+4. Record the applied schema version, catalog digest and settings revision.
+   Verify the result before startup, including after any timeout or lost
+   reply. Read `SELECT max(version) FROM contractor_schema_migrations` and
+   on the target schema read `SELECT revision, catalog_digest, model_limits, max_concurrent_tool_runs FROM scheduler_settings WHERE singleton`.
+   An applied semantic replacement advances the revision once. An exact
+   retry at that result makes no change. On drift or an uncertain outcome
+   keep the target stopped, compare the ledger and settings to the backup,
+   and validate a new plan against the actual source before proceeding.
+   Restore the matched backup and roots into an isolated recovery target if
+   necessary. Never edit migration rows or retained snapshots.
 
 ## Start and verify
 
@@ -497,10 +549,13 @@ selection. Removing a selected model makes startup fail until a valid deployment
 and saved selection agree. The UI does not install provider credentials or
 provision remote routes.
 
-Run and Eval execution overrides can select exact model-specific policies,
-including `workers.summarizerModelPolicy` for a summary-enabled Worker. An Audit
-pins defaults at draft creation; a prepared Eval retains its binding through
+An owner with Operations access can set one default in **Project → Settings**
+or restore inheritance. An explicit Project choice replaces the server role
+defaults for new Runs and check drafts. Authored Workflow policies, including
+an explicit summary or compaction source, still apply. Review the projected
+routes and possible continuations before creating work. A check retains
+its choices at draft creation. A prepared Eval retains its binding through
 submission. Run history shows requested aliases and exact policy digests per
-consumer; provider weight revisions remain unknown unless observed. Context
+consumer. Provider weight revisions remain unknown unless observed. Context
 capacity comes from the profile, role spending/output budgets from `roles.yaml`,
 and the terminal-summary trigger and instructions from the AgentTemplate.

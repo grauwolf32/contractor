@@ -229,16 +229,17 @@ type StageTransitions struct {
 }
 
 type ResolvedStage struct {
-	TokenGrant          *TokenGrant                              `json:"tokenGrant,omitempty"`
-	ActionGate          *ActionGate                              `json:"actionGate,omitempty"`
-	ResultGate          *ResultGate                              `json:"resultGate,omitempty"`
-	StageTimeoutSeconds StageTimeoutSeconds                      `json:"stageTimeoutSeconds,omitempty"`
-	Operation           *ServerOperationConfig                   `json:"operation,omitempty"`
-	ModelDefaults       map[string]contracts.ResolvedModelPolicy `json:"modelDefaults,omitempty"`
-	MaxSubtasks         contracts.PlannerSubtaskLimit            `json:"maxSubtasks,omitempty"`
-	Objective           string                                   `json:"objective"`
-	Instructions        contracts.ResolvedInstructions           `json:"instructions,omitzero"`
-	Planner             PlannerRef                               `json:"planner,omitzero"`
+	ProjectModelDefaults bool                                     `json:"projectModelDefaults,omitempty"`
+	TokenGrant           *TokenGrant                              `json:"tokenGrant,omitempty"`
+	ActionGate           *ActionGate                              `json:"actionGate,omitempty"`
+	ResultGate           *ResultGate                              `json:"resultGate,omitempty"`
+	StageTimeoutSeconds  StageTimeoutSeconds                      `json:"stageTimeoutSeconds,omitempty"`
+	Operation            *ServerOperationConfig                   `json:"operation,omitempty"`
+	ModelDefaults        map[string]contracts.ResolvedModelPolicy `json:"modelDefaults,omitempty"`
+	MaxSubtasks          contracts.PlannerSubtaskLimit            `json:"maxSubtasks,omitempty"`
+	Objective            string                                   `json:"objective"`
+	Instructions         contracts.ResolvedInstructions           `json:"instructions,omitzero"`
+	Planner              PlannerRef                               `json:"planner,omitzero"`
 	// PlannerContextManagement is nil for none and the complete compact@1
 	// branch otherwise (PLN-R125).
 	PlannerContextManagement *PlannerContextManagement       `json:"plannerContextManagement,omitempty"`

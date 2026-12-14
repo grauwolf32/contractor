@@ -36,8 +36,12 @@ function SelectionForm({
         </p>
       ) : (
         <>
-          <p>Unset fields inherit their existing configuration.</p>
-          <p>Compactor policies apply only to consumers using compact@1.</p>
+          <p>
+            Leave optional policies blank to inherit. Without an override,
+            {allowSummary && " terminal summaries use summarizer@1 and"}{" "}
+            compact@1 uses compactor@1. These fields do not enable either
+            behavior.
+          </p>
           {(
             [
               "modelPolicy",

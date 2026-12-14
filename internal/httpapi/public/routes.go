@@ -47,6 +47,7 @@ func (c contextHandlers) routes() []route {
 		{"POST", "/v1/projects", "createProject", serve(c.projects.createProject)},
 		{"GET", "/v1/projects", "listProjects", serve(c.projects.listProjects)},
 		{"GET", "/v1/projects/{projectId}", "getProject", serve(c.projects.getProject)},
+		{"GET", "/v1/projects/{projectId}/model-selection", "getProjectModelSelection", serve(c.projects.getProjectModelSelection)},
 		{"GET", "/v1/projects/{projectId}/llm-cost", "getProjectLLMCost", serve(c.costs.getProjectCost)},
 		{"PATCH", "/v1/projects/{projectId}", "updateProject", serve(c.projects.updateProject)},
 		{"DELETE", "/v1/projects/{projectId}", "deleteProject", serve(c.projects.deleteProject)},

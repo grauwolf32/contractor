@@ -16,6 +16,7 @@ import (
 )
 
 type catalogServices struct {
+	manager   *workflowconfig.Manager
 	artifacts *artifacts.Service
 	findings  *findingintake.Service
 }
@@ -72,5 +73,5 @@ func configureCatalogs(
 			"digest", outcome.Digest,
 		)
 	}
-	return catalogServices{artifacts: artifactService, findings: findingService}, nil
+	return catalogServices{manager: configurationManager, artifacts: artifactService, findings: findingService}, nil
 }

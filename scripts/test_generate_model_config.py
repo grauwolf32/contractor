@@ -89,6 +89,26 @@ class ModelConfigurationTest(unittest.TestCase):
         self.write("deploy/models/catalog/small.yaml", self.small)
         self.write("deploy/models/roles.yaml", self.budgets)
         self.select()
+        self.standards(self.root)
+
+    def standards(self, root):
+        for role, budget in self.budgets.items():
+            body = {k: v for k, v in budget.items() if k not in {"policyVersion", "gatewayAlias"}}
+            path = root / f"configs/model-policies/{role}.yaml"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(yaml.safe_dump({
+                "apiVersion": "contractor/v1alpha1",
+                "kind": "ModelPolicy",
+                "metadata": {"name": role, "version": budget["policyVersion"]},
+                "spec": dict(body, model="immutable", contextWindowTokens=1000000),
+            }))
+
+    def policy(self, output, role, profile="large"):
+        catalog = json.loads(output["configs/model-selection.json"])
+        route = next(route for route in catalog["inferenceRoutes"].values()
+                     if route["profile"] == profile and route["role"] == role)
+        name = route["policy"].split("@")[0]
+        return yaml.safe_load(output[f"configs/model-policies/models/{name}.yaml"])
 
     def write(self, name, value):
         path = self.root / name
@@ -112,6 +132,7 @@ class ModelConfigurationTest(unittest.TestCase):
                         (source / f"{value}.yaml").write_text(yaml.safe_dump(self.large))
                         for name, content in [("selection.yaml", {"defaultModel": value, "roles": {}}), ("roles.yaml", self.budgets)]:
                             (root / "deploy/models" / name).write_text(yaml.safe_dump(content))
+                        self.standards(root)
                         if group == "valid":
                             render(root)
                         else:
@@ -120,15 +141,15 @@ class ModelConfigurationTest(unittest.TestCase):
 
     def test_default_routes_context_and_role_budgets_are_compiled_together(self):
         output = render(self.root)
-        self.assertEqual(len(output), 17)
+        self.assertEqual(len(output), 12)
         routes = yaml.safe_load(output["deploy/litellm/litellm_config.yaml"])["model_list"]
         for role in ROLES:
-            policy = yaml.safe_load(output[f"configs/model-policies/{role}.yaml"])
+            policy = self.policy(output, role)
             route = next(
                 route for route in routes if route["model_name"] == policy["spec"]["model"]
             )
             budget = self.budgets[role]
-            self.assertEqual(policy["metadata"], {"name": role, "version": budget["policyVersion"]})
+            self.assertEqual(policy["metadata"]["version"], budget["policyVersion"])
             self.assertEqual(policy["spec"]["contextWindowTokens"], 1000000)
             self.assertEqual(policy["spec"]["model"], route["model_name"])
             self.assertEqual(route["litellm_params"]["model"], self.large["model"])
@@ -142,53 +163,53 @@ class ModelConfigurationTest(unittest.TestCase):
                 {k: v for k, v in budget.items() if k not in {"policyVersion", "gatewayAlias"}},
             )
 
-    def test_each_role_can_change_model_without_changing_others_or_budgets(self):
-        baseline = render(self.root)
-        for index, role in enumerate(SELECTION_ROLES):
+    def test_selection_only_changes_the_seed(self):
+        generate(self.root)
+        original = render(self.root)
+        catalog = "configs/model-selection.json"
+        standards = {p: p.read_bytes() for p in (self.root / "configs/model-policies").glob("*.yaml")}
+        for role in (*SELECTION_ROLES, None):
             with self.subTest(role=role):
-                self.select(**{role: "small"})
-                output = render(self.root)
-                changed = {name for name in output if output[name] != baseline[name]}
-                self.assertEqual(
-                    changed, {f"configs/model-policies/{role}.yaml", "configs/model-selection.json"}
-                )
-                policy = yaml.safe_load(output[f"configs/model-policies/{role}.yaml"])
-                self.assertEqual(policy["spec"]["contextWindowTokens"], 118000)
-                original = yaml.safe_load(baseline[f"configs/model-policies/{role}.yaml"])
-                policy["spec"]["contextWindowTokens"] = 1000000
-                alias = policy["spec"]["model"]
-                policy["spec"]["model"] = original["spec"]["model"]
-                self.assertEqual(policy, original)
-                self.assertNotEqual(alias, original["spec"]["model"])
-                routes = yaml.safe_load(output["deploy/litellm/litellm_config.yaml"])["model_list"]
-                route = next(route for route in routes if route["model_name"] == alias)
-                self.assertEqual(route["litellm_params"]["model"], self.small["model"])
-                self.assertEqual(route["litellm_params"]["api_key"], "os.environ/OTHER_API_KEY")
+                if role:
+                    self.select(**{role: "small"})
+                else:
+                    self.select("small")
+                self.assertEqual(generate(self.root), [catalog])
+                current = render(self.root)
+                self.assertEqual({k for k in current if original[k] != current[k]}, {catalog})
+                before, after = json.loads(original[catalog]), json.loads(current[catalog])
+                self.assertNotEqual(before.pop("initialSelection"), after.pop("initialSelection"))
+                self.assertEqual(before, after)
+                self.assertEqual({p: p.read_bytes() for p in standards}, standards)
 
-    def test_default_change_updates_all_contexts_and_preserves_summary_and_spend(self):
-        self.select("small")
+    def test_standard_budget_and_version_must_match(self):
+        for change in ({"maxModelCalls": 99}, {"policyVersion": "3"}):
+            budgets = copy.deepcopy(self.budgets)
+            budgets["worker"].update(change)
+            self.write("deploy/models/roles.yaml", budgets)
+            with self.assertRaisesRegex(ConfigError, "standard policy"):
+                generate(self.root)
+
+    def test_inference_routes(self):
+        contract = json.loads((Path(__file__).resolve().parents[1] / "api/testdata/model-capacity.json").read_text())
         output = render(self.root)
-        for role in ROLES:
-            policy = yaml.safe_load(output[f"configs/model-policies/{role}.yaml"])["spec"]
-            self.assertEqual(policy["contextWindowTokens"], 118000)
-            self.assertEqual(policy.get("maxTotalTokens"), self.budgets[role].get("maxTotalTokens"))
-        self.assertEqual(
-            yaml.safe_load(output["configs/model-policies/summarizer.yaml"])["spec"][
-                "maxModelCalls"
-            ],
-            1,
-        )
+        routes = json.loads(output["configs/model-selection.json"])["inferenceRoutes"]
+        self.assertEqual(len(routes), 2 * len(contract["roles"]))
+        self.assertEqual(set(routes), {r["model_name"] for r in yaml.safe_load(output["deploy/litellm/litellm_config.yaml"])["model_list"]})
+        for alias, route in routes.items():
+            self.assertIn(route["role"], contract["roles"])
+            self.assertEqual(self.policy(output, route["role"], route["profile"])["spec"]["model"], alias)
 
     def test_generate_and_check_detect_drift_and_restore_it_without_touching_templates(self):
         template = self.write("configs/agent-templates/example.yaml", {"contextWindowRatio": 0.8})
         unchanged = template.read_bytes()
-        self.assertEqual(len(generate(self.root)), 17)
+        self.assertEqual(len(generate(self.root)), 12)
         self.assertEqual(generate(self.root, check=True), [])
-        target = self.root / "configs/model-policies/worker.yaml"
+        target = next((self.root / "configs/model-policies/models").glob("worker_*.yaml"))
         target.write_text("drift\n")
-        self.assertEqual(generate(self.root, check=True), ["configs/model-policies/worker.yaml"])
+        self.assertEqual(generate(self.root, check=True), [str(target.relative_to(self.root))])
         self.assertEqual(target.read_text(), "drift\n")
-        self.assertEqual(generate(self.root), ["configs/model-policies/worker.yaml"])
+        self.assertEqual(generate(self.root), [str(target.relative_to(self.root))])
         self.assertEqual(template.read_bytes(), unchanged)
 
     def test_invalid_selection_or_budget_leaves_all_existing_outputs_untouched(self):
@@ -237,7 +258,7 @@ class ModelConfigurationTest(unittest.TestCase):
 
     def test_compactor_is_one_call_tool_free_finite_and_not_selectable(self):
         output = render(self.root)
-        compactor = yaml.safe_load(output["configs/model-policies/compactor.yaml"])["spec"]
+        compactor = self.policy(output, "compactor")["spec"]
         self.assertEqual(compactor["maxModelCalls"], 1)
         self.assertEqual(compactor["maxTotalTokens"], 1500000)
         self.assertNotIn("maxToolCalls", compactor)
@@ -270,8 +291,8 @@ class ModelConfigurationTest(unittest.TestCase):
         catalog = json.loads(output["configs/model-selection.json"])
         model = next(model for model in catalog["models"] if model["id"] == "small")
         self.assertEqual(set(model["policies"]), {"summarizer", "audit_completion_worker"})
-        worker = yaml.safe_load(output["configs/model-policies/worker.yaml"])["spec"]
-        summary = yaml.safe_load(output["configs/model-policies/summarizer.yaml"])["spec"]
+        worker = self.policy(output, "worker")["spec"]
+        summary = self.policy(output, "summarizer", "small")["spec"]
         self.assertEqual(worker["maxOutputTokens"], 32768)
         self.assertEqual(worker["contextWindowTokens"], 1000000)
         self.assertEqual(summary["maxOutputTokens"], 8192)
@@ -324,7 +345,7 @@ class ModelConfigurationTest(unittest.TestCase):
                 self.write("deploy/models/catalog/large.yaml", dict(local, apiBase=base))
                 with self.assertRaises(ConfigError):
                     generate(self.root)
-                self.assertFalse((self.root / "configs").exists())
+                self.assertFalse((self.root / "configs/model-selection.json").exists())
         self.write("deploy/models/catalog/large.yaml", dict(self.large, apiBase="http://localhost/v1"))
         with self.assertRaises(ConfigError):
             render(self.root)
@@ -342,12 +363,12 @@ class ModelConfigurationTest(unittest.TestCase):
         )
         self.assertNotEqual(result.returncode, 0)
         self.assertNotIn("sk-test-do-not-log", result.stdout + result.stderr)
-        self.assertFalse((self.root / "configs").exists())
+        self.assertFalse((self.root / "configs/model-selection.json").exists())
 
     def test_file_and_profile_count_bounds_accept_the_limit_and_reject_overflow(self):
         for index in range(30):
             self.write(f"deploy/models/catalog/fixture-{index}.yaml", self.small)
-        self.assertEqual(len(render(self.root)), 167)
+        self.assertEqual(len(render(self.root)), 162)
         self.write("deploy/models/catalog/overflow.yaml", self.small)
         with self.assertRaisesRegex(ConfigError, "32 profiles"):
             render(self.root)
@@ -423,7 +444,7 @@ class ModelConfigurationTest(unittest.TestCase):
         with mock.patch("generate_model_config.os.replace", side_effect=OSError("unavailable")):
             with self.assertRaises(OSError):
                 generate(self.root)
-        self.assertEqual(len(generate(self.root, check=True)), 6)
+        self.assertEqual(len(generate(self.root, check=True)), 1)
         self.assertEqual(len(list((self.root / "configs/model-policies").iterdir())), 6)
         generate(self.root)
         self.assertEqual(generate(self.root, check=True), [])

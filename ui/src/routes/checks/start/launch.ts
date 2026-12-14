@@ -148,7 +148,11 @@ export interface Launch {
   isLastRequest: (request: CreateAuditRequest) => boolean;
 }
 
-export function useLaunch(projectId: string, contextKey: string): Launch {
+export function useLaunch(
+  projectId: string,
+  contextKey: string,
+  onCreateError: (error: Error) => void,
+): Launch {
   const api = usePublicAPI();
   const navigate = useGuardedNavigate();
   const pageNow = usePageLocationNow();
@@ -188,6 +192,7 @@ export function useLaunch(projectId: string, contextKey: string): Launch {
   }, []);
 
   const create = useMutation({
+    onError: onCreateError,
     mutationFn: (variables: CreateVariables) =>
       createAudit(api, {
         projectId: variables.projectId,
@@ -424,7 +429,10 @@ export function useLaunch(projectId: string, contextKey: string): Launch {
           : verifying
             ? "verify"
             : undefined,
-    createError: create.error,
+    createError:
+      create.error instanceof PublicAPIError && create.error.status === 412
+        ? null
+        : create.error,
     startFailure: failed?.failure,
     draft: draft?.audit,
     isDraftRequest: (request) =>

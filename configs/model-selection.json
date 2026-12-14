@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1",
+  "schemaVersion": "2",
   "initialSelection": {
     "defaultModel": "glm-5.3-flash",
     "roles": {}
@@ -31,5 +31,57 @@
         "audit_completion_worker": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2"
       }
     }
-  ]
+  ],
+  "inferenceRoutes": {
+    "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model": {
+      "profile": "glm-5.3-flash",
+      "role": "planner",
+      "policy": "planner_glm_5_3_flash_cc78cc13596ab7d7@1"
+    },
+    "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model": {
+      "profile": "glm-5.3-flash",
+      "role": "worker",
+      "policy": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+    },
+    "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/summarizer-model": {
+      "profile": "glm-5.3-flash",
+      "role": "summarizer",
+      "policy": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1"
+    },
+    "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model": {
+      "profile": "glm-5.3-flash",
+      "role": "audit_completion_worker",
+      "policy": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@2"
+    },
+    "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model": {
+      "profile": "glm-5.3-flash",
+      "role": "compactor",
+      "policy": "compactor_glm_5_3_flash_cc78cc13596ab7d7@1"
+    },
+    "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/planner-model": {
+      "profile": "qwen4-orcarouter",
+      "role": "planner",
+      "policy": "planner_qwen4_orcarouter_5b575331d2f5ddf4@1"
+    },
+    "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model": {
+      "profile": "qwen4-orcarouter",
+      "role": "worker",
+      "policy": "worker_qwen4_orcarouter_5b575331d2f5ddf4@1"
+    },
+    "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/summarizer-model": {
+      "profile": "qwen4-orcarouter",
+      "role": "summarizer",
+      "policy": "summarizer_qwen4_orcarouter_5b575331d2f5ddf4@1"
+    },
+    "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model": {
+      "profile": "qwen4-orcarouter",
+      "role": "audit_completion_worker",
+      "policy": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2"
+    },
+    "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/compactor-model": {
+      "profile": "qwen4-orcarouter",
+      "role": "compactor",
+      "policy": "compactor_qwen4_orcarouter_5b575331d2f5ddf4@1"
+    }
+  }
 }

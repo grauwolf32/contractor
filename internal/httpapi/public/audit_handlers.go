@@ -14,6 +14,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts/runlabels"
+	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 	"github.com/grauwolf32/contractor/internal/helpers/pagelimit"
 	"github.com/grauwolf32/contractor/internal/httpapi/artifacttransfer"
 )
@@ -154,6 +155,12 @@ func (h *auditHandlers) createAudit(w http.ResponseWriter, r *http.Request) erro
 		Profile:             auditservice.ProfileSelector{Name: request.Profile.Name, Version: request.Profile.Version},
 		Inputs:              request.Inputs, RuntimeLabels: request.RuntimeLabels, Scope: request.Scope,
 		IdempotencyKey: key,
+	}
+	if d := request.ExpectedModelSelectionDigest; d != nil {
+		if !contentdigest.Valid(*d) {
+			return errInvalidRequest
+		}
+		params.ExpectedModelSelectionDigest = *d
 	}
 	params.RequestDigest, err = auditservice.CreateDraftRequestDigest(params)
 	if err != nil {

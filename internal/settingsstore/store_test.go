@@ -14,7 +14,7 @@ func TestScanSchedulerSettingsValidatesClosedShape(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if settings.MaxConcurrentRuns != 2 || settings.MaxConcurrentToolRuns != 3 || settings.Revision != 7 ||
+	if settings.ModelLimits["*"] != 2 || settings.MaxConcurrentToolRuns != 3 || settings.Revision != 7 ||
 		settings.UpdatedAt.Location() != time.UTC || !settings.UpdatedAt.Equal(now) {
 		t.Fatalf("settings = %+v", settings)
 	}
@@ -45,12 +45,12 @@ func TestUpdateSchedulerSettingsRejectsInvalidRequestBeforeStorage(t *testing.T)
 	store := &PostgresStore{}
 	zero, tooLarge := 0, 33
 	for _, params := range []UpdateSchedulerSettingsParams{
-		{MaxConcurrentRuns: 0, ExpectedRevision: 1},
-		{MaxConcurrentRuns: 33, ExpectedRevision: 1},
-		{MaxConcurrentRuns: 1, MaxConcurrentToolRuns: &zero, ExpectedRevision: 1},
-		{MaxConcurrentRuns: 1, MaxConcurrentToolRuns: &tooLarge, ExpectedRevision: 1},
-		{MaxConcurrentRuns: 1, ExpectedRevision: 0},
-		{MaxConcurrentRuns: 1, ExpectedRevision: math.MaxUint64},
+		{ModelLimits: ModelLimits{"*": 0}, CatalogDigest: CatalogFreeDigest, MaxConcurrentToolRuns: 2, ExpectedRevision: 1},
+		{ModelLimits: ModelLimits{"*": 33}, CatalogDigest: CatalogFreeDigest, MaxConcurrentToolRuns: 2, ExpectedRevision: 1},
+		{ModelLimits: ModelLimits{"*": 1}, CatalogDigest: CatalogFreeDigest, MaxConcurrentToolRuns: zero, ExpectedRevision: 1},
+		{ModelLimits: ModelLimits{"*": 1}, CatalogDigest: CatalogFreeDigest, MaxConcurrentToolRuns: tooLarge, ExpectedRevision: 1},
+		{ModelLimits: ModelLimits{"*": 1}, CatalogDigest: CatalogFreeDigest, MaxConcurrentToolRuns: 2, ExpectedRevision: 0},
+		{ModelLimits: ModelLimits{"*": 1}, CatalogDigest: CatalogFreeDigest, MaxConcurrentToolRuns: 2, ExpectedRevision: math.MaxUint64},
 	} {
 		if _, err := store.UpdateSchedulerSettings(t.Context(), params); !errors.Is(err, ErrInvalid) {
 			t.Fatalf("params %+v: error = %v", params, err)
@@ -67,12 +67,13 @@ func (r fakeRow) Scan(targets ...any) error {
 	if r.err != nil {
 		return r.err
 	}
-	if len(r.values) != 4 || len(targets) != 4 {
+	if len(r.values) != 4 || len(targets) != 5 {
 		return errors.New("unexpected scan shape")
 	}
-	*(targets[0].(*int)) = r.values[0].(int)
-	*(targets[1].(*int)) = r.values[1].(int)
-	*(targets[2].(*string)) = r.values[2].(string)
-	*(targets[3].(*time.Time)) = r.values[3].(time.Time)
+	*(targets[0].(*ModelLimits)) = ModelLimits{"*": r.values[0].(int)}
+	*(targets[1].(*string)) = CatalogFreeDigest
+	*(targets[2].(*int)) = r.values[1].(int)
+	*(targets[3].(*string)) = r.values[2].(string)
+	*(targets[4].(*time.Time)) = r.values[3].(time.Time)
 	return nil
 }

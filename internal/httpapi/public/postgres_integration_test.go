@@ -123,17 +123,17 @@ func TestPostgresPublicRunInitializationAndFrozenOutput(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	settingsPut := schedulerSettingsRequest(http.MethodPut, `{"maxConcurrentRuns":3}`, `"1"`)
+	settingsPut := schedulerSettingsRequest(http.MethodPut, `{"modelLimits":{"*":3},"maxConcurrentToolRuns":2}`, catalogTag("1"))
 	settingsPutResponse := httptest.NewRecorder()
 	handler.ServeHTTP(settingsPutResponse, settingsPut)
-	if settingsPutResponse.Code != http.StatusOK || settingsPutResponse.Header().Get("ETag") != `"2"` {
+	if settingsPutResponse.Code != http.StatusOK || settingsPutResponse.Header().Get("ETag") != catalogTag("2") {
 		t.Fatalf(
 			"PostgreSQL Scheduler settings PUT = %d headers=%v body=%s",
 			settingsPutResponse.Code, settingsPutResponse.Header(), settingsPutResponse.Body.String(),
 		)
 	}
 	persistedSettings, err := settingsstore.NewPostgresStore(pool).GetSchedulerSettings(ctx)
-	if err != nil || persistedSettings.MaxConcurrentRuns != 3 || persistedSettings.Revision != 2 {
+	if err != nil || persistedSettings.ModelLimits["*"] != 3 || persistedSettings.Revision != 2 {
 		t.Fatalf("restarted Scheduler settings store = (%+v, %v)", persistedSettings, err)
 	}
 	settingsGet := authenticatedRequest(

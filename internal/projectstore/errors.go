@@ -9,8 +9,9 @@ import (
 )
 
 var (
-	ErrInvalid  = apierror.New(apierror.InvalidRequest, "projectstore invalid argument")
-	ErrNotFound = apierror.New(apierror.NotFound, "projectstore resource not found")
+	ErrForbidden = apierror.New(apierror.Forbidden, "Project model selection requires Operations")
+	ErrInvalid   = apierror.New(apierror.InvalidRequest, "projectstore invalid argument")
+	ErrNotFound  = apierror.New(apierror.NotFound, "projectstore resource not found")
 	// ErrConflict is an identity conflict; a reused creation key is
 	// contracts.ErrIdempotencyConflict.
 	ErrConflict     = apierror.New(apierror.Conflict, "projectstore identity conflict")

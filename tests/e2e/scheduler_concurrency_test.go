@@ -24,6 +24,37 @@ import (
 )
 
 func TestSchedulerConcurrencyAcrossProductionProcesses(t *testing.T) {
+	runSchedulerConcurrency(t, sharedCatalog)
+}
+
+func TestModelCapacityAcrossProducers(t *testing.T) { runSchedulerConcurrency(t, acrossProducers) }
+
+func TestModelCapacityMixedStages(t *testing.T) {
+	runSchedulerConcurrency(t, mixedStages)
+}
+
+func TestModelCapacityCrossOwner(t *testing.T) { runSchedulerConcurrency(t, crossOwner) }
+
+func TestModelCapacityRecovery(t *testing.T) {
+	runSchedulerConcurrency(t, drainAndRestart)
+}
+
+type capacityScenario int
+
+const (
+	sharedCatalog capacityScenario = iota
+	mixedStages
+	acrossProducers
+	crossOwner
+	drainAndRestart
+)
+
+func runSchedulerConcurrency(t *testing.T, scenario capacityScenario) {
+	mixed := scenario != sharedCatalog
+	slots := "1"
+	if scenario == drainAndRestart {
+		slots = "3"
+	}
 	if testing.Short() {
 		t.Skip("end-to-end process test")
 	}
@@ -71,6 +102,22 @@ func TestSchedulerConcurrencyAcrossProductionProcesses(t *testing.T) {
 		t, filepath.Join(repositoryRoot, "configs", "e2e"),
 		filepath.Join(temporaryRoot, "configs"), gateway.URL(),
 	)
+	firstID := "*"
+	if mixed {
+		firstID = "fixture-a"
+		stageCapacityCatalog(t, configRoot)
+		if scenario == acrossProducers {
+			for from, to := range map[string]string{"configs/workflows/document_merge_v3.yaml": "workflows/document_merge_v3.yaml", "tests/ui-stack/testdata/document_review.yaml": "audit-profiles/document_review.yaml"} {
+				b, err := os.ReadFile(filepath.Join(repositoryRoot, from))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err = os.WriteFile(filepath.Join(configRoot, to), b, 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+	}
 	publicAddress := freeAddress(t)
 	privateAddress := freeAddress(t)
 	publicBaseURL := "http://" + publicAddress
@@ -98,7 +145,7 @@ func TestSchedulerConcurrencyAcrossProductionProcesses(t *testing.T) {
 	waitForHTTP(t, ctx, server, publicClient, publicBaseURL+"/readyz", http.StatusOK)
 
 	initialSettings, initialETag := getSchedulerSettings(t, publicClient, publicBaseURL)
-	if initialSettings.Maximum != 1 || initialSettings.ToolMaximum != 2 || initialSettings.Revision != "1" || initialETag != `"1"` {
+	if initialSettings.ModelLimits[firstID] != 1 || initialSettings.ToolMaximum != 2 || initialSettings.Revision != "1" || initialETag != `"1:`+strings.TrimPrefix(initialSettings.CatalogDigest, "sha256:")+`"` {
 		t.Fatalf("fresh Scheduler settings = (%+v, %q), want default one", initialSettings, initialETag)
 	}
 
@@ -117,7 +164,7 @@ func TestSchedulerConcurrencyAcrossProductionProcesses(t *testing.T) {
 		process := startProcess(
 			t, fmt.Sprintf("Scheduler-concurrency Python Runtime %d", index+1),
 			filepath.Join(repositoryRoot, "runtime"), map[string]string{"PYTHONUNBUFFERED": "1"},
-			python, "-m", "contractor_runtime", "--allocation-slots", "1",
+			python, "-m", "contractor_runtime", "--allocation-slots", slots,
 			"--control-plane-url", privateBaseURL,
 			"--advertised-control-url", runtimeBaseURL,
 			"--advertised-a2a-url", runtimeBaseURL,
@@ -141,6 +188,141 @@ func TestSchedulerConcurrencyAcrossProductionProcesses(t *testing.T) {
 	)
 
 	uploaded := uploadInput(t, publicClient, publicBaseURL)
+	if mixed {
+		defer gateway.releaseBarrier()
+		var want schedulerSettingsPayload
+		data, err := os.ReadFile(filepath.Join(repositoryRoot, "api/testdata/model-capacity.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(data, &want); err != nil {
+			t.Fatal(err)
+		}
+		saved := replaceSchedulerSettings(t, publicClient, publicBaseURL, initialETag, want.ModelLimits)
+		if saved.ModelLimits["fixture-b"] != 4 || saved.ModelLimits["fixture-a"] != 1 {
+			t.Fatalf("unexpected limits: %+v", saved)
+		}
+		pool, err := pgxpool.New(ctx, isolateURL)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer pool.Close()
+		store := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
+		submit := func(name string) string {
+			return createWorkflowRun(t, publicClient, publicBaseURL, name+"@1", name, uploaded)
+		}
+		if scenario == acrossProducers {
+			ops := &runtimeOperations{t: t, client: publicClient, baseURL: publicBaseURL}
+			first := createProjectResource(t, publicClient, publicBaseURL, "one").ProjectID
+			second := createProjectResource(t, publicClient, publicBaseURL, "two").ProjectID
+			a := checkedProjectRun(t, ops, first, "fixture-a", "artifact-report-fixture", "one")
+			waitForGatewayInitialCalls(t, ctx, server, runtimes, gateway, 1)
+			both := checkedProjectRun(t, ops, second, "fixture-a", "fixture-mixed", "mixed")
+			waitForCapacityDeferral(t, ctx, pool, both)
+			other := checkedProjectRun(t, ops, second, "fixture-b", "artifact-report-fixture", "other")
+			waitForGatewayInitialCalls(t, ctx, server, runtimes, gateway, 2)
+			assertCapacityBlocker(t, ops, both)
+			standalone := submit("artifact-report-fixture")
+			waitForCapacityDeferral(t, ctx, pool, standalone)
+			checkModelFreeAudit(t, ctx, ops, first)
+			if initial, held, maximum := gateway.snapshot(); initial != 2 || held != 2 || maximum != 2 {
+				t.Fatalf("expected exactly two model admissions: %d %d %d", initial, held, maximum)
+			}
+			all := []string{a, both, other, standalone}
+			gateway.releaseBarrier()
+			waitForSchedulerRuns(t, ctx, server, runtimes, gateway, publicClient, publicBaseURL, all)
+			waitForSchedulerConcurrencyReleased(t, ctx, store, all)
+			return
+		}
+		if scenario == drainAndRestart {
+			held := make([]string, 4)
+			for j := range held {
+				held[j] = createWorkflowRun(t, publicClient, publicBaseURL, "fixture-b-only@1", fmt.Sprintf("hold-b-%d", j), uploaded)
+			}
+			waitForGatewayInitialCalls(t, ctx, server, runtimes, gateway, 4)
+			_, tag := getSchedulerSettings(t, publicClient, publicBaseURL)
+			reduced := replaceSchedulerSettings(t, publicClient, publicBaseURL, tag, map[string]int{"fixture-a": 1, "fixture-b": 1})
+			queued := submit("fixture-b-only")
+			waitForCapacityDeferral(t, ctx, pool, queued)
+			a := submit("artifact-report-fixture")
+			waitForGatewayInitialCalls(t, ctx, server, runtimes, gateway, 5)
+			active, _ := activeAllocatedRuns(t, ctx, store, append(held, queued, a))
+			if len(active) != 5 || !active[a] || active[queued] {
+				t.Fatalf("drain grants: %v", active)
+			}
+			cancelWorkflowRun(t, publicClient, publicBaseURL, held[0])
+			if err := server.cmd.Process.Kill(); err != nil {
+				t.Fatal(err)
+			}
+			select {
+			case <-server.done:
+			case <-ctx.Done():
+				t.Fatal(ctx.Err())
+			}
+			gateway.releaseBarrier()
+			server = startProcess(t, "recovery Server", repositoryRoot, serverEnvironment, serverBinary, "serve")
+			waitForHTTP(t, ctx, server, publicClient, publicBaseURL+"/readyz", http.StatusOK)
+			recovered, _ := getSchedulerSettings(t, publicClient, publicBaseURL)
+			if recovered.Revision != reduced.Revision || recovered.ModelLimits["fixture-b"] != 1 {
+				t.Fatalf("settings lost: %+v", recovered)
+			}
+			waitForSchedulerRuns(t, ctx, server, runtimes, gateway, publicClient, publicBaseURL, []string{queued})
+			waitForSchedulerConcurrencyReleased(t, ctx, store, []string{queued})
+			for _, id := range append(held, a) {
+				status := waitForRunTerminalAcross(t, ctx, server, runtimes, publicClient, publicBaseURL, id)
+				if id == held[0] && status.State != "cancelled" {
+					t.Fatalf("lost cancellation: %s", status.State)
+				}
+			}
+			return
+		}
+		a := submit("artifact-report-fixture")
+		waitForGatewayInitialCalls(t, ctx, server, runtimes, gateway, 1)
+		if scenario == crossOwner {
+			second := submitOtherOwner(t, ctx, pool, store, a)
+			waitForCapacityDeferral(t, ctx, pool, second)
+			b := submit("fixture-b-only")
+			waitForGatewayInitialCalls(t, ctx, server, runtimes, gateway, 2)
+			active, _ := activeAllocatedRuns(t, ctx, store, []string{a, second, b})
+			if len(active) != 2 || !active[a] || !active[b] {
+				t.Fatalf("profile split by owner: %v", active)
+			}
+			gateway.releaseBarrier()
+			waitForSchedulerRuns(t, ctx, server, runtimes, gateway, publicClient, publicBaseURL, []string{a, b})
+			for {
+				current, err := store.GetRun(ctx, second)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if current.State == runstore.RunSucceeded {
+					break
+				}
+				if current.FinishedAt != nil {
+					t.Fatalf("other owner: %s %s", current.State, current.StateReason.Code)
+				}
+				select {
+				case <-ctx.Done():
+					t.Fatal(ctx.Err())
+				case <-time.After(100 * time.Millisecond):
+				}
+			}
+			waitForSchedulerConcurrencyReleased(t, ctx, store, []string{a, second, b})
+			return
+		}
+		both := submit("fixture-mixed")
+		waitForCapacityDeferral(t, ctx, pool, both)
+		b := submit("fixture-b-only")
+		waitForGatewayInitialCalls(t, ctx, server, runtimes, gateway, 2)
+		all := []string{a, both, b}
+		active, _ := activeAllocatedRuns(t, ctx, store, all)
+		if len(active) != 2 || !active[a] || !active[b] {
+			t.Fatalf("allocation leaked or unrelated work blocked: %v", active)
+		}
+		gateway.releaseBarrier()
+		waitForSchedulerRuns(t, ctx, server, runtimes, gateway, publicClient, publicBaseURL, all)
+		waitForSchedulerConcurrencyReleased(t, ctx, store, all)
+		return
+	}
 	serialRuns := []string{
 		createWorkflowRun(t, publicClient, publicBaseURL, "artifact-report-fixture@1", "scheduler-default-1", uploaded),
 		createWorkflowRun(t, publicClient, publicBaseURL, "artifact-report-fixture@1", "scheduler-default-2", uploaded),
@@ -163,9 +345,9 @@ func TestSchedulerConcurrencyAcrossProductionProcesses(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	updated := replaceSchedulerSettings(t, publicClient, publicBaseURL, initialETag, 2)
-	// The request omits the tool pool size, which keeps its stored value.
-	if updated.Maximum != 2 || updated.ToolMaximum != 2 || updated.Revision != "2" {
+	updated := replaceSchedulerSettings(t, publicClient, publicBaseURL, initialETag, map[string]int{"*": 2})
+	// Replace both settings together, retaining the tool lane count.
+	if updated.ModelLimits["*"] != 2 || updated.ToolMaximum != 2 || updated.Revision != "2" {
 		t.Fatalf("updated Scheduler settings = %+v", updated)
 	}
 
@@ -224,7 +406,7 @@ func TestSchedulerConcurrencyAcrossProductionProcesses(t *testing.T) {
 	)
 	waitForHTTP(t, ctx, server, publicClient, publicBaseURL+"/readyz", http.StatusOK)
 	restarted, restartedETag := getSchedulerSettings(t, publicClient, publicBaseURL)
-	if restarted.Maximum != 2 || restarted.ToolMaximum != 2 || restarted.Revision != "2" || restartedETag != `"2"` {
+	if restarted.ModelLimits["*"] != 2 || restarted.ToolMaximum != 2 || restarted.Revision != "2" || restartedETag != `"2:`+strings.TrimPrefix(restarted.CatalogDigest, "sha256:")+`"` {
 		t.Fatalf("restarted Scheduler settings = (%+v, %q), want durable two", restarted, restartedETag)
 	}
 
@@ -244,10 +426,11 @@ func TestSchedulerConcurrencyAcrossProductionProcesses(t *testing.T) {
 }
 
 type schedulerSettingsPayload struct {
-	Maximum     int       `json:"maxConcurrentRuns"`
-	ToolMaximum int       `json:"maxConcurrentToolRuns"`
-	Revision    string    `json:"revision"`
-	UpdatedAt   time.Time `json:"updatedAt"`
+	ModelLimits   map[string]int `json:"modelLimits"`
+	CatalogDigest string         `json:"catalogDigest"`
+	ToolMaximum   int            `json:"maxConcurrentToolRuns"`
+	Revision      string         `json:"revision"`
+	UpdatedAt     time.Time      `json:"updatedAt"`
 }
 
 func getSchedulerSettings(
@@ -275,10 +458,10 @@ func replaceSchedulerSettings(
 	t *testing.T,
 	client *http.Client,
 	baseURL, etag string,
-	maximum int,
+	limits map[string]int,
 ) schedulerSettingsPayload {
 	t.Helper()
-	body, err := json.Marshal(map[string]int{"maxConcurrentRuns": maximum})
+	body, err := json.Marshal(map[string]any{"modelLimits": limits, "maxConcurrentToolRuns": 2})
 	if err != nil {
 		t.Fatal(err)
 	}

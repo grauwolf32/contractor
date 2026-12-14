@@ -158,3 +158,72 @@ func isolatedProjectPool(t *testing.T, ctx context.Context, databaseURL string) 
 	}
 	return pool
 }
+
+func TestProjectModelEditAndLifecycle(t *testing.T) {
+	ctx := t.Context()
+	pool := isolatedProjectPool(t, ctx, os.Getenv("CONTRACTOR_TEST_DATABASE_URL"))
+	store := NewPostgresStore(pool)
+	editor := NewEditor(store, nil, nil, func(_ context.Context, id string) error {
+		if id != "fixture-a" {
+			return ErrInvalid
+		}
+		return nil
+	})
+	for _, kind := range []Kind{KindProject, KindEvaluation} {
+		id := "scope-" + string(kind)
+		p, _, err := store.Create(ctx, CreateParams{ProjectID: id, OwnerID: "owner", Kind: kind, Name: "Alpha", IdempotencyKey: id, RequestDigest: "sha256:" + strings.Repeat("a", 64)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		model, name := "fixture-a", "Beta"
+		patch := EditParams{OwnerID: p.OwnerID, ProjectID: id, ExpectedRevision: 1, Name: &name, SetModel: true, ModelID: &model}
+		if _, err = editor.Edit(ctx, patch); !errors.Is(err, ErrForbidden) {
+			t.Fatalf("owner: %v", err)
+		}
+		patch.OperationsPrincipal = true
+		patch.OwnerID = "other"
+		if _, err = editor.Edit(ctx, patch); !errors.Is(err, ErrNotFound) {
+			t.Fatalf("foreign: %v", err)
+		}
+		patch.OwnerID = "owner"
+		if kind == KindEvaluation {
+			if _, err = editor.Edit(ctx, patch); !errors.Is(err, ErrInvalid) {
+				t.Fatalf("workspace: %v", err)
+			}
+			continue
+		}
+		model = "unknown"
+		if _, err = editor.Edit(ctx, patch); !errors.Is(err, ErrInvalid) {
+			t.Fatalf("invalid: %v", err)
+		}
+		model = "fixture-a"
+		saved, err := editor.Edit(ctx, patch)
+		if err != nil || saved.Name != "Beta" || saved.ModelID == nil || *saved.ModelID != model || saved.Revision != 2 {
+			t.Fatalf("set: %+v %v", saved, err)
+		}
+		if _, err = editor.Edit(ctx, patch); !errors.Is(err, ErrPrecondition) {
+			t.Fatal(err)
+		}
+		patch.ExpectedRevision = 2
+		patch.ModelID = nil
+		patch.SetModel = false
+		name = "Gamma"
+		saved, err = editor.Edit(ctx, patch)
+		if err != nil || saved.ModelID == nil || saved.Revision != 3 {
+			t.Fatalf("omit: %+v %v", saved, err)
+		}
+		patch.ExpectedRevision = 3
+		patch.SetModel = true
+		saved, err = editor.Edit(ctx, patch)
+		if err != nil || saved.ModelID != nil || saved.Revision != 4 {
+			t.Fatalf("clear: %+v %v", saved, err)
+		}
+		_, _, err = store.BeginDeletion(ctx, BeginDeletionParams{OwnerID: "owner", ProjectID: id, ExpectedRevision: 4})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = editor.Edit(ctx, patch); !errors.Is(err, ErrDeleting) {
+			t.Fatalf("deleting: %v", err)
+		}
+	}
+}

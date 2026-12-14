@@ -2253,9 +2253,9 @@ func newSchedulerHarness(t *testing.T) *schedulerHarness {
 			}
 			return contracts.NewSecretString("test-token"), nil
 		}),
-		Clock: clock,
-		Settings: staticSchedulerSettings{value: settingsstore.SchedulerSettings{
-			MaxConcurrentRuns: 1, Revision: 1, UpdatedAt: clock.now,
+		Clock:     clock,
+		Inventory: testInventory(), Settings: staticSchedulerSettings{value: settingsstore.SchedulerSettings{
+			ModelLimits: settingsstore.ModelLimits{"*": 1}, CatalogDigest: settingsstore.CatalogFreeDigest, MaxConcurrentToolRuns: 2, Revision: 1, UpdatedAt: clock.now,
 		}},
 		Reports: store,
 		NewID: func(prefix string) (string, error) {
@@ -3915,4 +3915,7 @@ func (p *memoryAtomicPersistence) ReconcileModelWait(ctx context.Context, runID,
 
 func (r *memoryArtifactResolver) ReadExactJSON(context.Context, string, contracts.ArtifactRef, int) ([]byte, error) {
 	return nil, fmt.Errorf("condition tests require a real artifact store")
+}
+func testInventory() settingsstore.ModelInventory {
+	return settingsstore.ModelInventory{Digest: settingsstore.CatalogFreeDigest, Defaults: settingsstore.ModelLimits{"*": 1}}
 }

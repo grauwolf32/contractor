@@ -97,7 +97,7 @@ func TestSharedPostgresReconcileSnapshotReadsOneCommitOnAPoolAndInACallerTransac
 			return err
 		}
 		_, err = settings.UpdateSchedulerSettings(ctx, settingsstore.UpdateSchedulerSettingsParams{
-			MaxConcurrentRuns: current.MaxConcurrentRuns + 1, ExpectedRevision: current.Revision,
+			ModelLimits: settingsstore.ModelLimits{"*": current.ModelLimits["*"] + 1}, CatalogDigest: settingsstore.CatalogFreeDigest, MaxConcurrentToolRuns: 2, ExpectedRevision: current.Revision,
 		})
 		return err
 	}
@@ -107,7 +107,7 @@ func TestSharedPostgresReconcileSnapshotReadsOneCommitOnAPoolAndInACallerTransac
 		if err != nil {
 			t.Fatal(err)
 		}
-		return current.MaxConcurrentRuns
+		return current.ModelLimits["*"]
 	}
 	requireOneCommit := func(t *testing.T, before int, snapshot auditstore.ReconcileSnapshot, err error) {
 		t.Helper()
@@ -121,9 +121,9 @@ func TestSharedPostgresReconcileSnapshotReadsOneCommitOnAPoolAndInACallerTransac
 		if after := window(t); after != before+1 {
 			t.Fatalf("dispatch window after the concurrent change = %d, want %d", after, before+1)
 		}
-		if snapshot.MaxConcurrentRuns != before || snapshot.Audit.AuditID != f.audit.AuditID {
+		if snapshot.ModelWindow != before || snapshot.Audit.AuditID != f.audit.AuditID {
 			t.Fatalf("snapshot = (window %d, Audit %s), want window %d of Audit %s from before the change",
-				snapshot.MaxConcurrentRuns, snapshot.Audit.AuditID, before, f.audit.AuditID)
+				snapshot.ModelWindow, snapshot.Audit.AuditID, before, f.audit.AuditID)
 		}
 	}
 
@@ -133,8 +133,8 @@ func TestSharedPostgresReconcileSnapshotReadsOneCommitOnAPoolAndInACallerTransac
 		snapshot, err := NewClaimStore(traced, artifactpgtest.NewStorage()).GetReconcileSnapshot(f.ctx, f.claim)
 		requireOneCommit(t, before, snapshot, err)
 		fresh, err := NewClaimStore(traced, artifactpgtest.NewStorage()).GetReconcileSnapshot(f.ctx, f.claim)
-		if err != nil || fresh.MaxConcurrentRuns != before+1 {
-			t.Fatalf("next snapshot = (window %d, %v), want the committed window %d", fresh.MaxConcurrentRuns, err, before+1)
+		if err != nil || fresh.ModelWindow != before+1 {
+			t.Fatalf("next snapshot = (window %d, %v), want the committed window %d", fresh.ModelWindow, err, before+1)
 		}
 	})
 
@@ -151,7 +151,7 @@ func TestSharedPostgresReconcileSnapshotReadsOneCommitOnAPoolAndInACallerTransac
 		// The snapshot ran inside the caller's transaction, which stays usable
 		// and keeps its own snapshot.
 		var inside int
-		if err := tx.QueryRow(f.ctx, `SELECT max_concurrent_runs FROM scheduler_settings WHERE singleton`).
+		if err := tx.QueryRow(f.ctx, `SELECT (model_limits->>'*')::integer FROM scheduler_settings WHERE singleton`).
 			Scan(&inside); err != nil || inside != before {
 			t.Fatalf("caller transaction window = (%d, %v), want %d", inside, err, before)
 		}
@@ -159,4 +159,29 @@ func TestSharedPostgresReconcileSnapshotReadsOneCommitOnAPoolAndInACallerTransac
 			t.Fatal(err)
 		}
 	})
+}
+
+func TestModelCapacityAuditWindow(t *testing.T) {
+	common := newCommonTaskFixture(t, 2)
+	ctx := t.Context()
+	store := NewClaimStore(common.pool, artifactpgtest.NewStorage())
+	claims, err := store.Claim(ctx, auditstore.ClaimParams{HolderID: "window-reader", Lease: time.Minute, Limit: 1})
+	if err != nil || len(claims) != 1 {
+		t.Fatalf("claim: %v %v", claims, err)
+	}
+	s := settingsstore.NewPostgresStore(common.pool)
+	digest := "sha256:" + strings.Repeat("a", 64)
+	if err := s.BindSchedulerCatalog(ctx, digest, settingsstore.ModelLimits{"a": 1, "b": 1}); err != nil {
+		t.Fatal(err)
+	}
+	for i, b := range []int{4, 32, 1} {
+		_, err = s.UpdateSchedulerSettings(ctx, settingsstore.UpdateSchedulerSettingsParams{ExpectedRevision: uint64(i + 1), CatalogDigest: digest, ModelLimits: settingsstore.ModelLimits{"a": 1, "b": b}, MaxConcurrentToolRuns: 2})
+		if err != nil {
+			t.Fatal(err)
+		}
+		v, err := store.GetReconcileSnapshot(ctx, claims[0])
+		if err != nil || v.ModelWindow != min(1+b, 32) || v.MaxConcurrentToolRuns != 2 {
+			t.Fatalf("window=%d tool=%d %v", v.ModelWindow, v.MaxConcurrentToolRuns, err)
+		}
+	}
 }

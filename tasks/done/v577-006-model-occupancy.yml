@@ -5,7 +5,8 @@ milestone: model-settings-2026-12
 epic: operations
 kind: feature
 priority: P1
-status: pending
+status: completed
+implementation_commit: f6a6ea073d7c9e9201c3069bb9674cecf2073007
 depends_on: [V577-002]
 languages: [go, openapi, typescript, markdown]
 goal: >-
@@ -132,3 +133,5 @@ tests:
     covers: [A1, A2]
   - command: "go test -tags=e2e -count=1 -timeout=12m ./tests/ui-stack -run '^TestBrowserModelSettings$'"
     covers: [A1, A2]
+verification_results: >-
+  Scheduler and public TestModelCapacityObservation under race, existing capacity tests, PostgreSQL claim rotation and expiry, Operations/OpenAPI conformance and generated clients passed. 51 Vitest tests, UI typecheck and TestBrowserModelSettings with TestUIStackConfigurationClosure passed. A private UI fixture now routes its test Worker budget through the catalog Worker alias on the scripted Gateway. The browser confirmed independent saved limits after reload at 390/1440 light, dark and black. The snapshot test bounds 32 maximum samples below 16 KiB.

@@ -44,6 +44,7 @@ func (s *Scheduler) Run(ctx context.Context) error {
 		return errors.New("Workflow Scheduler is already running")
 	}
 	defer s.endProductionRun()
+	defer s.capacity.stop()
 	desired, err := s.readLaneLimits(ctx)
 	if ctx.Err() != nil {
 		return nil
@@ -111,6 +112,10 @@ func (s *Scheduler) Run(ctx context.Context) error {
 				continue
 			}
 			pool.active--
+			if event.class == resolved.LaneClassModel {
+				pool.desired = s.capacity.lanes()
+				desired[event.class] = pool.desired
+			}
 			if !event.worked {
 				pool.claiming--
 				if event.round == pool.round {
@@ -138,6 +143,7 @@ func (s *Scheduler) Run(ctx context.Context) error {
 		next, refreshErr := s.readLaneLimits(ctx)
 		if refreshErr != nil {
 			admissionHealthy = false
+			s.capacity.stop()
 			if ctx.Err() == nil {
 				s.options.Logger.Error("refresh Workflow Scheduler concurrency setting failed", "error", refreshErr)
 			}
@@ -174,6 +180,11 @@ func (s *Scheduler) progressOneClaim(
 	}
 	if err != nil {
 		return false, err
+	}
+	s.capacity.forget(run.RunID)
+	if class == resolved.LaneClassTool {
+		s.capacity.toolLane(1)
+		defer s.capacity.toolLane(-1)
 	}
 	ownershipContext = WithRunClaim(ownershipContext, run.RunID, claimID)
 	executionContext = WithRunClaim(executionContext, run.RunID, claimID)
@@ -285,17 +296,7 @@ func (s *Scheduler) readLaneLimits(ctx context.Context) (map[resolved.LaneClass]
 	if err != nil {
 		return nil, err
 	}
-	if settings.MaxConcurrentRuns < settingsstore.MinimumConcurrentRuns ||
-		settings.MaxConcurrentRuns > settingsstore.MaximumConcurrentRuns ||
-		settings.MaxConcurrentToolRuns < settingsstore.MinimumConcurrentToolRuns ||
-		settings.MaxConcurrentToolRuns > settingsstore.MaximumConcurrentToolRuns ||
-		settings.Revision == 0 || settings.UpdatedAt.IsZero() {
-		return nil, settingsstore.ErrInvariant
-	}
-	return map[resolved.LaneClass]int{
-		resolved.LaneClassModel: settings.MaxConcurrentRuns,
-		resolved.LaneClassTool:  settings.MaxConcurrentToolRuns,
-	}, nil
+	return s.capacity.apply(settings, s.options.Inventory)
 }
 
 func (s *Scheduler) beginProductionRun() bool {

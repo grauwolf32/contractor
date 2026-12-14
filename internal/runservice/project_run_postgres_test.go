@@ -8,14 +8,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-
 	"github.com/grauwolf32/contractor/internal/artifacts"
+	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/config"
 	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runstore"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 )
 
 // readProjectBeforePurge answers the Project precheck with the Project as it
@@ -34,7 +34,9 @@ func (reader readProjectBeforePurge) Get(_ context.Context, ownerID, projectID s
 // The precheck answers the ordinary request before any transaction begins;
 // a Project that disappears after the precheck is the same not-found from
 // the Run insert, and the transaction stores nothing.
-func TestPostgresProjectRunForAMissingProjectIsNotFound(t *testing.T) {
+func TestPostgresProjectRunForAMissingProjectIsNotFound(t *testing.T) { projectRunFixture(t, false) }
+func TestProjectModelPreview(t *testing.T)                            { projectRunFixture(t, true) }
+func projectRunFixture(t *testing.T, checked bool) {
 	databaseURL := os.Getenv("CONTRACTOR_TEST_DATABASE_URL")
 	if databaseURL == "" {
 		t.Skip("CONTRACTOR_TEST_DATABASE_URL is not set")
@@ -117,6 +119,41 @@ SELECT (SELECT count(*) FROM workflow_runs WHERE run_id = $1)
 		}
 	}
 
+	if checked {
+		service := newService(projects)
+		workflow, pin, err := manager.ResolveProjectRunWorkflow(ctx, "nuclei-target@1", emptyCredentialLookup{}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		digest, err := pin.ReviewDigest(present.ProjectID, "workflow", "nuclei-target@1", workflow)
+		if err != nil {
+			t.Fatal(err)
+		}
+		submit := func(review string) (CreateResult, error) {
+			params := PublicCreateParams{OwnerID: owner, ProjectID: &present.ProjectID, Workflow: "nuclei-target@1", ExpectedModelSelectionDigest: review, Parameters: map[string]string{"target": "https://fixture.invalid/"}, Inputs: map[string]contracts.ArtifactRef{}, IdempotencyKey: "run-reviewed", NewRunID: func() (string, error) { return "run-reviewed", nil }}
+			var err error
+			params.RequestDigest, err = PublicRequestDigest(params)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return service.CreatePublic(ctx, params)
+		}
+		if _, err := submit(testDigest("2")); !errors.Is(err, settingsstore.ErrPrecondition) {
+			t.Fatal(err)
+		}
+		requireNoRun(t, "run-reviewed")
+		if result, err := submit(digest); err != nil || !result.Created {
+			t.Fatalf("reviewed: %v", err)
+		}
+		service.projects = readProjectBeforePurge{}
+		if result, err := submit(digest); err != nil || !result.Replayed {
+			t.Fatalf("replay: %v", err)
+		}
+		if _, err := submit(testDigest("2")); !errors.Is(err, contracts.ErrIdempotencyConflict) {
+			t.Fatal(err)
+		}
+		return
+	}
 	t.Run("present Project", func(t *testing.T) {
 		result, err := create(t, newService(projects), "run-present", present.ProjectID)
 		if err != nil || !result.Created || result.Run.ProjectID == nil || *result.Run.ProjectID != present.ProjectID {
@@ -143,4 +180,43 @@ SELECT (SELECT count(*) FROM workflow_runs WHERE run_id = $1)
 		}
 		requireNoRun(t, "run-purged")
 	})
+}
+
+func TestProjectModelCommitFence(t *testing.T) {
+	ctx := t.Context()
+	pool := isolatedRunServicePool(t, ctx, os.Getenv("CONTRACTOR_TEST_DATABASE_URL"))
+	settings := settingsstore.NewPostgresStore(pool)
+	s := settingsstore.ModelSelectionValue{DefaultModel: "fixture-a", Roles: map[string]string{}}
+	if _, err := settings.InitializeModelSelection(ctx, s); err != nil {
+		t.Fatal(err)
+	}
+	store := projectstore.NewPostgresStore(pool)
+	p, _, err := store.Create(ctx, projectstore.CreateParams{ProjectID: "project-model", OwnerID: "owner", Kind: projectstore.KindProject, Name: "Alpha", IdempotencyKey: "model", RequestDigest: testDigest("1")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(project, server uint64) error {
+		return postgresPublicTransaction(pool)(ctx, func(w PublicRunWriter, _ *artifacts.Service, _ RuntimeCredentialValidator) error {
+			return w.CheckModelSelection(ctx, p.OwnerID, &p.ProjectID, settingsstore.ModelSelectionPin{ProjectRevision: project, ServerRevision: server})
+		})
+	}
+	if err = check(1, 1); err != nil {
+		t.Fatal(err)
+	}
+	s.DefaultModel = "fixture-b"
+	if _, err = settings.UpdateModelSelection(ctx, s, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err = check(1, 1); !errors.Is(err, settingsstore.ErrPrecondition) {
+		t.Fatalf("stale server revision: %v", err)
+	}
+	if _, err = store.Update(ctx, projectstore.UpdateParams{OwnerID: p.OwnerID, ProjectID: p.ProjectID, ExpectedRevision: 1, Name: p.Name, ModelID: &s.DefaultModel, SetModel: true}); err != nil {
+		t.Fatal(err)
+	}
+	if err = check(1, 2); !errors.Is(err, settingsstore.ErrPrecondition) {
+		t.Fatalf("stale Project revision: %v", err)
+	}
+	if err = check(2, 0); err != nil {
+		t.Fatal(err)
+	}
 }
