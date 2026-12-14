@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: execution-core
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: ff9a50e689e9a115abd141c4081ee3335215f578
 depends_on: [V564-142]
 languages: [python, go]
 goal: >-
@@ -66,3 +67,17 @@ tests:
     covers: [A1]
   - command: "cd runtime && uv run pytest -q tests/test_research_turn.py tests/test_text_artifacts_toolset.py::test_factory_rejects_unknown_tools_and_builtin_registry_matches tests/test_capabilities.py::test_shared_toolset_descriptor_parity"
     covers: [A1, A2]
+verification:
+  outcome: >-
+    The two @2 policies reached sufficient on the same exact candidate in
+    opposite check orders. An empty proposal reached insufficient. Tested
+    with real processes, disposable PostgreSQL and scripted model replies.
+    The initial local process launch found a Python registration order error.
+    Corrected the import order and reran the single test successfully.
+    The stopped G33 pilots and the other-operation review checklist are in
+    docs/research/glm-research-bindings-20261215.md. No live retry.
+  additional_checks:
+    - "go test ./internal/config/resolved -run '^TestSharedToolsetDescriptorParity$' -count=1"
+    - "cd runtime && uv run pytest -q tests/test_research_turn.py tests/test_research_rules.py tests/test_text_artifacts_toolset.py::test_factory_rejects_unknown_tools_and_builtin_registry_matches tests/test_capabilities.py::test_shared_toolset_descriptor_parity"
+    - "Ruff on touched files, config validate --require-catalog-lock, check_spec.py and check_tasks.py."
+    - "Rebuilt the evaluation map, verified source links and ran browser.test.cjs plus G33 card and evidence checks."
