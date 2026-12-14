@@ -5573,6 +5573,7 @@ const (
 	ServerOperationConfigRefOpenapiPrepareWork1      ServerOperationConfigRef = "openapi-prepare-work@1"
 	ServerOperationConfigRefPublishFindings1         ServerOperationConfigRef = "publish-findings@1"
 	ServerOperationConfigRefResearchFrontier1        ServerOperationConfigRef = "research-frontier@1"
+	ServerOperationConfigRefResearchNext1            ServerOperationConfigRef = "research-next@1"
 	ServerOperationConfigRefResearchObserve1         ServerOperationConfigRef = "research-observe@1"
 	ServerOperationConfigRefResearchPrepare1         ServerOperationConfigRef = "research-prepare@1"
 	ServerOperationConfigRefResearchSelect1          ServerOperationConfigRef = "research-select@1"
@@ -5618,6 +5619,8 @@ func (e ServerOperationConfigRef) Valid() bool {
 	case ServerOperationConfigRefPublishFindings1:
 		return true
 	case ServerOperationConfigRefResearchFrontier1:
+		return true
+	case ServerOperationConfigRefResearchNext1:
 		return true
 	case ServerOperationConfigRefResearchObserve1:
 		return true
@@ -6133,6 +6136,39 @@ func (e WorkerCompletionDiagnosticsPhase) Valid() bool {
 	case WorkerCompletionDiagnosticsPhasePublishing:
 		return true
 	case WorkerCompletionDiagnosticsPhaseSealed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WorkflowActionGateChoicesKind.
+const (
+	Discriminate WorkflowActionGateChoicesKind = "discriminate"
+	Expand       WorkflowActionGateChoicesKind = "expand"
+	Explore      WorkflowActionGateChoicesKind = "explore"
+	Falsify      WorkflowActionGateChoicesKind = "falsify"
+	Observe      WorkflowActionGateChoicesKind = "observe"
+	Refine       WorkflowActionGateChoicesKind = "refine"
+	Reread       WorkflowActionGateChoicesKind = "reread"
+)
+
+// Valid indicates whether the value is a known member of the WorkflowActionGateChoicesKind enum.
+func (e WorkflowActionGateChoicesKind) Valid() bool {
+	switch e {
+	case Discriminate:
+		return true
+	case Expand:
+		return true
+	case Explore:
+		return true
+	case Falsify:
+		return true
+	case Observe:
+		return true
+	case Refine:
+		return true
+	case Reread:
 		return true
 	default:
 		return false
@@ -13760,12 +13796,17 @@ type WorkerTelemetryRetryConfig struct {
 type WorkflowActionGate struct {
 	Artifact ArtifactName `json:"artifact"`
 	Choices  map[string]struct {
-		Digest    Digest   `json:"digest"`
-		NextStage ConfigId `json:"nextStage"`
-		Workflow  Selector `json:"workflow"`
+		Digest    Digest                         `json:"digest"`
+		Kind      *WorkflowActionGateChoicesKind `json:"kind,omitempty"`
+		NextStage ConfigId                       `json:"nextStage"`
+		Tokens    *RunTokenCount                 `json:"tokens,omitempty"`
+		Workflow  Selector                       `json:"workflow"`
 	} `json:"choices"`
 	Field string `json:"field"`
 }
+
+// WorkflowActionGateChoicesKind defines model for WorkflowActionGate.Choices.Kind.
+type WorkflowActionGateChoicesKind string
 
 // WorkflowAgentBinding defines model for WorkflowAgentBinding.
 type WorkflowAgentBinding struct {

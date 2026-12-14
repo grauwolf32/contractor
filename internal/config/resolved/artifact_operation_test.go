@@ -20,6 +20,9 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 					stage.Operation.Arguments[name] = contracts.ToolArgumentBinding{Source: "parameter", Name: name}
 				}
 			}
+			if ref == contracts.ResearchNext {
+				stage.Operation.Arguments["strategy"] = contracts.ToolArgumentBinding{Source: "literal", Value: "adaptive@1"}
+			}
 			if ref == contracts.ResearchSelect {
 				stage.Operation.Arguments["strategy"] = contracts.ToolArgumentBinding{Source: "literal", Value: "adaptive"}
 			}

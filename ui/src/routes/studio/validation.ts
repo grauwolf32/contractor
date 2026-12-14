@@ -231,8 +231,32 @@ export function validateDraft(draft: Draft): Problem[] {
           );
         requiredString([...p, "call", "selector", "artifact"]);
         requiredString([...p, "call", "selector", "field"]);
-      } else if (operation) selector([...p, "operation", "ref"]);
-      else {
+      } else if (operation) {
+        selector([...p, "operation", "ref"]);
+        if (record(stage.operation).ref === "research-next@1") {
+          const args = record(record(stage.operation).arguments);
+          const binding = record(args.strategy);
+          if (
+            binding.source !== "literal" ||
+            ![
+              "round-robin@1",
+              "adaptive@1",
+              "greedy@1",
+              "epsilon-greedy@1",
+              "explore-verify@1",
+            ].includes(textValue(binding.value))
+          )
+            error(
+              [...p, "operation", "arguments", "strategy"],
+              "Pin a versioned action strategy.",
+            );
+          if (spec.tokenBudget === undefined)
+            error(
+              ["spec", "tokenBudget"],
+              "Set the token budget for this run.",
+            );
+        }
+      } else {
         requiredString([...p, "objective"]);
         selector([...p, "planner"]);
       }

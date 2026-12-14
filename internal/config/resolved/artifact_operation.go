@@ -21,6 +21,13 @@ func validateTransform(stage ResolvedStage, shape contracts.TransformShape) erro
 				return fmt.Errorf("document operation requires string parameter %q", name)
 			}
 		}
+	} else if stage.Operation.Ref == contracts.ResearchNext {
+		if _, err := contracts.ParseResearchPolicy(stage.Operation.Arguments); err != nil {
+			return err
+		}
+		if inputs["source"].Namespace != "inputs" {
+			return fmt.Errorf("research-next requires an exact Workflow source")
+		}
 	} else if stage.Operation.Ref == contracts.ResearchSelect {
 		binding := stage.Operation.Arguments["strategy"]
 		name, ok := binding.Value.(string)

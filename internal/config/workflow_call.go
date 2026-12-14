@@ -14,6 +14,7 @@ import (
 )
 
 type callAction struct {
+	Kind     string `yaml:"kind"`
 	Workflow string `yaml:"workflow"`
 }
 
@@ -175,7 +176,17 @@ func (l *loader) expandWorkflowCalls(spec *workflowSpecSource, parent *resolved.
 			if err := inlineCall(parent, child, inputs, join, prefix, prev); err != nil {
 				return fmt.Errorf("call %q action %q: %w", name, alias, err)
 			}
-			prev.ActionGate.Choices[alias] = resolved.ActionTarget{Workflow: ref, Digest: digests[ref], NextStage: prefix + child.EntryStage}
+			target := resolved.ActionTarget{Workflow: ref, Digest: digests[ref], NextStage: prefix + child.EntryStage, Kind: actions[alias].Kind}
+			if target.Kind != "" {
+				for _, stage := range child.Stages {
+					n, err := stage.TokenAmount()
+					if err != nil || n > contracts.MaxExactInteger-target.Tokens {
+						return fmt.Errorf("invalid action grant")
+					}
+					target.Tokens += n
+				}
+			}
+			prev.ActionGate.Choices[alias] = target
 		}
 		parent.Stages[producer] = prev
 		delete(parent.Stages, name)

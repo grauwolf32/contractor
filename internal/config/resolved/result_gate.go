@@ -35,6 +35,8 @@ type ActionGate struct {
 }
 
 type ActionTarget struct {
+	Kind      string `json:"kind,omitempty"`
+	Tokens    int64  `json:"tokens,omitempty"`
 	Workflow  string `json:"workflow" strictjson:"required"`
 	Digest    string `json:"digest" strictjson:"required"`
 	NextStage string `json:"nextStage" strictjson:"required"`

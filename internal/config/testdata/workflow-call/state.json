@@ -1,0 +1,35 @@
+{
+  "schema": "contractor.research.state.v1",
+  "turn": 0,
+  "goal": "Explain the order bonus",
+  "sourceDigest": "sha256:e9f9f7682943e2e4f0a6d49748c73bbdc75f106c23e2864b7f411d146c050788",
+  "candidates": [
+    {
+      "key": "amount@1",
+      "rule": "Bonus above 25",
+      "scope": "ordinary orders",
+      "assumptions": "fixed currency",
+      "producer": "generator",
+      "reserve": false
+    }
+  ],
+  "observations": [],
+  "history": [],
+  "menu": [
+    {
+      "action": "first",
+      "target": "alternative@1",
+      "predictions": {}
+    },
+    {
+      "action": "second",
+      "target": "boundary@1",
+      "predictions": {
+        "amount@1": {
+          "kind": "value",
+          "value": 0
+        }
+      }
+    }
+  ]
+}
