@@ -48,15 +48,26 @@ func compareClasses(a, b behaviorClass) int {
 }
 
 func (t researchTable) compare(pin string, answers map[string]any) comparison {
+	return t.project(pin, answers, nil)
+}
+
+// Cycles retain formulations and scope. The stand-alone comparison has
+// no scope metadata and keeps its original SOP-R36 projection.
+func (t researchTable) project(pin string, answers map[string]any, scopes map[string]string) comparison {
 	c := comparison{Schema: "contractor.research.comparison.v1", TreeDigest: pin, Observations: len(answers), Classes: []behaviorClass{}, Open: []string{}, Excluded: []string{}}
-	bySignature := map[[MaxTreeQuestions]any]int{}
+	type signature struct {
+		vector            [MaxTreeQuestions]any
+		scope, incomplete string
+	}
+	bySignature := map[signature]int{}
 	for _, v := range t.Versions {
 		b := behaviorClass{Members: []string{v.Key}}
 		groups := map[string]uint8{}
-		excluded, applicable := false, false
+		excluded, applicable, complete := false, false, true
 		for i, q := range t.Checks {
 			x := scalar(q.Predictions[v.Key].Value)
 			if x == nil {
+				complete = false
 				continue
 			}
 			applicable = true
@@ -78,7 +89,11 @@ func (t researchTable) compare(pin string, answers map[string]any) comparison {
 		case !applicable:
 			c.Open = append(c.Open, v.Key)
 		default:
-			if j, seen := bySignature[b.forecasts]; seen {
+			key := signature{vector: b.forecasts, scope: scopes[v.Key]}
+			if scopes != nil && !complete {
+				key.incomplete = v.Key
+			}
+			if j, seen := bySignature[key]; seen {
 				c.Classes[j].Members = append(c.Classes[j].Members, v.Key)
 				continue
 			}
@@ -92,7 +107,7 @@ func (t researchTable) compare(pin string, answers map[string]any) comparison {
 					b.Mixed++
 				}
 			}
-			bySignature[b.forecasts] = len(c.Classes)
+			bySignature[key] = len(c.Classes)
 			c.Classes = append(c.Classes, b)
 		}
 	}

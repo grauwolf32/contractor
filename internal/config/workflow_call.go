@@ -223,6 +223,14 @@ func inlineCall(parent *resolved.ResolvedWorkflow, child resolved.ResolvedWorkfl
 		slot := parent.Inputs[b.Name]
 		if b.Namespace != "inputs" {
 			slot = resolved.ArtifactSlot{}
+			// The repeat compiler resolves a carried input before expanding
+			// calls. Only the exact state already read by research-next can
+			// cross the previous turn's private namespace.
+			state := producer.Context.Artifacts["state"]
+			if producer.Operation != nil && producer.Operation.Ref == contracts.ResearchNext &&
+				alias == "state" && b == state && b.Required {
+				slot = resolved.ArtifactSlot{Required: true, MediaTypes: []string{"application/json"}}
+			}
 			for _, v := range producer.Result.Artifacts {
 				if v.From != nil && v.From.Name == b.Name && v.From.Namespace == b.Namespace {
 					slot = v

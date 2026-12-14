@@ -191,6 +191,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `artifact-manifest@1` | Named artifacts | JSON `manifest` |
 | `research-select@1` | JSON `proposals` | JSON `decision` |
 | `research-next@1` | JSON `state` and Workflow input `source` | JSON `decision` |
+| `research-update@1` | JSON `state`, Workflow `source` and either `decision` and `result` or `tree`, Project `selection` and `comparison` | JSON `state` |
 | `research-registry@1` | Project JSON input `selection` | JSON `registry` |
 | `research-forecast@1` | JSON `registry`, `rules`, `menu` | JSON `tree` or explicit open status in that slot |
 | `research-predict@1` | JSON `registry`, `vocabulary`, `rules`, `menu` | JSON `tree` containing the common table |
@@ -766,7 +767,9 @@ call and a Run token balance. Search permits `explore`, `expand` for a viable
 reserve and `refine` for an active version. Verification needs a testable
 active forecast. `observe`, `discriminate` and `falsify` require a fresh
 target. `discriminate` requires a split and `falsify` a testable unique leader.
-`reread` uses a known observation version. Check the summed grants against
+`reread` uses a known observation version. It may recheck an exclusion
+with a concrete forecast even when no active alternative remains. Adaptive
+selection gives this the same priority as reopening a reserve in an empty pool. Check the summed grants against
 available capacity, preserving the verification reserve for search. Only
 the ordinary Stage admission may reserve or spend tokens.
 
@@ -796,3 +799,83 @@ Each ranked pair records priority, token cost and reason including exclusions.
 forecasts when applicable. `stop` has `outcome` and `phase` equal to `abstain`
 and no action. Distinguish `finish`, `turn_limit`, `empty_pool`, `exhausted`,
 `insufficient_evidence` and `budget`. No stop implies a proven hypothesis.
+
+**SOP-R38.** `research-update@1` is an argument-free Server transformation
+under SOP-R14 and [LIM-SOP-10](../platform/limits.md). It spends no model
+tokens, including at a zero or uncertain balance. Publish one successor or
+return an invalid input failure without partial output. Use the existing
+Stage claim and exact publication receipt. Cancellation or lost ownership
+blocks writes. Repeated publication must recover the same revision and
+content. Ordinary Run and Project retention applies throughout.
+
+The two allowed sets of required JSON inputs share the SOP-R37 state,
+source and Run budget. The producer owns source interpretation. No domain
+field, hidden answer or confidence score is supplied to the operation.
+
+- Initialize at turn zero with an empty observation list and no previous
+  `seed`. Read `tree`, `selection` and the immediate successful SOP-R36
+  `comparison` over the same revisions. Require the exact embedded table,
+  verify the authorized selection through SOP-R32, recompute the comparison
+  and require byte equality. Preserve all three exact descriptors in `seed`.
+  Collapse repeated answers by check ID in table order. Do not increment the
+  turn or accept a receipt ID from a Worker.
+- Advance one turn with `decision` and `result`. Follow the committed next
+  edges in the same Run through the join and at most eight callee Stages
+  to the selecting SOP-R37 Stage. Use the original incoming edge for a retried
+  destination. Require the successful action output, exact join input and
+  output, exact selector state, source and decision revisions, the executed
+  alias and its summed grants. A paid Stage must have been admitted once.
+  Replay the pinned policy and prior balance and require the exact execute
+  decision including its forecasts. Record the update Stage balance under
+  [RUN-R116](runs.md) even after overrun. Never invent spend, start a
+  second call or interpret failed delivery as an observation.
+
+The closed action result has `schema` equal to `contractor.research.result.v1`,
+the selected zero-based `turn`, `action` and `target`, `reason` of 1–160
+nonblank characters and one `kind`. Only the following payloads are valid.
+
+- `inconclusive` carries no payload. An empty proposal also records the
+  attempt with `productive` false. Suppress the same ineffective choice
+  under SOP-R37 until substantive inputs change.
+- `reading` requires a verification action and one typed `observed` outcome.
+  Use the selected row for identity, applicability, origin and reliability.
+  Only `reread` may replace a known answer. An unchanged value gives no new
+  vote. A correction increments the reading revision and replaces just that
+  contribution. Record each frozen forecast's match, conflict, unknown or
+  outside status separately. Apply SOP-R36 over the entire current selection.
+  A soft conflict affects ranking only. Only a pinned applicable fact may
+  exclude a version. Corrected answers may restore previously excluded rules.
+- `activate` has no payload and reopens the exact eligible `expand` reserve.
+- `candidates` for `explore` or `refine` may add arrays `candidates` and
+  `checks`. Each addition requires a unique local SOP-R29 `key`, `rule`,
+  `assumptions`, `scope`, `reserve` and `predictions` for every existing
+  check. Optional `parent` and `replaces` identify earlier versioned keys.
+  Refinement must name the selected version in either link. Replacement
+  requires the live target and same scope. Retain the local name, introducing
+  turn, producing slot and original result. Assign a unique column with
+  revision one or the replaced revision plus one. Neither link transfers a
+  vote. Mark forecasts for previously observed rows unknown in the successor.
+  Preserve the old leader as `incumbent` pending a fresh separation or a
+  reliable contradiction. Recompute `supersededBy` only for reliable
+  distinguishing constraints favoring an unrejected replacement. A
+  correction can undo supersession.
+
+New checks use SOP-R35 with `evidence` reliability, existing versioned keys
+and new local names. Only declared action aliases can be offered for new
+rows and versions. Empty pools need a first table with predictions. Keep
+typed forecasts for every column, including reserves. Derive updated
+registry, rule and menu digests from the new versions, formulations and
+rows. Use the initial source digest for a new vocabulary. Rebind active
+answers to the new encoded table and preserve previous bytes via exact
+links. Compare complete equal concrete vectors only within equal scopes.
+Recompute after every change. An unknown, outside cell or empty vector
+cannot merge alternatives. Splitting a class creates no observation.
+
+Each turn appends one SOP-R37 history entry. Its `trace` binds the previous
+state, decision revision and result, selection and final callee execution
+IDs, action, target, result kind, reason, authoritative balance and optional
+reading revision and assessments. Trace and seed links are provenance only.
+They never authorize further reads. Reject excess versions, rows, menu
+pairs, turns or bytes without eviction. On stop preserve the exact decision.
+On exhaustion run SOP-R37 finish on the final updated state. Both paths
+abstain until a separate sufficiency policy applies.

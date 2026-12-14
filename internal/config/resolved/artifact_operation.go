@@ -43,6 +43,13 @@ func validateTransform(stage ResolvedStage, shape contracts.TransformShape) erro
 	if len(inputs) == 0 || len(inputs) > contracts.MaxSelectedMaterials || len(outputs) != len(shape.Outputs) {
 		return fmt.Errorf("invalid artifact operation arguments or slot count")
 	}
+	if stage.Operation.Ref == contracts.ResearchUpdate {
+		turn := len(inputs) == 4 && inputs["decision"].Required && inputs["result"].Required
+		seed := len(inputs) == 5 && inputs["tree"].Required && inputs["selection"].Required && inputs["selection"].Namespace == "inputs" && inputs["comparison"].Required
+		if inputs["source"].Namespace != "inputs" || !(turn || seed) {
+			return fmt.Errorf("research-update needs an exact source and either decision/result or tree/selection/comparison")
+		}
+	}
 	required := false
 	for name, input := range inputs {
 		_, known := shape.Inputs[name]

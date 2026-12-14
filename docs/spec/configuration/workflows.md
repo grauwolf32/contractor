@@ -231,7 +231,12 @@ including an inactive choice. A target has one to eight linear isolated
 Stages, no nested calls, repeat, Audit role, scan planning, summary or
 escalation. Parameter declarations, Stage timeout and subtask limits must
 match the caller exactly. Require matching media and required slots, with
-ordinary inputs from the parent inputs or producer results. Internal reads
+ordinary inputs from the parent inputs or producer results. A research
+call may also forward `state` when the required binding is exactly the
+current SOP-R37 producer's carried JSON state. This grants no access to
+other earlier results. An SOP-R38 update requires the same state and
+source, the producer's decision and the selected joined result, or the
+exact preceding comparison and its selection and tree. Internal reads
 must follow explicit required outputs. Each terminal maps one required
 Workflow output `result`. Reject private namespace collisions. Keep the
 pinned template, model, execution policy and placement requirements of

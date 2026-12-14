@@ -26,6 +26,7 @@ MODULE = "github.com/grauwolf32/contractor/"
 EXPECTED_PROCESS_TESTS = {
     "TestWorkflowCallAcrossProductionProcesses",
     "TestResearchNextAcrossProductionProcesses",
+    "TestResearchUpdateAcrossProductionProcesses",
     "TestResearchReaderAcrossProductionProcesses",
     "TestResearchCollectionAcrossProductionProcesses",
     "TestCollectedResearchStateAcrossProductionProcesses",

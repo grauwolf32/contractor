@@ -3,6 +3,7 @@ package artifactops
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -22,15 +23,21 @@ type cycleState struct {
 	Candidates   []cycleCandidate `json:"candidates" strictjson:"required"`
 	Observations []tableAnswer    `json:"observations" strictjson:"required"`
 	Menu         []cycleChoice    `json:"menu" strictjson:"required"`
+	Seed         *cycleSeed       `json:"seed,omitempty"`
+	Incumbent    string           `json:"incumbent,omitempty"`
 	History      []cycleRecord    `json:"history" strictjson:"required"`
 }
 type cycleCandidate struct {
-	Key         string `json:"key" strictjson:"required"`
-	Rule        string `json:"rule" strictjson:"required"`
-	Assumptions string `json:"assumptions" strictjson:"required"`
-	Scope       string `json:"scope" strictjson:"required"`
-	Producer    string `json:"producer" strictjson:"required"`
-	Reserve     bool   `json:"reserve" strictjson:"required"`
+	Key          string `json:"key" strictjson:"required"`
+	Rule         string `json:"rule" strictjson:"required"`
+	Assumptions  string `json:"assumptions" strictjson:"required"`
+	Scope        string `json:"scope" strictjson:"required"`
+	Producer     string `json:"producer" strictjson:"required"`
+	Local        string `json:"local,omitempty"`
+	Introduced   int    `json:"introduced,omitempty"`
+	Replaces     string `json:"replaces,omitempty"`
+	SupersededBy string `json:"supersededBy,omitempty"`
+	Reserve      bool   `json:"reserve" strictjson:"required"`
 }
 type predictionTable map[string]prediction
 type cycleChoice struct {
@@ -39,9 +46,10 @@ type cycleChoice struct {
 	Predictions predictionTable `json:"-"`
 }
 type cycleRecord struct {
-	Decision   string `json:"decisionDigest" strictjson:"required"`
-	Attempt    string `json:"attemptDigest" strictjson:"required"`
-	Productive bool   `json:"productive" strictjson:"required"`
+	Decision   string      `json:"decisionDigest" strictjson:"required"`
+	Attempt    string      `json:"attemptDigest" strictjson:"required"`
+	Trace      *cycleTrace `json:"trace,omitempty"`
+	Productive bool        `json:"productive" strictjson:"required"`
 }
 
 func cycleText(s string, limit int) bool {
@@ -86,7 +94,7 @@ func (s cycleState) view() (poolView, error) {
 		seen[pair] = true
 	}
 	if len(s.Candidates) == 0 {
-		if s.Table != nil || len(s.Observations) != 0 {
+		if s.Table != nil || len(s.Observations) != 0 || s.Incumbent != "" {
 			return v, errResearch
 		}
 		return v, nil
@@ -97,14 +105,34 @@ func (s cycleState) view() (poolView, error) {
 	}
 	names := map[string]string{}
 	reserve := map[string]bool{}
+	scopes := map[string]string{}
+	retired := map[string]bool{}
+	entries := map[string]cycleCandidate{}
 	for i, version := range table.Versions {
 		key := fmt.Sprintf("%s@%d", version.Key, version.Revision)
 		c := s.Candidates[i]
 		if c.Key != key || !cycleText(c.Rule, 1024) || len(c.Assumptions) > 512 || !cycleText(c.Scope, 256) || !researchID.MatchString(c.Producer) {
 			return v, errResearch
 		}
+		if c.Introduced < 0 || c.Introduced > s.Turn {
+			return v, errResearch
+		}
+		if c.Replaces != "" {
+			old, ok := entries[c.Replaces]
+			if !ok || old.Introduced >= c.Introduced || old.Scope != c.Scope {
+				return v, errResearch
+			}
+		}
+		entries[key] = c
+		scopes[version.Key] = c.Scope
+		retired[key] = c.SupersededBy != ""
 		names[version.Key] = key
 		reserve[key] = c.Reserve
+	}
+	for _, c := range s.Candidates {
+		if c.SupersededBy != "" && entries[c.SupersededBy].Replaces != c.Key {
+			return v, errResearch
+		}
 	}
 	var raw [][]byte
 	for _, answer := range s.Observations {
@@ -121,7 +149,7 @@ func (s cycleState) view() (poolView, error) {
 	if !ok {
 		return v, errResearch
 	}
-	classes := table.compare(pin, answers)
+	classes := table.project(pin, answers, scopes)
 	used := map[string]any{}
 	for _, q := range table.Checks {
 		target := q.ID + "@1"
@@ -144,6 +172,9 @@ func (s cycleState) view() (poolView, error) {
 		var active string
 		for _, short := range class.Members {
 			key := names[short]
+			if retired[key] {
+				continue
+			}
 			if reserve[key] {
 				v.reserve = append(v.reserve, key)
 				continue
@@ -166,11 +197,20 @@ func (s cycleState) view() (poolView, error) {
 	// An open hypothesis can still be refined or restored. It cannot
 	// contribute a concrete vote or split a pair.
 	for _, k := range classes.Open {
+		if retired[names[k]] {
+			continue
+		}
 		if reserve[names[k]] {
 			v.reserve = append(v.reserve, names[k])
 		} else {
 			v.live = append(v.live, names[k])
 		}
+	}
+	if s.Incumbent != "" {
+		if !slices.Contains(v.live, s.Incumbent) {
+			return v, errResearch
+		}
+		v.leader = s.Incumbent
 	}
 	return v, nil
 }

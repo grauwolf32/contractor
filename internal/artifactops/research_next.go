@@ -47,7 +47,7 @@ func (v poolView) eligible(c cycleChoice, a contracts.ResearchAction, b reportin
 		return "", errResearch
 	}
 	if a.Verification() {
-		if len(v.live) == 0 {
+		if len(v.live) == 0 && a.Kind != "reread" {
 			return "empty_pool", nil
 		}
 		switch a.Kind {
@@ -68,6 +68,11 @@ func (v poolView) eligible(c cycleChoice, a contracts.ResearchAction, b reportin
 			return "already_observed", nil
 		}
 		anyTestable := false
+		if a.Kind == "reread" {
+			for _, p := range c.Predictions {
+				anyTestable = anyTestable || p.Value != nil
+			}
+		}
 		for _, k := range v.live {
 			if c.Predictions[k].Value != nil {
 				anyTestable = true
@@ -110,6 +115,8 @@ func (v poolView) priority(p contracts.ResearchPolicy, turn int, c cycleChoice, 
 		return 1, "declared_order"
 	case "adaptive@1":
 		switch {
+		case len(v.live) == 0 && a.Kind == "reread":
+			return 7, "recheck_exclusion"
 		case len(v.live) == 0 && a.Kind == "expand":
 			return 7, "restore_reserve"
 		case len(v.live) == 0 && a.Kind == "explore":

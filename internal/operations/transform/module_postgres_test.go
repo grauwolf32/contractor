@@ -176,7 +176,7 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 		}
 	} else {
 		for name, payload := range data {
-			if (ref == contracts.ResearchPrepare || ref == contracts.ResearchCompare || ref == contracts.ResearchRegistry) && name == "selection" && projectID != nil {
+			if (ref == contracts.ResearchUpdate || ref == contracts.ResearchPrepare || ref == contracts.ResearchCompare || ref == contracts.ResearchRegistry) && name == "selection" && projectID != nil {
 				proj, _ := artifacts.ProjectScope(*projectID)
 				source, err := service.Create(ctx, proj, contracts.ArtifactRef{Namespace: "research", Name: name}, payload)
 				if err != nil {
@@ -247,6 +247,9 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 	registry, err := operations.NewRegistry(Modules(pool, storage)...)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if ref == contracts.ResearchUpdate {
+		call = startSeedStage(t, registry, store, pool, storage, workflow, call)
 	}
 	return registry, call, store, scoped
 }
@@ -322,6 +325,7 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 	measurement := fmt.Sprintf(`{"schema":"contractor.research.measurement.v1","id":%q,"observed":0}`, selected.Choice)
 	cases := map[string]map[string]artifacts.Payload{
 		contracts.ResearchNext:            nextInputs(t),
+		contracts.ResearchUpdate:          seedInputs(t),
 		contracts.ResearchPrepare:         prepareInputs(t),
 		contracts.ResearchFrontier:        frontierInputs(t),
 		contracts.ResearchObserve:         {"proposals": jsonDoc(string(proposals[0].Input)), "decision": jsonDoc(string(decision)), "measurement": jsonDoc(measurement)},

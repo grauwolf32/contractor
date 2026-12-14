@@ -169,3 +169,36 @@ func TestResearchNextPinnedChoices(t *testing.T) {
 		t.Fatal("accepted a price unrelated to the selected Workflow")
 	}
 }
+
+func TestResearchUpdateWorkflow(t *testing.T) {
+	root := copyCoreFixture(t)
+	for _, name := range []string{"research-propose.yaml", "research-read.yaml"} {
+		writeFile(t, filepath.Join(root, "workflows", name), readFile(t, "testdata/workflow-call/"+name))
+	}
+	writeFile(t, filepath.Join(root, "agent-templates", "research_producer.yaml"), readFile(t, "../../tests/e2e/testdata/research-cycle/producer.yaml"))
+	writeFile(t, filepath.Join(root, "instructions", "research-fixture.md"), []byte("Return the chosen observation."))
+	catalog, err := LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := string(readFile(t, "testdata/workflow-call/research-update.yaml"))
+	good, err := catalog.prepareWorkflowDocument(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(good.workflow.Stages) < 16*6 {
+		t.Fatal("missing turns")
+	}
+	for _, slot := range []string{"decision", "state", "result", "source"} {
+		w := good.workflow.Clone()
+		bad := w.Stages["r2_update"].Context.Artifacts
+		bad[slot] = bad[map[string]string{"decision": "source", "source": "state", "state": "decision", "result": "decision"}[slot]]
+		raw, err := resolved.EncodeResolvedWorkflowSnapshot(w)
+		if err == nil {
+			_, err = resolved.DecodeResolvedWorkflowSnapshot(raw)
+		}
+		if err == nil {
+			t.Fatalf("unbound %s", slot)
+		}
+	}
+}

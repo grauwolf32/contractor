@@ -36,6 +36,19 @@ describe("shared server operation stage contract", () => {
       ).some((p) => p.severity === "error"),
     ).toBe(true);
   });
+  it("requires a complete update or retained comparison", () => {
+    const draft = readDraft(transforms["research-update@1"]);
+    for (const path of [
+      ["spec", "tokenBudget"],
+      ["spec", "stages", "seed", "context", "artifacts", "selection"],
+    ]) {
+      expect(
+        validateDraft(patchDraft(draft, path, null)).some(
+          (p) => p.severity === "error",
+        ),
+      ).toBe(true);
+    }
+  });
   it("requires a pinned research-next strategy", () => {
     const draft = readDraft(transforms["research-next@1"]);
     const path = [
@@ -63,8 +76,10 @@ describe("shared server operation stage contract", () => {
       validateDraft(draft).filter((problem) => problem.severity === "error"),
     ).toEqual([]);
     expect(
-      buildGraph(draft).nodes.find((n) => n.type === "stage")?.subtitle,
-    ).toContain(ref);
+      buildGraph(draft).nodes.some(
+        (n) => n.type === "stage" && n.subtitle?.includes(ref),
+      ),
+    ).toBe(true);
   });
   it("accepts and displays exact artifact copying without Workers", () => {
     const draft = readDraft(copied.workflow);

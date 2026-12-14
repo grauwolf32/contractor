@@ -27,6 +27,9 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 				stage.Operation.Arguments["strategy"] = contracts.ToolArgumentBinding{Source: "literal", Value: "adaptive"}
 			}
 			for key := range shape.Inputs {
+				if ref == contracts.ResearchUpdate && (key == "tree" || key == "selection" || key == "comparison") {
+					continue
+				}
 				stage.Context.Artifacts[key] = ContextArtifact{Namespace: "inputs", Name: key, Required: true}
 			}
 			if shape.Inputs == nil {

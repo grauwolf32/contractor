@@ -9,7 +9,12 @@ import (
 
 // The action table is the authority for eligibility. A state may offer
 // targets from this table, but cannot select a Workflow or change its price.
-func validateResearchActions(w ResolvedWorkflow, s ResolvedStage) error {
+func validateResearchActions(w ResolvedWorkflow, name string, s ResolvedStage) error {
+	if s.Operation != nil && s.Operation.Ref == contracts.ResearchUpdate {
+		if w.TokenBudget == nil || !boundResearchUpdate(w, name, s) {
+			return fmt.Errorf("research-update requires a Run token budget and an exact selection or comparison path")
+		}
+	}
 	g := s.ActionGate
 	if s.Operation == nil || s.Operation.Ref != contracts.ResearchNext {
 		if g != nil {
@@ -74,4 +79,44 @@ func validateResearchActions(w ResolvedWorkflow, s ResolvedStage) error {
 		}
 	}
 	return nil
+}
+
+// Reject disconnected and substituted inputs before admitting a paid
+// branch. The operation also checks the actual path and exact revisions.
+func boundResearchUpdate(w ResolvedWorkflow, name string, update ResolvedStage) bool {
+	in := update.Context.Artifacts
+	matches := func(key string, slot ArtifactSlot) bool {
+		return slot.From != nil && in[key].Namespace == slot.From.Namespace && in[key].Name == slot.From.Name
+	}
+	for _, s := range w.Stages {
+		if s.Operation == nil {
+			continue
+		}
+		switch s.Operation.Ref {
+		case contracts.ResearchCompare:
+			if in["selection"].Required && s.On.Succeeded.NextStage == name && matches("comparison", s.Result.Artifacts["comparison"]) &&
+				s.Context.Artifacts["selection"] == in["selection"] && s.Context.Artifacts["tree"] == in["tree"] {
+				return true
+			}
+		case contracts.ResearchNext:
+			if s.ActionGate == nil || !matches("decision", s.Result.Artifacts["decision"]) ||
+				in["state"] != s.Context.Artifacts["state"] || in["source"] != s.Context.Artifacts["source"] {
+				continue
+			}
+			for _, a := range s.ActionGate.Choices {
+				cursor := a.NextStage
+				for range 9 {
+					branch, ok := w.Stages[cursor]
+					if !ok {
+						break
+					}
+					if branch.On.Succeeded.NextStage == name && branch.Operation != nil && branch.Operation.Ref == contracts.ArtifactCopyOperation && matches("result", branch.Result.Artifacts["copied"]) {
+						return true
+					}
+					cursor = branch.On.Succeeded.NextStage
+				}
+			}
+		}
+	}
+	return false
 }
