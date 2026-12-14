@@ -6,7 +6,7 @@ epic: planner-worker
 kind: defect
 introduced_by: V42-001
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -35,8 +35,20 @@ acceptance_criteria:
 - id: A3
   text: Reproduce the reviewed failure on the old path with the new regression.
 tests:
-- command: runtime/.venv/bin/python -m pytest runtime/tests/test_{openai_gateway_llm,adk_gateway_conformance,document_response_recovery,fact_response_recovery,instrumentation}.py
-  covers:
+- command: runtime/.venv/bin/python -m pytest runtime/tests/test_{openai_gateway_llm,adk_gateway_conformance,document_response_recovery,fact_response_recovery,instrumentation,planner_gateway,gateway_client,gateway_error_classification,gateway_response_bounds,worker_history,adk_runtime_history,audit_completion_continuation}.py
+  covers: &id001
   - A1
   - A2
   - A3
+- command: cd runtime && .venv/bin/lint-imports --no-cache --no-logo
+  covers: *id001
+- command: go test -count=1 -tags=e2e -timeout=5m ./tests/e2e -run '^Test(WorkflowCallAcrossProductionProcesses|FactResponseRecoveryAcrossProcesses)/(paid|model-free|empty|replay)$'
+  covers: *id001
+implementation_commit: cefb046dcc4632afbb19ff51d911c5d100e36ca4
+verification:
+  date: '2026-12-14'
+  result: The new HTTP/ADK and shared cases failed before the fix. With the fix, 392 selected Runtime
+    tests passed, including Planner argument rejection, numeric usage, zero tool calls and empty STOP
+    recovery. Ruff and all four import contracts passed.
+  process: Selected workflow-call and response recovery process scenarios passed with local scripted Gateway
+    responses and disposable PostgreSQL.
