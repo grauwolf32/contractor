@@ -1,8 +1,9 @@
 package auditcontract
 
 import (
-	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	"unicode/utf8"
+
+	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
 
 const HypothesisSchema = "contractor.audit.hypothesis.v1"
@@ -10,6 +11,7 @@ const HypothesisSchema = "contractor.audit.hypothesis.v1"
 // Hypothesis is an exact assertion with identity and provenance assigned by its
 // accepting owner. Editing content never changes an earlier revision.
 type Hypothesis struct {
+	Parent    *HypothesisRef    `json:"parent,omitempty"`
 	Sources   []Material        `json:"sources,omitempty"`
 	Schema    string            `json:"schema"`
 	ID        string            `json:"id"`
@@ -63,4 +65,29 @@ func DecodeHypothesisSeed(data []byte) (HypothesisSeed, error) {
 		return HypothesisSeed{}, errInvalid
 	}
 	return seed, nil
+}
+
+// AcyclicParents checks a bounded batch of single-parent links in linear time.
+// Callers resolve external roots against their own pinned program or Audit.
+func AcyclicParents(parents map[string]string) bool {
+	const (
+		visiting = 1
+		done     = 2
+	)
+	state := make(map[string]int, len(parents))
+	for start := range parents {
+		for id := start; id != ""; id = parents[id] {
+			if state[id] == visiting {
+				return false
+			}
+			if state[id] == done {
+				break
+			}
+			state[id] = visiting
+		}
+		for id := start; id != "" && state[id] == visiting; id = parents[id] {
+			state[id] = done
+		}
+	}
+	return true
 }

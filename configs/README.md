@@ -1,7 +1,7 @@
 # Contractor configuration
 
-The shipped catalog has 25 AuditProfiles and 76 Workflow versions across
-64 Workflow names. Select the exact published version. Removed identities stay
+The shipped catalog has 26 AuditProfiles and 78 Workflow versions across
+66 Workflow names. Select the exact published version. Removed identities stay
 reserved in `catalog.lock.json`. See [catalog selection](#catalog-selection)
 for the remaining alternatives and the impact on Repeat.
 
@@ -151,6 +151,13 @@ Repeat is blocked with `workflow_unavailable` when
 the original exact Workflow is absent. Removing a bundled resource does not
 remove copies published into a separate managed or operator catalog. Frozen
 instruction-evaluation inputs retain their own exact catalog under `tests/eval`.
+
+For neutral document research, [research-rule-tree@1](audit-profiles/research_rule_tree.yaml)
+starts two independent [research-rule-branch@1](workflows/research_rule_branch.yaml)
+Runs. Bind [the example orders](fixtures/bonus-rule-examples.txt) as the
+required `material` input with type `text/plain`. See the
+[walkthrough](../tools/researchcycle/README.md#hypothesis-tree) for the parent
+contract and limitations.
 
 The shipped Audit catalog contains six common programs:
 `openapi-operation-observe@3`, `openapi-operation-trace@3`,

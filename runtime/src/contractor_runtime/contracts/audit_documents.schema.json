@@ -400,6 +400,9 @@
           ],
           "type": "object"
         },
+        "parent": {
+          "$ref": "#/$defs/hypothesis_ref"
+        },
         "revision": {
           "maximum": 9007199254740991,
           "minimum": 1,
@@ -1162,6 +1165,9 @@
       "properties": {
         "grounds": {
           "$ref": "#/$defs/text"
+        },
+        "parent": {
+          "$ref": "#/$defs/key"
         },
         "scope": {
           "$ref": "#/$defs/assertion_scope"

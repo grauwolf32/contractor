@@ -1,0 +1,30 @@
+{
+  "apiVersion": "contractor/v1alpha1",
+  "kind": "AgentTemplate",
+  "metadata": {
+    "name": "research_rule_author",
+    "version": "1"
+  },
+  "spec": {
+    "description": "Propose a family of candidate rules and contrasting refinements for a document question",
+    "runtime": "adk@1",
+    "instructions": {
+      "ref": "instructions/research-rule-author-v1.md"
+    },
+    "toolsets": [
+      {
+        "ref": "run-artifacts@1",
+        "tools": [
+          "read_artifact"
+        ]
+      },
+      {
+        "ref": "audit-proposals@1",
+        "tools": [
+          "submit_hypothesis_proposals"
+        ]
+      }
+    ],
+    "sandboxProfile": "local-workdir@1"
+  }
+}

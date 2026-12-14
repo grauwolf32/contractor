@@ -21,6 +21,7 @@ NAMES = {
     "attempt_limit": "AuditProgramAttemptLimit",
  "seed_source": "AuditProgramSeedSource",
  "assertion_source": "AuditAssertionsSource", "assertion_source_entry": "AuditAssertionSourceEntry",
+ "hypothesis_ref": "AuditHypothesisParent",
  "hypothesis": "AuditHypothesisDocument", "assertion_scope": "AuditAssertionScope", "artifact": "AuditTaskMaterial",
     "key": "AuditCommonKey", "text": "AuditCommonText", "digest": "AuditCommonDigest",
     "resource_id": "AuditCommonResourceId", "ref": "AuditCommonExactRef",

@@ -15,7 +15,7 @@ own problem records and their reader snapshots.
 A hypothesis is an assertion with scope and explanatory grounds. Its optional
 `sources` are exact retained Artifact descriptors. Its `origin` identifies the
 producer; sources and origin answer different questions. A proposal contains
-producer-local aliases and optional checking work. Saving it creates an ordinary
+producer-local aliases, optional parent links and optional checking work. Saving it creates an ordinary
 Run output, with no immediate registry mutation.
 
 ## Requirements
@@ -62,8 +62,8 @@ implicit latest substitution occurs. A selected snapshot is an ordinary own-Run
 artifact and may be used as a ground or an optional checking input. No new live
 reader, selector registry or collector is introduced.
 
-**HG-R6.** Proposed hypotheses contain `statement`, `scope`, `grounds` and optional
-`sources` naming available material handles. `selected_materials` maps additional
+**HG-R6.** Proposed hypotheses contain `statement`, `scope`, `grounds`, optional
+`parent` under HG-R20 and optional `sources` naming available material handles. `selected_materials` maps additional
 local handles to exact refs in the producer Run. Server derives scope, content
 metadata and retained Audit refs. Empty/absent sources are valid; source labels
 are not provenance. Persisted revision sources are full exact Audit descriptors,
@@ -309,6 +309,30 @@ to the digest of its canonical versioned request under LIM-ACT-3/7. Invalid
 input, malformed or mismatched reply, timeout and process failure must fail
 the comparison without substitution. Replay grants no access, commits no
 cursor, changes no Task receipt and cannot dispatch work.
+
+**HG-R20.** An optional proposal `parent` names exactly one hypothesis alias
+in the same submission or the pinned Program. Omission starts a root. Local
+names are scoped to one producer. References may precede their targets.
+Runtime and Server reject collisions, missing targets, self-links, cycles,
+nulls and caller-supplied identity objects before admission. Validation walks
+the bounded alias graph without following prior documents. An invalid link
+rejects the whole submission under HG-R14.
+
+Server resolves the alias to the original accepted `{id, revision}` in this
+Audit. Local and pinned definitions both refer to revision 1. Only a
+Run-origin document can carry this optional field. The store verifies local
+membership and looks up external fixed roots in one bounded same-Audit query
+within the existing transaction. Replays, edits and edits with checking work
+preserve the exact link. No new retention owner, independent receipt or
+recursive publication is created. Existing content and mutation byte limits
+include the new fields.
+
+The link records how a candidate arose. It never grants access, adds evidence,
+copies a verdict or refutes a descendant. A hypothesis can correct its parent.
+The Audit ordinal is a stable display number assigned at admission. Concurrent
+producers cannot predict it. A reference to an arbitrary prior revision outside
+the pinned Program or current proposal would require separate evidence of the
+visible input and revision. Such references are outside this contract.
 
 ## Interfaces
 

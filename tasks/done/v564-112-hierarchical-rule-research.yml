@@ -1,0 +1,101 @@
+schema_version: "1.0"
+id: V564-112
+title: "Retain the exact parent of a proposed hypothesis in a neutral rule Audit"
+milestone: research-context-2026-12
+epic: audits
+kind: feature
+priority: P2
+status: completed
+implementation_commit: 9ce3b21dd47e868e877614146e2eb9622c456c91
+verification: >-
+  All listed tests passed on 2026-12-14. The deterministic process test
+  admitted one authored root, two branches and four leaves in two Runs.
+  A separate PostgreSQL test edited both child and parent, replayed both
+  receipts and verified the original parent revision and stable ordinal.
+  The public contract, shared fixtures and three 390px browser themes passed.
+  The separate full Runtime run reported 7633 passed, 161 skipped and 17
+  failures exclusively in test_ffuf_engagement.py. The same 17 test IDs
+  failed on the untouched base 23c3ee4d79f4738af6e59f016272b1873a148a53.
+  No deployment, live model evaluation or quality claim.
+depends_on: []
+languages: [go, python, typescript]
+goal: >-
+  Let a researcher start an opt-in document Audit with two independent lines of
+  reasoning and recover which exact hypothesis each proposed refinement came from.
+demonstration: >-
+  A neutral bonus policy starts with a fixed root. One Worker explores amount
+  thresholds and one explores account status. Retrieve a branch and leaf via
+  the public registry and verify its original parent after editing an assertion.
+context:
+  specification: docs/spec/audits/hypotheses.md#HG-R6
+  authority: >-
+    On 2026-12-14 the user requested an Audit and Workflow for hierarchical
+    research with parent on the hypothesis and any necessary data model change.
+    The neutral example, local and pinned aliases and exact ID and revision
+    resolution are proposals. Parent denotes derivation only.
+    On 2026-12-14 the user suggested the existing ordinal for short identifiers.
+    Show Hn and Hn@revision in the registry and load only the selected exact parent.
+  boundary: >-
+    Use the existing proposal tool, pinned Program, revision JSON and receipts.
+    Server owns parent identity. Reject arbitrary external links, cycles and
+    substitutions. Do not copy support or change the selection policy.
+scope:
+  in:
+    - "One immutable opt-in AuditProfile, neutral generation Workflow, minimal template, example, linked instructions and catalog lock."
+    - "Optional proposed parent alias, exact accepted parent reference, validation and preservation on edit, public contract and generated clients."
+  out:
+    - "No service rollout, live model calls, new scheduler, graph store, new model, forced concurrency, cross-Audit linkage or transitive verdicts."
+requirements:
+  - id: R1
+    text: "Parent is omitted at the root. Resolve aliases only within one valid proposal or its pinned Program. Refuse unknown parents, collisions, self-links, cycles and supplied IDs before membership."
+  - id: R2
+    text: "Accept each graph atomically. Retain the original parent ID and revision in all later revisions and snapshots. No new read authority."
+  - id: R3
+    text: "Run the opt-in example on ordinary task contexts with one generator Workflow and a bounded pair of objectives. Preserve configured model selection and established identities."
+failure_outcomes:
+  - operation: "Save and accept a branch"
+    permanent: "Reject an invalid proposal before admission with existing invalid document handling. No partial links."
+    retryable: "Only existing transient storage and Stage retries within the frozen deadline."
+    ambiguous: "Reconcile by existing proposal and mutation receipts. Retain the original graph."
+    cancelled: "Existing Audit and Run claim fences prevent late intake."
+    timeout: "Retain failure and coverage gaps under the ordinary deadlines."
+cardinality:
+  - collection: "One proposal"
+    expected: "One branch and two refinements per document question"
+    maximum: "At most 128 mutation records, one optional parent per hypothesis, existing proposal, seed, document and Audit limits."
+    bound: "Validate a finite alias graph. No recursive document expansion or unbounded historical traversal."
+lifecycle:
+  - entity: "Indexed hypothesis revisions"
+    delete: "Use ordinary Audit deletion and purge."
+    cascade: "No new persistent entity. Parent references stay inside this Audit."
+    retention: "Keep exact immutable revision documents and existing receipts."
+acceptance_criteria:
+  - id: A1
+    given: "An authored root and two independent questions on a bonus policy"
+    when: "Run the profile through real processes with scripted model responses"
+    then: "Inspect both branches, exact parent IDs and revisions, including forward references. Editing preserves history."
+  - id: A2
+    given: "Shared valid and malformed proposal fixtures"
+    when: "Validate in Go and Python and exercise real PostgreSQL"
+    then: "Reject untrusted IDs, bad aliases, self-links and cycles. Bound admission and preserve exact parent on replay."
+  - id: A3
+    given: "Published catalog and public schema"
+    when: "Verify the lock, generated projections and public contracts"
+    then: "Validate new identities and expose the parent field without modifying old catalog content."
+tests:
+  - command: "go test -count=1 ./internal/contracts/auditcontract ./internal/auditservice ./internal/auditstore/..."
+    covers: [A1, A2]
+  - command: "cd runtime && uv run python -m pytest -q tests/test_audit_proposals.py tests/test_audit_common_contract.py"
+    covers: [A2]
+  - command: "go test -tags=e2e -count=1 -timeout=10m ./tests/e2e -run '^TestResearchHierarchyAcrossProductionProcesses$'"
+    covers: [A1, A2]
+  - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
+    covers: [A3]
+  - command: "go test -tags=integration -count=1 -timeout=25m ./internal/auditcontroller"
+    covers: [A1, A2]
+  - command: "make ui-typecheck ui-test"
+    covers: [A1, A3]
+  - command: "make verify-public-api"
+    covers: [A3]
+  - command: "make lint"
+    covers: [A1, A2, A3]

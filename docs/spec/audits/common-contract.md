@@ -334,8 +334,9 @@ The public Audit detail separately exposes submitted and outstanding Run counter
 **ACT-R16.** The Audit owns hypothesis identities and append-only exact revisions.
 Initial authored seeds receive opaque deterministic IDs; manual commands receive
 owner-assigned IDs. Public writers provide source key, statement, scope and
-grounds, never identity, revision or origin. The admission origin remains immutable
-across edits; it records how the assertion entered this Audit. An edit appends a
+grounds, never identity, revision or origin. The admission origin and any
+[parent link](hypotheses.md#HG-R20) remain immutable across edits. The origin
+records how the assertion entered this Audit. An edit appends a
 revision and never changes an accepted Task's full frozen hypothesis snapshot.
 Creating/editing an assertion together with its check uses the existing Task
 mutation receipt and one transaction; refusal commits neither. Standalone edits

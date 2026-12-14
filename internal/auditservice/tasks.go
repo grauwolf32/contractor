@@ -112,6 +112,7 @@ func (s *Service) CreateTasks(ctx context.Context, p TaskCreationParams) (TaskCr
 			h.ID = prior.Document.ID
 			h.Revision = prior.Document.Revision + 1
 			h.Origin = prior.Document.Origin
+			h.Parent = prior.Document.Parent
 			h.Sources = prior.Document.Sources
 			fixed = prior.Fixed
 		}

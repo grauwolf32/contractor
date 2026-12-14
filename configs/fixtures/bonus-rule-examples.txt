@@ -1,0 +1,8 @@
+The same shop supplied these four orders. A bonus is either granted or absent.
+Order amount | Membership | Bonus
+           80 | ordinary   | absent
+           99 | ordinary   | absent
+          101 | member     | granted
+          120 | member     | granted
+There is no observed order for amount 100, a low-value member order or a
+high-value ordinary order. Future orders are available for prediction only.
