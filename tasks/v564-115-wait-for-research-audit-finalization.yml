@@ -1,0 +1,40 @@
+schema_version: "1.0"
+id: V564-115
+title: "Wait through Audit finalization in the hierarchy process proof"
+milestone: research-context-2026-12
+epic: audits
+kind: defect
+introduced_by: V564-112
+priority: P2
+status: in_progress
+depends_on: [V564-112]
+languages: [go]
+goal: "Verify the completed research hierarchy without racing the ordinary finalizing state."
+context:
+  finding: >-
+    tests/e2e/research_hierarchy_process_test.go:42 rejects every non-active
+    state before completed. On the merged tree the real PostgreSQL/Server/Runtime
+    proof failed with unexpected state finalizing. The Audit lifecycle explicitly
+    transitions active to finalizing to completed.
+  siblings: >-
+    Search of tests/e2e found no other state != active assertion. Existing task
+    and Run waiters already wait for their selected state or terminal outcome.
+  authority: >-
+    User request 2026-12-14: merge the technical batch into main and wait for
+    results. This narrow test repair follows the integration verification failure.
+scope:
+  in:
+    - "Allow finalizing while waiting for completed; retain failure on every other unexpected state and the existing bounded context."
+    - "Repeat the real hierarchy process proof and keep all parent, revision, ownership and count assertions."
+  out:
+    - "No production behavior, lifecycle, deadline, model or live research change."
+acceptance_criteria:
+  - id: A1
+    text: "The real process proof reaches completed through finalizing and verifies seven hypotheses from two isolated Runs."
+  - id: A2
+    text: "Unexpected states still fail; context cancellation still bounds the wait. No other matching sibling needs repair."
+tests:
+  - command: "go test -tags=e2e -count=1 -timeout=10m ./tests/e2e -run '^TestResearchHierarchyAcrossProductionProcesses$'"
+    covers: [A1, A2]
+  - command: "make lint"
+    covers: [A1, A2]

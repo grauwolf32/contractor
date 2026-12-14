@@ -39,7 +39,7 @@ func TestResearchHierarchyAcrossProductionProcesses(t *testing.T) {
 		if state == "completed" {
 			break
 		}
-		if state != "active" {
+		if state != "active" && state != "finalizing" {
 			t.Fatalf("unexpected state %v", state)
 		}
 		basicPoll(t, h)
