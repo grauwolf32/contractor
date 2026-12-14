@@ -244,3 +244,39 @@ def test_shared_research_table_expectations(tmp_path):
         assert json.loads(client.bindings["interpreter", "rules"].data) == expected
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("conditional", [False, True], ids=["rules", "expectations"])
+def test_shared_leave_open_declares_and_enforces_reason_limit(tmp_path, conditional):
+    async def scenario():
+        tools, client = await session(tmp_path, conditional=conditional)
+        declaration = tools["leave_open"]._get_declaration()
+        (rendered,) = _tools([types.Tool(function_declarations=[declaration])])
+        description = rendered["function"]["description"]
+        assert "nonblank" in description and "1-160 Unicode characters" in description
+        assert set(rendered["function"]["parameters"]["properties"]) == {"key", "reason"}
+
+        async def call(name, **args):
+            return await tools[name].run_async(args=args, tool_context=object())
+
+        first = await call("next_hypothesis")
+        assert first["key"] == "H1"
+        reason = "\U0001f7e2" * 160
+        for invalid in ("", " \t\n", reason + "x", "\ud800", "\udfff"):
+            with pytest.raises(ToolInputError, match=r"nonblank.*1-160 Unicode characters"):
+                await call("leave_open", key="H1", reason=invalid)
+            assert await call("next_hypothesis") == first
+            assert client.write_calls == 0
+
+        second = await call("leave_open", key="H1", reason=reason)
+        assert second["key"] == "H2"
+        assert await call("leave_open", key="H1", reason=reason) == second
+        assert client.write_calls == 0
+        for index in range(2, first["remaining"] + 1):
+            result = await call("leave_open", key=f"H{index}", reason="?")
+        assert result == {"done": True, "translated": 0, "open": first["remaining"]}
+        assert client.write_calls == 1
+        rows = json.loads(client.bindings["interpreter", "rules"].data)["rules"]
+        assert [row["reason"] for row in rows] == [reason] + ["?"] * (first["remaining"] - 1)
+
+    asyncio.run(scenario())

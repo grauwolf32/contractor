@@ -5,7 +5,7 @@ milestone: runtime-allocation-slots-2026-11
 epic: execution-core
 kind: feature
 priority: P1
-status: pending
+status: completed
 depends_on: []
 languages: [go]
 goal: >-
@@ -22,11 +22,12 @@ context:
   authority: >-
     On 2026-12-14 the user asked to investigate green slots and failed
     allocations by reading the code while maintaining GLM concurrency.
-    Proposed follow-up only, no automatic change to scheduling.
+    On 2026-12-15 the user requested implementation of this task. Keep scheduling unchanged.
   specification:
     - docs/spec/execution/control-plane.md#CTL-R73
     - docs/spec/execution/control-plane.md#CTL-R164
     - docs/spec/execution/control-plane.md#CTL-R172
+    - docs/spec/execution/control-plane.md#CTL-R180
     - docs/spec/execution/scheduler.md#SCH-R82
   review: docs/research/glm-translation-check-20261215.md
   finding: >-
@@ -90,3 +91,25 @@ tests:
     covers: [A1, A2]
   - command: "go test -count=1 -run '^Test(SchedulerPreparationFailureInterruptsWithoutPlanner|TerminalReleaseFailureDoesNotBlockClaimPath)$' ./internal/scheduler"
     covers: [A2]
+implementation_commit: "18cd4a900b2357cde2e8fe9b24b89f79c5647824"
+verification:
+  date: "2026-12-15"
+  outcome: >-
+    The two original regression cases failed with no diagnostic records before
+    implementation. Real TLS/gRPC calls with a confirmed registry lease now
+    record Prepare Unavailable as unknown, the correlated Abort rejection as
+    rejected and the Release deadline as unknown. A successful Prepare followed
+    by a failed Release emits only the latter. One Prepare per scenario and
+    no premature grant release. Local validation, cancellation, grant refresh,
+    channel admission, response decoding, mismatched error correlation and
+    redaction are covered. No changes to public codes or retry behavior.
+  focused_checks:
+    - "go test -count=1 -v -run '^Test(RuntimeLifecycleDiagnostics.*|RuntimeControlClient.*|SharedRuntimeControlClient.*|SharedLifecycleErrorClassification|OversizedLifecycleResponseIsPermanent|RuntimeResourcesAreIsolatedFromLifecycleTruth|WorkerHandleAcceptsOriginalLeaseOnRenewedPrepare|PrepareAll.*|FailedPrepare.*|RuntimeSlotsReleaseRequiresAddressedAcknowledgement|RuntimeSlotsCapacityFrozenPerIncarnationAndLeaseLossFansOut|FinalizeAllFencesBeforeRuntimeAndReleaseRetainsFailedGrant|FailedRuntimeReleaseRetiresExpiredGrantAndReconcilesReturningAgent|RuntimeBatchesShareOneDeadlineFromTheirOwnBudget|RuntimeBatchControllerRequiresBothBudgets|TerminalCallsUseSavedOrEarlierCallerDeadlineIndependentlyOfCleanup|SchedulerPreparationFailureInterruptsWithoutPlanner|TerminalReleaseFailureDoesNotBlockClaimPath|SchedulerAndRuntimeBatchBudgetsFollowPrecedence|SharedEngagementPreparationPreservesAuthorityAndPrivateMaterialLifetime)$' ./internal/controlplane ./internal/controlplane/engagementadapter ./internal/scheduler ./internal/app"
+    - "go test -tags=integration -count=1 -timeout=90s -v -run '^TestCrossLanguageMTLSAllocationLifecycle$/^(finalize|abort)$|^TestCrossLanguageMTLSAllocationLifecycleNativeADKFaults$/^(native_failed_prepare_rollback|native_successful_release_replay)$' ./internal/controlplane"
+    - "python3 scripts/check_spec.py"
+  results: >-
+    39 top-level Go tests passed across the affected four packages. Two
+    integration tests passed with four process scenarios covering finalize,
+    abort, failed preparation rollback and successful release replay.
+    No skips. Spec validation passed. No live deployment or historical cause
+    inferred.

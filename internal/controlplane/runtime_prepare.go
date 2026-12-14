@@ -22,7 +22,9 @@ func (c *RuntimeControlClient) Prepare(
 	ctx context.Context,
 	reservation Reservation,
 	settings runtimesettings.WorkerExecutionSettings,
-) (contracts.WorkerHandle, error) {
+) (handle contracts.WorkerHandle, err error) {
+	attempt := newLifecycleAttempt(ctx, "prepare")
+	defer func() { attempt.logFailure(ctx, c.logger, reservation.Grant, err) }()
 	if !contracts.SupportsWorkerCompletion(reservation.CompletionCapabilities, reservation.CompletionContract) {
 		return contracts.WorkerHandle{}, fmt.Errorf("%w: Runtime does not support completion contract", ErrInvalidRequest)
 	}
@@ -55,18 +57,21 @@ func (c *RuntimeControlClient) Prepare(
 		spec.ProjectID = &reservation.ProjectID
 	}
 	if c.preparation != nil {
+		attempt.phase = "prepare_spec"
 		return c.preparation.WithPreparedSpec(ctx, reservation, spec, func(prepared control.AllocationSpec) (contracts.WorkerHandle, error) {
-			return c.prepareAllocation(ctx, reservation, prepared)
+			return c.prepareAllocation(ctx, reservation, prepared, &attempt)
 		})
 	}
-	return c.prepareAllocation(ctx, reservation, spec)
+	return c.prepareAllocation(ctx, reservation, spec, &attempt)
 }
 
-func (c *RuntimeControlClient) prepareAllocation(ctx context.Context, reservation Reservation, spec control.AllocationSpec) (contracts.WorkerHandle, error) {
+func (c *RuntimeControlClient) prepareAllocation(ctx context.Context, reservation Reservation, spec control.AllocationSpec, attempt *lifecycleAttempt) (contracts.WorkerHandle, error) {
+	attempt.phase = "validation"
 	request := control.PrepareAllocationRequest{APIVersion: contracts.APIVersion, Spec: spec}
 	if err := request.Validate(); err != nil {
 		return contracts.WorkerHandle{}, fmt.Errorf("build prepare request: %w", err)
 	}
+	attempt.phase = "lease"
 	if c.grantReader != nil {
 		current, err := c.grantReader.GetGrant(reservation.Grant.AllocationID)
 		if err != nil {
@@ -79,13 +84,13 @@ func (c *RuntimeControlClient) prepareAllocation(ctx context.Context, reservatio
 	} else if c.preparation != nil {
 		return contracts.WorkerHandle{}, fmt.Errorf("%w: allocation grant reader is unavailable", ErrInvalidRequest)
 	}
+	attempt.phase = "admission"
 	if err := ctx.Err(); err != nil {
 		return contracts.WorkerHandle{}, err
 	}
 	var response control.PrepareAllocationResponse
 	if err := c.callLifecycle(
-		ctx, reservation.ControlURL, reservation.Grant.AllocationID,
-		reservation.Grant.RuntimeAgentID, "prepare", request, &response, true,
+		ctx, reservation.ControlURL, reservation.Grant.RuntimeAgentID, attempt, request, &response, true,
 	); err != nil {
 		return contracts.WorkerHandle{}, err
 	}

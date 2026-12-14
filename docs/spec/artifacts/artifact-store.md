@@ -1911,9 +1911,11 @@ path, revision, prediction vector or executable expression is required.
   one declared `field`, an `op` of `eq`, `ge`, `gt`, `le` or `lt` and a signed
   32-bit integer `value`. Mode `all` (default) requires every comparison to
   hold. Mode `any` requires at least one.
-- `leave_open(key, reason)` requires a nonblank reason of at most 160 Unicode
-  characters. It records `unknown` and an empty list of terms. An open
-  interpretation supplies no answer for any input.
+- `leave_open(key, reason)` requires a nonblank reason of 1–160 Unicode
+  characters inclusive. Both the tool description and the correction message
+  state this requirement.
+  It records `unknown` and an empty list of terms. An open interpretation
+  supplies no answer for any input.
 
 Accept only the displayed key. Repeating a recorded identical decision
 returns current progress. A conflict or invalid argument cannot advance the
