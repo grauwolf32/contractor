@@ -51,6 +51,7 @@ import {
   versionKey,
   type CheckTypeCatalog,
 } from "./data";
+import { useModelPreview } from "../../projects/model-preview";
 import { useLaunch, type Launch } from "./launch";
 import {
   createRequest,
@@ -219,6 +220,7 @@ export interface StartCheck {
   readonly saveBlocker: string | undefined;
   /** What keeps the check from starting. */
   readonly startBlocker: string | undefined;
+  readonly preview: ReturnType<typeof useModelPreview>;
   readonly launch: Launch;
   readonly start: () => void;
   readonly saveDraft: () => void;
@@ -462,9 +464,15 @@ export function useStartCheck(
     versionKey(detail.data) === versionKey(selectedProfile)
       ? detail.data
       : undefined;
+  const preview = useModelPreview(
+    projectId,
+    "auditProfile",
+    exact && exact.ref.name + "@" + exact.ref.version,
+  );
   const launch = useLaunch(
     projectId,
     `${projectId}:${selectedProfile === undefined ? "" : versionKey(selectedProfile)}`,
+    preview.rejected,
   );
   const usesWebScan = exact !== undefined && isWebScanProfile(exact);
   const scanInputs = useWebScanDraft(
@@ -653,23 +661,26 @@ export function useStartCheck(
     inputs: Record<string, ExactArtifactRef>,
   ): CreateAuditRequest {
     if (exact === undefined) throw new Error("The check type is not loaded");
-    return createRequest({
-      profile: exact.ref,
-      inputs: {
-        ...Object.fromEntries(
-          slots
-            .filter((slot) => slot.selected !== undefined)
-            .map((slot) => [slot.name, slot.selected!.artifact]),
-        ),
-        ...inputs,
-      },
-      parameters: { ...executionParameters, ...webScan?.parameters },
-      objective,
-      target: webScan?.target ?? effectiveTarget,
-      authorizationScope,
-      runtimeLabels: parsedLabels.labels,
-      labels: parsedAuditLabels.labels,
-    });
+    return {
+      ...preview.precondition,
+      ...createRequest({
+        profile: exact.ref,
+        inputs: {
+          ...Object.fromEntries(
+            slots
+              .filter((slot) => slot.selected !== undefined)
+              .map((slot) => [slot.name, slot.selected!.artifact]),
+          ),
+          ...inputs,
+        },
+        parameters: { ...executionParameters, ...webScan?.parameters },
+        objective,
+        target: webScan?.target ?? effectiveTarget,
+        authorizationScope,
+        runtimeLabels: parsedLabels.labels,
+        labels: parsedAuditLabels.labels,
+      }),
+    };
   }
   let request: CreateAuditRequest | undefined;
   if (
@@ -706,6 +717,8 @@ export function useStartCheck(
     launchBlocker =
       "The first check may already be running. Retry the first request or open the check before you start another one.";
   }
+  if (preview.blocked && draftBlocker === undefined)
+    draftBlocker = "Review the model choices before continuing.";
   const saveBlocker = draftBlocker ?? (saveBlocked ? launchBlocker : undefined);
   const startBlocker =
     draftBlocker ??
@@ -832,6 +845,7 @@ export function useStartCheck(
     draftBlocker,
     saveBlocker,
     startBlocker,
+    preview,
     launch,
     start: () => submit("start"),
     saveDraft: () => submit("draft"),

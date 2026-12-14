@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/apierror"
+	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	pg "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/jackc/pgx/v5"
@@ -20,6 +21,8 @@ import (
 var modelIDPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9.-]{0,74}$`)
 
 func ValidModelID(id string) bool { return modelIDPattern.MatchString(id) }
+
+var ErrModelSelectionRead = errors.New("model selection read failed")
 
 var ErrModelSelectionInvalid = apierror.New(apierror.InvalidRequest, "Model selection is invalid")
 
@@ -178,4 +181,10 @@ func (pin ModelSelectionPin) CheckServerSelection(ctx context.Context, tx pgx.Tx
 		return ErrPrecondition
 	}
 	return nil
+}
+
+// ReviewDigest binds a resolved Workflow or Audit profile digest to the same
+// selection revisions checked on commit. Capacity changes do not affect either.
+func (pin ModelSelectionPin) ReviewDigest(project, kind, selector string, resolvedSelection any) (string, error) {
+	return contentdigest.JSON([]any{"contractor/model-review/v1", project, kind, selector, pin, resolvedSelection})
 }

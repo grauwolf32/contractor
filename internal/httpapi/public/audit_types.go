@@ -17,12 +17,13 @@ import (
 )
 
 type createAuditRequest struct {
-	Parameters    map[string]string                `json:"parameters,omitempty"`
-	Labels        runMetadataLabels                `json:"labels,omitempty"`
-	Profile       auditProfileSelectorRequest      `json:"profile"`
-	Inputs        map[string]contracts.ArtifactRef `json:"inputs"`
-	RuntimeLabels []string                         `json:"runtimeLabels,omitempty"`
-	Scope         auditservice.Scope               `json:"scope"`
+	ExpectedModelSelectionDigest *string                          `json:"expectedModelSelectionDigest,omitempty"`
+	Parameters                   map[string]string                `json:"parameters,omitempty"`
+	Labels                       runMetadataLabels                `json:"labels,omitempty"`
+	Profile                      auditProfileSelectorRequest      `json:"profile"`
+	Inputs                       map[string]contracts.ArtifactRef `json:"inputs"`
+	RuntimeLabels                []string                         `json:"runtimeLabels,omitempty"`
+	Scope                        auditservice.Scope               `json:"scope"`
 }
 
 func (r *createAuditRequest) UnmarshalJSON(data []byte) error {

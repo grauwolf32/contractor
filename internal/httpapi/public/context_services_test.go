@@ -30,6 +30,7 @@ import (
 // catalog, Run repeat drafts and Evals read, and what the test Run creator
 // resolves Workflows with.
 type testCatalog interface {
+	projectModelResolver
 	ResolvePinnedRunWorkflow(context.Context, resolved.ResolvedWorkflow, resolved.CredentialLookup) (resolved.ResolvedWorkflow, error)
 	CatalogReader
 	runservice.RepeatWorkflowResolver
@@ -142,6 +143,7 @@ func (s testServices) dependencies() Dependencies {
 			OperationsInvalidator: s.OperationsInvalidator,
 		},
 		Projects: ProjectDependencies{
+			ModelResolver: s.Config, ModelCredentials: s.Credentials,
 			Projects: s.Projects, Editor: testProjectEditor(s.Projects, s.RuntimeCredentials, s.ModelSelection),
 			Sitemap:                 s.Sitemap,
 			ProjectDeletionNotifier: s.ProjectDeletionNotifier, NewID: s.NewID,

@@ -26,6 +26,7 @@ export interface FakeStartServer {
   details?: Record<string, AuditProfile>;
   materials?: ArtifactMetadata[] | Answer;
   /** POST /v1/projects/{id}/audits; a draft of the request's profile otherwise. */
+  preview?: Answer;
   create?: Answer;
   /** POST /v1/audits/{id}/start; the started draft otherwise. */
   start?: Answer;
@@ -53,6 +54,16 @@ export function renderStart(path: string, server: FakeStartServer = {}) {
       custom === undefined ? fallback(call) : custom(call.request, call.url);
 
   const fake = fakeServer({
+    "GET /v1/projects/{projectId}/model-selection": answer(server.preview, () =>
+      json({
+        projectRevision: "1",
+        available: true,
+        source: "workflow",
+        modelLimits: {},
+        profiles: {},
+        digest: "sha256:" + "a".repeat(64),
+      }),
+    ),
     "PUT /v1/projects/{projectId}/artifacts/{namespace}/{name}": async ({
       request,
       url,

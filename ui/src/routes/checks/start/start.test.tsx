@@ -609,6 +609,7 @@ describe("Start a check: options and starting", () => {
     expect(create?.headers.get("Idempotency-Key")).toMatch(/^create-audit-ui-/);
     expect(create?.headers.get("X-CSRF-Token")).toBe(CSRF_TOKEN);
     await expect(bodyOf(create)).resolves.toEqual({
+      expectedModelSelectionDigest: "sha256:" + "a".repeat(64),
       profile: { name: "source-review", version: "1" },
       inputs: { source: sourceZip.artifact },
       runtimeLabels: ["debug", "caido"],
@@ -1183,6 +1184,7 @@ describe("exact launch context", () => {
     await user.click(screen.getByRole("button", { name: "Save as draft" }));
     await waitFor(() => expect(sent("POST", "/audits")).toHaveLength(1));
     expect(await bodyOf(sent("POST", "/audits")[0])).toEqual({
+      expectedModelSelectionDigest: "sha256:" + "a".repeat(64),
       profile: { name: "document-summary", version: "1" },
       inputs: { source: latest.artifact },
       scope: { objective: "Summarize docs again" },

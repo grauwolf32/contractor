@@ -34,7 +34,9 @@ func (reader readProjectBeforePurge) Get(_ context.Context, ownerID, projectID s
 // The precheck answers the ordinary request before any transaction begins;
 // a Project that disappears after the precheck is the same not-found from
 // the Run insert, and the transaction stores nothing.
-func TestPostgresProjectRunForAMissingProjectIsNotFound(t *testing.T) {
+func TestPostgresProjectRunForAMissingProjectIsNotFound(t *testing.T) { projectRunFixture(t, false) }
+func TestProjectModelPreview(t *testing.T)                            { projectRunFixture(t, true) }
+func projectRunFixture(t *testing.T, checked bool) {
 	databaseURL := os.Getenv("CONTRACTOR_TEST_DATABASE_URL")
 	if databaseURL == "" {
 		t.Skip("CONTRACTOR_TEST_DATABASE_URL is not set")
@@ -117,6 +119,41 @@ SELECT (SELECT count(*) FROM workflow_runs WHERE run_id = $1)
 		}
 	}
 
+	if checked {
+		service := newService(projects)
+		workflow, pin, err := manager.ResolveProjectRunWorkflow(ctx, "nuclei-target@1", emptyCredentialLookup{}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		digest, err := pin.ReviewDigest(present.ProjectID, "workflow", "nuclei-target@1", workflow)
+		if err != nil {
+			t.Fatal(err)
+		}
+		submit := func(review string) (CreateResult, error) {
+			params := PublicCreateParams{OwnerID: owner, ProjectID: &present.ProjectID, Workflow: "nuclei-target@1", ExpectedModelSelectionDigest: review, Parameters: map[string]string{"target": "https://fixture.invalid/"}, Inputs: map[string]contracts.ArtifactRef{}, IdempotencyKey: "run-reviewed", NewRunID: func() (string, error) { return "run-reviewed", nil }}
+			var err error
+			params.RequestDigest, err = PublicRequestDigest(params)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return service.CreatePublic(ctx, params)
+		}
+		if _, err := submit(testDigest("2")); !errors.Is(err, settingsstore.ErrPrecondition) {
+			t.Fatal(err)
+		}
+		requireNoRun(t, "run-reviewed")
+		if result, err := submit(digest); err != nil || !result.Created {
+			t.Fatalf("reviewed: %v", err)
+		}
+		service.projects = readProjectBeforePurge{}
+		if result, err := submit(digest); err != nil || !result.Replayed {
+			t.Fatalf("replay: %v", err)
+		}
+		if _, err := submit(testDigest("2")); !errors.Is(err, contracts.ErrIdempotencyConflict) {
+			t.Fatal(err)
+		}
+		return
+	}
 	t.Run("present Project", func(t *testing.T) {
 		result, err := create(t, newService(projects), "run-present", present.ProjectID)
 		if err != nil || !result.Created || result.Run.ProjectID == nil || *result.Run.ProjectID != present.ProjectID {

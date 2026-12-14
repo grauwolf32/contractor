@@ -336,3 +336,45 @@ func TestProjectModelDraftRevisionRace(t *testing.T) {
 		t.Fatalf("stale Audit: %v %v", created, err)
 	}
 }
+
+func TestProjectModelPreview(t *testing.T) {
+	ctx := t.Context()
+	pool := isolatedAuditServicePool(t, ctx, os.Getenv("CONTRACTOR_TEST_DATABASE_URL"))
+	service := newStartStagingService(t, pool, &failingCredentialGuard{})
+	project, draft := createStartStagingDraft(t, ctx, pool, service, "model-review", 1)
+	var selection DraftSelection
+	if err := json.Unmarshal(draft.InputSelection, &selection); err != nil {
+		t.Fatal(err)
+	}
+	profile, pin, err := service.profiles.ResolveProjectAuditProfile(ctx, "test-checklist@1", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pin.ProjectRevision = project.Revision
+	digest, err := pin.ReviewDigest(project.ProjectID, "auditProfile", "test-checklist@1", profile.Ref.Digest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	params := CreateDraftParams{AuditID: "audit-preview", OwnerID: project.OwnerID, ProjectID: project.ProjectID, Profile: ProfileSelector{Name: "test-checklist", Version: "1"}, Inputs: map[string]contracts.ArtifactRef{"checklist": selection.Inputs["checklist"].Ref}, Scope: Scope{Objective: "Test revision ordering"}, IdempotencyKey: "stale", RequestDigest: serviceTestDigest("stale")}
+	submit := func(review string) (auditstore.Audit, bool, error) {
+		params.ExpectedModelSelectionDigest = review
+		params.RequestDigest, err = CreateDraftRequestDigest(params)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return service.CreateDraft(ctx, params)
+	}
+	if _, ok, err := submit(serviceTestDigest("changed")); ok || !errors.Is(err, settingsstore.ErrPrecondition) {
+		t.Fatal(err)
+	}
+	if _, ok, err := submit(digest); !ok || err != nil {
+		t.Fatal(err)
+	}
+	service.profiles = changingProjectCatalog{service.profiles, func() error { t.Fatal("replay read mutable defaults"); return nil }}
+	if a, ok, err := submit(digest); ok || err != nil || a.AuditID != params.AuditID {
+		t.Fatalf("replay: %v", err)
+	}
+	if _, ok, err := submit(serviceTestDigest("changed")); ok || !errors.Is(err, contracts.ErrIdempotencyConflict) {
+		t.Fatalf("changed: %v", err)
+	}
+}

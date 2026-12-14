@@ -9110,7 +9110,8 @@ type CostCounter = string
 
 // CreateAuditRequest defines model for CreateAuditRequest.
 type CreateAuditRequest struct {
-	Inputs map[string]ExactArtifactRef `json:"inputs"`
+	ExpectedModelSelectionDigest *Digest                     `json:"expectedModelSelectionDigest,omitempty"`
+	Inputs                       map[string]ExactArtifactRef `json:"inputs"`
 
 	// Labels Ordinary labels pinned at Audit start and inherited by every child Run. cloud or local with an empty value selects the whole namespace; cloud=aws selects cloud/aws. Four entries are reserved for child-specific audit.* provenance.
 	Labels *AuditLabels `json:"labels,omitempty"`
@@ -9141,21 +9142,42 @@ type CreateProjectRequest struct {
 	Name         string              `json:"name"`
 }
 
-// CreateRunRequest defines model for CreateRunRequest.
-type CreateRunRequest struct {
+// CreateProjectRunRequest defines model for CreateProjectRunRequest.
+type CreateProjectRunRequest struct {
 	// Artifacts Bind the Workflow's declared inputs. A single engagement-only typed input selects an exact network policy for this Run (RUN-R112 to RUN-R115), with credential authorization and immutable original-input pinning. The input name is defined by the Workflow.
-	Artifacts nullable.Nullable[map[string]ArtifactRef] `json:"artifacts,omitempty"`
+	Artifacts                    nullable.Nullable[CreateRunArtifactInputs] `json:"artifacts,omitempty"`
+	ExpectedModelSelectionDigest *Digest                                    `json:"expectedModelSelectionDigest,omitempty"`
 
 	// FindingCheck Project Run only. Select one existing Finding revision, retained source receipt and bounded assertion. Omit source for finding-http-validation@1 or supply an exact same-Project ZIP source for finding-source-validation@1. An exact baseline judgment Artifact revision selects the compatible HTTP/source retest profile; source retest may instead select the supported original source-discovery proposal with retained executor provenance. Server prepares exact finding, context, source and baseline inputs. HTTP alone pins the current Project target/credential; source analysis grants no live-target access and establishes no deployment identity. Parameters and artifacts must be empty. Missing/foreign material is 404 not_found; unsupported method/profile, changed assertion, wrong source media or exceeded input budget is 400 invalid_request; stale Finding or changed keyed payload is 409 conflict. Same-key replay returns the original Run before mutable selection is resolved.
 	FindingCheck *FindingCheck `json:"findingCheck,omitempty"`
 
 	// Labels Immutable ordinary key/value labels. cloud and local derive Runtime placement; an empty value selects the namespace and a non-empty value selects its provider/site child path. Other keys are descriptive.
-	Labels     *RunMetadataLabels                   `json:"labels,omitempty"`
-	Parameters nullable.Nullable[map[string]string] `json:"parameters,omitempty"`
+	Labels     *RunMetadataLabels                     `json:"labels,omitempty"`
+	Parameters nullable.Nullable[CreateRunParameters] `json:"parameters,omitempty"`
 
 	// RuntimeLabels Runtime labels in any order: at most 32 labels of the label grammar, unique, never the reserved default label (RCF-R117 to RCF-R120). The Server stores and answers them in lexical order.
-	RuntimeLabels *[]ConfigId `json:"runtimeLabels,omitempty"`
-	Workflow      Selector    `json:"workflow"`
+	RuntimeLabels *CreateRunRuntimeLabels `json:"runtimeLabels,omitempty"`
+	Workflow      Selector                `json:"workflow"`
+}
+
+// CreateRunArtifactInputs Bind the Workflow's declared inputs. A single engagement-only typed input selects an exact network policy for this Run (RUN-R112 to RUN-R115), with credential authorization and immutable original-input pinning. The input name is defined by the Workflow.
+type CreateRunArtifactInputs map[string]ArtifactRef
+
+// CreateRunParameters defines model for CreateRunParameters.
+type CreateRunParameters map[string]string
+
+// CreateRunRequest defines model for CreateRunRequest.
+type CreateRunRequest struct {
+	// Artifacts Bind the Workflow's declared inputs. A single engagement-only typed input selects an exact network policy for this Run (RUN-R112 to RUN-R115), with credential authorization and immutable original-input pinning. The input name is defined by the Workflow.
+	Artifacts nullable.Nullable[CreateRunArtifactInputs] `json:"artifacts,omitempty"`
+
+	// Labels Immutable ordinary key/value labels. cloud and local derive Runtime placement; an empty value selects the namespace and a non-empty value selects its provider/site child path. Other keys are descriptive.
+	Labels     *RunMetadataLabels                     `json:"labels,omitempty"`
+	Parameters nullable.Nullable[CreateRunParameters] `json:"parameters,omitempty"`
+
+	// RuntimeLabels Runtime labels in any order: at most 32 labels of the label grammar, unique, never the reserved default label (RCF-R117 to RCF-R120). The Server stores and answers them in lexical order.
+	RuntimeLabels *CreateRunRuntimeLabels `json:"runtimeLabels,omitempty"`
+	Workflow      Selector                `json:"workflow"`
 }
 
 // CreateRunResponse defines model for CreateRunResponse.
@@ -9174,6 +9196,9 @@ type CreateRunResponse struct {
 	RuntimeLabels []ConfigId       `json:"runtimeLabels"`
 	State         WorkflowRunState `json:"state"`
 }
+
+// CreateRunRuntimeLabels Runtime labels in any order: at most 32 labels of the label grammar, unique, never the reserved default label (RCF-R117 to RCF-R120). The Server stores and answers them in lexical order.
+type CreateRunRuntimeLabels = []ConfigId
 
 // CreateRuntimeCredentialRequest defines model for CreateRuntimeCredentialRequest.
 type CreateRuntimeCredentialRequest struct {
@@ -12288,11 +12313,16 @@ type ProjectKind string
 // ProjectLifecycle defines model for ProjectLifecycle.
 type ProjectLifecycle string
 
+// ProjectModelOrigins defines model for ProjectModelOrigins.
+type ProjectModelOrigins = []string
+
 // ProjectModelSelection defines model for ProjectModelSelection.
 type ProjectModelSelection struct {
 	Available       bool                        `json:"available"`
+	Digest          *Digest                     `json:"digest,omitempty"`
 	ModelId         *ModelProfileId             `json:"modelId,omitempty"`
 	ModelLimits     map[string]int              `json:"modelLimits"`
+	Profiles        *map[string]ProjectModelUse `json:"profiles,omitempty"`
 	ProjectRevision string                      `json:"projectRevision"`
 	Selection       *ModelSelectionValue        `json:"selection,omitempty"`
 	Source          ProjectModelSelectionSource `json:"source"`
@@ -12300,6 +12330,12 @@ type ProjectModelSelection struct {
 
 // ProjectModelSelectionSource defines model for ProjectModelSelection.Source.
 type ProjectModelSelectionSource string
+
+// ProjectModelUse defines model for ProjectModelUse.
+type ProjectModelUse struct {
+	Alternatives ProjectModelOrigins `json:"alternatives"`
+	Base         ProjectModelOrigins `json:"base"`
+}
 
 // ProjectPage defines model for ProjectPage.
 type ProjectPage struct {
@@ -15607,6 +15643,12 @@ type EditProjectFindingParams struct {
 	XCSRFToken *OptionalCSRFToken `json:"X-CSRF-Token,omitempty"`
 }
 
+// GetProjectModelSelectionParams defines parameters for GetProjectModelSelection.
+type GetProjectModelSelectionParams struct {
+	Workflow     *Selector `form:"workflow,omitempty" json:"workflow,omitempty"`
+	AuditProfile *Selector `form:"auditProfile,omitempty" json:"auditProfile,omitempty"`
+}
+
 // ListProjectRunsParams defines parameters for ListProjectRuns.
 type ListProjectRunsParams struct {
 	Limit  *Limit            `form:"limit,omitempty" json:"limit,omitempty"`
@@ -16073,7 +16115,7 @@ type ConfirmFindingDuplicatesJSONRequestBody = ConfirmFindingDuplicatesRequest
 type EditProjectFindingJSONRequestBody = EditProjectFindingRequest
 
 // CreateProjectRunJSONRequestBody defines body for CreateProjectRun for application/json ContentType.
-type CreateProjectRunJSONRequestBody = CreateRunRequest
+type CreateProjectRunJSONRequestBody = CreateProjectRunRequest
 
 // MutateProjectSitemapJSONRequestBody defines body for MutateProjectSitemap for application/json ContentType.
 type MutateProjectSitemapJSONRequestBody = SitemapMutation
@@ -21782,10 +21824,12 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/projects/{projectId}/llm-cost (the `GetProjectLLMCost` operationId).
 	GetProjectLLMCost(ctx context.Context, projectId ProjectId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetProjectModelSelection Read the effective Project model defaults and their shared limits
+	// GetProjectModelSelection Read Project defaults or preview one exact Workflow or Audit profile
+	//
+	// Supply at most one exact selector. A preview groups effective model usage and binds checked creation independently of capacity.
 	//
 	// Corresponds with GET /v1/projects/{projectId}/model-selection (the `GetProjectModelSelection` operationId).
-	GetProjectModelSelection(ctx context.Context, projectId ProjectId, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetProjectModelSelection(ctx context.Context, projectId ProjectId, params *GetProjectModelSelectionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListProjectRuns List Runs that were launched from one owned Project
 	//
@@ -25045,11 +25089,13 @@ func (c *Client) GetProjectLLMCost(ctx context.Context, projectId ProjectId, req
 	return c.Client.Do(req)
 }
 
-// GetProjectModelSelection Read the effective Project model defaults and their shared limits
+// GetProjectModelSelection Read Project defaults or preview one exact Workflow or Audit profile
+//
+// Supply at most one exact selector. A preview groups effective model usage and binds checked creation independently of capacity.
 //
 // Corresponds with GET /v1/projects/{projectId}/model-selection (the `GetProjectModelSelection` operationId).
-func (c *Client) GetProjectModelSelection(ctx context.Context, projectId ProjectId, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetProjectModelSelectionRequest(c.Server, projectId)
+func (c *Client) GetProjectModelSelection(ctx context.Context, projectId ProjectId, params *GetProjectModelSelectionParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetProjectModelSelectionRequest(c.Server, projectId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -35671,7 +35717,7 @@ func NewGetProjectLLMCostRequest(server string, projectId ProjectId) (*http.Requ
 }
 
 // NewGetProjectModelSelectionRequest constructs an http.Request for the GetProjectModelSelection method
-func NewGetProjectModelSelectionRequest(server string, projectId ProjectId) (*http.Request, error) {
+func NewGetProjectModelSelectionRequest(server string, projectId ProjectId, params *GetProjectModelSelectionParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -35694,6 +35740,45 @@ func NewGetProjectModelSelectionRequest(server string, projectId ProjectId) (*ht
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Workflow != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "workflow", *params.Workflow, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.AuditProfile != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "auditProfile", *params.AuditProfile, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -40014,12 +40099,14 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/projects/{projectId}/llm-cost (the `GetProjectLLMCost` operationId).
 	GetProjectLLMCostWithResponse(ctx context.Context, projectId ProjectId, reqEditors ...RequestEditorFn) (*GetProjectLLMCostResponse, error)
 
-	// GetProjectModelSelectionWithResponse Read the effective Project model defaults and their shared limits
+	// GetProjectModelSelectionWithResponse Read Project defaults or preview one exact Workflow or Audit profile
+	//
+	// Supply at most one exact selector. A preview groups effective model usage and binds checked creation independently of capacity.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/projects/{projectId}/model-selection (the `GetProjectModelSelection` operationId).
-	GetProjectModelSelectionWithResponse(ctx context.Context, projectId ProjectId, reqEditors ...RequestEditorFn) (*GetProjectModelSelectionResponse, error)
+	GetProjectModelSelectionWithResponse(ctx context.Context, projectId ProjectId, params *GetProjectModelSelectionParams, reqEditors ...RequestEditorFn) (*GetProjectModelSelectionResponse, error)
 
 	// ListProjectRunsWithResponse List Runs that were launched from one owned Project
 	//
@@ -58227,6 +58314,11 @@ type CreateAuditResponse409Headers struct {
 	XRequestID RequestId
 }
 
+// CreateAuditResponse412Headers the declared response headers of an HTTP 412 response for CreateAudit
+type CreateAuditResponse412Headers struct {
+	XRequestID RequestId
+}
+
 // CreateAuditResponse413Headers the declared response headers of an HTTP 413 response for CreateAudit
 type CreateAuditResponse413Headers struct {
 	XRequestID RequestId
@@ -58257,6 +58349,8 @@ type CreateAuditResponse struct {
 	JSON404 *NotFound
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *Conflict
+	// JSON412 the response for an HTTP 412 `application/json` response
+	JSON412 *PreconditionFailed
 	// JSON413 the response for an HTTP 413 `application/json` response
 	JSON413 *PayloadTooLarge
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -58275,6 +58369,8 @@ type CreateAuditResponse struct {
 	Headers404 *CreateAuditResponse404Headers
 	// Headers409 the parsed response headers for an HTTP 409 response
 	Headers409 *CreateAuditResponse409Headers
+	// Headers412 the parsed response headers for an HTTP 412 response
+	Headers412 *CreateAuditResponse412Headers
 	// Headers413 the parsed response headers for an HTTP 413 response
 	Headers413 *CreateAuditResponse413Headers
 	// Headers500 the parsed response headers for an HTTP 500 response
@@ -58311,6 +58407,11 @@ func (r CreateAuditResponse) GetJSON404() *NotFound {
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
 func (r CreateAuditResponse) GetJSON409() *Conflict {
 	return r.JSON409
+}
+
+// GetJSON412 returns the response for an HTTP 412 `application/json` response
+func (r CreateAuditResponse) GetJSON412() *PreconditionFailed {
+	return r.JSON412
 }
 
 // GetJSON413 returns the response for an HTTP 413 `application/json` response
@@ -60899,6 +61000,11 @@ type CreateProjectRunResponse409Headers struct {
 	XRequestID RequestId
 }
 
+// CreateProjectRunResponse412Headers the declared response headers of an HTTP 412 response for CreateProjectRun
+type CreateProjectRunResponse412Headers struct {
+	XRequestID RequestId
+}
+
 // CreateProjectRunResponse413Headers the declared response headers of an HTTP 413 response for CreateProjectRun
 type CreateProjectRunResponse413Headers struct {
 	XRequestID RequestId
@@ -60934,6 +61040,8 @@ type CreateProjectRunResponse struct {
 	JSON404 *NotFound
 	// JSON409 the response for an HTTP 409 `application/json` response
 	JSON409 *Conflict
+	// JSON412 the response for an HTTP 412 `application/json` response
+	JSON412 *PreconditionFailed
 	// JSON413 the response for an HTTP 413 `application/json` response
 	JSON413 *PayloadTooLarge
 	// JSON422 the response for an HTTP 422 `application/json` response
@@ -60954,6 +61062,8 @@ type CreateProjectRunResponse struct {
 	Headers404 *CreateProjectRunResponse404Headers
 	// Headers409 the parsed response headers for an HTTP 409 response
 	Headers409 *CreateProjectRunResponse409Headers
+	// Headers412 the parsed response headers for an HTTP 412 response
+	Headers412 *CreateProjectRunResponse412Headers
 	// Headers413 the parsed response headers for an HTTP 413 response
 	Headers413 *CreateProjectRunResponse413Headers
 	// Headers422 the parsed response headers for an HTTP 422 response
@@ -60992,6 +61102,11 @@ func (r CreateProjectRunResponse) GetJSON404() *NotFound {
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
 func (r CreateProjectRunResponse) GetJSON409() *Conflict {
 	return r.JSON409
+}
+
+// GetJSON412 returns the response for an HTTP 412 `application/json` response
+func (r CreateProjectRunResponse) GetJSON412() *PreconditionFailed {
+	return r.JSON412
 }
 
 // GetJSON413 returns the response for an HTTP 413 `application/json` response
@@ -68047,13 +68162,15 @@ func (c *ClientWithResponses) GetProjectLLMCostWithResponse(ctx context.Context,
 	return ParseGetProjectLLMCostResponse(rsp)
 }
 
-// GetProjectModelSelectionWithResponse Read the effective Project model defaults and their shared limits
+// GetProjectModelSelectionWithResponse Read Project defaults or preview one exact Workflow or Audit profile
+//
+// Supply at most one exact selector. A preview groups effective model usage and binds checked creation independently of capacity.
 //
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/projects/{projectId}/model-selection (the `GetProjectModelSelection` operationId).
-func (c *ClientWithResponses) GetProjectModelSelectionWithResponse(ctx context.Context, projectId ProjectId, reqEditors ...RequestEditorFn) (*GetProjectModelSelectionResponse, error) {
-	rsp, err := c.GetProjectModelSelection(ctx, projectId, reqEditors...)
+func (c *ClientWithResponses) GetProjectModelSelectionWithResponse(ctx context.Context, projectId ProjectId, params *GetProjectModelSelectionParams, reqEditors ...RequestEditorFn) (*GetProjectModelSelectionResponse, error) {
+	rsp, err := c.GetProjectModelSelection(ctx, projectId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -90726,6 +90843,13 @@ func ParseCreateAuditResponse(rsp *http.Response) (*CreateAuditResponse, error) 
 		}
 		response.JSON409 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest PreconditionFailed
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
 		var dest PayloadTooLarge
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -90845,6 +90969,16 @@ func ParseCreateAuditResponse(rsp *http.Response) (*CreateAuditResponse, error) 
 			headers.XRequestID = value
 		}
 		response.Headers409 = &headers
+	case rsp.StatusCode == 412:
+		var headers CreateAuditResponse412Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers412 = &headers
 	case rsp.StatusCode == 413:
 		var headers CreateAuditResponse413Headers
 		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
@@ -94009,6 +94143,13 @@ func ParseCreateProjectRunResponse(rsp *http.Response) (*CreateProjectRunRespons
 		}
 		response.JSON409 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest PreconditionFailed
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
 		var dest PayloadTooLarge
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -94121,6 +94262,16 @@ func ParseCreateProjectRunResponse(rsp *http.Response) (*CreateProjectRunRespons
 			headers.XRequestID = value
 		}
 		response.Headers409 = &headers
+	case rsp.StatusCode == 412:
+		var headers CreateProjectRunResponse412Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers412 = &headers
 	case rsp.StatusCode == 413:
 		var headers CreateProjectRunResponse413Headers
 		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {

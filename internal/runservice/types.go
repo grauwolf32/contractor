@@ -115,8 +115,9 @@ type Service struct {
 }
 
 type PublicCreateParams struct {
-	requiredPlacementLabels []string
-	FindingCheck            *contracts.FindingCheck
+	ExpectedModelSelectionDigest string
+	requiredPlacementLabels      []string
+	FindingCheck                 *contracts.FindingCheck
 	// Trusted preparation expectations are not public request fields.
 	PinnedWorkflow         *resolved.ResolvedWorkflow
 	ExpectedWorkflowSHA256 string

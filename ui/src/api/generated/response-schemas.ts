@@ -158,6 +158,8 @@ export type PublicSchemaName =
   | "ModelSelectionValue"
   | "DeployedModelChoice"
   | "ModelSelectionInfo"
+  | "ProjectModelOrigins"
+  | "ProjectModelUse"
   | "ProjectModelSelection"
   | "ModelLimits"
   | "SchedulerSettings"
@@ -499,6 +501,10 @@ export type PublicSchemaName =
   | "CancelRunRequest"
   | "CancelRunResponse"
   | "CreateRunRequest"
+  | "CreateProjectRunRequest"
+  | "CreateRunRuntimeLabels"
+  | "CreateRunParameters"
+  | "CreateRunArtifactInputs"
   | "PlannerSubtask"
   | "PlannerDispatch"
   | "PlannerPlan"
@@ -1376,6 +1382,7 @@ export const RESPONSE_SCHEMAS = {
     "403": "Error",
     "404": "Error",
     "409": "Error",
+    "412": "Error",
     "413": "Error",
     "422": "Error",
     "500": "Error",
@@ -1424,6 +1431,7 @@ export const RESPONSE_SCHEMAS = {
     "403": "Error",
     "404": "Error",
     "409": "Error",
+    "412": "Error",
     "413": "Error",
     "500": "Error",
     "503": "Error",

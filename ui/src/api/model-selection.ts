@@ -106,16 +106,25 @@ export async function getProjectModelSelection(
   api: PublicAPI,
   projectId: string,
   signal: AbortSignal,
+  query?: { workflow: string } | { auditProfile: string },
 ) {
   const result = await api.request((client) =>
     client.GET("/v1/projects/{projectId}/model-selection", {
-      params: { path: { projectId } },
+      params: {
+        path: { projectId },
+        ...(query === undefined ? {} : { query }),
+      },
       signal,
     }),
   );
   const view = requireData(result);
   if (
     schemaViolation("ProjectModelSelection", view) !== undefined ||
+    (query !== undefined &&
+      view.available &&
+      (!view.digest ||
+        !view.profiles ||
+        Object.keys(view.profiles).some((id) => !view.modelLimits[id]))) ||
     (view.source === "project" && !view.modelId) ||
     (view.selection !== undefined &&
       !view.modelLimits[view.selection.defaultModel])

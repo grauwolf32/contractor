@@ -1,3 +1,4 @@
+import { ModelPreview } from "../../projects/model-preview";
 import { ExecutionParameters } from "./execution-parameters";
 import { useId, useRef } from "react";
 import { Link } from "react-router";
@@ -528,6 +529,7 @@ export function SetupFooter({ model }: { model: StartCheck }) {
   return (
     <aside className="start-summary-card" aria-label="Your check">
       <h3>Your check</h3>
+      <ModelPreview preview={model.preview} />
       <p className="start-summary-name">{selection.presentation.label}</p>
       <dl className="start-summary-facts">
         <div>

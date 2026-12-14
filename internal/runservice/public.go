@@ -29,6 +29,9 @@ import (
 // replay therefore does not need the original Workflow credential, Runtime
 // label binding, Skill binding, or Project target to remain current.
 func (s *Service) CreatePublic(ctx context.Context, params PublicCreateParams) (CreateResult, error) {
+	if params.ExpectedModelSelectionDigest != "" && (params.ProjectID == nil || params.PinnedWorkflow != nil || !contentdigest.Valid(params.ExpectedModelSelectionDigest)) {
+		return CreateResult{}, ErrInvalid
+	}
 	normalized, err := normalizePublicCreate(params)
 	if err != nil {
 		return CreateResult{}, err
@@ -72,13 +75,28 @@ func (s *Service) CreatePublic(ctx context.Context, params PublicCreateParams) (
 					pin.ProjectRevision = project.Revision
 				}
 			}
+			if errors.Is(resolveErr, settingsstore.ErrModelSelectionInvalid) {
+				if normalized.ExpectedModelSelectionDigest != "" {
+					return settingsstore.ErrPrecondition
+				}
+				return resolveErr
+			}
 			if resolveErr != nil {
 				// A credential lookup outage keeps its cause so the caller can
 				// answer the retryable recovery or storage outcome.
-				if errors.Is(resolveErr, resolved.ErrCredentialLookup) || errors.Is(resolveErr, contentdigest.ErrPinnedSelectionChanged) {
+				if errors.Is(resolveErr, settingsstore.ErrModelSelectionRead) || errors.Is(resolveErr, resolved.ErrCredentialLookup) || errors.Is(resolveErr, contentdigest.ErrPinnedSelectionChanged) {
 					return resolveErr
 				}
 				return fmt.Errorf("%w: invalid Workflow selection: %v", ErrInvalid, resolveErr)
+			}
+			if expected := normalized.ExpectedModelSelectionDigest; expected != "" {
+				digest, err := pin.ReviewDigest(project.ProjectID, "workflow", normalized.Workflow, workflow)
+				if err != nil {
+					return err
+				}
+				if expected != digest {
+					return settingsstore.ErrPrecondition
+				}
 			}
 			if err := contentdigest.CheckPinnedSelection(normalized.ExpectedWorkflowSHA256, workflow); err != nil {
 				return err

@@ -18,23 +18,7 @@ type profileSet map[string]bool
 // roles collapse even when their credentials and budgets differ.
 func stageProfiles(cfg resolved.ResolvedStageExecutionConfig, i settingsstore.ModelInventory) (profileSet, error) {
 	ids := profileSet{}
-	add := func(c resolved.ResolvedConsumerExecutionConfig) {
-		ids[i.Profile(c.ModelPolicy.Model)] = true
-		if p := c.SummarizerModelPolicy; p != nil {
-			ids[i.Profile(p.InferencePolicy().Model)] = true
-		}
-		if p := c.CompactorModelPolicy; p != nil {
-			ids[i.Profile(p.InferencePolicy().Model)] = true
-		}
-	}
-	if cfg.Planner != nil {
-		add(*cfg.Planner)
-	}
-	for _, c := range cfg.Agents {
-		if c.ModelPolicy.Model != "" {
-			add(c)
-		}
-	}
+	cfg.VisitModelRoutes(func(alias, _ string) { ids[i.Profile(alias)] = true })
 	if len(ids) == 0 || ids[""] {
 		return nil, fmt.Errorf("effective model has no deployed profile")
 	}

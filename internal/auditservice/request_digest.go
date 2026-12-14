@@ -28,14 +28,15 @@ func CreateDraftRequestDigest(params CreateDraftParams) (string, error) {
 		return "", fmt.Errorf("%w: invalid Audit labels: %v", ErrInvalid, err)
 	}
 	digest, err := contentdigest.JSON(struct {
-		Parameters    map[string]string                `json:"parameters,omitempty"`
-		Labels        runlabels.RunMetadataLabels      `json:"labels,omitempty"`
-		ProjectID     string                           `json:"projectId"`
-		Profile       ProfileSelector                  `json:"profile"`
-		Inputs        map[string]contracts.ArtifactRef `json:"inputs"`
-		RuntimeLabels []string                         `json:"runtimeLabels"`
-		Scope         Scope                            `json:"scope"`
-	}{params.Parameters, metadata, params.ProjectID, params.Profile, params.Inputs, labels, params.Scope})
+		Parameters                   map[string]string                `json:"parameters,omitempty"`
+		Labels                       runlabels.RunMetadataLabels      `json:"labels,omitempty"`
+		ProjectID                    string                           `json:"projectId"`
+		Profile                      ProfileSelector                  `json:"profile"`
+		Inputs                       map[string]contracts.ArtifactRef `json:"inputs"`
+		RuntimeLabels                []string                         `json:"runtimeLabels"`
+		Scope                        Scope                            `json:"scope"`
+		ExpectedModelSelectionDigest string                           `json:"expectedModelSelectionDigest,omitempty"`
+	}{params.Parameters, metadata, params.ProjectID, params.Profile, params.Inputs, labels, params.Scope, params.ExpectedModelSelectionDigest})
 	if err != nil {
 		return "", fmt.Errorf("encode Audit creation request: %w", err)
 	}

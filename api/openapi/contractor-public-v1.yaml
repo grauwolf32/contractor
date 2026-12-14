@@ -3985,7 +3985,11 @@ paths:
     get:
       operationId: getProjectModelSelection
       tags: [Projects]
-      summary: Read the effective Project model defaults and their shared limits
+      summary: Read Project defaults or preview one exact Workflow or Audit profile
+      description: Supply at most one exact selector. A preview groups effective model usage and binds checked creation independently of capacity.
+      parameters:
+        - {in: query, name: workflow, schema: {$ref: '#/components/schemas/Selector'}}
+        - {in: query, name: auditProfile, schema: {$ref: '#/components/schemas/Selector'}}
       responses:
         '200':
           description: Safe model choices for this Project
@@ -4400,7 +4404,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/CreateRunRequest'}
+            schema: {$ref: '#/components/schemas/CreateProjectRunRequest'}
       responses:
         '202':
           description: Project Run accepted with its exact inputs isolated in RunScope
@@ -4415,6 +4419,7 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
+        '412': {$ref: '#/components/responses/PreconditionFailed'}
         '413': {$ref: '#/components/responses/PayloadTooLarge'}
         '422': {$ref: '#/components/responses/RunSkillLimitExceeded'}
         '503': {$ref: '#/components/responses/RunCreationUnavailable'}
@@ -4577,6 +4582,7 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
+        '412': {$ref: '#/components/responses/PreconditionFailed'}
         '413': {$ref: '#/components/responses/PayloadTooLarge'}
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/StorageTransactionConflict'}
@@ -14603,11 +14609,30 @@ components:
         revision: {type: string, pattern: '^[1-9][0-9]{0,19}$'}
         catalogDigest: {$ref: '#/components/schemas/Digest'}
         updatedAt: {type: string, format: date-time}
+    ProjectModelOrigins:
+      type: array
+      maxItems: 12
+      uniqueItems: true
+      items:
+        type: string
+        pattern: '^(planner|worker|summarizer|compactor)\.(project|server|workflow)$'
+    ProjectModelUse:
+      type: object
+      additionalProperties: false
+      required: [base, alternatives]
+      properties:
+        base: {$ref: '#/components/schemas/ProjectModelOrigins'}
+        alternatives: {$ref: '#/components/schemas/ProjectModelOrigins'}
     ProjectModelSelection:
       type: object
       additionalProperties: false
       required: [projectRevision, source, available, modelLimits]
       properties:
+        digest: {$ref: '#/components/schemas/Digest'}
+        profiles:
+          type: object
+          maxProperties: 32
+          additionalProperties: {$ref: '#/components/schemas/ProjectModelUse'}
         projectRevision: {type: string, pattern: '^[1-9][0-9]{0,19}$'}
         source: {type: string, enum: [server, project, workflow]}
         available: {type: boolean}
@@ -15642,6 +15667,7 @@ components:
       additionalProperties: false
       required: [profile, inputs]
       properties:
+        expectedModelSelectionDigest: {$ref: '#/components/schemas/Digest'}
         parameters: {$ref: '#/components/schemas/AuditLaunchParameters'}
         labels: {$ref: '#/components/schemas/AuditLabels'}
         profile: {$ref: '#/components/schemas/AuditProfileSelector'}
@@ -19218,6 +19244,18 @@ components:
       additionalProperties: false
       required: [workflow]
       properties:
+        workflow: {$ref: '#/components/schemas/Selector'}
+        runtimeLabels: {$ref: '#/components/schemas/CreateRunRuntimeLabels'}
+        labels: {$ref: '#/components/schemas/RunMetadataLabels'}
+        parameters: {$ref: '#/components/schemas/CreateRunParameters'}
+        artifacts: {$ref: '#/components/schemas/CreateRunArtifactInputs'}
+
+    CreateProjectRunRequest:
+      type: object
+      additionalProperties: false
+      required: [workflow]
+      properties:
+        expectedModelSelectionDigest: {$ref: '#/components/schemas/Digest'}
         findingCheck:
           description: >-
             Project Run only. Select one existing Finding revision, retained source receipt
@@ -19234,27 +19272,31 @@ components:
             Same-key replay returns the original Run before mutable selection is resolved.
           $ref: '#/components/schemas/FindingCheck'
         workflow: {$ref: '#/components/schemas/Selector'}
-        runtimeLabels:
-          description: >-
-            Runtime labels in any order: at most 32 labels of the label grammar,
-            unique, never the reserved default label (RCF-R117 to RCF-R120). The
-            Server stores and answers them in lexical order.
-          type: array
-          maxItems: 32
-          uniqueItems: true
-          items: {$ref: '#/components/schemas/ConfigId'}
+        runtimeLabels: {$ref: '#/components/schemas/CreateRunRuntimeLabels'}
         labels: {$ref: '#/components/schemas/RunMetadataLabels'}
-        parameters:
-          type: [object, 'null']
-          additionalProperties: {type: string}
-        artifacts:
-          description: >-
-            Bind the Workflow's declared inputs. A single engagement-only typed
-            input selects an exact network policy for this Run (RUN-R112 to
-            RUN-R115), with credential authorization and immutable original-input
-            pinning. The input name is defined by the Workflow.
-          type: [object, 'null']
-          additionalProperties: {$ref: '#/components/schemas/ArtifactRef'}
+        parameters: {$ref: '#/components/schemas/CreateRunParameters'}
+        artifacts: {$ref: '#/components/schemas/CreateRunArtifactInputs'}
+
+    CreateRunRuntimeLabels:
+      description: >-
+        Runtime labels in any order: at most 32 labels of the label grammar,
+        unique, never the reserved default label (RCF-R117 to RCF-R120). The
+        Server stores and answers them in lexical order.
+      type: array
+      maxItems: 32
+      uniqueItems: true
+      items: {$ref: '#/components/schemas/ConfigId'}
+    CreateRunParameters:
+      type: [object, 'null']
+      additionalProperties: {type: string}
+    CreateRunArtifactInputs:
+      description: >-
+        Bind the Workflow's declared inputs. A single engagement-only typed
+        input selects an exact network policy for this Run (RUN-R112 to
+        RUN-R115), with credential authorization and immutable original-input
+        pinning. The input name is defined by the Workflow.
+      type: [object, 'null']
+      additionalProperties: {$ref: '#/components/schemas/ArtifactRef'}
 
     PlannerSubtask:
       type: object

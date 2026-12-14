@@ -281,6 +281,17 @@ function workflowRoutes(routes: Routes = {}): Routes {
   return { [WORKFLOW]: () => json(workflow), ...inventoryRoutes, ...routes };
 }
 
+const modelPreview: Routes = {
+  "GET /v1/projects/{projectId}/model-selection": () =>
+    json({
+      projectRevision: "1",
+      available: true,
+      source: "workflow",
+      modelLimits: {},
+      profiles: {},
+      digest: "sha256:" + "a".repeat(64),
+    }),
+};
 /** The Run form alone, with a draft store of the signed-in owner. */
 function renderRunForm(
   form: ReactElement,
@@ -293,7 +304,7 @@ function renderRunForm(
     >
       {form}
     </RunDraftStoreContext.Provider>,
-    { server: fakeServer(routes), queryClient },
+    { server: fakeServer({ ...modelPreview, ...routes }), queryClient },
   );
 }
 
@@ -601,6 +612,7 @@ describe("Workflow routes", () => {
           "GET /v1/artifacts": () => json(page([sourceArtifact])),
           "GET /v1/projects/{projectId}/artifacts": () =>
             json(page([sourceArtifact])),
+          ...modelPreview,
           [CREATE_RUN]: submit,
           "POST /v1/projects/{projectId}/runs": submit,
         }),
@@ -1072,6 +1084,7 @@ describe("Workflow routes", () => {
         { path: "/away", element: <p>Away</p> },
       ],
       server: fakeServer({
+        ...modelPreview,
         "GET /v1/artifacts": ({ url }) =>
           json(
             !inventoryVisible

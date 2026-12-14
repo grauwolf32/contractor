@@ -93,9 +93,10 @@ type ProfileProjection struct {
 }
 
 type CreateDraftParams struct {
-	Parameters          map[string]string
-	OperationsPrincipal bool
-	Labels              runlabels.RunMetadataLabels
+	ExpectedModelSelectionDigest string
+	Parameters                   map[string]string
+	OperationsPrincipal          bool
+	Labels                       runlabels.RunMetadataLabels
 	// PinnedProfile is trusted server-side Eval preparation, never a public field.
 	PinnedProfile         *auditprofile.PinnedProgram
 	ExpectedProfileSHA256 string

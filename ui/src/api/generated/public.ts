@@ -758,7 +758,10 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Read the effective Project model defaults and their shared limits */
+        /**
+         * Read Project defaults or preview one exact Workflow or Audit profile
+         * @description Supply at most one exact selector. A preview groups effective model usage and binds checked creation independently of capacity.
+         */
         get: operations["getProjectModelSelection"];
         put?: never;
         post?: never;
@@ -4142,7 +4145,16 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
         };
+        ProjectModelOrigins: string[];
+        ProjectModelUse: {
+            base: components["schemas"]["ProjectModelOrigins"];
+            alternatives: components["schemas"]["ProjectModelOrigins"];
+        };
         ProjectModelSelection: {
+            digest?: components["schemas"]["Digest"];
+            profiles?: {
+                [key: string]: components["schemas"]["ProjectModelUse"];
+            };
             projectRevision: string;
             /** @enum {string} */
             source: "server" | "project" | "workflow";
@@ -4573,6 +4585,7 @@ export interface components {
             [key: string]: string;
         };
         CreateAuditRequest: {
+            expectedModelSelectionDigest?: components["schemas"]["Digest"];
             parameters?: components["schemas"]["AuditLaunchParameters"];
             labels?: components["schemas"]["AuditLabels"];
             profile: components["schemas"]["AuditProfileSelector"];
@@ -6698,20 +6711,31 @@ export interface components {
             cancellation?: components["schemas"]["Cancellation"];
         };
         CreateRunRequest: {
+            workflow: components["schemas"]["Selector"];
+            runtimeLabels?: components["schemas"]["CreateRunRuntimeLabels"];
+            labels?: components["schemas"]["RunMetadataLabels"];
+            parameters?: components["schemas"]["CreateRunParameters"];
+            artifacts?: components["schemas"]["CreateRunArtifactInputs"];
+        };
+        CreateProjectRunRequest: {
+            expectedModelSelectionDigest?: components["schemas"]["Digest"];
             /** @description Project Run only. Select one existing Finding revision, retained source receipt and bounded assertion. Omit source for finding-http-validation@1 or supply an exact same-Project ZIP source for finding-source-validation@1. An exact baseline judgment Artifact revision selects the compatible HTTP/source retest profile; source retest may instead select the supported original source-discovery proposal with retained executor provenance. Server prepares exact finding, context, source and baseline inputs. HTTP alone pins the current Project target/credential; source analysis grants no live-target access and establishes no deployment identity. Parameters and artifacts must be empty. Missing/foreign material is 404 not_found; unsupported method/profile, changed assertion, wrong source media or exceeded input budget is 400 invalid_request; stale Finding or changed keyed payload is 409 conflict. Same-key replay returns the original Run before mutable selection is resolved. */
             findingCheck?: components["schemas"]["FindingCheck"];
             workflow: components["schemas"]["Selector"];
-            /** @description Runtime labels in any order: at most 32 labels of the label grammar, unique, never the reserved default label (RCF-R117 to RCF-R120). The Server stores and answers them in lexical order. */
-            runtimeLabels?: components["schemas"]["ConfigId"][];
+            runtimeLabels?: components["schemas"]["CreateRunRuntimeLabels"];
             labels?: components["schemas"]["RunMetadataLabels"];
-            parameters?: {
-                [key: string]: string;
-            } | null;
-            /** @description Bind the Workflow's declared inputs. A single engagement-only typed input selects an exact network policy for this Run (RUN-R112 to RUN-R115), with credential authorization and immutable original-input pinning. The input name is defined by the Workflow. */
-            artifacts?: {
-                [key: string]: components["schemas"]["ArtifactRef"];
-            } | null;
+            parameters?: components["schemas"]["CreateRunParameters"];
+            artifacts?: components["schemas"]["CreateRunArtifactInputs"];
         };
+        /** @description Runtime labels in any order: at most 32 labels of the label grammar, unique, never the reserved default label (RCF-R117 to RCF-R120). The Server stores and answers them in lexical order. */
+        CreateRunRuntimeLabels: components["schemas"]["ConfigId"][];
+        CreateRunParameters: {
+            [key: string]: string;
+        } | null;
+        /** @description Bind the Workflow's declared inputs. A single engagement-only typed input selects an exact network policy for this Run (RUN-R112 to RUN-R115), with credential authorization and immutable original-input pinning. The input name is defined by the Workflow. */
+        CreateRunArtifactInputs: {
+            [key: string]: components["schemas"]["ArtifactRef"];
+        } | null;
         PlannerSubtask: {
             id: string;
             objective: string;
@@ -11007,7 +11031,10 @@ export interface operations {
     };
     getProjectModelSelection: {
         parameters: {
-            query?: never;
+            query?: {
+                workflow?: components["schemas"]["Selector"];
+                auditProfile?: components["schemas"]["Selector"];
+            };
             header?: never;
             path: {
                 projectId: components["parameters"]["ProjectId"];
@@ -11509,7 +11536,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateRunRequest"];
+                "application/json": components["schemas"]["CreateProjectRunRequest"];
             };
         };
         responses: {
@@ -11529,6 +11556,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
             413: components["responses"]["PayloadTooLarge"];
             422: components["responses"]["RunSkillLimitExceeded"];
             500: components["responses"]["InternalError"];
@@ -11719,6 +11747,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
             413: components["responses"]["PayloadTooLarge"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["StorageTransactionConflict"];

@@ -1,3 +1,4 @@
+import { ModelPreview, useModelPreview } from "../projects/model-preview";
 import { useSharedConfig } from "../../config/shared-config";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useEffect, useRef, useState } from "react";
@@ -287,6 +288,11 @@ function WorkflowRunFormBody({
     runtimeOptionsOpen,
   });
   const { artifactsPending } = inventories;
+  const preview = useModelPreview(
+    projectId,
+    "workflow",
+    workflow.ref.name + "@" + workflow.ref.version,
+  );
   const keyring = draftEntry.keyring;
   const keyScope =
     projectId === undefined ? "standalone" : `project:${projectId}`;
@@ -337,6 +343,7 @@ function WorkflowRunFormBody({
       await navigate(`/runs/${encodeURIComponent(result.runId)}`);
     },
     onError: (error) => {
+      preview.rejected(error);
       const ambiguous = error instanceof PublicAPIError && error.status === 0;
       if (draftStore.setAmbiguousSubmission(draftEntry, ambiguous)) {
         setAmbiguousSubmission(ambiguous);
@@ -350,7 +357,7 @@ function WorkflowRunFormBody({
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    if (mutation.isPending) return;
+    if (mutation.isPending || preview.blocked) return;
     if (unresolvedStoredRef.current.size > 0) {
       setErrors((current) => ({
         ...current,
@@ -396,11 +403,12 @@ function WorkflowRunFormBody({
       }
       return;
     }
-    const idempotencyKey = keyring.keyFor(validation.request, keyScope);
+    const request = { ...validation.request, ...preview.precondition };
+    const idempotencyKey = keyring.keyFor(request, keyScope);
     draftStore.markSubmitted(draftEntry);
     draftStore.setAmbiguousSubmission(draftEntry, false);
     setAmbiguousSubmission(false);
-    mutation.mutate({ request: validation.request, idempotencyKey });
+    mutation.mutate({ request, idempotencyKey });
   }
 
   const responseLost =
@@ -408,7 +416,10 @@ function WorkflowRunFormBody({
     (mutation.error instanceof PublicAPIError && mutation.error.status === 0);
   const exactRetry =
     currentValidation.request !== undefined &&
-    keyring.matches(currentValidation.request, keyScope);
+    keyring.matches(
+      { ...currentValidation.request, ...preview.precondition },
+      keyScope,
+    );
   const readiness = runDraftReadiness({
     workflow,
     draft,
@@ -587,7 +598,12 @@ function WorkflowRunFormBody({
         onOpenChange={setMetadataOptionsOpen}
       />
 
-      {mutation.error === null ? null : <ErrorNotice error={mutation.error} />}
+      <ModelPreview preview={preview} />
+      {mutation.error === null ||
+      (mutation.error instanceof PublicAPIError &&
+        mutation.error.status === 412) ? null : (
+        <ErrorNotice error={mutation.error} />
+      )}
       {responseLost ? (
         <div className="run-draft-notice" role="alert">
           <strong>The Run may already exist.</strong>
@@ -628,6 +644,7 @@ function WorkflowRunFormBody({
               projectId === undefined ? "Submitting…" : "Starting Project Run…"
             }
             disabled={
+              preview.blocked ||
               unresolvedStored.size > 0 ||
               readiness.repeatReviewPending ||
               (Object.keys(workflow.inputs).length > 0 && artifactsPending)

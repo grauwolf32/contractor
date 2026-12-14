@@ -11,7 +11,7 @@ import { cancelRun, isTerminalRunState } from "../../api/runs";
 import {
   createProjectRun,
   getWorkflow,
-  type CreateRunRequest,
+  type CreateProjectRunRequest,
 } from "../../api/workflows";
 import { RunDraftKeyring } from "../../run-drafts/idempotency";
 import { runStatusQuery } from "../runs/status";
@@ -96,7 +96,7 @@ export function useFindingCheckLaunch(
     profile: workflow.data?.ref,
   };
   const armed = useRef<
-    | { request: CreateRunRequest; key: string; context: typeof context }
+    | { request: CreateProjectRunRequest; key: string; context: typeof context }
     | undefined
   >(undefined);
   const [submitted, setSubmitted] = useState<typeof context>();
@@ -201,7 +201,7 @@ export function useFindingCheckLaunch(
         !context.executor
       )
         return;
-      const request: CreateRunRequest = {
+      const request: CreateProjectRunRequest = {
         workflow: `${workflowName}@1`,
         findingCheck: {
           findingId,

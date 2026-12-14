@@ -108,6 +108,7 @@ func configureHTTP(
 			OperationsInvalidator: control.registry,
 		},
 		Projects: publicapi.ProjectDependencies{
+			ModelResolver: configurationManager, ModelCredentials: credentialSet.provider,
 			Projects: projects, Editor: projectEditor,
 			Sitemap:                 projectsitemap.NewService(pool, storage),
 			ProjectDeletionNotifier: workflows.projectDeletion, NewID: randomid.New,

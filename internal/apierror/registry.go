@@ -97,8 +97,8 @@ var (
 	PreconditionFailed = define("precondition_failed", http.StatusPreconditionFailed, false,
 		"resource revision precondition failed",
 		"A strong If-Match revision is not the current revision of the resource (Project, Audit, Run Queue control, "+
-			"Scheduler settings, RuntimeConfig binding, Agent labels); nothing changes, and the client re-reads "+
-			"before deciding again.",
+			"Scheduler settings, RuntimeConfig binding, Agent labels) or a reviewed Project model selection changed. "+
+			"Nothing changes. The client re-reads before deciding again.",
 		link("API-R26", publicAPI)+", "+link("OPS-R57", "../operations/operations.md")+", "+link("RCF-R175", runtimeCfg))
 	Conflict = define("conflict", http.StatusConflict, true,
 		"resource state changed; retry with the current revision",

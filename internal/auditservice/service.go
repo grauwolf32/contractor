@@ -85,6 +85,9 @@ func (s *Service) Profile(selector ProfileSelector) (ProfileProjection, error) {
 func (s *Service) CreateDraft(
 	ctx context.Context, params CreateDraftParams,
 ) (auditstore.Audit, bool, error) {
+	if params.ExpectedModelSelectionDigest != "" && (params.PinnedProfile != nil || !contentdigest.Valid(params.ExpectedModelSelectionDigest)) {
+		return auditstore.Audit{}, false, ErrInvalid
+	}
 	if err := validateCreateParams(params); err != nil {
 		return auditstore.Audit{}, false, err
 	}
@@ -123,14 +126,26 @@ func (s *Service) CreateDraft(
 			pin.ProjectRevision = project.Revision
 		}
 		if errors.Is(err, settingsstore.ErrModelSelectionInvalid) {
+			if params.ExpectedModelSelectionDigest != "" {
+				return auditstore.Audit{}, false, settingsstore.ErrPrecondition
+			}
 			return auditstore.Audit{}, false, err
 		}
 	}
 	if err != nil {
-		if errors.Is(err, contentdigest.ErrPinnedSelectionChanged) {
+		if errors.Is(err, settingsstore.ErrModelSelectionRead) || errors.Is(err, contentdigest.ErrPinnedSelectionChanged) {
 			return auditstore.Audit{}, false, err
 		}
 		return auditstore.Audit{}, false, ErrProfileNotFound
+	}
+	if expected := params.ExpectedModelSelectionDigest; expected != "" {
+		digest, err := pin.ReviewDigest(project.ProjectID, "auditProfile", selector, profile.Ref.Digest)
+		if err != nil {
+			return auditstore.Audit{}, false, err
+		}
+		if expected != digest {
+			return auditstore.Audit{}, false, settingsstore.ErrPrecondition
+		}
 	}
 	if _, err := profile.Program.BindParameters(params.Parameters); err != nil {
 		return auditstore.Audit{}, false, ErrInvalid

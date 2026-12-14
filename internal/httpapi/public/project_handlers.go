@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
 	"github.com/grauwolf32/contractor/internal/helpers/pagelimit"
 	"github.com/grauwolf32/contractor/internal/projectstore"
@@ -25,6 +26,8 @@ type ProjectEditor interface {
 
 // ProjectDependencies serve the Project resource and start Project deletion.
 type ProjectDependencies struct {
+	ModelResolver           projectModelResolver
+	ModelCredentials        resolved.CredentialLookup
 	Projects                ProjectManagement
 	Sitemap                 ProjectSitemap
 	Editor                  ProjectEditor

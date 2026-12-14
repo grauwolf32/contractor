@@ -359,7 +359,7 @@ func (selection *deploymentModelSelection) defaults(ctx context.Context, snapsho
 	} else {
 		saved, err := selection.store.GetModelSelection(ctx)
 		if err != nil {
-			return d, err
+			return d, fmt.Errorf("%w: %w", settingsstore.ErrModelSelectionRead, err)
 		}
 		d.pin.ServerRevision = saved.Revision
 		value = saved.Value
@@ -465,6 +465,10 @@ func (s *Snapshot) resolveProjectAuditProfile(ctx context.Context, raw string, i
 // defaults. Inference route metadata never enters the public choice list.
 func (m *Manager) ModelInventory() settingsstore.ModelInventory {
 	return m.modelSelection.inventory()
+}
+
+func (*Snapshot) ModelInventory() settingsstore.ModelInventory {
+	return (*deploymentModelSelection)(nil).inventory()
 }
 
 // ReadModelInventory validates the target catalog for an offline migration.
