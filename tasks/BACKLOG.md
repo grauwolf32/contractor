@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-151 open tasks: 27 in progress, 102 pending, 4 partial, 18 deferred. 2272 finished: 2247 completed, 25 archived.
+148 open tasks: 24 in progress, 102 pending, 4 partial, 18 deferred. 2275 finished: 2250 completed, 25 archived.
 
 ## In progress
 
@@ -35,9 +35,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V576-003](v576-003-operation-usage.yml) | operations | feature | P2 | Show observed Server operation calls and elapsed time by exact ref |
-| [V576-005](v576-005-verify-artifacts-and-documents.yml) | projects-artifacts | feature | P2 | Check selected artifact contents and structured documents before sharing results |
-| [V576-006](v576-006-share-publication-bindings.yml) | workflows | chore | P3 | Share publication bindings when an affected Workflow next changes |
 
 ## Pending
 
@@ -279,13 +276,13 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 11 | 61 | 43 | 33 | 63 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 9 | 54 | 51 | 28 | 92 |
+| Workflow catalog and document workflows (`workflows`) | 10 | 61 | 43 | 33 | 63 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 8 | 54 | 51 | 28 | 92 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 35 | 61 | 74 | 111 | 98 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 83 | 103 | 56 | 111 |
-| Operations, authentication, CLI and deployment (`operations`) | 9 | 27 | 73 | 24 | 54 |
+| Operations, authentication, CLI and deployment (`operations`) | 8 | 27 | 73 | 24 | 54 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
 | Quality, CI and process (`quality`) | 16 | 2 | 41 | 185 | 35 |

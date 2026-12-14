@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: projects-artifacts
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V576-002]
 languages: [go, yaml, json, typescript, markdown]
 goal: Let authors catch a substituted document or a syntactically invalid merge before a reviewer adopts or packages it.
@@ -120,6 +120,29 @@ tests:
     covers: [A4]
   - command: cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts src/routes/studio/operation-picker.test.tsx
     covers: [A4]
-verification: >-
-  Add named check, PostgreSQL and process cases for the selected scope. Resolve selection and update
-  criteria before implementation. Use disposable storage, fail missing expected cases and report skips.
+implementation_commit: 23d252addf8a97ef2656fabe3449a1ff8b5598ab
+verification:
+  outcome: >-
+    Added artifact-manifest-check@1 and document-validate@1 in Studio, Server and both
+    clients. The three new Workflow versions retain all previous catalog identities.
+    The independent manifest proves content equality only. The checked merge and rebase
+    validate the exact clean result before generating the patch and releasing its bytes.
+    A validation report stays Run-local, including through aliases and copy chains.
+  checks: >-
+    Listed selections passed without skips. Five domain tests covered complete selection,
+    zero length, malformed refs, depth, width, UTF-8, document size and syntax. Five
+    transform tests on isolated PostgreSQL 17 covered all registered transforms and
+    replay, invalid input, collision, claim loss, cancellation and adoption restrictions.
+    Process tests exercised JSON and YAML, duplicate keys created by two valid edits,
+    true conflicts, exact rebase after producer purge, stale adoption and matching
+    archive bytes. Rejected altered files, missing and extra entries, media mismatch
+    and malformed references. No full suite, models or deployment.
+  catalog: >-
+    Ran config lock, locked validation, operation-catalog-check, both client checks,
+    check_spec.py, docs-dependencies-check and the two scripts.test_dependencies_operations
+    tests. Only three new lock entries relative to integrated main. TestCatalogBindings,
+    TestServerOperationCatalogParity, TestSharedServerOperationTransformInventory,
+    TestRetiredCatalogVersionsAreFixtureOnly and TestCatalogProjectMaterials passed.
+    Cross-checked the 32 exact operation references against the 118 Workflow versions
+    and generated graph. The Studio picker passed six mocked Chromium scenarios at
+    390 and 1440 px in light, dark and black, with TypeScript and ESLint passing.

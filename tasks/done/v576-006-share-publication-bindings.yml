@@ -6,7 +6,7 @@ epic: workflows
 kind: chore
 introduced_by: V455-008
 priority: P3
-status: in_progress
+status: completed
 depends_on: []
 languages: [yaml, go, json, typescript]
 goal: Keep complete and partial publication inputs consistent while preserving their different Run outcomes.
@@ -48,8 +48,28 @@ tests:
     covers: [A1, A2]
   - command: go test -count=1 ./internal/httpapi/public -run '^TestPublicServerOperationFailOnSuccessContracts$'
     covers: [A2]
-  - command: cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts src/routes/studio/document.test.ts
+  - command: cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts src/routes/studio/document.test.ts src/routes/studio/publication.test.tsx
     covers: [A1, A2]
   - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
     covers: [A1, A2]
-verification: Add the paired-branch loader case and a Studio round-trip fixture outside the shipped catalog. Do not equate YAML parsing alone with a preserved transition.
+implementation_commit: f2c927c6f11462b7a8512844d28ce7831bed256c
+verification:
+  outcome: >-
+    Kept explicit publication bindings. Studio refuses YAML aliases, and none of the
+    three checked Workflow versions needs this pair. Verified resolved operation,
+    context, result and distinct terminal transitions after loading and managed publication.
+    The negative fixture changed a single branch to another valid input and was detected.
+    No publication semantics, prior identities or provider behavior changed.
+  inventory: >-
+    The eight unchanged versions are audit-openapi-nuclei-scan@1 and @2,
+    audit-openapi-sqlmap-scan@1, audit-web-nuclei-scan@1, project-nuclei-scan@1,
+    project-semgrep-scan@1, project-sqlmap-request-scan@1 and project-sqlmap-url-scan@1.
+    The catalog test also inspects future versions with a publish-partial stage.
+  checks: >-
+    Listed tests passed without skips. TestLayerDependencies identified an upward
+    dependency in the first test helper. Moved it into configloadtest and repeated the
+    architecture, loader, managed publication, public projection and catalog checks.
+    Studio edited and reloaded the neutral fixture and rejected the aliased variant.
+    Across the three tasks the final selections passed 47 distinct top-level Go tests,
+    131 Vitest cases in six files, 12 Chromium cases and two graph tests. The isolated
+    PostgreSQL cluster was removed. No live publication, full suite or deployment.
