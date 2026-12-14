@@ -128,6 +128,9 @@ internal/artifacts/postgres           workflow_runs                  Output free
 
 internal/auditstore/auditstoretest audit_executions          Tests inspect every execution of an Audit, which production reads
     only through bounded windows, roles and selections.
+internal/auditstore/internal/pgstore artifact_lineage               Audit material lists and publication join an exact retained
+    target to its audit_output source in the same statement as the collected execution. The target key bounds the read
+    to one edge per accepted link and verifies provenance after the producer Run has been purged.
 internal/auditstore/internal/pgstore finding_proposal_audit_holds   Task acceptance retains finding proposal sources;
     Run deletion finds the Audits that hold a Run's proposals.
 internal/auditstore/internal/pgstore finding_proposal_receipts      Reports read each finding's first receipt; Run deletion finds
