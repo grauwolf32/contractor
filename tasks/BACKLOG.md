@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-146 open tasks: 27 in progress, 97 pending, 4 partial, 18 deferred. 2242 finished: 2217 completed, 25 archived.
+145 open tasks: 26 in progress, 97 pending, 4 partial, 18 deferred. 2243 finished: 2218 completed, 25 archived.
 
 ## In progress
 
@@ -37,7 +37,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V574-003](v574-003-catalog-project-materials.yml) | workflows | feature | P1 | Select reusable documents and secondary results in versioned Workflows |
 
 ## Pending
 
@@ -226,7 +225,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V574-007](v574-007-project-materials-gate.yml) | chore | P1 | V574-002, V574-003, V574-004, V574-005, V574-006 | Verify Project material isolation and exact recovery across owners |
+| [V574-007](v574-007-project-materials-gate.yml) | chore | P1 | V574-002, V574-004, V574-005, V574-006 | Verify Project material isolation and exact recovery across owners |
 
 ## Partial (non-blocking)
 
@@ -279,7 +278,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 1 | 32 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 10 | 58 | 41 | 28 | 61 |
+| Workflow catalog and document workflows (`workflows`) | 9 | 58 | 41 | 28 | 61 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 50 | 51 | 27 | 92 |
 | Audits (`audits`) | 17 | 94 | 117 | 50 | 206 |
 | Evaluations (`evals`) | 35 | 61 | 74 | 108 | 96 |
