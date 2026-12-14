@@ -29,7 +29,7 @@ Studio покажет обязательные и необязательные �
 | `source-diff@1` | Сравнивает ZIP с исходниками по путям и хешам. Для изменённых текстов строит патч. | 2 | 1 | [`source-diff@2` · transform](../../configs/workflows/source_diff_v2.yaml) |
 | `openapi-diff@1` | Сравнивает контракты по HTTP-методу и пути. Без `before` возвращает пустые списки изменений и пояснение. | 10 | 4 | [`openapi-diff@2` · transform](../../configs/workflows/openapi_diff_v2.yaml) |
 | `audit-report-diff@1` | Сопоставляет два JSON-отчёта одного проекта. Показывает изменения технических показателей. | 2 | 1 | [`audit-report-diff@2` · transform](../../configs/workflows/audit_report_diff_v2.yaml) |
-| `document-merge@2` | Объединяет правки к общей основе. При конфликте сохраняет только отчёт в Run. Первый вариант для новых слияний. | 3 | 1 | [`document-merge@3` · merge](../../configs/workflows/document_merge_v3.yaml) |
+| `document-merge@2` | Объединяет построчные правки к общей основе. При конфликте сохраняет только отчёт в Run. | 3 | 1 | [`document-merge@3` · merge](../../configs/workflows/document_merge_v3.yaml) |
 | `json-merge@1` | Объединяет независимые изменения полей JSON, даже если они на одной строке. Массив сравнивает целиком. | 1 | 1 | [`document-merge-json@1` · merge](../../configs/workflows/document_merge_json.yaml) |
 | `document-merge@1` | Объединяет правки без отчёта. При конфликте не создаёт документа. | 1 | 0 | [`document-merge@1` · merge](../../configs/workflows/document_merge.yaml) |
 | `document-rebase@1` | Переносит правки из результата Run на выбранную версию документа проекта. Сохраняет отчёт о конфликте. | 3 | 1 | [`document-rebase@2` · rebase](../../configs/workflows/document_rebase_v2.yaml) |
@@ -69,16 +69,18 @@ Studio покажет обязательные и необязательные �
   принимает `source`, `document` и независимый `manifest` ровно для этих двух
   файлов. При несовпадении ZIP не создаётся. Совпадение подтверждает состав и
   содержимое. Происхождение манифеста нужно проверять отдельно.
-- [`document-merge-json@1`](../../configs/workflows/document_merge_json.yaml)
-  принимает три JSON-объекта. Выберите общую основу `base`, текущую версию
+- Для JSON-объектов выбирайте [`document-merge-json@1`](../../configs/workflows/document_merge_json.yaml).
+  В [сравнении на 12 примерах](../research/json-merge-20261215.md) он объединил
+  все 12, построчная версия — 6. Выберите общую основу `base`, текущую версию
   `left` и предложенную `right`. Вложенные объекты сливаются по ключам.
   Удаление поля отличается от `null`, числа `1` и `1.0` различаются.
   Несовместимые правки одного поля или массива останавливают слияние.
   Проверьте `merge_patch` относительно `left`. Для принятия `merged_document`
-  в `document-apply@1` укажите `base_input=left`. [Пример слияния](project-workflows.md#merge-independent-document-edits).
+  в `document-apply@1` укажите `base_input=left`. [Пример слияния](project-workflows.md#merge-json-objects).
 - [`document-merge@4`](../../configs/workflows/document_merge_v4.yaml)
   и [`document-rebase@3`](../../configs/workflows/document_rebase_v3.yaml)
-  проверяют JSON и YAML до создания патча. При ошибке синтаксиса промежуточный
+  проверяют результат построчных правок до создания патча. Этот путь подходит
+  для YAML и JSON с массивом в корне. При ошибке синтаксиса промежуточный
   файл остаётся в Run. При успехе `validate/report` указывает проверенную
   версию, а итоговый документ сохраняет её байты. Для обычного текста доступны
   `document-merge@3` и `document-rebase@2`.

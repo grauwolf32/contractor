@@ -918,7 +918,7 @@ only for Text or OpenAPI.
 **Change operation** keeps the existing wires and transitions. Review
 incompatible fields and conditional arguments in the inspector or block
 YAML. Cancelling leaves the draft unchanged. Existing merge versions remain
-pinned. For a new merge, the first choice includes a review report.
+pinned. For JSON objects, choose `document-merge-json@1` to merge by field. For a line-based merge with a review report, use the `document-merge@2` operation.
 
 The [operation contracts](../docs/spec/execution/server-operations.md) own
 the detailed rules. After changing authoring metadata or registered shapes,
@@ -938,7 +938,7 @@ ordinary Run creation.
 | `audit-report-diff@2` | `audit-report-diff@1` | Two exported same-Project `report.json` documents as `before` and `after` | Technical progress comparison in JSON and Markdown |
 | `artifact-manifest@1` | `artifact-manifest@1` | `source`, optionally `dependency_report`, `project_report`, `document` | Run-local content manifest |
 | `artifact-text-diff@2` | `artifact-text-diff@1` | `before` and `after` text | Unified patch |
-| [`document-merge-json@1`](../docs/guides/project-workflows.md#merge-independent-document-edits) | `json-merge@1` → `artifact-text-diff@1` → `artifact-copy@1` | JSON objects `base`, `left`, `right` | Field merge and patch against `left`. Conflicts stop before release. |
+| [`document-merge-json@1`](../docs/guides/project-workflows.md#merge-json-objects) | `json-merge@1` → `artifact-text-diff@1` → `artifact-copy@1` | JSON objects `base`, `left`, `right` | Field merge and patch against `left`. Conflicts stop before release. |
 | `document-merge@4` | `document-merge@2` → `document-validate@1` → `artifact-text-diff@1` → `artifact-copy@1` | JSON or YAML base, left and right with matching types | Checked document, review patch and merge report |
 | `document-rebase@3` | `document-rebase@1` → `document-validate@1` → `artifact-text-diff@1` → `artifact-copy@1` | Current JSON or YAML and an exact contribution | Checked document, review patch and rebase report |
 | `artifact-archive@3` | `artifact-manifest-check@1` → `artifact-archive@1` | Required `source`, `document` and independent JSON `manifest` for exactly those slots | ZIP with both files and its own manifest |
