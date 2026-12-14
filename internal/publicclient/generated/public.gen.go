@@ -13798,6 +13798,14 @@ type WorkflowResource struct {
 	Stages              map[string]WorkflowStageContract `json:"stages"`
 }
 
+// WorkflowResultGate Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise on.succeeded applies.
+type WorkflowResultGate struct {
+	Artifact  ArtifactName `json:"artifact"`
+	Equals    string       `json:"equals"`
+	Field     string       `json:"field"`
+	NextStage ConfigId     `json:"nextStage"`
+}
+
 // WorkflowRetryTransition defines model for WorkflowRetryTransition.
 type WorkflowRetryTransition struct {
 	Kind        WorkflowRetryTransitionKind  `json:"kind"`
@@ -13828,6 +13836,9 @@ type WorkflowStageContract struct {
 	// PlannerContextManagement Resolved Planner context management of a Planner Stage (PLN-R125). Always present for a Planner Stage: none keeps the whole Planner conversation, compact@1 carries every threshold explicitly. The compactor ModelPolicy is the Planner execution selection compactorModelPolicy.
 	PlannerContextManagement *PlannerContextManagement          `json:"plannerContextManagement,omitempty"`
 	ResultArtifacts          map[string]StageResultArtifactSlot `json:"resultArtifacts"`
+
+	// ResultGate Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise on.succeeded applies.
+	ResultGate *WorkflowResultGate `json:"resultGate,omitempty"`
 
 	// Session Resolved Worker session mode. Always present; omission in source Workflow YAML resolves to isolated before publication.
 	Session WorkflowStageContractSession `json:"session"`
@@ -19736,6 +19747,13 @@ func (t WorkflowStageContract) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if t.ResultGate != nil {
+		object["resultGate"], err = json.Marshal(t.ResultGate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'resultGate': %w", err)
+		}
+	}
+
 	object["session"], err = json.Marshal(t.Session)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'session': %w", err)
@@ -19836,6 +19854,13 @@ func (t *WorkflowStageContract) UnmarshalJSON(b []byte) error {
 		err = json.Unmarshal(raw, &t.ResultArtifacts)
 		if err != nil {
 			return fmt.Errorf("error reading 'resultArtifacts': %w", err)
+		}
+	}
+
+	if raw, found := object["resultGate"]; found {
+		err = json.Unmarshal(raw, &t.ResultGate)
+		if err != nil {
+			return fmt.Errorf("error reading 'resultGate': %w", err)
 		}
 	}
 

@@ -166,6 +166,7 @@ func newWorkflowContextManagementResponse(value contracts.WorkerContextManagemen
 }
 
 type workflowStageResponse struct {
+	ResultGate          *resolved.ResultGate            `json:"resultGate,omitempty"`
 	StageTimeoutSeconds resolved.StageTimeoutSeconds    `json:"stageTimeoutSeconds,omitempty"`
 	Objective           string                          `json:"objective"`
 	Instructions        instructionsRefResponse         `json:"instructions,omitzero"`

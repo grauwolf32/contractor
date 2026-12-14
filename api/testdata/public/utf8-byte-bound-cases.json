@@ -461,6 +461,15 @@
       ],
       "maxBytes": 32768,
       "rule": "LIM-FND-61"
+    },
+    {
+      "schema": "WorkflowResultGate",
+      "path": [
+        "properties",
+        "equals"
+      ],
+      "maxBytes": 128,
+      "rule": "LIM-WFL-15"
     }
   ]
 }

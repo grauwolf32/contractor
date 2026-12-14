@@ -105,3 +105,20 @@ tests:
     covers: [A3]
   - command: "make lint"
     covers: [A1, A2, A3]
+progress:
+  implementation: >-
+    Added Server compilation of one bounded repeat, explicit carried state,
+    distinct terminal stop/exhausted exits and exact JSON result gates. Reused
+    native Stage snapshots, candidate finalization and progression receipts.
+    Public projections, generated clients and Studio edges/renames retain the
+    condition. There is no new table, controller, Runtime wire field or external
+    lifecycle owner. The F01 and numeric examples share one authored repeat.
+  verification: >-
+    Full touched Go configuration/Scheduler/Run-store/public suites passed:
+    2933 tests with disposable PostgreSQL enabled, no skips. Public API and UI
+    checks passed: 2786 UI tests plus one pre-existing expected failure. The
+    145-Stage configuration bound, strict condition inputs and real PostgreSQL
+    lost-commit/restart/cancel cases pass. Shipped catalog validation passes.
+    Native process, common process, cross-language and final lint gates remain
+    pending; early native failures were test harness queue-revision handling,
+    now using the Server-provided ETag including revision zero.

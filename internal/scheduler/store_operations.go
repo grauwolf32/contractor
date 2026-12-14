@@ -154,3 +154,9 @@ func (r operationArtifacts) SaveSummary(ctx context.Context, runID, namespace, s
 	defer cancel()
 	return r.base.SaveSummary(ctx, runID, namespace, source, summary)
 }
+
+func (r operationArtifacts) ReadExactJSON(ctx context.Context, runID string, ref contracts.ArtifactRef, maximum int) ([]byte, error) {
+	operation, cancel := context.WithTimeout(ctx, r.timeout)
+	defer cancel()
+	return r.base.ReadExactJSON(operation, runID, ref, maximum)
+}

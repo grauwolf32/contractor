@@ -226,6 +226,22 @@ function StageContract({
             size="sm"
             className="workflow-stage-facts"
             items={[
+              ...(stage.resultGate
+                ? [
+                    {
+                      term: "repeat stop",
+                      value: (
+                        <span>
+                          <code>
+                            {stage.resultGate.artifact}.{stage.resultGate.field}
+                          </code>{" "}
+                          = {JSON.stringify(stage.resultGate.equals)} →{" "}
+                          <code>{stage.resultGate.nextStage}</code>
+                        </span>
+                      ),
+                    },
+                  ]
+                : []),
               {
                 term: "succeeded",
                 value: <TerminalTransition transition={stage.on.succeeded} />,

@@ -16,6 +16,9 @@ func (l *loader) resolveWorkflow(selector resolved.Selector, spec *workflowSpecS
 	if spec == nil {
 		return resolved.ResolvedWorkflow{}, fmt.Errorf("spec is required")
 	}
+	if err := expandWorkflowRepeat(spec); err != nil {
+		return resolved.ResolvedWorkflow{}, workflowField(err, "spec.repeat", "Check the bounded repeat, state bindings and terminal exits.")
+	}
 	stageTimeout, err := resolveWorkflowStageTimeout(spec.StageTimeoutSeconds)
 	if err != nil {
 		return resolved.ResolvedWorkflow{}, err
@@ -329,6 +332,7 @@ func (l *loader) resolveStage(
 	// The decoded source belongs to this load alone and the Snapshot keeps
 	// deep copies, so the Stage takes the scan policies without copying them.
 	stage := resolved.ResolvedStage{
+		ResultGate:               source.ResultGate,
 		Operation:                source.Operation,
 		Objective:                source.Objective,
 		Instructions:             instructions,
@@ -422,6 +426,9 @@ func resolveStageContext(source *stageContextSource) (resolved.StageContext, err
 		return resolved.StageContext{}, fmt.Errorf("context.artifacts is required when context is present")
 	}
 	for localName, artifact := range *source.Artifacts {
+		if artifact.Repeat.Kind != 0 {
+			return resolved.StageContext{}, fmt.Errorf("context.artifacts.%s.repeat is allowed only inside a declared repeat", localName)
+		}
 		if err := resolved.ValidateMapKey("context artifact name", localName); err != nil {
 			return resolved.StageContext{}, err
 		}

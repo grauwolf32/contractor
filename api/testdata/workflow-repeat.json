@@ -1,0 +1,338 @@
+{
+  "workflow": "apiVersion: contractor/v1alpha1\nkind: Workflow\nmetadata: {name: bounded-repeat, version: \"1\"}\nspec:\n  parameters: {}\n  inputs:\n    source: {required: true, mediaTypes: [application/json]}\n  outputs:\n    result: {required: true, mediaTypes: [application/json]}\n  entryStage: check\n  repeat:\n    maxIterations: 3\n    stages: [check, update]\n    state:\n      name: state\n      initial: {namespace: inputs, name: source}\n      next: {namespace: update, name: copied}\n    until: {artifact: copied, field: kind, equals: stop}\n    onStop: stopped\n    onExhausted: exhausted\n  stages:\n    check:\n      operation: {ref: artifact-copy@1, arguments: {}}\n      context:\n        artifacts:\n          source: {repeat: state, required: true}\n      result:\n        artifacts:\n          copied:\n            required: true\n            mediaTypes: [application/json]\n            from: {namespace: check, name: copied}\n      on:\n        succeeded: {next: update}\n        failed: {fail: {}}\n        interrupted: {fail: {}}\n    update:\n      operation: {ref: artifact-copy@1, arguments: {}}\n      context:\n        artifacts:\n          source: {repeat: state, required: true}\n      result:\n        artifacts:\n          copied:\n            required: true\n            mediaTypes: [application/json]\n            from: {namespace: update, name: copied}\n      on:\n        succeeded: {next: exhausted}\n        failed: {fail: {}}\n        interrupted: {fail: {}}\n    stopped:\n      operation: {ref: artifact-copy@1, arguments: {}}\n      context:\n        artifacts:\n          source: {repeat: state, required: true}\n      result:\n        artifacts:\n          copied:\n            required: true\n            mediaTypes: [application/json]\n            from: {namespace: stopped, name: copied}\n      workflowOutputs: {result: copied}\n      on:\n        succeeded: {succeed: {}}\n        failed: {fail: {}}\n        interrupted: {fail: {}}\n    exhausted:\n      operation: {ref: artifact-copy@1, arguments: {}}\n      context:\n        artifacts:\n          source: {repeat: state, required: true}\n      result:\n        artifacts:\n          copied:\n            required: true\n            mediaTypes: [application/json]\n            from: {namespace: exhausted, name: copied}\n      workflowOutputs: {result: copied}\n      on:\n        succeeded: {succeed: {}}\n        failed: {fail: {}}\n        interrupted: {fail: {}}\n",
+  "cases": [
+    {
+      "name": "three",
+      "path": [
+        "spec",
+        "repeat",
+        "maxIterations"
+      ],
+      "value": 3,
+      "valid": true
+    },
+    {
+      "name": "one",
+      "path": [
+        "spec",
+        "repeat",
+        "maxIterations"
+      ],
+      "value": 1,
+      "valid": true
+    },
+    {
+      "name": "maximum",
+      "path": [
+        "spec",
+        "repeat",
+        "maxIterations"
+      ],
+      "value": 16,
+      "valid": true
+    },
+    {
+      "name": "zero",
+      "path": [
+        "spec",
+        "repeat",
+        "maxIterations"
+      ],
+      "value": 0,
+      "valid": false
+    },
+    {
+      "name": "over",
+      "path": [
+        "spec",
+        "repeat",
+        "maxIterations"
+      ],
+      "value": 17,
+      "valid": false
+    },
+    {
+      "name": "null",
+      "path": [
+        "spec",
+        "repeat",
+        "maxIterations"
+      ],
+      "value": null,
+      "valid": false
+    },
+    {
+      "name": "fractional",
+      "path": [
+        "spec",
+        "repeat",
+        "maxIterations"
+      ],
+      "value": 1.5,
+      "valid": false
+    },
+    {
+      "name": "string",
+      "path": [
+        "spec",
+        "repeat",
+        "maxIterations"
+      ],
+      "value": "3",
+      "valid": false
+    },
+    {
+      "name": "unknown",
+      "path": [
+        "spec",
+        "repeat",
+        "surprise"
+      ],
+      "value": true,
+      "valid": false
+    },
+    {
+      "name": "duplicate",
+      "path": [
+        "spec",
+        "repeat",
+        "stages"
+      ],
+      "value": [
+        "check",
+        "check"
+      ],
+      "valid": false
+    },
+    {
+      "name": "unknown-stage",
+      "path": [
+        "spec",
+        "repeat",
+        "stages"
+      ],
+      "value": [
+        "check",
+        "missing"
+      ],
+      "valid": false
+    },
+    {
+      "name": "missing-state",
+      "path": [
+        "spec",
+        "repeat",
+        "state",
+        "initial",
+        "name"
+      ],
+      "value": "absent",
+      "valid": false
+    },
+    {
+      "name": "future-state",
+      "path": [
+        "spec",
+        "repeat",
+        "state",
+        "initial"
+      ],
+      "value": {
+        "namespace": "update",
+        "name": "copied"
+      },
+      "valid": false
+    },
+    {
+      "name": "wrong-next",
+      "path": [
+        "spec",
+        "repeat",
+        "state",
+        "next",
+        "name"
+      ],
+      "value": "absent",
+      "valid": false
+    },
+    {
+      "name": "missing-condition",
+      "path": [
+        "spec",
+        "repeat",
+        "until",
+        "artifact"
+      ],
+      "value": "absent",
+      "valid": false
+    },
+    {
+      "name": "empty-equals",
+      "path": [
+        "spec",
+        "repeat",
+        "until",
+        "equals"
+      ],
+      "value": "",
+      "valid": false
+    },
+    {
+      "name": "large-equals",
+      "path": [
+        "spec",
+        "repeat",
+        "until",
+        "equals"
+      ],
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "valid": false
+    },
+    {
+      "name": "same-exits",
+      "path": [
+        "spec",
+        "repeat",
+        "onStop"
+      ],
+      "value": "exhausted",
+      "valid": false
+    },
+    {
+      "name": "body-output",
+      "path": [
+        "spec",
+        "stages",
+        "check",
+        "workflowOutputs"
+      ],
+      "value": {
+        "result": "copied"
+      },
+      "valid": false
+    },
+    {
+      "name": "body-cycle",
+      "path": [
+        "spec",
+        "stages",
+        "update",
+        "on",
+        "succeeded"
+      ],
+      "value": {
+        "next": "check"
+      },
+      "valid": false
+    },
+    {
+      "name": "unknown-state-alias",
+      "path": [
+        "spec",
+        "stages",
+        "check",
+        "context",
+        "artifacts",
+        "source",
+        "repeat"
+      ],
+      "value": "other",
+      "valid": false
+    },
+    {
+      "name": "optional-state",
+      "path": [
+        "spec",
+        "stages",
+        "check",
+        "context",
+        "artifacts",
+        "source",
+        "required"
+      ],
+      "value": false,
+      "valid": false
+    },
+    {
+      "name": "mixed-state",
+      "path": [
+        "spec",
+        "stages",
+        "check",
+        "context",
+        "artifacts",
+        "source",
+        "namespace"
+      ],
+      "value": "inputs",
+      "valid": false
+    },
+    {
+      "name": "namespace-sharing",
+      "path": [
+        "spec",
+        "stages",
+        "update",
+        "result",
+        "artifacts",
+        "copied",
+        "from",
+        "namespace"
+      ],
+      "value": "check",
+      "valid": false
+    },
+    {
+      "name": "field-over",
+      "path": [
+        "spec",
+        "repeat",
+        "until",
+        "field"
+      ],
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "valid": false
+    },
+    {
+      "name": "equals-utf8-over",
+      "path": [
+        "spec",
+        "repeat",
+        "until",
+        "equals"
+      ],
+      "value": "🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑🛑",
+      "valid": false
+    },
+    {
+      "name": "reserved-namespace",
+      "path": [
+        "spec",
+        "stages",
+        "check",
+        "result",
+        "artifacts",
+        "copied",
+        "from",
+        "namespace"
+      ],
+      "value": "skills",
+      "valid": false
+    },
+    {
+      "name": "generated-collision",
+      "path": [
+        "spec",
+        "stages",
+        "exhausted",
+        "result",
+        "artifacts",
+        "copied",
+        "from",
+        "namespace"
+      ],
+      "value": "r1_check",
+      "valid": false
+    }
+  ]
+}

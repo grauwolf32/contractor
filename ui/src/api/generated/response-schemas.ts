@@ -522,6 +522,7 @@ export type PublicSchemaName =
   | "WorkflowFailureTransition"
   | "WorkflowTransitions"
   | "WorkflowStageContract"
+  | "WorkflowResultGate"
   | "ServerOperationConfig"
   | "WorkflowDraftValidation"
   | "WorkflowDraftIssue"

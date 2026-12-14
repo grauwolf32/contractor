@@ -114,6 +114,78 @@ A Workflow `spec` may also carry `executionConfig` defaults
 `auditTask` declaration with `auditTask.contract` (for example
 `openapi-scan@1` or `web-scan@1`) and `auditTask.stage` ([Audit scans](../audits/scans.md)).
 
+### Bounded repeat
+
+An optional `spec.repeat` compiles a bounded sequence into ordinary Stages:
+
+```yaml
+repeat:
+  maxIterations: 3
+  stages: [select, measure, update]
+  state:
+    name: state
+    initial: {namespace: producer, name: proposals}
+    next: {namespace: update, name: proposals}
+  until: {artifact: decision, field: kind, equals: stop}
+  onStop: stopped
+  onExhausted: exhausted
+```
+
+Body and exit contexts consume the carried state with
+`{repeat: state, required: true}` instead of `namespace`/`name`. The first body
+Stage returns the stop-check JSON. Its ordinary success proceeds to the second
+Stage; the last body Stage names `onExhausted` in its authored success transition.
+The two exit Stages are distinct terminal success paths, commonly ordinary
+`artifact-copy@1` operations publishing the final state. The stop exit receives
+state entering the iteration; the exhausted exit receives the final updated state.
+
+**WFL-R102.** One Workflow may declare one non-nested repeat, with 1–16 iterations
+and 2–8 ordered, distinct body Stages (LIM-WFL-14). All entries go through the first
+body Stage. An optional linear prelude precedes it. Both named exits must exist,
+be outside the body and terminate successfully. Failure paths in prelude, body
+and exits terminate, directly or after an ordinary bounded retry. Summary
+escalation and `auditTask` are not supported inside this construct. Arbitrary
+`next` cycles remain invalid. Body Stages cannot bind Workflow outputs; exit
+Stages do so under the ordinary path-sensitive output rules.
+
+**WFL-R103.** Repeat state declares one required initial binding from a Workflow
+input or the prelude and one required result of the last body Stage. Body-owned
+namespaces are distinct, including the exit namespaces. A body Stage may read
+only earlier body results in its iteration, or the explicit carried state.
+A stop exit may read the first Stage's result and the state entering that
+iteration. A required binding must have a required producer result. Compilation
+rewrites Stage and produced namespace identities to `r<iteration>_<name>`;
+authored collisions or names exceeding their existing grammar limits are invalid.
+The first iteration carries the initial binding; each later iteration carries
+the preceding last Stage's output. Unique namespaces plus ordinary exact Stage
+context pinning preserve revisions without a mutable current-state pointer.
+
+**WFL-R104.** `until` selects a required `application/json` result of the first
+body Stage, a top-level field (1–64 ASCII name characters) and a nonempty UTF-8
+string comparison (at most 128 bytes). It has no expression or nested path
+language. The compiled first Stage retains `resultGate` with `artifact`, `field`,
+`equals` and `nextStage`; a match takes that ordinary next transition, otherwise
+`on.succeeded` applies. Missing, malformed, duplicate-key, oversized or non-string
+condition data is a permanent result contract violation. Other JSON fields are
+allowed. The exact result is limited to 32 KiB before payload retrieval.
+
+**WFL-R105.** The immutable expanded graph is execution authority: at most 145
+repeat/exit Stages plus the authored prelude, within the existing 2 MiB snapshot
+limit. Each iteration has an independent ordinary Stage identity; retry attempts
+retain their existing meaning. Stage execution defaults and per-Stage overrides
+are copied to each generated Stage. Native deadlines, model budgets, receipts,
+cancellation, retention and deletion apply. Public read models show both possible
+success edges. Studio shows the declared repeat bound and both exits; Server
+validation owns compilation and publication.
+
+The boundary was selected by the user on 2026-12-14: Workflow declares the cycle;
+Server owns its lifecycle; Workers return domain artifacts. Bounded compilation
+reuses the existing atomic progression store. A dynamic loop controller/store
+would add another lifecycle and is deferred until a concrete caller requires a
+graph that cannot be bounded at Run creation. The current mechanism intentionally
+supports one carried artifact and terminal exits; composition into multiple or
+nested repeats requires a new concrete caller and contract review.
+
 ### Outcomes and transition actions
 
 ```mermaid
@@ -578,7 +650,8 @@ bounded retry or escalation exhaustion action.
 
 **WFL-R44.** Arbitrary cycles through `next` are rejected in
 `v1alpha1`; the only permitted cycles are explicitly bounded `retry` and
-`escalate` actions.
+`escalate` actions. The bounded repeat authoring construct (WFL-R102) compiles
+to an acyclic graph before validation and execution.
 
 Rationale: this leaves a direct mapping to a future block editor without
 introducing a second Scheduler DAG.

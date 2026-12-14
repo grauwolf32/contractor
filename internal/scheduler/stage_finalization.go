@@ -200,7 +200,25 @@ func (s *Scheduler) validateCandidate(
 			}
 		}
 	}
+	if _, err := s.matchResultGate(ctx, runID, stage, result); err != nil {
+		return err
+	}
 	return nil
+}
+
+func (s *Scheduler) matchResultGate(ctx context.Context, runID string, stage resolved.ResolvedStage, result stageresult.StageContentResult) (bool, error) {
+	if stage.ResultGate == nil || result.Outcome != stageresult.StageSucceeded || result.Summarized {
+		return false, nil
+	}
+	ref, ok := result.Artifacts[stage.ResultGate.Artifact]
+	if !ok {
+		return false, fmt.Errorf("resultGate artifact is missing")
+	}
+	data, err := s.artifacts.ReadExactJSON(ctx, runID, ref, resolved.MaxResultGateBytes)
+	if err != nil {
+		return false, verificationFailure(err)
+	}
+	return stage.ResultGate.Matches(data)
 }
 
 func (s *Scheduler) resumeFinalizing(
@@ -243,6 +261,18 @@ func (s *Scheduler) resumeFinalizing(
 		escalationVariant = runstore.StageExecutionConfigSummaryEscalation
 	}
 	commitContext, cancelCommit := s.terminalOperationContext(ctx)
+	matched, gateErr := s.matchResultGate(commitContext, run.RunID, workflow.stage, *execution.CandidateResult)
+	if gateErr != nil {
+		cancelCommit()
+		var unavailable *candidateVerificationError
+		if errors.As(gateErr, &unavailable) {
+			return gateErr
+		}
+		return s.failInvalidRunState(ctx, run.RunID, gateErr)
+	}
+	if matched {
+		action = resolved.TransitionAction{Kind: resolved.TransitionNext, NextStage: workflow.stage.ResultGate.NextStage}
+	}
 	progression, err := s.buildProgression(
 		commitContext, run, workflow, execution, action, retryable, reasonCode, escalationVariant,
 	)

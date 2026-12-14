@@ -173,9 +173,10 @@ export function validateDraft(draft: Draft): Problem[] {
       )) {
         const row = record(value);
         if (
-          !textValue(row.namespace) ||
-          !textValue(row.name) ||
-          typeof row.required !== "boolean"
+          row.repeat === undefined &&
+          (!textValue(row.namespace) ||
+            !textValue(row.name) ||
+            typeof row.required !== "boolean")
         )
           error(
             [...p, "context", "artifacts", binding],
@@ -253,6 +254,15 @@ export function validateDraft(draft: Draft): Problem[] {
         name,
         nextStages(stage).filter((target) => Object.hasOwn(stages, target)),
       );
+    }
+    const repeat = record(spec.repeat);
+    const body = Array.isArray(repeat.stages) ? repeat.stages : [];
+    if (
+      typeof body[0] === "string" &&
+      typeof repeat.onStop === "string" &&
+      Object.hasOwn(stages, repeat.onStop)
+    ) {
+      adjacency.get(body[0])?.push(repeat.onStop);
     }
     const reached = new Set<string>(),
       visiting = new Set<string>(),

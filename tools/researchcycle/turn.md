@@ -1,4 +1,4 @@
-# Two measured turns through a Workflow
+# Measured turns and a bounded Workflow repeat
 
 The [test Workflow](../../tests/e2e/testdata/research-cycle/workflow.yaml)
 is a test example with nine explicit Stages:
@@ -19,10 +19,21 @@ that evidence package. A stop is handled before measuring; the update operation
 rejects a stop or an unoffered/mismatched ID. Ordinary Artifact receipts and Stage
 claims own publication, replay and fencing.
 
-This explicit two-turn example is not the common cycle contract. The general
-Server-owned Workflow repeat is tracked by V564-112, with domain-neutral
-iteration state and a configurable budget. Existing SOP-R29 size/count limits
-remain independent of that iteration budget.
+The [bounded repeat example](../../tests/e2e/testdata/research-cycle/repeat-workflow.yaml)
+declares `produce → repeat(select → archive → measure → update)` with three
+iterations, one carried proposal and two terminal exits. The first selector's
+exact `decision.kind == "stop"` skips the measurement. Otherwise the iteration
+budget exits through `exhausted`, preserving the measured proposal without
+accepting a hypothesis. Server compiles the body into ordinary unique Stages;
+there is no external cycle driver. See
+[the Workflow contract](../../docs/spec/configuration/workflows.md#bounded-repeat).
+Existing SOP-R29 size/count limits remain independent of that iteration budget.
+
+The [repeat process proof](../../tests/e2e/workflow_repeat_process_test.go)
+uses this same Workflow for F01 and a numeric summation adapter. It checks three
+measurements, native accounting, restart after a retained measurement, stop before
+measurement and cancellation with allocation release. The Python files are test
+adapters only; all lifecycle decisions and observation assembly execute on Server.
 
 The [process test](../../tests/e2e/research_cycle_process_test.go) uses real
 Server, Scheduler, Runtime, Podman and disposable PostgreSQL. Its scripted

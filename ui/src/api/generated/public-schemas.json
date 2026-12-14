@@ -12768,6 +12768,9 @@
         }
       ],
       "properties": {
+        "resultGate": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowResultGate"
+        },
         "stageTimeoutSeconds": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowStageTimeoutSeconds"
         },
@@ -12814,6 +12817,31 @@
         },
         "on": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowTransitions"
+        }
+      }
+    },
+    "WorkflowResultGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact", "field", "equals", "nextStage"],
+      "properties": {
+        "artifact": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ArtifactName"
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "equals": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "x-max-utf8-bytes": 128
+        },
+        "nextStage": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ConfigId"
         }
       }
     },

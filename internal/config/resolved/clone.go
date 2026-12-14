@@ -95,6 +95,10 @@ func cloneStage(source ResolvedStage) ResolvedStage {
 		result.Context.Workspace = &workspace
 	}
 	result.Result.Artifacts = CloneArtifactSlots(source.Result.Artifacts)
+	if source.ResultGate != nil {
+		gate := *source.ResultGate
+		result.ResultGate = &gate
+	}
 	result.WorkflowOutputs = make(map[string]string, len(source.WorkflowOutputs))
 	for output, artifact := range source.WorkflowOutputs {
 		result.WorkflowOutputs[output] = artifact

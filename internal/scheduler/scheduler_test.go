@@ -3891,3 +3891,7 @@ func (p *memoryAtomicPersistence) ReconcileModelWait(ctx context.Context, runID,
 	}
 	return nil
 }
+
+func (r *memoryArtifactResolver) ReadExactJSON(context.Context, string, contracts.ArtifactRef, int) ([]byte, error) {
+	return nil, fmt.Errorf("condition tests require a real artifact store")
+}

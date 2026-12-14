@@ -19092,6 +19092,7 @@ components:
             agents: {maxProperties: 0}
             session: {type: string, const: isolated}
       properties:
+        resultGate: {$ref: '#/components/schemas/WorkflowResultGate'}
         stageTimeoutSeconds: {$ref: '#/components/schemas/WorkflowStageTimeoutSeconds'}
         objective: {type: string, minLength: 1, maxLength: 65536}
         instructions: {$ref: '#/components/schemas/InstructionsRef'}
@@ -19110,6 +19111,16 @@ components:
         resultArtifacts: {type: object, additionalProperties: {$ref: '#/components/schemas/StageResultArtifactSlot'}}
         workflowOutputs: {type: object, additionalProperties: {$ref: '#/components/schemas/ArtifactName'}}
         on: {$ref: '#/components/schemas/WorkflowTransitions'}
+    WorkflowResultGate:
+      type: object
+      additionalProperties: false
+      description: Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise on.succeeded applies.
+      required: [artifact, field, equals, nextStage]
+      properties:
+        artifact: {$ref: '#/components/schemas/ArtifactName'}
+        field: {type: string, minLength: 1, maxLength: 64, pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$'}
+        equals: {type: string, minLength: 1, maxLength: 128, x-max-utf8-bytes: 128}
+        nextStage: {$ref: '#/components/schemas/ConfigId'}
     ServerOperationConfig:
       type: object
       additionalProperties: false

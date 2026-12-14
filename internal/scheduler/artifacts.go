@@ -66,6 +66,32 @@ func (r *ArtifactServiceResolver) Resolve(
 	return ResolvedArtifact{Ref: result.Ref, MediaType: result.MediaType}, nil
 }
 
+// ReadExactJSON rejects size and media type before fetching an immutable payload.
+func (r *ArtifactServiceResolver) ReadExactJSON(ctx context.Context, runID string, ref contracts.ArtifactRef, maximum int) ([]byte, error) {
+	if err := ref.ValidateExact(); err != nil {
+		return nil, err
+	}
+	store, err := r.service.Run(runID)
+	if err != nil {
+		return nil, err
+	}
+	metadata, err := store.Metadata(ctx, ref)
+	if err != nil {
+		return nil, err
+	}
+	if !metadata.Ref.SameExact(ref) || metadata.MediaType != "application/json" || metadata.Size > int64(maximum) {
+		return nil, contracts.Invalidf("condition artifact violates its exact JSON contract")
+	}
+	value, err := store.ReadExact(ctx, metadata.Exact())
+	if err != nil {
+		return nil, err
+	}
+	if len(value.Payload.Data) > maximum {
+		return nil, blob.ErrIntegrity
+	}
+	return value.Payload.Data, nil
+}
+
 var errSummaryArtifactConflict = errors.New("saved summary differs from its source completion")
 
 // SaveSummary uses the source execution as a natural publication key. A lost

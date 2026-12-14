@@ -158,6 +158,25 @@ export function renameBlock(draft: Draft, path: Path, name: string): Draft {
   renameKey(path.slice(0, -1), old, name);
   const spec = record(draft.value.spec);
   if (draft.kind === "Workflow") {
+    const repeat = record(spec.repeat);
+    if (section === "stages") {
+      if (Array.isArray(repeat.stages))
+        repeat.stages.forEach((stage, index) => {
+          if (stage === old)
+            document.setIn(["spec", "repeat", "stages", index], name);
+        });
+      for (const exit of ["onStop", "onExhausted"]) {
+        if (repeat[exit] === old)
+          document.setIn(["spec", "repeat", exit], name);
+      }
+    }
+    const initial = record(record(repeat.state).initial);
+    if (
+      section === "inputs" &&
+      initial.namespace === "inputs" &&
+      initial.name === old
+    )
+      document.setIn(["spec", "repeat", "state", "initial", "name"], name);
     if (section === "stages" && spec.entryStage === old)
       document.setIn(["spec", "entryStage"], name);
     if (

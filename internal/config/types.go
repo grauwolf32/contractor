@@ -130,6 +130,7 @@ type workflowDocument struct {
 }
 
 type workflowSpecSource struct {
+	Repeat              yaml.Node                       `yaml:"repeat,omitempty"`
 	StageTimeoutSeconds yaml.Node                       `yaml:"stageTimeoutSeconds,omitempty"`
 	MaxSubtasks         yaml.Node                       `yaml:"maxSubtasks,omitempty"`
 	AuditTask           *resolved.AuditTaskExecution    `yaml:"auditTask,omitempty"`
@@ -185,10 +186,12 @@ type artifactBindingSource struct {
 }
 
 type stageSource struct {
+	// ResultGate is generated only by the bounded repeat compiler.
+	ResultGate   *resolved.ResultGate            `yaml:"-"`
 	Operation    *resolved.ServerOperationConfig `yaml:"operation,omitempty"`
 	Objective    string                          `yaml:"objective"`
-	Instructions *instructionsRefSource          `yaml:"instructions"`
-	Planner      string                          `yaml:"planner"`
+	Instructions *instructionsRefSource          `yaml:"instructions,omitempty"`
+	Planner      string                          `yaml:"planner,omitempty"`
 	// PlannerContextManagement is decoded by resolvePlannerContextManagement,
 	// which needs the node to reject an explicit null.
 	PlannerContextManagement yaml.Node                       `yaml:"plannerContextManagement,omitempty"`
@@ -251,9 +254,10 @@ type workspaceExport struct {
 }
 
 type contextArtifactSource struct {
-	Namespace string `yaml:"namespace"`
-	Name      string `yaml:"name"`
-	Required  *bool  `yaml:"required"`
+	Repeat    yaml.Node `yaml:"repeat,omitempty"`
+	Namespace string    `yaml:"namespace"`
+	Name      string    `yaml:"name"`
+	Required  *bool     `yaml:"required"`
 }
 
 type stageResultSource struct {

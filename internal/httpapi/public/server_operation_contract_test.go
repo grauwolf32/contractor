@@ -44,6 +44,7 @@ func publicOperationWorkflow(t *testing.T) resolved.ResolvedWorkflow {
 }
 
 func TestPublicServerOperationProjectionContracts(t *testing.T) {
+	t.Run("repeat", publicRepeatProjection)
 	workflow := publicOperationWorkflow(t)
 	body, err := json.Marshal(workflowResourceReadModel(workflow))
 	if err != nil {
@@ -181,5 +182,44 @@ func TestPostgresPublicOperationStageAttemptContract(t *testing.T) {
 		if err := document.Components.Schemas["StageExecutionConfig"].Value.VisitJSON(config, openapi3.EnableJSONSchema2020()); err == nil {
 			t.Fatalf("%s agents accepted", variant)
 		}
+	}
+}
+
+func publicRepeatProjection(t *testing.T) {
+	root := configtest.CopyWithPolicies(t, publicCatalogFixture)
+	data, err := os.ReadFile("../../config/testdata/workflow-repeat/workflow.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(filepath.Join(root, "workflows/repeat.yaml"), data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	catalog, _, err := configload.LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	workflow, err := catalog.Workflow("bounded-repeat@1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := json.Marshal(workflowResourceReadModel(workflow))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var value map[string]any
+	if err = json.Unmarshal(body, &value); err != nil {
+		t.Fatal(err)
+	}
+	document := loadPublicOpenAPI(t)
+	if err = document.Components.Schemas["WorkflowResource"].Value.VisitJSON(value, openapi3.EnableJSONSchema2020()); err != nil {
+		t.Fatal(err)
+	}
+	var typed publicapi.WorkflowResource
+	if err = json.Unmarshal(body, &typed); err != nil {
+		t.Fatal(err)
+	}
+	first := typed.Stages["r1_check"]
+	if first.ResultGate == nil || first.ResultGate.NextStage != "r1_stopped" || first.ResultGate.Equals != "stop" {
+		t.Fatal("conditional edge missing from public projection")
 	}
 }

@@ -228,6 +228,7 @@ type StageTransitions struct {
 }
 
 type ResolvedStage struct {
+	ResultGate          *ResultGate                              `json:"resultGate,omitempty"`
 	StageTimeoutSeconds StageTimeoutSeconds                      `json:"stageTimeoutSeconds,omitempty"`
 	Operation           *ServerOperationConfig                   `json:"operation,omitempty"`
 	ModelDefaults       map[string]contracts.ResolvedModelPolicy `json:"modelDefaults,omitempty"`
