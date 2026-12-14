@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-120 open tasks: 25 in progress, 75 pending, 2 partial, 18 deferred. 2207 finished: 2183 completed, 24 archived.
+121 open tasks: 26 in progress, 75 pending, 2 partial, 18 deferred. 2207 finished: 2183 completed, 24 archived.
 
 ## In progress
 
@@ -22,6 +22,7 @@ the epics are in [epics.yml](epics.yml).
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
 | [V487-021](v487-021-fix-concurrent-worker-handoff.yml) | execution-core | defect | P1 | Prevent loss of Worker invocations during concurrent allocation startup |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
+| [V513-011](v513-011-bound-material-set-process-concurrency.yml) | quality | chore | P1 | Run independent material-set process fixtures within the existing shard deadline |
 | [V547-001](v547-001-long-source-cycle-eval.yml) | evals | chore | P1 | Compare long source hypothesis cycles under shared real compaction and accumulating results |
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
@@ -252,4 +253,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 72 | 24 | 53 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
-| Quality, CI and process (`quality`) | 14 | 2 | 41 | 181 | 34 |
+| Quality, CI and process (`quality`) | 15 | 2 | 41 | 182 | 35 |

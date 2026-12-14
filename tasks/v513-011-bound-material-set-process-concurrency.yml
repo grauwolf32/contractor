@@ -1,0 +1,50 @@
+schema_version: "1.0"
+id: V513-011
+title: "Run independent material-set process fixtures within the existing shard deadline"
+milestone: dynamic-workflow-publication-2026-11
+epic: quality
+kind: chore
+introduced_by: V513-007
+priority: P1
+status: in_progress
+depends_on: [V513-007]
+languages: [go]
+goal: "Complete the existing process gate with all mandatory cases and their report verifiers."
+context:
+  authority: >-
+    On 2026-12-14 the user requested merging the handoff change first and
+    then addressing remaining failures. This narrow test-only change is
+    proposed for the repeated group A timeout.
+  finding: >-
+    make/release.mk:113 enforces a 50-minute Go deadline. V513-007 made
+    these bounded CI shards the local gate, with a review if one timed out.
+    tests/e2e/material_set_process_test.go:19-35 now starts 15 independent
+    suites in series before its ordinary material-set scenario. After correcting
+    tool availability the second run hit 3000s in investigation-documents,
+    without a failing case. The first 11 suites took over 30 minutes.
+    No single catalog addition establishes when the budget was exceeded.
+  decision: >-
+    Run independent fixtures as bounded parallel subtests. A slot covers
+    child teardown and database deletion. Each fixture retains its own
+    database, PKI, Server, Runtime and local Gateway. Keep inner scenarios
+    serial because some share a scripted Gateway. Retain the existing
+    three package budgets and selectors. Revisit the split if isolation
+    or a required shard budget fails again.
+scope:
+  in:
+    - "Bound concurrent fixture groups to four, preserving all previous names and giving the parent body its own fixture lifetime."
+    - "Check the actual process report, clean teardown and the unchanged release inventory."
+  out:
+    - "No production behaviour, timeouts, database sharing, disabled tests or relaxed report checks."
+acceptance_criteria:
+  - id: A1
+    text: "All 15 previous families and the ordinary material-set scenario pass once on isolated processes under the Go race detector."
+  - id: A2
+    text: "All process shards and their required-case validators pass within their existing budgets. Lint and the release graph stay green."
+tests:
+  - command: "go test -race -tags=e2e -count=1 -json -timeout=50m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$'"
+    covers: [A1]
+  - command: "make test-e2e"
+    covers: [A2]
+  - command: "make lint"
+    covers: [A2]
