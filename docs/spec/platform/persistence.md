@@ -652,6 +652,16 @@ source reaches the exact final schema of the retired chain. Preserve the
 original store and ledger. Refuse cutover on any schema or data mismatch.
 There is no automatic conversion, ledger repair or old-format reader.
 
+A data-moving migration may need bytes in filesystem storage. The offline
+migrator opens the existing `--artifact-blob-path` (or
+`CONTRACTOR_ARTIFACT_BLOB_PATH`) only if that pending file needs such bytes.
+Under the same schema lock it reads at most 32 descriptors per keyset page
+and verifies one object at a time through the ordinary filesystem reader.
+Verified bytes enter transaction-local staging by SHA-256. The migration
+validates eligibility and linkage independently. Missing or corrupt data
+aborts the entire run. No file is written or unlinked by migration. Use the
+ordinary offline blob cleanup after cutover and backup verification.
+
 **PER-R31.** The migration budget is the operation budget (PER-R19) of the
 migrator's transaction. The operator chooses it for each run, with
 `--statement-timeout` and `--lock-timeout` or with
