@@ -12,13 +12,17 @@ import (
 // Policy paces recovery probes. It does not bound a model request: each
 // participant keeps its own configured request timeout.
 type Policy struct {
-	InitialDelay    time.Duration
-	MaxDelay        time.Duration
+	InitialDelay time.Duration
+	MaxDelay     time.Duration
+	// AutomaticWindow bounds the initial exponential backoff phase.
 	AutomaticWindow time.Duration
 }
 
+// A failed probe in the periodic phase schedules one new opportunity per route.
+const periodicDelay = time.Minute
+
 // Defaults allow a short local model reload, while keeping probes infrequent.
-// Operators can change every duration through ServerConfig.llmRecovery.
+// ServerConfig.llmRecovery configures the initial backoff phase.
 func DefaultPolicy() Policy {
 	return Policy{
 		InitialDelay:    time.Second,
@@ -51,7 +55,6 @@ type Decision struct {
 	Allowed           bool    `json:"allowed"`
 	Code              string  `json:"code,omitempty"`
 	RetryAfterSeconds float64 `json:"retryAfterSeconds"`
-	RequiresRetry     bool    `json:"requiresRetry"`
 }
 
 var ErrUnavailable = errors.New("gateway recovery authority is unavailable")

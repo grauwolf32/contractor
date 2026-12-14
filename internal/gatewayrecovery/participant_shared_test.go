@@ -25,7 +25,8 @@ type participantUpdate struct {
 func TestSharedGatewayRecoveryParticipantCases(t *testing.T) {
 	t.Parallel()
 	var fixture struct {
-		Description string `json:"description"`
+		Description string     `json:"description"`
+		Decisions   []Decision `json:"decisions"`
 		Actions     []struct {
 			Action   string `json:"action"`
 			Terminal bool   `json:"terminal"`
@@ -62,6 +63,11 @@ func TestSharedGatewayRecoveryParticipantCases(t *testing.T) {
 	if len(fixture.Actions) == 0 || len(fixture.FailureCodes) == 0 || len(fixture.Requests) == 0 ||
 		len(fixture.Outcomes) == 0 || len(fixture.Redelivery) == 0 {
 		t.Fatal("gateway recovery participant cases are incomplete")
+	}
+
+	want := []Decision{{Allowed: true}, {Code: "gateway_unavailable", RetryAfterSeconds: 30}}
+	if !slices.Equal(fixture.Decisions, want) {
+		t.Fatalf("recovery decisions: got %+v, want %+v", fixture.Decisions, want)
 	}
 
 	for _, action := range fixture.Actions {

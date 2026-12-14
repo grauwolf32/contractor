@@ -262,8 +262,7 @@ function busyServer(): InboxServer {
         recovery: {
           code: "model_unavailable",
           since: ago(20),
-          automaticUntil: ago(10),
-          requiresRetry: true,
+          phase: "periodic",
         },
       }),
       run_active: statusOf(byId.run_active!),
@@ -579,7 +578,7 @@ describe("Inbox", () => {
     expect(pane.getByText("1/5")).toBeVisible();
   });
 
-  it("checks manual recovery before cutting to five rows", async () => {
+  it("checks for periodic retries before cutting to five rows", async () => {
     const state = emptyServer();
     for (let i = 0; i < 6; i++) {
       const run = summaryOf("run_wait_" + i, "triage@3", "waiting", i + 1);
@@ -588,8 +587,7 @@ describe("Inbox", () => {
         recovery: {
           code: "model_unavailable",
           since: ago(10),
-          automaticUntil: ago(i === 5 ? 1 : -5),
-          requiresRetry: i === 5,
+          phase: i === 5 ? "periodic" : "backoff",
         },
       });
     }

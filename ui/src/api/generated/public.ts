@@ -1862,8 +1862,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Reopen automatic model recovery for a waiting or queued Run
-         * @description Continues the existing invocation without replaying tools or creating a new stage attempt. Shared route recovery also unblocks other queued Runs using that route.
+         * Request an earlier model recovery attempt for a waiting or queued Run
+         * @description Makes the shared route eligible now and restarts the initial backoff window. Recovery continues automatically without this command. A live probe keeps its lease. This does not replay tools or create another stage attempt.
          */
         post: operations["retryRunGateway"];
         delete?: never;
@@ -6163,7 +6163,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
-        /** @description Live model-availability recovery for the Run's exact active stage. Coordination is held in the active Server's memory; Server restart resets outage history, backoff and automatic retry windows. This observation is refreshed by active-Run polling and is outside the durable event cursor. */
+        /** @description Live model-availability recovery for the Run's exact active stage. Coordination is held in the active Server's memory; Server restart resets outage history, backoff and periodic recovery. This observation is refreshed by active-Run polling and is outside the durable event cursor. */
         RunRecovery: {
             /**
              * @description Cause of the model gateway failure that holds the Run, from the recovery cause vocabulary that the Server and the Runtime share. It is not an error code: gateway_unavailable here is an unavailable model gateway route, not the error of a failed Gateway credential manager.
@@ -6172,11 +6172,16 @@ export interface components {
             code: "model_unavailable" | "gateway_unavailable" | "gateway_timeout" | "gateway_rate_limited";
             /** Format: date-time */
             since: string;
-            /** Format: date-time */
+            /**
+             * @description Initial automatic backoff, periodic automatic retries with optional manual acceleration, or an active recovery request. A check may finish after the initial window.
+             * @enum {string}
+             */
+            phase: "backoff" | "periodic" | "checking";
+            /**
+             * Format: date-time
+             * @description Earliest future retry eligibility. Omitted while a probe is reserved or in progress, or retry is already due. Not a lease expiry.
+             */
             nextRetryAt?: string;
-            /** Format: date-time */
-            automaticUntil: string;
-            requiresRetry: boolean;
         };
         RunStatus: {
             requiredPlacementLabels?: components["schemas"]["PlacementLabels"];
@@ -13175,7 +13180,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Recovery attempts enabled */
+            /** @description Earlier retry requested */
             202: {
                 headers: {
                     [name: string]: unknown;

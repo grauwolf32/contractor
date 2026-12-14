@@ -1,0 +1,121 @@
+schema_version: "1.0"
+id: V574-002
+title: Restrict explicit Audit publication to accepted reusable materials
+milestone: project-materials-2026-12
+epic: audits
+kind: feature
+priority: P1
+status: pending
+depends_on: [V574-001]
+languages: [go, sql, typescript, yaml, markdown]
+goal: Let an owner save a useful accepted Audit result even after its producer is gone while keeping technical material private.
+demonstration: >-
+  Collect an eligible secondary document and internal JSON from one Audit child Run.
+  Purge that Run. Publish the exact document and try the same action on the internal
+  result under an innocent target name, through the public endpoint. See A1.
+context:
+  authority: >-
+    User 2026-12-14 excluded service files from Project Artifacts and selected
+    explicit useful outputs. The agent proposes deriving the decision from existing
+    accepted links, execution roles and pinned Workflow definitions. No stored copy
+    of the declaration or of a user's authorization is needed.
+  proposal: docs/proposals/0069-project-materials.md
+  specification:
+    - docs/spec/artifacts/artifact-store.md#ART-R136
+    - docs/spec/artifacts/artifact-store.md#ART-R138
+    - docs/spec/artifacts/projects.md#PRJ-R105
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R68
+    - docs/spec/platform/persistence.md#PER-R24
+    - docs/spec/audits/common-contract.md#ACT-R15
+  finding: >-
+    internal/auditservice/material.go:73 checks acceptance. internal/auditstore/internal/pgstore/material_sql.go
+    selects one exact accepted link by address. Neither a matching address alone nor
+    a still-live Run proves the source is a reusable deliverable.
+  boundary: >-
+    internal/auditimport/tasks.go:274 already records execution_id and workflow_output.
+    internal/auditstore/internal/pgstore/run_deletion_sql.go:33 preserves the execution
+    role. internal/config/auditprofile/pinned_program.go:15 retains the full resolved
+    workflows. A second flag per link can drift. Reopen only on a demonstrated missing
+    association or a measured page budget violation.
+  verification: >-
+    Extend the affected cases below with the stated regressions. Use a disposable
+    PostgreSQL database for store and process checks. Verify each selected case
+    executed, including new cases. A skipped case or empty selection is not evidence.
+    Add TestPostgresAuditMaterialPublication for alias, snapshot and lifecycle cases.
+scope:
+  in:
+    - Accepted link lookup, publication, CLI/UI affordances and ordinary exact reads.
+    - Update ART-R136 to R140, PRJ-R62/R105, public errors, API projections, both generated clients and shared selection fixtures.
+  out:
+    - Automatically publishing Audit children, a new publication API, automatic traversal of JSON links, changes to Audit execution or unrelated acquisition.
+requirements:
+  - id: R1
+    text: >-
+      Validate the accepted exact link against its server-recorded origin, execution
+      membership, workflow role, mapped slot and Audit profile snapshot. Reuse the
+      Workflow policy from V574-001. A domain-generated document requires a trusted
+      designated role. Deny missing or conflicting authority. Never rely on today's
+      catalog, a live Run, target name, embedded JSON, lexical first match or a copied
+      permission bit. Keep owner and lifecycle checks live on each request.
+  - id: R2
+    text: >-
+      Enforce before create or If-Match replacement. Deny staging, unmarked results,
+      task context, intermediate pages, internal descriptors and receipts, even with
+      guessed exact revisions. Check the same rule for API, CLI and UI. Preserve
+      normal authorized Audit reads, independent target lifetime and identical replay.
+  - id: R3
+    text: >-
+      Resolve the exact source unambiguously through the indexed owner lookup.
+      Where an explicit discriminator is necessary, pair the existing material key
+      with its exact source, verify both and bind the selection to request identity.
+      Never accept a key as authority. Preserve the original replay guarantee after
+      source purge. Expose a derived action in the bounded list and recheck on write.
+failure_outcomes:
+  - operation: Collect and explicitly publish an Audit material
+    permanent: Missing, private, unaccepted and foreign selections use the owner-safe 404. Changed intent keeps 409 idempotency_conflict. Preserve existing stale precondition response.
+    retryable: Storage conflict remains 503 storage_transaction_conflict. Use existing transaction budgets, no extra retry loop.
+    ambiguous: Reconcile the original Project keyed mutation before rechecking mutable source state. The original source may have been purged.
+    cancelled: Join the request and roll back incomplete writes on lost authority or cancellation. Deletion and publication serialize.
+    timeout: Existing public request and database budgets bound the single operation.
+cardinality:
+  - collection: Exact source and destination of one request
+    expected: One accepted selection
+    maximum: One exact source and one target, 1 MiB request, ordinary history and payload limits
+    bound: Indexed source and execution checks. No unbounded alias scan or target payload reads.
+  - collection: One accepted Audit material page
+    expected: Several links to one or more executions
+    maximum: ACT-R15, at most 201 candidates and 1 MiB framed metadata
+    bound: Batch role lookups. Resolve the pinned selection at most once per page. Do not hydrate provenance or payloads per item.
+lifecycle:
+  - entity: Existing accepted source and independent publication
+    delete: Source links and pinned selection expire with the Audit. Preserve existing Project purge ordering.
+    cascade: Independently published content and original keyed response survive Audit purge. No receipt for rejected publication.
+    retention: Keep the existing Project response only where the mutable destination cannot reconstruct the original decision after source deletion.
+acceptance_criteria:
+  - id: A1
+    given: The two exact results above, an unauthorised owner and a second Audit sharing the Project
+    when: Create and replace through POST /v1/projects/{projectId}/audit-material-publications before and after producer deletion
+    then: >-
+      Only the eligible committed source succeeds. Denial changes no binding, revision,
+      lineage or mutation record. No manual action is offered for private sources.
+  - id: A2
+    given: Aliased material, a moved target, failure before commit and response loss after commit
+    when: The caller replays the operation after Audit deletion and then changes the request under the same key
+    then: >-
+      The first replay returns the original exact destination, the second conflicts.
+      No partial writes or second publication. Real PostgreSQL proves one indexed
+      decision per request with many unrelated links and one pooled connection.
+      A changed catalog, reordered aliases or stale UI action cannot alter the decision.
+tests:
+  - command: make require-database
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(AuditPostgresCLIResearchAndMaterialPublication|SharedAuditMaterialPublicContract|SharedPublicAuditMaterialPublicationContract)' ./internal/httpapi/public
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(SharedPostgresResearchMaterials|PostgresAuditMaterialPublication)' ./internal/auditstore/internal/pgstore
+    covers: [A1, A2]
+  - command: go test -tags=e2e -count=1 -timeout=18m -run '^Test(AuditWorkspaceAcrossProductionProcesses|AuditCompositionAcrossProductionProcesses)$' ./tests/e2e
+    covers: [A1, A2]
+  - command: cd ui && corepack pnpm test --run src/api/audit-material-contract.test.ts src/routes/projects/audits/research.test.tsx
+    covers: [A1]
+  - command: make generate-public-client-check ui-generate-check ui-typecheck
+    covers: [A1]

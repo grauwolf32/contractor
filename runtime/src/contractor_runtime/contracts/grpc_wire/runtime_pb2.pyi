@@ -316,16 +316,14 @@ class GatewayRecoveryRequest(_message.Message):
     def __init__(self, model: _Optional[str] = ..., request_id: _Optional[str] = ..., action: _Optional[str] = ..., code: _Optional[str] = ..., retry_after_seconds: _Optional[float] = ...) -> None: ...
 
 class GatewayRecoveryResponse(_message.Message):
-    __slots__ = ("allowed", "code", "retry_after_seconds", "requires_retry")
+    __slots__ = ("allowed", "code", "retry_after_seconds")
     ALLOWED_FIELD_NUMBER: _ClassVar[int]
     CODE_FIELD_NUMBER: _ClassVar[int]
     RETRY_AFTER_SECONDS_FIELD_NUMBER: _ClassVar[int]
-    REQUIRES_RETRY_FIELD_NUMBER: _ClassVar[int]
     allowed: bool
     code: str
     retry_after_seconds: float
-    requires_retry: bool
-    def __init__(self, allowed: _Optional[bool] = ..., code: _Optional[str] = ..., retry_after_seconds: _Optional[float] = ..., requires_retry: _Optional[bool] = ...) -> None: ...
+    def __init__(self, allowed: _Optional[bool] = ..., code: _Optional[str] = ..., retry_after_seconds: _Optional[float] = ...) -> None: ...
 
 class StateReadRequest(_message.Message):
     __slots__ = ("allocation_id", "if_revision")

@@ -138,10 +138,8 @@ def test_hanging_gateway_transport_and_authority_expose_the_last_phase(caplog, b
                     started.set()
                     if boundary == "recovery_acquire":
                         await block.wait()
-                    return RecoveryDecision(
-                        allowed=False, retry_after_seconds=60, requires_retry=True
-                    )
-                return RecoveryDecision(allowed=True, retry_after_seconds=0, requires_retry=False)
+                    return RecoveryDecision(allowed=False, retry_after_seconds=60)
+                return RecoveryDecision(allowed=True, retry_after_seconds=0)
 
         async def gateway(_request):
             started.set()

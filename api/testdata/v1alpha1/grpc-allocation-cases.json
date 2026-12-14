@@ -62,8 +62,7 @@
       "value": {
         "allowed": false,
         "code": "model_unavailable",
-        "retryAfterSeconds": 0,
-        "requiresRetry": true
+        "retryAfterSeconds": 30
       }
     },
     {

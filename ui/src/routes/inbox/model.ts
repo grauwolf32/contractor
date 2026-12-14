@@ -249,9 +249,9 @@ export function waitingRuns(runs: readonly RunSummary[]): RunSummary[] {
     .sort((left, right) => time(right.updatedAt) - time(left.updatedAt));
 }
 
-/** The model connection needs the user: automatic recovery has ended. */
-function needsModelRetry(status: RunStatus | undefined): boolean {
-  return status?.recovery?.requiresRetry === true;
+/** Show prolonged outages where an operator can request an earlier probe. */
+function canSpeedUpRecovery(status: RunStatus | undefined): boolean {
+  return status?.recovery?.phase === "periodic";
 }
 
 function cut<T>(items: readonly T[]): Shown<T> {
@@ -313,13 +313,15 @@ export function buildInbox(input: InboxInput): InboxModel {
   ];
 
   const checks = input.checks;
-  const manual = cut(
+  const periodic = cut(
     input.waitingRuns.filter((run) =>
-      needsModelRetry(runStatuses.get(run.runId)),
+      canSpeedUpRecovery(runStatuses.get(run.runId)),
     ),
   );
   const unblock: InboxRow[] = [
-    ...manual.shown.map((run) => runRow("unblock", run, "model", runStatuses)),
+    ...periodic.shown.map((run) =>
+      runRow("unblock", run, "model", runStatuses),
+    ),
     ...checks
       .filter((check) => check.audit.state === "paused")
       .map((check) => checkRow("unblock", check, "paused", workspaces)),
@@ -381,7 +383,7 @@ export function buildInbox(input: InboxInput): InboxModel {
     ready,
     running,
     order: [...decide, ...unblock, ...ready, ...running],
-    hiddenWaiting: manual.hidden,
+    hiddenWaiting: periodic.hidden,
     hiddenReports: reports.hidden,
     hiddenFinishedChecks: finished.hidden,
   };

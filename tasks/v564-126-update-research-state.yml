@@ -27,6 +27,9 @@ context:
     strategies, research-update and a shared token budget for the complete cycle.
     The user intends to keep tree management on Server and compare long cycles under the same budget. The proposed technical demonstrator permits conservative abstention until the separate sufficiency policy is ready.
     The mechanisms, names, limits and tests below are proposals. No live dispatch or rollout is assigned.
+    On 2026-12-14 the user requested aligning pending tasks with the staged
+    interpretation proposal and keeping active or completed work separate.
+    The following refinements are proposed design choices.
   boundary: >-
     The producer interprets material and emits a typed result. The research domain validates and applies that delta. Authoritative spend comes from Run accounting. Reuse exact Artifact publication and existing Stage recovery. The Audit registry remains independent.
 scope:
@@ -44,6 +47,31 @@ requirements:
     text: "Verify the selected measurement against its prospective forecasts, deduplicate identical observation IDs and reject conflicting reuse. A corrected reread has its own revision and supersedes only the active contribution for the same origin. Keep copies in a common source group. Do not treat distinct identifiers as proof of independence."
   - id: "R4"
     text: "Publish a single next-state artifact. Mark valid no-progress results and suppress identical ineffective choices until relevant inputs change. Use the existing stop exit and execute finish on the exhausted exit against the final updated state. Emit no additional charge on either terminal path."
+  - id: "R5"
+    text: >-
+      Retain each candidate's original formulation, assumptions, scope, producing
+      slot and exact material references. Distinguish observed inputs from
+      derivations. Track active or reserve membership, current or superseded
+      revision and scoped evidence assessment independently. Preserve the reason
+      and previous revision for every change. A refinement or replacement link
+      confers no support. Keep the existing single-parent Audit contract.
+  - id: "R6"
+    text: >-
+      Group alternatives for comparison only on the current applicable menu
+      within the same scope using complete, equal concrete prediction vectors.
+      Never infer equivalence from an empty comparison or an unknown cell.
+      Keep every alias and its provenance. Recompute groups on menu, scope or
+      forecast changes, including reserved alternatives. Splitting a group
+      creates no observations. Repeating an alias creates no new evidence.
+  - id: "R7"
+    text: >-
+      Store the typed reading separately from its interpretation against each
+      frozen forecast. A valid indeterminate response records its reason, cost
+      and lack of progress with zero votes. An out-of-scope or unknown prediction
+      gets no vote even if other candidates can be assessed. Keep soft conflicts
+      as ranking evidence. Apply exclusion only under a pinned reliable,
+      applicable constraint. V564-106 owns acceptance. A missing required source,
+      failed delivery or missing result remains technical failure.
 failure_outcomes:
   - operation: "Validate and commit the next state"
     permanent: "Stale or forged data, malformed forecasts, conflicting measurement or bounds violations fail with invalid_request before publication. A valid no-change reply is a recorded domain transition."
@@ -61,7 +89,7 @@ cardinality:
   - collection: "One transition"
     expected: "One selected target, a measurement or three new candidates"
     maximum: "One state up to 64 KiB, one decision and one result up to 32 KiB each, one next state up to 64 KiB, at most 16 turns."
-    bound: "Verify sizes before reading. Keep bounded summaries and exact history links. Honor the existing 64 candidate, 127 node, depth six, 24 forecast frontier limits when using that projection. Reject excess without silent eviction."
+    bound: "Keep one bounded transition summary per turn with exact links to the retained history. Count aliases and superseded entries toward their applicable bounds. Verify sizes before reading. Keep bounded summaries and exact history links. Honor the existing 64 candidate, 127 node, depth six, 24 forecast frontier limits when using that projection. Reject excess without silent eviction."
 lifecycle:
   - entity: "State, delta and observation bindings"
     delete: "Existing Run and Project deletion, holds and ownership checks."
@@ -80,13 +108,21 @@ acceptance_criteria:
     given: "No progress, loss of a claim, cancellation, a failed publication and an exhausted allowance"
     when: "Settle, restart and purge under ordinary Run lifecycle"
     then: "No infinite loop, repeated charge, stale output or lost accounting. State and usage are reproducible, terminal reasons remain distinct."
+  - id: "A4"
+    given: "Two isolated proposals with the same predictions but distinct assumptions and local names, a revised child and one reserved alternative"
+    when: "Group, expand the available checks to separate the pair, correct one reading and replay"
+    then: "Originals and exact links survive merging and splitting. Each version receives only its own applicable evidence. The reserve may return without regenerating or inheriting a vote."
+  - id: "A5"
+    given: "An unknown prediction, an inconclusive reading, a noisy mismatch, a reliable contradiction and a missing required response"
+    when: "Apply each to the same frozen state and retry the unchanged check"
+    then: "Only the reliable applicable contradiction can exclude a candidate. Preserve inconclusive history and cost without an extra vote or repeated ineffective action. Missing input produces no successor."
 tests:
   - command: "go test -count=1 ./internal/artifactops ./internal/operations/transform ./internal/config/..."
-    covers: [A1, A2, A3]
+    covers: [A1, A2, A3, A4, A5]
   - command: "make require-database && go test -count=1 -tags=integration ./internal/operations/transform -run '^TestSharedPostgresResearchUpdate$'"
-    covers: [A2, A3]
+    covers: [A2, A3, A4, A5]
   - command: "go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestResearchUpdateAcrossProductionProcesses$'"
-    covers: [A1, A2, A3]
+    covers: [A1, A2, A3, A4, A5]
   - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
     covers: [A1, A2]
   - command: "make verify-public-api generate-public-client-check ui-generate-check"

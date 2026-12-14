@@ -18,6 +18,9 @@ context:
   authority: >-
     On 2026-12-14 the user requested a documented comparison and follow-up tasks.
     The specific design, limits and prioritization below are proposals.
+    On 2026-12-14 the user requested aligning pending tasks with the staged
+    interpretation proposal and keeping active or completed work separate.
+    The following refinements are proposed design choices.
   boundary: >-
     Use existing immutable artifact revisions and the research adapter. Source-specific interpretation stays with the producer. Keep the existing selector's strict rejection of conflicting copies. Reconcile replacements upstream before making a new proposal.
 scope:
@@ -30,7 +33,7 @@ requirements:
   - id: R1
     text: "Keep raw history immutable. Replay the active projection from the same revisions in stable order. Resolve a changed original only with explicit supersession and matching identity."
   - id: R2
-    text: "A missing original is an evidence gap. Reversing the same replacement or presenting a cycle must fail before emitting the projection. Never give search ranking a vote."
+    text: "An original declared unavailable before the comparison is an evidence gap in that frozen condition. Failure to resolve an explicitly required original is a technical failure. Never substitute a summary, another source or another study condition. Reversing the same replacement or presenting a cycle must fail before emitting the projection. Never give search ranking a vote."
   - id: R3
     text: "Report Brier on disjoint calibration and test projects only for an explicitly defined probability estimator. Keep disagreement counts separate from confidence."
 failure_outcomes:
@@ -63,9 +66,13 @@ acceptance_criteria:
     given: "Known and uncertain source overlap with a fixed measurement budget"
     when: "A paired comparison runs"
     then: "Report calibration, exact recoveries, regressions and cost by dependence level. Record when ordinary deduplication suffices."
+  - id: A4
+    given: "A summary with an optional original excluded at setup, a required original that cannot be retrieved and a valid but inconclusive reading"
+    when: "Resolve each frozen source set under the same evidence policy"
+    then: "Record the planned gap, technical failure and indeterminate reading separately. No extra vote, fabricated answer or successful fallback. Retain all assignments and known costs."
 tests:
   - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
-    covers: [A1, A2, A3]
+    covers: [A1, A2, A3, A4]
   - command: "go test -count=1 ./internal/artifactops"
     covers: [A1, A2]
   - command: "python3 docs/research/evals-map/build.py --check"

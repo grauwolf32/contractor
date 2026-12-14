@@ -59,6 +59,12 @@ func (o *recoveryOutage) intercept(w http.ResponseWriter, request map[string]any
 func (o *recoveryOutage) recover() { o.mu.Lock(); defer o.mu.Unlock(); o.active = false }
 
 func TestGatewayRecoveryKeepsThreeQueuedRunsAcrossProcesses(t *testing.T) {
+	t.Run("automatic", func(t *testing.T) { exerciseQueuedRecovery(t, false) })
+	t.Run("optional retry", func(t *testing.T) { exerciseQueuedRecovery(t, true) })
+}
+
+func exerciseQueuedRecovery(t *testing.T, accelerate bool) {
+	t.Helper()
 	outage := &recoveryOutage{active: true, afterFinding: true, observed: make(chan struct{})}
 	h := startRecoveryHarness(t, outage, 3)
 	project := createProjectResource(t, h.client, h.baseURL)
@@ -104,31 +110,33 @@ func TestGatewayRecoveryKeepsThreeQueuedRunsAcrossProcesses(t *testing.T) {
 		case <-time.After(100 * time.Millisecond):
 		}
 	}
-	// A short configured automatic window exercises manual Retry through the
-	// production clock and public API, without editing internal SQL state.
+	// Leave the outage in place until the first periodic failure has scheduled
+	// another probe. Both paths must preserve the same invocation.
 	for {
-		paused := awaitRecoveryRunState(t, h, runs[0], "waiting")
-		if paused.Recovery != nil && paused.Recovery.RequiresRetry {
+		waiting := awaitRecoveryRunState(t, h, runs[0], "waiting")
+		if recovery := waiting.Recovery; recovery != nil && recovery.Phase == "periodic" &&
+			recovery.NextRetryAt != nil && recovery.NextRetryAt.Sub(recovery.Since) >= time.Minute {
 			break
 		}
 		select {
 		case <-h.ctx.Done():
-			t.Fatal("manual retry window did not expire")
+			t.Fatal("periodic recovery did not schedule a probe")
 		case <-time.After(100 * time.Millisecond):
 		}
 	}
-
 	outage.recover()
-	request, _ := http.NewRequestWithContext(h.ctx, http.MethodPost, h.baseURL+"/v1/runs/"+runs[0]+"/retry-gateway", bytes.NewReader([]byte(`{}`)))
-	request.Header.Set("Authorization", "Bearer "+publicToken)
-	request.Header.Set("Content-Type", "application/json")
-	response, err := h.client.Do(request)
-	if err != nil {
-		t.Fatal(err)
-	}
-	response.Body.Close()
-	if response.StatusCode != http.StatusAccepted {
-		t.Fatalf("manual recovery: HTTP %d", response.StatusCode)
+	if accelerate {
+		request, _ := http.NewRequestWithContext(h.ctx, http.MethodPost, h.baseURL+"/v1/runs/"+runs[0]+"/retry-gateway", bytes.NewReader([]byte(`{}`)))
+		request.Header.Set("Authorization", "Bearer "+publicToken)
+		request.Header.Set("Content-Type", "application/json")
+		response, err := h.client.Do(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		response.Body.Close()
+		if response.StatusCode != http.StatusAccepted {
+			t.Fatalf("manual recovery: HTTP %d", response.StatusCode)
+		}
 	}
 	for i, id := range runs {
 		result := waitForFindingsRun(t, h, id, "succeeded")
