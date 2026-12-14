@@ -17,7 +17,9 @@ func (c *RuntimeControlClient) Finalize(
 	reservation Reservation,
 	finalizationID string,
 	deadline time.Time,
-) (reporting.AllocationFinalReport, error) {
+) (report reporting.AllocationFinalReport, err error) {
+	attempt := newLifecycleAttempt(ctx, "finalize")
+	defer func() { attempt.logFailure(ctx, c.logger, reservation.Grant, err) }()
 	request := control.FinalizeAllocationRequest{
 		APIVersion: contracts.APIVersion, AllocationID: reservation.Grant.AllocationID,
 		FinalizationID: finalizationID, Deadline: deadline,
@@ -27,8 +29,7 @@ func (c *RuntimeControlClient) Finalize(
 	}
 	var response reporting.AllocationFinalResponse
 	if err := c.callLifecycle(
-		ctx, reservation.ControlURL, reservation.Grant.AllocationID,
-		reservation.Grant.RuntimeAgentID, "finalize", request, &response, false,
+		ctx, reservation.ControlURL, reservation.Grant.RuntimeAgentID, &attempt, request, &response, false,
 	); err != nil {
 		return reporting.AllocationFinalReport{}, err
 	}
@@ -49,7 +50,9 @@ func (c *RuntimeControlClient) Abort(
 	abortID string,
 	reason contracts.TerminationError,
 	deadline time.Time,
-) (reporting.AllocationFinalReport, error) {
+) (report reporting.AllocationFinalReport, err error) {
+	attempt := newLifecycleAttempt(ctx, "abort")
+	defer func() { attempt.logFailure(ctx, c.logger, reservation.Grant, err) }()
 	request := control.AbortAllocationRequest{
 		APIVersion: contracts.APIVersion, AllocationID: reservation.Grant.AllocationID,
 		AbortID: abortID, Reason: reason, Deadline: deadline,
@@ -59,8 +62,7 @@ func (c *RuntimeControlClient) Abort(
 	}
 	var response reporting.AllocationFinalResponse
 	if err := c.callLifecycle(
-		ctx, reservation.ControlURL, reservation.Grant.AllocationID,
-		reservation.Grant.RuntimeAgentID, "abort", request, &response, false,
+		ctx, reservation.ControlURL, reservation.Grant.RuntimeAgentID, &attempt, request, &response, false,
 	); err != nil {
 		return reporting.AllocationFinalReport{}, err
 	}
@@ -75,7 +77,9 @@ func (c *RuntimeControlClient) Abort(
 	return response.Report, nil
 }
 
-func (c *RuntimeControlClient) Release(ctx context.Context, reservation Reservation) error {
+func (c *RuntimeControlClient) Release(ctx context.Context, reservation Reservation) (err error) {
+	attempt := newLifecycleAttempt(ctx, "release")
+	defer func() { attempt.logFailure(ctx, c.logger, reservation.Grant, err) }()
 	request := control.ReleaseAllocationRequest{
 		APIVersion: contracts.APIVersion, AllocationID: reservation.Grant.AllocationID,
 	}
@@ -85,8 +89,7 @@ func (c *RuntimeControlClient) Release(ctx context.Context, reservation Reservat
 	if c.channels != nil {
 		defer c.channels.Evict(reservation.Grant.RuntimeAgentID)
 	}
-	return c.callLifecycle(ctx, reservation.ControlURL, reservation.Grant.AllocationID,
-		reservation.Grant.RuntimeAgentID, "release", request, nil, false)
+	return c.callLifecycle(ctx, reservation.ControlURL, reservation.Grant.RuntimeAgentID, &attempt, request, nil, false)
 }
 
 func sanitizeRuntimeAdapterMetrics(report *reporting.RuntimeReport, reservation Reservation) {

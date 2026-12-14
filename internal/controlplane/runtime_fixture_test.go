@@ -69,11 +69,17 @@ func newRuntimeFixture(t *testing.T, documents http.Handler, options ...func(*ru
 type runtimeFixture struct {
 	pb.UnimplementedRuntimeLifecycleServer
 	documents http.Handler
+	fault     func(context.Context, string) error
 	origin    string
 	state     func(context.Context, *pb.StateReadRequest) (*pb.StateReadResponse, error)
 }
 
 func (f *runtimeFixture) document(ctx context.Context, op, id string, value contracts.Validatable) ([]byte, error) {
+	if f.fault != nil {
+		if err := f.fault(ctx, op); err != nil {
+			return nil, err
+		}
+	}
 	var raw []byte
 	var err error
 	if revealed, ok := value.(interface{ RevealJSON() ([]byte, error) }); ok {

@@ -3,6 +3,7 @@ package controlplane
 import (
 	"errors"
 	"fmt"
+	"log/slog"
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/mtls"
@@ -18,9 +19,10 @@ type RuntimeControlClient struct {
 	grantReader AllocationGrantReader
 	channels    *mtls.RuntimeChannels
 	timeout     time.Duration
+	logger      *slog.Logger
 }
 
-func NewMTLSRuntimeControlClient(files mtls.Files, timeout time.Duration, grants AllocationGrantReader, preparation AllocationSpecPreparation) (*RuntimeControlClient, error) {
+func NewMTLSRuntimeControlClient(files mtls.Files, timeout time.Duration, grants AllocationGrantReader, preparation AllocationSpecPreparation, logger *slog.Logger) (*RuntimeControlClient, error) {
 	if grants == nil {
 		return nil, errors.New("allocation grant reader is required")
 	}
@@ -36,7 +38,7 @@ func NewMTLSRuntimeControlClient(files mtls.Files, timeout time.Duration, grants
 		return nil, err
 	}
 	return &RuntimeControlClient{
-		channels: channels, timeout: timeout,
+		channels: channels, timeout: timeout, logger: logger,
 		grantReader: grants, preparation: preparation,
 	}, nil
 }
