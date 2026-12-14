@@ -1,0 +1,65 @@
+schema_version: "1.0"
+id: V497-058
+title: Choose server models and edit parallel limits in one searchable list
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P2
+status: in_progress
+depends_on: [V497-057]
+languages: [typescript]
+goal: See model capacity and current use next to the controls, and change several limits without scrolling between two lists.
+demonstration: >-
+  In Operations Settings pick a default, change a role, select two models and set a shared limit.
+  Review decreases below current usage and save limits while retaining the model draft.
+context:
+  authority: User accepted the Models and parallelism prototype on 2026-12-15.
+  specification: docs/spec/operations/operations.md#OPS-R64
+  decision: >-
+    Combine the presentation, keep writes independent under OPS-R225 and OPS-R226.
+    The existing settings resources own validation and revisions. Use only a matching
+    observation (OPS-R229). A combined commit would need a new atomic API.
+scope:
+  in: [Operations Settings UI, role assignments, filtering, bulk draft changes, responsive layout, tests]
+  out: [Changing deployed settings, API changes, runtime admission, personal settings behaviour]
+requirements:
+  - id: R1
+    text: Keep every saved limit in the draft irrespective of search and filter. Editing must be locked for the resource being saved.
+  - id: R2
+    text: Show default inheritance, exact capacities, live use and only the reported blocked run. Keep saved values and technical details available.
+failure_outcomes:
+  - operation: Existing model selection and scheduling reads and replacements
+    permanent: Preserve the draft, explain errors and require explicit reset on a stale revision.
+    retryable: Keep current public client read policy. No automatic mutation retries.
+    ambiguous: Refetch the affected resource before a new write. Preserve the independent draft.
+    cancelled: Existing query and mutation lifetimes. No new polling or background work.
+    timeout: Existing public API client policy.
+cardinality:
+  - collection: Deployed models
+    expected: 8
+    maximum: 32 plus one tool limit and 4 role overrides
+    bound: Filter locally. One existing snapshot for all usage. No per-model reads.
+lifecycle:
+  - entity: Local edits
+    delete: Discard in the editor
+    cascade: A successful save clears only its own draft
+    retention: In memory while mounted
+acceptance_criteria:
+  - id: A1
+    given: Matching catalog and usage
+    when: Filtering, assigning a role and editing a group of limits
+    then: Show saved occupancy and explain draining. Only explicitly selected edits enter the complete request.
+  - id: A2
+    given: Pending or stale edits, missing or mismatched observation or a catalog-free installation
+    when: Editing or refreshing
+    then: Preserve the original draft, prevent duplicate writes and never invent capacity or an assignment.
+  - id: A3
+    given: An operator at phone or desktop widths
+    when: Reviewing changes on light, dark and black themes
+    then: No horizontal overflow and saving one form preserves the other. Personal settings remain accessible.
+tests:
+  - command: cd ui && corepack pnpm exec vitest run src/routes/operations/settings/models.test.tsx src/routes/operations/settings/settings.test.tsx src/api/model-selection.test.ts src/api/scheduler-settings.test.ts
+    covers: [A1, A2]
+  - command: >-
+      node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs"; await runBrowserGate("v497-models", "Models and parallelism", ["e2e/model-selection.spec.ts","e2e/scheduler-settings.spec.ts","e2e/git-artifacts.spec.ts"]);'
+    covers: [A1, A2, A3]

@@ -49,6 +49,8 @@ for (const theme of ["light", "dark", "black"]) {
       }
       if (path === "/v1/operations/snapshot")
         return fulfillJSON(route, operationsSnapshot());
+      if (path === "/v1/operations/settings/models")
+        return fulfillJSON(route, { configured: false, models: [] });
       if (path === "/v1/settings/git-key")
         return fulfillJSON(route, { configured: false });
       return fulfillEmptyPageOrNotFound(route);
@@ -93,12 +95,8 @@ for (const theme of ["light", "dark", "black"]) {
     });
 
     await tool.fill("6");
-    await section
-      .getByRole("button", { name: "Save scheduling limits" })
-      .click();
-    await expect(
-      section.getByText("Model and tool limits saved."),
-    ).toBeVisible();
+    await page.getByRole("button", { name: "Save scheduling limits" }).click();
+    await expect(page.getByText("Model and tool limits saved.")).toBeVisible();
     expect(writes).toEqual([
       {
         ifMatch:

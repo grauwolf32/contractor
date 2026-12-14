@@ -38,6 +38,8 @@ function schedulerSettings(
 
 /** The snapshot and the personal Git key every Settings page reads. */
 const common: Routes = {
+  "GET /v1/operations/settings/models": () =>
+    json({ configured: false, models: [] }),
   "GET /v1/operations/snapshot": () => json(operationsSnapshot()),
   "GET /v1/settings/git-key": () => json({ configured: false }),
 };
@@ -206,11 +208,13 @@ describe("Operations Scheduler settings", () => {
     expect(
       screen.getByLabelText("Concurrent Runs without a model"),
     ).toHaveValue(2);
+    await user.click(screen.getByRole("button", { name: "How limits work" }));
     expect(screen.getByText("Changing limits")).toBeInTheDocument();
     expect(
-      screen.getByText(/one Workflow Run may require several agents/),
+      screen.getByText(/One Workflow Run may require several agents/),
     ).toBeInTheDocument();
 
+    await user.click(screen.getByRole("button", { name: "Close help" }));
     fireEvent.change(input, { target: { value: "" } });
     expect(
       screen.getByText("Enter a maximum from 1 through 32."),
@@ -233,6 +237,10 @@ describe("Operations Scheduler settings", () => {
     );
     expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled();
     await waitFor(() => expect(puts()).toHaveLength(1));
+    expect(input).toBeDisabled();
+    expect(
+      screen.getByLabelText("Concurrent Runs without a model"),
+    ).toBeDisabled();
     const put = puts()[0];
     expect(put?.headers.get("If-Match")).toBe(
       '"1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"',
@@ -361,6 +369,7 @@ describe("Operations Scheduler settings", () => {
     const toolInput = screen.getByLabelText("Concurrent Runs without a model");
     fireEvent.change(input, { target: { value: "2" } });
     fireEvent.change(toolInput, { target: { value: "5" } });
+    await user.click(screen.getByRole("button", { name: "Review changes" }));
     await user.click(
       screen.getByRole("button", { name: "Save scheduling limits" }),
     );

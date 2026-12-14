@@ -1,8 +1,4 @@
-/*
- * Settings (/operations/settings): Workflow scheduling for operators, the
- * personal Git SSH key and the theme. Each section reads left to right:
- * what it is and whom it affects, then its editor.
- */
+/* Shared Settings directory and personal cards. Execution settings use parallelism.css. */
 
 .ops-settings {
   display: flex;
@@ -144,21 +140,11 @@
   min-width: 0;
 }
 
-/* A limit from 1 through 32 needs a short box; the selector outranks the
-   shared full-width form control rule in app/ui-primitives.css. */
-.ops-page .ops-number-field input[type="number"] {
-  max-width: 10rem;
-}
-
 .ops-page textarea.ops-secret-input {
   min-height: 9rem;
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   resize: vertical;
-}
-
-.ops-push-end {
-  margin-left: auto;
 }
 
 .ops-page .ops-theme-options {
@@ -210,143 +196,6 @@
   font-size: var(--text-sm);
 }
 
-/* Keep the native picker and keyboard behaviour, but give WebKit and
-   Chromium the same field geometry and a single chevron. */
-.ops-model-choice {
-  align-content: start;
-  grid-template-columns: minmax(0, 1fr);
-  overflow-wrap: anywhere;
-}
-.ops-model-picker {
-  position: relative;
-  min-width: 0;
-}
-.ops-page .ops-model-form .ops-model-picker select {
-  appearance: none;
-  /* WebKit can include the full option text in the page’s scroll width. */
-  overflow: hidden;
-  height: var(--control-lg);
-  padding: 0 2.5rem 0 var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--surface-subtle);
-  font-size: var(--text-md);
-  font-weight: 400;
-  cursor: pointer;
-  text-overflow: ellipsis;
-}
-.ops-model-picker select:enabled:hover {
-  border-color: var(--accent);
-}
-.ops-model-picker .app-icon {
-  position: absolute;
-  top: 50%;
-  right: var(--space-3);
-  transform: translateY(-50%);
-  color: var(--muted);
-  pointer-events: none;
-}
-.ops-model-form .ops-model-choice .ui-field-hint {
-  font-size: var(--text-xs);
-}
-.ops-model-capacity {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
-  font-variant-numeric: tabular-nums;
-}
-.ops-model-capacity b {
-  font-weight: 600;
-  color: var(--muted-strong);
-}
-.ops-model-form .ui-tech > summary {
-  width: 100%;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  min-height: var(--control-sm);
-}
-.ops-model-form .ui-tech-label {
-  text-decoration: none;
-  font-weight: 550;
-}
-.ops-model-form .ui-tech-body {
-  padding: var(--space-2) 0 0;
-}
-.ops-model-roles {
-  border-block: 1px solid var(--line);
-  padding-block: var(--space-2);
-}
-.ops-model-roles .ui-tech-label {
-  color: var(--text);
-}
-.ops-model-roles .ui-tech-description {
-  padding: var(--space-0-5) var(--space-2);
-  background: var(--chrome);
-  border-radius: var(--radius-full);
-  font-weight: 500;
-  font-size: var(--text-2xs);
-}
-.ops-model-role-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
-  gap: var(--space-3);
-  padding-bottom: var(--space-2);
-}
-.ops-model-review {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--sel-line);
-  border-radius: var(--radius-lg);
-  background: var(--sel);
-}
-.ops-model-preview {
-  display: grid;
-  gap: var(--space-1-5);
-  font-size: var(--text-sm);
-}
-.ops-model-preview .ui-facts > div {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-}
-.ops-model-preview .ui-facts[data-size="sm"] dd {
-  margin: 0;
-  color: var(--muted);
-  font-weight: 400;
-  min-width: 0;
-}
-.ops-model-preview strong {
-  color: var(--text);
-  font-weight: 600;
-}
-.ops-model-info .ui-tech-body {
-  display: grid;
-  gap: var(--space-3);
-  font-size: var(--text-xs);
-  color: var(--muted);
-}
-.ops-model-info p {
-  margin: 0;
-}
-
-@media (max-width: 1100px) {
-  .ops-setting {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-  }
-}
-
-@media (max-width: 640px) {
-  .ops-push-end {
-    margin-left: 0;
-  }
-}
-
 /* Approved Settings cards. Existing forms, authority and conflict owners stay intact. */
 .ops-settings {
   gap: var(--space-5);
@@ -367,13 +216,13 @@
 }
 .ops-settings-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   align-items: start;
 }
-.ops-settings-execution,
 .ops-settings-personal {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-5);
   min-width: 0;
 }
@@ -474,61 +323,11 @@
   font-size: var(--text-2xs);
   line-height: 1.6;
 }
-.ops-scheduling-lanes {
-  display: grid;
-  gap: var(--space-3);
-}
-.ops-scheduling-lanes > .ui-field {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-1) var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface-subtle);
-}
-.ops-scheduling-lanes .ui-field-label {
-  grid-column: 1;
-}
-.ops-scheduling-lanes .ui-field-hint,
-.ops-scheduling-lanes .ui-field-error {
-  grid-column: 1 / -1;
-  margin: 0;
-}
-.ops-limit-control {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  grid-column: 2;
-  grid-row: 1;
-}
-.ops-page .ops-limit-control input[type="number"] {
-  width: 3.5rem;
-  text-align: center;
-  padding-inline: var(--space-1);
-  font: 500 var(--text-lg)/1.4 var(--font-mono);
-  appearance: textfield;
-}
-.ops-limit-control input::-webkit-inner-spin-button {
-  appearance: none;
-}
-.ops-limit-control .ui-btn {
-  min-width: var(--control-sm);
-  padding-inline: var(--space-1);
-}
 .ops-setting-form > .ops-form-actions {
   padding: var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface-subtle);
-}
-.ops-setting-refresh {
-  display: flex;
-  justify-content: flex-end;
-}
-.ops-setting-refresh .ui-btn {
-  font-size: var(--text-2xs);
 }
 .ops-page .ops-theme-options {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -585,29 +384,11 @@
   --background: var(--brand-bg);
   --surface-raised: var(--line);
 }
-.ops-settings-page .ops-settings-columns {
-  grid-template-columns: minmax(0, 1fr);
-}
-.ops-settings-page .ops-settings-personal {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.ops-settings-page .ops-settings-group {
+.ops-settings-personal > .ops-settings-group {
   grid-column: 1 / -1;
 }
-@media (max-width: 1100px) {
-  .ops-settings-columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ops-settings-personal {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .ops-settings-personal > .ops-settings-group {
-    grid-column: 1 / -1;
-  }
-}
 @media (max-width: 640px) {
-  .ops-settings-personal,
-  .ops-settings-page .ops-settings-personal {
+  .ops-settings-personal {
     grid-template-columns: minmax(0, 1fr);
   }
   .ops-settings-columns .ops-setting {
@@ -618,17 +399,6 @@
   }
   .ops-setting-card-head > .ops-scope {
     margin-left: auto;
-  }
-  .ops-scheduling-lanes > .ui-field {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ops-limit-control {
-    grid-column: 1;
-    grid-row: auto;
-    justify-content: flex-end;
-  }
-  .ops-page .ops-model-form .ops-model-picker select {
-    font-size: var(--text-base);
   }
   .ops-setting-form .ops-form-actions > .ui-btn {
     flex: 1 1 auto;
@@ -663,10 +433,4 @@
 .ops-settings-columns .ops-setting-editor > .ui-tech > summary {
   font-size: var(--text-xs);
   font-weight: 500;
-}
-
-.ops-occupancy {
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.65;
 }
