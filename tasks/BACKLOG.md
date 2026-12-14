@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-149 open tasks: 27 in progress, 100 pending, 4 partial, 18 deferred. 2263 finished: 2238 completed, 25 archived.
+148 open tasks: 26 in progress, 100 pending, 4 partial, 18 deferred. 2264 finished: 2239 completed, 25 archived.
 
 ## In progress
 
@@ -35,7 +35,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V577-104](v577-104-stage-token-owner.yml) | execution-core | chore | P2 | Keep Stage admission as the only token reservation path |
 | [V577-105](v577-105-analytics-cutoff.yml) | ui | defect | P3 | Require timestamp cutoffs on signed Run analytics cursors |
 | [V577-106](v577-106-share-workflow-call.yml) | workflows | chore | P3 | Share the workflow-call example between Studio and Server tests |
 
@@ -267,7 +266,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 12 | 66 | 98 | 69 | 139 |
+| Run execution core (`execution-core`) | 11 | 66 | 98 | 69 | 139 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 64 | 83 | 67 | 136 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
