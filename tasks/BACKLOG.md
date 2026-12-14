@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-146 open tasks: 26 in progress, 98 pending, 4 partial, 18 deferred. 2241 finished: 2216 completed, 25 archived.
+146 open tasks: 27 in progress, 97 pending, 4 partial, 18 deferred. 2241 finished: 2216 completed, 25 archived.
 
 ## In progress
 
@@ -37,6 +37,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V574-003](v574-003-catalog-project-materials.yml) | workflows | feature | P1 | Select reusable documents and secondary results in versioned Workflows |
 
 ## Pending
 
@@ -111,7 +112,6 @@ the epics are in [epics.yml](epics.yml).
 | [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007, V574-002 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
-| [V574-003](v574-003-catalog-project-materials.yml) | feature | P1 | — | Select reusable documents and secondary results in versioned Workflows |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
