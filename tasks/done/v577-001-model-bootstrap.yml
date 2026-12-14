@@ -6,7 +6,8 @@ epic: planner-worker
 kind: defect
 introduced_by: V387-002
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 0cd10ecfe9ba9e17c6352f93eae9021296193f7d
 depends_on: []
 languages: [python, go, yaml, markdown]
 goal: >-
@@ -106,3 +107,5 @@ tests:
     covers: [A1]
   - command: "go test -tags=integration -count=1 ./internal/config -run '^(TestDeploymentModelSelectionAuditDraftStartsWithCapturedProfile|TestModelCapacityBootstrapRestart)$'"
     covers: [A1, A3]
+verification_results: >-
+  2026-12-14. All six commands listed above passed. The compiler regression reproduced policy rewrites before the change. All 18 compiler cases passed after it, including 32 profiles. The real PostgreSQL restart and Audit draft cases passed, as did focused catalog lock, manager publication and reload checks. Shipped validation found 115 Workflows and 17 policies. No locked policy, Workflow or lock entry changed.

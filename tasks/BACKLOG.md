@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-152 open tasks: 25 in progress, 105 pending, 4 partial, 18 deferred. 2263 finished: 2238 completed, 25 archived.
+151 open tasks: 25 in progress, 104 pending, 4 partial, 18 deferred. 2264 finished: 2239 completed, 25 archived.
 
 ## In progress
 
@@ -35,7 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V577-001](v577-001-model-bootstrap.yml) | planner-worker | defect | P1 | Separate first-install model selection from immutable policies and identify every inference route |
+| [V577-007](v577-007-simplify-workflow-models.yml) | workflows | chore | P1 | Omit redundant auxiliary selectors in new Workflow authoring |
 
 ## Pending
 
@@ -52,7 +52,7 @@ the epics are in [epics.yml](epics.yml).
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with shared profile and lane limits |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
-| [V577-002](v577-002-profile-admission.yml) | feature | P1 | V577-001 | Admit mixed-model Runs atomically and replace the scalar concurrency setting end to end |
+| [V577-002](v577-002-profile-admission.yml) | feature | P1 | — | Admit mixed-model Runs atomically and replace the scalar concurrency setting end to end |
 | [V577-003](v577-003-profile-admission-recovery.yml) | chore | P1 | V577-002 | Prove place ownership through cancellation, drain, replay and restart |
 
 ### Planners and the Worker model boundary (`planner-worker`)
@@ -108,7 +108,6 @@ the epics are in [epics.yml](epics.yml).
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V576-006](v576-006-share-publication-bindings.yml) | chore | P3 | — | Share publication bindings when an affected Workflow next changes |
 | [V576-008](v576-008-structured-document-operations.yml) | feature | P2 | — | Apply bounded structural edits only where existing document operations fall short |
-| [V577-007](v577-007-simplify-workflow-models.yml) | chore | P1 | V577-001 | Omit redundant auxiliary selectors in new Workflow authoring |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -227,7 +226,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V577-009](v577-009-model-settings-gate.yml) | chore | P1 | V577-001, V577-002, V577-003, V577-004, V577-005, V577-006, V577-007, V577-008 | Verify shared model capacity and Project choices across production processes |
+| [V577-009](v577-009-model-settings-gate.yml) | chore | P1 | V577-002, V577-003, V577-004, V577-005, V577-006, V577-007, V577-008 | Verify shared model capacity and Project choices across production processes |
 
 ## Partial (non-blocking)
 
@@ -271,7 +270,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 13 | 67 | 98 | 69 | 138 |
-| Planners and the Worker model boundary (`planner-worker`) | 14 | 64 | 83 | 67 | 136 |
+| Planners and the Worker model boundary (`planner-worker`) | 13 | 64 | 83 | 67 | 136 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
