@@ -233,6 +233,21 @@
     "conflict": ""
   },
   {
+    "ref": "document-compose@2",
+    "group": "Documents",
+    "title": "Compose Markdown from a selection",
+    "purpose": "Combine only text/markdown members of one verified material set in source name and revision order. Require at least one match.",
+    "inputs": [[{ "name": "materials", "required": true }]],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "document", "required": true, "types": ["text/markdown"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
     "ref": "document-compose@1",
     "group": "Documents",
     "title": "Compose",

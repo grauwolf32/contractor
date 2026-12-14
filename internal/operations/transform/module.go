@@ -202,9 +202,15 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			}
 			return selected.read(ctx, inputs)
 		}
-		if m.ref == contracts.MaterialSetMerge {
-			var err error
-			members, err = mergeInputs(ctx, service, runs, c)
+		if m.ref == contracts.MaterialSetMerge || m.ref == contracts.DocumentComposeMaterials {
+			checked, err := checkedSets(ctx, service, runs, c)
+			if err != nil {
+				return err
+			}
+			if m.ref == contracts.DocumentComposeMaterials {
+				return readMarkdown(ctx, service, c.RunID, checked[c.Inputs["materials"].Name], inputs)
+			}
+			members, err = mergeInputs(checked)
 			return err
 		}
 		store, err := service.Run(c.RunID)
@@ -436,7 +442,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 
 // Reuse the materializer's verified mapping back to the original selections.
 // A local view's nested JSON never becomes permission to read foreign bytes.
-func mergeInputs(ctx context.Context, service *artifacts.Service, runs *runstore.PostgresStore, c operations.Call) ([]contracts.MaterialDescriptor, error) {
+func checkedSets(ctx context.Context, service *artifacts.Service, runs *runstore.PostgresStore, c operations.Call) (map[string]artifacts.InputMapping, error) {
 	run, err := runs.GetRun(ctx, c.RunID)
 	if err != nil {
 		return nil, err
@@ -457,10 +463,9 @@ func mergeInputs(ctx context.Context, service *artifacts.Service, runs *runstore
 		}
 		specs = append(specs, artifacts.MaterialInput{Name: ref.Name, Ref: ref, Set: true, Required: true, MediaTypes: slot.MediaTypes})
 	}
-	checked, err := service.DescribeInputMaterials(ctx, c.RunID, authority, specs)
-	if err != nil {
-		return nil, err
-	}
+	return service.DescribeInputMaterials(ctx, c.RunID, authority, specs)
+}
+func mergeInputs(checked map[string]artifacts.InputMapping) ([]contracts.MaterialDescriptor, error) {
 	budget := contracts.MaterialBudget{}
 	for _, selection := range checked {
 		for _, member := range selection.Members {
@@ -494,7 +499,7 @@ func (m *module) compute(ctx context.Context, id string, in map[string]artifacto
 		out["document"], err = artifactops.MergeJSON(ctx, in["base"], in["left"], in["right"])
 	case contracts.DocumentMerge:
 		out["document"], err = artifactops.MergeDocument(ctx, in["base"], in["left"], in["right"])
-	case contracts.DocumentCompose:
+	case contracts.DocumentCompose, contracts.DocumentComposeMaterials:
 		out["document"], err = artifactops.Compose(in)
 	case contracts.ArtifactManifestCheck:
 		out["report"], err = artifactops.CheckManifest(in)

@@ -194,3 +194,36 @@ func Compose(inputs map[string]Input) ([]byte, error) {
 	}
 	return out.Bytes(), nil
 }
+
+// MarkdownSections selects exact source revisions before the caller reads
+// any section bodies. A set has no positional order.
+func MarkdownSections(members []contracts.MaterialDescriptor) ([]contracts.MaterialDescriptor, error) {
+	var selected []contracts.MaterialDescriptor
+	var total int64
+	for _, m := range members {
+		if m.MediaType != "text/markdown" {
+			continue
+		}
+		if m.SizeBytes > contracts.MaxArtifactPayloadBytes-total {
+			return nil, contracts.Invalidf("Markdown sections exceed the artifact budget")
+		}
+		total += m.SizeBytes
+		selected = append(selected, m)
+	}
+	if len(selected) == 0 {
+		return nil, contracts.Invalidf("selection has no Markdown sections")
+	}
+	slices.SortFunc(selected, func(a, b contracts.MaterialDescriptor) int {
+		if d := strings.Compare(a.Ref.Namespace, b.Ref.Namespace); d != 0 {
+			return d
+		}
+		if d := strings.Compare(a.Ref.Name, b.Ref.Name); d != 0 {
+			return d
+		}
+		if d := strings.Compare(*a.Ref.Revision, *b.Ref.Revision); d != 0 {
+			return d
+		}
+		return strings.Compare(contracts.MaterialKey(a), contracts.MaterialKey(b))
+	})
+	return selected, nil
+}

@@ -117,3 +117,11 @@ it("explains document actions and honors authored copy", () => {
   expect(workflowDisplayName(named)).toBe("Release comparison");
   expect(workflowDescription(named)).toBe("Compare releases.");
 });
+
+it("distinguishes selected Markdown, JSON fields and line merges", () => {
+  const description = (name: string) =>
+    workflowDescription(workflowSummary(workflowResource(name, "1")));
+  expect(description("document-compose-materials")).toContain("only Markdown");
+  expect(description("document-merge-json")).toContain("JSON objects");
+  expect(description("document-merge")).toContain("by line");
+});

@@ -57,6 +57,26 @@ selected AgentTemplate actually exposes `http_request`. It is never a Project
 artifact and is not sent to Planner, unrelated Workers, model requests or UI
 query state.
 
+## Assemble Markdown from a mixed selection
+
+Choose [`document-compose-materials@1`](../../configs/workflows/document_compose_materials.yaml)
+when you have an exact selection containing both Markdown and other files.
+Bind `materials` to an `application/json` revision of
+[`contractor.material-set.v1`](../spec/configuration/workflows.md). Include
+the full source descriptors for at most 32 distinct materials. A list of names
+or a reference to another Run cannot stand in for the selection.
+
+For example, select `docs/02-notes` and `docs/01-introduction` as
+`text/markdown` and `docs/data.md` as `text/plain`. The resulting `document`
+contains the introduction followed by the notes. The extension of `data.md`
+does not override its media type. Each section cites its original revision
+and digest. Exact duplicates appear once. Distinct revisions stay separate.
+
+The entire selection must be valid, including the files that will be skipped.
+If no Markdown matches, choose a different selection. The Run produces no
+empty document. For a custom order, bind two or three Markdown inputs directly
+in the [`document-compose@2` Workflow](../../configs/workflows/document_compose_v2.yaml).
+
 ## Merge independent document edits
 
 If you already have a successful Run output, you can [use it directly](#review-and-apply-run-outputs). The example below covers three documents already in the Project.

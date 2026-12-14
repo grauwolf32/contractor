@@ -84,6 +84,13 @@ const actions = new Map<string, [string, string]>([
     ["Create an archive", "Package selected materials into an archive."],
   ],
   [
+    "document-compose-materials",
+    [
+      "Assemble Markdown from a selection",
+      "Include only Markdown files, ordered by source name and revision.",
+    ],
+  ],
+  [
     "document-compose",
     [
       "Combine documents",
@@ -91,10 +98,17 @@ const actions = new Map<string, [string, string]>([
     ],
   ],
   [
+    "document-merge-json",
+    [
+      "Merge JSON by field",
+      "Use for JSON objects. Merge independent field edits and review the patch.",
+    ],
+  ],
+  [
     "document-merge",
     [
       "Merge document revisions",
-      "Combine two edits against a common base document.",
+      "Merge edits by line against a common base document.",
     ],
   ],
   [

@@ -189,3 +189,23 @@ func TestManifestAndPackaging(t *testing.T) {
 		t.Fatal("accepted stale reports")
 	}
 }
+
+func TestMarkdownSections(t *testing.T) {
+	var members []contracts.MaterialDescriptor
+	for i := range contracts.MaxSelectedMaterials {
+		revision := fmt.Sprintf("v%02d", contracts.MaxSelectedMaterials-i)
+		members = append(members, contracts.MaterialDescriptor{Ref: contracts.ArtifactRef{Namespace: "docs", Name: "section", Revision: &revision}, MediaType: "text/markdown", SizeBytes: contracts.MaxArtifactPayloadBytes / contracts.MaxSelectedMaterials})
+	}
+	selected, err := MarkdownSections(members)
+	if err != nil || len(selected) != contracts.MaxSelectedMaterials || *selected[0].Ref.Revision != "v01" {
+		t.Fatal(selected, err)
+	}
+	members[0].SizeBytes++
+	if _, err = MarkdownSections(members); err == nil {
+		t.Fatal("oversized selection")
+	}
+	members[0].MediaType = "text/plain"
+	if selected, err = MarkdownSections(members); err != nil || len(selected) != len(members)-1 {
+		t.Fatal("excluded bytes counted", err)
+	}
+}

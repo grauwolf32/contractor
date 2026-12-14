@@ -17,9 +17,9 @@ Studio покажет обязательные и необязательные �
 
 ## Сколько раз операция объявлена в поставке
 
-Срез от 15 декабря 2026 года, граф `2a5fa87b8e10`. В столбце
-«Все» учтены все 119 версий Workflow, в «Последние» — максимальная
-числовая версия каждого из 69 имён. Единица подсчёта — один этап с явным
+Срез от 15 декабря 2026 года, граф `ee6e7d62e020`. В столбце
+«Все» учтены все 120 версий Workflow, в «Последние» — максимальная
+числовая версия каждого из 70 имён. Единица подсчёта — один этап с явным
 `operation.ref`. В последнем столбце приведён один пример такого этапа.
 У строк с нулём там указаны проверки или примеры вне поставляемого каталога.
 
@@ -35,6 +35,7 @@ Studio покажет обязательные и необязательные �
 | `document-rebase@1` | Переносит правки из результата Run на выбранную версию документа проекта. Сохраняет отчёт о конфликте. | 3 | 1 | [`document-rebase@2` · rebase](../../configs/workflows/document_rebase_v2.yaml) |
 | `document-apply@1` | **Запись в Project.** Принимает проверенный результат, если текущая версия совпадает с выбранной. При конфликте нет замены и отчёта. | 1 | 1 | [`document-apply@1` · apply](../../configs/workflows/document_apply.yaml) |
 | `document-validate@1` | Проверяет синтаксис одного JSON или YAML. Отчёт указывает точную версию файла. | 2 | 2 | [`document-merge@4` · validate](../../configs/workflows/document_merge_v4.yaml) |
+| `document-compose@2` | Собирает Markdown из смешанной выборки. Включает только `text/markdown` и указывает точные источники. | 1 | 1 | [`document-compose-materials@1` · transform](../../configs/workflows/document_compose_materials.yaml) |
 | `document-compose@1` | Собирает Markdown-разделы в порядке имён входов, добавляет оглавление и источники. | 2 | 1 | [`document-compose@2` · transform](../../configs/workflows/document_compose_v2.yaml) |
 | `artifact-copy@1` | Создаёт в Run копию точной версии файла с сохранением типа и содержимого. | 5 | 4 | [`artifact-copy@2` · copy](../../configs/workflows/artifact_copy_v2.yaml) |
 | `memory-snapshot@1` | Экспортирует выбранные заметки Memory в обычный JSON-файл текущего Run. | 0 | 0 | [пример Memory](../../api/testdata/server-operation-memory-snapshot.json) |
@@ -59,11 +60,17 @@ Studio покажет обязательные и необязательные �
 | `research-input@1` | Сохраняет JSON из строкового параметра `collected` как `handoff/collected` только внутри Run. | 0 | 0 | [передача коллекции](../../tools/researchcycle/assignment.py) |
 | `research-next@1` | По состоянию, закреплённому источнику, политике и бюджету выбирает допустимое действие либо остановку. | 0 | 0 | [проверка получателя](../../tools/researchcycle/seed_state.py) |
 
-В поставке **25 из 33** точных ссылок встречаются на **104 этапах**
-в 64 версиях Workflow. В последних версиях используются **24 ссылки на 58 этапах**
-в 35 Workflow. Только первая версия `document-merge` вызывает `document-merge@1`.
+В поставке **26 из 34** точных ссылок встречаются на **105 этапах**
+в 65 версиях Workflow. В последних версиях используются **25 ссылок на 59 этапах**
+в 36 Workflow. Только первая версия `document-merge` вызывает `document-merge@1`.
 
 ### Как выбрать проверку
+
+- Для сборки разделов из одной смешанной выборки выберите
+  [`document-compose-materials@1`](project-workflows.md#assemble-markdown-from-a-mixed-selection).
+  Передайте `materials`. Сервер проверит всю выборку и включит только
+  `text/markdown`. Если нужны два или три раздела в заданном вручную порядке,
+  используйте Workflow `document-compose@2` с именованными входами.
 
 - [`artifact-archive@3`](../../configs/workflows/artifact_archive_v3.yaml)
   принимает `source`, `document` и независимый `manifest` ровно для этих двух

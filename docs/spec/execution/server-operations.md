@@ -186,7 +186,7 @@ outside write transactions. The operation publishes its complete output set in a
 single fenced transaction under SOP-R5–R9. An identical existing binding must
 verify against the exact stored bytes, media and size on replay. A different
 binding conflicts permanently. Invalid content, incompatible formats, incomplete
-input sets and work beyond [LIM-SOP-1 through LIM-SOP-12](../platform/limits.md)
+input sets and work beyond [LIM-SOP-1 through LIM-SOP-13](../platform/limits.md)
 fail permanently. Outputs use ordinary Run
 retention and publication. A reference inside a document conveys no authority. See SOP-R24 for the
 Run-local diagnostic on an unsuccessful comparison.
@@ -214,6 +214,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `json-merge@1` | `base`, `left`, `right` JSON objects | Merged JSON `document` |
 | `document-merge@1` | `base`, `left`, `right` documents of one type | Merged `document` of that type |
 | `document-merge@2` | `base`, `left`, `right` as in v1 | `document` and JSON `report` on success, Run-local `report` only on conflict |
+| `document-compose@2` | Required `materials` input set with at least one Markdown member | Markdown `document` |
 | `document-compose@1` | Named Markdown sections | Markdown `document` |
 | `material-set-merge@1` | `left`, `right` from distinct declared material-set inputs | JSON `materials` |
 | `artifact-archive@1` | Named artifacts | ZIP `archive` |
@@ -933,3 +934,28 @@ The separate `document-merge-json@1` Workflow compares the result to the same
 releases that same binding as `merged_document`. The two declared materials
 are the document and `merge_patch`. No stage replaces the selected Project
 head. An explicit adoption uses SOP-R28 with `left` as its source input.
+
+## Composing Markdown from a selection
+
+**SOP-R42.** `document-compose@2` takes one required `materials` binding to
+a declared Workflow material set in `inputs`. Revalidate the whole selection,
+including excluded members, through the same original-source and local-fork
+checks as SOP-R19. The descriptor grants no read authority. Keep only the
+members whose exact media type is `text/markdown`. Ignore file extensions.
+Deduplicate complete original descriptors under ART-R143. Order them by
+namespace, name and revision in ascending byte order with the canonical
+descriptor as the final tie breaker.
+
+Check the aggregate selected byte count before fetching any member body.
+Read only the verified exact copies in this Run. Compose as in SOP-R18,
+naming the sections `part-01` through `part-32` in order and citing the
+original namespace, name, revision and digest for each section. Apply
+[LIM-SOP-13](../platform/limits.md). No matches, non-UTF-8 or NUL in a
+selected section and oversized input or result fail permanently with
+`invalid_request` and no document. Publication and replay follow SOP-R14.
+
+The selection remains private. Only the composed Markdown can be a Project
+material. The consuming operation reads the already prepared forks directly.
+A separate intermediate set would need a new trusted input boundary.
+Revisit that choice only if another consumer needs the filtered set itself.
+Use `document-compose@1` for explicitly named sections in slot order.

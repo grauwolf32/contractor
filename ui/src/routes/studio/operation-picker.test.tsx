@@ -58,6 +58,19 @@ describe("Server operation catalog", () => {
       );
     }
   });
+  it("composes one required material set into Markdown", () => {
+    const shared = parse(transforms["document-compose@2"]);
+    const op = operationFor("document-compose@2")!;
+    const start = { ...shared, spec: { ...shared.spec, stages: {} } };
+    const { draft, path } = addOperation(readDraft(stringify(start)), op, 0);
+    const stage = record(at(readDraft(draft.source).value, path));
+    expect(stage.operation).toEqual(shared.spec.stages.transform.operation);
+    expect(stage.context).toEqual(shared.spec.stages.transform.context);
+    expect(operationIssues(stage)).toEqual([]);
+    expect(
+      operationIssues({ ...stage, context: { artifacts: {} } }),
+    ).not.toEqual([]);
+  });
   it("round-trips the JSON field merge and flags a missing side or a non-JSON result", () => {
     const shared = parse(transforms["json-merge@1"]);
     const op = operationFor("json-merge@1")!;

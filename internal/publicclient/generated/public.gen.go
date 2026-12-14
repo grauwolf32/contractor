@@ -5649,6 +5649,7 @@ const (
 	ServerOperationConfigRefAuditReportDiff1         ServerOperationConfigRef = "audit-report-diff@1"
 	ServerOperationConfigRefDocumentApply1           ServerOperationConfigRef = "document-apply@1"
 	ServerOperationConfigRefDocumentCompose1         ServerOperationConfigRef = "document-compose@1"
+	ServerOperationConfigRefDocumentCompose2         ServerOperationConfigRef = "document-compose@2"
 	ServerOperationConfigRefDocumentMerge1           ServerOperationConfigRef = "document-merge@1"
 	ServerOperationConfigRefDocumentMerge2           ServerOperationConfigRef = "document-merge@2"
 	ServerOperationConfigRefDocumentRebase1          ServerOperationConfigRef = "document-rebase@1"
@@ -5695,6 +5696,8 @@ func (e ServerOperationConfigRef) Valid() bool {
 	case ServerOperationConfigRefDocumentApply1:
 		return true
 	case ServerOperationConfigRefDocumentCompose1:
+		return true
+	case ServerOperationConfigRefDocumentCompose2:
 		return true
 	case ServerOperationConfigRefDocumentMerge1:
 		return true
@@ -11956,6 +11959,7 @@ type PerformanceOperationTotals struct {
 	// - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
 	// - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.
 	// - `document-validate@1` Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.
+	// - `document-compose@2` Combine only text/markdown members of one verified material set in source name and revision order. Require at least one match.
 	// - `document-compose@1` Combine named Markdown sections in slot order with a contents list and sources.
 	// - `artifact-copy@1` Fork one visible artifact in this Run. The copy keeps its source media type.
 	// - `memory-snapshot@1` Export selected notes from the Run as JSON.
@@ -13447,6 +13451,7 @@ type ServerOperationConfig struct {
 	// - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
 	// - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.
 	// - `document-validate@1` Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.
+	// - `document-compose@2` Combine only text/markdown members of one verified material set in source name and revision order. Require at least one match.
 	// - `document-compose@1` Combine named Markdown sections in slot order with a contents list and sources.
 	// - `artifact-copy@1` Fork one visible artifact in this Run. The copy keeps its source media type.
 	// - `memory-snapshot@1` Export selected notes from the Run as JSON.
@@ -13556,6 +13561,7 @@ type ServerOperationConfig_Arguments_AdditionalProperties struct {
 // - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
 // - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.
 // - `document-validate@1` Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.
+// - `document-compose@2` Combine only text/markdown members of one verified material set in source name and revision order. Require at least one match.
 // - `document-compose@1` Combine named Markdown sections in slot order with a contents list and sources.
 // - `artifact-copy@1` Fork one visible artifact in this Run. The copy keeps its source media type.
 // - `memory-snapshot@1` Export selected notes from the Run as JSON.
