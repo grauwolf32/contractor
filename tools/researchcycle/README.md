@@ -80,3 +80,6 @@ In the graph driver, `always` and `fit` keep the final source fixed, `proposed`
 and `random` fix expansion and vary the final question. `separate` and `never`
 are offline controls. This lab assumes a small closed family and treats
 weights as penalties. These weights are not calibrated probabilities.
+
+For a real text regression with model-designed probes and a private oracle, see the
+[historical field pilot](field.md).

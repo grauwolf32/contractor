@@ -2,6 +2,8 @@
 
 [Documentation index](../README.md)
 
+[F01 · Проверка поведения исторической версии редактора](field-text-edit-20261214.md) · [Измерения](evals-map/evidence/field-text-edit-20261214.json).
+
 [Eval research map](evals-map/index.html) connects conducted experiments,
 repeats, observed lessons and next checks. Its [maintenance guide](evals-map/README.md)
 identifies editable inputs and the build command. The map is a non-normative

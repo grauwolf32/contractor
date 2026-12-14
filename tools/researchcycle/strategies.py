@@ -41,9 +41,12 @@ class Turn:
         return tuple(choices)
 
 
-def _select(
+def select_action(
     name: str, turn: Turn, model: Callable[[str], str] | None
 ) -> tuple[str, str]:
+    """Select from visible evidence for a simulated or executable turn."""
+    if name not in STRATEGIES:
+        raise ValueError("unknown strategy")
     actions = turn.actions()
     if len(actions) == 1:
         return "stop", "budget" if not turn.remaining else "exhausted"
@@ -191,7 +194,7 @@ def simulate(
         # The outer loop owns scheduling and the actual remaining budget.
         final = decide(State(ids, facts, questions, 0, False))
         turn = Turn(ids, facts, questions, final.rank, tuple(sorted(memory)), remaining)
-        action, reason = _select(strategy, turn, model)
+        action, reason = select_action(strategy, turn, model)
         if action not in turn.actions():
             raise RuntimeError("unavailable action")
         event = {
