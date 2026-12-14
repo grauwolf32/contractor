@@ -182,8 +182,15 @@ describe("Experiments list", () => {
         "Configure the variants and cases, then prepare the experiment.",
       ),
     ).toBeInTheDocument();
-    await user.click(screen.getByText("Filter experiments"));
+    const nav = within(
+      screen.getByRole("navigation", { name: "Evaluation collections" }),
+    );
+    expect(nav.getByRole("link", { name: "Leaderboard" })).toHaveAttribute(
+      "href",
+      "/evals/leaderboard?experiment=experiment-1",
+    );
     const workspace = screen.getByLabelText("Evaluation workspace");
+    expect(workspace).toBeVisible();
     expect(
       within(workspace)
         .getAllByRole("option")
@@ -196,6 +203,10 @@ describe("Experiments list", () => {
       expect(router.state.location.search).toBe(
         "?experiment=experiment-1&projectId=evaluation-1",
       ),
+    );
+    expect(nav.getByRole("link", { name: "All experiments" })).toHaveAttribute(
+      "href",
+      "/evals?projectId=evaluation-1",
     );
     await user.selectOptions(workspace, "");
     await waitFor(() =>

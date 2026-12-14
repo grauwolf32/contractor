@@ -86,6 +86,7 @@ ListPane(props: {
   titleRef?: Ref<HTMLHeadingElement>; // the title can take focus (tabIndex -1)
   subtitle?: ReactNode;
   actions?: ReactNode;        // right of the title
+  navigation?: ReactNode;     // nav.ui-pane-views with aria-current on the active link
   header?: ReactNode;         // replaces title/subtitle/actions
   toolbar?: ReactNode;        // under the title, e.g. FilterChips
   footer?: ReactNode;         // bottom: key hints, Technical details

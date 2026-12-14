@@ -471,6 +471,9 @@ remain inspectable, with shared Project editing and confirmed deletion.
 Experiments, Leaderboard, Efficiency, Findings, Datasets and Workspaces
 share the Evals navigation. The experiment table, search and outcome
 counts describe the current page. Workspace selection filters on the server.
+The experiment preview keeps the workspace selector visible in its list
+pane. All experiments restores the filtered collection and Leaderboard
+carries the selected experiment.
 `/evals/leaderboard` uses snapshot-pinned efficiency totals for a selected
 finished experiment and up to seven potential peers among the latest 50.
 Only current resolved pairs with the same workspace, execution kind, mode,
