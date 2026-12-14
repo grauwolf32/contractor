@@ -50,6 +50,32 @@ describe("shared server operation stage contract", () => {
       ).toBe(true);
     }
   });
+  it("binds the same evidence policy to both exits", () => {
+    const draft = readDraft(
+      readFileSync(
+        "../internal/config/testdata/workflow-call/research-decision.yaml",
+        "utf8",
+      ),
+    );
+    expect(validateDraft(draft).filter((p) => p.severity === "error")).toEqual(
+      [],
+    );
+    for (const [key, value] of [
+      ["evidence", "coverage@2"],
+      ["calibration", "other"],
+      ["origins", "q0=g0,q1=g1"],
+      ["origins", "q1=g0,q0=g0,q2=g1,q3=g1,q4=g2,q5=g2,q6=g3,q7=g3"],
+    ]) {
+      const bad = patchDraft(
+        draft,
+        ["spec", "stages", "exhausted", "operation", "arguments", key, "value"],
+        value,
+      );
+      expect(
+        validateDraft(bad).some((p) => p.message.includes("evidence rule")),
+      ).toBe(true);
+    }
+  });
   it("requires a pinned research-next strategy", () => {
     const draft = readDraft(transforms["research-next@1"]);
     const path = [

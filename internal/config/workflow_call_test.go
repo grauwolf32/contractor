@@ -186,6 +186,23 @@ func TestResearchUpdateWorkflow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	gated := string(readFile(t, "testdata/workflow-call/research-decision.yaml"))
+	decision, err := catalog.prepareWorkflowDocument(gated)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snapshot, err := resolved.EncodeResolvedWorkflowSnapshot(*decision.workflow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = resolved.DecodeResolvedWorkflowSnapshot(snapshot); err != nil {
+		t.Fatal(err)
+	}
+	for _, pair := range [][2]string{{"q0=g0", "q0=g1"}, {"q0=g0", "q1=g0"}, {"coverage@1", "coverage@2"}, {"sha256:1618", "sha256:1619"}, {"q0=g0,q1=g0", "q1=g0,q0=g0"}, {"mode: {source: literal, value: finish}", "mode: {source: literal, value: choose}"}} {
+		if _, err := catalog.prepareWorkflowDocument(strings.Replace(gated, pair[0], pair[1], 1)); err == nil {
+			t.Fatalf("accepted %v", pair)
+		}
+	}
 	source := string(readFile(t, "testdata/workflow-call/research-update.yaml"))
 	good, err := catalog.prepareWorkflowDocument(source)
 	if err != nil {

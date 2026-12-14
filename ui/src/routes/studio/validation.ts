@@ -37,6 +37,47 @@ function nextStages(stage: unknown): string[] {
   });
 }
 
+// Only Workflow authors can attest independence. Keep these literals in sync
+// with the Server using the shared research-decision Workflow fixture.
+function validCoverage(args: Record<string, unknown>): boolean {
+  const values = ["evidence", "calibration", "origins"].map((key) =>
+    record(args[key]),
+  );
+  if (
+    values.some(
+      (v) =>
+        v.source !== "literal" ||
+        typeof v.value !== "string" ||
+        Object.keys(v).some((k) => k !== "source" && k !== "value"),
+    )
+  )
+    return false;
+  const [gate, calibration, origins] = values.map((v) => textValue(v.value));
+  if (
+    gate !== "coverage@1" ||
+    calibration !==
+      "sha256:1618ed54f1a170bee19c5f0224b7ed36f3abd3a6fee9ebff502592d87c34d730" ||
+    origins.length > 783
+  )
+    return false;
+  const ids = new Set<string>();
+  const groups = new Map<string, number>();
+  for (const pair of origins.split(",")) {
+    const m =
+      /^([a-zA-Z_][a-zA-Z0-9_]{0,47})=([a-zA-Z_][a-zA-Z0-9_]{0,47})$/.exec(
+        pair,
+      );
+    if (!m || ids.has(m[1])) return false;
+    ids.add(m[1]);
+    groups.set(m[2], (groups.get(m[2]) ?? 0) + 1);
+  }
+  return (
+    ids.size === 8 &&
+    [4, 8].includes(groups.size) &&
+    [...groups.values()].every((n) => n === 8 / groups.size)
+  );
+}
+
 // Configuration names, versions and selectors follow the Server grammar
 // (CONFIG_NAME_PATTERN, CONFIG_VERSION_PATTERN and isConfigSelector, held to
 // api/testdata/v1alpha1/config-identity-cases.json).
@@ -195,6 +236,30 @@ export function validateDraft(draft: Draft): Problem[] {
         );
       for (const alias of actions)
         selector(["spec", "actions", alias, "workflow"]);
+    }
+    const decisions = names
+      .map((name) => record(record(stages[name]).operation))
+      .filter((op) => op.ref === "research-next@1")
+      .map((op) => record(op.arguments));
+    const coverageKeys = ["evidence", "calibration", "origins"];
+    if (decisions.some((a) => coverageKeys.some((k) => k in a))) {
+      if (
+        decisions.length !== 2 ||
+        decisions.filter((a) => record(a.mode).value === "finish").length !==
+          1 ||
+        decisions.some(
+          (a) =>
+            !validCoverage(a) ||
+            coverageKeys.some(
+              (k) => record(a[k]).value !== record(decisions[0][k]).value,
+            ),
+        )
+      ) {
+        error(
+          ["spec", "stages"],
+          "Pin the same evidence rule, calibration and eight check origins on selection and finish.",
+        );
+      }
     }
     const adjacency = new Map<string, string[]>();
     for (const [name, value] of Object.entries(stages)) {

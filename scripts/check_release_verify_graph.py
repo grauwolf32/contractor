@@ -27,6 +27,7 @@ EXPECTED_PROCESS_TESTS = {
     "TestWorkflowCallAcrossProductionProcesses",
     "TestResearchNextAcrossProductionProcesses",
     "TestResearchUpdateAcrossProductionProcesses",
+    "TestResearchDecisionAcrossProductionProcesses",
     "TestResearchReaderAcrossProductionProcesses",
     "TestResearchCollectionAcrossProductionProcesses",
     "TestCollectedResearchStateAcrossProductionProcesses",

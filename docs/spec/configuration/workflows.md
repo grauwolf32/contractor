@@ -226,7 +226,16 @@ repeat, place the call after its producer in the body. The repeat stop
 condition takes precedence and needs no action. When both select the same
 Stage result they use distinct fields in that one exact revision.
 
-**WFL-R107.** Resolve every choice at publication and snapshot creation,
+**WFL-R107.** When [SOP-R40](../execution/server-operations.md) is enabled,
+require identical evidence, calibration and origin literals across all
+compiled decisions. Start at the selecting Stage with the initial state
+from Workflow inputs. Carry the exact update and source into each subsequent
+selection and the sole terminal `finish`. Each early exit copies the
+corresponding decision directly to a Workflow output and succeeds.
+The exhausted exit publishes its final decision directly. Neither exit
+may dispatch another action. Validate these bindings on snapshot read too.
+
+Resolve every choice at publication and snapshot creation,
 including an inactive choice. A target has one to eight linear isolated
 Stages, no nested calls, repeat, Audit role, scan planning, summary or
 escalation. Parameter declarations, Stage timeout and subtask limits must

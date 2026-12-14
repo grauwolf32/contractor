@@ -16,6 +16,9 @@ import (
 func updateCase(t *testing.T, f nextFixture, body string) (map[string]Input, ResearchExecution) {
 	t.Helper()
 	state := doc("application/json", string(tableJSON(t, f.state)))
+	if f.policy.Evidence != "" && f.state.Turn > 0 {
+		state.Exact.Ref.Namespace = "update"
+	}
 	raw, err := NextResearch(state, f.source, f.policy, f.actions, f.balance)
 	var d nextDecision
 	if err != nil || json.Unmarshal(raw, &d) != nil || d.Kind != "execute" {

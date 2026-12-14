@@ -191,6 +191,11 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 				return invalid()
 			}
 			choices = researchChoices(t.spec)
+			if policy.Evidence != "" {
+				if err := t.coverageState(ctx, c); err != nil {
+					return err
+				}
+			}
 		}
 		if m.ref == contracts.DocumentRebase {
 			selected, err := t.selectDocument(ctx, c, false)

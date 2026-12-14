@@ -81,6 +81,71 @@ func validateResearchActions(w ResolvedWorkflow, name string, s ResolvedStage) e
 	return nil
 }
 
+// Bind the opt-in rule to the entire compiled chain, including the last
+// state and both terminal paths. Stage validation has checked local shapes.
+func validateResearchCoverage(w ResolvedWorkflow) error {
+	var policy *contracts.ResearchPolicy
+	choices, finishes := 0, 0
+	updates := map[string]ResolvedStage{}
+	for _, s := range w.Stages {
+		if s.Operation == nil {
+			continue
+		}
+		switch s.Operation.Ref {
+		case contracts.ResearchNext:
+			p, err := contracts.ParseResearchPolicy(s.Operation.Arguments)
+			if err != nil {
+				return err
+			}
+			if policy != nil && (p.Evidence != policy.Evidence || p.Calibration != policy.Calibration || p.Origins != policy.Origins) {
+				return fmt.Errorf("pin one evidence policy on both exits")
+			}
+			policy = &p
+		case contracts.ResearchUpdate:
+			updates[s.On.Succeeded.NextStage] = s
+		}
+	}
+	if policy == nil || policy.Evidence == "" {
+		return nil
+	}
+	for name, s := range w.Stages {
+		if s.Operation == nil || s.Operation.Ref != contracts.ResearchNext {
+			continue
+		}
+		in := s.Context.Artifacts
+		if name == w.EntryStage {
+			if s.ActionGate == nil || in["state"].Namespace != "inputs" {
+				return fmt.Errorf("coverage requires an initial input")
+			}
+		} else {
+			update := updates[name]
+			slot := update.Result.Artifacts["state"].From
+			if slot == nil || slot.Namespace != in["state"].Namespace || slot.Name != in["state"].Name || update.Context.Artifacts["source"] != in["source"] || !update.Context.Artifacts["decision"].Required {
+				return fmt.Errorf("coverage requires the immediately updated state and source")
+			}
+		}
+		if s.ActionGate == nil {
+			finishes++
+			if s.On.Succeeded.Kind != TransitionSucceed || len(s.WorkflowOutputs) == 0 {
+				return fmt.Errorf("publish the final coverage decision")
+			}
+			continue
+		}
+		choices++
+		decision := s.Result.Artifacts["decision"].From
+		stop := w.Stages[s.ResultGate.NextStage]
+		source := stop.Context.Artifacts["source"]
+		if stop.Operation == nil || stop.Operation.Ref != contracts.ArtifactCopyOperation || stop.On.Succeeded.Kind != TransitionSucceed || len(stop.WorkflowOutputs) == 0 ||
+			decision == nil || decision.Namespace != source.Namespace || decision.Name != source.Name {
+			return fmt.Errorf("publish the unmodified coverage decision on stop")
+		}
+	}
+	if choices < 1 || choices > 16 || finishes != 1 || len(updates) != choices {
+		return fmt.Errorf("coverage requires a complete research cycle")
+	}
+	return nil
+}
+
 // Reject disconnected and substituted inputs before admitting a paid
 // branch. The operation also checks the actual path and exact revisions.
 func boundResearchUpdate(w ResolvedWorkflow, name string, update ResolvedStage) bool {

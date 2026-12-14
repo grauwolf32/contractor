@@ -157,6 +157,10 @@ func testResearchUpdatePaid(t *testing.T) {
 // Block candidate acceptance after the artifact transaction commits.
 // Simulate loss of the reply and compare exact revisions after recovery.
 func testResearchUpdateRestart(t *testing.T) {
+	testResearchRestart(t, false)
+}
+
+func testResearchRestart(t *testing.T, coverage bool) {
 	read := func(file string) []byte {
 		b, err := os.ReadFile(filepath.Join(repoRoot(t), "internal/config/testdata/workflow-call", file))
 		if err != nil {
@@ -174,6 +178,9 @@ func testResearchUpdateRestart(t *testing.T) {
 			write(name, read(name))
 		}
 		doc := string(read("research-update.yaml"))
+		if coverage {
+			doc = strings.NewReplacer("research-decision", "research-cycle", "maxIterations: 8", "maxIterations: 16").Replace(string(read("research-decision.yaml")))
+		}
 		doc = strings.NewReplacer("maxIterations: 16", "maxIterations: 1", "maxTotalTokens: 768, verificationReserve: 48", "maxTotalTokens: 0, verificationReserve: 0", "research-propose@1", "order-read@1", "research-read@1", "order-copy@1", "  inputs:\n", "  inputs:\n    reply: {required: true, mediaTypes: [application/json]}\n").Replace(doc)
 		i, j := strings.Index(doc, "    execute:\n"), strings.Index(doc, "    update:\n")
 		start := strings.Index(doc[i:j], "          decision:") + i
@@ -184,7 +191,17 @@ func testResearchUpdateRestart(t *testing.T) {
 	var project projectResourceResponse
 	h.decode(t, h.operations.request(http.MethodPost, "/v1/projects", map[string]any{"kind": "project", "name": "Research update", "description": "Recovery"}, http.StatusCreated, map[string]string{"Idempotency-Key": "update-project"}), &project)
 	inputs := map[string]any{}
-	for k, data := range map[string][]byte{"source": read("orders.json"), "state": read("state.json"), "reply": []byte(`{"schema":"contractor.research.result.v1","turn":0,"action":"first","target":"alternative@1","kind":"inconclusive","reason":"unresolved"}`)} {
+	src, state := read("orders.json"), read("state.json")
+	if coverage {
+		src, state = read("editor.json"), read("editor-state.json")
+		var init map[string]json.RawMessage
+		if err := json.Unmarshal(state, &init); err != nil {
+			t.Fatal(err)
+		}
+		init["menu"] = json.RawMessage(`[{"action":"first","target":"alternative@1"}]`)
+		state, _ = json.Marshal(init)
+	}
+	for k, data := range map[string][]byte{"source": src, "state": state, "reply": []byte(`{"schema":"contractor.research.result.v1","turn":0,"action":"first","target":"alternative@1","kind":"inconclusive","reason":"unresolved"}`)} {
 		inputs[k] = uploadProjectScopeArtifact(t, h.operations.client, h.operations.baseURL, project.ProjectID, "materials", k, "application/json", data)
 	}
 	body, _ := json.Marshal(map[string]any{"workflow": "research-cycle@1", "parameters": map[string]string{}, "artifacts": inputs})

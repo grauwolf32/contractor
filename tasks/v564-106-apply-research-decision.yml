@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V564-101, V564-102, V564-103, V564-104, V564-105, V564-114, V564-113, V564-126]
 languages: [go, python, typescript]
 goal: >-
@@ -35,11 +35,21 @@ context:
     final assessment. All action policies share it. A ranking, a unique
     survivor and research-select stop alone never justify acceptance.
     Reuse the existing Scheduler, publication, recovery and budget owners.
-  decision_needed: >-
-    After V564-102 through V564-105, record which evidence criterion and
-    calibration transfer well enough to enable acceptance. Recommend retaining
-    explicit abstention if none qualifies. The choice of whether to implement
-    interchangeable action selection has already been made.
+  fixture_ownership: >-
+    The existing call example and the new decision example require their
+    sibling Workflow fixtures. Register both with the shared-source checker
+    like the existing catalog join. The first caller already had a Studio
+    reader. The standalone calibration projection lives in api/testdata.
+  decision: >-
+    On 2026-12-14 use the narrow, opt-in coverage@1 criterion from
+    docs/research/qualification-stop-20261214.md. Its calibration is the
+    digest of the coverage calibration panel. The separate reliable test
+    and transfer panels returned 54/54 and 63/63 correct publications.
+    Earlier support and unique-leader rules were insufficient. The Workflow
+    author explicitly attests reliable independent groups and pins each
+    admissible question. This is a scoped decision under those assumptions.
+    Leave other Workflows abstention-only. Reopen for new calibration before
+    changing source assumptions, panel dimensions or promotion defaults.
 scope:
   in:
     - "Exercise research-next, workflow-call and research-update with shared accounting. Enable a tested acceptance gate on both the early stop and the exhausted exit after the final update. Include reasons, versioned evidence and actual costs."

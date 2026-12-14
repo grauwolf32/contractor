@@ -171,7 +171,7 @@ through ordinary Stage bindings.
 
 **SOP-R14.** The operations in this table take ordinary visible exact Stage
 inputs, except for the parameter-only prelude in SOP-R38. Arguments are empty
-except for the literal strategy in SOP-R29, policy in SOP-R37 and collected
+except for the literal strategy in SOP-R29, policy in SOP-R37 and SOP-R40 and collected
 input in SOP-R38. Results are required, use the media types below and
 have distinct explicit bindings. The Server verifies input selection, result
 bindings, operation and claim against the persisted Stage. It calculates results
@@ -781,7 +781,7 @@ available capacity, preserving the verification reserve for search. Only
 the ordinary Stage admission may reserve or spend tokens.
 
 All arguments are literal strings. `mode` defaults to `choose`. The only other
-mode, `finish`, requires no call or gate and always abstains. Require one
+mode, `finish`, requires no call or dispatch gate. It abstains unless SOP-R40 applies. Require one
 `strategy`. Additional numbers are canonical unsigned decimal strings.
 
 - `round-robin@1` begins at turn modulo menu length, wraps and skips exclusions.
@@ -790,7 +790,7 @@ mode, `finish`, requires no call or gate and always abstains. Require one
 - `greedy@1` prefers the leader as target or with a concrete forecast.
 - `epsilon-greedy@1` requires `seed` (0–2147483647) and `epsilonPpm`
   (0–1000000). Hash the encoded policy, turn, state digest and menu digest
-  as a JSON array with SHA-256. Use the first two big-endian 64-bit words
+  as a JSON array with SHA-256, omitting the independent SOP-R40 fields from the policy for this draw. Use the first two big-endian 64-bit words
   modulo one million and the eligible count for the exploration test and
   index in greedy order. Otherwise use greedy.
 - `adaptive@1` restores a viable reserve before reopening an empty pool.
@@ -803,7 +803,7 @@ Publish `contractor.research.next.v1` with `schema`, `turn`, exact `state` and
 `policy`, `balance`, `kind`, `reason`, `phase`, `requestedTokens` and `ranking`.
 Each ranked pair records priority, token cost and reason including exclusions.
 `execute` adds `action`, `target`, `attemptDigest` and the selected verification
-forecasts when applicable. `stop` has `outcome` and `phase` equal to `abstain`
+forecasts when applicable. By default `stop` has `outcome` and `phase` equal to `abstain`
 and no action. Distinguish `finish`, `turn_limit`, `empty_pool`, `exhausted`,
 `insufficient_evidence` and `budget`. No stop implies a proven hypothesis.
 
@@ -925,4 +925,68 @@ reading revision and assessments. Trace and seed links are provenance only.
 They never authorize further reads. Reject excess versions, rows, menu
 pairs, turns or bytes without eviction. On stop preserve the exact decision.
 On exhaustion run SOP-R37 finish on the final updated state. Both paths
-abstain until a separate sufficiency policy applies.
+abstain by default. SOP-R40 defines the optional exception.
+
+### Scoped evidence decisions
+
+**SOP-R40.** The Workflow author may enable one evidence rule for the entire
+[SOP-R37](server-operations.md) cycle. Pin three literal strings on every
+selection including `finish`. Omit all three to preserve the original policy,
+decision shape and abstention. Reject partial pins and any other values.
+
+- `evidence` is `coverage@1`. Its `calibration` is
+  `sha256:1618ed54f1a170bee19c5f0224b7ed36f3abd3a6fee9ebff502592d87c34d730`,
+  identifying the frozen reliable coverage calibration panel.
+- `origins` is eight comma-separated `check=group` pairs of SOP-R29 IDs
+  without spaces. Each check occurs once. Use eight singleton groups or
+  four groups of two. This pins the author's explicit assertion that these
+  fact checks are reliable under their tested conditions and different
+  groups have independent origins. Raw labels supply no such guarantee.
+  Reject any other fact, reassignment or use of a pinned ID for soft evidence.
+  Record uncertain material as separate `evidence` checks.
+
+Apply [WFL-R107](../configuration/workflows.md) and
+[LIM-SOP-10](../platform/limits.md). Start with an unmeasured input state.
+Reject an imported history, incumbent, seed or answer. On every subsequent
+assessment require the immediate successful SOP-R39 execution, its accepted
+state revision, selection path and same pinned source. A required read
+failure, false origin, malformed trace or stale revision fails the operation
+under [FAIL-SOP-1](../platform/failure-model.md). Existing claim checks,
+publication receipts, cost accounting and artifact retention apply unchanged.
+
+Evaluate under the pinned balance before any dispatch and on the last
+updated state, including at zero available tokens. Emit `evidence` with a
+`verdict`, ordered `checks` and `limitations`. Its verdict is independent of
+the exit reason, action strategy, ordering and grants.
+
+- Empty pool or no consistent version gives `no_fit`. Require four active
+  versions of one scope, the eight pinned facts, two or three outcomes per
+  fact and concrete predictions on all of them. A projection outside these
+  bounds gives `outside_calibration`. Do not silently drop a rival.
+- Count only forecasts made before the first answer to that question.
+  A later version cannot earn credit through a reread (`not_prospective`).
+  Corrections replace a reading and retain the prior result in history.
+  Every current fact must match the candidate. Multiple consistent
+  versions give `tie`. One consistent version with a missing fact or fewer
+  than two distinct groups contradicting any one rival gives
+  `insufficient_evidence`. Optional evidence cannot fill a gap or erase
+  a contrary fact.
+- Only a fully supported version gives `supported` and includes `candidate`
+  with the exact key, rule, scope, assumptions and provenance. Stop before
+  dispatch with `outcome: accept`, `phase: assessment`, zero requested
+  tokens and reason `evidence` or `finish` respectively. Otherwise continue
+  under SOP-R37 or abstain. A nonempty menu without a useful selection
+  can stop for `no_discriminator` independently of the verdict.
+
+Each check records ID, channel, group and status. An observed check cites the
+one-based history turn, reading revision and result digest in the exact state.
+Together these identify the question, frozen predictions, outcome, decision,
+result and charge. Report `open` and `observed` in the absence of a single
+comparable leader. For a unique leader distinguish `match`, `conflict`,
+`open`, `unknown`, `outside` and `not_prospective`. Retain contrary soft
+observations and unresolved conditions even on acceptance. The limitations
+`tested_conditions_only`, `declared_origins` and `untested_exceptions_open`
+always apply. A scoped decision makes no claim about omitted rules, wider
+conditions, the reliability of the producer or universal refutation. It
+creates no Audit conclusion or admission under
+[ACT-R4](../audits/common-contract.md).

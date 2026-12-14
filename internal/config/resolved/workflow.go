@@ -371,7 +371,7 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 			}
 		}
 	}
-	return nil
+	return validateResearchCoverage(workflow)
 }
 
 func validateResolvedStageMappings(

@@ -31,6 +31,28 @@ func pinnedInputs(s runstore.StageExecution, c operations.Call, slots ...string)
 	return true
 }
 
+// A supplied history is not a Scheduler receipt. Only the exact state
+// published on the incoming edge can carry evidence between decisions.
+func (t stageTx) coverageState(ctx context.Context, c operations.Call) error {
+	if c.Inputs["state"].Namespace == "inputs" {
+		return nil
+	}
+	stage, err := t.runs.SuccessfulPredecessor(ctx, c.RunID, t.name)
+	if errors.Is(err, runstore.ErrNotFound) {
+		return invalid()
+	}
+	if err != nil {
+		return err
+	}
+	spec, err := resolved.DecodeResolvedStageSnapshot(stage.StageSpecSnapshot)
+	if err != nil || spec.Operation == nil || spec.Operation.Ref != contracts.ResearchUpdate ||
+		stage.AcceptedResult == nil || !stage.AcceptedResult.Artifacts["state"].SameExact(c.Inputs["state"]) ||
+		!pinnedInputs(stage, c, "source") || stage.StageContext.Artifacts["decision"].Artifact == nil {
+		return invalid()
+	}
+	return nil
+}
+
 // Follow the committed join and at most eight private Stages. The immutable
 // next edge identifies the successful attempt even when a destination retried.
 func (t stageTx) researchExecution(ctx context.Context, c operations.Call) (artifactops.ResearchExecution, error) {
