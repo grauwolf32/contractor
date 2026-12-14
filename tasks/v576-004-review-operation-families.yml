@@ -5,13 +5,13 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: chore
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V576-001, V576-002]
 languages: [go, python, markdown]
 goal: Give authors a checked inventory of supported operations and explain which research contracts still have distinct consumers.
 context:
   authority: >-
-    User 2026-12-14 requested grouped tasks with minimal passes and planning only.
+    User 2026-12-14 first requested planning only, then selected V576-001, V576-002 with a Studio picker and V576-004 for implementation in two passes.
     The common research path was selected on 2026-12-14 in V564-135. The existing V564-126 owns
     research-update@1 and its demonstration. This review cannot change those selections.
   review: docs/plans/2026-12-14-server-operations.md
@@ -56,12 +56,16 @@ acceptance_criteria:
   - id: A3
     text: The corrected guidance, Studio demonstration and public operation selectors agree at one revision. Record checks, nonzero selections, skips and remaining decisions without implying deployment.
 tests:
+  - command: go test -count=1 ./internal/config -run '^TestShared(StudioTextComparison|ServerOperationTransformInventory)$'
+    covers: [A1, A3]
   - command: python3 -m unittest scripts.test_dependencies_operations
     covers: [A1, A3]
   - command: make docs-dependencies-check
     covers: [A1, A3]
   - command: go test -count=1 ./internal/artifactops -run '^Test(SharedResearchSelection|SharedResearchObservation|SharedResearchForecast|ResearchPrepare|ResearchFrontierSharedSource|SharedResearchTableDifferentDomains|SharedResearchNextUsesPublishedTable)$'
     covers: [A2]
+  - command: make require-database && go test -count=1 ./internal/artifactops ./internal/operations/memorysnapshot ./internal/operations/transform -run '^Test(SharedResearchTableLoop|ResearchNextFrozenCells|ResearchNextEnvelope|ResearchNextPolicies|SharedPostgresDocumentMerge|PostgresMemorySnapshotSelectsNotesAndReplaysBeforeMutableReads)$'
+    covers: [A1, A2]
   - command: make require-database && go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^Test(ResearchHierarchyAcrossProductionProcesses|ResearchCollectionAcrossProductionProcesses)$'
     covers: [A2]
   - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
