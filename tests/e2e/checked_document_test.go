@@ -1,0 +1,194 @@
+//go:build e2e
+
+package e2e
+
+import (
+	"archive/zip"
+	"bytes"
+	"encoding/json"
+	"io"
+	"maps"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/grauwolf32/contractor/internal/artifactops"
+	"github.com/grauwolf32/contractor/internal/contracts"
+)
+
+func TestCheckedDocumentWorkflows(t *testing.T) {
+	if os.Getenv("CONTRACTOR_TEST_DATABASE_URL") == "" {
+		t.Fatal("checked workflow gate requires PostgreSQL")
+	}
+	root := repoRoot(t)
+	h := startPlacementStackWithConfiguration(t, func(target string) {
+		for _, name := range []string{"artifact_archive_v3.yaml", "document_merge_v4.yaml", "document_rebase_v3.yaml"} {
+			data, err := os.ReadFile(filepath.Join(root, "configs", "workflows", name))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err = os.WriteFile(filepath.Join(target, "workflows", name), data, 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+	})
+	var project projectResourceResponse
+	h.decode(t, h.operations.request(http.MethodPost, "/v1/projects", map[string]any{"kind": "project", "name": "Checked documents", "description": "Structured review"}, http.StatusCreated, map[string]string{"Idempotency-Key": "checked-project"}), &project)
+	upload := func(name, media, body string) artifactRef {
+		t.Helper()
+		return uploadProjectScopeArtifact(t, h.operations.client, h.operations.baseURL, project.ProjectID, "docs", name, media, []byte(body))
+	}
+	submit := func(key, workflow string, params map[string]string, inputs map[string]artifactRef) string {
+		t.Helper()
+		body, err := json.Marshal(map[string]any{"workflow": workflow, "parameters": params, "artifacts": inputs})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return postProjectRun(t, h.operations.client, h.operations.baseURL, project.ProjectID, key, body, false)
+	}
+	read := func(id, path string, expected int) []byte {
+		t.Helper()
+		return h.operations.request(http.MethodGet, "/v1/runs/"+id+"/artifacts/"+path, nil, expected, nil)
+	}
+	fail := func(id, stage, code string, count int) {
+		t.Helper()
+		status := h.terminal(t, id, "failed")
+		stages, err := h.store.ListStageExecutions(h.ctx, id)
+		if err != nil || len(status.OutputPublications) != 0 || len(stages) != count || len(status.Attempts) != count || status.Attempts[count-1].Stage != stage {
+			t.Fatalf("unexpected failure %v %+v", err, status.Attempts)
+		}
+		for _, s := range stages {
+			if s.StageName == stage && s.Termination != nil && !s.Termination.Retryable && s.Termination.Code == code {
+				return
+			}
+		}
+		t.Fatalf("expected permanent %s at %s", code, stage)
+	}
+	const js = "application/json"
+	const original = "{\n  \"x\": 1,\n  \"y\": 2,\n  \"z\": 3\n}\n"
+	base := upload("shared", js, original)
+	merge := func(id string, base, left, right artifactRef) string {
+		return submit(id, "document-merge@4", map[string]string{}, map[string]artifactRef{"base": base, "left": left, "right": right})
+	}
+	// Each input is valid. Two independent key renames create a duplicate only in the merge.
+	renameX := upload("rename-x", js, strings.Replace(original, "x", "new", 1))
+	renameZ := upload("rename-z", js, strings.Replace(original, "z", "new", 1))
+	bad := merge("duplicate", base, renameX, renameZ)
+	fail(bad, "validate", "invalid_request", 2)
+	if strings.Count(string(read(bad, "merge/document", 200)), `"new"`) != 2 {
+		t.Fatal("expected a clean line merge with duplicate keys")
+	}
+	for _, path := range []string{"validate/report", "outputs/merged_document", "review/patch", "release/document"} {
+		read(bad, path, 404)
+	}
+	conflict := merge("conflicting", base, renameX, upload("alternative", js, strings.Replace(original, "x", "other", 1)))
+	fail(conflict, "merge", "conflict", 1)
+	if !bytes.Contains(read(conflict, "merge/report", 200), []byte(`"status":"conflict"`)) {
+		t.Fatal("lost conflict report")
+	}
+	read(conflict, "validate/report", 404)
+	left := upload("left", js, strings.Replace(original, "1", "4", 1))
+	right := upload("right", js, strings.Replace(original, "3", "5", 1))
+	want := strings.NewReplacer("1", "4", "3", "5").Replace(original)
+	checked := func(id, name, origin, want string) artifactRef {
+		t.Helper()
+		status := h.terminal(t, id, "succeeded")
+		if len(status.Outputs) != 3 || len(status.OutputPublications) != 2 || len(status.Attempts) != 4 || status.Attempts[1].Stage != "validate" || status.Attempts[2].Stage != "review" || status.Attempts[3].Stage != "release" {
+			t.Fatalf("unexpected pipeline %+v", status.Attempts)
+		}
+		var report struct {
+			Status   string
+			Document contracts.ExactArtifact
+		}
+		if err := json.Unmarshal(read(id, "validate/report", 200), &report); err != nil || report.Status != "valid" || report.Document.Ref.Namespace != origin || report.Document.Ref.Name != "document" || report.Document.Ref.Revision == nil || report.Document.Verify(contracts.ExactContent(report.Document.Ref, report.Document.MediaType, []byte(want))) != nil {
+			t.Fatalf("wrong report %+v %v", report, err)
+		}
+		if string(read(id, "outputs/"+name, 200)) != want || string(read(id, origin+"/document", 200)) != want {
+			t.Fatal("document changed on release")
+		}
+		return status.Outputs[name]
+	}
+	producer := merge("structured", base, left, right)
+	out := checked(producer, "merged_document", "merge", want)
+	rebased := submit("rebased", "document-rebase@3", map[string]string{"source_run": producer, "source_output": "merged_document", "source_revision": *out.Revision, "base_input": "base"}, map[string]artifactRef{"current": base})
+	checked(rebased, "rebased_document", "rebase", want)
+	h.operations.request(http.MethodDelete, "/v1/runs/"+producer, nil, http.StatusNoContent, nil)
+	if string(read(rebased, "outputs/rebased_document", 200)) != want {
+		t.Fatal("purging producer affected exact copy")
+	}
+	assertProjectArtifactBytes(t, h.operations.client, h.operations.baseURL, project.ProjectID, base, []byte(original), js)
+	const yml = "application/yaml"
+	yamlBase := upload("settings", yml, "a: 1\nb: 2\n")
+	yamlResult := "a: 1\nb: 4\n"
+	checked(merge("yaml", yamlBase, yamlBase, upload("settings-new", yml, yamlResult)), "merged_document", "merge", yamlResult)
+	fail(merge("ambiguous", yamlBase, yamlBase, upload("settings-bad", yml, "a: &a 1\nb: *a\n")), "validate", "invalid_request", 2)
+
+	files := map[string]string{"source": "source material", "document": "approved notes"}
+	inputs := map[string]artifactRef{}
+	selection := map[string]artifactops.Input{}
+	for name, body := range files {
+		inputs[name] = upload(name, "text/plain", body)
+		rev := "external"
+		selection[name] = artifactops.Input{Exact: contracts.ExactContent(contracts.ArtifactRef{Namespace: "inputs", Name: name, Revision: &rev}, "text/plain", []byte(body))}
+	}
+	manifest, err := artifactops.Manifest("external-run", selection)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inputs["manifest"] = upload("manifest", js, string(manifest))
+	archive := func(key string) string { return submit(key, "artifact-archive@3", map[string]string{}, inputs) }
+	id := archive("archive")
+	status := h.terminal(t, id, "succeeded")
+	if len(status.OutputPublications) != 1 || len(status.Outputs) != 1 || len(status.Attempts) != 2 || !bytes.Contains(read(id, "verify/report", 200), []byte(`"status":"matched"`)) {
+		t.Fatal("unexpected archive results")
+	}
+	raw := read(id, "outputs/archive", 200)
+	zr, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
+	if err != nil || len(zr.File) != 3 {
+		t.Fatalf("invalid archive %v", err)
+	}
+	for k, body := range files {
+		f, err := zr.Open("artifacts/" + k)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := io.ReadAll(io.LimitReader(f, int64(len(body)+1)))
+		f.Close()
+		if err != nil || string(b) != body {
+			t.Fatalf("wrong %s %v", k, err)
+		}
+	}
+	inputs["document"] = upload("changed", "text/plain", "approved notEs")
+	mismatch := archive("mismatch")
+	fail(mismatch, "verify", "invalid_request", 1)
+	read(mismatch, "verify/report", 404)
+	read(mismatch, "outputs/archive", 404)
+	inputs["document"] = upload("original-document", "text/plain", files["document"])
+	for _, kind := range []string{"missing", "extra", "media", "invalid-ref"} {
+		entries := maps.Clone(selection)
+		switch kind {
+		case "missing":
+			delete(entries, "source")
+		case "extra":
+			entries["extra"] = entries["source"]
+		case "media", "invalid-ref":
+			entry := entries["source"]
+			if kind == "media" {
+				entry.Exact.MediaType = "text/markdown"
+			} else {
+				entry.Exact.Ref.Revision = nil
+			}
+			entries["source"] = entry
+		}
+		data, err := artifactops.Manifest("external-run", entries)
+		if err != nil {
+			t.Fatal(err)
+		}
+		inputs["manifest"] = upload("manifest-"+kind, js, string(data))
+		rejected := archive("reject-" + kind)
+		fail(rejected, "verify", "invalid_request", 1)
+		read(rejected, "outputs/archive", 404)
+	}
+}

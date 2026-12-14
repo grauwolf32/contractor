@@ -5629,6 +5629,7 @@ const (
 	ServerOperationConfigRefArtifactArchive1         ServerOperationConfigRef = "artifact-archive@1"
 	ServerOperationConfigRefArtifactCopy1            ServerOperationConfigRef = "artifact-copy@1"
 	ServerOperationConfigRefArtifactManifest1        ServerOperationConfigRef = "artifact-manifest@1"
+	ServerOperationConfigRefArtifactManifestCheck1   ServerOperationConfigRef = "artifact-manifest-check@1"
 	ServerOperationConfigRefArtifactTextDiff1        ServerOperationConfigRef = "artifact-text-diff@1"
 	ServerOperationConfigRefAuditReportDiff1         ServerOperationConfigRef = "audit-report-diff@1"
 	ServerOperationConfigRefDocumentApply1           ServerOperationConfigRef = "document-apply@1"
@@ -5636,6 +5637,7 @@ const (
 	ServerOperationConfigRefDocumentMerge1           ServerOperationConfigRef = "document-merge@1"
 	ServerOperationConfigRefDocumentMerge2           ServerOperationConfigRef = "document-merge@2"
 	ServerOperationConfigRefDocumentRebase1          ServerOperationConfigRef = "document-rebase@1"
+	ServerOperationConfigRefDocumentValidate1        ServerOperationConfigRef = "document-validate@1"
 	ServerOperationConfigRefMaterialSetMerge1        ServerOperationConfigRef = "material-set-merge@1"
 	ServerOperationConfigRefMemorySnapshot1          ServerOperationConfigRef = "memory-snapshot@1"
 	ServerOperationConfigRefOpenapiDiff1             ServerOperationConfigRef = "openapi-diff@1"
@@ -5668,6 +5670,8 @@ func (e ServerOperationConfigRef) Valid() bool {
 		return true
 	case ServerOperationConfigRefArtifactManifest1:
 		return true
+	case ServerOperationConfigRefArtifactManifestCheck1:
+		return true
 	case ServerOperationConfigRefArtifactTextDiff1:
 		return true
 	case ServerOperationConfigRefAuditReportDiff1:
@@ -5681,6 +5685,8 @@ func (e ServerOperationConfigRef) Valid() bool {
 	case ServerOperationConfigRefDocumentMerge2:
 		return true
 	case ServerOperationConfigRefDocumentRebase1:
+		return true
+	case ServerOperationConfigRefDocumentValidate1:
 		return true
 	case ServerOperationConfigRefMaterialSetMerge1:
 		return true
@@ -11926,10 +11932,12 @@ type PerformanceOperationTotals struct {
 	// - `document-merge@1` Merge edits to one document type. Conflicting edits fail without a document or report.
 	// - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
 	// - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.
+	// - `document-validate@1` Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.
 	// - `document-compose@1` Combine named Markdown sections in slot order with a contents list and sources.
 	// - `artifact-copy@1` Fork one visible artifact in this Run. The copy keeps its source media type.
 	// - `memory-snapshot@1` Export selected notes from the Run as JSON.
 	// - `artifact-manifest@1` List exact revisions, sizes, media types and digests for named files.
+	// - `artifact-manifest-check@1` Compare all required named files with a separate JSON manifest by size, media type and digest.
 	// - `artifact-archive@1` Package named files and a manifest in a ZIP.
 	// - `material-set-merge@1` Combine two distinct material-set inputs into one flat JSON selection without duplicates.
 	// - `workspace-overlay-merge@1` Merge two overlay states against the same source ZIP. Conflicting edits fail.
@@ -13414,10 +13422,12 @@ type ServerOperationConfig struct {
 	// - `document-merge@1` Merge edits to one document type. Conflicting edits fail without a document or report.
 	// - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
 	// - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.
+	// - `document-validate@1` Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.
 	// - `document-compose@1` Combine named Markdown sections in slot order with a contents list and sources.
 	// - `artifact-copy@1` Fork one visible artifact in this Run. The copy keeps its source media type.
 	// - `memory-snapshot@1` Export selected notes from the Run as JSON.
 	// - `artifact-manifest@1` List exact revisions, sizes, media types and digests for named files.
+	// - `artifact-manifest-check@1` Compare all required named files with a separate JSON manifest by size, media type and digest.
 	// - `artifact-archive@1` Package named files and a manifest in a ZIP.
 	// - `material-set-merge@1` Combine two distinct material-set inputs into one flat JSON selection without duplicates.
 	// - `workspace-overlay-merge@1` Merge two overlay states against the same source ZIP. Conflicting edits fail.
@@ -13520,10 +13530,12 @@ type ServerOperationConfig_Arguments_AdditionalProperties struct {
 // - `document-merge@1` Merge edits to one document type. Conflicting edits fail without a document or report.
 // - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
 // - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.
+// - `document-validate@1` Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.
 // - `document-compose@1` Combine named Markdown sections in slot order with a contents list and sources.
 // - `artifact-copy@1` Fork one visible artifact in this Run. The copy keeps its source media type.
 // - `memory-snapshot@1` Export selected notes from the Run as JSON.
 // - `artifact-manifest@1` List exact revisions, sizes, media types and digests for named files.
+// - `artifact-manifest-check@1` Compare all required named files with a separate JSON manifest by size, media type and digest.
 // - `artifact-archive@1` Package named files and a manifest in a ZIP.
 // - `material-set-merge@1` Combine two distinct material-set inputs into one flat JSON selection without duplicates.
 // - `workspace-overlay-merge@1` Merge two overlay states against the same source ZIP. Conflicting edits fail.

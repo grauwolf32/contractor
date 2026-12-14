@@ -37,6 +37,27 @@ function yaml() {
 }
 
 describe("Server operation catalog", () => {
+  it("keeps the manifest separate from required named files", () => {
+    const source = parse(transforms["artifact-manifest-check@1"]);
+    source.spec.stages = {};
+    const op = operationFor("artifact-manifest-check@1")!;
+    const { draft, path } = addOperation(readDraft(stringify(source)), op, 0);
+    const stage = record(at(draft.value, path));
+    const files = record(record(stage.context).artifacts);
+    expect(Object.keys(files)).toEqual(["manifest", "source"]);
+    expect(operationIssues(stage)).toEqual([]);
+    for (const bad of [
+      { manifest: files.manifest },
+      { source: files.source },
+      { ...files, other: { required: false } },
+    ]) {
+      expect(
+        operationIssues({ ...stage, context: { artifacts: bad } }),
+      ).toContain(
+        "Check incoming file names and required flags against the selected inputs.",
+      );
+    }
+  });
   it("authors the exact shared comparison accepted by the Server loader", () => {
     const expected = parse(transforms["artifact-text-diff@1"]);
     const start = structuredClone(expected);
