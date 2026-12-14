@@ -6,7 +6,8 @@ epic: evals
 kind: defect
 introduced_by: V564-108
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: ca1f7373e343e514ffcb629907d76e71aa7ab8f1
 depends_on: []
 languages: [python]
 goal: Recover unfinished cancellation from the journal and avoid dispatching a consumer without a poll.
@@ -39,3 +40,12 @@ tests:
     covers: [A1, A2, A3]
   - command: "make lint"
     covers: [A1, A2, A3]
+verification:
+  result: >-
+    The original driver failed five interruption and poll-limit cases. Recovery
+    also covers an accepted cancellation still in progress at the last attempt.
+    All 53 research tool tests, Ruff checks for changed modules and make -j4 lint
+    passed. TestResearchCollectionAcrossProductionProcesses and
+    TestResearchReaderAcrossProductionProcesses passed all 11 scenarios with
+    disposable PostgreSQL, including both cancellation scenarios repeated after
+    the final cleanup adjustment. No live model or demo data was used.
