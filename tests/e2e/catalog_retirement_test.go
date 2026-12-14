@@ -103,6 +103,8 @@ func TestCatalogProjectMaterials(t *testing.T) {
 		"project-discovery@2":                  {"project-discovery@1", []string{"project_report"}},
 		"project-facts-extract@6":              {"project-facts-extract@5", []string{"report"}},
 		"project-findings-review@6":            {"project-findings-review@5", []string{"report"}},
+		"research-compare@2":                   {"research-compare@1", []string{"comparison"}},
+		"research-predict@2":                   {"research-predict@1", []string{"tree"}},
 		"security-analysis@7":                  {"security-analysis@6", []string{"security_report"}},
 		"semgrep-source-review@2":              {"semgrep-source-review@1", []string{"report"}},
 		"sitemap-openapi-reconcile@2":          {"sitemap-openapi-reconcile@1", []string{"sitemap_comparison", "sitemap"}},

@@ -117,16 +117,7 @@ func TestAuditBasicExactHandoffAcrossProductionProcesses(t *testing.T) {
 					t.Fatalf("Project finding origin: %+v", receipts)
 				}
 			}
-			for {
-				current = basicAuditGet(t, h, auditID)
-				if current["state"] == "completed" {
-					break
-				}
-				if current["state"] == "failed" {
-					t.Fatalf("Audit failed: %v", current)
-				}
-				basicPoll(t, h)
-			}
+			current = waitBasicAuditCompleted(t, h, auditID)
 			if int(current["submittedRunCount"].(float64)) != 2 || h.gateway.CompletedStages() != 2 || len(h.gateway.Failures()) != 0 {
 				t.Fatalf("duplicate or failed ordinary Run: %v gateway=%v", current, h.gateway.Failures())
 			}
@@ -312,6 +303,23 @@ func basicPoll(t *testing.T, h *findingsHarness) {
 		t.Fatal("Audit process scenario timed out")
 	}
 }
+
+// A settled task can precede the report transaction. Read revision-bound
+// materials only once that transaction has also published its exact pair.
+func waitBasicAuditCompleted(t *testing.T, h *findingsHarness, auditID string) map[string]any {
+	t.Helper()
+	for {
+		current := basicAuditGet(t, h, auditID)
+		switch current["state"] {
+		case "completed":
+			return current
+		case "failed", "cancelled":
+			t.Fatalf("Audit did not complete: %v", current["state"])
+		}
+		basicPoll(t, h)
+	}
+}
+
 func waitBasicTask(t *testing.T, h *findingsHarness, auditID string, count int, lastState string) []basicTask {
 	t.Helper()
 	for {

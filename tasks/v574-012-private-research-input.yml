@@ -1,0 +1,73 @@
+schema_version: "1.0"
+id: V574-012
+title: Keep research collection and seeded state out of Project artifacts
+milestone: project-materials-2026-12
+epic: workflows
+kind: defect
+introduced_by: V564-108
+priority: P1
+status: in_progress
+depends_on: [V574-001, V574-010]
+languages: [go, python, typescript, yaml, json, markdown]
+goal: Preserve exact consumer input and retry behaviour without uploading intermediate JSON to a Project.
+context:
+  authority: >-
+    On 2026-12-14 the user confirmed the private service file rule also
+    applies after synchronization with main and accepted changing the script
+    to use an ordinary Run parameter and a first Workflow Stage. Keep the
+    current Run endpoints and do not add a new public input upload API.
+  specification:
+    - docs/spec/artifacts/projects.md#PRJ-R52
+    - docs/spec/execution/runs.md#RUN-R14
+    - docs/spec/execution/server-operations.md#SOP-R14
+    - docs/spec/execution/server-operations.md#SOP-R37
+  severity: high
+  finding: >-
+    tools/researchcycle/assignment.py:575 and :688 on 050b3f28f send a direct
+    Project PUT for research/{id}_collected. List generation and selection
+    in V564-108, the reader in V564-111 and seeded state in V564-129 bypass
+    Workflow output policy by acting as ordinary uploads.
+  siblings: >-
+    Cover lists with and without a consumer, selector, reader and seeded
+    repeat. Keep original user input, explicitly published prediction tables
+    and comparisons unchanged. Do not infer ownership by filename or digest.
+  boundary: >-
+    The driver owns assembly and exact byte comparison. A model-free
+    research-input@1 prelude accepts the required collected string through
+    the existing parameter binding and produces one Run-only JSON artifact
+    handoff/collected. No Workflow publication. Consumers read its exact bytes.
+    A generation with no consumer keeps its result in the assignment journal.
+    Parameters are ordinary Run data, never a secret channel. Revisit only
+    for larger or sensitive data or a change to the Run input contract.
+scope:
+  in:
+    - Remove intermediate uploads, metadata reconciliation and legacy paths. Preserve local exact bytes, identity, ordering, recovery and budgets.
+    - Validate the new operation in resolved and authored Workflows and Studio. Reuse ArtifactStore and pinned operation fences. Update shared contracts, clients, examples and deterministic process tests.
+  out:
+    - New endpoints, generic private stores, user upload filters, cleanup of historical files, live Evals and changing model settings.
+acceptance_criteria:
+  - id: A1
+    text: All purposes and completion orders leave Project bindings and revisions unchanged, even temporarily. Verify exact bytes including JSON numbers and empty lists. Preserve the authorized original Project input for seeded decisions.
+  - id: A2
+    text: An identical replay returns one exact consumer and one handoff. Fail closed on altered intent, unsupported Workflow, malformed JSON, mismatched digest or more than 64 KiB. Preserve cancellation, deadline and usage accounting. No additional Worker, model call, publication, receipt or secret logging.
+  - id: A3
+    text: Exercise the registered operation, Studio parity, lost replies and actual Server, Runtime and disposable PostgreSQL. Assert Project scope directly and reject a direct upload attempt in the driver test. No skip or empty selection counts.
+tests:
+  - command: make require-database
+    covers: [A3]
+  - command: python3 -B -m unittest discover -s tools/researchcycle -p 'test_assignment.py'
+    covers: [A1, A2, A3]
+  - command: python3 -B -m unittest discover -s tools/researchcycle -p 'test_collect.py'
+    covers: [A1, A2]
+  - command: python3 -B -m unittest discover -s tools/researchcycle -p 'test_seed_state.py'
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(SharedPostgresResearchInput|SharedPostgresResearchNext|SharedPostgresArtifactTransforms)$' ./internal/operations/transform
+    covers: [A1, A2, A3]
+  - command: go test -count=1 -run '^Test(SharedServerOperationStageCases|TransformStageRejectsWrongBindings)' ./internal/config ./internal/config/resolved
+    covers: [A2, A3]
+  - command: cd ui && corepack pnpm test --run src/routes/studio/server-operation.test.ts
+    covers: [A2, A3]
+  - command: make generate-public-client-check ui-generate-check ui-typecheck
+    covers: [A3]
+  - command: go test -tags=e2e -count=1 -timeout=26m -run '^Test(ResearchCollection|ResearchReader|CollectedResearchState)AcrossProductionProcesses$' ./tests/e2e
+    covers: [A1, A2, A3]

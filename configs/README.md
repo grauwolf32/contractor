@@ -1,6 +1,6 @@
 # Contractor configuration
 
-The shipped catalog has 27 AuditProfiles and 113 Workflow versions across
+The shipped catalog has 27 AuditProfiles and 115 Workflow versions across
 68 Workflow names. Select the exact published version. Removed identities stay
 reserved in `catalog.lock.json`. See [catalog selection](#catalog-selection)
 for the remaining alternatives and the impact on Repeat.
@@ -162,9 +162,12 @@ instruction-evaluation inputs retain their own exact catalog under `tests/eval`.
 For general research use [research-cycle@2](audit-profiles/research_cycle.yaml)
 with `material` and `vocabulary`. Two [research-branch@1](workflows/research_branch.yaml)
 Runs investigate patterns and alternative explanations. Continue from
-accepted versions with [research-predict@1](workflows/research_predict.yaml),
-then [research-compare@1](workflows/research_compare.yaml) for each complete
-selection of observations. The [walkthrough](../tools/researchcycle/README.md#common-research-cycle)
+accepted versions with [research-predict@2](workflows/research_predict_v2.yaml),
+then [research-compare@2](workflows/research_compare_v2.yaml) for each complete
+selection of observations. The new versions publish `tree` and `comparison`
+when their Project destinations are free. The branch proposals, registry and
+interpretation rules stay with their producers.
+The [walkthrough](../tools/researchcycle/README.md#common-research-cycle)
 describes the explicit Project handoffs. The order-specific profile, its
 producer, separate integer-only translation and binary frontier Workflows
 have left the shipped catalog. Existing snapshots and lock entries retain

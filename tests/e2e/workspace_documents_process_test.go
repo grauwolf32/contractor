@@ -221,21 +221,24 @@ func testPublishedProjectDocuments(t *testing.T) {
 			if !strings.Contains(string(diff), "widgets") {
 				t.Fatal("missing document change")
 			}
+			inventory := []artifactRef{source, seed}
+			for _, ref := range materials {
+				inventory = append(inventory, ref)
+			}
+			if version == "9" {
+				// A user upload can share the manifest's name, JSON and blob.
+				// Its independent address grants no publication of the Run output.
+				raw, _ := download(t, h.client, h.baseURL+"/v1/runs/"+producer.RunID+"/outputs/document_manifest")
+				uploaded := upload("document_manifest", "application/json", raw)
+				inventory = append(inventory, uploaded)
+				assertProjectArtifactBytes(t, h.client, h.baseURL, project.ProjectID, uploaded, raw, "application/json")
+				basicAuditRequest(t, h, http.MethodGet, "/v1/projects/"+project.ProjectID+"/artifacts/outputs/document_manifest/metadata", nil, "", 0, http.StatusNotFound)
+			}
+			assertProjectInventory(t, h, project.ProjectID, inventory...)
 			deleteASVSBacktraceRun(t, h.ctx, h.client, h.baseURL, producer.RunID)
 			assertProjectArtifactBytes(t, h.client, h.baseURL, project.ProjectID, materials["openapi_change_diff"], diff, "application/json")
 			owner := upload("chosen", "application/json", []byte(`{"openapi":"3.0.3","info":{"title":"Before","version":"1"},"paths":{}}`))
-			var page struct {
-				Items []struct{ Artifact artifactRef }
-			}
-			auditProgramGET(t, h.client, h.baseURL+"/v1/projects/"+project.ProjectID+"/artifacts?limit=50", &page)
-			if len(page.Items) != len(materials)+3 {
-				t.Fatalf("unexpected project inventory: %+v", page.Items)
-			}
-			for _, item := range page.Items {
-				if item.Artifact.Name == "document_manifest" {
-					t.Fatal("private manifest in project")
-				}
-			}
+			assertProjectInventory(t, h, project.ProjectID, append(inventory, owner)...)
 			consumer := run("compare", "openapi-diff@2", map[string]artifactRef{"before": owner, "after": materials["openapi"]})
 			assertRunProjectAndPublications(t, consumer, project.ProjectID, map[string]string{"diff": "published", "report": "published"})
 			if version == "8" {

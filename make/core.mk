@@ -86,6 +86,7 @@ test-artifact-integration:
 test-backup-restore: require-database
 	python3 scripts/check_postgres_client_version.py
 	go test -tags=integration -count=1 -timeout=10m ./tests/integration/restore -run '^TestBackupRestorePreservesExactArtifactsAndCAS$$'
+	go test -tags=backuprestore -count=1 -timeout=3m ./internal/persistence/postgres -run '^TestPostgresProjectMaterialsRestore$$'
 
 test-lease-integration:
 	go test -race -count=1 ./tests/integration/lease
