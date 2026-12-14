@@ -74,6 +74,11 @@ never cites tasks; a task cites the spec as
 
 These are settled decisions. Do not reopen them without the user.
 
+- **Full test runs require explicit user approval.** User decision 2026-12-14.
+  For implementation, task acceptance and merges, run only tests covering the
+  changed code and affected behaviour, including directly affected consumers
+  and integration paths. These checks are sufficient for acceptance. A task
+  file, checklist or request to merge does not authorize a full run (section 5).
 - **No backward compatibility.** No shims, fallbacks, lenient legacy readers or
   "old records" paths. Validate strictly on write and on read. If you find
   legacy-support code, propose removing it. An acceptance criterion that
@@ -211,11 +216,10 @@ enum, state set, error code, retry class):
    `api/openapi/`, `ui/src/`, `internal/publicclient/`, `docs/spec/`.
 2. Change all of them in the same commit, or make one of them the source and
    generate or test the others against it.
-3. Add or extend a shared fixture that every side validates (see
-   `api/testdata/`, for example `scan-host-syntax.json`, and
-   `make test-wire-cross-language`).
-4. For public API fields, update the OpenAPI document and run
-   `make verify-public-api`. Until the first release `/v1` may change
+3. Add or extend a shared fixture in `api/testdata/` and run the tests that
+   validate it on each affected side.
+4. For public API fields, update the OpenAPI document and run the affected
+   contract and client checks. Until the first release `/v1` may change
    incompatibly (API-R3 in `docs/spec/api/public-api.md`): remove an unused
    field, parameter or value end to end (Server, OpenAPI, both generated
    clients, UI) in one commit and record it in the task, rather than keep a
@@ -300,8 +304,8 @@ reviews hit every unplanned combination (V205, V236, V278, V279, V285).
   this flag implicitly or count their disabled skips as passing coverage.
 - A gate or `-run` selection that matches zero tests is a failure.
 - If you rename a test, change a catalog entry, a config default, a Gateway
-  error class or a UI selector, run every gate that consumes it. In the V60
-  review, 14 of 41 tasks only repaired gates broken this way.
+  error class or a UI selector, identify the consumers and run the relevant
+  tests for each affected path (section 5).
 
 ### 3.6 Fix the class, not the instance
 
@@ -312,7 +316,7 @@ tasks. Before closing a defect:
 - find every sibling code path, language and encoding that applies the same
   rule, and fix or explicitly rule out each one;
 - add a regression test on the real path;
-- run the full suite of every package you touched, not only the new test.
+- run the regression and existing tests for all affected paths (section 5).
 
 ### 3.7 Build only what has a caller (~50 tasks)
 
@@ -458,8 +462,8 @@ create or change a task.
   implementation commits, known dependencies and `introduced_by` references,
   and milestone exit tasks.
 - **Status.** Set `in_progress` before starting. Set `completed` only when
-  every acceptance criterion passes and every listed test command succeeds,
-  and record `implementation_commit` as the full hash of the last commit whose
+  every acceptance criterion is met and the targeted checks in section 5
+  pass. Record `implementation_commit` as the full hash of the last commit whose
   primary purpose completed the task. In that same commit, `git mv` the file
   into `tasks/done/` and repoint links to it. Do not pick up another agent's
   `in_progress` task. `partial` records accepted progress, remaining gaps and
@@ -513,8 +517,17 @@ create or change a task.
 
 ## 5. Build and verify
 
-Run commands from the repository root. Pick checks by the boundary you changed
-(`docs/testing/README.md` has the full table).
+Run commands from the repository root. Select tests by the behaviour affected
+by the change and map them to the task's acceptance criteria. If an existing
+task lists a broader command, run its relevant subset and record the actual
+commands and coverage. A deferred full run does not block task acceptance.
+
+Get the user's explicit approval before starting a full suite, including a
+whole component suite or a combined gate that runs it. This applies to
+`make test-go`, `make test-runtime`, `make ui-verify`, `make verify`,
+`make release-verify` and equivalent commands. The table below and
+`docs/testing/README.md` are command references. For routine work use focused
+test selections, individual files and the relevant validation checks.
 
 | Purpose | Command |
 | --- | --- |
@@ -561,7 +574,7 @@ Notes:
 - Large disk-write fixtures are optional even in full runs. Explicitly use
   `CONTRACTOR_TEST_HEAVY_IO=1` to include them; the CI manual dispatch input is
   `heavy_io` (default false). See `scripts/disk_heavy_policy.py` and
-  `docs/testing/README.md`; ordinary database regressions remain required.
+  `docs/testing/README.md`. Affected database regressions remain required.
 - Reuse one disposable test database per lane; after its processes and pools
   stop, explicitly drop the database you created. Do not leave a database per
   command or infer that another lane's disconnected database is abandoned.
@@ -655,7 +668,7 @@ Notes:
   development branches into `main` with `--no-ff`. See the exceptions below.
 - CI runs on pull requests, `v*` tags and manual `workflow_dispatch`. A push
   to `main` does not run it. Branch protection (V347) is not in place yet, so
-  nothing remote stops a broken merge: run the relevant gates locally first.
+  run the targeted checks in section 5 locally before merging.
 - Never force-push or rewrite shared history without the user.
 
 ### Release history — user decision 2026-12-14
@@ -687,15 +700,15 @@ The one-task-per-commit rule in section 4.2 applies during development.
       (3.2).
 - [ ] Reads and loops are bounded, and tested at a realistic size (3.3).
 - [ ] Delete, purge and cancel paths are covered (3.4).
-- [ ] Tests use the real store or process and can fail; gates you affected
-      were run (3.5).
+- [ ] Tests cover the affected paths and use the real store or process where
+      relevant (3.5).
 - [ ] Sibling paths of a fixed defect are fixed or ruled out (3.6).
 - [ ] Nothing new is without a production caller (3.7).
 - [ ] Source details stay in adapters, shared mechanisms are reused, and
       superseded paths are removed (3.11).
 - [ ] Progress is reported against the user-visible outcome, and any scope
       growth or open choice is recorded in the task (4.1).
-- [ ] `make lint` and the tests for every touched package pass; you report
-      exactly what you ran.
-- [ ] The task file is updated (status, commit hash, moved to `tasks/done/`
-      when finished) and `make lint` accepts it.
+- [ ] Targeted checks for the change pass. Report the commands, results and
+      coverage gaps. Any full test run had explicit user approval (section 5).
+- [ ] When a task file changed, its status, commit hash and location are
+      correct and `scripts/check_tasks.py` accepts it.
