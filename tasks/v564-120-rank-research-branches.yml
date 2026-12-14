@@ -73,7 +73,7 @@ acceptance_criteria:
 tests:
   - command: "go test -count=1 ./internal/artifactops ./internal/config ./internal/config/resolved -run 'Research|Frontier|SharedServerOperation|TransformStage'"
     covers: [A1, A2]
-  - command: "go test -count=1 -tags=integration ./internal/operations/transform -run 'TestSharedPostgresArtifactTransforms|TestPostgresResearchFrontier'"
+  - command: "go test -count=1 -tags=integration ./internal/operations/transform -run 'TestSharedPostgresArtifactTransforms|TestSharedPostgresResearchFrontier'"
     covers: [A2]
   - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
     covers: [A2]

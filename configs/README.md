@@ -159,6 +159,11 @@ required `material` input with type `text/plain`. See the
 [walkthrough](../tools/researchcycle/README.md#hypothesis-tree) for the parent
 contract and limitations.
 
+For a normalized tree with frozen binary forecasts,
+[research-frontier@1](workflows/research_frontier.yaml) ranks branches from
+confirmed facts and noisy evidence on Server. The [worked example](../tools/researchcycle/README.md#prioritize-branches-on-server)
+shows how an additional reading changes the selected branches.
+
 The shipped Audit catalog contains six common programs:
 `openapi-operation-observe@3`, `openapi-operation-trace@3`,
 `openapi-sqlmap-scan@1`, `openapi-nuclei-scan@1`,

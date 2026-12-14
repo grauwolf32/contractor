@@ -69,6 +69,47 @@ This profile collects explanations and forecasts. It does not reveal the
 unknown outcome, accept a winning rule, perform an automatic join or run the
 four strategy comparisons. A parent gives no extra vote.
 
+## Prioritize branches on Server
+
+Use the standalone [research-frontier@1](../../configs/workflows/research_frontier.yaml)
+Workflow to choose which branches to examine next. It runs one Server
+operation without a model. Bind the following exact JSON files as Project
+artifacts of type `application/json`.
+
+| Input | Bonus-rule example |
+| --- | --- |
+| `tree` | [Branches, forecasts and error assumptions](../../internal/artifactops/testdata/frontier/tree.json) |
+| `facts` | [Verified order below the threshold](../../internal/artifactops/testdata/frontier/facts.json) |
+| `evidence` | [Two reports from one ledger](../../internal/artifactops/testdata/frontier/evidence.json) |
+
+The four columns represent an inclusive amount threshold, a strict amount
+threshold, membership alone and membership with the inclusive threshold.
+A member below the threshold received no bonus. That fact excludes the
+membership-only rule. Its child remains eligible, so the membership branch
+can still rank first. The ledger may contain a common error. The first
+frontier activates `member` then `amount` with three distinct classes.
+
+For another Run keep the tree and facts and bind [updated evidence](../../internal/artifactops/testdata/frontier/updated.json)
+instead. It includes both original readings and a fresh independent answer.
+The `amount` branch now covers 971662 millionths and alone exceeds the
+example target of 950000. These rates are illustrative model inputs.
+A fraction of the remaining model weight cannot establish a conclusion.
+
+Keep the full forecast table and cumulative readings for every new decision.
+Identical copies of a reading use its original ID. Group dependent readings
+under their shared source. Only place a confirmed constraint in `facts`.
+After a deliberate tree change compute the new digest over its exact file
+bytes and revalidate every reading against its question before rebinding it.
+Changing the digest by itself cannot establish that the predictions were
+made before measurement.
+
+The Workflow consumes a normalized projection. It does not import prose
+or traverse an Audit registry. When projecting an Audit, map each exact
+hypothesis revision to a distinct local ID and preserve the original
+links. Use separate stages for any follow-up question or revision.
+See [SOP-R31](../../docs/spec/execution/server-operations.md#SOP-R31)
+for the ranking, assumptions and limits.
+
 ## Decision contract
 
 A candidate ID identifies one hypothesis. A fact is a weighted response plus
