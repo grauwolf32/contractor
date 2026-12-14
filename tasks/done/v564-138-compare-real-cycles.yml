@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-136, V564-137]
 languages: [python]
 goal: >-
@@ -16,7 +16,9 @@ context:
     On 2026-12-14 the user asked to implement three or four increasingly
     capable cycles and run them on multiple real tasks with a live model.
     The choice of neutral historical regressions, controls and thresholds
-    is proposed for this study.
+    is proposed for this study. Later on 2026-12-14 the user authorized a
+    demo update and requested greater concurrency. Keep deployment as a
+    separate operational action and restore serial admission after GLM.
   review: docs/research/glm-general-repeat-20261214.md
   finding: >-
     G30R could not establish transfer to new cases or isolate the effect of
@@ -27,7 +29,7 @@ scope:
     - "Replay bounded real historical behavior outside the model. Keep patches, labels and hidden examples out of its input. Document shared stages and costs per independent arm."
     - "Save the external policy and offline tests, protocol, results and research map."
   out:
-    - "No change to automatic Server publication, production defaults, shared release or model selection. No network targets."
+    - "No change to automatic Server publication, production defaults or model selection. No network targets."
 acceptance_criteria:
   - id: A1
     text: "Focused tests distinguish abstention, conflict, missing forecast, re-opening after errors and cap enforcement. Policies diverge on a known fixture."
@@ -42,3 +44,24 @@ tests:
     covers: [A2, A3]
   - command: "node --test docs/research/evals-map/browser.test.cjs"
     covers: [A3]
+implementation_commit: "eaae05a6c9e70388660abe786d90a96e8f77ae4d"
+verification:
+  report: docs/research/glm-regression-cycles-20261214.md
+  evidence: docs/research/evals-map/evidence/glm-regression-cycles-20261214.json
+  outcome: >-
+    The original simple arm lost three tasks to Worker limits (5/0/27).
+    A separate repeat with the interpreter Worker policy delivered 23/2/7.
+    Fixed checks produced 24/4/4 and Server-selected checks 25/4/3.
+    Conditional repair never fired. No arm cleared both G30 targets.
+    Four historical changes share one codebase. The supplemental repeat,
+    literal reading, all-pairs replay and contradiction screen are exploratory.
+  operations: >-
+    Demo revision 0bb8bb1e01541d2914b3282647e747bbb4897b49. Model trace
+    concurrency peaked at eight. Scheduler admission restored to one.
+    Across the pilots, series and supplemental work, 88 of 99 Runs succeeded.
+    Eight pre-allocation failures had no model calls. All 328 model calls
+    reconciled to 2,149,237 tokens in total. See the report for the split.
+  checks:
+    - "All 8 test_field_cycles.py tests passed. Ruff check and format --check passed on the four new Python files."
+    - "regression_replay.py matched costs, paired outcomes, variants and controls. field_regressions.py --verify matched all 80 historical pairs."
+    - "Map build and --check passed. All 21 browser tests passed. A focused Chromium interaction opened G31 and checked both local source links."
