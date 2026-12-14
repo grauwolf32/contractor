@@ -15,6 +15,7 @@ type Proposals struct {
 }
 
 type ProposedHypothesis struct {
+	Parent    string            `json:"parent,omitempty"`
 	Statement string            `json:"statement"`
 	Scope     map[string]string `json:"scope"`
 	Grounds   string            `json:"grounds"`

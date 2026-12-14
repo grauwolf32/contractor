@@ -324,3 +324,64 @@ describe("assertion commands", () => {
     expect(writes).toHaveLength(1);
   });
 });
+
+it("shows the selected assertion's original parent even when it is on another page", async () => {
+  const audit = makeAudit("audit-one", "project-one", "paused");
+  const original = {
+    schema: "contractor.audit.hypothesis.v1",
+    id: "parent-one",
+    revision: 1,
+    statement: "Amount affects the bonus",
+    scope: { domain: "orders" },
+    grounds: "Compare amounts",
+    origin: { kind: "checklist", audit_id: "audit-one" },
+  };
+  const lookups: string[] = [];
+  const server = fakeServer({
+    "GET /v1/audits/{auditId}/hypotheses": () =>
+      json({
+        checking_workflows: [],
+        fixed_denominator: 1,
+        pending_fixed_count: 0,
+        items: [
+          {
+            fixed: false,
+            ordinal: 7,
+            source_key: "child",
+            document: {
+              ...original,
+              id: "child-one",
+              revision: 2,
+              statement: "Threshold includes 100",
+              origin: {
+                kind: "run",
+                audit_id: "audit-one",
+                task_id: "task-one",
+                run_id: "run-one",
+              },
+              parent: { id: "parent-one", revision: 1 },
+            },
+          },
+        ],
+        page: { hasMore: false },
+      }),
+    "GET /v1/audits/{auditId}/hypotheses/{hypothesisId}": ({ url }) => {
+      lookups.push(url.pathname + url.search);
+      return json({
+        document: original,
+        ordinal: 2,
+        source_key: "root",
+        fixed: true,
+      });
+    },
+    "GET /v1/audits/{auditId}/tasks": () =>
+      json({ items: [], page: { hasMore: false } }),
+  });
+  renderWithAPI(<AuditHypotheses audit={audit} expanded />, { server });
+  expect(await screen.findByText("H2@1")).toBeInTheDocument();
+  expect(screen.getByText(/Amount affects the bonus/)).toBeInTheDocument();
+  expect(screen.getByText(/H7@2/)).toBeInTheDocument();
+  expect(lookups).toEqual([
+    "/v1/audits/audit-one/hypotheses/parent-one?revision=1",
+  ]);
+});

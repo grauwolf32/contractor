@@ -5283,6 +5283,9 @@
           "required": ["kind", "audit_id"],
           "type": "object"
         },
+        "parent": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/AuditHypothesisParent"
+        },
         "revision": {
           "maximum": 9007199254740991,
           "minimum": 1,
@@ -5318,6 +5321,21 @@
       ],
       "type": "object",
       "x-maxEncodedBytes": 32768
+    },
+    "AuditHypothesisParent": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/AuditCommonResourceId"
+        },
+        "revision": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": ["id", "revision"],
+      "type": "object"
     },
     "AuditMaterialScopeId": {
       "minLength": 1,

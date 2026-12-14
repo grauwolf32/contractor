@@ -4302,12 +4302,17 @@ export interface components {
                 /** @enum {string} */
                 kind?: "manual" | "checklist";
             });
+            parent?: components["schemas"]["AuditHypothesisParent"];
             revision: number;
             /** @constant */
             schema: "contractor.audit.hypothesis.v1";
             scope: components["schemas"]["AuditAssertionScope"];
             sources?: components["schemas"]["AuditTaskMaterial"][];
             statement: components["schemas"]["AuditCommonText"];
+        };
+        AuditHypothesisParent: {
+            id: components["schemas"]["AuditCommonResourceId"];
+            revision: number;
         };
         AuditMaterialScopeId: string;
         AuditProgram: {

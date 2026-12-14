@@ -14,6 +14,16 @@ _SCHEMA = json.loads(files(__package__).joinpath("audit_documents.schema.json").
 _VALIDATOR = Draft202012Validator(_SCHEMA)
 
 
+def _validate_parent(hypothesis: dict) -> None:
+    parent = hypothesis.get("parent")
+    if parent is not None and (
+        hypothesis["origin"]["kind"] != "run"
+        or parent["id"] == hypothesis["id"]
+        or parent["revision"] != 1
+    ):
+        raise ValueError("Invalid Audit hypothesis parent")
+
+
 def decode_audit_document(data: bytes, *, schema: str) -> dict:
     """Validate bounded JSON without fetching external schemas or granting authority."""
     if not isinstance(data, bytes) or not 0 < len(data) <= MAX_DOCUMENT_BYTES:
@@ -62,7 +72,12 @@ def decode_audit_document(data: bytes, *, schema: str) -> dict:
     _VALIDATOR.validate(value)
     if value["schema"] != schema:
         raise ValueError("Audit document kind")
+    if schema == "contractor.audit.hypothesis.v1":
+        _validate_parent(value)
     if schema == "contractor.audit.context.v1":
+        for item in value["items"]:
+            if "hypothesis" in item:
+                _validate_parent(item["hypothesis"])
         _require_selector("workflow_ref", value["workflow_ref"])
         for field in ("item_key", "task_id"):
             values = [item.get(field, item.get("finding_id")) for item in value["items"]]
@@ -109,6 +124,8 @@ def decode_audit_document(data: bytes, *, schema: str) -> dict:
         tasks = set()
         origins, revisions = {}, {}
         for item in value.get("observations", []):
+            if "hypothesis" in item:
+                _validate_parent(item["hypothesis"])
             binding = value["program"]["workflows"].get(item["workflow"])
             if binding is None or ("hypothesis" in item and "result" not in binding["outputs"]):
                 raise ValueError("Audit observation Workflow")

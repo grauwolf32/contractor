@@ -241,6 +241,8 @@ func decode(data []byte) (map[string]any, error) {
 
 func validHypothesisSizes(value map[string]any) bool {
 	switch value["schema"] {
+	case HypothesisSchema:
+		return validParentRef(value)
 	case "contractor.audit.program.v1", "contractor.audit.proposals.v1":
 		for _, seed := range value["hypotheses"].(map[string]any) {
 			if !withinHypothesisByteLimit(seed) {
@@ -265,9 +267,19 @@ func validHypothesisSizes(value map[string]any) bool {
 	return true
 }
 
+func validParentRef(h map[string]any) bool {
+	parent, ok := h["parent"].(map[string]any)
+	if !ok {
+		return true
+	}
+	origin, ok := h["origin"].(map[string]any)
+	return ok && origin["kind"] == "run" && parent["id"] != h["id"] && parent["revision"] == float64(1)
+}
+
 func withinHypothesisByteLimit(value any) bool {
 	data, err := strictjson.Canonical(value)
-	return err == nil && len(data) <= documentLimit("contractor.audit.hypothesis.v1")
+	h, ok := value.(map[string]any)
+	return ok && err == nil && len(data) <= documentLimit(HypothesisSchema) && validParentRef(h)
 }
 
 func checkingBinding(binding map[string]any) bool {
@@ -608,7 +620,14 @@ func validProposals(v, program, materials map[string]any) bool {
 			available[key] = map[string]any{"media_type": ""}
 		}
 	}
-	for _, raw := range seeds {
+	parents := make(map[string]string)
+	for alias, raw := range seeds {
+		if parent, ok := raw.(map[string]any)["parent"].(string); ok {
+			if !aliases[parent] {
+				return false
+			}
+			parents[alias] = parent
+		}
 		if sources, ok := raw.(map[string]any)["sources"].([]any); ok {
 			for _, key := range sources {
 				if _, found := available[key.(string)]; !found {
@@ -616,6 +635,9 @@ func validProposals(v, program, materials map[string]any) bool {
 				}
 			}
 		}
+	}
+	if !AcyclicParents(parents) {
+		return false
 	}
 	seen := map[string]bool{}
 	contents := map[string]bool{}

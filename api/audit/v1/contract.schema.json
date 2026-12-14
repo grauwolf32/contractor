@@ -487,6 +487,9 @@
     "hypothesis": {
       "type": "object",
       "properties": {
+        "parent": {
+          "$ref": "#/$defs/hypothesis_ref"
+        },
         "schema": {
           "const": "contractor.audit.hypothesis.v1"
         },
@@ -1673,6 +1676,9 @@
       "description": "The complete seed's RFC 8785 canonical UTF-8 encoding must fit 32768 bytes. This early content bound does not replace the complete hypothesis document bound after trusted identity, revision and origin are assigned.",
       "x-maxCanonicalBytes": 32768,
       "properties": {
+        "parent": {
+          "$ref": "#/$defs/key"
+        },
         "statement": {
           "$ref": "#/$defs/text"
         },

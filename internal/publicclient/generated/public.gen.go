@@ -8035,6 +8035,7 @@ type AuditHypothesisDocument struct {
 	Grounds   AuditCommonText                `json:"grounds"`
 	Id        AuditCommonResourceId          `json:"id"`
 	Origin    AuditHypothesisDocument_Origin `json:"origin"`
+	Parent    *AuditHypothesisParent         `json:"parent,omitempty"`
 	Revision  int                            `json:"revision"`
 	Schema    AuditHypothesisDocumentSchema  `json:"schema"`
 	Scope     AuditAssertionScope            `json:"scope"`
@@ -8081,6 +8082,12 @@ type AuditHypothesisPage struct {
 	Items             []AuditHypothesis      `json:"items"`
 	Page              PageInfo               `json:"page"`
 	PendingFixedCount int                    `json:"pending_fixed_count"`
+}
+
+// AuditHypothesisParent defines model for AuditHypothesisParent.
+type AuditHypothesisParent struct {
+	Id       AuditCommonResourceId `json:"id"`
+	Revision int                   `json:"revision"`
 }
 
 // AuditLabels Ordinary labels pinned at Audit start and inherited by every child Run. cloud or local with an empty value selects the whole namespace; cloud=aws selects cloud/aws. Four entries are reserved for child-specific audit.* provenance.

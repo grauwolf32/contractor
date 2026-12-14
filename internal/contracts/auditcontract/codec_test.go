@@ -207,3 +207,45 @@ func TestSharedAuditContextStructuralBudget(t *testing.T) {
 		t.Fatal("accepted over-budget context")
 	}
 }
+
+func TestSharedResearchParentReference(t *testing.T) {
+	var fixture struct {
+		Hypothesis auditcontract.Hypothesis `json:"hypothesis"`
+	}
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "audit-common", "boundaries.json"), &fixture); err != nil {
+		t.Fatal(err)
+	}
+	h := fixture.Hypothesis
+	h.Parent = &auditcontract.HypothesisRef{ID: "parent-1", Revision: 1}
+	check := func(valid bool) {
+		t.Helper()
+		data, err := json.Marshal(h)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = auditcontract.DecodeHypothesis(data)
+		if (err == nil) != valid {
+			t.Fatalf("expected valid=%v, got %v", valid, err)
+		}
+	}
+	check(false)
+	h.Origin = auditcontract.HypothesisOrigin{Kind: "run", AuditID: "audit-1", TaskID: "task-1", RunID: "run-1"}
+	check(true)
+	h.Parent.Revision = 2
+	check(false)
+	h.Parent.Revision = 1
+	h.Parent.ID = h.ID
+	check(false)
+	// A complete maximum-size chain, then one back edge.
+	parents := map[string]string{}
+	for i := 1; i < auditcontract.MaxMutationRecords; i++ {
+		parents[fmt.Sprint(i)] = fmt.Sprint(i - 1)
+	}
+	if !auditcontract.AcyclicParents(parents) {
+		t.Fatal("valid chain")
+	}
+	parents["0"] = fmt.Sprint(auditcontract.MaxMutationRecords - 1)
+	if auditcontract.AcyclicParents(parents) {
+		t.Fatal("maximum size cycle")
+	}
+}

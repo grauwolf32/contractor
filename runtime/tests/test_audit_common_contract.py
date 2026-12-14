@@ -304,6 +304,15 @@ def _validate_case(case):
             raise ValueError("seed collision")
         if len(value["hypotheses"]) + len(value["work"]) > 128:
             raise ValueError("proposal slice")
+        for key in value["hypotheses"]:
+            path = set()
+            while key in value["hypotheses"]:
+                if key in path:
+                    raise ValueError("cyclic derivation")
+                path.add(key)
+                key = value["hypotheses"][key].get("parent")
+            if key is not None and key not in program["hypotheses"]:
+                raise ValueError("unbound parent")
         content = [
             jcs.canonicalize(
                 [

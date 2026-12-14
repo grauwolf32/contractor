@@ -14,6 +14,61 @@ can differ from the initial leader. A tie yields no prediction.
 For a variable action budget and a model-directed control, see the
 [five research strategies](strategies.md).
 
+## Hypothesis tree
+
+Use the opt-in [research-rule-tree@1](../../configs/audit-profiles/research_rule_tree.yaml)
+AuditProfile to study a shop's bonus rule. Upload the
+[example](../../configs/fixtures/bonus-rule-examples.txt) as a Project artifact
+of type `text/plain`. Create an Audit with this profile and bind the exact
+artifact as `material`. The profile also accepts a JSON document. A collected
+list can be supplied explicitly in this slot.
+
+The pinned alias `root` represents a possible dependency on amount or membership.
+Two initial tasks use [research-rule-branch@1](../../configs/workflows/research_rule_branch.yaml).
+One examines the amount boundary. The other examines membership and its
+interaction with amount. Both see the same material and root. They run in
+separate Runs subject to normal admission. No workflow spawns another producer.
+
+For example, the amount Worker can supply this object as the encoded
+`hypotheses_json` argument to `submit_hypothesis_proposals`, with `work_json`
+set to `[]`.
+
+```json
+{
+  "family": {
+    "parent": "root",
+    "statement": "A threshold on the order amount explains the bonus.",
+    "scope": {"variable": "order amount"},
+    "grounds": "99 has no bonus and 101 does. Membership also varies."
+  },
+  "inclusive": {
+    "parent": "family",
+    "statement": "The bonus starts at 100 inclusive.",
+    "scope": {"variable": "order amount"},
+    "grounds": "Predict a bonus at 100. That outcome has not been observed."
+  },
+  "exclusive": {
+    "parent": "family",
+    "statement": "The order amount must exceed 100.",
+    "scope": {"variable": "order amount"},
+    "grounds": "Predict no bonus at 100. Keep membership fixed for the test."
+  }
+}
+```
+
+Open the Audit assertions to see the accepted branches. For example, `H7@2`
+denotes revision 2 of the seventh assertion admitted to this Audit. Ordinals
+depend on admission order. Each producer may use the same local aliases.
+Server resolves `parent` to an exact ID and revision. The displayed parent
+stays at its original revision after an edit. A root omits `parent`.
+
+The profile permits two producer Runs and seven hypotheses including the
+authored root. Instructions request up to three proposals per Run. Only the
+overall limit is enforced by the Audit. A valid empty branch is possible.
+This profile collects explanations and forecasts. It does not reveal the
+unknown outcome, accept a winning rule, perform an automatic join or run the
+four strategy comparisons. A parent gives no extra vote.
+
 ## Decision contract
 
 A candidate ID identifies one hypothesis. A fact is a weighted response plus

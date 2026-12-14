@@ -1,0 +1,79 @@
+{
+  "apiVersion": "contractor/v1alpha1",
+  "kind": "AuditProfile",
+  "metadata": {
+    "name": "research-rule-tree",
+    "version": "1"
+  },
+  "spec": {
+    "schema": "contractor.audit.program.v1",
+    "inputs": {
+      "material": {
+        "required": true,
+        "media_types": [
+          "text/plain",
+          "application/json"
+        ]
+      }
+    },
+    "workflows": {
+      "generate": {
+        "ref": "research-rule-branch@1",
+        "inputs": {
+          "material": {
+            "source": "audit-input",
+            "name": "material"
+          },
+          "context": {
+            "source": "task-context"
+          },
+          "analysis": {
+            "source": "prior-results"
+          }
+        },
+        "parameters": {},
+        "outputs": {
+          "proposals": "proposals"
+        },
+        "max_attempts": 1
+      }
+    },
+    "hypotheses": {
+      "root": {
+        "statement": "An order bonus is determined by the order amount, membership status or both.",
+        "scope": {
+          "domain": "order bonus"
+        },
+        "grounds": "Compare competing explanations of the supplied order examples."
+      }
+    },
+    "initial_work": [
+      {
+        "key": "amount",
+        "workflow": "generate",
+        "objective": "Investigate the order amount. Contrast inclusive and exclusive thresholds that fit the observed amounts. Propose the family under root and refinements under that family."
+      },
+      {
+        "key": "membership",
+        "workflow": "generate",
+        "objective": "Investigate membership status. Contrast a membership rule with an interaction between status and amount. Propose the family under root and refinements under that family."
+      }
+    ],
+    "limits": {
+      "max_tasks": 2,
+      "max_iterations": 2,
+      "max_tasks_per_iteration": 2,
+      "batch_size": 1,
+      "max_submitted_runs": 2,
+      "max_attempts": 1,
+      "deadline_seconds": 8000,
+      "max_evidence_bytes": 8388608,
+      "max_hypotheses": 7,
+      "max_hypothesis_revisions": 16,
+      "max_hypothesis_bytes": 524288
+    },
+    "policy": {
+      "active_operations": "prohibited"
+    }
+  }
+}

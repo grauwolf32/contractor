@@ -194,6 +194,7 @@ export type PublicSchemaName =
   | "AuditAssertionSourceEntry"
   | "AuditAssertionsSource"
   | "AuditHypothesisDocument"
+  | "AuditHypothesisParent"
   | "AuditMaterialScopeId"
   | "AuditProgram"
   | "AuditProgramAttemptLimit"

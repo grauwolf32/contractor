@@ -1,10 +1,14 @@
 import { useHypothesisPage, useTaskPage } from "./research-pages";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { type Audit } from "../../../api/audits";
 import { usePublicAPI } from "../../../api/context";
-import { PublicAPIError, requireData } from "../../../api/error";
+import {
+  invalidAPIResponse,
+  PublicAPIError,
+  requireData,
+} from "../../../api/error";
 import { readableValue } from "../../../app/vocabulary";
 import { useCheckNavigation } from "./check-navigation";
 import { taskStatus } from "../../../modules/checks/research";
@@ -363,7 +367,9 @@ export function AuditHypotheses({
                               : "Manual"}
                         </StatusChip>
                         <strong>{value.document.statement}</strong>
-                        <small>Revision {value.document.revision}</small>
+                        <small>
+                          H{value.ordinal} · Revision {value.document.revision}
+                        </small>
                       </Button>
                     ))}
                     <CursorControls
@@ -384,9 +390,16 @@ export function AuditHypotheses({
                         </StatusChip>
                         <h2>{chosen.document.statement}</h2>
                         <p className="ui-caption">
-                          Exact assertion · revision {chosen.document.revision}
+                          Exact assertion · H{chosen.ordinal}@
+                          {chosen.document.revision}
                         </p>
                       </header>
+                      {chosen.document.parent && active ? (
+                        <ParentAssertion
+                          auditId={audit.auditId}
+                          parent={chosen.document.parent}
+                        />
+                      ) : null}
                       <section>
                         <h3>Scope & conditions</h3>
                         <Facts
@@ -689,6 +702,55 @@ function HypothesisHistory({
             </>
           );
         }}
+      </QueryView>
+    </section>
+  );
+}
+
+function ParentAssertion({
+  auditId,
+  parent,
+}: {
+  auditId: string;
+  parent: components["schemas"]["AuditHypothesisParent"];
+}) {
+  const api = usePublicAPI();
+  const query = useQuery({
+    queryKey: ["audit-parent-assertion", auditId, parent.id, parent.revision],
+    staleTime: Infinity,
+    queryFn: async ({ signal }) => {
+      const result = requireData(
+        await api.request((client) =>
+          client.GET("/v1/audits/{auditId}/hypotheses/{hypothesisId}", {
+            signal,
+            params: {
+              path: { auditId, hypothesisId: parent.id },
+              query: { revision: parent.revision },
+            },
+          }),
+        ),
+      );
+      if (
+        result.document.id !== parent.id ||
+        result.document.revision !== parent.revision ||
+        result.document.origin.audit_id !== auditId
+      )
+        throw invalidAPIResponse(200, "Incorrect parent revision");
+      return result;
+    },
+  });
+  return (
+    <section>
+      <h3>Parent assertion</h3>
+      <QueryView query={query}>
+        {(value) => (
+          <p>
+            <strong>
+              H{value.ordinal}@{value.document.revision}
+            </strong>{" "}
+            · {value.document.statement}
+          </p>
+        )}
       </QueryView>
     </section>
   );

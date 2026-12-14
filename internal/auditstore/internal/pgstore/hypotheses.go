@@ -5,6 +5,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
+	"slices"
 	"sort"
 
 	"github.com/grauwolf32/contractor/internal/auditdomain"
@@ -121,6 +123,11 @@ func persistHypotheses(ctx context.Context, tx pgx.Tx, audit auditstore.Audit, p
 	if len(writes) > auditcontract.MaxMutationRecords {
 		return auditstore.ErrInvalid
 	}
+	if initial {
+		if err := validateNewParents(ctx, tx, audit.AuditID, writes); err != nil {
+			return err
+		}
+	}
 	var count, revisions int
 	var used int64
 	if err := tx.QueryRow(ctx, hypothesisUsageSQL, audit.AuditID).Scan(&count, &revisions, &used); err != nil {
@@ -174,7 +181,7 @@ func persistHypotheses(ctx context.Context, tx pgx.Tx, audit auditstore.Audit, p
 			}
 			a, _ := strictjson.Canonical(prior.Document.Origin)
 			b, _ := strictjson.Canonical(h.Origin)
-			if h.Revision != current+1 || !bytes.Equal(a, b) {
+			if h.Revision != current+1 || !bytes.Equal(a, b) || !sameParent(h.Parent, prior.Document.Parent) {
 				return auditstore.ErrPrecondition
 			}
 			if _, err := tx.Exec(ctx, `UPDATE audit_hypotheses SET current_revision=$2,current_bytes=$3 WHERE hypothesis_id=$1`, h.ID, h.Revision, len(data)); err != nil {
@@ -347,6 +354,46 @@ func decodeHypothesisAcceptance(data []byte, result *auditstore.HypothesisAccept
 			return errStoredTask
 		}
 		seen[ref.ID] = true
+	}
+	return nil
+}
+
+func sameParent(a, b *auditcontract.HypothesisRef) bool {
+	return a == b || a != nil && b != nil && *a == *b
+}
+
+// Resolve only external roots, once per batch. Local IDs may occur later in
+// the same atomic mutation. All accepted links refer to revision one.
+func validateNewParents(ctx context.Context, tx pgx.Tx, auditID string, writes []auditstore.HypothesisWrite) error {
+	parents := make(map[string]string)
+	external := make(map[string]bool)
+	for _, write := range writes {
+		h := write.Document
+		if h.Parent == nil {
+			continue
+		}
+		if write.Fixed || h.Parent.Revision != 1 || h.Origin.Kind != "run" {
+			return auditstore.ErrInvalid
+		}
+		parents[h.ID] = h.Parent.ID
+		external[h.Parent.ID] = true
+	}
+	if !auditcontract.AcyclicParents(parents) {
+		return auditstore.ErrInvalid
+	}
+	for _, write := range writes {
+		delete(external, write.Document.ID)
+	}
+	if len(external) == 0 {
+		return nil
+	}
+	var count int
+	if err := tx.QueryRow(ctx, `SELECT count(*) FROM audit_hypotheses
+  WHERE audit_id=$1 AND fixed AND hypothesis_id=ANY($2::text[])`, auditID, slices.Collect(maps.Keys(external))).Scan(&count); err != nil {
+		return err
+	}
+	if count != len(external) {
+		return auditstore.ErrInvalid
 	}
 	return nil
 }

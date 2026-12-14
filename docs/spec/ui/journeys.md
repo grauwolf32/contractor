@@ -400,6 +400,11 @@ collection progress, current work and collected results with a colored icon
 Timeline. The original checklist remains separate from generated/manual
 hypotheses. There is no mandatory exploration/finding/generation sequence or
 approval inbox; missing results and technical gaps remain explicit.
+The assertion list shows the Audit-local ordinal as `H<n>`. Details display
+`H<n>@<revision>`. For the selected generated assertion with a parent, read
+only the exact [parent revision](../audits/hypotheses.md#HG-R20) and show its
+short reference and statement even if it is outside the visible page.
+A failed read stays visible without substituting the current revision.
 
 **UIJ-R114.** Work keeps a bounded list beside the selected Task's exact inputs,
 hypothesis snapshot when present, scoped result, limitations and technical
