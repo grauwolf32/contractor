@@ -26,6 +26,8 @@ context:
     strategies, research-update and a shared token budget for the complete cycle.
     The user wants fair comparisons under one total allowance. Strict mode is proposed separately from accounting because post-response usage alone cannot cap a send.
     The mechanisms, names, limits and tests below are proposals. No live dispatch or rollout is assigned.
+    On 2026-12-14 the user kept strict admission separate from V564-126.
+    Updating an existing result requires no model call or strict provider.
   decision_needed: >-
     The current route reports usage after sending. It has no pinned pre-send
     bound for serialized input, hidden work and retries. The recording gateway

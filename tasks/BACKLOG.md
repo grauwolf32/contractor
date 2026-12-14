@@ -45,7 +45,7 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
-| [V564-126](v564-126-update-research-state.yml) | feature | P2 | V564-124 | Apply one verified action result with research-update and carry the full research state |
+| [V564-126](v564-126-update-research-state.yml) | feature | P2 | — | Apply one verified action result with research-update and carry the full research state |
 | [V564-130](v564-130-verify-cycle-reserve-across-actions.yml) | chore | P2 | V564-124, V564-126 | Verify the last affordable check across action selection, dispatch and recovery |
 | [V564-131](v564-131-assemble-research-result.yml) | feature | P2 | V564-106, V564-126 | Publish a deterministic research result with a bounded index of the exact history |
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |

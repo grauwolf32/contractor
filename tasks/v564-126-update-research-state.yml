@@ -6,7 +6,7 @@ epic: execution-core
 kind: feature
 priority: P2
 status: pending
-depends_on: [V564-134, V564-113, V564-124, V564-125]
+depends_on: [V564-134, V564-113, V564-123, V564-125]
 languages: [go, typescript]
 goal: >-
   Run a bounded end-to-end loop in which one exact action result advances the visible state once. Preserve alternatives and the prior leader so a new observation can reactivate an ignored branch.
@@ -14,6 +14,8 @@ demonstration: >-
   On a goal and typed vocabulary supplied by the Project, generate alternatives, choose a distinguishing input, record its answer and reactivate a previously inactive family. Replay a committed update after a lost reply. Close with the last observation visible even if the final iteration spent the remaining allowance.
 context:
   specification:
+    - "docs/spec/execution/server-operations.md#SOP-R37"
+    - "docs/spec/execution/runs.md#RUN-R116"
     - "docs/spec/execution/server-operations.md#SOP-R35"
     - "docs/spec/execution/server-operations.md#SOP-R36"
     - "docs/spec/execution/server-operations.md#SOP-R14"
@@ -37,6 +39,9 @@ context:
     On 2026-12-14 the user selected the common cycle across subjects.
     Use the frozen SOP-R35 table and SOP-R36 observation semantics in the
     visible state. Keep task fields and expected labels in fixtures only.
+    On 2026-12-14 the user removed the V564-124 dependency. Use settled
+    Run accounting and retain incomplete or excessive spend. Server operations
+    consume zero model tokens. Strict pre-send enforcement remains separate.
   boundary: >-
     The producer interprets material and emits a typed result. The research domain validates and applies that delta. Authoritative spend comes from Run accounting. Reuse exact Artifact publication and existing Stage recovery. The Audit registry remains independent.
 scope:
@@ -97,7 +102,7 @@ cardinality:
   - collection: "One transition"
     expected: "One selected target, a measurement or three new candidates"
     maximum: "One state up to 64 KiB, one decision and one result up to 32 KiB each, one next state up to 64 KiB, at most 16 turns."
-    bound: "Keep one bounded transition summary per turn with exact links to the retained history. Count aliases and superseded entries toward their applicable bounds. Verify sizes before reading. Keep bounded summaries and exact history links. Honor the existing 64 candidate, 127 node, depth six, 24 forecast frontier limits when using that projection. Reject excess without silent eviction."
+    bound: "Keep one bounded transition summary per turn with exact links to the retained history. Count aliases and superseded entries toward their applicable bounds. Verify sizes before reading. Keep bounded summaries and exact history links. Apply the common SOP-R35 limits of 16 versions, depth six and 24 checks. Reject excess without silent eviction."
 lifecycle:
   - entity: "State, delta and observation bindings"
     delete: "Existing Run and Project deletion, holds and ownership checks."
