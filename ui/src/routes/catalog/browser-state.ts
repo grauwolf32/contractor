@@ -1,5 +1,5 @@
 import { useLocation } from "react-router";
-import { catalogReturnState } from "./navigation";
+import { catalogReturnState, librarySectionOf } from "./navigation";
 
 /** List context stays in the URL while an exact version is selected. */
 export function useLibraryBrowser(base: string) {
@@ -9,11 +9,7 @@ export function useLibraryBrowser(base: string) {
   params.delete("usagePage");
   const search = params.size ? `?${params}` : "";
   const listPath = `${base}${search}`;
-  const label = base.endsWith("audit-presets")
-    ? "All check types"
-    : base.endsWith("agents")
-      ? "All agents"
-      : "All workflows";
+  const label = "All " + librarySectionOf(base)!.label.toLowerCase();
   const fallback = { returnTo: listPath, returnLabel: label };
   const prior = catalogReturnState(location.state, fallback);
   const ownReturn =

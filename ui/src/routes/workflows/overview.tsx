@@ -10,6 +10,7 @@ import { RefreshButton } from "../../app/refresh-button";
 import { Button, TechnicalDetails } from "../../ui";
 import { formatLabel } from "../artifacts/kinds";
 import { LibraryDetailHeading, LibraryTag } from "../catalog/browser";
+import { ServerOperationLink } from "../catalog/operation-link";
 import { locationDestination } from "../catalog/navigation";
 import { groupWorkflowVersions, hasNumericVersions } from "./families";
 import { useWorkflowInventory } from "./inventory";
@@ -221,9 +222,13 @@ export function WorkflowOverview({
                       </h4>
                       <p>{stage.objective}</p>
                       {stage.operation ? (
-                        <code className="library-operation-ref">
-                          {stage.operation.ref}
-                        </code>
+                        <span className="library-operation-ref">
+                          <ServerOperationLink
+                            value={stage.operation.ref}
+                            returnLabel={selector}
+                            returnPath={exactPath}
+                          />
+                        </span>
                       ) : (
                         <div className="library-agent-bindings">
                           {Object.entries(stage.agents).map(

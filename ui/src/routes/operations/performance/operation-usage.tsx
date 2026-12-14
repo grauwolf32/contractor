@@ -4,6 +4,7 @@ import {
   formatSeconds,
   formatTimestamp,
 } from "../../../app/format";
+import { ServerOperationLink } from "../../catalog/operation-link";
 import { TechnicalDetails } from "../../../ui";
 
 type Row = NonNullable<PerformanceSnapshot["operationUsage"]>["rows"][number];
@@ -71,7 +72,10 @@ export function OperationUsage({
                 {rows.map((row) => (
                   <tr key={row.ref}>
                     <td data-label="Operation">
-                      <code className="ui-mono">{row.ref}</code>
+                      <ServerOperationLink
+                        value={row.ref}
+                        returnLabel="Operations performance"
+                      />
                     </td>
                     <td data-label="Attempts">{formatNumber(calls(row))}</td>
                     <td data-label="Total time">

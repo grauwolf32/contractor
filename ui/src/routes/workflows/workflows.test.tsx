@@ -547,10 +547,28 @@ describe("Workflow routes", () => {
       await screen.findByText("Server · sitemap-openapi-join@1"),
     ).toBeInTheDocument();
     expect(screen.getByText("Server operation")).toBeInTheDocument();
+    const operationLinks = screen.getAllByRole("link", {
+      name: "sitemap-openapi-join@1",
+    });
+    expect(operationLinks).toHaveLength(2);
+    for (const link of operationLinks)
+      expect(link).toHaveAttribute(
+        "href",
+        "/catalog/operations/sitemap-openapi-join/1",
+      );
     expect(
       screen.queryByRole("heading", { name: "Logical Workers" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByText("Instructions")).not.toBeInTheDocument();
+    await userEvent.click(operationLinks[0]!);
+    expect(
+      await screen.findByRole("article", { name: "sitemap-openapi-join@1" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", {
+        name: new RegExp(workflow.ref.name + "@" + workflow.ref.version),
+      }),
+    ).toHaveAttribute("href", workflowRoute);
   });
 
   it.each([new RegExp(workflowDisplayName)])(

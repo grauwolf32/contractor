@@ -1,4 +1,4 @@
-import { operationFor } from "./operation-catalog";
+import { operationFor } from "../../api/operation-catalog";
 import {
   isAlias,
   isMap,

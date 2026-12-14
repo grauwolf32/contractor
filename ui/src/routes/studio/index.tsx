@@ -1,6 +1,6 @@
 import { OperationPicker } from "./operation-picker";
 import { addOperation } from "./operations";
-import type { Operation } from "./operation-catalog";
+import type { Operation } from "../../api/operation-catalog";
 import { useEffect, useId, useMemo, useState } from "react";
 import { Link, useBlocker, useSearchParams } from "react-router";
 import { Dialog, DialogHeader } from "../../app/dialog";

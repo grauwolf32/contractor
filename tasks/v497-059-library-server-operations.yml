@@ -1,0 +1,69 @@
+schema_version: "1.0"
+id: V497-059
+title: Browse exact Server operations in the Library
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P2
+status: in_progress
+depends_on: []
+languages: [typescript, javascript]
+goal: Find a Server operation and understand its inputs, results and Project effects before using it in a Workflow.
+demonstration: >-
+  Open Library, find a document operation by reference or group, compare versions and inspect
+  its result and conflict behavior. Open an exact version from a Workflow and return to it.
+context:
+  authority: User requested Server operations in the Library on 2026-12-15 and chose the name Library → Operations. The read-only browser and cross-links are UI design choices.
+  specification: docs/spec/ui/ui.md#UI-R242
+  decision: >-
+    Share the fixed build catalog with Node Studio under SOP-R4. A separate service
+    and a second registry would duplicate this source. Revisit for independent installations.
+scope:
+  in: [Library sections and exact routes, local discovery and details, links from Workflow stages and Operations Performance, responsive tests]
+  out: [Changing operation definitions, live availability claims, editing or executing operations, new API endpoints]
+requirements:
+  - id: R1
+    text: Keep all exact versions and their authored descriptions, slot alternatives, argument bindings, writes and conflict outcomes.
+  - id: R2
+    text: Keep the Library header stable across tabs. Support filtered list return, version links and keyboard navigation.
+failure_outcomes:
+  - operation: Read the generated build catalog
+    permanent: A missing exact version shows an unavailable state. An empty filter offers reset.
+    retryable: No new network reads or retries.
+    ambiguous: No writes.
+    cancelled: Leaving the browser drops the local view.
+    timeout: No remote work.
+cardinality:
+  - collection: Exact operation descriptors
+    expected: 35 versions
+    maximum: The generated set in this UI build
+    bound: Filter locally and render at most one row per descriptor and one detail. No per-operation requests.
+lifecycle:
+  - entity: Selection
+    delete: Return to the Library list
+    cascade: No domain changes
+    retention: URL and navigation state
+acceptance_criteria:
+  - id: A1
+    given: The shared build catalog
+    when: Browsing, searching, filtering and opening a reference
+    then: All versions are reachable. The selected contract and copyable reference match the descriptor. No discovery API is called.
+  - id: A2
+    given: A filtered list or an external link
+    when: Returning, changing versions or opening an unknown reference
+    then: Preserve the source and filters and never substitute another version.
+  - id: A3
+    given: Phone, tablet and desktop layouts
+    when: Switching Library sections or reading operation details in all three themes
+    then: Keep the header stable and controls and slot data readable without page overflow.
+tests:
+  - command: cd ui && node --test server/static-server.test.mjs
+    covers: [A2]
+  - command: >-
+      cd ui && corepack pnpm exec vitest run src/routes/catalog/server-operations.test.tsx src/routes/catalog/library-tabs.test.tsx src/routes/catalog/catalog.test.tsx src/routes/catalog/audit-presets.test.tsx src/routes/artifacts/artifacts.test.tsx src/routes/workflows/workflows.test.tsx src/routes/operations/performance/performance.test.tsx src/routes/studio/operation-picker.test.tsx src/routes/studio/server-operation.test.ts
+    covers: [A1, A2]
+  - command: >-
+      node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs"; await runBrowserGate("v497-library", "Library server operations", ["e2e/catalog.spec.ts","e2e/performance.spec.ts"]);'
+    covers: [A1, A2, A3]
+  - command: cd runtime && uv run python ../scripts/check_spec.py
+    covers: [A1, A2]

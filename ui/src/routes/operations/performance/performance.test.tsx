@@ -168,7 +168,9 @@ describe("Operations performance views", () => {
     const table = within(
       screen.getByRole("table", { name: "Server operation attempts" }),
     );
-    expect(table.getByText("artifact-copy@1")).toBeVisible();
+    expect(
+      table.getByRole("link", { name: "artifact-copy@1" }),
+    ).toHaveAttribute("href", "/catalog/operations/artifact-copy/1");
     expect(table.getByText("6")).toBeVisible();
     expect(table.getByText(/1.5.* s/)).toBeVisible();
     expect(table.getByText("document-merge@2")).toBeVisible();

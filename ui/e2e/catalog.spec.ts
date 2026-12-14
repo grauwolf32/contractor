@@ -1,3 +1,6 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import operations from "../src/api/generated/server-operations.json" with { type: "json" };
 import { expect, test } from "@playwright/test";
 
 import {
@@ -238,7 +241,7 @@ test("all Library tabs keep the same navigation geometry", async ({ page }) => {
   const nav = page.getByRole("navigation", { name: "Library sections" });
   const title = page.getByRole("heading", { name: "Library", exact: true });
   const studio = page.getByRole("link", { name: "Open Node Studio" });
-  for (const width of [1440, 820, 390]) {
+  for (const width of [1440, 900, 820, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await title.waitFor();
     await page.evaluate(() => document.fonts.ready);
@@ -248,6 +251,7 @@ test("all Library tabs keep the same navigation geometry", async ({ page }) => {
     for (const name of [
       "Workflows",
       "Agents",
+      "Operations",
       "Skills",
       "Files",
       "Check types",
@@ -259,3 +263,105 @@ test("all Library tabs keep the same navigation geometry", async ({ page }) => {
     }
   }
 });
+
+for (const theme of ["light", "dark", "black"]) {
+  test(
+    "Library operations preserve versions and filters in " + theme,
+    async ({ page }) => {
+      await page.addInitScript(
+        (theme) => localStorage.setItem("contractor.theme", theme),
+        theme,
+      );
+      await mockAPI(page, (route) => fulfillEmptyPageOrNotFound(route));
+      await page.setViewportSize({ width: 1440, height: 940 });
+      await page.goto("/catalog/operations");
+      const nav = page.getByRole("navigation", { name: "Library sections" });
+      await expect(
+        nav.getByRole("link", { name: "Operations", exact: true }),
+      ).toHaveAttribute("aria-current", "page");
+      const search = page.getByRole("searchbox", { name: "Search operations" });
+      const rows = page.getByLabel("Server operation versions");
+      await expect(rows.getByRole("link")).toHaveCount(operations.length);
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({
+        path: join(tmpdir(), `library-index-${theme}.png`),
+      });
+      await search.fill("document-merge");
+      await expect(rows.getByRole("link")).toHaveCount(2);
+      await rows.getByRole("link").first().focus();
+      await page.keyboard.press("ArrowDown");
+      await expect(
+        page.getByRole("article", { name: "document-merge@1" }),
+      ).toBeVisible();
+      await page.getByRole("link", { name: "v2", exact: true }).click();
+      await expect(
+        page.getByRole("article", { name: "document-merge@2" }),
+      ).toBeVisible();
+      await expect(search).toHaveValue("document-merge");
+      await page.goto("/catalog/operations/document-apply/1?group=Documents");
+      await page.evaluate(() => document.fonts.ready);
+      for (const width of [1440, 1100, 900, 821, 760, 390]) {
+        await page.setViewportSize({
+          width,
+          height: width === 390 ? 844 : 940,
+        });
+        const detail = page.getByRole("article", { name: "document-apply@1" });
+        await expect(detail).toBeVisible();
+        const grid = detail.locator(".operation-arguments");
+        expect(
+          await grid.evaluate((el) =>
+            Array.from(el.children).every(
+              (child) => child.scrollWidth <= child.clientWidth,
+            ),
+          ),
+        ).toBe(true);
+        await expect(
+          detail.getByRole("button", { name: "Copy Server operation" }),
+        ).toBeVisible();
+        await expect(
+          detail.getByText("Direct write", { exact: true }),
+        ).toBeVisible();
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+        expect(
+          await detail.evaluate((el) => el.scrollWidth <= el.clientWidth),
+        ).toBe(true);
+        if (width === 1440 || width === 390 || width === 821)
+          await page.screenshot({
+            path: join(tmpdir(), `library-operations-${theme}-${width}.png`),
+            fullPage: width === 390,
+          });
+      }
+      await page.getByRole("link", { name: "All operations" }).click();
+      await expect(page.getByRole("combobox", { name: "Group" })).toHaveValue(
+        "Documents",
+      );
+      await page.screenshot({
+        path: join(tmpdir(), `library-list-${theme}-390.png`),
+      });
+      await page.getByRole("button", { name: "Direct writes" }).click();
+      await expect(rows.getByRole("link")).toHaveCount(1);
+      await rows.getByRole("link").click();
+      await expect(
+        page.getByRole("article", { name: "document-apply@1" }),
+      ).toBeVisible();
+      await page.getByRole("link", { name: "All operations" }).click();
+      await expect(
+        page.getByRole("button", { name: "Direct writes" }),
+      ).toHaveAttribute("aria-pressed", "true");
+      await page.goto("/catalog/operations/research-update/1");
+      await expect(
+        page.getByRole("article", { name: "research-update@1" }),
+      ).toContainText("2 alternatives");
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+    },
+  );
+}

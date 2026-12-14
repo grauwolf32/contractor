@@ -309,6 +309,13 @@ export function applicationRoutes(): RouteObject[] {
                   ),
                 },
                 {
+                  path: "operations/:name?/:version?",
+                  lazy: lazyRoute(
+                    () => import("../routes/catalog/server-operations"),
+                    "ServerOperationsRoute",
+                  ),
+                },
+                {
                   path: "skills",
                   lazy: lazyRoute(
                     () => import("../routes/skills"),

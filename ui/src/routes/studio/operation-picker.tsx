@@ -7,23 +7,23 @@ import { useDraftEdit, type FormEditor } from "./form-editor";
 import { setArgumentSource } from "./advanced-edits";
 import {
   operationFor,
+  namedFiles,
+  bindingLabel,
   operations,
   type Operation,
   type Slot,
-} from "./operation-catalog";
+} from "../../api/operation-catalog";
 import { argumentFor, operationIssues } from "./operations";
 
 function names(slots: Slot[]) {
   return (
     slots
-      .map((s) =>
-        s.name === "*"
-          ? slots.length > 1
-            ? "One or more named files (all required)"
-            : "Named files (at least one required)"
-          : s.name +
-            (s.required ? "" : " (optional)") +
-            (s.types ? " · " + s.types.join(", ") : ""),
+      .map((slot) =>
+        slot.name === "*"
+          ? namedFiles(slots)
+          : slot.name +
+            (slot.required ? "" : " (optional)") +
+            (slot.types ? " · " + slot.types.join(", ") : ""),
       )
       .join(", ") || "None"
   );
@@ -38,12 +38,7 @@ function Details({ op }: { op: Operation }) {
         <dd>{op.inputs.map(names).join(" or ")}</dd>
         <dt>
           Arguments
-          {op.arguments.length
-            ? " · " +
-              (op.binding === "string"
-                ? "string literals or parameters"
-                : op.binding + " only")
-            : ""}
+          {op.arguments.length ? " · " + bindingLabel(op) : ""}
         </dt>
         <dd>{names(op.arguments)}</dd>
         <dt>Results</dt>

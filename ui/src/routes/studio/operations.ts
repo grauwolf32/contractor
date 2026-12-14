@@ -6,7 +6,11 @@ import {
   type Draft,
   type Path,
 } from "./document";
-import { type Operation, type Slot, operationFor } from "./operation-catalog";
+import {
+  type Operation,
+  type Slot,
+  operationFor,
+} from "../../api/operation-catalog";
 
 export function argumentFor(op: Operation, name: string) {
   return op.binding === "literal"

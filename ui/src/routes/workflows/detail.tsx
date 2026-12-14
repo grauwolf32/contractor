@@ -17,6 +17,7 @@ import { compactDigest, plural } from "../../app/format";
 import { QueryView } from "../../app/query-view";
 import { ButtonLink, Facts, TechnicalDetails } from "../../ui";
 import { artifactDetailPath } from "../../app/artifact-path";
+import { ServerOperationLink } from "../catalog/operation-link";
 import { locationDestination } from "../catalog/navigation";
 import { ConsumerConfigList } from "./consumer-config";
 import { WorkflowOverview } from "./overview";
@@ -114,7 +115,13 @@ function StageContract({
               ? [
                   {
                     term: "Server operation",
-                    value: <code>{stage.operation.ref}</code>,
+                    value: (
+                      <ServerOperationLink
+                        value={stage.operation.ref}
+                        returnLabel={workflowSelector(workflow)}
+                        returnPath={`/catalog/workflows/${encodeURIComponent(workflow.ref.name)}/${encodeURIComponent(workflow.ref.version)}`}
+                      />
+                    ),
                   },
                 ]
               : [
