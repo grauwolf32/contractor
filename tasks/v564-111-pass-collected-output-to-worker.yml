@@ -1,0 +1,82 @@
+schema_version: "1.0"
+id: V564-111
+title: "Let a downstream Worker read a collected list or joined forecast table"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-108]
+languages: [go, python]
+goal: >-
+  Let a Workflow author pass the exact collected output to a different
+  Worker for interpretation without sharing the two producers' sessions.
+demonstration: >-
+  Workers A and B propose inclusive and exclusive bonus thresholds. Worker C
+  reads both rules from materials/collected.json and explains how to distinguish
+  them. Change the threshold in both inputs and verify that the question changes.
+  Also deliver the joined forecast table to the same reader in a separate case.
+context:
+  specification: docs/spec/configuration/workflows.md#WFL-R101
+  design: docs/spec/tools/workspace.md#WSP-R181
+  proposal: docs/proposals/0068-parallel-research-workers.md
+  authority: >-
+    On 2026-12-14 the user requested passing the collected result to another
+    agent and preferred simple reusable operations. The exact artifact mount,
+    technical fixtures and budgets below are proposals.
+  boundary: >-
+    Use the V564-108 driver, WFL-R53, WFL-R59–60 and WSP-R181–184.
+    Test ordinary Run input binding, Runtime preparation and real read_file
+    delivery with deterministic model responses and disposable PostgreSQL.
+    This path does not depend on a new join operation or a decision in V564-110.
+scope:
+  in:
+    - "Publish a validated complete list or forecast table through existing artifact mechanisms. Bind its exact revision to a required application/json input of the consumer Run."
+    - "Use a restricted passthrough@1 Stage with one adk@1 Worker, local-workdir@1 and a read-only workspace.files mount. Give C a purpose and a path. Test a real read and an ordinary report."
+    - "Demonstrate the two input shapes in separate fixtures. Use existing Stage bindings for already available same-Run results. Preserve the direct selector path when interpretation is unnecessary."
+  out:
+    - "No new operation, cross-Run reference access, shared memory, direct agent messaging, public API changes, live Eval, demo rollout or changes to V564-109 conditions."
+requirements:
+  - id: R1
+    text: "Validate the declared payload and completion before starting C. Retain the producer log, collected digest, exact consumer input revision and report binding. Never supply hidden outcomes or the other Runs' transcripts."
+  - id: R2
+    text: "Use one explicit file alias and a separate output binding. Preserve array order, duplicate hypotheses, question IDs and zero-valued forecasts. Ensure the mounted JSON is readable within existing page limits. Follow cursors when required."
+  - id: R3
+    text: "Record the optional reader's cost separately and reserve its bounded allowance before dispatch. Retry only the consumer on eligible failure. For a complete list with no hypotheses, record an empty pool and skip the reader."
+failure_outcomes:
+  - operation: "Publish the collected document and submit its consumer Run"
+    permanent: "Reject incomplete collection, invalid type or excess size before dispatch. Fail a missing or mismatched pin under ordinary input and workspace rules. No substitution of a newer revision."
+    retryable: "Only existing transient classifications and bounded retries within the assignment deadline. Keep the same input digest."
+    ambiguous: "Reconcile the ordinary artifact binding and Run creation key before retrying. Do not duplicate the consumer or resubmit producers."
+    cancelled: "Cancel only the owned consumer, reconcile release and preserve the original collected output and known charges."
+    timeout: "The assignment cap includes consumer queueing. Use the existing Stage and hydration deadlines. Record a consumer failure separately from generation."
+cardinality:
+  - collection: "One completed assignment handed to a reader"
+    expected: "Two rule proposals or three forecast rows, one JSON file and one reader report"
+    maximum: "One consumer Run and one mounted file. Use V564-108 limits of 64 KiB for the combined list or 32 KiB for proposals, within existing workspace bounds."
+    bound: "Validate size before transfer. Use bounded read_file pages and an explicit report slot within ordinary Artifact limits."
+lifecycle:
+  - entity: "Collected document and reader report"
+    delete: "Apply existing Project and Run retention to each owned artifact. Clean up the disposable fixture."
+    cascade: "Release the private workspace on completion or cancellation. No new store or mutable shared state."
+    retention: "Keep sanitized fixtures and digest-based replay evidence. Keep private traces local."
+acceptance_criteria:
+  - id: A1
+    given: "Two independent lists with a threshold absent from the recipient prompt"
+    when: "Collect them and execute C through the real Server and Runtime with a deterministic test model"
+    then: "Verify the actual read_file result contains both contributions and the report distinguishes the two rules. Changing the threshold changes the question without changing the instructions."
+  - id: A2
+    given: "A joined table with a zero forecast, a multi-page input and a newer revision created after pinning"
+    when: "Read the original and retry only C"
+    then: "Verify exact bytes, all required pages, stable row order, both predictions and no duplicated producer calls. Verify direct selection still works without C."
+  - id: A3
+    given: "An empty list, an incomplete collection, invalid media, a lost acknowledgement and cancellation"
+    when: "Attempt handoff and recovery"
+    then: "Distinguish empty from incomplete, reject invalid inputs, reconcile exactly one consumer on ambiguous submission and verify release and separate cost accounting."
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2, A3]
+  - command: "make test-e2e"
+    covers: [A1, A2, A3]
+  - command: "make lint"
+    covers: [A1, A2, A3]

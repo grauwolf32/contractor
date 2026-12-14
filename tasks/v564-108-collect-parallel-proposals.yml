@@ -1,6 +1,6 @@
 schema_version: "1.0"
 id: V564-108
-title: "Collect two isolated Worker forecasts for one bounded research selection"
+title: "Collect independent hypothesis lists and align forecasts for a shared question"
 milestone: research-context-2026-12
 epic: evals
 kind: feature
@@ -9,10 +9,11 @@ status: pending
 depends_on: [V564-048]
 languages: [python, go]
 goal: >-
-  Give one neutral question to two independent Workers and obtain the same
-  reviewable selection from the same outputs in either completion order.
+  Collect the hypotheses of two independent Workers in a single ordered list.
+  When both supply forecasts for a common menu, prepare one reproducible selection.
 demonstration: >-
-  Two ordinary Runs propose bonus rules for amounts 99, 100 and 101.
+  Collect [H1, H2] and [H2, H3] as [H1, H2, H2, H3] without a shared question menu.
+  In a separate fixture two ordinary Runs propose bonus rules for amounts 99, 100 and 101.
   One predicts 0,1,1 and the other 0,0,1. A separate Run using research-select@1
   chooses amount_100. Reverse completion and repeat with just one available slot.
 context:
@@ -20,7 +21,8 @@ context:
   proposal: docs/proposals/0068-parallel-research-workers.md
   authority: >-
     On 2026-12-14 the user requested separate technical and research work
-    for parallel Workers. The two-Run driver and these bounds are proposals.
+    for parallel Workers. On the same date the user requested plain list
+    concatenation for independent hypotheses. The driver and bounds are proposals.
   boundary: >-
     Use tools/researchcycle, existing Run submission and exact artifact APIs,
     SCH-R10, SCH-R114 and SOP-R2. Prove the path in tests/e2e with real
@@ -28,27 +30,33 @@ context:
     Keep the fixture and driver usable independently of the quality study.
 scope:
   in:
-    - "One immutable assignment, an isolated producer per Run, bounded collection and a deterministic adapter delivering the existing proposals JSON to a selector Run."
-    - "Support one producer returning two candidates or two returning one each. Dispatch the pair serially or concurrently without sharing either response."
+    - "One immutable assignment, an isolated producer per Run, bounded collection and one result. A generation assignment returns a flat list. A selection assignment delivers the existing proposals JSON to a selector Run."
+    - "For generation, each producer returns a list of any permitted length, including zero. For selection, accept one producer returning two candidates or two returning one each. Isolate the responses in both serial and concurrent dispatch."
     - "Retain a sanitized replay fixture with exact inputs, position mapping, outputs, terminal causes and accounting. Document the runnable example."
   out:
     - "No live Eval, demo change, new public contract, new Server operation, parallel Stages in a Run, additional measurement, confidence policy or quality claim."
 requirements:
   - id: R1
-    text: "Freeze assignment ID, input digest, ordered observations and checks, positions, permitted roles, deadlines, token shares and measurement reserve before launch. No future answer or peer state is visible. Never reserve the full assignment budget twice."
+    text: "Freeze assignment ID, input digest, purpose, positions, permitted roles, deadlines and token shares before launch. Freeze the shared menu and measurement reserve only for selection. No future answer or peer state is visible. Never reserve the full assignment budget twice."
   - id: R2
-    text: "Bind slots to authorized Run outputs and exact revisions. Align every prediction by input ID and stable position, keep the shared history once and use deterministic candidate IDs. Identical rule copies leave too few candidates. Different rules with equal forecasts on this menu remain different."
+    text: "Bind slots to authorized Run outputs and exact revisions. Only for selection, align every prediction by input ID and stable position, keep the shared history once and use deterministic candidate IDs. Identical rule copies leave too few candidates. Different rules with equal forecasts on this menu remain different."
   - id: R3
-    text: "Use the same assembly for all modes. Supply only validated data through an ordinary new Run input. Preserve branch provenance outside SOP-R29. Record slot wait, execution intervals, attempts and known cost even on incomplete delivery."
+    text: "Use the same assembly for serial and concurrent delivery of a given purpose. Supply only validated proposals to a selector Run. Preserve branch provenance outside SOP-R29. Record slot wait, execution intervals, attempts and known cost even on incomplete delivery."
+  - id: R4
+    text: "For generation, concatenate arrays once in declared producer order and preserve local order, unequal lengths, repeated hypotheses and local IDs. Keep Run, revision and index in the existing log. No shared key, forecasts, semantic merging, votes or selector call. A repeated delivery of the same output contributes no extra items."
 failure_outcomes:
-  - operation: "Submit, collect and close one assignment including the selector Run"
-    permanent: "Reject wrong snapshot, inconsistent replay, missing predictions, invalid IDs or overflow before selection. Record delivery failure and insufficient distinct candidates separately."
+  - operation: "Submit, collect and close one assignment including a selector Run only for selection"
+    permanent: "Reject wrong snapshot, inconsistent replay, missing or malformed lists and overflow. An empty list is valid. For selection also reject missing forecasts and invalid check IDs. Record delivery failure and insufficient distinct candidates separately."
     retryable: "Only classified transient errors may reuse the original request within the existing attempt cap, branch allowance and common deadline."
     ambiguous: "Reconcile submission by the existing Run key, then verify exact output and digest. Never create a replacement branch or duplicate a selection on a lost response."
     cancelled: "Cancel only owned outstanding Runs, join local work and reconcile termination. Retain unresolved IDs for recovery. Never accept late output after closure."
     timeout: "The assignment deadline covers queueing and execution. Record timeout and reconcile pending work. A partial pair cannot enter selection."
 cardinality:
-  - collection: "One assignment"
+  - collection: "Generation assignment"
+    expected: "Two isolated lists with one or more alternatives between them"
+    maximum: "Two producer Runs, up to 32 KiB of JSON per list, at most 64 KiB of combined list data. No selector Run."
+    bound: "Read each declared list once and concatenate in linear time. Reject overflow without truncation. Apply the 2–4 candidate limit only when separately preparing SOP-R29 input."
+  - collection: "Selection assignment"
     expected: "Two isolated producers, three offered questions and one deterministic selector"
     maximum: "Two producer Runs, two candidate positions and one selector Run. No unbounded polling or new attempts outside the frozen cap."
     bound: "Read only named outputs, at most 32 KiB per forecast and 32 KiB for the assembled proposal. Enforce LIM-SOP-5 including eight observations and sixteen checks."
@@ -70,10 +78,14 @@ acceptance_criteria:
     given: "Maximum and oversized inputs, a lost response, cancellation and a stalled sibling"
     when: "Close and replay the assignment"
     then: "Verify bounds, one charge per actual attempt, no duplicate dispatch, no accepted late result and reconciled releases. Verify the tests executed with the disposable database enabled."
+  - id: A4
+    given: "Independent lists of unequal size, overlapping local IDs, repeated hypotheses, an empty list, missing output and an oversized list"
+    when: "Collect with reversed completion and redelivery of the same revision"
+    then: "Verify exact ordered concatenation and origins without a question key or selector. Preserve equal entries from different positions. Empty lists contribute zero items. Missing or invalid delivery cannot yield a complete list. Check the maximum valid size and one byte over."
 tests:
   - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
-    covers: [A1, A2, A3]
+    covers: [A1, A2, A3, A4]
   - command: "make test-e2e"
-    covers: [A1, A2, A3]
+    covers: [A1, A2, A3, A4]
   - command: "make lint"
-    covers: [A1, A2, A3]
+    covers: [A1, A2, A3, A4]
