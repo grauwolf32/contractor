@@ -16,9 +16,7 @@ make require-database
 go test -count=1 -tags=integration -v \
   -run '^Test(PostgresReportPageMigration|PostgresAuditDocumentMigration|PostgresFindingHistoryMigration|PostgresProjectMaterialsCutover)' \
   ./internal/persistence/postgres
-python3 scripts/check_postgres_client_version.py
-go test -count=1 -tags=integration,backuprestore -timeout=3m -v \
-  -run '^TestPostgresProjectMaterialsRestore$' ./internal/persistence/postgres
+GOFLAGS=-v make test-backup-restore
 ```
 
 Check that both `postgresql` and `filesystem` subtests of each combined scenario

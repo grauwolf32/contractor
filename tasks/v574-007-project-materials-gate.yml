@@ -99,7 +99,7 @@ tests:
     covers: [A1, A2]
   - command: cd runtime && uv run python ../scripts/check_tasks.py
     covers: [A4]
-  - command: go test -count=1 -tags=integration,backuprestore -timeout=3m -run '^TestPostgresProjectMaterialsRestore$' ./internal/persistence/postgres
+  - command: GOFLAGS=-v make test-backup-restore
     covers: [A3, A4]
   - command: go test -tags=e2e -count=1 -timeout=18m -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$/^workspace-documents$/^project-materials$' ./tests/e2e
     covers: [A1, A2]
