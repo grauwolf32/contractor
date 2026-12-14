@@ -1,0 +1,92 @@
+schema_version: "1.0"
+id: V576-003
+title: Show observed Server operation calls and elapsed time by exact ref
+milestone: server-operations-2026-12
+epic: operations
+kind: feature
+priority: P2
+status: pending
+depends_on: [V576-002]
+languages: [go, typescript, yaml, json, markdown]
+goal: Operators can distinguish catalog references from actual execution attempts and see which operations consume time.
+demonstration: >-
+  Invoke an ordinary operation, replay its interrupted call and issue a different failing operation.
+  Observe counts, failures and elapsed time on the authorized Performance page. Disable collection
+  and confirm the same results with unavailable observations.
+context:
+  authority: >-
+    User 2026-12-14 requested grouped tasks with minimal passes and planning only.
+    Measuring completed dispatch attempts since process startup is a proposal. No live measurements are requested.
+  review: docs/plans/2026-12-14-server-operations.md
+  specification:
+    - docs/spec/operations/operations.md#OPS-R69
+    - docs/spec/operations/operations.md#OPS-R89
+    - docs/spec/operations/operations.md#OPS-R95
+    - docs/spec/operations/operations.md#OPS-R98
+    - docs/spec/operations/operations.md#OPS-R164
+    - docs/spec/execution/server-operations.md#SOP-R7
+  decision_needed: >-
+    Choose whether current-generation in-memory totals are useful (recommended) or keep only
+    the static Workflow inventory. Totals include replays and reset on restart. Unique completed
+    Stages and historical trends need different semantics and are outside this proposal.
+  boundary: >-
+    The existing operation dispatcher observes completed calls. The Performance owner aggregates
+    and presents them. Derive the allowed keys from the checked catalog. No synthetic Planner
+    reports or per-Run SQL. Reopen durable collection only with a defined retention use case.
+scope:
+  in:
+    - Add bounded current counts by exact installed ref, total elapsed time and explicit outcome categories to the existing authorized Performance read and UI.
+    - Include measurement interval, reset and availability. Update Operations specification, API definition, generated clients, shared fixture, focused UI coverage and UI version for release.
+  out:
+    - New endpoints, historical storage, sampling payloads, per-user statistics, billing, changes to Stage receipts, dispatch, retry or admission.
+requirements:
+  - id: R1
+    text: >-
+      Count a returned attempt once. Distinguish succeeded, failed Stage result, execution error and cancellation
+      or deadline. Classify by one documented precedence rule. Include replay attempts explicitly. Keep
+      cumulative monotonic elapsed time separate from wait time and definitive Stage outcomes.
+  - id: R2
+    text: >-
+      Use only registered refs and a fixed set of fields. Exclude inputs, errors, IDs and configuration values.
+      Distinguish no calls, missing data and reset. Keep aggregation off storage paths and use the existing
+      read budget. Exercise the maximum encoded response and reject unbounded dimensions.
+failure_outcomes:
+  - operation: Observe a returned call and read the authorized snapshot
+    permanent: Unknown dimensions never allocate a key. Invalid or unauthorized reads use the existing API. Omission is explicit and cannot affect execution.
+    retryable: Keep current Performance refresh backoff. Never repeat an operation for telemetry.
+    ambiguous: A repeated read has no effects. A replayed operation counts as a separate observed attempt.
+    cancelled: Propagate the original call result and join work before return. Aborted reads stop with their request.
+    timeout: Preserve the admitted Stage deadline and independent Performance request deadline. No synchronous exporter.
+cardinality:
+  - collection: One generation of counters
+    expected: One bounded row per installed operation, currently 30.
+    maximum: Registered ref count times a fixed number of counters, with existing OPS response bounds.
+    bound: Constant work per call. One snapshot traversal, no per-call history. Prove space at maximum values without expanding retained frames or minute records.
+lifecycle:
+  - entity: Process-local usage totals
+    delete: Process shutdown drops observations. Disabled metrics collect nothing.
+    cascade: No association with Run, Project, allocation or user records.
+    retention: Current process generation only. Historical Performance storage stays unchanged.
+acceptance_criteria:
+  - id: A1
+    given: Concurrent calls, a failed Stage result, deadline, cancellation and replay after a lost response
+    when: Read after deterministic clock advances
+    then: Counts and elapsed time reconcile for the selected refs. Replay adds one observed attempt and no second accepted domain effect.
+  - id: A2
+    given: All registered refs, disabled collection, restart, unknown input, unavailable observations and unauthorized reads
+    when: Inspect the API and Performance UI
+    then: Bounded authorized responses show coverage correctly without sensitive fields. Existing Scheduler outcomes and disabled-mode behavior remain unchanged.
+tests:
+  - command: go test -race -count=1 ./internal/operations -run '^Test(RegistryJoinsCancellationBeforeReturning|RegistryPreservesOtherOperationErrors|RegistryOperationUsage)$'
+    covers: [A1, A2]
+  - command: go test -race -count=1 ./internal/performance -run '^Test(OperationUsageSnapshot|ReadServiceDisabledAndFineRangeAreExplicit|ReadServiceUsesOnlyRetainedMemoryForCurrentAndFineHistory)$'
+    covers: [A1, A2]
+  - command: make require-database && go test -count=1 -tags=integration ./internal/scheduler -run '^TestPostgresServerOperationRecoveryReplaysReceipt$'
+    covers: [A1]
+  - command: go test -count=1 ./internal/httpapi/public -run '^TestPerformance(PublicContracts|ReadHandlersAndAllocationHistoryCursor)$'
+    covers: [A2]
+  - command: make generate-public-client-check ui-generate-check
+    covers: [A2]
+  - command: cd ui && corepack pnpm exec vitest run src/routes/operations/performance/performance.test.tsx
+    covers: [A2]
+verification: Add RegistryOperationUsage and OperationUsageSnapshot cases. Exercise 390 px and desktop with all three themes. Use disposable PostgreSQL and report selected counts and skips.

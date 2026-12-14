@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-147 open tasks: 24 in progress, 101 pending, 4 partial, 18 deferred. 2260 finished: 2235 completed, 25 archived.
+155 open tasks: 24 in progress, 109 pending, 4 partial, 18 deferred. 2260 finished: 2235 completed, 25 archived.
 
 ## In progress
 
@@ -106,6 +106,11 @@ the epics are in [epics.yml](epics.yml).
 | [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
+| [V576-001](v576-001-align-operation-guidance.yml) | chore | P3 | — | Align Server operation guidance with the installed Workflow contracts |
+| [V576-002](v576-002-operation-catalog-studio.yml) | feature | P2 | — | Choose an exact Server operation in Studio from one checked catalog |
+| [V576-004](v576-004-review-operation-families.yml) | chore | P2 | V576-001, V576-002 | Verify the operation catalog and review specialized research consumers |
+| [V576-006](v576-006-share-publication-bindings.yml) | chore | P3 | — | Share publication bindings when an affected Workflow next changes |
+| [V576-008](v576-008-structured-document-operations.yml) | feature | P2 | V576-002 | Apply bounded structural edits only where existing document operations fall short |
 | [V577-007](v577-007-simplify-workflow-models.yml) | chore | P1 | V577-001 | Omit redundant auxiliary selectors in new Workflow authoring |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
@@ -117,6 +122,8 @@ the epics are in [epics.yml](epics.yml).
 | [V572-009](v572-009-transfer-byte-budget.yml) | feature | P1 | V572-007, V572-008 | Bound simultaneous Artifact transfers by bytes and operation count |
 | [V572-011](v572-011-object-storage.yml) | feature | P2 | V572-010 | Store and restore large Artifacts in an optional S3-compatible backend |
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
+| [V576-005](v576-005-verify-artifacts-and-documents.yml) | feature | P2 | V576-002 | Check selected artifact contents and structured documents before sharing results |
+| [V576-007](v576-007-material-selection-operations.yml) | feature | P2 | V576-002 | Select and compare exact materials for a named downstream Workflow |
 | [V577-004](v577-004-project-model-choice.yml) | feature | P1 | V577-002 | Choose one Project model and pin it consistently in new Runs and check drafts |
 | [V577-005](v577-005-checked-model-preview.yml) | feature | P1 | V577-004 | Preview effective Project models and reject stale Run and Audit submissions |
 
@@ -192,6 +199,7 @@ the epics are in [epics.yml](epics.yml).
 | [V572-002](v572-002-capacity-baseline.yml) | chore | P0 | V572-001 | Measure throughput and queueing at 10, 50, 100 and 200 offered Runs |
 | [V572-010](v572-010-single-server-capacity-gate.yml) | chore | P1 | V572-003, V572-004, V572-005, V572-006, V572-009 | Publish the measured capacity envelope for one active Server |
 | [V572-017](v572-017-scale-out-gate.yml) | chore | P2 | V572-010, V572-012, V572-013, V572-015, V572-016 | Verify selected scale-out paths and document safe rollback |
+| [V576-003](v576-003-operation-usage.yml) | feature | P2 | V576-002 | Show observed Server operation calls and elapsed time by exact ref |
 | [V577-006](v577-006-model-occupancy.yml) | feature | P1 | V577-002 | Show observed model occupancy, capacity waits and drain in Operations |
 | [V577-008](v577-008-model-settings-transfer.yml) | feature | P1 | V577-002, V577-004 | Validate explicit profile allocation during installation and catalog changes |
 
@@ -273,15 +281,15 @@ tasks in `introduced_by`.
 | Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 8 | 33 |
 | Code analysis and taint annotations (`code-analysis`) | 2 | 15 | 19 | 3 | 25 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
-| Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
+| Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 9 | 59 | 42 | 29 | 62 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 7 | 52 | 51 | 28 | 92 |
+| Workflow catalog and document workflows (`workflows`) | 14 | 61 | 42 | 32 | 62 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 9 | 54 | 51 | 28 | 92 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 35 | 61 | 74 | 109 | 97 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 83 | 102 | 56 | 110 |
-| Operations, authentication, CLI and deployment (`operations`) | 8 | 26 | 72 | 24 | 53 |
+| Operations, authentication, CLI and deployment (`operations`) | 9 | 27 | 72 | 24 | 53 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
 | Quality, CI and process (`quality`) | 16 | 2 | 41 | 185 | 35 |
