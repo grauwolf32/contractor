@@ -15,7 +15,7 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/apierror"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
-	"github.com/grauwolf32/contractor/internal/configtest"
+	"github.com/grauwolf32/contractor/internal/configload/configloadtest"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 )
@@ -282,7 +282,7 @@ func TestSharedPublicationBranchBindings(t *testing.T) {
 		return workflow
 	}
 	ordinary := load(fixture.Workflow)
-	if err := configtest.CheckPublicationBranches(ordinary); err != nil {
+	if err := configloadtest.CheckPublicationBranches(ordinary); err != nil {
 		t.Fatal(err)
 	}
 	prepare := ordinary.Stages[ordinary.EntryStage]
@@ -301,7 +301,7 @@ func TestSharedPublicationBranchBindings(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := configtest.CheckPublicationBranches(published); err != nil {
+	if err := configloadtest.CheckPublicationBranches(published); err != nil {
 		t.Fatal(err)
 	}
 	if !reflect.DeepEqual(ordinary.Stages, published.Stages) {
@@ -314,7 +314,7 @@ func TestSharedPublicationBranchBindings(t *testing.T) {
 		t.Fatal("missing partial path")
 	}
 	drift := before + "    publish-partial:" + strings.Replace(after, "name: evidence,", "name: candidates,", 1)
-	if configtest.CheckPublicationBranches(load(drift)) == nil {
+	if configloadtest.CheckPublicationBranches(load(drift)) == nil {
 		t.Fatal("undetected publication drift")
 	}
 }

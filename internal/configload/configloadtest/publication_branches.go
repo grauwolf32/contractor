@@ -1,4 +1,4 @@
-package configtest
+package configloadtest
 
 import (
 	"fmt"

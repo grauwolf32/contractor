@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/configload"
-	"github.com/grauwolf32/contractor/internal/configtest"
+	"github.com/grauwolf32/contractor/internal/configload/configloadtest"
 )
 
 func TestCatalogPublicationBranchBindings(t *testing.T) {
@@ -21,7 +21,7 @@ func TestCatalogPublicationBranchBindings(t *testing.T) {
 		}
 		pairs++
 		families[workflow.Ref.Name] = true
-		if err := configtest.CheckPublicationBranches(workflow); err != nil {
+		if err := configloadtest.CheckPublicationBranches(workflow); err != nil {
 			t.Errorf("%s@%s: %v", workflow.Ref.Name, workflow.Ref.Version, err)
 		}
 	}
