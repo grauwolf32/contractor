@@ -9,8 +9,8 @@ ends after authoring. Prediction and comparison are ordinary Project Runs.
 | Step | Exact inputs | Result |
 |---|---|---|
 | [research-cycle@1](../../configs/audit-profiles/research_cycle.yaml) | `material` as text/plain or application/json, `vocabulary` as application/json | Accepted versions and parent links in one Project Audit |
-| [research-predict@1](../../configs/workflows/research_predict.yaml) | Project `selection` for this Audit, the same `vocabulary`, `menu` without measurements | `tree` containing `contractor.research.table.v1` |
-| [research-compare@1](../../configs/workflows/research_compare.yaml) | Exact `tree` and a Project `selection` of retained measurements | `comparison` suggesting a check, clarification, expansion or stop |
+| [research-predict@2](../../configs/workflows/research_predict_v2.yaml) | Project `selection` for this Audit, the same `vocabulary`, `menu` without measurements | `tree` containing `contractor.research.table.v1` |
+| [research-compare@2](../../configs/workflows/research_compare_v2.yaml) | Exact `tree` and a Project `selection` of retained measurements | `comparison` suggesting a check, clarification, expansion or stop |
 | Continue | Acquire the selected measurement separately, retain its source through `fact` or `evidence` and compare the same table with the full updated selection | A new comparison with one contribution per observed question |
 
 ### Hypothesis tree
@@ -61,14 +61,21 @@ distinct. Unsupported conditions stay open with their reason.
 
 ### Compare and repeat
 
-Retain the output in this Project without re-encoding it. Hash the exact
-bytes using SHA-256. The initial comparison takes this table as `tree`
-and the following Project artifact as `selection`. Replace the digest with
-the actual `sha256:` value.
+Check `outputPublications` on the prediction Run. When `tree` is
+`published`, use the exact `target` (including its revision) at
+`outputs/tree` as the comparison's `tree` input. No second upload is needed.
+Hash that revision's original bytes with SHA-256. Supply this Project artifact
+as `selection`, substituting the actual digest.
 
 ```json
 {"schema":"contractor.research.selection.v1","treeDigest":"sha256:<table hash>","facts":[]}
 ```
+
+The comparison Run can publish `outputs/comparison` for review in the
+same way. Both publications only create missing outputs. If the Run reports
+`already_present` or `failed`, the destination cannot identify its result.
+Use the Run's exact output for review. To reuse a new table in that case,
+save its original bytes under a fresh Project name and pin that revision.
 
 For the shipping example the first choice is `priority`. H2 and H4 predict
 air, H3 predicts road. This splits two pairs. H1 supplies no prediction.
