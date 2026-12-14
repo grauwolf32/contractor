@@ -36,4 +36,3 @@ spec:
         succeeded: {succeed: {}}
         failed: {fail: {}}
         interrupted: {fail: {}}
-
