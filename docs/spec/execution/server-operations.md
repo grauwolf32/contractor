@@ -186,7 +186,7 @@ outside write transactions. The operation publishes its complete output set in a
 single fenced transaction under SOP-R5–R9. An identical existing binding must
 verify against the exact stored bytes, media and size on replay. A different
 binding conflicts permanently. Invalid content, incompatible formats, incomplete
-input sets and work beyond [LIM-SOP-1 through LIM-SOP-10](../platform/limits.md)
+input sets and work beyond [LIM-SOP-1 through LIM-SOP-12](../platform/limits.md)
 fail permanently. Outputs use ordinary Run
 retention and publication. A reference inside a document conveys no authority. See SOP-R24 for the
 Run-local diagnostic on an unsuccessful comparison.
@@ -198,6 +198,8 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `source-diff@1` | `before`, `after` source ZIPs | JSON `diff`, unified text `patch` |
 | `audit-report-diff@1` | `before`, `after` JSON report exports | JSON `diff`, Markdown `report` |
 | `artifact-manifest@1` | Named artifacts | JSON `manifest` |
+| `artifact-manifest-check@1` | JSON `manifest` and required named files | Run-local JSON `report` |
+| `document-validate@1` | JSON or YAML `document` | Run-local JSON `report` |
 | `research-input@1` | Required string parameter `collected` | Run-local JSON `handoff/collected` |
 | `research-select@1` | JSON `proposals` | JSON `decision` |
 | `research-next@1` | JSON `state` and Workflow input `source` | JSON `decision` |
@@ -209,6 +211,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `research-frontier@1` | JSON `tree`, `facts`, `evidence` | JSON `frontier` |
 | `research-observe@1` | JSON `proposals`, `decision`, `measurement` | JSON `proposals` |
 | `artifact-text-diff@1` | `before` (optional), `after` UTF-8 documents | Unified text `patch` |
+| `json-merge@1` | `base`, `left`, `right` JSON objects | Merged JSON `document` |
 | `document-merge@1` | `base`, `left`, `right` documents of one type | Merged `document` of that type |
 | `document-merge@2` | `base`, `left`, `right` as in v1 | `document` and JSON `report` on success, Run-local `report` only on conflict |
 | `document-compose@1` | Named Markdown sections | Markdown `document` |
@@ -851,3 +854,82 @@ and remains visible as ordinary Run data under [RUN-R15](runs.md). It
 costs one model-free Stage and a persisted parameter in addition to the
 Run artifact. Revisit this choice if collections exceed the limit or
 require confidentiality beyond ordinary Run access.
+
+## Checking selected files and structured documents
+
+**SOP-R39.** For `artifact-manifest-check@1` require one ordinary
+`application/json` manifest and one or more other named bindings, all
+mandatory. Read only the pinned manifest payload and use exact metadata for
+the files. Require a strict `contractor.artifact-manifest.v1` object, valid
+Run ID and exact descriptors with explicit media type, byte count and digest.
+Require identical sets of slot names and matching media type, size and digest
+for each. Never dereference supplied IDs or revisions. The manifest may
+describe a different Run. Matching content grants no rights and says nothing
+about authorship. The existing optional analysis check keeps its own rules.
+
+Return `status: matched`, the selected `manifest` descriptor and the current
+descriptors keyed by slot in `compared`. The checked archive Workflow selects
+the independent manifest and packages the same pinned source and document.
+The archive contains its own manifest. Keep the check report private under
+[WFL-R69](../configuration/workflows.md).
+
+**SOP-R40.** For `document-validate@1` read exactly one UTF-8 document with
+media type `application/json` or `application/yaml`. Reject trailing documents,
+duplicate decoded keys, invalid Unicode and anything outside
+[LIM-SOP-11](../platform/limits.md). For JSON use strict syntax without
+rounding or interpreting numbers. For YAML require scalar string keys,
+JSON-compatible scalar values under the common YAML scalar rules, and ordinary
+mappings and sequences. Reject merge keys, explicit tags, anchors, aliases and
+complex keys. Never expand aliases, load external data or infer a schema.
+
+Return `status: valid` and the exact `document` descriptor. Keep the report
+Run-local. Checked merge and rebase Workflows validate the clean intermediate
+before generating the review patch. Only after both stages succeed may an
+exact copy of that same binding supply the document output under
+[WFL-R70](../configuration/workflows.md). Keep conflict handling and the
+separate adoption check unchanged. General text merges remain available.
+
+Both checks use SOP-R14 and LIM-SOP-11. Invalid selection, syntax, mismatch
+or overflow fails permanently with `invalid_request` and a fixed diagnostic
+identifying the check without file content or parser messages. No positive
+report or downstream release follows failure. Earlier Stage bindings retain
+ordinary Run ownership. Use the existing claim and exact publication checks
+on cancellation, timeout and replay. No new Project mutation or retention
+owner is introduced.
+
+## Merging JSON fields
+
+**SOP-R41.** For `json-merge@1` require three exact `application/json`
+objects. The caller selects the common ancestor `base`, current `left`
+and proposed `right`. Apply the JSON syntax of SOP-R40 to **all** inputs
+before comparing them, including unchanged versions. Use
+[LIM-SOP-12](../platform/limits.md). Apply the same limits to the result.
+
+Compare decoded keys and strings exactly. Object member order and whitespace
+do not affect equality. Compare numbers by their original tokens, so `1`
+and `1.0` differ and large integers retain their precision. Compare arrays
+as indivisible ordered values. A missing key differs from a key holding
+`null`. For each key present as an object in all three versions, recurse.
+For every other key, accept identical changes once. When only one side differs
+from the base, use that side, including deletion. Otherwise fail with permanent
+`conflict`. In particular, different additions to the same absent key,
+deletion against an edit, or incompatible edits to one array cannot be
+resolved by inferring another base or pairing array elements.
+
+Keep the exact bytes of `left` when the merged value equals it. Otherwise
+encode a compact UTF-8 object with keys sorted by UTF-8 bytes at each level,
+Go JSON string escaping, original number tokens and one final LF. Whitespace
+and key order may change in a modified document. No schema or external
+reference resolution takes place.
+
+Use SOP-R14 for ownership, publication and replay. Invalid media, malformed
+input and overflow fail with permanent `invalid_request`. Incompatible
+changes and destination collisions fail with permanent `conflict`. Return
+no partial document or excerpts. The operation has no conflict report or
+special transition. Use the ordinary failure path.
+
+The separate `document-merge-json@1` Workflow compares the result to the same
+`left` via `artifact-text-diff@1`. After a successful patch, `artifact-copy@1`
+releases that same binding as `merged_document`. The two declared materials
+are the document and `merge_patch`. No stage replaces the selected Project
+head. An explicit adoption uses SOP-R28 with `left` as its source input.

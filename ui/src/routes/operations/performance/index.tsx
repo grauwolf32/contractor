@@ -28,6 +28,7 @@ import { Facts, Field, TechnicalDetails } from "../../../ui";
 import { OperationsState, OpsSection } from "../common";
 import { type ChartDatum, MetricBars, MetricChart } from "./chart";
 import { performanceFreshnessState } from "./freshness";
+import { OperationUsage } from "./operation-usage";
 import { GPUCurrentMetrics, GPUHistoryCharts } from "./gpu";
 import { historyGPUDevices, useGPUColors, type GPUColors } from "./gpu-colors";
 import { RefreshButton } from "../../../app/refresh-button";
@@ -727,6 +728,7 @@ export function OperationsPerformanceRoute() {
         </QueryView>
       </OpsSection>
 
+      {current.data && <OperationUsage snapshot={current.data} />}
       {history.error === null ? null : <ErrorNotice error={history.error} />}
       {generations.size > 1 ? (
         <p className="ops-inventory-note">

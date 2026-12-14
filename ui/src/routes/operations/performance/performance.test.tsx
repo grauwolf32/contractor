@@ -1,4 +1,5 @@
-import { screen, waitFor } from "@testing-library/react";
+import usage from "../../../../../api/testdata/server-operation-usage.json";
+import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { components } from "../../../api/generated/public";
@@ -154,6 +155,25 @@ function window({ url }: FakeCall) {
 }
 
 describe("Operations performance views", () => {
+  it("shows returned attempts and elapsed time independently of history", async () => {
+    const { user } = renderApplication("/operations/performance", {
+      server: {
+        "GET /v1/operations/performance": () =>
+          json({ ...snapshot(), operationUsage: usage }),
+        "GET /v1/operations/performance/history": (call) =>
+          json({ ...window(call), points: [] }),
+      },
+    });
+    await user.click(await screen.findByText("Server operations"));
+    const table = within(
+      screen.getByRole("table", { name: "Server operation attempts" }),
+    );
+    expect(table.getByText("artifact-copy@1")).toBeVisible();
+    expect(table.getByText("6")).toBeVisible();
+    expect(table.getByText(/1.5.* s/)).toBeVisible();
+    expect(table.getByText("document-merge@2")).toBeVisible();
+    expect(screen.getByText(/Resets on Server restart/)).toBeVisible();
+  });
   it.each(["24h", "7d"] as const)(
     "renders the partial first interval for %s",
     async (range) => {
@@ -247,6 +267,9 @@ describe("Operations performance views", () => {
     expect(
       await screen.findByRole("heading", { name: "Server performance" }),
     ).toBeInTheDocument();
+    expect(
+      await screen.findByText("Operation measurements unavailable"),
+    ).toBeVisible();
     expect(
       await screen.findByRole("img", { name: "CPU usage" }),
     ).toBeInTheDocument();

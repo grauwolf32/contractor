@@ -291,7 +291,7 @@ export async function generateSchemas(directory) {
   const outputs = {
     "server-operations.json": await format(
       JSON.stringify(
-        document.components.schemas.ServerOperationConfig.properties.ref[
+        document.components.schemas.ServerOperationConfigRef[
           "x-server-operations"
         ],
       ),

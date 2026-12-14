@@ -981,7 +981,8 @@ one. [Projects](../artifacts/projects.md) owns recommendation and publication
 **WFL-R69.** Check the trusted producer when resolving and reading a
 Workflow. Workspace state and changes, reserved internal bindings, tool
 receipts, control decisions, material-set descriptors, work queues, memory
-snapshots, technical manifests, provenance checks, research handoffs and
+snapshots, technical manifests, provenance checks, manifest and document
+validation reports from SOP-R39 and SOP-R40, research handoffs and
 apply confirmations cannot opt in. They may remain inspectable Run outputs.
 An alias, another mapping of the same binding or an exact copy chain shares
 the restriction. Reject conflicting declarations even across branches.
