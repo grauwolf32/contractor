@@ -1206,6 +1206,7 @@ describe("Project routes", () => {
           required: true,
           mediaTypes: ["application/yaml"],
           primary: true,
+          projectMaterial: true,
         },
       },
     };
@@ -1238,6 +1239,10 @@ describe("Project routes", () => {
       screen.queryByRole("button", { name: "Configure openapi-from-source@1" }),
     ).not.toBeInTheDocument();
     await user.click(screen.getByText("All workflows"));
+    expect(screen.getByText("Primary project materials exist")).toBeVisible();
+    expect(
+      screen.getByText("Inputs & contract").closest("details"),
+    ).toHaveTextContent("Eligible for project");
     expect(
       screen.getByRole("button", {
         name: "Run again openapi-from-source@1",

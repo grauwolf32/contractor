@@ -26,6 +26,11 @@ const workflow = (version: string) =>
               primary: true,
               mediaTypes: ["text/markdown"],
             },
+            patch: {
+              required: false,
+              projectMaterial: true,
+              mediaTypes: ["text/x-diff"],
+            },
           },
         }
       : {}),
@@ -59,6 +64,19 @@ describe("shared Workflow cards", () => {
       screen.getByRole("link", { name: /Workflow (Source check|Check)/ }),
     ).toHaveAttribute("href", "/catalog/workflows/check/10");
     expect(within(card).getByText("Report")).toBeVisible();
+    expect(within(card).getByText("Eligible for project")).toBeVisible();
+    expect(within(card).getByText("Run only")).toBeVisible();
+    const contract = within(card)
+      .getByText("Exact input and output contract")
+      .closest("details")!;
+    for (const [name, setting] of [
+      ["report", "Required · text/markdown · Run only"],
+      ["patch", "Optional · text/x-diff · Eligible for project"],
+    ] as const) {
+      expect(
+        within(contract).getByText(name, { selector: "code" }).closest("div"),
+      ).toHaveTextContent(setting);
+    }
     expect(
       within(card).getByText("Review source evidence."),
     ).toBeInTheDocument();

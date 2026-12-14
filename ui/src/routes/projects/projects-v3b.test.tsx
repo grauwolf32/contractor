@@ -1161,8 +1161,9 @@ describe("Project overview", () => {
       "/runs/run_ok/artifacts/outputs/openapi?revision=r1",
     );
     expect(
-      await within(results).findByText(/was not published/),
-    ).toHaveTextContent("Primary result openapi was not published.");
+      await within(results).findByText(/was not produced/),
+    ).toHaveTextContent("Primary result openapi was not produced.");
+    expect(within(results).getByText(/Run only/)).toBeVisible();
     const runs = screen.getByRole("region", { name: "Recent Runs" });
     expect(within(runs).getAllByText("Succeeded")).toHaveLength(2);
     expect(

@@ -478,9 +478,15 @@ export function Inspector({
                   Material set
                 </label>
               )}
-              {node.type === "output"
-                ? check("Primary output", [...p, "primary"])
-                : null}
+              {node.type === "output" && draft.kind === "Workflow" && (
+                <>
+                  {check("Primary output", [...p, "primary"])}
+                  {check("Allow as project material", [
+                    ...p,
+                    "projectMaterial",
+                  ])}
+                </>
+              )}
               {media([
                 ...p,
                 draft.kind === "AuditProfile" ? "media_types" : "mediaTypes",

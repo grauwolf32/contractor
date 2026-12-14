@@ -14,6 +14,7 @@ import { locationDestination } from "../catalog/navigation";
 import { groupWorkflowVersions, hasNumericVersions } from "./families";
 import { useWorkflowInventory } from "./inventory";
 import {
+  projectMaterialLabel,
   workflowDisplayName,
   workflowDescription,
   workflowSelector,
@@ -68,6 +69,7 @@ function OverviewSlots({
                     ? "Required"
                     : "Optional"}
               </LibraryTag>
+              {output ? <small>{projectMaterialLabel(slot)}</small> : null}
             </div>
           </div>
         ))}
@@ -320,13 +322,15 @@ export function WorkflowOverview({
                     name,
                     slot,
                     kind: "Input",
+                    eligibility: undefined,
                   })),
                   ...Object.entries(workflow.outputs).map(([name, slot]) => ({
                     name,
                     slot,
                     kind: "Output",
+                    eligibility: projectMaterialLabel(slot),
                   })),
-                ].map(({ name, slot, kind }) => (
+                ].map(({ name, slot, kind, eligibility }) => (
                   <div key={`${kind}:${name}`}>
                     <dt>
                       {kind} <code>{name}</code>
@@ -334,6 +338,7 @@ export function WorkflowOverview({
                     <dd>
                       {slot.required ? "Required" : "Optional"} ·{" "}
                       {slot.mediaTypes.join(", ")}
+                      {eligibility ? ` · ${eligibility}` : null}
                     </dd>
                   </div>
                 ))}

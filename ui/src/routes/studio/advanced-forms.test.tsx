@@ -76,6 +76,25 @@ function change(label: string, value: string) {
 }
 
 describe("Advanced Studio forms", () => {
+  it("opts a supporting output into project materials independently of primary", async () => {
+    const path = ["spec", "outputs", "patch"];
+    const current = mount(
+      patchDraft(workflow(), path, {
+        required: true,
+        mediaTypes: ["text/x-diff"],
+      }),
+      "output",
+    );
+    const user = userEvent.setup();
+    const box = screen.getByLabelText("Allow as project material");
+    expect(box).not.toBeChecked();
+    await user.click(box);
+    expect(at(current().value, [...path, "projectMaterial"])).toBe(true);
+    expect(screen.getByLabelText("Primary output")).not.toBeChecked();
+    await user.click(box);
+    expect(at(current().value, [...path, "projectMaterial"])).toBe(false);
+  });
+
   it("keeps reference paths and the OpenAPI session separate in YAML", async () => {
     const user = userEvent.setup();
     const context = workspacePath.slice(0, -1);

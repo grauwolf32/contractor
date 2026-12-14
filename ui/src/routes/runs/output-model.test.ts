@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import cases from "../../../../api/testdata/project-material.json";
+import { conformsTo } from "../../api/contract";
 
 import type { WorkflowResource } from "../../api/workflows";
 import {
@@ -23,6 +25,43 @@ const declarations: WorkflowResource["outputs"] = {
 };
 
 describe("Run output presentation model", () => {
+  it.each(cases)(
+    "validates project material declarations · $name",
+    (example) => {
+      const schema =
+        example.location === "input"
+          ? "ArtifactSlot"
+          : example.location === "result"
+            ? "StageResultArtifactSlot"
+            : "WorkflowOutputArtifactSlot";
+      const slot = {
+        required: true,
+        mediaTypes: ["application/json"],
+        ...example.fields,
+      };
+      expect(conformsTo(schema, slot)).toBe(example.valid);
+      if (example.location !== "output") return;
+      const workflow = {
+        ref: { name: "check", version: "1" },
+        entryStage: "review",
+        parameters: {},
+        inputs: {},
+        stages: {},
+        outputs: { report: slot },
+      } as WorkflowResource;
+      const read = () => requireWorkflowOutputs(workflow, workflow.ref);
+      if (!example.valid) {
+        expect(read).toThrow("invalid Workflow contract");
+        return;
+      }
+      const [entry] = organizeRunOutputs({}, read());
+      expect(entry?.declaration?.projectMaterial === true).toBe(
+        example.eligible,
+      );
+      expect(entry?.kind === "primary").toBe(slot.primary === true);
+    },
+  );
+
   it("orders present primary results before missing and supporting outputs", () => {
     const entries = organizeRunOutputs(
       {

@@ -1,3 +1,4 @@
+import { conformsTo } from "../../api/contract";
 import type { RunStatus } from "../../api/runs";
 import { isTerminalRunState } from "../../api/runs";
 import type { ArtifactMetadata } from "../../api/artifacts";
@@ -52,15 +53,7 @@ export function requireWorkflowOutputs(
   for (const [slot, declaration] of Object.entries(workflow.outputs)) {
     if (
       !CONFIG_ID_PATTERN.test(slot) ||
-      typeof declaration !== "object" ||
-      declaration === null ||
-      typeof declaration.required !== "boolean" ||
-      !Array.isArray(declaration.mediaTypes) ||
-      declaration.mediaTypes.some(
-        (mediaType) => typeof mediaType !== "string",
-      ) ||
-      (declaration.primary !== undefined &&
-        typeof declaration.primary !== "boolean")
+      !conformsTo("WorkflowOutputArtifactSlot", declaration)
     ) {
       throw new Error("Server returned an invalid Workflow contract");
     }

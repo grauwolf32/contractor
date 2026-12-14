@@ -19229,7 +19229,10 @@ components:
         mediaTypes: {type: array, minItems: 1, maxItems: 32, uniqueItems: true, items: {$ref: '#/components/schemas/MediaType'}}
         primary:
           type: boolean
-          description: Presentation and Project recommendation intent; it does not change execution semantics.
+          description: Highlights a canonical result. Only primary outputs marked as Project materials count toward recommendation suppression.
+        projectMaterial:
+          type: boolean
+          description: Only true makes this output eligible for Project publication. Ordinary successful Project Runs attempt to create missing destinations. Run outputPublications records actual outcomes.
     ArtifactBinding:
       type: object
       additionalProperties: false

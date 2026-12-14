@@ -96,6 +96,9 @@ export function buildWorkflowCompatibility(
         .filter(([, output]) => output.primary === true)
         .map(([name]) => name)
         .sort();
+      const destinations = primaryOutputs.filter(
+        (name) => workflow.outputs[name]?.projectMaterial === true,
+      );
       const compatible = missingRequiredInputs.length === 0;
       return {
         workflow,
@@ -106,8 +109,8 @@ export function buildWorkflowCompatibility(
         compatible,
         suppressed:
           compatible &&
-          primaryOutputs.length > 0 &&
-          primaryOutputs.every((name) => outputBindings.has(name)),
+          destinations.length > 0 &&
+          destinations.every((name) => outputBindings.has(name)),
       };
     })
     .sort((left, right) =>

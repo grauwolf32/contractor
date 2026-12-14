@@ -12404,7 +12404,8 @@
             "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/MediaType"
           }
         },
-        "primary": { "type": "boolean" }
+        "primary": { "type": "boolean" },
+        "projectMaterial": { "type": "boolean" }
       }
     },
     "ArtifactBinding": {

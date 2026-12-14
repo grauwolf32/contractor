@@ -11,9 +11,17 @@ import { ErrorNotice } from "../../app/error-notice";
 import { Icon } from "../../app/icon";
 import { QueryView } from "../../app/query-view";
 import { RecordedTime } from "../../app/recorded-time";
-import { Button, EmptyState, IconButton, StatusChip } from "../../ui";
+import {
+  Button,
+  EmptyState,
+  Facts,
+  IconButton,
+  StatusChip,
+  TechnicalDetails,
+} from "../../ui";
 import { artifactDetailPath } from "../../app/artifact-path";
 import { ArtifactPreviewPanel } from "../artifacts/preview";
+import { projectMaterialLabel } from "../workflows/presentation";
 import { useRunArtifactActions } from "../artifacts/use-run-artifact-actions";
 import {
   missingOutputCopy,
@@ -59,6 +67,9 @@ function RunOutputPreview({
             <h3 className="runs-result-title" id={titleId}>
               {entry.slot}
             </h3>
+            {entry.declaration && (
+              <small>{projectMaterialLabel(entry.declaration)}</small>
+            )}
           </div>
           <StatusChip tone="neutral" size="sm" glyph={false}>
             Unavailable
@@ -88,6 +99,9 @@ function RunOutputPreview({
           <h3 className="runs-result-title" id={titleId}>
             {entry.slot}
           </h3>
+          {entry.declaration && (
+            <small>{projectMaterialLabel(entry.declaration)}</small>
+          )}
           <code className="runs-result-ref">{exactRef}</code>
         </div>
         <div className="runs-result-actions">
@@ -184,7 +198,15 @@ function RunOutputPreview({
 export function RunOutputGallery({
   run,
 }: {
-  run: Pick<RunStatus, "runId" | "workflow" | "state" | "outputs">;
+  run: Pick<
+    RunStatus,
+    | "runId"
+    | "workflow"
+    | "state"
+    | "outputs"
+    | "projectId"
+    | "outputPublications"
+  >;
 }) {
   const api = usePublicAPI();
   const headingId = useId();
@@ -214,6 +236,12 @@ export function RunOutputGallery({
       ? new Error("Run has an invalid Workflow selector")
       : contract.error;
   const entries = organizeRunOutputs(run.outputs, contract.data);
+  const outcomes = new Map(
+    run.outputPublications.map((publication) => [
+      publication.output,
+      publicationStatusLabel(publication.status).label,
+    ]),
+  );
   const declaredCount = contract.data
     ? Object.keys(contract.data).length
     : undefined;
@@ -237,8 +265,8 @@ export function RunOutputGallery({
       ) : null}
       {contract.data === undefined ? null : (
         <p className="ui-caption">
-          Primary is the Workflow&apos;s intended display order, not a quality
-          mark.
+          Primary results appear first. Eligible results can be saved as project
+          materials.
         </p>
       )}
       {contractError === null ? null : (
@@ -269,6 +297,23 @@ export function RunOutputGallery({
             />
           ))}
         </div>
+      )}
+      {run.projectId && entries.length > 0 && (
+        <TechnicalDetails summary="Output settings and project publication">
+          <Facts
+            layout="rows"
+            size="sm"
+            items={entries.map(({ slot, declaration }) => ({
+              term: slot,
+              value: [
+                declaration
+                  ? projectMaterialLabel(declaration)
+                  : "Eligibility unknown",
+                outcomes.get(slot) ?? "No publication recorded",
+              ].join(" · "),
+            }))}
+          />
+        </TechnicalDetails>
       )}
     </section>
   );
@@ -303,8 +348,8 @@ export function RunOutputPublications({ run }: { run: RunStatus }) {
       {run.outputPublications.length === 0 ? (
         <p className="ui-caption">
           {isTerminalRunState(run.state)
-            ? "No present declared output required a publication receipt."
-            : "Publication is recorded only after successful terminal output freezing."}
+            ? "No project publication was recorded for this Run."
+            : "Project publication is recorded after a successful Run."}
         </p>
       ) : (
         <ul className="runs-publication-list">

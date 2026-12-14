@@ -109,6 +109,7 @@ async function installProjectAPI(
         required: true,
         mediaTypes: ["application/yaml"],
         primary: true,
+        projectMaterial: true,
       },
     },
     stages: { analyze: stageContract() },
@@ -591,6 +592,7 @@ for (const theme of ["light", "dark", "black"] as const) {
       await expect(
         output.getByTitle("outputs/openapi@result-r1"),
       ).toBeVisible();
+      await expect(output).toContainText("Eligible for project");
       const field = composer.getByRole("textbox");
       await expect(field).toHaveAttribute("maxlength", "4000");
       await expect(

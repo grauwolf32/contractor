@@ -6686,8 +6686,10 @@ export interface components {
         WorkflowOutputArtifactSlot: {
             required: boolean;
             mediaTypes: components["schemas"]["MediaType"][];
-            /** @description Presentation and Project recommendation intent; it does not change execution semantics. */
+            /** @description Highlights a canonical result. Only primary outputs marked as Project materials count toward recommendation suppression. */
             primary?: boolean;
+            /** @description Only true makes this output eligible for Project publication. Ordinary successful Project Runs attempt to create missing destinations. Run outputPublications records actual outcomes. */
+            projectMaterial?: boolean;
         };
         ArtifactBinding: {
             namespace: components["schemas"]["ArtifactName"];

@@ -13831,9 +13831,12 @@ type WorkflowNextTransitionKind string
 type WorkflowOutputArtifactSlot struct {
 	MediaTypes []MediaType `json:"mediaTypes"`
 
-	// Primary Presentation and Project recommendation intent; it does not change execution semantics.
-	Primary  *bool `json:"primary,omitempty"`
-	Required bool  `json:"required"`
+	// Primary Highlights a canonical result. Only primary outputs marked as Project materials count toward recommendation suppression.
+	Primary *bool `json:"primary,omitempty"`
+
+	// ProjectMaterial Only true makes this output eligible for Project publication. Ordinary successful Project Runs attempt to create missing destinations. Run outputPublications records actual outcomes.
+	ProjectMaterial *bool `json:"projectMaterial,omitempty"`
+	Required        bool  `json:"required"`
 }
 
 // WorkflowPage defines model for WorkflowPage.

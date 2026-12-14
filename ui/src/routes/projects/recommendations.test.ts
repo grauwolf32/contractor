@@ -33,6 +33,7 @@ const openAPI: WorkflowSummary = {
       required: true,
       mediaTypes: ["application/yaml"],
       primary: true,
+      projectMaterial: true,
     },
     validation: { required: true, mediaTypes: ["text/plain"] },
   },
@@ -105,6 +106,25 @@ describe("Project Workflow compatibility", () => {
     expect(result[1]?.preselected).toEqual({
       source: "sources/service@revision-source-1",
     });
+  });
+
+  it("counts only eligible primary destinations and requires at least one", () => {
+    const marked = openAPI.outputs.openapi!;
+    const inputs = [
+      artifact("sources", "service", "revision-source-1", "application/zip"),
+      artifact("outputs", "openapi", "revision-openapi-1", "application/yaml"),
+    ];
+    const check = (outputs: WorkflowSummary["outputs"]) =>
+      buildWorkflowCompatibility([{ ...openAPI, outputs }], inputs)[0]!;
+    const local = { ...marked, projectMaterial: false };
+    const secondary = { ...marked, primary: false };
+    const mix = check({ openapi: marked, checkpoint: local, patch: secondary });
+    expect(mix.primaryOutputs).toEqual(["checkpoint", "openapi"]);
+    expect(mix.suppressed).toBe(true);
+    expect(check({ openapi: local }).suppressed).toBe(false);
+    expect(check({ openapi: likeC4.outputs.likec4! }).suppressed).toBe(false);
+    expect(check({ openapi: secondary }).suppressed).toBe(false);
+    expect(check({ openapi: marked, report: marked }).suppressed).toBe(false);
   });
 
   it("suppresses only workflows whose complete primary output set exists", () => {
