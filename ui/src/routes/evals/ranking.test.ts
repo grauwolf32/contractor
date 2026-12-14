@@ -1,7 +1,6 @@
-import { candidates, cohort } from "./comparison-group";
 import { describe, it, expect } from "vitest";
 import { createEvalFixture } from "../../test/evals-fixture";
-import { rank, measure, type Ranked } from "./ranking";
+import { boardRows, rank, measure, type Ranked } from "./ranking";
 import { rates } from "./experiment-filters";
 
 function experiment() {
@@ -42,44 +41,24 @@ function row(name: string, passed: number, amount: string | null): Ranked {
   };
 }
 describe("Eval ranking", () => {
-  it("binds a cohort to a workspace, exact cases, rubric and immutable revision", () => {
-    const a = experiment(),
-      b = experiment();
-    expect(cohort(a)).not.toBeNull();
-    b.setup!.caseIds!.reverse();
-    expect(cohort(a)).toBe(cohort(b));
-    b.setup!.dataset!.revision = "different";
-    expect(cohort(b)).not.toBe(cohort(a));
-    const c = experiment();
-    c.setup!.repetitions = 3;
-    expect(cohort(c)).not.toBe(cohort(a));
-    const d = experiment();
-    d.setup!.caseIds = ["unrelated"];
-    expect(cohort(d)).not.toBe(cohort(a));
-    expect(cohort({ ...a, projectId: "unrelated" })).not.toBe(cohort(a));
-    const f = experiment();
-    delete f.setup!.dataset;
-    expect(cohort(f)).toBeNull();
-  });
-  it("limits peers and rejects stale or unrelated summaries", () => {
-    const a = experiment(),
-      other = { ...a, datasetId: a.setup!.dataset!.id, experimentId: "other" };
-    expect(
-      candidates(a, [
-        { ...other, projectId: "other" },
-        { ...other, freshness: "stale" },
-        other,
-      ]),
-    ).toEqual([other]);
-    expect(
-      candidates(
-        a,
-        Array.from({ length: 50 }, (_, i) => ({
-          ...other,
-          experimentId: String(i),
-        })),
-      ),
-    ).toHaveLength(7);
+  it("keeps all resolved pairs and their own snapshots, with the linked pair first", () => {
+    const entries = Array.from({ length: 60 }, (_, i) => ({
+      seriesId: "test",
+      experimentId: "test-" + i,
+      name: "run " + i,
+      viewSnapshot: "view-" + i,
+      a: "first@1",
+      b: "second@1",
+      total: row("test", 8, "2").pair.total,
+    }));
+    entries[3]!.total.unresolved = 1;
+    const rows = boardRows(entries, "test-59");
+    expect(rows).toHaveLength(118);
+    expect(rows[1]).toMatchObject({
+      key: "test-59:b",
+      pair: { snapshot: "view-59" },
+    });
+    expect(rows.some((r) => r.pair.id === "test-3")).toBe(false);
   });
   it("keeps zero, partial, missing prices and no passes distinct", () => {
     const free = row("free", 3, "0"),

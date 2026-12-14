@@ -15,6 +15,9 @@ import (
 var ErrObsoletePartialReport = errors.New("obsolete partial cost report")
 
 type LLMCostReport struct {
+	// Only the initial participant registration can request a reservation.
+	ReserveTokens    *int64
+	Verification     bool
 	StageExecutionID string
 	AllocationID     string // Empty identifies the Stage's single Planner.
 	Contribution     reporting.CostContribution
@@ -40,9 +43,10 @@ func (s *PostgresStore) ApplyLLMCostReport(ctx context.Context, p LLMCostReport)
 	if err := p.Contribution.Validate(); err != nil {
 		return result, err
 	}
-	var total, prior []byte
+	var total, prior, budget, reservation []byte
+	var state WorkflowRunState
 	var stageState StageExecutionState
-	err := s.db.QueryRow(ctx, costRunContextSQL, p.StageExecutionID).Scan(&result.RunID, &result.OwnerID, &result.ProjectID, &result.AuditExecutionID, &total, &stageState)
+	err := s.db.QueryRow(ctx, costRunContextSQL, p.StageExecutionID).Scan(&result.RunID, &result.OwnerID, &result.ProjectID, &result.AuditExecutionID, &total, &stageState, &budget, &state)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return result, ErrNotFound
 	}
@@ -56,7 +60,7 @@ func (s *PostgresStore) ApplyLLMCostReport(ctx context.Context, p LLMCostReport)
 		query = costAllocationContributionSQL
 		args = append(args, p.AllocationID)
 	}
-	if err := s.db.QueryRow(ctx, query, args...).Scan(&prior); err != nil {
+	if err := s.db.QueryRow(ctx, query, args...).Scan(&prior, &reservation); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return result, ErrNotFound
 		}
@@ -77,6 +81,11 @@ func (s *PostgresStore) ApplyLLMCostReport(ctx context.Context, p LLMCostReport)
 		result.Previous != nil && result.Previous.ReportID != "" && result.Previous.ReportID != p.Contribution.ReportID {
 		return result, ErrObsoletePartialReport
 	}
+	active := (state == RunRunning || state == RunPending) && stageState == StagePreparing
+	budget, reservation, err = applyTokenReservation(budget, reservation, total, p, result.Previous, result.Changed, active)
+	if err != nil {
+		return result, err
+	}
 	if !result.Changed {
 		return result, nil
 	}
@@ -89,14 +98,14 @@ func (s *PostgresStore) ApplyLLMCostReport(ctx context.Context, p LLMCostReport)
 		return result, err
 	}
 	if p.AllocationID == "" {
-		_, err = s.db.Exec(ctx, updatePlannerCostContributionSQL, p.StageExecutionID, encoded)
+		_, err = s.db.Exec(ctx, updatePlannerCostContributionSQL, p.StageExecutionID, encoded, reservation)
 	} else {
-		_, err = s.db.Exec(ctx, updateAllocationCostContributionSQL, p.StageExecutionID, p.AllocationID, encoded)
+		_, err = s.db.Exec(ctx, updateAllocationCostContributionSQL, p.StageExecutionID, p.AllocationID, encoded, reservation)
 	}
 	if err != nil {
 		return result, err
 	}
-	_, err = s.db.Exec(ctx, updateRunCostSQL, result.RunID, result.RunTotal.JSON())
+	_, err = s.db.Exec(ctx, updateRunCostSQL, result.RunID, result.RunTotal.JSON(), budget)
 	return result, err
 }
 

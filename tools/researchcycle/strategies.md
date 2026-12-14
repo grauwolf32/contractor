@@ -90,3 +90,48 @@ the task and strategy versions, record real model costs independently and
 compare identical held-out assignments. Test the adaptive triggers against
 an equally frequent signal-free control before attributing gains to timing.
 No production default or historical Eval depends on these examples.
+
+## Replaying a live choice
+
+[turn.py](turn.py) connects a single offline Python workspace to the model's
+tool loop for [G08–G11](../../docs/research/glm-five-selectors-20261214.md).
+It does not contact a gateway. In the interactive control, the Worker starts
+with `python3 -B turn.py naive`. The program returns a turn number and
+the exact visible JSON from the callback. The Worker submits the number
+and one action. A run with the test fixture might proceed like this:
+
+```sh
+lab="$PWD/tools/researchcycle"
+tmp=$(mktemp -d)
+cp "$lab/testdata/four_rules.json" "$tmp/world.json"
+(
+  cd "$tmp" || exit 1
+  python3 -B "$lab/turn.py" naive
+  python3 -B "$lab/turn.py" naive 1 expand
+  python3 -B "$lab/turn.py" naive 2 observe b
+  python3 -B "$lab/turn.py" naive 3 reread memo
+  python3 -B "$lab/turn.py" naive 4 observe a
+  test -s report.json
+)
+```
+
+A fresh workspace for a deterministic arm needs just one invocation, for
+example `python3 -B turn.py discrimination`. In live runs the model invokes
+the driver and publishes the completed file in every arm. Only `naive` pays
+for interactive decisions. Count the complete model usage and report
+selection calls separately. A call following a returned TURN is attributed
+to selection. Include input tokens, output tokens and any repeats.
+
+Each allocation has one writer. The driver reconstructs up to four actions
+from numbered files. Retrying the same number and choice returns the same
+visible state. Changing a recorded choice, skipping a number or adding a
+choice after stop fails. A terminal retry can recreate a missing report
+after the last choice was persisted. The receipt binds code, world, mode
+and budget. Replay also compares every event, observed tool output and
+published bytes after canonical JSON serialization.
+
+In this lab only the commands above and publication are allowed. The answer
+table is a workspace file, so trace inspection is essential. Any unexpected
+file reads or commands invalidate that assignment. The true rule and hidden
+test examples are never in the archive. Run the tests from the repository
+root with `python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'`.

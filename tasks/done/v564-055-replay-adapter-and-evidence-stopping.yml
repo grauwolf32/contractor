@@ -1,0 +1,77 @@
+schema_version: "1.0"
+id: V564-055
+title: Replay the frozen GLM cohorts and test evidence-based stopping on fresh synthetic projects
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-050]
+languages: [python]
+goal: >-
+  Measure which decisions benefit from a discriminating check and when
+  evidence justifies a conclusion, a paid expansion, another test or abstention.
+context:
+  authority: >-
+    On 2026-12-14 the user requested via the field thread an inexpensive
+    adapter replay on frozen G12/G13 results and an evidence sufficiency
+    study. No new LLM calls. The calibration design and synthetic cost model
+    are agent proposals. Apply the focused verification policy of 2026-12-13.
+  review: docs/research/glm-revision-feedback-20261214.md
+  boundary: >-
+    Invoke the real pure SelectResearch in main at 824cdc96a outside the
+    demo and verify the choices. Keep the native verdicts and costs unchanged.
+    Old observations with identical correct predictions have zero rank
+    effect and may be dropped to meet the eight-observation wire bound.
+    Never conflate unavailable separating checks with adequate evidence.
+scope:
+  in:
+    - "Use exact random controls and the common visible menu. Separate question order, a new input, regeneration and preserving a previous decision. Keep holdouts and failures in original denominators."
+    - "Run five evidence gates and their combinations on shared prefixes, then complete loops with expansion and charged observations on disjoint calibration, test and transfer projects. Include absent truth, noise and dependent evidence."
+    - "Archive paired metrics, budget sensitivity and limits in the research map. Record current output exhaustion and the protection of earlier conclusions."
+  out:
+    - "No service updates, new LLM or Eval dispatch, product defaults or changes to original G12 and G13 evidence."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Validate adapter decisions on the visible pre-answer state, lossless
+      rank compression, exact uniform order controls, withheld outcomes,
+      immutable previous totals, and delivery gaps. Check token prices and
+      record incremental spend separately from simulations.
+  - id: A2
+    text: >-
+      Validate abstention, pre-update predictions, leave-group-out stability,
+      separate calibration and final projects, closed budgets, paired
+      corrections and harms, missing truth and every decision denominator.
+      Publish reproducible calculations and the limits of any Server proposal.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A1, A2]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A1, A2]
+implementation_commit: 1a9ef7f64e4d377b22b3dce824bac9a764358918
+verification:
+  results: >-
+    The adapter chosen first question recovered 192/256 predictions on
+    G12. With selectively revised marked proposals the G13 replay gave
+    240/256 with zero wrong and 16 missed, counting the original gap.
+    The frozen margin policy got 1292 right, 118 wrong and 2190 missed on
+    3600 transfer projects. Of the 118 errors, 89 had no true candidate.
+    The separate booking panel demonstrated that 242/244 correct forecasts
+    can still represent the wrong rule.
+  checks: >-
+    Ruff lint and format, 34 unit tests, map build and check, 21 map browser
+    tests, 39 node and evidence links, 162 local report views, task checker.
+    The local archive reproduced 32 assignments, 62 revisions, 8400
+    synthetic menus and 1200 booking cases. The separate post-study demo
+    deployment check matched four precomputed choices in a single ordinary
+    server-only Run without model calls.
+  limits: >-
+    Eight old GLM documents, synthetic projects and simulated prices.
+    No new Eval, model calls, live cost comparison or new product defaults.
+    The demo check used four independent snapshot inputs. It cannot
+    establish closed-loop quality or load capacity.

@@ -1,0 +1,48 @@
+schema_version: "1.0"
+id: V564-074
+title: Confirm when to reopen generation after switching to verification
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V564-073]
+languages: [python]
+goal: >-
+  Decide when to stop introducing competitors, when to seek a new
+  discriminating example and when to reopen candidate generation.
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-14 after the user requested meaningful
+    strategy studies and pointed out the need for longer and harder tasks.
+  review: docs/research/glm-six-rounds-20261214.md
+  finding: >-
+    In G29 the strict independent path with all facts gave 10/12 correct
+    after four generations and 7/12 after six. Three new ties involved
+    previously correct rules. The replay using formula size reached 11/12
+    but was designed after observing the main panel. Only two rules were
+    outside the bounded catalog, both on the first panel. Six blocks limit
+    transfer. Two complete paths also exceeded their token allowances.
+scope:
+  in:
+    - "Use independent neutral projects from several structures including novel exception and composition rules outside the short grammar in both panels. Calibrate on separate projects. Freeze the number of blocks using the paired effect worth detecting and expected disagreement frequency."
+    - "Compare six generations, four then verify, and reopening after loss of all candidates. Separate the action policy from strict versus simpler surviving rule selection. Match intervention frequency on the same histories and include a control with no GLM on structured worlds."
+    - "Separate the free evidence stream from paid question selection. Test whether a new legal input can distinguish the last pair without exposing hidden rows. Record the full cost of observing and generating, check remaining admission capacity before each call and state any physical overrun. Reconcile all failures and denominators."
+  out:
+    - "No change to live defaults. No claiming a fixed number of rounds is optimal from replay alone."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      A disjoint held-out test compares the frozen rule and controls at
+      the same charged budget and measures paired outcomes grouped by
+      base project and rule structure, including missing truth and ties.
+  - id: A2
+    text: >-
+      Document recall, precision, premature false answers, cost, failures
+      and whether results justify an architecture decision. Explicitly
+      report a negative or inconclusive result if the effect is fragile.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]

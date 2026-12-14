@@ -1,0 +1,59 @@
+schema_version: "1.0"
+id: V564-069
+title: Compare flat and hierarchical GLM generation at a matched allowance
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-068]
+languages: [python]
+goal: >-
+  Measure whether asking GLM for an explicit hierarchy yields more usable
+  alternatives and whether reallocating refinement slots helps selection.
+context:
+  authority: >-
+    On 2026-12-14 the user requested fresh live GLM experiments comparing
+    flat, fixed and adaptive trees at equal per-task token budget, with
+    a focus on behavioral diversity. The neutral tasks, model of adaptation
+    and analytic cap are design choices.
+  review: docs/research/finite-branch-evidence-20261214.md
+scope:
+  in:
+    - "Freeze new neutral rule problems, common observations and limits. Qualify instruction delivery and semantic differences before a main and holdout comparison."
+    - "Share the first tree, count its cost in both logical arms, and keep physical usage, delivery failures and paired outcomes separate. Verify actual model and trace delivery."
+    - "Compare distinct behaviors, testable coverage, exact rules and hidden predictions. Report evidence, map and a replay."
+  out:
+    - "No publication of verdicts, substitution of a different model or copying synthetic results into live scoring."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      A separate pilot and immutable inputs show the intended parent links,
+      observations and expected changes of allocation. Keep all assigned
+      documents and failed calls in scope.
+  - id: A2
+    text: >-
+      Paired results distinguish generated, consistent and selected hypotheses
+      and include fixed token limits, actual usage and a fresh transfer group.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+implementation_commit: 484261c690e8155ed33dbac296d5bc7a2297992d
+verification:
+  results: >-
+    Pilot 6/6 separate. Across 16 fresh demo projects, 79 GLM Runs and 16
+    Server selections, 90 of 95 Runs succeeded. Trace and attempt totals
+    agree at 2573161 recorded tokens. Flat, fixed and adaptive each selected
+    3 correct rules with 1, 3 and 1 errors. Initial diversity did not
+    improve on transfer. The G25 report retains the failures and decisions.
+  checks: >-
+    Ruff passed. 77 researchcycle tests, 21 browser tests, build and check,
+    50 map links, task validation, independent verification of 318 rule
+    expressions and 16 rank outputs, 5760 query paths, 288 local views and
+    archived replay with 5 focused tests passed.
+  limits: >-
+    The scoring allowance is not a hard cap on physical usage. All three
+    two-stage paths fit the allowance with valid delivery on five projects.
+    Early tree stopping was evaluated by replay only.

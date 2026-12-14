@@ -1,0 +1,113 @@
+schema_version: "1.0"
+id: V564-123
+title: "Account for reservations and settled token usage across one complete Workflow Run"
+milestone: research-context-2026-12
+epic: execution-core
+kind: feature
+priority: P2
+status: in_progress
+depends_on: [V564-114]
+languages: [go, typescript]
+goal: >-
+  Give each opted-in trajectory an immutable token allowance and a recoverable remaining balance across setup, every Stage and turn, retry and completion. Make the actual and outstanding costs observable independently of an Eval threshold.
+demonstration: >-
+  Use a neutral repeated Workflow on PostgreSQL. Reserve 8,000 of the 22,000 remaining tokens, settle 5,400, restart and verify that the next decision sees 16,600. Reject a concurrent 15,000 reservation before settlement and replay the settlement without spending again.
+context:
+  specification:
+    - "docs/spec/configuration/workflows.md#WFL-R105"
+    - "docs/spec/execution/runs.md#RUN-R116"
+    - "docs/spec/execution/runs.md#RUN-R117"
+    - "docs/spec/execution/runs.md#RUN-R118"
+    - "docs/spec/execution/scheduler.md#SCH-R3"
+    - "docs/spec/execution/planners.md#PLN-R86"
+    - "docs/spec/execution/worker.md#WRK-R23"
+    - "docs/spec/platform/observability.md#OBS-R112"
+    - "docs/spec/platform/persistence.md#PER-R24"
+    - "docs/spec/evals/managed-evals.md#EVM-R75"
+    - "docs/spec/evals/managed-evals.md#EVM-R119"
+  proposal: docs/proposals/0067-research-cycle.md
+  authority: >-
+    On 2026-12-14 the user requested planning for workflow-call, interchangeable research-next
+    strategies, research-update and a shared token budget for the complete cycle.
+    The shared allowance applies to one complete research path. Whole-experiment enforcement and model policies remain independent.
+    The mechanisms, names, limits and tests below are proposals. No live dispatch or rollout is assigned.
+    On 2026-12-14 the user requested starting V564-122 and V564-123 in parallel.
+  progress: >-
+    RunStore reserves sublimits against existing Planner and allocation identities
+    under the Run lock and settles them alongside cumulative cost reports (RUN-R116–118).
+    PostgreSQL exercises a competing reservation, fresh connections, replay, partial
+    usage, protected capacity, cancellation, overrun and direct plus auxiliary phases.
+    These tests supply the internal limit and reservations directly.
+  remaining: >-
+    Wire the validated immutable Workflow selection through Run creation and Scheduler.
+    Pass bounded participant amounts and purpose at registration, reconcile discarded
+    unadmitted allocations on queue pause, handle missing final measurements and expose
+    the versioned balance and refusal in the decision path, public contract and UI.
+    Reconcile Eval totals and verify a repeated Workflow with model-free exit and purge.
+    A fresh database connection does not establish process-level recovery.
+  boundary: >-
+    Use existing Run ownership, admission, claims, exact attempt identities and reported usage. The Run store owns the balance. A carried research artifact or Eval aggregate is never the authority. V564-124 owns strict provider admission.
+scope:
+  in:
+    - "Define the optional immutable Run budget, purpose-specific verification reserve, per-action caps and read-only remaining balance. Include a working ordinary repeated-Stage consumer. Update the owning specs, schema/migrations if needed, API and both generated clients, Studio and Run cost presentation."
+    - "Integrate admission and settlement into existing Run and Stage transactions, with shared vectors for cumulative counters and partial coverage. Include prelude, retries, recovery, failed responses with reported spend, auxiliary models and terminal outputs."
+  out:
+    - "No independent budget service, new receipt family, invented usage or reset on a new iteration. Do not expose accounting alone as a hard pre-send guarantee. No change to unbudgeted Workflow behavior or existing Eval thresholds."
+requirements:
+  - id: "R1"
+    text: "Use checked nonnegative integer arithmetic. Reserve only available tokens atomically for a bounded Stage or suballocation. Parent and child reservations cannot both debit the same amount. Protect verification capacity from generation and leave room for mandatory finalization."
+  - id: "R2"
+    text: "Settle one authoritative provider total per charge. Include Planner and Worker, compactor, summarizer, repeated prompts and finalizer once even when StageMetrics already include a phase. Never add cached input a second time. Reconcile grouped reports with existing Eval and usage coverage."
+  - id: "R3"
+    text: "Deduct outstanding reservations until reconciled, release only proven unused balance and keep unavailable usage explicit. A cancelled, interrupted or expired attempt can still have paid costs. On overrun record the full actual amount, make spendable balance zero and prevent further paid admission."
+  - id: "R4"
+    text: "Expose one bounded, versioned, Server-owned balance snapshot to a deciding Stage and recheck availability atomically at admission. A no-model close or refusal must remain possible at zero."
+failure_outcomes:
+  - operation: "Reserve an allowance in Stage admission"
+    permanent: "Reject invalid or overflowing budget configuration. An unavailable balance yields a recorded refusal without issuing further paid work."
+    retryable: "Use existing bounded contention handling inside the active claim and deadline."
+    ambiguous: "Reconcile the Stage attempt identity and any prior reservation."
+    cancelled: "Block new reservations and join existing release processing."
+    timeout: "Expiry fences new work but never proves zero cost."
+  - operation: "Settle or reconcile a usage report"
+    permanent: "A stale owner or conflicting counter cannot post a second debit. Mark unknown or excessive usage distinctly."
+    retryable: "Only the current bounded metrics and storage retry paths apply."
+    ambiguous: "Reconcile an identical accepted report before applying any delta. Keep uncertain capacity unavailable."
+    cancelled: "Capture known usage even if no result is published."
+    timeout: "End normal intake at the configured deadline with unresolved coverage explicit."
+cardinality:
+  - collection: "Ownership and balance"
+    expected: "One Run with one active action and an exit reserve"
+    maximum: "One balance per Run and at most one active reservation per existing execution or suballocation identity under its configured bounds."
+    bound: "Use indexed reads and atomic bounded updates. No full history scan per request. Keep the existing paged cost API and snapshot limits."
+lifecycle:
+  - entity: "Budget settings, balance and reservation history"
+    delete: "Existing Run owner and retention holds apply."
+    cascade: "Release or settle through ordinary Run cleanup. Purge with the Run and leave no payable reservation detached."
+    retention: "Keep full and partial accounting beside existing attempt metrics subject to ordinary retention."
+acceptance_criteria:
+  - id: "A1"
+    given: "Overlapping requests, retries and a reply lost after commit"
+    when: "Exercise admission and settlement on real PostgreSQL, including zero and exact-boundary requests"
+    then: "Outstanding plus confirmed usage does not oversubscribe on admission. The 22,000 example reconciles before and after restart and duplicate receipts are inert."
+  - id: "A2"
+    given: "Nested accounting of primary and auxiliary models, missing reports and provider totals larger than visible components"
+    when: "Reconcile with Run and Eval metrics and UI after a cancellation"
+    then: "Each known total is charged once. Missing usage stays partial, overspend stays visible and no fresh allowance appears."
+  - id: "A3"
+    given: "A repeated Workflow with setup and a final model-free exit"
+    when: "Exhaust, resume and delete it under the normal owner"
+    then: "No paid Stage starts without a reservation. The exit and purge complete, existing unbudgeted cases and Eval enforcement remain unchanged."
+tests:
+  - command: "go test -count=1 ./internal/config/... ./internal/runservice ./internal/runcost ./internal/scheduler"
+    covers: [A1, A2, A3]
+  - command: "make require-database && go test -count=1 -tags=integration ./internal/runstore -run 'Test.*RunTokenBudget'"
+    covers: [A1, A2, A3]
+  - command: "make test-evals"
+    covers: [A2, A3]
+  - command: "make verify-public-api generate-public-client-check ui-generate-check"
+    covers: [A1, A2]
+  - command: "make ui-verify"
+    covers: [A2]
+  - command: "python3 scripts/check_spec.py"
+    covers: [A1, A2, A3]

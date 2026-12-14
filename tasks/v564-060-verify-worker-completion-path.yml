@@ -1,0 +1,73 @@
+schema_version: "1.0"
+id: V564-060
+title: Verify which Worker completion path runs before comparing rule generation
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: pending
+depends_on: [V564-059]
+languages: [python]
+goal: >-
+  Distinguish a missing publication, changed terminal result and multiple
+  acknowledged revisions before attributing missing decisions to a strategy.
+context:
+  authority: >-
+    Follow-up proposed after G16 on 2026-12-14 under the user's request to
+    record experimental problems and improvement proposals as tasks.
+  review: docs/research/glm-hint-schedules-20261214.md
+  research_prerequisite: >-
+    V564-026 was completed only on the research branch at
+    349193c64b51ab7a0a3ebbc7eeb9c5a000d4addf. Use that exact revision for
+    the reference replay. The research integration into main carries the
+    measurements only. If the reference is unavailable, report the gap and
+    leave the comparison open. A Runtime change requires separate integration.
+  finding: >-
+    In experiment-1cf75b307c66b4cee7d3dfd56f4505cc mixed case4 second
+    wrote beta/report then failed with worker_result_finalizer_mismatch.
+    The demo release 864ef557473b includes the copy check at
+    runtime/src/contractor_runtime/worker/completion.py:261 and does not
+    include research commit 349193c64. Mixed case3 first omitted report
+    entirely, a separate result_contract_violation. Late case4 in series B
+    wrote two versions, then delivered the second consistently.
+    G18 joint block 12 on 382d4d9e78b2 recorded one report revision then
+    failed with worker_result_finalizer_mismatch after 24192 tokens. It
+    had two useful choices and a valid stop, none delivered. Keep that
+    record diagnostic only. See docs/research/glm-sibling-forecasts-20261214.md,
+    run-eval-62548392f1cfc9ef8c8923936a6922a14ef16351eb80d8390ada1e2d712af0d3.
+    G25 on Server 029db4acb and Runtime 382d4d9e78b2, project 7,
+    run_2bf120bcdf0cc9190407965440157dfb gives a two-write failure.
+    GLM wrote two distinct alpha/report revisions. The finalizer removed
+    just the opening JSON fence and the closing fence (1370 to 1360
+    characters). The exact copy check in worker/completion.py:260-264
+    rejected the change. No output was published. Keep this failure
+    and all 59813 tokens. Use the synthetic two-write, fenced JSON
+    case alongside the single-write and no-write cases in the replay.
+    The same two fences were lost after a single write on project 12,
+    run_da7f23e0b1b358cf6f584eecf682f94b (977 to 967 characters,
+    35576 tokens). The single-write failure also has no delivered output.
+    See docs/research/glm-hierarchy-diversity-20261214.md and the G25
+    certificate in the linked measurements, main, project 7, tree.
+scope:
+  in:
+    - "Record the release and actual completion path by runtime using version evidence and traces where available. Mark any unverifiable runtime as unknown. Compare the research fix to the release without inferring ancestry from a label."
+    - "Replay synthetic ordinary Worker completions for no write, one write, changed terminal text and two writes with the final revision consumed. Check the original result, costs, publication receipts and the specific reason for any rejection."
+    - "Propose a preflight check for the next experiment. Where an exact approved release is already live, verify the expected path before attributing changes in delivery to that release."
+  out:
+    - "No service updates, new model requests, changes to G16 outcomes, pointer rewriting, relaxed acceptance of changed text or merging unrelated research history."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      The evidence identifies the release boundary and the actual failure
+      categories on preserved data. A successful write never counts as a
+      delivered final decision by itself.
+  - id: A2
+    text: >-
+      Tests exercise representative receipts including consistent and
+      inconsistent revisions. Any deployment or porting gap is recorded
+      explicitly. No live outcome is inferred from replay.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A1]

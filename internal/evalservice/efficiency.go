@@ -29,12 +29,8 @@ func (s *Service) Efficiency(ctx context.Context, p MemberPageParams) (Efficienc
 		if err != nil {
 			return err
 		}
-		t := data.Total
-		for _, arm := range []evalstore.EfficiencyArm{t.A, t.B} {
-			counts := v.Summary.Counts[arm.VariantID]
-			if counts.Expected != t.Count || counts.EndToEndPassed != arm.Passed {
-				return evaldomain.Failure("eval_member_conflict")
-			}
+		if !data.Total.Matches(v.Summary.Counts) {
+			return evaldomain.Failure("eval_member_conflict")
 		}
 		if len(data.Items) > p.Limit {
 			out.HasMore = true
@@ -46,4 +42,10 @@ func (s *Service) Efficiency(ctx context.Context, p MemberPageParams) (Efficienc
 		return nil
 	})
 	return out, err
+}
+
+func (s *Service) Leaderboard(ctx context.Context, p evalstore.LeaderboardParams) (evalstore.LeaderboardPage, error) {
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	return evalstore.NewPostgresStore(s.pool, s.storage).Leaderboard(ctx, p)
 }

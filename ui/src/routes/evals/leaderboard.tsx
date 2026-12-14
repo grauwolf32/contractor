@@ -1,40 +1,40 @@
-import { candidates, finished, type ExperimentRow } from "./comparison-group";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
 import { usePublicAPI } from "../../api/context";
-import { listEvalExperiments, type EvalExperiment } from "../../api/evals";
+import {
+  listEvalExperiments,
+  evalSeries,
+  evalLeaderboard,
+} from "../../api/evals";
 import { queryKeys } from "../../api/query-keys";
+import { dashboardPolling } from "../../app/dashboard-polling";
 import { useDocumentTitle } from "../../app/document-title";
+import { formatClock, formatTimestamp } from "../../app/format";
 import { Icon } from "../../app/icon";
+import { RefreshButton } from "../../app/refresh-button";
+import { datasetLabel, finished } from "./comparison-group";
 import { EvalError } from "./common";
 import { EvalEfficiency } from "./efficiency";
 import { evalListPollInterval } from "./polling";
 import { useEvalExperiment } from "./queries";
-import { buildBoard } from "./ranking";
+import { boardRows } from "./ranking";
 import { Rankings } from "./rankings";
+import { SeriesPicker } from "./series-picker";
 
-export function LeaderboardRoute() {
-  return <Analytics />;
-}
 export function EfficiencyRoute() {
-  return <Analytics efficiency />;
-}
-
-function Analytics({ efficiency = false }: { efficiency?: boolean }) {
-  useDocumentTitle((efficiency ? "Efficiency" : "Leaderboard") + " · Evals");
+  useDocumentTitle("Efficiency · Evals");
   const api = usePublicAPI();
-  const [params, setParams] = useSearchParams();
-  const [explain, setExplain] = useState(false);
+  const [params] = useSearchParams();
+  const id = params.get("experiment") ?? "";
   const query = { limit: 50 };
   const list = useQuery({
+    enabled: !id,
     queryKey: queryKeys.evals.list(query),
     queryFn: ({ signal }) => listEvalExperiments(api, query, signal),
     refetchInterval: evalListPollInterval,
   });
-  const rows = list.data?.items ?? [];
-  const choices = efficiency ? rows : rows.filter(finished);
-  const id = params.get("experiment") ?? "";
+  const choices = list.data?.items ?? [];
   const anchor = useEvalExperiment(id);
   const e = anchor.data;
   const first =
@@ -72,7 +72,7 @@ function Analytics({ efficiency = false }: { efficiency?: boolean }) {
   if (!e)
     return (
       <div className="eh-empty">
-        <h1>{efficiency ? "Efficiency" : "Variant leaderboard"}</h1>
+        <h1>Efficiency</h1>
         <p>
           {list.data?.page.hasMore
             ? "No finished experiments on the latest page. Open an older experiment to inspect its results."
@@ -81,7 +81,45 @@ function Analytics({ efficiency = false }: { efficiency?: boolean }) {
         <Link to="/evals">View experiments →</Link>
       </div>
     );
-  if (efficiency) return <EvalEfficiency key={id} experiment={e} hub />;
+  return <EvalEfficiency key={id} experiment={e} hub />;
+}
+
+export function LeaderboardRoute() {
+  useDocumentTitle("Leaderboard · Evals");
+  const api = usePublicAPI();
+  const [params, setParams] = useSearchParams();
+  const [explain, setExplain] = useState(false);
+  const id = params.get("experiment") ?? "";
+  const series = useQuery({
+    queryKey: queryKeys.evals.series,
+    queryFn: ({ signal }) => evalSeries(api, signal),
+    ...dashboardPolling(undefined),
+  });
+  const board = useQuery({
+    queryKey: queryKeys.evals.leaderboard(id),
+    enabled: !!id,
+    queryFn: ({ signal }) => evalLeaderboard(api, id, signal),
+    ...dashboardPolling(undefined),
+  });
+  const groups = series.data ?? [];
+  const first = groups[0];
+  if (!id && first) {
+    const next = new URLSearchParams(params);
+    next.set("experiment", first.experimentId);
+    return <Navigate replace to={{ search: "?" + next.toString() }} />;
+  }
+  const entries = board.data ?? [];
+  const active = groups.find((g) => g.seriesId === entries[0]?.seriesId);
+  const rows = boardRows(entries, id);
+  const excluded = entries.length - rows.length / 2;
+  const selected = entries.find((e) => e.experimentId === id);
+  const last = id ? board.dataUpdatedAt : series.dataUpdatedAt;
+  const refresh = () => {
+    void series.refetch();
+    if (id) void board.refetch();
+  };
+  const loading = (!id && series.isPending) || (!!id && board.isPending);
+  const error = series.error ?? board.error;
   return (
     <div className="eh-stack">
       <div className="eh-row">
@@ -92,23 +130,16 @@ function Analytics({ efficiency = false }: { efficiency?: boolean }) {
           Variant leaderboard
         </h1>
         <div className="eh-tools">
-          <label className="eh-select">
-            <Icon name="dataset" size={15} />
-            <select
-              aria-label="Comparison experiment"
-              value={id}
-              onChange={(ev) => setParams({ experiment: ev.target.value })}
-            >
-              <option value={id}>{e.name}</option>
-              {choices
-                .filter((x) => x.experimentId !== id)
-                .map((x) => (
-                  <option key={x.experimentId} value={x.experimentId}>
-                    {x.name} · {x.datasetId ?? x.experimentId}
-                  </option>
-                ))}
-            </select>
-          </label>
+          {!!last && (
+            <small title={formatTimestamp(new Date(last).toISOString())}>
+              {error ? "Last loaded" : "Updated"} {formatClock(new Date(last))}
+            </small>
+          )}
+          <RefreshButton
+            size="sm"
+            isFetching={series.isFetching || board.isFetching}
+            onRefresh={refresh}
+          />
           <button
             className="eh-btn"
             aria-expanded={explain}
@@ -119,20 +150,33 @@ function Analytics({ efficiency = false }: { efficiency?: boolean }) {
           </button>
         </div>
       </div>
+      {groups.length > 0 && (
+        <SeriesPicker
+          groups={groups}
+          active={active}
+          count={entries.length}
+          onChoose={(value) => {
+            const next = new URLSearchParams(params);
+            next.set("experiment", value);
+            next.delete("variant");
+            next.delete("viewSnapshot");
+            next.delete("filter");
+            setParams(next);
+          }}
+        />
+      )}
       {explain && (
         <div className="eh-panel eh-explain">
-          <strong>One comparison group</strong>
+          <strong>One series, the same comparison rules</strong>
           <p>
-            The selected experiment and up to seven recent matches from the
-            latest 50 are compared within one workspace, dataset revision, case
-            set, repetition count, check configuration, budget and grading
-            policy. Experiments without a pinned case set stand alone.
+            Experiments share a workspace, execution mode and kind, dataset
+            revision, cases, repetitions, checks, budget and grading policy.
+            Unpinned experiments stand alone.
           </p>
           <p>
-            Each row represents one variant in one finished experiment. Repeated
-            baselines stay separate. Gains and regressions always compare B to A
-            in that experiment. Unresolved pairs and stale snapshots are
-            excluded.
+            Each finished experiment contributes its own baseline A and
+            candidate B. Only current results with all pairs resolved enter the
+            ranking. Gains and regressions compare B with its own A.
           </p>
           <p>
             Pass rate uses every pair. Cost per pass includes failed cases.
@@ -141,76 +185,52 @@ function Analytics({ efficiency = false }: { efficiency?: boolean }) {
           </p>
         </div>
       )}
-      {list.error && (
-        <EvalError error={list.error} reload={() => void list.refetch()} />
-      )}
-      <Board key={id} anchor={e} rows={rows} />
-    </div>
-  );
-}
-
-function Board({
-  anchor,
-  rows,
-}: {
-  anchor: EvalExperiment;
-  rows: ExperimentRow[];
-}) {
-  const api = usePublicAPI();
-  const peers = candidates(anchor, rows);
-  const board = useQuery({
-    queryKey: queryKeys.evals.leaderboard(
-      anchor.experimentId,
-      anchor.viewSnapshot ?? "",
-      [
-        anchor.revision,
-        anchor.freshness,
-        anchor.state,
-        anchor.deletionRequestedAt,
-        peers.map((p) => [p.experimentId, p.revision, p.updatedAt]),
-      ],
-    ),
-    queryFn: ({ signal }) => buildBoard(api, anchor, peers, signal),
-    retry: false,
-  });
-  if (board.error)
-    return (
-      <EvalError error={board.error} reload={() => void board.refetch()} />
-    );
-  if (!board.data) return <p role="status">Comparing paired results…</p>;
-  if (!board.data.rows.length)
-    return (
-      <section className="eh-panel eh-empty">
-        <h2>No comparable results</h2>
-        <p>
-          Choose a finished experiment with a current snapshot and resolved
-          pairs.
+      {error && <EvalError error={error} reload={refresh} />}
+      {loading && <p role="status">Loading comparison series…</p>}
+      {excluded > 0 && (
+        <p role="status" className="eh-exclusion">
+          {excluded}{" "}
+          {excluded === 1 ? "experiment excluded" : "experiments excluded"} with
+          unresolved pairs.
+          {selected?.total.unresolved
+            ? " This includes the linked experiment."
+            : ""}
         </p>
-        <Link
-          to={
-            "/evals/efficiency?experiment=" +
-            encodeURIComponent(anchor.experimentId)
-          }
-        >
-          Inspect coverage →
-        </Link>
-      </section>
-    );
-  const ds = anchor.setup?.dataset;
-  return (
-    <>
-      {board.data.skipped > 0 && (
-        <div role="status">
-          {board.data.skipped} comparisons could not be loaded.{" "}
-          <button className="eh-btn" onClick={() => void board.refetch()}>
-            Retry
-          </button>
-        </div>
       )}
-      <Rankings
-        rows={board.data.rows}
-        dataset={ds ? ds.id + " · " + ds.revision : "Single experiment"}
-      />
-    </>
+      {rows.length > 0 ? (
+        <Rankings
+          key={id}
+          rows={rows}
+          dataset={
+            active?.dataset
+              ? datasetLabel(active.dataset)
+              : entries.length === 1 && active
+                ? "Single experiment"
+                : "per experiment"
+          }
+        />
+      ) : (
+        !error &&
+        !loading && (
+          <section className="eh-panel eh-empty">
+            <h2>No comparable results</h2>
+            <p>
+              {id
+                ? "Choose a finished series with current results and resolved pairs."
+                : "Series appear when finished experiments have current results."}
+            </p>
+            <Link
+              to={
+                id
+                  ? "/evals/efficiency?experiment=" + encodeURIComponent(id)
+                  : "/evals"
+              }
+            >
+              {id ? "Inspect coverage →" : "View experiments →"}
+            </Link>
+          </section>
+        )
+      )}
+    </div>
   );
 }

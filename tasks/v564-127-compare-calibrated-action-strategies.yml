@@ -1,0 +1,84 @@
+schema_version: "1.0"
+id: V564-127
+title: "Qualify UCB and expected information per token as optional research-next strategies"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-105, V564-126]
+languages: [go, python]
+goal: >-
+  Measure whether calibrated action values justify changing the selection policy while keeping the same Workflow, evidence gate, execution limits and visible history.
+demonstration: >-
+  On frozen neutral states with a known alternative, compare round-robin, adaptive, UCB and information gain per token. Show a deliberate disagreement, an unavailable estimate and a case where calibration fails to transfer. Verify that held-out labels cannot enter either decision.
+context:
+  specification:
+    - "docs/spec/execution/server-operations.md#SOP-R29"
+    - "docs/spec/execution/server-operations.md#SOP-R31"
+    - "docs/spec/configuration/workflows.md#WFL-R105"
+    - "docs/spec/evals/managed-evals.md#EVM-R133"
+  proposal: docs/proposals/0067-research-cycle.md
+  authority: >-
+    On 2026-12-14 the user requested planning for workflow-call, interchangeable research-next
+    strategies, research-update and a shared token budget for the complete cycle.
+    The user wants replaceable strategies for long, equal-budget comparisons. These two optional algorithms and the qualification protocol are proposed follow-ups, independent of the baseline pair.
+    The mechanisms, names, limits and tests below are proposals. No live dispatch or rollout is assigned.
+  boundary: >-
+    Use the existing research-next registry, eligibility and stopping gate. Learn only from permitted earlier transitions. Keep external truth in a separate grader and pin estimates before testing. No new scheduler or automatic promotion.
+  decision_needed: >-
+    After V564-105, record the observable reward, valid predictive model, source dependence assumptions and calibration split. Prefer simple controls if these inputs cannot be measured. Enable only strategies with validated inputs. Keep missing strategies explicitly unavailable.
+scope:
+  in:
+    - "Define finite, deterministic score and tie rules, quantization and seed. Calibrate on separate projects, freeze the inputs, then compare on held-out histories with negative controls and a frequency-matched random allocation."
+    - "For accepted algorithms deliver an opt-in versioned selector, real Workflow fixture and cross-check against an independent reference using the same action and cost envelope. Maintain the API and Studio registry fixtures for new accepted strategy names."
+  out:
+    - "No provider call for choosing, hidden labels, unbounded online learning, changes to budget or acceptance rules, live Eval dispatch or release default change."
+requirements:
+  - id: "R1"
+    text: "UCB requires bounded, observable per-action rewards, a cold-start rule and previous trial counts. Record the exploration constant. A correctness label supplied only by the grader is prohibited as an online reward."
+  - id: "R2"
+    text: "Information gain requires a normalized predictive distribution, a declared outside-pool case, expected update per outcome and positive total cost. State treatment of dependent sources and zero-mass outcomes. Reject invalid or unavailable estimates rather than silently invoking a different algorithm."
+  - id: "R3"
+    text: "Before any promotion compare from identical states, then replay complete neutral cycles with the same cap, recording actual actions, paired errors, cost coverage, loss of a correct leader and per-project sensitivity. Document unsupported conditions."
+failure_outcomes:
+  - operation: "Resolve calibrated strategy inputs and publish a selection"
+    permanent: "Reject missing, stale or invalid calibration before dispatch. Lack of eligible actions yields an ordinary reasoned stop."
+    retryable: "Only the current bounded storage retry path applies."
+    ambiguous: "Reuse the pinned policy and exact selection receipt, with no second observation or reward."
+    cancelled: "Abort under the existing claim and join local work."
+    timeout: "Use the Stage deadline and bounded score calculation."
+cardinality:
+  - collection: "One policy decision"
+    expected: "Two to four eligible alternatives"
+    maximum: "Up to 64 target pairs over eight aliases, 16 prior turns and 24 binary questions under the common state limits."
+    bound: "Precompute bounded statistics. At most two modeled outcomes per binary question and 64 candidate classes. No cross-project reads during selection."
+lifecycle:
+  - entity: "Calibration and decision artifacts"
+    delete: "Ordinary Project, Run and Eval holds."
+    cascade: "Purge derived inputs and decision traces through the owning artifact path."
+    retention: "Keep pinned digests, calibration split and aggregate verification evidence."
+acceptance_criteria:
+  - id: "A1"
+    given: "Valid inputs and two cases with different preferred actions"
+    when: "Cross-check pinned selectors against the independent reference under equal caps"
+    then: "Scores, aliases, chosen targets and explanations agree under ties, cold starts and replay."
+  - id: "A2"
+    given: "Missing calibration, invalid cost, dependent observations and hidden truth controls"
+    when: "Validate and score through the same bounded operation"
+    then: "No unavailable strategy is silently replaced. Permuting held-out outcomes alone never changes a choice."
+  - id: "A3"
+    given: "A frozen set of unseen neutral histories and a simple control"
+    when: "Compare complete trajectories and real Workflow fixtures per supported strategy"
+    then: "Report paired quality, harm, overhead and uncertainty separately from mechanics. A negative comparison never changes defaults."
+tests:
+  - command: "go test -count=1 ./internal/artifactops ./internal/operations/transform ./internal/config/..."
+    covers: [A1, A2, A3]
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2, A3]
+  - command: "make require-database && go test -count=1 -tags=integration ./internal/operations/transform -run '^TestSharedPostgresResearchNext$'"
+    covers: [A1, A2, A3]
+  - command: "make verify-public-api generate-public-client-check ui-generate-check"
+    covers: [A1, A2]
+  - command: "python3 scripts/check_spec.py"
+    covers: [A1, A2, A3]

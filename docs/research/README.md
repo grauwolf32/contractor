@@ -15,6 +15,58 @@ synthesis; original reports and evidence retain their native conclusions.
 The [December 1 short-study summary](short-studies-20261201.md) preserves the
 imported external results with source digests.
 
+[L17–L26 · Полнота данных на демо](research-cycle-coverage-20261214.md) · [Измерения](evals-map/evidence/research-cycle-coverage-20261214.json).
+
+[M01 · Лимиты Qwen4 и точный подсчёт](math-model-limits-20261214.md) · [Измерения](evals-map/evidence/math-model-limits-20261214.json).
+
+[M02–M03 · Повторяемость и перенос математического цикла](math-workflow-transfer-20261214.md) · [Измерения](evals-map/evidence/math-workflow-transfer-20261214.json).
+
+[M04–M05 · Проверка выбора гипотез на демо](math-hypothesis-cycle-20261214.md) · [Измерения](evals-map/evidence/math-hypothesis-cycle-20261214.json).
+
+[G01–G03 · GLM 5.3 Flash и выбор действия](research-glm-flash-20261214.md) · [Измерения](evals-map/evidence/research-glm-flash-20261214.json).
+
+[G04 · Первый ход и форма ответа GLM](glm-first-decision-20261214.md) · [Измерения](evals-map/evidence/glm-first-decision-20261214.json).
+
+[G05–G06 · Общая стратегия и выбор графа](glm-graph-actions-20261214.md) · [Измерения](evals-map/evidence/glm-graph-actions-20261214.json).
+
+[G07 · Два однобитных вопроса](glm-binary-questions-20261214.md) · [Измерения](evals-map/evidence/glm-binary-questions-20261214.json).
+
+[G08–G11 · Пять стратегий на GLM](glm-five-selectors-20261214.md) · [Измерения](evals-map/evidence/glm-five-selectors-20261214.json).
+
+[G12 · Бизнес-правила и вторая гипотеза](glm-business-alternatives-20261214.md) · [Измерения](evals-map/evidence/glm-business-alternatives-20261214.json).
+
+[G13 · Пересмотр гипотез по противоречиям](glm-revision-feedback-20261214.md) · [Измерения](evals-map/evidence/glm-revision-feedback-20261214.json).
+
+[G14 · Достаточность и остановка](glm-evidence-stopping-20261214.md) · [Измерения](evals-map/evidence/glm-evidence-stopping-20261214.json).
+
+[G15 · Гипотезы о бронировании](glm-booking-hypotheses-20261214.md) · [Измерения](evals-map/evidence/glm-booking-hypotheses-20261214.json).
+
+[G16 · Когда давать подсказки](glm-hint-schedules-20261214.md) · [Измерения](evals-map/evidence/glm-hint-schedules-20261214.json).
+
+[G17 · Две ветви гипотез на GLM](glm-rule-tree-20261214.md) · [Измерения](evals-map/evidence/glm-rule-tree-20261214.json).
+
+[G18 · Раздельные прогнозы и выбор вопроса](glm-sibling-forecasts-20261214.md) · [Измерения](evals-map/evidence/glm-sibling-forecasts-20261214.json).
+
+[G19–G20 · Дерево и распределение действий](glm-linked-branches-20261214.md) · [Измерения](evals-map/evidence/glm-linked-branches-20261214.json).
+
+[G21 · Сохранение родителей](glm-parent-retention-20261214.md) · [Измерения](evals-map/evidence/glm-parent-retention-20261214.json).
+
+[G22 · Цена следующего действия](finite-evidence-choice-20261214.md) · [Измерения](evals-map/evidence/finite-evidence-choice-20261214.json).
+
+[G23 · Глубина и возврат](finite-tree-recovery-20261214.md) · [Измерения](evals-map/evidence/finite-tree-recovery-20261214.json).
+
+[G24 · Факты и свидетельства](finite-branch-evidence-20261214.md) · [Измерения](evals-map/evidence/finite-branch-evidence-20261214.json).
+
+[G25 · Разнообразие гипотез GLM](glm-hierarchy-diversity-20261214.md) · [Измерения](evals-map/evidence/glm-hierarchy-diversity-20261214.json).
+
+[G26 · Когда продолжать поиск](glm-conditional-expansion-20261214.md) · [Измерения](evals-map/evidence/glm-conditional-expansion-20261214.json).
+
+[G27 · Окно для завершения](glm-finish-window-20261214.md) · [Измерения](evals-map/evidence/glm-finish-window-20261214.json).
+
+[G28 · Поиск, уточнение и резерв](glm-search-repair-20261214.md) · [Измерения](evals-map/evidence/glm-search-repair-20261214.json).
+
+[G29 · Шесть раундов поиска](glm-six-rounds-20261214.md) · [Измерения](evals-map/evidence/glm-six-rounds-20261214.json).
+
 [Исследовательские циклы до v31, 13 декабря 2026](research-cycle-program.md) ·
 [Сводные данные серий](evals-map/evidence/research-cycles-20261213.json).
 Сравнение с простым циклом на синтетических задачах и отдельные проверки на демо.

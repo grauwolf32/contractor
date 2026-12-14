@@ -1,6 +1,6 @@
 schema_version: "1.0"
 id: V564-107
-title: "Qualify the composed research Workflow against a compact loop on fresh projects"
+title: "Compare long research strategies and a compact loop under equal per-Run token caps"
 milestone: research-context-2026-12
 epic: evals
 kind: feature
@@ -13,20 +13,29 @@ goal: >-
 demonstration: >-
   Compare a compact loop, first disagreement and the selected composition on the same fresh text and offline business-rule projects. Publish independent grading, end-to-end failures and costs separately from the native verdict.
 context:
-  specification: docs/spec/execution/server-operations.md#SOP-R29
+  specification:
+    - docs/spec/execution/server-operations.md#SOP-R29
+    - docs/spec/configuration/workflows.md#WFL-R105
+    - docs/spec/evals/managed-evals.md#EVM-R75
+    - docs/spec/evals/managed-evals.md#EVM-R119
+    - docs/spec/evals/managed-evals.md#EVM-R133
   proposal: docs/proposals/0067-research-cycle.md
   authority: >-
     On 2026-12-14 the user requested a documented comparison and follow-up tasks.
     The user prioritizes recall above 80% and precision above 93%, then low overhead. This task proposes a later transfer comparison, not another G12 measurement.
-    The specific design, limits and prioritization below are proposals.
+    On 2026-12-14 the user also asked for interchangeable action policies
+    compared on long trajectories with one token allowance for the full cycle.
+    This is future qualification work. Planning does not start a live Eval.
+    The following panel, policy names, limits and checkpoints are proposals.
   boundary: >-
     Use the existing Contractor Eval path, the configured model and the demo. Check the existing workspace, dataset and leaderboard for compatibility with the contractor-evals skill. Confirm trace delivery before a series and distinguish prior data from new projects.
 scope:
   in:
-    - "Freeze development, calibration and transfer sets, equal budgets and per-model admission before dispatch. Include repeated paired runs and a previously unseen task structure."
+    - "Freeze development, calibration and transfer by project and structure. Include matched short and long trajectories, an unsupported leader and an outside-pool rule. Reserve a fresh transfer family. Set rules for unknown cost, tie handling and superiority before seeing results."
+    - "Use the repository contractor-evals skill before any Eval work. Check existing series first. Freeze workspace, dataset revision, explicit case IDs, repetitions, checks, effective models, execution settings, action menu, stopping gate and common Run allowance. Verify trace delivery and the prepared plan before dispatch."
     - "Use published evidence from the original pilot as development context only. Preserve all assignments, trace coverage, cost, interruptions and failures in independent scoring."
   out:
-    - "No release rollout, model replacement, demo reconfiguration or reuse of historical answers as independent test results."
+    - "No release rollout, model replacement, demo reconfiguration or reuse of historical answers as independent test results. No workstation loop substituting for Workflow.repeat and no silent switch to observed-only token enforcement."
 requirements:
   - id: R1
     text: "Count preparation, all retries, compaction, rereads, measurements, validation and publication. Use the same eligibility and cutoff rules and exact fractions for all arms."
@@ -34,6 +43,12 @@ requirements:
     text: "Report correct, wrong, missing, exact-rule and complete-project outcomes. Distinguish failures to generate, failures to choose, premature acceptance and loss of a correct leader."
   - id: R3
     text: "Measure generalization with project-level uncertainty and leave-one-project-out sensitivity. If targets or transfer fail, retain the simpler control and record why."
+  - id: R4
+    text: "One native A/B per experiment. Compare fixed round-robin with first-disagreement checks against adaptive action choice using the same check selector and approval gate. Only the pinned selection policy and its declared parameters vary. Compare the compact loop separately against a repeated reference. Freeze a different comparison group when budget or comparison settings change."
+  - id: R5
+    text: "Use the same strict per-Run token cap and action ceilings, never a shared experiment threshold as the fairness mechanism. Keep the outer threshold and wall limit explicit. Score the last completed state within each token checkpoint and after 1, 2, 4, 8 and 16 turns where feasible. Show early exits, late delivery and overspend. Retain the assigned denominator for every prefix."
+  - id: R6
+    text: "Trace when a correct rule first appeared, was selected, lost or recovered, when reserve branches returned and how frequently each action ran. Separate exact results from held-out predictions. Add a matched-frequency replay on identical eligible states as a diagnostic only. Use uncertainty grouped by project and leave out one family as a sensitivity check."
 failure_outcomes:
   - operation: "Launch and reconcile one paired Eval series"
     permanent: "Preserve incompatible selections and validation failures. Do not silently substitute a dataset, Workflow or model."
@@ -43,8 +58,8 @@ failure_outcomes:
     timeout: "Use the frozen Eval and Stage deadlines, retaining each timeout as an outcome."
 cardinality:
   - collection: "Transfer comparison"
-    expected: "Two neutral families, three policies and two paired repeats"
-    maximum: "Up to 16 projects per family, 192 scored assignments per model and budget in the proposed panel."
+    expected: "Two neutral families, two paired experiments with one repeated reference, two repetitions per case and variant."
+    maximum: "Proposed 192 assigned members per model and budget. Two families times 12 projects times two repetitions times two variants times two experiments. Count the repeated reference twice for cost and keep only 24 independent projects."
     bound: "Freeze a finite model and budget grid before dispatch, page all reads, use existing admission limits, and separate technical controls."
 lifecycle:
   - entity: "Pinned Eval evidence"
@@ -55,15 +70,15 @@ acceptance_criteria:
   - id: A1
     given: "A new eligible comparison and a verified trace"
     when: "Freeze the design and dispatch matching assignments"
-    then: "Verify project separation, identical budgets and compatible leaderboard groups. Preserve all failures and member IDs."
+    then: "Verify project separation, identical enforceable per-member caps, immutable policy differences and compatible Leaderboard groups. Preserve every plan, experiment, Run and member identity, including failures and unsubmitted members."
   - id: A2
     given: "An interrupted or partially priced member"
     when: "Compute the end-to-end aggregates"
-    then: "Keep the original denominator and label incomplete price coverage. Never convert missing outputs to successful abstentions."
+    then: "Keep the original denominator and label incomplete token and price coverage. Never convert missing outputs to successful abstentions. Report any cap violation as a failed strict comparison even if the native verdict is positive."
   - id: A3
     given: "Settled paired outcomes across both families"
     when: "Reproduce scores and inspect the leaderboard"
-    then: "Report the strict targets and costs, native verdict and transfer limits separately. Link the report, evidence, map and decision. A negative result satisfies this study."
+    then: "Report trajectories at matched spend and by step, with recall strictly above 80% and precision strictly above 93% assessed separately by family. Prefer higher recall, then precision, then lower spend among passing policies. Preserve the native verdict, links, calibrated pins, cost coverage, map and transfer limits. A negative result satisfies the study."
 tests:
   - command: "make test-evals"
     covers: [A1, A2]

@@ -415,3 +415,7 @@ func testProjectEditor(projects projectstore.EditStore, validator testRuntimeCre
 func (unservedEvals) Efficiency(context.Context, evalservice.MemberPageParams) (evalservice.Efficiency, error) {
 	return evalservice.Efficiency{}, errEvalsNotServed
 }
+
+func (unservedEvals) Leaderboard(context.Context, evalstore.LeaderboardParams) (evalstore.LeaderboardPage, error) {
+	return evalstore.LeaderboardPage{}, errEvalsNotServed
+}

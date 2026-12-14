@@ -1,0 +1,72 @@
+schema_version: "1.0"
+id: V564-056
+title: Compare free and seeded rule generation on booking decisions
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-055]
+languages: [python]
+goal: >-
+  Measure whether GLM can discover exceptions outside suggested rules
+  and retain correct proposals after requesting one observation.
+context:
+  authority: >-
+    On 2026-12-14 the user accepted a live booking challenge and suggested
+    having the agent generate hypotheses. The paired design and thresholds
+    are proposed by the researcher. Use the existing demo, GLM 5.3 Flash
+    and the user's increased concurrency profile.
+  review: docs/research/glm-evidence-stopping-20261214.md
+  boundary: >-
+    Isolated research only. The Worker proposes two bounded Boolean formulas
+    and selects a question before seeing its answer. The grader compares
+    predicted behavior without running submitted code. Missing deliveries,
+    protocol violations, timeouts and budget misses stay in denominators.
+scope:
+  in:
+    - "Freeze pilot and fresh paired tasks. Vary only the availability of two suggestions. Compare correct and incomplete starting suggestions, trace delivery and tool order."
+    - "Run a native comparison on the demo after qualifying pilots. Verify the leaderboard, cost, paired outcomes, preservation and new discoveries. Maintain the research map."
+  out:
+    - "No service updates, permanent admission changes, self-grading, alternate model or replacement of failed assignments."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Check bounded handling of malformed formulas and independent scoring,
+      pilot traces, hint access and pre-answer predictions, at most one
+      question and fixed holdout. Preserve every pilot and the plan.
+  - id: A2
+    text: >-
+      Account for every scheduled pair, cost coverage, trace gaps, exact
+      rules, hidden predictions, uncertainty, limitations and the next
+      decision. Restore the demo and update the research map.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A1, A2]
+implementation_commit: 8b7ef44bf5f18507443a98ac1aec64313b487a91
+verification:
+  results: >-
+    Demo experiment-1d717a3aed35bcd15b3d6323ac68a806 finished. Native
+    inconclusive, 16 resolved pairs, 26 delivered reports. Both arms
+    solved 6/16 exact rules and 4/8 common pairs. All 12 valid exact
+    outcomes were present in the two pre-answer candidates. Formal
+    cost 1208709 tokens, USD 0.2313959183 complete. Peak overlap 21
+    Runs and 19 model calls. Admission and both temporary routes restored.
+  checks: >-
+    37 research tests, Ruff lint and format, two successful pilots,
+    34 verified trace directories, independent expression grading,
+    7488 forecast slots, Leaderboard grouping and two rows, 102 local
+    browser views, map build and check, 21 browser tests, 40 evidence
+    link and node checks, task checker and offline replay passed.
+  limits: >-
+    Five pre-model Worker invocation failures, one output exhaustion,
+    one malformed commitment and one over-budget delivery counted as
+    misses. One business process, one sample per arm per task. The
+    source archive makes alternate reads possible, traces enforce the
+    scoring protocol. No default policy change.

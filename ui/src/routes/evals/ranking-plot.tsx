@@ -78,6 +78,11 @@ export function RankingPlot({
       ? []
       : [{ row, x: Number(x), y: Number(measure(row, "pass")) / 10000 }];
   });
+  const labels = new Map<string, number>();
+  for (const { row } of points) {
+    const name = row.pair[row.arm];
+    labels.set(name, (labels.get(name) ?? 0) + 1);
+  }
   const max = Math.max(0, ...points.map((p) => p.x));
   const step = Math.max(
     5,
@@ -157,15 +162,13 @@ export function RankingPlot({
                 style={{ left: x + "%", top: y + "%" }}
                 onClick={() => select(row)}
               >
-                <span>
-                  {name.length > 15 ||
-                  points.some(
-                    ({ row: other }) =>
-                      other !== row && other.pair[other.arm] === name,
-                  )
-                    ? `#${Math.floor(row.color / 2) + 1} · ${row.arm.toUpperCase()}`
-                    : name}
-                </span>
+                {(points.length <= 30 || row === selected) && (
+                  <span>
+                    {name.length > 15 || labels.get(name)! > 1
+                      ? `#${Math.floor(row.color / 2) + 1} · ${row.arm.toUpperCase()}`
+                      : name}
+                  </span>
+                )}
               </button>
             );
           })}

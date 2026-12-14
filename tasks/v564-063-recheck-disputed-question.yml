@@ -1,0 +1,50 @@
+schema_version: "1.0"
+id: V564-063
+title: Recheck a disputed question without recomputing every sibling prediction
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V564-062]
+languages: [python]
+goal: >-
+  Decide whether to retain a jointly chosen input, re-evaluate just that
+  input or abstain when the supplied evidence does not justify the choice.
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-14 under the user's request to record
+    research problems and improvement proposals as tasks.
+  review: docs/research/glm-sibling-forecasts-20261214.md
+  finding: >-
+    In G18 task 23 the joint choice was useful despite two matching forecast
+    values. Replacing it with an automatic stop would lose a correct input.
+    In task 39 a cancelled delivery appeared to distinguish two rules that
+    both reject cancellation. The two isolated forecasts created 16 false
+    differences in 206 paired equal-answer positions, compared to one with
+    joint calculation. These positions are clustered within 42 tasks.
+scope:
+  in:
+    - "Before new calls, freeze a check based only on visible inputs, such as a choice inconsistent with its two forecasts. Test any shared veto on independent calibration cases. Do not give the selector executable grading rules."
+    - "Use fresh neutral families, including no-split cases, uncertain thresholds, shared exclusions and near-boundary arithmetic. Freeze a disjoint transfer panel and pilot conflicting and valid choices before dispatch."
+    - "For the same initial joint decision compare no intervention, a consistency veto, one targeted recalculation of the selected input and a frequency-matched random control. Preserve the prior decision and both predictions before checking. Bill extra work to each policy within an equal allowance."
+    - "Compare exact direction, question recall and precision, false differences, correct stops, lost valid choices, fixes, usage and missing delivery. Keep immutable source data and update the research map."
+  out:
+    - "No service change, default switch, hidden-answer feedback, repeated G18 live calls, or use of the two model calls as independent factual evidence."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      A regression on the two recorded examples separates good input with
+      incorrect rationale from a genuinely non-discriminating input.
+      Trigger rate and expected cost are frozen before fresh held-out data.
+  - id: A2
+    text: >-
+      Paired results identify which intervention repaired or spoiled each
+      decision and include abstentions, all attempts, common delivery and
+      differences by held-out family. A small or inconclusive result does
+      not justify a default change.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]

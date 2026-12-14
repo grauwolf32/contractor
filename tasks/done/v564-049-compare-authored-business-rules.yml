@@ -1,0 +1,81 @@
+schema_version: "1.0"
+id: V564-049
+title: Test optional and required alternatives on fresh business documents
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-046]
+languages: [python]
+goal: >-
+  Learn whether requiring a second distinct, model-authored rule improves
+  held-out decisions, or mostly increases abstentions and token consumption.
+context:
+  authority: >-
+    User 2026-12-14 requested the next research experiment. Continue on
+    demo GLM 5.3 Flash with maxInFlight 8. The open Boolean rule family,
+    documents, two samples per side and controlled last observation are
+    agent proposals. Apply the focused verification decision of 2026-12-13.
+  tracking: >-
+    On 2026-12-14 the research branch moved this task from V564-047
+    after that number was independently used in main (824cdc96a). Earlier
+    commit subjects retain the original number. No Eval identity changed.
+  review: docs/research/glm-five-selectors-20261214.md
+  finding: >-
+    G08–G11 only let the model open predefined answers, once in 32 controls.
+    A final observation in G11 removed one wrong and one right leader.
+    Neither outcome establishes generalization to model-authored rules.
+  boundary: >-
+    An offline test fixture validates inert Boolean expressions without
+    importing or executing a submission. The external evaluator alone holds
+    validation feedback and truth. No modifications to production services
+    or published identities. Keep the existing scheduler outside GLM windows.
+scope:
+  in:
+    - "Use aligned offline template files and one shared deterministic checker. Compare matched GLM instructions on eight synthetic business documents with two samples per arm."
+    - "Freeze six historical examples, four unseen checks and eight disjoint predictions per case. Compare clean checks with one corrupted final answer. Preserve pilot separately."
+    - "Retain attempts, including missing reports, independently verify all 32 possible flag assignments per rule, report paired results and trace cost in the map."
+  out:
+    - "No service changes, model change, real customer data or execution of model-generated code."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Validate only a restricted expression family, reject duplicate semantics,
+      distinguish optional and required alternatives and retry the same input
+      idempotently. Test that ties, wrong and missing responses are counted.
+  - id: A2
+    text: >-
+      Verify the model and trace pilot before launch. Reconcile all assignments,
+      publication verdicts, decision changes, actual cost coverage, token cap,
+      sample variation, leaderboard compatibility and restoration. Keep
+      alternate replays separate from live model generation.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A1, A2]
+implementation_commit: abcd3172fd5dd31e6d9cb0c343f6375ff75191d9
+verification:
+  results: >-
+    Native G12 ended inconclusive. The two pilot reports and 31 of 32 formal
+    outputs replayed. A missing publication remains in the denominator.
+    Both arms scored 88 correct predictions, zero errors and 40 misses.
+    Each delivered submission contained two different formulas, so a separate
+    live comparison is needed to test an explicit one-formula limit.
+    See docs/research/glm-business-alternatives-20261214.md.
+  checks: >-
+    Ruff lint and format, 28 Python tests, independent truth-table evaluation,
+    32-assignment replay, map build and check, 21 browser tests, 37 map node
+    and link checks, 336 local report views, task validation and Leaderboard
+    logic on API snapshots passed. Traces reconcile 718300 formal tokens and
+    206 calls. Verified restoration of two gateway bindings and admission 1.
+  limits: >-
+    The eight operational notes are synthetic. New observations are scored
+    outside the model session. The last check is deliberately informative.
+    The counterfactual for the unpublished result did not alter native or
+    primary results. Browser login and full repository gates were not run.

@@ -1375,6 +1375,33 @@ generic plans and pays a plan per request. Bring back a filter only for a
 workflow that needs it, with its own (owner, column, creation time, lookup
 ID) index, so its pages stay bounded in both plan modes.
 
+**EVM-R252.** The Leaderboard groups the owner's finished experiments with
+a current published comparison and no deletion request before pagination.
+A series shares a Project, control mode, execution kind, expected member
+count, pinned dataset and revision, selected case set, repetitions, checks,
+budgets, comparison gates, required equalities and allowed differences.
+The frozen setup determines compatibility. Variant selectors and display
+names can change within a series. A portable source or missing pins put an
+experiment in a series of its own.
+
+The series list returns the newest member as the link target, the number
+of experiments and the latest update or publication time. A linked
+experiment selects its whole series. An unknown or foreign ID is 404.
+An owned experiment outside the eligible set has an empty page. Each member
+carries its published snapshot, variant selectors and the same paired
+totals as Efficiency. The count includes unresolved experiments so the UI
+can explain their exclusion. Both lists use descending creation time and
+experiment ID, with at most 100 records per page. A signed cursor binds
+the owner, route, selection, position and a fingerprint of all eligible
+member IDs and published generations in the collection. Membership or
+snapshot changes invalidate continuation with 409 `eval_view_changed`.
+
+Each page has a ten-second read deadline. The series index groups frozen
+setups across the owner's history. The selected series first narrows by
+Project, mode and expected member count. Only the returned members require
+reading paired outcomes and cost ledgers. These reads add no persisted
+state or background processing.
+
 **EVM-R214.** Filters cannot alter the unfiltered `experimentSummary`, and any
 `filteredCount` is labelled separately. Subsequent pages retain the same full
 summary.
@@ -1574,6 +1601,8 @@ expected membership, receipts and Project deletion fences.
 | `POST /v1/projects/{projectId}/eval-datasets` | `datasetId`, `name`, optional safe `source`, visible `cases`, private check/rubric partition; creates immutable revision |
 | `GET /v1/projects/{projectId}/eval-datasets/{datasetId}/revisions/{revision}/cases` | Bounded visible case projections for setup; never private expected data |
 | `POST /v1/projects/{projectId}/eval-experiments` | `name`, `controlMode`, native `draft` or external `registration`; allocates experiment lookup ID and draft/registration receipt |
+| `GET /v1/eval-leaderboard/series` | Owner's comparison series with counts, latest experiment and update time (EVM-R252) |
+| `GET /v1/eval-experiments/{id}/leaderboard` | Published totals for all experiments in the selected series, paginated (EVM-R252) |
 | `GET /v1/eval-experiments` | Owner-scoped paginated experiment summaries, newest first, in every Project or in the one `projectId` selects; no other filter (EVM-R247) |
 | `GET /v1/eval-experiments/{id}` | Lifecycle, plan identity, control mode, capabilities, complete summary, selected view snapshot and ETag |
 | `PATCH /v1/eval-experiments/{id}` | Full replacement `name,draft` under CAS; only mutable native drafts |

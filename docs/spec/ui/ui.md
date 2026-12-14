@@ -479,8 +479,16 @@ filters on the server.
 The experiment preview keeps the workspace selector visible in its list
 pane. All experiments restores the filtered collection and Leaderboard
 carries the selected experiment.
-`/evals/leaderboard` uses snapshot-pinned efficiency totals for a selected
-finished experiment and up to seven potential peers among the latest 50.
+`/evals/leaderboard` opens the series containing the linked experiment or
+selects the most recent series on first visit. Use the server's series and
+paired totals (EVM-R252) independently of the experiment list. Allow users
+to search and switch series, see each size and last update, and identify
+experiments excluded for unresolved pairs. Keep the selected variant across
+refreshes. Show the last successful refresh time and a manual refresh action.
+Refresh both reads every 20 seconds while visible, backing off on failures.
+Read up to 20 pages per collection (100 series or 50 experiments per page).
+Discard incomplete reads and show an error instead of ranking a partial list.
+Restart once from the first page if the published comparison changes mid-read.
 Only current resolved pairs with the same workspace, execution kind, mode,
 pinned dataset revision, cases, repetitions, grading policy, budgets and
 checks can share a ranking. Unpinned experiments stand alone. Keep each

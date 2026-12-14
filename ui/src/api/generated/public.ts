@@ -313,6 +313,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/eval-leaderboard/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** listEvalLeaderboardSeries */
+        get: operations["listEvalLeaderboardSeries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/eval-experiments/{id}/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** listEvalLeaderboard */
+        get: operations["listEvalLeaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/eval-experiments/{id}/efficiency": {
         parameters: {
             query?: never;
@@ -3967,6 +4001,32 @@ export interface components {
             moreSuites: boolean;
             filteredCount: number;
             items: components["schemas"]["EvalEfficiencyItem"][];
+            page: components["schemas"]["EvalPage"];
+        };
+        EvalLeaderboardSeries: {
+            seriesId: components["schemas"]["EvalDigest"];
+            experimentId: components["schemas"]["EvalOpaque"];
+            name: string;
+            projectId: components["schemas"]["EvalOpaque"];
+            dataset?: components["schemas"]["EvalDatasetRef"];
+            experimentCount: number;
+            updatedAt: components["schemas"]["EvalTimestamp"];
+        };
+        EvalLeaderboardSeriesPage: {
+            items: components["schemas"]["EvalLeaderboardSeries"][];
+            page: components["schemas"]["EvalPage"];
+        };
+        EvalLeaderboardEntry: {
+            seriesId: components["schemas"]["EvalDigest"];
+            experimentId: components["schemas"]["EvalOpaque"];
+            name: string;
+            viewSnapshot: components["schemas"]["EvalOpaque"];
+            a: components["schemas"]["EvalSelector"];
+            b: components["schemas"]["EvalSelector"];
+            total: components["schemas"]["EvalEfficiencyTotals"];
+        };
+        EvalLeaderboardEntryPage: {
+            items: components["schemas"]["EvalLeaderboardEntry"][];
             page: components["schemas"]["EvalPage"];
         };
         EvalErrorDetails: {
@@ -9773,6 +9833,132 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EvalChart"];
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            /** @description Method is not allowed */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            409: components["responses"]["Error409"];
+            412: components["responses"]["Error412"];
+            422: components["responses"]["Error422"];
+            /** @description Evaluation revision precondition is required */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            500: components["responses"]["Error500"];
+            /** @description Evaluation service is unavailable or a database transaction conflict requires retry */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listEvalLeaderboardSeries: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Owner-scoped evaluation response */
+            200: {
+                headers: {
+                    "X-Contractor-API-Version": components["headers"]["ContractorAPIVersion"];
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    "Cache-Control": components["headers"]["NoStore"];
+                    "Idempotency-Replayed": components["headers"]["IdempotencyReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalLeaderboardSeriesPage"];
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            /** @description Method is not allowed */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            409: components["responses"]["Error409"];
+            412: components["responses"]["Error412"];
+            422: components["responses"]["Error422"];
+            /** @description Evaluation revision precondition is required */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            500: components["responses"]["Error500"];
+            /** @description Evaluation service is unavailable or a database transaction conflict requires retry */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listEvalLeaderboard: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                id: components["schemas"]["EvalOpaque"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Owner-scoped evaluation response */
+            200: {
+                headers: {
+                    "X-Contractor-API-Version": components["headers"]["ContractorAPIVersion"];
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    "Cache-Control": components["headers"]["NoStore"];
+                    "Idempotency-Replayed": components["headers"]["IdempotencyReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalLeaderboardEntryPage"];
                 };
             };
             400: components["responses"]["Error400"];

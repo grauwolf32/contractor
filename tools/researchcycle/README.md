@@ -183,3 +183,129 @@ For a real text regression with model-designed probes and a private oracle, see 
 [Isolated producer collection and exact Run handoff](collection.md) documents the bounded technical driver and process fixtures.
 
 [Two measured Workflow turns](turn.md) documents the finite text driver and Linux Podman process fixture.
+
+## Two binary questions
+
+In [G07](../../docs/research/glm-binary-questions-20261214.md) a model chooses
+two distinct labels from eight DAGs. For each graph the possible counts are
+shortest paths, all paths, maximum edge-disjoint paths and longest paths,
+in that order. Only parity is observed. A perfect pair assigns a different
+two-bit code to each of the four rules. The offline control in
+[binary.py](binary.py) ranks all 56 ordered pairs by the number of distinct
+codes and keeps the first maximum in label order. It reads no answers.
+
+Package the same files as above, replacing the entry point with
+`binary_check.py` and adding `binary.py`. The model replaces `PENDING` with
+two graph labels such as `B F`. Run `python3 -B binary_check.py deferred` or
+`python3 -B binary_check.py early`. The world contains four binary
+`predictions` per label, one bit in `answers` per label and a Boolean `copy`.
+Labels A through H identify graphs, I the initial observation and P the
+reserve observation. The rule letters A through D are a separate namespace.
+The original bit I may be wrong. Its optional copy has the same origin.
+The holdout graphs and true rule stay outside the allocation.
+
+Each arm has three credits. The driver takes one leading action and passes
+the remaining two credits to the shared policy with a fixed question order.
+In `early`, expand from two rules to four, then observe both chosen graphs.
+In `deferred`, observe the first graph, then expand if the original two
+rules tie or both have a disagreement. Observe the second graph in either
+case. If no expansion was purchased, spend the last credit on P. Offline
+`late` always expands after the first observation and `never` always keeps
+the two initial rules. On the same pair, `early` and `late` must produce the
+same result. Timing can matter here only by changing whether to expand.
+The two graphs are proposed together, so this lab cannot measure a model
+choosing the second graph in response to the first bit.
+
+```sh
+PYTHONPATH=tools/researchcycle python3 -B - <<'PY'
+from binary import simulate
+from test_binary import world
+
+for mode in ("early", "deferred", "late", "never"):
+    result = simulate(world(), mode, "A B")
+    print(mode, result["expanded"], result["winner"])
+PY
+```
+
+## Authoring business rules
+
+[G12](../../docs/research/glm-business-alternatives-20261214.md) tests
+generation separately from selection. The two arms use identical source
+archives. A Worker reads a fictional operations note and six labeled examples
+from `calculator.py`. It can submit one or two expressions in `free`, and
+must submit two in `pair`. Alternatives must disagree on at least one of the
+32 flag combinations. The external reviewer checks that the assignment and
+the declared mode match. The model sees no catalog of candidate rules.
+
+The offline fixture contains [business.py](business.py),
+[business_check.py](business_check.py) renamed to `check.py`, [experiment.py](experiment.py),
+[policy.py](policy.py) and the input document. A minimal submission looks like this:
+
+```python
+MODE = "pair"
+
+
+def solve(A, B, C, D, E):
+    return A and (B or C) and not D
+
+
+def alternative(A, B, C, D, E):
+    return (A and B or C) and not D
+```
+
+The only permitted computation is `python3 -B check.py`. The checker reads the
+submitted file as data, capped at 8 KiB. It accepts a limited syntax tree
+of at most 192 nodes and evaluates masks for the five flags with Boolean
+operators. It neither imports nor executes submitted code. Unsupported
+syntax or equivalent alternatives exit with code 2 before publication.
+The single-writer fixture reuses an identical result and rejects a different
+submission after success. The Worker publishes the unchanged `report.json`.
+Compare the input digest, arm, tool trajectory and all predictions in replay.
+
+History and later checks have one vote each. The reviewer scores the
+submitted rules against the same recorded observations, with no additional
+model calls. It abstains on a tie, an empty submission or more than one
+disagreement for the leader. All four check outcomes, the eight evaluation
+examples and the true function stay outside the allocation. A missing decision
+costs eight missed predictions. Track full truth-table recovery independently
+from correctness on those eight examples.
+
+Run `python3 -B -m unittest discover -s tools/researchcycle -p 'test_business.py'`
+from the repository root to exercise the packaged checker and external scorer.
+
+## Revising proposals after new observations
+
+[G13](../../docs/research/glm-revision-feedback-20261214.md) starts from
+each delivered G12 proposal. Both review arms get the same memo, six
+historical cases, two old formulas and four more labeled cases. The raw
+view lists the four inputs and outcomes. The marked view also lists each
+old prediction and flags mismatches. [feedback.py](feedback.py) computes
+these marks from the two old formulas. Its formatter takes no oracle or
+holdout as input.
+
+The archive contains both review files. The assignment names one of them.
+Trace verification compares the text shown with the frozen document and
+the named review. A missing review, a successful read of the other file
+or any unauthorized command invalidates the run. This is a measurement
+protocol. The files are in one sandbox, so the protocol depends on the
+recorded tool calls. The final Worker output passes the unmodified G12
+checker with MODE set to "pair". It must include two distinct formulas.
+Old formulas can be retained. No evaluation outcomes are sent back to
+the Worker.
+
+The unchanged G12 scorer sees all ten recorded cases. Its selection
+score is in-sample for the revision. Estimate quality on the eight hidden
+inputs and separately on the fourteen remaining inputs. Keep equality
+on the entire 32-row truth table separate from either measure. The exact
+rule can remain in the pool and still fail selection. Record a delivery
+failure separately from removing a correct rule.
+
+A secondary replay calls for revision only if each old formula disagrees
+with at least one of the ten observations. The condition in
+`feedback.disputed` uses neither the withheld answers nor the true rule.
+Reusing the old state costs no further tokens. Compare the same number
+of revisions allocated without this signal, globally and within each
+document. These are counterfactuals on saved runs, not additional trials.
+
+Run the fixture tests from the root with
+`python3 -B -m unittest discover -s tools/researchcycle -p 'test_feedback.py'`.

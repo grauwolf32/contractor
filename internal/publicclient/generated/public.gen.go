@@ -10020,6 +10020,40 @@ type EvalInventoryEntry struct {
 // EvalInventoryEntryState defines model for EvalInventoryEntry.State.
 type EvalInventoryEntryState string
 
+// EvalLeaderboardEntry defines model for EvalLeaderboardEntry.
+type EvalLeaderboardEntry struct {
+	A            EvalSelector         `json:"a"`
+	B            EvalSelector         `json:"b"`
+	ExperimentId EvalOpaque           `json:"experimentId"`
+	Name         string               `json:"name"`
+	SeriesId     EvalDigest           `json:"seriesId"`
+	Total        EvalEfficiencyTotals `json:"total"`
+	ViewSnapshot EvalOpaque           `json:"viewSnapshot"`
+}
+
+// EvalLeaderboardEntryPage defines model for EvalLeaderboardEntryPage.
+type EvalLeaderboardEntryPage struct {
+	Items []EvalLeaderboardEntry `json:"items"`
+	Page  EvalPage               `json:"page"`
+}
+
+// EvalLeaderboardSeries defines model for EvalLeaderboardSeries.
+type EvalLeaderboardSeries struct {
+	Dataset         *EvalDatasetRef `json:"dataset,omitempty"`
+	ExperimentCount int             `json:"experimentCount"`
+	ExperimentId    EvalOpaque      `json:"experimentId"`
+	Name            string          `json:"name"`
+	ProjectId       EvalOpaque      `json:"projectId"`
+	SeriesId        EvalDigest      `json:"seriesId"`
+	UpdatedAt       EvalTimestamp   `json:"updatedAt"`
+}
+
+// EvalLeaderboardSeriesPage defines model for EvalLeaderboardSeriesPage.
+type EvalLeaderboardSeriesPage struct {
+	Items []EvalLeaderboardSeries `json:"items"`
+	Page  EvalPage                `json:"page"`
+}
+
 // EvalMeasure defines model for EvalMeasure.
 type EvalMeasure struct {
 	Completeness EvalMeasureCompleteness    `json:"completeness"`
@@ -14635,6 +14669,12 @@ type ListEvalEfficiencyParams struct {
 // ListEvalEfficiencyParamsFilter defines parameters for ListEvalEfficiency.
 type ListEvalEfficiencyParamsFilter string
 
+// ListEvalLeaderboardParams defines parameters for ListEvalLeaderboard.
+type ListEvalLeaderboardParams struct {
+	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
 // ListEvalMembersParams defines parameters for ListEvalMembers.
 type ListEvalMembersParams struct {
 	Limit            *int                                   `form:"limit,omitempty" json:"limit,omitempty"`
@@ -14718,6 +14758,12 @@ type SelectEvalRecordsParams struct {
 	// IdempotencyKey Binds this exact request. Repeating it with the same key replays the original result; sending a different request with the key is the permanent 409 `idempotency_conflict` (retryable false), and only a new key can carry the changed request.
 	IdempotencyKey IdempotencyKey  `json:"Idempotency-Key"`
 	IfMatch        RequiredIfMatch `json:"If-Match"`
+}
+
+// ListEvalLeaderboardSeriesParams defines parameters for ListEvalLeaderboardSeries.
+type ListEvalLeaderboardSeriesParams struct {
+	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
 // ConnectEventsWebSocketParams defines parameters for ConnectEventsWebSocket.
@@ -20677,6 +20723,11 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/eval-experiments/{id}/efficiency (the `ListEvalEfficiency` operationId).
 	ListEvalEfficiency(ctx context.Context, id EvalOpaque, params *ListEvalEfficiencyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListEvalLeaderboard listEvalLeaderboard
+	//
+	// Corresponds with GET /v1/eval-experiments/{id}/leaderboard (the `ListEvalLeaderboard` operationId).
+	ListEvalLeaderboard(ctx context.Context, id EvalOpaque, params *ListEvalLeaderboardParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetEvalCost getEvalCost
 	//
 	// Corresponds with GET /v1/eval-experiments/{id}/llm-cost (the `GetEvalCost` operationId).
@@ -20767,6 +20818,11 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /v1/eval-experiments/{id}/selections (the `SelectEvalRecords` operationId).
 	SelectEvalRecords(ctx context.Context, id EvalOpaque, params *SelectEvalRecordsParams, body SelectEvalRecordsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListEvalLeaderboardSeries listEvalLeaderboardSeries
+	//
+	// Corresponds with GET /v1/eval-leaderboard/series (the `ListEvalLeaderboardSeries` operationId).
+	ListEvalLeaderboardSeries(ctx context.Context, params *ListEvalLeaderboardSeriesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ConnectEventsWebSocket Upgrade to the read-only contractor.events.v1 WebSocket
 	//
@@ -22945,6 +23001,21 @@ func (c *Client) ListEvalEfficiency(ctx context.Context, id EvalOpaque, params *
 	return c.Client.Do(req)
 }
 
+// ListEvalLeaderboard listEvalLeaderboard
+//
+// Corresponds with GET /v1/eval-experiments/{id}/leaderboard (the `ListEvalLeaderboard` operationId).
+func (c *Client) ListEvalLeaderboard(ctx context.Context, id EvalOpaque, params *ListEvalLeaderboardParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListEvalLeaderboardRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetEvalCost getEvalCost
 //
 // Corresponds with GET /v1/eval-experiments/{id}/llm-cost (the `GetEvalCost` operationId).
@@ -23176,6 +23247,21 @@ func (c *Client) SelectEvalRecordsWithBody(ctx context.Context, id EvalOpaque, p
 // Corresponds with POST /v1/eval-experiments/{id}/selections (the `SelectEvalRecords` operationId).
 func (c *Client) SelectEvalRecords(ctx context.Context, id EvalOpaque, params *SelectEvalRecordsParams, body SelectEvalRecordsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSelectEvalRecordsRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListEvalLeaderboardSeries listEvalLeaderboardSeries
+//
+// Corresponds with GET /v1/eval-leaderboard/series (the `ListEvalLeaderboardSeries` operationId).
+func (c *Client) ListEvalLeaderboardSeries(ctx context.Context, params *ListEvalLeaderboardSeriesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListEvalLeaderboardSeriesRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -29725,6 +29811,79 @@ func NewListEvalEfficiencyRequest(server string, id EvalOpaque, params *ListEval
 	return req, nil
 }
 
+// NewListEvalLeaderboardRequest constructs an http.Request for the ListEvalLeaderboard method
+func NewListEvalLeaderboardRequest(server string, id EvalOpaque, params *ListEvalLeaderboardParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/eval-experiments/%s/leaderboard", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetEvalCostRequest constructs an http.Request for the GetEvalCost method
 func NewGetEvalCostRequest(server string, id EvalOpaque) (*http.Request, error) {
 	var err error
@@ -30591,6 +30750,72 @@ func NewSelectEvalRecordsRequestWithBody(server string, id EvalOpaque, params *S
 
 		req.Header.Set("If-Match", headerParam1)
 
+	}
+
+	return req, nil
+}
+
+// NewListEvalLeaderboardSeriesRequest constructs an http.Request for the ListEvalLeaderboardSeries method
+func NewListEvalLeaderboardSeriesRequest(server string, params *ListEvalLeaderboardSeriesParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/eval-leaderboard/series")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
 	}
 
 	return req, nil
@@ -38570,6 +38795,13 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/eval-experiments/{id}/efficiency (the `ListEvalEfficiency` operationId).
 	ListEvalEfficiencyWithResponse(ctx context.Context, id EvalOpaque, params *ListEvalEfficiencyParams, reqEditors ...RequestEditorFn) (*ListEvalEfficiencyResponse, error)
 
+	// ListEvalLeaderboardWithResponse listEvalLeaderboard
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/eval-experiments/{id}/leaderboard (the `ListEvalLeaderboard` operationId).
+	ListEvalLeaderboardWithResponse(ctx context.Context, id EvalOpaque, params *ListEvalLeaderboardParams, reqEditors ...RequestEditorFn) (*ListEvalLeaderboardResponse, error)
+
 	// GetEvalCostWithResponse getEvalCost
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -38674,6 +38906,13 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/eval-experiments/{id}/selections (the `SelectEvalRecords` operationId).
 	SelectEvalRecordsWithResponse(ctx context.Context, id EvalOpaque, params *SelectEvalRecordsParams, body SelectEvalRecordsJSONRequestBody, reqEditors ...RequestEditorFn) (*SelectEvalRecordsResponse, error)
+
+	// ListEvalLeaderboardSeriesWithResponse listEvalLeaderboardSeries
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/eval-leaderboard/series (the `ListEvalLeaderboardSeries` operationId).
+	ListEvalLeaderboardSeriesWithResponse(ctx context.Context, params *ListEvalLeaderboardSeriesParams, reqEditors ...RequestEditorFn) (*ListEvalLeaderboardSeriesResponse, error)
 
 	// ConnectEventsWebSocketWithResponse Upgrade to the read-only contractor.events.v1 WebSocket
 	//
@@ -48534,6 +48773,192 @@ func (r ListEvalEfficiencyResponse) ContentType() string {
 	return ""
 }
 
+// ListEvalLeaderboardResponse200Headers the declared response headers of an HTTP 200 response for ListEvalLeaderboard
+type ListEvalLeaderboardResponse200Headers struct {
+	CacheControl          string
+	IdempotencyReplayed   *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// ListEvalLeaderboardResponse400Headers the declared response headers of an HTTP 400 response for ListEvalLeaderboard
+type ListEvalLeaderboardResponse400Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalLeaderboardResponse401Headers the declared response headers of an HTTP 401 response for ListEvalLeaderboard
+type ListEvalLeaderboardResponse401Headers struct {
+	WWWAuthenticate       *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// ListEvalLeaderboardResponse403Headers the declared response headers of an HTTP 403 response for ListEvalLeaderboard
+type ListEvalLeaderboardResponse403Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalLeaderboardResponse404Headers the declared response headers of an HTTP 404 response for ListEvalLeaderboard
+type ListEvalLeaderboardResponse404Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalLeaderboardResponse409Headers the declared response headers of an HTTP 409 response for ListEvalLeaderboard
+type ListEvalLeaderboardResponse409Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalLeaderboardResponse412Headers the declared response headers of an HTTP 412 response for ListEvalLeaderboard
+type ListEvalLeaderboardResponse412Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalLeaderboardResponse422Headers the declared response headers of an HTTP 422 response for ListEvalLeaderboard
+type ListEvalLeaderboardResponse422Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalLeaderboardResponse500Headers the declared response headers of an HTTP 500 response for ListEvalLeaderboard
+type ListEvalLeaderboardResponse500Headers struct {
+	XRequestID RequestId
+}
+
+type ListEvalLeaderboardResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EvalLeaderboardEntryPage
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Error401
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error404
+	// JSON405 the response for an HTTP 405 `application/json` response
+	JSON405 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error409
+	// JSON412 the response for an HTTP 412 `application/json` response
+	JSON412 *Error412
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON428 the response for an HTTP 428 `application/json` response
+	JSON428 *Error
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *ListEvalLeaderboardResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *ListEvalLeaderboardResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *ListEvalLeaderboardResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *ListEvalLeaderboardResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *ListEvalLeaderboardResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *ListEvalLeaderboardResponse409Headers
+	// Headers412 the parsed response headers for an HTTP 412 response
+	Headers412 *ListEvalLeaderboardResponse412Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *ListEvalLeaderboardResponse422Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *ListEvalLeaderboardResponse500Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListEvalLeaderboardResponse) GetJSON200() *EvalLeaderboardEntryPage {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListEvalLeaderboardResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListEvalLeaderboardResponse) GetJSON401() *Error401 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListEvalLeaderboardResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListEvalLeaderboardResponse) GetJSON404() *Error404 {
+	return r.JSON404
+}
+
+// GetJSON405 returns the response for an HTTP 405 `application/json` response
+func (r ListEvalLeaderboardResponse) GetJSON405() *Error {
+	return r.JSON405
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ListEvalLeaderboardResponse) GetJSON409() *Error409 {
+	return r.JSON409
+}
+
+// GetJSON412 returns the response for an HTTP 412 `application/json` response
+func (r ListEvalLeaderboardResponse) GetJSON412() *Error412 {
+	return r.JSON412
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListEvalLeaderboardResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON428 returns the response for an HTTP 428 `application/json` response
+func (r ListEvalLeaderboardResponse) GetJSON428() *Error {
+	return r.JSON428
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ListEvalLeaderboardResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListEvalLeaderboardResponse) GetJSON503() *Error {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListEvalLeaderboardResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListEvalLeaderboardResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListEvalLeaderboardResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListEvalLeaderboardResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // GetEvalCostResponse200Headers the declared response headers of an HTTP 200 response for GetEvalCost
 type GetEvalCostResponse200Headers struct {
 	CacheControl          string
@@ -50576,6 +51001,192 @@ func (r SelectEvalRecordsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SelectEvalRecordsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// ListEvalLeaderboardSeriesResponse200Headers the declared response headers of an HTTP 200 response for ListEvalLeaderboardSeries
+type ListEvalLeaderboardSeriesResponse200Headers struct {
+	CacheControl          string
+	IdempotencyReplayed   *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// ListEvalLeaderboardSeriesResponse400Headers the declared response headers of an HTTP 400 response for ListEvalLeaderboardSeries
+type ListEvalLeaderboardSeriesResponse400Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalLeaderboardSeriesResponse401Headers the declared response headers of an HTTP 401 response for ListEvalLeaderboardSeries
+type ListEvalLeaderboardSeriesResponse401Headers struct {
+	WWWAuthenticate       *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// ListEvalLeaderboardSeriesResponse403Headers the declared response headers of an HTTP 403 response for ListEvalLeaderboardSeries
+type ListEvalLeaderboardSeriesResponse403Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalLeaderboardSeriesResponse404Headers the declared response headers of an HTTP 404 response for ListEvalLeaderboardSeries
+type ListEvalLeaderboardSeriesResponse404Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalLeaderboardSeriesResponse409Headers the declared response headers of an HTTP 409 response for ListEvalLeaderboardSeries
+type ListEvalLeaderboardSeriesResponse409Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalLeaderboardSeriesResponse412Headers the declared response headers of an HTTP 412 response for ListEvalLeaderboardSeries
+type ListEvalLeaderboardSeriesResponse412Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalLeaderboardSeriesResponse422Headers the declared response headers of an HTTP 422 response for ListEvalLeaderboardSeries
+type ListEvalLeaderboardSeriesResponse422Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalLeaderboardSeriesResponse500Headers the declared response headers of an HTTP 500 response for ListEvalLeaderboardSeries
+type ListEvalLeaderboardSeriesResponse500Headers struct {
+	XRequestID RequestId
+}
+
+type ListEvalLeaderboardSeriesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EvalLeaderboardSeriesPage
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Error401
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error404
+	// JSON405 the response for an HTTP 405 `application/json` response
+	JSON405 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error409
+	// JSON412 the response for an HTTP 412 `application/json` response
+	JSON412 *Error412
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON428 the response for an HTTP 428 `application/json` response
+	JSON428 *Error
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *ListEvalLeaderboardSeriesResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *ListEvalLeaderboardSeriesResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *ListEvalLeaderboardSeriesResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *ListEvalLeaderboardSeriesResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *ListEvalLeaderboardSeriesResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *ListEvalLeaderboardSeriesResponse409Headers
+	// Headers412 the parsed response headers for an HTTP 412 response
+	Headers412 *ListEvalLeaderboardSeriesResponse412Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *ListEvalLeaderboardSeriesResponse422Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *ListEvalLeaderboardSeriesResponse500Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListEvalLeaderboardSeriesResponse) GetJSON200() *EvalLeaderboardSeriesPage {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListEvalLeaderboardSeriesResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListEvalLeaderboardSeriesResponse) GetJSON401() *Error401 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListEvalLeaderboardSeriesResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListEvalLeaderboardSeriesResponse) GetJSON404() *Error404 {
+	return r.JSON404
+}
+
+// GetJSON405 returns the response for an HTTP 405 `application/json` response
+func (r ListEvalLeaderboardSeriesResponse) GetJSON405() *Error {
+	return r.JSON405
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ListEvalLeaderboardSeriesResponse) GetJSON409() *Error409 {
+	return r.JSON409
+}
+
+// GetJSON412 returns the response for an HTTP 412 `application/json` response
+func (r ListEvalLeaderboardSeriesResponse) GetJSON412() *Error412 {
+	return r.JSON412
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListEvalLeaderboardSeriesResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON428 returns the response for an HTTP 428 `application/json` response
+func (r ListEvalLeaderboardSeriesResponse) GetJSON428() *Error {
+	return r.JSON428
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ListEvalLeaderboardSeriesResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListEvalLeaderboardSeriesResponse) GetJSON503() *Error {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListEvalLeaderboardSeriesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListEvalLeaderboardSeriesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListEvalLeaderboardSeriesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListEvalLeaderboardSeriesResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -65487,6 +66098,19 @@ func (c *ClientWithResponses) ListEvalEfficiencyWithResponse(ctx context.Context
 	return ParseListEvalEfficiencyResponse(rsp)
 }
 
+// ListEvalLeaderboardWithResponse listEvalLeaderboard
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/eval-experiments/{id}/leaderboard (the `ListEvalLeaderboard` operationId).
+func (c *ClientWithResponses) ListEvalLeaderboardWithResponse(ctx context.Context, id EvalOpaque, params *ListEvalLeaderboardParams, reqEditors ...RequestEditorFn) (*ListEvalLeaderboardResponse, error) {
+	rsp, err := c.ListEvalLeaderboard(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListEvalLeaderboardResponse(rsp)
+}
+
 // GetEvalCostWithResponse getEvalCost
 //
 // Returns a wrapper object for the known response body format(s).
@@ -65680,6 +66304,19 @@ func (c *ClientWithResponses) SelectEvalRecordsWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseSelectEvalRecordsResponse(rsp)
+}
+
+// ListEvalLeaderboardSeriesWithResponse listEvalLeaderboardSeries
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/eval-leaderboard/series (the `ListEvalLeaderboardSeries` operationId).
+func (c *ClientWithResponses) ListEvalLeaderboardSeriesWithResponse(ctx context.Context, params *ListEvalLeaderboardSeriesParams, reqEditors ...RequestEditorFn) (*ListEvalLeaderboardSeriesResponse, error) {
+	rsp, err := c.ListEvalLeaderboardSeries(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListEvalLeaderboardSeriesResponse(rsp)
 }
 
 // ConnectEventsWebSocketWithResponse Upgrade to the read-only contractor.events.v1 WebSocket
@@ -78417,6 +79054,237 @@ func ParseListEvalEfficiencyResponse(rsp *http.Response) (*ListEvalEfficiencyRes
 	return response, nil
 }
 
+// ParseListEvalLeaderboardResponse parses an HTTP response from a ListEvalLeaderboardWithResponse call
+func ParseListEvalLeaderboardResponse(rsp *http.Response) (*ListEvalLeaderboardResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListEvalLeaderboardResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EvalLeaderboardEntryPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error401
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error404
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 405:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON405 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error409
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest Error412
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 428:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON428 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers ListEvalLeaderboardResponse200Headers
+		if values := rsp.Header.Values("Cache-Control"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Cache-Control", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.CacheControl = value
+		}
+		if values := rsp.Header.Values("Idempotency-Replayed"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Idempotency-Replayed", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.IdempotencyReplayed = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers ListEvalLeaderboardResponse400Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers ListEvalLeaderboardResponse401Headers
+		if values := rsp.Header.Values("WWW-Authenticate"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "WWW-Authenticate", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.WWWAuthenticate = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers ListEvalLeaderboardResponse403Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers ListEvalLeaderboardResponse404Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers ListEvalLeaderboardResponse409Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 412:
+		var headers ListEvalLeaderboardResponse412Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers412 = &headers
+	case rsp.StatusCode == 422:
+		var headers ListEvalLeaderboardResponse422Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 500:
+		var headers ListEvalLeaderboardResponse500Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers500 = &headers
+	}
+
+	return response, nil
+}
+
 // ParseGetEvalCostResponse parses an HTTP response from a GetEvalCostWithResponse call
 func ParseGetEvalCostResponse(rsp *http.Response) (*GetEvalCostResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -80962,6 +81830,237 @@ func ParseSelectEvalRecordsResponse(rsp *http.Response) (*SelectEvalRecordsRespo
 		response.Headers422 = &headers
 	case rsp.StatusCode == 500:
 		var headers SelectEvalRecordsResponse500Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers500 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseListEvalLeaderboardSeriesResponse parses an HTTP response from a ListEvalLeaderboardSeriesWithResponse call
+func ParseListEvalLeaderboardSeriesResponse(rsp *http.Response) (*ListEvalLeaderboardSeriesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListEvalLeaderboardSeriesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EvalLeaderboardSeriesPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error401
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error404
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 405:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON405 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error409
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest Error412
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 428:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON428 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers ListEvalLeaderboardSeriesResponse200Headers
+		if values := rsp.Header.Values("Cache-Control"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Cache-Control", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.CacheControl = value
+		}
+		if values := rsp.Header.Values("Idempotency-Replayed"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Idempotency-Replayed", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.IdempotencyReplayed = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers ListEvalLeaderboardSeriesResponse400Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers ListEvalLeaderboardSeriesResponse401Headers
+		if values := rsp.Header.Values("WWW-Authenticate"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "WWW-Authenticate", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.WWWAuthenticate = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers ListEvalLeaderboardSeriesResponse403Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers ListEvalLeaderboardSeriesResponse404Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers ListEvalLeaderboardSeriesResponse409Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 412:
+		var headers ListEvalLeaderboardSeriesResponse412Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers412 = &headers
+	case rsp.StatusCode == 422:
+		var headers ListEvalLeaderboardSeriesResponse422Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 500:
+		var headers ListEvalLeaderboardSeriesResponse500Headers
 		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
 			var value RequestId
 			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {

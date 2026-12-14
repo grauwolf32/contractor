@@ -1,0 +1,63 @@
+schema_version: "1.0"
+id: V564-024
+title: "Measure evidence coverage, reading and transfer in ten neutral studies on the demo"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-022]
+languages: [python]
+goal: >-
+  Decide whether to shorten a document, expand it or transfer a different
+  reading protocol to a new document family without silent partial answers.
+context:
+  authority: >-
+    User 2026-12-13 requested ten more studies using research-cycles, then
+    expressly selected the demo. Retain the configured Qwen4 and serial
+    admission. Use focused checks per the verification decision of 2026-12-13.
+  review: docs/research/research-cycle-reading-transfer-20261213.md
+  finding: >-
+    L16 lost the required period and terms of aggregates. A demonstration
+    of signal quality needs a frequency control, a negative condition and
+    a held-out family. This independent live campaign leaves the separate
+    closed regression proposal V564-023 unchanged.
+scope:
+  in:
+    - "Predeclare L17–L26, one evidence-only test, eight paired tests of neutral document transformations and reading, and independent transfer after freezing the choice."
+    - "Use the existing demo, immutable study resources, verified debug delivery, one in-flight Qwen4 member, at most 128 formal members plus up to three technical pilots. Retain status, immutable receipts, actual token use, cutoffs and unknowns."
+    - "Keep private inputs and traces outside git. Provide a compact evidence file and link the questions and outcomes in the Eval map."
+  out:
+    - "Demo redeployment, changing defaults, other users' data, product changes and security testing."
+acceptance_criteria:
+  - id: A1
+    text: "Separate the ten decisions, shared samples and scope. Provide an outcome or explicit failure for each comparison. Test transfer only after freezing a candidate."
+  - id: A2
+    text: "Report actual costs, independent scoring and trace checks for observed Runs. Preserve failures, blocked assignments and native verdicts separately from numeric results."
+  - id: A3
+    text: "Generate and check the Eval map, sources and interactions. Validate the task tracker."
+tests:
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A1, A2, A3]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A3]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A3]
+implementation_commit: de955a36f14d6df69f1650fcc70d17190d28bb2f
+verification:
+  report: docs/research/research-cycle-coverage-20261214.md
+  evidence: docs/research/evals-map/evidence/research-cycle-coverage-20261214.json
+  results: >-
+    L17 checked 256 offline questions. Six serial native Evals used 96 Runs,
+    386 Qwen4 calls and 1704615 tokens excluding the 14174-token pilot.
+    95 succeeded. The L25 finalization mismatch is tracked in V564-026.
+    L20 targeted 64/64 versus 54/64. Both L26 paths delivered byte-identical
+    active inputs and 64/64. No savings claim under transfer.
+  checks: >-
+    Matched all 96 active artifact hashes in tool outputs and model inputs.
+    Recomputed labels, numeric scores and costs, including the failed Run.
+    Map build and check, 21 browser tests, ten new cards and their evidence
+    links, local report at 390/760/1440 and tracker checks passed.
+  limits: >-
+    Synthetic forms and one trajectory per packet. The 16k and 32k cutoffs
+    are retrospective checks on observed cost. No live budget intervention.
