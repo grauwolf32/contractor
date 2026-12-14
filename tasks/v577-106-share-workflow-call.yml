@@ -1,0 +1,40 @@
+schema_version: '1.0'
+id: V577-106
+title: Share the workflow-call example between Studio and Server tests
+milestone: research-context-2026-12
+epic: workflows
+kind: chore
+introduced_by: V564-122
+priority: P3
+status: in_progress
+depends_on: []
+languages:
+- go
+- typescript
+goal: Verify the same pinned aliases at publication and in Studio.
+context:
+  authority: Agent follow-up to the 2026-12-14 review after the shared fixture source gate failed.
+  finding: ui/src/routes/studio/server-operation.test.ts:22 and internal/config/workflow_call_test.go:22
+    share internal/config/testdata/workflow-call/caller.yaml outside the shared contract directory.
+scope:
+  in:
+  - Use the existing Workflow repeat fixture pattern. Compare the shared authored document to the process
+    catalog copy byte for byte.
+  out:
+  - Changes to production behavior, process inputs, gate exceptions or UI version.
+acceptance_criteria:
+- id: A1
+  text: The fixture is declared for Go and Studio. The source gate passes without exceptions.
+- id: A2
+  text: Server publication, PostgreSQL progression and Studio validation exercise the same workflow-call
+    example.
+tests:
+- command: python3 scripts/shared_fixture_gate.py --sources-only
+  covers:
+  - A1
+- command: go test -count=1 -run 'TestSharedWorkflowCall|TestPostgresWorkflowCall' ./internal/{config,scheduler}
+  covers:
+  - A2
+- command: cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts
+  covers:
+  - A2

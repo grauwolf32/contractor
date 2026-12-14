@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-151 open tasks: 29 in progress, 100 pending, 4 partial, 18 deferred. 2260 finished: 2235 completed, 25 archived.
+152 open tasks: 30 in progress, 100 pending, 4 partial, 18 deferred. 2260 finished: 2235 completed, 25 archived.
 
 ## In progress
 
@@ -40,6 +40,7 @@ the epics are in [epics.yml](epics.yml).
 | [V577-103](v577-103-discard-unadmitted-cost.yml) | operations | defect | P2 | Remove discarded Worker expectations from all cost totals |
 | [V577-104](v577-104-stage-token-owner.yml) | execution-core | chore | P2 | Keep Stage admission as the only token reservation path |
 | [V577-105](v577-105-analytics-cutoff.yml) | ui | defect | P3 | Require timestamp cutoffs on signed Run analytics cursors |
+| [V577-106](v577-106-share-workflow-call.yml) | workflows | chore | P3 | Share the workflow-call example between Studio and Server tests |
 
 ## Pending
 
@@ -279,7 +280,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 14 | 61 | 43 | 31 | 62 |
+| Workflow catalog and document workflows (`workflows`) | 15 | 61 | 43 | 32 | 63 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 7 | 52 | 51 | 28 | 92 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 35 | 61 | 74 | 109 | 98 |
