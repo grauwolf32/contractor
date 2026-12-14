@@ -812,16 +812,20 @@
     },
     "g32Report": {
       "path": "docs/research/glm-translation-check-20261215.md",
-      "sha256": "8bae87cf562df5933afae5bbeb6e7949fe381821a47e02aa49450895c5dfe368"
+      "sha256": "8c03eea10754d94317d39b46e992897313857608e12e479d82336b3632b1e13b"
     },
     "g32Data": {
       "path": "docs/research/evals-map/evidence/glm-translation-check-20261215.json",
       "sha256": "e56898e3aa0fe438667d3bb1ec665cf481712a9c635d6ce72be536490a648d5a"
+    },
+    "g32Stand": {
+      "path": "docs/research/evals-map/evidence/glm-g32-server-update-20261215.json",
+      "sha256": "ac53e9cfa869173aa4ab92d601edfdbc6d9b08bcfac62a9aa2013cf8a2aefebd"
     }
   },
   "inputs": {
-    "data.json": "30d6e6a14727a0cfbe43553598578ce6b9b1c1ae3a9b04a8a606407b97b6aa2d",
+    "data.json": "8550dd64285b2e1138b0ac8f98612c93a8815a534bfae760c4d60cf09787fb2e",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "5e01a6e657fac8905fcd711b5b96345f3635012780eb7ccccce4801fcedbf6a0"
+  "htmlSHA256": "44ec99fe26b83cb84443a4e8778cac66700c74a2b59b723a75f7fc09238a63a6"
 }

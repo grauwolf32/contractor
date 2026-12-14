@@ -36,6 +36,14 @@ context:
     at Release, but not the original Prepare failure. See internal/controlplane/runtime_grpc.go:53-88,
     internal/controlplane/runtime_batch.go:139-166, internal/scheduler/stage_preparation.go:278
     and internal/scheduler/run_execution.go:314-325. This occurs before A2A.
+  operational_followup: >-
+    After the study closed, demo Server and UI advanced to 0b1492d81.
+    Runtime software stayed at 0bb8bb1e0. On 2026-12-15 a new technical
+    Run with identical request body reached the second gw-home Runtime,
+    published and released on the first attempt. Run
+    run_a8eeda46db73aff5d35aa5b3843ddc5c used three traced GLM calls
+    and 11710 tokens. The process restart, different Runtime registration
+    and time confound attribution. The initial diagnostics are still needed.
   decision: >-
     Use existing correlated diagnostics first. Free capacity and successful
     heartbeat acknowledgements cannot establish reverse RPC delivery.
