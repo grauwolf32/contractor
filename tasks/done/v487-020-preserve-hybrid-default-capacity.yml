@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V487-018
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [python]
 goal: "Keep unspecified hybrid hosts at four allocation slots while allowing explicit capacities through eight."
@@ -39,3 +39,11 @@ tests:
     covers: [A1, A2]
   - command: "make lint"
     covers: [A1, A2]
+implementation_commit: 8f240abe06393e7b5249526d5e7c4b3b77cbc630
+verification: >-
+  On 2026-12-14 make test-hybrid passed all 56 tests and formatting/lint checks.
+  Shared registration capacity cases cover all 1..8 values and malformed inputs;
+  the unchanged omitted-value assertion requires exactly four.
+  The earlier merged production code failed that assertion in all four rerun modes.
+  Full make lint passed on the integrated branch. Existing live capacities were
+  preserved; no Runtime process or host inventory was reconfigured.
