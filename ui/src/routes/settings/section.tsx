@@ -6,15 +6,11 @@ import { Icon, type IconName } from "../../app/icon";
 import { ScopeChip } from "../operations/common";
 
 const SECTION_ICONS: Readonly<Record<string, IconName>> = {
-  "model-selection": "library",
-  "workflow-scheduling": "runs",
   "repository-access": "binding",
   appearance: "settings",
 };
 
 const SECTION_INTROS: Readonly<Record<string, string>> = {
-  "model-selection": "One default for new Runs and checks.",
-  "workflow-scheduling": "Separate lanes for model and tool work.",
   "repository-access":
     "For private Git imports. Public HTTPS repositories do not need a key.",
   appearance: "Choose how Contractor looks in this browser.",
