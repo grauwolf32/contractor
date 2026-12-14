@@ -6,7 +6,8 @@ epic: ui
 kind: defect
 introduced_by: V429-007
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: f7b121ecab9694fb76e596715cd8204b9dcc71fd
 depends_on: [V574-003]
 languages: [css, typescript]
 goal: Read full output formats and exact retained revisions on a phone without sideways page scrolling.
@@ -29,6 +30,18 @@ context:
     On release/v.2.1, ce2424dc5 introduced the format chip in V429-007.
     The separate Audit details path came from ad2fdfe3e without a known
     task, as recorded by V480-003.
+  verification: >-
+    The real document-merge@3 regression before the fix measured 531 px for
+    both Run details and preview, and 816 px for the generated Audit reference
+    at 390 px in each theme. The exact Audit width varies with the digest
+    and reference characters. After the fix all 24 width assertions passed.
+    Run details, rendered preview, Project materials and expanded Audit details
+    matched 390 and 1440 px in light, dark and black. A wide fenced line and
+    a 96-column table both scrolled independently in each of the six layouts.
+    The browser also downloaded the exact patch and published an accepted
+    Audit material after producer deletion. The two additional Playwright
+    specifications passed 28 cases, including 320 px Run cards. The two UI
+    unit files passed 20 cases.
   siblings: >-
     Check Run output cards and publication refs, Project material listings
     and Audit material cards. Keep intentional local scrolling for wide
@@ -52,4 +65,10 @@ tests:
   - command: make ui-typecheck
     covers: [A1, A2]
   - command: cd ui && corepack pnpm exec eslint e2e/project-material-isolation.spec.ts
+    covers: [A1, A2]
+  - command: cd ui && corepack pnpm test --run src/routes/projects/audits/research.test.tsx src/routes/runs/primary-output-preview.test.tsx
+    covers: [A1, A3]
+  - command: >-
+      node --input-type=module -e 'import { runBrowserGate } from "./ui/server/browser-gate.mjs";
+      await runBrowserGate("material-layout", "Material layout", ["e2e/responsive-layout.spec.ts","e2e/audit-research.spec.ts"]);'
     covers: [A1, A2]
