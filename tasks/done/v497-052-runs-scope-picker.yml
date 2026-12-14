@@ -6,7 +6,8 @@ epic: ui
 kind: defect
 introduced_by: V497-049
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 92eda89262624a99c4fa12a55a9f7042824f3756
 depends_on: [V497-049]
 languages: [typescript]
 goal: Readers can distinguish All, Projects and Evals at any supported dashboard width.
@@ -40,3 +41,6 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  result: >-
+    Before the fix Chromium measured 0px padding in Spend and Performance. All 20 Runs, performance and review analytics browser scenarios then passed. make -j4 lint and VITEST_MAX_WORKERS=5 make ui-verify passed with 2780 Vitest passes, one expected failure and 17 passing server tests.
