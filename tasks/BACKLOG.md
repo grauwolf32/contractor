@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-142 open tasks: 27 in progress, 93 pending, 4 partial, 18 deferred. 2248 finished: 2223 completed, 25 archived.
+143 open tasks: 28 in progress, 93 pending, 4 partial, 18 deferred. 2248 finished: 2223 completed, 25 archived.
 
 ## In progress
 
@@ -15,6 +15,7 @@ the epics are in [epics.yml](epics.yml).
 | [V341-001](v341-001-investigate-ci-tolerance-bumps.yml) | quality | chore | P2 | Investigate tolerances raised to unblock CI |
 | [V401-007](v401-007-runtime-suite-on-macos.yml) | quality | chore | P3 | Make the Runtime suite pass on macOS: declare the Linux-only Podman tests, make the other tests portable and file the macOS defects |
 | [V407-039](v407-039-close-server-runtime-review.yml) | quality | chore | P3 | Close the validated Server and Runtime review with explicit dispositions and verification |
+| [V408-013](v408-013-material-order-run-state.yml) | quality | chore | P1 | Exercise material ranking after a successful ordinary Run |
 | [V417-004](v417-004-shared-session-context-compaction.yml) | planner-worker | feature | P1 | Preserve compacted context across shared-session invocations |
 | [V420-006](v420-006-shipped-planner-compaction.yml) | planner-worker | feature | P1 | Accept shipped Planner compaction and native YAML reuse |
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
@@ -270,7 +271,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 9 | 58 | 41 | 28 | 61 |
+| Workflow catalog and document workflows (`workflows`) | 9 | 58 | 41 | 28 | 62 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 50 | 51 | 28 | 92 |
 | Audits (`audits`) | 15 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 35 | 61 | 74 | 108 | 96 |
@@ -279,4 +280,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 72 | 24 | 53 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
-| Quality, CI and process (`quality`) | 16 | 2 | 41 | 183 | 35 |
+| Quality, CI and process (`quality`) | 17 | 2 | 41 | 184 | 35 |
