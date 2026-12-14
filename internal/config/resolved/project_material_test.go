@@ -2,9 +2,10 @@ package resolved
 
 import (
 	"encoding/json"
+	"testing"
+
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
-	"testing"
 )
 
 func TestSharedProjectMaterial(t *testing.T) {

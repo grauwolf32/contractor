@@ -471,11 +471,28 @@ func TestPostgresProjectOutputPublicationRaceKeepsBothRunsSucceeded(t *testing.T
 	service := artifacts.NewService(artifactpgtest.NewStorage().Repository(pool))
 	for _, runID := range []string{"run-publication-a", "run-publication-b"} {
 		createBoundProjectRunOutput(t, ctx, pool, service, runID, projectID, "result", runID+"\n")
+		store, _ := service.Run(runID)
+		for name, media := range map[string]string{"patch": "text/x-diff", "manifest": "application/json", "checkpoint": contracts.OverlayMediaType} {
+			payload := []byte("{}")
+			if name == "patch" {
+				payload = []byte("+ " + runID)
+			}
+			written, err := store.Write(ctx, contracts.ArtifactRef{Namespace: "worker", Name: name}, artifacts.Payload{MediaType: media, Data: payload}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := bindOutput(ctx, service, runID, name, written.Ref); err != nil {
+				t.Fatal(err)
+			}
+		}
 	}
 
 	contractsByName := map[string]resolved.ArtifactSlot{
-		"result":   {Required: true, ProjectMaterial: new(true), MediaTypes: []string{"text/plain"}},
-		"optional": {Required: false, ProjectMaterial: new(true), MediaTypes: []string{"text/plain"}},
+		"patch":      {Required: true, ProjectMaterial: new(true), MediaTypes: []string{"text/x-diff"}},
+		"manifest":   {Required: true, MediaTypes: []string{"application/json"}},
+		"checkpoint": {Required: true, Primary: true, ProjectMaterial: new(false), MediaTypes: []string{contracts.OverlayMediaType}},
+		"result":     {Required: true, Primary: true, ProjectMaterial: new(true), MediaTypes: []string{"text/plain"}},
+		"optional":   {Required: false, ProjectMaterial: new(true), MediaTypes: []string{"text/plain"}},
 	}
 	start := make(chan struct{})
 	errorsFound := make(chan error, 2)
@@ -509,29 +526,112 @@ func TestPostgresProjectOutputPublicationRaceKeepsBothRunsSucceeded(t *testing.T
 	}
 
 	store := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
-	statusCounts := map[runstore.OutputPublicationStatus]int{}
+	statusCounts := map[string]map[runstore.OutputPublicationStatus]int{"result": {}, "patch": {}}
 	for _, runID := range []string{"run-publication-a", "run-publication-b"} {
 		run, err := store.GetRun(ctx, runID)
 		if err != nil || run.State != runstore.RunSucceeded {
 			t.Fatalf("Run %s after publication race = (%+v, %v)", runID, run, err)
 		}
 		receipts, err := store.ListRunOutputPublications(ctx, runID)
-		if err != nil || len(receipts) != 1 || receipts[0].Source.Revision == nil {
+		if err != nil || len(receipts) != 2 {
 			t.Fatalf("Run %s receipts = (%+v, %v)", runID, receipts, err)
 		}
-		statusCounts[receipts[0].Status]++
-	}
-	if statusCounts[runstore.OutputPublicationPublished] != 1 ||
-		statusCounts[runstore.OutputPublicationAlreadyPresent] != 1 {
-		t.Fatalf("publication race statuses = %+v", statusCounts)
+		for _, r := range receipts {
+			if statusCounts[r.Source.Name] == nil || r.Source.Revision == nil {
+				t.Fatalf("unexpected publication %+v", r)
+			}
+			statusCounts[r.Source.Name][r.Status]++
+		}
+		local, _ := service.Run(runID)
+		for name, slot := range contractsByName {
+			if !slot.Required {
+				continue
+			}
+			meta, err := local.Metadata(ctx, contracts.ArtifactRef{Namespace: "outputs", Name: name})
+			if err != nil || !meta.Frozen || meta.Ref.Revision == nil {
+				t.Fatalf("missing frozen output %s: %v", name, err)
+			}
+		}
 	}
 	project, _ := service.Project(projectID)
-	versions, err := project.ListVersions(
-		ctx, contracts.ArtifactRef{Namespace: "outputs", Name: "result"},
-		artifacts.VersionPageQuery{Limit: 10},
-	)
-	if err != nil || len(versions) != 1 {
-		t.Fatalf("publication race Project revisions = (%+v, %v)", versions, err)
+	for name, counts := range statusCounts {
+		if counts[runstore.OutputPublicationPublished] != 1 || counts[runstore.OutputPublicationAlreadyPresent] != 1 {
+			t.Fatalf("publication race for %s: %v", name, counts)
+		}
+		versions, err := project.ListVersions(ctx, contracts.ArtifactRef{Namespace: "outputs", Name: name}, artifacts.VersionPageQuery{Limit: 10})
+		if err != nil || len(versions) != 1 {
+			t.Fatalf("project revisions for %s: %v %v", name, versions, err)
+		}
+	}
+	for _, name := range []string{"checkpoint", "manifest", "optional"} {
+		if _, err := project.Metadata(ctx, contracts.ArtifactRef{Namespace: "outputs", Name: name}); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+			t.Fatalf("unexpected destination %s: %v", name, err)
+		}
+	}
+	if _, err := project.Write(ctx, contracts.ArtifactRef{Namespace: "uploads", Name: "manifest"}, artifacts.Payload{MediaType: "application/json", Data: []byte("{}")}, nil); err != nil {
+		t.Fatalf("independent identical upload: %v", err)
+	}
+}
+
+type publicationLookupTx struct {
+	pgx.Tx
+	names []string
+}
+
+func (tx *publicationLookupTx) QueryRow(ctx context.Context, query string, args ...any) pgx.Row {
+	if len(args) == 5 && args[2] == "outputs" {
+		tx.names = append(tx.names, args[3].(string))
+	}
+	return tx.Tx.QueryRow(ctx, query, args...)
+}
+
+func TestPostgresProjectOutputPublicationOnlyLooksUpEligibleSlots(t *testing.T) {
+	ctx := t.Context()
+	pool := isolatedSchedulerPool(t, ctx)
+	storage := artifactpgtest.NewStorage()
+	const projectID = "project-material-lookup"
+	if _, _, err := projectstore.NewPostgresStore(pool).Create(ctx, projectstore.CreateParams{ProjectID: projectID, OwnerID: "user-1", Kind: projectstore.KindProject, Name: "Lookups", IdempotencyKey: "lookups", RequestDigest: "sha256:" + strings.Repeat("a", 64)}); err != nil {
+		t.Fatal(err)
+	}
+	const runID = "run-material-lookup"
+	service := artifacts.NewService(storage.Repository(pool))
+	createBoundProjectRunOutput(t, ctx, pool, service, runID, projectID, "result", "document")
+	if err := freezeOutputs(ctx, service, runID); err != nil {
+		t.Fatal(err)
+	}
+	workflow := loadSchedulerWorkflow(t)
+	stage := workflow.Stages[workflow.EntryStage]
+	for i := range 127 {
+		name := fmt.Sprintf("private-%03d", i)
+		workflow.Outputs[name] = resolved.ArtifactSlot{MediaTypes: []string{"text/plain"}}
+		stage.Result.Artifacts[name] = resolved.ArtifactSlot{MediaTypes: []string{"text/plain"}, From: &resolved.ArtifactBinding{Namespace: "builder", Name: name}}
+		stage.WorkflowOutputs[name] = name
+	}
+	marked := workflow.Outputs["result"]
+	marked.ProjectMaterial = new(true)
+	workflow.Outputs["result"] = marked
+	if err := resolved.ValidateWorkflowGraph(workflow); err != nil {
+		t.Fatal(err)
+	}
+	for _, failures := range []int{0, maxOutputPublicationFailures} {
+		func() {
+			raw, err := pool.Begin(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer raw.Rollback(ctx)
+			tx := &publicationLookupTx{Tx: raw}
+			if err := publishProjectOutputs(ctx, tx, runID, workflow.Outputs, failures, storage); err != nil {
+				t.Fatal(err)
+			}
+			if !slices.Equal(tx.names, []string{"result"}) {
+				t.Fatalf("metadata lookups = %v", tx.names)
+			}
+			receipts, err := runstore.NewPostgresStore(tx, storage).ListRunOutputPublications(ctx, runID)
+			if err != nil || len(receipts) != 1 || receipts[0].Source.Name != "result" || (receipts[0].Status == runstore.OutputPublicationPublished) != (failures == 0) {
+				t.Fatalf("outcomes: %+v %v", receipts, err)
+			}
+		}()
 	}
 }
 

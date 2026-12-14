@@ -89,7 +89,7 @@ flowchart TB
     W["Workflow: apiVersion, kind, metadata.name, metadata.version"] --> S["spec"]
     S --> PA["parameters?: name to {required}"]
     S --> IN["inputs?: slot to {required, mediaTypes}"]
-    S --> OU["outputs?: slot to {required, mediaTypes, primary?}"]
+    S --> OU["outputs?: slot to {required, mediaTypes, primary?, projectMaterial?}"]
     S --> PR["presentation?: {displayName, description}"]
     S --> EN["entryStage: Stage name"]
     S --> ST["stages: Stage name to Stage"]
@@ -897,24 +897,29 @@ outcome. Unknown result names are invalid.
 
 ### Workflow outputs
 
-**WFL-R66.** A Workflow output slot additionally accepts an optional
-boolean `primary`; omission is `false`. `primary` is invalid on Workflow inputs
-and Stage result slots.
+**WFL-R66.** Only `spec.outputs.<slot>` accepts the optional booleans
+`primary` and `projectMaterial`. Omission means false for each. Reject null,
+strings, unknown spellings and either value of `projectMaterial` on inputs
+or Stage results. Retain the declaration in the immutable Workflow snapshot
+and expose it in the public Workflow resource.
 
-**WFL-R67.** `primary` is presentation and publication intent
-only: it does not change StageResult validation, required-output success,
-freezing, Scheduler transitions or Run success.
+**WFL-R67.** Both markers leave StageResult validation, required-output
+checks, freezing, Scheduler transitions and Run success unchanged.
 
-**WFL-R68.** `primary` identifies canonical user-facing results
-for Project Workflow recommendations and create-only publication; how a
-Project uses it is owned by [PRJ-R48 to PRJ-R50 and PRJ-R102](../artifacts/projects.md).
+**WFL-R68.** `primary` identifies canonical results for display.
+`projectMaterial: true` designates a reusable result, including a secondary
+one. [Projects](../artifacts/projects.md) owns recommendation and publication
+(PRJ-R48–PRJ-R52, PRJ-R102).
 
-**WFL-R69.** Internal handoff artifacts such as `workspace_state` and
-`workspace_diff` remain Stage results for hydration and continuation. Shipped
-production Workflows do not declare or map them
-as Workflow outputs: they publish their domain documents and validation reports.
-Checkpoint inspection remains available in the Run's technical artifacts.
-An explicitly authored Workflow may publish a checkpoint as a non-primary output.
+**WFL-R69.** Check the trusted producer when resolving and reading a
+Workflow. Workspace state and changes, reserved internal bindings, tool
+receipts, control decisions, material-set descriptors, work queues, memory
+snapshots, technical manifests, provenance checks, research handoffs and
+apply confirmations cannot opt in. They may remain inspectable Run outputs.
+An alias, another mapping of the same binding or an exact copy chain shares
+the restriction. Reject conflicting declarations even across branches.
+A transformation that creates new content owns the new role. Never infer
+the role from filename, media type, model text or identical content bytes.
 
 **WFL-R70.** Each `workflowOutputs` key must name a declared Workflow
 output, and its value must name a result artifact declared by the same Stage.
@@ -994,7 +999,7 @@ example under [Examples](#examples).
 | --- | --- | --- |
 | `parameters` | Named string parameters | WFL-R4, WFL-R5 |
 | `inputs` | Public input artifact slots | WFL-R53 to WFL-R58, WFL-R83 |
-| `outputs` | Public output artifact slots, optionally `primary` | WFL-R54 to WFL-R57, WFL-R66 to WFL-R69, WFL-R74 |
+| `outputs` | Public output artifact slots, optionally `primary` and `projectMaterial` | WFL-R54 to WFL-R57, WFL-R66 to WFL-R69, WFL-R74 |
 | `presentation` | Optional `displayName` and `description` | WFL-R6 to WFL-R13 |
 | `entryStage` | Name of the entry Stage | WFL-R35 |
 | `stages` | Mapping of stable Stage names to Stages | WFL-R14; Stage fields below |

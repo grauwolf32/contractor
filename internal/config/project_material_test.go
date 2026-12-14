@@ -2,11 +2,12 @@ package config
 
 import (
 	"encoding/json"
-	"github.com/grauwolf32/contractor/internal/config/resolved"
-	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 )
 
 func TestSharedWorkflowProjectMaterial(t *testing.T) {
@@ -37,6 +38,7 @@ func TestSharedWorkflowProjectMaterial(t *testing.T) {
 		})
 	}
 }
+
 func TestWorkflowProjectMaterialRejectsConflictingMappings(t *testing.T) {
 	root := copyCoreFixture(t)
 	path := filepath.Join(root, "workflows/artifact_copy.yaml")
