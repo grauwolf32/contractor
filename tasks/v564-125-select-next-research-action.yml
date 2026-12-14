@@ -26,23 +26,50 @@ context:
     strategies, research-update and a shared token budget for the complete cycle.
     Separate choosing an action from invoking its Workflow. The initial proposed algorithms are comparison candidates, not an adopted default.
     The mechanisms, names, limits and tests below are proposals. No live dispatch or rollout is assigned.
+    On 2026-12-14 the user requested aligning pending tasks with the staged
+    interpretation proposal and keeping active or completed work separate.
+    The following refinements are proposed design choices.
   boundary: >-
     Use one closed, versioned strategy registry in the research domain. The common selector enforces eligibility, validated observations and stopping. The operation publishes only a decision. Workflow execution and atomic reservation remain with their existing owners.
 scope:
   in:
     - "Define the versioned state and decision schemas, the exact Workflow action aliases, typed targets, ordering, seed, pinned policy parameters and a Server-provided balance snapshot. Include a model-free two-action Workflow and a pair differing only in strategy. Validate, expose in Studio and register the operation with the normal transform, configuration, OpenAPI and generated clients."
     - "Implement round-robin@1 and adaptive@1 first, then explore-verify@1, greedy@1 and epsilon-greedy@1 with finite parameters, stable ties and deterministic replay fixtures. Keep the action policy separate from the check selector and branch ranking."
+    - "For comparisons from the same state, keep the exact action menu fixed across strategies. Bind every declared source by exact selection. An optional source excluded before the comparison is outside the menu. A required source that cannot be resolved is a technical failure, with no silent substitution."
   out:
     - "No dynamic plugin loading, arbitrary Workflow names, model call, evidence acquisition, automatic acceptance, confidence inference from rank, new controller or change to research-select@1. V564-106 owns evidence acceptance. V564-127 owns learned or calibrated options."
 requirements:
   - id: "R1"
-    text: "Bind a single bounded state with goal, exact hypothesis versions and parents, prospective predictions, observed facts, source groups, readings, active and reserved classes, previous decisions and turn. Use a normalized view supplied by the producer. Reject duplicate keys, unknown fields, stale versions, mismatched digests, hidden labels and unauthorized bindings."
+    text: "Bind a single bounded state with goal, exact hypothesis versions and parents, formulations, assumptions, applicability, provenance by input revision and producer slot, prospective predictions, observed facts, source groups, readings, active and reserved classes, previous decisions and turn. Use a normalized view supplied by the producer. Reject duplicate keys, unknown fields, stale versions, mismatched digests, hidden labels and unauthorized bindings."
   - id: "R2"
     text: "Checked menu entries pair one pinned action alias with a valid target and cost envelope. Support explore, expand, refine, observe, discriminate, falsify and reread. Remove unavailable, unproductive repeated or unaffordable choices before ranking. Keep room for verification after generation. No strategy can alter permissions, charges or the publication gate."
   - id: "R3"
     text: "Use declared order for round-robin and deterministic fallback. Use a fixed phase cutoff for explore-verify. Greedy favors the leader. Seed epsilon-greedy by pin, turn and state digest. Adaptive explores if empty, splits conflicting forecasts, challenges a unique leader and otherwise seeks a fresh permitted alternative. Reuse frontier and fixed-pool algorithms only within their own domains."
   - id: "R4"
     text: "Return execute with one action, versioned target, reason, intended reservation and frozen prediction, or stop with an explicit abstention reason. Bind the input, menu, policy, budget and turn, rank alternatives and explain exclusions. The reservation in a decision is a request only. In finish mode always stop. Missing pool, exhausted menu, insufficient evidence and budget refusal differ from execution failure."
+  - id: "R5"
+    text: >-
+      For each offered check, pin one entry per candidate version before the answer.
+      Distinguish a typed value (including zero), explicitly unknown and outside
+      scope. Require a reason for the last two. Reject omissions and malformed
+      entries. Only unequal concrete predictions on the same applicable input
+      separate a pair. Count distinct comparable classes once. A challenge to a
+      lone leader requires its own testable prediction. Retain the full table
+      by exact reference so selection can be checked after updates.
+  - id: "R6"
+    text: >-
+      Record search or verification and the observable reason for the action.
+      Keep the fixed cutoff as a control. For adaptive, reconsider reserves
+      before reopening generation when no viable class remains. A soft mismatch
+      or an unknown forecast alone cannot remove the last class. With a tied
+      pool and no discriminator, allow only a useful permitted alternative or
+      an explicit stop. Never hard-code a generation count from a study.
+  - id: "R7"
+    text: >-
+      Exclude an ineffective action for the same target, relevant predictions,
+      source revision and evidence until one of its substantive inputs changes.
+      A new turn, changed cost, alias, ordering or fresh artifact ID alone cannot
+      restore eligibility. Keep this key distinct from the exact replay digest.
 failure_outcomes:
   - operation: "Resolve policy and publish a decision"
     permanent: "Unknown strategies, invalid parameters, forged state or malformed menu fail validation or invalid_request without output. An empty admissible set is a valid stop."
@@ -73,13 +100,21 @@ acceptance_criteria:
     given: "An accepted decision followed by claim replacement or changed balance"
     when: "Replay and attempt dispatch with real PostgreSQL and Scheduler"
     then: "Replay preserves the exact decision. Dispatch rechecks the live grant, never spends twice or falls back to another action."
+  - id: "A4"
+    given: "Rows [0, unknown, outside scope], [0, 0, unknown] and [0, 1, unknown], plus an omitted cell"
+    when: "Rank the menu and vary a future answer without changing published inputs"
+    then: "Only the third row splits a pair. Omission fails. The frozen selection is invariant to future answers. Losing a required input fails even when another source is available."
+  - id: "A5"
+    given: "A viable reserve, a fully eliminated pool and an ineffective check repeated under a fresh alias"
+    when: "Compare adaptive decisions with the fixed cutoff control before and after a relevant input changes"
+    then: "Show reserve return, genuine reopening and suppression separately. Renaming cannot buy another attempt. The decision records the phase and its cause."
 tests:
   - command: "go test -count=1 ./internal/artifactops ./internal/operations/transform ./internal/config/..."
-    covers: [A1, A2, A3]
+    covers: [A1, A2, A3, A4, A5]
   - command: "make require-database && go test -count=1 -tags=integration ./internal/operations/transform -run '^TestSharedPostgresResearchNext$'"
-    covers: [A2, A3]
+    covers: [A2, A3, A4, A5]
   - command: "go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestResearchNextAcrossProductionProcesses$'"
-    covers: [A1, A2, A3]
+    covers: [A1, A2, A3, A4, A5]
   - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
     covers: [A1, A2]
   - command: "make verify-public-api generate-public-client-check ui-generate-check"
