@@ -281,8 +281,11 @@ llmRecovery:
   automaticWindow: 5m
 ```
 
-The defaults allow a short local model reload, use exponential retry delays from
-one to thirty seconds, and stop automatic probes after five minutes. Matching
+By default retries back off from one to thirty seconds for five minutes.
+After that, each failed check schedules the next one a minute later. A longer
+provider retry hint can extend the delay up to `automaticWindow`. An already
+scheduled check keeps its time. Only one request checks the route at a time,
+and only while there is work to run. Matching
 environment variables are `CONTRACTOR_LLM_RECOVERY_INITIAL_DELAY`,
 `CONTRACTOR_LLM_RECOVERY_MAX_DELAY`, and `CONTRACTOR_LLM_RECOVERY_AUTOMATIC_WINDOW`.
 CLI flags use the corresponding `--llm-recovery-...` names.
@@ -297,10 +300,12 @@ call fails as transient and the Stage attempt ends instead. Only a request that
 never reached the Gateway (connection failure or connect timeout), a Gateway
 5xx/408/504/429 or a recognized model-unload response blocks the route.
 
-After the automatic window expires, restore the model and choose **Retry model
-connection** on the Run page, or POST `{}` to `/v1/runs/{runId}/retry-gateway`.
-This retries the existing model call; it does not create a new Stage attempt or
-replay tools. Cancellation remains available while waiting. While Server is
+Once the model is available again, the next successful check lets work
+continue automatically. To request an earlier check during periodic retries,
+choose **Retry model connection** on the Run page or POST `{}` to
+`/v1/runs/{runId}/retry-gateway`. This preserves the current Stage attempt
+without replaying tools or interrupting an ongoing check. Cancellation
+remains available while waiting. While Server is
 unreachable, a waiting Runtime keeps reconnecting with jittered backoff (at most
 5s apart) until its allocation lease expires; a Server that stays reachable but
 keeps answering the recovery endpoint with 5xx for 120s fails the model call

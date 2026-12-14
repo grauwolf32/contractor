@@ -193,7 +193,7 @@ message GatewayRecoveryResponse {
   optional bool allowed = 1;
   optional string code = 2;
   optional double retry_after_seconds = 3;
-  optional bool requires_retry = 4;
+  reserved 4;
 }
 
 service RuntimeLifecycle {

@@ -4651,6 +4651,27 @@ func (e RunRecoveryCode) Valid() bool {
 	}
 }
 
+// Defines values for RunRecoveryPhase.
+const (
+	Backoff  RunRecoveryPhase = "backoff"
+	Checking RunRecoveryPhase = "checking"
+	Periodic RunRecoveryPhase = "periodic"
+)
+
+// Valid indicates whether the value is a known member of the RunRecoveryPhase enum.
+func (e RunRecoveryPhase) Valid() bool {
+	switch e {
+	case Backoff:
+		return true
+	case Checking:
+		return true
+	case Periodic:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RunRepeatDraftNoticeSeverity.
 const (
 	Blocking RunRepeatDraftNoticeSeverity = "blocking"
@@ -12329,19 +12350,24 @@ type RunQueueProject struct {
 	ProjectId ResourceId  `json:"projectId"`
 }
 
-// RunRecovery Live model-availability recovery for the Run's exact active stage. Coordination is held in the active Server's memory; Server restart resets outage history, backoff and automatic retry windows. This observation is refreshed by active-Run polling and is outside the durable event cursor.
+// RunRecovery Live model-availability recovery for the Run's exact active stage. Coordination is held in the active Server's memory; Server restart resets outage history, backoff and periodic recovery. This observation is refreshed by active-Run polling and is outside the durable event cursor.
 type RunRecovery struct {
-	AutomaticUntil time.Time `json:"automaticUntil"`
-
 	// Code Cause of the model gateway failure that holds the Run, from the recovery cause vocabulary that the Server and the Runtime share. It is not an error code: gateway_unavailable here is an unavailable model gateway route, not the error of a failed Gateway credential manager.
-	Code          RunRecoveryCode `json:"code"`
-	NextRetryAt   *time.Time      `json:"nextRetryAt,omitempty"`
-	RequiresRetry bool            `json:"requiresRetry"`
-	Since         time.Time       `json:"since"`
+	Code RunRecoveryCode `json:"code"`
+
+	// NextRetryAt Earliest future retry eligibility. Omitted while a probe is reserved or in progress, or retry is already due. Not a lease expiry.
+	NextRetryAt *time.Time `json:"nextRetryAt,omitempty"`
+
+	// Phase Initial automatic backoff, periodic automatic retries with optional manual acceleration, or an active recovery request. A check may finish after the initial window.
+	Phase RunRecoveryPhase `json:"phase"`
+	Since time.Time        `json:"since"`
 }
 
 // RunRecoveryCode Cause of the model gateway failure that holds the Run, from the recovery cause vocabulary that the Server and the Runtime share. It is not an error code: gateway_unavailable here is an unavailable model gateway route, not the error of a failed Gateway credential manager.
 type RunRecoveryCode string
+
+// RunRecoveryPhase Initial automatic backoff, periodic automatic retries with optional manual acceleration, or an active recovery request. A check may finish after the initial window.
+type RunRecoveryPhase string
 
 // RunRepeatDraft defines model for RunRepeatDraft.
 type RunRepeatDraft struct {
@@ -12531,7 +12557,7 @@ type RunStatus struct {
 	ProjectHttpTarget  *ProjectHTTPTarget          `json:"projectHttpTarget,omitempty"`
 	ProjectId          *ResourceId                 `json:"projectId,omitempty"`
 
-	// Recovery Live model-availability recovery for the Run's exact active stage. Coordination is held in the active Server's memory; Server restart resets outage history, backoff and automatic retry windows. This observation is refreshed by active-Run polling and is outside the durable event cursor.
+	// Recovery Live model-availability recovery for the Run's exact active stage. Coordination is held in the active Server's memory; Server restart resets outage history, backoff and periodic recovery. This observation is refreshed by active-Run polling and is outside the durable event cursor.
 	Recovery *RunRecovery `json:"recovery,omitempty"`
 
 	// RequiredPlacementLabels Sorted unique cloud/local paths forming one ancestor chain. Empty means no location declaration or requirement.
@@ -21551,18 +21577,18 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/runs/{runId}/resume (the `ResumeRun` operationId).
 	ResumeRun(ctx context.Context, runId RunId, params *ResumeRunParams, body ResumeRunJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// RetryRunGatewayWithBody Reopen automatic model recovery for a waiting or queued Run
+	// RetryRunGatewayWithBody Request an earlier model recovery attempt for a waiting or queued Run
 	//
-	// Continues the existing invocation without replaying tools or creating a new stage attempt. Shared route recovery also unblocks other queued Runs using that route.
+	// Makes the shared route eligible now and restarts the initial backoff window. Recovery continues automatically without this command. A live probe keeps its lease. This does not replay tools or create another stage attempt.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /v1/runs/{runId}/retry-gateway (the `RetryRunGateway` operationId).
 	RetryRunGatewayWithBody(ctx context.Context, runId RunId, params *RetryRunGatewayParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// RetryRunGateway Reopen automatic model recovery for a waiting or queued Run
+	// RetryRunGateway Request an earlier model recovery attempt for a waiting or queued Run
 	//
-	// Continues the existing invocation without replaying tools or creating a new stage attempt. Shared route recovery also unblocks other queued Runs using that route.
+	// Makes the shared route eligible now and restarts the initial backoff window. Recovery continues automatically without this command. A live probe keeps its lease. This does not replay tools or create another stage attempt.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -25129,9 +25155,9 @@ func (c *Client) ResumeRun(ctx context.Context, runId RunId, params *ResumeRunPa
 	return c.Client.Do(req)
 }
 
-// RetryRunGatewayWithBody Reopen automatic model recovery for a waiting or queued Run
+// RetryRunGatewayWithBody Request an earlier model recovery attempt for a waiting or queued Run
 //
-// Continues the existing invocation without replaying tools or creating a new stage attempt. Shared route recovery also unblocks other queued Runs using that route.
+// Makes the shared route eligible now and restarts the initial backoff window. Recovery continues automatically without this command. A live probe keeps its lease. This does not replay tools or create another stage attempt.
 //
 // Takes any type of body and a specified content type.
 //
@@ -25148,9 +25174,9 @@ func (c *Client) RetryRunGatewayWithBody(ctx context.Context, runId RunId, param
 	return c.Client.Do(req)
 }
 
-// RetryRunGateway Reopen automatic model recovery for a waiting or queued Run
+// RetryRunGateway Request an earlier model recovery attempt for a waiting or queued Run
 //
-// Continues the existing invocation without replaying tools or creating a new stage attempt. Shared route recovery also unblocks other queued Runs using that route.
+// Makes the shared route eligible now and restarts the initial backoff window. Recovery continues automatically without this command. A live probe keeps its lease. This does not replay tools or create another stage attempt.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -39592,18 +39618,18 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/runs/{runId}/resume (the `ResumeRun` operationId).
 	ResumeRunWithResponse(ctx context.Context, runId RunId, params *ResumeRunParams, body ResumeRunJSONRequestBody, reqEditors ...RequestEditorFn) (*ResumeRunResponse, error)
 
-	// RetryRunGatewayWithBodyWithResponse Reopen automatic model recovery for a waiting or queued Run
+	// RetryRunGatewayWithBodyWithResponse Request an earlier model recovery attempt for a waiting or queued Run
 	//
-	// Continues the existing invocation without replaying tools or creating a new stage attempt. Shared route recovery also unblocks other queued Runs using that route.
+	// Makes the shared route eligible now and restarts the initial backoff window. Recovery continues automatically without this command. A live probe keeps its lease. This does not replay tools or create another stage attempt.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/runs/{runId}/retry-gateway (the `RetryRunGateway` operationId).
 	RetryRunGatewayWithBodyWithResponse(ctx context.Context, runId RunId, params *RetryRunGatewayParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RetryRunGatewayResponse, error)
 
-	// RetryRunGatewayWithResponse Reopen automatic model recovery for a waiting or queued Run
+	// RetryRunGatewayWithResponse Request an earlier model recovery attempt for a waiting or queued Run
 	//
-	// Continues the existing invocation without replaying tools or creating a new stage attempt. Shared route recovery also unblocks other queued Runs using that route.
+	// Makes the shared route eligible now and restarts the initial backoff window. Recovery continues automatically without this command. A live probe keeps its lease. This does not replay tools or create another stage attempt.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -67295,9 +67321,9 @@ func (c *ClientWithResponses) ResumeRunWithResponse(ctx context.Context, runId R
 	return ParseResumeRunResponse(rsp)
 }
 
-// RetryRunGatewayWithBodyWithResponse Reopen automatic model recovery for a waiting or queued Run
+// RetryRunGatewayWithBodyWithResponse Request an earlier model recovery attempt for a waiting or queued Run
 //
-// Continues the existing invocation without replaying tools or creating a new stage attempt. Shared route recovery also unblocks other queued Runs using that route.
+// Makes the shared route eligible now and restarts the initial backoff window. Recovery continues automatically without this command. A live probe keeps its lease. This does not replay tools or create another stage attempt.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67310,9 +67336,9 @@ func (c *ClientWithResponses) RetryRunGatewayWithBodyWithResponse(ctx context.Co
 	return ParseRetryRunGatewayResponse(rsp)
 }
 
-// RetryRunGatewayWithResponse Reopen automatic model recovery for a waiting or queued Run
+// RetryRunGatewayWithResponse Request an earlier model recovery attempt for a waiting or queued Run
 //
-// Continues the existing invocation without replaying tools or creating a new stage attempt. Shared route recovery also unblocks other queued Runs using that route.
+// Makes the shared route eligible now and restarts the initial backoff window. Recovery continues automatically without this command. A live probe keeps its lease. This does not replay tools or create another stage attempt.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //

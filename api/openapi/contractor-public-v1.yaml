@@ -5913,8 +5913,8 @@ paths:
       parameters:
         - $ref: '#/components/parameters/OptionalOrigin'
         - $ref: '#/components/parameters/OptionalCSRFToken'
-      summary: Reopen automatic model recovery for a waiting or queued Run
-      description: Continues the existing invocation without replaying tools or creating a new stage attempt. Shared route recovery also unblocks other queued Runs using that route.
+      summary: Request an earlier model recovery attempt for a waiting or queued Run
+      description: Makes the shared route eligible now and restarts the initial backoff window. Recovery continues automatically without this command. A live probe keeps its lease. This does not replay tools or create another stage attempt.
       requestBody:
         required: true
         content:
@@ -5922,7 +5922,7 @@ paths:
             schema: {type: object, additionalProperties: false}
       responses:
         '202':
-          description: Recovery attempts enabled
+          description: Earlier retry requested
           content:
             application/json:
               schema:
@@ -18135,11 +18135,11 @@ components:
       description: >-
         Live model-availability recovery for the Run's exact active stage.
         Coordination is held in the active Server's memory; Server restart resets
-        outage history, backoff and automatic retry windows. This observation is
+        outage history, backoff and periodic recovery. This observation is
         refreshed by active-Run polling and is outside the durable event cursor.
       type: object
       additionalProperties: false
-      required: [code, since, automaticUntil, requiresRetry]
+      required: [code, since, phase]
       properties:
         code:
           type: string
@@ -18151,9 +18151,19 @@ components:
             model gateway route, not the error of a failed Gateway credential
             manager.
         since: {type: string, format: date-time}
-        nextRetryAt: {type: string, format: date-time}
-        automaticUntil: {type: string, format: date-time}
-        requiresRetry: {type: boolean}
+        phase:
+          type: string
+          enum: [backoff, periodic, checking]
+          description: >-
+            Initial automatic backoff, periodic automatic retries with optional
+            manual acceleration, or an active recovery request. A check may
+            finish after the initial window.
+        nextRetryAt:
+          type: string
+          format: date-time
+          description: >-
+            Earliest future retry eligibility. Omitted while a probe is
+            reserved or in progress, or retry is already due. Not a lease expiry.
     RunStatus:
       type: object
       additionalProperties: false

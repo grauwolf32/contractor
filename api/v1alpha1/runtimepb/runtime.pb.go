@@ -1852,7 +1852,6 @@ type GatewayRecoveryResponse struct {
 	Allowed           *bool                  `protobuf:"varint,1,opt,name=allowed,proto3,oneof" json:"allowed,omitempty"`
 	Code              *string                `protobuf:"bytes,2,opt,name=code,proto3,oneof" json:"code,omitempty"`
 	RetryAfterSeconds *float64               `protobuf:"fixed64,3,opt,name=retry_after_seconds,json=retryAfterSeconds,proto3,oneof" json:"retry_after_seconds,omitempty"`
-	RequiresRetry     *bool                  `protobuf:"varint,4,opt,name=requires_retry,json=requiresRetry,proto3,oneof" json:"requires_retry,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -1906,13 +1905,6 @@ func (x *GatewayRecoveryResponse) GetRetryAfterSeconds() float64 {
 		return *x.RetryAfterSeconds
 	}
 	return 0
-}
-
-func (x *GatewayRecoveryResponse) GetRequiresRetry() bool {
-	if x != nil && x.RequiresRetry != nil {
-		return *x.RequiresRetry
-	}
-	return false
 }
 
 type StateReadRequest struct {
@@ -9898,17 +9890,15 @@ const file_runtime_proto_rawDesc = "" +
 	"\v_request_idB\t\n" +
 	"\a_actionB\a\n" +
 	"\x05_codeB\x16\n" +
-	"\x14_retry_after_seconds\"\xf2\x01\n" +
+	"\x14_retry_after_seconds\"\xb9\x01\n" +
 	"\x17GatewayRecoveryResponse\x12\x1d\n" +
 	"\aallowed\x18\x01 \x01(\bH\x00R\aallowed\x88\x01\x01\x12\x17\n" +
 	"\x04code\x18\x02 \x01(\tH\x01R\x04code\x88\x01\x01\x123\n" +
-	"\x13retry_after_seconds\x18\x03 \x01(\x01H\x02R\x11retryAfterSeconds\x88\x01\x01\x12*\n" +
-	"\x0erequires_retry\x18\x04 \x01(\bH\x03R\rrequiresRetry\x88\x01\x01B\n" +
+	"\x13retry_after_seconds\x18\x03 \x01(\x01H\x02R\x11retryAfterSeconds\x88\x01\x01B\n" +
 	"\n" +
 	"\b_allowedB\a\n" +
 	"\x05_codeB\x16\n" +
-	"\x14_retry_after_secondsB\x11\n" +
-	"\x0f_requires_retry\"\x84\x01\n" +
+	"\x14_retry_after_secondsJ\x04\b\x04\x10\x05\"\x84\x01\n" +
 	"\x10StateReadRequest\x12(\n" +
 	"\rallocation_id\x18\x01 \x01(\tH\x00R\fallocationId\x88\x01\x01\x12$\n" +
 	"\vif_revision\x18\x02 \x01(\x04H\x01R\n" +

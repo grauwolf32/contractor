@@ -16,8 +16,9 @@ demonstration: >-
 context:
   authority: >-
     User 2026-12-14 requested automatic checks after five minutes and corrections
-    to the recovery issues observed on the demo. Using the window as the interval
-    after a failed periodic attempt and keeping manual acceleration are proposals.
+    to the recovery issues observed on the demo. The same day the user chose one minute
+    between subsequent checks, superseding the earlier 30-second suggestion.
+    Keeping optional manual acceleration is an implementation decision.
   specification:
     - docs/spec/execution/scheduler.md#SCH-R107
     - docs/spec/execution/runs.md#RUN-R32
@@ -44,7 +45,7 @@ requirements:
 failure_outcomes:
   - operation: Gateway request under the shared gate
     permanent: Preserve non-retryable classification, end this call and clear confirmed probe ownership.
-    retryable: Honor bounded Retry-After, then use one automaticWindow delay after failures in periodic mode.
+    retryable: Honor bounded Retry-After, use one minute between periodic attempts with a longer bounded provider hint respected.
     ambiguous: Preserve the failure receipt and terminal redelivery. Never replay a transmitted request abandoned on read timeout.
     cancelled: Release ownership and let the existing invocation cleanup join participants.
     timeout: Keep the participant request timeout, admission lease and Stage deadline independent.

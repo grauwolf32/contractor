@@ -100,11 +100,18 @@ func (s *Service) update(run *runState, participant bindingKey, key string, requ
 		}
 		run.failures[receipt] = struct{}{}
 		s.failureReceipts++
-		delay := max(s.policy.failureDelay(state.failures), time.Duration(min(request.RetryAfterSeconds, s.policy.AutomaticWindow.Seconds())*float64(time.Second)))
 		if !state.blocked {
 			state.blockedAt = now
-			state.automaticUntil = now.Add(s.policy.AutomaticWindow)
+			state.fastUntil = now.Add(s.policy.AutomaticWindow)
 		}
+		// A scheduled retry can cross the boundary. Only its failure changes
+		// pace. Idle routes do not need a timer or a background model call.
+		delay := periodicDelay
+		if !state.periodic(now) {
+			delay = s.policy.failureDelay(state.failures)
+		}
+		hint := time.Duration(min(request.RetryAfterSeconds, s.policy.AutomaticWindow.Seconds()) * float64(time.Second))
+		delay = max(delay, hint)
 		reasonChanged := state.code != request.Code
 		state.blocked, state.code = true, request.Code
 		if reasonChanged {
@@ -132,10 +139,6 @@ func (s *Service) update(run *runState, participant bindingKey, key string, requ
 		// Another participant may have changed the shared route's cause.
 		// Wake this Run's projection even when its membership already exists.
 		run.notify()
-		result.RequiresRetry = state.automaticExpired(now)
-		if result.RequiresRetry {
-			return result, nil
-		}
 		ownProbe := state.activeProbe(now) && state.probeRunID == run.id && (state.probeID == "" || state.probeID == request.RequestID)
 		if !ownProbe && (state.activeProbe(now) || now.Before(state.next)) {
 			until := state.next
@@ -157,7 +160,7 @@ func (s *Service) update(run *runState, participant bindingKey, key string, requ
 		}
 		if opened {
 			state.blocked, state.code, state.failures = false, "", 0
-			state.blockedAt, state.next, state.automaticUntil = time.Time{}, time.Time{}, time.Time{}
+			state.blockedAt, state.next, state.fastUntil = time.Time{}, time.Time{}, time.Time{}
 			state.notifyWaitingRuns(run.id)
 		}
 		finished := run.waits[participant].requestID == request.RequestID

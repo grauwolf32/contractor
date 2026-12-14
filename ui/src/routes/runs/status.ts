@@ -12,22 +12,19 @@ const RECOVERY_POLL_MIN_MS = 2_000;
 
 const whileWaiting = pollInterval<RunStatus>({
   interval: WAITING_POLL_MS,
-  settled: (run) => run.state !== "waiting",
+  settled: (run) =>
+    run.state !== "waiting" &&
+    (run.recovery === undefined || isTerminalRunState(run.state)),
 });
 
 /**
- * Model recovery (RUN-R30) changes a waiting Run without a Run event: its
- * next automatic check, or the end of automatic recovery, can pass while
- * nothing else happens. The Run is read when the earlier of the two is due,
- * at least 2 s ahead.
+ * Recovery changes outside the event stream, including during pending
+ * admission. Refresh at retry eligibility or on the normal recovery poll.
  */
 function recoveryDelay(run: RunStatus): number {
   const recovery = run.recovery;
-  if (recovery === undefined || recovery.requiresRetry) return WAITING_POLL_MS;
-  const due = Math.min(
-    Date.parse(recovery.nextRetryAt ?? recovery.automaticUntil),
-    Date.parse(recovery.automaticUntil),
-  );
+  if (recovery?.nextRetryAt === undefined) return WAITING_POLL_MS;
+  const due = Date.parse(recovery.nextRetryAt);
   return Number.isFinite(due)
     ? Math.max(RECOVERY_POLL_MIN_MS, due - Date.now())
     : RECOVERY_POLL_MIN_MS;

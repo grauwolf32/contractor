@@ -10939,7 +10939,7 @@
     "RunRecovery": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["code", "since", "automaticUntil", "requiresRetry"],
+      "required": ["code", "since", "phase"],
       "properties": {
         "code": {
           "type": "string",
@@ -10951,9 +10951,11 @@
           ]
         },
         "since": { "type": "string", "format": "date-time" },
-        "nextRetryAt": { "type": "string", "format": "date-time" },
-        "automaticUntil": { "type": "string", "format": "date-time" },
-        "requiresRetry": { "type": "boolean" }
+        "phase": {
+          "type": "string",
+          "enum": ["backoff", "periodic", "checking"]
+        },
+        "nextRetryAt": { "type": "string", "format": "date-time" }
       }
     },
     "RunStatus": {

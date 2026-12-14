@@ -374,7 +374,10 @@ report links to its ordinary task results. Inbox retains its queue navigation
 and return context, without a duplicate Run/capacity summary.
 
 Inbox checks the recovery status of all waiting Runs on the first active
-page before selecting five manual retries. Failed, successful and active
+page before selecting up to five periodic recoveries for optional Retry.
+The Run page refreshes pending and active recovery even without Run events.
+It distinguishes a check in progress from a future retry and stops polling
+terminal Runs. Failed, successful and active
 Run lists read one page each. The creation-time cursor cannot exclude
 later pages containing recent completions. A further page retains a link
 to Runs even when no visible row matches. Unread pages and failed reads
