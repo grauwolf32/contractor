@@ -54,6 +54,7 @@ func TestProjectMaterialSourceRoles(t *testing.T) {
 		{"receipt", contracts.DocumentApply, ordinary, true},
 		{"manifest", contracts.ArtifactManifest, ordinary, true},
 		{"registry", contracts.ResearchRegistry, ordinary, true},
+		{"research handoff", contracts.ResearchInput, ArtifactBinding{"handoff", "collected"}, true},
 		{"forecast", contracts.ResearchForecast, ordinary, true},
 		{"state", contracts.WorkspaceOverlayMerge, ordinary, true},
 		{"state alias", "", ArtifactBinding{"agent", "renamed"}, true},

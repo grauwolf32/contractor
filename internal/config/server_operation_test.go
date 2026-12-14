@@ -168,3 +168,54 @@ func TestResearchSelectionBindsWorkerArtifact(t *testing.T) {
 		t.Fatal("proposal binding mismatch")
 	}
 }
+
+func TestSharedServerOperationStageCasesResearchInput(t *testing.T) {
+	var defs map[string]string
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &defs); err != nil {
+		t.Fatal(err)
+	}
+	doc := defs["research-input@1"]
+	const parameter = "source: parameter, name: collected"
+	for _, tc := range []struct{ name, from, to string }{
+		{"valid", "", ""},
+		{"nonentry stage", "entryStage: handoff", "entryStage: select"},
+		{"parameter missing", "collected: {required: true}", "{}"},
+		{"parameter optional", "collected: {required: true}", "collected: {required: false}"},
+		{"wrong parameter", parameter, "source: parameter, name: other"},
+		{"literal", parameter, "source: literal, value: '[]'"},
+		{"optional", parameter, parameter + ", optional: true"},
+		{"default", parameter, parameter + ", default: '[]'"},
+		{"parse", parameter, parameter + ", parse: integer"},
+		{"context", "      result:", "      context: {artifacts: {extra: {namespace: source, name: extra, required: true}}}\n      result:"},
+		{"other destination", "from: {namespace: handoff", "from: {namespace: alternate"},
+		{"wrong slot", "          collected:\n", "          another:\n"},
+		{"workflow mapping", "      on:", "      workflowOutputs: {decision: collected}\n      on:"},
+		{"no successor", "succeeded: {next: select}", "succeeded: {succeed: {}}"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if doc == "" || !strings.Contains(doc, tc.from) {
+				t.Fatal("fixture drift")
+			}
+			root := copyCoreFixture(t)
+			writeFile(t, filepath.Join(root, "workflows", "handoff.yaml"), []byte(strings.Replace(doc, tc.from, tc.to, 1)))
+			snap, err := LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+			if tc.name != "valid" {
+				if err == nil {
+					t.Fatal("accepted invalid handoff")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			w, err := snap.ResolveRunWorkflow(t.Context(), "research-input@1", nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			entry := w.Stages[w.EntryStage]
+			if !resolved.IsModelFreeStage(entry) || len(entry.Agents) != 0 || len(entry.Context.Artifacts) != 0 || entry.On.Succeeded.NextStage != "select" {
+				t.Fatal("unexpected research-input executor or transition")
+			}
+		})
+	}
+}
