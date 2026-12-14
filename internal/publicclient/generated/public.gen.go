@@ -1665,6 +1665,7 @@ func (e EditProjectFindingRequest2Verdict) Valid() bool {
 
 // Defines values for EvalArtifactScope.
 const (
+	EvalArtifactPropertiesScopeAudit   EvalArtifactScope = "audit"
 	EvalArtifactPropertiesScopeProject EvalArtifactScope = "project"
 	EvalArtifactPropertiesScopeRun     EvalArtifactScope = "run"
 	EvalArtifactPropertiesScopeUser    EvalArtifactScope = "user"
@@ -1673,6 +1674,8 @@ const (
 // Valid indicates whether the value is a known member of the EvalArtifactScope enum.
 func (e EvalArtifactScope) Valid() bool {
 	switch e {
+	case EvalArtifactPropertiesScopeAudit:
+		return true
 	case EvalArtifactPropertiesScopeProject:
 		return true
 	case EvalArtifactPropertiesScopeRun:

@@ -9854,13 +9854,15 @@ components:
           "enum": [
             "user",
             "project",
-            "run"
+            "run",
+            "audit"
           ],
           "type": "string",
           "x-enum-varnames": [
             "EvalArtifactPropertiesScopeUser",
             "EvalArtifactPropertiesScopeProject",
-            "EvalArtifactPropertiesScopeRun"
+            "EvalArtifactPropertiesScopeRun",
+            "EvalArtifactPropertiesScopeAudit"
           ]
         },
         "scopeId": {

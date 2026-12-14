@@ -1210,7 +1210,10 @@
     "EvalArtifact": {
       "type": "object",
       "properties": {
-        "scope": { "enum": ["user", "project", "run"], "type": "string" },
+        "scope": {
+          "enum": ["user", "project", "run", "audit"],
+          "type": "string"
+        },
         "scopeId": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalOpaque"
         },

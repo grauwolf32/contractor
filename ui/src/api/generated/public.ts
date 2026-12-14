@@ -3238,7 +3238,7 @@ export interface components {
         EvalArtifactName: string;
         EvalArtifact: {
             /** @enum {string} */
-            scope: "user" | "project" | "run";
+            scope: "user" | "project" | "run" | "audit";
             scopeId: components["schemas"]["EvalOpaque"];
             namespace: components["schemas"]["EvalArtifactName"];
             name: components["schemas"]["EvalArtifactName"];
