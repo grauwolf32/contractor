@@ -1,18 +1,8 @@
+import { signInProject } from "./project-api";
 import { test, expect } from "@playwright/test";
 test.skip(process.env.CONTRACTOR_UI_STACK !== "1", "Requires the real Server");
 test("shared places apply across Settings reloads", async ({ page }) => {
-  await page.goto("/catalog/workflows");
-  await page
-    .getByLabel("Username")
-    .fill(process.env.CONTRACTOR_UI_E2E_USERNAME!);
-  await page
-    .getByLabel("Password")
-    .fill(process.env.CONTRACTOR_UI_E2E_PASSWORD!);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(
-    page.getByRole("navigation", { name: "Primary navigation" }),
-  ).toBeVisible();
-
+  await signInProject(page);
   await page.goto("/operations/settings");
   const setting = page.getByRole("spinbutton", {
     name: /Concurrent steps · glm-5.3-flash/,

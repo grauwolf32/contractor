@@ -3140,7 +3140,7 @@ views '03 Stage execution' {
 
   view schedulerConcurrency {
     title 'Concurrency and Audit backpressure'
-    description 'Independent model and tool lanes use maxConcurrentRuns and maxConcurrentToolRuns. Direct operations use the tool pool. Audit dispatch bounds outstanding work separately for each role class. Capacity decreases drain existing work.'
+    description 'Each active Stage takes one place per distinct model profile in modelLimits. All projects share these limits. Direct operations and model-free work use maxConcurrentToolRuns. Audit dispatch bounds outstanding work by class. Lower limits drain existing work.'
 
     include browser with {
       title 'Operations / Settings UI'

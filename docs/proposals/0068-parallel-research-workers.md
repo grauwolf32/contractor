@@ -4,7 +4,7 @@
 
 ## Что можно сделать сейчас
 
-[Планировщик](../spec/execution/scheduler.md#run-claims-and-execution-lanes) допускает одну активную стадию на Run. [Разные Worker](../spec/execution/scheduler.md#stageexecution-identity-and-scope) могут работать одновременно в разных слотах. [Router](../spec/execution/planners.md#worker-dispatch) исполняет один вызов инструмента за ход модели. Увеличение `maxConcurrentRuns` даёт место другим запускам. Само по себе оно не создаёт второго исполнителя для того же вопроса.
+[Планировщик](../spec/execution/scheduler.md#run-claims-and-execution-lanes) допускает одну активную стадию на Run. [Разные Worker](../spec/execution/scheduler.md#stageexecution-identity-and-scope) могут работать одновременно в разных слотах. [Router](../spec/execution/planners.md#worker-dispatch) исполняет один вызов инструмента за ход модели. Увеличение лимита конкретной модели в `modelLimits` даёт место другим запускам с этой моделью. Само по себе оно не создаёт второго исполнителя для того же вопроса.
 
 Первый вариант использует внешний драйвер в [tools/researchcycle](../../tools/researchcycle/) и штатные Run. Он не меняет Scheduler, Router, Audit или контракт Workflow. В однопоточном режиме второй Run получает тот же снимок, даже когда результат первого уже доступен. Доступную одновременность ограничивают допуск модели и свободные слоты.
 

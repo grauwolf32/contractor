@@ -5,6 +5,7 @@ package e2e
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -17,6 +18,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/runstore/runstoretest"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -150,4 +152,97 @@ func submitOtherOwner(t *testing.T, ctx context.Context, pool *pgxpool.Pool, sto
 		t.Fatal(err)
 	}
 	return id
+}
+
+type capacityPreview struct {
+	ProjectRevision string `json:"projectRevision"`
+	Digest          string `json:"digest"`
+	Profiles        map[string]struct {
+		Base []string `json:"base"`
+	} `json:"profiles"`
+}
+
+func checkedProjectRun(t *testing.T, o *runtimeOperations, id, choice, workflow, key string) string {
+	t.Helper()
+	root := "/v1/projects/" + id
+	input := uploadProjectScopeArtifact(t, o.client, o.baseURL, id, "sources", key, e2eMediaType, []byte(e2eInput))
+	preview := func() capacityPreview {
+		var v capacityPreview
+		auditProgramGET(t, o.client, o.baseURL+root+"/model-selection?workflow="+workflow+"@1", &v)
+		if v.Digest == "" {
+			t.Fatal("missing review")
+		}
+		return v
+	}
+	old := preview()
+	o.request("PATCH", root, map[string]string{"modelId": choice}, 200, map[string]string{"If-Match": fmt.Sprintf("%q", old.ProjectRevision)})
+	body := map[string]any{"expectedModelSelectionDigest": old.Digest, "workflow": workflow + "@1", "artifacts": map[string]artifactRef{"source": input}}
+	o.request("POST", root+"/runs", body, 412, map[string]string{"Idempotency-Key": key})
+	v := preview()
+	if len(v.Profiles[choice].Base) == 0 || v.Digest == old.Digest {
+		t.Fatal(v)
+	}
+	if workflow == "fixture-mixed" && len(v.Profiles) != 2 {
+		t.Fatal(v)
+	}
+	body["expectedModelSelectionDigest"] = v.Digest
+	raw, err := json.Marshal(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return postProjectRun(t, o.client, o.baseURL, id, key, raw, false)
+}
+
+func assertCapacityBlocker(t *testing.T, o *runtimeOperations, id string) {
+	t.Helper()
+	var status struct {
+		Capacity *settingsstore.CapacityObservation `json:"schedulerCapacity"`
+	}
+	auditProgramGET(t, o.client, o.baseURL+"/v1/operations/snapshot", &status)
+	v := status.Capacity
+	if v == nil || v.Profiles["fixture-a"].Occupied != 1 || v.Profiles["fixture-b"].Occupied != 1 || v.Profiles["fixture-a"].BlockedRunID != id || v.Profiles["fixture-b"].BlockedRunID != "" {
+		t.Fatalf("inconsistent observation %+v", v)
+	}
+}
+
+// A deterministic Audit child must finish even while both Runtime slots
+// are blocked on the scripted Gateway. Its review contains no model.
+func checkModelFreeAudit(t *testing.T, ctx context.Context, o *runtimeOperations, id string) {
+	t.Helper()
+	root := "/v1/projects/" + id
+	var preview capacityPreview
+	auditProgramGET(t, o.client, o.baseURL+root+"/model-selection?auditProfile=document-review@1", &preview)
+	if len(preview.Profiles) != 0 || preview.Digest == "" {
+		t.Fatal(preview)
+	}
+	inputs := map[string]artifactRef{}
+	for name, data := range map[string]string{"base": "alpha\nmiddle\nomega\n", "left": "one\nmiddle\nomega\n", "right": "alpha\nmiddle\ntwo\n"} {
+		inputs[name] = uploadProjectScopeArtifact(t, o.client, o.baseURL, id, "docs", name, "text/markdown", []byte(data))
+	}
+	raw := o.request("POST", root+"/audits", map[string]any{"profile": map[string]string{"name": "document-review", "version": "1"}, "inputs": inputs, "expectedModelSelectionDigest": preview.Digest}, 201, map[string]string{"Idempotency-Key": "check"})
+	var draft auditProgramAudit
+	if err := json.Unmarshal(raw, &draft); err != nil {
+		t.Fatal(err)
+	}
+	path := "/v1/audits/" + draft.AuditID
+	o.request("POST", path+"/start", nil, 200, map[string]string{"If-Match": fmt.Sprintf("\"%d\"", draft.Revision), "Idempotency-Key": "start"})
+	tick := time.NewTicker(100 * time.Millisecond)
+	defer tick.Stop()
+	for {
+		var check auditProgramAudit
+		if err := auditProgramTryGET(ctx, o.client, o.baseURL+path, &check); err != nil {
+			t.Fatal(err)
+		}
+		if check.State == "completed" && check.SubmittedRunCount == 1 && check.OutstandingRuns == 0 {
+			return
+		}
+		if check.State == "failed" || check.State == "cancelled" {
+			t.Fatalf("unexpected check: %+v", check)
+		}
+		select {
+		case <-ctx.Done():
+			t.Fatal(ctx.Err())
+		case <-tick.C:
+		}
+	}
 }

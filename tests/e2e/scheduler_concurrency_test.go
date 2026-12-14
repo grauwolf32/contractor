@@ -27,6 +27,8 @@ func TestSchedulerConcurrencyAcrossProductionProcesses(t *testing.T) {
 	runSchedulerConcurrency(t, sharedCatalog)
 }
 
+func TestModelCapacityAcrossProducers(t *testing.T) { runSchedulerConcurrency(t, acrossProducers) }
+
 func TestModelCapacityMixedStages(t *testing.T) {
 	runSchedulerConcurrency(t, mixedStages)
 }
@@ -42,6 +44,7 @@ type capacityScenario int
 const (
 	sharedCatalog capacityScenario = iota
 	mixedStages
+	acrossProducers
 	crossOwner
 	drainAndRestart
 )
@@ -103,6 +106,17 @@ func runSchedulerConcurrency(t *testing.T, scenario capacityScenario) {
 	if mixed {
 		firstID = "fixture-a"
 		stageCapacityCatalog(t, configRoot)
+		if scenario == acrossProducers {
+			for from, to := range map[string]string{"configs/workflows/document_merge_v3.yaml": "workflows/document_merge_v3.yaml", "tests/ui-stack/testdata/document_review.yaml": "audit-profiles/document_review.yaml"} {
+				b, err := os.ReadFile(filepath.Join(repositoryRoot, from))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err = os.WriteFile(filepath.Join(configRoot, to), b, 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
 	}
 	publicAddress := freeAddress(t)
 	privateAddress := freeAddress(t)
@@ -196,6 +210,29 @@ func runSchedulerConcurrency(t *testing.T, scenario capacityScenario) {
 		store := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
 		submit := func(name string) string {
 			return createWorkflowRun(t, publicClient, publicBaseURL, name+"@1", name, uploaded)
+		}
+		if scenario == acrossProducers {
+			ops := &runtimeOperations{t: t, client: publicClient, baseURL: publicBaseURL}
+			first := createProjectResource(t, publicClient, publicBaseURL, "one").ProjectID
+			second := createProjectResource(t, publicClient, publicBaseURL, "two").ProjectID
+			a := checkedProjectRun(t, ops, first, "fixture-a", "artifact-report-fixture", "one")
+			waitForGatewayInitialCalls(t, ctx, server, runtimes, gateway, 1)
+			both := checkedProjectRun(t, ops, second, "fixture-a", "fixture-mixed", "mixed")
+			waitForCapacityDeferral(t, ctx, pool, both)
+			other := checkedProjectRun(t, ops, second, "fixture-b", "artifact-report-fixture", "other")
+			waitForGatewayInitialCalls(t, ctx, server, runtimes, gateway, 2)
+			assertCapacityBlocker(t, ops, both)
+			standalone := submit("artifact-report-fixture")
+			waitForCapacityDeferral(t, ctx, pool, standalone)
+			checkModelFreeAudit(t, ctx, ops, first)
+			if initial, held, maximum := gateway.snapshot(); initial != 2 || held != 2 || maximum != 2 {
+				t.Fatalf("expected exactly two model admissions: %d %d %d", initial, held, maximum)
+			}
+			all := []string{a, both, other, standalone}
+			gateway.releaseBarrier()
+			waitForSchedulerRuns(t, ctx, server, runtimes, gateway, publicClient, publicBaseURL, all)
+			waitForSchedulerConcurrencyReleased(t, ctx, store, all)
+			return
 		}
 		if scenario == drainAndRestart {
 			held := make([]string, 4)
