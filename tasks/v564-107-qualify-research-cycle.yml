@@ -1,0 +1,75 @@
+schema_version: "1.0"
+id: V564-107
+title: "Qualify the composed research Workflow against a compact loop on fresh projects"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-106]
+languages: [python]
+goal: >-
+  Determine whether the whole opt-in cycle improves recall while preserving precision at matched token cost across unfamiliar neutral project families.
+demonstration: >-
+  Compare a compact loop, first disagreement and the selected composition on the same fresh text and offline business-rule projects. Publish independent grading, end-to-end failures and costs separately from the native verdict.
+context:
+  specification: docs/spec/execution/server-operations.md#SOP-R29
+  proposal: docs/proposals/0067-research-cycle.md
+  authority: >-
+    On 2026-12-14 the user requested a documented comparison and follow-up tasks.
+    The user prioritizes recall above 80% and precision above 93%, then low overhead. This task proposes a later transfer comparison, not another G12 measurement.
+    The specific design, limits and prioritization below are proposals.
+  boundary: >-
+    Use the existing Contractor Eval path, the configured model and the demo. Check the existing workspace, dataset and leaderboard for compatibility with the contractor-evals skill. Confirm trace delivery before a series and distinguish prior data from new projects.
+scope:
+  in:
+    - "Freeze development, calibration and transfer sets, equal budgets and per-model admission before dispatch. Include repeated paired runs and a previously unseen task structure."
+    - "Use published evidence from the original pilot as development context only. Preserve all assignments, trace coverage, cost, interruptions and failures in independent scoring."
+  out:
+    - "No release rollout, model replacement, demo reconfiguration or reuse of historical answers as independent test results."
+requirements:
+  - id: R1
+    text: "Count preparation, all retries, compaction, rereads, measurements, validation and publication. Use the same eligibility and cutoff rules and exact fractions for all arms."
+  - id: R2
+    text: "Report correct, wrong, missing, exact-rule and complete-project outcomes. Distinguish failures to generate, failures to choose, premature acceptance and loss of a correct leader."
+  - id: R3
+    text: "Measure generalization with project-level uncertainty and leave-one-project-out sensitivity. If targets or transfer fail, retain the simpler control and record why."
+failure_outcomes:
+  - operation: "Launch and reconcile one paired Eval series"
+    permanent: "Preserve incompatible selections and validation failures. Do not silently substitute a dataset, Workflow or model."
+    retryable: "Use only the existing bounded retries. Preserve every charge and assignment."
+    ambiguous: "Reconcile by the recorded experiment and member identities before any resubmission."
+    cancelled: "Preserve completed members, interruptions, unsubmitted members and partial accounting. Do not promote incomplete results."
+    timeout: "Use the frozen Eval and Stage deadlines, retaining each timeout as an outcome."
+cardinality:
+  - collection: "Transfer comparison"
+    expected: "Two neutral families, three policies and two paired repeats"
+    maximum: "Up to 16 projects per family, 192 scored assignments per model and budget in the proposed panel."
+    bound: "Freeze a finite model and budget grid before dispatch, page all reads, use existing admission limits, and separate technical controls."
+lifecycle:
+  - entity: "Pinned Eval evidence"
+    delete: "Standard Project and Eval lifecycle applies."
+    cascade: "Retain historical identities and denominator records in sanitized evidence."
+    retention: "Local raw traces, repository-relative report and evidence, aggregate costs and native verdicts."
+acceptance_criteria:
+  - id: A1
+    given: "A new eligible comparison and a verified trace"
+    when: "Freeze the design and dispatch matching assignments"
+    then: "Verify project separation, identical budgets and compatible leaderboard groups. Preserve all failures and member IDs."
+  - id: A2
+    given: "An interrupted or partially priced member"
+    when: "Compute the end-to-end aggregates"
+    then: "Keep the original denominator and label incomplete price coverage. Never convert missing outputs to successful abstentions."
+  - id: A3
+    given: "Settled paired outcomes across both families"
+    when: "Reproduce scores and inspect the leaderboard"
+    then: "Report the strict targets and costs, native verdict and transfer limits separately. Link the report, evidence, map and decision. A negative result satisfies this study."
+tests:
+  - command: "make test-evals"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A3]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A3]
+  - command: "make lint"
+    covers: [A1, A2, A3]
