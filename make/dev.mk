@@ -81,7 +81,7 @@ generate-public-client:
 
 # Regenerates the client into a temporary file and fails when it differs from
 # the committed one, like ui-generate-check for the UI client.
-generate-public-client-check:
+generate-public-client-check: operation-catalog-check
 	@tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT && \
 	$(call public_client,"$$tmp/public.gen.go") && \
 	if ! cmp -s "$$tmp/public.gen.go" internal/publicclient/generated/public.gen.go; then \
@@ -162,3 +162,10 @@ generate-runtime-wire: runtime-venv
 
 runtime-wire-check: runtime-venv
 	cd runtime && uv run --locked python ../scripts/generate_runtime_wire.py --check
+
+.PHONY: operation-catalog operation-catalog-check
+operation-catalog:
+	go run ./tools/operationcatalog
+
+operation-catalog-check:
+	go run ./tools/operationcatalog -check

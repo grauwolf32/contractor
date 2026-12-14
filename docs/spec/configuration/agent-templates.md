@@ -191,7 +191,7 @@ every modeled consumer.
 ```mermaid
 flowchart TB
     L2["1. Workflow-wide defaults"] --> L3["2. Workflow Stage and binding defaults"]
-    L3 --> L4["3. Captured deployment defaults for canonical role policies"]
+    L3 --> L4["3. Captured Project or server defaults for canonical role policies"]
     L4 --> L6["4. Inline escalation, using the same captured defaults"]
     L6 --> R["ResolvedExecutionConfig per consumer: ModelPolicy, Gateway, credential"]
     L6 -.-> P["Worker llmGateway and credential leaves: Workflow baseline and escalation patch kept separately"]
@@ -797,7 +797,7 @@ consumer in this order, with later values winning:
 
 1. Workflow-wide execution defaults;
 2. Workflow Stage and binding defaults;
-3. captured deployment model defaults for canonical role policies (TPL-R111).
+3. captured Project or server model defaults for canonical role policies (TPL-R111).
 
 **TPL-R80.** For an escalated attempt only, the selected Stage transition's
 escalation executionConfig is applied as a final layer, with canonical role
@@ -940,18 +940,30 @@ snapshot ([Skills](../tools/skills.md)).
 
 ### Deployment defaults and summary selection
 
-**TPL-R111.** At new Run resolution the Server reads the durable deployment
-selection once. A Stage captures up to four
-complete role policies in `modelDefaults` (the summarizer role is captured only
-when explicitly overridden). A canonical role policy (same ID and
-version as the compiled role budget) is replaced by its selected model-specific
-policy; other exact policies remain explicit. Captured defaults also materialize
-canonical policies in escalation and terminal-summary continuation variants,
-including a Streamline Planner absent from the Passthrough base. The snapshot carries
-these choices; allocation and later transitions never read mutable defaults.
-Audit profile resolution captures choices at draft creation, and Eval preparation
-captures the same resolved bodies. Deployment defaults cannot add model access
-to a tool Worker or a Passthrough Planner.
+**TPL-R111.** Resolve one immutable set of defaults per new execution.
+For an ordinary Project Run or Audit draft use [PRJ-R106](../artifacts/projects.md).
+For standalone Runs and managed Eval preparation use the saved deployment
+selection ([OPS-R224](../operations/operations.md)). Without a compiled
+catalog use the authored exact policies. Replace only a canonical role
+policy matching both ID and budget version with the compatible exact
+policy for that profile ([CAT-R90](catalog.md)). Preserve specialized,
+model-specific and other-version policies. Capture up to four effective
+role policies in `modelDefaults`, including the summarizer only on an
+explicit server role override that applies. Record Project, server or
+authored origin per effective choice. Apply the same defaults after inline
+escalation and to summary continuation, including a newly introduced
+Planner. Never enable model access for a tool Worker or Passthrough Planner.
+
+**TPL-R122.** Preview, Run creation, Repeat draft validation, Audit profile
+closure and Eval preparation must share selection and compatibility rules.
+Validate the resolved graph, budgets, image/context capabilities, credential
+authority and snapshot limits before acceptance. An unavailable or
+incompatible choice must never cause implicit substitution. Resource
+limits for parallel work must not enter policy digests or execution pins.
+A pinned Workflow, Audit draft, prepared Eval, retry or resume must use the
+captured composition, even if the Project or server choice later changes.
+The scheduler charges only active consumers under
+[SCH-R189](../execution/scheduler.md).
 
 **TPL-R112.** `summarizerModelPolicy` independently selects an exact compatible
 one-shot summary policy for a Worker whose AgentTemplate already enables terminal
@@ -960,8 +972,8 @@ cumulative trigger, and is invalid for a Planner or model-free Worker. Every
 terminal consumer has an exact effective policy: omission selects the catalog
 `summarizer@1` budget policy and fails if it is unavailable. At new Run/Audit
 resolution, canonical `summarizer` policies inherit their owning Worker model
-and context under TPL-R121 unless the operator explicitly selected the
-deployment summarizer role. Model-specific or custom policies stay explicit. Workflow defaults and escalation follow TPL-R79 and
+and context under TPL-R121 unless the effective defaults under TPL-R111
+include an explicit summarizer override. Model-specific or custom policies stay explicit. Workflow defaults and escalation follow TPL-R79 and
 TPL-R80. Credential
 model authorization checks the main policy and actual summary inference source. The
 AgentTemplate body and its digest remain unchanged. A Workflow binding that

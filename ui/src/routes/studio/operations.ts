@@ -1,0 +1,160 @@
+import {
+  editDraft,
+  record,
+  textValue,
+  uniqueName,
+  type Draft,
+  type Path,
+} from "./document";
+import { type Operation, type Slot, operationFor } from "./operation-catalog";
+
+export function argumentFor(op: Operation, name: string) {
+  return op.binding === "literal"
+    ? { source: "literal", value: "" }
+    : { source: "parameter", name };
+}
+export function resultFor(slot: Slot, stage: string) {
+  return {
+    required: true,
+    mediaTypes: slot.types ?? ["*/*"],
+    from: { namespace: stage, name: slot.name },
+  };
+}
+
+// Only a new node gets suggested wires. Editing an existing node changes a
+// single scalar and leaves even incompatible, unpublished fields intact.
+export function addOperation(draft: Draft, op: Operation, alternative: number) {
+  const spec = record(draft.value.spec);
+  const stages = record(spec.stages);
+  const base = op.ref === "research-input@1" ? "handoff" : "transform";
+  const name = Object.hasOwn(stages, base) ? uniqueName(stages, base) : base;
+  const path: Path = ["spec", "stages", name];
+  const inputs = record(spec.inputs);
+  const incoming: Record<string, unknown> = {};
+  for (const slot of op.inputs[alternative]!) {
+    const key =
+      slot.name === "*" ? (Object.keys(inputs)[0] ?? "source") : slot.name;
+    if (slot.required || Object.hasOwn(inputs, key))
+      incoming[key] = {
+        namespace: "inputs",
+        name: key,
+        required: slot.required || record(inputs[key]).required === true,
+      };
+  }
+  const stage = {
+    objective: op.purpose,
+    operation: {
+      ref: op.ref,
+      arguments: Object.fromEntries(
+        op.arguments
+          .filter((s) => s.required)
+          .map((s) => [s.name, argumentFor(op, s.name)]),
+      ),
+    },
+    context: { artifacts: incoming },
+    result: {
+      artifacts: Object.fromEntries(
+        op.outputs
+          .filter((s) => s.required)
+          .map((s) => [s.name, resultFor(s, name)]),
+      ),
+    },
+    on: {
+      succeeded: { succeed: {} },
+      failed: { fail: {} },
+      interrupted: { fail: {} },
+    },
+  };
+  return {
+    path,
+    draft: editDraft(draft, (doc) => {
+      doc.setIn(path, stage);
+      if (!Object.keys(stages).length) doc.setIn(["spec", "entryStage"], name);
+    }),
+  };
+}
+
+function matches(slots: Slot[], wires: Record<string, unknown>) {
+  if (slots[0]?.name === "*")
+    return Object.values(wires).some((w) => record(w).required === true);
+  return (
+    Object.keys(wires).every((name) =>
+      slots.some((slot) => slot.name === name),
+    ) &&
+    slots.every(
+      (slot) => !slot.required || record(wires[slot.name]).required === true,
+    )
+  );
+}
+
+// Keep conditional domain rules and publication checks on the Server.
+export function operationIssues(stage: Record<string, unknown>): string[] {
+  const selection = record(stage.operation);
+  const op = operationFor(selection.ref);
+  if (!op)
+    return [
+      "This operation is missing from this build. Check the exact name and version.",
+    ];
+  const issues: string[] = [];
+  if (
+    [
+      "planner",
+      "agents",
+      "instructions",
+      "call",
+      "scanPlan",
+      "scanPreparation",
+    ].some((key) => Object.hasOwn(stage, key)) ||
+    stage.session === "shared" ||
+    record(stage.context).workspace !== undefined
+  )
+    issues.push(
+      "Remove Planner, Worker, workspace or call settings from this operation.",
+    );
+  if (!op.conflict && record(stage.on).conflict !== undefined)
+    issues.push("This operation does not accept a conflict transition.");
+  const incoming = record(record(stage.context).artifacts);
+  if (!op.inputs.some((group) => matches(group, incoming)))
+    issues.push(
+      "Check incoming file names and required flags against the selected inputs.",
+    );
+  const args = record(selection.arguments);
+  if (
+    selection.arguments == null ||
+    Object.keys(args).some(
+      (key) => !op.arguments.some((s) => s.name === key),
+    ) ||
+    op.arguments.some(({ name, required }) => {
+      if (!Object.hasOwn(args, name)) return required;
+      const arg = record(args[name]);
+      return (
+        (op.binding !== "string" && arg.source !== op.binding) ||
+        (arg.source === "parameter"
+          ? !textValue(arg.name)
+          : arg.source !== "literal" ||
+            typeof arg.value !== "string" ||
+            (required && !arg.value))
+      );
+    })
+  )
+    issues.push("Check argument names, values and binding sources.");
+  const outputs = record(record(stage.result).artifacts);
+  if (
+    record(stage.result).artifacts == null ||
+    !matches(op.outputs, outputs) ||
+    op.outputs.some((slot: Slot) => {
+      if (!Object.hasOwn(outputs, slot.name)) return false;
+      const row = record(outputs[slot.name]);
+      return (
+        !record(row.from).namespace ||
+        !record(row.from).name ||
+        !Array.isArray(row.mediaTypes) ||
+        row.mediaTypes.some((type) => slot.types && !slot.types.includes(type))
+      );
+    })
+  )
+    issues.push(
+      "Check result names, required flags, media types and producer bindings.",
+    );
+  return issues;
+}

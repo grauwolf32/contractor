@@ -86,8 +86,8 @@ describe("shared server operation stage contract", () => {
     ).toContain("openapi-prepare-work@1");
   });
   it.each(cases.cases)(
-    "renders $name and checks only selector syntax",
-    ({ path, value }) => {
+    "checks $name against the local catalog",
+    ({ path, value, valid }) => {
       const draft = patchDraft(
         readDraft(source),
         ["spec", "stages", "join-api", ...path],
@@ -96,10 +96,8 @@ describe("shared server operation stage contract", () => {
       expect(
         buildGraph(draft).nodes.some((node) => node.type === "stage"),
       ).toBe(true);
-      expect(validateDraft(draft).map((problem) => problem.path)).toEqual(
-        path[0] === "operation" && value === null
-          ? [["spec", "stages", "join-api", "operation", "ref"]]
-          : [],
+      expect(validateDraft(draft).some((p) => p.severity === "error")).toBe(
+        !valid,
       );
     },
   );
@@ -217,8 +215,8 @@ describe("private research input", () => {
 
 describe("shared explicit Memory snapshot contract", () => {
   it.each(snapshot.cases)(
-    "renders $name without resolving installed operations",
-    ({ path, value }) => {
+    "checks $name in a snapshot stage",
+    ({ path, value, valid }) => {
       const draft = patchDraft(
         readDraft(snapshot.workflow),
         ["spec", "stages", "snapshot", ...path],
@@ -227,7 +225,9 @@ describe("shared explicit Memory snapshot contract", () => {
       expect(
         buildGraph(draft).nodes.some((node) => node.type === "stage"),
       ).toBe(true);
-      expect(validateDraft(draft)).toEqual([]);
+      expect(validateDraft(draft).some((p) => p.severity === "error")).toBe(
+        !valid,
+      );
     },
   );
   it("displays the model-free snapshot Stage", () => {

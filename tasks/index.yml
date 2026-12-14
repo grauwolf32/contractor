@@ -452,6 +452,14 @@ execution_policy:
     P3: Low-impact correction with no user-visible failure, such as documentation, dead code or test hygiene.
 
 milestones:
+  - id: server-operations-2026-12
+    exit_task: V576-004
+    outcome: >-
+      Workflow authors can identify an exact Server operation, its inputs, results
+      and direct Project writes in Studio and the reference. The inventory accounts
+      for specialized research callers and distinguishes declarations from use.
+      Usage metrics, new transformations and future catalog cleanup are separate
+      decisions. The existing research cycle keeps its own delivery criteria.
   - id: project-materials-2026-12
     exit_task: V574-007
     outcome: >-
@@ -459,6 +467,13 @@ milestones:
       with their Run or Audit. Finding history and report preparation use durable
       owner records. Retry, exact reads and deletion retain their guarantees without
       redundant acknowledgements.
+  - id: model-settings-2026-12
+    exit_task: V577-009
+    outcome: >-
+      Projects choose a model or inherit server defaults. The Scheduler shares each
+      profile across active Run steps and reserves mixed steps atomically. Operations
+      reports observed use. Bootstrap edits preserve published policies, new Workflows
+      omit redundant auxiliary selectors and existing execution pins remain exact.
   - id: contractor-single-server-scale
     exit_task: V572-010
     outcome: >-

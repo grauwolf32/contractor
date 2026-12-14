@@ -35,6 +35,12 @@ registers modules. Scheduler contains no operation-name or artifact-format
 branches. Artifact reads, publication, retention and accounting remain owned by
 ArtifactStore. Domain services own their classified mutations and common receipts.
 
+The build projects exact references, authoring guidance and slot shapes into
+the public schema and Node Studio. The projection must match the installed
+modules and their contracts in both directions. It grants no execution
+authority. Studio can use this fixed set offline. Revisit discovery if
+installations can load different operation sets independently of the build.
+
 **SOP-R5.** A call finishes synchronously under Stage cancellation/deadline; no
 operation work survives its return. Domain writes verify the current Run claim,
 Stage execution and lifecycle in the same transaction. Cancellation, claim loss
@@ -103,12 +109,13 @@ Workflow outputs or selected by subsequent Stage context. The concrete operation
 contracts are [SMT-R26](../artifacts/project-sitemap.md) through
 [SMT-R30](../artifacts/project-sitemap.md).
 
-**SOP-R10.** `openapi-prepare-work@1` reads the declared exact `openapi` input
-and, for `scan-requests` selection, JSON `settings`. Its bound string arguments
-are `workflow` (checking alias), `selection` (`operations` or `scan-requests`),
-and canonical positive decimal `max_items` within LIM-ACT-5. Operation selection
-uses the existing OpenAPI domain parser/resolver; scan-request selection uses
-its existing settings/request preparation. Source archives retain their owning
+**SOP-R10.** `openapi-prepare-work@1` reads the exact `openapi` input. Bind
+the strings `workflow` (checking alias), `selection` (`operations` or
+`scan-requests`) and `max_items` (canonical positive decimal within LIM-ACT-5).
+Operation selection uses the OpenAPI domain parser and resolver. For
+`scan-requests`, supply ordinary string parameters and optionally the exact
+JSON input `request_values` under [ASC-R95](../audits/scans.md).
+Source archives retain their owning
 source-format validation. Conditions, independent operation keys/order and gaps
 are preserved; this Stage performs no target activity or Audit mutation.
 
@@ -171,8 +178,8 @@ through ordinary Stage bindings.
 
 **SOP-R14.** The operations in this table take ordinary visible exact Stage
 inputs, except for the parameter-only prelude in SOP-R38. Arguments are empty
-except for the literal strategy in SOP-R29, policy in SOP-R37 and collected
-input in SOP-R38. Results are required, use the media types below and
+except for the document parameters in SOP-R26, literal strategy in SOP-R29,
+policy in SOP-R37 and collected input in SOP-R38. Results are required, use the media types below and
 have distinct explicit bindings. The Server verifies input selection, result
 bindings, operation and claim against the persisted Stage. It calculates results
 outside write transactions. The operation publishes its complete output set in a
@@ -523,8 +530,8 @@ inputs. Any subsequent action requires an explicit Workflow binding.
 
 **SOP-R32.** The argument-free Server operation `research-prepare@1` binds
 exact `application/json` artifacts `tree` and `selection`. It emits both
-`facts` and `evidence` for SOP-R31 under SOP-R14. The separately pinned Workflow
-`research-frontier@2` passes the same tree and these exact outputs to
+`facts` and `evidence` for SOP-R31 under SOP-R14. In a separately supplied catalog, the example
+Workflow `research-frontier@2` (not shipped) passes the same tree and these exact outputs to
 `research-frontier@1`. The latter operation has no ambient registry access.
 
 The selection must be a declared `inputs` binding whose pinned revision is
@@ -574,7 +581,8 @@ before processing. These tables convey no verdict or new read grant.
 
 ## Translating hypotheses before measuring outcomes
 
-**SOP-R33.** The separately pinned Workflow `research-forecast@1` freezes one small Audit
+**SOP-R33.** The example Workflow `research-forecast@1` requires a separately supplied
+catalog. It is not shipped. It freezes one small Audit
 tree, runs the interpreter in [ART-R150](../artifacts/artifact-store.md) and
 computes its forecasts. Both Server operations use SOP-R14 without arguments.
 Use strict JSON under SOP-R31 and [LIM-SOP-8](../platform/limits.md). No

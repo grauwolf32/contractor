@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	"go.yaml.in/yaml/v4"
@@ -217,5 +218,57 @@ func TestSharedServerOperationStageCasesResearchInput(t *testing.T) {
 				t.Fatal("unexpected research-input executor or transition")
 			}
 		})
+	}
+}
+
+// Studio builds the same comparison from a draft with two inputs and one
+// output. Resolve that authored document through the ordinary catalog.
+func TestSharedStudioTextComparison(t *testing.T) {
+	var definitions map[string]string
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &definitions); err != nil {
+		t.Fatal(err)
+	}
+	root := copyCoreFixture(t)
+	const ref = "artifact-text-diff@1"
+	writeFile(t, filepath.Join(root, "workflows", "comparison.yaml"), []byte(definitions[ref]))
+	workflow, err := mustLoad(t, root).ResolveRunWorkflow(t.Context(), ref, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stage := workflow.Stages[workflow.EntryStage]
+	if stage.Operation == nil || stage.Operation.Ref != ref || stage.Planner != (resolved.PlannerRef{}) || len(stage.Agents) != 0 || len(stage.Context.Artifacts) != 2 || !stage.Result.Artifacts["patch"].Required {
+		t.Fatal("comparison did not resolve as an exact model-free operation")
+	}
+}
+
+// A table-driven consumer alone would not notice a deleted example. Require
+// exactly one shared Workflow with the correct entry selector per transform.
+func TestSharedServerOperationTransformInventory(t *testing.T) {
+	var docs map[string]string
+	if err := strictjson.Decode(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &docs); err != nil {
+		t.Fatal(err)
+	}
+	shapes := contracts.ArtifactTransforms()
+	for ref, source := range docs {
+		if _, ok := shapes[ref]; !ok {
+			t.Errorf("unexpected example %q", ref)
+			continue
+		}
+		delete(shapes, ref)
+		var doc struct {
+			Spec struct {
+				Entry  string `yaml:"entryStage"`
+				Stages map[string]struct{ Operation struct{ Ref string } }
+			}
+		}
+		if err := yaml.Unmarshal([]byte(source), &doc); err != nil {
+			t.Fatalf("%s: %v", ref, err)
+		}
+		if got := doc.Spec.Stages[doc.Spec.Entry].Operation.Ref; got != ref {
+			t.Errorf("%s example selects %q", ref, got)
+		}
+	}
+	for ref := range shapes {
+		t.Errorf("missing example for %s", ref)
 	}
 }

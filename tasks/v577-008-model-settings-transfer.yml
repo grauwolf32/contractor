@@ -1,0 +1,139 @@
+schema_version: "1.0"
+id: V577-008
+title: "Validate explicit profile allocation during installation and catalog changes"
+milestone: model-settings-2026-12
+epic: operations
+kind: feature
+priority: P1
+status: pending
+depends_on: [V577-002, V577-004]
+languages: [go, sql, markdown]
+goal: >-
+  Move an initialized installation or a changed profile inventory to the target catalog without
+  multiplying its old capacity, losing selected models or rewriting snapshots.
+demonstration: >-
+  Rehearse a transfer with an existing serial limit and two synthetic profiles on a disposable
+  database. Reject missing allocation, then apply an explicit plan and verify the saved per-profile
+  limits, past selections and restart behavior.
+context:
+  authority: >-
+    On 2026-12-14 the user chose one place per distinct model per active Run step
+    and requested specifications and implementation tasks including config simplification.
+    Local Qwen stays at one under the 2026-12-11 decision. The agent proposed the Project
+    inheritance rules, the delivery split and the deterministic checks in this plan.
+  verification: >-
+    Add the named regressions with the implementation. Verify that every intended test runs.
+    An empty selection or a skipped required database check cannot establish acceptance.
+  proposal: docs/proposals/0070-model-concurrency.md
+  specification:
+    - docs/spec/operations/operations.md#OPS-R49
+    - docs/spec/operations/operations.md#OPS-R50
+    - docs/spec/operations/operations.md#OPS-R228
+    - docs/spec/artifacts/projects.md#PRJ-R108
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/configuration/catalog.md#CAT-R82
+    - docs/spec/configuration/catalog.md#CAT-R89
+    - docs/spec/execution/scheduler.md#SCH-R137
+    - docs/spec/platform/persistence.md#PER-R1
+    - docs/spec/platform/persistence.md#PER-R30
+    - docs/spec/platform/failure-model.md
+    - docs/spec/platform/lifecycle.md
+scope:
+  in:
+    - >-
+      Integrate the explicit allocation validation from V577-002 with the existing offline transfer
+      and deployment workflow. Check expected source revision, target catalog digest, complete ID
+      set, tool value, topology and all executable dependencies before activation. Preserve the
+      active-Server exclusion boundary.
+    - >-
+      Support initialized transfer, catalog addition, removal, identity change, bootstrap-only
+      changes and a deliberately catalog-free installation. Distinguish an unavailable Project-only
+      preference from a removed route required for execution. Provide a bounded preflight and
+      operator recovery instructions in docs/deployment.md.
+    - >-
+      Prove backup, restore and recovery against disposable stores. Keep selection records and exact
+      pins unchanged. Report the applied schema version and non-secret validation results in the
+      rehearsal.
+  out:
+    - >-
+      No demo migration, provisioning, implicit copying of a global limit, runtime legacy reader,
+      live credentials, new online administration API or production backup replacement.
+requirements:
+  - id: R1
+    text: >-
+      One explicit complete operator allocation per inventory change. Preserve serial local Qwen in
+      the documented example. Retain the tool setting. No automatic application when an expected
+      revision or catalog changes.
+  - id: R2
+    text: >-
+      Inspect dependencies with bounded pages or indexed checks. Never decode all historical
+      snapshots into memory. Reconcile uncertain transfer by saved revision and target identity.
+failure_outcomes:
+  - operation: >-
+      Validate and commit an offline settings transfer
+    permanent: >-
+      Reject active Server, incomplete input, changed source, invalid destination and missing
+      required pins before activation. Stop without partial replacement.
+    retryable: >-
+      Report bounded store or file failures and let the operator repair and revalidate.
+    ambiguous: >-
+      Read the target ledger, identity and stored revision before repeating. The same completed plan
+      cannot advance a revision twice.
+    cancelled: >-
+      Join transaction and file work and retain the recoverable source. No partially activated Server.
+    timeout: >-
+      Use existing migration, database and backup command budgets. On failure leave the target
+      inactive for reconciliation.
+cardinality:
+  - collection: >-
+      Profile allocation and executable dependencies
+    expected: >-
+      Two profiles, a few open Runs and Audit drafts
+    maximum: >-
+      LIM-CAT-6, LIM-CAT-11, LIM-SCH-28 and per-snapshot LIM-CAT-4
+    bound: >-
+      Bound plan bytes by LIM-API-1. Set finite row and decoded byte budgets per dependency page,
+      demonstrate with a large retained history and sparse active pins.
+lifecycle:
+  - entity: >-
+      Operator transfer input
+    delete: >-
+      Operator retains or deletes the offline plan after verification.
+    cascade: >-
+      No Project, selection or execution cascade. No extra permanent receipt table.
+    retention: >-
+      Only the typed revision, catalog binding and standard deployment evidence survive.
+acceptance_criteria:
+  - id: A1
+    given: >-
+      Fresh database, initialized shared limit, catalog-free and two-profile installations
+    when: >-
+      Install, migrate, change inventory or only edit bootstrap selection
+    then: >-
+      Fresh values match defaults. Missing or partial transfer cannot activate. Verified allocation
+      survives restart and bootstrap edits without changing old snapshots.
+  - id: A2
+    given: >-
+      Changed catalog, active pinned route and a stale Project-only choice
+    when: >-
+      Remove or replace profiles under preflight
+    then: >-
+      Protect required execution routes, report unavailable preferences and require an explicit
+      allocation. Prove bounded store reads.
+  - id: A3
+    given: >-
+      Failure before commit, lost reply after commit, cancellation and source revision drift
+    when: >-
+      Rehearse recovery and restore on real PostgreSQL
+    then: >-
+      Exactly one validated revision survives. No overwritten business data or double migration.
+      Operator instructions cover the failure cases.
+tests:
+  - command: "make require-database"
+    covers: [A1, A2, A3]
+  - command: "go test -tags=integration -count=1 ./internal/persistence/postgres ./internal/settingsstore -run '^TestModelCapacity(Transfer|Inventory|Migration)'"
+    covers: [A1, A2, A3]
+  - command: "go test -tags=e2e -count=1 -timeout=10m ./tests/e2e -run '^TestModelCapacityOfflineTransfer$'"
+    covers: [A1, A2, A3]
+  - command: "python3 scripts/check_release_verify_graph.py"
+    covers: [A3]

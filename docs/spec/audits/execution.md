@@ -38,7 +38,7 @@ It leaves to other documents:
   sets `audit-managed`: [projects](../artifacts/projects.md);
   hard deletion of an Audit-bound Run: [retention and
   deletion](../artifacts/retention-and-deletion.md).
-- The global `maxConcurrentRuns` and `maxConcurrentToolRuns` limits and the
+- The deployment model and tool admission limits and the
   owner Queue Pause gate:
   [scheduler](../execution/scheduler.md); WorkflowRuns:
   [runs](../execution/runs.md).
@@ -62,8 +62,8 @@ document owns are:
   execution manifest digest.
 - **Dispatch look-ahead.** The Server-owned per-Audit windows, one per lane
   class: the current global `maxConcurrentToolRuns` bounds the outstanding
-  count of `tool` roles and the current global `maxConcurrentRuns` that of
-  every other role.
+  count of `tool` roles and the capped sum of saved profile limits bounds
+  every other role (AUX-R3).
 - **Outstanding count.** An Audit's reserved submission intents plus its
   associated nonterminal child Runs, kept in total and for the `tool` class.
 - **Role lane class.** `tool` when every Stage of the role's pinned Workflow is
@@ -166,7 +166,7 @@ flowchart TD
 ### Execution capacity
 
 **AUX-R1.** Audit uses ordinary WorkflowRuns and the existing owner queue. The
-global `maxConcurrentRuns` and `maxConcurrentToolRuns` settings
+deployment profile and tool limits
 ([SCH-R127](../execution/scheduler.md), [SCH-R128](../execution/scheduler.md))
 are the only execution limits and the sole execution-concurrency authority for
 Audit and non-Audit Runs alike;
@@ -182,7 +182,10 @@ capacity or bypasses queue ordering.
 materializing every item as a queued Run. It uses a Server-owned per-Audit
 dispatch look-ahead per role lane class: a role whose pinned Workflow has only
 `tool` Stages is paced by the current global `maxConcurrentToolRuns`, every
-other role by the current global `maxConcurrentRuns` (LIM-AUX-1). A Workflow
+other role by the sum of all saved profile limits capped at the model
+lane ceiling (LIM-AUX-1). Ignore temporary drain occupancy. One mixed
+execution counts once. Even an Audit using only one profile may queue
+more Runs than that profile can execute. A Workflow
 that scans and then calls a model is `model`. The windows fill independently:
 a full window of one class never holds back the ready items of the other, and
 the reconcile snapshot reads the first ready items of each Workflow role
@@ -202,10 +205,13 @@ policy. They are not pinned at Audit start and change dynamically with the
 global settings.
 
 **AUX-R6.** The settings row and an Audit dispatch reservation have a defined
-PostgreSQL ordering (FAIL-AUX-6).
+PostgreSQL ordering (FAIL-AUX-6). The reconcile hint and the authoritative
+reservation must use the same window function. Recompute both windows
+from one locked settings revision in the reservation transaction. A lost
+reply reuses the same intent and membership, even after a limit change.
 
-**AUX-R7.** Lowering either global value never cancels already submitted child
-Runs. If it falls below an Audit's current outstanding count of that class,
+**AUX-R7.** Shrinking either window never cancels already submitted child
+Runs. If it falls to or below an Audit's current outstanding count of that class,
 that Audit submits no additional Run of the class until its count drains below
 the new window, while the other class keeps dispatching (FAIL-AUX-6).
 
@@ -987,7 +993,7 @@ Registry entries owned by this document:
 
 - [LIM-AUX-1](../platform/limits.md): per-Audit dispatch look-ahead equal to
   the current `maxConcurrentToolRuns` for `tool` roles and the current
-  `maxConcurrentRuns` for every other role (AUX-R3).
+  capped sum of saved profile limits for every other role (AUX-R3).
 - [LIM-AUX-2](../platform/limits.md): one stable idempotency key per
   submission intent until the original Run is recovered (AUX-R26).
 - [LIM-AUX-3](../platform/limits.md): exactly one `AuditCollectionReceipt`
@@ -1029,8 +1035,8 @@ Registry entries owned by this document:
   (AUX-R65 to AUX-R68).
 - [FAIL-ASC-11](../platform/failure-model.md): typed next-Round admission
   (AUX-R101, AUX-R102).
-- [FAIL-AUX-6](../platform/failure-model.md): a change of the global
-  `maxConcurrentRuns` or `maxConcurrentToolRuns` against Audit dispatch
+- [FAIL-AUX-6](../platform/failure-model.md): a change of the profile or tool
+  limits against Audit dispatch
   reservations (AUX-R6, AUX-R7).
 - [FAIL-AUX-7](../platform/failure-model.md): Worker death after a `finding`
   call (AUX-R76).
@@ -1065,7 +1071,7 @@ batch (LIM-DEL-2) in
 [retention and deletion](../artifacts/retention-and-deletion.md); the Run
 revision quota (LIM-ART-6) in [artifact store](../artifacts/artifact-store.md);
 and the
-`maxConcurrentRuns` and `maxConcurrentToolRuns` bounds in
+model and tool admission bounds in
 [scheduler](../execution/scheduler.md).
 
 ## Security
@@ -1107,8 +1113,8 @@ Shared rules are in
    terminal observation and a collection receipt (AUX-R28).
 5. Replay never consumes budget twice, and each distinct retained evidence
    revision is charged once (AUX-R82, AUX-R45).
-6. The dispatch look-ahead never bounds execution: `maxConcurrentRuns` and
-   `maxConcurrentToolRuns` are the only execution limits (AUX-R1, AUX-R5).
+6. The dispatch look-ahead only paces submissions. Scheduler owns all
+   execution admission (AUX-R1, AUX-R5).
 7. No work is silently dropped and no proposal is silently ignored (AUX-R87,
    AUX-R55).
 8. No network or model call runs under a database row lock (AUX-R75).

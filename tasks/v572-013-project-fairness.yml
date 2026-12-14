@@ -16,7 +16,13 @@ context:
   authority: >-
     On 2026-12-13 the user requested scaling tasks assuming an unconstrained
     LLM proxy. This scope and its targets are proposals for later work.
+    On 2026-12-14 the user accepted shared limits per model and one place per
+    distinct model in the active Stage. Keep the synthetic proxy unconstrained
+    while measuring Contractor admission under the applicable settings contract.
   specification:
+    - docs/spec/execution/scheduler.md#SCH-R189
+    - docs/spec/execution/scheduler.md#SCH-R190
+    - docs/spec/operations/operations.md#OPS-R47
     - docs/spec/execution/scheduler.md#SCH-R120
     - docs/spec/execution/scheduler.md#SCH-R121
     - docs/spec/execution/scheduler.md#SCH-R123
@@ -60,7 +66,7 @@ failure_outcomes:
 cardinality:
   - collection: Runnable groups and candidates per lane class
     expected: Two skewed Projects plus standalone work
-    maximum: Both pools within LIM-OPS-7 and LIM-OPS-34. Project and Run history may grow independently.
+    maximum: Lane pools within LIM-SCH-6 and per-profile occupancy under LIM-OPS-7. Project and Run history may grow independently.
     bound: Specify rows, bytes and statement budget per claim and prove indexed access with 10000 queued Runs and sparse eligible groups.
 lifecycle:
   - entity: Scheduling group
@@ -71,7 +77,7 @@ acceptance_criteria:
   - id: A1
     given: Skewed sustained arrivals, one large Stage and unrelated eligible small work
     when: Compatible slots become free repeatedly
-    then: Eligible peers meet the chosen turn bound, large work progresses with adequate capacity and empty groups waste no lanes.
+    then: Eligible peers meet the chosen turn bound, large work progresses with adequate capacity and empty groups waste no lanes. A mixed Stage is eligible only when every required profile is available.
   - id: A2
     given: Paused or deleting owners, lost claims, blocked labels, mixed lane changes and a deep backlog
     when: Claims race on PostgreSQL

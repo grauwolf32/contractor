@@ -1516,7 +1516,7 @@ the Worker AllocationSpec includes the complete `summarizerModelPolicy`. It
 requires a summary-enabled model Worker and a compatible one-shot policy.
 Runtime verifies its digest and uses it only in a private copy of the Worker
 build context; it must not mutate the digest-bearing AgentTemplate. Neither
-Runtime nor Control Plane consults current deployment defaults. Effective
+Runtime nor Control Plane consults current Project or server defaults. Effective
 summary policy participates in credential authorization and Gateway recovery
 route tracking, alongside the main policy. For `compact@1` the sibling
 `compactorModelPolicy` field carries the pinned model selection separately

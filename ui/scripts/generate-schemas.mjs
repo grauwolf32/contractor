@@ -37,6 +37,7 @@ const ANNOTATIONS = new Set([
   "example",
   "examples",
   "x-enum-varnames",
+  "x-server-operations",
   "$comment",
   "deprecated",
 ]);
@@ -288,6 +289,14 @@ export async function generateSchemas(directory) {
     publicBundle(document);
   mkdirSync(directory, { recursive: true });
   const outputs = {
+    "server-operations.json": await format(
+      JSON.stringify(
+        document.components.schemas.ServerOperationConfig.properties.ref[
+          "x-server-operations"
+        ],
+      ),
+      { parser: "json" },
+    ),
     "public-schemas.json": await format(JSON.stringify(bundle), {
       parser: "json",
     }),

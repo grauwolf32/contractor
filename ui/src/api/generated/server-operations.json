@@ -1,0 +1,645 @@
+[
+  {
+    "ref": "artifact-text-diff@1",
+    "group": "Compare",
+    "title": "Text",
+    "purpose": "Compare two UTF-8 documents. Without a baseline the patch explains why comparison was skipped.",
+    "inputs": [
+      [
+        { "name": "after", "required": true },
+        { "name": "before", "required": false }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "patch", "required": true, "types": ["text/x-diff"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "source-diff@1",
+    "group": "Compare",
+    "title": "Source",
+    "purpose": "Compare two source ZIPs by path and digest. Only text changes produce patch lines.",
+    "inputs": [
+      [
+        { "name": "after", "required": true },
+        { "name": "before", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "diff", "required": true, "types": ["application/json"] },
+      { "name": "patch", "required": true, "types": ["text/x-diff"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "openapi-diff@1",
+    "group": "Compare",
+    "title": "OpenAPI",
+    "purpose": "Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.",
+    "inputs": [
+      [
+        { "name": "after", "required": true },
+        { "name": "before", "required": false }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "diff", "required": true, "types": ["application/json"] },
+      { "name": "report", "required": true, "types": ["text/markdown"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "audit-report-diff@1",
+    "group": "Compare",
+    "title": "Audit report",
+    "purpose": "Compare technical progress in two exported JSON reports from the same Project.",
+    "inputs": [
+      [
+        { "name": "after", "required": true },
+        { "name": "before", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "diff", "required": true, "types": ["application/json"] },
+      { "name": "report", "required": true, "types": ["text/markdown"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "document-merge@2",
+    "group": "Documents",
+    "title": "Merge with review",
+    "purpose": "Merge edits to one document type. A conflict leaves only the Run report.",
+    "inputs": [
+      [
+        { "name": "base", "required": true },
+        { "name": "left", "required": true },
+        { "name": "right", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      {
+        "name": "document",
+        "required": true,
+        "types": [
+          "text/markdown",
+          "text/plain",
+          "text/vnd.likec4",
+          "application/yaml",
+          "application/json"
+        ]
+      },
+      { "name": "report", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": "report"
+  },
+  {
+    "ref": "document-merge@1",
+    "group": "Documents",
+    "title": "Merge without review",
+    "purpose": "Merge edits to one document type. Conflicting edits fail without a document or report.",
+    "inputs": [
+      [
+        { "name": "base", "required": true },
+        { "name": "left", "required": true },
+        { "name": "right", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      {
+        "name": "document",
+        "required": true,
+        "types": [
+          "text/markdown",
+          "text/plain",
+          "text/vnd.likec4",
+          "application/yaml",
+          "application/json"
+        ]
+      }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "document-rebase@1",
+    "group": "Documents",
+    "title": "Rebase",
+    "purpose": "Rebase a Run output on the current Project document. A conflict leaves only the Run report.",
+    "inputs": [[{ "name": "current", "required": true }]],
+    "binding": "parameter",
+    "arguments": [
+      { "name": "source_run", "required": true },
+      { "name": "source_output", "required": true },
+      { "name": "source_revision", "required": true },
+      { "name": "base_input", "required": true }
+    ],
+    "outputs": [
+      {
+        "name": "document",
+        "required": true,
+        "types": [
+          "text/markdown",
+          "text/plain",
+          "text/vnd.likec4",
+          "application/yaml",
+          "application/json"
+        ]
+      },
+      { "name": "report", "required": true, "types": ["application/json"] }
+    ],
+    "project": true,
+    "write": "",
+    "conflict": "report"
+  },
+  {
+    "ref": "document-apply@1",
+    "group": "Documents",
+    "title": "Apply",
+    "purpose": "Adopt the reviewed Run output only at the selected revision. A conflict leaves no report.",
+    "inputs": [[{ "name": "current", "required": true }]],
+    "binding": "parameter",
+    "arguments": [
+      { "name": "source_run", "required": true },
+      { "name": "source_output", "required": true },
+      { "name": "source_revision", "required": true },
+      { "name": "base_input", "required": true }
+    ],
+    "outputs": [
+      { "name": "report", "required": true, "types": ["application/json"] }
+    ],
+    "project": true,
+    "write": "Replaces the current Project document with a new revision.",
+    "conflict": "fail"
+  },
+  {
+    "ref": "document-compose@1",
+    "group": "Documents",
+    "title": "Compose",
+    "purpose": "Combine named Markdown sections in slot order with a contents list and sources.",
+    "inputs": [[{ "name": "*", "required": true }]],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "document", "required": true, "types": ["text/markdown"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "artifact-copy@1",
+    "group": "Files and memory",
+    "title": "Copy",
+    "purpose": "Fork one visible artifact in this Run. The copy keeps its source media type.",
+    "inputs": [[{ "name": "source", "required": true }]],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [{ "name": "copied", "required": true }],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "memory-snapshot@1",
+    "group": "Files and memory",
+    "title": "Memory snapshot",
+    "purpose": "Export selected notes from the Run as JSON.",
+    "inputs": [[]],
+    "binding": "string",
+    "arguments": [
+      { "name": "namespace", "required": true },
+      { "name": "notes", "required": true }
+    ],
+    "outputs": [
+      { "name": "snapshot", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "artifact-manifest@1",
+    "group": "Files and memory",
+    "title": "Manifest",
+    "purpose": "List exact revisions, sizes, media types and digests for named files.",
+    "inputs": [[{ "name": "*", "required": true }]],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "manifest", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "artifact-archive@1",
+    "group": "Files and memory",
+    "title": "Archive",
+    "purpose": "Package named files and a manifest in a ZIP.",
+    "inputs": [[{ "name": "*", "required": true }]],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "archive", "required": true, "types": ["application/zip"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "material-set-merge@1",
+    "group": "Files and memory",
+    "title": "Merge material sets",
+    "purpose": "Combine two distinct material-set inputs into one flat JSON selection without duplicates.",
+    "inputs": [
+      [
+        { "name": "left", "required": true },
+        { "name": "right", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "materials", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "workspace-overlay-merge@1",
+    "group": "Files and memory",
+    "title": "Merge workspace changes",
+    "purpose": "Merge two overlay states against the same source ZIP. Conflicting edits fail.",
+    "inputs": [
+      [
+        { "name": "left", "required": true },
+        { "name": "right", "required": true },
+        { "name": "source", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      {
+        "name": "state",
+        "required": true,
+        "types": ["application/vnd.contractor.workspace-overlay+json"]
+      }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "analysis-provenance-check@1",
+    "group": "Files and memory",
+    "title": "Verify analysis files",
+    "purpose": "Check the source ZIP and two Markdown reports against a JSON manifest. Without it the result is unverified.",
+    "inputs": [
+      [
+        { "name": "dependency_report", "required": true },
+        { "name": "manifest", "required": false },
+        { "name": "project_report", "required": true },
+        { "name": "source", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "provenance", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "sitemap-openapi-join@1",
+    "group": "Maps and API contracts",
+    "title": "Preview map changes",
+    "purpose": "Compare the selected map and OpenAPI contract. The live map stays unchanged.",
+    "inputs": [
+      [
+        { "name": "sitemap", "required": true },
+        { "name": "openapi", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [
+      { "name": "origin", "required": true },
+      { "name": "contract", "required": true },
+      { "name": "deployment", "required": false }
+    ],
+    "outputs": [
+      {
+        "name": "sitemap",
+        "required": false,
+        "types": ["application/vnd.contractor.project-sitemap+json"]
+      },
+      { "name": "report", "required": false, "types": ["application/json"] }
+    ],
+    "project": true,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "sitemap-apply-openapi@1",
+    "group": "Maps and API contracts",
+    "title": "Apply map changes",
+    "purpose": "Apply one contract to the live map. A stale selection fails without refreshing it.",
+    "inputs": [
+      [
+        { "name": "sitemap", "required": true },
+        { "name": "openapi", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [
+      { "name": "origin", "required": true },
+      { "name": "contract", "required": true },
+      { "name": "deployment", "required": false }
+    ],
+    "outputs": [
+      {
+        "name": "sitemap",
+        "required": false,
+        "types": ["application/vnd.contractor.project-sitemap+json"]
+      },
+      { "name": "report", "required": false, "types": ["application/json"] }
+    ],
+    "project": true,
+    "write": "Updates the Project map even when no output files are requested.",
+    "conflict": ""
+  },
+  {
+    "ref": "openapi-prepare-work@1",
+    "group": "Maps and API contracts",
+    "title": "Prepare work",
+    "purpose": "Prepare a list from an OpenAPI contract. Request selection uses additional string parameters and optional JSON request values.",
+    "inputs": [
+      [
+        { "name": "openapi", "required": true },
+        { "name": "request_values", "required": false }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [
+      { "name": "workflow", "required": true },
+      { "name": "selection", "required": true },
+      { "name": "max_items", "required": true },
+      { "name": "scanner", "required": false },
+      { "name": "server", "required": false },
+      { "name": "operations", "required": false },
+      { "name": "test_parameters", "required": false },
+      { "name": "credential_id", "required": false }
+    ],
+    "outputs": [
+      { "name": "work", "required": true, "types": ["application/json"] }
+    ],
+    "project": true,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "publish-findings@1",
+    "group": "Findings",
+    "title": "Publish findings",
+    "purpose": "Record selected candidates and evidence or one flat material set. Counts appear in the Stage summary.",
+    "inputs": [
+      [
+        { "name": "candidates", "required": true },
+        { "name": "evidence", "required": true }
+      ],
+      [{ "name": "materials", "required": true }]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [],
+    "project": true,
+    "write": "Writes Project findings. Items already committed remain if a later item fails.",
+    "conflict": ""
+  },
+  {
+    "ref": "research-registry@1",
+    "group": "Research · Common tables",
+    "title": "Registry",
+    "purpose": "Freeze selected Project hypotheses in a JSON registry.",
+    "inputs": [[{ "name": "selection", "required": true }]],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "registry", "required": true, "types": ["application/json"] }
+    ],
+    "project": true,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "research-predict@1",
+    "group": "Research · Common tables",
+    "title": "Predict",
+    "purpose": "Build a common prediction table from JSON inputs, including unknown and outside-scope answers.",
+    "inputs": [
+      [
+        { "name": "menu", "required": true },
+        { "name": "registry", "required": true },
+        { "name": "rules", "required": true },
+        { "name": "vocabulary", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "tree", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "research-compare@1",
+    "group": "Research · Common tables",
+    "title": "Compare observations",
+    "purpose": "Compare selected Project observations with a frozen JSON table by origin group.",
+    "inputs": [
+      [
+        { "name": "selection", "required": true },
+        { "name": "tree", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "comparison", "required": true, "types": ["application/json"] }
+    ],
+    "project": true,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "research-select@1",
+    "group": "Research · Fixed pool",
+    "title": "Select",
+    "purpose": "Choose from a fixed JSON proposal pool with a literal strategy.",
+    "inputs": [[{ "name": "proposals", "required": true }]],
+    "binding": "literal",
+    "arguments": [{ "name": "strategy", "required": true }],
+    "outputs": [
+      { "name": "decision", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "research-observe@1",
+    "group": "Research · Fixed pool",
+    "title": "Observe",
+    "purpose": "Check the JSON decision and measurement and update the proposal pool.",
+    "inputs": [
+      [
+        { "name": "decision", "required": true },
+        { "name": "measurement", "required": true },
+        { "name": "proposals", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "proposals", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "research-forecast@1",
+    "group": "Research · Binary forecasts",
+    "title": "Forecast",
+    "purpose": "Translate a JSON registry with integer rules and a binary menu into a tree or an open result.",
+    "inputs": [
+      [
+        { "name": "menu", "required": true },
+        { "name": "registry", "required": true },
+        { "name": "rules", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "tree", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "research-prepare@1",
+    "group": "Research · Binary forecasts",
+    "title": "Prepare observations",
+    "purpose": "Resolve a Project selection against the frozen JSON tree into facts and evidence.",
+    "inputs": [
+      [
+        { "name": "selection", "required": true },
+        { "name": "tree", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "evidence", "required": true, "types": ["application/json"] },
+      { "name": "facts", "required": true, "types": ["application/json"] }
+    ],
+    "project": true,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "research-frontier@1",
+    "group": "Research · Binary forecasts",
+    "title": "Frontier",
+    "purpose": "Rank binary forecasts using JSON facts and evidence, accounting for shared noise.",
+    "inputs": [
+      [
+        { "name": "evidence", "required": true },
+        { "name": "facts", "required": true },
+        { "name": "tree", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "frontier", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "research-input@1",
+    "group": "Research · Collection and budget",
+    "title": "Collect",
+    "purpose": "Bind the collected string parameter at entry stage handoff. Pass JSON to the next stage only.",
+    "inputs": [[]],
+    "binding": "parameter",
+    "arguments": [{ "name": "collected", "required": true }],
+    "outputs": [
+      { "name": "collected", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "research-next@1",
+    "group": "Research · Collection and budget",
+    "title": "Next action",
+    "purpose": "Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. Stopping is not acceptance.",
+    "inputs": [
+      [
+        { "name": "source", "required": true },
+        { "name": "state", "required": true }
+      ]
+    ],
+    "binding": "literal",
+    "arguments": [
+      { "name": "strategy", "required": true },
+      { "name": "mode", "required": false },
+      { "name": "cutoff", "required": false },
+      { "name": "epsilonPpm", "required": false },
+      { "name": "seed", "required": false }
+    ],
+    "outputs": [
+      { "name": "decision", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  }
+]
