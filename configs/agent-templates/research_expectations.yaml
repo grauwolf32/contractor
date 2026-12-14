@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: research_expectations, version: '1'}
+spec:
+  description: Interpret one hypothesis at a time without seeing the test cases
+  runtime: adk@1
+  instructions: {ref: instructions/research-expectations-v1.md}
+  toolsets:
+    - ref: text-artifacts@1
+      tools: [next_hypothesis, record_expectations, leave_open]
+  sandboxProfile: local-workdir@1

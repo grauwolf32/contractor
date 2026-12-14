@@ -1,0 +1,50 @@
+{
+  "schema": "contractor.research.registry.v1",
+  "auditId": "audit_dispatch",
+  "auditRevision": 14,
+  "fields": {
+    "zone": "Delivery area",
+    "urgent": "Priority service requested"
+  },
+  "hypotheses": [
+    {
+      "key": "H1",
+      "id": "hypothesis_1",
+      "revision": 1,
+      "statement": "Determine how shipments are routed.",
+      "scope": {
+        "domain": "dispatch"
+      }
+    },
+    {
+      "key": "H2",
+      "id": "hypothesis_2",
+      "revision": 2,
+      "statement": "Urgent shipments go by air. Ordinary shipments go by rail.",
+      "scope": {
+        "domain": "dispatch"
+      },
+      "parent": "H1"
+    },
+    {
+      "key": "H3",
+      "id": "hypothesis_3",
+      "revision": 3,
+      "statement": "Local shipments go by road. Other shipments go by rail.",
+      "scope": {
+        "domain": "dispatch"
+      },
+      "parent": "H1"
+    },
+    {
+      "key": "H4",
+      "id": "hypothesis_4",
+      "revision": 4,
+      "statement": "For local shipments only, urgent parcels go by air.",
+      "scope": {
+        "domain": "dispatch"
+      },
+      "parent": "H1"
+    }
+  ]
+}

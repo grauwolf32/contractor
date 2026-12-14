@@ -1,6 +1,6 @@
 # Contractor configuration
 
-The shipped catalog has 27 AuditProfiles and 114 Workflow versions across
+The shipped catalog has 27 AuditProfiles and 113 Workflow versions across
 68 Workflow names. Select the exact published version. Removed identities stay
 reserved in `catalog.lock.json`. See [catalog selection](#catalog-selection)
 for the remaining alternatives and the impact on Repeat.
@@ -159,17 +159,16 @@ the original exact Workflow is absent. Removing a bundled resource does not
 remove copies published into a separate managed or operator catalog. Frozen
 instruction-evaluation inputs retain their own exact catalog under `tests/eval`.
 
-For neutral document research, [research-rule-tree@1](audit-profiles/research_rule_tree.yaml)
-starts two independent [research-rule-branch@1](workflows/research_rule_branch.yaml)
-Runs. Bind [the example orders](fixtures/bonus-rule-examples.txt) as the
-required `material` input with type `text/plain`. See the
-[walkthrough](../tools/researchcycle/README.md#hypothesis-tree) for the parent
-contract and limitations.
-
-For a normalized tree with frozen binary forecasts,
-[research-frontier@1](workflows/research_frontier.yaml) ranks branches from
-confirmed facts and noisy evidence on Server. The [worked example](../tools/researchcycle/README.md#prioritize-branches-on-server)
-shows how an additional reading changes the selected branches.
+For general research use [research-cycle@1](audit-profiles/research_cycle.yaml)
+with `material` and `vocabulary`. Two [research-branch@1](workflows/research_branch.yaml)
+Runs investigate patterns and alternative explanations. Continue from
+accepted versions with [research-predict@1](workflows/research_predict.yaml),
+then [research-compare@1](workflows/research_compare.yaml) for each complete
+selection of observations. The [walkthrough](../tools/researchcycle/README.md#common-research-cycle)
+describes the explicit Project handoffs. The order-specific profile, its
+producer, separate integer-only translation and binary frontier Workflows
+have left the shipped catalog. Existing snapshots and lock entries retain
+their identities. There is no Repeat redirect.
 
 The shipped Audit catalog contains six common programs:
 `openapi-operation-observe@3`, `openapi-operation-trace@3`,

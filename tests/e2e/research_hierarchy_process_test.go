@@ -4,7 +4,9 @@ package e2e
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
@@ -14,23 +16,66 @@ import (
 // sorts before its parent, so resolution cannot rely on iteration order.
 func TestResearchHierarchyAcrossProductionProcesses(t *testing.T) {
 	var stages []domainGatewayStage
-	for _, topic := range []string{"amount", "membership"} {
+	for _, topic := range []string{"format", "language"} {
 		rules := map[string]auditcontract.ProposedHypothesis{}
 		for _, row := range [][3]string{{"family", "root", "rule"}, {"candidate", "family", "alone"}, {"alternative", "family", "with exception"}} {
-			rules[row[0]] = auditcontract.ProposedHypothesis{Parent: row[1], Statement: topic + " " + row[2], Scope: map[string]string{"topic": topic}, Grounds: "Test on the next order."}
+			rules[row[0]] = auditcontract.ProposedHypothesis{Parent: row[1], Statement: topic + " " + row[2], Scope: map[string]string{"topic": topic}, Grounds: "Compare a fresh document."}
 		}
 		stage := domainGatewayStage{name: "rule-" + topic, tools: []string{"read_artifact", "submit_hypothesis_proposals"}}
-		for _, slot := range []string{"context", "analysis", "material"} {
+		for _, slot := range []string{"context", "analysis", "vocabulary", "material"} {
 			stage.steps = append(stage.steps, toolGatewayStep("read_artifact", stageReadArguments(slot, nil)))
 		}
 		submit := fixedArguments(map[string]any{"hypotheses_json": string(mustBasicJSON(t, rules)), "work_json": "[]"})
 		stage.steps = append(stage.steps, toolGatewayStep("submit_hypothesis_proposals", submit), finalGatewayStep("Saved rule branch", map[string]domainArtifactBinding{"proposals": {namespace: "generator", name: "proposals"}}))
 		stages = append(stages, stage)
 	}
-	h := startFindingsHarness(t, stages)
+	interpreter := domainGatewayStage{name: "interpret", tools: []string{"next_hypothesis", "record_expectations", "leave_open"}}
+	interpreter.steps = append(interpreter.steps, toolGatewayStep("next_hypothesis", fixedArguments(map[string]any{})), toolGatewayStep("leave_open", fixedArguments(map[string]any{"key": "H1", "reason": "Structural root"})))
+	for i := 2; i <= 7; i++ {
+		interpreter.steps = append(interpreter.steps, toolGatewayStep("record_expectations", func(req map[string]any) (map[string]any, error) {
+			prev := "record_expectations"
+			if i == 2 {
+				prev = "leave_open"
+			}
+			cards := findingsToolResponses(req, prev)
+			if len(cards) == 0 {
+				return nil, fmt.Errorf("card not delivered")
+			}
+			card := cards[len(cards)-1]
+			statement, _ := card["statement"].(string)
+			topic, _, _ := strings.Cut(statement, " ")
+			if card["key"] != fmt.Sprintf("H%d", i) || card["goal"] != "Determine how a document is routed." || (topic != "format" && topic != "language") {
+				return nil, fmt.Errorf("wrong card %d", i)
+			}
+			value := map[string]string{"format": "print", "language": "fr"}[topic]
+			// Scripted interpretations deliberately give parent and refinements
+			// the same predictions on the visible menu. Copies cannot buy votes.
+			cases := []any{}
+			for _, pair := range [][2]string{{"eq", "review"}, {"ne", "publish"}} {
+				cases = append(cases, map[string]any{"when": []any{map[string]any{"field": topic, "op": pair[0], "value": value}}, "expect": pair[1]})
+			}
+			return map[string]any{"key": card["key"], "cases": cases}, nil
+		}))
+	}
+	// The interpreter returns progress to the model. The Run, rather than
+	// the model response, carries the exact rules binding to the next Stage.
+	done := finalGatewayStep("Saved consequences", nil)
+	done.validate = func(req map[string]any) error {
+		receipts := findingsToolResponses(req, "record_expectations")
+		if len(receipts) != 6 || receipts[5]["done"] != true || fmt.Sprint(receipts[5]["translated"]) != "6" || fmt.Sprint(receipts[5]["open"]) != "1" {
+			return fmt.Errorf("incomplete interpretation")
+		}
+		return nil
+	}
+	interpreter.steps = append(interpreter.steps, done)
+	h := startFindingsHarness(t, append(stages, interpreter))
 	project := createProjectResource(t, h.client, h.baseURL)
-	material := uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "examples", "orders", "text/plain", []byte("99 ordinary no bonus. 101 member bonus."))
-	draft, _ := basicAuditRequest(t, h, http.MethodPost, "/v1/projects/"+project.ProjectID+"/audits", map[string]any{"profile": map[string]string{"name": "research-rule-tree", "version": "1"}, "inputs": map[string]artifactRef{"material": material}}, "rule-tree-draft", 0, http.StatusCreated)
+	material := uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "examples", "documents", "text/plain", []byte("French print went to review. English digital was published."))
+	upload := func(name string, raw []byte) artifactRef {
+		return uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "examples", name, "application/json", raw)
+	}
+	vocab := upload("vocabulary", []byte(`{"schema":"contractor.research.vocabulary.v1","goal":"Determine how a document is routed.","types":{"format":"string","language":"string"},"outcomes":{"review":"review","publish":"publish","hold":"hold"}}`))
+	draft, _ := basicAuditRequest(t, h, http.MethodPost, "/v1/projects/"+project.ProjectID+"/audits", map[string]any{"profile": map[string]string{"name": "research-cycle", "version": "1"}, "inputs": map[string]artifactRef{"material": material, "vocabulary": vocab}}, "rule-tree-draft", 0, http.StatusCreated)
 	id := draft["auditId"].(string)
 	basicAuditRequest(t, h, http.MethodPost, "/v1/audits/"+id+"/start", nil, "rule-tree-start", uint64(draft["revision"].(float64)), http.StatusOK)
 	waitBasicTask(t, h, id, 2, "settled")
@@ -68,7 +113,7 @@ func TestResearchHierarchyAcrossProductionProcesses(t *testing.T) {
 	if root.ID == "" || root.Origin.Kind != "checklist" {
 		t.Fatal("missing authored root")
 	}
-	for _, topic := range []string{"amount", "membership"} {
+	for _, topic := range []string{"format", "language"} {
 		branch := byName[topic+" rule"]
 		if branch.Parent == nil || *branch.Parent != (auditcontract.HypothesisRef{ID: root.ID, Revision: 1}) {
 			t.Fatal("branch lost its pinned root", topic)
@@ -80,7 +125,35 @@ func TestResearchHierarchyAcrossProductionProcesses(t *testing.T) {
 			}
 		}
 	}
-	if byName["amount rule"].Origin.RunID == byName["membership rule"].Origin.RunID {
+	if byName["format rule"].Origin.RunID == byName["language rule"].Origin.RunID {
 		t.Fatal("branches share a producer")
+	}
+
+	run := func(workflow, slot string, inputs map[string]artifactRef) []byte {
+		t.Helper()
+		body := mustBasicJSON(t, map[string]any{"workflow": workflow + "@1", "parameters": map[string]string{}, "artifacts": inputs})
+		rid := postProjectRun(t, h.client, h.baseURL, project.ProjectID, workflow, body, false)
+		waitForFindingsRun(t, h, rid, "succeeded")
+		raw, media := download(t, h.client, h.baseURL+"/v1/runs/"+rid+"/outputs/"+slot)
+		if media != "application/json" {
+			t.Fatal(media)
+		}
+		return raw
+	}
+	snapshot := upload("snapshot", mustBasicJSON(t, map[string]any{"schema": "contractor.research.registry-selection.v1", "auditId": id, "auditRevision": basicAuditGet(t, h, id)["revision"], "fields": map[string]string{"language": "Document language", "format": "Document format"}}))
+	menu := upload("menu", []byte(`{"schema":"contractor.research.questions.v1","checks":[
+ {"id":"same","question":"Digital English?","channel":"fact","group":"editor","outcomes":["review","publish","hold"],"values":{"language":"en","format":"digital"}},
+ {"id":"split","question":"Digital French?","channel":"fact","group":"editor","outcomes":["review","publish","hold"],"values":{"language":"fr","format":"digital"}}]}`))
+	table := run("research-predict", "tree", map[string]artifactRef{"selection": snapshot, "vocabulary": vocab, "menu": menu})
+	selection := upload("selection", mustBasicJSON(t, map[string]any{"schema": "contractor.research.selection.v1", "treeDigest": "sha256:" + researchHash(table), "facts": []any{}}))
+	comparison := run("research-compare", "comparison", map[string]artifactRef{"tree": upload("tree", table), "selection": selection})
+	var result struct {
+		Kind, Choice        string
+		Pairs, Observations int
+		Classes             []struct{ Members []string }
+		Open                []string
+	}
+	if err := json.Unmarshal(comparison, &result); err != nil || result.Kind != "discriminate" || result.Choice != "split" || result.Pairs != 1 || result.Observations != 0 || len(result.Open) != 1 || len(result.Classes) != 2 || len(result.Classes[0].Members) != 3 || len(result.Classes[1].Members) != 3 || h.gateway.CompletedStages() != 3 || len(h.gateway.Failures()) != 0 {
+		t.Fatal(string(comparison), err, h.gateway.Failures())
 	}
 }

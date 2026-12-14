@@ -2,7 +2,7 @@
   "apiVersion": "contractor/v1alpha1",
   "kind": "Workflow",
   "metadata": {
-    "name": "research-rule-branch",
+    "name": "research-branch",
     "version": "1"
   },
   "spec": {
@@ -22,6 +22,12 @@
         ]
       },
       "analysis": {
+        "required": true,
+        "mediaTypes": [
+          "application/json"
+        ]
+      },
+      "vocabulary": {
         "required": true,
         "mediaTypes": [
           "application/json"
@@ -47,14 +53,14 @@
     "entryStage": "generate",
     "stages": {
       "generate": {
-        "objective": "Develop one branch of a document rule using only the supplied observations and the assigned question.",
+        "objective": "Develop one independent branch for the supplied research goal using the assigned perspective.",
         "instructions": {
-          "ref": "instructions/research-rule-branch-v1.md"
+          "ref": "instructions/research-branch-v1.md"
         },
         "planner": "passthrough@1",
         "agents": {
           "generator": {
-            "template": "research_rule_author@1",
+            "template": "research_author@1",
             "namespace": "generator"
           }
         },
@@ -73,6 +79,11 @@
             "analysis": {
               "namespace": "inputs",
               "name": "analysis",
+              "required": true
+            },
+            "vocabulary": {
+              "namespace": "inputs",
+              "name": "vocabulary",
               "required": true
             }
           }

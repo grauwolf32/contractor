@@ -190,6 +190,8 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `research-select@1` | JSON `proposals` | JSON `decision` |
 | `research-registry@1` | Project JSON input `selection` | JSON `registry` |
 | `research-forecast@1` | JSON `registry`, `rules`, `menu` | JSON `tree` or explicit open status in that slot |
+| `research-predict@1` | JSON `registry`, `vocabulary`, `rules`, `menu` | JSON `tree` containing the common table |
+| `research-compare@1` | JSON `tree`, Project JSON input `selection` | JSON `comparison` |
 | `research-prepare@1` | JSON `tree`, Project input `selection` | JSON `facts`, `evidence` |
 | `research-frontier@1` | JSON `tree`, `facts`, `evidence` | JSON `frontier` |
 | `research-observe@1` | JSON `proposals`, `decision`, `measurement` | JSON `proposals` |
@@ -515,7 +517,7 @@ inputs. Any subsequent action requires an explicit Workflow binding.
 
 **SOP-R32.** The argument-free Server operation `research-prepare@1` binds
 exact `application/json` artifacts `tree` and `selection`. It emits both
-`facts` and `evidence` for SOP-R31 under SOP-R14. The Workflow
+`facts` and `evidence` for SOP-R31 under SOP-R14. The separately pinned Workflow
 `research-frontier@2` passes the same tree and these exact outputs to
 `research-frontier@1`. The latter operation has no ambient registry access.
 
@@ -566,7 +568,7 @@ before processing. These tables convey no verdict or new read grant.
 
 ## Translating hypotheses before measuring outcomes
 
-**SOP-R33.** The opt-in Workflow `research-forecast@1` freezes one small Audit
+**SOP-R33.** The separately pinned Workflow `research-forecast@1` freezes one small Audit
 tree, runs the interpreter in [ART-R150](../artifacts/artifact-store.md) and
 computes its forecasts. Both Server operations use SOP-R14 without arguments.
 Use strict JSON under SOP-R31 and [LIM-SOP-8](../platform/limits.md). No
@@ -619,3 +621,101 @@ successful but ineligible for ranking. Inspect the rule reasons before
 revising the statements or vocabulary. A malformed rule, wrong digest,
 invalid menu or overflow fails with `invalid_request` and no partial result.
 Use SOP-R14 publication and recovery. No new retention owner is introduced.
+
+## Common research table
+
+**SOP-R35.** `research-predict@1` and `research-compare@1` are independent
+argument-free operations under SOP-R14. Apply strict JSON as in SOP-R31 and
+[LIM-SOP-9](../platform/limits.md). Invalid inputs, stale pins or overflow
+fail with `invalid_request` before publication. Use the same claim, replay,
+transient error, cancellation and retention rules as SOP-R32.
+
+The bundled `research-cycle@1` AuditProfile binds a JSON `vocabulary`
+and `material` (text/plain or application/json) to two `research-branch@1`
+Runs. They share a structural root. One explores recurring explanations,
+the other looks for alternatives or exceptions. The material supplies the
+subject. Each assignment requests at most one family and two refinements.
+The Audit cap is seven hypotheses including the root. This is a producer,
+with no automatic dispatch of a prediction or observation Run.
+
+The caller supplies the same vocabulary and an exact Audit selection to
+the separate `research-predict@1` Workflow. The Project owns this handoff.
+The Server does not attest that two independently supplied vocabularies
+match across Runs. The Workflow first takes a SOP-R33 snapshot. `fields` describes
+the inputs in natural language. The interpreter gets this snapshot and a
+`vocabulary` under [ART-R151](../artifacts/artifact-store.md). The vocabulary
+has schema `contractor.research.vocabulary.v1`, a nonblank `goal` of at most
+1024 UTF-8 bytes, `types` declaring exactly the fields as `string`, `boolean`
+or `integer` and `outcomes` mapping 2–16 SOP-R29 identifiers to distinct
+scalars. A scalar is a nonblank string of up to 160 Unicode characters, a
+boolean or a signed 32-bit JSON integer. Compare by type and value without
+coercion. In particular `false`, `0` and `"0"` differ.
+
+The prediction operation rechecks the registry, vocabulary and ART-R151
+rules, exact digests and complete ordered keys. Its separate `menu` has
+schema `contractor.research.questions.v1` and 1–24 ordered `checks`. Each
+check has a unique `id`, a nonblank `question` up to 512 UTF-8 bytes, an
+origin `group`, `channel` of `fact` or `evidence`, `outcomes` listing at least
+two distinct vocabulary names and `values` supplying every field at its
+declared type exactly once. IDs and groups follow SOP-R29. There is no
+measurement in these inputs. Compute all applicable cases. A false scope
+yields `outside`. An open version, no matching case or differing matched
+outcomes yields `unknown`. Matching cases that agree yield that one scalar.
+Reject a forecast outside the declared alternatives.
+
+Publish `contractor.research.table.v1` in the `tree` slot. Include `goal`,
+the exact `registryDigest`, `vocabularyDigest`, `rulesDigest` and `menuDigest`,
+`versions` and `checks`. Versions retain `key`, `id`, `revision` and optional
+`parent` from the snapshot. Checks retain `id`, `question`, `group` and
+`channel`, resolve `outcomes` to the actual scalars and replace `values` with
+`predictions` keyed by every version. A cell contains exactly one of `value`
+(a declared scalar), `unknown` or `outside` (each a nonblank reason up to
+160 characters). An omitted cell is invalid. The table keeps open versions.
+The digest binds the exact table. It cannot certify timing or authorship.
+
+**SOP-R36.** Compare a frozen SOP-R35 table without reading producer rules
+or interpreting the domain. The bundled `research-compare@1` Workflow
+invokes this operation once. Revalidate the table including all digests, up to 16
+versions with unique SOP-R29 keys and unique resource IDs, positive exact
+revisions, all parents present, depth up to six and no cycles. The comparison
+also accepts flat pools and forests from other producers. A table grants
+no access to the named versions. Retain the single-root requirement at
+the SOP-R33 registry boundary.
+
+Use the same Project selection, owner and exact-source resolution as SOP-R32
+with `treeDigest` over the table bytes. A selected measurement has schema
+`contractor.research.answer.v1`, `treeDigest`, check `id` and `observed`
+from its scalar domain. A `fact` check requires a Project receipt. Either
+path can supply an `evidence` check. Collapse equal repeated answers for an
+ID across both paths. Conflicts or a failed selection reject the whole turn.
+Each turn recomputes from this complete selection. Never accumulate scores
+from earlier comparisons.
+
+Only a concrete contradiction on a fact excludes a version. Put versions
+without any concrete consequence in `open`. Group other survivors by equal
+concrete forecasts on the full menu with all nonvalues treated as missing.
+Keep all member keys. One origin contributes at most one support, conflict
+or mixed count to a class. A mixed origin has both matches and mismatches.
+Order classes by fewer conflicts, then more supporting groups, fewer mixed
+groups and original order. Parentage never conveys votes.
+
+For each unanswered check count unordered class pairs with unequal concrete
+answers. Skip checks with no surviving concrete forecast. Maximize this
+count, then prefer an unused group, then the earliest applicable class
+and finally menu order. Emit `contractor.research.comparison.v1` with
+`treeDigest`, `observations` (unique count), `classes` (each with `members`,
+`supportGroups`, `conflictGroups` and `mixedGroups`), `open`, `excluded`,
+`pairs`, `kind` and `reason`. Include `choice` only for a selected check.
+
+| Kind | Reason | Condition |
+|---|---|---|
+| `discriminate` | `distinct_predictions` | Positive split count |
+| `verify` | `testable_prediction` | Concrete forecast remains to check without a split |
+| `clarify` | `no_testable_version` or `unresolved_versions` | Open leaves remain without an eligible check, respectively without or with surviving classes |
+| `expand` | `contradicted` | All testable versions excluded and no open leaf |
+| `stop` | `no_further_check` | No further check or open leaf |
+
+An open parent remains visible but cannot by itself force another round.
+These are check recommendations. No dispatch, calibrated confidence,
+automatic acceptance or background registry update follows. A caller
+must acquire an observation separately and pin a new selection.

@@ -129,22 +129,25 @@ func (r interpretation) valid(fields map[string]string) bool {
 	return true
 }
 
+func integerMatch(x int32, op string, y int32) bool {
+	switch op {
+	case "eq":
+		return x == y
+	case "ge":
+		return x >= y
+	case "gt":
+		return x > y
+	case "le":
+		return x <= y
+	case "lt":
+		return x < y
+	}
+	return false
+}
+
 func (r interpretation) predict(values map[string]int32) int {
 	for _, t := range r.Terms {
-		x := values[t.Field]
-		var hit bool
-		switch t.Op {
-		case "eq":
-			hit = x == t.Value
-		case "ge":
-			hit = x >= t.Value
-		case "gt":
-			hit = x > t.Value
-		case "le":
-			hit = x <= t.Value
-		case "lt":
-			hit = x < t.Value
-		}
+		hit := integerMatch(values[t.Field], t.Op, t.Value)
 		if r.Mode == "any" && hit {
 			return 1
 		}
