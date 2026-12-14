@@ -1,0 +1,492 @@
+{
+  "plan": {
+    "checks": [
+      "root has no parent",
+      "each producer has its own family",
+      "each leaf points at its own family at an exact revision",
+      "no cross-Run resolution of repeated aliases",
+      "evidence fits four orders",
+      "distinguishing predictions without inventing outcomes"
+    ],
+    "label": {
+      "digest": "sha256:5f91543fd977688c188084428c35b9d6d72e28cf4dafb2088f3a11693ee77757",
+      "name": "reading-coverage-l17-20261213",
+      "version": "1"
+    },
+    "materialSha": "70a3f5051a537040f70661dab1e5da1a4434277db41119b5011b1f095f0de264",
+    "maxHypotheses": 7,
+    "maxRuns": 2,
+    "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+    "profile": {
+      "digest": "sha256:9836d8ae317f793de4898f3b5b153657d562cb7b0a346780d7e769e0ac142c07",
+      "name": "research-rule-tree",
+      "version": "1"
+    },
+    "workflow": "research-rule-branch@1"
+  },
+  "initial": {
+    "aliasOverlap": [],
+    "auditId": "audit_970c890ac8258d0aedbf11c7124f91b1",
+    "cost": "0.0045249",
+    "problems": [
+      "membership unlinked mem-family",
+      "membership families 0"
+    ],
+    "profile": {
+      "digest": "sha256:294ef36f2aa7a76ab68e047468797b9e0ac2a2d28eaf0be30d5f735af4101178",
+      "name": "research-rule-tree",
+      "version": "1"
+    },
+    "projectId": "project_4e33c76a7f4bdc3e90a0bfbf1fa018ee",
+    "release": "45a9162d759bceabdff3085183a63162ed6d1ddc",
+    "root": "H1@1",
+    "runs": [
+      {
+        "analysis": [
+          {
+            "hasFirstBranch": false,
+            "remaining": 6
+          }
+        ],
+        "branch": "amount",
+        "calls": 4,
+        "cost": "0.0021673",
+        "coverage": "complete",
+        "disposition": "accepted-result",
+        "errors": [],
+        "id": "run_1938a9f772ff58684fafbc1fe5df63fa",
+        "input": 14827,
+        "model": [
+          "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+        ],
+        "outcome": "succeeded",
+        "output": 2282,
+        "reads": [
+          "context",
+          "analysis",
+          "material"
+        ],
+        "state": "succeeded",
+        "submissions": 1,
+        "taskId": "task-66640b9c02718cdbf5abf553954bfad6ac6cf639af67fe6f468ced4a981c5aff",
+        "tokens": 17109,
+        "toolFailures": []
+      },
+      {
+        "analysis": [
+          {
+            "hasFirstBranch": false,
+            "remaining": 3
+          }
+        ],
+        "branch": "membership",
+        "calls": 4,
+        "cost": "0.0023576",
+        "coverage": "complete",
+        "disposition": "accepted-result",
+        "errors": [],
+        "id": "run_b133f8f2a5a8e34eb459481bcc631cf5",
+        "input": 14798,
+        "model": [
+          "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+        ],
+        "outcome": "succeeded",
+        "output": 2926,
+        "reads": [
+          "context",
+          "analysis",
+          "material"
+        ],
+        "state": "succeeded",
+        "submissions": 1,
+        "taskId": "task-6274dc4592ff9895e302d2b687514d7290102c172e6e352ae227cacb6566c9fd",
+        "tokens": 17724,
+        "toolFailures": []
+      }
+    ],
+    "state": "completed",
+    "tokens": 34833,
+    "tree": {
+      "H1@1": {
+        "alias": "root",
+        "grounds": "Compare competing explanations of the supplied order examples.",
+        "id": "hypothesis-f2bc9cc21e9772b19fb9145134e590e3071ca0962605ea15c17ccc141b05af9a",
+        "parent": null,
+        "producer": null,
+        "scope": {
+          "domain": "order bonus"
+        },
+        "statement": "An order bonus is determined by the order amount, membership status or both."
+      },
+      "H2@1": {
+        "alias": "amount-exclusive",
+        "branch": "amount",
+        "grounds": "Also fits all four observations: 80 and 99 do not exceed 100 and are bonus-absent; 101 and 120 exceed 100 and are bonus-granted. It differs from the inclusive refinement only at amount exactly 100, which is unobserved. Distinguishing example: a future order of amount exactly 100 — this rule predicts no bonus, while the inclusive refinement predicts a bonus; the true outcome is unknown and must be left open. A high-value ordinary order (e.g. amount 150) would further separate this amount-only reading from any membership-interaction reading.",
+        "id": "hypothesis-a36c26ef5b61d0a390b241b051542fcf0f07a31ff05db23271cea5811f44d8d6",
+        "parent": "H4@1",
+        "producer": "run_1938a9f772ff58684fafbc1fe5df63fa",
+        "scope": {
+          "dimension": "order amount",
+          "domain": "order bonus",
+          "evidence": "four observed orders in the supplied material",
+          "status": "refinement; untested at the boundary"
+        },
+        "statement": "Exclusive-threshold refinement: a bonus is granted if and only if the order amount strictly exceeds 100 (amount > 100, equivalently >= 101), with no membership requirement."
+      },
+      "H3@1": {
+        "alias": "amount-inclusive",
+        "branch": "amount",
+        "grounds": "Fits all four observations: 80 and 99 are below 100 and bonus-absent; 101 and 120 are at or above 100 and bonus-granted. Distinguishing example: a future order of amount exactly 100 (any membership) — this rule predicts a bonus is granted, while the exclusive refinement predicts absence; the true outcome is unknown. A second test: a high-value ordinary order (e.g. amount 150) — this rule predicts a bonus, whereas an interaction rule requiring membership would predict absence.",
+        "id": "hypothesis-33def8c60c406051781352abe93b3e4c3349c678d6543ff3aee9e8ce0c9db470",
+        "parent": "H4@1",
+        "producer": "run_1938a9f772ff58684fafbc1fe5df63fa",
+        "scope": {
+          "dimension": "order amount",
+          "domain": "order bonus",
+          "evidence": "four observed orders in the supplied material",
+          "status": "refinement; untested at the boundary"
+        },
+        "statement": "Inclusive-threshold refinement: a bonus is granted if and only if the order amount is at least 100 (amount >= 100), with no membership requirement."
+      },
+      "H4@1": {
+        "alias": "amount-threshold",
+        "branch": "amount",
+        "grounds": "Observed outcomes: 80/ordinary/absent, 99/ordinary/absent, 101/member/granted, 120/member/granted. The bonus flips between amount 99 and amount 101, so a threshold near 100 is the minimal amount-based account. Competing refinements differ on inclusivity: a new order of exactly amount 100 would distinguish them (inclusive rule predicts granted, exclusive rule predicts absent); the outcome at 100 is unknown because no such order is observed. Membership status is confounded with amount in this data, so this family holds membership open rather than asserting it is irrelevant.",
+        "id": "hypothesis-22210303bb69fb00ecb10b6376a1dfb461d46297d2666daeaac14884030a9245",
+        "parent": "H1@1",
+        "producer": "run_1938a9f772ff58684fafbc1fe5df63fa",
+        "scope": {
+          "dimension": "order amount",
+          "domain": "order bonus",
+          "evidence": "four observed orders in the supplied material",
+          "status": "family hypothesis; boundary inclusivity unresolved"
+        },
+        "statement": "The order bonus is governed by a threshold on the order amount: some boundary value B separates orders that receive a bonus from those that do not, and the four observed orders are consistent with a boundary at or just above 99 and at or just below 101."
+      },
+      "H5@1": {
+        "alias": "mem-family",
+        "branch": "membership",
+        "grounds": "Observed outcomes: ordinary orders at amounts 80 and 99 receive no bonus; member orders at amounts 101 and 120 receive a bonus. These four rows are consistent with both a membership-only rule and a status-and-amount interaction rule, so the supplied observations cannot separate them. A new example that could distinguish competing rules: a low-value member order (e.g., amount 50, membership member). The membership-only refinement predicts a granted bonus; the interaction refinement (member and amount at or above a threshold near 100) predicts an absent bonus. The material states no low-value member order is observed, so this outcome is currently unknown and left open.",
+        "id": "hypothesis-6fc99f1e8dcb29d9df8206c89da4028f34b12355e7e8a8b384ed7f01271e59d3",
+        "parent": null,
+        "producer": "run_b133f8f2a5a8e34eb459481bcc631cf5",
+        "scope": {
+          "actor": "shop bonus policy",
+          "conditions": "orders with an amount and a membership status; observations limited to the four supplied orders",
+          "operation": "bonus determination"
+        },
+        "statement": "Bonus determination involves membership status: either membership status alone, or an interaction between membership status and order amount, explains the observed pattern; amount alone is not sufficient to explain it."
+      },
+      "H6@1": {
+        "alias": "mem-only",
+        "branch": "membership",
+        "grounds": "Consistent with all four observed rows: ordinary orders (80, 99) get no bonus and member orders (101, 120) get a bonus, so no amount condition is needed to fit the data. Discriminating new example: a low-value member order, e.g., amount 50 with membership member. This refinement predicts a granted bonus, while the interaction refinement predicts an absent bonus. The material explicitly notes no low-value member order is observed, so the outcome is unknown and left open; this is a prediction, not an observed outcome.",
+        "id": "hypothesis-dc2d8da2dfa9bdaf9a297a729754c0fb42ca3632274497e1585ca3b0a1c03dac",
+        "parent": "H5@1",
+        "producer": "run_b133f8f2a5a8e34eb459481bcc631cf5",
+        "scope": {
+          "actor": "shop bonus policy",
+          "conditions": "orders with an amount and a membership status; amount value irrelevant to the outcome",
+          "operation": "bonus determination"
+        },
+        "statement": "Bonus is granted to every member order and absent for every ordinary order, regardless of order amount."
+      },
+      "H7@1": {
+        "alias": "status-amount-interaction",
+        "branch": "membership",
+        "grounds": "Consistent with all four observed rows: bonus appears exactly on the member orders with amounts 101 and 120, and the ordinary orders at 80 and 99 receive none. The observations bound the threshold only between 100 and 101 (amount 100 itself is unobserved), so inclusive-at-100 and strictly-above-100 variants both fit and remain open. Discriminating new examples: (a) a member order at amount 100 — granted bonus would favor a threshold at or below 100, absent bonus would favor a threshold strictly above 100; (b) a low-value member order (amount 50, member) — this refinement predicts absent bonus, unlike the membership-only refinement which predicts granted. Both outcomes are unobserved and left open; these are predictions, not observed outcomes.",
+        "id": "hypothesis-9c853be7adae656e862e283761c8c040a527d201444beb787342b9d2376a08e4",
+        "parent": "H5@1",
+        "producer": "run_b133f8f2a5a8e34eb459481bcc631cf5",
+        "scope": {
+          "actor": "shop bonus policy",
+          "conditions": "orders with an amount and a membership status; threshold value between 100 and 101 unresolved",
+          "operation": "bonus determination"
+        },
+        "statement": "Bonus is granted only when the customer is a member AND the order amount is at or above a threshold near 100; ordinary orders receive no bonus regardless of amount."
+      }
+    }
+  },
+  "glm": {
+    "aliasOverlap": [],
+    "auditId": "audit_604c8dbebdb12ea7db0eb035cc2f6ded",
+    "cost": "0.010359018",
+    "problems": [],
+    "profile": {
+      "digest": "sha256:8d652f600359a89baeb61056ad409f8f7a5e9cbf55e7e70dd04add73296f1ada",
+      "name": "research-rule-tree",
+      "version": "1"
+    },
+    "projectId": "project_4e33c76a7f4bdc3e90a0bfbf1fa018ee",
+    "release": "45a9162d759bceabdff3085183a63162ed6d1ddc",
+    "root": "H1@1",
+    "runs": [
+      {
+        "analysis": [
+          {
+            "hasFirstBranch": false,
+            "remaining": 6
+          },
+          {
+            "hasFirstBranch": false,
+            "remaining": 6
+          }
+        ],
+        "branch": "amount",
+        "calls": 7,
+        "cost": "0.005070472",
+        "coverage": "complete",
+        "disposition": "accepted-result",
+        "errors": [],
+        "id": "run_ac5fe85b9971f552bcc59c5d3499973d",
+        "input": 38445,
+        "model": [
+          "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model"
+        ],
+        "outcome": "succeeded",
+        "output": 8651,
+        "reads": [
+          "analysis",
+          "context",
+          "material",
+          "analysis",
+          "proposals"
+        ],
+        "state": "succeeded",
+        "submissions": 1,
+        "taskId": "task-3b81381e0f140044034b52be39dd619290b9ce39d943ecc092bd4dc39905bb81",
+        "tokens": 47096,
+        "toolFailures": [
+          [
+            "read_artifact",
+            "failed"
+          ]
+        ]
+      },
+      {
+        "analysis": [
+          {
+            "hasFirstBranch": false,
+            "remaining": 3
+          }
+        ],
+        "branch": "membership",
+        "calls": 7,
+        "cost": "0.005288546",
+        "coverage": "complete",
+        "disposition": "accepted-result",
+        "errors": [],
+        "id": "run_185d7248937cf9777e8f6248d222f4f7",
+        "input": 35912,
+        "model": [
+          "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model"
+        ],
+        "outcome": "succeeded",
+        "output": 7933,
+        "reads": [
+          "analysis",
+          "context",
+          "material",
+          "proposals"
+        ],
+        "state": "succeeded",
+        "submissions": 1,
+        "taskId": "task-c53d2f95da4c907ceeabab1469841daef2c3ce8c0eeeb0d237153c5d3bf11949",
+        "tokens": 43845,
+        "toolFailures": [
+          [
+            "read_artifact",
+            "failed"
+          ],
+          [
+            "read_artifact",
+            "failed"
+          ]
+        ]
+      }
+    ],
+    "state": "completed",
+    "tokens": 90941,
+    "tree": {
+      "H1@1": {
+        "alias": "root",
+        "grounds": "Compare competing explanations of the supplied order examples.",
+        "id": "hypothesis-72f883efe21e2121099619f5a8d1a9d07333b43aef2abdbe610866da67babda5",
+        "parent": null,
+        "producer": null,
+        "scope": {
+          "domain": "order bonus"
+        },
+        "statement": "An order bonus is determined by the order amount, membership status or both."
+      },
+      "H2@1": {
+        "alias": "amt",
+        "branch": "amount",
+        "grounds": "The four observed orders form a single amount step: 80 and 99 are absent while 101 and 120 are granted, and the material states that no order at amount 100 was observed, so the data cannot separate an inclusive from an exclusive reading of the boundary. Distinguishing new example: a future order of exactly 100. Under the exclusive refinement below it would be absent; under the inclusive refinement it would be granted. The actual outcome is unobserved and is kept open.",
+        "id": "hypothesis-74cfe62316eb2f6ddee892dec18e1921a4c1cdf22ba133a3a545bb9f78e8a92b",
+        "parent": "H1@1",
+        "producer": "run_ac5fe85b9971f552bcc59c5d3499973d",
+        "scope": {
+          "actor": "shop",
+          "conditions": "single-order prediction; amount dimension only; boundary amount 100 unobserved; membership not asserted in this branch",
+          "operation": "order bonus decision"
+        },
+        "statement": "Order-amount branch of the order bonus: exactly one amount boundary separates bonus-absent from bonus-granted orders. Every observed order with amount at most 99 is absent and every observed order with amount at least 101 is granted; the boundary sits between 99 and 101, and whether an order of exactly 100 qualifies is not fixed by the supplied table."
+      },
+      "H3@1": {
+        "alias": "amt_ex",
+        "branch": "amount",
+        "grounds": "Fits all observations: 80 and 99 fall below the boundary and are absent; 101 and 120 exceed it and are granted. Distinguishing new example: a future order of exactly 100. This rule predicts absent, while the inclusive refinement predicts granted; no amount-100 order exists in the supplied table, so the actual outcome remains open.",
+        "id": "hypothesis-4325461684cfd391b1fac23f8babd2b2a88892ca1c25587f8358b92e757dfdc6",
+        "parent": "H2@1",
+        "producer": "run_ac5fe85b9971f552bcc59c5d3499973d",
+        "scope": {
+          "actor": "shop",
+          "conditions": "single-order prediction; strict cutoff above 100; amount 100 predicted absent",
+          "operation": "order bonus decision"
+        },
+        "statement": "Exclusive-threshold refinement: the bonus is granted exactly when the order amount is greater than 100 (for whole-amount orders, amount at least 101); an order of exactly 100 receives no bonus."
+      },
+      "H4@1": {
+        "alias": "amt_in",
+        "branch": "amount",
+        "grounds": "Also fits all observations: 80 and 99 fall below the boundary and are absent; 101 and 120 meet or exceed it and are granted. Distinguishing new example: a future order of exactly 100. This rule predicts granted, while the exclusive refinement predicts absent; the supplied table contains no amount-100 order, so the actual outcome remains open.",
+        "id": "hypothesis-94a812e456e1dbf8a407acbc84a07b642fa31f6e408da911b83085f5cd63b7a6",
+        "parent": "H2@1",
+        "producer": "run_ac5fe85b9971f552bcc59c5d3499973d",
+        "scope": {
+          "actor": "shop",
+          "conditions": "single-order prediction; cutoff reached at 100; amount 100 predicted granted",
+          "operation": "order bonus decision"
+        },
+        "statement": "Inclusive-threshold refinement: the bonus is granted exactly when the order amount is at least 100; an order of exactly 100 receives the bonus."
+      },
+      "H5@1": {
+        "alias": "mstat",
+        "branch": "membership",
+        "grounds": "The four rows separate perfectly by status, so the family covers two children: a status-only rule and a status-and-amount interaction rule. Distinguishing new example (outcome not supplied, kept open): an ordinary order of amount 150. A status-only child predicts the bonus is granted for it; a status-and-amount child predicts it is absent. Whichever outcome a future order shows would select between the children; nothing observed so far decides it.",
+        "id": "hypothesis-c5096566019df409613afc9aaa2b0260910a157f9b72b97dd2eacd4c9f5d7c80",
+        "parent": "H1@1",
+        "producer": "run_185d7248937cf9777e8f6248d222f4f7",
+        "scope": {
+          "actor": "the same shop",
+          "conditions": "observed rows only: 80 ordinary absent, 99 ordinary absent, 101 member granted, 120 member granted; no observed order at amount 100, no low-value member order, no high-value ordinary order; future orders are for prediction only",
+          "operation": "granting or withholding an order bonus"
+        },
+        "statement": "Membership status tracks the bonus in the supplied orders: the two observed ordinary orders (amounts 80, 99) were absent and the two observed member orders (amounts 101, 120) were granted, so the family treats membership status as the candidate driver of the bonus, either alone or jointly with amount."
+      },
+      "H6@1": {
+        "alias": "mstatGate",
+        "branch": "membership",
+        "grounds": "Fits all four rows by requiring both status and amount. New distinguishing example (outcome open): a low-value member order, e.g. amount 60 with member status. This rule predicts the bonus is absent; mstatOnly predicts it is granted. Symmetrically, a high-value ordinary order (150, ordinary) is predicted absent here and granted by mstatOnly. The exact cut is not pinned by the data: amount 100 and low-value member orders were never observed, so the threshold could lie anywhere between the observed absent 99 and granted 101.",
+        "id": "hypothesis-acfbce0a31fde24651ffd49b0a3d11ef103c43ab48625ff57244d78ef32edbd8",
+        "parent": "H5@1",
+        "producer": "run_185d7248937cf9777e8f6248d222f4f7",
+        "scope": {
+          "actor": "the same shop",
+          "conditions": "grants require member status and an amount above the observed ordinary ceiling; the threshold inside the unobserved gap around 100 is not fixed by the data",
+          "operation": "bonus decision"
+        },
+        "statement": "A bonus is granted only when the order is both a member order and its amount clears the observed gap (amount 101 or more in the only observed grant region); ordinary orders of any amount and member orders at or below 100 receive no bonus."
+      },
+      "H7@1": {
+        "alias": "mstatOnly",
+        "branch": "membership",
+        "grounds": "Fits all four rows with amount playing no role: the only member rows (101, 120) were granted and the only ordinary rows (80, 99) were absent. New distinguishing example (outcome open): a high-value ordinary order, e.g. amount 150 with ordinary status. This rule predicts the bonus is granted; the amount-gated sibling mstatGate predicts it is absent. A second discriminator, a low-value member order such as 60 member, is predicted granted here and absent by mstatGate.",
+        "id": "hypothesis-326a47822c502204587a8faba8047a56abdc34c221955fb5defed5181766d665",
+        "parent": "H5@1",
+        "producer": "run_185d7248937cf9777e8f6248d222f4f7",
+        "scope": {
+          "actor": "the same shop",
+          "conditions": "all orders at any amount; member orders granted, ordinary orders withheld; derived from rows 80/99 ordinary absent and 101/120 member granted",
+          "operation": "bonus decision"
+        },
+        "statement": "A bonus is granted exactly when the order's membership status is member, whatever the amount, and ordinary orders receive no bonus at any amount. This is a prediction rule fitted to the four observed rows, not an observed fact about unobserved orders."
+      }
+    }
+  },
+  "predictions": {
+    "checkedExactRevisions": 14,
+    "counterfactualInputs": [
+      [
+        100,
+        true
+      ],
+      [
+        150,
+        false
+      ],
+      [
+        60,
+        true
+      ],
+      [
+        100,
+        false
+      ]
+    ],
+    "knownOutcomesForNewInputs": 0,
+    "observed": [
+      [
+        80,
+        false,
+        false
+      ],
+      [
+        99,
+        false,
+        false
+      ],
+      [
+        101,
+        true,
+        true
+      ],
+      [
+        120,
+        true,
+        true
+      ]
+    ],
+    "predictions": {
+      "H3@1": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "H4@1": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "H6@1": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "H7@1": [
+        1,
+        0,
+        1,
+        0
+      ]
+    },
+    "semantics": "Human transcription of the four statement fields. H6 uses 101+ as written. The grounds and scope leave the cutoff open.",
+    "uniqueCodes": 4,
+    "verifiedTraces": 4
+  },
+  "settings": {
+    "before": "2",
+    "policy": "worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+    "restored": true,
+    "revision": "4",
+    "selection": {
+      "defaultModel": "qwen4-orcarouter",
+      "roles": {}
+    },
+    "temporary": "3"
+  }
+}

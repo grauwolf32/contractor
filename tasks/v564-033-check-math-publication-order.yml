@@ -1,0 +1,97 @@
+schema_version: "1.0"
+id: V564-033
+title: "Measure protocol drift before accepting a verified math report"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-028]
+languages: [python]
+goal: "Distinguish reliable completion from correct answers obtained after an extra upload or command."
+demonstration: >-
+  Replay the offline mathematics workflow with one correct report, then
+  introduce a source upload, an invalid directory and a late edit. Show the
+  actual result separately from protocol adherence for every trajectory.
+context:
+  authority: >-
+    User 2026-12-13 requested tasks for research problems and improvements.
+    User 2026-12-14 requested reliable workflows. This is an agent proposal
+    for an offline comparison before any change to production behavior.
+  review: docs/research/math-workflow-transfer-20261214.md
+  finding: >-
+    M02b and M02c accepted extra writes before verification. In M02e and
+    M02f malformed directory arguments were corrected on a second call.
+    The original evaluator also assumed that an omitted timeout meant 30s.
+    Six successful M02g replays on familiar inputs cannot establish how
+    reliable the protocol is on other projects.
+    G06 random case 2 on 2026-12-14 (experiment-58b437b32933635bdc6cfc51868f7383)
+    adds a missing-publication case. The scripted check exited 0 after
+    the edit. The Worker never called write_artifact and finished with
+    worker_result_missing. Keep the missing report in the denominator.
+    G08/5 and G11/2 attempted two nonexistent reads named by the older
+    template. G10/2 omitted a turn number and recovered on rejection.
+    G10/6 and G11/7 used quoted actions. Literal verification failed, but
+    replay of actual arguments reproduced the correct published bytes.
+    See docs/research/glm-five-selectors-20261214.md. Keep strict compliance,
+    observed effects and answer quality as three separate measurements.
+    The proposed follow-up uses an instruction fixture aligned with the
+    current task. Any future live change requires a new immutable template.
+    G12 free case 5 sample 1 (experiment-d28442aaa1bd761f49f6cd9c515a0fa3)
+    reproduced worker_result_missing despite aligned filenames and a passing
+    checker. No write_artifact call followed. Replaying only the accepted
+    edit suggested eight correct predictions lost. This is diagnostic only.
+    Preserve both the missed delivery and a separate counterfactual when
+    comparing a deterministic publisher with a final model call.
+scope:
+  in:
+    - "Exercise the Worker tool path with scripted calls and synthetic artifacts. Compare an instruction alone and a fixture that exposes the fixed check and validated publication only."
+    - "Compare the raw tool arguments with effective defaults and keep disallowed attempts distinct from actual extra writes."
+  out:
+    - "No live model or user data, production tool restrictions, new public API or promotion of drafts."
+requirements:
+  - id: R1
+    text: "Reconstruct edits, checked revision, invocation arguments, exit and artifact receipt. Count unexpected calls, rejected calls, accepted writes and final successes separately."
+  - id: R2
+    text: "Vary missing timeout, literal quotation marks as cwd, pre-check uploads and a final edit after a passing check. Preserve the underlying native result."
+failure_outcomes:
+  - operation: "Scripted tool call or publication"
+    permanent: "Record the rejection and withhold verification."
+    retryable: "Represent recovery inside the original bounded script."
+    ambiguous: "Check the existing receipt. Never publish twice to infer the result."
+    cancelled: "Join work and reject later publications."
+    timeout: "Retain the actual tool timeout and recorded failure."
+cardinality:
+  - collection: "Scripted tool sequences"
+    expected: "Two controls and seven failure paths per variant."
+    maximum: "32 sequences of at most 12 calls each."
+    bound: "One temporary workspace per scenario. No live catalog."
+lifecycle:
+  - entity: "Scripted trajectory"
+    delete: "Remove temporary files at test teardown."
+    cascade: "No writes to live Projects or Runs."
+    retention: "Keep deterministic fixtures and counts only."
+acceptance_criteria:
+  - id: A1
+    given: "An early or stale write followed by a correct answer"
+    when: "Both scripted variants run"
+    then: "Report the native outcome, effective order and any extra writes independently."
+  - id: A2
+    given: "Directory quoting errors and omitted optional arguments"
+    when: "The invocation reaches the Worker"
+    then: "Verify the effective defaults and prevent a rejected invocation from appearing as a completed check."
+  - id: A3
+    given: "A successful checker exit and no publication call, as observed in G06 and G12"
+    when: "The Worker returns and the fixture checks the artifact receipt"
+    then: "Keep worker_result_missing distinct from a failed check, rejected write and an explicit abstention. Do not recover a published result from the sandbox file."
+  - id: A4
+    given: "Conflicting file instructions, a rejected unnumbered action and a quoted action passed as one argument"
+    when: "Scripted tool calls run with the older instruction fixture and a task-specific fixture"
+    then: >-
+      Keep denied reads and formatting deviations observable. Neither a
+      denied read nor a rejected action may contribute a measurement.
+      Verify the actual accepted argument vector and receipt independently
+      of literal formatting, without running model-provided shell text.
+tests:
+  - command: "cd runtime && uv run --frozen pytest -q tests/test_math_publication_order.py"
+    covers: [A1, A2, A3, A4]

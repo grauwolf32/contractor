@@ -1,0 +1,64 @@
+schema_version: "1.0"
+id: V564-022
+title: "Run ten paired tests of source selection, response format and transfer"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-018]
+languages: [python]
+goal: >-
+  Determine whether selective reading keeps both quality targets on fresh
+  material when transferred across questions, output formats and domains.
+context:
+  authority: >-
+    User 2026-12-13 requested ten further studies autonomously after the
+    already launched L06. Retain the prior 16,384-token cap, isolated
+    simulator, authorized LiteLLM route, Qwen4 model and serial admission.
+  review: docs/research/research-cycle-prose-code-20261213.md
+  finding: >-
+    A short response can lose the second fact. Shortened contexts can also
+    omit dependencies. L07–L16 use new inputs, planned paired comparisons
+    and a separate transfer sample to test these risks.
+scope:
+  in:
+    - "Freeze a shared protocol for L07–L16. L07 replication, L08 top two, L09 neighbour, L10 both inputs, L11 minimal answer, L12 split calls, L13 paid recovery, L14 retrieval perturbations, L15 Python dependency ablation, L16 held-out transfer."
+    - "Each panel has at most eight pairs with eight questions, two facts and ten paths. At most two answer calls per question and path. Charge setup, resends, truncations and failed recovery, using full receipt identities. Report blocked and missing outcomes. Preserve local raw inputs and compact evidence."
+    - "Use independent held-out documents. Bind the transfer rule, corpus and quality gates before selection. Label shared cohorts and model-free measurements."
+  out:
+    - "Changes to Contractor product behavior, deployment, security testing, provider settings, training or altering previous results."
+acceptance_criteria:
+  - id: A1
+    text: "All ten named comparisons have a control, identified material and a score or explicit failure record. Recompute accounting, labels and limits offline."
+  - id: A2
+    text: "Report recall, precision and direct costs for complete model comparisons. Keep relevance-only perturbations separate and report held-out transfer."
+  - id: A3
+    text: "Publish a compact record in the map and verify generated files, interactions, links and tasks."
+tests:
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A1, A2, A3]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A3]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A3]
+implementation_commit: ebacb4ad9a9c4833f20c046c72e8b2154bd771ea
+verification:
+  report: docs/research/research-cycle-reading-transfer-20261213.md
+  measurements: docs/research/evals-map/evidence/research-cycles-l07-l16.json
+  results: >-
+    L07 through L13 share eight paired series. L12 led on assigned facts
+    (115/128), L13 on solved comparisons (56/64). L14 varied distractors
+    and masking without model calls. L15 kept 120/128 facts when including
+    local Python dependencies. In L16 the L12 winner dropped to 95/128
+    against 128/128 for originals. No promotion or product change.
+  gates: >-
+    Verified 24 documents, 192 values used twice, 72 Go decisions and 895
+    of 895 physical calls (870855 tokens). Exact replay, independent scoring
+    at 128 prefixes, ledger regeneration and byte comparison, tracker and
+    map checks, 21 browser tests, ten node links and the interactive report
+    at 390, 760 and 1440 px passed. The full evidence archive stays local.
+  limits: >-
+    One trajectory per condition. Source roles and shared calls are paired.
+    Compact modes assign provenance by position. The transfer panel uses
+    one constructed form with eight sets of numeric values.

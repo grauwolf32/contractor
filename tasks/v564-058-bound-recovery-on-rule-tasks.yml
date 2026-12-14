@@ -1,0 +1,49 @@
+schema_version: "1.0"
+id: V564-058
+title: Bound the cost of recovery after model output exhaustion on rule tasks
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V564-056]
+languages: [python]
+goal: >-
+  Decide whether shortening the generation step after the first exhausted
+  response can restore a usable rule within the original scoring budget.
+context:
+  authority: >-
+    The user requested follow-up tasks for research issues and proposals.
+    This is an experimental proposal from G15 on 2026-12-14.
+  review: docs/research/glm-booking-hypotheses-20261214.md
+  finding: >-
+    In G15 seeded case 13 two consecutive responses reached 32768 output
+    tokens before an edit. Case 5 had two nonconsecutive responses at the
+    same limit. The file arrived but cost 169425 tokens versus the 131072
+    scoring threshold. Both are different from pre-model delivery failures.
+    The isolated second stage of G18 block 11 also exhausted 32768
+    output tokens twice after reading its inputs. Usage for the two stages
+    was 100701 tokens with no delivered pair despite remaining below the
+    131072 threshold. See docs/research/glm-sibling-forecasts-20261214.md,
+    run-eval-2d1c257f3e8e32acde6575be34df89b723c8645df02506b6cf097a1c12d22910.
+scope:
+  in:
+    - "Use existing traces to locate the first failure relative to edits and the fresh observation. Measure all paid attempts including recovery."
+    - "Compare the same retry with a bounded request for one expression at a time on fresh neutral cases. Preserve pre-answer provenance, prevent replay of a committed action and keep the total scoring threshold equal."
+  out:
+    - "No global model limit increase, deployment changes, repeated G15 assignments or new retry of an ambiguous publication."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Reconcile trace and reported totals for both cases and report how
+      much original budget was available at each recovery decision.
+  - id: A2
+    text: >-
+      Track all attempts, delivery, usable first pair, post-answer exact
+      rule, token cost and skips. If no comparable exhausted cases occur
+      report the comparison as unresolved.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]

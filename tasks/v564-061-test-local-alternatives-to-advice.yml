@@ -1,0 +1,50 @@
+schema_version: "1.0"
+id: V564-061
+title: Test whether changing one uncertain condition protects against partial advice errors
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V564-059]
+languages: [python]
+goal: >-
+  Compare the benefit of a genuinely different second rule with the
+  benefit of hiding advice from the first generator on new problems.
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-14 under the user's request to record
+    improvement proposals as tasks. No default or deployment change.
+  review: docs/research/glm-hint-schedules-20261214.md
+  finding: >-
+    In G16 early, the first formula matched the misleading recommendation
+    in 18 of 20 eligible pairs with at least one error. The second formula
+    supplied all nine exact rules available on those cases. A change to
+    both disputed conditions can miss the truth when one suggestion was right.
+scope:
+  in:
+    - "Use neutral tasks with fresh process structures and at least one family outside two Boolean thresholds. Balance reliable, partly wrong and entirely wrong suggestions. Include a hidden-advice control. Do not expose the error rate."
+    - "At the same two-proposal budget compare a free alternative, a single local change and a broader alternative. Freeze which component to vary without access to the answer or the number of errors. Use the same first version when estimating the marginal value of the second."
+    - "Deduplicate by predictions. Pilot whether the instructions actually change proposal distances and verify the information boundary, neutral naming, order balance and receipts. Lock before formal evaluation on the demo. Separate replay and live outcomes."
+    - "Score presence in the pair, exact decisions, false acceptance when both fail, abstentions, adherence, transfer to new inputs and cost. Preserve all assignments, report per-family paired effects and a case-level format diagnostic."
+  out:
+    - "No G16 reruns, default promotion, publication of noisy claims as verified facts, extra free trials, third proposal or post-answer repair."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      A deterministic case covers changing one condition, reversing all
+      recommendations and a duplicate. The pilot demonstrates a real
+      difference in generated alternatives, or the manipulation is reported
+      as inconclusive and the formal series is held.
+  - id: A2
+    text: >-
+      Report equal total token allowances including selection, actual
+      spend, delivery, paired changes by noise and family, and whether
+      recall exceeds 80 percent and precision exceeds 93 percent.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A2]

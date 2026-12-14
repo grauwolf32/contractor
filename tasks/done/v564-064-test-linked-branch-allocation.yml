@@ -1,0 +1,68 @@
+schema_version: "1.0"
+id: V564-064
+title: Measure linked rule coverage and the cost of opening an alternative branch
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-062]
+languages: [python]
+goal: >-
+  Determine whether usable alternatives survive the native tree and when
+  spending the next action on a new family improves final rule recovery.
+context:
+  authority: >-
+    User 2026-12-14 asks for experiments with the added linked hypothesis
+    support and then tree construction and exploration versus exploitation.
+    The two neutral investigations and thresholds are experimental proposals.
+  review: docs/research/glm-sibling-forecasts-20261214.md
+  finding: >-
+    G17 verified links on one input and G18 compared forecasts for supplied
+    pairs. Neither established how often generated branches cover the rule
+    or whether it is worth spending an observation to open a new branch.
+scope:
+  in:
+    - "Use the existing demo GLM route and native linked Audit on fresh order examples. Verify the pilot, revision lineage, receipts, output meaning, actual costs and omissions separately. Probe supported native selection and observation on a frozen menu and state its boundary."
+    - "Freeze interpretations before scoring. Compare fixed and adaptive search budgets on new neutral finite trees with a separate calibration and transfer set. Keep truth out of policies, price expansion and feedback, report errors, refusals and first-step paired differences."
+    - "Preserve raw receipts privately. Update the research map, report and source evidence. Keep recovery bounded and do not replace failed assignments."
+  out:
+    - "No service, deployed defaults, product behavior or audit profile changes. No claims of independent evidence from related assertions or universal optimality."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      The demo report accounts for every planned task, each confirmed parent,
+      uncertain semantics and all observed model usage. Technical acceptance,
+      counterfactual answers and measured live results are kept separate.
+  - id: A2
+    text: >-
+      Reproducible tests distinguish ties, absent candidates and truthful
+      counterfactuals, preserve action budgets and exercise blind selection.
+      Frozen comparisons include a simple baseline, held-out families,
+      paired gains and losses and explicitly conditional recommendations.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A1, A2]
+implementation_commit: aa1b23e5d485e34e0b4d05660e73221f6727fc3e
+verification:
+  results: >-
+    G19 collected 23 accepted results from 24 planned runs in 12 demo Audits.
+    All 69 parent links checked, 830400 tokens in the series. Four server-only
+    runs exercised selection, repeat, observation and stop. Counterfactual
+    questions recovered 29 of 50 rules in the original combined pool.
+    G20 tested three partitions and allocation rules with independent
+    calibration, main and transfer panels of 2048 projects each. Mixed
+    conflict-based expansion reached 67.8 percent recall and 94.6 percent
+    precision on transfer. See docs/research/glm-linked-branches-20261214.md.
+  checks: >-
+    Ruff, formatting, 54 Python tests, map build and check, 21 browser tests,
+    45 linked views, 693 interactive views and offline replay passed. The
+    local replay includes 8 focused tests, independent posterior and budget
+    checks and separate denominators for failures.
+  limits: >-
+    One Worker unavailable before its first model call. Human normalization
+    and synthetic counterfactuals are separate from live execution. A
+    four-action delayed split was analysed after both panels. G20 measures
+    one expansion opportunity with unit costs, not GLM tokens.

@@ -1,0 +1,58 @@
+schema_version: "1.0"
+id: V564-066
+title: Compute finite-horizon action values for memory, evidence and opening a branch
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-064]
+languages: [python]
+goal: >-
+  Bound the potential of simple allocation heuristics with an exactly solvable
+  neutral decision process at a fixed horizon.
+context:
+  authority: >-
+    User 2026-12-14 asked to continue experiments and run mathematical
+    research concurrently with the live study. The finite decision problem
+    and costs are experimental design choices.
+  review: docs/research/glm-linked-branches-20261214.md
+  finding: >-
+    The G20 contradiction rule helped in a fixed catalog but could not
+    distinguish a distorted memory, unreliable source and omitted family.
+scope:
+  in:
+    - "Freeze a mathematical observation channel and compare four equal-price next actions at shared posteriors, including abstention, inaccessible identities and a required fresh check after opening."
+    - "Enumerate possible histories, calculate value functions and paired action regrets, and contrast with simple policies. Test exact fractions against an independent computation and a new observation structure."
+    - "Separate model assumptions from empirical evidence and publish the results, scripts, checks and research map."
+  out:
+    - "No service changes and no completion of the broader product actions task in main. No inference of actual model token costs from mathematical actions."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Rereading uses the conditional original, repeated source observations
+      have no extra vote, and a high noise observation is allowed to be
+      wrong. Policies cannot access the true hidden state.
+  - id: A2
+    text: >-
+      Provide finite-horizon verification, performance under matched costs
+      and held-out structures, cases in which the winning action changes,
+      and limits for extending the conclusion to a live system.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+implementation_commit: 76e1d229008079be2721d06a9ae950a1e9d78094
+verification:
+  results: >-
+    The optimal first move changes with history, noise and the remaining
+    budget. On the second structure the aggregate recall frontier at 93%
+    precision with four actions reached 69.68%. See finite-evidence-choice.
+  checks: >-
+    64 module tests including five finite-channel regressions. Independent
+    latent atom enumeration checked 384 states and 150 supporting lines.
+    Ruff, map build and check, 21 browser tests and 47 evidence links passed.
+  limits: >-
+    Synthetic priors, known noise, hypothesis menu and prices. These
+    calculations do not estimate GLM token usage or live success rates.

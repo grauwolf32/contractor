@@ -1,0 +1,67 @@
+schema_version: "1.0"
+id: V564-072
+title: Compare blind exploration and local repair from the same seed
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-070]
+languages: [python]
+goal: >-
+  Determine when to invest one generation in new explanations versus
+  repairing a previous rule on neutral tasks with eight observations.
+context:
+  authority: >-
+    On 2026-12-14 the user asked to continue architecture experiments
+    and assess exploration and exploitation. This study shares the independent
+    four-admission control and the new materials with V564-071.
+  review: docs/research/glm-conditional-expansion-20261214.md
+  finding: >-
+    G26 retained the true rule on 3 of 16 short trees. Improving selection
+    alone cannot restore the other 13. A single compatible leader can also
+    be false. Independence and local refinement were not compared directly
+    with the same starting rule.
+scope:
+  in:
+    - "Freeze a simple deterministic seed using only five observations. Compare keeping it, three independent GLM proposals and three repairs given its disagreements, with one shared selection rule. Keep the old rule when consistent. Preserve raw denominators, spending and original failures."
+    - "Compare conditional routing against equal-frequency routing, and use an independent synthetic transfer to check how structure and availability of new questions affect any recommendation. Distinguish replay and simulation from calling the model."
+    - "Measure semantic novelty, seed retention, coverage, errors, abstentions, fixes, harm, questions and physical and logical tokens. Check complete pairs and leave-one-project-out sensitivity. Keep model and demo data intact."
+  out:
+    - "No new production tool, deployment, global model change or recommendation from a single panel."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      A frozen plan names actions, budgets and an actionable decision rule.
+      The seed and each question can be reconstructed without hidden labels.
+      Tests include ties, missing or rejected output, correct seed at risk
+      and a missing true version.
+  - id: A2
+    text: >-
+      Report new-project and transfer comparisons, separate new coverage
+      from selection, show matched rates, check traces and costs and retain
+      the simple control if no strategy qualifies.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+implementation_commit: 51c595418c348772ec0734d72c7a5883c8f91c32
+verification:
+  results: >-
+    Both policies returned 4 exact and 1 false decision in 16 projects
+    on the shared demo. Sending a single seed disagreement to local repair
+    returned 2 correct, against 4 expected at matched random frequency.
+    In the secondary replay a finite catalog with either GLM generator
+    reached 13 correct and no false answers, with all additional benefit
+    over catalog alone concentrated in one case. Do not promote.
+    See docs/research/glm-search-repair-20261214.md.
+  checks: >-
+    92 researchcycle tests, focused Ruff, map build and --check, 21 browser
+    tests and 54 map and source link checks passed. Compared all 48 original
+    assignments across G27 and G28, 144 paths and 126 published expressions.
+    Checked 1152 independent synthetic tables with six permutations each.
+  limits: >-
+    Only one response per mode and material. G27 shared the independent
+    generation. The synthetic study measures explicit grammar search,
+    not model skill or real inference latency.

@@ -13,6 +13,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import research_context as scoring
+import research_paragraphs as paragraphs
 import research_reuse as reuse
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -452,3 +453,68 @@ class PaidReuseTest(unittest.TestCase):
         self.assertLess(scores[-1]["note"]["delta"], 0)
         self.assertEqual(scores[-1]["raw"]["budget_miss"], 1)
         self.assertFalse(scores[-1]["note"]["qualifies"])
+
+
+class ParagraphReplayTest(unittest.TestCase):
+    def setUp(self):
+        self.data = (FIXTURES / "paragraphs.jsonl").read_bytes()
+        self.row = scoring.decode(self.data)
+
+    def test_select_and_replay(self):
+        sample = paragraphs.evaluate(io.BytesIO(self.data))[0]
+        self.assertEqual(
+            [s["indices"] for s in sample["expand"]["steps"]], [[0], [0, 1], [0, 1, 2]]
+        )
+        self.assertEqual(sample["expand"]["counts"]["visible"], 3)
+        self.assertEqual(sample["fragment"]["counts"]["length"], 2)
+        self.assertEqual(sample["fragment"]["counts"]["missing_b"], 2)
+        self.assertEqual(sample["fragment"]["recall"], 2 / 6)
+        self.assertEqual(
+            sample["fragment"]["total_tokens"], 155 + 147 + 2 * (103 + 1536)
+        )
+        self.assertEqual(sample["expand"]["precision"], 1)
+        self.row["questions"][1]["goal"][0] = "different"
+        self.row["questions"][1]["anchors"] = [2]
+        self.row["questions"][2]["phrase"] = "Другой текст"
+        changed = paragraphs.replay(self.row)["expand"]
+        self.assertEqual(changed["steps"][1]["indices"], [0, 1])
+        self.assertFalse(changed["steps"][1]["visible"])
+        self.assertIsNone(changed["steps"][2]["remaining"])
+        self.assertIsNone(changed["total_tokens"])
+        self.assertIsNone(changed["recall"])
+
+    def test_unknown_stops_spend_and_budget_blocks_do_not_erase_goals(self):
+        for key, value in (
+            ("calls", []),
+            ("model", "different"),
+            ("second", "B\nChanged"),
+        ):
+            result = paragraphs.replay({**self.row, key: value})["raw"]
+            self.assertIsNone(result["total_tokens"])
+            self.assertEqual(result["observed_tokens"], 155)
+            self.assertTrue(all(x["state"] == "unknown" for x in result["steps"]))
+        self.row["selection"]["input_tokens"] = 15000
+        # The same prompt under a smaller output cap has no receipt.
+        self.assertIsNone(paragraphs.replay(self.row)["fragment"]["total_tokens"])
+        self.row["selection"]["input_tokens"] = 16300
+        blocked = paragraphs.replay(self.row)["raw"]
+        self.assertEqual(blocked["counts"]["budget"], 3)
+        self.assertEqual(blocked["counts"]["absent"], 6)
+        self.assertEqual(blocked["recall"], 0)
+
+    def test_size_bound_and_receipt_integrity(self):
+        self.assertEqual(len(paragraphs.evaluate(io.BytesIO(self.data * 64))), 64)
+        for data in (self.data * 65, b" " * (paragraphs.MAX_LINE + 1), b""):
+            with self.assertRaises(ValueError):
+                paragraphs.evaluate(io.BytesIO(data))
+        for key, value in (
+            ("calls", self.row["calls"] + [self.row["calls"][0]]),
+            ("questions", self.row["questions"] * 3),
+            ("first", "a\n" + "b" * 32768),
+            ("second", "b\n" + "x\n\n" * 32 + "x"),
+        ):
+            with self.assertRaises(ValueError):
+                paragraphs.replay({**self.row, key: value})
+        self.row["calls"][0]["usage"]["output_tokens"] = 1537
+        with self.assertRaises(ValueError):
+            paragraphs.replay(self.row)

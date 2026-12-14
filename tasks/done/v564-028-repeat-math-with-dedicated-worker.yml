@@ -1,0 +1,91 @@
+schema_version: "1.0"
+id: V564-028
+title: "Repeat exact counting with a dedicated offline Worker and test harder symmetries"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: []
+languages: [python]
+goal: >-
+  Qualify repeatable delivery of correct mathematical answers and then measure
+  generalization to strictly harder questions using the same offline workflow.
+context:
+  authority: >-
+    User 2026-12-14 requested selecting or improving a workflow, re-running
+    until stable, documenting limits and issues and only then increasing
+    difficulty. Use the existing demo and Qwen4, one admitted Run at a time.
+    Keep verification focused per user decision 2026-12-13.
+    The initial M02 gate failed at 43/48 guided. Follow the requested repair
+    and repeat within the 24-member allowance. M02b uses two replicas of the
+    selected Workflow with small enumerated non-scoring examples, requiring
+    all six valid reports and 48/48 before M03. Preserve M02 as failed.
+    Record the two rejected 65536-token preflights and the working 32768
+    profile selected before assignment. V564-032 tracks the rejection.
+    M02b recorded an additional pre-check source upload. Keep its failure,
+    add six paired M02c replica Runs with an explicit single-write contract,
+    and raise this proposal to 30 formal members to implement the user's
+    stability request. M03 requires a clean M02c and uses the same contract.
+    M02c repeated the pre-check source upload. Preserve that failure. Before
+    starting M02d reserve six additional replicas for a disposable solution
+    slot and a concrete edit sequence. The paired inputs and checker logic
+    stay fixed. M03 requires a clean M02d with the same six-run gate.
+    M02d failed three small checks before exhausting an answer. Keep it
+    and add six M02e replicas for the narrower solve-with-labelled-counts
+    question. The helper supplies no symmetry quotient or target answers.
+    Require six valid 8/8 reports before M03 on this narrower path. Document
+    the boundary of the intervention, preserving original negative series.
+    M02e observed an invalid cwd and a separate inspection command. The
+    original evaluator also assumed that an omitted timeout meant 30s.
+    Reconcile all past commands with the 60s deployed default and retain
+    both scores. Add six M02f replicas with the same helper inline and an
+    explicit call signature. Require six clean trajectories under the
+    corrected rule before transferring the same protocol to M03.
+    M02f passed literal quotes as a directory. Preserve that rejection.
+    For M02g omit the optional cwd argument in examples. Run at most six
+    replicas with an unchanged gate and M03 only if all six are clean.
+  review: "M01 achieved accurate answers in Podman but template and task instructions conflicted."
+  finding: >-
+    The shipped repair template adds unrelated arithmetic work and memory
+    advice. Some commands mask a failing checker exit or add diagnostics.
+scope:
+  in:
+    - "Add immutable demo-only operator resources for a general math Worker. Limit tools to reading, editing, offline execution and publishing the existing file. Preserve existing pins."
+    - "Freeze scripts, cases, scoring and progression gate before dispatch. Compare unguided and guided solutions with two repetitions on the original three packets. Require all six guided reports and 48 exact answers with clean checks before proceeding."
+    - "For harder cases test primitive bracelets including reflection and numbers with nontrivial common divisors. Use two independent references. Record errors, coverage, cost, traces and limits in the research map."
+    - "Allow up to 54 formal members plus qualification. Each fresh series keeps its earlier failures and uses immutable identities. No automatic exclusion of failed answers."
+  out:
+    - "No model change, automatic promotion, shipped catalog change, host execution of submitted code, extra stand or release change."
+acceptance_criteria:
+  - id: A1
+    text: "Verify selected Qwen4, policy, source, debug traces, strict checker command, outputs and every answer on repeated original tasks. Document whether the gate passed."
+  - id: A2
+    text: "Proceed only after a passing repeated panel. Validate hard references with exhaustive small cases and measure correctness separately from artifact presence."
+  - id: A3
+    text: "Record the native outcomes and denominator, reproducible plan, limitations and links in the map."
+tests:
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A1, A2, A3]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A3]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A3]
+implementation_commit: ac3d016f544af2c1db00c23be7dea1beae92b88b
+verification:
+  results: >-
+    Eight demo Evals with 54 assigned Runs. Retained all six failed
+    qualification panels and both rejected preflights. M02g with a supplied
+    labelled-count helper delivered six valid reports and 48/48. On M03 the
+    algorithm hint reached 24/24 versus 8/24. Two unguided answers ran out
+    of output before editing. Native M03 remained inconclusive.
+  checks: >-
+    Replayed all grades, reconciled trace usage, verified 120 small and
+    24 scored cases per reference family and 75 helper inputs. Checked
+    deployed defaults in 47 earlier commands without changing admission.
+    Eval map build and check, 21 browser tests, task checks and 23 research
+    node links passed, including the local report at 390, 760 and 1440 px.
+  limits: >-
+    The repeated gate was reached after adaptation on familiar examples.
+    M03 used the same helper and only three fresh packages per variant.
+    V564-033 records a proposed follow-up on tool ordering.

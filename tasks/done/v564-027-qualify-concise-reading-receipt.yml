@@ -1,0 +1,49 @@
+schema_version: "1.0"
+id: V564-027
+title: "Test a concise post-write acknowledgement for the demo reading Workflow"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+introduced_by: V564-024
+priority: P2
+status: archived
+archive:
+  date: "2026-12-14"
+  previous_status: in_progress
+  reason: >-
+    The user requested the fix at the shared tool level. Replace this
+    proposed prompt-only trial with V564-026 before any version or Eval
+    was created. Reopen only on an explicit request for a separate experiment.
+depends_on: [V564-024]
+languages: [python]
+goal: >-
+  Avoid repeating inline JSON and figures in terminal text after writing
+  the required report. Check delivery and answer quality on the actual demo.
+context:
+  authority: >-
+    User 2026-12-14 requested a quick fix if feasible. Limit it to a new
+    immutable version of this study Workflow. The general finalizer issue
+    remains V564-026. Use focused checks per the 2026-12-13 decision.
+  review: docs/research/research-cycle-coverage-20261214.md
+  finding: >-
+    One L25 Run lost eight correct slots at finalization when two backticks
+    disappeared. The old Workflow asks for a full report artifact, but does
+    not constrain the subsequent acknowledgement.
+scope:
+  in:
+    - "Publish a new managed version of the demo Workflow. Change the post-write instruction only. Compare the original packet with a new packet through a matched four-member native Eval, serial Qwen4 and traces."
+    - "Measure correct numbers, explicit nulls, delivery, terminal sizes and exact echoes. Keep historical and fresh observations separate."
+  out:
+    - "Changing the deployed Runtime, model, mandatory equality, previous pinned data, or asserting that a small sample fixes every future finalizer failure."
+acceptance_criteria:
+  - id: A1
+    text: "Verify only the terminal instruction and identity change. Preserve source, output schema, configured Qwen4, usage accounting and report the full four-member matrix."
+  - id: A2
+    text: "Check paid Model and tool traces, exact echoes and delivered answers independently. Record limitations and update the research map and tracker."
+tests:
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A1, A2]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A2]

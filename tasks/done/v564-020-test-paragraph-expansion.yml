@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: pending
+status: completed
 depends_on: [V564-018]
 languages: [python]
 goal: >-
@@ -75,3 +75,15 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+implementation_commit: 2416879947ba590fae06d6aab024e8f3a5a09b37
+verification:
+  results: >-
+    The synthetic fixture reproduces unchanged, two-paragraph and full
+    passage choices. A changed cap or missing exact receipt makes the
+    remaining cost and quality unknown. A budget stop counts misses.
+    Independently replayed the three paths from all eight complete L06
+    source pairs. All costs, per-step indices and fact totals matched.
+  gates: >-
+    All 18 research context tests, CLI fixture replay, the 64-case bound,
+    make lint and the task and map checks passed. The closed scorer
+    has no model or network access. The Qwen4 collection is V564-021.

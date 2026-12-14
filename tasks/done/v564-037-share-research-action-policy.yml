@@ -1,0 +1,93 @@
+schema_version: "1.0"
+id: V564-037
+title: Share the research action decision between simulation and an offline Worker
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: completed
+depends_on: [V564-035]
+languages: [python]
+goal: >-
+  Execute the same bounded choice of expansion, observation, revision and
+  stopping in the simulator and in a Contractor Python sandbox. Distinguish
+  the policy's decision from the model's proposed experiment.
+demonstration: >-
+  A Worker proposes a counting puzzle input. The identical research module
+  used for simulation chooses the next two actions on visible data, changes
+  the leader when the evidence warrants and issues a decision or abstention.
+  Replay the live output and verify the action sequence and final answer.
+context:
+  authority: >-
+    The user requested the next studies in parallel with extending the loop
+    on 2026-12-14. The concrete Python implementation is an agent proposal
+    for the neutral research environment. Keep the existing demo, GLM 5.3
+    Flash at maxInFlight 8 and focused checks. No change to Audit behavior.
+  review: docs/research/research-glm-flash-20261214.md
+  boundary: >-
+    The shared research policy owns decisions only. The simulator and
+    sandbox driver own the visible projection, the hidden table, observation
+    delivery and receipts. The Worker can propose a question. Reusing the
+    existing Audit continuation selector would change its contract and
+    conflate material selection with hypothesis ranking. A prompt alone
+    leaves execution dependent on model adherence. Revisit this boundary
+    if an approved native research policy is needed outside the offline lab.
+scope:
+  in:
+    - "One side-effect-free module and a concrete offline Python experiment driver that packages those same bytes for the Worker."
+    - "Use public candidates, facts, origins, costs, observable fit and query predictions only. Plan a repeat, a distinguishing observation or expansion. Produce evidence-backed revisions and a bounded stop."
+    - "Include the version, module digest and visible state at each decision. Exercise the live adapter in the graph pilot."
+  out:
+    - "No service deployment, generic plug-in API, active targets, Audit selector changes or execution of model-generated code on the host."
+requirements:
+  - id: R1
+    text: "Fail closed on invalid state or choices. Cap work, keep a reserve for a question after expansion, do not double count a source, and abstain on a tied result."
+  - id: R2
+    text: "Use the identical decision function for simulator and Worker. Test hidden-answer invariance, state replay, an erroneous leader, exhausted budget and a missing discriminator."
+failure_outcomes:
+  - operation: "Read a bounded proposal and emit the research report"
+    permanent: "Reject an invalid graph before any observation and emit no successful result."
+    retryable: "Only a corrected proposal inside the existing Worker budget."
+    ambiguous: "Reconcile the sandbox report on repeat. Refuse a different proposal after publication."
+    cancelled: "The Worker owns the sandbox. No background tasks persist."
+    timeout: "The ordinary command and Stage budgets apply. Record missed publication."
+cardinality:
+  - collection: "Per project"
+    expected: "Two initially available candidates, a third on expansion, two action credits"
+    maximum: "Four candidates, eight initial facts, sixteen questions, two actions and a terminal decision"
+    bound: "Validate inputs before scoring. The driver accepts at most six graph vertices and fifteen ordered edges. No exhaustive graph search in the Worker."
+lifecycle:
+  - entity: "Immutable study artifact and Run"
+    delete: "Normal project retention only."
+    cascade: "No changes to previous experiments."
+    retention: "Keep private observations separate from policy inputs. Publish aggregate verified results."
+acceptance_criteria:
+  - id: A1
+    given: "Identical visible inputs with different hidden tables"
+    when: "A decision is requested in simulation and the packaged sandbox entry point"
+    then: "Hashes, action and rank agree before observing either hidden value. Reject malformed or repeated inputs without another charge."
+  - id: A2
+    given: "One actual GLM pilot with a proposed graph in the existing demo"
+    when: "Its result is replayed with the same code"
+    then: "Verify module identity, every accepted move and decision, two-action limit, and observed completion or retained failure."
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A1, A2]
+implementation_commit: cef5f0c759587487d1c1962a5933067891bb461d
+verification:
+  results: >-
+    The existing demo Pilot run_60c03c7906f7ef8b9cc265d88f5774bb ran
+    math-cycle-l29@11 with GLM 5.3 Flash. Six model calls and 15013 tokens.
+    The proposed four-vertex graph led to expansion, one observation and
+    rule B. The host simulator reproduced every snapshot, action, receipt
+    and final answer with identical module and driver SHA-256 values.
+  checks: >-
+    Seven unittest cases passed including the packaged subprocess.
+    Ruff check and format --check passed. Task consistency passed.
+  limits: >-
+    The neutral research driver runs as an experiment artifact inside the
+    offline Python Worker. The model proposes a question. The driver owns
+    the two actions. The existing Audit continuation selector is unchanged.
+    Access to observation data is checked after execution from traces.
