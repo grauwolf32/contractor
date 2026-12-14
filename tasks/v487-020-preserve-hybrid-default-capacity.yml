@@ -1,0 +1,41 @@
+schema_version: "1.0"
+id: V487-020
+title: "Preserve the four-slot hybrid default after raising the maximum"
+milestone: runtime-allocation-slots-2026-11
+epic: execution-core
+kind: defect
+introduced_by: V487-018
+priority: P2
+status: in_progress
+depends_on: []
+languages: [python]
+goal: "Keep unspecified hybrid hosts at four allocation slots while allowing explicit capacities through eight."
+context:
+  authority: >-
+    User request 2026-12-14 to fix the research cycle review and update demo;
+    deployment verification found this narrow prerequisite in the merged base.
+    V487-018 explicitly retains four as the default.
+  finding: >-
+    deploy/hybrid/runtime.py:28,76 uses MAX_ALLOCATION_SLOTS as the fallback.
+    Raising the maximum to eight silently increases unspecified host capacity.
+    deploy/hybrid/tests/test_runtime.py:115 still rejects five, which is now valid.
+  siblings: >-
+    Runtime settings, CLI, state and factories already use DEFAULT_ALLOCATION_SLOTS;
+    the Ansible role keeps its explicit default four. Both hybrid fallback sites
+    must use the shared default, with the shared maximum only for validation.
+scope:
+  in:
+    - "Use the existing shared default in hybrid inventory construction and validation."
+    - "Validate explicit capacities using the existing cross-language slot cases and retain byte-identical inventory after rejection."
+  out:
+    - "Runtime capacity, model selection, live host configuration and schema changes."
+acceptance_criteria:
+  - id: A1
+    text: "Omitted capacity stays four, explicit valid capacity 1..8 is preserved, and malformed or out-of-range values fail before replacing inventory."
+  - id: A2
+    text: "The full hybrid suite and common lint pass; the existing default assertion fails on the previous production code."
+tests:
+  - command: "make test-hybrid"
+    covers: [A1, A2]
+  - command: "make lint"
+    covers: [A1, A2]
