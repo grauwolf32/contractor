@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 class OperationGraphTests(unittest.TestCase):
-    def test_operation_stage_has_no_synthetic_planner_or_worker(self):
+    def build_stage(self, stage):
         path = Path(__file__).parent / "dependencies" / "build_graph.py"
         spec = importlib.util.spec_from_file_location("dependency_graph_operations", path)
         module = importlib.util.module_from_spec(spec)
@@ -19,17 +19,34 @@ class OperationGraphTests(unittest.TestCase):
             "prepare@1",
             {
                 "entryStage": "prepare",
-                "stages": {
-                    "prepare": {
-                        "objective": "Prepare selected operation work",
-                        "operation": {"ref": "openapi-prepare-work@1", "arguments": {}},
-                    }
-                },
+                "stages": {"prepare": stage},
             },
             source,
         )
-        self.assertEqual(
-            {node["kind"] for node in graph.nodes.values()},
-            {"Workflow", "Stage", "ServerOperation"},
-        )
-        self.assertEqual(len([edge for edge in graph.edges if edge["label"] == "operation"]), 2)
+        return graph
+
+    def test_operation_stage_has_no_synthetic_planner_or_worker(self):
+        for fields, description in [
+            ({}, "openapi-prepare-work@1"),
+            ({"objective": "Prepare selected operation work"}, "Prepare selected operation work"),
+        ]:
+            with self.subTest(fields=fields):
+                graph = self.build_stage(
+                    {
+                        "operation": {"ref": "openapi-prepare-work@1", "arguments": {}},
+                        **fields,
+                    }
+                )
+                self.assertEqual(graph.nodes["Stage:prepare@1/prepare"]["description"], description)
+                self.assertEqual(
+                    {node["kind"] for node in graph.nodes.values()},
+                    {"Workflow", "Stage", "ServerOperation"},
+                )
+                self.assertCountEqual(
+                    [edge["view"] for edge in graph.edges if edge["label"] == "operation"],
+                    ["catalog", "stages"],
+                )
+
+    def test_planner_still_requires_an_objective(self):
+        with self.assertRaisesRegex(KeyError, "objective"):
+            self.build_stage({"planner": "passthrough@1", "agents": {}})
