@@ -83,3 +83,7 @@ weights as penalties. These weights are not calibrated probabilities.
 
 For a real text regression with model-designed probes and a private oracle, see the
 [historical field pilot](field.md).
+
+[Isolated producer collection and exact Run handoff](collection.md) documents the bounded technical driver and process fixtures.
+
+[Two measured Workflow turns](turn.md) documents the finite text driver and Linux Podman process fixture.

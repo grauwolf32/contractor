@@ -1,0 +1,15 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata:
+  name: research_producer
+  version: '1'
+spec:
+  description: Bounded neutral research fixture
+  runtime: adk@1
+  instructions:
+    ref: instructions/research-fixture.md
+  toolsets:
+  - ref: text-artifacts@1
+    tools:
+    - write_text_artifact
+  sandboxProfile: local-workdir@1

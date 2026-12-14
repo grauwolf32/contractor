@@ -121,6 +121,10 @@ EXPECTED_CONFIG_TESTS = {
 # opt-in target that selects it and why release-verify cannot run it; every
 # other e2e-tagged test must be selected by release-verify.
 OPT_IN_E2E_TESTS = {
+    "TestResearchTwoTurnAcrossProductionProcesses": (
+        "test-research-turn-e2e",
+        "executes the pinned text driver inside real Podman with a digest-pinned image",
+    ),
     "TestFFUFEngagementAcrossProductionProcesses": (
         "test-pentest-scanner-e2e",
         "requires the provisioned ffuf 2.3.0 engine on PATH",

@@ -44,3 +44,7 @@ test-podman-workflow:
 test-podman-supervisor:
 	@test -n "$$CONTRACTOR_TEST_PODMAN_IMAGE" || (echo "CONTRACTOR_TEST_PODMAN_IMAGE must name a preinstalled digest-pinned image" >&2; exit 1)
 	cd runtime && CONTRACTOR_RUN_PODMAN_SUPERVISOR_GATE=1 uv run pytest -W error tests/test_podman_supervisor_integration.py tests/test_podman_owner_integration.py tests/test_podman_execution_integration.py tests/test_podman_capabilities.py
+
+.PHONY: test-research-turn-e2e
+test-research-turn-e2e: test-podman-prerequisites runtime-venv
+	go test -tags=e2e -count=1 -timeout=10m ./tests/e2e -run '^TestResearchTwoTurnAcrossProductionProcesses$$'

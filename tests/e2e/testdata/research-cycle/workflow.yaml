@@ -1,0 +1,296 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: research-two-turn
+  version: '1'
+spec:
+  parameters: {}
+  inputs:
+    source:
+      required: true
+      mediaTypes:
+      - application/zip
+  outputs:
+    decision1:
+      required: true
+      mediaTypes:
+      - application/json
+    proposals1:
+      required: true
+      mediaTypes:
+      - application/json
+    measurement1:
+      required: true
+      mediaTypes:
+      - application/json
+    decision2:
+      required: true
+      mediaTypes:
+      - application/json
+    proposals2:
+      required: true
+      mediaTypes:
+      - application/json
+    measurement2:
+      required: true
+      mediaTypes:
+      - application/json
+  executionConfig:
+    workers:
+      llmGateway: local-litellm@1
+      credential: development-worker
+      modelPolicy: worker@1
+  entryStage: produce
+  stages:
+    produce:
+      objective: Propose three text rules and their predictions, without measuring.
+      instructions:
+        ref: instructions/research-fixture.md
+      planner: passthrough@1
+      agents:
+        producer:
+          template: research_producer@1
+      result:
+        artifacts:
+          proposals:
+            required: true
+            mediaTypes:
+            - application/json
+            from:
+              namespace: producer
+              name: proposals
+      'on':
+        succeeded:
+          next: select1
+        failed:
+          fail: {}
+        interrupted:
+          fail: {}
+    select1:
+      operation:
+        ref: research-select@1
+        arguments:
+          strategy:
+            source: literal
+            value: adaptive
+      context:
+        artifacts:
+          proposals:
+            namespace: producer
+            name: proposals
+            required: true
+      result:
+        artifacts:
+          decision:
+            required: true
+            mediaTypes:
+            - application/json
+            from:
+              namespace: select1
+              name: decision
+      workflowOutputs:
+        decision1: decision
+      'on':
+        succeeded:
+          next: archive1
+        failed:
+          fail: {}
+        interrupted:
+          fail: {}
+    archive1:
+      operation:
+        ref: artifact-archive@1
+        arguments: {}
+      context:
+        artifacts:
+          proposals:
+            namespace: producer
+            name: proposals
+            required: true
+          decision:
+            namespace: select1
+            name: decision
+            required: true
+      result:
+        artifacts:
+          archive:
+            required: true
+            mediaTypes:
+            - application/zip
+            from:
+              namespace: archive1
+              name: archive
+      'on':
+        succeeded:
+          next: measure1
+        failed:
+          fail: {}
+        interrupted:
+          fail: {}
+    measure1:
+      objective: Run python3 -B driver/turn.py 1. Publish proposals.json and measurement.json
+        unchanged by path.
+      instructions:
+        ref: instructions/research-fixture.md
+      planner: passthrough@1
+      agents:
+        meter:
+          template: research_meter@1
+          namespace: measure1
+      context:
+        artifacts:
+          source:
+            namespace: inputs
+            name: source
+            required: true
+          handoff:
+            namespace: archive1
+            name: archive
+            required: true
+        workspace:
+          mode: direct
+          sources:
+          - artifact: source
+            target: driver
+          - artifact: handoff
+            target: handoff
+      result:
+        artifacts:
+          proposals:
+            required: true
+            mediaTypes:
+            - application/json
+            from:
+              namespace: measure1
+              name: proposals
+          measurement:
+            required: true
+            mediaTypes:
+            - application/json
+            from:
+              namespace: measure1
+              name: measurement
+      workflowOutputs:
+        proposals1: proposals
+        measurement1: measurement
+      'on':
+        succeeded:
+          next: select2
+        failed:
+          fail: {}
+        interrupted:
+          fail: {}
+    select2:
+      operation:
+        ref: research-select@1
+        arguments:
+          strategy:
+            source: literal
+            value: adaptive
+      context:
+        artifacts:
+          proposals:
+            namespace: measure1
+            name: proposals
+            required: true
+      result:
+        artifacts:
+          decision:
+            required: true
+            mediaTypes:
+            - application/json
+            from:
+              namespace: select2
+              name: decision
+      workflowOutputs:
+        decision2: decision
+      'on':
+        succeeded:
+          next: archive2
+        failed:
+          fail: {}
+        interrupted:
+          fail: {}
+    archive2:
+      operation:
+        ref: artifact-archive@1
+        arguments: {}
+      context:
+        artifacts:
+          proposals:
+            namespace: measure1
+            name: proposals
+            required: true
+          decision:
+            namespace: select2
+            name: decision
+            required: true
+      result:
+        artifacts:
+          archive:
+            required: true
+            mediaTypes:
+            - application/zip
+            from:
+              namespace: archive2
+              name: archive
+      'on':
+        succeeded:
+          next: measure2
+        failed:
+          fail: {}
+        interrupted:
+          fail: {}
+    measure2:
+      objective: Run python3 -B driver/turn.py 2. Publish proposals.json and measurement.json
+        unchanged by path.
+      instructions:
+        ref: instructions/research-fixture.md
+      planner: passthrough@1
+      agents:
+        meter:
+          template: research_meter@1
+          namespace: measure2
+      context:
+        artifacts:
+          source:
+            namespace: inputs
+            name: source
+            required: true
+          handoff:
+            namespace: archive2
+            name: archive
+            required: true
+        workspace:
+          mode: direct
+          sources:
+          - artifact: source
+            target: driver
+          - artifact: handoff
+            target: handoff
+      result:
+        artifacts:
+          proposals:
+            required: true
+            mediaTypes:
+            - application/json
+            from:
+              namespace: measure2
+              name: proposals
+          measurement:
+            required: true
+            mediaTypes:
+            - application/json
+            from:
+              namespace: measure2
+              name: measurement
+      workflowOutputs:
+        proposals2: proposals
+        measurement2: measurement
+      'on':
+        succeeded:
+          succeed: {}
+        failed:
+          fail: {}
+        interrupted:
+          fail: {}
