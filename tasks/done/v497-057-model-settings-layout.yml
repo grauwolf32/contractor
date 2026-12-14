@@ -1,0 +1,50 @@
+schema_version: "1.0"
+id: V497-057
+title: Keep model choices readable and saving close to the change in Settings
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+introduced_by: V387-003
+priority: P2
+status: completed
+implementation_commit: ff351a73ca528b9a26a830107d4a0b9622b2a970
+depends_on: [V540-001]
+languages: [typescript]
+goal: Choose a server model, see its capacity and review or discard pending choices in one compact section.
+context:
+  authority: User screenshot of Operations Settings on 2026-12-15.
+  specification: docs/spec/operations/operations.md#OPS-R226
+  severity: medium
+  finding: >-
+    ui/src/routes/operations/settings/models.tsx:149-327 puts disclosures before the primary
+    field and between the preview and save controls. The default selector in the screenshot
+    has a native short height despite the minimum in operations.css:338. The large change
+    block pushes the actions below the viewport. WebKit also includes the full selected
+    option in the page scroll width at 390px. A long role choice grew the inner width
+    from 356px to 498px, with just 12px of padding for the custom chevron.
+  siblings: >-
+    The four role fields use the same controls. Project model selection has its own form.
+    Personal preferences and scheduling share the card frame but have independent editors.
+scope:
+  in: [Model fields, role disclosure, capacity hints, saved values, pending actions, browser regression]
+  out: [Changing defaults or policies, scheduler changes, deployment]
+acceptance_criteria:
+  - id: A1
+    text: Default and role choices have a consistent height and clear affordance, without horizontal overflow in three themes.
+  - id: A2
+    text: The change preview and its actions stay together. Saved state, inheritance, stale revisions and reset remain accessible.
+  - id: A3
+    text: A browser test checks the default field before disclosures and the pending actions at phone and desktop widths.
+tests:
+  - command: cd ui && corepack pnpm exec vitest run src/routes/operations/settings/models.test.tsx src/routes/operations/settings/settings.test.tsx
+    covers: [A2]
+  - command: >-
+      node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs"; await runBrowserGate("v497-settings", "Model settings", ["e2e/model-selection.spec.ts","e2e/scheduler-settings.spec.ts"]);'
+    covers: [A1, A2, A3]
+verification:
+  result: >-
+    The two Vitest files passed all 16 tests. Chromium passed all 6 model and scheduler
+    cases. WebKit failed all three model cases with long names before the overflow fix
+    and passed all three after it. Model tests cover 390 and 1440 px in light, dark and
+    black with a mock API on a production UI build. CSS checks, scoped ESLint and
+    Prettier, and both TypeScript projects passed. No live settings were changed.
