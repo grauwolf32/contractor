@@ -811,6 +811,21 @@ func (e AuditProgramPolicyActiveOperations) Valid() bool {
 	}
 }
 
+// Defines values for AuditProgramPolicyHypothesisTree.
+const (
+	SingleSeed AuditProgramPolicyHypothesisTree = "single_seed"
+)
+
+// Valid indicates whether the value is a known member of the AuditProgramPolicyHypothesisTree enum.
+func (e AuditProgramPolicyHypothesisTree) Valid() bool {
+	switch e {
+	case SingleSeed:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AuditReportStatus.
 const (
 	AuditReportStatusPending     AuditReportStatus = "pending"
@@ -8487,10 +8502,14 @@ type AuditProgramParameter struct {
 // AuditProgramPolicy defines model for AuditProgramPolicy.
 type AuditProgramPolicy struct {
 	ActiveOperations AuditProgramPolicyActiveOperations `json:"active_operations"`
+	HypothesisTree   *AuditProgramPolicyHypothesisTree  `json:"hypothesis_tree,omitempty"`
 }
 
 // AuditProgramPolicyActiveOperations defines model for AuditProgramPolicy.ActiveOperations.
 type AuditProgramPolicyActiveOperations string
+
+// AuditProgramPolicyHypothesisTree defines model for AuditProgramPolicy.HypothesisTree.
+type AuditProgramPolicyHypothesisTree string
 
 // AuditProgramSeedSource defines model for AuditProgramSeedSource.
 type AuditProgramSeedSource struct {

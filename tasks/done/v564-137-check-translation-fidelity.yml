@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P2
-status: pending
+status: completed
 depends_on: [V564-134, V564-135]
 languages: [python]
 goal: >-
@@ -14,7 +14,8 @@ goal: >-
 context:
   authority: >-
     On 2026-12-14 the user requested real GLM trials on different tasks
-    and recording proposals as tasks. The paired follow-up is proposed.
+    and recording proposals as tasks. Later that day the user requested
+    V564-136, V564-137, demo deployment and a live G30 repeat with GLM.
   review: docs/research/glm-general-cycle-20261214.md
   specification:
     - docs/spec/execution/server-operations.md#SOP-R33
@@ -48,3 +49,26 @@ tests:
     covers: [A2, A3]
   - command: "node --test docs/research/evals-map/browser.test.cjs"
     covers: [A3]
+implementation_commit: "fc1a405fcccd37ce69001046806f90edd2a2513f"
+verification:
+  report: docs/research/glm-general-repeat-20261214.md
+  evidence: docs/research/evals-map/evidence/glm-general-repeat-20261214.json
+  outcome: >-
+    On the G30 repeat all four author pairs produced a single-root tree.
+    Ordinary translation gave 24/0/8 strict and 27/0/5 among concrete votes.
+    With a self-check those counts were 14/0/18 and 23/0/9. Eight of twelve
+    additional correct concrete results versus G30 came from one project.
+    Three results relied on a questionable extrapolation. Both translators
+    preserved 200 consequences, 220 gaps and 50 splits on six prepared sets.
+    Transfer to newly generated trees remains inconclusive.
+  live: >-
+    Demo e2a1dc468, GLM 5.3 Flash. Four Audit and 128 of 128 main Runs
+    succeeded, 430 model calls, 1625471 tokens, USD 0.2214245214. Separate
+    pilots used 18 Runs, 240893 tokens and USD 0.0279692596. All usage
+    matched traces. External scoring only, no Server verdict changes.
+  checks: >-
+    All three listed commands passed with 7 scorer tests, current generated
+    map and 21 browser tests. Reproduced saved G30R scores with the offline
+    CLI. Checked G30 controls and masks with the same evaluator. Verified
+    both new nodes and their local sources in Chromium. Ruff check and
+    format check passed for the two scoring files.

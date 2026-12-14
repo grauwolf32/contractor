@@ -311,8 +311,19 @@ the comparison without substitution. Replay grants no access, commits no
 cursor, changes no Task receipt and cannot dispatch work.
 
 **HG-R20.** An optional proposal `parent` names exactly one hypothesis alias
-in the same submission or the pinned Program. Omission starts a root. Local
-names are scoped to one producer. References may precede their targets.
+in the same submission or the pinned Program. Omission normally starts a root.
+The optional Program `policy.hypothesis_tree` accepts only `single_seed`.
+It requires exactly one pinned seed and excludes `seed_source`. Every
+proposed hypothesis then requires an explicit parent. Each local chain
+must end at the sole pinned seed. An empty submission is valid. The tool
+returns a correctable parent error before saving an incomplete package.
+The authoritative decoder checks the same constraint against the frozen
+Program. Storage rejects any other new root, including a manual creation,
+without changing the Audit, adding rows or committing a receipt. Existing
+revision and replay rules apply. This explicit policy avoids guessing
+ancestry from aliases or assigning a parent the author did not choose.
+Use an unconstrained Program when independent roots are intended.
+Local names are scoped to one producer. References may precede their targets.
 Runtime and Server reject collisions, missing targets, self-links, cycles,
 nulls and caller-supplied identity objects before admission. Validation walks
 the bounded alias graph without following prior documents. An invalid link

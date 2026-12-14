@@ -174,6 +174,7 @@
     "audit-profiles/project-discovery@1": "sha256:9c275fe06dd211bddda118c6b764d04339a6166d11e1ff54a2b4870005f1087d",
     "audit-profiles/project-discovery@2": "sha256:a12f543c98d8e54c0671e8ef90d1f9bd8b546f34d6f449177501a4e931447e77",
     "audit-profiles/research-cycle@1": "sha256:d1ece9a89ca51e5e38c1e4594f855e863d6c66f80e3f0dcc190b4b58ff9ca27a",
+    "audit-profiles/research-cycle@2": "sha256:23e82242c091473ae4aae97b0ca38a05266b7a668b66d662ab31c53bb20e25e2",
     "audit-profiles/research-rule-tree@1": "sha256:9836d8ae317f793de4898f3b5b153657d562cb7b0a346780d7e769e0ac142c07",
     "audit-profiles/source-checklist-graph@1": "sha256:52aeaa22ee6bb7104060717a92bb52fed0fec85fa71df67ad071d7690763c7b6",
     "audit-profiles/source-checklist-graph@2": "sha256:49497dbdebb4371ff32627ffa760f8c0c408a1fc88de1e69365e99bb7d923e07",

@@ -176,6 +176,10 @@ def _validate_case(case):
         return
     if value["schema"] == "contractor.audit.program.v1":
         bindings, limits = value["workflows"], value["limits"]
+        if value["policy"].get("hypothesis_tree") == "single_seed" and (
+            len(value["hypotheses"]) != 1 or "seed_source" in value
+        ):
+            raise ValueError("one pinned seed required")
         declared = set(value.get("parameters", {}))
         referenced = {
             name
@@ -311,6 +315,8 @@ def _validate_case(case):
                     raise ValueError("cyclic derivation")
                 path.add(key)
                 key = value["hypotheses"][key].get("parent")
+            if key is None and program["policy"].get("hypothesis_tree") == "single_seed":
+                raise ValueError("detached family")
             if key is not None and key not in program["hypotheses"]:
                 raise ValueError("unbound parent")
         content = [

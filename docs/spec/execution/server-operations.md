@@ -644,9 +644,12 @@ argument-free operations under SOP-R14. Apply strict JSON as in SOP-R31 and
 fail with `invalid_request` before publication. Use the same claim, replay,
 transient error, cancellation and retention rules as SOP-R32.
 
-The bundled `research-cycle@1` AuditProfile binds a JSON `vocabulary`
+The bundled `research-cycle@2` AuditProfile binds a JSON `vocabulary`
 and `material` (text/plain or application/json) to two `research-branch@1`
-Runs. They share a structural root. One explores recurring explanations,
+Runs. The profile selects `policy.hypothesis_tree: single_seed` under
+[HG-R20](../audits/hypotheses.md) so each author must link every proposal
+to the pinned seed, directly or through local parents. The author can
+correct a missing parent before the tool saves any output. One explores recurring explanations,
 the other looks for alternatives or exceptions. The material supplies the
 subject. Each assignment requests at most one family and two refinements.
 The Audit cap is seven hypotheses including the root. This is a producer,

@@ -28,6 +28,40 @@ func checkingProgram(p *auditcontract.Program) {
 	p.InitialWork = []auditcontract.InitialWork{{Key: "first", Workflow: "inspect", Objective: "Check selected assertion", Hypothesis: "fixed-one"}, {Key: "second", Workflow: "inspect", Objective: "Check selected property", Hypothesis: "fixed-two"}}
 }
 
+func TestSharedSingleSeedRejectsDirectRoot(t *testing.T) {
+	f := newCommonTaskServiceFixture(t, func(p *auditcontract.Program) {
+		checkingProgram(p)
+		delete(p.Hypotheses, "fixed-two")
+		p.InitialWork = p.InitialWork[:1]
+		p.Policy.HypothesisTree = "single_seed"
+	})
+	ctx := t.Context()
+	if _, err := f.pool.Exec(ctx, `UPDATE audits SET state='active',dispatch_state='open' WHERE audit_id=$1`, f.audit.AuditID); err != nil {
+		t.Fatal(err)
+	}
+	before, err := f.service.Get(ctx, "owner", f.audit.AuditID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manual := HypothesisMutationParams{
+		MutationParams: MutationParams{OwnerID: "owner", AuditID: f.audit.AuditID, ExpectedRevision: before.Revision, IdempotencyKey: "disconnected", RequestDigest: contentdigest.Bytes([]byte("disconnected"))},
+		Content:        HypothesisContent{Key: "extra", Statement: "Additional independent rule", Scope: map[string]string{}, Grounds: "Analyst observation"},
+	}
+	for range 2 {
+		if _, replay, err := f.service.WriteHypothesis(ctx, manual); !errors.Is(err, auditstore.ErrInvalid) || replay {
+			t.Fatalf("direct root was accepted or replayed: %v, %v", err, replay)
+		}
+	}
+	after, err := f.service.Get(ctx, "owner", f.audit.AuditID)
+	if err != nil || after.Revision != before.Revision {
+		t.Fatalf("changed Audit after invalid root: %v", err)
+	}
+	page, err := f.service.Hypotheses(ctx, auditstore.ListHypothesesParams{OwnerID: "owner", AuditID: f.audit.AuditID, Limit: 10})
+	if err != nil || len(page.Items) != 0 {
+		t.Fatalf("partial write: %d items, %v", len(page.Items), err)
+	}
+}
+
 func TestSharedHypothesesInitialAndManualExactPins(t *testing.T) {
 	f := newCommonTaskServiceFixture(t, checkingProgram)
 	ctx := t.Context()

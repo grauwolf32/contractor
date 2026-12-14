@@ -161,7 +161,9 @@ class SubmitHypothesisProposalsTool(ArtifactTool):
     whose values are strings (for example actor, operation and conditions).
     Optional sources list exact opaque context material handles, not Artifact paths.
     Optional parent names one pinned program hypothesis or another local alias
-    from this submission. Omit it for a root. Do not send IDs, revisions or cycles.
+    from this submission. With policy.hypothesis_tree=single_seed every proposal
+    requires parent. Link each family to the sole pinned alias, refinements to
+    local aliases. Otherwise omit parent for a root. Do not send IDs or revisions.
     A parent records derivation only and contributes no supporting evidence.
     work_json is a JSON-encoded array (use [] when no checks are proposed),
     whose entries contain key/workflow/objective,
@@ -366,6 +368,7 @@ def assemble_proposals(
         raise ValueError("proposal bounds or alias collision")
     aliases = set(seeds) | set(program["hypotheses"])
     # Each link ends at a pinned root, a local root or an already verified path.
+    single_seed = program["policy"].get("hypothesis_tree") == "single_seed"
     verified = set(program["hypotheses"])
     for start in seeds:
         current = start
@@ -374,10 +377,17 @@ def assemble_proposals(
             if current not in seeds or current in path:
                 raise _ProposalBindingError(
                     "hypotheses_json[<name>].parent",
-                    "Use a local or pinned hypothesis alias without cycles. Omit parent for roots.",
+                    "Use a local or pinned hypothesis alias without cycles.",
                 )
             path.add(current)
             current = seeds[current].get("parent")
+        if single_seed and current is None:
+            raise _ProposalBindingError(
+                "hypotheses_json[<name>].parent",
+                "Every hypothesis requires parent. Set each family's parent to the sole "
+                "pinned alias in program.hypotheses and each refinement's parent to its "
+                "local family alias. Resubmit the corrected package.",
+            )
         verified.update(path)
     keys, contents = set(), set()
     for item in proposed["work"]:
