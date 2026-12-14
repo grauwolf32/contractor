@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V487-018
 priority: P1
-status: in_progress
+status: partial
 depends_on: [V487-019]
 languages: [go, python]
 goal: >-
@@ -112,3 +112,26 @@ tests:
     covers: [A1, A2, A3]
   - command: "make lint"
     covers: [A1, A2, A3]
+delivery:
+  decision: >-
+    On 2026-12-14 the user requested merging the handoff change first,
+    then merging the remaining fixes and ending verification. The local
+    main merge 37c9e2f0ae210be7ad2abbdccca5310aa122a883 contains the fix.
+    Leave full acceptance open without automatic continuation.
+  progress: >-
+    b880c70ca12581baded64169fa82c668ec1b628e passed the focused process
+    gates with one isolated result per input at 1/1, 4/4 and 8/8 on the
+    first attempt, all slots released. The original transport failed at
+    eight. The exhausted case retained a single interrupted attempt and
+    an execution-failed gap in PostgreSQL. Native lost-reply, rejection,
+    transient read, deadline, cancellation and ownership tests passed under
+    -race. The configured make test-runtime passed with 7661 passes and 158
+    skips after the host tools caused 17 unrelated failures. make lint passed
+    before the subsequent test-only scheduling fix. No deployment or scored rerun.
+  remaining: >-
+    The first full process run had tool and stale assertion failures and
+    timed out in group A. After the tool selection and V564-029 correction,
+    B and C passed, A reached its 50-minute bound without a failed scenario.
+    The V513-011 focused rerun passed. The final make test-e2e and make lint
+    attempts stopped at user request. No complete process gate claimed.
+    Historical G15/G21 acceptance remains unknown.
