@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/config"
@@ -68,4 +70,51 @@ func TestModelSelectionReplaceAndConflictPreserveSavedModels(t *testing.T) {
 			t.Fatal("rejected model replacement changed saved settings")
 		}
 	}
+}
+
+func TestProjectModelSettings(t *testing.T) {
+	fixture := newHandlerFixture(t)
+	fixture.settings.value.ModelLimits = map[string]int{"fixture-a": 1, "fixture-b": 4}
+	fixture.settings.value.CatalogDigest = "sha256:" + strings.Repeat("b", 64)
+	call := func(method, path, body, rev string, want int) []byte {
+		t.Helper()
+		req := authenticatedRequest(method, "/v1/projects"+path, bytes.NewReader([]byte(body)))
+		if method != "GET" {
+			req.Header.Set("Content-Type", "application/json")
+		}
+		if rev != "" {
+			req.Header.Set("If-Match", strconv.Quote(rev))
+		}
+		if method == "POST" {
+			req.Header.Set("Idempotency-Key", "preference")
+		}
+		res := httptest.NewRecorder()
+		fixture.handler.ServeHTTP(res, req)
+		if res.Code != want {
+			t.Fatalf("%s %s: %d %s", method, path, res.Code, res.Body.String())
+		}
+		if method == "GET" && res.Header().Get("Cache-Control") != "no-store" {
+			t.Fatal("cacheable model selection")
+		}
+		return res.Body.Bytes()
+	}
+	call("POST", "", `{"kind":"project","name":"Settings"}`, "", 201)
+	const path = "/project_fixed"
+	get := func(source, id string, limit int) {
+		t.Helper()
+		data := call("GET", path+"/model-selection", "", "", 200)
+		var v projectModelSelection
+		if err := json.Unmarshal(data, &v); err != nil || v.Source != source || !v.Available || v.Selection == nil || v.Selection.DefaultModel != id || len(v.ModelLimits) != 1 || v.ModelLimits[id] != limit || bytes.Contains(data, []byte("upstreamModel")) {
+			t.Fatalf("projection: %s %v", data, err)
+		}
+	}
+	get("server", "fixture-a", 1)
+	call("PATCH", path, `{"name":"bad","modelId":"missing"}`, "1", 400)
+	call("PATCH", path, `{"modelId":"fixture-b"}`, "1", 200)
+	get("project", "fixture-b", 4)
+	call("PATCH", path, `{"modelId":null}`, "1", 412)
+	call("PATCH", path, `{"description":"same choice"}`, "2", 200)
+	get("project", "fixture-b", 4)
+	call("PATCH", path, `{"modelId":null}`, "3", 200)
+	get("server", "fixture-a", 1)
 }

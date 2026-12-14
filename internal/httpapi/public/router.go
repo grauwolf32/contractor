@@ -101,7 +101,7 @@ func NewHandler(dependencies Dependencies) (http.Handler, error) {
 		costs:                &costHandlers{CostDependencies: dependencies.Costs},
 		session:              session,
 		catalog:              &catalogHandlers{CatalogDependencies: dependencies.Catalog, cursors: cursors},
-		projects:             &projectHandlers{ProjectDependencies: dependencies.Projects, cursors: cursors},
+		projects:             &projectHandlers{ProjectDependencies: dependencies.Projects, cursors: cursors, models: dependencies.Operations.ModelSelection, settings: dependencies.Operations.SchedulerSettings},
 		runs:                 &runHandlers{RunDependencies: dependencies.Runs, cursors: cursors},
 		runRepeat:            &runRepeatHandlers{RunRepeatDependencies: dependencies.RunRepeat},
 		queue:                &queueHandlers{QueueDependencies: dependencies.Queue, cursors: cursors},

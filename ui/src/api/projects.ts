@@ -286,6 +286,9 @@ export async function updateProject(
     throw new TypeError("Project metadata is invalid");
   }
   const body: UpdateProjectRequest = {
+    ...(options.request.modelId === undefined
+      ? {}
+      : { modelId: options.request.modelId }),
     ...(options.request.activeChecks === undefined
       ? {}
       : {
@@ -316,7 +319,11 @@ export async function updateProject(
     result.response.status,
   );
   // Cross-field: the Server answered for the requested Project.
-  if (project.projectId !== options.projectId) {
+  if (
+    project.projectId !== options.projectId ||
+    (options.request.modelId !== undefined &&
+      (project.modelId ?? null) !== options.request.modelId)
+  ) {
     throw invalidProjectResponse(result.response.status);
   }
   requireETag(result.response, project.revision);

@@ -21,6 +21,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 )
 
 // CreatePublic preserves the public create/replay contract while keeping all
@@ -49,12 +50,27 @@ func (s *Service) CreatePublic(ctx context.Context, params PublicCreateParams) (
 	created := false
 	createPinned := func() error {
 		return s.credentialGuard.WithRunCreation(ctx, func() error {
+			var project projectstore.Project
+			var pin settingsstore.ModelSelectionPin
+			if normalized.ProjectID != nil {
+				var err error
+				project, err = s.projects.Get(ctx, normalized.OwnerID, *normalized.ProjectID)
+				if err != nil {
+					return err
+				}
+				if project.Lifecycle == projectstore.LifecycleDeleting {
+					return projectstore.ErrDeleting
+				}
+			}
 			var workflow resolved.ResolvedWorkflow
 			var resolveErr error
 			if normalized.PinnedWorkflow != nil {
 				workflow, resolveErr = s.workflows.ResolvePinnedRunWorkflow(ctx, *normalized.PinnedWorkflow, s.llmCredentials)
 			} else {
-				workflow, resolveErr = s.workflows.ResolveRunWorkflow(ctx, normalized.Workflow, s.llmCredentials)
+				workflow, pin, resolveErr = s.workflows.ResolveProjectRunWorkflow(ctx, normalized.Workflow, s.llmCredentials, project.ModelID)
+				if pin.CatalogDigest != "" {
+					pin.ProjectRevision = project.Revision
+				}
 			}
 			if resolveErr != nil {
 				// A credential lookup outage keeps its cause so the caller can
@@ -101,13 +117,6 @@ func (s *Service) CreatePublic(ctx context.Context, params PublicCreateParams) (
 
 			var projectTarget *runtimesettings.HTTPOriginTargetRef
 			if normalized.ProjectID != nil {
-				project, projectErr := s.projects.Get(ctx, normalized.OwnerID, *normalized.ProjectID)
-				if projectErr != nil {
-					return projectErr
-				}
-				if project.Lifecycle == projectstore.LifecycleDeleting {
-					return projectstore.ErrDeleting
-				}
 				if !hasEngagement && (normalized.FindingCheck == nil || normalized.FindingCheck.Source == nil) {
 					projectTarget = project.HTTPTarget.Clone()
 				}
@@ -152,6 +161,9 @@ func (s *Service) CreatePublic(ctx context.Context, params PublicCreateParams) (
 				// The PostgreSQL unit of work may replay this entire database-only
 				// callback with a fresh snapshot after a definite transaction abort.
 				stored, created, err = runstore.WorkflowRun{}, false, nil
+				if err := runs.CheckModelSelection(ctx, normalized.OwnerID, normalized.ProjectID, pin); err != nil {
+					return err
+				}
 				catalog, catalogErr := agentskills.NewCatalog(artifactService)
 				if catalogErr != nil {
 					return catalogErr

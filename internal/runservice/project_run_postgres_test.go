@@ -8,14 +8,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-
 	"github.com/grauwolf32/contractor/internal/artifacts"
+	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/config"
 	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runstore"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 )
 
 // readProjectBeforePurge answers the Project precheck with the Project as it
@@ -143,4 +143,43 @@ SELECT (SELECT count(*) FROM workflow_runs WHERE run_id = $1)
 		}
 		requireNoRun(t, "run-purged")
 	})
+}
+
+func TestProjectModelCommitFence(t *testing.T) {
+	ctx := t.Context()
+	pool := isolatedRunServicePool(t, ctx, os.Getenv("CONTRACTOR_TEST_DATABASE_URL"))
+	settings := settingsstore.NewPostgresStore(pool)
+	s := settingsstore.ModelSelectionValue{DefaultModel: "fixture-a", Roles: map[string]string{}}
+	if _, err := settings.InitializeModelSelection(ctx, s); err != nil {
+		t.Fatal(err)
+	}
+	store := projectstore.NewPostgresStore(pool)
+	p, _, err := store.Create(ctx, projectstore.CreateParams{ProjectID: "project-model", OwnerID: "owner", Kind: projectstore.KindProject, Name: "Alpha", IdempotencyKey: "model", RequestDigest: testDigest("1")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(project, server uint64) error {
+		return postgresPublicTransaction(pool)(ctx, func(w PublicRunWriter, _ *artifacts.Service, _ RuntimeCredentialValidator) error {
+			return w.CheckModelSelection(ctx, p.OwnerID, &p.ProjectID, settingsstore.ModelSelectionPin{ProjectRevision: project, ServerRevision: server})
+		})
+	}
+	if err = check(1, 1); err != nil {
+		t.Fatal(err)
+	}
+	s.DefaultModel = "fixture-b"
+	if _, err = settings.UpdateModelSelection(ctx, s, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err = check(1, 1); !errors.Is(err, settingsstore.ErrPrecondition) {
+		t.Fatalf("stale server revision: %v", err)
+	}
+	if _, err = store.Update(ctx, projectstore.UpdateParams{OwnerID: p.OwnerID, ProjectID: p.ProjectID, ExpectedRevision: 1, Name: p.Name, ModelID: &s.DefaultModel, SetModel: true}); err != nil {
+		t.Fatal(err)
+	}
+	if err = check(1, 2); !errors.Is(err, settingsstore.ErrPrecondition) {
+		t.Fatalf("stale Project revision: %v", err)
+	}
+	if err = check(2, 0); err != nil {
+		t.Fatal(err)
+	}
 }

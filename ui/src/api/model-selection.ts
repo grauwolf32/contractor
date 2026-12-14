@@ -101,3 +101,29 @@ export async function replaceModelSelection(
   }
   return saved;
 }
+
+export async function getProjectModelSelection(
+  api: PublicAPI,
+  projectId: string,
+  signal: AbortSignal,
+) {
+  const result = await api.request((client) =>
+    client.GET("/v1/projects/{projectId}/model-selection", {
+      params: { path: { projectId } },
+      signal,
+    }),
+  );
+  const view = requireData(result);
+  if (
+    schemaViolation("ProjectModelSelection", view) !== undefined ||
+    (view.source === "project" && !view.modelId) ||
+    (view.selection !== undefined &&
+      !view.modelLimits[view.selection.defaultModel])
+  ) {
+    throw invalidAPIResponse(
+      result.response.status,
+      "Server returned invalid Project model settings",
+    );
+  }
+  return view;
+}

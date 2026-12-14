@@ -9,7 +9,6 @@ import (
 	"time"
 
 	pb "github.com/grauwolf32/contractor/api/v1alpha1/runtimepb"
-
 	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
 	"github.com/grauwolf32/contractor/internal/auth"
 	workflowconfig "github.com/grauwolf32/contractor/internal/config"
@@ -88,6 +87,12 @@ func configureHTTP(
 	projects := projectstore.NewPostgresStore(pool)
 	projectEditor := projectstore.NewEditor(projects, credentialSet.runtime, func(ctx context.Context, ownerID string, operations bool, credentialID, kind string) error {
 		return credentialSet.runtime.ValidateRuntimeCredentialUse(ctx, credentials.RuntimeCredentialUser{UserID: ownerID, Operations: operations}, credentialID, kind)
+	}, func(ctx context.Context, id string) error {
+		info, err := configurationManager.GetModelSelection(ctx)
+		if err != nil {
+			return err
+		}
+		return info.ValidateDefault(id)
 	})
 	publicHandler, err := publicapi.NewHandler(publicapi.Dependencies{
 		Costs:        publicapi.CostDependencies{Costs: runservice.NewCostReports(pool)},

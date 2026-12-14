@@ -267,6 +267,9 @@ func ValidateWorkflowExecutionConfigs(workflow ResolvedWorkflow) error {
 // its consumer: none for a model-free Planner or a tool Worker, a complete
 // model selection for every other consumer.
 func ValidateStageExecutionConfig(stageName string, stage ResolvedStage) error {
+	if stage.ProjectModelDefaults && (len(stage.ModelDefaults) != 3 || stage.ModelDefaults["summarizer"].Model != "") {
+		return fmt.Errorf("invalid Project model defaults")
+	}
 	if err := validateModelDefaults(stage.ModelDefaults); err != nil {
 		return err
 	}

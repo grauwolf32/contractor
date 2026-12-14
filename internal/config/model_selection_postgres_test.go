@@ -7,9 +7,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-
 	"github.com/grauwolf32/contractor/internal/artifacts"
+	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/auditservice"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/config/auditprofile"
@@ -26,10 +25,16 @@ import (
 )
 
 func TestDeploymentModelSelectionAuditDraftStartsWithCapturedProfile(t *testing.T) {
+	testCapturedProfile(t, false)
+}
+func TestProjectModelAuditDraftRetainsChoice(t *testing.T) {
+	testCapturedProfile(t, true)
+}
+func testCapturedProfile(t *testing.T, explicit bool) {
 	pool := modelAuditPool(t)
 	root, _ := modelSelectionFixture(t)
 	modelAuditProfileFixture(t, root)
-	manager := configuredModelManager(t, root, &memoryModelSettings{})
+	manager := configuredModelManager(t, root, settingsstore.NewPostgresStore(pool))
 	credentialLookup := developmentCredentialLookup(t, manager.Snapshot())
 	service, err := auditservice.New(auditservice.Options{Storage: artifactpgtest.NewStorage(),
 		Pool: pool, Profiles: manager,
@@ -64,6 +69,13 @@ func TestDeploymentModelSelectionAuditDraftStartsWithCapturedProfile(t *testing.
 		}
 		inputs[name] = written.Ref
 	}
+	if explicit {
+		model := "fixture-a"
+		project, err = projectstore.NewPostgresStore(pool).Update(ctx, projectstore.UpdateParams{ProjectID: project.ProjectID, OwnerID: project.OwnerID, Name: project.Name, ExpectedRevision: project.Revision, SetModel: true, ModelID: &model})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
 	draft, created, err := service.CreateDraft(ctx, auditservice.CreateDraftParams{
 		AuditID: "audit-model-one", OwnerID: project.OwnerID, ProjectID: project.ProjectID,
 		Profile: auditservice.ProfileSelector{Name: "model-checklist", Version: "1"},
@@ -87,6 +99,12 @@ func TestDeploymentModelSelectionAuditDraftStartsWithCapturedProfile(t *testing.
 	}, 1, info.CatalogDigest); err != nil {
 		t.Fatal(err)
 	}
+	if explicit {
+		model := "fixture-b"
+		if _, err := projectstore.NewPostgresStore(pool).Update(ctx, projectstore.UpdateParams{ProjectID: project.ProjectID, OwnerID: project.OwnerID, Name: project.Name, ExpectedRevision: project.Revision, SetModel: true, ModelID: &model}); err != nil {
+			t.Fatal(err)
+		}
+	}
 	params := auditservice.StartParams{
 		OwnerID: project.OwnerID, AuditID: draft.AuditID, ExpectedRevision: draft.Revision,
 		IdempotencyKey: "start-model-one", RequestDigest: contentdigest.Bytes([]byte("start-model-one")),
@@ -101,6 +119,9 @@ func TestDeploymentModelSelectionAuditDraftStartsWithCapturedProfile(t *testing.
 		t.Fatalf("start lost captured model or digest: %v", err)
 	}
 	selection := profile.Workflows["check"].Stages["copy"].ExecutionConfig.Agents["builder"]
+	if profile.Workflows["check"].Stages["copy"].ProjectModelDefaults != explicit {
+		t.Fatal("origin changed")
+	}
 	if selection.SummarizerModelPolicy == nil || selection.SummarizerModelPolicy.ModelSource == nil || selection.SummarizerModelPolicy.InferencePolicy().Ref != selection.ModelPolicy.Ref {
 		t.Fatal("stored Audit lost parent-model inheritance")
 	}

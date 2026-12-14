@@ -274,11 +274,8 @@ func (m *Manager) ResolveRunWorkflow(
 	raw string,
 	credentials resolved.CredentialLookup,
 ) (resolved.ResolvedWorkflow, error) {
-	defaults, err := m.modelDefaults(ctx)
-	if err != nil {
-		return resolved.ResolvedWorkflow{}, err
-	}
-	return m.Snapshot().resolveRunWorkflow(ctx, raw, credentials, defaults)
+	workflow, _, err := m.ResolveProjectRunWorkflow(ctx, raw, credentials, nil)
+	return workflow, err
 }
 
 func (m *Manager) ConfigurationDiscovery(kind ConfigurationKind) (ConfigurationDiscovery, error) {

@@ -749,6 +749,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/projects/{projectId}/model-selection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        /** Read the effective Project model defaults and their shared limits */
+        get: operations["getProjectModelSelection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/projects/{projectId}": {
         parameters: {
             query?: never;
@@ -772,7 +791,7 @@ export interface paths {
         delete: operations["deleteProject"];
         options?: never;
         head?: never;
-        /** CAS-update Project display metadata */
+        /** Update Project metadata and optional model preference at one revision */
         patch: operations["updateProject"];
         trace?: never;
     };
@@ -4123,6 +4142,17 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
         };
+        ProjectModelSelection: {
+            projectRevision: string;
+            /** @enum {string} */
+            source: "server" | "project" | "workflow";
+            available: boolean;
+            modelId?: components["schemas"]["ModelProfileId"];
+            selection?: components["schemas"]["ModelSelectionValue"];
+            modelLimits: {
+                [key: string]: number;
+            };
+        };
         /** @description Exact profile IDs, or the sole key * on a catalog-free installation. */
         ModelLimits: {
             [key: string]: number;
@@ -4162,6 +4192,8 @@ export interface components {
             name?: string;
             description?: string;
             activeChecks?: components["schemas"]["ActiveChecksPolicy"];
+            /** @description Only the Project owner with Operations may set a profile or clear it with null. Omission preserves the preference. */
+            modelId?: components["schemas"]["ModelProfileId"] | null;
             httpTarget?: components["schemas"]["ProjectHTTPTarget"] | null;
         };
         /**
@@ -4189,6 +4221,7 @@ export interface components {
             requestedAt: string;
         };
         Project: {
+            modelId?: components["schemas"]["ModelProfileId"];
             projectId: components["schemas"]["ResourceId"];
             kind: components["schemas"]["ProjectKind"];
             name: string;
@@ -10968,6 +11001,36 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             413: components["responses"]["PayloadTooLarge"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["StorageTransactionConflict"];
+        };
+    };
+    getProjectModelSelection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Safe model choices for this Project */
+            200: {
+                headers: {
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    "Cache-Control": components["headers"]["NoStore"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectModelSelection"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["StorageTransactionConflict"];
         };

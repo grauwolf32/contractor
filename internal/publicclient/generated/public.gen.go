@@ -2124,13 +2124,13 @@ func (e EvalCreateExperimentControlMode) Valid() bool {
 
 // Defines values for EvalCreateExperiment0ControlMode.
 const (
-	Server EvalCreateExperiment0ControlMode = "server"
+	EvalCreateExperiment0ControlModeServer EvalCreateExperiment0ControlMode = "server"
 )
 
 // Valid indicates whether the value is a known member of the EvalCreateExperiment0ControlMode enum.
 func (e EvalCreateExperiment0ControlMode) Valid() bool {
 	switch e {
-	case Server:
+	case EvalCreateExperiment0ControlModeServer:
 		return true
 	default:
 		return false
@@ -4579,6 +4579,27 @@ func (e ProjectLifecycle) Valid() bool {
 	case ProjectLifecycleActive:
 		return true
 	case ProjectLifecycleDeleting:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProjectModelSelectionSource.
+const (
+	ProjectModelSelectionSourceProject  ProjectModelSelectionSource = "project"
+	ProjectModelSelectionSourceServer   ProjectModelSelectionSource = "server"
+	ProjectModelSelectionSourceWorkflow ProjectModelSelectionSource = "workflow"
+)
+
+// Valid indicates whether the value is a known member of the ProjectModelSelectionSource enum.
+func (e ProjectModelSelectionSource) Valid() bool {
+	switch e {
+	case ProjectModelSelectionSourceProject:
+		return true
+	case ProjectModelSelectionSourceServer:
+		return true
+	case ProjectModelSelectionSourceWorkflow:
 		return true
 	default:
 		return false
@@ -12111,6 +12132,7 @@ type Project struct {
 	HttpTarget   *ProjectHTTPTarget `json:"httpTarget,omitempty"`
 	Kind         ProjectKind        `json:"kind"`
 	Lifecycle    ProjectLifecycle   `json:"lifecycle"`
+	ModelId      *ModelProfileId    `json:"modelId,omitempty"`
 	Name         string             `json:"name"`
 	ProjectId    ResourceId         `json:"projectId"`
 	Revision     string             `json:"revision"`
@@ -12265,6 +12287,19 @@ type ProjectKind string
 
 // ProjectLifecycle defines model for ProjectLifecycle.
 type ProjectLifecycle string
+
+// ProjectModelSelection defines model for ProjectModelSelection.
+type ProjectModelSelection struct {
+	Available       bool                        `json:"available"`
+	ModelId         *ModelProfileId             `json:"modelId,omitempty"`
+	ModelLimits     map[string]int              `json:"modelLimits"`
+	ProjectRevision string                      `json:"projectRevision"`
+	Selection       *ModelSelectionValue        `json:"selection,omitempty"`
+	Source          ProjectModelSelectionSource `json:"source"`
+}
+
+// ProjectModelSelectionSource defines model for ProjectModelSelection.Source.
+type ProjectModelSelectionSource string
 
 // ProjectPage defines model for ProjectPage.
 type ProjectPage struct {
@@ -13890,7 +13925,10 @@ type UpdateProjectRequest struct {
 	ActiveChecks *ActiveChecksPolicy                  `json:"activeChecks,omitempty"`
 	Description  *string                              `json:"description,omitempty"`
 	HttpTarget   nullable.Nullable[ProjectHTTPTarget] `json:"httpTarget,omitempty"`
-	Name         *string                              `json:"name,omitempty"`
+
+	// ModelId Only the Project owner with Operations may set a profile or clear it with null. Omission preserves the preference.
+	ModelId nullable.Nullable[ModelProfileId] `json:"modelId,omitempty"`
+	Name    *string                           `json:"name,omitempty"`
 }
 
 // UpdateSchedulerSettingsRequest defines model for UpdateSchedulerSettingsRequest.
@@ -21491,14 +21529,14 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/projects/{projectId} (the `GetProject` operationId).
 	GetProject(ctx context.Context, projectId ProjectId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UpdateProjectWithBody CAS-update Project display metadata
+	// UpdateProjectWithBody Update Project metadata and optional model preference at one revision
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PATCH /v1/projects/{projectId} (the `UpdateProject` operationId).
 	UpdateProjectWithBody(ctx context.Context, projectId ProjectId, params *UpdateProjectParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UpdateProject CAS-update Project display metadata
+	// UpdateProject Update Project metadata and optional model preference at one revision
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -21743,6 +21781,11 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /v1/projects/{projectId}/llm-cost (the `GetProjectLLMCost` operationId).
 	GetProjectLLMCost(ctx context.Context, projectId ProjectId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetProjectModelSelection Read the effective Project model defaults and their shared limits
+	//
+	// Corresponds with GET /v1/projects/{projectId}/model-selection (the `GetProjectModelSelection` operationId).
+	GetProjectModelSelection(ctx context.Context, projectId ProjectId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListProjectRuns List Runs that were launched from one owned Project
 	//
@@ -24389,7 +24432,7 @@ func (c *Client) GetProject(ctx context.Context, projectId ProjectId, reqEditors
 	return c.Client.Do(req)
 }
 
-// UpdateProjectWithBody CAS-update Project display metadata
+// UpdateProjectWithBody Update Project metadata and optional model preference at one revision
 //
 // Takes any type of body and a specified content type.
 //
@@ -24406,7 +24449,7 @@ func (c *Client) UpdateProjectWithBody(ctx context.Context, projectId ProjectId,
 	return c.Client.Do(req)
 }
 
-// UpdateProject CAS-update Project display metadata
+// UpdateProject Update Project metadata and optional model preference at one revision
 //
 // Takes a body of the `application/json` content type.
 //
@@ -24992,6 +25035,21 @@ func (c *Client) EditProjectFinding(ctx context.Context, projectId ProjectId, fi
 // Corresponds with GET /v1/projects/{projectId}/llm-cost (the `GetProjectLLMCost` operationId).
 func (c *Client) GetProjectLLMCost(ctx context.Context, projectId ProjectId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetProjectLLMCostRequest(c.Server, projectId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetProjectModelSelection Read the effective Project model defaults and their shared limits
+//
+// Corresponds with GET /v1/projects/{projectId}/model-selection (the `GetProjectModelSelection` operationId).
+func (c *Client) GetProjectModelSelection(ctx context.Context, projectId ProjectId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetProjectModelSelectionRequest(c.Server, projectId)
 	if err != nil {
 		return nil, err
 	}
@@ -35612,6 +35670,40 @@ func NewGetProjectLLMCostRequest(server string, projectId ProjectId) (*http.Requ
 	return req, nil
 }
 
+// NewGetProjectModelSelectionRequest constructs an http.Request for the GetProjectModelSelection method
+func NewGetProjectModelSelectionRequest(server string, projectId ProjectId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "projectId", projectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/projects/%s/model-selection", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListProjectRunsRequest constructs an http.Request for the ListProjectRuns method
 func NewListProjectRunsRequest(server string, projectId ProjectId, params *ListProjectRunsParams) (*http.Request, error) {
 	var err error
@@ -39635,14 +39727,14 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/projects/{projectId} (the `GetProject` operationId).
 	GetProjectWithResponse(ctx context.Context, projectId ProjectId, reqEditors ...RequestEditorFn) (*GetProjectResponse, error)
 
-	// UpdateProjectWithBodyWithResponse CAS-update Project display metadata
+	// UpdateProjectWithBodyWithResponse Update Project metadata and optional model preference at one revision
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PATCH /v1/projects/{projectId} (the `UpdateProject` operationId).
 	UpdateProjectWithBodyWithResponse(ctx context.Context, projectId ProjectId, params *UpdateProjectParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateProjectResponse, error)
 
-	// UpdateProjectWithResponse CAS-update Project display metadata
+	// UpdateProjectWithResponse Update Project metadata and optional model preference at one revision
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -39921,6 +40013,13 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v1/projects/{projectId}/llm-cost (the `GetProjectLLMCost` operationId).
 	GetProjectLLMCostWithResponse(ctx context.Context, projectId ProjectId, reqEditors ...RequestEditorFn) (*GetProjectLLMCostResponse, error)
+
+	// GetProjectModelSelectionWithResponse Read the effective Project model defaults and their shared limits
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/projects/{projectId}/model-selection (the `GetProjectModelSelection` operationId).
+	GetProjectModelSelectionWithResponse(ctx context.Context, projectId ProjectId, reqEditors ...RequestEditorFn) (*GetProjectModelSelectionResponse, error)
 
 	// ListProjectRunsWithResponse List Runs that were launched from one owned Project
 	//
@@ -60512,6 +60611,141 @@ func (r GetProjectLLMCostResponse) ContentType() string {
 	return ""
 }
 
+// GetProjectModelSelectionResponse200Headers the declared response headers of an HTTP 200 response for GetProjectModelSelection
+type GetProjectModelSelectionResponse200Headers struct {
+	CacheControl string
+	XRequestID   RequestId
+}
+
+// GetProjectModelSelectionResponse400Headers the declared response headers of an HTTP 400 response for GetProjectModelSelection
+type GetProjectModelSelectionResponse400Headers struct {
+	XRequestID RequestId
+}
+
+// GetProjectModelSelectionResponse401Headers the declared response headers of an HTTP 401 response for GetProjectModelSelection
+type GetProjectModelSelectionResponse401Headers struct {
+	WWWAuthenticate       *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// GetProjectModelSelectionResponse404Headers the declared response headers of an HTTP 404 response for GetProjectModelSelection
+type GetProjectModelSelectionResponse404Headers struct {
+	XRequestID RequestId
+}
+
+// GetProjectModelSelectionResponse409Headers the declared response headers of an HTTP 409 response for GetProjectModelSelection
+type GetProjectModelSelectionResponse409Headers struct {
+	XRequestID RequestId
+}
+
+// GetProjectModelSelectionResponse500Headers the declared response headers of an HTTP 500 response for GetProjectModelSelection
+type GetProjectModelSelectionResponse500Headers struct {
+	XRequestID RequestId
+}
+
+// GetProjectModelSelectionResponse503Headers the declared response headers of an HTTP 503 response for GetProjectModelSelection
+type GetProjectModelSelectionResponse503Headers struct {
+	XRequestID RequestId
+}
+
+type GetProjectModelSelectionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ProjectModelSelection
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *StorageTransactionConflict
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetProjectModelSelectionResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetProjectModelSelectionResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetProjectModelSelectionResponse401Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *GetProjectModelSelectionResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *GetProjectModelSelectionResponse409Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *GetProjectModelSelectionResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *GetProjectModelSelectionResponse503Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetProjectModelSelectionResponse) GetJSON200() *ProjectModelSelection {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetProjectModelSelectionResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetProjectModelSelectionResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetProjectModelSelectionResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r GetProjectModelSelectionResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetProjectModelSelectionResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetProjectModelSelectionResponse) GetJSON503() *StorageTransactionConflict {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetProjectModelSelectionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetProjectModelSelectionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetProjectModelSelectionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetProjectModelSelectionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // ListProjectRunsResponse200Headers the declared response headers of an HTTP 200 response for ListProjectRuns
 type ListProjectRunsResponse200Headers struct {
 	XRequestID RequestId
@@ -67310,7 +67544,7 @@ func (c *ClientWithResponses) GetProjectWithResponse(ctx context.Context, projec
 	return ParseGetProjectResponse(rsp)
 }
 
-// UpdateProjectWithBodyWithResponse CAS-update Project display metadata
+// UpdateProjectWithBodyWithResponse Update Project metadata and optional model preference at one revision
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67323,7 +67557,7 @@ func (c *ClientWithResponses) UpdateProjectWithBodyWithResponse(ctx context.Cont
 	return ParseUpdateProjectResponse(rsp)
 }
 
-// UpdateProjectWithResponse CAS-update Project display metadata
+// UpdateProjectWithResponse Update Project metadata and optional model preference at one revision
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -67811,6 +68045,19 @@ func (c *ClientWithResponses) GetProjectLLMCostWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseGetProjectLLMCostResponse(rsp)
+}
+
+// GetProjectModelSelectionWithResponse Read the effective Project model defaults and their shared limits
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/projects/{projectId}/model-selection (the `GetProjectModelSelection` operationId).
+func (c *ClientWithResponses) GetProjectModelSelectionWithResponse(ctx context.Context, projectId ProjectId, reqEditors ...RequestEditorFn) (*GetProjectModelSelectionResponse, error) {
+	rsp, err := c.GetProjectModelSelection(ctx, projectId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetProjectModelSelectionResponse(rsp)
 }
 
 // ListProjectRunsWithResponse List Runs that were launched from one owned Project
@@ -93393,6 +93640,168 @@ func ParseGetProjectLLMCostResponse(rsp *http.Response) (*GetProjectLLMCostRespo
 		response.Headers500 = &headers
 	case rsp.StatusCode == 503:
 		var headers GetProjectLLMCostResponse503Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers503 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetProjectModelSelectionResponse parses an HTTP response from a GetProjectModelSelectionWithResponse call
+func ParseGetProjectModelSelectionResponse(rsp *http.Response) (*GetProjectModelSelectionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetProjectModelSelectionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ProjectModelSelection
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest StorageTransactionConflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetProjectModelSelectionResponse200Headers
+		if values := rsp.Header.Values("Cache-Control"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Cache-Control", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.CacheControl = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetProjectModelSelectionResponse400Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetProjectModelSelectionResponse401Headers
+		if values := rsp.Header.Values("WWW-Authenticate"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "WWW-Authenticate", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.WWWAuthenticate = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 404:
+		var headers GetProjectModelSelectionResponse404Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers GetProjectModelSelectionResponse409Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 500:
+		var headers GetProjectModelSelectionResponse500Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers GetProjectModelSelectionResponse503Headers
 		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
 			var value RequestId
 			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {

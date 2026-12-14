@@ -20,6 +20,8 @@ type EditCredentialGuard interface {
 }
 
 type EditParams struct {
+	SetModel            bool
+	ModelID             *string
 	OwnerID             string
 	OperationsPrincipal bool
 	ProjectID           string
@@ -34,13 +36,14 @@ type EditParams struct {
 type CredentialValidation func(ctx context.Context, ownerID string, operations bool, credentialID, kind string) error
 
 type Editor struct {
-	projects    EditStore
-	credentials EditCredentialGuard
-	validate    CredentialValidation
+	projects      EditStore
+	credentials   EditCredentialGuard
+	validate      CredentialValidation
+	validateModel func(context.Context, string) error
 }
 
-func NewEditor(projects EditStore, credentialGuard EditCredentialGuard, validate CredentialValidation) *Editor {
-	return &Editor{projects: projects, credentials: credentialGuard, validate: validate}
+func NewEditor(projects EditStore, credentialGuard EditCredentialGuard, validate CredentialValidation, validateModel func(context.Context, string) error) *Editor {
+	return &Editor{projects: projects, credentials: credentialGuard, validate: validate, validateModel: validateModel}
 }
 
 // Edit preserves omitted fields, explicitly clears a selected nil target and
@@ -49,6 +52,28 @@ func (e *Editor) Edit(ctx context.Context, p EditParams) (Project, error) {
 	current, err := e.projects.Get(ctx, p.OwnerID, p.ProjectID)
 	if err != nil {
 		return Project{}, err
+	}
+	if p.SetModel {
+		if current.Lifecycle == LifecycleDeleting {
+			return Project{}, ErrDeleting
+		}
+		if !p.OperationsPrincipal {
+			return Project{}, ErrForbidden
+		}
+		if current.Kind != KindProject {
+			return Project{}, ErrInvalid
+		}
+		if current.Revision != p.ExpectedRevision {
+			return Project{}, ErrPrecondition
+		}
+		if p.ModelID != nil {
+			if e.validateModel == nil {
+				return Project{}, ErrInvalid
+			}
+			if err := e.validateModel(ctx, *p.ModelID); err != nil {
+				return Project{}, err
+			}
+		}
 	}
 	name, description := current.Name, current.Description
 	if p.Name != nil {
@@ -66,7 +91,7 @@ func (e *Editor) Edit(ctx context.Context, p EditParams) (Project, error) {
 		var err error
 		result, err = e.projects.Update(ctx, UpdateParams{
 			ProjectID: p.ProjectID, OwnerID: p.OwnerID, ExpectedRevision: p.ExpectedRevision,
-			Name: name, Description: description, HTTPTarget: target, ActiveChecks: p.ActiveChecks,
+			Name: name, Description: description, HTTPTarget: target, ActiveChecks: p.ActiveChecks, SetModel: p.SetModel, ModelID: p.ModelID,
 		})
 		return err
 	}

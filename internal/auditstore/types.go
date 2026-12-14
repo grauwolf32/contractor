@@ -6,12 +6,12 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
-
 	"github.com/grauwolf32/contractor/internal/config/auditprofile"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
 	"github.com/grauwolf32/contractor/internal/runstore"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 )
 
 const (
@@ -201,6 +201,7 @@ type Audit struct {
 }
 
 type CreateDraftParams struct {
+	ModelSelection  settingsstore.ModelSelectionPin
 	AuditID         string
 	OwnerID         string
 	ProjectID       string

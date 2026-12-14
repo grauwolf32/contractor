@@ -3979,6 +3979,29 @@ paths:
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/StorageTransactionConflict'}
 
+  /v1/projects/{projectId}/model-selection:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: getProjectModelSelection
+      tags: [Projects]
+      summary: Read the effective Project model defaults and their shared limits
+      responses:
+        '200':
+          description: Safe model choices for this Project
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+            Cache-Control: {$ref: '#/components/headers/NoStore'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProjectModelSelection'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/StorageTransactionConflict'}
+
   /v1/projects/{projectId}:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -4004,7 +4027,7 @@ paths:
     patch:
       operationId: updateProject
       tags: [Projects]
-      summary: CAS-update Project display metadata
+      summary: Update Project metadata and optional model preference at one revision
       x-max-request-body-bytes: 1048576
       parameters:
         - $ref: '#/components/parameters/RequiredIfMatch'
@@ -14580,6 +14603,20 @@ components:
         revision: {type: string, pattern: '^[1-9][0-9]{0,19}$'}
         catalogDigest: {$ref: '#/components/schemas/Digest'}
         updatedAt: {type: string, format: date-time}
+    ProjectModelSelection:
+      type: object
+      additionalProperties: false
+      required: [projectRevision, source, available, modelLimits]
+      properties:
+        projectRevision: {type: string, pattern: '^[1-9][0-9]{0,19}$'}
+        source: {type: string, enum: [server, project, workflow]}
+        available: {type: boolean}
+        modelId: {$ref: '#/components/schemas/ModelProfileId'}
+        selection: {$ref: '#/components/schemas/ModelSelectionValue'}
+        modelLimits:
+          type: object
+          maxProperties: 32
+          additionalProperties: {type: integer, minimum: 1, maximum: 32}
     ModelLimits:
       type: object
       minProperties: 1
@@ -14670,6 +14707,11 @@ components:
         name: {type: string, minLength: 1, maxLength: 160, x-max-utf8-bytes: 160}
         description: {type: string, maxLength: 4096, x-max-utf8-bytes: 4096}
         activeChecks: {$ref: '#/components/schemas/ActiveChecksPolicy'}
+        modelId:
+          description: Only the Project owner with Operations may set a profile or clear it with null. Omission preserves the preference.
+          oneOf:
+            - {$ref: '#/components/schemas/ModelProfileId'}
+            - {type: 'null'}
         httpTarget:
           oneOf:
             - {$ref: '#/components/schemas/ProjectHTTPTarget'}
@@ -14710,6 +14752,7 @@ components:
       additionalProperties: false
       required: [projectId, kind, name, description, activeChecks, lifecycle, revision, createdAt, updatedAt]
       properties:
+        modelId: {$ref: '#/components/schemas/ModelProfileId'}
         projectId: {$ref: '#/components/schemas/ResourceId'}
         kind: {$ref: '#/components/schemas/ProjectKind'}
         name: {type: string, minLength: 1, maxLength: 160, x-max-utf8-bytes: 160}

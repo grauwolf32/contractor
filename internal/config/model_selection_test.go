@@ -147,7 +147,7 @@ func modelSelectionFixture(t *testing.T) (string, []ModelChoice) {
 	return root, models
 }
 
-func configuredModelManager(t *testing.T, root string, store *memoryModelSettings) *Manager {
+func configuredModelManager(t *testing.T, root string, store ModelSelectionStore) *Manager {
 	t.Helper()
 	manager, err := NewManager(ManagerOptions{OperatorRoot: root, ManagedRoot: filepath.Join(t.TempDir(), "managed")})
 	if err != nil {
@@ -526,5 +526,54 @@ func TestModelCapacityCatalog(t *testing.T) {
 				t.Fatal("publication accepted changed inventory")
 			}
 		})
+	}
+}
+
+func TestProjectModelDefaultsAndCapturedAudit(t *testing.T) {
+	root, _ := modelSelectionFixture(t)
+	modelAuditProfileFixture(t, root)
+	manager := configuredModelManager(t, root, &memoryModelSettings{})
+	ctx := t.Context()
+	credentials := developmentCredentialLookup(t, manager.Snapshot())
+	info, err := manager.GetModelSelection(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = manager.ReplaceModelSelection(ctx, settingsstore.ModelSelectionValue{DefaultModel: "fixture-a", Roles: map[string]string{"planner": "fixture-b", "summarizer": "fixture-b"}}, 1, info.CatalogDigest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	explicit := "fixture-a"
+	w, pin, err := manager.ResolveProjectRunWorkflow(ctx, "artifact-modeled@1", credentials, &explicit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stage := w.Stages["copy"]
+	main := stage.ExecutionConfig.Agents["builder"]
+	if pin.ServerRevision != 0 || !stage.ProjectModelDefaults || len(stage.ModelDefaults) != 3 || main.Origins.ModelPolicy != "project.modelSelection.worker" || stage.ExecutionConfig.Planner.ModelPolicy.Ref.PolicyID != "planner_fixture_a" || main.SummarizerModelPolicy.InferencePolicy().Ref != main.ModelPolicy.Ref {
+		t.Fatal("Project did not replace the entire server mapping")
+	}
+	inherited, pin, err := manager.ResolveProjectRunWorkflow(ctx, "artifact-modeled@1", credentials, nil)
+	if err != nil || pin.ServerRevision != 2 || inherited.Stages["copy"].ExecutionConfig.Planner.ModelPolicy.Ref.PolicyID != "planner_fixture_b" {
+		t.Fatalf("inherited: %v %v", pin, err)
+	}
+	draft, pin, err := manager.ResolveProjectAuditProfile(ctx, "model-checklist@1", &explicit)
+	if err != nil || pin.ServerRevision != 0 {
+		t.Fatalf("audit: %v", err)
+	}
+	_, err = manager.ReplaceModelSelection(ctx, settingsstore.ModelSelectionValue{DefaultModel: "fixture-b", Roles: map[string]string{}}, 2, info.CatalogDigest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := manager.ResolvePinnedRunWorkflow(ctx, w, credentials); err != nil {
+		t.Fatal(err)
+	}
+	restored, err := manager.ResolvePinnedAuditProfile(ctx, draft)
+	if err != nil || restored.Ref.Digest != draft.Ref.Digest {
+		t.Fatalf("audit repinned: %v", err)
+	}
+	missing := "removed"
+	if _, _, err := manager.ResolveProjectRunWorkflow(ctx, "artifact-modeled@1", credentials, &missing); !errors.Is(err, settingsstore.ErrModelSelectionInvalid) {
+		t.Fatalf("missing model: %v", err)
 	}
 }

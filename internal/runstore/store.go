@@ -20,6 +20,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -739,4 +740,26 @@ func validateEngagementCredentialIDs(ids []string) error {
 		previous = id
 	}
 	return nil
+}
+
+// CheckModelSelection takes shared locks in creation order. The Run and its
+// input forks are written in this transaction only after both revisions match.
+func (s *PostgresTxStore) CheckModelSelection(ctx context.Context, owner string, id *string, pin settingsstore.ModelSelectionPin) error {
+	if pin.ProjectRevision != 0 {
+		if id == nil {
+			return ErrInvalid
+		}
+		var revision uint64
+		err := s.tx.QueryRow(ctx, "SELECT revision FROM projects WHERE project_id=$1 AND owner_id=$2 FOR SHARE", *id, owner).Scan(&revision)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return persistencepostgres.WrapError("lock Project selection", err)
+		}
+		if revision != pin.ProjectRevision {
+			return settingsstore.ErrPrecondition
+		}
+	}
+	return pin.CheckServerSelection(ctx, s.tx)
 }

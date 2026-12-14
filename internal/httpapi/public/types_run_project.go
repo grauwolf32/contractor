@@ -121,6 +121,8 @@ func (r *createProjectRequest) UnmarshalJSON(data []byte) error {
 }
 
 type updateProjectRequest struct {
+	modelSet     bool
+	ModelID      *string                       `json:"modelId,omitempty"`
 	Name         *string                       `json:"name,omitempty"`
 	Description  *string                       `json:"description,omitempty"`
 	HTTPTarget   *projectHTTPTargetRequest     `json:"httpTarget,omitempty"`
@@ -144,13 +146,14 @@ func (r *updateProjectRequest) UnmarshalJSON(data []byte) error {
 		return errors.New("at least one Project field is required")
 	}
 	for name, value := range fields {
-		if name != "httpTarget" && isJSONNull(value) {
+		if name != "httpTarget" && name != "modelId" && isJSONNull(value) {
 			return fmt.Errorf("%s cannot be null", name)
 		}
 	}
 	if decoded.ActiveChecks != nil && !decoded.ActiveChecks.Valid() {
 		return errors.New("activeChecks is invalid")
 	}
+	_, decoded.modelSet = fields["modelId"]
 	if raw, present := fields["httpTarget"]; present {
 		decoded.targetSet = true
 		if !isJSONNull(raw) {
@@ -174,6 +177,7 @@ func (r *updateProjectRequest) UnmarshalJSON(data []byte) error {
 }
 
 type projectResponse struct {
+	ModelID      *string                              `json:"modelId,omitempty"`
 	ProjectID    string                               `json:"projectId"`
 	Kind         projectstore.Kind                    `json:"kind"`
 	Name         string                               `json:"name"`

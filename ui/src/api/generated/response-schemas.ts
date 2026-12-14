@@ -158,6 +158,7 @@ export type PublicSchemaName =
   | "ModelSelectionValue"
   | "DeployedModelChoice"
   | "ModelSelectionInfo"
+  | "ProjectModelSelection"
   | "ModelLimits"
   | "SchedulerSettings"
   | "UpdateSchedulerSettingsRequest"
@@ -1233,6 +1234,15 @@ export const RESPONSE_SCHEMAS = {
     "403": "Error",
     "409": "Error",
     "413": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
+  "GET /v1/projects/{projectId}/model-selection": {
+    "200": "ProjectModelSelection",
+    "400": "Error",
+    "401": "Error",
+    "404": "Error",
+    "409": "Error",
     "500": "Error",
     "503": "Error",
   },

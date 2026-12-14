@@ -205,6 +205,12 @@ func (f *fakeProjectStore) Update(
 		return projectstore.Project{}, projectstore.ErrInvalid
 	}
 	previous := project
+	if params.SetModel {
+		if project.Kind != projectstore.KindProject || params.ModelID != nil && !settingsstore.ValidModelID(*params.ModelID) {
+			return projectstore.Project{}, projectstore.ErrInvalid
+		}
+		project.ModelID = params.ModelID
+	}
 	project.Name, project.Description = params.Name, params.Description
 	if params.ActiveChecks != nil {
 		if !params.ActiveChecks.Valid() {
@@ -1548,4 +1554,8 @@ func (f *fakeRunStore) RunPerformance(_ context.Context, q runstore.PerformanceQ
 		v.Daily = append(v.Daily, runstore.TimingDay{Day: q.End.AddDate(0, 0, i).Format(time.DateOnly)})
 	}
 	return v, nil
+}
+
+func (f *fakeRunStore) CheckModelSelection(context.Context, string, *string, settingsstore.ModelSelectionPin) error {
+	return nil
 }

@@ -16,6 +16,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts/runlabels"
 	"github.com/grauwolf32/contractor/internal/findingintake"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -27,7 +28,7 @@ const (
 
 type ProfileCatalog interface {
 	AuditProfile(string) (auditprofile.PinnedProgram, error)
-	ResolveAuditProfile(context.Context, string) (auditprofile.PinnedProgram, error)
+	ResolveProjectAuditProfile(context.Context, string, *string) (auditprofile.PinnedProgram, settingsstore.ModelSelectionPin, error)
 	ResolvePinnedAuditProfile(context.Context, auditprofile.PinnedProgram) (auditprofile.PinnedProgram, error)
 	AuditProfiles() []auditprofile.PinnedProgram
 }

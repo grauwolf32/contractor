@@ -18,6 +18,9 @@ import (
 )
 
 var modelIDPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9.-]{0,74}$`)
+
+func ValidModelID(id string) bool { return modelIDPattern.MatchString(id) }
+
 var ErrModelSelectionInvalid = apierror.New(apierror.InvalidRequest, "Model selection is invalid")
 
 // ModelSelectionValue is the complete default plus optional role overrides.
@@ -151,4 +154,28 @@ func scanModelSelection(row rowScanner) (ModelSelectionSettings, error) {
 	}
 	result.UpdatedAt = result.UpdatedAt.UTC()
 	return result, nil
+}
+
+// ModelSelectionPin is transient. Only revisions used by a fresh modeled
+// selection participate. An explicit Project choice ignores server changes.
+type ModelSelectionPin struct {
+	ProjectRevision uint64
+	ServerRevision  uint64
+	CatalogDigest   string
+}
+
+// CheckServerSelection fences the saved defaults until the creation commits.
+func (pin ModelSelectionPin) CheckServerSelection(ctx context.Context, tx pgx.Tx) error {
+	if pin.ServerRevision == 0 {
+		return nil
+	}
+	var revision string
+	err := tx.QueryRow(ctx, "SELECT revision::text FROM model_selection_settings WHERE singleton FOR SHARE").Scan(&revision)
+	if err != nil {
+		return pg.WrapError("lock model selection", err)
+	}
+	if revision != strconv.FormatUint(pin.ServerRevision, 10) {
+		return ErrPrecondition
+	}
+	return nil
 }

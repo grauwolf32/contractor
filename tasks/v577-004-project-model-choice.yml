@@ -164,7 +164,7 @@ acceptance_criteria:
 tests:
   - command: "make require-database"
     covers: [A1, A2, A3]
-  - command: "go test -race -tags=integration -count=1 ./internal/projectstore ./internal/runservice ./internal/auditservice ./internal/evalservice -run '^TestProjectModel'"
+  - command: "go test -race -tags=integration -count=1 ./internal/projectstore ./internal/runservice ./internal/auditservice ./internal/evalservice -run '^Test(Shared)?ProjectModel'"
     covers: [A1, A2, A3]
   - command: "go test -count=1 ./internal/config -run '^(TestDeploymentModelSelection|TestProjectModel|TestAuxiliaryInheritance)'"
     covers: [A2, A3]

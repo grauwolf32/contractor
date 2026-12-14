@@ -292,6 +292,15 @@ func (m *deploymentModelSelection) info(saved settingsstore.ModelSelectionSettin
 	return ModelSelectionInfo{Configured: true, Models: models, Selection: &value, Revision: strconv.FormatUint(saved.Revision, 10), CatalogDigest: m.fingerprint, UpdatedAt: &updated}
 }
 
+// ValidateDefault uses the same complete default requirements as creation.
+func (v ModelSelectionInfo) ValidateDefault(id string) error {
+	if !v.Configured {
+		return settingsstore.ErrModelSelectionInvalid
+	}
+	selection := deploymentModelSelection{catalog: modelChoiceCatalog{Models: v.Models}}
+	return selection.validate(settingsstore.ModelSelectionValue{DefaultModel: id, Roles: map[string]string{}})
+}
+
 func (m *Manager) GetModelSelection(ctx context.Context) (ModelSelectionInfo, error) {
 	if m.modelSelection == nil {
 		return ModelSelectionInfo{Models: []ModelChoice{}}, nil
@@ -324,37 +333,59 @@ func (m *Manager) ReplaceModelSelection(ctx context.Context, value settingsstore
 	return selection.info(saved), nil
 }
 
-func (m *Manager) modelDefaults(ctx context.Context) (map[string]contracts.ResolvedModelPolicy, error) {
-	if m.modelSelection == nil {
-		return nil, nil
+type modelDefaults struct {
+	roles   map[string]contracts.ResolvedModelPolicy
+	project bool
+	pin     settingsstore.ModelSelectionPin
+}
+
+func (selection *deploymentModelSelection) defaults(ctx context.Context, snapshot *Snapshot, id *string, modeled bool) (modelDefaults, error) {
+	var d modelDefaults
+	if !modeled {
+		return d, nil
 	}
-	value, err := m.modelSelection.store.GetModelSelection(ctx)
-	if err != nil {
-		return nil, err
+	if selection == nil {
+		if id != nil {
+			return d, settingsstore.ErrModelSelectionInvalid
+		}
+		d.pin.CatalogDigest = settingsstore.CatalogFreeDigest
+		return d, nil
 	}
-	if err := m.modelSelection.validate(value.Value); err != nil {
-		return nil, err
+	d.pin.CatalogDigest = selection.fingerprint
+	var value settingsstore.ModelSelectionValue
+	if id != nil {
+		d.project = true
+		value = settingsstore.ModelSelectionValue{DefaultModel: *id, Roles: map[string]string{}}
+	} else {
+		saved, err := selection.store.GetModelSelection(ctx)
+		if err != nil {
+			return d, err
+		}
+		d.pin.ServerRevision = saved.Revision
+		value = saved.Value
 	}
-	defaults := make(map[string]contracts.ResolvedModelPolicy, 4)
-	snapshot := m.Snapshot()
+	if err := selection.validate(value); err != nil {
+		return d, err
+	}
+	d.roles = make(map[string]contracts.ResolvedModelPolicy, 4)
 	for _, role := range modelRoles {
-		if role == "summarizer" && value.Value.Roles[role] == "" {
+		if role == "summarizer" && value.Roles[role] == "" {
 			continue
 		}
-		model, err := m.modelSelection.selected(value.Value, role)
+		model, err := selection.selected(value, role)
 		if err != nil {
-			return nil, err
+			return d, err
 		}
 		policy, err := snapshot.ModelPolicy(model.Policies[role])
 		if err != nil {
-			return nil, err
+			return d, err
 		}
-		defaults[role] = policy
+		d.roles[role] = policy
 	}
-	return defaults, nil
+	return d, nil
 }
 
-func applyModelDefaults(workflow *resolved.ResolvedWorkflow, defaults map[string]contracts.ResolvedModelPolicy) {
+func applyModelDefaults(workflow *resolved.ResolvedWorkflow, defaults modelDefaults) {
 	for name, stage := range workflow.Stages {
 		modeled := stage.ExecutionConfig.Planner != nil
 		for _, binding := range stage.Agents {
@@ -366,11 +397,12 @@ func applyModelDefaults(workflow *resolved.ResolvedWorkflow, defaults map[string
 		if !modeled {
 			continue
 		}
+		stage.ProjectModelDefaults = defaults.project
 		stage.ModelDefaults = nil
-		if len(defaults) > 0 {
-			stage.ModelDefaults = make(map[string]contracts.ResolvedModelPolicy, len(defaults))
+		if len(defaults.roles) > 0 {
+			stage.ModelDefaults = make(map[string]contracts.ResolvedModelPolicy, len(defaults.roles))
 		}
-		for role, policy := range defaults {
+		for role, policy := range defaults.roles {
 			stage.ModelDefaults[role] = policy.Clone()
 		}
 		resolved.ApplyStageModelDefaults(&stage)
@@ -379,52 +411,54 @@ func applyModelDefaults(workflow *resolved.ResolvedWorkflow, defaults map[string
 	}
 }
 
-// ResolveAuditProfile freezes deployment model defaults into a new Audit's
-// Workflow closures; its later child Runs use those pinned closures.
+// New Audit drafts pin the same defaults once across the entire program.
+// A child Run only consumes the resulting immutable Workflow closure.
 func (m *Manager) ResolveAuditProfile(ctx context.Context, raw string) (auditprofile.PinnedProgram, error) {
-	profile, err := m.Snapshot().AuditProfile(raw)
+	p, _, err := m.ResolveProjectAuditProfile(ctx, raw, nil)
+	return p, err
+}
+
+func (s *Snapshot) ResolveAuditProfile(ctx context.Context, raw string) (auditprofile.PinnedProgram, error) {
+	p, _, err := s.ResolveProjectAuditProfile(ctx, raw, nil)
+	return p, err
+}
+
+func (m *Manager) ResolveProjectAuditProfile(ctx context.Context, raw string, id *string) (auditprofile.PinnedProgram, settingsstore.ModelSelectionPin, error) {
+	return m.Snapshot().resolveProjectAuditProfile(ctx, raw, id, m.modelSelection)
+}
+
+func (s *Snapshot) ResolveProjectAuditProfile(ctx context.Context, raw string, id *string) (auditprofile.PinnedProgram, settingsstore.ModelSelectionPin, error) {
+	return s.resolveProjectAuditProfile(ctx, raw, id, nil)
+}
+
+func (s *Snapshot) resolveProjectAuditProfile(ctx context.Context, raw string, id *string, selection *deploymentModelSelection) (auditprofile.PinnedProgram, settingsstore.ModelSelectionPin, error) {
+	profile, err := s.AuditProfile(raw)
 	if err != nil {
-		return profile, err
+		return profile, settingsstore.ModelSelectionPin{}, err
 	}
-	defaults, err := m.modelDefaults(ctx)
+	modeled := false
+	for _, binding := range profile.Workflows {
+		if resolved.WorkflowLaneClass(binding) == resolved.LaneClassModel {
+			modeled = true
+			break
+		}
+	}
+	defaults, err := selection.defaults(ctx, s, id, modeled)
 	if err != nil {
-		return profile, err
+		return profile, defaults.pin, err
 	}
 	for role, binding := range profile.Workflows {
 		applyModelDefaults(&binding, defaults)
 		if err := resolved.ValidateWorkflowExecutionConfigs(binding); err != nil {
-			return profile, err
+			return profile, defaults.pin, err
 		}
 		if err := resolved.ResolveEscalationVariants(&binding); err != nil {
-			return profile, err
+			return profile, defaults.pin, err
 		}
 		profile.Workflows[role] = binding
 	}
 	profile.Ref.Digest, err = profile.Digest()
-	if err != nil {
-		return auditprofile.PinnedProgram{}, err
-	}
-	return profile, nil
-}
-
-// ResolveAuditProfile on an offline Snapshot still captures parent inheritance.
-func (s *Snapshot) ResolveAuditProfile(_ context.Context, raw string) (auditprofile.PinnedProgram, error) {
-	profile, err := s.AuditProfile(raw)
-	if err != nil {
-		return profile, err
-	}
-	for role, binding := range profile.Workflows {
-		applyModelDefaults(&binding, nil)
-		if err := resolved.ValidateWorkflowExecutionConfigs(binding); err != nil {
-			return profile, err
-		}
-		if err := resolved.ResolveEscalationVariants(&binding); err != nil {
-			return profile, err
-		}
-		profile.Workflows[role] = binding
-	}
-	profile.Ref.Digest, err = profile.Digest()
-	return profile, err
+	return profile, defaults.pin, err
 }
 
 // ModelInventory projects the very same catalog used to resolve execution

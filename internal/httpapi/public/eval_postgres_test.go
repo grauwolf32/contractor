@@ -16,11 +16,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-
 	"github.com/getkin/kin-openapi/routers"
 	"github.com/getkin/kin-openapi/routers/gorillamux"
 	"github.com/grauwolf32/contractor/internal/artifacts"
+	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/auditservice"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/auditstore/auditstoretest"
@@ -59,6 +58,7 @@ func newEvalAPIHarness(t *testing.T) *evalAPIHarness {
 }
 
 type evalTestCatalog interface {
+	evalservice.Catalog
 	testCatalog
 	auditservice.ProfileCatalog
 	LLMGateway(string) (llmgateway.ResolvedLLMGatewayConfig, error)

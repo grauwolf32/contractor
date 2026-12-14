@@ -6,10 +6,6 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/runservice"
-
-	"github.com/grauwolf32/contractor/internal/httpapi/artifacttransfer"
-
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/auth"
 	"github.com/grauwolf32/contractor/internal/config"
@@ -23,8 +19,10 @@ import (
 	"github.com/grauwolf32/contractor/internal/findingintake"
 	"github.com/grauwolf32/contractor/internal/gatewayrecovery"
 	"github.com/grauwolf32/contractor/internal/gitimport"
+	"github.com/grauwolf32/contractor/internal/httpapi/artifacttransfer"
 	publicevents "github.com/grauwolf32/contractor/internal/httpapi/public/events"
 	"github.com/grauwolf32/contractor/internal/projectstore"
+	"github.com/grauwolf32/contractor/internal/runservice"
 	"github.com/grauwolf32/contractor/internal/telemetry"
 )
 
@@ -144,7 +142,7 @@ func (s testServices) dependencies() Dependencies {
 			OperationsInvalidator: s.OperationsInvalidator,
 		},
 		Projects: ProjectDependencies{
-			Projects: s.Projects, Editor: testProjectEditor(s.Projects, s.RuntimeCredentials),
+			Projects: s.Projects, Editor: testProjectEditor(s.Projects, s.RuntimeCredentials, s.ModelSelection),
 			Sitemap:                 s.Sitemap,
 			ProjectDeletionNotifier: s.ProjectDeletionNotifier, NewID: s.NewID,
 		},
@@ -406,9 +404,15 @@ func testCapabilitySnapshot(catalog testCatalog) func() *config.Snapshot {
 	}
 }
 
-func testProjectEditor(projects projectstore.EditStore, validator testRuntimeCredentials) *projectstore.Editor {
+func testProjectEditor(projects projectstore.EditStore, validator testRuntimeCredentials, models ModelSelectionManagement) *projectstore.Editor {
 	return projectstore.NewEditor(projects, validator, func(ctx context.Context, ownerID string, operations bool, credentialID, kind string) error {
 		return validator.ValidateRuntimeCredentialUse(ctx, credentials.RuntimeCredentialUser{UserID: ownerID, Operations: operations}, credentialID, kind)
+	}, func(ctx context.Context, id string) error {
+		info, err := models.GetModelSelection(ctx)
+		if err != nil {
+			return err
+		}
+		return info.ValidateDefault(id)
 	})
 }
 
