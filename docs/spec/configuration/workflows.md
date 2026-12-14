@@ -168,7 +168,8 @@ body Stage, a top-level field (1–64 ASCII name characters) and a nonempty UTF-
 string comparison (at most 128 bytes). It has no expression or nested path
 language. The compiled first Stage retains `resultGate` with `artifact`, `field`,
 `equals` and `nextStage`; a match takes that ordinary next transition, otherwise
-`on.succeeded` applies. Missing, malformed, duplicate-key, oversized or non-string
+`actionGate` applies when declared, or `on.succeeded` without a call.
+Missing, malformed, duplicate-key, oversized or non-string
 condition data is a permanent result contract violation. Other JSON fields are
 allowed. The exact result is limited to 32 KiB before payload retrieval.
 
@@ -181,13 +182,71 @@ cancellation, retention and deletion apply. Public read models show both possibl
 success edges. Studio shows the declared repeat bound and both exits; Server
 validation owns compilation and publication.
 
-The boundary was selected by the user on 2026-12-14: Workflow declares the cycle;
-Server owns its lifecycle; Workers return domain artifacts. Bounded compilation
-reuses the existing atomic progression store. A dynamic loop controller/store
-would add another lifecycle and is deferred until a concrete caller requires a
-graph that cannot be bounded at Run creation. The current mechanism intentionally
-supports one carried artifact and terminal exits; composition into multiple or
-nested repeats requires a new concrete caller and contract review.
+The user selected this boundary on 2026-12-14. Workflow declares the
+cycle, Server owns its lifecycle and Workers return domain artifacts.
+A bounded graph reuses atomic progression and carries one artifact
+through the loop. Revisit dynamic scheduling only for a caller whose graph
+cannot be bounded at Run creation.
+
+### Run token accounting
+
+**WFL-R109.** An optional `spec.tokenBudget` object pins `maxTotalTokens`
+and `verificationReserve` (default zero) for the entire Run. Both are exact
+nonnegative integers and the reserve cannot exceed the limit. The limit
+applies across the prelude, repeat iterations, retries and final output.
+A callee with its own limit must match the parent selection. Control flow
+does not replenish tokens. See [Run admission](../execution/runs.md#RUN-R116).
+
+**WFL-R110.** In a budgeted Workflow every modeled Stage declares
+`tokenGrant` with a nonnegative `planner` sublimit, an `agents` map of
+positive sublimits keyed by modeled logical Worker name and a boolean
+`verification` (default false). A model-free Planner has a zero share.
+Declare no grant for a fully model-free Stage. The sum must fit one exact
+integer. Include all planned finalization and auxiliary calls in each
+participant's share. Grants are accounting reservations. They do not prove
+a pre-send provider limit. Escalations changing participants are unsupported.
+
+### Pinned Workflow calls
+
+**WFL-R106.** An authored Workflow can declare one non-entry `call` Stage
+and `spec.actions` with one to eight distinct alias keys. Each value contains
+`workflow` with an exact installed selector. Only for a
+[SOP-R37](../execution/server-operations.md) producer, also require `kind`
+on every alias. Pin the sum of all participant grants in each callee and
+verify it on snapshot read. Each paid Stage must match its action's
+verification class. Reject paid retry paths in those callees. Use
+`decision.kind` for the stop test and `decision.action` for dispatch.
+The call contains only
+`selector: {artifact: copied, field: action}` with the name of a required
+JSON result of its single success predecessor and a top-level field.
+The Stage has required `context.artifacts` bindings by callee input name,
+one required `copied` result with explicit `from` and an ordinary success
+continuation. Failure paths terminate, possibly after bounded retry. In a
+repeat, place the call after its producer in the body. The repeat stop
+condition takes precedence and needs no action. When both select the same
+Stage result they use distinct fields in that one exact revision.
+
+**WFL-R107.** Resolve every choice at publication and snapshot creation,
+including an inactive choice. A target has one to eight linear isolated
+Stages, no nested calls, repeat, Audit role, scan planning, summary or
+escalation. Parameter declarations, Stage timeout and subtask limits must
+match the caller exactly. Require matching media and required slots, with
+ordinary inputs from the parent inputs or producer results. Internal reads
+must follow explicit required outputs. Each terminal maps one required
+Workflow output `result`. Reject private namespace collisions. Keep the
+pinned template, model, execution policy and placement requirements of
+every expanded Stage. Bound the total graph with calls to 145 Stages
+including copies and all alternatives, and the snapshot to 2 MiB.
+
+**WFL-R108.** The producing Stage stores `actionGate` with artifact, field
+and a closed table of aliases, exact Workflow refs, resolved content digests
+and target Stage names. Check the same 32 KiB JSON contract as WFL-R104.
+Missing, unknown and malformed choices fail before dispatch. The ordinary
+success fallback is fail. Only the selected branch can execute. A final
+`artifact-copy@1` in that branch binds the selected result at the shared
+per-turn location before continuing. All Stages use the parent Run's
+existing transition receipt, cancellation and retention. Resuming a Run
+uses its pinned graph without a new catalog lookup.
 
 ### Outcomes and transition actions
 
@@ -346,7 +405,8 @@ complete durable Run snapshot remains execution authority
 - named result-artifact slots and their required/optional and media-type
   contracts.
 
-**WFL-R89.** A Stage selects exactly one of `planner` or `operation`.
+**WFL-R89.** A resolved Stage selects exactly one of `planner` or `operation`.
+An authored `call` expands before execution (WFL-R106–WFL-R108).
 `operation` is a non-null object containing an exact registered `ref` and an
 `arguments` map. Arguments reuse the shared literal/parameter binding grammar;
 artifact inputs use required `context.artifacts` aliases. A parameter argument

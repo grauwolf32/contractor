@@ -17,6 +17,9 @@ func bindingPinValues(s BindingSnapshot, workflows map[string]resolved.ResolvedW
 		execution:    map[string]any{},
 	}
 	for role, workflow := range workflows {
+		if workflow.TokenBudget != nil {
+			pins.execution[role+"/$tokenBudget"] = workflow.TokenBudget
+		}
 		for name, stage := range workflow.Stages {
 			pins.addStage(role+"/"+name, stage)
 		}
@@ -45,6 +48,15 @@ func (p workflowPins) addStage(key string, stage resolved.ResolvedStage) {
 	}
 	p.models[key] = map[string]any{"executionConfig": stage.ExecutionConfig, "modelDefaults": stage.ModelDefaults}
 	p.execution[key] = stage.On
+	if stage.ActionGate != nil {
+		p.execution[key+"/$actionGate"] = stage.ActionGate
+	}
+	if stage.ResultGate != nil {
+		p.execution[key+"/$resultGate"] = stage.ResultGate
+	}
+	if stage.TokenGrant != nil {
+		p.execution[key+"/$tokenGrant"] = stage.TokenGrant
+	}
 	for agent, binding := range stage.Agents {
 		agentKey := key + "/" + agent
 		p.instructions[agentKey] = binding.Template.Instructions

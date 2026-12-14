@@ -158,6 +158,23 @@ export function validateDraft(draft: Draft): Problem[] {
         ["spec", "stageTimeoutSeconds"],
         "Enter a whole number of seconds from 1 to 3600.",
       );
+    if (spec.tokenBudget !== undefined) {
+      const b = record(spec.tokenBudget);
+      const maximum = b.maxTotalTokens,
+        reserve =
+          b.verificationReserve === undefined ? 0 : b.verificationReserve;
+      if (
+        !Number.isSafeInteger(maximum) ||
+        Number(maximum) < 0 ||
+        !Number.isSafeInteger(reserve) ||
+        Number(reserve) < 0 ||
+        Number(reserve) > Number(maximum)
+      )
+        error(
+          ["spec", "tokenBudget"],
+          "Use a nonnegative token limit with a verification reserve within that limit.",
+        );
+    }
     slots(["spec", "inputs"]);
     slots(["spec", "outputs"]);
     const stages = record(spec.stages),
@@ -166,13 +183,98 @@ export function validateDraft(draft: Draft): Problem[] {
     if (!names.length) error(["spec", "stages"], "Add at least one stage.");
     if (!Object.hasOwn(stages, entry))
       error(["spec", "entryStage"], "Entry stage must name an existing stage.");
+    const actions = Object.keys(record(spec.actions));
+    const calls = names.filter(
+      (name) => record(stages[name]).call !== undefined,
+    );
+    if (spec.actions !== undefined || calls.length > 0) {
+      if (actions.length < 1 || actions.length > 8 || calls.length !== 1)
+        error(
+          ["spec", "actions"],
+          "Declare one call and one to eight workflow choices.",
+        );
+      for (const alias of actions)
+        selector(["spec", "actions", alias, "workflow"]);
+    }
     const adjacency = new Map<string, string[]>();
     for (const [name, value] of Object.entries(stages)) {
       const stage = record(value),
         p: Path = ["spec", "stages", name];
       const operation = stage.operation !== undefined;
-      if (operation) selector([...p, "operation", "ref"]);
-      else {
+      const call = stage.call !== undefined;
+      if (
+        stage.tokenGrant !== undefined &&
+        (spec.tokenBudget === undefined || call || operation)
+      )
+        error(
+          [...p, "tokenGrant"],
+          "Only a modeled stage within a budgeted workflow may reserve tokens.",
+        );
+      if (stage.tokenGrant !== undefined && !operation && !call) {
+        const g = record(stage.tokenGrant),
+          amounts = Object.entries(record(g.agents));
+        if (
+          !Number.isSafeInteger(g.planner) ||
+          Number(g.planner) < 0 ||
+          (g.verification !== undefined &&
+            typeof g.verification !== "boolean") ||
+          !g.agents ||
+          typeof g.agents !== "object" ||
+          Array.isArray(g.agents) ||
+          amounts.some(
+            ([name, n]) =>
+              !Number.isSafeInteger(n) ||
+              Number(n) <= 0 ||
+              !Object.hasOwn(record(stage.agents), name),
+          ) ||
+          !Number.isSafeInteger(
+            amounts.reduce((sum, [, n]) => sum + Number(n), Number(g.planner)),
+          ) ||
+          (g.planner === 0 && amounts.length === 0)
+        )
+          error(
+            [...p, "tokenGrant"],
+            "Provide an exact planner allowance and positive amounts for modeled agents.",
+          );
+      }
+      if (call) {
+        if (
+          operation ||
+          stage.planner !== undefined ||
+          stage.agents !== undefined
+        )
+          error(
+            [...p, "call"],
+            "A workflow call cannot also select an operation, planner or agents.",
+          );
+        requiredString([...p, "call", "selector", "artifact"]);
+        requiredString([...p, "call", "selector", "field"]);
+      } else if (operation) {
+        selector([...p, "operation", "ref"]);
+        if (record(stage.operation).ref === "research-next@1") {
+          const args = record(record(stage.operation).arguments);
+          const binding = record(args.strategy);
+          if (
+            binding.source !== "literal" ||
+            ![
+              "round-robin@1",
+              "adaptive@1",
+              "greedy@1",
+              "epsilon-greedy@1",
+              "explore-verify@1",
+            ].includes(textValue(binding.value))
+          )
+            error(
+              [...p, "operation", "arguments", "strategy"],
+              "Pin a versioned action strategy.",
+            );
+          if (spec.tokenBudget === undefined)
+            error(
+              ["spec", "tokenBudget"],
+              "Set the token budget for this run.",
+            );
+        }
+      } else {
         requiredString([...p, "objective"]);
         selector([...p, "planner"]);
       }
@@ -182,7 +284,7 @@ export function validateDraft(draft: Draft): Problem[] {
       )
         error([...p, "session"], "Session must be isolated or shared.");
       const agents = Object.keys(record(stage.agents));
-      if (!operation && !agents.length)
+      if (!operation && !call && !agents.length)
         error([...p, "agents"], "Add at least one agent.");
       for (const agent of agents) selector([...p, "agents", agent, "template"]);
       slots([...p, "result", "artifacts"]);

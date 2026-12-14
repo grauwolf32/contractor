@@ -16,7 +16,7 @@ import (
 // exist exactly, and credentials are rechecked under the caller's lifecycle guard.
 func (s *Snapshot) validatePinnedWorkflow(pinned resolved.ResolvedWorkflow) error {
 	current, err := s.Workflow(pinned.Ref.Name + "@" + pinned.Ref.Version)
-	if err != nil || current.Ref != pinned.Ref {
+	if err != nil || current.Ref != pinned.Ref || !reflect.DeepEqual(current.TokenBudget, pinned.TokenBudget) {
 		return fmt.Errorf("%w: pinned Workflow no longer matches the catalog", contentdigest.ErrPinnedSelectionChanged)
 	}
 	checkPolicy := func(policy contracts.ResolvedModelPolicy) error {
@@ -66,7 +66,7 @@ func (s *Snapshot) validatePinnedWorkflow(pinned resolved.ResolvedWorkflow) erro
 			}
 		}
 		baseline, ok := current.Stages[stageName]
-		if !ok || !reflect.DeepEqual(baseline.PlannerContextManagement, stage.PlannerContextManagement) {
+		if !ok || !reflect.DeepEqual(baseline.ActionGate, stage.ActionGate) || !reflect.DeepEqual(baseline.ResultGate, stage.ResultGate) || !reflect.DeepEqual(baseline.TokenGrant, stage.TokenGrant) || !reflect.DeepEqual(baseline.PlannerContextManagement, stage.PlannerContextManagement) {
 			return fmt.Errorf("%w: pinned Stage no longer matches the catalog", contentdigest.ErrPinnedSelectionChanged)
 		}
 		for name, binding := range stage.Agents {

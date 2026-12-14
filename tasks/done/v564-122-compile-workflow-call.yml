@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-114, V564-116, V564-117]
 languages: [go, typescript]
 goal: >-
@@ -27,16 +27,6 @@ context:
     The user wants an action to invoke a Workflow. The proposed first version compiles that invocation inside the parent Run.
     The mechanisms, names, limits and tests below are proposals. No live dispatch or rollout is assigned.
     On 2026-12-14 the user requested starting V564-122 and V564-123 in parallel.
-  progress: >-
-    Scheduler now resolves an exact successful result to a pinned Stage target during both
-    validation and recovery. The existing repeat uses its declared continuation. A closed
-    two-alias target table is covered at the selector boundary only. PostgreSQL tests cover
-    the existing repeat, including escaped duplicate keys, lost replies and restart.
-  remaining: >-
-    Compile the authored action list and exact callee mappings into the pinned graph,
-    including the stop decision before dispatch. Wire the closed selector into that graph.
-    Exercise publication, Prepare, the joined output, API and Studio and the real
-    two-branch process test before calling workflow-call available.
   boundary: >-
     Own call syntax and expansion in Workflow configuration. Reuse ordinary pinned Stages, transition decisions and claims. Reconsider separate child Runs only for independent lifecycle or parallel dispatch. The selector has no execution authority.
 scope:
@@ -89,15 +79,23 @@ acceptance_criteria:
     when: "Resume a PostgreSQL-backed repeated call with real processes"
     then: "The branch and original output remain stable without a second dispatch, model charge or late result. Existing repeat tests still pass."
 tests:
-  - command: "go test -count=1 ./internal/config/... ./internal/scheduler ./internal/runstore ./internal/runservice"
+  - command: "go test -count=1 -tags=integration -run '^Test(.*RunTokenBudget.*|PostgresWorkflowCall.*|WorkflowCall.*|SharedWorkflowRepeat.*|WorkflowRepeatAuthoredFields|PostgresRepeat.*|ResultGate.*|PostgresPausedAdmissionPlacesStageAgainAfterResume|PostgresPauseDiscardRecoversCommitFailureWithoutAnotherAttempt|PublicWorkflowPublication.*|SharedEvalWorkflowCallKeepsPreparedChoices|PublicLLMCostContracts|SharedEvalPostgresNativeAuthoringCommandsAndPublicViews|SharedPostgresExternalFrozenBindingsAreNeverUpgraded)$' ./internal/config ./internal/config/resolved ./internal/runstore ./internal/scheduler ./internal/httpapi/public ./internal/evalservice"
     covers: [A1, A2, A3]
-  - command: "go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestWorkflowCallAcrossProductionProcesses$'"
+  - command: "go test -count=1 -tags=e2e -timeout=5m ./tests/e2e -run '^TestWorkflowCallAcrossProductionProcesses$'"
     covers: [A1, A2, A3]
-  - command: "make test-research-turn-e2e"
-    covers: [A3]
-  - command: "make verify-public-api generate-public-client-check ui-generate-check"
-    covers: [A1, A2]
-  - command: "make ui-verify"
-    covers: [A2]
+  - command: "go test -count=1 -run '^Test(PublicOpenAPIContractIsValidAndPolicySafe|WorkflowDetail.*|WorkflowQueries.*|PublicWorkflow.*|PublicLLMCostContracts|PublicEvalCostContract|SharedPublicWorkflowStageTimeoutContract|WorkflowListUsesBearerAndSupportsFlagsAfterCommand|WorkflowContextManagementProjectionIsReferenceOnly)$' ./internal/httpapi/public ./internal/cli"
+    covers: [A1, A2, A3]
+  - command: "make generate-public-client-check ui-generate-check docs-dependencies-check"
+    covers: [A1, A2, A3]
+  - command: "cd ui && corepack pnpm exec vitest run src/api/llm-cost.test.ts src/app/llm-cost.test.tsx src/routes/studio/server-operation.test.ts"
+    covers: [A1, A2, A3]
   - command: "python3 scripts/check_spec.py"
     covers: [A1, A2, A3]
+  - command: "go test -count=1 -run '^Test(LayerDependencies|ForbiddenImports|PlannerIdentitiesAreNotComparedWithLiterals)$' ./internal/archtest"
+    covers: [A1, A2, A3]
+implementation_commit: cfd4b5d62d85a1c7e03e386d74dc9a7de34c582e
+verification:
+  result: >-
+    Prepare captured both alternatives before publication of a new callee. One member created one pinned Run. Both aliases, the eighth alias, malformed selectors, a lost reply, cancellation after choice, deletion, a Server restart before dispatch, two paid Worker turns and exact model-free publication passed. The CLI returned the pinned choices and budget.
+  limits: >-
+    PostgreSQL and real processes with a scripted gateway. Prepare and dispatch, CLI and branch execution were checked in complementary fixtures. Focused repeat and call checks replace the broader suites under section 5 of AGENTS.md. No live Eval or Podman suite.

@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/runstore"
 )
@@ -18,15 +19,34 @@ func TestPostgresPausedAdmissionPlacesStageAgainAfterResume(t *testing.T) {
 	for _, test := range []struct {
 		name         string
 		blockedRoute bool
+		budgeted     bool
 	}{
 		{name: "healthy model route"},
+		{name: "budgeted", budgeted: true},
 		// Admission reserves the probe of a blocked, due route for this Run.
 		{name: "admission reserved the recovery probe", blockedRoute: true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 			defer cancel()
-			h := newDeferredPlacementHarness(t, ctx, nil)
+			h := newDeferredPlacementHarness(t, ctx, nil, func(w *resolved.ResolvedWorkflow) {
+				if test.budgeted {
+					w.TokenBudget = &resolved.TokenBudget{MaxTotalTokens: 8000}
+					s := w.Stages[w.EntryStage]
+					s.TokenGrant = &resolved.TokenGrant{Agents: map[string]int64{"builder": 8000}}
+					w.Stages[w.EntryStage] = s
+				}
+			})
+			checkBalance := func(held int64) {
+				t.Helper()
+				if !test.budgeted {
+					return
+				}
+				c, _, _, err := h.store.ReadLLMCost(ctx, "user-1", "run-1")
+				if err != nil || c.TokenBudget == nil || c.TokenBudget.Held != held || c.TokenBudget.Available != 8000-held {
+					t.Fatalf("budget=%+v: %v", c.TokenBudget, err)
+				}
+			}
 			if _, err := h.pool.Exec(ctx, `
 UPDATE workflow_runs SET state = 'pending', started_at = NULL, state_reason_code = 'awaiting_admission'
 WHERE run_id = 'run-1'`); err != nil {
@@ -94,11 +114,13 @@ WHERE run_id = 'run-1'`); err != nil {
 				t.Fatalf("deferred Run = (%s, %v), want pending", run.State, err)
 			}
 
+			checkBalance(0)
 			setPaused(false)
 			if worked, err := h.scheduler.RunOnce(ctx); err != nil || !worked {
 				t.Fatalf("resumed RunOnce = (%v, %v)", worked, err)
 			}
 			h.requireSingleSucceededStage(t, ctx)
+			checkBalance(8000)
 			if executions, err := h.store.ListStageExecutions(ctx, "run-1"); err != nil || executions[0].Attempt != 1 {
 				t.Fatalf("resumed Stage attempt = (%v, %v), want the first attempt", stageExecutionStates(executions), err)
 			}

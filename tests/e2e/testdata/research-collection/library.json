@@ -1,0 +1,53 @@
+{
+  "goal": "Classify a library's lending policy",
+  "questions": [
+    {
+      "id": "loan_duration",
+      "question": "Loan length in days?",
+      "outcomes": [
+        7,
+        14,
+        28
+      ],
+      "group": "circulation",
+      "channel": "evidence"
+    },
+    {
+      "id": "collection",
+      "question": "Which desk issues the material?",
+      "outcomes": [
+        "east",
+        "west"
+      ],
+      "group": "location",
+      "channel": "fact"
+    },
+    {
+      "id": "renewal",
+      "question": "Is a renewal available?",
+      "outcomes": [
+        false,
+        true
+      ],
+      "group": "circulation",
+      "channel": "evidence"
+    },
+    {
+      "id": "display_code",
+      "question": "What does the checkout display?",
+      "outcomes": [
+        false,
+        0,
+        "0"
+      ],
+      "group": "display",
+      "channel": "fact"
+    }
+  ],
+  "observations": [
+    {
+      "id": "display_code",
+      "observed": "0"
+    }
+  ]
+}

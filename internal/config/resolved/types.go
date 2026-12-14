@@ -229,6 +229,8 @@ type StageTransitions struct {
 }
 
 type ResolvedStage struct {
+	TokenGrant          *TokenGrant                              `json:"tokenGrant,omitempty"`
+	ActionGate          *ActionGate                              `json:"actionGate,omitempty"`
 	ResultGate          *ResultGate                              `json:"resultGate,omitempty"`
 	StageTimeoutSeconds StageTimeoutSeconds                      `json:"stageTimeoutSeconds,omitempty"`
 	Operation           *ServerOperationConfig                   `json:"operation,omitempty"`
@@ -255,6 +257,7 @@ type ResolvedStage struct {
 // Workflow digests are intentionally not part of v1alpha1; Runs persist this
 // complete value as their execution authority.
 type ResolvedWorkflow struct {
+	TokenBudget         *TokenBudget                  `json:"tokenBudget,omitempty"`
 	StageTimeoutSeconds StageTimeoutSeconds           `json:"stageTimeoutSeconds,omitempty"`
 	MaxSubtasks         contracts.PlannerSubtaskLimit `json:"maxSubtasks,omitempty"`
 	Ref                 WorkflowRef                   `json:"ref"`

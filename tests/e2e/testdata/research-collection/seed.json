@@ -1,0 +1,51 @@
+{
+  "observations": [
+    {
+      "id": "amount_99",
+      "observed": 0
+    }
+  ],
+  "goal": "Explain the order bonus",
+  "questions": [
+    {
+      "id": "amount_100",
+      "question": "Does the order of 100 earn a bonus?",
+      "outcomes": [
+        0,
+        1
+      ],
+      "group": "orders",
+      "channel": "evidence"
+    },
+    {
+      "id": "amount_101",
+      "question": "Does the order of 101 earn a bonus?",
+      "outcomes": [
+        0,
+        1
+      ],
+      "group": "orders",
+      "channel": "evidence"
+    },
+    {
+      "id": "amount_102",
+      "question": "Does the order of 102 earn a bonus?",
+      "outcomes": [
+        0,
+        1
+      ],
+      "group": "orders",
+      "channel": "evidence"
+    },
+    {
+      "id": "amount_99",
+      "question": "Does the order of 99 earn a bonus?",
+      "outcomes": [
+        0,
+        1
+      ],
+      "group": "orders",
+      "channel": "fact"
+    }
+  ]
+}

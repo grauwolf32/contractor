@@ -5551,7 +5551,33 @@ export interface components {
             coverage: "complete" | "partial" | "pending" | "unavailable";
             pending: boolean;
         };
+        RunTokenCount: number;
+        WorkflowTokenBudget: {
+            maxTotalTokens: components["schemas"]["RunTokenCount"];
+            verificationReserve: components["schemas"]["RunTokenCount"];
+        };
+        WorkflowTokenGrant: {
+            planner: components["schemas"]["RunTokenCount"];
+            agents: {
+                [key: string]: components["schemas"]["RunTokenCount"];
+            };
+            verification: boolean;
+        };
+        /** @description Server accounting snapshot for one budgeted Run. A read grants no spending authority. Unknown or excessive usage blocks further paid admission. */
+        RunTokenBalance: {
+            /** @constant */
+            version: 1;
+            maxTotalTokens: components["schemas"]["RunTokenCount"];
+            verificationReserve: components["schemas"]["RunTokenCount"];
+            spent: string;
+            held: components["schemas"]["RunTokenCount"];
+            available: components["schemas"]["RunTokenCount"];
+            availableForGeneration: components["schemas"]["RunTokenCount"];
+            uncertain: boolean;
+            overrun: boolean;
+        };
         LLMCostSummary: {
+            tokenBudget?: components["schemas"]["RunTokenBalance"];
             /** @enum {string} */
             scope: "run" | "audit" | "project";
             scopeId: components["schemas"]["ResourceId"];
@@ -6720,6 +6746,7 @@ export interface components {
          */
         PlannerSubtaskLimit: number;
         WorkflowSummary: {
+            tokenBudget?: components["schemas"]["WorkflowTokenBudget"];
             stageTimeoutSeconds?: components["schemas"]["WorkflowStageTimeoutSeconds"];
             maxSubtasks?: components["schemas"]["PlannerSubtaskLimit"];
             ref: components["schemas"]["WorkflowRef"];
@@ -6846,6 +6873,8 @@ export interface components {
             summarized?: components["schemas"]["WorkflowSummaryTransition"];
         };
         WorkflowStageContract: {
+            tokenGrant?: components["schemas"]["WorkflowTokenGrant"];
+            actionGate?: components["schemas"]["WorkflowActionGate"];
             resultGate?: components["schemas"]["WorkflowResultGate"];
             stageTimeoutSeconds?: components["schemas"]["WorkflowStageTimeoutSeconds"];
             objective: string;
@@ -6879,7 +6908,22 @@ export interface components {
             /** @constant */
             session?: "isolated";
         });
-        /** @description Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise on.succeeded applies. */
+        /** @description After the optional repeat stop check, select one pinned branch from the same exact JSON result. An unknown alias fails before dispatch. */
+        WorkflowActionGate: {
+            artifact: components["schemas"]["ArtifactName"];
+            field: string;
+            choices: {
+                [key: string]: {
+                    workflow: components["schemas"]["Selector"];
+                    /** @enum {string} */
+                    kind?: "explore" | "expand" | "refine" | "observe" | "discriminate" | "falsify" | "reread";
+                    tokens?: components["schemas"]["RunTokenCount"];
+                    digest: components["schemas"]["Digest"];
+                    nextStage: components["schemas"]["ConfigId"];
+                };
+            };
+        };
+        /** @description Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise actionGate applies when present, then the ordinary on.succeeded path for a Stage without actionGate. */
         WorkflowResultGate: {
             artifact: components["schemas"]["ArtifactName"];
             field: string;
@@ -6888,7 +6932,7 @@ export interface components {
         };
         ServerOperationConfig: {
             /** @enum {string} */
-            ref: "artifact-copy@1" | "sitemap-openapi-join@1" | "sitemap-apply-openapi@1" | "openapi-prepare-work@1" | "publish-findings@1" | "memory-snapshot@1" | "openapi-diff@1" | "source-diff@1" | "audit-report-diff@1" | "artifact-manifest@1" | "artifact-text-diff@1" | "document-compose@1" | "material-set-merge@1" | "artifact-archive@1" | "workspace-overlay-merge@1" | "analysis-provenance-check@1" | "research-select@1" | "research-observe@1" | "research-registry@1" | "research-forecast@1" | "research-predict@1" | "research-compare@1" | "research-prepare@1" | "research-frontier@1" | "document-merge@1" | "document-merge@2" | "document-rebase@1" | "document-apply@1";
+            ref: "artifact-copy@1" | "sitemap-openapi-join@1" | "sitemap-apply-openapi@1" | "openapi-prepare-work@1" | "publish-findings@1" | "memory-snapshot@1" | "openapi-diff@1" | "source-diff@1" | "audit-report-diff@1" | "artifact-manifest@1" | "artifact-text-diff@1" | "document-compose@1" | "material-set-merge@1" | "artifact-archive@1" | "workspace-overlay-merge@1" | "analysis-provenance-check@1" | "research-select@1" | "research-next@1" | "research-observe@1" | "research-registry@1" | "research-forecast@1" | "research-predict@1" | "research-compare@1" | "research-prepare@1" | "research-frontier@1" | "document-merge@1" | "document-merge@2" | "document-rebase@1" | "document-apply@1";
             arguments: {
                 [key: string]: components["schemas"]["ArgumentBinding"] & unknown;
             };
@@ -7023,6 +7067,7 @@ export interface components {
          *     }
          */
         WorkflowResource: {
+            tokenBudget?: components["schemas"]["WorkflowTokenBudget"];
             stageTimeoutSeconds?: components["schemas"]["WorkflowStageTimeoutSeconds"];
             maxSubtasks?: components["schemas"]["PlannerSubtaskLimit"];
             ref: components["schemas"]["WorkflowRef"];

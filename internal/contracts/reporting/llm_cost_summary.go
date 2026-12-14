@@ -1,9 +1,12 @@
 package reporting
 
 import (
+	"fmt"
 	"math/big"
 	"sort"
 	"time"
+
+	"github.com/grauwolf32/contractor/internal/helpers/exactinteger"
 )
 
 type CostBreakdownRow struct {
@@ -23,7 +26,22 @@ type LLMCostExecution struct {
 	Pending     bool    `json:"pending"`
 }
 
+// RunTokenBalance is observed accounting at a single Run revision.
+// Amounts paid and held are disjoint. A read does not grant capacity.
+type RunTokenBalance struct {
+	Version                int    `json:"version" strictjson:"required"`
+	MaxTotalTokens         int64  `json:"maxTotalTokens" strictjson:"required"`
+	VerificationReserve    int64  `json:"verificationReserve" strictjson:"required"`
+	Spent                  string `json:"spent" strictjson:"required"`
+	Held                   int64  `json:"held" strictjson:"required"`
+	Available              int64  `json:"available" strictjson:"required"`
+	AvailableForGeneration int64  `json:"availableForGeneration" strictjson:"required"`
+	Uncertain              bool   `json:"uncertain" strictjson:"required"`
+	Overrun                bool   `json:"overrun" strictjson:"required"`
+}
+
 type LLMCostSummary struct {
+	TokenBudget      *RunTokenBalance   `json:"tokenBudget,omitempty"`
 	Scope            string             `json:"scope"`
 	ScopeID          string             `json:"scopeId"`
 	Currency         string             `json:"currency"`
@@ -130,4 +148,25 @@ func mergeCostBreakdown(rows map[string]*CostBreakdownRow, key, label string, g 
 	} else if row.Basis != basis {
 		row.Basis = "mixed"
 	}
+}
+
+// Validate checks a saved version-one balance without consulting mutable totals.
+func (b RunTokenBalance) Validate() error {
+	if b.Version != 1 || b.MaxTotalTokens < 0 || b.MaxTotalTokens > exactinteger.Max || b.Held < 0 || b.Held > b.MaxTotalTokens ||
+		b.VerificationReserve < 0 || b.VerificationReserve > b.MaxTotalTokens || b.Available < 0 || b.Available > b.MaxTotalTokens-b.Held ||
+		b.AvailableForGeneration != max(0, b.Available-b.VerificationReserve) || len(b.Spent) > 40 {
+		return fmt.Errorf("invalid Run token balance")
+	}
+	n, ok := new(big.Int).SetString(b.Spent, 10)
+	if !ok || n.Sign() < 0 || n.String() != b.Spent {
+		return fmt.Errorf("invalid Run token expenditure")
+	}
+	if b.Overrun || b.Uncertain {
+		if b.Available != 0 {
+			return fmt.Errorf("unverified balance cannot admit paid work")
+		}
+	} else if n.Cmp(big.NewInt(b.MaxTotalTokens-b.Held-b.Available)) != 0 {
+		return fmt.Errorf("inconsistent Run token balance")
+	}
+	return nil
 }

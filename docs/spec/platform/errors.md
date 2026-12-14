@@ -734,6 +734,7 @@ Assembled from every document.
 | `skill_name_mismatch` | — | no | Skill directory, artifact and frontmatter names differ; a terminal Run initialization code and non-retryable for the recorded Run snapshot | [ERR-R4](errors.md) |
 | `skill_path_invalid` | — | no | Non-portable, duplicate or escaping Skill package member path; a terminal Run initialization code and non-retryable for the recorded Run snapshot | [ERR-R4](errors.md) |
 | `skill_runtime_unsupported` | — | no | Skill placement/configuration failure in allocation preparation | [ERR-R9](errors.md) |
+| `run_token_limit` | — | no | Stage admission refused the requested participant shares under the remaining Run allowance. No model was started. | [RUN-R117](../execution/runs.md) |
 | `stage_deadline_exceeded` | — | yes | The admitted Stage deadline passed before the Planner or Server operation completed; interrupted StageTermination. | [SCH-R184](../execution/scheduler.md) |
 | `startup: invalid effective configuration (no wire code)` | — | not specified | Invalid process settings or performance/profiling switches, or an enabled diagnostic listener with an invalid address or that cannot bind, fail Server startup with a safe error | [OPS-R75](../operations/operations.md) |
 | `submission_conflict` | — | no | Core diagnostic for a submission conflict; an existing idempotency key with changed request bytes is a conflict, not a retry strategy. | [EVF-R223](../evals/format.md) |

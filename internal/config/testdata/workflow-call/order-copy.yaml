@@ -1,0 +1,27 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: order-copy, version: "1"}
+spec:
+  parameters: {}
+  inputs:
+    source: {required: true, mediaTypes: [application/json]}
+  outputs:
+    result: {required: true, mediaTypes: [application/json]}
+  entryStage: copy
+  stages:
+    copy:
+      operation: {ref: artifact-copy@1, arguments: {}}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+      result:
+        artifacts:
+          copied:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: copy, name: copied}
+      workflowOutputs: {result: copied}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

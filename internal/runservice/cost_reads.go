@@ -15,11 +15,13 @@ import (
 
 func (s *CostReports) GetLLMCost(ctx context.Context, ownerID, scope, id string) (reporting.LLMCostSummary, error) {
 	var total reporting.LLMCostTotals
+	var runCost runstore.RunCost
 	var pending, hasWork bool
 	var err error
 	switch scope {
 	case "run":
-		total, pending, hasWork, err = runstore.NewPostgresStore(s.pool, nil).ReadLLMCost(ctx, ownerID, id)
+		runCost, pending, hasWork, err = runstore.NewPostgresStore(s.pool, nil).ReadLLMCost(ctx, ownerID, id)
+		total = runCost.LLMCostTotals
 	case "audit":
 		total, pending, hasWork, err = querystore.New(s.pool, nil).ReadLLMCost(ctx, ownerID, id)
 	case "project":
@@ -33,7 +35,9 @@ func (s *CostReports) GetLLMCost(ctx context.Context, ownerID, scope, id string)
 	if err != nil {
 		return reporting.LLMCostSummary{}, err
 	}
-	return reporting.BuildLLMCostSummary(scope, id, total, pending, hasWork, time.Now().UTC()), nil
+	summary := reporting.BuildLLMCostSummary(scope, id, total, pending, hasWork, time.Now().UTC())
+	summary.TokenBudget = runCost.TokenBudget
+	return summary, nil
 }
 
 func (s *CostReports) GetAuditExecutionCosts(ctx context.Context, owner, auditID string, ids []string) ([]reporting.LLMCostExecution, error) {

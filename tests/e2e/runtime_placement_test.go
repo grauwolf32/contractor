@@ -141,6 +141,8 @@ func TestRuntimePlacementAcrossProductionProcesses(t *testing.T) {
 }
 
 type placementProcessHarness struct {
+	pool                                                                         *pgxpool.Pool
+	startServer                                                                  func()
 	ctx                                                                          context.Context
 	root, temporary, privateURL, python, scannerBin, emptyBin, templates, caFile string
 	generator                                                                    localpki.Generator
@@ -181,6 +183,7 @@ func startPlacementStackWithConfiguration(t *testing.T, configure func(string)) 
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
+	h.pool = pool
 	h.store = runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
 	pkiRoot := filepath.Join(h.temporary, "pki")
 	ca, err := h.generator.InitCA(pkiRoot, false)
@@ -209,7 +212,7 @@ func startPlacementStackWithConfiguration(t *testing.T, configure func(string)) 
 	if configure != nil {
 		configure(configRoot)
 	}
-	h.server = startProcess(t, "Placement Server", h.root, map[string]string{
+	environment := map[string]string{
 		"CONTRACTOR_DATABASE_URL":         databaseURL,
 		"CONTRACTOR_OPERATOR_CONFIG_ROOT": configRoot,
 		"CONTRACTOR_PUBLIC_LISTEN":        publicAddress, "CONTRACTOR_PRIVATE_LISTEN": privateAddress, "CONTRACTOR_PRIVATE_URL": h.privateURL,
@@ -217,8 +220,12 @@ func startPlacementStackWithConfiguration(t *testing.T, configure func(string)) 
 		"CONTRACTOR_PUBLIC_BEARER_TOKEN": publicToken,
 		"CONTRACTOR_LOCAL_AUTH_FILE":     writeE2ELocalAuth(t, h.temporary, "placement-user"),
 		"CONTRACTOR_BROWSER_ORIGINS":     "https://ui.contractor.invalid",
-	}, serverBinary, "serve")
-	waitForHTTP(t, ctx, h.server, h.operations.client, h.operations.baseURL+"/readyz", http.StatusOK)
+	}
+	h.startServer = func() {
+		h.server = startProcess(t, "Placement Server", h.root, environment, serverBinary, "serve")
+		waitForHTTP(t, ctx, h.server, h.operations.client, h.operations.baseURL+"/readyz", http.StatusOK)
+	}
+	h.startServer()
 	h.python = filepath.Join(h.root, "runtime", ".venv", "bin", "python")
 	h.scannerBin, h.emptyBin, h.templates = filepath.Join(h.temporary, "bin"), filepath.Join(h.temporary, "empty-bin"), filepath.Join(h.temporary, "templates")
 	for _, path := range []string{h.scannerBin, h.emptyBin, h.templates} {

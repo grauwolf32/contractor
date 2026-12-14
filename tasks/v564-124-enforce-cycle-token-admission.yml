@@ -26,6 +26,17 @@ context:
     strategies, research-update and a shared token budget for the complete cycle.
     The user wants fair comparisons under one total allowance. Strict mode is proposed separately from accounting because post-response usage alone cannot cap a send.
     The mechanisms, names, limits and tests below are proposals. No live dispatch or rollout is assigned.
+    On 2026-12-14 the user kept strict admission separate from V564-126.
+    Updating an existing result requires no model call or strict provider.
+  decision_needed: >-
+    The current route reports usage after sending. It has no pinned pre-send
+    bound for serialized input, hidden work and retries. The recording gateway
+    in the workflow-call process test demonstrates 48 charged tokens against
+    a 32-token grant when the mandatory finalizer runs. Proposed choice is to
+    qualify only routes with a certified per-attempt bound, fail closed for
+    every other strict request, and test the guarantee on a recorder first.
+    The alternative is to retain accounting only and report overruns until
+    a qualifying route exists. No current live route is qualified.
   boundary: >-
     The Run owner admits sublimits. Planner and Runtime enforce their own remaining grant immediately before each request. Require a supported conservative route-specific bound and an enforceable provider output limit. Revisit support per route only with a reproducible bound and conformance fixtures.
 scope:

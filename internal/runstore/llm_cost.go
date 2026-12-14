@@ -109,16 +109,26 @@ func (s *PostgresStore) ApplyLLMCostReport(ctx context.Context, p LLMCostReport)
 	return result, err
 }
 
-func (s *PostgresStore) ReadLLMCost(ctx context.Context, ownerID, runID string) (reporting.LLMCostTotals, bool, bool, error) {
-	var raw []byte
+// RunCost keeps the token view and cost projection on the same row version.
+type RunCost struct {
+	reporting.LLMCostTotals
+	TokenBudget *reporting.RunTokenBalance
+}
+
+func (s *PostgresStore) ReadLLMCost(ctx context.Context, ownerID, runID string) (RunCost, bool, bool, error) {
+	var raw, budget []byte
 	var pending, hasWork bool
-	err := s.db.QueryRow(ctx, readRunCostSQL, ownerID, runID).Scan(&raw, &pending, &hasWork)
+	err := s.db.QueryRow(ctx, readRunCostSQL, ownerID, runID).Scan(&raw, &budget, &pending, &hasWork)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return reporting.LLMCostTotals{}, false, false, ErrNotFound
+		return RunCost{}, false, false, ErrNotFound
 	}
 	if err != nil {
-		return reporting.LLMCostTotals{}, false, false, err
+		return RunCost{}, false, false, err
 	}
 	value, err := reporting.DecodeLLMCostTotals(raw)
-	return value, pending, hasWork, err
+	if err != nil {
+		return RunCost{}, false, false, err
+	}
+	balance, err := projectTokenBalance(budget, value)
+	return RunCost{LLMCostTotals: value, TokenBudget: balance}, pending, hasWork, err
 }

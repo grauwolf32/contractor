@@ -7,7 +7,9 @@ adapt declared inputs, arguments and outputs; their domain modules own algorithm
 and mutations. Scheduler invokes operations directly. Planner and Runtime Worker
 execution do not participate in this path.
 
-**SOP-R1.** A Stage selects exactly one of `planner` or `operation`. An operation
+**SOP-R1.** A compiled Stage selects exactly one of `planner` or `operation`.
+An authored [Workflow call](../configuration/workflows.md#WFL-R106) expands
+to ordinary Stages before execution. An operation
 contains an exact registered `ref` and an `arguments` map using the common
 literal/parameter binding grammar. Its `context`, `result`, Workflow output
 mappings and transitions use the ordinary Stage contracts. Arbitrary module paths,
@@ -168,14 +170,14 @@ through ordinary Stage bindings.
 ## Document and artifact transformations
 
 **SOP-R14.** The operations in this table take ordinary visible exact Stage
-inputs. Arguments are empty except for the literal strategy in SOP-R29. Results are required, use the media types below and
+inputs. Arguments are empty except for the literal strategy in SOP-R29 and policy in SOP-R37. Results are required, use the media types below and
 have distinct explicit bindings. The Server verifies input selection, result
 bindings, operation and claim against the persisted Stage. It calculates results
 outside write transactions. The operation publishes its complete output set in a
 single fenced transaction under SOP-R5–R9. An identical existing binding must
 verify against the exact stored bytes, media and size on replay. A different
 binding conflicts permanently. Invalid content, incompatible formats, incomplete
-input sets and work beyond [LIM-SOP-1 through LIM-SOP-8](../platform/limits.md)
+input sets and work beyond [LIM-SOP-1 through LIM-SOP-10](../platform/limits.md)
 fail permanently. Outputs use ordinary Run
 retention and publication. A reference inside a document conveys no authority. See SOP-R24 for the
 Run-local diagnostic on an unsuccessful comparison.
@@ -188,6 +190,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `audit-report-diff@1` | `before`, `after` JSON report exports | JSON `diff`, Markdown `report` |
 | `artifact-manifest@1` | Named artifacts | JSON `manifest` |
 | `research-select@1` | JSON `proposals` | JSON `decision` |
+| `research-next@1` | JSON `state` and Workflow input `source` | JSON `decision` |
 | `research-registry@1` | Project JSON input `selection` | JSON `registry` |
 | `research-forecast@1` | JSON `registry`, `rules`, `menu` | JSON `tree` or explicit open status in that slot |
 | `research-predict@1` | JSON `registry`, `vocabulary`, `rules`, `menu` | JSON `tree` containing the common table |
@@ -723,3 +726,77 @@ An open parent remains visible but cannot by itself force another round.
 These are check recommendations. No dispatch, calibrated confidence,
 automatic acceptance or background registry update follows. A caller
 must acquire an observation separately and pin a new selection.
+
+**SOP-R37.** `research-next@1` selects one permitted action without acquiring
+observations or invoking a model. Apply SOP-R14 and
+[LIM-SOP-10](../platform/limits.md). Read only required exact `state` and
+`source` artifacts. Validate both descriptors, the JSON media type and the
+source digest. The producer owns the normalized projection of source bytes.
+Use the persisted Stage balance, declared action table and literal policy.
+An expired claim, missing input, changed binding, unknown action or invalid
+projection prevents publication. Replaying a committed selection verifies
+its exact revision under the original snapshot.
+
+The closed JSON object `contractor.research.state.v1` has `schema`, `goal`,
+`sourceDigest`, `turn`, `candidates`, `observations`, `history` and ordered
+`menu`. Reject nulls, duplicate fields and undeclared members. IDs follow
+SOP-R29. A versioned key is an ID and a canonical positive exact integer
+separated by `@`. The four lists are required even when empty.
+
+- A nonempty pool requires `table` containing the frozen SOP-R35 JSON object
+  with the same goal. For the empty pool omit the table and require empty
+  observations. Candidates follow table order with `key` equal to the short
+  key plus `@` and the exact revision. Retain `rule`, `assumptions`, `scope`,
+  `producer` ID and boolean `reserve`. The table owns identity and parentage.
+- Each observation is a SOP-R36 answer bound to the exact embedded table
+  bytes. Collapse agreeing repeats and reject conflicts. Classify on the whole
+  table using SOP-R36, including origin groups and typed scalar equality.
+  A unique best active class supplies a testable forecast. Open versions
+  remain eligible for refinement. The producer owns this normalized input.
+  It cannot confer Project receipt authority or prove observation timing.
+- A menu row contains only an `action` alias and versioned `target`. Each pair
+  occurs once. Verification addresses a frozen check as `id@1` in this table.
+  Derive all predictions from that row, keyed by version in the decision.
+  Distinct concrete outcomes separate a pair. Unknowns, outside-scope cells
+  and duplicate columns give no additional weight.
+- History has exactly `turn` rows with distinct `decisionDigest`, `attemptDigest`
+  and boolean `productive`. Exclude an unproductive attempt until the source
+  digest, kind, target, visible versions, substantive forecasts or evidence
+  change. Ignore order, aliases, prices, turn, explanation wording and artifact
+  identity for this exclusion. The exact decision still binds the original bytes.
+
+Choose mode requires the closed [WFL-R106](../configuration/workflows.md)
+call and a Run token balance. Search permits `explore`, `expand` for a viable
+reserve and `refine` for an active version. Verification needs a testable
+active forecast. `observe`, `discriminate` and `falsify` require a fresh
+target. `discriminate` requires a split and `falsify` a testable unique leader.
+`reread` uses a known observation version. Check the summed grants against
+available capacity, preserving the verification reserve for search. Only
+the ordinary Stage admission may reserve or spend tokens.
+
+All arguments are literal strings. `mode` defaults to `choose`. The only other
+mode, `finish`, requires no call or gate and always abstains. Require one
+`strategy`. Additional numbers are canonical unsigned decimal strings.
+
+- `round-robin@1` begins at turn modulo menu length, wraps and skips exclusions.
+- `explore-verify@1` prefers search before `cutoff` (0–16, default 2), then
+  verification. Allow the other phase if the preferred phase is unavailable.
+- `greedy@1` prefers the leader as target or with a concrete forecast.
+- `epsilon-greedy@1` requires `seed` (0–2147483647) and `epsilonPpm`
+  (0–1000000). Hash the encoded policy, turn, state digest and menu digest
+  as a JSON array with SHA-256. Use the first two big-endian 64-bit words
+  modulo one million and the eligible count for the exploration test and
+  index in greedy order. Otherwise use greedy.
+- `adaptive@1` restores a viable reserve before reopening an empty pool.
+  Otherwise prefer a split, a counterexample to the leader, a testable
+  leader forecast, a reserve, then a search alternative. A tied pool with
+  only nonseparating checks stops. Break equal priorities by declared order.
+
+Publish `contractor.research.next.v1` with `schema`, `turn`, exact `state` and
+`source` descriptors, `menuDigest` over ordered rows and pinned actions,
+`policy`, `balance`, `kind`, `reason`, `phase`, `requestedTokens` and `ranking`.
+Each ranked pair records priority, token cost and reason including exclusions.
+`execute` adds `action`, `target`, `attemptDigest` and the selected verification
+forecasts when applicable. `stop` has `outcome` and `phase` equal to `abstain`
+and no action. Distinguish `finish`, `turn_limit`, `empty_pool`, `exhausted`,
+`insufficient_evidence` and `budget`. No stop implies a proven hypothesis.

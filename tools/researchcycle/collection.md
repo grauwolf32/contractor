@@ -5,7 +5,7 @@ It does not create Projects, publish configuration, change admission or select
 models. The caller supplies an ordinary Project and an exact JSON source.
 Credentials are read from `CONTRACTOR_TOKEN`, never written to the journal.
 
-Two purposes share the same submission, collection and recovery path:
+Three purposes share submission, collection and recovery.
 
 - `generation` concatenates complete JSON arrays in declared producer order.
   Local order, duplicate entries, local IDs and exact JSON numbers survive.
@@ -17,6 +17,11 @@ Two purposes share the same submission, collection and recovery path:
   Rules and forecasts are collected against a frozen menu. An exact repeated
   rule produces `insufficient_candidates`; different rules with equal forecasts
   still enter the selector and can produce `no_discriminator`.
+
+- `seed` takes two independently generated lists through a domain adapter into
+  [research-next](../../docs/spec/execution/server-operations.md#SOP-R37).
+  Each producer can use its own local names. Only the collected state and the
+  original material enter the selector.
 
 The caller freezes `research.assignment.v1` before dispatch. The strict plan
 contains `id`, `projectId`, `source` (`ref` with namespace/name/revision and
@@ -167,3 +172,73 @@ with unchanged instructions, a newer Project revision after Run creation,
 lost reader acknowledgement, replay and consumer cancellation. Together with
 the direct-selector cases they verify the two optional paths independently.
 They use scripted model replies and disposable PostgreSQL, not a live Eval.
+
+
+## Seed a comparison from two lists
+
+Use `purpose: seed`. Pin the Project revision and the digest of its exact
+bytes. The Project supplies `goal`, `questions` and `observations`. Each
+question declares an `id`, its `question` text, origin `group`, `channel`
+(`fact` or `evidence`) and its own `outcomes`. Outcomes may be strings,
+booleans or signed 32-bit integers. Values compare by type and value.
+An observation names the question and its `observed` value. Keep hidden
+test answers outside this document.
+
+In the frozen plan put the IDs of unanswered questions in `checks` and
+copy `observations` exactly. The question order in the material is checks
+followed by observed questions. Give each producer an empty `candidates`
+list, a position, a role and its own token allowance. The selector uses
+zero tokens. Use `reader: null` and `measurementReserve: 0`.
+
+In `selector` set `workflow`, `contractDigest`, `output` and an ordered
+list of `actions`. Each alias must be pinned in this Workflow as
+`discriminate`, `falsify` or `observe`. The adapter offers each alias
+for each unanswered question in order, at most 64 pairs. This consumer
+performs selection and copies the decision. It does not acquire an answer.
+The examples [orders](../../tests/e2e/testdata/research-collection/seed.json)
+and [library](../../tests/e2e/testdata/research-collection/library.json)
+use the same adapter with different questions, response domains and Workflow
+aliases. The [caller fixture](../../internal/config/testdata/workflow-call/research-next.yaml)
+is configured in the process test with a discriminator for each example.
+
+Each producer writes a JSON array. For each proposal supply the following
+fields. Replace the illustrative digest with the input SHA-256 without a prefix.
+
+```json
+[{
+  "id": "A", "parent": "", "rule": "At least 100",
+  "snapshot": "<source digest>", "scope": "orders",
+  "assumptions": "amounts include tax",
+  "predictions": {
+    "amount_99": {"value":0},
+    "amount_100": {"value":1},
+    "amount_101": {"unknown":"rate missing"},
+    "amount_102": {"outside":"exempt order"}
+  }
+}]
+```
+
+An empty parent denotes a root. Other parents must be earlier IDs from the
+same list. The first element of the first declared slot becomes `P1_1@1`.
+The second producer starts with `P2_1@1`, regardless of completion order.
+`versions` maps these keys to local IDs and one-based list indices. Join by
+position to `lineage` in the assignment journal for the original Run, revision
+and digest. Only source observations supply votes, under their declared channels. All derived claims remain
+forecasts, including matching ones from both lists. A repeated display name
+in another list has no effect on origin or weight.
+
+The adapter requires all cells for up to 24 checks including known observations.
+It allows 16 versions total and six parent edges per path. Each list must fit
+32 KiB. The embedded SOP-R35 table must fit 32 KiB. Both the combined collection and encoded state must fit 64 KiB each.
+A missing delivery, invalid binding, incomplete usage or overspend blocks the
+consumer. Two valid empty lists produce `empty_pool`. The `usage` journal
+records branch shares, known costs and unresolved slots separately. Verify reported token
+usage before comparing assignments. The selector requires a settled zero
+token balance, no calls and no missing reports. Currency coverage may be
+unavailable even for a free decision. The route can
+still overrun a share before reporting usage.
+
+Run `python3 -B -m unittest discover -s tools/researchcycle -p 'test_seed_state.py'`
+for the adapter. With disposable PostgreSQL run
+`go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestCollectedResearchStateAcrossProductionProcesses$'`
+for opposite completion orders and a lost consumer submission reply.

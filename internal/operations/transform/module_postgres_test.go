@@ -47,6 +47,17 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 	if err := os.WriteFile(filepath.Join(root, "workflows", "operation.yaml"), []byte(doc), 0600); err != nil {
 		t.Fatal(err)
 	}
+	if ref == contracts.ResearchNext {
+		for _, file := range []string{"order-copy.yaml", "order-read.yaml"} {
+			data, err := os.ReadFile(filepath.Join("../../config/testdata/workflow-call", file))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err = os.WriteFile(filepath.Join(root, "workflows", file), data, 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
 	fromRun := ref == contracts.DocumentApply || ref == contracts.DocumentRebase
 	if fromRun {
 		var definitions map[string]string
@@ -94,8 +105,12 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 		}
 		parameters = map[string]string{"source_run": "producer", "source_output": document.output.Name, "source_revision": *document.output.Revision}
 	}
+	var limit *int64
+	if workflow.TokenBudget != nil {
+		limit = &workflow.TokenBudget.MaxTotalTokens
+	}
 	encoded, _ := json.Marshal(workflow)
-	if _, err := runstoretest.CreateRun(ctx, store, runstore.CreateRunParams{RunID: "transform-run", OwnerID: "owner", ProjectID: projectID, LaneClass: resolved.LaneClassTool, WorkflowName: workflow.Ref.Name, WorkflowVersion: workflow.Ref.Version, WorkflowSchemaVersion: contracts.APIVersion, WorkflowSnapshot: encoded, Parameters: parameters, RuntimeConfig: runtimeconfigtest.BuiltInRunSnapshot()}); err != nil {
+	if _, err := runstoretest.CreateRun(ctx, store, runstore.CreateRunParams{MaxTotalTokens: limit, RunID: "transform-run", OwnerID: "owner", ProjectID: projectID, LaneClass: resolved.LaneClassTool, WorkflowName: workflow.Ref.Name, WorkflowVersion: workflow.Ref.Version, WorkflowSchemaVersion: contracts.APIVersion, WorkflowSnapshot: encoded, Parameters: parameters, RuntimeConfig: runtimeconfigtest.BuiltInRunSnapshot()}); err != nil {
 		t.Fatal(err)
 	}
 	scope, _ := artifacts.RunScope("transform-run")
@@ -103,6 +118,11 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 	spec := workflow.Stages[workflow.EntryStage]
 	pins := map[string]runstore.PinnedContextArtifact{}
 	call := operations.Call{RunID: "transform-run", StageExecutionID: "transform-stage", ClaimID: "claim", Arguments: map[string]any{}, Inputs: map[string]contracts.ArtifactRef{}, Outputs: map[string]contracts.ArtifactRef{}}
+	if ref == contracts.ResearchNext {
+		for name, b := range spec.Operation.Arguments {
+			call.Arguments[name] = b.Value
+		}
+	}
 	if ref == contracts.ResearchSelect {
 		if !resolved.IsModelFreeStage(spec) || len(spec.Agents) != 0 {
 			t.Fatal("unexpected Worker")
@@ -196,7 +216,7 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 		t.Fatal(err)
 	}
 	stage, _ := json.Marshal(workflow.Stages[workflow.EntryStage])
-	if _, err := store.CreateStageExecution(ctx, runstore.CreateStageExecutionParams{StageExecutionID: "transform-stage", RunID: "transform-run", StageName: workflow.EntryStage, Attempt: 1, LaneClass: resolved.LaneClassTool, StageSpecSchemaVersion: contracts.APIVersion, StageSpecSnapshot: stage, StageContextSchemaVersion: contracts.APIVersion, StageContext: runstore.StageContextSnapshot{Parameters: parameters, Artifacts: pins}}); err != nil {
+	if _, err := store.CreateStageExecution(ctx, runstore.CreateStageExecutionParams{PinOperationBalance: limit != nil, StageExecutionID: "transform-stage", RunID: "transform-run", StageName: workflow.EntryStage, Attempt: 1, LaneClass: resolved.LaneClassTool, StageSpecSchemaVersion: contracts.APIVersion, StageSpecSnapshot: stage, StageContextSchemaVersion: contracts.APIVersion, StageContext: runstore.StageContextSnapshot{Parameters: parameters, Artifacts: pins}}); err != nil {
 		t.Fatal(err)
 	}
 	if err := postgres.InTx(ctx, pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
@@ -214,6 +234,13 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 		return err
 	}); err != nil {
 		t.Fatal(err)
+	}
+	if ref == contracts.ResearchNext {
+		stored, err := store.GetStageExecution(ctx, call.StageExecutionID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		call.TokenBudget = stored.StageContext.TokenBudget
 	}
 	scoped, _ := service.Run("transform-run")
 
@@ -294,6 +321,7 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 	}
 	measurement := fmt.Sprintf(`{"schema":"contractor.research.measurement.v1","id":%q,"observed":0}`, selected.Choice)
 	cases := map[string]map[string]artifacts.Payload{
+		contracts.ResearchNext:            nextInputs(t),
 		contracts.ResearchPrepare:         prepareInputs(t),
 		contracts.ResearchFrontier:        frontierInputs(t),
 		contracts.ResearchObserve:         {"proposals": jsonDoc(string(proposals[0].Input)), "decision": jsonDoc(string(decision)), "measurement": jsonDoc(measurement)},
@@ -792,6 +820,148 @@ func TestSharedPostgresResearchPrepareRefusesInvalidSelection(t *testing.T) {
 				if _, err := store.Read(t.Context(), r); !errors.Is(err, artifacts.ErrArtifactNotFound) {
 					t.Fatalf("partial %s: %v", name, err)
 				}
+			}
+		})
+	}
+}
+
+func nextInputs(t *testing.T) map[string]artifacts.Payload {
+	t.Helper()
+	inputs := map[string]artifacts.Payload{}
+	for name, file := range map[string]string{"source": "orders.json", "state": "state.json"} {
+		raw, err := os.ReadFile(filepath.Join("../../config/testdata/workflow-call", file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		inputs[name] = artifacts.Payload{MediaType: "application/json", Data: raw}
+	}
+	return inputs
+}
+func TestSharedPostgresResearchNext(t *testing.T) {
+	raw, err := os.ReadFile("../../config/testdata/workflow-call/research-next.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct{ strategy, want string }{{"adaptive@1", "second"}, {"round-robin@1", "first"}} {
+		t.Run(test.strategy, func(t *testing.T) {
+			ctx := t.Context()
+			manifest := strings.Replace(string(raw), "adaptive@1", test.strategy, 1)
+			registry, call, runs, store := owned(t, contracts.ResearchNext, manifest, nextInputs(t), true)
+			changed := call
+			b := *call.TokenBudget
+			b.MaxTotalTokens = 100
+			b.Available = 100
+			b.AvailableForGeneration = 100
+			changed.TokenBudget = &b
+			if _, err := registry.Run(ctx, contracts.ResearchNext, changed); err == nil {
+				t.Fatal("accepted a forged balance")
+			}
+			missing := call
+			missing.Inputs = map[string]contracts.ArtifactRef{"state": call.Inputs["state"]}
+			if _, err := registry.Run(ctx, contracts.ResearchNext, missing); err == nil {
+				t.Fatal("ignored a missing required source")
+			}
+			var ref contracts.ArtifactRef
+			for i := range 2 {
+				result, err := registry.Run(ctx, contracts.ResearchNext, call)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if i != 0 && !ref.SameExact(result.Artifacts["decision"]) {
+					t.Fatal("replayed with a new revision")
+				}
+				ref = result.Artifacts["decision"]
+				data, err := store.Read(ctx, ref)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var answer struct{ Action, Kind string }
+				if err = json.Unmarshal(data.Payload.Data, &answer); err != nil || answer.Kind != "execute" || answer.Action != test.want {
+					t.Fatalf("answer=%+v: %v", answer, err)
+				}
+			}
+			if err := runs.ReleaseRunClaim(ctx, call.RunID, call.ClaimID); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := registry.Run(ctx, contracts.ResearchNext, call); err == nil {
+				t.Fatal("replayed after losing the claim")
+			}
+			if _, err := store.Read(ctx, ref); err != nil {
+				t.Fatal("lost original decision", err)
+			}
+		})
+	}
+	for _, kind := range []string{"oversize", "missing-cell", "unknown-alias", "stale-source", "hidden", "max-menu", "tied", "empty-pool"} {
+		t.Run(kind, func(t *testing.T) {
+			ctx := t.Context()
+			inputs := nextInputs(t)
+			var state map[string]any
+			if err := json.Unmarshal(inputs["state"].Data, &state); err != nil {
+				t.Fatal(err)
+			}
+			row := state["menu"].([]any)[1].(map[string]any)
+			table := state["table"].(map[string]any)
+			check := table["checks"].([]any)[0].(map[string]any)
+			want := ""
+			switch kind {
+			case "missing-cell":
+				check["predictions"] = map[string]any{}
+			case "unknown-alias":
+				row["action"] = "unpublished"
+			case "stale-source":
+				inputs["source"] = payload("application/json", "{}")
+			case "hidden":
+				state["groundTruth"] = 1
+			case "empty-pool":
+				state["candidates"] = []any{}
+				delete(state, "table")
+				state["menu"] = state["menu"].([]any)[:1]
+				want = "open_pool"
+			case "tied":
+				state["candidates"] = append(state["candidates"].([]any), map[string]any{"key": "B@1", "rule": "membership", "assumptions": "", "scope": "all", "producer": "another", "reserve": false})
+				table["versions"] = append(table["versions"].([]any), map[string]any{"key": "B", "id": "other", "revision": 1})
+				check["predictions"].(map[string]any)["B"] = map[string]any{"value": 1}
+				want = "seek_alternative"
+			case "max-menu":
+				rows := []any{row}
+				for i := range 63 {
+					rows = append(rows, map[string]any{"action": "first", "target": fmt.Sprintf("q%d@1", i)})
+				}
+				state["menu"] = rows
+				want = "challenge_leader"
+			}
+			b, err := json.Marshal(state)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if kind == "oversize" {
+				b = append(b, bytes.Repeat([]byte(" "), artifactops.MaxResearchStateBytes)...)
+			}
+			inputs["state"] = payload("application/json", string(b))
+			registry, call, _, store := owned(t, contracts.ResearchNext, string(raw), inputs, true)
+			out, err := registry.Run(ctx, contracts.ResearchNext, call)
+			if want == "" {
+				if err == nil {
+					t.Fatal("accepted invalid request")
+				}
+				if _, err := store.Read(ctx, call.Outputs["decision"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+					t.Fatalf("decision after failure: %v", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			data, err := store.Read(ctx, out.Artifacts["decision"])
+			if err != nil {
+				t.Fatal(err)
+			}
+			var d struct {
+				Reason  string
+				Ranking []json.RawMessage
+			}
+			if json.Unmarshal(data.Payload.Data, &d) != nil || d.Reason != want || kind == "max-menu" && len(d.Ranking) != 64 {
+				t.Fatal(d.Reason, len(d.Ranking))
 			}
 		})
 	}

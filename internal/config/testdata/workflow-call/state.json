@@ -1,0 +1,60 @@
+{
+  "schema": "contractor.research.state.v1",
+  "turn": 0,
+  "goal": "Explain the order bonus",
+  "sourceDigest": "sha256:e9f9f7682943e2e4f0a6d49748c73bbdc75f106c23e2864b7f411d146c050788",
+  "candidates": [
+    {
+      "key": "amount@1",
+      "rule": "Bonus above 25",
+      "scope": "ordinary orders",
+      "assumptions": "fixed currency",
+      "producer": "generator",
+      "reserve": false
+    }
+  ],
+  "observations": [],
+  "history": [],
+  "menu": [
+    {
+      "action": "first",
+      "target": "alternative@1"
+    },
+    {
+      "action": "second",
+      "target": "boundary@1"
+    }
+  ],
+  "table": {
+    "schema": "contractor.research.table.v1",
+    "goal": "Explain the order bonus",
+    "registryDigest": "sha256:872491a30d60d598962de6e7b834ab76b2aa65fbab102c6ebaaae6acdc238822",
+    "rulesDigest": "sha256:6c621d1a05138a7888d37d9269a9da8e2e11e4aced2f6cfd24b05ab1b9e61bb0",
+    "vocabularyDigest": "sha256:0c7e0de28a70f3c4f8d98ff2d64cbfbbe4c49c80a79096f5edc783417d8edc27",
+    "menuDigest": "sha256:398991009da1d251792eb353a0b7b185bc83e71e12e489e73228b554fc6cebc5",
+    "versions": [
+      {
+        "key": "amount",
+        "id": "hypothesis_amount",
+        "revision": 1
+      }
+    ],
+    "checks": [
+      {
+        "id": "boundary",
+        "question": "Is the threshold included?",
+        "group": "examples",
+        "channel": "fact",
+        "outcomes": [
+          0,
+          1
+        ],
+        "predictions": {
+          "amount": {
+            "value": 0
+          }
+        }
+      }
+    ]
+  }
+}

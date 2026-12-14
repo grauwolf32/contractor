@@ -83,11 +83,14 @@ func requireRunBalance(t *testing.T, pool *pgxpool.Pool, wantHeld, wantLeft, wan
 	if err != nil {
 		t.Fatal(err)
 	}
-	left, err := b.available(totals, true)
+	left, err := b.available(totals.LLMCostTotals, true)
 	if err != nil {
 		t.Fatal(err)
 	}
-	free, err := b.available(totals, false)
+	free, err := b.available(totals.LLMCostTotals, false)
+	if v := totals.TokenBudget; v == nil || v.Held != wantHeld || v.Available != wantLeft || v.AvailableForGeneration != wantFree || v.Version != 1 {
+		t.Fatalf("projected balance: %+v", v)
+	}
 	if err != nil || b.Held != wantHeld || left != wantLeft || free != wantFree {
 		t.Fatalf("budget=%+v left=%d free=%d err=%v, want held=%d left=%d free=%d", b, left, free, err, wantHeld, wantLeft, wantFree)
 	}

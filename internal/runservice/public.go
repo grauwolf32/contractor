@@ -186,8 +186,15 @@ func (s *Service) CreatePublic(ctx context.Context, params PublicCreateParams) (
 				if policy != nil {
 					credentialIDs = engagement.CredentialIDs(policy.Document)
 				}
+				var tokenLimit *int64
+				var reserve int64
+				if b := workflow.TokenBudget; b != nil {
+					tokenLimit = &b.MaxTotalTokens
+					reserve = b.VerificationReserve
+				}
 				stored, created, err = runs.CreateRunIdempotent(ctx, runstore.CreateRunIdempotentParams{
 					CreateRunParams: runstore.CreateRunParams{
+						MaxTotalTokens: tokenLimit, VerificationReserve: reserve,
 						RequiredPlacementLabels: append([]string{}, normalized.requiredPlacementLabels...),
 						RunID:                   runID, OwnerID: normalized.OwnerID, ProjectID: normalized.ProjectID,
 						WorkflowName: workflow.Ref.Name, WorkflowVersion: workflow.Ref.Version,

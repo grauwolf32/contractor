@@ -148,6 +148,9 @@ func ValidateStageWorkspace(
 // It is exported so the Scheduler can distrust and revalidate a durable JSON
 // snapshot without consulting the mutable configuration directory.
 func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
+	if err := workflow.TokenBudget.validate(); err != nil {
+		return err
+	}
 	if err := workflow.StageTimeoutSeconds.Validate(); err != nil {
 		return err
 	}
@@ -172,6 +175,18 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 	sort.Strings(names)
 	for _, name := range names {
 		stage := workflow.Stages[name]
+		if workflow.TokenBudget != nil {
+			if _, err := stage.TokenAmount(); err != nil {
+				return fmt.Errorf("Stage %q: %w", name, err)
+			}
+			for _, edge := range stage.On.Actions() {
+				if edge.Action.Escalate != nil {
+					return fmt.Errorf("token-budgeted Stages require fixed participant roles")
+				}
+			}
+		} else if stage.TokenGrant != nil {
+			return fmt.Errorf("Stage grant requires a Workflow tokenBudget")
+		}
 		if stage.StageTimeoutSeconds != workflow.StageTimeoutSeconds {
 			return fmt.Errorf("Stage %q stageTimeoutSeconds differs from its Workflow selection", name)
 		}
@@ -230,8 +245,19 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 		if err := validateResolvedStageMappings(name, stage, workflow.Outputs); err != nil {
 			return err
 		}
+		if err := validateResearchActions(workflow, stage); err != nil {
+			return fmt.Errorf("Stage %q: %w", name, err)
+		}
 		if err := validateResultGate(stage); err != nil {
 			return fmt.Errorf("Stage %q: %w", name, err)
+		}
+		if a := stage.ActionGate; a != nil {
+			for _, target := range a.Choices {
+				if _, ok := workflow.Stages[target.NextStage]; !ok {
+					return fmt.Errorf("Stage %q action target does not exist", name)
+				}
+				adjacency[name][target.NextStage] = struct{}{}
+			}
 		}
 		if gate := stage.ResultGate; gate != nil {
 			if _, ok := workflow.Stages[gate.NextStage]; !ok {
@@ -318,6 +344,13 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 			name, stage.On.Succeeded, succeeded, workflow.Outputs, flows,
 		); err != nil {
 			return err
+		}
+		if a := stage.ActionGate; a != nil {
+			for _, target := range a.Choices {
+				if err := applyWorkflowTransition(name, TransitionAction{Kind: TransitionNext, NextStage: target.NextStage}, succeeded, workflow.Outputs, flows); err != nil {
+					return err
+				}
+			}
 		}
 		if gate := stage.ResultGate; gate != nil {
 			if err := applyWorkflowTransition(name, TransitionAction{Kind: TransitionNext, NextStage: gate.NextStage}, succeeded, workflow.Outputs, flows); err != nil {

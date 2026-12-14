@@ -267,7 +267,9 @@ def workflow_edges(graph, label, spec, source):
             "Stage",
             f"{label}/{name}",
             source,
-            stage["operation"]["ref"]
+            "Workflow call"
+            if "call" in stage
+            else stage["operation"]["ref"]
             if "operation" in stage and "objective" not in stage
             else stage["objective"],
             stage,
@@ -288,6 +290,18 @@ def workflow_edges(graph, label, spec, source):
         stage_id = f"Stage:{label}/{name}"
         field = f"spec.stages.{name}"
         for consumer, view in [(origin, "catalog"), (stage_id, "stages")]:
+            if "call" in stage:
+                for alias, action in spec["actions"].items():
+                    graph.reference(
+                        consumer,
+                        "Workflow",
+                        action["workflow"],
+                        source,
+                        f"spec.actions.{alias}.workflow",
+                        alias,
+                        view=view,
+                    )
+                continue
             if "operation" in stage:
                 graph.reference(
                     consumer,

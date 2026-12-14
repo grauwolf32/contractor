@@ -67,8 +67,15 @@ func (s *Service) CreateAudit(ctx context.Context, params AuditCreateParams) (Cr
 			if labelErr != nil {
 				return labelErr
 			}
+			var tokenLimit *int64
+			var reserve int64
+			if b := normalized.Workflow.TokenBudget; b != nil {
+				tokenLimit = &b.MaxTotalTokens
+				reserve = b.VerificationReserve
+			}
 			run, err := runs.CreateAuditRun(ctx, runstore.CreateAuditRunParams{
 				CreateRunParams: runstore.CreateRunParams{
+					MaxTotalTokens: tokenLimit, VerificationReserve: reserve,
 					RequiredPlacementLabels: append([]string{}, normalized.RequiredPlacementLabels...),
 					RunID:                   runID, OwnerID: intent.OwnerID, ProjectID: &intent.ProjectID,
 					WorkflowName:          normalized.Workflow.Ref.Name,

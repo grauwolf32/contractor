@@ -40,6 +40,14 @@ func CompareResearch(raw []byte, facts, evidence [][]byte) ([]byte, error) {
 	if !ok {
 		return nil, errResearch
 	}
+	return researchJSON(t.compare(pin, answers))
+}
+
+func compareClasses(a, b behaviorClass) int {
+	return cmp.Or(cmp.Compare(a.Conflict, b.Conflict), cmp.Compare(b.Support, a.Support), cmp.Compare(a.Mixed, b.Mixed))
+}
+
+func (t researchTable) compare(pin string, answers map[string]any) comparison {
 	c := comparison{Schema: "contractor.research.comparison.v1", TreeDigest: pin, Observations: len(answers), Classes: []behaviorClass{}, Open: []string{}, Excluded: []string{}}
 	bySignature := map[[MaxTreeQuestions]any]int{}
 	for _, v := range t.Versions {
@@ -90,9 +98,7 @@ func CompareResearch(raw []byte, facts, evidence [][]byte) ([]byte, error) {
 	}
 	// The ordering is for inspection and targeted verification only. No
 	// confidence estimates or independence claims follow from these counts.
-	slices.SortStableFunc(c.Classes, func(a, b behaviorClass) int {
-		return cmp.Or(cmp.Compare(a.Conflict, b.Conflict), cmp.Compare(b.Support, a.Support), cmp.Compare(a.Mixed, b.Mixed))
-	})
+	slices.SortStableFunc(c.Classes, compareClasses)
 	// An open family organizes its refinements. A structural root alone
 	// must not force another round after the leaves have exhausted the menu.
 	parents := map[string]bool{}
@@ -103,7 +109,7 @@ func CompareResearch(raw []byte, facts, evidence [][]byte) ([]byte, error) {
 	}
 	unresolved := slices.ContainsFunc(c.Open, func(key string) bool { return !parents[key] })
 	c.choose(t.Checks, answers, unresolved)
-	return researchJSON(c)
+	return c
 }
 
 func (c *comparison) choose(checks []tableCheck, answers map[string]any, unresolved bool) {
