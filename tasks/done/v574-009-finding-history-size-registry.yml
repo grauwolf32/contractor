@@ -6,7 +6,8 @@ epic: findings
 kind: chore
 introduced_by: V574-006
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 271b80e27340ccfd7c75a6534348e97c2cfe9273
 depends_on: [V574-006]
 languages: [sql, markdown]
 goal: Keep the limits registry and the database checks for retained Finding history in agreement.
