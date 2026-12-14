@@ -66,7 +66,7 @@ func caseEligibility(c evaldomain.Case, v evaldomain.Variant, s BindingSnapshot,
 	}
 	for name, ref := range inputs {
 		slot, ok := slots[name]
-		if !ok || !slices.Contains(slot.MediaTypes, ref.MediaType) {
+		if !ok || !slot.AcceptsInputMediaType(ref.MediaType) {
 			return unavailable("An input slot or media type is incompatible.")
 		}
 		if slot.SourceScope == "user" && ref.Scope != "user" {

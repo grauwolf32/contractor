@@ -99,7 +99,9 @@ func (s *Service) checkMaterialSet(ctx context.Context, p materialSetSelection, 
 	}
 	for i, m := range set.Materials {
 		if e := m.Exact().Verify(actual[scopes[i]][m.Ref.Key()]); e != nil {
-			return contracts.MaterialSet{}, nil, e
+			// The descriptor came from the caller. A mismatch here is permanent,
+			// unlike a storage error while reading the exact metadata above.
+			return contracts.MaterialSet{}, nil, fmt.Errorf("%w: %w", contracts.ErrValidation, e)
 		}
 	}
 	originals, err := s.originalMaterials(ctx, set.Materials)

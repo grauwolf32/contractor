@@ -154,7 +154,7 @@ func TestPostgresMaterialSetsUseOrdinaryRunCreationAndAtomicRejection(t *testing
 		name    string
 		count   int
 		invalid bool
-	}{{"one", 1, false}, {"seventeen", 17, false}, {"ceiling", 32, false}, {"overflow", 33, true}, {"required-empty", 0, true}, {"duplicate", 2, false}, {"foreign", 2, true}, {"hidden", 2, true}, {"media", 2, true}, {"metadata", 2, true}, {"missing", 2, true}, {"versionless", 1, true}, {"lost-response", 17, false}, {"pair-ceiling", 17, false}, {"pair-overflow", 17, true}, {"pair-bytes", 17, true}, {"singleton-overflow", 32, true}, {"singleton-duplicate", 32, false}} {
+	}{{"one", 1, false}, {"seventeen", 17, false}, {"ceiling", 32, false}, {"overflow", 33, true}, {"required-empty", 0, true}, {"duplicate", 2, false}, {"foreign", 2, true}, {"hidden", 2, true}, {"media", 2, true}, {"metadata", 2, true}, {"size-mismatch", 2, true}, {"missing", 2, true}, {"versionless", 1, true}, {"lost-response", 17, false}, {"pair-ceiling", 17, false}, {"pair-overflow", 17, true}, {"pair-bytes", 17, true}, {"singleton-overflow", 32, true}, {"singleton-duplicate", 32, false}} {
 		t.Run(scenario.name, func(t *testing.T) {
 			selected := append([]contracts.MaterialDescriptor{}, members[:scenario.count]...)
 			switch scenario.name {
@@ -166,6 +166,8 @@ func TestPostgresMaterialSetsUseOrdinaryRunCreationAndAtomicRejection(t *testing
 				selected[1].Ref.Namespace = "skills"
 			case "media":
 				selected[1].MediaType = "application/zip"
+			case "size-mismatch":
+				selected[1].SizeBytes++
 			case "metadata":
 				selected[1].Digest = testDigest("0")
 			case "missing":
@@ -229,6 +231,9 @@ func TestPostgresMaterialSetsUseOrdinaryRunCreationAndAtomicRejection(t *testing
 			if scenario.invalid {
 				if e == nil {
 					t.Fatal("invalid set dispatched")
+				}
+				if (scenario.name == "metadata" || scenario.name == "size-mismatch") && (!errors.Is(e, contracts.ErrExactArtifactMismatch) || !errors.Is(e, contracts.ErrValidation)) {
+					t.Fatalf("expected permanent descriptor mismatch: %v", e)
 				}
 				var n int
 				if e := pool.QueryRow(ctx, "SELECT count(*) FROM workflow_runs WHERE run_id=$1", "run-set-"+scenario.name).Scan(&n); e != nil || n != 0 {
