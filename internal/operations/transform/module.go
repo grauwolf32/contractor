@@ -179,6 +179,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	var readings preparedReadings
 	var policy contracts.ResearchPolicy
 	var choices map[string]contracts.ResearchAction
+	var registry artifactops.ResearchRegistry
 	err = m.fenced(ctx, c, func(t stageTx) error {
 		service, runs, slots := t.service, t.runs, t.slots
 		if m.ref == contracts.ResearchNext {
@@ -222,7 +223,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			}
 			limit := int64(contracts.MaxArtifactPayloadBytes)
 			switch m.ref {
-			case contracts.ResearchSelect, contracts.ResearchObserve, contracts.ResearchFrontier, contracts.ResearchPrepare, contracts.ResearchNext:
+			case contracts.ResearchSelect, contracts.ResearchObserve, contracts.ResearchFrontier, contracts.ResearchPrepare, contracts.ResearchRegistry, contracts.ResearchForecast, contracts.ResearchNext:
 				limit = artifactops.MaxResearchBytes
 				if m.ref == contracts.ResearchNext && names[i] == "state" {
 					limit = artifactops.MaxResearchStateBytes
@@ -260,6 +261,10 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			}
 			inputs[names[i]] = in
 		}
+		if m.ref == contracts.ResearchRegistry {
+			registry, err = m.registryView(ctx, t, c, inputs["selection"].Data)
+			return err
+		}
 		if m.ref == contracts.ResearchPrepare {
 			readings, err = m.selectedReadings(ctx, t, c, inputs)
 			return err
@@ -280,6 +285,14 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		var decision []byte
 		decision, err = artifactops.SelectResearch(inputs["proposals"].Data, strategy)
 		outputs = map[string][]byte{"decision": decision}
+	} else if m.ref == contracts.ResearchRegistry {
+		var data []byte
+		data, err = registry.Encode()
+		outputs = map[string][]byte{"registry": data}
+	} else if m.ref == contracts.ResearchForecast {
+		var data []byte
+		data, err = artifactops.ForecastResearch(inputs["registry"].Data, inputs["rules"].Data, inputs["menu"].Data)
+		outputs = map[string][]byte{"tree": data}
 	} else if m.ref == contracts.ResearchPrepare {
 		outputs, err = artifactops.PrepareResearch(inputs["tree"].Data, readings.facts, readings.evidence)
 	} else if m.ref == contracts.ResearchFrontier {

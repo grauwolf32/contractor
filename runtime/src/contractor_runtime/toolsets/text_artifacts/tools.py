@@ -37,6 +37,7 @@ from contractor_runtime.toolsets.common.finding_analysis import (
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.common.tool_base import ArtifactTool
 from contractor_runtime.toolsets.common.versions import ModelArtifacts
+from contractor_runtime.toolsets.text_artifacts.rules import RULE_TOOLS, Session
 from contractor_runtime.workspace import AllocationWorkspace
 
 MAX_TEXT_WRITE_BYTES = 1024 * 1024
@@ -46,7 +47,7 @@ class TextArtifactsToolsetFactory:
     """Construct only the explicitly selected ``text-artifacts@1`` tools."""
 
     ref = "text-artifacts@1"
-    exported_tools = frozenset({"write_text_artifact", "write_report"})
+    exported_tools = frozenset({"write_text_artifact", "write_report", *RULE_TOOLS})
     infrastructure_channels = MappingProxyType({})
 
     def __init__(self, client_factory: ArtifactClientFactory | None = None) -> None:
@@ -76,10 +77,13 @@ class TextArtifactsToolsetFactory:
         )
         secrets = runtime_secrets(runtime_settings)
         constructors = {
-            "write_text_artifact": partial(WriteTextArtifactTool, namespace=namespace),
-            "write_report": partial(WriteReportTool, namespace=namespace),
+            "write_text_artifact": partial(WriteTextArtifactTool, client, namespace=namespace),
+            "write_report": partial(WriteReportTool, client, namespace=namespace),
         }
-        return {name: constructors[name](client, metrics, secrets) for name in selected}
+        if RULE_TOOLS.keys() & set(selected):
+            session = Session(client, namespace, resources)
+            constructors.update({name: partial(cls, session) for name, cls in RULE_TOOLS.items()})
+        return {name: constructors[name](metrics, secrets) for name in selected}
 
 
 class WriteTextArtifactTool(ArtifactTool):

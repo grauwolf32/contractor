@@ -1,0 +1,58 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: research-forecast, version: '1'}
+spec:
+  parameters: {}
+  inputs:
+    selection: {required: true, mediaTypes: [application/json]}
+    menu: {required: true, mediaTypes: [application/json]}
+  outputs:
+    tree: {required: true, mediaTypes: [application/json], primary: true}
+  executionConfig:
+    workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
+  entryStage: snapshot
+  stages:
+    snapshot:
+      operation: {ref: research-registry@1, arguments: {}}
+      context:
+        artifacts:
+          selection: {namespace: inputs, name: selection, required: true}
+      result:
+        artifacts:
+          registry: {required: true, mediaTypes: [application/json], from: {namespace: registry, name: snapshot}}
+      on:
+        succeeded: {next: translate}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    translate:
+      objective: Translate each assigned hypothesis into an exact rule or explain why it remains open.
+      instructions: {ref: instructions/research-translate-v1.md}
+      planner: passthrough@1
+      agents:
+        interpreter: {template: research_interpreter@1, namespace: interpreter}
+      context:
+        artifacts:
+          registry: {namespace: registry, name: snapshot, required: true}
+      result:
+        artifacts:
+          rules: {required: true, mediaTypes: [application/json], from: {namespace: interpreter, name: rules}}
+      on:
+        succeeded: {next: compute}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    compute:
+      operation: {ref: research-forecast@1, arguments: {}}
+      context:
+        artifacts:
+          registry: {namespace: registry, name: snapshot, required: true}
+          rules: {namespace: interpreter, name: rules, required: true}
+          menu: {namespace: inputs, name: menu, required: true}
+      result:
+        artifacts:
+          tree: {required: true, mediaTypes: [application/json], from: {namespace: forecast, name: tree}}
+      workflowOutputs: {tree: tree}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+  stageTimeoutSeconds: 3600

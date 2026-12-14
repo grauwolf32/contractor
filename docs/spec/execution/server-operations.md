@@ -177,7 +177,7 @@ outside write transactions. The operation publishes its complete output set in a
 single fenced transaction under SOP-R5–R9. An identical existing binding must
 verify against the exact stored bytes, media and size on replay. A different
 binding conflicts permanently. Invalid content, incompatible formats, incomplete
-input sets and work beyond [LIM-SOP-1 through LIM-SOP-7](../platform/limits.md)
+input sets and work beyond [LIM-SOP-1 through LIM-SOP-8](../platform/limits.md)
 fail permanently. Outputs use ordinary Run
 retention and publication. A reference inside a document conveys no authority. See SOP-R24 for the
 Run-local diagnostic on an unsuccessful comparison.
@@ -190,6 +190,8 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `audit-report-diff@1` | `before`, `after` JSON report exports | JSON `diff`, Markdown `report` |
 | `artifact-manifest@1` | Named artifacts | JSON `manifest` |
 | `research-select@1` | JSON `proposals` | JSON `decision` |
+| `research-registry@1` | Project JSON input `selection` | JSON `registry` |
+| `research-forecast@1` | JSON `registry`, `rules`, `menu` | JSON `tree` or explicit open status in that slot |
 | `research-prepare@1` | JSON `tree`, Project input `selection` | JSON `facts`, `evidence` |
 | `research-frontier@1` | JSON `tree`, `facts`, `evidence` | JSON `frontier` |
 | `research-observe@1` | JSON `proposals`, `decision`, `measurement` | JSON `proposals` |
@@ -560,3 +562,59 @@ permanent `invalid_request` without partial publication. Reconcile replay,
 cancellation and storage errors under [FAIL-SOP-1](../platform/failure-model.md).
 Original retention is unchanged. Apply [LIM-SOP-7](../platform/limits.md)
 before processing. These tables convey no verdict or new read grant.
+
+## Translating hypotheses before measuring outcomes
+
+**SOP-R33.** The opt-in Workflow `research-forecast@1` freezes one small Audit
+tree, runs the interpreter in [ART-R150](../artifacts/artifact-store.md) and
+computes its forecasts. Both Server operations use SOP-R14 without arguments.
+Use strict JSON under SOP-R31 and [LIM-SOP-8](../platform/limits.md). No
+operation accepts observations or publishes a verdict.
+
+`research-registry@1` checks the same Project input authority as SOP-R32.
+Its `selection` requires schema `contractor.research.registry-selection.v1`,
+`auditId`, exact positive `auditRevision` and `fields` mapping 1–8 SOP-R29
+identifiers to nonblank descriptions up to 256 UTF-8 bytes each. Check
+current Audit ownership, Project, revision and absence of a deletion request
+before and after the bounded read. Reject an empty or truncated page, pending
+fixed entries, several roots, cycles, excessive depth or missing exact parents.
+An updated parent cannot replace an earlier parent revision. Stale input
+requires a new selection. Never continue with a different snapshot.
+
+The output schema `contractor.research.registry.v1` retains `auditId`,
+`auditRevision`, `fields` and a complete `hypotheses` array in ordinal order.
+Each row has a short `key` (H1, H2 and so on), immutable `id`, `revision`,
+`statement`, `scope` and optional `parent` resolved to the corresponding key
+using both ID and revision. Only the registry is bound to the Worker. Neither
+the test menu nor evidence, earlier verdicts or the grounds field are inputs
+to translation. Authored text can still contain clues. An author must exclude
+held-out answers from this text.
+
+**SOP-R34.** `research-forecast@1` consumes the exact registry, rules under
+ART-R150 and an immutable menu. Revalidate the registry shape, graph, version
+keys and rule grammar. Require the registry digest and one decision per key
+in order. These are ordinary documents. Only SOP-R33 reads the registry and
+establishes provenance. A standalone call does not authenticate an upload.
+
+The menu uses schema `contractor.research.menu.v1`, `level`, `width`,
+`targetPpm`, `constraints` and `sources` as in SOP-R31. Replace each forecast
+with an `id` and `values` containing exactly one signed 32-bit integer per
+declared field. Zero is a value. Require 1–24 total questions. Evaluate each
+concrete version in registry order with integer comparisons, projecting
+true to 1 and false to 0. Keep all nodes and their links. Only concrete
+versions get a column. Preserve identical columns for SOP-R31 grouping.
+An open parent cannot suppress a concrete descendant.
+
+For at least one concrete column the output is a valid SOP-R31 tree. Each
+node ID prefixes a shared suffix with its short key and an underscore.
+The suffix is the first 32 lowercase hex digits of SHA-256 over the concatenated
+ASCII `sha256:` digests of the exact registry, rules and menu, in that order.
+This keeps menus with the same predictions distinguishable. Use the complete
+digest of the exact tree for SOP-R32 readings.
+
+If all versions remain open, return schema `contractor.research.open.v1`
+with `registryDigest`, `rulesDigest` and `menuDigest`. The open result is
+successful but ineligible for ranking. Inspect the rule reasons before
+revising the statements or vocabulary. A malformed rule, wrong digest,
+invalid menu or overflow fails with `invalid_request` and no partial result.
+Use SOP-R14 publication and recovery. No new retention owner is introduced.

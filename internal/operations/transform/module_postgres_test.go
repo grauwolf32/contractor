@@ -170,7 +170,7 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 		}
 	} else {
 		for name, payload := range data {
-			if ref == contracts.ResearchPrepare && name == "selection" && projectID != nil {
+			if (ref == contracts.ResearchPrepare || ref == contracts.ResearchRegistry) && name == "selection" && projectID != nil {
 				proj, _ := artifacts.ProjectScope(*projectID)
 				source, err := service.Create(ctx, proj, contracts.ArtifactRef{Namespace: "research", Name: name}, payload)
 				if err != nil {
@@ -335,6 +335,11 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 	cases[contracts.DocumentMergeReview] = cases[contracts.DocumentMerge]
 	cases[contracts.DocumentRebase] = nil
 	cases[contracts.DocumentApply] = nil
+	cases[contracts.ResearchRegistry] = map[string]artifacts.Payload{"selection": jsonDoc(`{"schema":"contractor.research.registry-selection.v1","auditId":"absent","auditRevision":1,"fields":{"amount":"total"}}`)}
+	cases[contracts.ResearchForecast] = map[string]artifacts.Payload{}
+	for _, key := range []string{"registry", "rules", "menu"} {
+		cases[contracts.ResearchForecast][key] = jsonDoc(string(contractstest.ReadFile(t, "api", "testdata", "research-forecast", key+".json")))
+	}
 	shapes := contracts.ArtifactTransforms()
 	if len(definitions) != len(cases) || len(shapes) != len(cases) {
 		t.Fatal("missing operation cases")
@@ -343,6 +348,14 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 		t.Helper()
 		registry, call, _, store := owned(t, ref, definition, cases[ref], ref != contracts.ArtifactTextDiff)
 		first, err := registry.Run(t.Context(), ref, call)
+		if ref == contracts.ResearchRegistry {
+			// The positive case runs in auditservice with a real admitted assertion.
+			var failure *operations.Failure
+			if !errors.As(err, &failure) || failure.Code != "invalid_request" || failure.Retryable {
+				t.Fatalf("missing Audit: %v", err)
+			}
+			return
+		}
 		if err != nil {
 			t.Fatal(err)
 		}

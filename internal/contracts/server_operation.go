@@ -25,6 +25,8 @@ const (
 	ResearchNext                 = "research-next@1"
 	ResearchSelect               = "research-select@1"
 	ResearchObserve              = "research-observe@1"
+	ResearchRegistry             = "research-registry@1"
+	ResearchForecast             = "research-forecast@1"
 	ResearchPrepare              = "research-prepare@1"
 	ResearchFrontier             = "research-frontier@1"
 	AnalysisProvenanceCheck      = "analysis-provenance-check@1"
@@ -85,6 +87,8 @@ func ArtifactTransforms() map[string]TransformShape {
 		MaterialSetMerge:        {map[string]bool{"left": true, "right": true}, map[string][]string{"materials": {"application/json"}}},
 		ArtifactArchive:         {nil, map[string][]string{"archive": {"application/zip"}}},
 		WorkspaceOverlayMerge:   {map[string]bool{"source": true, "left": true, "right": true}, map[string][]string{"state": {OverlayMediaType}}},
+		ResearchRegistry:        {map[string]bool{"selection": true}, map[string][]string{"registry": {"application/json"}}},
+		ResearchForecast:        {map[string]bool{"registry": true, "rules": true, "menu": true}, map[string][]string{"tree": {"application/json"}}},
 		ResearchPrepare:         {map[string]bool{"tree": true, "selection": true}, map[string][]string{"facts": {"application/json"}, "evidence": {"application/json"}}},
 		ResearchFrontier:        {map[string]bool{"tree": true, "facts": true, "evidence": true}, map[string][]string{"frontier": {"application/json"}}},
 		ResearchNext:            {map[string]bool{"state": true, "source": true}, map[string][]string{"decision": {"application/json"}}},
