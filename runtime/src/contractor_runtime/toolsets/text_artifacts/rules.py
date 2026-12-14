@@ -46,7 +46,7 @@ class Consequence(BaseModel):
     expect: str = Field(pattern=r"^[A-Za-z_][A-Za-z0-9_]{0,47}$")
 
 
-def _kind(x: object) -> str:
+def scalar_kind(x: object) -> str:
     if type(x) is bool:
         return "boolean"
     if type(x) is int and -(2**31) <= x < 2**31:
@@ -74,7 +74,7 @@ def _vocabulary(raw: bytes, fields: dict) -> tuple[dict, str]:
             or type(labels) is not dict
             or not 2 <= len(labels) <= 16
             or any(
-                not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,47}", k) or not _kind(x)
+                not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,47}", k) or not scalar_kind(x)
                 for k, x in labels.items()
             )
             or len({(type(x), x) for x in labels.values()}) != len(labels)
@@ -197,7 +197,7 @@ class Session:
                     kind = self.vocabulary["types"].get(t["field"])
                     if (
                         not kind
-                        or _kind(t["value"]) != kind
+                        or scalar_kind(t["value"]) != kind
                         or (kind != "integer" and t["op"] not in ("eq", "ne"))
                     ):
                         raise ToolInputError("Check field type. Only integers support ordering.")

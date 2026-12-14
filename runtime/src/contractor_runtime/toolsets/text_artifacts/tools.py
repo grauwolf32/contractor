@@ -43,69 +43,16 @@ from contractor_runtime.toolsets.text_artifacts.research import (
     ResearchInputs,
     review_text,
 )
+from contractor_runtime.toolsets.text_artifacts.research_actions import (
+    MAX_ACTION_BYTES,
+    Proposal,
+    candidates_text,
+    observation_text,
+)
 from contractor_runtime.toolsets.text_artifacts.rules import RULE_TOOLS, Session
 from contractor_runtime.workspace import AllocationWorkspace
 
 MAX_TEXT_WRITE_BYTES = 1024 * 1024
-
-
-class TextArtifactsToolsetFactory:
-    """Construct only the explicitly selected ``text-artifacts@1`` tools."""
-
-    ref = "text-artifacts@1"
-    exported_tools = frozenset(
-        {
-            "write_text_artifact",
-            "write_report",
-            "read_research_context",
-            "record_research_review",
-            *RULE_TOOLS,
-        }
-    )
-    infrastructure_channels = MappingProxyType({})
-
-    def __init__(self, client_factory: ArtifactClientFactory | None = None) -> None:
-        self._client_factory = client_factory or _reject_unconfigured_client
-
-    async def probe(self) -> frozenset[str]:
-        return self.exported_tools
-
-    async def create_selected(
-        self,
-        *,
-        selected: Sequence[str],
-        allocation_id: str,
-        run_id: str,
-        namespace: str,
-        runtime_settings: RuntimeSettings,
-        workspace: AllocationWorkspace,
-        resources: ToolResources,
-        adapter_handles: AdapterHandles = EMPTY_ADAPTER_HANDLES,
-        project_workspace: Any = None,
-    ) -> Mapping[str, Any]:
-        del run_id, workspace, adapter_handles
-        require_selected_tools(selected, self.exported_tools)
-        metrics = require_metrics(resources, "text-artifacts@1")
-        client = ModelArtifacts(
-            self._client_factory(allocation_id, runtime_settings), resources.selected_versions
-        )
-        secrets = runtime_secrets(runtime_settings)
-        constructors = {
-            "write_text_artifact": partial(WriteTextArtifactTool, client, namespace=namespace),
-            "write_report": partial(WriteReportTool, client, namespace=namespace),
-        }
-        if {"read_research_context", "record_research_review"}.intersection(selected):
-            inputs = ResearchInputs(client, resources)
-            constructors["read_research_context"] = partial(ReadResearchContext, inputs)
-            constructors["record_research_review"] = partial(
-                RecordResearchReview, inputs, namespace=namespace
-            )
-        if RULE_TOOLS.keys() & set(selected):
-            session = Session(
-                client, namespace, resources, conditional="record_expectations" in selected
-            )
-            constructors.update({name: partial(cls, session) for name, cls in RULE_TOOLS.items()})
-        return {name: constructors[name](metrics, secrets) for name in selected}
 
 
 class WriteTextArtifactTool(ArtifactTool):
@@ -233,17 +180,64 @@ class WriteReportTool(WriteTextArtifactTool):
         return await super().__call__(name="report", text=text, media_type="text/markdown")
 
 
-class RecordResearchReview(WriteTextArtifactTool):
+class _ResearchWriter(WriteTextArtifactTool):
+    def __init__(self, inputs: ResearchInputs, metrics, secrets, namespace: str):
+        super().__init__(inputs.client, metrics, secrets, namespace)
+        self.inputs = inputs
+
+
+class RecordResearchDraft(_ResearchWriter):
+    name = "record_research_draft"
+    description = (
+        """Save the plain text proposal for the interpreter. Supply only text, up to 32 KiB."""
+    )
+
+    async def __call__(self, text: str) -> dict[str, Any]:
+        await self.inputs.load(role="author")
+        if (
+            not isinstance(text, str)
+            or not text.strip()
+            or len(text.encode("utf-8", "replace")) > MAX_ACTION_BYTES
+        ):
+            raise ToolInputError("Supply a nonblank draft of at most 32 KiB")
+        return await super().__call__(name="draft", text=text, media_type="text/plain")
+
+
+class RecordResearchCandidates(_ResearchWriter):
+    name = "record_research_candidates"
+    description = """Freeze one or two proposals, or [] if none is testable. Give a short
+    reason (1-160 characters). For each proposal provide rule, assumptions, scope and
+    forecasts. Each forecast has a check ID in check and exactly one of value (the
+    listed scalar with its exact type), unknown or outside (short explanation).
+    Supply every check once. Returns the saved proposals binding."""
+
+    async def __call__(self, candidates: list[Proposal], reason: str) -> dict[str, Any]:
+        view, _ = await self.inputs.load(role="interpreter")
+        text = candidates_text(view, reason, candidates)
+        return await super().__call__(name="proposals", text=text, media_type="application/json")
+
+
+class RecordResearchObservation(_ResearchWriter):
+    name = "record_research_observation"
+    description = """Record the selected reading. Give a reason (1-160 characters).
+    Supply observed with its exact listed type and value. Omit observed if the
+    material is missing or inconclusive. Returns the saved observation binding."""
+
+    async def __call__(
+        self, reason: str, observed: str | bool | int | None = None
+    ) -> dict[str, Any]:
+        view, _ = await self.inputs.load(role="observer")
+        text = observation_text(view, reason, observed)
+        return await super().__call__(name="observation", text=text, media_type="application/json")
+
+
+class RecordResearchReview(_ResearchWriter):
     name = "record_research_review"
     description = f"""Record your evidence sufficiency decision for this exact state.
     Use sufficient with a current candidate key including @revision and one or more
     distinct observed check IDs without @revision. Use insufficient with an empty
     candidate and optionally cite observations. Explain why in 1-{MAX_REASON}
     characters. Returns the saved review binding."""
-
-    def __init__(self, inputs: ResearchInputs, metrics, secrets, namespace: str):
-        super().__init__(inputs.client, metrics, secrets, namespace)
-        self.inputs = inputs
 
     async def __call__(
         self,
@@ -252,6 +246,79 @@ class RecordResearchReview(WriteTextArtifactTool):
         observations: list[str],
         reason: str,
     ) -> dict[str, Any]:
-        view, pin = await self.inputs.load(review=True)
+        view, pin = await self.inputs.load(role="review")
         text = review_text(view, pin, decision, candidate, observations, reason)
         return await super().__call__(name="review", text=text, media_type="application/json")
+
+
+_RESEARCH_WRITERS = {
+    cls.name: cls
+    for cls in (
+        RecordResearchDraft,
+        RecordResearchCandidates,
+        RecordResearchObservation,
+        RecordResearchReview,
+    )
+}
+
+
+class TextArtifactsToolsetFactory:
+    """Construct only the explicitly selected ``text-artifacts@1`` tools."""
+
+    ref = "text-artifacts@1"
+    exported_tools = frozenset(
+        {
+            "write_text_artifact",
+            "write_report",
+            "read_research_context",
+            *_RESEARCH_WRITERS,
+            *RULE_TOOLS,
+        }
+    )
+    infrastructure_channels = MappingProxyType({})
+
+    def __init__(self, client_factory: ArtifactClientFactory | None = None) -> None:
+        self._client_factory = client_factory or _reject_unconfigured_client
+
+    async def probe(self) -> frozenset[str]:
+        return self.exported_tools
+
+    async def create_selected(
+        self,
+        *,
+        selected: Sequence[str],
+        allocation_id: str,
+        run_id: str,
+        namespace: str,
+        runtime_settings: RuntimeSettings,
+        workspace: AllocationWorkspace,
+        resources: ToolResources,
+        adapter_handles: AdapterHandles = EMPTY_ADAPTER_HANDLES,
+        project_workspace: Any = None,
+    ) -> Mapping[str, Any]:
+        del run_id, workspace, adapter_handles
+        require_selected_tools(selected, self.exported_tools)
+        metrics = require_metrics(resources, "text-artifacts@1")
+        client = ModelArtifacts(
+            self._client_factory(allocation_id, runtime_settings), resources.selected_versions
+        )
+        secrets = runtime_secrets(runtime_settings)
+        constructors = {
+            "write_text_artifact": partial(WriteTextArtifactTool, client, namespace=namespace),
+            "write_report": partial(WriteReportTool, client, namespace=namespace),
+        }
+        if "read_research_context" in selected or _RESEARCH_WRITERS.keys() & set(selected):
+            inputs = ResearchInputs(client, resources)
+            constructors["read_research_context"] = partial(ReadResearchContext, inputs)
+            constructors.update(
+                {
+                    name: partial(cls, inputs, namespace=namespace)
+                    for name, cls in _RESEARCH_WRITERS.items()
+                }
+            )
+        if RULE_TOOLS.keys() & set(selected):
+            session = Session(
+                client, namespace, resources, conditional="record_expectations" in selected
+            )
+            constructors.update({name: partial(cls, session) for name, cls in RULE_TOOLS.items()})
+        return {name: constructors[name](metrics, secrets) for name in selected}

@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: research_draft, version: "2"}
+spec:
+  description: Propose explanations or refine a single version
+  runtime: adk@1
+  instructions: {ref: instructions/research-draft-v2.md}
+  toolsets:
+    - ref: text-artifacts@1
+      tools: [read_research_context, record_research_draft]
+  sandboxProfile: local-workdir@1

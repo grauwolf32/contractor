@@ -641,7 +641,7 @@ same line numbers as the decoded text. The selected reader accepts `start_line`
 `readCursor` and `nextCursor`. Continue with `nextCursor` (optionally repeating matching selectors); Runtime
 preserves the selected version and position. No encoded payload appears in its text response.
 `text-artifacts@1` exposes `write_text_artifact` and the fixed report operation
-in ART-R149 for text authoring. Its optional interpretation and research tools follow ART-R150 through ART-R153. Every text write replaces the whole artifact.
+in ART-R149 for text authoring. Its optional interpretation and research tools follow ART-R150 through ART-R154. Every text write replaces the whole artifact.
 Before publication, `write_text_artifact` parses `application/json` and `+json`
 media types using the existing strict JSON decoder (duplicate keys and
 nonstandard constants are rejected). Parsing is off the event loop, within the
@@ -2003,3 +2003,39 @@ without a write. The ordinary exact write and retention rules apply.
 A model assessment is a Run artifact. It confers no authority to adopt
 a finding, admit new evidence, or alter the scoped SOP-R43 decision.
 A failed or missing review is an execution gap, never an abstention.
+
+**ART-R154.** Three opt-in tools on `text-artifacts@1` publish research
+actions. Apply ART-R152 to every invocation including writes. Require
+the exact binding set for the selected role. Use the existing exact
+artifact write, size, cancellation, receipt and retention rules. The
+model cannot set a destination, revision, media type, turn or target.
+Invalid arguments return a correctable tool error with no publication.
+Each output is at most 32 KiB. Server retains final validation under
+[SOP-R42](../execution/server-operations.md#SOP-R42).
+
+- `record_research_draft(text)` requires the author inputs and writes
+  nonblank UTF-8 text to `draft` as `text/plain`.
+- `record_research_candidates(candidates, reason)` requires the interpreter
+  inputs including the draft and an explore or refine decision. Write
+  `proposals` as JSON. Zero candidates means inconclusive. For one or
+  two active additions within the state limits, assign local keys in
+  order and bind each refinement to the selected parent. Require a rule,
+  assumptions and scope within the SOP-R42 bounds. Require one forecast
+  per distinct check ID, with exactly one typed value from that domain,
+  a reason for unknown, or a reason for outside. Each such reason is
+  nonblank and at most 160 characters. Use the full ordered source menu
+  for an empty pool, copying only the ID, question, group and outcomes.
+  Assign evidence reliability. Put forecasts on new checks and leave the
+  new candidates' existing-check maps empty. Later proposals use only
+  the frozen checks in state and populate new candidate columns.
+- `record_research_observation(reason, observed?)` requires the observer
+  inputs and an observe decision. Write `observation` as JSON. Missing
+  or null observed means inconclusive. A concrete answer requires
+  matching material and membership in the selected outcome domain with
+  the exact scalar type. Preserve false, zero and string values separately.
+- For both JSON results Runtime builds the SOP-R42 action envelope from
+  the decision and a nonblank reason of at most 160 characters. The
+  callee binds the named output to its Workflow result. Only the caller's
+  join uses the internal copy slot. No arbitrary artifact is promoted to
+  satisfy a missing output. These guarantees also apply to intermediate
+  Stages where final Workflow output feedback is unavailable.

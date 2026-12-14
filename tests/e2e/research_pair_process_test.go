@@ -28,25 +28,24 @@ func TestResearchPairAcrossProductionProcesses(t *testing.T) {
 		}
 		return b
 	}
-	simple := string(read("configs/workflows/research_simple.yaml"))
+	simple := string(read("configs/workflows/research_simple_v2.yaml"))
 	paired := strings.NewReplacer("research-simple", "research-adaptive", "explore-verify@1", "adaptive@1", "          cutoff: {source: literal, value: \"1\"}\n", "").Replace(simple)
-	if paired != string(read("configs/workflows/research_adaptive.yaml")) {
+	if paired != string(read("configs/workflows/research_adaptive_v2.yaml")) {
 		t.Fatal("policy comparison changed more than identity or policy")
 	}
 	cases := []struct {
 		key, workflow string
 		ids           []string
 	}{
-		{"pair-simple", "research-simple@1", []string{"morning", "weekend"}},
-		{"pair-adaptive", "research-adaptive@1", []string{"weekend", "morning"}},
-		{"pair-early", "research-adaptive@1", nil},
+		{"pair-simple", "research-simple@2", []string{"morning", "weekend"}},
+		{"pair-adaptive", "research-adaptive@2", []string{"weekend", "morning"}},
+		{"pair-early", "research-adaptive@2", nil},
 	}
 	const draft = "Test daylight against working days."
-	const proposals = `{"schema":"contractor.research.result.v1","turn":0,"action":"explore","target":"schedule@1","kind":"candidates","reason":"two schedules",
-        "candidates":[{"key":"days","rule":"on during daylight","scope":"ordinary days","assumptions":"fixed clock","reserve":false,"predictions":{}},
-        {"key":"work","rule":"on on working days","scope":"ordinary days","assumptions":"weekends off","reserve":false,"predictions":{}}],
-        "checks":[{"id":"morning","question":"On at nine on Monday?","group":"camera","channel":"evidence","outcomes":[true,false],"predictions":{"days":{"value":true},"work":{"value":true}}},
-        {"id":"weekend","question":"On at noon on Saturday?","group":"meter","channel":"evidence","outcomes":[true,false],"predictions":{"days":{"value":true},"work":{"value":false}}}]}`
+	proposal := func(rule string, weekend bool) map[string]any {
+		return map[string]any{"rule": rule, "scope": "ordinary days", "assumptions": "fixed clock",
+			"forecasts": []map[string]any{{"check": "morning", "value": true}, {"check": "weekend", "value": weekend}}}
+	}
 	var scripts []domainGatewayStage
 	stage := func(ns, name, tool string, args map[string]any, required, forbidden string) {
 		answer := toolGatewayStep(tool, fixedArguments(args))
@@ -65,23 +64,19 @@ func TestResearchPairAcrossProductionProcesses(t *testing.T) {
 			finalGatewayStep("Saved "+name, map[string]domainArtifactBinding{name: {namespace: ns, name: name}}),
 		}})
 	}
-	write := func(ns, name, media, body, required, forbidden string) {
-		stage(ns, name, "write_text_artifact", map[string]any{"name": name, "media_type": media, "text": body}, required, forbidden)
-	}
 	for _, tc := range cases {
-		write("r1_execute_c1_author", "draft", "text/plain", draft, "A desk lamp", "drew no power")
-		proposal := proposals
+		stage("r1_execute_c1_author", "draft", "record_research_draft", map[string]any{"text": draft}, "A desk lamp", "drew no power")
+		proposals := []map[string]any{proposal("on during daylight", true), proposal("on on working days", false)}
 		if tc.ids == nil {
-			proposal = `{"schema":"contractor.research.result.v1","turn":0,"action":"explore","target":"schedule@1","kind":"inconclusive","reason":"no proposal"}`
+			proposals = []map[string]any{}
 		}
-		write("r1_execute_c1_interpreter", "copied", "application/json", proposal, draft, "drew no power")
+		stage("r1_execute_c1_interpreter", "proposals", "record_research_candidates", map[string]any{"reason": "evaluate schedules", "candidates": proposals}, draft, "drew no power")
 		for i, id := range tc.ids {
-			body := fmt.Sprintf(`{"schema":"contractor.research.result.v1","turn":%d,"action":"observe","target":"%s@1","kind":"reading","observed":%t,"reason":"instrument"}`, i+1, id, id == "morning")
 			phrase := "photograph shows"
 			if id == "weekend" {
 				phrase = "drew no power"
 			}
-			write(fmt.Sprintf("r%d_execute_c2_observer", i+2), "copied", "application/json", body, phrase, "v1_1@1")
+			stage(fmt.Sprintf("r%d_execute_c2_observer", i+2), "observation", "record_research_observation", map[string]any{"reason": "instrument", "observed": id == "morning"}, phrase, "v1_1@1")
 		}
 		if tc.ids == nil {
 			stage("r2_early", "review", "record_research_review", map[string]any{"decision": "insufficient", "candidate": "", "observations": []string{}, "reason": "Need a testable alternative."}, "Explain when", "drew no power")
