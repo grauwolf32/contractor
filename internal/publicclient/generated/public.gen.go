@@ -1665,6 +1665,7 @@ func (e EditProjectFindingRequest2Verdict) Valid() bool {
 
 // Defines values for EvalArtifactScope.
 const (
+	EvalArtifactPropertiesScopeAudit   EvalArtifactScope = "audit"
 	EvalArtifactPropertiesScopeProject EvalArtifactScope = "project"
 	EvalArtifactPropertiesScopeRun     EvalArtifactScope = "run"
 	EvalArtifactPropertiesScopeUser    EvalArtifactScope = "user"
@@ -1673,6 +1674,8 @@ const (
 // Valid indicates whether the value is a known member of the EvalArtifactScope enum.
 func (e EvalArtifactScope) Valid() bool {
 	switch e {
+	case EvalArtifactPropertiesScopeAudit:
+		return true
 	case EvalArtifactPropertiesScopeProject:
 		return true
 	case EvalArtifactPropertiesScopeRun:
@@ -4450,6 +4453,72 @@ func (e ProjectDeletionPhase) Valid() bool {
 	}
 }
 
+// Defines values for ProjectFindingHistoryRecordDirectSemanticAssessment.
+const (
+	ProjectFindingHistoryRecordDirectSemanticAssessmentBlocked      ProjectFindingHistoryRecordDirectSemanticAssessment = "blocked"
+	ProjectFindingHistoryRecordDirectSemanticAssessmentInconclusive ProjectFindingHistoryRecordDirectSemanticAssessment = "inconclusive"
+	ProjectFindingHistoryRecordDirectSemanticAssessmentRefuted      ProjectFindingHistoryRecordDirectSemanticAssessment = "refuted"
+	ProjectFindingHistoryRecordDirectSemanticAssessmentSupported    ProjectFindingHistoryRecordDirectSemanticAssessment = "supported"
+)
+
+// Valid indicates whether the value is a known member of the ProjectFindingHistoryRecordDirectSemanticAssessment enum.
+func (e ProjectFindingHistoryRecordDirectSemanticAssessment) Valid() bool {
+	switch e {
+	case ProjectFindingHistoryRecordDirectSemanticAssessmentBlocked:
+		return true
+	case ProjectFindingHistoryRecordDirectSemanticAssessmentInconclusive:
+		return true
+	case ProjectFindingHistoryRecordDirectSemanticAssessmentRefuted:
+		return true
+	case ProjectFindingHistoryRecordDirectSemanticAssessmentSupported:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProjectFindingHistoryRecordKind.
+const (
+	ProjectFindingHistoryRecordKindAnalystEdit        ProjectFindingHistoryRecordKind = "analyst-edit"
+	ProjectFindingHistoryRecordKindAuditImport        ProjectFindingHistoryRecordKind = "audit-import"
+	ProjectFindingHistoryRecordKindDirectVerification ProjectFindingHistoryRecordKind = "direct-verification"
+	ProjectFindingHistoryRecordKindEvidence           ProjectFindingHistoryRecordKind = "evidence"
+	ProjectFindingHistoryRecordKindExecution          ProjectFindingHistoryRecordKind = "execution"
+	ProjectFindingHistoryRecordKindJudgment           ProjectFindingHistoryRecordKind = "judgment"
+	ProjectFindingHistoryRecordKindOperations         ProjectFindingHistoryRecordKind = "operations"
+	ProjectFindingHistoryRecordKindRetest             ProjectFindingHistoryRecordKind = "retest"
+	ProjectFindingHistoryRecordKindSourceDiscovery    ProjectFindingHistoryRecordKind = "source-discovery"
+	ProjectFindingHistoryRecordKindValidation         ProjectFindingHistoryRecordKind = "validation"
+)
+
+// Valid indicates whether the value is a known member of the ProjectFindingHistoryRecordKind enum.
+func (e ProjectFindingHistoryRecordKind) Valid() bool {
+	switch e {
+	case ProjectFindingHistoryRecordKindAnalystEdit:
+		return true
+	case ProjectFindingHistoryRecordKindAuditImport:
+		return true
+	case ProjectFindingHistoryRecordKindDirectVerification:
+		return true
+	case ProjectFindingHistoryRecordKindEvidence:
+		return true
+	case ProjectFindingHistoryRecordKindExecution:
+		return true
+	case ProjectFindingHistoryRecordKindJudgment:
+		return true
+	case ProjectFindingHistoryRecordKindOperations:
+		return true
+	case ProjectFindingHistoryRecordKindRetest:
+		return true
+	case ProjectFindingHistoryRecordKindSourceDiscovery:
+		return true
+	case ProjectFindingHistoryRecordKindValidation:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ProjectFindingSummarySeveritySuggestion.
 const (
 	ProjectFindingSummarySeveritySuggestionCritical      ProjectFindingSummarySeveritySuggestion = "critical"
@@ -5557,9 +5626,11 @@ const (
 	ServerOperationConfigRefOpenapiDiff1             ServerOperationConfigRef = "openapi-diff@1"
 	ServerOperationConfigRefOpenapiPrepareWork1      ServerOperationConfigRef = "openapi-prepare-work@1"
 	ServerOperationConfigRefPublishFindings1         ServerOperationConfigRef = "publish-findings@1"
+	ServerOperationConfigRefResearchForecast1        ServerOperationConfigRef = "research-forecast@1"
 	ServerOperationConfigRefResearchFrontier1        ServerOperationConfigRef = "research-frontier@1"
 	ServerOperationConfigRefResearchObserve1         ServerOperationConfigRef = "research-observe@1"
 	ServerOperationConfigRefResearchPrepare1         ServerOperationConfigRef = "research-prepare@1"
+	ServerOperationConfigRefResearchRegistry1        ServerOperationConfigRef = "research-registry@1"
 	ServerOperationConfigRefResearchSelect1          ServerOperationConfigRef = "research-select@1"
 	ServerOperationConfigRefSitemapApplyOpenapi1     ServerOperationConfigRef = "sitemap-apply-openapi@1"
 	ServerOperationConfigRefSitemapOpenapiJoin1      ServerOperationConfigRef = "sitemap-openapi-join@1"
@@ -5602,11 +5673,15 @@ func (e ServerOperationConfigRef) Valid() bool {
 		return true
 	case ServerOperationConfigRefPublishFindings1:
 		return true
+	case ServerOperationConfigRefResearchForecast1:
+		return true
 	case ServerOperationConfigRefResearchFrontier1:
 		return true
 	case ServerOperationConfigRefResearchObserve1:
 		return true
 	case ServerOperationConfigRefResearchPrepare1:
+		return true
+	case ServerOperationConfigRefResearchRegistry1:
 		return true
 	case ServerOperationConfigRefResearchSelect1:
 		return true
@@ -8990,7 +9065,7 @@ type CreateRunRequest struct {
 	// Artifacts Bind the Workflow's declared inputs. A single engagement-only typed input selects an exact network policy for this Run (RUN-R112 to RUN-R115), with credential authorization and immutable original-input pinning. The input name is defined by the Workflow.
 	Artifacts nullable.Nullable[map[string]ArtifactRef] `json:"artifacts,omitempty"`
 
-	// FindingCheck Project Run only. Select one existing Finding revision, retained source receipt and bounded assertion. Omit source for finding-http-validation@1 or supply an exact same-Project ZIP source for finding-source-validation@1. An exact baseline judgment acknowledgement selects the compatible HTTP/source retest profile; source retest may instead select the supported original source-discovery proposal with retained executor provenance. Server prepares exact finding, context, source and baseline inputs. HTTP alone pins the current Project target/credential; source analysis grants no live-target access and establishes no deployment identity. Parameters and artifacts must be empty. Missing/foreign material is 404 not_found; unsupported method/profile, changed assertion, wrong source media or exceeded input budget is 400 invalid_request; stale Finding or changed keyed payload is 409 conflict. Same-key replay returns the original Run before mutable selection is resolved.
+	// FindingCheck Project Run only. Select one existing Finding revision, retained source receipt and bounded assertion. Omit source for finding-http-validation@1 or supply an exact same-Project ZIP source for finding-source-validation@1. An exact baseline judgment Artifact revision selects the compatible HTTP/source retest profile; source retest may instead select the supported original source-discovery proposal with retained executor provenance. Server prepares exact finding, context, source and baseline inputs. HTTP alone pins the current Project target/credential; source analysis grants no live-target access and establishes no deployment identity. Parameters and artifacts must be empty. Missing/foreign material is 404 not_found; unsupported method/profile, changed assertion, wrong source media or exceeded input budget is 400 invalid_request; stale Finding or changed keyed payload is 409 conflict. Same-key replay returns the original Run before mutable selection is resolved.
 	FindingCheck *FindingCheck `json:"findingCheck,omitempty"`
 
 	// Labels Immutable ordinary key/value labels. cloud and local derive Runtime placement; an empty value selects the namespace and a non-empty value selects its provider/site child path. Other keys are descriptive.
@@ -10603,7 +10678,7 @@ type FindingCandidatesPageTargetBasis string
 type FindingCheck struct {
 	Assertion string `json:"assertion"`
 
-	// Baseline Exact same-Project accepted judgment history acknowledgement selected for retest, or the selected supported source-discovery proposal when source is supplied. Omission selects validation.
+	// Baseline Exact same-Project accepted judgment Artifact revision selected for retest, or the selected supported source-discovery proposal when source is supplied. Omission selects validation.
 	Baseline  *AuditCommonExactRef  `json:"baseline,omitempty"`
 	FindingId AuditCommonResourceId `json:"findingId"`
 	ReceiptId AuditCommonResourceId `json:"receiptId"`
@@ -12005,6 +12080,55 @@ type ProjectFinding struct {
 	UpdatedAt         time.Time                               `json:"updatedAt"`
 }
 
+// ProjectFindingHistoryLaunch defines model for ProjectFindingHistoryLaunch.
+type ProjectFindingHistoryLaunch struct {
+	Baseline *FindingExactArtifact          `json:"baseline,omitempty"`
+	Finding  *FindingCheck                  `json:"finding,omitempty"`
+	Inputs   ProjectFindingHistoryMaterials `json:"inputs"`
+	Source   *FindingExactArtifact          `json:"source,omitempty"`
+	Target   *ProjectHTTPTarget             `json:"target,omitempty"`
+	Workflow string                         `json:"workflow"`
+}
+
+// ProjectFindingHistoryMaterials defines model for ProjectFindingHistoryMaterials.
+type ProjectFindingHistoryMaterials struct {
+	Evidence []FindingExactArtifact `json:"evidence"`
+	Proposal FindingExactArtifact   `json:"proposal"`
+}
+
+// ProjectFindingHistoryRecord Immutable source fact. An accepted judgment's artifact.ref selects that exact result for a retest. The id identifies the history entry only. The Server keeps executable snapshots and submission metadata private.
+type ProjectFindingHistoryRecord struct {
+	Artifact  *FindingExactArtifact `json:"artifact,omitempty"`
+	AuditId   *ResourceId           `json:"auditId,omitempty"`
+	CreatedAt time.Time             `json:"createdAt"`
+	Direct    *struct {
+		Contract           FindingExactArtifact                                `json:"contract"`
+		RecordId           ResourceId                                          `json:"recordId"`
+		Result             FindingExactArtifact                                `json:"result"`
+		SemanticAssessment ProjectFindingHistoryRecordDirectSemanticAssessment `json:"semanticAssessment"`
+	} `json:"direct,omitempty"`
+	Edit      *ProjectFinding `json:"edit,omitempty"`
+	Execution *struct {
+		Finding    FindingCheck     `json:"finding"`
+		FinishedAt time.Time        `json:"finishedAt"`
+		ReasonCode string           `json:"reasonCode"`
+		State      WorkflowRunState `json:"state"`
+	} `json:"execution,omitempty"`
+	Id         string                          `json:"id"`
+	Imported   *ProjectFindingHistoryMaterials `json:"imported,omitempty"`
+	Kind       ProjectFindingHistoryRecordKind `json:"kind"`
+	Launch     *ProjectFindingHistoryLaunch    `json:"launch,omitempty"`
+	Operations *[]FindingExactArtifact         `json:"operations,omitempty"`
+	ReceiptId  ResourceId                      `json:"receiptId"`
+	RunId      *ResourceId                     `json:"runId,omitempty"`
+}
+
+// ProjectFindingHistoryRecordDirectSemanticAssessment defines model for ProjectFindingHistoryRecord.Direct.SemanticAssessment.
+type ProjectFindingHistoryRecordDirectSemanticAssessment string
+
+// ProjectFindingHistoryRecordKind defines model for ProjectFindingHistoryRecord.Kind.
+type ProjectFindingHistoryRecordKind string
+
 // ProjectFindingPage defines model for ProjectFindingPage.
 type ProjectFindingPage struct {
 	Items           []ProjectFindingSummary `json:"items"`
@@ -12014,9 +12138,9 @@ type ProjectFindingPage struct {
 
 // ProjectFindingSourceHistoryPage defines model for ProjectFindingSourceHistoryPage.
 type ProjectFindingSourceHistoryPage struct {
-	Items           []ArtifactMetadata `json:"items"`
-	Page            PageInfo           `json:"page"`
-	ProjectRevision int                `json:"projectRevision"`
+	Items           []ProjectFindingHistoryRecord `json:"items"`
+	Page            PageInfo                      `json:"page"`
+	ProjectRevision int                           `json:"projectRevision"`
 }
 
 // ProjectFindingSourcePage defines model for ProjectFindingSourcePage.
@@ -21349,7 +21473,7 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/projects/{projectId}/finding-sources/{receiptId} (the `GetProjectFindingSource` operationId).
 	GetProjectFindingSource(ctx context.Context, projectId ProjectId, receiptId ResourceId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// ListProjectFindingSourceHistory Page ordinary immutable source history Artifact metadata
+	// ListProjectFindingSourceHistory Page immutable source facts and exact accepted results
 	//
 	// Corresponds with GET /v1/projects/{projectId}/finding-sources/{receiptId}/history (the `ListProjectFindingSourceHistory` operationId).
 	ListProjectFindingSourceHistory(ctx context.Context, projectId ProjectId, receiptId ResourceId, params *ListProjectFindingSourceHistoryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -24507,7 +24631,7 @@ func (c *Client) GetProjectFindingSource(ctx context.Context, projectId ProjectI
 	return c.Client.Do(req)
 }
 
-// ListProjectFindingSourceHistory Page ordinary immutable source history Artifact metadata
+// ListProjectFindingSourceHistory Page immutable source facts and exact accepted results
 //
 // Corresponds with GET /v1/projects/{projectId}/finding-sources/{receiptId}/history (the `ListProjectFindingSourceHistory` operationId).
 func (c *Client) ListProjectFindingSourceHistory(ctx context.Context, projectId ProjectId, receiptId ResourceId, params *ListProjectFindingSourceHistoryParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -39519,7 +39643,7 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/projects/{projectId}/finding-sources/{receiptId} (the `GetProjectFindingSource` operationId).
 	GetProjectFindingSourceWithResponse(ctx context.Context, projectId ProjectId, receiptId ResourceId, reqEditors ...RequestEditorFn) (*GetProjectFindingSourceResponse, error)
 
-	// ListProjectFindingSourceHistoryWithResponse Page ordinary immutable source history Artifact metadata
+	// ListProjectFindingSourceHistoryWithResponse Page immutable source facts and exact accepted results
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -67350,7 +67474,7 @@ func (c *ClientWithResponses) GetProjectFindingSourceWithResponse(ctx context.Co
 	return ParseGetProjectFindingSourceResponse(rsp)
 }
 
-// ListProjectFindingSourceHistoryWithResponse Page ordinary immutable source history Artifact metadata
+// ListProjectFindingSourceHistoryWithResponse Page immutable source facts and exact accepted results
 //
 // Returns a wrapper object for the known response body format(s).
 //

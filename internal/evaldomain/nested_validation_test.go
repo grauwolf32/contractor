@@ -1,6 +1,7 @@
 package evaldomain
 
 import (
+	"bytes"
 	"encoding/json"
 	"strings"
 	"testing"
@@ -52,5 +53,14 @@ func TestSharedEvalDatasetOutputNamesDoNotSelectSemanticDTO(t *testing.T) {
 	}()
 	if err := Validate("DatasetInput", data); err != nil {
 		t.Fatalf("valid output roles were interpreted as another DTO: %v", err)
+	}
+}
+
+func TestSharedEvalRejectsExecutionEvidenceAsDatasetInput(t *testing.T) {
+	for _, scope := range []string{"audit", "run"} {
+		raw := bytes.Replace(fixture(t, "dataset"), []byte(`"scope": "project"`), []byte(`"scope": "`+scope+`"`), 1)
+		if err := Validate("DatasetInput", raw); !IsCode(err, "eval_invalid") {
+			t.Errorf("dataset accepted %s evidence: %v", scope, err)
+		}
 	}
 }

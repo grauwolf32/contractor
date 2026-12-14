@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { getProjectFindingSource } from "../../api/audits";
 import { SourceEvidence } from "./evidence-panel";
-import type { ArtifactMetadata, ExactArtifactRef } from "../../api/artifacts";
+import type { ExactArtifactRef } from "../../api/artifacts";
 import { usePublicAPI } from "../../api/context";
 import { conformsTo, schemaViolation } from "../../api/contract";
 import type { components } from "../../api/generated/public";
@@ -41,14 +41,15 @@ interface Context {
   onCheck: (selection: FindingCheckSelection) => void;
 }
 
-/** Metadata pages remain cheap; opening one record reads only its exact body. */
+type HistoryRecord = components["schemas"]["ProjectFindingHistoryRecord"];
+/** The page carries typed history. Read only the chosen exact result or proof. */
 export function FindingCheckHistoryRecord({
   record,
   open,
   onOpenChange,
   ...context
 }: Context & {
-  record: ArtifactMetadata;
+  record: HistoryRecord;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -61,15 +62,17 @@ export function FindingCheckHistoryRecord({
       <summary>
         Saved record · <RecordedTime value={record.createdAt} />
       </summary>
-      {open && <ReadRecord {...context} artifact={record.artifact} />}
-      <Link
-        to={artifactDetailPath(
-          { kind: "project", id: context.projectId },
-          record.artifact,
-        )}
-      >
-        Open exact record
-      </Link>
+      {open && <ReadRecord {...context} value={record} />}
+      {record.artifact && (
+        <Link
+          to={artifactDetailPath(
+            { kind: "project", id: context.projectId },
+            record.artifact.ref,
+          )}
+        >
+          Open exact material
+        </Link>
+      )}
     </details>
   );
 }
@@ -90,153 +93,120 @@ function isOperationRecord(value: unknown): value is ExactMaterial {
   );
 }
 
-function ReadRecord({
-  artifact,
-  ...context
-}: Context & { artifact: ExactArtifactRef }) {
-  const api = usePublicAPI(),
-    cache = useQueryClient();
-  const read = useQuery({
-    queryKey: projectDocumentKey(context.projectId, artifact),
-    queryFn: ({ signal }) =>
-      readProjectDocument(api, cache, context.projectId, artifact, signal),
-    staleTime: Infinity,
-    retry: false,
-  });
-  return (
-    <QueryView query={read}>
-      {(value) => {
-        if (
-          !isRecord(value) ||
-          value.schema !== "contractor.finding.source-history.v1" ||
-          value.receiptId !== context.receiptId
-        )
-          return (
-            <p role="alert">This record is unavailable as source history.</p>
-          );
-        if (value.kind === "operations") {
-          const operations: unknown = value.operations;
-          if (
-            !Array.isArray(operations) ||
-            operations.length === 0 ||
-            operations.length > 256 ||
-            !operations.every(isOperationRecord) ||
-            operations.reduce((size, item) => size + item.sizeBytes, 0) >
-              4 * 1024 * 1024 ||
-            new Set(operations.map((item) => item.ref.name)).size !==
-              operations.length
-          )
-            return <p role="alert">The saved tool records are incomplete.</p>;
-          return (
-            <section aria-label="Tool calls">
-              <h5>Tool calls</h5>
-              <p>These calls supplied the materials for this report.</p>
-              <ul>
-                {operations.map((item, index) => (
-                  <li key={item.ref.name}>
-                    <Link
-                      to={artifactDetailPath(
-                        { kind: "project", id: context.projectId },
-                        item.ref,
-                      )}
-                    >
-                      Open saved call {index + 1}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          );
-        }
-        if (value.kind === "judgment")
-          return <AcceptedResult {...context} artifact={artifact} />;
-        if (value.kind === "evidence") {
-          if (
-            typeof value.runId !== "string" ||
-            !isRecord(value.link) ||
-            value.link.scope !== "project" ||
-            !isRecord(value.link.artifact)
-          )
-            return <p role="alert">The evidence acknowledgement is invalid.</p>;
-          if (
-            schemaViolation("ExactArtifactRef", value.link.artifact.ref) !==
-            undefined
-          )
-            return <p role="alert">The evidence reference is invalid.</p>;
-          return (
-            <>
-              <CheckRun {...context} runId={value.runId} />
-              <ReadEvidence
-                {...context}
-                artifact={exactRef(value.link.artifact.ref)}
-                runId={value.runId}
-              />
-            </>
-          );
-        }
-        if (value.kind === "execution") {
-          if (
-            !isRecord(value.finding) ||
-            value.finding.findingId !== context.findingId ||
-            value.finding.receiptId !== context.receiptId ||
-            schemaViolation("WorkflowRunState", value.state) !== undefined
-          )
-            return (
-              <p role="alert">
-                The retained execution does not match this Finding.
-              </p>
-            );
-          return (
-            <>
-              <h5>Retained execution outcome</h5>
-              <p>
-                {typeof value.state === "string"
-                  ? value.state
-                  : "State unavailable"}
-              </p>
-              {typeof value.reasonCode === "string" && (
-                <p>Execution reason: {readableValue(value.reasonCode)}</p>
-              )}
-              {typeof value.finishedAt === "string" && (
-                <p>
-                  Finished <RecordedTime value={value.finishedAt} />
-                </p>
-              )}
-              <TechnicalDetails>
-                <pre>{JSON.stringify(value, null, 2)}</pre>
-              </TechnicalDetails>
-            </>
-          );
-        }
-        if (value.kind === "direct-verification")
-          return (
-            <DirectVerificationRecord
-              value={value}
-              projectId={context.projectId}
-            />
-          );
-        if (value.kind === "source-discovery")
-          return (
-            <>
-              <h5>Original source discovery</h5>
-              <p>
-                This retained executor describes source discovery, not an
-                accepted check conclusion or a live deployment.
-              </p>
-              <TechnicalDetails>
-                <pre>{JSON.stringify(value, null, 2)}</pre>
-              </TechnicalDetails>
-            </>
-          );
-        if (value.kind === "validation" || value.kind === "retest")
-          return <LaunchRecord {...context} value={value} />;
-        return (
-          <p className="ui-caption">
-            Source or analyst history; open the exact record for its details.
+function ReadRecord({ value, ...context }: Context & { value: HistoryRecord }) {
+  if (value.receiptId !== context.receiptId)
+    return <p role="alert">This record is unavailable as source history.</p>;
+  if (value.kind === "operations") {
+    const operations: unknown = value.operations;
+    if (
+      !Array.isArray(operations) ||
+      operations.length === 0 ||
+      operations.length > 256 ||
+      !operations.every(isOperationRecord) ||
+      operations.reduce((size, item) => size + item.sizeBytes, 0) >
+        4 * 1024 * 1024 ||
+      new Set(operations.map((item) => item.ref.name)).size !==
+        operations.length
+    )
+      return <p role="alert">The saved tool records are incomplete.</p>;
+    return (
+      <section aria-label="Tool calls">
+        <h5>Tool calls</h5>
+        <p>These calls supplied the materials for this report.</p>
+        <ul>
+          {operations.map((item, index) => (
+            <li key={item.ref.name}>
+              <Link
+                to={artifactDetailPath(
+                  { kind: "project", id: context.projectId },
+                  item.ref,
+                )}
+              >
+                Open saved call {index + 1}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
+  if (value.kind === "judgment" || value.kind === "evidence") {
+    if (!value.runId || !isMaterial(value.artifact))
+      return <p role="alert">The saved result reference is incomplete.</p>;
+    const ref = exactRef(value.artifact.ref);
+    if (value.kind === "judgment")
+      return <AcceptedResult {...context} artifact={ref} runId={value.runId} />;
+    return (
+      <>
+        <CheckRun {...context} runId={value.runId} />
+        <ReadEvidence {...context} artifact={ref} runId={value.runId} />
+      </>
+    );
+  }
+  if (value.kind === "execution") {
+    const outcome = value.execution;
+    if (
+      !outcome ||
+      outcome.finding.findingId !== context.findingId ||
+      outcome.finding.receiptId !== context.receiptId ||
+      schemaViolation("WorkflowRunState", outcome.state) !== undefined
+    )
+      return (
+        <p role="alert">The retained execution does not match this Finding.</p>
+      );
+    return (
+      <>
+        <h5>Retained execution outcome</h5>
+        <p>
+          {typeof outcome.state === "string"
+            ? outcome.state
+            : "State unavailable"}
+        </p>
+        {typeof outcome.reasonCode === "string" && (
+          <p>Execution reason: {readableValue(outcome.reasonCode)}</p>
+        )}
+        {typeof outcome.finishedAt === "string" && (
+          <p>
+            Finished <RecordedTime value={outcome.finishedAt} />
           </p>
-        );
-      }}
-    </QueryView>
+        )}
+        <TechnicalDetails>
+          <pre>{JSON.stringify(value, null, 2)}</pre>
+        </TechnicalDetails>
+      </>
+    );
+  }
+  if (value.kind === "direct-verification")
+    return (
+      <DirectVerificationRecord value={value} projectId={context.projectId} />
+    );
+  if (value.kind === "source-discovery")
+    return (
+      <>
+        <h5>Original source discovery</h5>
+        <p>
+          This retained executor describes source discovery, not an accepted
+          check conclusion or a live deployment.
+        </p>
+        <TechnicalDetails>
+          <pre>{JSON.stringify(value, null, 2)}</pre>
+        </TechnicalDetails>
+      </>
+    );
+  if (value.kind === "validation" || value.kind === "retest")
+    return <LaunchRecord {...context} value={{ ...value, ...value.launch }} />;
+  return (
+    <>
+      <h5>
+        {value.kind === "analyst-edit"
+          ? "Analyst decision"
+          : "Source added to check"}
+      </h5>
+      {value.edit?.rationale && <p>{value.edit.rationale}</p>}
+      <TechnicalDetails>
+        <pre>{JSON.stringify(value, null, 2)}</pre>
+      </TechnicalDetails>
+    </>
   );
 }
 
@@ -337,8 +307,9 @@ function Conclusion({
 
 function AcceptedResult({
   artifact,
+  runId,
   ...context
-}: Context & { artifact: ExactArtifactRef }) {
+}: Context & { artifact: ExactArtifactRef; runId: string }) {
   const api = usePublicAPI(),
     cache = useQueryClient();
   const result = useQuery({
@@ -363,47 +334,51 @@ function AcceptedResult({
   });
   return (
     <QueryView query={result}>
-      {(data) => (
-        <>
-          <CheckRun {...context} runId={data.runId} />
-          <Conclusion
-            {...context}
-            item={data.item}
-            title="Accepted check conclusion"
-          />
-          <Button
-            size="xs"
-            onClick={() =>
-              context.onCheck({
-                receiptId: context.receiptId,
-                title: "Selected accepted check result",
-                assertion: data.item.origin.finding!.assertion,
-                baseline: artifact,
-                ...(data.item.origin.finding?.source
-                  ? {
-                      method: "source" as const,
-                      baselineSource: data.item.origin.finding.source,
-                    }
-                  : {}),
-                materials: [
-                  data.resultRef,
-                  ...data.item.evidence.map((e) => e.ref),
-                ],
-                conditions: data.item.tested_conditions,
-              })
-            }
-          >
-            Retest this result
-          </Button>
-          {data.item.origin.finding?.baseline && (
-            <Comparison
+      {(data) =>
+        data.runId !== runId ? (
+          <p role="alert">The result does not match the saved check.</p>
+        ) : (
+          <>
+            <CheckRun {...context} runId={data.runId} />
+            <Conclusion
               {...context}
-              selected={data.item}
-              baseline={data.item.origin.finding.baseline}
+              item={data.item}
+              title="Accepted check conclusion"
             />
-          )}
-        </>
-      )}
+            <Button
+              size="xs"
+              onClick={() =>
+                context.onCheck({
+                  receiptId: context.receiptId,
+                  title: "Selected accepted check result",
+                  assertion: data.item.origin.finding!.assertion,
+                  baseline: artifact,
+                  ...(data.item.origin.finding?.source
+                    ? {
+                        method: "source" as const,
+                        baselineSource: data.item.origin.finding.source,
+                      }
+                    : {}),
+                  materials: [
+                    data.resultRef,
+                    ...data.item.evidence.map((e) => e.ref),
+                  ],
+                  conditions: data.item.tested_conditions,
+                })
+              }
+            >
+              Retest this result
+            </Button>
+            {data.item.origin.finding?.baseline && (
+              <Comparison
+                {...context}
+                selected={data.item}
+                baseline={data.item.origin.finding.baseline}
+              />
+            )}
+          </>
+        )
+      }
     </QueryView>
   );
 }
@@ -414,37 +389,18 @@ function Comparison({
   ...context
 }: Context & { selected: CheckResultItem; baseline: ExactArtifactRef }) {
   const [open, setOpen] = useState(false);
+  const Reader = selected.origin.finding?.source
+    ? ReadSourceComparison
+    : ReadAcceptedComparison;
   return (
     <details onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>Compare with selected baseline</summary>
-      {open && (
-        <ReadComparison {...context} selected={selected} baseline={baseline} />
-      )}
+      {open && <Reader {...context} selected={selected} baseline={baseline} />}
     </details>
   );
 }
 
-function ReadComparison({
-  selected,
-  baseline,
-  ...context
-}: Context & { selected: CheckResultItem; baseline: ExactArtifactRef }) {
-  return baseline.namespace === "finding-history" ? (
-    <ReadAcceptedComparison
-      {...context}
-      selected={selected}
-      baseline={baseline}
-    />
-  ) : (
-    <ReadDiscoveryComparison
-      {...context}
-      selected={selected}
-      baseline={baseline}
-    />
-  );
-}
-
-function ReadDiscoveryComparison({
+function ReadSourceComparison({
   selected,
   baseline,
   ...context
@@ -471,15 +427,16 @@ function ReadDiscoveryComparison({
       {(value) => {
         const ref = value.projectProposal?.ref;
         if (
-          !selected.origin.finding?.source ||
           ref?.namespace !== baseline.namespace ||
           ref.name !== baseline.name ||
           ref.revision !== baseline.revision
         )
           return (
-            <p role="alert">
-              The original discovery does not match this selected baseline.
-            </p>
+            <ReadAcceptedComparison
+              {...context}
+              selected={selected}
+              baseline={baseline}
+            />
           );
         return (
           <>
@@ -725,7 +682,7 @@ function LaunchRecord({
         </p>
       )}
       <CheckRun {...context} runId={value.runId} />
-      <TechnicalDetails description="Exact source versions, target identity reference and resolved executor at admission.">
+      <TechnicalDetails description="Exact source versions, target identity reference and workflow at admission.">
         <pre>{JSON.stringify(value, null, 2)}</pre>
       </TechnicalDetails>
     </>

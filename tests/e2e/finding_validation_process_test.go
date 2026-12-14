@@ -6,20 +6,19 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
-	"sync"
-
 	"fmt"
-	pb "github.com/grauwolf32/contractor/api/v1alpha1/runtimepb"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 
+	pb "github.com/grauwolf32/contractor/api/v1alpha1/runtimepb"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func TestFindingTargetValidationAcrossProcesses(t *testing.T) {
@@ -217,21 +216,15 @@ func testFindingTargetValidation(t *testing.T, outcome string) {
 	deleteASVSBacktraceRun(t, h.ctx, h.client, h.baseURL, sourceRun)
 	deleteASVSBacktraceRun(t, h.ctx, h.client, h.baseURL, runID)
 	for _, raw := range history["items"].([]any) {
-		meta := raw.(map[string]any)
-		ref := meta["artifact"].(map[string]any)
-		data, _ := download(t, h.client, fmt.Sprintf("%s/v1/projects/%s/artifacts/%s/%s?revision=%s", h.baseURL, project.ProjectID, ref["namespace"], ref["name"], url.QueryEscape(ref["revision"].(string))))
-		var fact map[string]any
-		if json.Unmarshal(data, &fact) != nil {
-			t.Fatal("invalid retained history")
-		}
+		fact := raw.(map[string]any)
 		if fact["kind"] == "analyst-edit" {
 			continue
 		}
-		if !bytes.Contains(data, []byte(runID)) {
+		if fact["runId"] != runID {
 			t.Fatal("retained history lost Run provenance")
 		}
 		if fact["kind"] == "judgment" {
-			ref := fact["link"].(map[string]any)["artifact"].(map[string]any)["ref"].(map[string]any)
+			ref := fact["artifact"].(map[string]any)["ref"].(map[string]any)
 			accepted, _ := download(t, h.client, fmt.Sprintf("%s/v1/projects/%s/artifacts/%s/%s?revision=%s", h.baseURL, project.ProjectID, ref["namespace"], ref["name"], url.QueryEscape(ref["revision"].(string))))
 			if !bytes.Contains(accepted, []byte(`"revision":1`)) || !bytes.Contains(accepted, []byte(check.FindingID)) {
 				t.Fatal("judgment lost launch revision or Finding authority")

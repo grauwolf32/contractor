@@ -1385,7 +1385,7 @@ conventions are in [public API](../api/public-api.md).
 | `PATCH /v1/projects/{projectId}/findings/{findingId}` | Direct CAS/idempotent analyst edit |
 | `GET /v1/projects/{projectId}/finding-sources?findingId={findingId}` | Bounded independent source previews |
 | `GET /v1/projects/{projectId}/finding-sources/{receiptId}` | Exact retained source detail |
-| `GET /v1/projects/{projectId}/finding-sources/{receiptId}/history` | Bounded ordinary immutable history metadata |
+| `GET /v1/projects/{projectId}/finding-sources/{receiptId}/history` | Bounded immutable source facts with exact material references |
 | `GET /v1/audits/{auditId}/report` | Pending, frozen proposed, exact accepted, or unavailable report projection |
 | `DELETE /v1/audits/{auditId}` | Begin/replay durable delete and return current deletion state |
 

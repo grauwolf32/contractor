@@ -4,15 +4,19 @@ package findingintake
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"testing"
 	"time"
 
+	"github.com/grauwolf32/contractor/internal/artifacts"
+	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
+	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/findinghistory"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/jackc/pgx/v5"
@@ -186,4 +190,118 @@ SELECT receipt_id FROM finding_proposal_receipts
 		t.Fatal(err)
 	}
 	return ids
+}
+
+// Wide operation descriptors hit the byte limit before the row bound. The
+// sentinel must reappear on the next page, and the same facts must be
+// removable in bounded transactions before deleting their parent receipt.
+func TestProjectFindingHistoryByteBoundAndPurge(t *testing.T) {
+	ctx := t.Context()
+	pool := isolatedFindingPool(t, ctx)
+	projects := projectstore.NewPostgresStore(pool)
+	create := func(id string) projectstore.Project {
+		t.Helper()
+		project, _, err := projects.Create(ctx, projectstore.CreateParams{ProjectID: id, OwnerID: "purge-owner", Kind: projectstore.KindProject, Name: id, IdempotencyKey: id, RequestDigest: auditdomain.DigestBytes([]byte(id))})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return project
+	}
+	project := create("wide-history")
+	other := create("other-project")
+	seedPurgeReceipts(t, ctx, pool, "history", &project.ProjectID, 1)
+	const receipt = "history-0001"
+	storage := artifactpgtest.NewStorage()
+	service := artifacts.NewService(storage.Repository(pool))
+	scope, _ := artifacts.ProjectScope(project.ProjectID)
+	refs := make([]contracts.ExactArtifact, MaxEvidenceRefs)
+	for i := range refs {
+		body := []byte(fmt.Sprintf(`{"operationId":%d}`, i+1))
+		ref := contracts.ArtifactRef{Namespace: artifactpolicy.FindingMaterialsNamespace, Name: fmt.Sprintf("operation-%064d", i)}
+		stored, err := service.CreateFrozen(ctx, scope, ref, artifacts.Payload{MediaType: operationMediaType, Data: body})
+		if err != nil {
+			t.Fatal(err)
+		}
+		refs[i] = contracts.ExactContent(stored.Ref, operationMediaType, body)
+	}
+	insert := func(id string, count int) error {
+		return persistencepostgres.InTx(ctx, pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
+			for i := range count {
+				item := findinghistory.Record{Kind: "operations", ReceiptID: receipt, RunID: fmt.Sprintf("run-%d", i), Operations: refs}
+				if err := findinghistory.Append(ctx, tx, id, item, nil); err != nil {
+					return err
+				}
+			}
+			return nil
+		})
+	}
+	if err := insert(other.ProjectID, 1); persistencepostgres.SQLState(err) != "23503" {
+		t.Fatalf("cross-project history insertion: %v", err)
+	}
+	const count = 31
+	if err := insert(project.ProjectID, count); err != nil {
+		t.Fatal(err)
+	}
+	var after, next string
+	var seen int
+	for page := 0; ; page++ {
+		items, sentinel, err := findinghistory.Page(ctx, pool, project.ProjectID, receipt, after, 65)
+		if err != nil || len(items) < 1 || page == 0 && !sentinel || next != "" && next != items[0].ID {
+			t.Fatalf("page %d: rows=%d sentinel=%v err=%v", page, len(items), sentinel, err)
+		}
+		if sentinel {
+			next = items[len(items)-1].ID
+			items = items[:len(items)-1]
+		}
+		data, err := json.Marshal(items)
+		if err != nil || len(items) == 0 || len(data) > 1<<20 {
+			t.Fatalf("page %d bytes=%d: %v", page, len(data), err)
+		}
+		for _, item := range items {
+			if item.ID <= after {
+				t.Fatal("cursor did not advance")
+			}
+			after = item.ID
+			seen++
+		}
+		if !sentinel {
+			break
+		}
+	}
+	if seen != count {
+		t.Fatalf("read %d records, want %d", seen, count)
+	}
+	purge := func() (bool, error) {
+		var done bool
+		err := persistencepostgres.InTx(ctx, pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
+			var err error
+			done, err = PurgeProjectReceipts(ctx, tx, project.ProjectID, storage)
+			return err
+		})
+		return done, err
+	}
+	if _, err := purge(); !errors.Is(err, auditstore.ErrPrecondition) {
+		t.Fatalf("active Project purge: %v", err)
+	}
+	if _, _, err := projects.BeginDeletion(ctx, projectstore.BeginDeletionParams{ProjectID: project.ProjectID, OwnerID: project.OwnerID, ExpectedRevision: project.Revision}); err != nil {
+		t.Fatal(err)
+	}
+	remaining := count
+	for remaining > 0 {
+		done, err := purge()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var rows int
+		if err := pool.QueryRow(ctx, `SELECT count(*) FROM finding_source_history WHERE project_id=$1`, project.ProjectID).Scan(&rows); err != nil {
+			t.Fatal(err)
+		}
+		if rows >= remaining || remaining == count && done || done != (rows == 0) {
+			t.Fatalf("purge %d -> %d, done=%v", remaining, rows, done)
+		}
+		remaining = rows
+	}
+	if ids := projectReceiptIDs(t, ctx, pool, &project.ProjectID); len(ids) != 0 {
+		t.Fatalf("receipts remain: %v", ids)
+	}
 }

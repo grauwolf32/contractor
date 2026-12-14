@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/grauwolf32/contractor/internal/auditstore"
+	"github.com/grauwolf32/contractor/internal/findinghistory"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -21,6 +22,9 @@ func (s *OwnerTxStore) PurgeProjectFindings(ctx context.Context, projectID strin
 	}
 	if !deleting {
 		return false, auditstore.ErrPrecondition
+	}
+	if done, err := findinghistory.Purge(ctx, s.tx, projectID); err != nil || !done {
+		return false, err
 	}
 	for _, query := range projectFindingPurgeSQL {
 		tag, err := s.tx.Exec(ctx, query, projectID)

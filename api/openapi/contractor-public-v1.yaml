@@ -8100,7 +8100,7 @@ paths:
       tags:
       - Projects
       - Findings
-      summary: Page ordinary immutable source history Artifact metadata
+      summary: Page immutable source facts and exact accepted results
       parameters:
       - name: limit
         in: query
@@ -8113,7 +8113,7 @@ paths:
       - $ref: '#/components/parameters/Cursor'
       responses:
         '200':
-          description: Page ordinary immutable source history Artifact metadata
+          description: Page immutable source facts and exact accepted results
           headers:
             X-Request-ID:
               $ref: '#/components/headers/RequestId'
@@ -9854,13 +9854,15 @@ components:
           "enum": [
             "user",
             "project",
-            "run"
+            "run",
+            "audit"
           ],
           "type": "string",
           "x-enum-varnames": [
             "EvalArtifactPropertiesScopeUser",
             "EvalArtifactPropertiesScopeProject",
-            "EvalArtifactPropertiesScopeRun"
+            "EvalArtifactPropertiesScopeRun",
+            "EvalArtifactPropertiesScopeAudit"
           ]
         },
         "scopeId": {
@@ -15505,8 +15507,8 @@ components:
           x-maxUtf8Bytes: 32768
         baseline:
           $ref: '#/components/schemas/AuditCommonExactRef'
-          description: Exact same-Project accepted judgment history acknowledgement selected for retest, or
-            the selected supported source-discovery proposal when source is supplied. Omission selects validation.
+          description: Exact same-Project accepted judgment Artifact revision selected for retest, or the
+            selected supported source-discovery proposal when source is supplied. Omission selects validation.
         findingId:
           $ref: '#/components/schemas/AuditCommonResourceId'
         receiptId:
@@ -19148,7 +19150,7 @@ components:
             Project Run only. Select one existing Finding revision, retained source receipt
             and bounded assertion. Omit source for finding-http-validation@1 or supply an
             exact same-Project ZIP source for finding-source-validation@1. An exact baseline
-            judgment acknowledgement selects the compatible HTTP/source retest profile;
+            judgment Artifact revision selects the compatible HTTP/source retest profile;
             source retest may instead select the supported original source-discovery proposal
             with retained executor provenance. Server prepares exact finding, context,
             source and baseline inputs. HTTP alone pins the current Project target/credential;
@@ -19533,7 +19535,7 @@ components:
       additionalProperties: false
       required: [ref, arguments]
       properties:
-        ref: {type: string, enum: [artifact-copy@1, sitemap-openapi-join@1, sitemap-apply-openapi@1, openapi-prepare-work@1, publish-findings@1, memory-snapshot@1, openapi-diff@1, source-diff@1, audit-report-diff@1, artifact-manifest@1, artifact-text-diff@1, document-compose@1, material-set-merge@1, artifact-archive@1, workspace-overlay-merge@1, analysis-provenance-check@1, research-select@1, research-observe@1, research-prepare@1, research-frontier@1, document-merge@1, document-merge@2, document-rebase@1, document-apply@1]}
+        ref: {type: string, enum: [artifact-copy@1, sitemap-openapi-join@1, sitemap-apply-openapi@1, openapi-prepare-work@1, publish-findings@1, memory-snapshot@1, openapi-diff@1, source-diff@1, audit-report-diff@1, artifact-manifest@1, artifact-text-diff@1, document-compose@1, material-set-merge@1, artifact-archive@1, workspace-overlay-merge@1, analysis-provenance-check@1, research-select@1, research-observe@1, research-registry@1, research-forecast@1, research-prepare@1, research-frontier@1, document-merge@1, document-merge@2, document-rebase@1, document-apply@1]}
         arguments:
           type: object
           maxProperties: 32
@@ -21172,10 +21174,109 @@ components:
           type: array
           maxItems: 64
           items:
-            $ref: '#/components/schemas/ArtifactMetadata'
+            $ref: '#/components/schemas/ProjectFindingHistoryRecord'
         projectRevision:
           type: integer
           minimum: 1
           maximum: 9007199254740991
         page:
           $ref: '#/components/schemas/PageInfo'
+
+    ProjectFindingHistoryMaterials:
+      type: object
+      additionalProperties: false
+      required: [proposal, evidence]
+      properties:
+        proposal:
+          $ref: '#/components/schemas/FindingExactArtifact'
+        evidence:
+          type: array
+          maxItems: 256
+          items:
+            $ref: '#/components/schemas/FindingExactArtifact'
+    ProjectFindingHistoryLaunch:
+      type: object
+      additionalProperties: false
+      required: [workflow, inputs]
+      properties:
+        workflow:
+          type: string
+          minLength: 1
+        inputs:
+          $ref: '#/components/schemas/ProjectFindingHistoryMaterials'
+        finding:
+          $ref: '#/components/schemas/FindingCheck'
+        target:
+          $ref: '#/components/schemas/ProjectHTTPTarget'
+        source:
+          $ref: '#/components/schemas/FindingExactArtifact'
+        baseline:
+          $ref: '#/components/schemas/FindingExactArtifact'
+    ProjectFindingHistoryRecord:
+      type: object
+      description: >-
+        Immutable source fact. An accepted judgment's artifact.ref selects that
+        exact result for a retest. The id identifies the history entry only.
+        The Server keeps executable snapshots and submission metadata private.
+      additionalProperties: false
+      required: [id, receiptId, kind, createdAt]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        receiptId:
+          $ref: '#/components/schemas/ResourceId'
+        kind:
+          type: string
+          enum: [validation, retest, source-discovery, execution, evidence, judgment, operations, audit-import, direct-verification, analyst-edit]
+        runId:
+          $ref: '#/components/schemas/ResourceId'
+        auditId:
+          $ref: '#/components/schemas/ResourceId'
+        createdAt:
+          type: string
+          format: date-time
+        launch:
+          $ref: '#/components/schemas/ProjectFindingHistoryLaunch'
+        artifact:
+          $ref: '#/components/schemas/FindingExactArtifact'
+        imported:
+          $ref: '#/components/schemas/ProjectFindingHistoryMaterials'
+        edit:
+          $ref: '#/components/schemas/ProjectFinding'
+        operations:
+          type: array
+          minItems: 1
+          maxItems: 256
+          items:
+            $ref: '#/components/schemas/FindingExactArtifact'
+        direct:
+          type: object
+          additionalProperties: false
+          required: [recordId, semanticAssessment, result, contract]
+          properties:
+            recordId:
+              $ref: '#/components/schemas/ResourceId'
+            semanticAssessment:
+              type: string
+              enum: [supported, refuted, inconclusive, blocked]
+            result:
+              $ref: '#/components/schemas/FindingExactArtifact'
+            contract:
+              $ref: '#/components/schemas/FindingExactArtifact'
+        execution:
+          type: object
+          additionalProperties: false
+          required: [finding, state, reasonCode, finishedAt]
+          properties:
+            finding:
+              $ref: '#/components/schemas/FindingCheck'
+            state:
+              $ref: '#/components/schemas/WorkflowRunState'
+            reasonCode:
+              type: string
+              minLength: 1
+            finishedAt:
+              type: string
+              format: date-time

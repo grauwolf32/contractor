@@ -13,12 +13,14 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
 	"github.com/grauwolf32/contractor/internal/controlplane"
+	"github.com/grauwolf32/contractor/internal/findinghistory"
 	"github.com/grauwolf32/contractor/internal/findingintake"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 	"github.com/grauwolf32/contractor/internal/rundeletion"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/runstore/runstoretest"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig/runtimeconfigtest"
+	"github.com/jackc/pgx/v5"
 )
 
 func TestSharedPostgresFindingCheckEvidenceJudgmentAndPurge(t *testing.T) {
@@ -142,8 +144,8 @@ func testSharedFindingCheck(t *testing.T, source bool) {
 	}
 	// Reuse the existing history-scale fixture. New acceptance must read only
 	// this Run's receipts, independently of the source's lifetime fanout.
-	prefix := strings.Split(initialHistory.Items[0].Ref.Name, "check-")[0]
-	if _, err = f.pool.Exec(ctx, projectFindingScaleHistorySQL, f.audit.ProjectID, initialHistory.Items[0].Ref.Name, prefix); err != nil {
+	prefix := strings.Split(initialHistory.Items[0].ID, "check-")[0]
+	if _, err = f.pool.Exec(ctx, projectFindingScaleHistorySQL, f.audit.ProjectID, initialHistory.Items[0].ID, prefix); err != nil {
 		t.Fatal(err)
 	}
 	bad := evidenceInput
@@ -161,9 +163,30 @@ func testSharedFindingCheck(t *testing.T, source bool) {
 		// The Runtime selects the admitted evidence record, not only the ZIP itself.
 		judgment.Items[0].Conclusion.Evidence = []auditcontract.Material{evidence.Material}
 	}
-	accepted, err := f.service.RecordJudgments(ctx, grant, judgment)
-	if err != nil {
-		t.Fatal(err)
+	// Concurrent equal submissions share one effect. Only the transaction
+	// that created the immutable result advances the Project revision.
+	type reply struct {
+		value auditcontract.JudgmentReceipt
+		err   error
+	}
+	attempts := make(chan reply, 2)
+	start := make(chan struct{})
+	for range 2 {
+		go func() {
+			<-start
+			value, err := f.service.RecordJudgments(ctx, grant, judgment)
+			attempts <- reply{value, err}
+		}()
+	}
+	close(start)
+	first, second := <-attempts, <-attempts
+	if first.err != nil || second.err != nil || first.value.Replayed == second.value.Replayed || !first.value.Material.Ref.SameExact(second.value.Material.Ref) {
+		t.Fatalf("concurrent judgment: %v / %v", first, second)
+	}
+	accepted := first.value
+	page, err := f.service.findings.ListProjectSourceHistory(ctx, "owner", f.audit.ProjectID, selection.ReceiptID, "", 1, nil)
+	if err != nil || page.ProjectRevision != initialHistory.ProjectRevision+1 {
+		t.Fatalf("concurrent retries advanced Project fence: %v %v", page, err)
 	}
 	if len(accepted.Generations) != 1 || accepted.Generations[0].FindingID != findingID || accepted.Generations[0].TaskID != "" {
 		t.Fatalf("invented Task: %+v", accepted)
@@ -212,16 +235,29 @@ func testSharedFindingCheck(t *testing.T, source bool) {
 	if _, err = project.ReadExact(ctx, evidence.Sources[0].Exact()); err != nil {
 		t.Fatalf("partial evidence lost on purge: %v", err)
 	}
+	for _, item := range []auditcontract.JudgmentReceipt{accepted, corrected} {
+		saved, producer, err := findinghistory.Baseline(ctx, f.pool, f.audit.ProjectID, selection.ReceiptID, item.Material.Ref)
+		if err != nil || producer != runID || saved.Artifact.Verify(item.Material.Exact()) != nil {
+			t.Fatalf("lost exact correction generation: %v %v", saved, err)
+		}
+	}
+	if _, _, err := findinghistory.Baseline(ctx, f.pool, f.audit.ProjectID, "foreign-receipt", accepted.Material.Ref); !errors.Is(err, pgx.ErrNoRows) {
+		t.Fatalf("foreign baseline: %v", err)
+	}
+	var serviceFiles int
+	if err = f.pool.QueryRow(ctx, `SELECT count(*) FROM artifact_bindings WHERE scope_kind='project' AND scope_id=$1 AND namespace='finding-history'`, f.audit.ProjectID).Scan(&serviceFiles); err != nil || serviceFiles != 0 {
+		t.Fatalf("Project history files: %d %v", serviceFiles, err)
+	}
 	current, err := f.service.GetProjectFinding(ctx, "owner", f.audit.ProjectID, findingID)
 	if err != nil || current.State != nil {
 		t.Fatalf("assessment changed: %+v %v", current, err)
 	}
 	history, err := f.service.findings.ListProjectSourceHistory(ctx, "owner", f.audit.ProjectID, selection.ReceiptID, "", 64, nil)
-	if err != nil || len(history.Items) != 64 {
+	if err != nil || len(history.Items) != 64 || history.ProjectRevision != page.ProjectRevision+2 {
 		t.Fatalf("history: %d %v", len(history.Items), err)
 	}
 	for _, meta := range history.Items[:3] {
-		if !strings.Contains(meta.Ref.Name, ".check-") {
+		if !strings.Contains(meta.ID, ".check-") {
 			t.Fatal("new acknowledgements missing from the 10000-record history")
 		}
 	}
@@ -230,15 +266,14 @@ func testSharedFindingCheck(t *testing.T, source bool) {
 	}
 }
 
-const projectFindingScaleHistorySQL = `WITH copied AS (
- INSERT INTO artifact_bindings
- SELECT (jsonb_populate_record(NULL::artifact_bindings,to_jsonb(seed)||jsonb_build_object(
- 'name',$3::text||'scale.'||lpad(n::text,6,'0')))).*
- FROM artifact_bindings AS seed CROSS JOIN generate_series(1,10000) AS n
- WHERE scope_kind='project' AND scope_id=$1 AND namespace='finding-history' AND name=$2
- RETURNING name
+// Seed distinct operation provenance facts. These source facts are unrelated to
+// the current check Run and must not enter its acceptance window.
+const projectFindingScaleHistorySQL = `INSERT INTO finding_source_history (
+ project_id,receipt_id,history_id,kind,run_id,operations
 )
- INSERT INTO artifact_binding_revisions
- SELECT (jsonb_populate_record(NULL::artifact_binding_revisions,to_jsonb(seed)||jsonb_build_object('name',copied.name))).*
- FROM artifact_binding_revisions AS seed CROSS JOIN copied
- WHERE seed.scope_kind='project' AND seed.scope_id=$1 AND seed.namespace='finding-history' AND seed.name=$2`
+SELECT $1, seed.receipt_id,
+ $3::text||'operations.'||translate(rtrim(encode(sha256(convert_to('scale-'||n::text,'UTF8')),'base64'),'='),'+/','-_'),
+ 'operations','scale-'||n::text,
+ '[{"ref":{"namespace":"finding-materials","name":"call","revision":"exact"},"mediaType":"application/vnd.contractor.operation+json","digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sizeBytes":5}]'::jsonb
+ FROM finding_source_history seed CROSS JOIN generate_series(1,10000) n
+ WHERE seed.project_id=$1 AND seed.history_id=$2`

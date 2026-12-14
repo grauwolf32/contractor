@@ -1,0 +1,38 @@
+{
+  "schema": "contractor.research.menu.v1",
+  "level": 1,
+  "width": 4,
+  "targetPpm": 950000,
+  "constraints": [
+    {
+      "id": "ordinary_at",
+      "values": {
+        "amount": 100,
+        "member": 0
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "ledger",
+      "noisePermille": 50,
+      "sharedFlipPermille": 100,
+      "checks": [
+        {
+          "id": "ordinary_over",
+          "values": {
+            "amount": 101,
+            "member": 0
+          }
+        },
+        {
+          "id": "member_at",
+          "values": {
+            "amount": 100,
+            "member": 1
+          }
+        }
+      ]
+    }
+  ]
+}

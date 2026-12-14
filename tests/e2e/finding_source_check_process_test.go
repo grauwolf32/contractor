@@ -18,7 +18,6 @@ import (
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
-	"github.com/grauwolf32/contractor/internal/findingintake"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -237,9 +236,23 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 		}
 		defer pool.Close()
 		name := auditdomain.FindingSourceHistoryName(check.ReceiptID, "source-discovery", seedRun)
-		deleted, err := pool.Exec(h.ctx, `DELETE FROM artifact_bindings WHERE scope_kind='project' AND scope_id=$1 AND namespace='finding-history' AND name=$2`, project.ProjectID, name)
+		tx, err := pool.Begin(h.ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer tx.Rollback(h.ctx)
+		if _, err = tx.Exec(h.ctx, `ALTER TABLE finding_source_history DISABLE TRIGGER finding_history_project_purge`); err != nil {
+			t.Fatal(err)
+		}
+		deleted, err := tx.Exec(h.ctx, `DELETE FROM finding_source_history WHERE project_id=$1 AND history_id=$2`, project.ProjectID, name)
 		if err != nil || deleted.RowsAffected() != 1 {
 			t.Fatalf("remove discovery provenance: %v %v", deleted, err)
+		}
+		if _, err = tx.Exec(h.ctx, `ALTER TABLE finding_source_history ENABLE TRIGGER finding_history_project_purge`); err != nil {
+			t.Fatal(err)
+		}
+		if err = tx.Commit(h.ctx); err != nil {
+			t.Fatal(err)
 		}
 		check.Baseline = &receipt.ProjectProposal.Ref
 		launch(t, check, true, "missing-discovery-provenance", http.StatusBadRequest)
@@ -307,10 +320,8 @@ func assertFindingSourceProof(t *testing.T, h *findingsHarness, project string, 
 			t.Fatal(err)
 		}
 	}
-	var link findingintake.CheckResultLink
-	read(ack, &link)
 	var result auditcontract.ResultDocument
-	read(link.Link.Artifact.Ref, &result)
+	read(ack, &result)
 	if len(result.Items) != 1 || result.Items[0].Origin.Finding == nil || result.Items[0].Origin.Finding.Source == nil || !result.Items[0].Origin.Finding.Source.SameExact(source) {
 		t.Fatalf("wrong current source association: %+v", result)
 	}
@@ -318,9 +329,9 @@ func assertFindingSourceProof(t *testing.T, h *findingsHarness, project string, 
 	digest := auditdomain.DigestBytes(original)
 	archive, proof := false, false
 	{
-		_, evidence := findingCheckRecord(t, h, project, result.Items[0].Origin.Finding.ReceiptID, result.Items[0].Origin.RunID, "evidence")
+		evidence := findingCheckRecord(t, h, project, result.Items[0].Origin.Finding.ReceiptID, result.Items[0].Origin.RunID, "evidence")
 		var record auditcontract.EvidenceRecord
-		read(evidence.Link.Artifact.Ref, &record)
+		read(evidence, &record)
 		if record.Validate() != nil {
 			t.Fatal("invalid retained source evidence")
 		}

@@ -18,7 +18,7 @@ import (
 	pb "github.com/grauwolf32/contractor/api/v1alpha1/runtimepb"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
-	"github.com/grauwolf32/contractor/internal/findingintake"
+	"github.com/grauwolf32/contractor/internal/findinghistory"
 )
 
 func TestFindingHTTPRetestAfterFixAcrossProcesses(t *testing.T) {
@@ -220,8 +220,8 @@ func findingRetestStage(target, mode string, retest bool) domainGatewayStage {
 
 func findingRetestResult(t *testing.T, h *findingsHarness, project, receipt, run, verdict string) contracts.ArtifactRef {
 	t.Helper()
-	ref, link := findingCheckRecord(t, h, project, receipt, run, "judgment")
-	result, _ := download(t, h.client, fmt.Sprintf("%s/v1/projects/%s/artifacts/%s/%s?revision=%s", h.baseURL, project, link.Link.Artifact.Ref.Namespace, link.Link.Artifact.Ref.Name, url.QueryEscape(*link.Link.Artifact.Ref.Revision)))
+	ref := findingCheckRecord(t, h, project, receipt, run, "judgment")
+	result, _ := download(t, h.client, fmt.Sprintf("%s/v1/projects/%s/artifacts/%s/%s?revision=%s", h.baseURL, project, ref.Namespace, ref.Name, url.QueryEscape(*ref.Revision)))
 	var document auditcontract.ResultDocument
 	if json.Unmarshal(result, &document) != nil || len(document.Items) != 1 || document.Items[0].Verdict == nil || *document.Items[0].Verdict != verdict {
 		t.Fatalf("incorrect comparison result: %s", result)
@@ -229,19 +229,23 @@ func findingRetestResult(t *testing.T, h *findingsHarness, project, receipt, run
 	return ref
 }
 
-func findingCheckRecord(t *testing.T, h *findingsHarness, project, receipt, run, kind string) (contracts.ArtifactRef, findingintake.CheckResultLink) {
+func findingCheckRecord(t *testing.T, h *findingsHarness, project, receipt, run, kind string) contracts.ArtifactRef {
 	t.Helper()
 	history, _ := basicAuditRequest(t, h, http.MethodGet, fmt.Sprintf("/v1/projects/%s/finding-sources/%s/history?limit=64", project, receipt), nil, "", 0, http.StatusOK)
 	for _, raw := range history["items"].([]any) {
-		meta := raw.(map[string]any)["artifact"].(map[string]any)
-		data, _ := download(t, h.client, fmt.Sprintf("%s/v1/projects/%s/artifacts/%s/%s?revision=%s", h.baseURL, project, meta["namespace"], meta["name"], url.QueryEscape(meta["revision"].(string))))
-		var link findingintake.CheckResultLink
-		if json.Unmarshal(data, &link) != nil || link.Kind != kind || link.RunID != run {
+		data, err := json.Marshal(raw)
+		var fact findinghistory.Record
+		if err != nil || json.Unmarshal(data, &fact) != nil {
+			t.Fatal("invalid source fact")
+		}
+		if fact.Kind != kind || fact.RunID != run {
 			continue
 		}
-		revision := meta["revision"].(string)
-		return contracts.ArtifactRef{Namespace: meta["namespace"].(string), Name: meta["name"].(string), Revision: &revision}, link
+		if fact.Artifact == nil || fact.Artifact.Validate() != nil || fact.ReceiptID != receipt {
+			t.Fatal("invalid accepted result")
+		}
+		return fact.Artifact.Ref
 	}
 	t.Fatalf("no accepted %s record for %s", kind, run)
-	return contracts.ArtifactRef{}, findingintake.CheckResultLink{}
+	return contracts.ArtifactRef{}
 }

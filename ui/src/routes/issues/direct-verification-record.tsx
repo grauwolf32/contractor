@@ -20,20 +20,23 @@ export function DirectVerificationRecord({
   value: Record<string, unknown>;
   projectId: string;
 }) {
-  const { original, materials } = value;
+  const { direct, auditId } = value;
   if (
-    !isRecord(original) ||
-    typeof original.auditId !== "string" ||
-    !conformsTo("ResourceId", original.auditId) ||
-    !conformsTo("ResourceId", original.recordId) ||
-    !isRecord(materials) ||
-    !isMaterial(materials.result) ||
-    !isMaterial(materials.contract)
+    !isRecord(direct) ||
+    typeof auditId !== "string" ||
+    !conformsTo("ResourceId", auditId) ||
+    !conformsTo("ResourceId", direct.recordId) ||
+    !isMaterial(direct.result) ||
+    !isMaterial(direct.contract) ||
+    direct.result.mediaType !==
+      "application/vnd.contractor.audit.direct-verifications+json" ||
+    direct.contract.mediaType !==
+      "application/vnd.contractor.audit.direct-verification-contract+json"
   )
     return (
       <p role="alert">The saved direct verification record is incomplete.</p>
     );
-  const assessment = original.semanticAssessment;
+  const assessment = direct.semanticAssessment;
   if (
     assessment !== "supported" &&
     assessment !== "refuted" &&
@@ -63,19 +66,17 @@ export function DirectVerificationRecord({
       </p>
       <ul>
         <li>
-          <Link to={artifactDetailPath(scope, materials.result.ref)}>
+          <Link to={artifactDetailPath(scope, direct.result.ref)}>
             Verification result
           </Link>
         </li>
         <li>
-          <Link to={artifactDetailPath(scope, materials.contract.ref)}>
+          <Link to={artifactDetailPath(scope, direct.contract.ref)}>
             Verification contract
           </Link>
         </li>
         <li>
-          <Link to={checkPath(projectId, original.auditId)}>
-            Originating check
-          </Link>
+          <Link to={checkPath(projectId, auditId)}>Originating check</Link>
         </li>
       </ul>
     </section>

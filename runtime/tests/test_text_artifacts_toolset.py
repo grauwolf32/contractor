@@ -987,6 +987,9 @@ def test_factory_rejects_unknown_tools_and_builtin_registry_matches(tmp_path: Pa
     assert registry.toolsets["text-artifacts@1"].exported_tools == {
         "write_text_artifact",
         "write_report",
+        "leave_open",
+        "record_rule",
+        "next_hypothesis",
     }
 
 

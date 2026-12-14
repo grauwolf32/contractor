@@ -2226,7 +2226,7 @@ producer Run deletion. The existing 390-pixel layout and three themes apply.
 ### Finding validation and retest
 
 **UI-R250.** The common Finding History view offers HTTP validation of one
-explicit source and retest of one accepted judgment acknowledgement. Setup
+explicit source and retest of one exact accepted judgment revision. Setup
 shows the assertion, current Project target and authentication type, exact
 profile/executor, configured budget and selected material revisions. Retest
 keeps the baseline assertion and displays its reported conditions. Deployment,
@@ -2238,9 +2238,9 @@ requires another explicit launch; an unconfirmed launch retains its identical
 body and ordinary Run idempotency key across dialog and section changes.
 
 **UI-R249.** Source/history readers follow bounded pages, including empty
-continuation pages. Exact record bodies, result comparison and HTTP capture
-previews load on demand through ordinary Project Artifact reads. Only an
-acknowledged common result belonging to the selected Finding/source supplies a
+continuation pages. Typed history includes safe launch details and exact
+material references. Result bodies, comparisons and HTTP captures load on
+demand through ordinary Project Artifact reads. Only an accepted result belonging to the selected Finding/source supplies a
 conclusion. Execution status, model conclusion and analyst assessment are
 separate; a refutation reads **Not reproduced under tested conditions** and
 never implies remediation. Accepted evidence and conclusions remain readable
@@ -2249,7 +2249,7 @@ reads its exact baseline and selected result without recursive ancestry.
 Existing Run queries own polling/backoff and cancellation truth; an observed
 terminal transition refreshes the Finding and selected source history. Reopening
 history refreshes its loaded pages even when a Run finished while the view was
-absent; immutable exact record bodies remain cached. Closing
+absent; immutable exact result bodies remain cached. Closing
 an evidence disclosure or navigating away aborts its dependent reads, without
 cancelling backend work. Technical references stay under Technical details.
 The verification panel links to the selected Finding’s History in Issues and Inbox.

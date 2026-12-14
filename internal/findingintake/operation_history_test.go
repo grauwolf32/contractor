@@ -9,6 +9,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
+	"github.com/grauwolf32/contractor/internal/findinghistory"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
 
@@ -16,7 +17,7 @@ func TestSharedWorkerOperationHistory(t *testing.T) {
 	var fixture struct {
 		Record                                         map[string]any
 		RunRef                                         contracts.ArtifactRef
-		History                                        operationHistory
+		History                                        findinghistory.Record
 		MaxRecordBytes, MaxHistoryBytes, MaxOperations int
 	}
 	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "operation-history.json"), &fixture); err != nil {
@@ -33,7 +34,7 @@ func TestSharedWorkerOperationHistory(t *testing.T) {
 	if fixture.RunRef.Name != operationName(fixture.Record["allocationId"].(string), fixture.Record["invocationId"].(string), digest) || ValidateOperationRefs([]contracts.ArtifactRef{fixture.RunRef}) != nil {
 		t.Fatal("operation binding mismatch")
 	}
-	if fixture.History.Schema != auditdomain.FindingSourceHistorySchema || fixture.History.Kind != "operations" || len(fixture.History.Operations) != 1 {
+	if fixture.History.ID != auditdomain.FindingSourceHistoryName(fixture.History.ReceiptID, fixture.History.Kind, fixture.History.RunID) || fixture.History.CreatedAt.IsZero() || fixture.History.Kind != "operations" || len(fixture.History.Operations) != 1 {
 		t.Fatal("invalid history projection")
 	}
 	meta := fixture.History.Operations[0]

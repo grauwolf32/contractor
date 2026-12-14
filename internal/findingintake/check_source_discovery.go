@@ -9,12 +9,13 @@ import (
 	"slices"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
-	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/findinghistory"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
+	"github.com/jackc/pgx/v5"
 )
 
 type sourceDiscovery struct {
@@ -28,8 +29,8 @@ type sourceDiscovery struct {
 }
 
 // Retain only the concrete source family that has an original-discovery caller.
-// The ordinary protected history binding is the provenance receipt; no Run hold.
-func retainSourceDiscovery(ctx context.Context, service *artifacts.Service, project, receipt string, origin Origin, proposal contracts.ExactArtifact, evidence []contracts.ExactArtifact) error {
+// Only the executor needs separate retention. The source receipt already owns its origin.
+func retainSourceDiscovery(ctx context.Context, tx pgx.Tx, project, receipt string, origin Origin, proposal contracts.ExactArtifact, evidence []contracts.ExactArtifact) error {
 	if origin.Workflow.Name != "source-findings-review" || origin.Workflow.Version != "1" || origin.LogicalAgentName != "reviewer" {
 		return nil
 	}
@@ -47,9 +48,8 @@ func retainSourceDiscovery(ctx context.Context, service *artifacts.Service, proj
 	if len(data) > auditdomain.MaximumCollectionJSONBytes {
 		return nil // The finding remains valid; its executor cannot be retained for retest.
 	}
-	scope, _ := artifacts.ProjectScope(project)
-	_, err = service.CreateFrozen(ctx, scope, contracts.ArtifactRef{Namespace: artifactpolicy.FindingHistoryNamespace, Name: auditdomain.FindingSourceHistoryName(receipt, "source-discovery", origin.RunID)}, artifacts.Payload{MediaType: "application/json", Data: data})
-	return err
+	launch := findinghistory.Launch{Workflow: w.Ref.Name + "@" + w.Ref.Version, Inputs: findinghistory.Materials{Proposal: proposal, Evidence: evidence}}
+	return findinghistory.Append(ctx, tx, project, findinghistory.Record{Kind: "source-discovery", ReceiptID: receipt, RunID: origin.RunID, Launch: &launch}, origin.workflowSnapshot)
 }
 
 func sourceDiscoveryExecutor(w resolved.ResolvedWorkflow) bool {
@@ -58,7 +58,7 @@ func sourceDiscoveryExecutor(w resolved.ResolvedWorkflow) bool {
 	return w.Ref.Name == "source-findings-review" && w.Ref.Version == "1" && len(w.Stages) == 1 && len(stage.Agents) == 1 && stage.Session == contracts.WorkerSessionIsolated && found && agent.Template.Ref.TemplateID == "source_findings_reviewer" && agent.Template.Ref.Version == "1"
 }
 
-func selectDiscoveryBaseline(ctx context.Context, repository *artifactpostgres.Repository, check contracts.FindingCheck, projectID string, current resolved.ResolvedWorkflow, receipt Receipt, inputs map[string]contracts.ExactArtifact) (*contracts.ExactArtifact, error) {
+func selectDiscoveryBaseline(ctx context.Context, tx pgx.Tx, runID string, repository *artifactpostgres.Repository, check contracts.FindingCheck, projectID string, current resolved.ResolvedWorkflow, receipt Receipt, inputs map[string]contracts.ExactArtifact) (*contracts.ExactArtifact, error) {
 	if check.Source == nil || check.Baseline == nil || receipt.ProjectProposal == nil || !check.Baseline.SameExact(receipt.ProjectProposal.Ref) {
 		return nil, ErrInvalid
 	}
@@ -71,17 +71,19 @@ func selectDiscoveryBaseline(ctx context.Context, repository *artifactpostgres.R
 	if check.Assertion != proposal.Title {
 		return nil, ErrInvalid
 	}
-	launch, err := readCheckJSON(ctx, store, contracts.ArtifactRef{Namespace: artifactpolicy.FindingHistoryNamespace, Name: auditdomain.FindingSourceHistoryName(check.ReceiptID, "source-discovery", receipt.Origin.RunID)}, auditdomain.MaximumCollectionJSONBytes)
-	if errors.Is(err, ErrNotFound) {
+	saved, workflow, err := findinghistory.Get(ctx, tx, projectID, check.ReceiptID, auditdomain.FindingSourceHistoryName(check.ReceiptID, "source-discovery", receipt.Origin.RunID))
+	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, fmt.Errorf("%w: retained source-discovery executor is unavailable", ErrInvalid)
 	}
 	if err != nil {
 		return nil, err
 	}
-	var prior sourceDiscovery
-	if strictjson.DecodeNonNull(launch.Payload.Data, &prior) != nil || prior.Schema != auditdomain.FindingSourceHistorySchema || prior.Kind != "source-discovery" || prior.ReceiptID != check.ReceiptID || prior.Origin.RunID != receipt.Origin.RunID || prior.Origin.Workflow != receipt.Origin.Workflow || !reflect.DeepEqual(prior.Proposal, *receipt.ProjectProposal) || !reflect.DeepEqual(prior.Evidence, receipt.ProjectEvidence) {
+	if saved.Kind != "source-discovery" || saved.Launch == nil || saved.RunID != receipt.Origin.RunID ||
+		!reflect.DeepEqual(saved.Launch.Inputs.Proposal, *receipt.ProjectProposal) || !reflect.DeepEqual(saved.Launch.Inputs.Evidence, receipt.ProjectEvidence) {
 		return nil, ErrInvalid
 	}
+	prior := sourceDiscovery{Schema: auditdomain.FindingSourceHistorySchema, Kind: saved.Kind, ReceiptID: check.ReceiptID, Origin: receipt.Origin, Workflow: workflow, Proposal: saved.Launch.Inputs.Proposal, Evidence: saved.Launch.Inputs.Evidence}
+	prior.Origin.RunDeleted = false // The discovery projection describes admission.
 	old, err := resolved.DecodeResolvedWorkflowSnapshot(prior.Workflow)
 	if err != nil || !compatibleDiscoveryRetest(old, current) {
 		return nil, fmt.Errorf("%w: unsupported source-discovery executor", ErrInvalid)
@@ -93,7 +95,11 @@ func selectDiscoveryBaseline(ctx context.Context, repository *artifactpostgres.R
 	if !archive {
 		return nil, fmt.Errorf("%w: original source archive was not retained", ErrInvalid)
 	}
-	inputs["baseline"], inputs["baseline-launch"] = prior.Proposal, launch.Exact()
+	inputs["baseline"] = prior.Proposal
+	inputs["baseline-launch"], err = projectLaunch(ctx, repository, runID, prior)
+	if err != nil {
+		return nil, err
+	}
 	value := prior.Proposal
 	return &value, nil
 }

@@ -335,7 +335,7 @@ system.
 
 **REV-R55.** The canonical edit records authoritative actor/time, rationale, coherent
 verdict/state/severity/duplicate fields and a new Finding revision. Its immutable
-history is an ordinary Project Artifact, not a separate decision state machine.
+history is a typed source fact retained under FND-R219.
 
 **REV-R56.** A verdict requires a rationale; `true_positive` also
 requires a severity from `informational | low | medium | high | critical`. A
@@ -734,7 +734,7 @@ containing the pinned ResolvedWorkflow, closure digest, selected output declarat
 schema and identity/evidence binding rule.
 
 **REV-R125.** Exact result/contract descriptors and the independent conclusion are stored in an
-ordinary immutable finding-history Artifact. Execution-local Audit links may reference
+immutable direct-verification source fact under FND-R219. Execution-local Audit links may reference
 those bytes, without owning their final lifetime.
 
 **REV-R126.** The bytes of the forked result and the contract artifact

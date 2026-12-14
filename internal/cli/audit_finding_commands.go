@@ -123,7 +123,20 @@ func (c *CLI) auditFindings(ctx context.Context, client *publicclient.Client, p 
 		return p.Object(r.JSON200, names...)
 	case "history":
 		r, e := client.API.ListProjectFindingSourceHistoryWithResponse(ctx, pos[0], pos[1], &api.ListProjectFindingSourceHistoryParams{Limit: l, Cursor: cur})
-		return printAuditReply(p, r, e, pos[1])
+		if e != nil {
+			return e
+		}
+		if e = publicclient.CheckResponse(r, 200); e != nil {
+			return e
+		}
+		if r.JSON200 == nil {
+			return fmt.Errorf("Finding history has no JSON page")
+		}
+		ids := make([]string, 0, len(r.JSON200.Items))
+		for _, fact := range r.JSON200.Items {
+			ids = append(ids, fact.Id)
+		}
+		return p.Object(r.JSON200, ids...)
 	}
 	return nil
 }

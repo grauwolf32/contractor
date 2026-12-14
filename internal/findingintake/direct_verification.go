@@ -17,7 +17,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/auditstore/hookstore"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
-	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
+	"github.com/grauwolf32/contractor/internal/findinghistory"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/jackc/pgx/v5"
 )
@@ -131,7 +131,7 @@ func tryAcceptDirectVerification(
 	assessmentID := deterministicID("direct-assessment", input.AuditID, input.ReceiptID)
 	if replayed, err := directAssessmentReplay(
 		ctx, tx, assessmentID, input, verification.Assessment,
-		descriptor.Digest, auditdomain.DigestBytes(contractBytes), storage); err != nil || replayed {
+		descriptor.Digest, auditdomain.DigestBytes(contractBytes)); err != nil || replayed {
 		return err
 	}
 	retainedBytes := descriptor.Size + int64(len(contractBytes))
@@ -320,46 +320,17 @@ func isEvidenceSubset(selected, available []string) bool {
 
 func directAssessmentReplay(ctx context.Context, tx pgx.Tx, assessmentID string, input directVerificationInput,
 	semantic, resultDigest, contractDigest string,
-	storage *artifactpostgres.Storage,
 ) (bool, error) {
-	service := artifacts.NewService(storage.Repository(tx))
-	project, err := service.Project(input.ProjectID)
-	if err != nil {
-		return false, err
-	}
-	ref := contracts.ArtifactRef{Namespace: artifactpolicy.FindingHistoryNamespace, Name: auditdomain.FindingSourceHistoryName(input.ReceiptID, "direct-verification", assessmentID)}
-	metadata, err := project.Metadata(ctx, ref)
-	if errors.Is(err, artifacts.ErrArtifactNotFound) {
+	id := auditdomain.FindingSourceHistoryName(input.ReceiptID, "direct-verification", assessmentID)
+	saved, _, err := findinghistory.Get(ctx, tx, input.ProjectID, input.ReceiptID, id)
+	if errors.Is(err, pgx.ErrNoRows) {
 		return false, nil
 	}
 	if err != nil {
 		return false, err
 	}
-	if !metadata.Frozen || metadata.MediaType != "application/json" || metadata.Size > 32<<10 {
-		return false, blob.ErrIntegrity
-	}
-	read, err := project.ReadExact(ctx, metadata.Exact())
-	if err != nil {
-		return false, err
-	}
-	var saved struct {
-		Schema    string `json:"schema"`
-		ReceiptID string `json:"receiptId"`
-		Kind      string `json:"kind"`
-		Original  struct {
-			AuditID  string `json:"auditId"`
-			RecordID string `json:"recordId"`
-			Semantic string `json:"semanticAssessment"`
-		} `json:"original"`
-		Materials struct {
-			Result   ExactArtifact `json:"result"`
-			Contract ExactArtifact `json:"contract"`
-		} `json:"materials"`
-	}
-	if strictjson.Decode(read.Payload.Data, &saved) != nil || saved.Schema != auditdomain.FindingSourceHistorySchema ||
-		saved.Kind != "direct-verification" || saved.ReceiptID != input.ReceiptID || saved.Original.AuditID != input.AuditID ||
-		saved.Original.RecordID != assessmentID || saved.Original.Semantic != semantic ||
-		saved.Materials.Result.Digest != resultDigest || saved.Materials.Contract.Digest != contractDigest {
+	if saved.Direct == nil || saved.AuditID != input.AuditID || saved.Direct.RecordID != assessmentID ||
+		saved.Direct.Semantic != semantic || saved.Direct.Result.Digest != resultDigest || saved.Direct.Contract.Digest != contractDigest {
 		return true, fmt.Errorf("%w: direct verification replay differs", ErrConflict)
 	}
 	return true, nil

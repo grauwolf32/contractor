@@ -127,7 +127,7 @@ func validateSemantics(kind string, v map[string]any) error {
 
 func validateCase(c Case) error {
 	for _, a := range c.Inputs {
-		if a.Scope == "run" {
+		if a.Scope != "user" && a.Scope != "project" {
 			return Failure("eval_invalid")
 		}
 	}
