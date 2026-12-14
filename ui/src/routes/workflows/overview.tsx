@@ -266,6 +266,15 @@ export function WorkflowOverview({
                             <code>{stage.resultGate.nextStage}</code>
                           </span>
                         )}
+                        {stage.actionGate &&
+                          Object.entries(stage.actionGate.choices).map(
+                            ([alias, target]) => (
+                              <span key={alias}>
+                                {alias} · <code>{target.workflow}</code> →{" "}
+                                <code>{target.nextStage}</code>
+                              </span>
+                            ),
+                          )}
                         {Object.entries(stage.on).flatMap(
                           ([outcome, transition]) =>
                             transition.kind === "next"

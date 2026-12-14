@@ -12885,6 +12885,9 @@
         }
       ],
       "properties": {
+        "actionGate": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowActionGate"
+        },
         "resultGate": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowResultGate"
         },
@@ -12934,6 +12937,43 @@
         },
         "on": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowTransitions"
+        }
+      }
+    },
+    "WorkflowActionGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact", "field", "choices"],
+      "properties": {
+        "artifact": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ArtifactName"
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "choices": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 8,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["workflow", "digest", "nextStage"],
+            "properties": {
+              "workflow": {
+                "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Selector"
+              },
+              "digest": {
+                "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Digest"
+              },
+              "nextStage": {
+                "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ConfigId"
+              }
+            }
+          }
         }
       }
     },

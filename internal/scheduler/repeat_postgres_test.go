@@ -27,21 +27,28 @@ import (
 
 func newRepeatHarness(t *testing.T, data string) *operationHarness {
 	t.Helper()
+	return newSelectionHarness(t, data, "bounded-repeat@1", []string{"workflow-repeat/workflow.yaml"})
+}
+
+func newSelectionHarness(t *testing.T, data, ref string, manifests []string) *operationHarness {
+	t.Helper()
 	ctx := t.Context()
 	pool := isolatedSchedulerPool(t, ctx)
 	root := configtest.CopyWithPolicies(t, "../../testdata/configs")
-	raw, err := os.ReadFile("../config/testdata/workflow-repeat/workflow.yaml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err = os.WriteFile(filepath.Join(root, "workflows/repeat.yaml"), raw, 0600); err != nil {
-		t.Fatal(err)
+	for _, manifest := range manifests {
+		raw, err := os.ReadFile(filepath.Join("../config/testdata", manifest))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = os.WriteFile(filepath.Join(root, "workflows", filepath.Base(manifest)), raw, 0600); err != nil {
+			t.Fatal(err)
+		}
 	}
 	catalog, _, err := configload.LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	workflow, err := catalog.ResolveRunWorkflow(ctx, "bounded-repeat@1", nil)
+	workflow, err := catalog.ResolveRunWorkflow(ctx, ref, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

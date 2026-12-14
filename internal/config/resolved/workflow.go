@@ -233,6 +233,14 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 		if err := validateResultGate(stage); err != nil {
 			return fmt.Errorf("Stage %q: %w", name, err)
 		}
+		if a := stage.ActionGate; a != nil {
+			for _, target := range a.Choices {
+				if _, ok := workflow.Stages[target.NextStage]; !ok {
+					return fmt.Errorf("Stage %q action target does not exist", name)
+				}
+				adjacency[name][target.NextStage] = struct{}{}
+			}
+		}
 		if gate := stage.ResultGate; gate != nil {
 			if _, ok := workflow.Stages[gate.NextStage]; !ok {
 				return fmt.Errorf("Stage %q resultGate target does not exist", name)
@@ -315,6 +323,13 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 			name, stage.On.Succeeded, succeeded, workflow.Outputs, flows,
 		); err != nil {
 			return err
+		}
+		if a := stage.ActionGate; a != nil {
+			for _, target := range a.Choices {
+				if err := applyWorkflowTransition(name, TransitionAction{Kind: TransitionNext, NextStage: target.NextStage}, succeeded, workflow.Outputs, flows); err != nil {
+					return err
+				}
+			}
 		}
 		if gate := stage.ResultGate; gate != nil {
 			if err := applyWorkflowTransition(name, TransitionAction{Kind: TransitionNext, NextStage: gate.NextStage}, succeeded, workflow.Outputs, flows); err != nil {

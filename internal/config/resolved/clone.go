@@ -1,6 +1,7 @@
 package resolved
 
 import (
+	"maps"
 	"slices"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
@@ -95,6 +96,11 @@ func cloneStage(source ResolvedStage) ResolvedStage {
 		result.Context.Workspace = &workspace
 	}
 	result.Result.Artifacts = CloneArtifactSlots(source.Result.Artifacts)
+	if source.ActionGate != nil {
+		gate := *source.ActionGate
+		gate.Choices = maps.Clone(gate.Choices)
+		result.ActionGate = &gate
+	}
 	if source.ResultGate != nil {
 		gate := *source.ResultGate
 		result.ResultGate = &gate

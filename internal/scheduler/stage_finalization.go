@@ -207,10 +207,16 @@ func (s *Scheduler) validateCandidate(
 }
 
 func (s *Scheduler) resultGateTarget(ctx context.Context, runID string, stage resolved.ResolvedStage, result stageresult.StageContentResult) (string, error) {
-	if stage.ResultGate == nil || result.Outcome != stageresult.StageSucceeded || result.Summarized {
+	if (stage.ResultGate == nil && stage.ActionGate == nil) || result.Outcome != stageresult.StageSucceeded || result.Summarized {
 		return "", nil
 	}
-	ref, ok := result.Artifacts[stage.ResultGate.Artifact]
+	var slot string
+	if stage.ActionGate != nil {
+		slot = stage.ActionGate.Artifact
+	} else {
+		slot = stage.ResultGate.Artifact
+	}
+	ref, ok := result.Artifacts[slot]
 	if !ok {
 		return "", fmt.Errorf("resultGate artifact is missing")
 	}
@@ -218,7 +224,7 @@ func (s *Scheduler) resultGateTarget(ctx context.Context, runID string, stage re
 	if err != nil {
 		return "", verificationFailure(err)
 	}
-	return stage.ResultGate.SelectNext(data, stage.On.Succeeded.NextStage)
+	return stage.SelectNext(data)
 }
 
 func (s *Scheduler) resumeFinalizing(

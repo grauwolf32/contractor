@@ -13690,6 +13690,17 @@ type WorkerTelemetryRetryConfig struct {
 	MaxBackoffMilliseconds *int `json:"maxBackoffMilliseconds,omitempty"`
 }
 
+// WorkflowActionGate After the optional repeat stop check, select one pinned branch from the same exact JSON result. An unknown alias fails before dispatch.
+type WorkflowActionGate struct {
+	Artifact ArtifactName `json:"artifact"`
+	Choices  map[string]struct {
+		Digest    Digest   `json:"digest"`
+		NextStage ConfigId `json:"nextStage"`
+		Workflow  Selector `json:"workflow"`
+	} `json:"choices"`
+	Field string `json:"field"`
+}
+
 // WorkflowAgentBinding defines model for WorkflowAgentBinding.
 type WorkflowAgentBinding struct {
 	// ContextManagement The binding's explicit Worker context selection. template@1 keeps the AgentTemplate's terminal summarizer or hard budgets; compact@1 continues the same subtask after bounded context compaction and wholly replaces the template summarizer.
@@ -13842,7 +13853,7 @@ type WorkflowResource struct {
 	Stages              map[string]WorkflowStageContract `json:"stages"`
 }
 
-// WorkflowResultGate Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise on.succeeded applies.
+// WorkflowResultGate Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise actionGate applies when present, then the ordinary on.succeeded path for a Stage without actionGate.
 type WorkflowResultGate struct {
 	Artifact  ArtifactName `json:"artifact"`
 	Equals    string       `json:"equals"`
@@ -13868,6 +13879,8 @@ type WorkflowRunState string
 
 // WorkflowStageContract defines model for WorkflowStageContract.
 type WorkflowStageContract struct {
+	// ActionGate After the optional repeat stop check, select one pinned branch from the same exact JSON result. An unknown alias fails before dispatch.
+	ActionGate       *WorkflowActionGate                `json:"actionGate,omitempty"`
 	Agents           map[string]WorkflowAgentBinding    `json:"agents"`
 	ContextArtifacts map[string]WorkflowContextArtifact `json:"contextArtifacts"`
 	ExecutionConfig  ResolvedStageExecutionConfig       `json:"executionConfig"`
@@ -13881,7 +13894,7 @@ type WorkflowStageContract struct {
 	PlannerContextManagement *PlannerContextManagement          `json:"plannerContextManagement,omitempty"`
 	ResultArtifacts          map[string]StageResultArtifactSlot `json:"resultArtifacts"`
 
-	// ResultGate Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise on.succeeded applies.
+	// ResultGate Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise actionGate applies when present, then the ordinary on.succeeded path for a Stage without actionGate.
 	ResultGate *WorkflowResultGate `json:"resultGate,omitempty"`
 
 	// Session Resolved Worker session mode. Always present; omission in source Workflow YAML resolves to isolated before publication.
@@ -19739,6 +19752,13 @@ func (t WorkflowStageContract) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if t.ActionGate != nil {
+		object["actionGate"], err = json.Marshal(t.ActionGate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'actionGate': %w", err)
+		}
+	}
+
 	if t.Agents != nil {
 		object["agents"], err = json.Marshal(t.Agents)
 		if err != nil {
@@ -19841,6 +19861,13 @@ func (t *WorkflowStageContract) UnmarshalJSON(b []byte) error {
 	err = json.Unmarshal(b, &object)
 	if err != nil {
 		return err
+	}
+
+	if raw, found := object["actionGate"]; found {
+		err = json.Unmarshal(raw, &t.ActionGate)
+		if err != nil {
+			return fmt.Errorf("error reading 'actionGate': %w", err)
+		}
 	}
 
 	if raw, found := object["agents"]; found {

@@ -1,0 +1,126 @@
+package config
+
+import (
+	"fmt"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
+)
+
+func TestWorkflowCallPublishedClosure(t *testing.T) {
+	root := copyCoreFixture(t)
+	for _, name := range []string{"order-copy.yaml", "order-read.yaml"} {
+		writeFile(t, filepath.Join(root, "workflows", name), readFile(t, "testdata/workflow-call/"+name))
+	}
+	catalog, err := LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := string(readFile(t, "testdata/workflow-call/caller.yaml"))
+	candidate, err := catalog.prepareWorkflowDocument(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := candidate.workflow.Clone()
+	g := w.Stages["r1_check"].ActionGate
+	if g == nil || len(g.Choices) != 2 || len(w.Stages) != 15 {
+		t.Fatalf("invalid call closure: %v stages %d", g, len(w.Stages))
+	}
+	for _, target := range g.Choices {
+		child, err := catalog.Workflow(target.Workflow)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, err := contentdigest.JSON(child)
+		if err != nil || target.Digest != want {
+			t.Fatalf("pin mismatch: %v", err)
+		}
+	}
+	raw, err := resolved.EncodeResolvedWorkflowSnapshot(w)
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored, err := resolved.DecodeResolvedWorkflowSnapshot(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	delete(g.Choices, "second")
+	if len(candidate.workflow.Stages["r1_check"].ActionGate.Choices) != 2 {
+		t.Fatal("escaped action aliases")
+	}
+	for _, name := range []string{"r1_check", "r2_check"} {
+		stage := restored.Stages[name]
+		for alias, target := range stage.ActionGate.Choices {
+			next, err := stage.SelectNext([]byte(fmt.Sprintf(`{"kind":"go","action":%q}`, alias)))
+			if err != nil || next != target.NextStage {
+				t.Fatalf("target %q: %v", next, err)
+			}
+		}
+	}
+	for name, mutate := range map[string]func(*resolved.ActionGate){
+		"missing-target": func(g *resolved.ActionGate) {
+			target := g.Choices["second"]
+			target.NextStage = "unknown"
+			g.Choices["second"] = target
+		},
+		"colliding-target": func(g *resolved.ActionGate) { g.Choices["first"] = g.Choices["second"] },
+		"cycle": func(g *resolved.ActionGate) {
+			target := g.Choices["second"]
+			target.NextStage = "r1_check"
+			g.Choices["second"] = target
+		},
+		"digest": func(g *resolved.ActionGate) {
+			target := g.Choices["second"]
+			target.Digest = "bad"
+			g.Choices["second"] = target
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			tampered := restored.Clone()
+			mutate(tampered.Stages["r1_check"].ActionGate)
+			raw, err := resolved.EncodeResolvedWorkflowSnapshot(tampered)
+			if err == nil {
+				_, err = resolved.DecodeResolvedWorkflowSnapshot(raw)
+			}
+			if err == nil {
+				t.Fatal("accepted invalid stored action table")
+			}
+		})
+	}
+	for _, tc := range []struct{ name, old, next string }{
+		{"recursive", "order-copy@1", "bounded-call@1"},
+		{"unavailable", "order-copy@1", "order-copy@2"},
+		{"floating", "order-copy@1", "order-copy"},
+		{"duplicate", "second:", "first:"},
+		{"mixed", "call:", "planner: single@1\n      call:"},
+		{"alias", "source: {namespace: check", "unknown: {namespace: check"},
+		{"hidden", "namespace: check, name: copied, required", "namespace: other, name: copied, required"},
+		{"missing-result", "artifact: copied", "artifact: missing"},
+		{"field-conflict", "field: action", "field: kind"},
+		{"wrong-media", "mediaTypes: [application/json]\n            from: {namespace: selected", "mediaTypes: [text/plain]\n            from: {namespace: selected"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			bad := strings.Replace(source, tc.old, tc.next, 1)
+			if bad == source {
+				t.Fatal("mutation did not apply")
+			}
+			if _, err := catalog.prepareWorkflowDocument(bad); err == nil {
+				t.Fatal("accepted invalid call")
+			}
+		})
+	}
+	for n := 8; n <= 9; n++ {
+		choices := ""
+		for i := 0; i < n; i++ {
+			choices += fmt.Sprintf("    action%d: {workflow: order-read@1}\n", i)
+		}
+		many := source[:strings.Index(source, "    first:")] + choices + source[strings.Index(source, "  entryStage:"):]
+		_, err := catalog.prepareWorkflowDocument(many)
+		if (err == nil) != (n == 8) {
+			t.Errorf("choices=%d, err=%v", n, err)
+		}
+	}
+}

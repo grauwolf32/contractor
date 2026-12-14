@@ -148,12 +148,38 @@ export function validateDraft(draft: Draft): Problem[] {
     if (!names.length) error(["spec", "stages"], "Add at least one stage.");
     if (!Object.hasOwn(stages, entry))
       error(["spec", "entryStage"], "Entry stage must name an existing stage.");
+    const actions = Object.keys(record(spec.actions));
+    const calls = names.filter(
+      (name) => record(stages[name]).call !== undefined,
+    );
+    if (spec.actions !== undefined || calls.length > 0) {
+      if (actions.length < 1 || actions.length > 8 || calls.length !== 1)
+        error(
+          ["spec", "actions"],
+          "Declare one call and one to eight workflow choices.",
+        );
+      for (const alias of actions)
+        selector(["spec", "actions", alias, "workflow"]);
+    }
     const adjacency = new Map<string, string[]>();
     for (const [name, value] of Object.entries(stages)) {
       const stage = record(value),
         p: Path = ["spec", "stages", name];
       const operation = stage.operation !== undefined;
-      if (operation) selector([...p, "operation", "ref"]);
+      const call = stage.call !== undefined;
+      if (call) {
+        if (
+          operation ||
+          stage.planner !== undefined ||
+          stage.agents !== undefined
+        )
+          error(
+            [...p, "call"],
+            "A workflow call cannot also select an operation, planner or agents.",
+          );
+        requiredString([...p, "call", "selector", "artifact"]);
+        requiredString([...p, "call", "selector", "field"]);
+      } else if (operation) selector([...p, "operation", "ref"]);
       else {
         requiredString([...p, "objective"]);
         selector([...p, "planner"]);
@@ -164,7 +190,7 @@ export function validateDraft(draft: Draft): Problem[] {
       )
         error([...p, "session"], "Session must be isolated or shared.");
       const agents = Object.keys(record(stage.agents));
-      if (!operation && !agents.length)
+      if (!operation && !call && !agents.length)
         error([...p, "agents"], "Add at least one agent.");
       for (const agent of agents) selector([...p, "agents", agent, "template"]);
       slots([...p, "result", "artifacts"]);

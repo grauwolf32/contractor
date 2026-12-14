@@ -459,7 +459,10 @@ func (l *loader) loadWorkflows() error {
 	if err != nil {
 		return err
 	}
-	for _, file := range files {
+	// One level of calls permits two passes. Defer callers regardless of
+	// filename order, without recursively resolving an untrusted graph.
+	var callers []manifestFile
+	load := func(file manifestFile, first bool) error {
 		document, decodeErr := decodeOne[workflowDocument](file)
 		if decodeErr != nil {
 			return decodeErr
@@ -471,12 +474,27 @@ func (l *loader) loadWorkflows() error {
 		if _, exists := l.workflows[selector.String()]; exists {
 			return fmt.Errorf("%s: duplicate Workflow identity %s", file.relative, selector)
 		}
+		if first && document.Spec != nil && document.Spec.Actions.Kind != 0 {
+			callers = append(callers, file)
+			return nil
+		}
 		workflow, resolveErr := l.resolveWorkflow(selector, document.Spec)
 		if resolveErr != nil {
 			return fmt.Errorf("%s: %w", file.relative, resolveErr)
 		}
 		l.workflows[selector.String()] = workflow
 		l.sources[configurationSourceKey(ConfigurationKind("workflows"), selector.String())] = file.source
+		return nil
+	}
+	for _, file := range files {
+		if err := load(file, true); err != nil {
+			return err
+		}
+	}
+	for _, file := range callers {
+		if err := load(file, false); err != nil {
+			return err
+		}
 	}
 	return nil
 }

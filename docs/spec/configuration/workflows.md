@@ -168,7 +168,7 @@ body Stage, a top-level field (1–64 ASCII name characters) and a nonempty UTF-
 string comparison (at most 128 bytes). It has no expression or nested path
 language. The compiled first Stage retains `resultGate` with `artifact`, `field`,
 `equals` and `nextStage`; a match takes that ordinary next transition, otherwise
-`on.succeeded` applies. Missing, malformed, duplicate-key, oversized or non-string
+`actionGate` applies when declared, or `on.succeeded` without a call. Missing, malformed, duplicate-key, oversized or non-string
 condition data is a permanent result contract violation. Other JSON fields are
 allowed. The exact result is limited to 32 KiB before payload retrieval.
 
@@ -180,6 +180,42 @@ are copied to each generated Stage. Native deadlines, model budgets, receipts,
 cancellation, retention and deletion apply. Public read models show both possible
 success edges. Studio shows the declared repeat bound and both exits; Server
 validation owns compilation and publication.
+
+### Pinned Workflow calls
+
+**WFL-R106.** An authored Workflow can declare one non-entry `call` Stage
+and `spec.actions` with one to eight distinct alias keys. Each value contains
+only `workflow` with an exact installed selector. The call contains only
+`selector: {artifact: copied, field: action}` with the name of a required
+JSON result of its single success predecessor and a top-level field.
+The Stage has required `context.artifacts` bindings by callee input name,
+one required `copied` result with explicit `from` and an ordinary success
+continuation. Failure paths terminate, possibly after bounded retry. In a
+repeat, place the call after its producer in the body. The repeat stop
+condition takes precedence and needs no action. When both select the same
+Stage result they use distinct fields in that one exact revision.
+
+**WFL-R107.** Resolve every choice at publication and snapshot creation,
+including an inactive choice. A target has one to eight linear isolated
+Stages, no nested calls, repeat, Audit role, scan planning, summary or
+escalation. Parameter declarations, Stage timeout and subtask limits must
+match the caller exactly. Require matching media and required slots, with
+ordinary inputs from the parent inputs or producer results. Internal reads
+must follow explicit required outputs. Each terminal maps one required
+Workflow output `result`. Reject private namespace collisions. Keep the
+pinned template, model, execution policy and placement requirements of
+every expanded Stage. Bound the total graph with calls to 145 Stages
+including copies and all alternatives, and the snapshot to 2 MiB.
+
+**WFL-R108.** The producing Stage stores `actionGate` with artifact, field
+and a closed table of aliases, exact Workflow refs, resolved content digests
+and target Stage names. Check the same 32 KiB JSON contract as WFL-R104.
+Missing, unknown and malformed choices fail before dispatch. The ordinary
+success fallback is fail. Only the selected branch can execute. A final
+`artifact-copy@1` in that branch binds the selected result at the shared
+per-turn location before continuing. All Stages use the parent Run's
+existing transition receipt, cancellation and retention. Resuming a Run
+uses its pinned graph without a new catalog lookup.
 
 The boundary was selected by the user on 2026-12-14: Workflow declares the cycle;
 Server owns its lifecycle; Workers return domain artifacts. Bounded compilation
@@ -346,7 +382,8 @@ complete durable Run snapshot remains execution authority
 - named result-artifact slots and their required/optional and media-type
   contracts.
 
-**WFL-R89.** A Stage selects exactly one of `planner` or `operation`.
+**WFL-R89.** A resolved Stage selects exactly one of `planner` or `operation`.
+An authored `call` expands before execution (WFL-R106–WFL-R108).
 `operation` is a non-null object containing an exact registered `ref` and an
 `arguments` map. Arguments reuse the shared literal/parameter binding grammar;
 artifact inputs use required `context.artifacts` aliases. A parameter argument

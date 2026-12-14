@@ -22,6 +22,9 @@ func (s *ResolvedStage) UnmarshalJSON(data []byte) error {
 			return contracts.Invalidf("operation requires an object and forbids planner and instructions")
 		}
 	}
+	if fields["actionGate"] != nil && value.ActionGate == nil {
+		return contracts.Invalidf("actionGate requires an object")
+	}
 	if fields["resultGate"] != nil && value.ResultGate == nil {
 		return contracts.Invalidf("resultGate requires an object")
 	}

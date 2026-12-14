@@ -130,6 +130,7 @@ type workflowDocument struct {
 }
 
 type workflowSpecSource struct {
+	Actions             yaml.Node                       `yaml:"actions,omitempty"`
 	Repeat              yaml.Node                       `yaml:"repeat,omitempty"`
 	StageTimeoutSeconds yaml.Node                       `yaml:"stageTimeoutSeconds,omitempty"`
 	MaxSubtasks         yaml.Node                       `yaml:"maxSubtasks,omitempty"`
@@ -186,6 +187,7 @@ type artifactBindingSource struct {
 }
 
 type stageSource struct {
+	Call yaml.Node `yaml:"call,omitempty"`
 	// ResultGate is generated only by the bounded repeat compiler.
 	ResultGate   *resolved.ResultGate            `yaml:"-"`
 	Operation    *resolved.ServerOperationConfig `yaml:"operation,omitempty"`

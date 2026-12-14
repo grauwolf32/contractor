@@ -1,0 +1,101 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: bounded-call, version: "1"}
+spec:
+  parameters: {}
+  inputs:
+    source: {required: true, mediaTypes: [application/json]}
+  outputs:
+    result: {required: true, mediaTypes: [application/json]}
+  actions:
+    first: {workflow: order-read@1}
+    second: {workflow: order-copy@1}
+  entryStage: check
+  repeat:
+    maxIterations: 2
+    stages: [check, execute, update]
+    state:
+      name: state
+      initial: {namespace: inputs, name: source}
+      next: {namespace: update, name: copied}
+    until: {artifact: copied, field: kind, equals: stop}
+    onStop: stopped
+    onExhausted: exhausted
+  stages:
+    check:
+      operation: {ref: artifact-copy@1, arguments: {}}
+      context:
+        artifacts:
+          source: {repeat: state, required: true}
+      result:
+        artifacts:
+          copied:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: check, name: copied}
+      on:
+        succeeded: {next: execute}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    execute:
+      call: {selector: {artifact: copied, field: action}}
+      context:
+        artifacts:
+          source: {namespace: check, name: copied, required: true}
+      result:
+        artifacts:
+          copied:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: selected, name: copied}
+      on:
+        succeeded: {next: update}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    update:
+      operation: {ref: artifact-copy@1, arguments: {}}
+      context:
+        artifacts:
+          source: {namespace: selected, name: copied, required: true}
+      result:
+        artifacts:
+          copied:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: update, name: copied}
+      on:
+        succeeded: {next: exhausted}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    stopped:
+      operation: {ref: artifact-copy@1, arguments: {}}
+      context:
+        artifacts:
+          source: {repeat: state, required: true}
+      result:
+        artifacts:
+          copied:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: stopped, name: copied}
+      workflowOutputs: {result: copied}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    exhausted:
+      operation: {ref: artifact-copy@1, arguments: {}}
+      context:
+        artifacts:
+          source: {repeat: state, required: true}
+      result:
+        artifacts:
+          copied:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: exhausted, name: copied}
+      workflowOutputs: {result: copied}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

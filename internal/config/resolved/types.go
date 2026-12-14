@@ -228,6 +228,7 @@ type StageTransitions struct {
 }
 
 type ResolvedStage struct {
+	ActionGate          *ActionGate                              `json:"actionGate,omitempty"`
 	ResultGate          *ResultGate                              `json:"resultGate,omitempty"`
 	StageTimeoutSeconds StageTimeoutSeconds                      `json:"stageTimeoutSeconds,omitempty"`
 	Operation           *ServerOperationConfig                   `json:"operation,omitempty"`

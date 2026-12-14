@@ -15,6 +15,27 @@ const source = readFileSync(
 );
 
 describe("shared server operation stage contract", () => {
+  it("shows a workflow call with pinned aliases without requiring agents", () => {
+    const draft = readDraft(
+      readFileSync(
+        "../internal/config/testdata/workflow-call/caller.yaml",
+        "utf8",
+      ),
+    );
+    expect(validateDraft(draft).filter((p) => p.severity === "error")).toEqual(
+      [],
+    );
+    expect(
+      buildGraph(draft).nodes.some((n) =>
+        n.subtitle?.includes("first, second"),
+      ),
+    ).toBe(true);
+    expect(
+      validateDraft(
+        patchDraft(draft, ["spec", "actions", "first", "workflow"], "floating"),
+      ).some((p) => p.severity === "error"),
+    ).toBe(true);
+  });
   it.each(Object.entries(transforms))("accepts %s", (ref, workflow) => {
     const draft = readDraft(workflow);
     expect(

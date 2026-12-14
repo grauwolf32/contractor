@@ -28,15 +28,16 @@ context:
     The mechanisms, names, limits and tests below are proposals. No live dispatch or rollout is assigned.
     On 2026-12-14 the user requested starting V564-122 and V564-123 in parallel.
   progress: >-
-    Scheduler now resolves an exact successful result to a pinned Stage target during both
-    validation and recovery. The existing repeat uses its declared continuation. A closed
-    two-alias target table is covered at the selector boundary only. PostgreSQL tests cover
-    the existing repeat, including escaped duplicate keys, lost replies and restart.
+    The compiler resolves and pins all installed alternatives, expands disjoint linear
+    graphs and routes exact results into one ordinary copy per branch. Stage transitions
+    and output checks include all choices. Added the public read model, generated
+    clients, Studio validation and dependency edges. Config and PostgreSQL tests cover
+    two iterations with each alias, a lost reply, stop and malformed selectors.
   remaining: >-
-    Compile the authored action list and exact callee mappings into the pinned graph,
-    including the stop decision before dispatch. Wire the closed selector into that graph.
-    Exercise publication, Prepare, the joined output, API and Studio and the real
-    two-branch process test before calling workflow-call available.
+    Run the full acceptance gates at the end of the series. Verify version isolation
+    through managed Eval Prepare and execution, model-backed callees, cancellation
+    and purge across process restarts. Authored parameters and limits currently must
+    match exactly across all choices.
   boundary: >-
     Own call syntax and expansion in Workflow configuration. Reuse ordinary pinned Stages, transition decisions and claims. Reconsider separate child Runs only for independent lifecycle or parallel dispatch. The selector has no execution authority.
 scope:

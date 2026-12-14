@@ -110,7 +110,7 @@ export function buildGraph(draft: Draft): StudioGraph {
         path,
         "stage",
         name,
-        `${name === spec.entryStage ? "Entry · " : ""}${textValue(record(stage.operation).ref) || textValue(stage.planner) || "Executor needed"}`,
+        `${name === spec.entryStage ? "Entry · " : ""}${stage.call !== undefined ? "Workflow call · " + Object.keys(record(spec.actions)).join(", ") : textValue(record(stage.operation).ref) || textValue(stage.planner) || "Executor needed"}`,
         true,
       );
       for (const outcome of OUTCOMES) {

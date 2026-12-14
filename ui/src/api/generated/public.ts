@@ -6836,6 +6836,7 @@ export interface components {
             summarized?: components["schemas"]["WorkflowSummaryTransition"];
         };
         WorkflowStageContract: {
+            actionGate?: components["schemas"]["WorkflowActionGate"];
             resultGate?: components["schemas"]["WorkflowResultGate"];
             stageTimeoutSeconds?: components["schemas"]["WorkflowStageTimeoutSeconds"];
             objective: string;
@@ -6869,7 +6870,19 @@ export interface components {
             /** @constant */
             session?: "isolated";
         });
-        /** @description Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise on.succeeded applies. */
+        /** @description After the optional repeat stop check, select one pinned branch from the same exact JSON result. An unknown alias fails before dispatch. */
+        WorkflowActionGate: {
+            artifact: components["schemas"]["ArtifactName"];
+            field: string;
+            choices: {
+                [key: string]: {
+                    workflow: components["schemas"]["Selector"];
+                    digest: components["schemas"]["Digest"];
+                    nextStage: components["schemas"]["ConfigId"];
+                };
+            };
+        };
+        /** @description Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise actionGate applies when present, then the ordinary on.succeeded path for a Stage without actionGate. */
         WorkflowResultGate: {
             artifact: components["schemas"]["ArtifactName"];
             field: string;

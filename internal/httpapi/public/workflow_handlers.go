@@ -139,6 +139,7 @@ func workflowResourceReadModel(workflow resolved.ResolvedWorkflow) workflowResou
 			}
 		}
 		result.Stages[name] = workflowStageResponse{
+			ActionGate:          stage.ActionGate,
 			ResultGate:          stage.ResultGate,
 			StageTimeoutSeconds: stage.StageTimeoutSeconds,
 			Objective:           stage.Objective,

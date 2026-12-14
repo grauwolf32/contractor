@@ -16,6 +16,9 @@ func (l *loader) resolveWorkflow(selector resolved.Selector, spec *workflowSpecS
 	if spec == nil {
 		return resolved.ResolvedWorkflow{}, fmt.Errorf("spec is required")
 	}
+	if err := validateCallDeclaration(spec); err != nil {
+		return resolved.ResolvedWorkflow{}, workflowField(err, "spec.actions", "Check the call and its exact choices.")
+	}
 	if err := expandWorkflowRepeat(spec); err != nil {
 		return resolved.ResolvedWorkflow{}, workflowField(err, "spec.repeat", "Check the bounded repeat, state bindings and terminal exits.")
 	}
@@ -58,6 +61,13 @@ func (l *loader) resolveWorkflow(selector resolved.Selector, spec *workflowSpecS
 		if err := resolved.ValidateWorkflowName("Stage name", name); err != nil {
 			return resolved.ResolvedWorkflow{}, err
 		}
+		if source.Call.Kind != 0 {
+			// The join is an ordinary copy. Its source is replaced with each
+			// selected terminal binding during expansion.
+			required := true
+			source.Operation = &resolved.ServerOperationConfig{Ref: contracts.ArtifactCopyOperation, Arguments: map[string]contracts.ToolArgumentBinding{}}
+			source.Context = &stageContextSource{Artifacts: &map[string]contextArtifactSource{"source": {Namespace: "inputs", Name: "source", Required: &required}}}
+		}
 		stage, stageErr := l.resolveStage(name, source, outputs, *spec.Stages)
 		if stageErr != nil {
 			return resolved.ResolvedWorkflow{}, workflowField(fmt.Errorf("spec.stages.%s: %w", name, stageErr), "spec.stages."+name, "Check the Stage fields and execution settings.")
@@ -81,6 +91,9 @@ func (l *loader) resolveWorkflow(selector resolved.Selector, spec *workflowSpecS
 	}
 	if err := l.resolveWorkflowExecutionConfig(&workflow, spec.ExecutionConfig); err != nil {
 		return resolved.ResolvedWorkflow{}, executionConfigError(err)
+	}
+	if err := l.expandWorkflowCalls(spec, &workflow); err != nil {
+		return resolved.ResolvedWorkflow{}, workflowField(err, "spec.actions", "Check the pinned workflows, bindings and expanded graph.")
 	}
 	if err := resolved.ValidateWorkflowGraph(workflow); err != nil {
 		return resolved.ResolvedWorkflow{}, workflowField(err, "spec.stages", "Check transitions, required artifacts on every incoming path and output media types.")
