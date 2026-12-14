@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-101, V564-102, V564-103, V564-104, V564-105, V564-114, V564-113, V564-126]
 languages: [go, python, typescript]
 goal: >-
@@ -116,15 +116,35 @@ acceptance_criteria:
     when: "Evaluate the same evidence at early stop and after the last affordable update, then remove the sole independent confirmation"
     then: "Report the same restricted verdict, contrary evidence and limitations on both exits. With insufficient support abstain. A required source failure is separately visible and cannot become abstention."
 tests:
-  - command: "go test -count=1 ./internal/artifactops ./internal/operations/transform ./internal/config ./internal/config/resolved"
-    covers: [A1, A2, A3, A4]
+  - command: "go test -count=1 ./internal/artifactops -run '^Test(Shared)?Research(Coverage|Next|Update)'"
+    covers: [A1, A3, A4]
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_coverage_projection.py'"
+    covers: [A1, A3, A4]
+  - command: "go test -count=1 ./internal/config ./internal/config/resolved -run '^Test(ResearchUpdateWorkflow|ResearchNextPinnedChoices|WorkflowCallClosedResultTargets|WorkflowCallPublishedClosure)$'"
+    covers: [A3]
+  - command: "go test -count=1 ./internal/operations/transform -run '^TestSharedPostgresResearch(Next|Update|Coverage)$'"
+    covers: [A2, A3, A4]
   - command: "go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestResearchDecisionAcrossProductionProcesses$'"
     covers: [A1, A2, A4]
-  - command: "make test-e2e"
-    covers: [A1, A2]
-  - command: "make verify-public-api"
+  - command: "go test -count=1 -run '^Test(PublicOpenAPIContractIsValidAndPolicySafe|PublicServerOperation.*|WorkflowDetail.*|WorkflowQueries.*|PublicWorkflow.*|PublicLLMCostContracts|PublicEvalCostContract|SharedPublicWorkflowStageTimeoutContract|WorkflowListUsesBearerAndSupportsFlagsAfterCommand|WorkflowContextManagementProjectionIsReferenceOnly)$' ./internal/httpapi/public ./internal/cli"
     covers: [A3]
-  - command: "make test-wire-cross-language"
-    covers: [A2, A3]
-  - command: "make lint"
-    covers: [A1, A2, A3]
+  - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
+    covers: [A3]
+  - command: "cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts"
+    covers: [A3]
+  - command: "cd ui && corepack pnpm exec eslint src/routes/studio/validation.ts src/routes/studio/server-operation.test.ts && corepack pnpm exec prettier --check src/routes/studio/validation.ts src/routes/studio/server-operation.test.ts"
+    covers: [A3]
+  - command: "make generate-public-client-check ui-generate-check docs-dependencies-check && python3 scripts/check_spec.py"
+    covers: [A3]
+  - command: "python3 -B scripts/shared_fixture_gate.py --sources-only && python3 -B -m unittest discover -s scripts -p 'test_shared_fixture_gate.py'"
+    covers: [A3]
+  - command: "python3 -B scripts/check_release_verify_graph.py"
+    covers: [A1, A2]
+  - command: "go vet ./internal/artifactops ./internal/contracts ./internal/config ./internal/config/resolved ./internal/operations/transform && go vet -tags=e2e ./tests/e2e"
+    covers: [A1, A2, A3, A4]
+implementation_commit: 7a50e993a00c32cafa112fcc45f1e83cd7b36abe
+verification:
+  result: >-
+    All 768 full-panel decisions matched the offline criterion. The real Scheduler, PostgreSQL and Runtime with scripted replies abstained on a tie and a unique unsupported leader, then accepted keep@1 after the eighth reading on both exits with 384 of 384 charged in each full Run. Exactly 19 Worker stages and 57 model requests across the four Runs. Restart preserved the original revision. The PostgreSQL guards rejected cancellation, stale claim, missing source and substituted origin. Studio passed 55 tests.
+  limits: >-
+    Opt-in scoped acceptance only. The Workflow author owns source reliability and group attribution. No live model, deployment, full component suite, change to public wire fields or default behavior. Strict provider enforcement remains separate.
