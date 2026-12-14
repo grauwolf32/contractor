@@ -5,7 +5,7 @@ milestone: runtime-allocation-slots-2026-11
 epic: execution-core
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on: []
 languages: [go]
 goal: >-
@@ -22,7 +22,7 @@ context:
   authority: >-
     On 2026-12-14 the user asked to investigate green slots and failed
     allocations by reading the code while maintaining GLM concurrency.
-    Proposed follow-up only, no automatic change to scheduling.
+    On 2026-12-15 the user requested implementation of this task. Keep scheduling unchanged.
   specification:
     - docs/spec/execution/control-plane.md#CTL-R73
     - docs/spec/execution/control-plane.md#CTL-R164
