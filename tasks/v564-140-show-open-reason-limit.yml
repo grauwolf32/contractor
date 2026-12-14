@@ -6,14 +6,14 @@ epic: execution-core
 kind: defect
 introduced_by: V564-133
 priority: P2
-status: pending
+status: in_progress
 depends_on: []
 languages: [python]
 goal: "Expose the actual size limit for leaving a claim open on the first tool call, while retaining strict validation and correction on the same card."
 context:
   authority: >-
     Proposed after the live G32 study of 2026-12-15. The user requested
-    simple structured tools and tasks for observed issues. No live change
+    simple structured tools and tasks for observed issues. On 2026-12-15 the user requested implementation. No live change
     or repeat campaign is included.
   review: docs/research/glm-translation-check-20261215.md
   severity: medium
