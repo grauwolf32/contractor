@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: c5d0e08c1c1e84380e524f914b5df8dc6ccb683c
 depends_on: [V497-054]
 languages: [typescript]
 goal: Keep the reader oriented while following a result, comparing dashboards and switching between narrow panes.
@@ -57,3 +58,11 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  result: >-
+    make ui-verify passed with 2790 Vitest passes, one expected failure and
+    17 UI server tests. make ui-gates and make lint passed.
+    make ui-browser-mocked passed all 374 Chromium cases across 45 specs.
+    At 1280 by 720 pixels the Studio canvas measured 714 by 427 normally and
+    1204 by 586 with the panels collapsed. At 390 pixels the project list
+    retained the search after a visit to a material and back.
