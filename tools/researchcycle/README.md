@@ -51,6 +51,32 @@ ends after authoring. Prediction and comparison are ordinary Project Runs.
 | [research-compare@2](../../configs/workflows/research_compare_v2.yaml) | Exact `tree` and a Project `selection` of retained measurements | `comparison` suggesting a check, clarification, expansion or stop |
 | Continue | Acquire the selected measurement separately, retain its source through `fact` or `evidence` and compare the same table with the full updated selection | A new comparison with one contribution per observed question |
 
+### One bounded Run
+
+For a self-contained example select the **Workflow**
+[research-cycle@1](../../configs/workflows/research_cycle.yaml). The Audit
+profile with the same name above has its own inputs and lifecycle. Supply
+the exact bytes of [source](../../api/testdata/research-cycle/source.json)
+and [state](../../api/testdata/research-cycle/state.json) as two JSON inputs
+named `source` and `state`. Changing source bytes, including whitespace,
+requires updating `sourceDigest` in state. The goal and observation vocabulary
+belong to the inputs. The server makes no assumptions about signal colors.
+
+The first turn offers `first` to propose alternatives. For a new pool the
+proposal must include a check with predictions for each new local key.
+The server exposes each new row to `second` for a reading. The producer
+contract is in the [action instructions](../../configs/instructions/research-action-v1.md).
+The source is shared here, so this is a protocol example. To measure
+forecast accuracy separately, withhold answers from the proposal Worker.
+
+The Workflow allows four turns. It sets an accounting allowance of 131,072
+tokens with 32,768 protected for verification. Each selected Worker requests
+32,768. The provider may report a higher spend. Server operations cost zero
+model tokens. `outputs/result` is a terminal abstention with the exact last
+`state` reference, including its revision. Follow `history[].trace` for the
+accepted result, prior state, reading assessment and balance after each
+action. An execution error leaves no invented observation or abstention.
+
 ### Hypothesis tree
 
 Author [the vocabulary](../../api/testdata/research-table/vocabulary.json)

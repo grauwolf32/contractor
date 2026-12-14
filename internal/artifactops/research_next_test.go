@@ -48,6 +48,9 @@ func (f nextFixture) run(t *testing.T, reason string) nextDecision {
 		t.Fatal(err)
 	}
 	state := doc("application/json", string(b))
+	if f.policy.Evidence != "" && f.state.Turn > 0 {
+		state.Exact.Ref.Namespace = "update"
+	}
 	raw, err := NextResearch(state, f.source, f.policy, f.actions, f.balance)
 	if reason == "invalid" {
 		if err == nil || raw != nil {

@@ -1,0 +1,15 @@
+{
+  "schema": "contractor.research.state.v1",
+  "goal": "Explain the observed signal. Propose testable alternatives with a prediction for each reading ID.",
+  "sourceDigest": "sha256:e3bce96773d6889de726b82162adc60f1db3de9e6eea0ffdc1334de1cc073b7c",
+  "turn": 0,
+  "candidates": [],
+  "observations": [],
+  "history": [],
+  "menu": [
+    {
+      "action": "first",
+      "target": "signal@1"
+    }
+  ]
+}

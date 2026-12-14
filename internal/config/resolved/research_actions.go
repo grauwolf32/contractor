@@ -9,7 +9,12 @@ import (
 
 // The action table is the authority for eligibility. A state may offer
 // targets from this table, but cannot select a Workflow or change its price.
-func validateResearchActions(w ResolvedWorkflow, s ResolvedStage) error {
+func validateResearchActions(w ResolvedWorkflow, name string, s ResolvedStage) error {
+	if s.Operation != nil && s.Operation.Ref == contracts.ResearchUpdate {
+		if w.TokenBudget == nil || !boundResearchUpdate(w, name, s) {
+			return fmt.Errorf("research-update requires a Run token budget and an exact selection or comparison path")
+		}
+	}
 	g := s.ActionGate
 	if s.Operation == nil || s.Operation.Ref != contracts.ResearchNext {
 		if g != nil {
@@ -74,4 +79,109 @@ func validateResearchActions(w ResolvedWorkflow, s ResolvedStage) error {
 		}
 	}
 	return nil
+}
+
+// Bind the opt-in rule to the entire compiled chain, including the last
+// state and both terminal paths. Stage validation has checked local shapes.
+func validateResearchCoverage(w ResolvedWorkflow) error {
+	var policy *contracts.ResearchPolicy
+	choices, finishes := 0, 0
+	updates := map[string]ResolvedStage{}
+	for _, s := range w.Stages {
+		if s.Operation == nil {
+			continue
+		}
+		switch s.Operation.Ref {
+		case contracts.ResearchNext:
+			p, err := contracts.ParseResearchPolicy(s.Operation.Arguments)
+			if err != nil {
+				return err
+			}
+			if policy != nil && (p.Evidence != policy.Evidence || p.Calibration != policy.Calibration || p.Origins != policy.Origins) {
+				return fmt.Errorf("pin one evidence policy on both exits")
+			}
+			policy = &p
+		case contracts.ResearchUpdate:
+			updates[s.On.Succeeded.NextStage] = s
+		}
+	}
+	if policy == nil || policy.Evidence == "" {
+		return nil
+	}
+	for name, s := range w.Stages {
+		if s.Operation == nil || s.Operation.Ref != contracts.ResearchNext {
+			continue
+		}
+		in := s.Context.Artifacts
+		if name == w.EntryStage {
+			if s.ActionGate == nil || in["state"].Namespace != "inputs" {
+				return fmt.Errorf("coverage requires an initial input")
+			}
+		} else {
+			update := updates[name]
+			slot := update.Result.Artifacts["state"].From
+			if slot == nil || slot.Namespace != in["state"].Namespace || slot.Name != in["state"].Name || update.Context.Artifacts["source"] != in["source"] || !update.Context.Artifacts["decision"].Required {
+				return fmt.Errorf("coverage requires the immediately updated state and source")
+			}
+		}
+		if s.ActionGate == nil {
+			finishes++
+			if s.On.Succeeded.Kind != TransitionSucceed || len(s.WorkflowOutputs) == 0 {
+				return fmt.Errorf("publish the final coverage decision")
+			}
+			continue
+		}
+		choices++
+		decision := s.Result.Artifacts["decision"].From
+		stop := w.Stages[s.ResultGate.NextStage]
+		source := stop.Context.Artifacts["source"]
+		if stop.Operation == nil || stop.Operation.Ref != contracts.ArtifactCopyOperation || stop.On.Succeeded.Kind != TransitionSucceed || len(stop.WorkflowOutputs) == 0 ||
+			decision == nil || decision.Namespace != source.Namespace || decision.Name != source.Name {
+			return fmt.Errorf("publish the unmodified coverage decision on stop")
+		}
+	}
+	if choices < 1 || choices > 16 || finishes != 1 || len(updates) != choices {
+		return fmt.Errorf("coverage requires a complete research cycle")
+	}
+	return nil
+}
+
+// Reject disconnected and substituted inputs before admitting a paid
+// branch. The operation also checks the actual path and exact revisions.
+func boundResearchUpdate(w ResolvedWorkflow, name string, update ResolvedStage) bool {
+	in := update.Context.Artifacts
+	matches := func(key string, slot ArtifactSlot) bool {
+		return slot.From != nil && in[key].Namespace == slot.From.Namespace && in[key].Name == slot.From.Name
+	}
+	for _, s := range w.Stages {
+		if s.Operation == nil {
+			continue
+		}
+		switch s.Operation.Ref {
+		case contracts.ResearchCompare:
+			if in["selection"].Required && s.On.Succeeded.NextStage == name && matches("comparison", s.Result.Artifacts["comparison"]) &&
+				s.Context.Artifacts["selection"] == in["selection"] && s.Context.Artifacts["tree"] == in["tree"] {
+				return true
+			}
+		case contracts.ResearchNext:
+			if s.ActionGate == nil || !matches("decision", s.Result.Artifacts["decision"]) ||
+				in["state"] != s.Context.Artifacts["state"] || in["source"] != s.Context.Artifacts["source"] {
+				continue
+			}
+			for _, a := range s.ActionGate.Choices {
+				cursor := a.NextStage
+				for range 9 {
+					branch, ok := w.Stages[cursor]
+					if !ok {
+						break
+					}
+					if branch.On.Succeeded.NextStage == name && branch.Operation != nil && branch.Operation.Ref == contracts.ArtifactCopyOperation && matches("result", branch.Result.Artifacts["copied"]) {
+						return true
+					}
+					cursor = branch.On.Succeeded.NextStage
+				}
+			}
+		}
+	}
+	return false
 }

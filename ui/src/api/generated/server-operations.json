@@ -691,7 +691,7 @@
     "ref": "research-next@1",
     "group": "Research · Collection and budget",
     "title": "Next action",
-    "purpose": "Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. Stopping is not acceptance.",
+    "purpose": "Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.",
     "inputs": [
       [
         { "name": "source", "required": true },
@@ -704,10 +704,42 @@
       { "name": "mode", "required": false },
       { "name": "cutoff", "required": false },
       { "name": "epsilonPpm", "required": false },
-      { "name": "seed", "required": false }
+      { "name": "seed", "required": false },
+      { "name": "evidence", "required": false },
+      { "name": "calibration", "required": false },
+      { "name": "origins", "required": false }
     ],
     "outputs": [
       { "name": "decision", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "research-update@1",
+    "group": "Research · Collection and budget",
+    "title": "Update research state",
+    "purpose": "Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.",
+    "inputs": [
+      [
+        { "name": "decision", "required": true },
+        { "name": "result", "required": true },
+        { "name": "source", "required": true },
+        { "name": "state", "required": true }
+      ],
+      [
+        { "name": "comparison", "required": true },
+        { "name": "selection", "required": true },
+        { "name": "source", "required": true },
+        { "name": "state", "required": true },
+        { "name": "tree", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "state", "required": true, "types": ["application/json"] }
     ],
     "project": false,
     "write": "",

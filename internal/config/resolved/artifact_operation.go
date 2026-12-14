@@ -54,6 +54,13 @@ func validateTransform(stage ResolvedStage, shape contracts.TransformShape) erro
 	if len(inputs) > contracts.MaxSelectedMaterials || len(outputs) != len(shape.Outputs) {
 		return fmt.Errorf("invalid artifact operation arguments or slot count")
 	}
+	if stage.Operation.Ref == contracts.ResearchUpdate {
+		turn := len(inputs) == 4 && inputs["decision"].Required && inputs["result"].Required
+		seed := len(inputs) == 5 && inputs["tree"].Required && inputs["selection"].Required && inputs["selection"].Namespace == "inputs" && inputs["comparison"].Required
+		if inputs["source"].Namespace != "inputs" || !(turn || seed) {
+			return fmt.Errorf("research-update needs an exact source and either decision/result or tree/selection/comparison")
+		}
+	}
 	complete := stage.Operation.Ref == contracts.ArtifactManifestCheck
 	if complete && (!inputs["manifest"].Required || len(inputs) < 2) {
 		return fmt.Errorf("manifest check requires a manifest and at least one selected file")

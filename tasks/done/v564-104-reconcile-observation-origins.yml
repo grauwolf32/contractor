@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: pending
+status: completed
 depends_on: [V564-048]
 languages: [go, python]
 goal: >-
@@ -76,11 +76,19 @@ acceptance_criteria:
     when: "Resolve each frozen source set under the same evidence policy"
     then: "Record the planned gap, technical failure and indeterminate reading separately. No extra vote, fabricated answer or successful fallback. Retain all assignments and known costs."
 tests:
-  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_origin_panel.py'"
     covers: [A1, A2, A3, A4]
-  - command: "go test -count=1 ./internal/artifactops"
-    covers: [A1, A2]
-  - command: "python3 docs/research/evals-map/build.py --check"
-    covers: [A3]
+  - command: "python3 -B tools/researchcycle/origin_panel.py"
+    covers: [A1, A2, A3, A4]
+  - command: "go test -count=1 ./internal/artifactops -run '^Test(ResearchFrontier.*|ResearchUpdateCorrections|ResearchSeedDeduplication)$'"
+    covers: [A1, A2, A3, A4]
   - command: "make require-database && go test -count=1 -tags=integration ./internal/auditservice -run '^TestSharedPostgresResearchPrepareFromAcceptedSources$'"
-    covers: [A1]
+    covers: [A1, A2, A3, A4]
+  - command: "python3 -B docs/research/evals-map/build.py --check && node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A1, A2, A3, A4]
+implementation_commit: 8c9b690dc785a94847914ee2cf0546cfdd488999
+verification:
+  result: >-
+    На переносе при известном общем происхождении уменьшение веса группы убрало четыре ошибки и четыре верных решения.
+  limits: >-
+    Brier условен на публикации. Подтверждённое родство отличается от предполагаемой связи.

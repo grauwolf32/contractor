@@ -276,3 +276,10 @@ SET state = 'aborting',
     abort_deadline = $6,
     updated_at = clock_timestamp()
 WHERE stage_execution_id = $1 AND state = $2`
+
+// successfulPredecessorSQL follows an immutable next edge to the original
+// attempt. A retry of the destination retains the same input lineage.
+const successfulPredecessorSQL = `SELECT ` + stageExecutionColumns + `
+FROM stage_executions WHERE run_id=$1 AND transition_action='next' AND state='succeeded'
+AND transition_target_execution_id=(SELECT stage_execution_id FROM stage_executions
+    WHERE run_id=$1 AND stage_name=$2 AND attempt=1)`

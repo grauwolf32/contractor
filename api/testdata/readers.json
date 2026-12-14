@@ -16,6 +16,8 @@
     "project-material.json": {"readers": ["go", "ui"]},
     "workflow-call.json": {"readers": ["go", "ui"], "reason": "Server resolves every pinned call and Studio validates and displays its aliases. Runtime receives only ordinary allocations."},
     "workflow-repeat.json": {"readers": ["go", "ui"], "reason": "Server compiles and validates repeats; Studio displays their declared bounded edges. Runtime receives only ordinary expanded Stage allocations."},
+    "research-decision.json": {"readers": ["go", "ui"], "reason": "The resolved Workflow and Studio must pin the same evidence rule and calibration on both exits. Runtime receives only ordinary allocations."},
+    "research-coverage.txt": {"readers": ["go"], "reason": "Server assesses the frozen measurement panel. The independent Python simulator in tools/researchcycle verifies it outside the Runtime suite."},
     "research-observation.json": {"readers": ["go"], "reason": "Server owns state assembly; the independent tools/researchcycle Python oracle also reads these vectors outside the Runtime suite. Runtime publishes ordinary measurement artifacts."},
     "research-selection.json": {"readers": ["go"], "reason": "The Server owns this operation. The independent Python oracle in tools/researchcycle also reads the fixture outside the Runtime test suite. Runtime receives only ordinary artifact bytes."},
     "server-operation-publication.json": {"readers": ["go", "ui"]},

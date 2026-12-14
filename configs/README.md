@@ -177,6 +177,13 @@ have left the shipped catalog. To use the example Workflows
 Their Server operations remain registered. Existing snapshots and lock entries retain
 their identities. There is no Repeat redirect.
 
+For a single bounded Run, [Workflow research-cycle@1](workflows/research_cycle.yaml)
+uses `source` and `state`. It calls a pinned branch, applies its result through
+`research-update@1` and returns the last decision with an explicit abstention.
+The [Run example](../tools/researchcycle/README.md#one-bounded-run) explains
+the accounting allowance. Scoped acceptance requires a separately authored
+Workflow under [SOP-R43](../docs/spec/execution/server-operations.md#SOP-R43).
+
 The shipped Audit catalog contains six common programs:
 `openapi-operation-observe@3`, `openapi-operation-trace@3`,
 `openapi-sqlmap-scan@1`, `openapi-nuclei-scan@1`,

@@ -504,3 +504,19 @@ func validateNamespace(value string) error {
 	}
 	return nil
 }
+
+// SuccessfulPredecessor looks up a committed incoming next edge, never
+// inferring execution order from Stage names, timestamps or retry links.
+func (s *PostgresStore) SuccessfulPredecessor(ctx context.Context, runID, target string) (StageExecution, error) {
+	if validateOpaque("runID", runID) != nil || validateOpaque("target", target) != nil {
+		return StageExecution{}, ErrInvalid
+	}
+	stage, err := scanStageExecution(s.db.QueryRow(ctx, successfulPredecessorSQL, runID, target))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return StageExecution{}, ErrNotFound
+	}
+	if err != nil {
+		return StageExecution{}, fmt.Errorf("read successful predecessor: %w", err)
+	}
+	return stage, nil
+}

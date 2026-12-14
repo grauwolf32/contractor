@@ -86,7 +86,7 @@ func validateProjectMaterials(w ResolvedWorkflow) error {
 					contracts.OpenAPIPrepareWorkOperation, contracts.DocumentApply, contracts.WorkspaceOverlayMerge,
 					contracts.MaterialSetMerge, contracts.AnalysisProvenanceCheck,
 					contracts.ArtifactManifestCheck, contracts.DocumentValidate,
-					contracts.ResearchInput, contracts.ResearchNext, contracts.ResearchSelect,
+					contracts.ResearchInput, contracts.ResearchUpdate, contracts.ResearchNext, contracts.ResearchSelect,
 					contracts.ResearchObserve, contracts.ResearchPrepare, contracts.ResearchFrontier,
 					contracts.ResearchRegistry, contracts.ResearchForecast:
 					restrict(*result.From)

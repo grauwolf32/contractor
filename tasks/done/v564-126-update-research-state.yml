@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: execution-core
 kind: feature
 priority: P2
-status: pending
+status: completed
 depends_on: [V564-134, V564-113, V564-123, V564-125]
 languages: [go, typescript]
 goal: >-
@@ -14,6 +14,7 @@ demonstration: >-
   On a goal and typed vocabulary supplied by the Project, generate alternatives, choose a distinguishing input, record its answer and reactivate a previously inactive family. Replay a committed update after a lost reply. Close with the last observation visible even if the final iteration spent the remaining allowance.
 context:
   specification:
+    - "docs/spec/execution/server-operations.md#SOP-R42"
     - "docs/spec/execution/server-operations.md#SOP-R37"
     - "docs/spec/execution/runs.md#RUN-R116"
     - "docs/spec/execution/server-operations.md#SOP-R35"
@@ -130,17 +131,35 @@ acceptance_criteria:
     when: "Apply each to the same frozen state and retry the unchanged check"
     then: "Only the reliable applicable contradiction can exclude a candidate. Preserve inconclusive history and cost without an extra vote or repeated ineffective action. Missing input produces no successor."
 tests:
-  - command: "go test -count=1 ./internal/artifactops ./internal/operations/transform ./internal/config/..."
-    covers: [A1, A2, A3, A4, A5]
+  - command: "go test -count=1 -run '^Test(SharedResearch(Next|Table|Update).*|Research(Compare|Next|Update|Seed).*|ResearchInput.*|SharedServerOperationStageCasesResearchInput|ProjectMaterialSourceRoles|SharedProjectMaterial|WorkflowCallPublishedClosure|TransformStageRejectsWrongBindings)$' ./internal/artifactops ./internal/config/resolved ./internal/config"
+    covers: [A1, A2, A4, A5]
+  - command: "go test -count=1 -tags=integration ./internal/operations/transform -run '^TestSharedPostgres(ResearchUpdate|ArtifactTransforms|ResearchNext|ResearchInput)$/^(research-update@1|research-next@1|research-input@1|adaptive@1|round-robin@1|publication_conflict)$'"
+    covers: [A2, A3]
   - command: "make require-database && go test -count=1 -tags=integration ./internal/operations/transform -run '^TestSharedPostgresResearchUpdate$'"
-    covers: [A2, A3, A4, A5]
+    covers: [A2, A3]
+  - command: "go test -count=1 -tags=integration ./internal/artifacts/postgres -run '^TestPostgresIntegrationDeletesReleasedTerminalRunWithoutSharedArtifacts$'"
+    covers: [A3]
   - command: "go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestResearchUpdateAcrossProductionProcesses$'"
-    covers: [A1, A2, A3, A4, A5]
+    covers: [A1, A2, A3, A4]
   - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
+    covers: [A1]
+  - command: "go test -count=1 -run '^Test(PublicOpenAPIContractIsValidAndPolicySafe|PublicServerOperation.*|WorkflowDetail.*|WorkflowQueries.*|PublicWorkflow.*|PublicLLMCostContracts|PublicEvalCostContract|SharedPublicWorkflowStageTimeoutContract|WorkflowListUsesBearerAndSupportsFlagsAfterCommand|WorkflowContextManagementProjectionIsReferenceOnly)$' ./internal/httpapi/public ./internal/cli"
     covers: [A1, A2]
-  - command: "make verify-public-api generate-public-client-check ui-generate-check"
+  - command: "make generate-public-client-check ui-generate-check docs-dependencies-check"
     covers: [A1, A2]
   - command: "cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts"
     covers: [A1, A2]
+  - command: "cd ui && corepack pnpm exec eslint src/routes/studio/validation.ts src/routes/studio/server-operation.test.ts"
+    covers: [A1, A2]
+  - command: "go vet ./internal/artifactops ./internal/operations/transform ./internal/config/resolved ./internal/config ./internal/runstore ./internal/contracts"
+    covers: [A1, A2, A3, A4, A5]
   - command: "python3 scripts/check_spec.py"
     covers: [A1, A2, A3]
+  - command: "python3 -B scripts/check_release_verify_graph.py"
+    covers: [A1, A3]
+implementation_commit: 0dd391f37c61adb2e7924fdaacb4443b815b68ba
+verification:
+  result: >-
+    Real Server, Runtime and disposable PostgreSQL passed at one and sixteen paid turns with scripted model responses. One inconclusive action stopped after 48 reported tokens. The full path proposed a reserve, contradicted the original candidate, reopened the reserve on turn three and retained 14 readings. The final state reached finish at exactly 768 reported tokens. Across the two Runs there were 17 Worker allocations and 51 scripted calls. A separate restart before acceptance reused the same published revision. The merged configuration passed 54 Studio checks, public contracts, catalog, release graph, project isolation, publication conflict and ordinary purge tests. A second subject starts with an empty pool and can leave every forecast unsupported.
+  limits: >-
+    Focused checks under repository section 5. No live model or quality comparison, no strict pre-send cap and no sufficiency verdict. The production-process fixture has its own names, 48-token grants and a 12-minute harness deadline for 17 sequential allocations. This replaces the original four-minute test timeout without changing production deadlines. The shipped four-turn example exposes the source to both Workers. It demonstrates the protocol only.

@@ -58,6 +58,7 @@ func TestProjectMaterialSourceRoles(t *testing.T) {
 		{"registry", contracts.ResearchRegistry, ordinary, true},
 		{"action selector", "", ordinary, true},
 		{"research decision", contracts.ResearchNext, ordinary, true},
+		{"updated research state", contracts.ResearchUpdate, ordinary, true},
 		{"research handoff", contracts.ResearchInput, ArtifactBinding{"handoff", "collected"}, true},
 		{"forecast", contracts.ResearchForecast, ordinary, true},
 		{"state", contracts.WorkspaceOverlayMerge, ordinary, true},

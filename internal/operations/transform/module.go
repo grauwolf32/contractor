@@ -67,6 +67,7 @@ type stageTx struct {
 	owner   runstore.ProjectContext
 	slots   map[string]resolved.ArtifactSlot
 	spec    resolved.ResolvedStage
+	name    string
 }
 
 // Both reading and writing check the persisted Stage and exact intent. Locks
@@ -134,10 +135,10 @@ func (m *module) fenced(ctx context.Context, c operations.Call, fn func(stageTx)
 		if selected != len(c.Inputs) {
 			return invalid()
 		}
-		if m.ref == contracts.ResearchNext && (stage.StageContext.TokenBudget == nil || c.TokenBudget == nil || *stage.StageContext.TokenBudget != *c.TokenBudget) {
+		if (m.ref == contracts.ResearchNext || m.ref == contracts.ResearchUpdate) && (stage.StageContext.TokenBudget == nil || c.TokenBudget == nil || *stage.StageContext.TokenBudget != *c.TokenBudget) {
 			return invalid()
 		}
-		if err := fn(stageTx{tx, artifacts.NewService(m.storage.TxRepository(tx)), runs.PostgresStore, owner, spec.Result.Artifacts, spec}); err != nil {
+		if err := fn(stageTx{tx, artifacts.NewService(m.storage.TxRepository(tx)), runs.PostgresStore, owner, spec.Result.Artifacts, spec, stage.StageName}); err != nil {
 			return err
 		}
 		if err := ctx.Err(); err != nil {
@@ -177,6 +178,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	inputs := map[string]artifactops.Input{}
 	var members []contracts.MaterialDescriptor
 	var readings preparedReadings
+	var witness artifactops.ResearchExecution
 	var policy contracts.ResearchPolicy
 	var choices map[string]contracts.ResearchAction
 	var registry artifactops.ResearchRegistry
@@ -188,10 +190,10 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			if policyErr != nil {
 				return invalid()
 			}
-			choices = map[string]contracts.ResearchAction{}
-			if g := t.spec.ActionGate; g != nil {
-				for alias, target := range g.Choices {
-					choices[alias] = contracts.ResearchAction{Kind: target.Kind, Tokens: target.Tokens, Workflow: target.Workflow, Digest: target.Digest}
+			choices = researchChoices(t.spec)
+			if policy.Evidence != "" {
+				if err := t.coverageState(ctx, c); err != nil {
+					return err
 				}
 			}
 		}
@@ -229,9 +231,9 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			}
 			limit := int64(contracts.MaxArtifactPayloadBytes)
 			switch m.ref {
-			case contracts.ResearchSelect, contracts.ResearchObserve, contracts.ResearchFrontier, contracts.ResearchPrepare, contracts.ResearchRegistry, contracts.ResearchForecast, contracts.ResearchPredict, contracts.ResearchCompare, contracts.ResearchNext:
+			case contracts.ResearchSelect, contracts.ResearchObserve, contracts.ResearchFrontier, contracts.ResearchPrepare, contracts.ResearchRegistry, contracts.ResearchForecast, contracts.ResearchPredict, contracts.ResearchCompare, contracts.ResearchNext, contracts.ResearchUpdate:
 				limit = artifactops.MaxResearchBytes
-				if m.ref == contracts.ResearchNext && names[i] == "state" {
+				if (m.ref == contracts.ResearchNext || m.ref == contracts.ResearchUpdate) && names[i] == "state" {
 					limit = artifactops.MaxResearchStateBytes
 				}
 				if item.MediaType != "application/json" {
@@ -273,7 +275,13 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			registry, err = m.registryView(ctx, t, c, inputs["selection"].Data)
 			return err
 		}
-		if m.ref == contracts.ResearchPrepare || m.ref == contracts.ResearchCompare {
+		if m.ref == contracts.ResearchUpdate {
+			witness, err = t.researchExecution(ctx, c)
+			if err != nil || c.Inputs["selection"].Revision == nil {
+				return err
+			}
+		}
+		if m.ref == contracts.ResearchPrepare || m.ref == contracts.ResearchCompare || m.ref == contracts.ResearchUpdate {
 			readings, err = m.selectedReadings(ctx, t, c, inputs)
 			return err
 		}
@@ -293,6 +301,14 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		var decision []byte
 		decision, err = artifactops.NextResearch(inputs["state"], inputs["source"], policy, choices, *c.TokenBudget)
 		outputs = map[string][]byte{"decision": decision}
+	} else if m.ref == contracts.ResearchUpdate {
+		var data []byte
+		if _, ok := inputs["selection"]; ok {
+			data, err = artifactops.SeedResearch(inputs, readings.facts, readings.evidence)
+		} else {
+			data, err = artifactops.UpdateResearch(inputs, witness)
+		}
+		outputs = map[string][]byte{"state": data}
 	} else if m.ref == contracts.ResearchSelect {
 		strategy, _ := c.Arguments["strategy"].(string)
 		var decision []byte
