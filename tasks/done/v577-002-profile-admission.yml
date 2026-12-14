@@ -5,7 +5,8 @@ milestone: model-settings-2026-12
 epic: execution-core
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 34c2b313d65eb2198205c9604c96193881cc3461
 depends_on: [V577-001]
 languages: [go, sql, openapi, typescript, markdown]
 goal: >-
@@ -192,3 +193,5 @@ tests:
     covers: [A2, A4]
   - command: "go test -tags=e2e -count=1 -timeout=12m ./tests/e2e -run '^(TestRuntimeAllocationSlotsAcrossProductionProcesses|TestResearchCollectionAcrossProductionProcesses|TestPodmanSandboxAcrossProductionProcesses)$'"
     covers: [A1, A4]
+verification_results: >-
+  make test-scheduler-concurrency-process passed shared restart and mixed deferral with PostgreSQL, two Runtimes and a barrier Gateway. The Runtime slots and Research Collection selections passed on macOS and the Podman selection passed on native Linux after aligning the output check with the pinned sample. The targeted race runs covered settings, supervisor, Gateway deferral, placement recovery, Audit snapshot windows and tool work. The migration and public integration selections, both generated-client checks, release graph, SQL ownership, OpenAPI contracts, two mock preflight tests, settings Vitest, typecheck and six mobile Playwright cases passed. Regenerated the ERD with schema 6.
