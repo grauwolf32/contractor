@@ -6,7 +6,8 @@ epic: ui
 kind: defect
 introduced_by: V387-003
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: ff351a73ca528b9a26a830107d4a0b9622b2a970
 depends_on: [V540-001]
 languages: [typescript]
 goal: Choose a server model, see its capacity and review or discard pending choices in one compact section.
@@ -40,3 +41,10 @@ tests:
   - command: >-
       node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs"; await runBrowserGate("v497-settings", "Model settings", ["e2e/model-selection.spec.ts","e2e/scheduler-settings.spec.ts"]);'
     covers: [A1, A2, A3]
+verification:
+  result: >-
+    The two Vitest files passed all 16 tests. Chromium passed all 6 model and scheduler
+    cases. WebKit failed all three model cases with long names before the overflow fix
+    and passed all three after it. Model tests cover 390 and 1440 px in light, dark and
+    black with a mock API on a production UI build. CSS checks, scoped ESLint and
+    Prettier, and both TypeScript projects passed. No live settings were changed.
