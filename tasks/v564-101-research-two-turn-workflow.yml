@@ -1,0 +1,73 @@
+schema_version: "1.0"
+id: V564-101
+title: "Carry a Worker forecast through two bounded observation turns"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-048]
+languages: [go, python]
+goal: >-
+  Show that a real measurement changes the next choice in a neutral text experiment without another planning call to the model.
+demonstration: >-
+  Use the F01 editor. A Worker submits three predictions, research-select@1 selects ALN, the driver measures one line break, and a second pinned selection chooses ETL. A different first measurement must be able to change the second decision on a control fixture.
+context:
+  specification: docs/spec/execution/server-operations.md#SOP-R29
+  proposal: docs/proposals/0067-research-cycle.md
+  authority: >-
+    On 2026-12-14 the user requested a documented comparison and follow-up tasks.
+    The user chose a distinct Server selection Stage on 2026-12-14.
+    The specific design, limits and prioritization below are proposals.
+  boundary: >-
+    Compose ordinary Run artifacts and explicitly unrolled Stages under WFL-R89. Use the existing operation unchanged. Run store tests with CONTRACTOR_TEST_DATABASE_URL set to a disposable database and require the selected tests to execute. A domain-specific, bounded driver maps IDs to text inputs. Start with a process fixture and report any missing execution capability separately.
+scope:
+  in:
+    - "A two-turn Workflow fixture with a producer, existing selection Stage and a trusted measurement step. Retain the original predictions and evidence before each decision."
+    - "Exercise the real Scheduler, operation registry, Runtime and disposable PostgreSQL in a process test. Reuse prepared inputs and a deterministic test model."
+  out:
+    - "No public API change, new Audit policy, unsupervised driver, automatic deployment or live Eval. F01 proves only the separate pieces."
+requirements:
+  - id: R1
+    text: "Pin the precise proposal and decision revisions. Only an offered, unobserved, allowed experiment may run. A stop produces no new measurement or acceptance decision."
+  - id: R2
+    text: "Append the measured value with its original vector, remove the chosen check and preserve earlier data. Count all model calls, distinguishing proposal and publication from selection."
+failure_outcomes:
+  - operation: "Execute one measurement from a pinned Stage decision"
+    permanent: "Wrong version, missing ID, stale binding or invalid data fails the attempt under the existing failure mapping before any measurement."
+    retryable: "Use only existing bounded Stage retries for classified transient failures."
+    ambiguous: "Reconcile exact output bytes and revision with the ordinary publication receipt before retrying."
+    cancelled: "Cancel and join the driver during allocation release. A stale claim cannot publish."
+    timeout: "Use the configured Stage deadline and retain the incomplete trace."
+cardinality:
+  - collection: "One text research Run"
+    expected: "Three hypotheses, three checks, two measurements"
+    maximum: "One producer and two explicit selection/measurement pairs. Each selection obeys LIM-SOP-5."
+    bound: "Reject over 32 KiB before reading proposals. Only the finite 75 input codes of the F01 editor are valid."
+lifecycle:
+  - entity: "Ordinary Stage artifacts"
+    delete: "Use existing Run deletion and Project retention."
+    cascade: "No new records outside Run artifacts and existing receipts."
+    retention: "Maintain exact revisions until normal cleanup. Preserve sanitized test evidence."
+acceptance_criteria:
+  - id: A1
+    given: "An F01 fixture with no historical replies"
+    when: "Two turns run through the production path"
+    then: "Observe ALN and then ETL with no selector model calls. The second input contains the actual ALN observation. Verify a changed choice on the counterexample."
+  - id: A2
+    given: "An exhausted menu, unknown ID, changed binding or lost publication response"
+    when: "The next step processes the result or resumes"
+    then: "Stop safely or reject the invalid request. An identical replay contributes only one observation."
+  - id: A3
+    given: "A maximum valid proposal and one byte over the limit"
+    when: "Run the stored operation"
+    then: "Only the bounded proposal publishes. A cancelled attempt leaves no orphan work."
+tests:
+  - command: "go test -count=1 ./internal/config ./internal/config/resolved ./internal/operations/transform"
+    covers: [A1, A2, A3]
+  - command: "make test-e2e"
+    covers: [A1, A2]
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "make lint"
+    covers: [A1, A2, A3]

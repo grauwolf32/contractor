@@ -2,6 +2,10 @@
 
 [Documentation index](../README.md)
 
+[Целевой исследовательский цикл и задачи](../proposals/0067-research-cycle.md) · [Реализованный выбор проверки](../spec/execution/server-operations.md#sop-r29)
+
+[G12 · Первый различающий вопрос и цена порядка](g12-question-order-20261214.md) · [Входы для пересчёта](evals-map/evidence/g12-question-order-20261214.json).
+
 [F01 · Проверка поведения исторической версии редактора](field-text-edit-20261214.md) · [Измерения](evals-map/evidence/field-text-edit-20261214.json) · [Отдельный выбор сервером по прогнозам Worker](field-research-select-20261214.md).
 
 [Eval research map](evals-map/index.html) connects conducted experiments,

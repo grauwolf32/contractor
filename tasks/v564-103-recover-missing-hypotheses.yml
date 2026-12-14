@@ -1,0 +1,79 @@
+schema_version: "1.0"
+id: V564-103
+title: "Recover missing hypotheses while protecting a previously correct leader"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-048]
+languages: [python]
+goal: >-
+  Distinguish mistakes caused by a missing candidate from noisy measurements. Improve coverage without replacing an incumbent on recycled evidence.
+demonstration: >-
+  Replay the same disputed state with the old and revised forecasts. Keep the incumbent, buy a previously unseen distinguishing observation and record whether a new candidate earns acceptance.
+context:
+  specification: docs/spec/execution/server-operations.md#SOP-R29
+  proposal: docs/proposals/0067-research-cycle.md
+  inputs:
+    g12: docs/research/evals-map/evidence/g12-question-order-20261214.json
+    g13: "6b5e7b3d591f1b4b39de2ddb611861d25ae42f73:docs/research/evals-map/evidence/glm-revision-feedback-20261214.json"
+    g13_sha256: a733f83771b18acdf6ec508cb64880bf7ac1e27134cc17bb4eeb159b12632501
+    g13_experiment: experiment-1a2bbcbcb084b5f2a50afff0e23dd088
+    support: "Use git show with the pinned object above or the byte-identical archived JSON. If the panel is unavailable record the gap. Do not silently substitute new model outputs."
+  authority: >-
+    On 2026-12-14 the user requested a documented comparison and follow-up tasks.
+    The user requested a low-cost comparison through the adapter on 2026-12-14. Reuse the queued G12/G13 comparison and any successor results.
+    The specific design, limits and prioritization below are proposals.
+  boundary: >-
+    The generator proposes alternatives and predictions. The controller controls when to reopen the pool and reserves one new observation. Hidden rule membership is available only to the evaluator.
+scope:
+  in:
+    - "On archived G12/G13 proposals, compare preservation, blind replacement and a challenger tested on unused inputs. Never score on the chosen observation. If a disjoint test is impossible report an unresolved pair."
+    - "On new neutral simulation projects vary missing candidates, copied errors and noise. Compare always, never, disagreement-triggered and frequency-matched random expansion."
+  out:
+    - "No change to the original G12/G13 metrics, no automatic model call and no unconditional replacement of an earlier rule."
+requirements:
+  - id: R1
+    text: "Use only pre-observation residuals to trigger expansion. Keep the old candidate and its forecasts. Compare the revised pair with the original on the same permitted history."
+  - id: R2
+    text: "Reserve an unseen probe before expanding. Compare a targeted probe with a random probe at equal price. Exclude all eight scoring inputs per G12 state from the available fourteen after revision."
+  - id: R3
+    text: "Use a separate research adapter for ten historical examples. Do not truncate them to fit SOP-R29 or increase production limits implicitly. Charge the real revision cost and retain failures."
+failure_outcomes:
+  - operation: "Replay a pinned panel and score the paired decisions"
+    permanent: "Reject leaked labels, conflicting or oversized rows before comparison. Count actual delivery failures as gaps."
+    retryable: "No automatic retries of failed decisions. Local I/O may resume at a validated complete pair."
+    ambiguous: "Compare the panel and prefix digests before reuse. Never count an attempt twice."
+    cancelled: "Finish the current local write atomically, label the panel incomplete and suppress promotion."
+    timeout: "Bound the evaluation by declared actions per assignment. Keep exhausted cases in the denominator."
+cardinality:
+  - collection: "One archived pair or simulated state"
+    expected: "Two original rules and at most two challengers"
+    maximum: "32 initial G12 assignments, 31 delivered G13 starting states, up to 14 fresh checks per state and one paid check per branch."
+    bound: "Process one state at a time. Offline inputs are at most 32 binary entries per rule. Keep production operation bounds unchanged."
+lifecycle:
+  - entity: "Offline comparison and evidence projection"
+    delete: "The research owner removes scratch data after verification."
+    cascade: "Derivatives retain the digest of each immutable source. No separate project state."
+    retention: "Keep the sanitized plan, paired outcomes, exclusions, costs and decision with the report. Raw traces stay local."
+acceptance_criteria:
+  - id: A1
+    given: "One pool with the correct rule absent and one with a copied error"
+    when: "The reopening decision is made"
+    then: "The decision uses only visible inputs. Report triggered and missed cases by error class at a matched expansion rate."
+  - id: A2
+    given: "No fresh distinguishing probe, a failed revision or an already correct leader"
+    when: "A challenger is considered"
+    then: "Retain the incumbent or abstain. Never count an in-sample fit as independent verification. Record every gain and regression."
+  - id: A3
+    given: "Paired old and revised outputs"
+    when: "The same cost cap applies"
+    then: "Separate exact-rule availability, selected exact rules and performance on unseen inputs. Report initial and delivered denominators and update the map without a duplicate run."
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2, A3]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A3]
+  - command: "make lint"
+    covers: [A1, A2, A3]

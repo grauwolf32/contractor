@@ -1,0 +1,73 @@
+schema_version: "1.0"
+id: V564-105
+title: "Compare the next measurement with a reread and a reserved pool expansion"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-102, V564-103, V564-104]
+languages: [python]
+goal: >-
+  Choose which remaining action is worth its cost when the current forecasts are insufficient.
+demonstration: >-
+  Fork one neutral state into a new distinguishing question, a reread, an independent observation and expansion with a fresh check. Compare their downstream effect with a cheap first-disagreement rule.
+context:
+  specification: docs/spec/execution/server-operations.md#SOP-R29
+  proposal: docs/proposals/0067-research-cycle.md
+  authority: >-
+    On 2026-12-14 the user requested a documented comparison and follow-up tasks.
+    The requested comparison concerns the full research cycle. A budget-aware action choice is a proposal to test against simpler rules.
+    The specific design, limits and prioritization below are proposals.
+  boundary: >-
+    Keep action availability and prices in the controller. An experiment ID does not authorize an operation. The existing selector compares checks inside a fixed pool. This component first compares action types in the lab.
+scope:
+  in:
+    - "Use the same visible evidence, action menu, calibrated estimates and remaining credits in every fork. Include fixed scheduling, first disagreement and the current adaptive selector as controls."
+    - "Where alternative directions or representations exist, vary them as inputs at equal price. Trace any recovery that required a previously unavailable question."
+  out:
+    - "No generic direction manager, live routing change, new public enum or claims of optimality from a single task family."
+requirements:
+  - id: R1
+    text: "Separate decision cost, generation, carrying context, reading, compaction, publication and observation cost. Log unavailable alternatives instead of substituting free actions."
+  - id: R2
+    text: "Choose from visible estimates fitted on separate projects. Make ties deterministic, compare triggering against an equal-frequency random rule, and support abstention when no affordable path remains."
+  - id: R3
+    text: "Report actual disagreements between actions, recovery and damage, overall recall and precision, failures and lower-tail quality per project. Preserve a simple control when the gain is inconclusive."
+failure_outcomes:
+  - operation: "Replay a pinned panel and score the paired decisions"
+    permanent: "Reject leaked labels, conflicting or oversized rows before comparison. Count actual delivery failures as gaps."
+    retryable: "No automatic retries of failed decisions. Local I/O may resume at a validated complete pair."
+    ambiguous: "Compare the panel and prefix digests before reuse. Never count an attempt twice."
+    cancelled: "Finish the current local write atomically, label the panel incomplete and suppress promotion."
+    timeout: "Bound the evaluation by declared actions per assignment. Keep exhausted cases in the denominator."
+cardinality:
+  - collection: "Action forks at one decision"
+    expected: "Four eligible actions plus a simple policy"
+    maximum: "At most four forks per state, six charged action slots per simulated trajectory, 128 states per shard."
+    bound: "Stream paired forks. Each selector input obeys LIM-SOP-5. Enforce one shared token cap per alternative including its reserve."
+lifecycle:
+  - entity: "Offline comparison and evidence projection"
+    delete: "The research owner removes scratch data after verification."
+    cascade: "Derivatives retain the digest of each immutable source. No separate project state."
+    retention: "Keep the sanitized plan, paired outcomes, exclusions, costs and decision with the report. Raw traces stay local."
+acceptance_criteria:
+  - id: A1
+    given: "Identical evidence and hidden future labels permuted"
+    when: "Select the next action before revealing the reply"
+    then: "A decision is invariant to hidden labels. A change to visible prices or remaining credits can alter the decision."
+  - id: A2
+    given: "A one-action remainder and an expansion requiring validation"
+    when: "The controller computes its affordable menu"
+    then: "Do not spend the validation reserve twice. Record unavailable actions and abstain if none is useful."
+  - id: A3
+    given: "Independent projects with weak and strong models and dependent sources"
+    when: "All arms are compared at the same cap"
+    then: "Report paired results, actual cost, action divergence and a retain or reject decision. Preserve all unsuccessful assignments and update the research map."
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2, A3]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A3]
+  - command: "make lint"
+    covers: [A1, A2, A3]

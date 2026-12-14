@@ -36,6 +36,10 @@ The [research context quality proposal](proposals/0061-research-context-quality.
 uses synthetic-cycle results to propose evidence-aware context, scoped memory
 reuse and targeted reassessment, starting with a controlled comparison against
 simple loops and improved instructions.
+The [research cycle proposal](proposals/0067-research-cycle.md) distinguishes
+the fixed-pool Server selector from proposed evidence checks, alternative
+generation and stopping decisions. It links the measured baselines and the
+follow-up tasks.
 
 Accepted contracts belong in the specification; implementation status belongs
 in [task files](../tasks/) governed by [tasks/index.yml](../tasks/index.yml).
