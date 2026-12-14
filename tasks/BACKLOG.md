@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-120 open tasks: 25 in progress, 75 pending, 2 partial, 18 deferred. 2207 finished: 2183 completed, 24 archived.
+121 open tasks: 25 in progress, 76 pending, 2 partial, 18 deferred. 2207 finished: 2183 completed, 24 archived.
 
 ## In progress
 
@@ -93,6 +93,7 @@ the epics are in [epics.yml](epics.yml).
 | [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
+| [V564-122](v564-122-compile-workflow-call.yml) | feature | P2 | — | Compile a bounded workflow-call into one Run and execute the selected branch |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -243,7 +244,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 8 | 56 | 41 | 28 | 61 |
+| Workflow catalog and document workflows (`workflows`) | 9 | 57 | 41 | 28 | 61 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 49 | 51 | 27 | 92 |
 | Audits (`audits`) | 14 | 91 | 117 | 50 | 206 |
 | Evaluations (`evals`) | 24 | 51 | 74 | 77 | 95 |
