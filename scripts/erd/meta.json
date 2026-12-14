@@ -330,6 +330,16 @@
     "Удаление проекта"
    ]
   ],
+  "audit_report_pages": [
+   "audits",
+   "Промежуточные страницы отчёта аудита",
+   "Неизменяемые страницы задач, исполнений и находок. Ключ состоит из аудита, двух ревизий сборки и номера страницы. Размер и SHA-256 относятся к исходным байтам JSON.",
+   [
+    "Сохранение страницы вместе с позицией сборки",
+    "Сборка итоговых документов по порядку страниц",
+    "Удаление всех поколений при очистке аудита"
+   ]
+  ],
   "audit_tasks": [
    "audits",
    "Принятая работа и точные выбранные материалы",
@@ -708,7 +718,6 @@
   "audit_items": "Removed: common Tasks own execution; historical facts are opaque retained Project Artifacts.",
   "audit_rounds": "Removed: common Tasks own execution; historical facts are opaque retained Project Artifacts.",
   "audit_round_result_pages": "Removed: common Tasks own execution; historical facts are opaque retained Project Artifacts.",
-  "audit_report_pages": "Removed: common Tasks own execution; historical facts are opaque retained Project Artifacts.",
   "gateway_recovery_routes": "Удалена: состояние восстановления Gateway хранится в памяти единственного активного Server и сбрасывается при рестарте.",
   "gateway_run_routes": "Удалена: состояние восстановления Gateway хранится в памяти единственного активного Server и сбрасывается при рестарте.",
   "gateway_allocation_routes": "Удалена: состояние восстановления Gateway хранится в памяти единственного активного Server и сбрасывается при рестарте.",

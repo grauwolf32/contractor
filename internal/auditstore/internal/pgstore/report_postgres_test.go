@@ -141,7 +141,7 @@ func TestSharedPostgresAuditReportResumesPagesAndLostReply(t *testing.T) {
 	if (first.AfterTask < 1 || first.AfterTask > reportPageEntries) || first.Pages != 1 || f.linkCount(t) != 0 {
 		t.Fatalf("unbounded/published preparation: %+v", first)
 	}
-	// Recreate the store: only PostgreSQL and ordinary frozen Artifacts survive.
+	// Recreate the store with only the committed PostgreSQL checkpoint.
 	fresh := NewClaimStore(f.pool, artifactpgtest.NewStorage())
 	if changed, err := fresh.FinalizeReport(t.Context(), f.claim, f.audit.Revision); err != nil || !changed {
 		t.Fatalf("resume: %v %v", changed, err)
@@ -448,6 +448,9 @@ func TestSharedPostgresAuditReportPurgeRemovesCompletedAndAbandonedArtifacts(t *
 			var remaining int
 			if err := f.pool.QueryRow(t.Context(), `SELECT count(*) FROM artifact_bindings WHERE (scope_kind='project' AND scope_id=$1 AND namespace=$2) OR (scope_kind='audit' AND scope_id=$3)`, a.ProjectID, auditdomain.ArtifactNamespace(a.AuditID), a.AuditID).Scan(&remaining); err != nil || remaining != 0 {
 				t.Fatalf("owned bytes survived purge: %d %v", remaining, err)
+			}
+			if err := f.pool.QueryRow(t.Context(), `SELECT count(*) FROM audit_report_pages WHERE audit_id=$1`, a.AuditID).Scan(&remaining); err != nil || remaining != 0 {
+				t.Fatalf("private pages survived purge: %d %v", remaining, err)
 			}
 			if _, err := f.claims.FinalizeReport(t.Context(), f.claim, a.Revision); !errors.Is(err, auditstore.ErrClaimLost) {
 				t.Fatalf("purged Audit resurrected: %v", err)

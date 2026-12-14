@@ -64,6 +64,7 @@ audit_controller_claims              internal/auditstore/internal/pgstore audits
 audit_events                         internal/auditstore/internal/pgstore audits
 audit_execution_items                internal/auditstore/internal/pgstore audits
 audit_executions                     internal/auditstore/internal/pgstore audits
+audit_report_pages                   internal/auditstore/internal/pgstore audits
 audit_tasks                          internal/auditstore/internal/pgstore audits
 audit_hypotheses                     internal/auditstore/internal/pgstore audits
 audit_hypothesis_revisions           internal/auditstore/internal/pgstore audits

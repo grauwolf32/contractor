@@ -67,7 +67,7 @@ func TestPostgresAuditReportChurnOraclesRejectRepeatedCursorAndStalePublish(t *t
 	}
 	first := f.progress(t)
 	// Repeat a committed cursor through a test-owned stored-state mutation.
-	// Frozen-page replay is valid, but the study must detect that no work advanced.
+	// Identical page replay is valid, but the study must detect that no work advanced.
 	repeated := reportProgress{AuditRevision: first.AuditRevision, ProjectRevision: first.ProjectRevision, Phase: "tasks"}
 	raw, _ := json.Marshal(repeated)
 	if _, err := f.pool.Exec(ctx, `UPDATE audits SET report_progress=$2 WHERE audit_id=$1`, f.audit.AuditID, raw); err != nil {
@@ -293,11 +293,11 @@ func TestPostgresAuditReportChurnStudy(t *testing.T) {
 							t.Fatalf("incoherent report: %+v", report.GeneratedFrom)
 						}
 						var pages, bytes int64
-						if err := pool.QueryRow(ctx, `SELECT count(*),coalesce(sum(retained_bytes),0) FROM artifact_bindings WHERE scope_kind='project' AND scope_id=$1 AND namespace=$2 AND name LIKE 'report-%-page-%'`, f.audit.ProjectID, auditdomain.ArtifactNamespace(f.audit.AuditID)).Scan(&pages, &bytes); err != nil {
+						if err := pool.QueryRow(ctx, `SELECT count(*),coalesce(sum(size_bytes),0) FROM audit_report_pages WHERE audit_id=$1`, f.audit.AuditID).Scan(&pages, &bytes); err != nil {
 							t.Fatal(err)
 						}
 						var payloadBytes, uniquePayloads int64
-						if err := pool.QueryRow(ctx, `SELECT count(*),coalesce(sum(size_bytes),0) FROM artifact_blobs WHERE sha256 IN (SELECT v.blob_sha256 FROM artifact_versions v JOIN artifact_binding_revisions r ON r.version_id=v.version_id WHERE r.scope_kind='project' AND r.scope_id=$1 AND r.namespace=$2 AND r.name LIKE 'report-%-page-%')`, f.audit.ProjectID, auditdomain.ArtifactNamespace(f.audit.AuditID)).Scan(&uniquePayloads, &payloadBytes); err != nil {
+						if err := pool.QueryRow(ctx, `SELECT count(*),coalesce(sum(size_bytes),0) FROM (SELECT DISTINCT sha256, size_bytes FROM audit_report_pages WHERE audit_id=$1) AS payloads`, f.audit.AuditID).Scan(&uniquePayloads, &payloadBytes); err != nil {
 							t.Fatal(err)
 						}
 						observations = append(observations, map[string]any{"audit": f.audit.AuditID, "settleSteps": settle + 1, "retainedPages": pages, "retainedLogicalBytes": bytes, "uniquePagePayloads": uniquePayloads, "uniquePagePayloadBytes": payloadBytes, "projectRevision": revision})

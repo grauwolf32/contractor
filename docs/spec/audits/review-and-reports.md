@@ -466,34 +466,40 @@ budgets. The Markdown report retains its bounded detailed-summary contract
 Previously accepted report bytes remain immutable; the retained
 projection contract is defined by [PER-R43](../platform/persistence.md#PER-R43).
 
-**REV-R196.** Finalization records ordered Task, execution and Finding pages
-as ordinary frozen Project Artifacts in the Audit's managed namespace. Each
-page has at most 200 entries and 8 MiB of encoded JSON; one pass commits at most
-32 pages and a build has at most 4,096 pages (LIM-REV-9). Task reads also retain
-the existing 1 MiB page bound. Candidate counts are bounded before hydration.
-Prepared page bytes together fit 64 MiB; complete report bytes retain REV-R194.
-A compact `report_progress` cursor on the Audit is committed in the same
-transaction as its page. The next attempt resumes without rereading source
-rows before that cursor. Timeout or a lost reply preserves earlier committed
-checkpoints (FAIL-REV-13). Final assembly reads only the recorded immutable
-pages, within the complete byte/page bounds.
+**REV-R196.** Finalization stores Task, execution and Finding pages in
+`audit_report_pages` (PER-R23). The Audit ID, Audit revision, Project Finding
+revision and zero-based ordinal identify one immutable page. The Audit store
+commits its original JSON bytes, size, SHA-256 and the compact
+`audits.report_progress` cursor together. A repeated key must match the exact
+bytes. A committed cursor resumes without rereading earlier source rows,
+including after timeout or a lost reply (FAIL-REV-13).
 
-**REV-R197.** Pages and their cursor pin both Audit and Project Finding fence
-revisions. A changed revision starts a different immutable build identity.
-Publication locks the live controller claim, Audit and existing Project Finding
-fence, repeats the drain checks, and commits both exact report Artifacts, both
-logical links and `completed` in one transaction. Claim expiry is checked again
-before commit. Cancel/delete winning the Audit lock prevent publication; when
-publication wins, later owner commands obey the completed revision/state CAS.
+Each page holds at most 200 entries and 8 MiB of JSON. One pass commits up
+to 32 pages. Candidate counts are bounded before hydration. Task reads retain
+the 1 MiB page bound. The cumulative allowance follows REV-R205. Assembly
+reads in ordinal order in batches of at most 32 rows, checking contiguous
+ordinals, digests, byte counts, phase order, strict page and entry shapes
+and the final empty Finding probe against the pinned build. Complete report
+bytes retain REV-R194.
+
+**REV-R197.** A changed Audit or Project Finding revision starts a different
+immutable build. Each checkpoint and publication locks the live controller
+claim, Audit and Project Finding fence, repeats the drain checks and verifies
+the claim again before commit. Publication commits both exact report Artifacts,
+both logical links and `completed` together. Cancellation or deletion winning
+the Audit lock prevents publication. If publication wins, later owner commands
+obey the completed revision and state.
+
 Every exit from finalizing clears the cursor in the existing owner, controller
-or deletion state-changing SQL statement; no mutating BEFORE UPDATE trigger
-participates (PER-R22). Prepared
-and abandoned immutable Artifacts remain owned by the Audit until its existing
-bounded managed-namespace purge removes them (LIFE-REV-6); no new page table or
-receipt mechanism is introduced. Derived report/checkpoint bytes use the report
-bounds, independently of the retained source-evidence budget. A permanent input,
-immutable-identity collision or single-build input/size failure rolls back the attempted page/pair
-and transitions to failed with `report-invalid` under the original claim/revision.
+or deletion statement (PER-R22). The Audit retains all private pages, including
+abandoned builds, until bounded purge (LIFE-REV-6). Only the assembler reads
+them. Their keys and the cursor suffice for recovery without an Artifact or
+separate receipt per page. Reconsider storage if pages acquire a public
+consumer or database work exceeds LIM-REV-9. Derived bytes use the report
+bounds independently of the retained source-evidence budget. Invalid input,
+a missing page, integrity failure, conflicting key or single-build size failure
+rolls back the attempted page or pair. The existing claim and revision guard
+the transition to failed with `report-invalid`.
 
 **REV-R205.** One finalization admits at most 32 rebuilds, 4,096 prepared
 page identities and 64 MiB of logical prepared page bytes across all Audit and
@@ -505,9 +511,9 @@ Exhaustion rolls back the attempted checkpoint and transitions to failed with
 `report-budget-exhausted` under the existing claim/revision CAS. No report pair
 is published and REV-R201 reports unavailable. Already retained generations
 remain until ordinary Audit purge. This bounds work; it does not guarantee a
-report under continuous input changes. The counters charge repeated immutable
-page identities even when ordinary blob storage deduplicates equal payloads.
-A same committed page/cursor or publication replay is not a new identity.
+report under continuous input changes. Distinct page keys each consume the full
+original byte count, even for equal payloads. Replaying a committed page and
+cursor or the final publication consumes no additional allowance.
 
 **REV-R206.** The deterministic Markdown report needs no model call. Its
 `Analytics` block precedes all detail sections and reports settled Tasks,
