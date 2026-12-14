@@ -33,7 +33,9 @@ The following selections cover common uses.
 - `openapi-prepare-work@1` for passive deterministic Server preparation of an exact
   OpenAPI document into separately selectable operation work. Supply
   `checking_workflow`, `selection` (`operations` or `scan-requests`) and
-  `max_items`; scan-request selection also requires the exact `settings` input.
+  `max_items`. For `scan-requests`, use the Workflow string parameters and an
+  optional exact JSON input `request_values` as described in
+  [ASC-R95](../docs/spec/audits/scans.md).
   The Workflow creates Run-local JSON work items without a model or Runtime.
 
 - `ffuf-wordlist@2` and `web-ffuf-discovery@1` for engagement-controlled path
@@ -170,7 +172,9 @@ interpretation rules stay with their producers.
 The [walkthrough](../tools/researchcycle/README.md#common-research-cycle)
 describes the explicit Project handoffs. The order-specific profile, its
 producer, separate integer-only translation and binary frontier Workflows
-have left the shipped catalog. Existing snapshots and lock entries retain
+have left the shipped catalog. To use the example Workflows
+`research-forecast@1` or `research-frontier@2` supply them separately.
+Their Server operations remain registered. Existing snapshots and lock entries retain
 their identities. There is no Repeat redirect.
 
 The shipped Audit catalog contains six common programs:
@@ -898,24 +902,25 @@ context and pre-save validation. Other profile families are not changed.
 ## Compare and package exact documents
 
 The following Workflows run on Server without a Runtime or model. Document rebase and apply require a Project.
-Each name also selects the corresponding Stage operation. Select exact input
-artifacts through ordinary Run creation.
+Workflow versions and operation versions are independent. The second column
+lists Stage operations in execution order. Select exact input artifacts through
+ordinary Run creation.
 
-| Workflow | Supply | Receive |
-| --- | --- | --- |
-| `openapi-diff@2` | `before` and `after` YAML or JSON | JSON operation changes and a Markdown report |
-| `source-diff@2` | `before` and `after` source ZIPs | File status and digests, with a unified patch for text files |
-| `audit-report-diff@2` | Two exported same-Project `report.json` documents as `before` and `after` | Technical progress comparison in JSON and Markdown |
-| `artifact-manifest@1` | `source`, optionally `dependency_report`, `project_report`, `document` | Run-local content manifest |
-| `artifact-text-diff@2` | `before` and `after` text | Unified patch |
-| [`document-merge@3`](../docs/guides/project-workflows.md#merge-independent-document-edits) | Exact common `base`, current `left` and proposed `right` | `merged_document` with the input media type and `merge_patch` against `left`, with a Run-local JSON review report, or a conflict |
-| `document-rebase@2` | `current` Project document and an exact contribution from another Run | Rebased document and review patch. Success and conflict reports stay with the Run |
-| `document-apply@1` | `current` Project document and the reviewed exact Run output | Conditional replacement with lineage and a Run-local application report |
-| `document-compose@2` | Markdown `first`, `second`, optional `third` | One Markdown document with contents and sources |
-| `material-set-merge@1` | Exact material sets `left` and `right` | Run-local selection with duplicates collapsed |
-| `artifact-archive@2` | `source`, optionally `document`, `report`, `changes` | ZIP with a manifest and files named by slot |
-| `workspace-overlay-merge@1` | Exact managed text ZIP `source` and two cumulative states `left`, `right` | Canonical merged state, or failure on conflict |
-| `analysis-provenance-check@1` | `source`, `dependency_report`, `project_report`, `manifest` | Confirmation that all three selected contents match the supplied manifest |
+| Workflow | Stage operations | Supply | Receive |
+| --- | --- | --- | --- |
+| `openapi-diff@2` | `openapi-diff@1` | `before` and `after` YAML or JSON | JSON operation changes and a Markdown report |
+| `source-diff@2` | `source-diff@1` | `before` and `after` source ZIPs | File status and digests, with a unified patch for text files |
+| `audit-report-diff@2` | `audit-report-diff@1` | Two exported same-Project `report.json` documents as `before` and `after` | Technical progress comparison in JSON and Markdown |
+| `artifact-manifest@1` | `artifact-manifest@1` | `source`, optionally `dependency_report`, `project_report`, `document` | Run-local content manifest |
+| `artifact-text-diff@2` | `artifact-text-diff@1` | `before` and `after` text | Unified patch |
+| [`document-merge@3`](../docs/guides/project-workflows.md#merge-independent-document-edits) | `document-merge@2`, then `artifact-text-diff@1` | Exact common `base`, current `left` and proposed `right` | `merged_document` with the input media type and `merge_patch` against `left`, with a Run-local JSON review report, or a conflict |
+| `document-rebase@2` | `document-rebase@1`, then `artifact-text-diff@1` | `current` Project document and an exact contribution from another Run | Rebased document and review patch. Success and conflict reports stay with the Run |
+| `document-apply@1` | `document-apply@1` | `current` Project document and the reviewed exact Run output | Conditional replacement with lineage and a Run-local application report |
+| `document-compose@2` | `document-compose@1` | Markdown `first`, `second`, optional `third` | One Markdown document with contents and sources |
+| `material-set-merge@1` | `material-set-merge@1` | Exact material sets `left` and `right` | Run-local selection with duplicates collapsed |
+| `artifact-archive@2` | `artifact-archive@1` | `source`, optionally `document`, `report`, `changes` | ZIP with a manifest and files named by slot |
+| `workspace-overlay-merge@1` | `workspace-overlay-merge@1` | Exact managed text ZIP `source` and two cumulative states `left`, `right` | Canonical merged state, or failure on conflict |
+| `analysis-provenance-check@1` | `analysis-provenance-check@1` | `source`, `dependency_report`, `project_report`, `manifest` | Confirmation that all three selected contents match the supplied manifest |
 
 Combined builders and their Streamline variants publish the portable
 `analysis_manifest` alongside both discovery reports. Supply all three and

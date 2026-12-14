@@ -103,12 +103,13 @@ Workflow outputs or selected by subsequent Stage context. The concrete operation
 contracts are [SMT-R26](../artifacts/project-sitemap.md) through
 [SMT-R30](../artifacts/project-sitemap.md).
 
-**SOP-R10.** `openapi-prepare-work@1` reads the declared exact `openapi` input
-and, for `scan-requests` selection, JSON `settings`. Its bound string arguments
-are `workflow` (checking alias), `selection` (`operations` or `scan-requests`),
-and canonical positive decimal `max_items` within LIM-ACT-5. Operation selection
-uses the existing OpenAPI domain parser/resolver; scan-request selection uses
-its existing settings/request preparation. Source archives retain their owning
+**SOP-R10.** `openapi-prepare-work@1` reads the exact `openapi` input. Bind
+the strings `workflow` (checking alias), `selection` (`operations` or
+`scan-requests`) and `max_items` (canonical positive decimal within LIM-ACT-5).
+Operation selection uses the OpenAPI domain parser and resolver. For
+`scan-requests`, supply ordinary string parameters and optionally the exact
+JSON input `request_values` under [ASC-R95](../audits/scans.md).
+Source archives retain their owning
 source-format validation. Conditions, independent operation keys/order and gaps
 are preserved; this Stage performs no target activity or Audit mutation.
 
@@ -523,8 +524,8 @@ inputs. Any subsequent action requires an explicit Workflow binding.
 
 **SOP-R32.** The argument-free Server operation `research-prepare@1` binds
 exact `application/json` artifacts `tree` and `selection`. It emits both
-`facts` and `evidence` for SOP-R31 under SOP-R14. The separately pinned Workflow
-`research-frontier@2` passes the same tree and these exact outputs to
+`facts` and `evidence` for SOP-R31 under SOP-R14. In a separately supplied catalog, the example
+Workflow `research-frontier@2` (not shipped) passes the same tree and these exact outputs to
 `research-frontier@1`. The latter operation has no ambient registry access.
 
 The selection must be a declared `inputs` binding whose pinned revision is
@@ -574,7 +575,8 @@ before processing. These tables convey no verdict or new read grant.
 
 ## Translating hypotheses before measuring outcomes
 
-**SOP-R33.** The separately pinned Workflow `research-forecast@1` freezes one small Audit
+**SOP-R33.** The example Workflow `research-forecast@1` requires a separately supplied
+catalog. It is not shipped. It freezes one small Audit
 tree, runs the interpreter in [ART-R150](../artifacts/artifact-store.md) and
 computes its forecasts. Both Server operations use SOP-R14 without arguments.
 Use strict JSON under SOP-R31 and [LIM-SOP-8](../platform/limits.md). No

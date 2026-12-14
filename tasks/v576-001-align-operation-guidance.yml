@@ -6,13 +6,13 @@ epic: workflows
 kind: chore
 introduced_by: V461-003
 priority: P3
-status: pending
+status: in_progress
 depends_on: []
 languages: [markdown]
 goal: Let authors distinguish a registered operation from an available Workflow and supply the inputs that the Server actually accepts.
 context:
   authority: >-
-    User 2026-12-14 requested grouped tasks with minimal passes and planning only.
+    User 2026-12-14 first requested planning only, then selected V576-001, V576-002 with a Studio picker and V576-004 for implementation in two passes.
     V461-003 retired the settings artifact. V564-135 retained explicit numeric operations while retiring their bundled Workflows.
   review: docs/plans/2026-12-14-server-operations.md
   specification:
