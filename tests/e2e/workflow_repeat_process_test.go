@@ -166,6 +166,9 @@ func TestWorkflowRepeatAcrossProductionProcesses(t *testing.T) {
 					case <-time.After(100 * time.Millisecond):
 					}
 				}
+				// Restart between iterations, after bounded report collection and release.
+				// Stopping at candidate persistence can legitimately interrupt final telemetry.
+				waitResearchRelease(t, h)
 				h.restartServer()
 				queue, _ := basicAuditRequest(t, h, http.MethodGet, "/v1/queue/control", nil, "", 0, http.StatusOK)
 				if queue["paused"] != true {
@@ -210,7 +213,7 @@ func TestWorkflowRepeatAcrossProductionProcesses(t *testing.T) {
 				}
 			}
 			if !foundExit || calls != int64(h.gateway.Calls()) {
-				t.Fatal("exit or native metrics mismatch")
+				t.Fatalf("exit or native metrics mismatch: exit=%t calls=%d gateway=%d", foundExit, calls, h.gateway.Calls())
 			}
 			if scenario == "numeric" {
 				for i, observation := range result.Observations {

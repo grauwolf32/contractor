@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-125 open tasks: 29 in progress, 76 pending, 2 partial, 18 deferred. 2191 finished: 2167 completed, 24 archived.
+124 open tasks: 28 in progress, 76 pending, 2 partial, 18 deferred. 2193 finished: 2169 completed, 24 archived.
 
 ## In progress
 
@@ -31,7 +31,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-101](v564-101-research-two-turn-workflow.yml) | evals | feature | P2 | Carry a Worker forecast through two bounded observation turns |
 | [V564-108](v564-108-collect-parallel-proposals.yml) | evals | feature | P2 | Collect independent hypothesis lists and align forecasts for a shared question |
 | [V564-111](v564-111-pass-collected-output-to-worker.yml) | evals | feature | P2 | Let a downstream Worker read a collected list or joined forecast table |
-| [V564-113](v564-113-append-research-observation.yml) | evals | feature | P2 | Append a validated research measurement on Server |
 | [V564-114](v564-114-generalize-research-cycle.yml) | evals | feature | P2 | Execute bounded repeats inside a Server-owned Workflow |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
@@ -144,7 +143,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-103](v564-103-recover-missing-hypotheses.yml) | feature | P2 | — | Recover missing hypotheses while protecting a previously correct leader |
 | [V564-104](v564-104-reconcile-observation-origins.yml) | feature | P2 | — | Reconcile rereads and common origins before updating research beliefs |
 | [V564-105](v564-105-compare-research-actions.yml) | feature | P2 | V564-102, V564-103, V564-104 | Compare the next measurement with a reread and a reserved pool expansion |
-| [V564-106](v564-106-apply-research-decision.yml) | feature | P2 | V564-101, V564-102, V564-103, V564-104, V564-105, V564-114, V564-113 | Expose the tested research decision in a bounded opt-in Workflow |
+| [V564-106](v564-106-apply-research-decision.yml) | feature | P2 | V564-101, V564-102, V564-103, V564-104, V564-105, V564-114 | Expose the tested research decision in a bounded opt-in Workflow |
 | [V564-107](v564-107-qualify-research-cycle.yml) | feature | P2 | V564-106 | Qualify the composed research Workflow against a compact loop on fresh projects |
 | [V564-109](v564-109-compare-parallel-proposals.yml) | chore | P2 | V564-108 | Measure the separate effects of splitting generation, changing roles and overlapping Workers |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
@@ -250,8 +249,8 @@ tasks in `introduced_by`.
 | Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
 | Workflow catalog and document workflows (`workflows`) | 8 | 56 | 40 | 28 | 61 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 49 | 51 | 27 | 92 |
-| Audits (`audits`) | 14 | 91 | 116 | 50 | 204 |
-| Evaluations (`evals`) | 29 | 50 | 72 | 77 | 91 |
+| Audits (`audits`) | 14 | 91 | 117 | 50 | 205 |
+| Evaluations (`evals`) | 28 | 50 | 72 | 77 | 91 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 81 | 101 | 56 | 109 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 72 | 23 | 52 |
