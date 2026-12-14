@@ -146,11 +146,12 @@ def test_retired_prepare_cannot_consume_a_replacements_reservation(
     asyncio.run(scenario())
 
 
-def test_four_allocations_count_prepare_and_cleanup_without_blocking_neighbors(
-    tmp_path, runtime_capabilities, monkeypatch
+@pytest.mark.parametrize("slots", [4, 8])
+def test_allocations_count_prepare_and_cleanup_without_blocking_neighbors(
+    tmp_path, runtime_capabilities, monkeypatch, slots
 ):
     async def scenario():
-        state, service = await make_service(tmp_path, runtime_capabilities, allocation_slots=4)
+        state, service = await make_service(tmp_path, runtime_capabilities, allocation_slots=slots)
         sandbox = service._factories.sandbox_profiles["local-workdir@1"]
         prepare = sandbox.prepare
         entered, resume = asyncio.Event(), asyncio.Event()
@@ -168,12 +169,12 @@ def test_four_allocations_count_prepare_and_cleanup_without_blocking_neighbors(
         preparing = asyncio.create_task(service.prepare(make_spec(allocation_id="allocation-0")))
         await entered.wait()
         try:
-            specs = [make_spec(allocation_id=f"allocation-{i}") for i in range(1, 4)]
+            specs = [make_spec(allocation_id=f"allocation-{i}") for i in range(1, slots)]
             await asyncio.gather(*(service.prepare(spec) for spec in specs))
-            assert len((await state.snapshot()).allocations) == 4
-            assert len((await state.heartbeat(1, 0)).allocations) == 3
+            assert len((await state.snapshot()).allocations) == slots
+            assert len((await state.heartbeat(1, 0)).allocations) == slots - 1
             with pytest.raises(AllocationError, match="capacity"):
-                await service.prepare(make_spec(allocation_id="allocation-fifth"))
+                await service.prepare(make_spec(allocation_id="allocation-replacement"))
             assert await service.active_a2a_application("allocation-2") is not None
             released = service._allocations["allocation-1"]
             worker_state = weakref.ref(released._context.worker_state)
@@ -183,10 +184,10 @@ def test_four_allocations_count_prepare_and_cleanup_without_blocking_neighbors(
             gc.collect()
             assert worker_state() is None
             assert (await state.snapshot("allocation-2")).process_state is ProcessState.ALLOCATED
-            await service.prepare(make_spec(allocation_id="allocation-fifth"))
+            await service.prepare(make_spec(allocation_id="allocation-replacement"))
             await service.confirm_release("allocation-1")
-            assert len(service._allocations) == 4
-            assert service._allocations["allocation-fifth"]._context.worker is not None
+            assert len(service._allocations) == slots
+            assert service._allocations["allocation-replacement"]._context.worker is not None
         finally:
             resume.set()
             await preparing
@@ -276,7 +277,21 @@ def test_shared_runtime_slot_contracts():
         decode_private,
     )
 
+    from jsonschema import Draft202012Validator
+    from referencing import Registry, Resource
+
     root = Path(__file__).parents[2] / "api/testdata/v1alpha1"
+    schemas = {
+        f.name: json.loads(f.read_text())
+        for f in (root.parents[1] / "v1alpha1").glob("*.schema.json")
+    }
+    registry = Registry().with_resources(
+        (s["$id"], Resource.from_contents(s)) for s in schemas.values()
+    )
+    registration = Draft202012Validator(
+        schemas["agent-registration.schema.json"], registry=registry
+    )
+    heartbeat = Draft202012Validator(schemas["agent-heartbeat.schema.json"], registry=registry)
     models = {
         "AgentRegistration": (AgentRegistration, "agent-registration.json"),
         "AgentHeartbeat": (AgentHeartbeat, "agent-heartbeat.json"),
@@ -288,6 +303,10 @@ def test_shared_runtime_slot_contracts():
         model, name = models[case["type"]]
         value = json.loads((root / "valid" / name).read_text())
         value.update(case["patch"])
+        # Duplicate IDs are semantic errors, outside the JSON Schema vocabulary.
+        if case["name"].startswith(("capacity-", "register-", "allocated-", "actions-")):
+            schema = registration if model is AgentRegistration else heartbeat
+            assert schema.is_valid(value) == case["valid"], case["name"]
         try:
             decode_private(model, json.dumps(value).encode())
         except PrivateProtocolDecodeError:

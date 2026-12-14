@@ -30,7 +30,7 @@ from contractor_runtime.contracts import (
     WorkerSessionMode,
     WorkerSummarizerConfig,
 )
-from contractor_runtime.contracts.registration import MAX_ALLOCATION_SLOTS
+from contractor_runtime.contracts.registration import DEFAULT_ALLOCATION_SLOTS
 from contractor_runtime.contracts.settings import AgentTemplateRef
 from contractor_runtime.contracts.tool_execution import ToolExecutionConfig
 from contractor_runtime.core.target_policy import TargetPolicyConfig
@@ -253,7 +253,7 @@ def built_in_factories(
     execution_lifecycle: ExecutionLifecycle | None = None,
     target_policy: TargetPolicyConfig | None = None,
     http_vpn_config: Path | None = None,
-    allocation_slots: int = MAX_ALLOCATION_SLOTS,
+    allocation_slots: int = DEFAULT_ALLOCATION_SLOTS,
 ) -> FactoryRegistry:
     runtime = AdkWorkerRuntimeFactory(model_factory, artifact_client_factory)
     filesystem_toolset = FilesystemToolsetFactory(artifact_client_factory)

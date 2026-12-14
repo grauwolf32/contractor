@@ -53,6 +53,38 @@
     "patch": {
       "allocationSlots": 5
     },
+    "valid": true
+  },
+  {
+    "name": "capacity-6",
+    "type": "AgentRegistration",
+    "patch": {
+      "allocationSlots": 6
+    },
+    "valid": true
+  },
+  {
+    "name": "capacity-7",
+    "type": "AgentRegistration",
+    "patch": {
+      "allocationSlots": 7
+    },
+    "valid": true
+  },
+  {
+    "name": "capacity-8",
+    "type": "AgentRegistration",
+    "patch": {
+      "allocationSlots": 8
+    },
+    "valid": true
+  },
+  {
+    "name": "capacity-9",
+    "type": "AgentRegistration",
+    "patch": {
+      "allocationSlots": 9
+    },
     "valid": false
   },
   {
@@ -167,6 +199,94 @@
     "valid": false
   },
   {
+    "name": "idle-8",
+    "type": "AgentHeartbeat",
+    "patch": {
+      "observedState": "idle",
+      "allocations": [
+        {
+          "allocationId": "allocation-0",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-1",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-2",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-3",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-4",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-5",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-6",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-7",
+          "observedState": "allocated"
+        }
+      ]
+    },
+    "valid": false
+  },
+  {
+    "name": "idle-9",
+    "type": "AgentHeartbeat",
+    "patch": {
+      "observedState": "idle",
+      "allocations": [
+        {
+          "allocationId": "allocation-0",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-1",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-2",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-3",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-4",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-5",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-6",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-7",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-8",
+          "observedState": "allocated"
+        }
+      ]
+    },
+    "valid": false
+  },
+  {
     "name": "allocated-0",
     "type": "AgentHeartbeat",
     "patch": {
@@ -239,6 +359,180 @@
         },
         {
           "allocationId": "allocation-4",
+          "observedState": "allocated"
+        }
+      ]
+    },
+    "valid": true
+  },
+  {
+    "name": "allocated-8",
+    "type": "AgentHeartbeat",
+    "patch": {
+      "observedState": "allocated",
+      "allocations": [
+        {
+          "allocationId": "allocation-0",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-1",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-2",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-3",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-4",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-5",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-6",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-7",
+          "observedState": "allocated"
+        }
+      ]
+    },
+    "valid": true
+  },
+  {
+    "name": "register-7-with-eight",
+    "type": "AgentRegistration",
+    "patch": {
+      "observedState": "allocated",
+      "allocations": [
+        {
+          "allocationId": "allocation-0",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-1",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-2",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-3",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-4",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-5",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-6",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-7",
+          "observedState": "allocated"
+        }
+      ],
+      "allocationSlots": 7
+    },
+    "valid": false
+  },
+  {
+    "name": "register-8-with-eight",
+    "type": "AgentRegistration",
+    "patch": {
+      "observedState": "allocated",
+      "allocations": [
+        {
+          "allocationId": "allocation-0",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-1",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-2",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-3",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-4",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-5",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-6",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-7",
+          "observedState": "allocated"
+        }
+      ],
+      "allocationSlots": 8
+    },
+    "valid": true
+  },
+  {
+    "name": "allocated-9",
+    "type": "AgentHeartbeat",
+    "patch": {
+      "observedState": "allocated",
+      "allocations": [
+        {
+          "allocationId": "allocation-0",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-1",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-2",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-3",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-4",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-5",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-6",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-7",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-8",
           "observedState": "allocated"
         }
       ]
@@ -322,6 +616,94 @@
         }
       ]
     },
+    "valid": true
+  },
+  {
+    "name": "draining-8",
+    "type": "AgentHeartbeat",
+    "patch": {
+      "observedState": "draining",
+      "allocations": [
+        {
+          "allocationId": "allocation-0",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-1",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-2",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-3",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-4",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-5",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-6",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-7",
+          "observedState": "allocated"
+        }
+      ]
+    },
+    "valid": true
+  },
+  {
+    "name": "draining-9",
+    "type": "AgentHeartbeat",
+    "patch": {
+      "observedState": "draining",
+      "allocations": [
+        {
+          "allocationId": "allocation-0",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-1",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-2",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-3",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-4",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-5",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-6",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-7",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-8",
+          "observedState": "allocated"
+        }
+      ]
+    },
     "valid": false
   },
   {
@@ -397,6 +779,94 @@
         },
         {
           "allocationId": "allocation-4",
+          "observedState": "allocated"
+        }
+      ]
+    },
+    "valid": true
+  },
+  {
+    "name": "fenced-8",
+    "type": "AgentHeartbeat",
+    "patch": {
+      "observedState": "fenced",
+      "allocations": [
+        {
+          "allocationId": "allocation-0",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-1",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-2",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-3",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-4",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-5",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-6",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-7",
+          "observedState": "allocated"
+        }
+      ]
+    },
+    "valid": true
+  },
+  {
+    "name": "fenced-9",
+    "type": "AgentHeartbeat",
+    "patch": {
+      "observedState": "fenced",
+      "allocations": [
+        {
+          "allocationId": "allocation-0",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-1",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-2",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-3",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-4",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-5",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-6",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-7",
+          "observedState": "allocated"
+        },
+        {
+          "allocationId": "allocation-8",
           "observedState": "allocated"
         }
       ]
@@ -499,7 +969,7 @@
     "valid": false
   },
   {
-    "name": "too-many-actions",
+    "name": "actions-9",
     "type": "HeartbeatResponse",
     "patch": {
       "allocationActions": [
@@ -537,6 +1007,156 @@
         },
         {
           "allocationId": "allocation-8",
+          "action": "drain"
+        }
+      ]
+    },
+    "valid": true
+  },
+  {
+    "name": "actions-16",
+    "type": "HeartbeatResponse",
+    "patch": {
+      "allocationActions": [
+        {
+          "allocationId": "allocation-0",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-1",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-2",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-3",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-4",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-5",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-6",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-7",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-8",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-9",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-10",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-11",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-12",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-13",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-14",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-15",
+          "action": "drain"
+        }
+      ]
+    },
+    "valid": true
+  },
+  {
+    "name": "actions-17",
+    "type": "HeartbeatResponse",
+    "patch": {
+      "allocationActions": [
+        {
+          "allocationId": "allocation-0",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-1",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-2",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-3",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-4",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-5",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-6",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-7",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-8",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-9",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-10",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-11",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-12",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-13",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-14",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-15",
+          "action": "drain"
+        },
+        {
+          "allocationId": "allocation-16",
           "action": "drain"
         }
       ]
