@@ -1,0 +1,44 @@
+schema_version: "1.0"
+id: V564-138
+title: Compare research loops on executable historical regressions with GLM
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: in_progress
+depends_on: [V564-136, V564-137]
+languages: [python]
+goal: >-
+  Measure when a second explanation, discriminating tests and reopening the
+  pool change held-out behavior predictions under a common cost ceiling.
+context:
+  authority: >-
+    On 2026-12-14 the user asked to implement three or four increasingly
+    capable cycles and run them on multiple real tasks with a live model.
+    The choice of neutral historical regressions, controls and thresholds
+    is proposed for this study.
+  review: docs/research/glm-general-repeat-20261214.md
+  finding: >-
+    G30R could not establish transfer to new cases or isolate the effect of
+    question selection. M04 used simulated readings.
+scope:
+  in:
+    - "Use the existing demo, explicitly pinned GLM and task-owned inputs, with a disjoint pilot and checked trace coverage. Run at least three policies with recorded observations. Keep exact versions and non-delivery."
+    - "Replay bounded real historical behavior outside the model. Keep patches, labels and hidden examples out of its input. Document shared stages and costs per independent arm."
+    - "Save the external policy and offline tests, protocol, results and research map."
+  out:
+    - "No change to automatic Server publication, production defaults, shared release or model selection. No network targets."
+acceptance_criteria:
+  - id: A1
+    text: "Focused tests distinguish abstention, conflict, missing forecast, re-opening after errors and cap enforcement. Policies diverge on a known fixture."
+  - id: A2
+    text: "Record the paired design, case provenance, actual attempts, per-case outcomes, tool and cost gaps and sensitivity to individual defects."
+  - id: A3
+    text: "Validate map sources and generated views. Distinguish external judgments from native state."
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_field_cycles.py' -v"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2, A3]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A3]
