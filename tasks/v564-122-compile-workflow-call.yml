@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V564-114, V564-116, V564-117]
 languages: [go, typescript]
 goal: >-
