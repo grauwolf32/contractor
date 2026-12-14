@@ -29,7 +29,11 @@ context:
     discovery toolset, requested a transport-versus-report sitemap experiment before removing sources,
     and explicitly declined a required single/shared allocation guarantee. This update changes planning,
     not implementation. User decision 2026-12-12 makes the bridge the primary proxy and Caido optional.
-    V554-004 delivers the requested saved-document Workflows separately. Reuse those definitions.
+    V554-004 delivers the requested saved-document Workflows separately. Preserve those pinned definitions.
+    User 2026-12-14 requires explicit selection for Project outputs, including useful
+    secondary materials, and keeps service files outside the Project. Direct map
+    changes retain their own authority. Use a reviewed, marked successor for any
+    automatic Project handoff under V574-001/003.
   saved_documents: >-
     The existing Project Run guide and process test cover sitemap-openapi-reconcile@1 and
     sitemap-openapi-apply@1. Both consume a full exact map. Selected snapshots serve separate
@@ -77,7 +81,8 @@ context:
 scope:
   in:
   - Complete ordinary standalone composition using existing catalog Workflows and exact declared
-    inputs and outputs. Reuse the two saved-document definitions from V554-004 unchanged.
+    inputs and outputs. Keep V554-004 identities unchanged. Exercise any new marked versions
+    through the same operations. A Run-local confirmation is never the shared map.
   - Provide Project Run examples for HTTP-only discovery and exact OpenAPI/report import, including a
     useful flow without any selected schema.
   - Demonstrate exact snapshot handoff between ordinary Runs through existing Artifact input/publication
@@ -180,7 +185,8 @@ acceptance_criteria:
   when: The actual supported ordinary Workflow execution path invokes deterministic reconciliation without
     requiring an LLM
   then: The existing SMT operation materializes only declared outputs and any explicit guarded publication
-    records its actual revision; no Audit or duplicate domain algorithm is involved.
+    records its actual revision. Only a designated reusable output can become a Project
+    material. Technical confirmations remain in the Run. No Audit or duplicate algorithm is involved.
 - id: A3
   given: An exact snapshot selected after the first ordinary Run, with concurrent live-map changes and
     eviction

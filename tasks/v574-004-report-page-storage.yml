@@ -1,0 +1,104 @@
+schema_version: "1.0"
+id: V574-004
+title: Store private report assembly pages with Audit progress in PostgreSQL
+milestone: project-materials-2026-12
+epic: audits
+kind: feature
+priority: P1
+status: pending
+depends_on: []
+languages: [go, sql, markdown]
+goal: Resume report assembly after interruption without creating a Project Artifact for each temporary page.
+demonstration: >-
+  Finalize a multi-page Audit against PostgreSQL. Lose a committed reply and change
+  controller claims. Resume at the stored cursor and compare delivered JSON and
+  Markdown bytes with the reference build. Inspect storage for zero page Artifacts.
+context:
+  authority: >-
+    User 2026-12-14 requested planning for database-owned service JSON, excluded
+    internal files from Project Artifacts and wants redundant acknowledgements removed
+    only without loss. The agent proposes report pages as the first database conversion.
+  proposal: docs/proposals/0069-project-materials.md
+  specification:
+    - docs/spec/audits/review-and-reports.md#REV-R196
+    - docs/spec/audits/review-and-reports.md#REV-R197
+    - docs/spec/audits/review-and-reports.md#REV-R205
+    - docs/spec/platform/lifecycle.md#LIFE-REV-6
+    - docs/spec/platform/persistence.md#PER-R23
+    - docs/spec/platform/limits.md#LIM-REV-9
+  finding: >-
+    internal/auditstore/internal/pgstore/report_pages.go:116 and report_publish.go:16
+    write and read page-N.json in ProjectScope for an internal cursor. REV-R196/R197
+    explicitly require this today. Update both with implementation.
+  boundary: >-
+    The Audit store owns private build data and its only reader is final assembly.
+    A keyed immutable page row with exact bytes, size and digest avoids rewriting
+    the entire Audit as pages accumulate. Moving page blobs to AuditScope alone
+    retains registration and per-page lookups. Reopen if an independent reader
+    needs public immutable versions or the database work exceeds the existing budget.
+  verification: >-
+    Extend the affected cases below with the stated regressions. Use a disposable
+    PostgreSQL database for store and process checks. Verify each selected case
+    executed, including new cases. A skipped case or empty selection is not evidence.
+    Add TestPostgresReportPageMigration for the populated conversion and recovery cases.
+scope:
+  in:
+    - Replace page Artifact writes and reads, preserve the current progress cursor and deliverable report pair. Update REV, FAIL-REV-13, LIFE-REV-6 and LIM-REV-9 together.
+    - Use an owner migration and real migration tests, ownership registry, persistence specification, ERD and bounded purge including abandoned builds.
+  out:
+    - Moving the final documents, changing report claims, changing public bytes, a generic JSON store or an additional receipt journal.
+requirements:
+  - id: R1
+    text: >-
+      Commit each immutable page and cursor together under the same controller claim and
+      Audit/Project revisions. Use the existing build identity and ordinal. Check equal
+      content on replay and reject a collision. Keep byte accounting over original bytes,
+      validate strict shape and digest on read and preserve charging across rebuilds.
+  - id: R2
+    text: >-
+      Remove page bindings, version lookups and page-specific namespace cleanup.
+      Prove lossless conversion of a populated checkpoint, including exact cursor,
+      old generations and filesystem-backed pages, or require a verified drained
+      cutover before migration. Never reset budgets, skip corrupt input or drop holds.
+failure_outcomes:
+  - operation: Store or read a report checkpoint
+    permanent: Invalid content, collision or missing page yields report-invalid. Cumulative exhaustion yields report-budget-exhausted. Publish no partial pair.
+    retryable: Keep FAIL-REV-13 claim and pass bounds. Resume at the last committed page without replaying source operations.
+    ambiguous: Read the committed cursor and page key. An already committed page is never charged twice.
+    cancelled: Roll back incomplete page and cursor together. A lost claim or deletion prevents further publication.
+    timeout: Preserve controller operation and database deadlines. Earlier committed work survives.
+cardinality:
+  - collection: Pages of one Audit finalization including rebuilds
+    expected: Several Task, execution and Finding pages
+    maximum: LIM-REV-9, 200 entries and 8 MiB per page, 32 pages per pass, 32 rebuilds, 4096 page identities and 64 MiB total across builds
+    bound: Preserve the 1 MiB Task read bound. Assemble in order with bounded batches and no per-page metadata round trip. Purge under LIM-REV-10.
+lifecycle:
+  - entity: Immutable Audit report page
+    delete: Existing Audit deletion owns drained removal. No public page read or deletion API.
+    cascade: Purge abandoned and completed builds in bounded passes before removing the Audit. Project deletion uses the same path.
+    retention: Clear the cursor atomically on finalization exit. Preserve existing page lifetime until Audit purge.
+acceptance_criteria:
+  - id: A1
+    given: A populated migration fixture and a fresh multi-page build
+    when: Assembly resumes after reply loss, timeout, claim transfer and a revision change
+    then: >-
+      Fixed inputs yield the same exact reports. No page Artifact or page receipt
+      exists in any scope. No committed page is skipped or double charged. Compare
+      SQL work, stored bytes and binding counts on the same input before and after.
+  - id: A2
+    given: At-limit and over-limit builds, a corrupt page, a conflicting key and cancellation racing publication
+    when: The controller resumes and a populated parent is deleted
+    then: >-
+      Limits, failures and atomic publication match REV-R194 to R205. No leaked
+      generation, unbounded delete or stale report survives. One pool connection suffices.
+tests:
+  - command: make require-database
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(SharedPostgresAuditReport|PostgresDeletedRunInvalidationPreservesFinalizingReportTime|PostgresAuditReportChurnOracles)' ./internal/auditstore/internal/pgstore
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(PostgresReportPageMigration|PostgresMigrationRunCommitsEveryPendingMigrationOrNone)' ./internal/persistence/postgres
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(SharedAuditReport)' ./internal/auditservice
+    covers: [A1]
+  - command: python3 scripts/check_database_erd.py
+    covers: [A2]

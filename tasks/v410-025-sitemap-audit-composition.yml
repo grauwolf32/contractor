@@ -9,6 +9,7 @@ status: pending
 depends_on:
 - V410-007
 - V64-002
+- V574-002
 languages:
 - go
 - python
@@ -29,7 +30,10 @@ context:
     on 2026-11-01 keeps V64-004 to one self-contained artifact. Composite handling stays with a separate
     actual consumer. This existing sitemap composition task is that concrete follow-up; it does not block
     the basic Audit slice and does not create a universal dependency subsystem. User decision 2026-12-12
-    keeps Caido optional and selects saved-document Workflows independently of this Audit integration.'
+    keeps Caido optional and selects saved-document Workflows independently of this Audit integration.
+    User 2026-12-14 requires explicit designation of reusable Project materials.
+    Only an eligible accepted output may be published. Keep technical dependencies
+    private and eliminate redundant acknowledgements wherever all guarantees hold.'
   specification:
   - docs/spec/artifacts/project-sitemap.md
   - docs/spec/artifacts/artifact-store.md
@@ -98,7 +102,8 @@ requirements:
     later writes never silently change their inputs, baseline or retained results. Exploration cannot
     imply checklist coverage.
 - id: R3
-  text: Reuse V64-004 workspace/input/publication APIs and receipts. Project publication retains source
+  text: Reuse V64-004 workspace/input/publication APIs and V574-002 eligibility checks.
+    Resolve replay through the original exact outcome. Project publication retains source
     lineage and independently usable required originals without destructively moving material used by
     accepted consumers. Metadata provenance alone grants no byte access or hold.
 - id: R4
@@ -163,10 +168,11 @@ acceptance_criteria:
   then: It resumes the same logical task/Run/result and exact inputs without another discovery send, latest
     substitution or source-file authority bypass.
 - id: A3
-  given: A useful derived snapshot/result with required original-input dependencies
+  given: A designated reusable derived result, its necessary original inputs and an internal control document
   when: It is published to Project through the common mechanism and the drained source Audit is purged
   then: The Project artifact, required bytes and immutable lineage remain usable; accepted consumers are
-    not broken by destructive movement.
+    not broken by destructive movement. The control document has no Project binding,
+    including when explicitly requested under another name.
 - id: A4
   given: Missing/unauthorized/corrupt inputs, source/retention conflict, cancellation and publication
     timeout
