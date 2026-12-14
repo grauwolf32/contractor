@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-141 open tasks: 27 in progress, 92 pending, 4 partial, 18 deferred. 2253 finished: 2228 completed, 25 archived.
+141 open tasks: 27 in progress, 92 pending, 4 partial, 18 deferred. 2254 finished: 2229 completed, 25 archived.
 
 ## In progress
 
