@@ -1,0 +1,82 @@
+schema_version: "1.0"
+id: V564-109
+title: "Measure the separate effects of splitting generation, changing roles and overlapping Workers"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V564-108]
+languages: [python]
+goal: >-
+  Decide whether two Workers recover more correct rules at equal total
+  token allowance, and whether simultaneous dispatch saves elapsed time.
+demonstration: >-
+  Pair a single producer and three two-producer schedules on the same fresh
+  document. Trace a candidate from generation through collection, a fresh
+  distinguishing question and scoring on hidden inputs.
+context:
+  proposal: docs/proposals/0067-research-cycle.md
+  specification: docs/spec/execution/server-operations.md#SOP-R29
+  review: docs/research/g12-question-order-20261214.md
+  authority: >-
+    On 2026-12-14 the user requested separate technical and research tasks
+    for parallel Workers. The four modes, sample and scoring rule are proposals.
+    This plan does not dispatch a series.
+  boundary: >-
+    Use the verified V564-108 path on the existing demo with the configured model.
+    Follow research-cycles. For any Contractor Eval first follow contractor-evals,
+    check existing series and leaderboard compatibility, and verify recorded
+    native outcomes separately. Label ordinary Runs as such. Verify debug
+    trace delivery before repeating. Preserve configured admission limits.
+scope:
+  in:
+    - "Freeze new neutral rule documents, family separation, repeats, balanced order, exact grader, token allowance, reserve and deadlines before collection. G12 is development evidence only."
+    - "A generates two alternatives in one Run. B uses two isolated sequential Runs with identical instructions. C changes only roles to ordinary rule and exception. D uses the same roles concurrently. No branch sees the other response."
+    - "Inspect B minus A for splitting, C minus B for role differentiation and D minus C for actual overlap. Separate end-to-end delay, queue time, quality and total tokens."
+  out:
+    - "No new Server operations, admission changes, paired observation dispatch, default promotion or assumption that two agents supply independent evidence."
+requirements:
+  - id: R1
+    text: "Freeze the same starting snapshot, two candidate positions, one fresh measurement allowance and total token cap per assignment. Split the remaining cap in B through D. Include both contexts, retries, collection, validation and publication."
+  - id: R2
+    text: "Use explore_verify for the first discriminating check. On noiseless examples accept only one candidate consistent with every visible observation including that fresh result. Label a tie, no fit, no discriminator, duplicate rule and delivery failure separately. Keep every assigned hidden input in scoring."
+  - id: R3
+    text: "Report exact pool coverage before and after assembly, exact selection, correct, wrong and missing predictions, paired project uncertainty and transfer sensitivity. Use strict recall above 80% and precision above 93%, then higher recall, higher precision and lower cost. Undefined precision fails. Retain A on inconclusive transfer."
+failure_outcomes:
+  - operation: "Dispatch and grade a paired assignment"
+    permanent: "Reject incompatible pins, leaked answers and model changes. Preserve incomplete assignments. No silent replacement of projects or failed responses."
+    retryable: "Reuse bounded V564-108 recovery and include every charged attempt."
+    ambiguous: "Reconcile original Run or Eval identities and receipts before continuing. Missing prices stay unknown."
+    cancelled: "Retain the planned denominator and completed, cancelled and undispatched assignments. No promotion from incomplete data."
+    timeout: "Apply the common deadline. Distinguish slot wait, response cutoff and failed publication. If no pair overlapped, report concurrency as unmeasured."
+cardinality:
+  - collection: "Paired study for one configured model and token cap"
+    expected: "Two neutral families, four modes and two repeats"
+    maximum: "Eight projects per family, 128 assignments, 224 producer Runs and at most 128 selector Runs before any technical controls."
+    bound: "One condition per assignment, up to two concurrent producers, one selection, one new measurement and eight hidden inputs. Freeze total spend and controls before dispatch."
+lifecycle:
+  - entity: "Study plan, assignment ledger and report"
+    delete: "Use ordinary Project, Run and Eval retention. Keep private traces local."
+    cascade: "Preserve sanitized identity and outcome links without a separate service."
+    retention: "Record the frozen plan, paired counts, cost coverage, failures, reproduction and decision. Update the Eval map for new or changed Eval evidence."
+acceptance_criteria:
+  - id: A1
+    given: "Fresh project families and a technical control outside both panels"
+    when: "Validate and freeze the comparison"
+    then: "Verify identical snapshots and limits, isolation, two explicit role prompts, hidden inputs and branch timing. Document exact commitments before observing outcomes."
+  - id: A2
+    given: "Successful, duplicate, interrupted, serialized and unpriced fixtures"
+    when: "Independently replay grading and accounting from the ledger"
+    then: "Reconcile every assigned input and unique charge. Separate quality losses from lack of concurrency. No winner follows from incomplete cost coverage."
+  - id: A3
+    given: "A completed panel and a held-out family"
+    when: "Publish a reproducible report"
+    then: "Show all three paired contrasts, transfer, actual overlap, latency, gates, first divergence and deployment recommendation. A negative result satisfies the study. Preserve native verdicts and validate any changed map."
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2, A3]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A3]
+  - command: "make lint"
+    covers: [A1, A2, A3]

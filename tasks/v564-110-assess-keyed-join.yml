@@ -1,0 +1,81 @@
+schema_version: "1.0"
+id: V564-110
+title: "Check whether the two-input keyed join needs a Server operation"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V564-108]
+languages: [python]
+goal: >-
+  Give a Workflow author the smallest reusable way to align two complete
+  keyed inputs. Decide from the working producer and consumer whether moving
+  that step into Server removes any real work.
+demonstration: >-
+  Replay the two bonus-rule outputs in opposite row and arrival order through
+  the same join. Reuse its key alignment on two small measurement tables in
+  a test. Show the actual document consumed by research-select@1.
+context:
+  specification: docs/spec/execution/server-operations.md#SOP-R14
+  proposal: docs/proposals/0068-parallel-research-workers.md
+  authority: >-
+    On 2026-12-14 the user suggested a Server join if missing and requested
+    reusable operations with minimal complexity. A shared two-input alignment
+    function and an evidence-based placement decision are proposals.
+  boundary: >-
+    SOP-R2 and SOP-R5 require exact current-Run inputs and synchronous work.
+    Keep waiting and cancellation with the coordinator. Keep source validation
+    and projection into SOP-R29 with the research adapter. Inspect the current
+    operation registry and actual Workflow caller before proposing a new ref.
+scope:
+  in:
+    - "Review V564-108 first. Reuse or extract its single strict alignment function, with an ordered list of expected keys and two bounded collections. Keep the existing consumer and tests."
+    - "Trace exact revisions and bytes from the two producer outputs to the selector. Compare the adapter path with existing manifest, material-set and document operations. Count stages, payload transfers and any remaining conversion."
+    - "Record the recommendation, a simpler alternative and the concrete condition for reconsidering placement in the technical proposal."
+  out:
+    - "No new registered operation or public schema, scheduler coordination, cross-Run reads, dynamic field expressions, configurable join modes, new service, live runs or quality work."
+requirements:
+  - id: R1
+    text: "Check assignment, snapshot and expected producer before matching. Align on the question ID within one input set. Include all expected keys exactly once per producer. Preserve position order and legitimate zero values."
+  - id: R2
+    text: "Compare measurements and forecasts using the same alignment rule. Keep history, meaning of values and confidence out of alignment. A test fixture demonstrates reuse but is not a production caller."
+  - id: R3
+    text: "Keep the adapter unless an actual Workflow can consume the proposed output and moving alignment removes a demonstrated cost or missing guarantee. If justified, document that exact consumer, constraints and proposed minimal change for separate review."
+failure_outcomes:
+  - operation: "Replay two frozen collections and compare the resulting selector input"
+    permanent: "Reject stale inputs and duplicate, omitted, extra or malformed keys before selection. No partial result or implicit zero."
+    retryable: "No network or automatic retry. Correct fixture preparation separately."
+    ambiguous: "Compare the original digests, slot mapping and canonical bytes on repeat. A changed input is a distinct case."
+    cancelled: "Stop local verification without recording a placement decision from incomplete evidence."
+    timeout: "Bound local work by fixture sizes. No background execution or waiting inside an operation."
+cardinality:
+  - collection: "One alignment in the V564-108 caller"
+    expected: "Two collections of three question IDs"
+    maximum: "Two inputs of at most 32 KiB each. At most sixteen check IDs or eight observation IDs per collection under LIM-SOP-5."
+    bound: "One index per collection and one pass over the frozen order. Verify the final proposal limit independently."
+lifecycle:
+  - entity: "Reusable test vectors and placement decision"
+    delete: "Remove temporary local fixtures after the check."
+    cascade: "No platform state or new ownership."
+    retention: "Keep sanitized regression tests and the decision with the proposal."
+acceptance_criteria:
+  - id: A1
+    given: "The real adapter caller and reordered measurement and forecast fixtures"
+    when: "Replay the same alignment with both sets"
+    then: "Verify stable values by ID and identical proposal bytes for equivalent producer deliveries. No dependency on role labels or agreement semantics."
+  - id: A2
+    given: "A stale snapshot, duplicate, missing, foreign, zero-valued and over-limit inputs"
+    when: "Check the coordinator, alignment and adapter boundaries"
+    then: "The correct boundary rejects each invalid input. Zero remains valid. The maximum legal set succeeds."
+  - id: A3
+    given: "The working selection Workflow and current operation contracts"
+    when: "Review the placement comparison"
+    then: "Document the actual consuming slot, the remaining conversions and any removed work. Retaining the local implementation is a complete outcome."
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "go test -count=1 ./internal/artifactops ./internal/config/resolved"
+    covers: [A1, A3]
+  - command: "make lint"
+    covers: [A1, A2, A3]

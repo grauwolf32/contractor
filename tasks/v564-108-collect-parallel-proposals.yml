@@ -1,0 +1,79 @@
+schema_version: "1.0"
+id: V564-108
+title: "Collect two isolated Worker forecasts for one bounded research selection"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-048]
+languages: [python, go]
+goal: >-
+  Give one neutral question to two independent Workers and obtain the same
+  reviewable selection from the same outputs in either completion order.
+demonstration: >-
+  Two ordinary Runs propose bonus rules for amounts 99, 100 and 101.
+  One predicts 0,1,1 and the other 0,0,1. A separate Run using research-select@1
+  chooses amount_100. Reverse completion and repeat with just one available slot.
+context:
+  specification: docs/spec/execution/server-operations.md#SOP-R29
+  proposal: docs/proposals/0068-parallel-research-workers.md
+  authority: >-
+    On 2026-12-14 the user requested separate technical and research work
+    for parallel Workers. The two-Run driver and these bounds are proposals.
+  boundary: >-
+    Use tools/researchcycle, existing Run submission and exact artifact APIs,
+    SCH-R10, SCH-R114 and SOP-R2. Prove the path in tests/e2e with real
+    Server, Runtime and disposable PostgreSQL, using deterministic model replies.
+    Keep the fixture and driver usable independently of the quality study.
+scope:
+  in:
+    - "One immutable assignment, an isolated producer per Run, bounded collection and a deterministic adapter delivering the existing proposals JSON to a selector Run."
+    - "Support one producer returning two candidates or two returning one each. Dispatch the pair serially or concurrently without sharing either response."
+    - "Retain a sanitized replay fixture with exact inputs, position mapping, outputs, terminal causes and accounting. Document the runnable example."
+  out:
+    - "No live Eval, demo change, new public contract, new Server operation, parallel Stages in a Run, additional measurement, confidence policy or quality claim."
+requirements:
+  - id: R1
+    text: "Freeze assignment ID, input digest, ordered observations and checks, positions, permitted roles, deadlines, token shares and measurement reserve before launch. No future answer or peer state is visible. Never reserve the full assignment budget twice."
+  - id: R2
+    text: "Bind slots to authorized Run outputs and exact revisions. Align every prediction by input ID and stable position, keep the shared history once and use deterministic candidate IDs. Identical rule copies leave too few candidates. Different rules with equal forecasts on this menu remain different."
+  - id: R3
+    text: "Use the same assembly for all modes. Supply only validated data through an ordinary new Run input. Preserve branch provenance outside SOP-R29. Record slot wait, execution intervals, attempts and known cost even on incomplete delivery."
+failure_outcomes:
+  - operation: "Submit, collect and close one assignment including the selector Run"
+    permanent: "Reject wrong snapshot, inconsistent replay, missing predictions, invalid IDs or overflow before selection. Record delivery failure and insufficient distinct candidates separately."
+    retryable: "Only classified transient errors may reuse the original request within the existing attempt cap, branch allowance and common deadline."
+    ambiguous: "Reconcile submission by the existing Run key, then verify exact output and digest. Never create a replacement branch or duplicate a selection on a lost response."
+    cancelled: "Cancel only owned outstanding Runs, join local work and reconcile termination. Retain unresolved IDs for recovery. Never accept late output after closure."
+    timeout: "The assignment deadline covers queueing and execution. Record timeout and reconcile pending work. A partial pair cannot enter selection."
+cardinality:
+  - collection: "One assignment"
+    expected: "Two isolated producers, three offered questions and one deterministic selector"
+    maximum: "Two producer Runs, two candidate positions and one selector Run. No unbounded polling or new attempts outside the frozen cap."
+    bound: "Read only named outputs, at most 32 KiB per forecast and 32 KiB for the assembled proposal. Enforce LIM-SOP-5 including eight observations and sixteen checks."
+lifecycle:
+  - entity: "Assignment log and ordinary Run artifacts"
+    delete: "Use existing Run and Project cleanup. The test owner removes its disposable fixtures."
+    cascade: "No new persistent service state. Keep unresolved Run references for reconciliation under normal retention."
+    retention: "Keep sanitized fixtures and reproduction instructions. Raw responses and private traces stay local."
+acceptance_criteria:
+  - id: A1
+    given: "The amount fixture, two independent producers and a one-producer control"
+    when: "Execute the real selection path in both completion orders and serially"
+    then: "Obtain byte-identical proposals and the same amount_100 choice. Prove overlapping producer execution with synchronization events in the two-slot fixture and no overlap in serial mode. No model call selects the question."
+  - id: A2
+    given: "A duplicate rule, different rules with equal predictions, reversed input rows, a mismatched snapshot and a missing row"
+    when: "Collect and validate each case"
+    then: "Distinguish insufficient candidates, no_discriminator, correct alignment and invalid input. No invalid pair reaches the selector."
+  - id: A3
+    given: "Maximum and oversized inputs, a lost response, cancellation and a stalled sibling"
+    when: "Close and replay the assignment"
+    then: "Verify bounds, one charge per actual attempt, no duplicate dispatch, no accepted late result and reconciled releases. Verify the tests executed with the disposable database enabled."
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2, A3]
+  - command: "make test-e2e"
+    covers: [A1, A2, A3]
+  - command: "make lint"
+    covers: [A1, A2, A3]

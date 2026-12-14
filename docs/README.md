@@ -38,8 +38,8 @@ reuse and targeted reassessment, starting with a controlled comparison against
 simple loops and improved instructions.
 The [research cycle proposal](proposals/0067-research-cycle.md) distinguishes
 the fixed-pool Server selector from proposed evidence checks, alternative
-generation and stopping decisions. It links the measured baselines and the
-follow-up tasks.
+generation and stopping decisions. It separates experimental comparisons from
+the [technical plan for parallel Workers](proposals/0068-parallel-research-workers.md).
 
 Accepted contracts belong in the specification; implementation status belongs
 in [task files](../tasks/) governed by [tasks/index.yml](../tasks/index.yml).
