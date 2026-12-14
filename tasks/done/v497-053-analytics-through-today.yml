@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 5e353bc01725d4faf871c61d76201f29a45f6f4b
 depends_on: [V497-048, V497-049]
 languages: [go, typescript]
 goal: Compare the current partial UTC day with the same elapsed part of the preceding period.
@@ -61,3 +62,6 @@ tests:
     covers: [A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  result: >-
+    PostgreSQL Run store and public HTTP tests covered 7 and 30 days, midnight, microsecond boundaries, signed continuations and the linked Check cohort. Audit storage, audit service, public client and both public API verification targets passed. Chromium advanced Spend from 13 to 14 December on a 20-second refresh and verified both UTC ranges. All 23 browser scenarios passed, along with make -j4 lint, make ui-gates and make ui-verify (2782 Vitest passes, one expected failure and 17 server tests).
