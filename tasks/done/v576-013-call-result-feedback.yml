@@ -5,7 +5,8 @@ milestone: server-operations-2026-12
 epic: execution-core
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: f0ba8488973c1543c258d8f1f2defbb0181727c7
 depends_on: [V564-144]
 languages: [go, yaml, typescript]
 goal: >-
@@ -74,9 +75,34 @@ acceptance_criteria:
     when: Measured on the shared stand
     then: Record delivery, correctness, usage, time, native verdict and adoption limits.
 tests:
-  - command: "go test -count=1 ./internal/config ./internal/config/resolved -run 'TestSharedResearchUpdateWorkflow|TestResultFeedback'"
-    covers: [A1]
-  - command: "go test -tags=e2e ./tests/e2e -run '^TestResearchPairAcrossProductionProcesses$' -count=1"
+  - command: "go test -tags=integration -count=1 -v ./internal/config ./internal/config/resolved ./internal/evalservice ./internal/httpapi/public ./internal/httpapi/privateartifacts ./internal/planner ./internal/operations/transform -run '^Test(SharedPostgresResearchUpdate|SharedResearchUpdateWorkflow|ResultFeedbackSelectsTerminalFullOrdinaryWorker|ResultFeedbackPrivateHandoff|SharedWorkflowCallPublishedClosure|PublicOpenAPIContractIsValidAndPolicySafe|WorkflowDetailProjectsSafeOpenAPIFields|PostgresResultFeedbackReadsAdmittedExactRevision|CallFeedbackExecutionPin|PassthroughPlannerRejectsInvalidArtifactResults|ValidateCandidateClassifiesResultArtifactVerification)$'"
+    covers: [A1, A2]
+  - command: "go test -count=1 -tags=e2e ./tests/e2e -run '^Test(ResearchPairAcrossProductionProcesses|WorkerResultFeedbackProductionBoundary)$'"
     covers: [A2]
-  - command: "python3 docs/research/evals-map/build.py --check"
+  - command: "cd runtime && .venv/bin/python -m pytest -q tests/test_research_turn.py tests/test_worker_compaction.py::test_result_feedback_survives_checkpoint_once tests/test_adk_runtime.py::test_result_check_preserves_error_budget_and_deadline"
+    covers: [A2]
+  - command: "make generate-public-client-check ui-generate-check && (cd ui && corepack pnpm typecheck)"
+    covers: [A1]
+  - command: "python3 docs/research/worker-feedback-20261215/verify.py"
     covers: [A3]
+  - command: "python3 docs/research/evals-map/build.py --check && node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A3]
+verification:
+  implementation: >-
+    Eleven focused Go tests including PostgreSQL revision checks and the state
+    update on a disposable database, two process tests and sixteen Runtime tests
+    passed. The checked arm repaired four omitted writes within the invocation
+    budgets. The ordinary and standalone publication paths kept their existing
+    rules. Both generated clients, UI type checks, spec and catalog validated.
+  experiment: >-
+    docs/research/worker-feedback-20261215/README.md and evidence.json.
+    After all active work finished the demo retained the same catalog roots,
+    database, ledger, configured models and six Runtime processes. Published
+    two opt-in comparison parents. Two unstarted plans were replaced with
+    matching plans on working debug telemetry. Three separate calibration Runs.
+    Both finished plans appeared in the same Leaderboard series. All 16
+    Reviewer inputs contained the two measured answers. The control delivered
+    7/8 and the candidate 8/8. Both gave 6/8 correct conclusions. The missing
+    control output failed in terminal finalization. No attributed live rescue.
+    Keep the paired @2 defaults. All 21 map browser checks passed and the new
+    card opened with four verified source links. No full component suites.
