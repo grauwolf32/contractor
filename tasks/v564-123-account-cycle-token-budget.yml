@@ -33,18 +33,19 @@ context:
     The mechanisms, names, limits and tests below are proposals. No live dispatch or rollout is assigned.
     On 2026-12-14 the user requested starting V564-122 and V564-123 in parallel.
   progress: >-
-    RunStore reserves sublimits against existing Planner and allocation identities
-    under the Run lock and settles them alongside cumulative cost reports (RUN-R116–118).
-    PostgreSQL exercises a competing reservation, fresh connections, replay, partial
-    usage, protected capacity, cancellation, overrun and direct plus auxiliary phases.
-    These tests supply the internal limit and reservations directly.
+    The optional Workflow budget and participant grants survive preparation.
+    Scheduler reserves at admission, pins read-only operation balances, and
+    rejects insufficient grants before Worker preparation. Reports settle
+    against participant identities, with confirmed and held totals shown in
+    the public Run cost view. PostgreSQL covers protected and exact-boundary
+    grants, a placement cost slot, duplicate delivery, cancellation, recovery,
+    two model-free iterations at zero and deletion. The 22000 example leaves
+    16600 after reported usage of 5400. Focused config, scheduler, runstore,
+    public cost, runservice and Eval cost checks and 59 UI tests passed.
   remaining: >-
-    Wire the validated immutable Workflow selection through Run creation and Scheduler.
-    Pass bounded participant amounts and purpose at registration, reconcile discarded
-    unadmitted allocations on queue pause, handle missing final measurements and expose
-    the versioned balance and refusal in the decision path, public contract and UI.
-    Reconcile Eval totals and verify a repeated Workflow with model-free exit and purge.
-    A fresh database connection does not establish process-level recovery.
+    Check the process-level Workflow and the managed Eval admission path,
+    including an exact balance through restart. Verify queue pause at the
+    placement boundary. This accounting alone cannot enforce a provider cap.
   boundary: >-
     Use existing Run ownership, admission, claims, exact attempt identities and reported usage. The Run store owns the balance. A carried research artifact or Eval aggregate is never the authority. V564-124 owns strict provider admission.
 scope:

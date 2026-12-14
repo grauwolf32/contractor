@@ -99,3 +99,18 @@ func (s *PostgresTxStore) ReserveStageTokens(ctx context.Context, runID, stageID
 	_, err = s.tx.Exec(ctx, "UPDATE workflow_runs SET token_budget=$2::jsonb WHERE run_id=$1", runID, encoded)
 	return err
 }
+
+func (s *PostgresStore) operationBalance(ctx context.Context, runID string) (*reporting.RunTokenBalance, error) {
+	var raw, usage []byte
+	if err := s.db.QueryRow(ctx, "SELECT token_budget, llm_cost FROM workflow_runs WHERE run_id=$1", runID).Scan(&raw, &usage); err != nil {
+		return nil, err
+	}
+	if len(raw) == 0 {
+		return nil, invalidf("budgeted operation has no Run allowance")
+	}
+	total, err := reporting.DecodeLLMCostTotals(usage)
+	if err != nil {
+		return nil, err
+	}
+	return projectTokenBalance(raw, total)
+}

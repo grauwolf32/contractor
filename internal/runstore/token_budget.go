@@ -88,6 +88,10 @@ func (r participantReservation) exposure(c *reporting.CostContribution) (held, u
 	if c == nil || c.ReportID == "" {
 		return r.Tokens, 0, false
 	}
+	if r.Tokens == 0 && c.Complete && c.ModelCalls == 0 && c.Usage == nil {
+		// A final report from a model-free participant confirms no calls.
+		return 0, 0, false
+	}
 	known := int64(0)
 	if !c.Complete || c.Usage == nil || (len(c.Usage.Groups) == 0 && c.ModelCalls > 0) {
 		uncertain = 1
@@ -145,7 +149,7 @@ func applyTokenReservation(raw, prior, total []byte, p LLMCostReport, old *repor
 	}
 	var r participantReservation
 	if old == nil && len(prior) == 0 {
-		if len(prior) != 0 || p.ReserveTokens == nil || p.Contribution.ReportID != "" || !active {
+		if p.ReserveTokens == nil || p.Contribution.ReportID != "" || !active {
 			return nil, nil, invalidf("expected an active Run and initial token reservation")
 		}
 		r = participantReservation{Tokens: *p.ReserveTokens, Verification: p.Verification}

@@ -9,6 +9,7 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/stageresult"
 )
 
@@ -50,6 +51,7 @@ type PinnedContextArtifact struct {
 // StageContextSnapshot explicitly retains optional absence as an entry whose
 // Artifact is nil. Present refs must always carry an exact revision.
 type StageContextSnapshot struct {
+	TokenBudget  *reporting.RunTokenBalance       `json:"tokenBudget,omitempty"`
 	Parameters   map[string]string                `json:"parameters"`
 	Artifacts    map[string]PinnedContextArtifact `json:"artifacts"`
 	Continuation *stageresult.SummaryContinuation `json:"continuation,omitempty"`
@@ -57,6 +59,10 @@ type StageContextSnapshot struct {
 
 func (s StageContextSnapshot) Clone() StageContextSnapshot {
 	result := StageContextSnapshot{}
+	if s.TokenBudget != nil {
+		b := *s.TokenBudget
+		result.TokenBudget = &b
+	}
 	if s.Parameters != nil {
 		result.Parameters = make(map[string]string, len(s.Parameters))
 	}
@@ -81,6 +87,7 @@ func (s StageContextSnapshot) Clone() StageContextSnapshot {
 }
 
 type CreateStageExecutionParams struct {
+	PinOperationBalance       bool
 	StageExecutionID          string
 	RunID                     string
 	StageName                 string
@@ -254,6 +261,11 @@ type EnterAbortingParams struct {
 }
 
 func (s StageContextSnapshot) Validate() error {
+	if s.TokenBudget != nil {
+		if err := s.TokenBudget.Validate(); err != nil {
+			return err
+		}
+	}
 	if s.Continuation != nil {
 		if err := s.Continuation.Validate(); err != nil {
 			return fmt.Errorf("%w: invalid summary continuation: %v", ErrInvalid, err)

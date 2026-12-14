@@ -4,8 +4,11 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/rundeletion"
 	"github.com/grauwolf32/contractor/internal/runstore"
 )
 
@@ -55,6 +58,9 @@ func TestPostgresWorkflowCall(t *testing.T) {
 			}
 			hits := 0
 			for _, st := range stages {
+				if b := st.StageContext.TokenBudget; b == nil || b.Version != 1 || b.Available != 0 || b.Spent != "0" {
+					t.Fatalf("unbudgeted operation %s: %+v", st.StageName, b)
+				}
 				if st.Attempt != 1 {
 					t.Fatal("replayed Stage")
 				}
@@ -76,5 +82,43 @@ func TestPostgresWorkflowCall(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestPostgresWorkflowCallCancelledAfterChoice(t *testing.T) {
+	ctx := t.Context()
+	h := newSelectionHarness(t, `{"kind":"go","action":"first"}`, "bounded-call@1", []string{"workflow-call/caller.yaml", "workflow-call/order-read.yaml", "workflow-call/order-copy.yaml"})
+	fault := &repeatProgressionFault{PostgresPersistence: h.transactions, mode: "after"}
+	_, err := h.scheduler(t, fault, h.registry).RunOnce(ctx)
+	if !errors.Is(err, errStagePilotLostAcknowledgement) {
+		t.Fatalf("expected a committed choice: %v", err)
+	}
+	if _, err = h.store.RequestRunCancellation(ctx, "operation-run", runstore.WorkflowRunCancellation{Code: runstore.CancellationUserRequested, RequestedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	s := h.scheduler(t, h.transactions, h.registry)
+	for range 4 {
+		if _, err = s.RunOnce(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run, err := h.store.GetRun(ctx, "operation-run")
+	if err != nil || run.State != runstore.RunCancelled {
+		t.Fatalf("state=%s: %v", run.State, err)
+	}
+	stages, err := h.store.ListStageExecutions(ctx, run.RunID)
+	if err != nil || len(stages) != 2 {
+		t.Fatalf("stages=%d: %v", len(stages), err)
+	}
+	for _, st := range stages {
+		if st.StageName != "r1_check" && (st.State != runstore.StageCancelled || st.AdmittedAt != nil) {
+			t.Fatalf("late dispatch: %s %s", st.StageName, st.State)
+		}
+	}
+	if err = rundeletion.New(h.pool, artifactpgtest.NewStorage()).DeleteReleasedTerminalRun(ctx, run.OwnerID, run.RunID); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, _, err = h.store.ReadLLMCost(ctx, run.OwnerID, run.RunID); !errors.Is(err, runstore.ErrNotFound) {
+		t.Fatalf("retained deleted balance: %v", err)
 	}
 }

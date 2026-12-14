@@ -105,8 +105,9 @@ func (s *Scheduler) buildStageCreation(
 		return NextStageCreation{}, err
 	}
 	return NextStageCreation{Params: runstore.CreateStageExecutionParams{
-		StageExecutionID: stageExecutionID,
-		RunID:            run.RunID, StageName: workflow.stageName, Attempt: attempt,
+		PinOperationBalance: workflow.workflow.TokenBudget != nil && stage.Operation != nil && configuration.context == nil,
+		StageExecutionID:    stageExecutionID,
+		RunID:               run.RunID, StageName: workflow.stageName, Attempt: attempt,
 		PreviousExecutionID:    previousExecutionID,
 		ExecutionConfigVariant: configuration.variant,
 		EscalationOrdinal:      configuration.ordinal,

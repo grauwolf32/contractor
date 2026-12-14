@@ -2,6 +2,7 @@ apiVersion: contractor/v1alpha1
 kind: Workflow
 metadata: {name: bounded-call, version: "1"}
 spec:
+  tokenBudget: {maxTotalTokens: 0, verificationReserve: 0}
   parameters: {}
   inputs:
     source: {required: true, mediaTypes: [application/json]}

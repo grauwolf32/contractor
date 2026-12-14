@@ -192,6 +192,33 @@ export function validateDraft(draft: Draft): Problem[] {
           [...p, "tokenGrant"],
           "Only a modeled stage within a budgeted workflow may reserve tokens.",
         );
+      if (stage.tokenGrant !== undefined && !operation && !call) {
+        const g = record(stage.tokenGrant),
+          amounts = Object.entries(record(g.agents));
+        if (
+          !Number.isSafeInteger(g.planner) ||
+          Number(g.planner) < 0 ||
+          (g.verification !== undefined &&
+            typeof g.verification !== "boolean") ||
+          !g.agents ||
+          typeof g.agents !== "object" ||
+          Array.isArray(g.agents) ||
+          amounts.some(
+            ([name, n]) =>
+              !Number.isSafeInteger(n) ||
+              Number(n) <= 0 ||
+              !Object.hasOwn(record(stage.agents), name),
+          ) ||
+          !Number.isSafeInteger(
+            amounts.reduce((sum, [, n]) => sum + Number(n), Number(g.planner)),
+          ) ||
+          (g.planner === 0 && amounts.length === 0)
+        )
+          error(
+            [...p, "tokenGrant"],
+            "Provide an exact planner allowance and positive amounts for modeled agents.",
+          );
+      }
       if (call) {
         if (
           operation ||

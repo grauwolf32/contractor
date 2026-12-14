@@ -25,6 +25,30 @@ describe("LLM cost presentation", () => {
   ])("formats %s without binary money arithmetic", (amount, display) => {
     expect(formatUSD(amount)).toBe(display);
   });
+  it("shows held usage and keeps protected tokens distinct", () => {
+    render(
+      <LLMCostCard
+        value={costFixture("run", "run_1", {
+          tokenBudget: {
+            version: 1,
+            maxTotalTokens: 22,
+            verificationReserve: 6,
+            spent: "5",
+            held: 2,
+            available: 15,
+            availableForGeneration: 9,
+            uncertain: false,
+            overrun: false,
+          },
+        })}
+      />,
+    );
+    expect(
+      screen.getByText(
+        /5 used of 22 .*2 held .*15 available .*9 for generation/,
+      ),
+    ).toBeVisible();
+  });
   it("shows exact tiny cost and switches breakdown in place", () => {
     render(<LLMCostCard value={costFixture("run", "run_1")} />);
     expect(screen.getByText("<$0.01")).toHaveAttribute(

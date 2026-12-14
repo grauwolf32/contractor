@@ -1387,9 +1387,15 @@ func createSchedulerRunInProject(
 ) artifacts.ScopedStore {
 	t.Helper()
 	workflowJSON, _ := json.Marshal(workflow)
+	var limit *int64
+	var reserve int64
+	if b := workflow.TokenBudget; b != nil {
+		limit = &b.MaxTotalTokens
+		reserve = b.VerificationReserve
+	}
 	if _, err := runstoretest.CreateRun(ctx, store, runstore.CreateRunParams{
-		LaneClass: resolved.EntryLaneClass(workflow),
-		RunID:     "run-1", OwnerID: "user-1", WorkflowName: workflow.Ref.Name,
+		LaneClass: resolved.EntryLaneClass(workflow), MaxTotalTokens: limit, VerificationReserve: reserve,
+		RunID: "run-1", OwnerID: "user-1", WorkflowName: workflow.Ref.Name,
 		ProjectID:       projectID,
 		WorkflowVersion: workflow.Ref.Version, WorkflowSchemaVersion: contracts.APIVersion,
 		WorkflowSnapshot: workflowJSON, Parameters: map[string]string{"objective": "copy exactly"},

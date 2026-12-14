@@ -35,6 +35,39 @@ describe("LLM cost API", () => {
     expect(got.executions[0]?.amount).toBe("0.00000625");
     expect(server.sent("GET", "/llm-cost")).toHaveLength(1);
   });
+  it("keeps reservations distinct from confirmed usage and rejects invented headroom", async () => {
+    const budget = {
+      version: 1,
+      maxTotalTokens: 22000,
+      verificationReserve: 6000,
+      spent: "5400",
+      held: 2000,
+      available: 14600,
+      availableForGeneration: 8600,
+      uncertain: false,
+      overrun: false,
+    };
+    const read = (extra: object) =>
+      getLLMCost(
+        testAPI(async () =>
+          json({
+            ...costFixture("run", "run_1"),
+            tokenBudget: { ...budget, ...extra },
+          }),
+        ).api,
+        "run",
+        "run_1",
+      );
+    expect((await read({})).tokenBudget).toEqual(budget);
+    await expect(read({ uncertain: true })).rejects.toThrow();
+    await expect(
+      read({ available: 16600, availableForGeneration: 10600 }),
+    ).rejects.toThrow();
+    expect(
+      (await read({ uncertain: true, available: 0, availableForGeneration: 0 }))
+        .tokenBudget?.available,
+    ).toBe(0);
+  });
   it.each([
     ["foreign scope", { scopeId: "foreign" }],
     ["double counted child", { standaloneAmount: "12.84" }],

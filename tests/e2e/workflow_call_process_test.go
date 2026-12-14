@@ -45,6 +45,18 @@ func TestWorkflowCallAcrossProductionProcesses(t *testing.T) {
 			body, _ := json.Marshal(map[string]any{"workflow": "bounded-call@1", "parameters": map[string]string{}, "artifacts": map[string]any{"source": ref}})
 			run := postProjectRun(t, h.operations.client, h.operations.baseURL, project.ProjectID, tc.alias, body, false)
 			status := h.terminal(t, run, tc.state)
+			var cost struct {
+				Budget *struct {
+					Version   int    `json:"version"`
+					Spent     string `json:"spent"`
+					Held      int64  `json:"held"`
+					Available int64  `json:"available"`
+				} `json:"tokenBudget"`
+			}
+			h.decode(t, h.operations.request(http.MethodGet, "/v1/runs/"+run+"/llm-cost", nil, http.StatusOK, nil), &cost)
+			if b := cost.Budget; b == nil || b.Version != 1 || b.Spent != "0" || b.Held != 0 || b.Available != 0 {
+				t.Fatalf("unexpected model-free cost: %+v", b)
+			}
 			stages, err := h.store.ListStageExecutions(h.ctx, run)
 			if err != nil || len(stages) != tc.count || len(status.Attempts) != tc.count {
 				t.Fatalf("stages=%d attempts=%d err=%v", len(stages), len(status.Attempts), err)

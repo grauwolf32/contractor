@@ -63,7 +63,13 @@ func newSelectionHarness(t *testing.T, data, ref string, manifests []string) *op
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err = runstoretest.CreateRun(ctx, store, runstore.CreateRunParams{RunID: "operation-run", LaneClass: resolved.EntryLaneClass(workflow), OwnerID: "user-1", ProjectID: &projectID, WorkflowName: workflow.Ref.Name, WorkflowVersion: workflow.Ref.Version, WorkflowSchemaVersion: contracts.APIVersion, WorkflowSnapshot: snapshot, Parameters: map[string]string{}, RuntimeConfig: runtimeconfigtest.BuiltInRunSnapshot()}); err != nil {
+	var limit *int64
+	var reserve int64
+	if b := workflow.TokenBudget; b != nil {
+		limit = &b.MaxTotalTokens
+		reserve = b.VerificationReserve
+	}
+	if _, err = runstoretest.CreateRun(ctx, store, runstore.CreateRunParams{RunID: "operation-run", MaxTotalTokens: limit, VerificationReserve: reserve, LaneClass: resolved.EntryLaneClass(workflow), OwnerID: "user-1", ProjectID: &projectID, WorkflowName: workflow.Ref.Name, WorkflowVersion: workflow.Ref.Version, WorkflowSchemaVersion: contracts.APIVersion, WorkflowSnapshot: snapshot, Parameters: map[string]string{}, RuntimeConfig: runtimeconfigtest.BuiltInRunSnapshot()}); err != nil {
 		t.Fatal(err)
 	}
 	project, _ := service.Project(projectID)

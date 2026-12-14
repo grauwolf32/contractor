@@ -76,10 +76,11 @@ func (l *loader) resolveWorkflow(selector resolved.Selector, spec *workflowSpecS
 			if source.TokenGrant.Kind != yaml.MappingNode || source.Call.Kind != 0 {
 				return resolved.ResolvedWorkflow{}, fmt.Errorf("invalid tokenGrant on %s", name)
 			}
-			stage.TokenGrant = new(resolved.TokenGrant)
-			if err := source.TokenGrant.Load(stage.TokenGrant, yaml.WithKnownFields(), yaml.WithUniqueKeys()); err != nil {
-				return resolved.ResolvedWorkflow{}, err
+			grant, err := resolveTokenGrant(source.TokenGrant)
+			if err != nil {
+				return resolved.ResolvedWorkflow{}, fmt.Errorf("spec.stages.%s.tokenGrant: %w", name, err)
 			}
+			stage.TokenGrant = grant
 		}
 		stage.StageTimeoutSeconds = stageTimeout
 		stage.MaxSubtasks = maxSubtasks
@@ -843,4 +844,32 @@ func (l *loader) resolveEscalationExecutionConfig(
 		return resolved.ResolvedEscalationExecutionConfig{}, fmt.Errorf("%s: %w", field, err)
 	}
 	return resolved.ResolvedEscalationExecutionConfig{Override: override}, nil
+}
+
+// Decode typed nodes before applying defaults. YAML null and fractional
+// amounts must never silently become a zero share or acquire a purpose.
+func resolveTokenGrant(node yaml.Node) (*resolved.TokenGrant, error) {
+	var raw struct {
+		Planner      yaml.Node            `yaml:"planner"`
+		Agents       map[string]yaml.Node `yaml:"agents"`
+		Verification yaml.Node            `yaml:"verification"`
+	}
+	if err := node.Load(&raw, yaml.WithKnownFields(), yaml.WithUniqueKeys()); err != nil {
+		return nil, err
+	}
+	g := &resolved.TokenGrant{Agents: make(map[string]int64, len(raw.Agents))}
+	if raw.Agents == nil || raw.Planner.ShortTag() != "!!int" || raw.Planner.Decode(&g.Planner) != nil {
+		return nil, fmt.Errorf("planner integer and agents mapping required")
+	}
+	if raw.Verification.Kind != 0 && (raw.Verification.ShortTag() != "!!bool" || raw.Verification.Decode(&g.Verification) != nil) {
+		return nil, fmt.Errorf("verification must be a boolean")
+	}
+	for name, value := range raw.Agents {
+		var n int64
+		if value.ShortTag() != "!!int" || value.Decode(&n) != nil {
+			return nil, fmt.Errorf("agent %q requires an integer", name)
+		}
+		g.Agents[name] = n
+	}
+	return g, nil
 }
