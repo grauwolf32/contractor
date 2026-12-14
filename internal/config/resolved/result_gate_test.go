@@ -88,3 +88,12 @@ func TestWorkflowCallClosedResultTargets(t *testing.T) {
 		})
 	}
 }
+
+func TestResultGateNeverReturnsAnEmptyTarget(t *testing.T) {
+	stage := ResolvedStage{ResultGate: &ResultGate{Field: "kind", Equals: "stop"}}
+	for _, data := range []string{`{"kind":"stop"}`, `{"kind":"continue"}`} {
+		if _, err := stage.SelectNext([]byte(data)); err == nil {
+			t.Fatalf("missing transition accepted for %s", data)
+		}
+	}
+}

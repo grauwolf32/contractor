@@ -109,9 +109,15 @@ func (stage ResolvedStage) SelectNext(data []byte) (string, error) {
 			return "", err
 		}
 		if stop == g.Equals {
+			if stop == "" || g.NextStage == "" {
+				return "", fmt.Errorf("empty resultGate choice or target")
+			}
 			return g.NextStage, nil
 		}
 		if stage.ActionGate == nil {
+			if stage.On.Succeeded.NextStage == "" {
+				return "", fmt.Errorf("missing resultGate continuation")
+			}
 			return stage.On.Succeeded.NextStage, nil
 		}
 	}
