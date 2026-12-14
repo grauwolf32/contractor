@@ -14,6 +14,7 @@ demonstration: >-
   Run a bounded editor example with one insufficient unique leader and one adequately supported candidate. The former gets another permitted check or abstains. The latter produces a reproducible conclusion linked to its exact supporting observations.
 context:
   specification:
+    - docs/spec/audits/common-contract.md#ACT-R4
     - docs/spec/execution/server-operations.md#SOP-R29
     - docs/spec/execution/server-operations.md#SOP-R31
     - docs/spec/configuration/workflows.md#WFL-R102
@@ -26,6 +27,9 @@ context:
     technical path. This task retains the earlier request to compare
     evidence policies and integrate a tested acceptance rule separately.
     No live comparison or automatic default change is authorized by this task.
+    On 2026-12-14 the user requested aligning pending tasks with the staged
+    interpretation proposal and keeping active or completed work separate.
+    The following refinements are proposed design choices.
   boundary: >-
     Attach one independently pinned evidence gate to research-next and its
     final assessment. All action policies share it. A ranking, a unique
@@ -51,6 +55,22 @@ requirements:
     text: "Bind one exact gate and its calibration to both exits. A positive decision identifies the hypothesis version and fresh supporting observations. Never assess the penultimate state on exhaustion or pay for a further action after stop."
   - id: R4
     text: "Run the same evidence gate under at least two action strategies. Verify unchanged verdict on identical final state. Do not silently relax the gate for a cheaper or more expensive policy."
+  - id: R5
+    text: >-
+      Bind each conclusion to the tested scope, conditions and assumptions,
+      exact rule revision, checks and prospective supporting and contrary
+      observations, with origin groups and unresolved questions. Record
+      limitations even on acceptance. Require the pinned applicability,
+      reliability and independence criteria for support or refutation.
+      An untested exception outside this scope remains open. Publish no
+      universal proof from the absence of contradictions.
+  - id: R6
+    text: >-
+      Separate the exit trigger from the evidence verdict. At zero available
+      tokens evaluate the last valid state without a model. An incomplete
+      but valid observation may leave a question open. A failed required
+      source or an invalid transition cannot yield a quality verdict. Keep
+      accounting coverage and technical failures visible under their owners.
 failure_outcomes:
   - operation: "Publish an opt-in research decision under the active Stage claim"
     permanent: "Reject invalid authority, unknown policies, forged observations and excess bounds before publication. Insufficient evidence is a domain outcome."
@@ -81,9 +101,15 @@ acceptance_criteria:
     given: "A supported existing operation and the opted-in composition"
     when: "Validate, round-trip and run both"
     then: "Existing v1 fixtures are unchanged. Invalid bindings, limits and hidden labels fail before effects. New behavior is traceable to a concrete Workflow consumer."
+  - id: A4
+    given: "A supported rule in one region with a copied reading, a noisy conflict, a condition outside that region and one unresolved check"
+    when: "Evaluate the same evidence at early stop and after the last affordable update, then remove the sole independent confirmation"
+    then: "Report the same restricted verdict, contrary evidence and limitations on both exits. With insufficient support abstain. A required source failure is separately visible and cannot become abstention."
 tests:
   - command: "go test -count=1 ./internal/artifactops ./internal/operations/transform ./internal/config ./internal/config/resolved"
-    covers: [A1, A2, A3]
+    covers: [A1, A2, A3, A4]
+  - command: "go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestResearchDecisionAcrossProductionProcesses$'"
+    covers: [A1, A2, A4]
   - command: "make test-e2e"
     covers: [A1, A2]
   - command: "make verify-public-api"

@@ -27,6 +27,9 @@ context:
     compared on long trajectories with one token allowance for the full cycle.
     This is future qualification work. Planning does not start a live Eval.
     The following panel, policy names, limits and checkpoints are proposals.
+    On 2026-12-14 the user requested aligning pending tasks with the staged
+    interpretation proposal and keeping active or completed work separate.
+    The following refinements are proposed design choices.
   boundary: >-
     Use the existing Contractor Eval path, the configured model and the demo. Check the existing workspace, dataset and leaderboard for compatibility with the contractor-evals skill. Confirm trace delivery before a series and distinguish prior data from new projects.
 scope:
@@ -49,6 +52,21 @@ requirements:
     text: "Use the same strict per-Run token cap and action ceilings, never a shared experiment threshold as the fairness mechanism. Keep the outer threshold and wall limit explicit. Score the last completed state within each token checkpoint and after 1, 2, 4, 8 and 16 turns where feasible. Show early exits, late delivery and overspend. Retain the assigned denominator for every prefix."
   - id: R6
     text: "Trace when a correct rule first appeared, was selected, lost or recovered, when reserve branches returned and how frequently each action ran. Separate exact results from held-out predictions. Add a matched-frequency replay on identical eligible states as a diagnostic only. Use uncertainty grouped by project and leave out one family as a sensitivity check."
+  - id: R7
+    text: >-
+      For the strategy comparison freeze the same materials, declared source
+      availability, tools, output schema, charge rules, verification reserve
+      and grader. Vary only the intended policy. Confirm on disjoint pilots
+      that a real decision differs. At equal checkpoints distinguish an
+      unavailable required source, an inconclusive reading, a valid abstention
+      and a missing delivery. Keep technical failures in the denominator.
+  - id: R8
+    text: >-
+      Check the integrity of the recorded history separately from scoring
+      the content. Record structural failures and coverage gaps even when the
+      answer matches by chance. Grade the exact rule, distinct predictions
+      on new inputs and unsupported conclusions outside the tested scope
+      separately. Never let a successful replay stand in for held-out truth.
 failure_outcomes:
   - operation: "Launch and reconcile one paired Eval series"
     permanent: "Preserve incompatible selections and validation failures. Do not silently substitute a dataset, Workflow or model."
@@ -79,9 +97,15 @@ acceptance_criteria:
     given: "Settled paired outcomes across both families"
     when: "Reproduce scores and inspect the leaderboard"
     then: "Report trajectories at matched spend and by step, with recall strictly above 80% and precision strictly above 93% assessed separately by family. Prefer higher recall, then precision, then lower spend among passing policies. Preserve the native verdict, links, calibrated pins, cost coverage, map and transfer limits. A negative result satisfies the study."
+  - id: A4
+    given: "An internally consistent wrong answer, a correct answer with a broken evidence link, a missing declared source and a valid refusal"
+    when: "Run the independent grading controls before opening transfer labels"
+    then: "Report integrity, semantic correctness, failures and abstentions separately. No condition may gain an easier source menu, different output rules or a smaller denominator."
 tests:
   - command: "make test-evals"
     covers: [A1, A2]
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A2, A3, A4]
   - command: "python3 docs/research/evals-map/build.py --check"
     covers: [A3]
   - command: "node --test docs/research/evals-map/browser.test.cjs"

@@ -1,0 +1,73 @@
+schema_version: "1.0"
+id: V564-130
+title: "Verify the last affordable check across action selection, dispatch and recovery"
+milestone: research-context-2026-12
+epic: execution-core
+kind: chore
+priority: P2
+status: pending
+depends_on: [V564-122, V564-123, V564-124, V564-125, V564-126]
+languages: [go]
+goal: >-
+  Demonstrate that only an eligible verification action can spend the
+  protected remainder of a real cycle and that finishing costs no model call.
+context:
+  authority: >-
+    On 2026-12-14 the user requested follow-ups for work already under way.
+    This proposed integration test leaves the ownership and acceptance of
+    V564-122 and V564-123 intact. No live model or deployment is assigned.
+  specification:
+    - docs/spec/execution/runs.md#RUN-R116
+    - docs/spec/execution/runs.md#RUN-R117
+    - docs/spec/execution/runs.md#RUN-R118
+    - docs/spec/configuration/workflows.md#WFL-R103
+  proposal: docs/proposals/0067-research-cycle.md
+  finding: >-
+    Store arithmetic alone cannot show whether the executed branch has the
+    same spending purpose that selection assumed. The cross-component case
+    starts where the last admissible measurement competes with generation.
+scope:
+  in:
+    - >-
+      Extend the existing deterministic process fixtures with a neutral
+      repeat, real Server, Runtime and disposable PostgreSQL plus a recording
+      model stub. Pin the same visible inputs, menu and remainder under
+      round-robin and adaptive. Use a short path with enough space for
+      generation and one where exactly the verification reserve remains.
+    - >-
+      Check the action alias, trusted purpose, callee and reservation at
+      admission, actual outbound requests, settled costs, state and terminal
+      reason. Vary an untrusted label independently of the pinned action.
+      Inject an acknowledgement loss, restart and partial usage separately.
+    - >-
+      Reuse the existing accounting and finalization tests where they cover
+      a case. Document any capability gap against the owning task before
+      changing behavior.
+  out:
+    - "No new budget field, ledger, receipt, strategy, production policy, public contract or model threshold. No second charge for deterministic completion."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      With exactly the protected remainder available, a generation request
+      cannot consume it even with a misleading label. The eligible last
+      verification dispatches exactly once and its reading reaches the
+      exhausted exit. With one token too little for any allowed action the
+      cycle closes without a send. No mandatory paid work is omitted.
+  - id: A2
+    text: >-
+      A restart after a committed charge preserves its amount, target and
+      resulting revision. Lost acknowledgement cannot repeat the action.
+      Partial usage keeps the unconfirmed remainder unavailable. A missing
+      result stays a technical failure, produces no vote and cannot be
+      reported as a successful abstention. Preserve all known spend.
+  - id: A3
+    text: >-
+      Reconcile recorded calls and Run accounting for both policies at early
+      stop and exhaustion. A valid zero-balance exit uses the exact final
+      state with no additional request. Show that the fixture detects use
+      of the pre-update state or a second debit.
+tests:
+  - command: "go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestResearchVerificationReserveAcrossProductionProcesses$'"
+    covers: [A1, A2, A3]
+  - command: "make require-database && go test -count=1 -tags=integration ./internal/runstore -run 'Test.*RunTokenBudget'"
+    covers: [A1, A2]

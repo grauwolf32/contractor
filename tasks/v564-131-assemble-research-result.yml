@@ -1,0 +1,106 @@
+schema_version: "1.0"
+id: V564-131
+title: "Publish a deterministic research result with a bounded index of the exact history"
+milestone: research-context-2026-12
+epic: execution-core
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-106, V564-114, V564-126]
+languages: [go, typescript]
+goal: >-
+  Let a reviewer trace a conclusion or abstention to its exact materials,
+  competing explanations, checks, observations and remaining questions
+  without asking another model to summarize the trajectory.
+demonstration: >-
+  Run a neutral rule Workflow twice. One path stops before buying another
+  check. The other spends the remaining tokens on the last measurement.
+  Resolve each terminal output through the ordinary Artifact API and follow
+  the linked history back to the original suggestions and frozen predictions.
+context:
+  authority: >-
+    On 2026-12-14 the user requested aligning tasks with the supplied proposal.
+    A single versioned result containing an index of existing revisions is
+    proposed to preserve exact inputs and avoid retranscribing the history.
+    This is a follow-up to the completed bounded repeat and the planned gate.
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R102
+    - docs/spec/configuration/workflows.md#WFL-R103
+    - docs/spec/artifacts/artifact-store.md#ART-R90
+    - docs/spec/artifacts/artifact-store.md#ART-R92
+    - docs/spec/execution/server-operations.md#SOP-R2
+    - docs/spec/execution/server-operations.md#SOP-R7
+    - docs/spec/execution/runs.md#RUN-R118
+  proposal: docs/proposals/0067-research-cycle.md
+  boundary: >-
+    The existing terminal Stage on each exit assembles the same output
+    contract from its visible inputs. Carry prior history links in the
+    bounded state. References grant no read authority. Scheduler owns output
+    binding, the evidence gate owns the verdict and RunStore owns actual costs.
+scope:
+  in:
+    - "Define the versioned result, deterministic order, exact references and validation in the owning specs. Ship a new pinned neutral Workflow and a concrete reader using the existing output path. Update shared fixtures and affected clients for any changed wire contract."
+    - "Exercise both exits, zero tokens left, replay, recovery and retention. Keep the existing repeat, selector, observation and frontier contract identities unchanged."
+  out:
+    - "No extra Stage after a terminal exit, second history store, automatic Project publication, model-written package, cross-Run reads by an operation or change to the evidence policy. Independent checking is separate."
+requirements:
+  - id: R1
+    text: >-
+      Bind the initial state, selected materials, policy and schema pins,
+      turn order and final state to exact revisions and digests. Index each
+      decision, forecast snapshot, menu, selection reason, chosen action,
+      original result and resulting state. Preserve access to alternatives,
+      assumptions, scoped links, aliases, previous readings and no-progress
+      outcomes through those references. Do not copy model prose into a
+      rewritten report or resolve references to latest.
+  - id: R2
+    text: >-
+      Use the entering state plus the stop decision on early exit, and the
+      final updated state plus its finish assessment on exhaustion. Publish
+      the exit trigger, scoped verdict, supporting and conflicting observation
+      IDs, limitations and open questions. Record the accounting snapshot and
+      coverage at that boundary. Leave later settlement to the Run ledger.
+      Empty history and valid abstention are legitimate outputs.
+  - id: R3
+    text: >-
+      Emit deterministic bytes for the same pinned inputs. Validate visible
+      bindings and the continuity carried by the state. Preserve exact links
+      for an authorized reader to check against retained outputs. Never
+      present a failed, interrupted or cancelled Run as a successful refusal.
+failure_outcomes:
+  - operation: "Assemble and publish the terminal result"
+    permanent: "Reject an invalid, missing, stale or oversized required binding using the existing permanent Stage classification. Publish no partial Workflow output."
+    retryable: "Only classified transient storage errors use bounded Stage retries under the original deadline."
+    ambiguous: "Reconcile the existing exact Stage result and terminal mapping under the Run claim. Never repeat a paid action."
+    cancelled: "Cancellation or claim loss fences late publication. No separate work survives the Stage."
+    timeout: "The Stage and Run deadlines remain authoritative. Preserve retained history and usage when publication fails."
+cardinality:
+  - collection: "One terminal result per successful Run"
+    expected: "Two turns and one scoped decision"
+    maximum: "One initial state, up to 16 turn entries, one exit assessment and one result up to 64 KiB within the configured Stage limits."
+    bound: "Use compact revision references and at most one entry per turn. Reject overflow before publication. No history scan, payload concatenation or archive expansion."
+lifecycle:
+  - entity: "Terminal index and referenced Run artifacts"
+    delete: "Apply existing Run and Project authorization, holds and deletion."
+    cascade: "Purge ordinary bindings under ArtifactStore ownership. Keep no detached copies."
+    retention: "Use existing retention. Identify unavailable historical inputs explicitly when reading after expiry."
+acceptance_criteria:
+  - id: A1
+    given: "An immediate refusal, a supported early stop and a last-turn update changing the leader"
+    when: "Complete each Workflow with real Server, Runtime and PostgreSQL and read the declared output"
+    then: "One schema and one output per success. Resolve original versions, check order, contrary evidence and open questions. The last measurement survives. Assembly makes zero model calls."
+  - id: A2
+    given: "A maximum-length history, a lost commit reply, a stale claim, cancellation and an invalid or oversized binding"
+    when: "Retry publication, resolve the exact output and exercise purge"
+    then: "Replay preserves the same bytes and binding. Failure yields no partial output. No repeated charge, stale publication or dangling independent copy survives."
+tests:
+  - command: "go test -count=1 ./internal/artifactops ./internal/operations/transform ./internal/config/... -run 'ResearchResult|ResearchDecision'"
+    covers: [A1, A2]
+  - command: "make require-database && go test -count=1 -tags=integration ./internal/operations/transform -run '^TestSharedPostgresResearchResult$'"
+    covers: [A1, A2]
+  - command: "go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestResearchResultAcrossProductionProcesses$'"
+    covers: [A1, A2]
+  - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
+    covers: [A1]
+  - command: "python3 scripts/check_spec.py"
+    covers: [A1, A2]
