@@ -1,0 +1,102 @@
+schema_version: "1.0"
+id: V564-045
+title: Choose among five strategies in the bounded research loop
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: completed
+depends_on: []
+languages: [python]
+goal: >-
+  Switch between Naive, Explore then Verify, Discrimination, Falsification
+  and Adaptive without changing the observation table, scoring or budget.
+demonstration: >-
+  Drive one neutral finite world from the command line under each strategy.
+  Show the observation, updated rank and spend at each decision, including
+  a model-directed path with a recorded choice stream.
+context:
+  authority: >-
+    User 2026-12-14 asked to add all five strategies in the research lab.
+    The finite table, action prices and bounded rules are implementation
+    proposals. Keep previous pinned research modules and results unchanged.
+    On 2026-12-14 the user requested integration into main.
+  integration: >-
+    The research checkout and main have separate roots. Bring the package
+    from 2628c15e3362a08377d14de5406ef8cb251cb2d1 unchanged. This includes
+    the ranking and serialization helpers, their original driver and their
+    process tests, implemented in that checkout under V564-037. All code
+    prerequisites are included here. Its live campaign and its task chain
+    stay in the research checkout.
+  checks: >-
+    The original package runs Ruff from the repository root. Running the
+    Runtime-only configuration on the entire lab also flagged pre-existing
+    SIM108 in the pinned experiment.py at line 110. Preserve its fingerprint.
+    Run the lab checks on all files and additional Runtime lint on new files.
+  boundary: >-
+    Local model callbacks consume a visible decision and return a command.
+    The existing policy scores facts. The simulator owns observations, pool
+    changes, memory replacement, budget, publication and the trace. Consider a
+    production integration only after independent evidence of benefit.
+scope:
+  in:
+    - "Verify that all nine files in tools/researchcycle are byte-identical to the research checkout."
+    - "Selectable local strategies, one driver, neutral example, model handoff, replay, tests and instructions."
+  out:
+    - "No service changes, deployment, paid calls, new Eval or promotion based on fixtures."
+requirements:
+  - id: R1
+    text: "One credit per expansion, fresh observation or reread. One expansion from two to four, preserving a fresh check. Stop at a tie with no publication."
+  - id: R2
+    text: "No answers or hidden columns in the selector. Rereading replaces a memory by origin. An independent observation has its own origin."
+  - id: R3
+    text: "Reject illegal commands. Naive delegates each choice to a caller, with no fabricated model fallback."
+failure_outcomes:
+  - operation: "Read a local world and obtain a command"
+    permanent: "Reject malformed input or invalid action without consuming the requested observation or printing a successful result."
+    retryable: "No automatic retries. Replay the same recorded commands deterministically."
+    ambiguous: "No external mutations. A missing command ends the attempt without a final report."
+    cancelled: "Synchronous local execution. No background work."
+    timeout: "Caller controls model and process deadlines. This task adds no model transport."
+cardinality:
+  - collection: "A single finite project"
+    expected: "Two initially visible rules and three action credits"
+    maximum: "Four rules, four memory rows, sixteen fresh sources, six paid actions plus a terminal step"
+    bound: "Read at most 64 KiB of input and 96 bytes per command. Score at most ten distinct facts per decision."
+lifecycle:
+  - entity: "Local trajectory"
+    delete: "The caller owns captured stdout and can discard it."
+    cascade: "No change to the original input or existing research records."
+    retention: "No service persistence."
+acceptance_criteria:
+  - id: A1
+    given: "Identical visible facts, a misleading memory and discriminating questions"
+    when: "Each strategy chooses actions"
+    then: "Distinguish the five policies, verify revisions, replay and charging, and prevent information leaks."
+  - id: A2
+    given: "Ties, duplicate origins, exhausted budget, malformed data or an invalid model reply"
+    when: "The shared driver and CLI run"
+    then: "Enforce bounds and deterministic termination. Missing or invalid input cannot become a successful model decision."
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "runtime/.venv/bin/ruff check tools/researchcycle && runtime/.venv/bin/ruff format --check tools/researchcycle"
+    covers: [A1, A2]
+  - command: "cd runtime && uv run ruff check ../tools/researchcycle/strategies.py ../tools/researchcycle/test_strategies.py"
+    covers: [A1, A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A1, A2]
+implementation_commit: 2fb75adebdaa933b23c21a1d59ed878fa11f4267
+verification:
+  results: >-
+    The integrated researchcycle tree matches the nine source files from
+    2628c15e3362a08377d14de5406ef8cb251cb2d1 byte for byte. All five
+    selectors use the same action budget and ranker. Independent scoring
+    matches every prefix across 560 scripted trajectories.
+  checks: >-
+    All 16 lab unittests, package Ruff checks and formatting, Runtime Ruff
+    on both new strategy files and task validation passed.
+  limits: >-
+    Offline mechanics only. The naive arm accepts actual model choices
+    from its caller. The tests use scripts. No live model, deployment, new
+    Eval, token cost comparison or changes to the demo.
