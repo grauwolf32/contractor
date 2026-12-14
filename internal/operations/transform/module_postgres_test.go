@@ -893,10 +893,12 @@ func TestSharedPostgresResearchNext(t *testing.T) {
 				t.Fatal(err)
 			}
 			row := state["menu"].([]any)[1].(map[string]any)
+			table := state["table"].(map[string]any)
+			check := table["checks"].([]any)[0].(map[string]any)
 			want := ""
 			switch kind {
 			case "missing-cell":
-				row["predictions"] = map[string]any{}
+				check["predictions"] = map[string]any{}
 			case "unknown-alias":
 				row["action"] = "unpublished"
 			case "stale-source":
@@ -905,16 +907,18 @@ func TestSharedPostgresResearchNext(t *testing.T) {
 				state["groundTruth"] = 1
 			case "empty-pool":
 				state["candidates"] = []any{}
-				row["predictions"] = map[string]any{}
+				delete(state, "table")
+				state["menu"] = state["menu"].([]any)[:1]
 				want = "open_pool"
 			case "tied":
 				state["candidates"] = append(state["candidates"].([]any), map[string]any{"key": "B@1", "rule": "membership", "assumptions": "", "scope": "all", "producer": "another", "reserve": false})
-				row["predictions"].(map[string]any)["B@1"] = map[string]any{"kind": "unknown", "reason": "ambiguous"}
+				table["versions"] = append(table["versions"].([]any), map[string]any{"key": "B", "id": "other", "revision": 1})
+				check["predictions"].(map[string]any)["B"] = map[string]any{"value": 1}
 				want = "seek_alternative"
 			case "max-menu":
-				rows := []any{}
-				for i := range 64 {
-					rows = append(rows, map[string]any{"action": "second", "target": fmt.Sprintf("q%d@1", i), "predictions": row["predictions"]})
+				rows := []any{row}
+				for i := range 63 {
+					rows = append(rows, map[string]any{"action": "first", "target": fmt.Sprintf("q%d@1", i)})
 				}
 				state["menu"] = rows
 				want = "challenge_leader"

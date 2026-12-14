@@ -10,6 +10,7 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/reporting"
+	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 )
 
 type nextFixture struct {
@@ -103,6 +104,7 @@ func TestResearchNextPolicies(t *testing.T) {
 	f.run(t, "invalid")
 	f.state.Menu = []cycleChoice{}
 	f.run(t, "exhausted")
+	f.state.Table = nil
 	f.state.Candidates = []cycleCandidate{}
 	f.run(t, "empty_pool")
 }
@@ -115,26 +117,58 @@ func TestResearchNextFrozenCells(t *testing.T) {
 		s.Candidates = append(s.Candidates, a)
 	}
 	f.actions["probe"] = contracts.ResearchAction{Kind: "discriminate"}
-	zero, one := 0, 1
-	z, u, o := forecastCell{Kind: "value", Value: &zero}, forecastCell{Kind: "unknown", Reason: "ambiguous"}, forecastCell{Kind: "outside", Reason: "currency"}
-	row := func(id string, b, c forecastCell) cycleChoice {
-		return cycleChoice{"probe", id, predictionTable{"amount@1": z, "member@1": b, "coupons@1": c}}
+	var table researchTable
+	if err := json.Unmarshal(s.Table, &table); err != nil {
+		t.Fatal(err)
 	}
-	s.Menu = []cycleChoice{row("a@1", u, o), row("b@1", z, u)}
+	table.Versions = append(table.Versions, tableVersion{Key: "member", ID: "hypothesis_member", Revision: 1}, tableVersion{Key: "coupons", ID: "hypothesis_coupons", Revision: 1})
+	template := table.Checks[0]
+	table.Checks = nil
+	s.Menu = []cycleChoice{}
+	why := "unavailable"
+	z, u, o := prediction{Value: json.RawMessage("0")}, prediction{Unknown: &why}, prediction{Outside: &why}
+	row := func(id string, b, c prediction) {
+		q := template
+		q.ID = id
+		q.Predictions = map[string]prediction{"amount": z, "member": b, "coupons": c}
+		table.Checks = append(table.Checks, q)
+		s.Menu = append(s.Menu, cycleChoice{Action: "probe", Target: id + "@1"})
+		s.Table = tableJSON(t, table)
+	}
+	row("a", u, o)
+	row("b", z, u)
 	if d := f.run(t, "insufficient_evidence"); d.Kind != "stop" || d.Ranking[0].Reason != "no_split" {
 		t.Fatal(d)
 	}
-	s.Menu = append(s.Menu, row("c@1", forecastCell{Kind: "value", Value: &one}, u))
+	row("c", prediction{Value: json.RawMessage("1")}, u)
+	for _, x := range []string{"1", "false", `"0"`} {
+		table.Checks[2].Predictions["member"] = prediction{Value: json.RawMessage(x)}
+		table.Checks[2].Outcomes = []json.RawMessage{json.RawMessage("0"), json.RawMessage(x)}
+		s.Table = tableJSON(t, table)
+		d := f.run(t, "split_classes")
+		if d.Target != "c@1" || len(d.Predictions) != 3 || d.Ranking[1].Reason != "no_split" || d.Ranking[2].Reason != "no_split" {
+			t.Fatal(d)
+		}
+	}
+	delete(table.Checks[0].Predictions, "coupons")
+	s.Table = tableJSON(t, table)
+	f.run(t, "invalid")
+}
+func TestSharedResearchNextUsesPublishedTable(t *testing.T) {
+	f := nextCase(t)
+	table, raw := tableExample(t)
+	f.state.Table = raw
+	f.state.Goal = table.Goal
+	f.state.Candidates = []cycleCandidate{}
+	for _, v := range table.Versions {
+		f.state.Candidates = append(f.state.Candidates, cycleCandidate{Key: fmt.Sprintf("%s@%d", v.Key, v.Revision), Rule: "proposal", Scope: "all", Producer: "independent"})
+	}
+	f.state.Menu = []cycleChoice{{Action: "second", Target: "priority@1"}}
+	f.actions["second"] = contracts.ResearchAction{Kind: "discriminate"}
 	d := f.run(t, "split_classes")
-	if d.Target != "c@1" || len(d.Predictions) != 3 || d.Ranking[1].Reason != "no_split" || d.Ranking[2].Reason != "no_split" {
+	if len(d.Predictions) != len(table.Versions) {
 		t.Fatal(d)
 	}
-	s.Menu[0].Predictions["coupons@1"] = forecastCell{Kind: "unknown"}
-	f.run(t, "invalid")
-	delete(s.Menu[0].Predictions, "coupons@1")
-	f.run(t, "invalid")
-	s.Menu[0].Predictions = predictionTable{}
-	f.run(t, "invalid")
 }
 func TestResearchNextRecovery(t *testing.T) {
 	f := nextCase(t)
@@ -149,12 +183,30 @@ func TestResearchNextRecovery(t *testing.T) {
 	if d = f.run(t, "seek_alternative"); d.Ranking[1].Reason != "no_progress" {
 		t.Fatal(d)
 	}
-	s.Observations = []cycleReading{{ID: "reading", Revision: 1, Group: "orders", Value: 1, Predictions: s.Menu[0].Predictions}}
+	var table researchTable
+	if err := json.Unmarshal(s.Table, &table); err != nil {
+		t.Fatal(err)
+	}
+	observed := table.Checks[0]
+	observed.ID = "reading"
+	observed.Channel = "evidence"
+	table.Checks = append(table.Checks, observed)
+	pin := func() {
+		s.Table = tableJSON(t, table)
+		a := tableAnswer{"contractor.research.answer.v1", contentdigest.Bytes(s.Table), "reading", json.RawMessage("1")}
+		s.Observations = []tableAnswer{a, a}
+	}
+	pin()
 	f.run(t, "challenge_leader")
-	s.Observations[0].Fact = true
+	table.Checks[1].Channel = "fact"
+	pin()
 	f.run(t, "open_pool")
 	s.Candidates = append(s.Candidates, cycleCandidate{Key: "backup@1", Rule: "backup", Scope: "all", Producer: "generator", Reserve: true})
-	s.Menu[0].Predictions["backup@1"] = forecastCell{Kind: "unknown", Reason: "pending"}
+	table.Versions = append(table.Versions, tableVersion{Key: "backup", Revision: 1, ID: "hypothesis_backup"})
+	for _, q := range table.Checks {
+		q.Predictions["backup"] = prediction{Value: json.RawMessage("1")}
+	}
+	pin()
 	s.Menu = append(s.Menu, cycleChoice{"reopen", "backup@1", predictionTable{}})
 	f.actions["reopen"] = contracts.ResearchAction{Kind: "expand"}
 	if d = f.run(t, "restore_reserve"); d.Target != "backup@1" {
@@ -198,7 +250,7 @@ func TestResearchNextClosedInput(t *testing.T) {
 	for _, raw := range []string{
 		strings.Replace(string(data), "{", `{"turn":0,`, 1),
 		strings.Replace(string(data), "{", `{"answer":1,`, 1),
-		strings.Replace(string(data), `"kind":"value"`, `"kind":"value","value":null`, 1),
+		strings.Replace(string(data), `"value":0`, `"value":null`, 1),
 		strings.Replace(string(data), "boundary@1", "boundary@0", 1),
 		strings.Replace(string(data), "amount@1", "amount@2", 1),
 		string(data) + strings.Repeat(" ", MaxResearchStateBytes),

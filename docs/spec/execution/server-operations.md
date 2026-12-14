@@ -733,21 +733,25 @@ its exact revision under the original snapshot.
 The closed JSON object `contractor.research.state.v1` has `schema`, `goal`,
 `sourceDigest`, `turn`, `candidates`, `observations`, `history` and ordered
 `menu`. Reject nulls, duplicate fields and undeclared members. IDs follow
-SOP-R29. A versioned key is an ID and a canonical decimal version 1–65535
+SOP-R29. A versioned key is an ID and a canonical positive exact integer
 separated by `@`. The four lists are required even when empty.
 
-- A candidate has a unique versioned `key`, optional earlier `parent`,
-  `rule`, `assumptions`, `scope`, `producer` ID and boolean `reserve`.
-- An observation has a unique `id`, `revision`, `group` ID, boolean `fact`,
-  binary `value` and `predictions`. A concrete contradiction to a fact removes
-  that version. Soft contradictions count once per origin group per candidate.
-  A unique minimum among viable active versions identifies the leader.
-- A menu row contains an `action` alias, versioned `target` and `predictions`.
-  Each alias-target pair occurs once. Search has an empty prediction map.
-  Each verification and observation has a complete map by candidate version.
-  Each cell has `kind` equal to `value` with integer `value` 0 or 1, or
-  `unknown` or `outside` with a nonempty `reason` and no value. Only opposing
-  applicable values split a pair. Copies of either value add no weight.
+- A nonempty pool requires `table` containing the frozen SOP-R35 JSON object
+  with the same goal. For the empty pool omit the table and require empty
+  observations. Candidates follow table order with `key` equal to the short
+  key plus `@` and the exact revision. Retain `rule`, `assumptions`, `scope`,
+  `producer` ID and boolean `reserve`. The table owns identity and parentage.
+- Each observation is a SOP-R36 answer bound to the exact embedded table
+  bytes. Collapse agreeing repeats and reject conflicts. Classify on the whole
+  table using SOP-R36, including origin groups and typed scalar equality.
+  A unique best active class supplies a testable forecast. Open versions
+  remain eligible for refinement. The producer owns this normalized input.
+  It cannot confer Project receipt authority or prove observation timing.
+- A menu row contains only an `action` alias and versioned `target`. Each pair
+  occurs once. Verification addresses a frozen check as `id@1` in this table.
+  Derive all predictions from that row, keyed by version in the decision.
+  Distinct concrete outcomes separate a pair. Unknowns, outside-scope cells
+  and duplicate columns give no additional weight.
 - History has exactly `turn` rows with distinct `decisionDigest`, `attemptDigest`
   and boolean `productive`. Exclude an unproductive attempt until the source
   digest, kind, target, visible versions, substantive forecasts or evidence

@@ -161,8 +161,16 @@ func NextResearch(state, source Input, policy contracts.ResearchPolicy, actions 
 	eligible := 0
 	for i, c := range s.Menu {
 		a, ok := actions[c.Action]
-		if !ok || (a.Verification() && len(c.Predictions) != len(s.Candidates)) || (!a.Verification() && len(c.Predictions) != 0) {
+		if !ok {
 			return nil, errResearch
+		}
+		if a.Verification() {
+			row, exists := v.rows[c.Target]
+			if !exists {
+				return nil, errResearch
+			}
+			c.Predictions = row
+			s.Menu[i] = c
 		}
 		why, err := v.eligible(c, a, balance, s.attempt(c, a.Kind, v.evidence))
 		if err != nil {
