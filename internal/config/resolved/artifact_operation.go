@@ -21,6 +21,12 @@ func validateTransform(stage ResolvedStage, shape contracts.TransformShape) erro
 				return fmt.Errorf("document operation requires string parameter %q", name)
 			}
 		}
+	} else if stage.Operation.Ref == contracts.ResearchSelect {
+		binding := stage.Operation.Arguments["strategy"]
+		name, ok := binding.Value.(string)
+		if len(stage.Operation.Arguments) != 1 || binding.Source != "literal" || !ok || !contracts.ValidResearchStrategy(name) {
+			return fmt.Errorf("research selection requires one literal strategy")
+		}
 	} else if len(stage.Operation.Arguments) != 0 {
 		return fmt.Errorf("unexpected artifact operation arguments")
 	}

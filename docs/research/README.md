@@ -2,7 +2,7 @@
 
 [Documentation index](../README.md)
 
-[F01 · Проверка поведения исторической версии редактора](field-text-edit-20261214.md) · [Измерения](evals-map/evidence/field-text-edit-20261214.json).
+[F01 · Проверка поведения исторической версии редактора](field-text-edit-20261214.md) · [Измерения](evals-map/evidence/field-text-edit-20261214.json) · [Отдельный выбор сервером по прогнозам Worker](field-research-select-20261214.md).
 
 [Eval research map](evals-map/index.html) connects conducted experiments,
 repeats, observed lessons and next checks. Its [maintenance guide](evals-map/README.md)

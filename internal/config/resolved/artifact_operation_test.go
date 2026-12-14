@@ -20,6 +20,9 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 					stage.Operation.Arguments[name] = contracts.ToolArgumentBinding{Source: "parameter", Name: name}
 				}
 			}
+			if ref == contracts.ResearchSelect {
+				stage.Operation.Arguments["strategy"] = contracts.ToolArgumentBinding{Source: "literal", Value: "adaptive"}
+			}
 			for key := range shape.Inputs {
 				stage.Context.Artifacts[key] = ContextArtifact{Namespace: "inputs", Name: key, Required: true}
 			}
@@ -31,6 +34,22 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 			}
 			if err := ValidateStageExecutor(stage); err != nil {
 				t.Fatal(err)
+			}
+			if ref == contracts.ResearchSelect {
+				good := stage.Operation.Arguments["strategy"]
+				delete(stage.Operation.Arguments, "strategy")
+				if ValidateStageExecutor(stage) == nil {
+					t.Fatal("missing strategy")
+				}
+				for _, bad := range []contracts.ToolArgumentBinding{
+					{Source: "literal", Value: "naive"}, {Source: "literal", Value: true}, {Source: "parameter", Name: "strategy"},
+				} {
+					stage.Operation.Arguments["strategy"] = bad
+					if ValidateStageExecutor(stage) == nil {
+						t.Fatal("unbound selection", bad)
+					}
+				}
+				stage.Operation.Arguments["strategy"] = good
 			}
 			for key, slot := range stage.Result.Artifacts {
 				wrong := slot

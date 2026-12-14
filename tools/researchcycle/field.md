@@ -93,3 +93,48 @@ both entry points, show a negative control and support the explanation.
 The pilot measures diagnosis. It does not award credit for an untested patch.
 Do not infer the value of the selector alone from the two arms. The adaptive
 arm also spends tokens on explicit hypotheses and forecasts.
+
+## Server selection
+
+Use the [two-stage Workflow fixture](../../internal/config/testdata/research-selection/workflows/research-turn.yaml)
+as a binding example. The fixture's Worker forwards prepared forecasts to
+`builder/check_report`. In the [separate delivery trial](../../docs/research/field-research-select-20261214.md)
+GLM proposed them with [propose.py](propose.py), then published the file
+through the ordinary Worker artifact tool. The helper packages these inputs
+without picking an experiment or accessing a measurement.
+
+```sh
+# Run in a disposable copy of the experiment directory
+python3 -B propose.py extra_join-tail_drop-head_drop ALN:201 ETL:210 ILL:311
+```
+
+`research-select@1` binds that exact output as `proposals`. Its only argument
+is a literal `strategy`. The sample uses `adaptive`. Compare alternatives
+on the same proposal bytes by pinning `explore_verify`, `discrimination` or
+`falsification` on separate stages with distinct output bindings. The
+`naive` reference requires a model and remains outside this operation.
+[The contract](../../docs/spec/execution/server-operations.md#sop-r29)
+defines validation, reasons and tie-breaking. [The single-stage fixture](../../api/testdata/server-operation-transforms.json)
+starts directly with a prepared Project input. Both examples are test data.
+
+The decision identifies a proposed experiment. No check runs automatically.
+Only the downstream experiment driver can interpret the ID. It must handle
+`stop`, validate the choice against its own allowed experiments and record
+the measured value with the original prediction vector. For a subsequent
+selection, move that check to `observations` with the new `observed` value,
+remove it from `checks` and bind the next immutable proposal artifact.
+No history or extra model interaction is implicit.
+
+Run [the offline replay](field_replay.py) at the repository root with both
+historical commits available. It tries all six input orders on the pinned
+submission in [the parity fixtures](../../api/testdata/research-selection.json).
+It evaluates the corrected revision only after the selections. Results
+measure the first observable difference, without judging a final diagnosis.
+
+```sh
+python3 -B tools/researchcycle/field_replay.py
+python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'
+go test -count=1 -run '^TestSharedResearchSelection$' ./internal/artifactops
+# With CONTRACTOR_TEST_DATABASE_URL set to a disposable database
+go test -count=1 -v -run '^TestSharedPostgresArtifactTransforms$/^research' ./internal/operations/transform
+```

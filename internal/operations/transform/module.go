@@ -89,11 +89,21 @@ func (m *module) fenced(ctx context.Context, c operations.Call, fn func(stageTx)
 		if err != nil || stage.State != runstore.StageRunning || spec.Operation == nil || spec.Operation.Ref != m.ref || len(c.Arguments) != len(spec.Operation.Arguments) || len(c.Outputs) != len(spec.Result.Artifacts) {
 			return invalid()
 		}
-		// Project document selection comes only from the persisted Run request.
+		// A strategy is part of the persisted Workflow. Document selection
+		// comes from the persisted Run parameters.
 		for name, binding := range spec.Operation.Arguments {
-			value, err := binding.ResolveParameter(stage.StageContext.Parameters)
 			actual, ok := c.Arguments[name].(string)
-			if err != nil || !ok || value != actual {
+			if !ok {
+				return invalid()
+			}
+			if m.ref == contracts.ResearchSelect {
+				if binding.Source != "literal" || binding.Value != actual || !contracts.ValidResearchStrategy(actual) {
+					return invalid()
+				}
+				continue
+			}
+			value, err := binding.ResolveParameter(stage.StageContext.Parameters)
+			if err != nil || value != actual {
 				return invalid()
 			}
 		}
@@ -186,6 +196,11 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			}
 			limit := int64(contracts.MaxArtifactPayloadBytes)
 			switch m.ref {
+			case contracts.ResearchSelect:
+				limit = artifactops.MaxResearchBytes
+				if item.MediaType != "application/json" {
+					return invalid()
+				}
 			case contracts.DocumentMerge, contracts.DocumentMergeReview:
 				limit = artifactops.MaxDocumentBytes
 				if item.MediaType != exact[0].MediaType || !slices.Contains(slots["document"].MediaTypes, item.MediaType) {
@@ -223,7 +238,12 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	}
 	var outputs map[string][]byte
 	var conflict *artifactops.DocumentConflict
-	if m.ref == contracts.DocumentMergeReview || m.ref == contracts.DocumentRebase {
+	if m.ref == contracts.ResearchSelect {
+		strategy, _ := c.Arguments["strategy"].(string)
+		var decision []byte
+		decision, err = artifactops.SelectResearch(inputs["proposals"].Data, strategy)
+		outputs = map[string][]byte{"decision": decision}
+	} else if m.ref == contracts.DocumentMergeReview || m.ref == contracts.DocumentRebase {
 		source, _ := c.Arguments["source_run"].(string)
 		var data, report []byte
 		data, report, err = artifactops.ReviewDocument(ctx, inputs["base"], inputs["left"], inputs["right"], source)

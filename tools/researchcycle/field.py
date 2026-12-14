@@ -44,16 +44,9 @@ def parse_rule(args):
     return args
 
 
-def choose(arm, args, names, facts):
-    if arm not in ARMS or not args or len(facts) >= LIMIT:
-        raise ValueError("invalid arm, empty proposal or exhausted budget")
-    if arm == "naive":
-        if len(args) != 1:
-            raise ValueError("one probe required")
-        inputs(args[0])
-        if any(f.origin == args[0] for f in facts):
-            raise ValueError("already observed")
-        return names, args[0], (), "worker", ()
+def parse_forecasts(args, names=(), facts=()):
+    if not args:
+        raise ValueError("missing forecasts")
     if not facts:
         names = tuple(args[0].split("-"))
         args = args[1:]
@@ -74,13 +67,26 @@ def choose(arm, args, names, facts):
             raise ValueError("propose distinct unseen checks with three digits each")
         used.add(code)
         rows.append(Question(code, code, tuple(map(int, values))))
-    questions = tuple(rows)
+    return names, tuple(rows)
+
+
+def choose(arm, args, names, facts):
+    if arm not in ARMS or not args or len(facts) >= LIMIT:
+        raise ValueError("invalid arm, empty proposal or exhausted budget")
+    if arm == "naive":
+        if len(args) != 1:
+            raise ValueError("one probe required")
+        inputs(args[0])
+        if any(f.origin == args[0] for f in facts):
+            raise ValueError("already observed")
+        return names, args[0], (), "worker", ()
+    names, questions = parse_forecasts(args, names, facts)
     rank = decide(State(names, facts, questions, 0, False)).rank
     turn = Turn(names, facts, questions, rank, (), LIMIT - len(facts))
     action, reason = select_action("adaptive", turn, None)
     if action == "stop":
         raise ValueError("predict at least one difference between hypotheses")
-    selected = next(q for q in rows if action == "observe " + q.name)
+    selected = next(q for q in questions if action == "observe " + q.name)
     return names, selected.name, selected.predictions, reason, rank
 
 

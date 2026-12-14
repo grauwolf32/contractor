@@ -22,8 +22,18 @@ const (
 	MaterialSetMerge             = "material-set-merge@1"
 	ArtifactArchive              = "artifact-archive@1"
 	WorkspaceOverlayMerge        = "workspace-overlay-merge@1"
+	ResearchSelect               = "research-select@1"
 	AnalysisProvenanceCheck      = "analysis-provenance-check@1"
 )
+
+// ValidResearchStrategy lists deterministic selectors over a fixed pool.
+func ValidResearchStrategy(name string) bool {
+	switch name {
+	case "explore_verify", "discrimination", "falsification", "adaptive":
+		return true
+	}
+	return false
+}
 
 const OverlayMediaType = "application/vnd.contractor.workspace-overlay+json"
 
@@ -71,6 +81,7 @@ func ArtifactTransforms() map[string]TransformShape {
 		MaterialSetMerge:        {map[string]bool{"left": true, "right": true}, map[string][]string{"materials": {"application/json"}}},
 		ArtifactArchive:         {nil, map[string][]string{"archive": {"application/zip"}}},
 		WorkspaceOverlayMerge:   {map[string]bool{"source": true, "left": true, "right": true}, map[string][]string{"state": {OverlayMediaType}}},
+		ResearchSelect:          {map[string]bool{"proposals": true}, map[string][]string{"decision": {"application/json"}}},
 		AnalysisProvenanceCheck: {map[string]bool{"source": true, "dependency_report": true, "project_report": true, "manifest": false}, map[string][]string{"provenance": {"application/json"}}},
 	}
 }

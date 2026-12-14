@@ -1,0 +1,56 @@
+[
+  {
+    "name": "glm_forecasts",
+    "input": {"checks":[{"id":"ALN","predictions":[2,0,1]},{"id":"ETL","predictions":[2,1,0]},{"id":"ILL","predictions":[3,1,1]}],"hypotheses":["extra_join","tail_drop","head_drop"],"observations":[],"schema":"contractor.research.proposals.v1"},
+    "rank": [["extra_join", 0], ["head_drop", 0], ["tail_drop", 0]],
+    "expected": {"explore_verify": ["observe ALN", "verify_top_two"], "discrimination": ["observe ALN", "separate_contenders"], "falsification": ["observe ILL", "challenge_leader"], "adaptive": ["observe ALN", "separate_contenders"]}
+  },
+  {
+    "name": "glm_transport_probe",
+    "input": {"schema": "contractor.research.proposals.v1", "hypotheses": ["no_nl", "one_nl", "prep_warn"], "observations": [], "checks": [{"id": "ATT", "predictions": [0, 1, 2]}, {"id": "ILL", "predictions": [0, 1, 3]}]},
+    "rank": [["no_nl", 0], ["one_nl", 0], ["prep_warn", 0]],
+    "expected": {"explore_verify": ["observe ATT", "verify_top_two"], "discrimination": ["observe ATT", "separate_contenders"], "falsification": ["observe ATT", "challenge_leader"], "adaptive": ["observe ATT", "separate_contenders"]}
+  },
+  {
+    "name": "contenders",
+    "input": {"schema": "contractor.research.proposals.v1", "hypotheses": ["A", "B", "C", "D"], "observations": [], "checks": [{"id": "first", "predictions": [0, 1, 2, 0]}, {"id": "singleton", "predictions": [0, 1, 1, 1]}, {"id": "distinct", "predictions": [0, 1, 2, 3]}, {"id": "also_distinct", "predictions": [3, 2, 1, 0]}]},
+    "rank": [["A", 0], ["B", 0], ["C", 0], ["D", 0]],
+    "expected": {"explore_verify": ["observe first", "verify_top_two"], "discrimination": ["observe distinct", "separate_contenders"], "falsification": ["observe singleton", "challenge_leader"], "adaptive": ["observe distinct", "separate_contenders"]}
+  },
+  {
+    "name": "unique_leader",
+    "input": {"schema": "contractor.research.proposals.v1", "hypotheses": ["D", "C", "B", "A"], "observations": [{"id": "previous", "predictions": [1, 1, 1, 0], "observed": 0}, {"id": "previous", "predictions": [1, 1, 1, 0], "observed": 0}], "checks": [{"id": "leaders", "predictions": [0, 0, 0, 1]}, {"id": "spread", "predictions": [0, 1, 2, 3]}]},
+    "rank": [["A", 0], ["B", 1], ["C", 1], ["D", 1]],
+    "expected": {"explore_verify": ["observe leaders", "verify_top_two"], "discrimination": ["observe spread", "separate_contenders"], "falsification": ["observe leaders", "challenge_leader"], "adaptive": ["observe leaders", "challenge_leader"]}
+  },
+  {
+    "name": "near_only",
+    "input": {"schema": "contractor.research.proposals.v1", "hypotheses": ["A", "B", "C", "D"], "observations": [{"id": "r", "predictions": [0, 0, 1, 1], "observed": 0}], "checks": [{"id": "far", "predictions": [0, 0, 1, 2]}, {"id": "near", "predictions": [0, 1, 0, 0]}]},
+    "rank": [["A", 0], ["B", 0], ["C", 1], ["D", 1]],
+    "expected": {"explore_verify": ["observe near", "verify_top_two"], "discrimination": ["observe near", "separate_contenders"], "falsification": ["observe far", "challenge_leader"], "adaptive": ["observe near", "separate_contenders"]}
+  },
+  {
+    "name": "top_pair_equal",
+    "input": {"schema": "contractor.research.proposals.v1", "hypotheses": ["C", "A", "B"], "observations": [], "checks": [{"id": "unhelpful", "predictions": [2, 2, 2]}, {"id": "first", "predictions": [1, 0, 0]}, {"id": "last", "predictions": [0, 1, 1]}]},
+    "rank": [["A", 0], ["B", 0], ["C", 0]],
+    "expected": {"explore_verify": ["observe first", "verify_top_two"], "discrimination": ["observe first", "separate_contenders"], "falsification": ["observe first", "challenge_leader"], "adaptive": ["observe first", "separate_contenders"]}
+  },
+  {
+    "name": "no_discriminator",
+    "input": {"schema": "contractor.research.proposals.v1", "hypotheses": ["B", "A"], "observations": [{"id": "same", "predictions": [0, 1], "observed": 0}], "checks": [{"id": "flat", "predictions": [1, 1]}]},
+    "rank": [["B", 0], ["A", 1]],
+    "expected": {"explore_verify": ["stop", "no_discriminator"], "discrimination": ["stop", "no_discriminator"], "falsification": ["stop", "no_discriminator"], "adaptive": ["stop", "no_discriminator"]}
+  },
+  {
+    "name": "exhausted",
+    "input": {"schema": "contractor.research.proposals.v1", "hypotheses": ["A", "B"], "observations": [], "checks": []},
+    "rank": [["A", 0], ["B", 0]],
+    "expected": {"explore_verify": ["stop", "exhausted"], "discrimination": ["stop", "exhausted"], "falsification": ["stop", "exhausted"], "adaptive": ["stop", "exhausted"]}
+  },
+  {
+    "name": "secondary",
+    "input": {"schema": "contractor.research.proposals.v1", "hypotheses": ["A", "B", "C", "D"], "observations": [{"id": "r", "predictions": [0, 1, 1, 1], "observed": 0}], "checks": [{"id": "early", "predictions": [0, 1, 1, 0]}, {"id": "late", "predictions": [0, 1, 2, 2]}]},
+    "rank": [["A", 0], ["B", 1], ["C", 1], ["D", 1]],
+    "expected": {"explore_verify": ["observe early", "verify_top_two"], "discrimination": ["observe late", "separate_contenders"], "falsification": ["observe late", "challenge_leader"], "adaptive": ["observe late", "challenge_leader"]}
+  }
+]

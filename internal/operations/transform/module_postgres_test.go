@@ -96,6 +96,12 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 	spec := workflow.Stages[workflow.EntryStage]
 	pins := map[string]runstore.PinnedContextArtifact{}
 	call := operations.Call{RunID: "transform-run", StageExecutionID: "transform-stage", ClaimID: "claim", Arguments: map[string]any{}, Inputs: map[string]contracts.ArtifactRef{}, Outputs: map[string]contracts.ArtifactRef{}}
+	if ref == contracts.ResearchSelect {
+		if !resolved.IsModelFreeStage(spec) || len(spec.Agents) != 0 {
+			t.Fatal("unexpected Worker")
+		}
+		call.Arguments["strategy"] = spec.Operation.Arguments["strategy"].Value
+	}
 	if fromRun {
 		project, _ := artifacts.ProjectScope(*projectID)
 		fork, err := service.Fork(ctx, artifacts.Fork{Source: project, SourceRef: document.head, Target: scope, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: "current"}, Kind: artifacts.LineageInputFork})
@@ -250,7 +256,16 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 		t.Fatal(err)
 	}
 	materials["manifest"] = jsonDoc(string(manifest))
+	var proposals []struct {
+		Name     string
+		Input    json.RawMessage
+		Expected map[string][2]string
+	}
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "research-selection.json"), &proposals); err != nil || len(proposals) == 0 || proposals[0].Name != "glm_forecasts" || len(proposals[0].Expected) != 4 {
+		t.Fatalf("missing Worker proposal: %v", err)
+	}
 	cases := map[string]map[string]artifacts.Payload{
+		contracts.ResearchSelect:          {"proposals": jsonDoc(string(proposals[0].Input))},
 		contracts.OpenAPIDiff:             {"before": jsonDoc(`{"openapi":"3.1.0","paths":{}}`), "after": jsonDoc(`{"openapi":"3.1.0","paths":{"/sample":{"get":{}}}}`)},
 		contracts.SourceDiff:              {"before": src, "after": zipSource(t, map[string]string{"readme": "two\n"})},
 		contracts.AuditReportDiff:         {"before": export("old"), "after": export("new")},
@@ -270,38 +285,84 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 	if len(definitions) != len(cases) || len(shapes) != len(cases) {
 		t.Fatal("missing operation cases")
 	}
-	for ref, inputs := range cases {
+	verify := func(t *testing.T, ref, definition, strategy string) {
+		t.Helper()
+		registry, call, _, store := owned(t, ref, definition, cases[ref], ref != contracts.ArtifactTextDiff)
+		first, err := registry.Run(t.Context(), ref, call)
+		if err != nil {
+			t.Fatal(err)
+		}
+		again, err := registry.Run(t.Context(), ref, call)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for slot, mt := range shapes[ref].Outputs {
+			r := first.Artifacts[slot]
+			if !r.SameExact(again.Artifacts[slot]) {
+				t.Fatal("replay changed result")
+			}
+			raw, err := store.Read(t.Context(), r)
+			if err != nil || !slices.Contains(mt, raw.Payload.MediaType) || len(raw.Payload.Data) == 0 {
+				t.Fatalf("%s %v", slot, err)
+			}
+			if ref == contracts.ResearchSelect {
+				var decision struct{ Kind, Choice, Reason, Strategy string }
+				want := proposals[0].Expected[strategy]
+				if err := json.Unmarshal(raw.Payload.Data, &decision); err != nil || decision.Strategy != strategy || decision.Kind+" "+decision.Choice != want[0] || decision.Reason != want[1] {
+					t.Fatalf("invalid decision: %s (%v)", raw.Payload.Data, err)
+				}
+			}
+			if ref == contracts.DocumentMerge && (raw.Payload.MediaType != "text/markdown" || string(raw.Payload.Data) != "Header\nA document.\nEnd\n") {
+				t.Fatal("wrong merged document")
+			}
+			if ref == contracts.WorkspaceOverlayMerge && string(raw.Payload.Data) != fixture.Merged {
+				t.Fatal("incorrect merge")
+			}
+			if ref == contracts.MaterialSetMerge {
+				set, err := contracts.DecodeMaterialSet(raw.Payload.Data)
+				if err != nil || len(set.Materials) != 1 || set.Materials[0].ScopeKind != "project" || set.Materials[0].Ref.Name != "source" {
+					t.Fatalf("bad original selection: %v %v", set, err)
+				}
+			}
+		}
+	}
+	for ref := range cases {
 		t.Run(ref, func(t *testing.T) {
-			registry, call, _, store := owned(t, ref, definitions[ref], inputs, ref != contracts.ArtifactTextDiff)
-			first, err := registry.Run(t.Context(), ref, call)
-			if err != nil {
-				t.Fatal(err)
+			if ref == contracts.ResearchSelect {
+				for strategy := range proposals[0].Expected {
+					t.Run(strategy, func(t *testing.T) {
+						doc := strings.Replace(definitions[ref], "value: adaptive", "value: "+strategy, 1)
+						verify(t, ref, doc, strategy)
+					})
+				}
+				return
 			}
-			again, err := registry.Run(t.Context(), ref, call)
-			if err != nil {
-				t.Fatal(err)
+			verify(t, ref, definitions[ref], "")
+		})
+	}
+	for _, bad := range []string{"strategy", "media", "malformed", "large"} {
+		t.Run("research-"+bad, func(t *testing.T) {
+			ref := contracts.ResearchSelect
+			input := cases[ref]["proposals"]
+			switch bad {
+			case "media":
+				input.MediaType = "text/plain"
+			case "malformed":
+				input = jsonDoc("{}")
+			case "large":
+				input = jsonDoc(string(input.Data) + strings.Repeat(" ", artifactops.MaxResearchBytes))
 			}
-			for slot, mt := range shapes[ref].Outputs {
-				r := first.Artifacts[slot]
-				if !r.SameExact(again.Artifacts[slot]) {
-					t.Fatal("replay changed result")
-				}
-				raw, err := store.Read(t.Context(), r)
-				if err != nil || !slices.Contains(mt, raw.Payload.MediaType) || len(raw.Payload.Data) == 0 {
-					t.Fatalf("%s %v", slot, err)
-				}
-				if ref == contracts.DocumentMerge && (raw.Payload.MediaType != "text/markdown" || string(raw.Payload.Data) != "Header\nA document.\nEnd\n") {
-					t.Fatal("wrong merged document")
-				}
-				if ref == contracts.WorkspaceOverlayMerge && string(raw.Payload.Data) != fixture.Merged {
-					t.Fatal("incorrect merge")
-				}
-				if ref == contracts.MaterialSetMerge {
-					set, err := contracts.DecodeMaterialSet(raw.Payload.Data)
-					if err != nil || len(set.Materials) != 1 || set.Materials[0].ScopeKind != "project" || set.Materials[0].Ref.Name != "source" {
-						t.Fatalf("bad original selection: %v %v", set, err)
-					}
-				}
+			registry, c, _, store := owned(t, ref, definitions[ref], map[string]artifacts.Payload{"proposals": input}, true)
+			if bad == "strategy" {
+				c.Arguments["strategy"] = "falsification"
+			}
+			_, err := registry.Run(t.Context(), ref, c)
+			var failure *operations.Failure
+			if !errors.As(err, &failure) || failure.Code != "invalid_request" || failure.Retryable {
+				t.Fatalf("wanted permanent rejection: %v", err)
+			}
+			if _, err := store.Metadata(t.Context(), c.Outputs["decision"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+				t.Fatalf("unexpected output: %v", err)
 			}
 		})
 	}
