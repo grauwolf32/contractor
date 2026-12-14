@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 8751c81d44410f78745bfc198c00f4167fb43788
 depends_on: [V564-048]
 languages: [go, python]
 goal: >-
@@ -30,6 +31,10 @@ context:
     non-two-turn cycle inside Workflow on Server. Server owns iterations,
     recovery and cancellation; Workers return ordinary domain artifacts.
     This task remains the F01 test example; V564-114/113 implement that direction.
+    User decision 2026-12-14 after deployment: stop the broad run, use focused
+    checks and close the tasks. Replace make test-e2e as an acceptance requirement
+    with the relevant deterministic research process roots; retain historical
+    broad failures/interruption as non-passing evidence. No live Eval is assigned.
   implementation_boundary: >-
     Reuse artifact-archive@1 to hand exact JSON inputs to the existing Podman
     execution sandbox. Runtime owns extraction. No new operation or host executor.
@@ -83,8 +88,6 @@ tests:
     covers: [A1, A2, A3]
   - command: "make test-research-turn-e2e"
     covers: [A1, A2, A3]
-  - command: "make test-e2e"
-    covers: [A1, A2]
   - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
     covers: [A1, A2]
   - command: "make lint"
@@ -94,11 +97,16 @@ progress:
   implementation: >-
     The real F01 producer/select/archive/measure/update example retains exact predictions and executes ALN then ETL. Changing the first measurement selects ILL. V564-113 owns Server observation assembly and V564-114 owns the general repeat.
   verification: >-
-    Profiled technical checks passed, including real Server/Runtime/PostgreSQL
-    cases and final lint. See tasks/evidence/v564-technical-20261214.json for
-    the exact gate results, declared skips and cleanup. The common make test-e2e
-    command reached its aggregate 50-minute group-A timeout during Material Sets;
-    groups B/C did not start. No gate waiver: this task remains in_progress.
+    Completed under the user's focused-verification decision of 2026-12-14.
+    Relevant research collection/reader process roots pass with real disposable
+    PostgreSQL. Native Linux cycle checks pass all seven scenarios, including
+    observation-driven stop, restart and cancellation. The 43 research driver
+    tests, 832 Scheduler/Run-store test events and full lint pass without skips
+    in the selected database/process checks. Current evidence is
+    tasks/evidence/v564-116-recovery-20261214.json; prior config, public API, UI,
+    wire and operation coverage is retained in
+    tasks/evidence/v564-technical-20261214.json. The historical common gate timeout
+    and user-stopped broad rerun remain non-passing outcomes, not a release-gate claim.
   delivery: >-
     User decision 2026-12-14 explicitly requested merging before the remaining
     test results. The implementation and verified test repairs are in local main.
