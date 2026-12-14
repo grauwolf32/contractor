@@ -2,19 +2,22 @@ package config
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
 	"unicode/utf8"
 
 	"github.com/grauwolf32/contractor/internal/apierror"
-
 	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/configtest"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 )
 
 func workflowPublication(t *testing.T, name string) PublicationRequest {
@@ -257,5 +260,61 @@ func TestWorkflowPublicationValidationMessageBounds(t *testing.T) {
 		if len("Workflow validation: "+reason) > 512 && !strings.HasSuffix(message, "...") {
 			t.Fatal("truncation is not visible")
 		}
+	}
+}
+
+func TestSharedPublicationBranchBindings(t *testing.T) {
+	var fixture struct{ Workflow string }
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-publication.json"), &fixture); err != nil {
+		t.Fatal(err)
+	}
+	const ref = "paired-publication@1"
+	load := func(doc string) resolved.ResolvedWorkflow {
+		t.Helper()
+		root := copyCoreFixture(t)
+		if err := os.WriteFile(filepath.Join(root, "workflows", "paired.yaml"), []byte(doc), 0600); err != nil {
+			t.Fatal(err)
+		}
+		workflow, err := mustLoad(t, root).ResolveRunWorkflow(t.Context(), ref, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return workflow
+	}
+	ordinary := load(fixture.Workflow)
+	if err := configtest.CheckPublicationBranches(ordinary); err != nil {
+		t.Fatal(err)
+	}
+	prepare := ordinary.Stages[ordinary.EntryStage]
+	if prepare.On.Succeeded.NextStage != "publish" || prepare.On.Failed.NextStage != "publish-partial" {
+		t.Fatal("publication paths not reachable")
+	}
+	manager := newTestManager(t, copyCoreFixture(t), filepath.Join(t.TempDir(), "managed"), ManagerOptions{})
+	request := PublicationRequest{Kind: configurationWorkflows, ManifestYAML: fixture.Workflow, IdempotencyKey: "paired-publication"}
+	if issue, err := manager.ValidateWorkflowDraft(request.ManifestYAML); err != nil || issue != nil {
+		t.Fatal(issue, err)
+	}
+	if _, err := manager.Publish(t.Context(), request); err != nil {
+		t.Fatal(err)
+	}
+	published, err := manager.Snapshot().ResolveRunWorkflow(t.Context(), ref, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := configtest.CheckPublicationBranches(published); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(ordinary.Stages, published.Stages) {
+		t.Fatal("managed publication changed resolved branches")
+	}
+	// This alternative is structurally valid but silently changes the evidence
+	// selected by one branch. Exercise the check independently of schema validation.
+	before, after, ok := strings.Cut(fixture.Workflow, "    publish-partial:")
+	if !ok {
+		t.Fatal("missing partial path")
+	}
+	drift := before + "    publish-partial:" + strings.Replace(after, "name: evidence,", "name: candidates,", 1)
+	if configtest.CheckPublicationBranches(load(drift)) == nil {
+		t.Fatal("undetected publication drift")
 	}
 }

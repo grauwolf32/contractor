@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import publication from "../../../../api/testdata/server-operation-publication.json";
 import transforms from "../../../../api/testdata/server-operation-transforms.json";
 import cases from "../../../../api/testdata/server-operation-stage-cases.json";
 import snapshot from "../../../../api/testdata/server-operation-memory-snapshot.json";
@@ -16,6 +17,42 @@ const source = readFileSync(
 );
 
 describe("shared server operation stage contract", () => {
+  it("preserves paired publication bindings and distinct outcomes through a Studio edit", () => {
+    const initial = readDraft(publication.workflow);
+    const path = ["spec", "stages"];
+    const edited = patchDraft(
+      initial,
+      [...path, "publish", "objective"],
+      "Publish the complete review",
+    );
+    const result = readDraft(edited.source);
+    expect(
+      validateDraft(result).filter((problem) => problem.severity === "error"),
+    ).toEqual([]);
+    for (const field of ["operation", "context", "result"]) {
+      const expected = at(initial.value, [...path, "publish", field]);
+      expect(expected).toBeDefined();
+      for (const name of ["publish", "publish-partial"]) {
+        expect(at(result.value, [...path, name, field])).toEqual(expected);
+      }
+    }
+    expect(at(result.value, [...path, "publish-partial"])).toEqual(
+      at(initial.value, [...path, "publish-partial"]),
+    );
+    expect(at(result.value, [...path, "publish", "on", "succeeded"])).toEqual({
+      succeed: {},
+    });
+    expect(
+      at(result.value, [...path, "publish-partial", "on", "succeeded"]),
+    ).toEqual({ fail: {} });
+    expect(at(result.value, [...path, "prepare", "on", "failed"])).toEqual({
+      next: "publish-partial",
+    });
+    const aliased = publication.workflow
+      .replace("result: {artifacts: {}}", "result: &empty {artifacts: {}}")
+      .replace("result: {artifacts: {}}", "result: *empty");
+    expect(() => readDraft(aliased)).toThrow(/Expand YAML aliases/);
+  });
   it("shows a workflow call with pinned aliases without requiring agents", () => {
     const draft = readDraft(
       readFileSync(
