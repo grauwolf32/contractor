@@ -343,6 +343,26 @@ class AssignmentTest(unittest.TestCase):
         self.assertEqual(job.run()["state"], "complete")
         self.assertEqual(api.posts.count("test-reader"), 1)
 
+    def test_exact_generation_numbers_reach_publication_and_replay(self):
+        job, api = self.reader()
+        original = job.submit
+
+        def submit(position, selection, ref):
+            original(position, selection, ref)
+            if position == "left":
+                api.outputs["run_left"] = b'[{"amount":9007199254740993.0}]'
+            if position == "right":
+                api.outputs["run_right"] = b"[1e-500]"
+
+        job.submit = submit
+        result = job.run()
+        self.assertEqual(result["state"], "complete")
+        self.assertEqual(
+            list(api.artifacts.values()), [b'[{"amount":9007199254740993.0},\n1e-500]']
+        )
+        self.assertEqual(Assignment(job.plan, job.directory, api).run(), result)
+        self.assertEqual(api.posts, ["test-left", "test-right", "test-reader"])
+
     def test_reader_reuses_collected_pin_and_has_separate_accounting(self):
         job, api = self.reader()
         original = api.request

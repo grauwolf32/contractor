@@ -6,8 +6,50 @@ menu; it neither observes a result nor promotes a hypothesis.
 
 from __future__ import annotations
 
-from documents import MAX_BYTES, decode, encoded_proposal, fields
-from experiment import canonical, digest
+import json
+import re
+
+from documents import MAX_BYTES, decode, encoded_proposal, fields, object_pairs
+from experiment import digest
+
+_SEPARATOR = re.compile(r"[ \t\r\n]*,[ \t\r\n]*")
+
+
+def _reject_constant(value):
+    raise ValueError("invalid JSON number")
+
+
+def _generation_items(raw):
+    """Validate elements with the JSON decoder and keep their original numbers."""
+    if type(raw) is not bytes or len(raw) > MAX_BYTES:
+        raise ValueError("document byte limit")
+    text = raw.decode("utf-8").strip(" \t\r\n")
+    if not text.startswith("[") or not text.endswith("]"):
+        raise ValueError("producer must return an array")
+    text = text[1:-1].strip(" \t\r\n")
+    if not text:
+        return []
+    decoder = json.JSONDecoder(
+        object_pairs_hook=object_pairs,
+        parse_int=str,
+        parse_float=str,
+        parse_constant=_reject_constant,
+    )
+    items = []
+    start = 0
+    while True:
+        try:
+            _, end = decoder.raw_decode(text, start)
+        except RecursionError as exc:
+            raise ValueError("invalid document") from exc
+        # Literal line breaks can only occur outside validated JSON strings.
+        items.append(text[start:end].replace("\r", "").replace("\n", "").encode())
+        if end == len(text):
+            return items
+        separator = _SEPARATOR.match(text, end)
+        if not separator:
+            raise ValueError("expected array separator")
+        start = separator.end()
 
 
 def align(keys, left, right):
@@ -51,13 +93,13 @@ def assemble(plan, deliveries):
             or delivery["digest"] != digest(raw)
         ):
             raise ValueError("unbound producer output")
-        docs.append(decode(raw))
+        docs.append(
+            _generation_items(raw) if plan["purpose"] == "generation" else decode(raw)
+        )
         origins.append({k: delivery[k] for k in ("runId", "revision", "digest")})
     if plan["purpose"] == "generation":
         combined, lineage = [], []
         for producer, doc, origin in zip(producers, docs, origins, strict=True):
-            if type(doc) is not list:
-                raise ValueError("producer must return an array")
             lineage.append(
                 dict(
                     origin,
@@ -69,7 +111,7 @@ def assemble(plan, deliveries):
             combined.extend(doc)
         # One element per line keeps the exact handoff readable through bounded
         # filesystem pages without changing values, duplicates or item order.
-        raw = b"[" + b",\n".join(canonical(item) for item in combined) + b"]"
+        raw = b"[" + b",\n".join(combined) + b"]"
         if len(raw) > 2 * MAX_BYTES:
             raise ValueError("combined list byte limit")
         return raw, lineage

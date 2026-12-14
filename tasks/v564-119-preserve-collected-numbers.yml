@@ -1,0 +1,40 @@
+schema_version: "1.0"
+id: V564-119
+title: Preserve exact JSON numbers when combining producer lists
+milestone: research-context-2026-12
+epic: evals
+kind: defect
+introduced_by: V564-108
+priority: P2
+status: in_progress
+depends_on: []
+languages: [python]
+goal: Pass each generation element to the next Worker without rounding or underflow.
+context:
+  authority: User requested the focused P2 fix from the v2.3 review on 2026-12-14.
+  severity: medium
+  finding: >-
+    At 84657f7b2 tools/researchcycle/collect.py:54,72 decodes each document and re-encodes
+    each element using binary floats. The valid JSON number 9007199254740993.0 changes by
+    one unit and 1e-500 becomes zero in the combined delivery.
+  siblings: >-
+    Generation and the optional reader share this payload. Selection accepts only bounded
+    integer predictions and retains its separate canonical representation.
+scope:
+  in:
+    - Preserve numeric values even in nested arrays and objects, list order, duplicate entries and byte bounds.
+    - Verify the actual collector and the bytes passed to publication through the assignment driver.
+  out:
+    - Changing selection, source digests, model choices or general-purpose document encodings.
+acceptance_criteria:
+  - id: A1
+    text: Reproduce loss on the previous code. Preserve large decimals, tiny exponents and ordinary values after handoff.
+  - id: A2
+    text: Retain duplicate-key and malformed input rejection, one line per element and the 32 KiB and 64 KiB limits.
+  - id: A3
+    text: Confirm exact bytes on publication and deterministic replay with the real assignment journal.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2, A3]
+  - command: "make lint"
+    covers: [A1, A2, A3]

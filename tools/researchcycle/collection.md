@@ -8,8 +8,10 @@ Credentials are read from `CONTRACTOR_TOKEN`, never written to the journal.
 Two purposes share the same submission, collection and recovery path:
 
 - `generation` concatenates complete JSON arrays in declared producer order.
-  Local order, duplicate entries and local IDs survive. The JSON array places
-  each element on its own line for bounded filesystem reads. Empty lists are valid.
+  Local order, duplicate entries, local IDs and exact JSON numbers survive.
+  The collector validates each element and copies its UTF-8 bytes, removing
+  literal line breaks outside strings to keep each element on its own line
+  for bounded filesystem reads. Empty lists are valid.
   This path never calls the selector. A missing branch is a delivery failure.
 - `selection` accepts two candidate positions, supplied by one producer or two.
   Rules and forecasts are collected against a frozen menu. An exact repeated

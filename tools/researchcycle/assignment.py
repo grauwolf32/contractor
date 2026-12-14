@@ -629,9 +629,8 @@ class Assignment:
         else:
             if "collected" not in self.log:
                 self.publish(raw)
-            self.log["collectionState"] = (
-                "empty_pool" if decode(raw, 2 * MAX_BYTES) == [] else "complete"
-            )
+            # assemble always emits exactly [] for an empty generation pool.
+            self.log["collectionState"] = "empty_pool" if raw == b"[]" else "complete"
         self.save()
 
     def run(self):
