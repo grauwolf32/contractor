@@ -6,7 +6,7 @@ epic: workflows
 kind: defect
 introduced_by: V64-026
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [python]
 goal: "The offline graph shows the resolved Stage objective for each valid Server operation."
@@ -45,3 +45,10 @@ tests:
     covers: [A1, A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: 1893f83cd53fdb517785d0d0349098d86137d467
+verification: >-
+  The omitted-objective test reproduced KeyError on the unchanged generator.
+  Both tests passed on the fix, including explicit descriptions, both operation
+  edges, the absence of synthetic executors and the mandatory Planner field.
+  Regenerated the merged page with make docs-dependencies. The deterministic
+  check and make lint passed on 2026-12-14.
