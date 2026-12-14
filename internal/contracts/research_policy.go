@@ -20,7 +20,7 @@ func ParseResearchPolicy(args map[string]ToolArgumentBinding) (ResearchPolicy, e
 	invalid := fmt.Errorf("research-next requires a pinned strategy and compatible literal parameters")
 	for name, b := range args {
 		s, ok := b.Value.(string)
-		if !ok || b.Source != "literal" {
+		if !ok || b.Source != "literal" || b.Parse != "" || b.Name != "" || b.Optional || b.Default != nil {
 			return p, invalid
 		}
 		switch name {

@@ -36,6 +36,27 @@ describe("shared server operation stage contract", () => {
       ).some((p) => p.severity === "error"),
     ).toBe(true);
   });
+  it("requires a pinned research-next strategy", () => {
+    const draft = readDraft(transforms["research-next@1"]);
+    const path = [
+      "spec",
+      "stages",
+      "check",
+      "operation",
+      "arguments",
+      "strategy",
+    ];
+    for (const binding of [
+      { source: "literal", value: "adaptive@2" },
+      { source: "parameter", name: "strategy" },
+    ]) {
+      expect(
+        validateDraft(patchDraft(draft, path, binding)).some(
+          (p) => p.severity === "error",
+        ),
+      ).toBe(true);
+    }
+  });
   it.each(Object.entries(transforms))("accepts %s", (ref, workflow) => {
     const draft = readDraft(workflow);
     expect(

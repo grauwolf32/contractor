@@ -2,12 +2,11 @@ package artifactops
 
 import (
 	"fmt"
-	"maps"
-	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
 
+	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 )
 
@@ -138,13 +137,13 @@ func (s cycleState) view() (poolView, error) {
 	}
 	groups := map[string]map[string]bool{}
 	eliminated := map[string]bool{}
-	evidence := map[string]cycleReading{}
+	evidence := map[string]any{}
 	for _, r := range s.Observations {
 		if !researchID.MatchString(r.ID) || !researchID.MatchString(r.Group) || r.Revision < 1 || r.Revision > 65535 || r.Value < 0 || r.Value > 1 || ids[r.ID] || !r.Predictions.valid(keys) {
 			return v, errResearch
 		}
 		ids[r.ID] = true
-		evidence[r.ID] = r
+		evidence[r.ID] = []any{r.Group, r.Revision, r.Fact, r.Value, r.Predictions.outcomes()}
 		v.known[fmt.Sprintf("%s@%d", r.ID, r.Revision)] = true
 		if groups[r.Group] == nil {
 			groups[r.Group] = map[string]bool{}
@@ -162,7 +161,7 @@ func (s cycleState) view() (poolView, error) {
 			}
 		}
 	}
-	v.evidence, _ = contentdigest.JSON(evidence)
+	v.evidence, _ = contentdigest.JSON([]any{evidence, keys})
 	best, ties := len(s.Observations)+1, 0
 	for _, c := range s.Candidates {
 		if eliminated[c.Key] {
@@ -187,7 +186,7 @@ func (s cycleState) view() (poolView, error) {
 	seen := map[string]bool{}
 	for _, o := range s.Menu {
 		pair := o.Action + "/" + o.Target
-		if !researchID.MatchString(o.Action) || !cycleKey(o.Target) || seen[pair] || o.Predictions == nil || (len(o.Predictions) != 0 && !o.Predictions.valid(keys)) {
+		if !contracts.ValidName(o.Action) || !cycleKey(o.Target) || seen[pair] || o.Predictions == nil || (len(o.Predictions) != 0 && !o.Predictions.valid(keys)) {
 			return v, errResearch
 		}
 		seen[pair] = true
@@ -197,16 +196,18 @@ func (s cycleState) view() (poolView, error) {
 
 // A copy of the input, another alias or changed prices do not make a failed
 // attempt informative. A changed target, prediction or reading can do so.
-func (s cycleState) attempt(c cycleChoice, kind, evidence string) string {
+func (p predictionTable) outcomes() map[string]string {
 	cells := map[string]string{}
-	for _, k := range slices.Sorted(maps.Keys(c.Predictions)) {
-		cell := c.Predictions[k]
+	for k, cell := range p {
 		cells[k] = cell.Kind
 		if cell.Value != nil {
 			cells[k] = strconv.Itoa(*cell.Value)
 		}
 	}
-	digest, _ := contentdigest.JSON([]any{s.Source, kind, c.Target, cells, evidence})
+	return cells
+}
+func (s cycleState) attempt(c cycleChoice, kind, evidence string) string {
+	digest, _ := contentdigest.JSON([]any{s.Source, kind, c.Target, c.Predictions.outcomes(), evidence})
 	return digest
 }
 

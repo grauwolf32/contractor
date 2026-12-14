@@ -25,6 +25,7 @@ MODULE = "github.com/grauwolf32/contractor/"
 # browser journey in the browser stage (it shares the e2e process harness).
 EXPECTED_PROCESS_TESTS = {
     "TestWorkflowCallAcrossProductionProcesses",
+    "TestResearchNextAcrossProductionProcesses",
     "TestResearchReaderAcrossProductionProcesses",
     "TestResearchCollectionAcrossProductionProcesses",
     "TestAuditResearchUIAcrossProductionProcesses",

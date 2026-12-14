@@ -26,6 +26,7 @@ type nextDecision struct {
 	Schema      string                    `json:"schema"`
 	Turn        int                       `json:"turn"`
 	Kind        string                    `json:"kind"`
+	Outcome     string                    `json:"outcome,omitempty"`
 	Action      string                    `json:"action,omitempty"`
 	Target      string                    `json:"target,omitempty"`
 	Reason      string                    `json:"reason"`
@@ -46,9 +47,6 @@ func (v poolView) eligible(c cycleChoice, a contracts.ResearchAction, b reportin
 		return "", errResearch
 	}
 	if a.Verification() {
-		if len(c.Predictions) == 0 && len(v.live)+len(v.reserve) > 0 {
-			return "", errResearch
-		}
 		if len(v.live) == 0 {
 			return "empty_pool", nil
 		}
@@ -80,9 +78,6 @@ func (v poolView) eligible(c cycleChoice, a contracts.ResearchAction, b reportin
 			return "unknown", nil
 		}
 	} else {
-		if len(c.Predictions) != 0 {
-			return "", errResearch
-		}
 		if a.Kind == "refine" && !slices.Contains(v.live, c.Target) {
 			return "inactive_target", nil
 		}
@@ -150,10 +145,10 @@ func NextResearch(state, source Input, policy contracts.ResearchPolicy, actions 
 		return nil, err
 	}
 	menu, _ := contentdigest.JSON([]any{s.Menu, actions})
-	d := nextDecision{Schema: "contractor.research.next.v1", Kind: "stop", Turn: s.Turn, Reason: "exhausted", Phase: "abstain", Policy: policy, State: state.Exact, Source: source.Exact, Balance: balance, Menu: menu, Ranking: []rankedAction{}}
-	if policy.Mode == "finish" || s.Turn == 16 {
+	d := nextDecision{Schema: "contractor.research.next.v1", Kind: "stop", Outcome: "abstain", Turn: s.Turn, Reason: "exhausted", Phase: "abstain", Policy: policy, State: state.Exact, Source: source.Exact, Balance: balance, Menu: menu, Ranking: []rankedAction{}}
+	if policy.Mode == "finish" {
 		d.Reason = "finish"
-		return json.Marshal(d)
+		return researchJSON(d)
 	}
 	if policy.Mode != "choose" || len(actions) == 0 {
 		return nil, errResearch
@@ -166,7 +161,7 @@ func NextResearch(state, source Input, policy contracts.ResearchPolicy, actions 
 	eligible := 0
 	for i, c := range s.Menu {
 		a, ok := actions[c.Action]
-		if !ok {
+		if !ok || (a.Verification() && len(c.Predictions) != len(s.Candidates)) || (!a.Verification() && len(c.Predictions) != 0) {
 			return nil, errResearch
 		}
 		why, err := v.eligible(c, a, balance, s.attempt(c, a.Kind, v.evidence))
@@ -187,8 +182,15 @@ func NextResearch(state, source Input, policy contracts.ResearchPolicy, actions 
 		}
 		d.Ranking = append(d.Ranking, row)
 	}
+	// Begin a round at its declared slot, then skip unavailable entries.
+	if len(d.Ranking) > 1 && policy.Strategy == "round-robin@1" {
+		offset := s.Turn % len(d.Ranking)
+		d.Ranking = slices.Concat(d.Ranking[offset:], d.Ranking[:offset])
+	}
 	slices.SortStableFunc(d.Ranking, func(a, b rankedAction) int { return cmp.Compare(b.Priority, a.Priority) })
-	if eligible > 0 {
+	if s.Turn == 16 {
+		d.Reason = "turn_limit"
+	} else if eligible > 0 {
 		if policy.Strategy == "epsilon-greedy@1" {
 			bytes, _ := json.Marshal([]any{policy, s.Turn, d.State.Digest, menu})
 			random := sha256.Sum256(bytes)
@@ -205,6 +207,7 @@ func NextResearch(state, source Input, policy contracts.ResearchPolicy, actions 
 		c := s.Menu[top.index]
 		a := actions[c.Action]
 		d.Kind = "execute"
+		d.Outcome = ""
 		d.Action = c.Action
 		d.Target = c.Target
 		d.Reason = top.Reason
@@ -216,9 +219,5 @@ func NextResearch(state, source Input, policy contracts.ResearchPolicy, actions 
 		d.Attempt = s.attempt(c, a.Kind, v.evidence)
 		d.Predictions = c.Predictions
 	}
-	raw, err := json.Marshal(d)
-	if err != nil || len(raw) > MaxResearchBytes {
-		return nil, errResearch
-	}
-	return raw, nil
+	return researchJSON(d)
 }

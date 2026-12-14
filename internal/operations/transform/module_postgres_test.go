@@ -829,7 +829,7 @@ func TestSharedPostgresResearchNext(t *testing.T) {
 		t.Run(test.strategy, func(t *testing.T) {
 			ctx := t.Context()
 			manifest := strings.Replace(string(raw), "adaptive@1", test.strategy, 1)
-			registry, call, _, store := owned(t, contracts.ResearchNext, manifest, nextInputs(t), true)
+			registry, call, runs, store := owned(t, contracts.ResearchNext, manifest, nextInputs(t), true)
 			changed := call
 			b := *call.TokenBudget
 			b.MaxTotalTokens = 100
@@ -862,6 +862,85 @@ func TestSharedPostgresResearchNext(t *testing.T) {
 				if err = json.Unmarshal(data.Payload.Data, &answer); err != nil || answer.Kind != "execute" || answer.Action != test.want {
 					t.Fatalf("answer=%+v: %v", answer, err)
 				}
+			}
+			if err := runs.ReleaseRunClaim(ctx, call.RunID, call.ClaimID); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := registry.Run(ctx, contracts.ResearchNext, call); err == nil {
+				t.Fatal("replayed after losing the claim")
+			}
+			if _, err := store.Read(ctx, ref); err != nil {
+				t.Fatal("lost original decision", err)
+			}
+		})
+	}
+	for _, kind := range []string{"oversize", "missing-cell", "unknown-alias", "stale-source", "hidden", "max-menu", "tied", "empty-pool"} {
+		t.Run(kind, func(t *testing.T) {
+			ctx := t.Context()
+			inputs := nextInputs(t)
+			var state map[string]any
+			if err := json.Unmarshal(inputs["state"].Data, &state); err != nil {
+				t.Fatal(err)
+			}
+			row := state["menu"].([]any)[1].(map[string]any)
+			want := ""
+			switch kind {
+			case "missing-cell":
+				row["predictions"] = map[string]any{}
+			case "unknown-alias":
+				row["action"] = "unpublished"
+			case "stale-source":
+				inputs["source"] = payload("application/json", "{}")
+			case "hidden":
+				state["groundTruth"] = 1
+			case "empty-pool":
+				state["candidates"] = []any{}
+				row["predictions"] = map[string]any{}
+				want = "open_pool"
+			case "tied":
+				state["candidates"] = append(state["candidates"].([]any), map[string]any{"key": "B@1", "rule": "membership", "assumptions": "", "scope": "all", "producer": "another", "reserve": false})
+				row["predictions"].(map[string]any)["B@1"] = map[string]any{"kind": "unknown", "reason": "ambiguous"}
+				want = "seek_alternative"
+			case "max-menu":
+				rows := []any{}
+				for i := range 64 {
+					rows = append(rows, map[string]any{"action": "second", "target": fmt.Sprintf("q%d@1", i), "predictions": row["predictions"]})
+				}
+				state["menu"] = rows
+				want = "challenge_leader"
+			}
+			b, err := json.Marshal(state)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if kind == "oversize" {
+				b = append(b, bytes.Repeat([]byte(" "), artifactops.MaxResearchStateBytes)...)
+			}
+			inputs["state"] = payload("application/json", string(b))
+			registry, call, _, store := owned(t, contracts.ResearchNext, string(raw), inputs, true)
+			out, err := registry.Run(ctx, contracts.ResearchNext, call)
+			if want == "" {
+				if err == nil {
+					t.Fatal("accepted invalid request")
+				}
+				if _, err := store.Read(ctx, call.Outputs["decision"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+					t.Fatalf("decision after failure: %v", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			data, err := store.Read(ctx, out.Artifacts["decision"])
+			if err != nil {
+				t.Fatal(err)
+			}
+			var d struct {
+				Reason  string
+				Ranking []json.RawMessage
+			}
+			if json.Unmarshal(data.Payload.Data, &d) != nil || d.Reason != want || kind == "max-menu" && len(d.Ranking) != 64 {
+				t.Fatal(d.Reason, len(d.Ranking))
 			}
 		})
 	}

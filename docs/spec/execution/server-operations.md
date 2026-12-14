@@ -170,14 +170,14 @@ through ordinary Stage bindings.
 ## Document and artifact transformations
 
 **SOP-R14.** The operations in this table take ordinary visible exact Stage
-inputs. Arguments are empty except for the literal strategy in SOP-R29. Results are required, use the media types below and
+inputs. Arguments are empty except for the literal strategy in SOP-R29 and policy in SOP-R35. Results are required, use the media types below and
 have distinct explicit bindings. The Server verifies input selection, result
 bindings, operation and claim against the persisted Stage. It calculates results
 outside write transactions. The operation publishes its complete output set in a
 single fenced transaction under SOP-R5–R9. An identical existing binding must
 verify against the exact stored bytes, media and size on replay. A different
 binding conflicts permanently. Invalid content, incompatible formats, incomplete
-input sets and work beyond [LIM-SOP-1 through LIM-SOP-8](../platform/limits.md)
+input sets and work beyond [LIM-SOP-1 through LIM-SOP-9](../platform/limits.md)
 fail permanently. Outputs use ordinary Run
 retention and publication. A reference inside a document conveys no authority. See SOP-R24 for the
 Run-local diagnostic on an unsuccessful comparison.
@@ -190,6 +190,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `audit-report-diff@1` | `before`, `after` JSON report exports | JSON `diff`, Markdown `report` |
 | `artifact-manifest@1` | Named artifacts | JSON `manifest` |
 | `research-select@1` | JSON `proposals` | JSON `decision` |
+| `research-next@1` | JSON `state` and Workflow input `source` | JSON `decision` |
 | `research-registry@1` | Project JSON input `selection` | JSON `registry` |
 | `research-forecast@1` | JSON `registry`, `rules`, `menu` | JSON `tree` or explicit open status in that slot |
 | `research-prepare@1` | JSON `tree`, Project input `selection` | JSON `facts`, `evidence` |
@@ -618,3 +619,73 @@ successful but ineligible for ranking. Inspect the rule reasons before
 revising the statements or vocabulary. A malformed rule, wrong digest,
 invalid menu or overflow fails with `invalid_request` and no partial result.
 Use SOP-R14 publication and recovery. No new retention owner is introduced.
+
+**SOP-R35.** `research-next@1` selects one permitted action without acquiring
+observations or invoking a model. Apply SOP-R14 and
+[LIM-SOP-9](../platform/limits.md). Read only required exact `state` and
+`source` artifacts. Validate both descriptors, the JSON media type and the
+source digest. The producer owns the normalized projection of source bytes.
+Use the persisted Stage balance, declared action table and literal policy.
+An expired claim, missing input, changed binding, unknown action or invalid
+projection prevents publication. Replaying a committed selection verifies
+its exact revision under the original snapshot.
+
+The closed JSON object `contractor.research.state.v1` has `schema`, `goal`,
+`sourceDigest`, `turn`, `candidates`, `observations`, `history` and ordered
+`menu`. Reject nulls, duplicate fields and undeclared members. IDs follow
+SOP-R29. A versioned key is an ID and a canonical decimal version 1–65535
+separated by `@`. The four lists are required even when empty.
+
+- A candidate has a unique versioned `key`, optional earlier `parent`,
+  `rule`, `assumptions`, `scope`, `producer` ID and boolean `reserve`.
+- An observation has a unique `id`, `revision`, `group` ID, boolean `fact`,
+  binary `value` and `predictions`. A concrete contradiction to a fact removes
+  that version. Soft contradictions count once per origin group per candidate.
+  A unique minimum among viable active versions identifies the leader.
+- A menu row contains an `action` alias, versioned `target` and `predictions`.
+  Each alias-target pair occurs once. Search has an empty prediction map.
+  Each verification and observation has a complete map by candidate version.
+  Each cell has `kind` equal to `value` with integer `value` 0 or 1, or
+  `unknown` or `outside` with a nonempty `reason` and no value. Only opposing
+  applicable values split a pair. Copies of either value add no weight.
+- History has exactly `turn` rows with distinct `decisionDigest`, `attemptDigest`
+  and boolean `productive`. Exclude an unproductive attempt until the source
+  digest, kind, target, visible versions, substantive forecasts or evidence
+  change. Ignore order, aliases, prices, turn, explanation wording and artifact
+  identity for this exclusion. The exact decision still binds the original bytes.
+
+Choose mode requires the closed [WFL-R106](../configuration/workflows.md)
+call and a Run token balance. Search permits `explore`, `expand` for a viable
+reserve and `refine` for an active version. Verification needs a testable
+active forecast. `observe`, `discriminate` and `falsify` require a fresh
+target. `discriminate` requires a split and `falsify` a testable unique leader.
+`reread` uses a known observation version. Check the summed grants against
+available capacity, preserving the verification reserve for search. Only
+the ordinary Stage admission may reserve or spend tokens.
+
+All arguments are literal strings. `mode` defaults to `choose`. The only other
+mode, `finish`, requires no call or gate and always abstains. Require one
+`strategy`. Additional numbers are canonical unsigned decimal strings.
+
+- `round-robin@1` begins at turn modulo menu length, wraps and skips exclusions.
+- `explore-verify@1` prefers search before `cutoff` (0–16, default 2), then
+  verification. Allow the other phase if the preferred phase is unavailable.
+- `greedy@1` prefers the leader as target or with a concrete forecast.
+- `epsilon-greedy@1` requires `seed` (0–2147483647) and `epsilonPpm`
+  (0–1000000). Hash the encoded policy, turn, state digest and menu digest
+  as a JSON array with SHA-256. Use the first two big-endian 64-bit words
+  modulo one million and the eligible count for the exploration test and
+  index in greedy order. Otherwise use greedy.
+- `adaptive@1` restores a viable reserve before reopening an empty pool.
+  Otherwise prefer a split, a counterexample to the leader, a testable
+  leader forecast, a reserve, then a search alternative. A tied pool with
+  only nonseparating checks stops. Break equal priorities by declared order.
+
+Publish `contractor.research.next.v1` with `schema`, `turn`, exact `state` and
+`source` descriptors, `menuDigest` over ordered rows and pinned actions,
+`policy`, `balance`, `kind`, `reason`, `phase`, `requestedTokens` and `ranking`.
+Each ranked pair records priority, token cost and reason including exclusions.
+`execute` adds `action`, `target`, `attemptDigest` and the selected verification
+forecasts when applicable. `stop` has `outcome` and `phase` equal to `abstain`
+and no action. Distinguish `finish`, `turn_limit`, `empty_pool`, `exhausted`,
+`insufficient_evidence` and `budget`. No stop implies a proven hypothesis.

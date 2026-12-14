@@ -124,3 +124,48 @@ func TestWorkflowCallPublishedClosure(t *testing.T) {
 		}
 	}
 }
+
+func TestResearchNextPinnedChoices(t *testing.T) {
+	root := copyCoreFixture(t)
+	for _, name := range []string{"order-copy.yaml", "order-read.yaml"} {
+		writeFile(t, filepath.Join(root, "workflows", name), readFile(t, "testdata/workflow-call/"+name))
+	}
+	catalog, err := LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := string(readFile(t, "testdata/workflow-call/research-next.yaml"))
+	good, err := catalog.prepareWorkflowDocument(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range [][2]string{
+		{"kind: explore", "kind: other"},
+		{"kind: falsify", "kind: ''"},
+		{"adaptive@1", "learned@1"},
+		{"adaptive@1", "epsilon-greedy@1"},
+		{"source: literal, value: adaptive@1", "source: parameter, name: strategy"},
+		{"strategy:", "seed: {source: literal, value: '00'}\n          strategy:"},
+		{"strategy:", "cutoff: {source: literal, value: '1'}\n          strategy:"},
+		{"strategy:", "mode: {source: literal, value: finish}\n          strategy:"},
+		{"field: action", "field: target"},
+		{"field: kind", "field: reason"},
+	} {
+		changed := strings.Replace(source, tc[0], tc[1], 1)
+		if _, err := catalog.prepareWorkflowDocument(changed); changed == source || err == nil {
+			t.Errorf("accepted %v", tc)
+		}
+	}
+	w := good.workflow.Clone()
+	g := w.Stages["r1_check"].ActionGate
+	x := g.Choices["second"]
+	x.Tokens = 1
+	g.Choices["second"] = x
+	raw, err := resolved.EncodeResolvedWorkflowSnapshot(w)
+	if err == nil {
+		_, err = resolved.DecodeResolvedWorkflowSnapshot(raw)
+	}
+	if err == nil {
+		t.Fatal("accepted a price unrelated to the selected Workflow")
+	}
+}
