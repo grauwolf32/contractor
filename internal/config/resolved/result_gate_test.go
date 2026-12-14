@@ -6,7 +6,7 @@ import (
 )
 
 func TestResultGateExactJSON(t *testing.T) {
-	gate := ResultGate{Field: "kind", Equals: "stop"}
+	gate := ResultGate{Field: "kind", Equals: "stop", NextStage: "stopped"}
 	for _, c := range []struct {
 		name, data   string
 		match, valid bool
@@ -24,9 +24,15 @@ func TestResultGateExactJSON(t *testing.T) {
 		{"invalid-utf8", "{\"kind\":\"\xff\"}", false, false},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			match, err := gate.Matches([]byte(c.data))
-			if (err == nil) != c.valid || match != c.match {
-				t.Fatalf("match=%v err=%v", match, err)
+			next, err := gate.SelectNext([]byte(c.data), "continue")
+			want := ""
+			if c.match {
+				want = "stopped"
+			} else if c.valid {
+				want = "continue"
+			}
+			if (err == nil) != c.valid || next != want {
+				t.Fatalf("next=%q want=%q err=%v", next, want, err)
 			}
 		})
 	}
@@ -44,5 +50,32 @@ func TestResultGateComparisonCountsUTF8Bytes(t *testing.T) {
 		if validateResultGate(stage) == nil {
 			t.Fatal("overlong UTF-8 comparison accepted")
 		}
+	}
+}
+
+func TestWorkflowCallClosedResultTargets(t *testing.T) {
+	targets := map[string]string{"summary": "r1_summary_start", "reread": "r1_reread_start"}
+	for _, tc := range []struct{ name, data, want string }{
+		{"first", `{"action":"summary","other":"reread"}`, "r1_summary_start"},
+		{"second", `{"action":"reread"}`, "r1_reread_start"},
+		{"unknown", `{"action":"other"}`, ""},
+		{"direct-stage", `{"action":"r1_summary_start"}`, ""},
+		{"ref", `{"action":"summary@1"}`, ""},
+		{"empty", `{"action":""}`, ""},
+		{"padded", `{"action":"summary "}`, ""},
+		{"case", `{"action":"Summary"}`, ""},
+		{"missing", `{"decision":{"action":"summary"}}`, ""},
+		{"invalid-type", `{"action":false}`, ""},
+		{"duplicate", `{"action":"summary","act\u0069on":"reread"}`, ""},
+		{"duplicate-nested", `{"action":"summary","facts":{"x":1,"x":1}}`, ""},
+		{"trailing", `{"action":"summary"} null`, ""},
+		{"oversize", `{"action":"summary"}` + strings.Repeat(" ", MaxResultGateBytes), ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := selectResultTarget([]byte(tc.data), "action", targets, "")
+			if got != tc.want || (err != nil) != (tc.want == "") {
+				t.Fatalf("got %q, err=%v, want %q", got, err, tc.want)
+			}
+		})
 	}
 }

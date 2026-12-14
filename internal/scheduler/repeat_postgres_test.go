@@ -115,6 +115,8 @@ func TestPostgresRepeatProgression(t *testing.T) {
 		{"cancel", `{"kind":"stop"}`, "cancel", 1, runstore.RunCancelled},
 		{"missing", `{}`, "", 1, runstore.RunFailed},
 		{"type", `{"kind":true}`, "", 1, runstore.RunFailed},
+		{"duplicate", `{"kind":"stop","k\u0069nd":"continue"}`, "", 1, runstore.RunFailed},
+		{"nested-only", `{"decision":{"kind":"stop"}}`, "", 1, runstore.RunFailed},
 		{"malformed", `{"kind":`, "", 1, runstore.RunFailed},
 		{"oversize", `{"kind":"stop"}` + strings.Repeat(" ", 32768), "", 1, runstore.RunFailed},
 	} {
