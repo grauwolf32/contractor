@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 9e32a4db5ee9d38d43a59fc63051c4cca80fce35
 depends_on: [V564-048]
 languages: [go, python, typescript]
 goal: >-
@@ -29,6 +30,10 @@ context:
     stopping conditions and budget; Server owns iteration state, recovery and
     cancellation; Worker performs the domain measurement via ordinary artifacts.
     An external Python process may not own the universal cycle lifecycle.
+    User decision 2026-12-14 after deployment: stop the broad run, use focused
+    checks and close the tasks. Replace make test-e2e as an acceptance requirement
+    with the relevant deterministic research process roots; retain historical
+    broad failures/interruption as non-passing evidence. No live Eval is assigned.
   identity: >-
     Renumbered from V564-112 on 2026-12-14 during the user-requested merge:
     main had independently assigned V564-112 to hierarchical rule research.
@@ -101,8 +106,6 @@ tests:
     covers: [A1, A2, A3]
   - command: "make test-research-turn-e2e"
     covers: [A1, A2]
-  - command: "make test-e2e"
-    covers: [A1, A2]
   - command: "make verify-public-api"
     covers: [A3]
   - command: "make ui-verify"
@@ -118,22 +121,13 @@ progress:
     condition. There is no new table, controller, Runtime wire field or external
     lifecycle owner. The F01 and numeric examples share one authored repeat.
   verification: >-
-    Full touched Go configuration/Scheduler/Run-store/public suites passed:
-    2933 tests with disposable PostgreSQL enabled, no skips. Public API and UI
-    checks passed: 2786 UI tests plus one pre-existing expected failure. The
-    145-Stage configuration bound, strict condition inputs and real PostgreSQL
-    lost-commit/restart/cancel cases pass. Shipped catalog validation passes.
-    Final lint and cross-language gates passed: 468 shared fixtures, 536 Go and
-    343 Python roots; one optional disk-heavy case was not enabled or counted.
-    A final authored-name validation regression passed with all 987 config tests.
-    Native Linux Podman process gate passed all six scenarios (two-turn normal
-    and changed-input controls; F01 three-turn restart, numeric adapter, stop and
-    cancellation). Restart waits for the durable validated candidate and ordinary
-    report collection/allocation release while Queue Pause defers progression.
-    Merged-tree API, UI and lint passed (2787 UI passes, one expected failure);
-    The common process gate ended at its aggregate 50-minute timeout during
-    Material Sets (97 passed test events, 18 completed roots); groups B/C did not
-    start. See tasks/evidence/v564-technical-20261214.json. This task remains
-    in_progress without a gate waiver. The user explicitly requested merging
-    before the remaining results; implementation and verified test repairs are
-    already in main. Owned test databases and the native container are removed.
+    Completed under the user's focused-verification decision of 2026-12-14.
+    Relevant research collection/reader process roots pass with real disposable
+    PostgreSQL. Native Linux cycle checks pass all seven scenarios, including
+    observation-driven stop, restart and cancellation. The 43 research driver
+    tests, 832 Scheduler/Run-store test events and full lint pass without skips
+    in the selected database/process checks. Current evidence is
+    tasks/evidence/v564-116-recovery-20261214.json; prior config, public API, UI,
+    wire and operation coverage is retained in
+    tasks/evidence/v564-technical-20261214.json. The historical common gate timeout
+    and user-stopped broad rerun remain non-passing outcomes, not a release-gate claim.
