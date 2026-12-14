@@ -642,7 +642,7 @@ same line numbers as the decoded text. The selected reader accepts `start_line`
 `readCursor` and `nextCursor`. Continue with `nextCursor` (optionally repeating matching selectors); Runtime
 preserves the selected version and position. No encoded payload appears in its text response.
 `text-artifacts@1` exposes `write_text_artifact` and the fixed report operation
-in ART-R149 for text authoring. Every text write replaces the whole artifact.
+in ART-R149 for text authoring. Its optional interpretation tools follow ART-R150. Every text write replaces the whole artifact.
 Before publication, `write_text_artifact` parses `application/json` and `+json`
 media types using the existing strict JSON decoder (duplicate keys and
 nonstandard constants are rejected). Parsing is off the event loop, within the
@@ -1884,3 +1884,35 @@ exposing these as model choices permits a successful write under the wrong
 binding. General text authoring retains real arbitrary-binding callers. A
 configurable destination wrapper adds no value for this report operation;
 revisit only when an actual different fixed-report contract requires it.
+
+**ART-R150.** The interpreter in [SOP-R33](../execution/server-operations.md)
+selects exactly three tools of `text-artifacts@1`. Its structured arguments
+use the ordinary Worker tool schemas. No model-authored JSON string, storage
+path, revision, prediction vector or executable expression is required.
+
+- `next_hypothesis()` reads the exact visible invocation binding `registry`
+  once and returns the current key, statement, scope, field meanings and
+  remaining count including this item. Repeating the call does not advance.
+- `record_rule(key, terms, mode)` requires one to four conditions. Each has
+  one declared `field`, an `op` of `eq`, `ge`, `gt`, `le` or `lt` and a signed
+  32-bit integer `value`. Mode `all` (default) requires every comparison to
+  hold. Mode `any` requires at least one.
+- `leave_open(key, reason)` requires a nonblank reason of at most 160 Unicode
+  characters. It records `unknown` and an empty list of terms. An open
+  interpretation supplies no answer for any input.
+
+Accept only the displayed key. Repeating a recorded identical decision
+returns current progress. A conflict or invalid argument cannot advance the
+session. Both decisions return the next item or a terminal `done` with
+translated and open counts. A draft belongs to this invocation. Discard
+unfinished work on replacement or release. No partial artifact can stand
+for a completed pass.
+
+After the final decision Runtime publishes `application/json` to the fixed
+`rules` name in the assigned Worker namespace through the ordinary selected
+write base and bounded exact reconciliation of ART-R147. Only a successful
+write completes the pass. The closed document contains schema
+`contractor.research.rules.v1`, `registryDigest` of the exact input and
+`rules` in registry order. Rows require `key`, `mode`, `terms` and `reason`.
+Concrete rules have an empty reason. See [the common example](../../../api/testdata/research-forecast/rules.json).
+The interpreter cannot authorize material reads from references in prose.

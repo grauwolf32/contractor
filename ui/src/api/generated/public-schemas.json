@@ -12991,6 +12991,8 @@
             "analysis-provenance-check@1",
             "research-select@1",
             "research-observe@1",
+            "research-registry@1",
+            "research-forecast@1",
             "research-prepare@1",
             "research-frontier@1",
             "document-merge@1",
