@@ -17,27 +17,29 @@ Studio покажет обязательные и необязательные �
 
 ## Сколько раз операция объявлена в поставке
 
-Срез от 14 декабря 2026 года по коммиту `70e129289b8f`. В столбце
-«Все» учтены все 115 версий Workflow, в «Последние» — максимальная
+Срез от 14 декабря 2026 года, граф `a024c204b44c`. В столбце
+«Все» учтены все 118 версий Workflow, в «Последние» — максимальная
 числовая версия каждого из 68 имён. Единица подсчёта — один этап с явным
 `operation.ref`. В последнем столбце приведён один пример такого этапа.
 У строк с нулём там указаны проверки или примеры вне поставляемого каталога.
 
 | Операция | Назначение | Все | Последние | Пример или проверка |
 | --- | --- | ---: | ---: | --- |
-| `artifact-text-diff@1` | Сравнивает два текста UTF-8 и выдаёт патч. Без `before` объясняет, почему сравнение пропущено. | 15 | 6 | [`artifact-text-diff@2` · transform](../../configs/workflows/artifact_text_diff_v2.yaml) |
+| `artifact-text-diff@1` | Сравнивает два текста UTF-8 и выдаёт патч. Без `before` объясняет, почему сравнение пропущено. | 17 | 6 | [`artifact-text-diff@2` · transform](../../configs/workflows/artifact_text_diff_v2.yaml) |
 | `source-diff@1` | Сравнивает ZIP с исходниками по путям и хешам. Для изменённых текстов строит патч. | 2 | 1 | [`source-diff@2` · transform](../../configs/workflows/source_diff_v2.yaml) |
 | `openapi-diff@1` | Сравнивает контракты по HTTP-методу и пути. Без `before` возвращает пустые списки изменений и пояснение. | 10 | 4 | [`openapi-diff@2` · transform](../../configs/workflows/openapi_diff_v2.yaml) |
 | `audit-report-diff@1` | Сопоставляет два JSON-отчёта одного проекта. Показывает изменения технических показателей. | 2 | 1 | [`audit-report-diff@2` · transform](../../configs/workflows/audit_report_diff_v2.yaml) |
-| `document-merge@2` | Объединяет правки к общей основе. При конфликте сохраняет только отчёт в Run. Первый вариант для новых слияний. | 2 | 1 | [`document-merge@3` · merge](../../configs/workflows/document_merge_v3.yaml) |
+| `document-merge@2` | Объединяет правки к общей основе. При конфликте сохраняет только отчёт в Run. Первый вариант для новых слияний. | 3 | 1 | [`document-merge@3` · merge](../../configs/workflows/document_merge_v3.yaml) |
 | `document-merge@1` | Объединяет правки без отчёта. При конфликте не создаёт документа. | 1 | 0 | [`document-merge@1` · merge](../../configs/workflows/document_merge.yaml) |
-| `document-rebase@1` | Переносит правки из результата Run на выбранную версию документа проекта. Сохраняет отчёт о конфликте. | 2 | 1 | [`document-rebase@2` · rebase](../../configs/workflows/document_rebase_v2.yaml) |
+| `document-rebase@1` | Переносит правки из результата Run на выбранную версию документа проекта. Сохраняет отчёт о конфликте. | 3 | 1 | [`document-rebase@2` · rebase](../../configs/workflows/document_rebase_v2.yaml) |
 | `document-apply@1` | **Запись в Project.** Принимает проверенный результат, если текущая версия совпадает с выбранной. При конфликте нет замены и отчёта. | 1 | 1 | [`document-apply@1` · apply](../../configs/workflows/document_apply.yaml) |
+| `document-validate@1` | Проверяет синтаксис одного JSON или YAML. Отчёт указывает точную версию файла. | 2 | 2 | [`document-merge@4` · validate](../../configs/workflows/document_merge_v4.yaml) |
 | `document-compose@1` | Собирает Markdown-разделы в порядке имён входов, добавляет оглавление и источники. | 2 | 1 | [`document-compose@2` · transform](../../configs/workflows/document_compose_v2.yaml) |
-| `artifact-copy@1` | Создаёт в Run копию точной версии файла с сохранением типа и содержимого. | 2 | 1 | [`artifact-copy@2` · copy](../../configs/workflows/artifact_copy_v2.yaml) |
+| `artifact-copy@1` | Создаёт в Run копию точной версии файла с сохранением типа и содержимого. | 4 | 3 | [`artifact-copy@2` · copy](../../configs/workflows/artifact_copy_v2.yaml) |
 | `memory-snapshot@1` | Экспортирует выбранные заметки Memory в обычный JSON-файл текущего Run. | 0 | 0 | [пример Memory](../../api/testdata/server-operation-memory-snapshot.json) |
 | `artifact-manifest@1` | Перечисляет точные версии, размеры, типы и хеши выбранных файлов. | 13 | 5 | [`artifact-manifest@1` · transform](../../configs/workflows/artifact_manifest.yaml) |
-| `artifact-archive@1` | Упаковывает именованные файлы и манифест в ZIP. | 2 | 1 | [`artifact-archive@2` · transform](../../configs/workflows/artifact_archive_v2.yaml) |
+| `artifact-manifest-check@1` | Сверяет полный набор имён, хеши, размеры и типы файлов с отдельным манифестом. | 1 | 1 | [`artifact-archive@3` · verify](../../configs/workflows/artifact_archive_v3.yaml) |
+| `artifact-archive@1` | Упаковывает именованные файлы и манифест в ZIP. | 3 | 1 | [`artifact-archive@2` · transform](../../configs/workflows/artifact_archive_v2.yaml) |
 | `material-set-merge@1` | Объединяет две выборки материалов без дубликатов, сохраняя исходные ссылки. | 1 | 1 | [`material-set-merge@1` · transform](../../configs/workflows/material_set_merge.yaml) |
 | `workspace-overlay-merge@1` | Сводит два состояния рабочего пространства с общей ZIP-основой. Отклоняет конфликтующие изменения. | 1 | 1 | [`workspace-overlay-merge@1` · transform](../../configs/workflows/workspace_overlay_merge.yaml) |
 | `analysis-provenance-check@1` | Сверяет исходники и два отчёта с манифестом. Без манифеста возвращает `unverified`. | 5 | 3 | [`analysis-provenance-check@1` · transform](../../configs/workflows/analysis_provenance_check.yaml) |
@@ -56,11 +58,26 @@ Studio покажет обязательные и необязательные �
 | `research-input@1` | Сохраняет JSON из строкового параметра `collected` как `handoff/collected` только внутри Run. | 0 | 0 | [передача коллекции](../../tools/researchcycle/assignment.py) |
 | `research-next@1` | По состоянию, закреплённому источнику, политике и бюджету выбирает допустимое действие либо остановку. | 0 | 0 | [проверка получателя](../../tools/researchcycle/seed_state.py) |
 
-В полной поставке **22 из 30** точных ссылок встречаются на **91 этапе**
-в 60 версиях Workflow. В последних версиях остаются **21 ссылка и 50 этапов**
-в 34 Workflow. Разница в составе — `document-merge@1`, который нужен только
-первой версии одноимённого Workflow. Числа совпали с исходной ревизией
-`a532e6f86087`. Файлы Workflow и блокировка каталога не менялись.
+В поставке **24 из 32** точных ссылок встречаются на **101 этапе**
+в 63 версиях Workflow. В последних версиях используются **23 ссылки на 55 этапах**
+в 34 Workflow. Только первая версия `document-merge` вызывает `document-merge@1`.
+
+### Как выбрать проверку
+
+- [`artifact-archive@3`](../../configs/workflows/artifact_archive_v3.yaml)
+  принимает `source`, `document` и независимый `manifest` ровно для этих двух
+  файлов. При несовпадении ZIP не создаётся. Совпадение подтверждает состав и
+  содержимое. Происхождение манифеста нужно проверять отдельно.
+- [`document-merge@4`](../../configs/workflows/document_merge_v4.yaml)
+  и [`document-rebase@3`](../../configs/workflows/document_rebase_v3.yaml)
+  проверяют JSON и YAML до создания патча. При ошибке синтаксиса промежуточный
+  файл остаётся в Run. При успехе `validate/report` указывает проверенную
+  версию, а итоговый документ сохраняет её байты. Для обычного текста доступны
+  `document-merge@3` и `document-rebase@2`.
+- **Performance → Server operations** показывает число завершившихся попыток
+  и их суммарное время по точной версии операции с запуска Server. Повторы
+  учитываются отдельно. При перезапуске счётчики обнуляются. Отключённый
+  сбор не даёт оснований считать, что вызовов не было.
 
 ### Как сверить числа
 
@@ -81,7 +98,7 @@ Studio покажет обязательные и необязательные �
 [WFL-R108](../spec/configuration/workflows.md#WFL-R108). Это отдельный
 источник вызовов. Повторные исполнения, созданные инструментами Workflow,
 тестовые примеры и каталоги конкретных установок в таблицу не входят.
-Частота выполнения, стоимость и использование за пределами поставки неизвестны.
+По этим числам нельзя судить о частоте выполнения или стоимости.
 
 ## Почему сохранены разные операции Research
 

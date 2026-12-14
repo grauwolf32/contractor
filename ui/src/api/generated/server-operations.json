@@ -197,6 +197,21 @@
     "conflict": "fail"
   },
   {
+    "ref": "document-validate@1",
+    "group": "Documents",
+    "title": "Validate document",
+    "purpose": "Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.",
+    "inputs": [[{ "name": "document", "required": true }]],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "report", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
     "ref": "document-compose@1",
     "group": "Documents",
     "title": "Compose",
@@ -252,6 +267,26 @@
     "arguments": [],
     "outputs": [
       { "name": "manifest", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "artifact-manifest-check@1",
+    "group": "Files and memory",
+    "title": "Check manifest",
+    "purpose": "Compare all required named files with a separate JSON manifest by size, media type and digest.",
+    "inputs": [
+      [
+        { "name": "manifest", "required": true },
+        { "name": "*", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "report", "required": true, "types": ["application/json"] }
     ],
     "project": false,
     "write": "",

@@ -18,6 +18,8 @@
     "workflow-repeat.json": {"readers": ["go", "ui"], "reason": "Server compiles and validates repeats; Studio displays their declared bounded edges. Runtime receives only ordinary expanded Stage allocations."},
     "research-observation.json": {"readers": ["go"], "reason": "Server owns state assembly; the independent tools/researchcycle Python oracle also reads these vectors outside the Runtime suite. Runtime publishes ordinary measurement artifacts."},
     "research-selection.json": {"readers": ["go"], "reason": "The Server owns this operation. The independent Python oracle in tools/researchcycle also reads the fixture outside the Runtime test suite. Runtime receives only ordinary artifact bytes."},
+    "server-operation-publication.json": {"readers": ["go", "ui"]},
+    "server-operation-usage.json": {"readers": ["go", "ui"]},
     "server-operation-transforms.json": {"readers": ["go", "ui"], "reason": "Server and Studio validate the same operation selectors and Stage bindings."},
     "workspace-merged-state.json": {"readers": ["go", "python"], "reason": "Server merges canonical workspace states and Runtime imports the resulting exact bytes."},
     "server-operation-artifact-copy.json": {"readers": ["go", "ui"], "reason": "Server and Studio share the exact copy operation identity. Runtime receives no Server operation calls."},

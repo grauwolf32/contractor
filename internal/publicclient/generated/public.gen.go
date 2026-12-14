@@ -5644,6 +5644,7 @@ const (
 	ServerOperationConfigRefArtifactArchive1         ServerOperationConfigRef = "artifact-archive@1"
 	ServerOperationConfigRefArtifactCopy1            ServerOperationConfigRef = "artifact-copy@1"
 	ServerOperationConfigRefArtifactManifest1        ServerOperationConfigRef = "artifact-manifest@1"
+	ServerOperationConfigRefArtifactManifestCheck1   ServerOperationConfigRef = "artifact-manifest-check@1"
 	ServerOperationConfigRefArtifactTextDiff1        ServerOperationConfigRef = "artifact-text-diff@1"
 	ServerOperationConfigRefAuditReportDiff1         ServerOperationConfigRef = "audit-report-diff@1"
 	ServerOperationConfigRefDocumentApply1           ServerOperationConfigRef = "document-apply@1"
@@ -5651,6 +5652,7 @@ const (
 	ServerOperationConfigRefDocumentMerge1           ServerOperationConfigRef = "document-merge@1"
 	ServerOperationConfigRefDocumentMerge2           ServerOperationConfigRef = "document-merge@2"
 	ServerOperationConfigRefDocumentRebase1          ServerOperationConfigRef = "document-rebase@1"
+	ServerOperationConfigRefDocumentValidate1        ServerOperationConfigRef = "document-validate@1"
 	ServerOperationConfigRefMaterialSetMerge1        ServerOperationConfigRef = "material-set-merge@1"
 	ServerOperationConfigRefMemorySnapshot1          ServerOperationConfigRef = "memory-snapshot@1"
 	ServerOperationConfigRefOpenapiDiff1             ServerOperationConfigRef = "openapi-diff@1"
@@ -5683,6 +5685,8 @@ func (e ServerOperationConfigRef) Valid() bool {
 		return true
 	case ServerOperationConfigRefArtifactManifest1:
 		return true
+	case ServerOperationConfigRefArtifactManifestCheck1:
+		return true
 	case ServerOperationConfigRefArtifactTextDiff1:
 		return true
 	case ServerOperationConfigRefAuditReportDiff1:
@@ -5696,6 +5700,8 @@ func (e ServerOperationConfigRef) Valid() bool {
 	case ServerOperationConfigRefDocumentMerge2:
 		return true
 	case ServerOperationConfigRefDocumentRebase1:
+		return true
+	case ServerOperationConfigRefDocumentValidate1:
 		return true
 	case ServerOperationConfigRefMaterialSetMerge1:
 		return true
@@ -11924,6 +11930,61 @@ type PerformanceInteger = int
 // PerformanceNumber Finite nonnegative measurement. Unknown values are omitted, never replaced with zero.
 type PerformanceNumber = float32
 
+// PerformanceOperationRows defines model for PerformanceOperationRows.
+type PerformanceOperationRows = []PerformanceOperationTotals
+
+// PerformanceOperationTotals defines model for PerformanceOperationTotals.
+type PerformanceOperationTotals struct {
+	Cancelled PerformanceInteger `json:"cancelled"`
+	Deadlines PerformanceInteger `json:"deadlines"`
+
+	// ElapsedSeconds Finite nonnegative measurement. Unknown values are omitted, never replaced with zero.
+	ElapsedSeconds PerformanceNumber  `json:"elapsedSeconds"`
+	Errors         PerformanceInteger `json:"errors"`
+	Failed         PerformanceInteger `json:"failed"`
+
+	// Ref - `artifact-text-diff@1` Compare two UTF-8 documents. Without a baseline the patch explains why comparison was skipped.
+	// - `source-diff@1` Compare two source ZIPs by path and digest. Only text changes produce patch lines.
+	// - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.
+	// - `audit-report-diff@1` Compare technical progress in two exported JSON reports from the same Project.
+	// - `document-merge@2` Merge edits to one document type. A conflict leaves only the Run report.
+	// - `document-merge@1` Merge edits to one document type. Conflicting edits fail without a document or report.
+	// - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
+	// - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.
+	// - `document-validate@1` Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.
+	// - `document-compose@1` Combine named Markdown sections in slot order with a contents list and sources.
+	// - `artifact-copy@1` Fork one visible artifact in this Run. The copy keeps its source media type.
+	// - `memory-snapshot@1` Export selected notes from the Run as JSON.
+	// - `artifact-manifest@1` List exact revisions, sizes, media types and digests for named files.
+	// - `artifact-manifest-check@1` Compare all required named files with a separate JSON manifest by size, media type and digest.
+	// - `artifact-archive@1` Package named files and a manifest in a ZIP.
+	// - `material-set-merge@1` Combine two distinct material-set inputs into one flat JSON selection without duplicates.
+	// - `workspace-overlay-merge@1` Merge two overlay states against the same source ZIP. Conflicting edits fail.
+	// - `analysis-provenance-check@1` Check the source ZIP and two Markdown reports against a JSON manifest. Without it the result is unverified.
+	// - `sitemap-openapi-join@1` Compare the selected map and OpenAPI contract. The live map stays unchanged. Requires a Project.
+	// - `sitemap-apply-openapi@1` Apply one contract to the live map. A stale selection fails without refreshing it. Requires a Project. Updates the Project map even when no output files are requested.
+	// - `openapi-prepare-work@1` Prepare a list from an OpenAPI contract. Request selection uses additional string parameters and optional JSON request values. Requires a Project.
+	// - `publish-findings@1` Record selected candidates and evidence or one flat material set. Counts appear in the Stage summary. Requires a Project. Writes Project findings. Items already committed remain if a later item fails.
+	// - `research-registry@1` Freeze selected Project hypotheses in a JSON registry. Requires a Project.
+	// - `research-predict@1` Build a common prediction table from JSON inputs, including unknown and outside-scope answers.
+	// - `research-compare@1` Compare selected Project observations with a frozen JSON table by origin group. Requires a Project.
+	// - `research-select@1` Choose from a fixed JSON proposal pool with a literal strategy.
+	// - `research-observe@1` Check the JSON decision and measurement and update the proposal pool.
+	// - `research-forecast@1` Translate a JSON registry with integer rules and a binary menu into a tree or an open result.
+	// - `research-prepare@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
+	// - `research-frontier@1` Rank binary forecasts using JSON facts and evidence, accounting for shared noise.
+	// - `research-input@1` Bind the collected string parameter at entry stage handoff. Pass JSON to the next stage only.
+	// - `research-next@1` Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. Stopping is not acceptance.
+	Ref       ServerOperationConfigRef `json:"ref"`
+	Succeeded PerformanceInteger       `json:"succeeded"`
+}
+
+// PerformanceOperationUsage Completed attempts since initialization of this Server generation, including replays. Each registered reference occurs once, including zero totals. Elapsed time sums monotonic dispatch durations excluding queue time. Absent when unavailable or disabled.
+type PerformanceOperationUsage struct {
+	Rows  PerformanceOperationRows `json:"rows"`
+	Since time.Time                `json:"since"`
+}
+
 // PerformancePool Working pgx pool counters. Successful acquisition duration/count is a mean, not p95 or cancelled-acquire latency.
 type PerformancePool struct {
 	AcquireCount *PerformanceInteger `json:"acquireCount,omitempty"`
@@ -12018,8 +12079,11 @@ type PerformanceSnapshot struct {
 	Enabled                     bool                                           `json:"enabled"`
 	Generation                  string                                         `json:"generation"`
 	ObservedAt                  time.Time                                      `json:"observedAt"`
-	SampleIntervalSeconds       PerformanceSnapshotSampleIntervalSeconds       `json:"sampleIntervalSeconds"`
-	union                       json.RawMessage
+
+	// OperationUsage Completed attempts since initialization of this Server generation, including replays. Each registered reference occurs once, including zero totals. Elapsed time sums monotonic dispatch durations excluding queue time. Absent when unavailable or disabled.
+	OperationUsage        *PerformanceOperationUsage               `json:"operationUsage,omitempty"`
+	SampleIntervalSeconds PerformanceSnapshotSampleIntervalSeconds `json:"sampleIntervalSeconds"`
+	union                 json.RawMessage
 }
 
 // PerformanceSnapshotDatabaseIntervalSeconds defines model for PerformanceSnapshot.DatabaseIntervalSeconds.
@@ -13377,10 +13441,12 @@ type ServerOperationConfig struct {
 	// - `document-merge@1` Merge edits to one document type. Conflicting edits fail without a document or report.
 	// - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
 	// - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.
+	// - `document-validate@1` Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.
 	// - `document-compose@1` Combine named Markdown sections in slot order with a contents list and sources.
 	// - `artifact-copy@1` Fork one visible artifact in this Run. The copy keeps its source media type.
 	// - `memory-snapshot@1` Export selected notes from the Run as JSON.
 	// - `artifact-manifest@1` List exact revisions, sizes, media types and digests for named files.
+	// - `artifact-manifest-check@1` Compare all required named files with a separate JSON manifest by size, media type and digest.
 	// - `artifact-archive@1` Package named files and a manifest in a ZIP.
 	// - `material-set-merge@1` Combine two distinct material-set inputs into one flat JSON selection without duplicates.
 	// - `workspace-overlay-merge@1` Merge two overlay states against the same source ZIP. Conflicting edits fail.
@@ -13483,10 +13549,12 @@ type ServerOperationConfig_Arguments_AdditionalProperties struct {
 // - `document-merge@1` Merge edits to one document type. Conflicting edits fail without a document or report.
 // - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
 // - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.
+// - `document-validate@1` Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.
 // - `document-compose@1` Combine named Markdown sections in slot order with a contents list and sources.
 // - `artifact-copy@1` Fork one visible artifact in this Run. The copy keeps its source media type.
 // - `memory-snapshot@1` Export selected notes from the Run as JSON.
 // - `artifact-manifest@1` List exact revisions, sizes, media types and digests for named files.
+// - `artifact-manifest-check@1` Compare all required named files with a separate JSON manifest by size, media type and digest.
 // - `artifact-archive@1` Package named files and a manifest in a ZIP.
 // - `material-set-merge@1` Combine two distinct material-set inputs into one flat JSON selection without duplicates.
 // - `workspace-overlay-merge@1` Merge two overlay states against the same source ZIP. Conflicting edits fail.
@@ -18944,6 +19012,13 @@ func (t PerformanceSnapshot) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("error marshaling 'observedAt': %w", err)
 	}
 
+	if t.OperationUsage != nil {
+		object["operationUsage"], err = json.Marshal(t.OperationUsage)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'operationUsage': %w", err)
+		}
+	}
+
 	object["sampleIntervalSeconds"], err = json.Marshal(t.SampleIntervalSeconds)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'sampleIntervalSeconds': %w", err)
@@ -19010,6 +19085,13 @@ func (t *PerformanceSnapshot) UnmarshalJSON(b []byte) error {
 		err = json.Unmarshal(raw, &t.ObservedAt)
 		if err != nil {
 			return fmt.Errorf("error reading 'observedAt': %w", err)
+		}
+	}
+
+	if raw, found := object["operationUsage"]; found {
+		err = json.Unmarshal(raw, &t.OperationUsage)
+		if err != nil {
+			return fmt.Errorf("error reading 'operationUsage': %w", err)
 		}
 	}
 

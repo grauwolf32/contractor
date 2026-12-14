@@ -31,9 +31,14 @@ export function addOperation(draft: Draft, op: Operation, alternative: number) {
   const path: Path = ["spec", "stages", name];
   const inputs = record(spec.inputs);
   const incoming: Record<string, unknown> = {};
-  for (const slot of op.inputs[alternative]!) {
+  const group = op.inputs[alternative]!;
+  for (const slot of group) {
     const key =
-      slot.name === "*" ? (Object.keys(inputs)[0] ?? "source") : slot.name;
+      slot.name === "*"
+        ? (Object.keys(inputs).find(
+            (name) => !group.some((other) => other.name === name),
+          ) ?? "source")
+        : slot.name;
     if (slot.required || Object.hasOwn(inputs, key))
       incoming[key] = {
         namespace: "inputs",
@@ -75,8 +80,19 @@ export function addOperation(draft: Draft, op: Operation, alternative: number) {
 }
 
 function matches(slots: Slot[], wires: Record<string, unknown>) {
-  if (slots[0]?.name === "*")
-    return Object.values(wires).some((w) => record(w).required === true);
+  if (slots.some((slot) => slot.name === "*")) {
+    const fixed = slots.filter((slot) => slot.name !== "*");
+    const extra = Object.keys(wires).filter(
+      (name) => !fixed.some((slot) => slot.name === name),
+    );
+    const required = (name: string) => record(wires[name]).required === true;
+    if (!fixed.length) return extra.some(required);
+    return (
+      fixed.every((slot) => required(slot.name)) &&
+      extra.length > 0 &&
+      extra.every(required)
+    );
+  }
   return (
     Object.keys(wires).every((name) =>
       slots.some((slot) => slot.name === name),

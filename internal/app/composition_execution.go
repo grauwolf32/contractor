@@ -23,6 +23,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/operations/publishfindings"
 	"github.com/grauwolf32/contractor/internal/operations/sitemapjoin"
 	"github.com/grauwolf32/contractor/internal/operations/transform"
+	"github.com/grauwolf32/contractor/internal/performance"
 	"github.com/grauwolf32/contractor/internal/planner"
 	plannera2a "github.com/grauwolf32/contractor/internal/planner/a2a"
 	plannerrouter "github.com/grauwolf32/contractor/internal/planner/router"
@@ -48,6 +49,7 @@ type executorServices struct {
 }
 
 type workflowServices struct {
+	operationUsage     *performance.OperationUsage
 	plannerOperations  *planner.Registry
 	gatewayRecovery    *gatewayrecovery.Service
 	scheduler          *scheduler.Scheduler
@@ -285,7 +287,12 @@ func configureWorkflows(
 	if err != nil {
 		return workflowServices{}, fmt.Errorf("configure Project deletion controller: %w", err)
 	}
+	var usage *performance.OperationUsage
+	if cfg.PerformanceMetrics {
+		usage = planners.operations.EnableUsage(time.Now)
+	}
 	return workflowServices{
+		operationUsage:  usage,
 		gatewayRecovery: recovery, scheduler: workflowScheduler, telemetryRetention: telemetryRetention, plannerOperations: planners.registry,
 		projectDeletion: projectDeletionController, settings: schedulerSettings,
 	}, nil

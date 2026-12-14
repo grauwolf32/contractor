@@ -152,7 +152,7 @@ func (m *module) needsContent(slot string) bool {
 	switch m.ref {
 	case contracts.ArtifactManifest:
 		return false
-	case contracts.AnalysisProvenanceCheck:
+	case contracts.AnalysisProvenanceCheck, contracts.ArtifactManifestCheck:
 		return slot == "manifest"
 	default:
 		return true
@@ -238,7 +238,9 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 				}
 			case contracts.OpenAPIDiff:
 				limit = scanplan.MaxSourceBytes
-			case contracts.AnalysisProvenanceCheck:
+			case contracts.DocumentValidate:
+				limit = artifactops.MaxDocumentBytes
+			case contracts.AnalysisProvenanceCheck, contracts.ArtifactManifestCheck:
 				limit = contracts.MaxMaterialDescriptorBytes
 			case contracts.WorkspaceOverlayMerge:
 				if names[i] != "source" {
@@ -341,14 +343,27 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		if errors.Is(err, artifactops.ErrOverlayConflict) {
 			return empty, &operations.Failure{Code: "invalid_request", Message: "Workspace overlays contain conflicting changes"}
 		}
+		if m.ref == contracts.DocumentValidate {
+			return empty, &operations.Failure{Code: "invalid_request", Message: "The document is not valid bounded JSON or YAML"}
+		}
+		if m.ref == contracts.ArtifactManifestCheck {
+			return empty, &operations.Failure{Code: "invalid_request", Message: "The manifest is invalid or does not match the selected files"}
+		}
 		if errors.Is(err, artifactops.ErrManifestMismatch) {
 			return empty, &operations.Failure{Code: "invalid_request", Message: "The selected source or reports do not match the analysis manifest"}
 		}
 		return empty, invalid()
 	}
+	if err := ctx.Err(); err != nil {
+		return empty, err
+	}
+	limit := contracts.MaxArtifactPayloadBytes
+	if m.ref == contracts.ArtifactManifestCheck || m.ref == contracts.DocumentValidate {
+		limit = contracts.MaxMaterialDescriptorBytes
+	}
 	digests := map[string]string{}
 	for name, data := range outputs {
-		if len(data) > contracts.MaxArtifactPayloadBytes || len(m.shape.Outputs[name]) == 0 {
+		if len(data) > limit || len(m.shape.Outputs[name]) == 0 {
 			return empty, invalid()
 		}
 		digests[name] = contentdigest.Bytes(data)
@@ -476,6 +491,10 @@ func (m *module) compute(ctx context.Context, id string, in map[string]artifacto
 		out["document"], err = artifactops.MergeDocument(ctx, in["base"], in["left"], in["right"])
 	case contracts.DocumentCompose:
 		out["document"], err = artifactops.Compose(in)
+	case contracts.ArtifactManifestCheck:
+		out["report"], err = artifactops.CheckManifest(in)
+	case contracts.DocumentValidate:
+		out["report"], err = artifactops.ValidateStructuredDocument(ctx, in["document"])
 	case contracts.ArtifactArchive:
 		out["archive"], err = artifactops.Archive(ctx, id, in)
 	case contracts.WorkspaceOverlayMerge:

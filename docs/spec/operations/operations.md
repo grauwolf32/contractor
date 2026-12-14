@@ -1209,6 +1209,26 @@ use the existing authenticated Operations authority.
 enabled state, generation, intervals, current groups, freshness and collector
 and writer diagnostics. No SQL runs on this path.
 
+**OPS-R230.** When enabled the current snapshot includes `operationUsage`
+from `since` through `observedAt` for this Server generation. Restart resets
+all totals. A registered reference with no attempts has a zero row. Omit
+usage when disabled, unavailable or outside exact counter representation.
+Store one row per registered reference, never per Run, user or call. No
+identifiers other than the exact operation reference, payloads, arguments or
+error text enter the totals. The separate current projection must fit the
+32 KiB record budget at maximum counters. Do not retain it in samples or
+minute history. Revisit persistence only for a defined historical use.
+
+After pre-dispatch validation and admission, count each returned attempt
+once, including each [replay](../execution/server-operations.md#SOP-R7).
+Classify the returned error in order as deadline exceeded, cancelled, then
+other execution error. Without error, count a failed Stage result separately
+from success. A pre-dispatch rejection never enters these totals.
+Sum monotonic seconds from invocation through result validation, excluding
+queueing. Parallel durations can overlap. These measurements do not count
+unique completed Stages. The Performance view shows the reset boundary,
+availability and all outcomes independent of the history range.
+
 **OPS-R165.**
 `GET /v1/operations/performance/history?from=...&to=...&step=15s|1m|5m|1h`
 returns bounded series, coverage and generation boundaries. `15s` is limited
