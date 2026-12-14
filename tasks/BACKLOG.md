@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-141 open tasks: 26 in progress, 93 pending, 4 partial, 18 deferred. 2250 finished: 2225 completed, 25 archived.
+141 open tasks: 27 in progress, 92 pending, 4 partial, 18 deferred. 2250 finished: 2225 completed, 25 archived.
 
 ## In progress
 
@@ -37,6 +37,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V574-007](v574-007-project-materials-gate.yml) | quality | chore | P1 | Verify Project material isolation and exact recovery across owners |
 
 ## Pending
 
@@ -216,7 +217,6 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V574-007](v574-007-project-materials-gate.yml) | chore | P1 | — | Verify Project material isolation and exact recovery across owners |
 
 ## Partial (non-blocking)
 
