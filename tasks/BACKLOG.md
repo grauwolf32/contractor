@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-143 open tasks: 24 in progress, 97 pending, 4 partial, 18 deferred. 2263 finished: 2238 completed, 25 archived.
+151 open tasks: 27 in progress, 102 pending, 4 partial, 18 deferred. 2272 finished: 2247 completed, 25 archived.
 
 ## In progress
 
@@ -35,6 +35,9 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V576-003](v576-003-operation-usage.yml) | operations | feature | P2 | Show observed Server operation calls and elapsed time by exact ref |
+| [V576-005](v576-005-verify-artifacts-and-documents.yml) | projects-artifacts | feature | P2 | Check selected artifact contents and structured documents before sharing results |
+| [V576-006](v576-006-share-publication-bindings.yml) | workflows | chore | P3 | Share publication bindings when an affected Workflow next changes |
 
 ## Pending
 
@@ -47,10 +50,11 @@ the epics are in [epics.yml](epics.yml).
 | [V564-126](v564-126-update-research-state.yml) | feature | P2 | — | Apply one verified action result with research-update and carry the full research state |
 | [V564-130](v564-130-verify-cycle-reserve-across-actions.yml) | chore | P2 | V564-124, V564-126 | Verify the last affordable check across action selection, dispatch and recovery |
 | [V564-131](v564-131-assemble-research-result.yml) | feature | P2 | V564-106, V564-126 | Publish a deterministic research result with a bounded index of the exact history |
-| [V564-136](v564-136-validate-research-parent.yml) | defect | P1 | — | Reject a disconnected family while the research author can still correct it |
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
-| [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with one global concurrency budget |
+| [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with shared profile and lane limits |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
+| [V577-002](v577-002-profile-admission.yml) | feature | P1 | V577-001 | Admit mixed-model Runs atomically and replace the scalar concurrency setting end to end |
+| [V577-003](v577-003-profile-admission-recovery.yml) | chore | P1 | V577-002 | Prove place ownership through cancellation, drain, replay and restart |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 
@@ -62,6 +66,7 @@ the epics are in [epics.yml](epics.yml).
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
 | [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | — | Enforce the remaining cycle allowance before every paid model attempt |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
+| [V577-001](v577-001-model-bootstrap.yml) | defect | P1 | — | Separate first-install model selection from immutable policies and identify every inference route |
 
 ### Runtime labels, configuration and credentials (`runtime-config`)
 
@@ -103,8 +108,8 @@ the epics are in [epics.yml](epics.yml).
 | [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
-| [V576-006](v576-006-share-publication-bindings.yml) | chore | P3 | — | Share publication bindings when an affected Workflow next changes |
 | [V576-008](v576-008-structured-document-operations.yml) | feature | P2 | — | Apply bounded structural edits only where existing document operations fall short |
+| [V577-007](v577-007-simplify-workflow-models.yml) | chore | P1 | V577-001 | Omit redundant auxiliary selectors in new Workflow authoring |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -115,8 +120,9 @@ the epics are in [epics.yml](epics.yml).
 | [V572-009](v572-009-transfer-byte-budget.yml) | feature | P1 | V572-007, V572-008 | Bound simultaneous Artifact transfers by bytes and operation count |
 | [V572-011](v572-011-object-storage.yml) | feature | P2 | V572-010 | Store and restore large Artifacts in an optional S3-compatible backend |
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
-| [V576-005](v576-005-verify-artifacts-and-documents.yml) | feature | P2 | — | Check selected artifact contents and structured documents before sharing results |
 | [V576-007](v576-007-material-selection-operations.yml) | feature | P2 | — | Select and compare exact materials for a named downstream Workflow |
+| [V577-004](v577-004-project-model-choice.yml) | feature | P1 | V577-002 | Choose one Project model and pin it consistently in new Runs and check drafts |
+| [V577-005](v577-005-checked-model-preview.yml) | feature | P1 | V577-004 | Preview effective Project models and reject stale Run and Audit submissions |
 
 ### Audits (`audits`)
 
@@ -166,7 +172,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-109](v564-109-compare-parallel-proposals.yml) | chore | P2 | — | Measure the separate effects of splitting generation, changing roles and overlapping Workers |
 | [V564-127](v564-127-compare-calibrated-action-strategies.yml) | feature | P2 | V564-105, V564-126 | Qualify UCB and expected information per token as optional research-next strategies |
 | [V564-132](v564-132-verify-research-history.yml) | feature | P2 | V564-131 | Independently verify retained research decisions and evidence history |
-| [V564-137](v564-137-check-translation-fidelity.yml) | chore | P2 | — | Measure lost and invented predictions separately from final answer quality |
+| [V564-139](v564-139-qualify-forecast-consistency.yml) | chore | P2 | — | Qualify a preflight check for contradictions introduced during translation |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
 
 ### Podman sandbox (`sandbox`)
@@ -190,7 +196,8 @@ the epics are in [epics.yml](epics.yml).
 | [V572-002](v572-002-capacity-baseline.yml) | chore | P0 | V572-001 | Measure throughput and queueing at 10, 50, 100 and 200 offered Runs |
 | [V572-010](v572-010-single-server-capacity-gate.yml) | chore | P1 | V572-003, V572-004, V572-005, V572-006, V572-009 | Publish the measured capacity envelope for one active Server |
 | [V572-017](v572-017-scale-out-gate.yml) | chore | P2 | V572-010, V572-012, V572-013, V572-015, V572-016 | Verify selected scale-out paths and document safe rollback |
-| [V576-003](v576-003-operation-usage.yml) | feature | P2 | — | Show observed Server operation calls and elapsed time by exact ref |
+| [V577-006](v577-006-model-occupancy.yml) | feature | P1 | V577-002 | Show observed model occupancy, capacity waits and drain in Operations |
+| [V577-008](v577-008-model-settings-transfer.yml) | feature | P1 | V577-002, V577-004 | Validate explicit profile allocation during installation and catalog changes |
 
 ### Public API and wire contracts (`api-contracts`)
 
@@ -219,6 +226,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
+| [V577-009](v577-009-model-settings-gate.yml) | chore | P1 | V577-001, V577-002, V577-003, V577-004, V577-005, V577-006, V577-007, V577-008 | Verify shared model capacity and Project choices across production processes |
 
 ## Partial (non-blocking)
 
@@ -261,8 +269,8 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 11 | 66 | 98 | 68 | 138 |
-| Planners and the Worker model boundary (`planner-worker`) | 13 | 64 | 82 | 67 | 135 |
+| Run execution core (`execution-core`) | 12 | 67 | 98 | 70 | 139 |
+| Planners and the Worker model boundary (`planner-worker`) | 14 | 64 | 84 | 67 | 137 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
@@ -271,13 +279,13 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 10 | 61 | 42 | 31 | 62 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 7 | 52 | 51 | 28 | 92 |
+| Workflow catalog and document workflows (`workflows`) | 11 | 61 | 43 | 33 | 63 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 9 | 54 | 51 | 28 | 92 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
-| Evaluations (`evals`) | 35 | 61 | 74 | 109 | 97 |
+| Evaluations (`evals`) | 35 | 61 | 74 | 111 | 98 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
-| Web UI (`ui`) | 2 | 83 | 102 | 56 | 110 |
-| Operations, authentication, CLI and deployment (`operations`) | 7 | 25 | 72 | 24 | 53 |
+| Web UI (`ui`) | 2 | 83 | 103 | 56 | 111 |
+| Operations, authentication, CLI and deployment (`operations`) | 9 | 27 | 73 | 24 | 54 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
-| Quality, CI and process (`quality`) | 15 | 2 | 41 | 184 | 35 |
+| Quality, CI and process (`quality`) | 16 | 2 | 41 | 185 | 35 |

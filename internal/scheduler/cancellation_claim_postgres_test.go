@@ -13,6 +13,7 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/runcost"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/contracts"
@@ -77,7 +78,7 @@ func TestPostgresCancellationCleanupRetainsRunClaim(t *testing.T) {
 			s.store = store
 			// The Run has no Stage, so the cleanup ends with the commit that
 			// finishes a cancelled Run.
-			persistence, err := NewPostgresPersistence(pool, artifactpgtest.NewStorage())
+			persistence, err := NewPostgresPersistence(pool, artifactpgtest.NewStorage(), runcost.ProjectParents)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -198,7 +199,7 @@ func TestPostgresFailActiveRunEndsCancellingRunAsCancelled(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	persistence, err := NewPostgresPersistence(pool, artifactpgtest.NewStorage())
+	persistence, err := NewPostgresPersistence(pool, artifactpgtest.NewStorage(), runcost.ProjectParents)
 	if err != nil {
 		t.Fatal(err)
 	}

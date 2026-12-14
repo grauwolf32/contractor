@@ -312,7 +312,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Dispatch hold** — A credential usage hold that Audit start adds for future child Runs and that ends once dispatch is durably closed and all submission intents are resolved. Owner: [Audits](audits/audits.md).
 
-**Dispatch look-ahead** — The Server-owned per-Audit windows, one per role lane class, that bound an Audit's outstanding count of that class: the current global maxConcurrentToolRuns for roles whose Workflow has only `tool` Stages, maxConcurrentRuns for every other role. Owner: [Audit execution](audits/execution.md).
+**Dispatch look-ahead** — The Server-owned per-Audit windows, one per role lane class, that bound an Audit's outstanding count of that class: the tool limit for all-tool Workflows and the capped sum of saved model limits for all other Workflows. Owner: [Audit execution](audits/execution.md).
 
 **Displaced generation** — A previously attached filesystem object whose blob now points at a replacement upload candidate; it is not eagerly unlinked. Owner: [Artifact blob storage](artifacts/blob-storage.md).
 
@@ -603,6 +603,8 @@ Terms used across the specification. Each entry names the document that owns the
 **Model authority boundary** — AgentTemplate tool selection, which alone decides which tools the model can see and call; labels, grants and Skills add none. Owner: [Toolsets](tools/toolsets.md).
 
 **Model consumer** — A modeled user of a ModelPolicy (an `adk@1` Worker, a Worker summarizer, or a `streamline@1` or `router@1` Planner) that declares which ModelPolicy fields it requires. Owner: [Agent templates](configuration/agent-templates.md).
+
+**Model place** — One StageExecution's reservation against one distinct inference profile, shared by all consumers of that profile in the current attempt. Owner: [Scheduler](execution/scheduler.md).
 
 **Model Stage hold** — A process-local mark that keeps model-free placement off a live Runtime Agent for the hold window after a model Stage that could use it failed placement. Owner: [Control Plane](execution/control-plane.md).
 
@@ -968,7 +970,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Scheduler** — see **Workflow Scheduler**.
 
-**Scheduler settings** — The singleton deployment setting that holds maxConcurrentRuns, maxConcurrentToolRuns, its revision and its update time. Owner: [Operations](operations/operations.md).
+**Scheduler settings** — The deployment resource holding the complete profile limit map and the model-free lane limit under one revision and catalog binding. Owner: [Operations](operations/operations.md).
 
 **Seal** — The atomic freeze of a full valid collection at a normal completion, after which submissions and updates are rejected. Owner: [Audit Worker completion](audits/worker-completion.md).
 

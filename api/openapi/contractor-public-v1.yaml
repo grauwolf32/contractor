@@ -15337,6 +15337,10 @@ components:
           - allowed
           - prohibited
           type: string
+        hypothesis_tree:
+          enum:
+          - single_seed
+          type: string
       required:
       - active_operations
       type: object

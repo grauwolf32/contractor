@@ -211,7 +211,7 @@ reader's own statement or transaction, the alternatives and when to reopen it.
 | `workflow_run_events`, the Run replay authority, and its insert-trigger notification | [Public API](../api/public-api.md) (API-R54, API-R55) |
 | `llm_credentials` and the `credential_operations` internal recovery journal | [Runtime config, LLM credential record](../configuration/runtime-config.md#llm-credential-record) (RCF-R33, RCF-R71) |
 | WorkflowRun metadata labels | [Runs](../execution/runs.md) (RUN-R72, RUN-R73) |
-| The `scheduler_settings` singleton and its seed row | [Operations](../operations/operations.md) (OPS-R48, OPS-R49, OPS-R50) |
+| The `scheduler_settings` singleton and catalog-bound initialization | [Operations](../operations/operations.md) (OPS-R48, OPS-R49, OPS-R50) |
 | `mutation_receipts`, the receipt of every keyed mutation, and the advisory lock keys | This document ([PER-R24](#keyed-mutations-and-controller-claims)) |
 | The shape and lease rule of `audit_controller_claims` and `eval_controller_claims` | This document ([PER-R25](#keyed-mutations-and-controller-claims)) |
 | `performance_minutes` | [Operations](../operations/operations.md) (OPS-R150, OPS-R151, OPS-R152) |
@@ -415,7 +415,8 @@ or read again. The work that runs from startup:
 | Gateway recovery probe (process memory) | A process-local leased probe whose lease ends with its holder's request timeout ([SCH-R106](../execution/scheduler.md)); reset on Server restart |
 | Audit and Eval controller claims | Claims whose epoch fences a stale holder (PER-R25) |
 | Scheduler pool sizes | Read again by the bounded periodic refresh ([SCH-R133](../execution/scheduler.md)) |
-| Deployment model selection | Read from PostgreSQL on every use |
+| Deployment and Project defaults | Read consistently from PostgreSQL at new selection, preserve captured policies on replay ([TPL-R122](../configuration/agent-templates.md)) |
+| Scheduler model places | One active Server owns the bounded temporary set. Durable limits and the existing Run, Stage and allocation records govern restart ([SCH-R192](../execution/scheduler.md)) |
 | Credential references: Run creation, Audit start and resume, Eval preflight, allocation pinning, RuntimeConfig binding mutation and Project target credential attachment | Not fenced; accepted risk below |
 
 Accepted risk: a reference transaction of the previous holder that is still

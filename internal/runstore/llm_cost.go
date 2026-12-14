@@ -15,28 +15,24 @@ import (
 var ErrObsoletePartialReport = errors.New("obsolete partial cost report")
 
 type LLMCostReport struct {
-	// Only the initial participant registration can request a reservation.
-	ReserveTokens    *int64
-	Verification     bool
 	StageExecutionID string
 	AllocationID     string // Empty identifies the Stage's single Planner.
 	Contribution     reporting.CostContribution
 }
 
 type LLMCostChange struct {
-	RunID, OwnerID, Role        string
+	RunID, OwnerID              string
 	ProjectID, AuditExecutionID *string
-	Previous                    *reporting.CostContribution
-	Next                        reporting.CostContribution
-	RunTotal                    reporting.LLMCostSnapshot
-	Changed                     bool
+	reporting.CostDelta
+	RunTotal reporting.LLMCostSnapshot
+	Changed  bool
 }
 
 // ApplyLLMCostReport runs inside the report composition's transaction. The
 // existing Run row serializes its participants; their last counted snapshots
 // survive expiring diagnostic reports without another receipt table.
 func (s *PostgresStore) ApplyLLMCostReport(ctx context.Context, p LLMCostReport) (LLMCostChange, error) {
-	result := LLMCostChange{Next: p.Contribution, Role: "planner"}
+	result := LLMCostChange{CostDelta: reporting.CostDelta{Next: &p.Contribution, Role: "planner"}}
 	if _, ok := s.db.(pgx.Tx); !ok {
 		return result, ErrInvalid
 	}
@@ -82,14 +78,14 @@ func (s *PostgresStore) ApplyLLMCostReport(ctx context.Context, p LLMCostReport)
 		return result, ErrObsoletePartialReport
 	}
 	active := (state == RunRunning || state == RunPending) && stageState == StagePreparing
-	budget, reservation, err = applyTokenReservation(budget, reservation, total, p, result.Previous, result.Changed, active)
+	budget, reservation, err = settleTokenReservation(budget, reservation, p, result.Previous, result.Changed, active)
 	if err != nil {
 		return result, err
 	}
 	if !result.Changed {
 		return result, nil
 	}
-	result.RunTotal, err = reporting.UpdateRunLLMCostTotals(total, result.Previous, &result.Next, result.Role, result.AuditExecutionID != nil)
+	result.RunTotal, err = reporting.UpdateRunLLMCostTotals(total, result.CostDelta, result.AuditExecutionID != nil)
 	if err != nil {
 		return result, err
 	}

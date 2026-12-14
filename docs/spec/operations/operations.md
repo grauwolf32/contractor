@@ -6,7 +6,7 @@ Requirement prefix: `OPS` · [Specification index](../README.md)
 
 This document owns the Operations surface of Contractor: the read-only live
 observation of Runtime Agents and allocations, the durable deployment settings
-edited there (the global Workflow Scheduler concurrency setting), the
+edited there (model selection and Scheduler limits), the
 Operations surfaces for Runtime Agent principals, labels, RuntimeConfigs and
 runtime credentials, Server process settings and the boundaries between
 operational budgets, performance metrics (Server, HTTP, process, connection
@@ -81,7 +81,7 @@ following ones.
 - **Deployment setting.** A durable, explicitly editable Operations resource
   that applies to the whole deployment rather than to an owner, Project or Run.
 - **Scheduler settings.** The singleton deployment setting that holds
-  `maxConcurrentRuns`, `maxConcurrentToolRuns`, its revision and its update
+  `modelLimits`, `maxConcurrentToolRuns`, its revision and its update
   time.
 - **Performance metrics.** Contractor's own collection, storage and
   presentation of Server, HTTP, connection-pool, PostgreSQL and host GPU
@@ -114,6 +114,7 @@ registry with durable resources.
 flowchart LR
     subgraph Live["Process-local, one Server generation"]
         Registry["In-process Control Plane registry"] --> Snapshot["Operations snapshot<br/>process generation + revision"]
+        Admission["Scheduler observation"] --> Snapshot
         Samplers["Server samplers"] --> Frames["Live frames, last 60 minutes"]
     end
     subgraph Durable["Durable state"]
@@ -142,9 +143,10 @@ Plane ownership with Runtime observations ([CTL-R173](../execution/control-plane
 The authoritative singleton setting is:
 
 ```text
-maxConcurrentRuns:     integer, 1..32, default 1
-maxConcurrentToolRuns: integer, 1..32, default 2
-revision:              positive monotonic integer
+modelLimits:           complete map of profile ID to concurrent Stage limit
+maxConcurrentToolRuns: tool pool size
+revision:              positive monotonic decimal string
+catalogDigest:         SHA-256 of the deployed capacity catalog
 updatedAt:             UTC timestamp
 ```
 
@@ -376,7 +378,10 @@ in-process Control Plane registry and carries a random process generation and
 an unsigned decimal revision. Its producer returns a detached, caller-owned
 snapshot ordered by Runtime Agent instance ID and allocation ID, with sorted
 capability lists and tool names. HTTP consumers validate and use that snapshot
-without copying and sorting it again.
+without copying and sorting it again. The Scheduler observation (OPS-R229)
+is independently sampled with its own timestamp and applied settings revision.
+It must not require nested Control Plane and Scheduler locks or advance a
+Control Plane list cursor.
 
 **OPS-R25.** Every observable registration, heartbeat,
 reservation, lifecycle, report or release change advances the revision. A
@@ -544,42 +549,52 @@ durable, explicitly editable deployment settings. The global Workflow
 Scheduler concurrency settings are among them, edited at
 `/operations/settings`.
 
-**OPS-R46.** Editing the Scheduler concurrency settings changes
-future Run admission only. It cannot manufacture Run state, force an
-allocation, or bypass Queue Pause, cancellation and cleanup contracts.
+**OPS-R46.** A change affects future Stage admissions, including later
+Stages of existing Runs, and the [Audit submission windows](../audits/execution.md)
+(AUX-R3). It cannot interrupt active work, manufacture Run state, force
+an allocation, or bypass Queue Pause, cancellation and cleanup contracts.
 
-**OPS-R47.** The setting is an authoritative singleton with the
-fields in [Scheduler settings](#scheduler-settings): `maxConcurrentRuns`, the
-size of the `model` lane pool, is an integer from 1 to 32 with default 1
-(LIM-OPS-7); `maxConcurrentToolRuns`, the size of the `tool` lane pool for
-Stages that call no model ([SCH-R175](../execution/scheduler.md)), is an
-integer from 1 to 32 with default 2 (LIM-OPS-34); `revision` is a positive
-monotonic integer carried on the wire as a decimal string (see
-[Examples](#examples)) and `updatedAt` is a UTC timestamp. Both values share
-the one revision.
+**OPS-R47.** One Scheduler settings revision covers the entire
+[resource](#scheduler-settings). Each `modelLimits` value bounds concurrent
+StageExecutions using that profile across the deployment. Keys must match
+the entire compiled profile set exactly ([CAT-R89](../configuration/catalog.md)).
+`maxConcurrentToolRuns` bounds model-free lanes. Bounds and initial
+values are [LIM-OPS-7, LIM-OPS-34](../platform/limits.md). Admission and
+derived pool sizes belong to [SCH-R127](../execution/scheduler.md).
 
-**OPS-R48.** The setting is persisted as a dedicated typed
-`scheduler_settings` singleton, not a generic string or JSON settings bag.
-`Operations / Settings` is a UI grouping; every future setting keeps its own
-typed validation, storage and API resource.
+**OPS-R48.** PostgreSQL owns a typed `scheduler_settings` singleton with
+one revision and UTC update timestamp. Store and validate the limit set
+atomically through the existing settings owner. A settings replacement
+must serialize with the [Audit reservation](../audits/execution.md)
+that reads it. Model selection has its own revision (OPS-R224).
+Settings must not become arbitrary key/value configuration.
 
-**OPS-R49.** A forward-only PostgreSQL migration creates and seeds
-exactly one `scheduler_settings` row with `maxConcurrentRuns = 1` and
-`revision = 1`; the migration that adds `maxConcurrentToolRuns` sets it to 2
-on that row without advancing the revision. Upgrade and restart therefore
-preserve effective serial behaviour of model work until an operator changes
-the seeded value from one.
+**OPS-R49.** Initialize a new installation once from the validated profile
+set and registry defaults. Restart must preserve operator limits. Moving
+from a single shared limit or changing the deployed profile set requires
+an explicit, complete operator allocation bound to the target catalog
+before activation (OPS-R228). Never replicate a previous total across
+profiles, silently remove a limit, restore defaults on restart or raise
+limits based on available hardware.
 
-**OPS-R50.** Database checks enforce the 1..32 ranges
-(LIM-OPS-7, LIM-OPS-34), and a stored update must change at least one value
-and advance the revision by one. A missing or invalid singleton is a storage invariant
-failure, not an invitation to guess a default at runtime
-(LIFE-OPS-5).
+**OPS-R50.** Enforce integer ranges, unique keys, cardinality and a positive
+revision in storage as well as on input. A semantic change advances the
+revision exactly once. A missing, malformed or mismatched initialized
+resource must block normal admission until corrected (LIFE-OPS-5).
+Catalog absence is valid only on an explicitly catalog-free installation.
+There `modelLimits` contains exactly the reserved key `*`, representing one
+shared resource for all model work. It is never a profile ID or a match
+for an unknown route in a configured catalog (FAIL-OPS-14).
 
-Rationale: the upper bound of 32 is a deliberately finite Server admission bound,
-not an estimate derived from the current number of agents. Raising it requires
-an explicit contract and a load and recovery gate rather than an unbounded
-integer accepted by old Servers.
+**OPS-R228.** A change of profile inventory or route identity must be
+validated offline against saved settings, model selections and profiles
+required for executable pins. Reuse the settings replacement validation and
+ordered write under an exclusive deployment boundary. Retain the tool value
+on transfer and reject partial or stale plans before mutation. Changing
+only the bootstrap selection does not change catalog identity. The
+catalog digest covers the sorted profile IDs, profile digests and complete
+exact alias membership, or the distinct catalog-free identity. No credentials,
+locale-dependent ordering or mutable usage may enter it.
 
 **OPS-R51.** The setting is deployment state. It is not
 part of Workflow, RuntimeConfig, ExecutionConfig, owner Queue control,
@@ -597,11 +612,11 @@ sequenceDiagram
     participant S as Server
     participant DB as scheduler_settings
     UI->>S: GET /v1/operations/settings/scheduler
-    S-->>UI: 200, strong ETag with the decimal revision, Cache-Control no-store
-    UI->>S: PUT with one strong If-Match revision and the complete resource
+    S-->>UI: 200, strong ETag for revision and catalog, Cache-Control no-store
+    UI->>S: PUT with one strong If-Match and both complete editable fields
     alt authentication, capability, media type, JSON, schema, header or range invalid
         S-->>UI: 401, 403, 415 or 400, no mutation
-    else well-formed stale revision
+    else well-formed stale revision or catalog
         S-->>UI: 412 Precondition Failed
     else existing value under the current revision
         S-->>UI: 200, same resource, revision not advanced, no change notification
@@ -621,24 +636,27 @@ exactly `GET /v1/operations/settings/scheduler` and
 `PUT /v1/operations/settings/scheduler`. There is no action endpoint, Run
 identifier, `force` query parameter, `POST` or `DELETE` form of this resource.
 
-**OPS-R54.** An authorized `GET` returns `200 OK`,
-`Cache-Control: no-store` and a strong ETag containing the decimal revision
-(see [Examples](#examples)).
+**OPS-R54.** An authorized GET returns `200 OK`, `Cache-Control: no-store`,
+the complete resource and one strong ETag. Its quoted value consists of the
+decimal revision, a colon and the 64 lowercase hexadecimal digits of
+`catalogDigest`, using the same precondition grammar as OPS-R225.
 
-**OPS-R55.** `PUT` is an idempotent replacement of the
-editable settings resource. `maxConcurrentRuns` is required;
-`maxConcurrentToolRuns` may be omitted, which keeps its stored value, so a
-client that predates it replaces only the model pool size. It requires
-`Content-Type: application/json`, the Operations capability, normal browser
-CSRF protection and exactly one strong `If-Match` revision (see
-[Examples](#examples)).
+**OPS-R55.** PUT atomically replaces exactly `modelLimits` and
+`maxConcurrentToolRuns`. Both fields are required. Require the Operations
+capability, browser CSRF protection, `application/json` and exactly one
+strong `If-Match` from the settings GET. There is no scalar model limit,
+partial update or implicit retention of an omitted field.
 
-**OPS-R56.** Unknown fields, a missing `maxConcurrentRuns`, a `null` value, a
-value outside 1..32 (LIM-OPS-7, LIM-OPS-34), a weak, multiple or malformed
-ETag, or an unsupported media type fail without mutation (FAIL-OPS-4).
+**OPS-R56.** Reject missing, duplicate, unknown, null or mistyped members,
+a key set different from OPS-R47 or OPS-R50, out-of-range values and
+malformed, weak, multiple or absent preconditions without mutation
+(FAIL-OPS-4). After structural validation compare the catalog precondition
+before testing membership against a possibly changed catalog.
 
-**OPS-R57.** A well-formed stale revision returns
-`412 Precondition Failed`.
+**OPS-R57.** A well-formed stale revision or catalog returns
+`412 precondition_failed`. A transaction conflict returns retryable
+`503 storage_transaction_conflict`. Reconcile an uncertain response with
+GET before attempting another replacement.
 
 **OPS-R58.** A successful change returns the complete new
 resource and its ETag.
@@ -654,7 +672,7 @@ and a valid but stale revision uses `412`. These responses use the bounded
 public error envelope of [Public API](../api/public-api.md).
 
 **OPS-R61.** The mutation writes the ordinary safe administrative
-audit record with the actor and the old and new numeric values. Neither the
+audit record with the actor and the changed profile IDs and old and new limits. Neither the
 public response nor logs expose credentials or execution payloads.
 
 The settings API and UI invariants are
@@ -670,30 +688,32 @@ shows a concurrently saved value after a revision conflict is defined in
 
 #### Settings UI
 
-**OPS-R64.** Operations navigation contains `Settings` at
-`/operations/settings`. Its first card is `Workflow scheduling`, which
-contains:
+**OPS-R64.** Operations Settings at `/operations/settings` presents model
+selection (OPS-R226) and concurrency as separate forms. Concurrency lists
+each deployed profile once and one row for work without a model. Use one
+shared row for model work in catalog-free mode. Show the safe model name
+and source, the saved limit, validated draft, reset and save actions, and
+the revision and identifiers in Technical details. One save submits the
+complete set against the original ETag. Explain sharing across Projects,
+mixed Stages, independent Runtime capacity, model placement priority
+([CTL-R155](../execution/control-plane.md)) and owner Queue Pause.
 
-- a numeric `Concurrent Runs using a model` input for `maxConcurrentRuns`
-  constrained to 1..32 (LIM-OPS-7) and a numeric
-  `Concurrent Runs without a model` input for `maxConcurrentToolRuns`
-  constrained to 1..32 (LIM-OPS-34), each explaining which Runs it bounds;
-- the saved values and the unsaved-change state, with the setting names, their
-  lane pools and the revision under Technical details;
-- Save and reset actions with pending, success and safe error feedback; one
-  save sends both values against the revision the edit started from, so it
-  never keeps a stored value the operator did not see;
-- concise copy distinguishing these global bounds from owner Queue Pause and
-  Runtime Agent capacity, and stating that a Run using a model gets a shared
-  Runtime Agent first ([CTL-R155](../execution/control-plane.md)).
-
-How the independently deployed UI handles the setting without guessing an
-effective value is [SCH-R144](../execution/scheduler.md).
+**OPS-R229.** Show occupied places and tool lanes from one bounded
+Scheduler observation in the existing Operations snapshot. Include its
+applied settings revision, catalog digest and observation time. No lookup
+per Run or owner is permitted. A missing observation or mismatched revision
+must be marked unavailable or updating. Show over-limit occupancy during
+drain. An attempt deferred by model capacity must identify the blocking
+profiles while the observation is current. Bound this explanation to the
+last blocked attempt per profile, clear it on new admission, cancellation,
+expiry of the deferral interval or change of settings, and never report a
+complete queue count from that sample. Never infer occupancy or a queue position
+from Run states, or include volatile observations in the settings ETag.
 
 ### Model selection
 
 **OPS-R223.** The optional compiled deployment catalog exposes all deployed
-models and their compatible role policies. `GET /v1/operations/settings/models`
+models and their compatible selectable role policies. `GET /v1/operations/settings/models`
 returns whether the facility is configured, safe capabilities and policy
 selectors, and the saved selection, revision, catalog digest and update time.
 An absent catalog returns `configured: false` and an empty list. It does not
@@ -701,7 +721,7 @@ invent model capabilities or call a provider. Collection and identifier bounds
 are [LIM-CAT-6](../platform/limits.md), [LIM-CAT-10](../platform/limits.md) and
 [LIM-CAT-11](../platform/limits.md).
 
-**OPS-R224.** PostgreSQL owns one current default model plus optional Planner,
+**OPS-R224.** PostgreSQL owns one current server default model plus optional Planner,
 Worker, summarizer and Audit completion overrides. An omitted summarizer override
 uses each Worker’s own selected model; compactors similarly follow their owning
 Worker/Planner (TPL-R121). Startup initializes an absent
@@ -727,7 +747,7 @@ role override from the complete bounded catalog. It displays server-confirmed
 saved selection and context capacity, collapses optional role overrides, shows
 a concrete unsaved-change preview, preserves unsaved edits during refresh,
 and reports stale conflicts with an explicit reload action. It never claims a
-save before the Server confirms it. Defaults apply at execution resolution under
+save before the Server confirms it. Show the effect of Project inheritance. Defaults apply at execution resolution under
 [TPL-R111](../configuration/agent-templates.md); existing Runs, Audit drafts and
 prepared Evals retain their pinned model choices.
 
@@ -1189,7 +1209,7 @@ use the existing authenticated Operations authority.
 enabled state, generation, intervals, current groups, freshness and collector
 and writer diagnostics. No SQL runs on this path.
 
-**OPS-R228.** When enabled the current snapshot includes `operationUsage`
+**OPS-R230.** When enabled the current snapshot includes `operationUsage`
 from `since` through `observedAt` for this Server generation. Restart resets
 all totals. A registered reference with no attempts has a zero row. Omit
 usage when disabled, unavailable or outside exact counter representation.
@@ -1512,7 +1532,7 @@ Limits ([registry](../platform/limits.md)):
 - LIM-OPS-5 — one-minute history write (OPS-R86);
 - LIM-OPS-6 — 7-day minute history retention (OPS-R86,
   OPS-R145);
-- LIM-OPS-7 — `maxConcurrentRuns` 1..32, default 1 (OPS-R47);
+- LIM-OPS-7 — simultaneous StageExecutions per profile (OPS-R47).
 - LIM-OPS-34 — `maxConcurrentToolRuns` 1..32, default 2 (OPS-R47);
 - LIM-OPS-8 — two missed intervals mark a group stale
   (OPS-R93);
@@ -1554,7 +1574,8 @@ Failure outcomes ([failure model](../platform/failure-model.md)):
   (OPS-R13, OPS-R75);
 - FAIL-OPS-2 — continuing a live Runtime Agent or allocation list (OPS-R26);
 - FAIL-OPS-3 — Edit labels dialog submission (OPS-R44);
-- FAIL-OPS-4 — Scheduler settings replacement (OPS-R56);
+- FAIL-OPS-4 — Scheduler settings replacement (OPS-R56).
+- FAIL-OPS-14 — initialization and inventory changes (OPS-R49, OPS-R228).
 - FAIL-OPS-5 — process measurement readings (OPS-R73);
 - FAIL-OPS-6 — collection policy across a Server restart
   (OPS-R83);
@@ -1591,8 +1612,8 @@ summaries, as part of the execution report, are
 Errors ([registry](../platform/errors.md)):
 
 - A rejected live-list continuation returns `400 invalid_request` (OPS-R26).
-- Scheduler settings: `400`, `401`, `403`, `415` and `412`
-  (OPS-R60); no wire code is defined for them here;
+- Scheduler settings use the errors in OPS-R57 and OPS-R60, including
+  retryable `503 storage_transaction_conflict`.
 - `/readyz` not ready: `503` (OPS-R115);
 - startup: invalid process settings or performance/profiling switches fail
   startup with a safe error (OPS-R75);
@@ -1643,8 +1664,7 @@ rules and execution-report retention are defined in
    (OPS-R69).
 2. The Operations surface never mutates execution state
    (OPS-R20, OPS-R23, OPS-R194).
-3. Upgrade and restart preserve effective serial behaviour until an operator
-   changes `maxConcurrentRuns` from one (OPS-R49).
+3. Restart preserves the confirmed allocation per profile (OPS-R49).
 4. The Scheduler settings API is Operations-authorized, strict,
    CSRF-protected, CAS-safe, restart-durable, audited and represented by the
    exact OpenAPI contract (OPS-R55, OPS-R56,
@@ -1657,25 +1677,26 @@ rules and execution-report retention are defined in
 
 ## Examples
 
-Reading the Scheduler settings returns:
+An example settings response with two profiles and an illustrative digest
 
 ```json
 {
-  "maxConcurrentRuns": 2,
-  "maxConcurrentToolRuns": 4,
+  "modelLimits": {"local": 1, "cloud": 4},
+  "maxConcurrentToolRuns": 2,
   "revision": "4",
-  "updatedAt": "2026-09-05T12:00:00Z"
+  "catalogDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "updatedAt": "2026-12-14T12:00:00Z"
 }
 ```
 
-Replacing them under the current revision:
+A complete replacement under that revision
 
 ```http
 PUT /v1/operations/settings/scheduler
-If-Match: "4"
+If-Match: "4:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 Content-Type: application/json
 
-{"maxConcurrentRuns": 3, "maxConcurrentToolRuns": 6}
+{"modelLimits":{"local":1,"cloud":6},"maxConcurrentToolRuns":2}
 ```
 
 Running the Server with only the diagnostic listener and taking a bounded CPU

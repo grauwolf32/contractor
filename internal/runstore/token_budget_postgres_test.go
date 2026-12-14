@@ -2,10 +2,14 @@ package runstore
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"path/filepath"
 	"testing"
 	"time"
 
+	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/helpers/exactinteger"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
@@ -15,7 +19,7 @@ import (
 
 var tokenReceiptTime = time.Unix(100, 0).UTC()
 
-func budgetFixture(t *testing.T, limit, reserve int64) *pgxpool.Pool {
+func budgetFixture(t *testing.T, limit, reserve, planner, worker int64, verification bool) *pgxpool.Pool {
 	t.Helper()
 	ctx := t.Context()
 	pool := isolatedRunStorePool(t, ctx)
@@ -28,18 +32,62 @@ func budgetFixture(t *testing.T, limit, reserve int64) *pgxpool.Pool {
 	if _, err := admitTestRun(ctx, store, "budget"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := store.CreateStageExecution(ctx, testActiveStageParams("budget", "attempt", "turn")); err != nil {
+	catalog, _, err := configload.LoadUnionReadOnly("../../testdata/configs", filepath.Join(t.TempDir(), "managed"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	workflow, err := catalog.Workflow("artifact-copy@1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stage := workflow.Stages[workflow.EntryStage]
+	if planner > 0 {
+		stage.Planner = resolved.PlannerRef{PlannerID: "streamline", Version: "1"}
+	}
+	stage.TokenGrant = &resolved.TokenGrant{Planner: planner, Agents: map[string]int64{"builder": worker}, Verification: verification}
+	attempt := testActiveStageParams("budget", "attempt", workflow.EntryStage)
+	attempt.StageSpecSnapshot, err = json.Marshal(stage)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.CreateStageExecution(ctx, attempt); err != nil {
 		t.Fatal(err)
 	}
 	if err := store.RecordStageAllocation(ctx, testStageAllocation("attempt", "worker")); err != nil {
 		t.Fatal(err)
 	}
+	requireTokenPost(t, pool, expectedTokenReport("worker"), true, nil)
 	return pool
 }
 
-func tokenHold(allocation string, amount int64, verify bool) LLMCostReport {
-	return LLMCostReport{StageExecutionID: "attempt", AllocationID: allocation, ReserveTokens: &amount, Verification: verify,
+func expectedTokenReport(allocation string) LLMCostReport {
+	return LLMCostReport{StageExecutionID: "attempt", AllocationID: allocation,
 		Contribution: reporting.CostContribution{ReceivedAt: tokenReceiptTime}}
+}
+
+// Match Scheduler's Run/Stage lock order, admission and durable replay fence.
+func admitBudgetStage(ctx context.Context, tx pgx.Tx) error {
+	store := NewPostgresTxStore(tx, nil)
+	if _, err := store.LockRunState(ctx, "budget", RunRunning); err != nil {
+		return err
+	}
+	if _, err := store.LockStageState(ctx, "budget", "attempt", StagePreparing); err != nil {
+		return err
+	}
+	if err := store.ReserveStageTokens(ctx, "budget", "attempt"); err != nil {
+		return err
+	}
+	_, err := store.MarkStageAdmitted(ctx, "attempt")
+	return err
+}
+
+func requireBudgetAdmission(t *testing.T, pool *pgxpool.Pool, want error) {
+	t.Helper()
+	ctx := t.Context()
+	err := pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error { return admitBudgetStage(ctx, tx) })
+	if !errors.Is(err, want) {
+		t.Fatalf("admission: %v, want %v", err, want)
+	}
 }
 
 func tokenSettlement(allocation, id string, total int64, final bool) LLMCostReport {
@@ -98,18 +146,17 @@ func requireRunBalance(t *testing.T, pool *pgxpool.Pool, wantHeld, wantLeft, wan
 
 func TestPostgresRunTokenBudgetConcurrentSettlement(t *testing.T) {
 	ctx := t.Context()
-	pool := budgetFixture(t, 22000, 0)
-	initial := tokenHold("", 8000, false)
-	// Keep the Run lock while a second connection attempts to reserve the
-	// same capacity. The loser must see the committed hold before admission.
+	pool := budgetFixture(t, 22000, 0, 0, 8000, false)
+	requireTokenPost(t, pool, expectedTokenReport(""), false, ErrInvalid)
 	tx, err := pool.Begin(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer tx.Rollback(ctx)
-	if _, err := NewPostgresStore(tx, nil).ApplyLLMCostReport(ctx, initial); err != nil {
+	if err := admitBudgetStage(ctx, tx); err != nil {
 		t.Fatal(err)
 	}
+	// A second claimant sees admitted_at after the first transaction commits.
 	other, err := pool.Begin(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -119,46 +166,64 @@ func TestPostgresRunTokenBudgetConcurrentSettlement(t *testing.T) {
 	done := make(chan error, 1)
 	go func() {
 		close(started)
-		_, err := NewPostgresStore(other, nil).ApplyLLMCostReport(ctx, tokenHold("worker", 15000, false))
-		done <- err
+		done <- admitBudgetStage(ctx, other)
 	}()
 	<-started
 	commitErr := tx.Commit(ctx)
 	err = <-done
-	if commitErr != nil || !errors.Is(err, ErrConflict) {
-		t.Fatalf("commit=%v conflict=%v", commitErr, err)
+	if commitErr != nil || err != nil {
+		t.Fatalf("commit=%v replay=%v", commitErr, err)
 	}
-	if err = other.Rollback(ctx); err != nil {
+	if err := other.Commit(ctx); err != nil {
 		t.Fatal(err)
 	}
 	requireRunBalance(t, pool, 8000, 14000, 14000)
-	requireTokenPost(t, pool, initial, false, nil)
-	requireTokenPost(t, pool, tokenHold("", 7999, false), false, ErrConflict)
-	requireTokenPost(t, pool, tokenHold("", 8000, true), false, ErrConflict)
-	final := tokenSettlement("", "final", 5400, true)
-	requireTokenPost(t, pool, final, true, nil)
+	requireTokenPost(t, pool, expectedTokenReport("worker"), false, nil)
+	// A model-free Planner registers and settles against its zero share.
+	requireTokenPost(t, pool, expectedTokenReport(""), true, nil)
+	zero := expectedTokenReport("")
+	zero.Contribution.ReportID, zero.Contribution.Complete = "zero", true
+	requireTokenPost(t, pool, zero, true, nil)
+	requireRunBalance(t, pool, 8000, 14000, 14000)
+	final := tokenSettlement("worker", "final", 5400, true)
+	// Concurrent receipt delivery must settle this reservation exactly once.
+	type delivery struct {
+		changed bool
+		err     error
+	}
+	deliveries := make(chan delivery, 2)
+	for range 2 {
+		go func() {
+			changed, err := postTokens(ctx, pool, final)
+			deliveries <- delivery{changed, err}
+		}()
+	}
+	first, second := <-deliveries, <-deliveries
+	if first.err != nil || second.err != nil || first.changed == second.changed {
+		t.Fatalf("concurrent delivery: %+v, %+v", first, second)
+	}
 	// Reopen on a fresh PostgreSQL connection after a lost commit reply.
 	pool.Reset()
 	requireRunBalance(t, pool, 0, 16600, 16600)
 	requireTokenPost(t, pool, final, false, nil)
-	requireTokenPost(t, pool, tokenSettlement("", "final", 5500, true), false, ErrConflict)
-	requireTokenPost(t, pool, initial, false, nil)
+	requireTokenPost(t, pool, tokenSettlement("worker", "final", 5500, true), false, ErrConflict)
+	requireTokenPost(t, pool, expectedTokenReport("worker"), false, nil)
+	requireBudgetAdmission(t, pool, nil)
 	requireRunBalance(t, pool, 0, 16600, 16600)
-	requireTokenPost(t, pool, tokenHold("worker", 16601, false), false, ErrConflict)
-	requireTokenPost(t, pool, tokenHold("worker", 16600, false), true, nil)
-	requireRunBalance(t, pool, 16600, 0, 0)
 }
 
 func TestPostgresRunTokenBudgetCoverage(t *testing.T) {
-	pool := budgetFixture(t, 22000, 6000)
-	requireTokenPost(t, pool, tokenHold("", 20000, false), false, ErrConflict)
-	requireTokenPost(t, pool, tokenHold("", 8000, true), true, nil)
+	blocked := budgetFixture(t, 22000, 6000, 8000, 10600, false)
+	requireBudgetAdmission(t, blocked, ErrRunTokenLimit)
+	requireRunBalance(t, blocked, 0, 22000, 16000)
+
+	pool := budgetFixture(t, 22000, 6000, 8000, 10600, true)
+	requireBudgetAdmission(t, pool, nil)
+	requireTokenPost(t, pool, expectedTokenReport(""), true, nil)
+	requireRunBalance(t, pool, 18600, 3400, 0)
 	requireTokenPost(t, pool, tokenSettlement("", "partial", 3000, false), true, nil)
-	requireRunBalance(t, pool, 5000, 0, 0)
-	requireTokenPost(t, pool, tokenHold("worker", 1, true), false, ErrConflict)
+	requireRunBalance(t, pool, 15600, 0, 0)
 	requireTokenPost(t, pool, tokenSettlement("", "complete", 5400, true), true, nil)
-	requireRunBalance(t, pool, 0, 16600, 10600)
-	requireTokenPost(t, pool, tokenHold("worker", 10600, false), true, nil)
 	requireRunBalance(t, pool, 10600, 6000, 0)
 	requireTokenPost(t, pool, tokenSettlement("worker", "over", 11000, true), true, nil)
 	requireRunBalance(t, pool, 0, 0, 0)
@@ -169,13 +234,12 @@ func TestPostgresRunTokenBudgetCoverage(t *testing.T) {
 }
 
 func TestPostgresRunTokenBudgetCancellation(t *testing.T) {
-	pool := budgetFixture(t, 22000, 0)
-	requireTokenPost(t, pool, tokenHold("worker", 8000, false), true, nil)
+	pool := budgetFixture(t, 22000, 0, 0, 8000, false)
+	requireBudgetAdmission(t, pool, nil)
 	_, err := NewPostgresStore(pool, nil).RequestRunCancellation(t.Context(), "budget", WorkflowRunCancellation{Code: CancellationUserRequested, RequestedAt: time.Now()})
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireTokenPost(t, pool, tokenHold("", 1, false), false, ErrInvalid)
 	unknown := tokenSettlement("worker", "unknown", 0, true)
 	unknown.Contribution.Usage = nil
 	requireTokenPost(t, pool, unknown, true, nil)
@@ -190,17 +254,15 @@ func TestRunTokenBudgetBounds(t *testing.T) {
 			t.Errorf("%+v: %v", c, err)
 		}
 	}
-	pool := budgetFixture(t, 0, 0)
-	requireTokenPost(t, pool, tokenHold("", -1, false), false, ErrInvalid)
-	requireTokenPost(t, pool, tokenHold("", 1, true), false, ErrConflict)
-	requireTokenPost(t, pool, tokenHold("", 0, false), true, nil)
+	pool := budgetFixture(t, 0, 0, 0, 1, true)
+	requireBudgetAdmission(t, pool, ErrRunTokenLimit)
 	requireRunBalance(t, pool, 0, 0, 0)
 }
 
 func TestPostgresRunTokenBudgetDirectAndSummary(t *testing.T) {
-	pool := budgetFixture(t, 22000, 0)
-	requireTokenPost(t, pool, tokenHold("", 1000, false), true, nil)
-	requireTokenPost(t, pool, tokenHold("worker", 8000, false), true, nil)
+	pool := budgetFixture(t, 22000, 0, 1000, 8000, false)
+	requireBudgetAdmission(t, pool, nil)
+	requireTokenPost(t, pool, expectedTokenReport(""), true, nil)
 	requireTokenPost(t, pool, tokenSettlement("", "planner", 300, true), true, nil)
 
 	phase := reporting.WorkerModelUsage{ModelCalls: 1, InputTokens: 900, OutputTokens: 100, TotalTokens: 1100}
@@ -221,4 +283,18 @@ func TestPostgresRunTokenBudgetDirectAndSummary(t *testing.T) {
 	requireTokenPost(t, pool, report, false, nil)
 	// 22,000 - 300 Planner - 3,300 direct - 1,100 terminal summary.
 	requireRunBalance(t, pool, 0, 17300, 17300)
+}
+
+func TestPostgresRunTokenBudgetRefusedWorkerReports(t *testing.T) {
+	pool := budgetFixture(t, 500, 300, 0, 300, false)
+	requireBudgetAdmission(t, pool, ErrRunTokenLimit)
+	requireRunBalance(t, pool, 0, 500, 200)
+	report := tokenSettlement("worker", "late", 1, true)
+	requireTokenPost(t, pool, report, true, nil)
+	requireTokenPost(t, pool, report, false, nil)
+	requireRunBalance(t, pool, 0, 0, 0)
+	totals, _, _, err := NewPostgresStore(pool, nil).ReadLLMCost(t.Context(), "user-1", "budget")
+	if err != nil || totals.TokenBudget == nil || !totals.TokenBudget.Overrun || totals.TokenBudget.Spent != "1" {
+		t.Fatalf("unexpected pre-admission usage: %+v %v", totals.TokenBudget, err)
+	}
 }

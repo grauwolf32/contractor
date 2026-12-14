@@ -2,7 +2,6 @@ package runstore
 
 import (
 	"encoding/json"
-	"fmt"
 	"math"
 	"math/big"
 
@@ -113,11 +112,11 @@ func (r participantReservation) exposure(c *reporting.CostContribution) (held, u
 	return held, uncertain, known > r.Tokens
 }
 
-// applyTokenReservation is called after the existing report replay decision,
+// settleTokenReservation is called after the existing report replay decision,
 // before writing either receipt. All changes commit or roll back together.
-func applyTokenReservation(raw, prior, total []byte, p LLMCostReport, old *reporting.CostContribution, changed, active bool) ([]byte, []byte, error) {
+func settleTokenReservation(raw, prior []byte, p LLMCostReport, old *reporting.CostContribution, changed, active bool) ([]byte, []byte, error) {
 	if len(raw) == 0 {
-		if len(prior) != 0 || p.ReserveTokens != nil || p.Verification {
+		if len(prior) != 0 {
 			return nil, nil, invalidf("token reservation requires a Run budget")
 		}
 		return nil, nil, nil
@@ -129,75 +128,35 @@ func applyTokenReservation(raw, prior, total []byte, p LLMCostReport, old *repor
 	if err := b.validate(); err != nil {
 		return nil, nil, err
 	}
-	// Placement registers an expected Worker before admission. Planner
-	// registration follows admission and must reuse the existing hold.
-	if p.ReserveTokens == nil && !p.Verification && p.Contribution.ReportID == "" {
-		if len(prior) == 0 && p.AllocationID != "" && active {
+	// Only Stage admission allocates tokens. A Worker expectation precedes it,
+	// while a Planner registers against the already pinned reservation.
+	var r participantReservation
+	if len(prior) == 0 {
+		if p.AllocationID != "" && active && p.Contribution.ReportID == "" {
 			return raw, nil, nil
 		}
-		if len(prior) > 0 {
-			var held participantReservation
-			if err := strictjson.DecodeNonNull(prior, &held); err != nil {
-				return nil, nil, err
-			}
-			if held.Tokens < 0 || held.Tokens > b.Limit {
-				return nil, nil, invalidf("invalid participant hold")
-			}
-			return raw, prior, nil
+		if p.AllocationID == "" || old == nil || old.ReportID != "" || p.Contribution.ReportID == "" {
+			return nil, nil, invalidf("missing participant token reservation")
 		}
-		return nil, nil, invalidf("missing participant token reservation")
+		// A Worker may report after cancellation or refusal before admission.
+		// Its grant was zero. Persist that fact for replacement and replay.
+	} else if err := strictjson.DecodeNonNull(prior, &r); err != nil {
+		return nil, nil, err
 	}
-	var r participantReservation
-	if old == nil && len(prior) == 0 {
-		if p.ReserveTokens == nil || p.Contribution.ReportID != "" || !active {
-			return nil, nil, invalidf("expected an active Run and initial token reservation")
-		}
-		r = participantReservation{Tokens: *p.ReserveTokens, Verification: p.Verification}
-		if r.Tokens < 0 || r.Tokens > exactinteger.Max {
-			return nil, nil, invalidf("invalid token reservation")
-		}
-		totals, err := reporting.DecodeLLMCostTotals(total)
-		if err != nil {
-			return nil, nil, err
-		}
-		left, err := b.available(totals, r.Verification)
-		if err != nil {
-			return nil, nil, err
-		}
-		if r.Tokens > left {
-			return nil, nil, fmt.Errorf("%w: insufficient Run tokens", ErrConflict)
-		}
-		b.Held += r.Tokens
-	} else {
-		if len(prior) == 0 && p.AllocationID != "" && old != nil && old.ReportID == "" && p.Contribution.ReportID != "" {
-			// Cancellation or refusal before admission. Treat an unexpected
-			// positive report as an overrun of the zero grant.
-			r = participantReservation{}
-		} else if err := strictjson.DecodeNonNull(prior, &r); err != nil {
-			return nil, nil, err
-		}
-		if r.Tokens < 0 || r.Tokens > b.Limit {
-			return nil, nil, invalidf("invalid stored token reservation")
-		}
-		if p.Contribution.ReportID == "" {
-			if p.ReserveTokens == nil || *p.ReserveTokens != r.Tokens || p.Verification != r.Verification {
-				return nil, nil, fmt.Errorf("%w: different token reservation", ErrConflict)
-			}
-		} else if p.ReserveTokens != nil || p.Verification {
-			return nil, nil, invalidf("a settlement cannot request tokens")
-		}
-		if !changed {
-			return raw, prior, nil
-		}
-		held, unknown, _ := r.exposure(old)
-		nextHeld, nextUnknown, overrun := r.exposure(&p.Contribution)
-		if b.Held < held || b.Uncertain < unknown || b.Uncertain-unknown > math.MaxInt64-nextUnknown {
-			return nil, nil, invalidf("inconsistent outstanding token reservation")
-		}
-		b.Held = b.Held - held + nextHeld
-		b.Uncertain = b.Uncertain - unknown + nextUnknown
-		b.Overrun = b.Overrun || overrun
+	if r.Tokens < 0 || r.Tokens > b.Limit {
+		return nil, nil, invalidf("invalid stored token reservation")
 	}
+	if !changed || p.Contribution.ReportID == "" {
+		return raw, prior, nil
+	}
+	held, unknown, _ := r.exposure(old)
+	nextHeld, nextUnknown, overrun := r.exposure(&p.Contribution)
+	if b.Held < held || b.Uncertain < unknown || b.Uncertain-unknown > math.MaxInt64-nextUnknown {
+		return nil, nil, invalidf("inconsistent outstanding token reservation")
+	}
+	b.Held = b.Held - held + nextHeld
+	b.Uncertain = b.Uncertain - unknown + nextUnknown
+	b.Overrun = b.Overrun || overrun
 	if err := b.validate(); err != nil {
 		return nil, nil, err
 	}
@@ -205,8 +164,10 @@ func applyTokenReservation(raw, prior, total []byte, p LLMCostReport, old *repor
 	if err != nil {
 		return nil, nil, err
 	}
-	reservation, err := json.Marshal(r)
-	return budget, reservation, err
+	if len(prior) == 0 {
+		prior, err = json.Marshal(r)
+	}
+	return budget, prior, err
 }
 
 func projectTokenBalance(raw []byte, total reporting.LLMCostTotals) (*reporting.RunTokenBalance, error) {

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import publication from "../../../../api/testdata/server-operation-publication.json";
+import caller from "../../../../api/testdata/workflow-call.json";
 import transforms from "../../../../api/testdata/server-operation-transforms.json";
 import cases from "../../../../api/testdata/server-operation-stage-cases.json";
 import snapshot from "../../../../api/testdata/server-operation-memory-snapshot.json";
@@ -54,12 +55,7 @@ describe("shared server operation stage contract", () => {
     expect(() => readDraft(aliased)).toThrow(/Expand YAML aliases/);
   });
   it("shows a workflow call with pinned aliases without requiring agents", () => {
-    const draft = readDraft(
-      readFileSync(
-        "../internal/config/testdata/workflow-call/caller.yaml",
-        "utf8",
-      ),
-    );
+    const draft = readDraft(caller.workflow);
     expect(validateDraft(draft).filter((p) => p.severity === "error")).toEqual(
       [],
     );

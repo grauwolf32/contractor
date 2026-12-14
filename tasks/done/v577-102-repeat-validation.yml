@@ -1,0 +1,57 @@
+schema_version: '1.0'
+id: V577-102
+title: Validate repeat transitions and reuse the exact selection during finalization
+milestone: research-context-2026-12
+epic: workflows
+kind: defect
+introduced_by: V564-114
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+goal: Validate repeat transitions and reuse the exact selection during finalization.
+context:
+  authority: User decision 2026-12-14 to address the Server and Runtime review in one pass.
+  finding: internal/config/workflow_repeat.go:240 accepts summary escalation in a prelude. internal/config/resolved/result_gate.go:134
+    accepts lone surrogates. internal/scheduler/stage_finalization.go:203,270 reads twice.
+  siblings: Share repeat failure and summary checks across prelude, body and exits. Decode the exact object
+    once for stop and call decisions including V564-122. Reuse the target only for direct finalization
+    under WFL-R102, R104 and R108.
+  severity: medium
+scope:
+  in:
+  - Share repeat failure and summary checks across prelude, body and exits. Decode the exact object once
+    for stop and call decisions including V564-122. Reuse the target only for direct finalization under
+    WFL-R102, R104 and R108.
+  out:
+  - Live model dispatch, deployment, schema changes and per-request token enforcement (V564-124).
+acceptance_criteria:
+- id: A1
+  text: Reject forbidden prelude escalation and invalid Unicode before executing further stages. Keep
+    valid pairs, stop precedence and closed actions.
+- id: A2
+  text: Prove one normal payload read on PostgreSQL, re-read only from a restored candidate, and retain
+    deadline, cancellation and restart outcomes.
+- id: A3
+  text: Reproduce the reviewed failure on the old path with the new regression.
+tests:
+- command: go test -tags=integration -count=1 -run 'Test(WorkflowRepeat|SharedWorkflowRepeat|WorkflowCall|SharedWorkflowCall|PostgresWorkflowCall|SharedEvalWorkflowCall|ResearchNextPinnedChoices|MappedWorkflowOutputRejects|CandidateArtifactLookup|SchedulerSummary|StageResultBound|PostgresServerOperationMaterializes|SummaryEscalation|ResultGate|PostgresRepeat|ResultArtifactVerification|PostgresResultArtifactVerification|CandidateSlot|StageResultExact|ValidUnicodeEscapes)'
+    ./internal/{config,config/resolved,scheduler,helpers/strictjson,httpapi/public}
+  covers: &id001
+  - A1
+  - A2
+  - A3
+- command: go test -count=1 -tags=e2e -timeout=5m ./tests/e2e -run '^Test(WorkflowCallAcrossProductionProcesses|FactResponseRecoveryAcrossProcesses)/(paid|model-free|empty|replay)$'
+  covers: *id001
+implementation_commit: 353caca6ffc044db442ca717e207446bf62bc52b
+verification:
+  date: '2026-12-14'
+  result: Unpaired escapes and a prelude with summary escalation were accepted before the fix. A direct
+    stop read twice. The PostgreSQL regression now checks one read and permanent contract failure, with
+    independent restart, late success, cancellation and deadline coverage. The selector still rejects
+    empty target names.
+  process: Selected workflow-call and response recovery process scenarios passed with local scripted Gateway
+    responses and disposable PostgreSQL.
+  implementation: Initial correction in 7f8fcf671. The final change retains validation of empty target
+    names.

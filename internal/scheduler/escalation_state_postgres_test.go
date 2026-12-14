@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
+	"github.com/grauwolf32/contractor/internal/runcost"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
@@ -93,7 +94,7 @@ func newEscalationFixture(t *testing.T, ctx context.Context, outcome string) esc
 	if err := resolved.ValidateWorkflowGraph(h.workflow); err != nil {
 		t.Fatal(err)
 	}
-	persistence, err := NewPostgresPersistence(h.pool, artifactpgtest.NewStorage())
+	persistence, err := NewPostgresPersistence(h.pool, artifactpgtest.NewStorage(), runcost.ProjectParents)
 	if err != nil {
 		t.Fatal(err)
 	}

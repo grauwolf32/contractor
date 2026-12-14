@@ -11,7 +11,7 @@ and capacity deferral, the `finalizing` and `aborting` paths, Workflow
 progression through transition decisions, retry and escalation, terminal
 allocation release and its recovery, Server-side recovery, the
 model-availability recovery gate, durable Run claims and execution lanes, the
-global concurrency limit and the owner queue pause gate. Planner decides when
+deployment-wide model and tool limits and the owner queue pause gate. Planner decides when
 its strategy has finished; Workflow Scheduler remains the only component that
 commits durable StageExecution state.
 
@@ -79,7 +79,7 @@ document owns are:
 | Recovery gate | Persisted model-availability state for one owner, resolved gateway digest, model, credential identity and model HTTP proxy route. |
 
 The write fence is defined in [Artifact store](../artifacts/artifact-store.md);
-`maxConcurrentRuns` and `maxConcurrentToolRuns` as stored settings in
+`modelLimits` and `maxConcurrentToolRuns` as stored settings in
 [Operations](../operations/operations.md).
 
 ## Model
@@ -162,7 +162,7 @@ flowchart TD
     Q --> K{lane class of the next StageExecution}
     K -->|model| M[model lanes]
     K -->|tool| T[tool lanes]
-    M -->|bounded by maxConcurrentRuns| P[Runtime Agent placement/capacity]
+    M -->|reserve all distinct model profiles together| P[Runtime Agent placement/capacity]
     T -->|bounded by maxConcurrentToolRuns| E{Stage executor}
     E -->|Model-free Planner with tool Workers| P
     E -->|Server operation| O[Execute directly on Server]
@@ -1325,10 +1325,10 @@ invocation and closes them before finalization or abort (SCH-R107).
 it permits no concurrent Stages inside one Run. The production Scheduler admits
 bounded execution lanes across different Runs without changing this rule.
 
-**SCH-R115.** At startup the Scheduler reads both durable pool sizes before
-admitting work. Its production loop is a supervisor of two lane pools
-(SCH-R175): at most `maxConcurrentRuns` execution lanes progress `model` Runs
-and at most `maxConcurrentToolRuns` lanes progress `tool` Runs (LIM-SCH-6).
+**SCH-R115.** Before admitting work the supervisor must load and validate
+the entire durable settings revision and its catalog binding. It must keep
+two lane pools (SCH-R175), sized under SCH-R127 and bounded by LIM-SCH-6.
+An unavailable or inconsistent initial revision prevents admission.
 
 **SCH-R175.** Every StageExecution has a lane class derived from its pinned
 Stage spec. A Server operation uses the `tool` pool. A Planner Stage uses
@@ -1381,7 +1381,7 @@ useful, successful work is still replaced at once. A lane that ends deferred
 is not replaced before the next poll or wake (SCH-R122). Decision: one claim
 in flight per pool keeps the idle cost of the claim query from growing with
 the configured pool sizes; the alternative, one claim per free lane, costs up
-to 32 claims per pool and poll (LIM-OPS-7, LIM-OPS-34). Claims are serialized
+to 32 claims per pool and poll (LIM-SCH-6). Claims are serialized
 within the Server anyway (SCH-R120), so filling a busy pool takes no longer.
 Reopen this if claims stop being serialized.
 
@@ -1414,7 +1414,7 @@ different lanes cannot claim the same Run, and a claim cannot be silently
 stolen before expiry (FAIL-SCH-16).
 Within the active Server, claim selection also excludes every Run whose lane
 has not finished its work and cleanup. The exclusion set is bounded by the
-sum of both pool maxima (LIM-OPS-7, LIM-OPS-34), including lanes draining
+sum of both pool maxima (LIM-SCH-6), including lanes draining
 after a decrease.
 Copying that set, selecting a SQL claim and registering
 its local owner are serialized against other claim selections, without
@@ -1497,33 +1497,70 @@ scan-planning journal, which only the claim owner may mutate
 
 ### Global concurrency limits
 
-**SCH-R127.** Contractor exposes two durable Operations settings that limit how
-many different WorkflowRuns the supported Server process may actively progress
-at the same time: `maxConcurrentRuns` for the `model` lane pool and
-`maxConcurrentToolRuns` for the `tool` lane pool (SCH-R175). The settings are
-global because Runtime Agent capacity, model capacity and the Workflow
-Scheduler are deployment resources, not owner- or Project-local resources.
-Their stored form, ranges, defaults and API are specified in
-[Operations](../operations/operations.md).
+**SCH-R127.** [Operations](../operations/operations.md) owns one limit per
+model profile and one limit for `tool` work. The steady model pool size
+is the smaller of the sum of all saved profile limits and the technical
+model lane ceiling ([LIM-SCH-6](../platform/limits.md)). The tool pool
+size is `maxConcurrentToolRuns`. Neither the aggregate nor a second
+deployment-wide model limit may be edited. SCH-R135 covers decreases.
 
-**SCH-R128.** `maxConcurrentRuns` and `maxConcurrentToolRuns` are the only
-Contractor settings for concurrent WorkflowRun execution. They apply
-identically to standalone, Project, Evaluation and Audit child Runs by the
-lane class of the Stage each Run progresses, and they introduce no other
-queue, no Audit execution pool and no special scheduling based on Run labels
-or Workflow names.
+**SCH-R128.** These bounds span all owners, standalone and Project Runs,
+Audit children and Eval Runs on the single active Server. All use ordinary
+Run claims, lane ordering and capacity deferral. No producer, label, owner,
+role, credential or Gateway route gets its own copy of model capacity.
 
-**SCH-R129.** The limits are not the number of records whose durable state is
-`running`; they bound concurrent Scheduler execution lanes of each pool. A
-`running` Run remains `running` while it lacks Scheduler or compatible Runtime
-capacity.
+**SCH-R129.** A model place counts one distinct StageExecution using that
+profile, including its provisional reservation. An execution may take one
+place from several profiles while holding only one lane. Neither a role
+count, an HTTP request count nor the number of durable `running` records
+measures occupancy. A limit makes no promise about concurrent requests
+within one Stage or work outside the Server.
+
+**SCH-R189.** For the current attempt derive a set of profile IDs from the
+pinned effective Planner and Worker selections and enabled summarizer and
+compactor inference sources ([TPL-R121](../configuration/agent-templates.md),
+[CAT-R89](../configuration/catalog.md)). Include an auxiliary model even
+if its trigger may never fire. Ignore unused defaults, other Stages and
+unselected branches. Recompute for each new attempt including escalation,
+summary continuation and manual resume. A `tool` Stage has the empty set.
+An unresolved model in a stored attempt must fail closed under SCH-R102.
+A missing profile in the current deployment must be caught before dispatch
+under CAT-R82. Neither condition is capacity deferral.
+
+**SCH-R190.** Before new placement, atomically test every required profile
+against the same applied revision and reserve all places or none. Serialize
+this decision with settings application. Bind the reservation to the exact
+StageExecution and its live claim. Re-entry by that owner is idempotent.
+A late release must never free another attempt's places. Confirm that the
+candidate allocations have the same model set before durable placement.
+Never hold the accounting lock over I/O. Use the existing single active
+Server and Run claim fences ([PER-R1](../platform/persistence.md), SCH-R120)
+and bounded process-local accounting (LIM-SCH-28, LIFE-SCH-7).
+
+**SCH-R191.** On saturation, defer the Run through SCH-R121 to SCH-R123
+without holding a place, a Runtime reservation, a placement hold or a
+Gateway probe. The unadmitted Stage stays `preparing`. Its execution budget
+has not started. Other eligible profiles and tools can progress. Report
+capacity pressure separately from a Gateway outage, without a new Run
+state, a retry attempt or a second queue (FAIL-SCH-20).
+
+**SCH-R192.** Discard a failed provisional reservation on placement failure,
+pause before admission, route denial or cancellation. Reconcile uncertain
+placement or admission using the same claim, Stage and allocation records
+before reuse. Hold admitted places across live invocation recovery waits
+including Gateway backoff. Stop new calls and join or fence outstanding work
+before releasing the set exactly once at the end of model execution.
+Cancellation, abort, finalization and release must not wait for fresh model
+places. A replacement Server interrupts previous invocations under SCH-R96
+through SCH-R103 and reconciles allocations before reuse. No reservation
+survives the process and an interrupted invocation cannot be adopted.
 
 **SCH-R130.** Reaching a limit never rejects ordinary Run creation. Newly
 created Runs remain in the existing Queue read model until a lane and
 compatible Runtime capacity are available; the setting is execution control,
 not a queue-length quota.
 
-**SCH-R131.** `0` is deliberately invalid for `maxConcurrentRuns` and
+**SCH-R131.** `0` is invalid for each member of `modelLimits` and
 `maxConcurrentToolRuns` ([LIM-OPS-7, LIM-OPS-34](../platform/limits.md)).
 Owner Queue Pause is the explicit way to stop new normal Stage admission for
 one owner, and it never stops cancellation, recovery, finalization or release
@@ -1532,34 +1569,31 @@ one owner, and it never stops cancellation, recovery, finalization or release
 That a Run does not pin the setting, and what editing it can and cannot change,
 is specified in [OPS-R46, OPS-R51 and OPS-R52](../operations/operations.md).
 
-**SCH-R133.** The database values are the desired pool sizes. The Server
-applies a committed update to its in-process supervisor and sends a wake hint;
-a bounded periodic refresh also reconciles the values, so correctness never
-depends on delivery of that hint. Restart reads the same durable row, both
-values, before new work is admitted (FAIL-SCH-17).
+**SCH-R133.** Apply only complete validated settings snapshots and ignore
+older revisions. A commit wakes the supervisor. Bounded periodic refresh
+reconciles lost notifications. Failed refresh stops new normal admissions
+until a valid read, without stopping cleanup or active claims (FAIL-SCH-17).
 
-**SCH-R134.** An increase of either setting starts additional lanes of that
-pool promptly and admits waiting work of its class without restart.
+**SCH-R134.** A raised limit permits waiting work at the next admission
+after application, without restart. A wake is a hint, never a capacity grant.
 
-**SCH-R135.** A decrease of either setting is a drain operation of that pool;
-the other pool is unaffected:
+**SCH-R135.** A decrease drains existing reservations without cancellation.
+Once applied, no new reservation at or above the affected limit can succeed.
+During drain compute the desired model lane count as in SCH-R127 using
+the greater of occupancy and limit for each profile, still subject to the
+technical ceiling. Excess work on one profile therefore does not subtract
+from another profile's allowance. Never use that excess to authorize new
+reservations. Recompute on release. In either pool, lanes above the desired
+size finish their bounded claim and no replacement claim starts while the
+pool is at or above its desired size.
 
-- no active Run or Planner call is cancelled merely because the limit fell;
-- current lanes finish their bounded claim attempt and release it normally;
-- the supervisor starts no replacement attempt in that pool while its active
-  lanes exceed the new limit, and no new claim of its class starts at or above
-  the lower desired value;
-- once drained, the pool's concurrency remains at or below the new value.
+**SCH-R136.** Each Run holds at most one lane across both pools, including
+initialization and cancellation. A pool may exceed its desired size only
+during drain and must always respect the hard bounds of LIM-SCH-6.
 
-**SCH-R136.** Outside a pool's decrease-drain interval, no more than its
-configured size of distinct WorkflowRuns hold lanes of that pool, including
-initialization and cancellation work. A Run is in one pool at a time and never
-has two lanes (LIM-SCH-6, LIM-SCH-7).
-
-**SCH-R137.** Upgrade and restart preserve effective serial behaviour of the
-`model` pool until an operator changes the seeded value from one
-([LIM-OPS-7](../platform/limits.md)); the `tool` pool is seeded with two lanes
-([LIM-OPS-34](../platform/limits.md)).
+**SCH-R137.** Restart preserves every confirmed profile limit independently
+and the tool limit ([OPS-R49](../operations/operations.md)). It cannot
+multiply a shared budget by the number of newly deployed profiles.
 
 **SCH-R138.** A settings update that commits immediately before process failure
 is still observed by the restarted Server. The HTTP response does not promise
@@ -1569,20 +1603,14 @@ that a newly added lane has already acquired Runtime capacity before returning
 **SCH-R139.** Each Runtime Agent process supplies its configured 1..8 allocation slots
 ([LIM-CTL-4](../platform/limits.md)). One WorkflowRun counts as one Scheduler
 lane (LIM-SCH-7) even when its selected Stage needs several named Workers and therefore
-several Runtime Agent slots. The setting is consequently an upper bound, not a
-promise of utilization:
-
-```text
-actual concurrent model Runs <= maxConcurrentRuns
-actual concurrent tool Runs  <= maxConcurrentToolRuns
-both are additionally constrained by compatible Agent slots
-```
+several Runtime Agent slots. Compatible slots are an additional
+constraint on progress. Profile capacity does not reserve a Runtime slot.
 
 **SCH-R140.** Runtime incompatibility or insufficient slots can lower actual
 concurrency but cannot make a deferred Run monopolize all lanes of its pool.
 
 **SCH-R141.** Adding or removing Runtime Agents does not automatically rewrite
-either configured limit.
+any configured limit.
 
 **SCH-R142.** Audit child Runs consume the same lane pools as every other
 Run, by the lane class of the Stage each progresses (SCH-R175). AuditProfile contains no concurrency knob; its internal dispatch
@@ -1633,7 +1661,8 @@ does for lack of capacity, and admission still rechecks it atomically. When a
 pause commits after placement became durable but before admission, admission
 observes the pause and Scheduler discards that never admitted, unprepared
 placement: under the exact Run claim and the Run-then-Stage locks, it deletes
-its durable allocation rows, relinquishes any recovery probe its admission
+its durable allocation rows and retracts their expected cost reports from
+all owning totals in the same transaction. It relinquishes any recovery probe its admission
 reserved and drops its live reservation, so no slot stays reserved for the
 pause. A failure before the live discard keeps the placement durable and live.
 If COMMIT rolls back after the live discard, its rows can remain without
@@ -1691,8 +1720,7 @@ queue position.
 
 **SCH-R157.** Owner Queue Pause, the global concurrency setting and Runtime
 placement solve different problems: Queue Pause controls normal Stage admission
-for one owner; `maxConcurrentRuns` and `maxConcurrentToolRuns` bound
-Scheduler work of each lane pool across all owners;
+for one owner. Profile and tool limits bound work across all owners.
 Runtime placement decides whether the selected Stage's exact allocation set can
 run on currently eligible agents.
 
@@ -1753,9 +1781,10 @@ Limits ([registry](../platform/limits.md)):
   StageResult or StageTermination, never both (SCH-R1, SCH-R5, SCH-R43,
   SCH-R44).
 - LIM-SCH-5 — escalation `maxAttempts`: integer of at least 1 (SCH-R84).
-- LIM-SCH-6 — execution lanes per Server process: at most `maxConcurrentRuns`
-  `model` lanes and at most `maxConcurrentToolRuns` `tool` lanes (SCH-R115,
-  SCH-R136).
+- LIM-SCH-6 — hard lane ceilings and desired sizes (SCH-R115, SCH-R136).
+- LIM-SCH-28 — model places and membership accounting (SCH-R190).
+- FAIL-SCH-20 and LIFE-SCH-7 — ownership through deferral and cleanup
+  (SCH-R191, SCH-R192).
 - LIM-SCH-7 — Run claims per lane and lanes per Run: at most 1 (SCH-R116,
   SCH-R136, SCH-R139).
 - LIM-SCH-8 — deferred (paused or capacity-ineligible) Run ranked behind
@@ -1783,7 +1812,7 @@ Limits ([registry](../platform/limits.md)):
 - Used here, owned elsewhere: concurrent A2A Tasks per Worker
   ([LIM-CTL-6](../platform/limits.md), SCH-R10), slots per Runtime Agent
   process ([LIM-CTL-4](../platform/limits.md), SCH-R139), the
-  `maxConcurrentRuns` and `maxConcurrentToolRuns` ranges and defaults
+  `modelLimits` and `maxConcurrentToolRuns` ranges and defaults
   ([LIM-OPS-7, LIM-OPS-34](../platform/limits.md), SCH-R131, SCH-R137), retry `maxAttempts`
   ([LIM-WFL-5](../platform/limits.md), SCH-R80) and the bound of the logged
   cause of an unprogressable Run ([LIM-OBS-6](../platform/limits.md),
@@ -1926,15 +1955,14 @@ These properties follow from the cited requirements, which are authoritative.
 
 ## Examples
 
-With two compatible free slots and `maxConcurrentRuns = 2`, two independent
-Run lanes can each progress a `passthrough@1` Stage with one model Worker.
-One `streamline@1` Stage with a single Worker uses both slots and one Run
-lane. The slots can belong to the same process. A direct Server operation
-uses one tool lane and no Runtime slots.
+With one place for profile A and four for B, a Planner and two Workers
+using A occupy one A place. A second Run needing A and B waits without
+reserving B. Four Runs using only B may start if compatible Runtime slots
+are available. Once the first Run finishes, the mixed Run must still wait
+for a B place. A direct Server operation needs a tool lane and no model
+places or Runtime slots.
 
-With `maxConcurrentRuns = 1` and `maxConcurrentToolRuns = 2`, one Run with a
-`streamline@1` Stage and two Runs with `scan-plan@1` Stages over `tool@1`
-Workers progress at once. A Run whose scan Stage is followed by a triage Stage
+A Run whose scan Stage is followed by a triage Stage
 with a model leaves the `tool` pool when the scan Stage's result commit
 creates the triage StageExecution, and a `model` lane claims it next.
 
@@ -1975,7 +2003,8 @@ request, finalization, abort and joined cleanup budgets stay separate.
 non-summarized Stage result. Scheduler verifies its exact named Artifact revision,
 JSON media type and 32 KiB metadata limit before reading and validating the bytes.
 A permanent rejection follows the existing `result_contract_violation` abort;
-transient storage failure follows existing candidate-verification handling. Before
+transient storage failure follows existing candidate-verification handling.
+Direct finalization reuses the verified target without another payload read. Before
 committing a finalizing candidate, recovery reads the same immutable revision and
 selects the same ordinary `next` action. The existing finalization deadline bounds
 transient retries. An unavailable condition at or after that saved deadline ends

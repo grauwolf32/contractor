@@ -351,7 +351,11 @@ general-purpose SDK models.
 Successful envelopes and function-call argument strings contain one JSON value
 with no duplicate object keys at any depth or non-standard numeric constants.
 Provider extension fields remain allowed. Invalid envelopes have no trusted
-usage; rejected argument strings retain valid envelope usage but authorize no tool.
+usage. Function arguments must be a JSON string encoding one object, including
+`"{}"` for no arguments. Missing, null, empty or malformed arguments retain
+valid envelope usage but authorize no tool. A content array contains only
+`type: text` parts with string `text`. Reject the entire reply on an invalid
+part before classifying empty output or dispatching any tool (WRK-R16, WRK-R198).
 
 Each physical Gateway response, including an error response, is streamed
 under a 4-MiB ceiling for both received and decoded bytes (LIM-WRK-37).

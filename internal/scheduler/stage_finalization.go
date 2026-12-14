@@ -22,7 +22,12 @@ import (
 // enterFinalizing validates and fences before the atomic candidate transition.
 func (s *Scheduler) enterFinalizing(ctx context.Context, run runstore.WorkflowRun, workflow executableWorkflow, execution runstore.StageExecution, reservations []controlplane.Reservation, candidate stageresult.StageContentResult) error {
 	s.endModelRoutes(run.RunID, execution.StageExecutionID)
-	if err := s.validateCandidate(ctx, run.RunID, workflow, candidate); err != nil {
+	var gateTarget string
+	err := s.validateCandidate(ctx, run.RunID, workflow, candidate)
+	if err == nil {
+		gateTarget, err = s.resultGateTarget(ctx, run.RunID, workflow.stage, candidate)
+	}
+	if err != nil {
 		failure := planner.Failure{
 			Code: "result_contract_violation", Message: "Stage candidate violates the Stage result contract", Retryable: false,
 		}
@@ -95,8 +100,7 @@ func (s *Scheduler) enterFinalizing(ctx context.Context, run runstore.WorkflowRu
 	execution.CandidateResult = &clonedCandidate
 	execution.FinalizationID = &finalizationID
 	execution.FinalizationDeadline = &deadline
-	return s.resumeFinalizing(ctx, run, workflow, execution, reservations)
-
+	return s.resumeFinalizing(ctx, run, workflow, execution, reservations, gateTarget)
 }
 
 // candidateVerificationError is a failure to verify a candidate artifact
@@ -200,9 +204,6 @@ func (s *Scheduler) validateCandidate(
 			}
 		}
 	}
-	if _, err := s.resultGateTarget(ctx, runID, stage, result); err != nil {
-		return err
-	}
 	return nil
 }
 
@@ -233,6 +234,7 @@ func (s *Scheduler) resumeFinalizing(
 	workflow executableWorkflow,
 	execution runstore.StageExecution,
 	reservations []controlplane.Reservation,
+	gateTarget string,
 ) error {
 	if execution.CandidateResult == nil || execution.FinalizationID == nil ||
 		execution.FinalizationDeadline == nil {
@@ -267,7 +269,12 @@ func (s *Scheduler) resumeFinalizing(
 		escalationVariant = runstore.StageExecutionConfigSummaryEscalation
 	}
 	commitContext, cancelCommit := s.terminalOperationContext(ctx)
-	gateTarget, gateErr := s.resultGateTarget(commitContext, run.RunID, workflow.stage, *execution.CandidateResult)
+	// Only recovery lacks a verified target for a gated success. Re-select
+	// from its pinned revision after checking cancellation, within the saved deadline.
+	var gateErr error
+	if gateTarget == "" {
+		gateTarget, gateErr = s.resultGateTarget(commitContext, run.RunID, workflow.stage, *execution.CandidateResult)
+	}
 	if gateErr != nil {
 		cancelCommit()
 		var unavailable *candidateVerificationError

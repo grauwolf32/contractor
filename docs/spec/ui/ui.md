@@ -1177,7 +1177,20 @@ navigation. All eight destinations remain on one horizontally scrollable row,
 with the selected destination revealed on section changes and resize. Section
 actions remain outside that scroll area.
 
-**UI-R118.** Project Settings contains metadata and application access.
+**UI-R118.** Project Settings contains metadata, application access and
+one model choice on ordinary Projects ([PRJ-R106](../artifacts/projects.md)).
+Label inheritance with the current server default, show any role exceptions,
+the saved source and shared limits, and explain when changes apply.
+Only eligible owners can edit. Expose all compatible profiles to them.
+Keep the draft on conflict and offer explicit reload. A removed selection
+must remain visible and correctable.
+
+**UI-R261.** Preview the effective Project selection during Run setup,
+Repeat and new check setup, including exceptions that can use another
+model. An explicit local choice cannot promise exclusively local execution.
+Send the preview precondition under PRJ-R110. On conflict, refresh and
+require review before resubmission. Existing Runs and drafts display
+their pinned selection separately from current limits.
 
 **UI-R119.** Adding an Artifact opens a chooser with the existing upload and
 Git import flows.
@@ -1488,8 +1501,10 @@ The event remains a process-local hint; the UI refetches the authoritative
 singleton.
 
 **UI-R166.** A revision conflict on saving the Scheduler settings refetches and
-shows the newly saved value instead of silently overwriting another operator's
-change (FAIL-UI-5).
+shows the newly saved values alongside the retained draft. Require explicit
+reload on a stale catalog or revision. Reconcile an ambiguous save by
+reading the authoritative resource before retry. Display capacity and
+drain using [OPS-R229](../operations/operations.md) (FAIL-UI-5).
 
 ### Language
 

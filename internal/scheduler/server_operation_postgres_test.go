@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
+	"github.com/grauwolf32/contractor/internal/runcost"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/artifactstest"
@@ -140,7 +141,7 @@ func newOperationHarness(t *testing.T, apply bool, customize ...func(*resolved.R
 	if err != nil {
 		t.Fatal(err)
 	}
-	transactions, _ := NewPostgresPersistence(pool, artifactpgtest.NewStorage())
+	transactions, _ := NewPostgresPersistence(pool, artifactpgtest.NewStorage(), runcost.ProjectParents)
 	return &operationHarness{pool: pool, store: store, artifacts: service, sitemap: domain, workflow: workflow, seed: seed.Ref, registry: registry, transactions: transactions}
 }
 

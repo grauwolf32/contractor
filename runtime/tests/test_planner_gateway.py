@@ -47,12 +47,16 @@ def gateway_reply(phase, case):
         value["usage"]["prompt_tokens"] = -1
     elif case == "filtered":
         value["choices"][0] = {"finish_reason": "content_filter", "message": {"content": ""}}
+    elif case == "arguments_missing":
+        del value["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"]
     elif case.startswith("arguments_"):
         value["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"] = {
             "arguments_duplicate": '{"summary":"first","summary":"second"}',
             "arguments_escaped": '{"summary":"first","summar\\u0079":"second"}',
             "arguments_nested": '{"nested":{"x":1,"x":2}}',
             "arguments_trailing": "{} {}",
+            "arguments_empty": "",
+            "arguments_null": None,
         }[case]
     raw = json.dumps(value)
     if case == "envelope_duplicate":
@@ -92,6 +96,9 @@ def test_runtime_planner_gateway_rejects_untrusted_usage_and_envelopes(phase, ca
         "arguments_escaped",
         "arguments_nested",
         "arguments_trailing",
+        "arguments_empty",
+        "arguments_null",
+        "arguments_missing",
         "filtered",
     ],
 )

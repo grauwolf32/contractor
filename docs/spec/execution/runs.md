@@ -223,7 +223,11 @@ stored lineage retains the common artifact integrity failure. The caller's
 transaction and authorization remain authoritative; this lookup adds neither
 file access nor a retention hold.
 
-**RUN-R4.** Run creation selects an authored Workflow. The request has no `executionConfig` field; strict decoding rejects it even when empty (TPL-R76). Execution policies resolve from Workflow authoring, AgentTemplates and captured deployment defaults ([TPL-R79](../configuration/agent-templates.md)).
+**RUN-R4.** Run creation selects an authored Workflow. The request has no `executionConfig` field; strict decoding rejects it even when empty (TPL-R76). Execution policies resolve from Workflow authoring, AgentTemplates and captured Project or server defaults ([TPL-R79](../configuration/agent-templates.md)).
+A Project request may check the preview under [PRJ-R110](../artifacts/projects.md).
+Repeat creates a fresh draft and must re-evaluate the current choice.
+Idempotent replay, resume and trusted submissions with exact pins retain
+the original model composition. No Run request accepts a model override.
 
 **RUN-R5.** A caller may select only published configurations
 it is authorized to use. The single-owner UI exposes all active published
@@ -473,9 +477,10 @@ are separate boundaries.
 uses a participant sublimit reserved in the same Run-first transaction as
 Stage admission. A placement placeholder before admission holds no tokens.
 Registering the Planner after admission reuses the established hold.
-Each existing participant identity owns at most one
-reservation. The same amount and purpose replay without a new hold, while
-a different request conflicts. Only preparing Stages in pending or running
+Only Stage admission grants tokens, from the pinned Stage snapshot.
+Each participant identity owns at most one reservation. Repeated admission
+reuses the recorded grant. A report cannot request or modify its amount
+or verification class. Only preparing Stages in pending or running
 Runs may open new reservations. Admission compares the request to the
 non-negative remainder of the limit after known total tokens and outstanding
 holds. Except for verification it also protects the configured reserve.

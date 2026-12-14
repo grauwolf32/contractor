@@ -14,7 +14,13 @@ context:
   authority: >-
     On 2026-12-13 the user requested scaling tasks assuming an unconstrained
     LLM proxy. This scope and its targets are proposals for later work.
+    On 2026-12-14 the user accepted shared limits per model and one place per
+    distinct model in the active Stage. Keep the synthetic proxy unconstrained
+    while measuring Contractor admission under the applicable settings contract.
   specification:
+    - docs/spec/execution/scheduler.md#SCH-R189
+    - docs/spec/execution/scheduler.md#SCH-R190
+    - docs/spec/operations/operations.md#OPS-R47
     - docs/spec/audits/execution.md#AUX-R3
     - docs/spec/audits/execution.md#AUX-R4
     - docs/spec/audits/execution.md#AUX-R6
@@ -42,6 +48,9 @@ scope:
     - >-
       Cover fresh selection and replay for model, tool and mixed Workflow classes,
       including multiple controllers, lower and higher settings, pause and deletion.
+      Exercise allocation changes with equal totals and changes across the model
+      lane ceiling. The window uses the capped saved sum without drain excess.
+      Test the authoritative recheck and reconcile hint against one derivation.
       Preserve old reservation or new window ordering, per-Audit limits, maxSubmittedRuns,
       claim expiry checks, deterministic intent keys and all-or-nothing task membership.
     - >-

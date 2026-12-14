@@ -60,7 +60,7 @@ func replaceTokenReport(t *testing.T, current *LLMCostTotals, prev, report *Cost
 			t.Fatal(err)
 		}
 	}
-	snapshot, err := UpdateRunLLMCostTotals(raw, prev, report, "worker", false)
+	snapshot, err := UpdateRunLLMCostTotals(raw, CostDelta{Role: "worker", Previous: prev, Next: report}, false)
 	if err != nil {
 		t.Fatal(err)
 	}

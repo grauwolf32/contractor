@@ -82,6 +82,7 @@ type ProgramLimits struct {
 }
 
 type OperationPolicy struct {
+	HypothesisTree   string `json:"hypothesis_tree,omitempty" yaml:"hypothesis_tree,omitempty"`
 	ActiveOperations string `json:"active_operations" yaml:"active_operations"`
 }
 

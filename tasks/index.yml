@@ -467,6 +467,13 @@ milestones:
       with their Run or Audit. Finding history and report preparation use durable
       owner records. Retry, exact reads and deletion retain their guarantees without
       redundant acknowledgements.
+  - id: model-settings-2026-12
+    exit_task: V577-009
+    outcome: >-
+      Projects choose a model or inherit server defaults. The Scheduler shares each
+      profile across active Run steps and reserves mixed steps atomically. Operations
+      reports observed use. Bootstrap edits preserve published policies, new Workflows
+      omit redundant auxiliary selectors and existing execution pins remain exact.
   - id: contractor-single-server-scale
     exit_task: V572-010
     outcome: >-

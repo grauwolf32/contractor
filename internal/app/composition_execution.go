@@ -218,7 +218,7 @@ func configureWorkflows(
 	if err != nil {
 		return workflowServices{}, err
 	}
-	transactions, err := scheduler.NewPostgresPersistence(pool, storage)
+	transactions, err := scheduler.NewPostgresPersistence(pool, storage, runcost.ProjectParents)
 	if err != nil {
 		return workflowServices{}, err
 	}

@@ -498,7 +498,8 @@ table only indexes:
 | `POST /v1/runs` create idempotency | Runs, [RUN-R17 to RUN-R21](../execution/runs.md) |
 | RuntimeConfig, bindings, runtime credentials and Agent labels | Runtime configuration, [RCF-R173 to RCF-R176](../configuration/runtime-config.md) |
 | Revision ETags | Runtime configuration, [RCF-R125](../configuration/runtime-config.md) |
-| Scheduler settings | Operations, [OPS-R53 to OPS-R60](../operations/operations.md) |
+| Scheduler limits and model selection | Operations, [OPS-R53 to OPS-R60 and OPS-R225](../operations/operations.md) |
+| Project model preference and preview precondition | Projects, [PRJ-R107 and PRJ-R110](../artifacts/projects.md) |
 | Git import and the owner Git key | Git import, [GIT-R82, GIT-R84](../artifacts/git-import.md) |
 | Audit routes | Audits, [AUD-R198 to AUD-R205](../audits/audits.md) |
 | Project sitemap mutation key and expected revision/source preconditions | Project sitemap, [SMT-R6 to SMT-R9](../artifacts/project-sitemap.md) |
@@ -573,9 +574,10 @@ legacy Stage counters contribute partial unattributed direct usage only
 when durable usage is absent. Group the 64 highest-spend named models for
 the current scope, breaking ties by identifier, and put the rest in `other`.
 The separate `unattributed` key never identifies a model. A signed cursor
-binds the owner, exact UTC cutoff, filters and sort. A legacy date-only
-continuation ends one microsecond before the previously exclusive UTC midnight. The limit applies only to
-the breakdown, with at most 200 project choices returned independently.
+binds the owner, exact UTC cutoff, filters and sort. Both spend and performance
+continuations require an RFC 3339 timestamp. A date alone returns
+`400 invalid_request`. The limit applies only to the breakdown, with at
+most 200 project choices returned independently.
 
 `GET /v1/review-analytics` and `GET /v1/check-efficiency` cover 7 or 30
 UTC calendar days. Both use active owner Projects and omit evaluations.
