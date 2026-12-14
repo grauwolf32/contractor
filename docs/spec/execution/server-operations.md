@@ -175,7 +175,7 @@ outside write transactions. The operation publishes its complete output set in a
 single fenced transaction under SOP-R5–R9. An identical existing binding must
 verify against the exact stored bytes, media and size on replay. A different
 binding conflicts permanently. Invalid content, incompatible formats, incomplete
-input sets and work beyond [LIM-SOP-1 through LIM-SOP-6](../platform/limits.md)
+input sets and work beyond [LIM-SOP-1 through LIM-SOP-7](../platform/limits.md)
 fail permanently. Outputs use ordinary Run
 retention and publication. A reference inside a document conveys no authority. See SOP-R24 for the
 Run-local diagnostic on an unsuccessful comparison.
@@ -188,6 +188,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `audit-report-diff@1` | `before`, `after` JSON report exports | JSON `diff`, Markdown `report` |
 | `artifact-manifest@1` | Named artifacts | JSON `manifest` |
 | `research-select@1` | JSON `proposals` | JSON `decision` |
+| `research-prepare@1` | JSON `tree`, Project input `selection` | JSON `facts`, `evidence` |
 | `research-frontier@1` | JSON `tree`, `facts`, `evidence` | JSON `frontier` |
 | `research-observe@1` | JSON `proposals`, `decision`, `measurement` | JSON `proposals` |
 | `artifact-text-diff@1` | `before` (optional), `after` UTF-8 documents | Unified text `patch` |
@@ -504,3 +505,56 @@ to integer millionths. For zero classes return `kind` of `expand`, empty
 a single remaining rule. Neither outcome is an acceptance decision. The
 operation does not dispatch work, change the Audit tree or authorize new
 inputs. Any subsequent action requires an explicit Workflow binding.
+
+## Preparing retained observations
+
+**SOP-R32.** The argument-free Server operation `research-prepare@1` binds
+exact `application/json` artifacts `tree` and `selection`. It emits both
+`facts` and `evidence` for SOP-R31 under SOP-R14. The Workflow
+`research-frontier@2` passes the same tree and these exact outputs to
+`research-frontier@1`. The latter operation has no ambient registry access.
+
+The selection must be a declared `inputs` binding whose pinned revision is
+the original fork of a visible, non-reserved Project artifact in an ordinary
+Run of that active Project. Check owner, Project, input lineage, claim and
+Stage intent. A local upload, a changed copy or an ID in a document grants
+no access. The selector identifies retained materials within this authority.
+There is no discovery, mutable latest read, raw text interpretation or write
+to Findings, Audit records or Memory.
+
+Use the closed JSON rules of SOP-R31. The selection has `schema` equal to
+`contractor.research.selection.v1`, `treeDigest` equal to the exact tree
+digest and required array `facts`. The object `audit` is optional.
+
+- Each `facts` entry has `receiptId` and `sourceDigest`. Select the exact
+  retained Project proposal and its evidence through the Project receipt.
+  Require a published informational submission under
+  [FND-R210](../findings/findings.md). The common intake cannot distinguish
+  `fact` from an informational `finding`. The current card, its assessment
+  and a memory note cannot substitute for the selected measurement.
+- When present, `audit` has `auditId`, `executionId` and a nonempty
+  `evidence` array. The Audit must belong to the same owner and Project.
+  Resolve each `recordDigest` against the execution's acknowledged evidence
+  links. Verify the retained record, including its scope, execution and
+  exact source descriptors under [AWC-R59](../audits/worker-completion.md).
+  The entry's `sourceDigest` selects a material from that record. A proposal,
+  source-only link or final report grants no check membership.
+- Each digest must select exactly one revision in its stated parent.
+  Read the retained bytes with the original type, size and digest checks.
+  Both paths accept only a JSON object with `schema` equal to
+  `contractor.research.reading.v1`, the same `treeDigest`, forecast `id`
+  and integer `observed` of 0 or 1. The producer owns source interpretation,
+  prior forecasts, grouping and the basis for declaring a constraint.
+  The digest binds identity and does not attest timing or truth.
+
+Only a Project receipt selected for a predeclared constraint produces a
+`facts` row. A Project reading of a noisy check and an Audit reading of
+that check both contribute to `evidence`. Reject Audit readings for hard
+constraints. Apply SOP-R31 validation, collapse equal answers by question
+across both paths and reject disagreements. Emit answered rows in frozen
+forecast order with both arrays present, even when empty. An unanswered
+question contributes no vote. Failure to resolve a selected input is a
+permanent `invalid_request` without partial publication. Reconcile replay,
+cancellation and storage errors under [FAIL-SOP-1](../platform/failure-model.md).
+Original retention is unchanged. Apply [LIM-SOP-7](../platform/limits.md)
+before processing. These tables convey no verdict or new read grant.

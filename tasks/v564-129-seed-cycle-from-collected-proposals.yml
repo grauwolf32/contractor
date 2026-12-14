@@ -1,0 +1,79 @@
+schema_version: "1.0"
+id: V564-129
+title: "Seed a research state from isolated proposals without losing their origins"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-108, V564-111, V564-125]
+languages: [python, go]
+goal: >-
+  Let two independent producers supply the first comparison while preserving
+  assumptions, source references and duplicate formulations for later checks.
+demonstration: >-
+  Two isolated Runs see the same neutral order examples. Each calls its first
+  proposal A. Import both lists in the opposite order of delivery, present the
+  same input menu to research-next and trace each forecast to its own proposal.
+context:
+  authority: >-
+    On 2026-12-14 the user requested separate follow-ups for completed work.
+    This proposed consumer extends the use of V564-108 and V564-111. It keeps
+    the existing plain list concatenation and selection modes unchanged.
+  specification:
+    - docs/spec/artifacts/artifact-store.md#ART-R8
+    - docs/spec/execution/server-operations.md#SOP-R2
+    - docs/spec/execution/server-operations.md#SOP-R31
+  proposal:
+    - docs/proposals/0067-research-cycle.md
+    - docs/proposals/0068-parallel-research-workers.md
+  boundary: >-
+    Use the existing research driver to prepare a new Run input. Keep the
+    mapping to upstream Run revisions in the assignment record. Only import
+    authorized material and local identities into the consumer.
+scope:
+  in:
+    - "Add one opt-in neutral fixture and adapter after generation. Validate producer-supplied typed interpretations against a shared frozen input and menu. Keep the generic collector independent of candidate semantics."
+    - "Document the driver path and demonstrate it with scripted responses, ordinary Run submission and a real research-next consumer."
+  out:
+    - "No new server-side join, Audit graph, parallel Stages, peer access, hidden answers, live dispatch or automatic acceptance. V564-109 owns the quality comparison."
+requirements:
+  - id: R1
+    text: "Freeze the same material revisions, check IDs, role inputs, deadline and per-Run shares before submission. Neither producer receives the other output. Count both prompts, retries and the consumer against disjoint shares of the assignment limit."
+  - id: R2
+    text: "Map by declared slot and original list position. Retain the exact source digest, local name, wording, applicability, assumptions and observed versus derived claims. Resolve local parent references within their own producer. Identical predictions confer no additional support."
+  - id: R3
+    text: "Validate forecast cells under the V564-125 contract before any measurement. Carry explicit unknowns. Never infer a missing forecast from the other producer. Preserve valid empty lists and record absence of candidates separately from delivery failure."
+failure_outcomes:
+  - operation: "Read a completed assignment and submit the seeded consumer"
+    permanent: "Reject missing required outputs, foreign revisions, unbound sources, invalid predictions and overflow before submission. Keep earlier assignments and costs."
+    retryable: "Use the existing bounded driver policy within the assignment deadline and remaining shares."
+    ambiguous: "Reconcile the ordinary Run submission key and exact input digest before resuming. Never append a delivery twice."
+    cancelled: "Cancel only owned outstanding work, join local tasks and preserve unresolved submissions."
+    timeout: "The assignment deadline closes intake. Late arrivals cannot replace an accepted input."
+cardinality:
+  - collection: "One assignment and one consumer"
+    expected: "Two lists, one candidate each and one three-question menu"
+    maximum: "Two producers and one consumer. At most 64 candidate versions and 24 checks within the 64 KiB state and all smaller collector or operation limits."
+    bound: "Read only the declared outputs after validating metadata. Reject excess without truncating originals."
+lifecycle:
+  - entity: "Materialized initial state"
+    delete: "Use ordinary Run and Project holds and deletion."
+    cascade: "Each Run owns its copies. The driver adds no cross-Run retention hold."
+    retention: "Keep sanitized position, digest, failure and cost records with the assignment under existing research retention."
+acceptance_criteria:
+  - id: A1
+    given: "Two producers with reused names, different assumptions and a common forecast"
+    when: "Reverse completion order and replay a delivery on real Server, Runtime and PostgreSQL"
+    then: "The same two scoped versions reach selection once, in declared order. Local parent links stay separate. One shared fact contributes once. No peer output or scoring row reaches either producer."
+  - id: A2
+    given: "An empty list, an explicit unknown, a missing cell, a lost reply and a mismatched input digest"
+    when: "Prepare and submit the consumer under the frozen assignment"
+    then: "Only valid assignments proceed. Reconciliation yields at most one consumer. Show every failed slot, unresolved cost and known charge without fabricating a candidate."
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_seed_state.py'"
+    covers: [A1, A2]
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_collect.py'"
+    covers: [A1, A2]
+  - command: "go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestCollectedResearchStateAcrossProductionProcesses$'"
+    covers: [A1, A2]

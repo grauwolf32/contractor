@@ -136,7 +136,10 @@ func scanAuditHoldsBatch(rows pgx.Rows, size int) (map[string][]AuditHold, error
 }
 
 func (s *Service) hydrateAuditReceiptBatch(ctx context.Context, receipts []Receipt) ([]Receipt, error) {
-	repository := s.storage.Repository(s.pool)
+	return hydrateProposals(ctx, s.storage.Repository(s.pool), receipts)
+}
+
+func hydrateProposals(ctx context.Context, repository *artifactpostgres.Repository, receipts []Receipt) ([]Receipt, error) {
 	for start := 0; start < len(receipts); {
 		requests := make([]artifactpostgres.ExactReadRequest, 0, artifacts.MaxExactReadBatchSize)
 		expected := make([]ExactArtifact, 0, artifacts.MaxExactReadBatchSize)

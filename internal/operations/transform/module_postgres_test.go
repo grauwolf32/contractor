@@ -22,6 +22,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/configtest"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
+	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 	"github.com/grauwolf32/contractor/internal/operations"
 	postgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/persistence/postgrestest"
@@ -149,6 +150,19 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 		}
 	} else {
 		for name, payload := range data {
+			if ref == contracts.ResearchPrepare && name == "selection" && projectID != nil {
+				proj, _ := artifacts.ProjectScope(*projectID)
+				source, err := service.Create(ctx, proj, contracts.ArtifactRef{Namespace: "research", Name: name}, payload)
+				if err != nil {
+					t.Fatal(err)
+				}
+				fork, err := service.Fork(ctx, artifacts.Fork{Source: proj, SourceRef: source.Ref, Target: scope, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: name}, Kind: artifacts.LineageInputFork})
+				if err != nil {
+					t.Fatal(err)
+				}
+				call.Inputs[name] = fork.TargetRef
+				continue
+			}
 			written, err := service.Create(ctx, scope, contracts.ArtifactRef{Namespace: "inputs", Name: name}, payload)
 			if err != nil {
 				t.Fatal(err)
@@ -274,6 +288,7 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 	}
 	measurement := fmt.Sprintf(`{"schema":"contractor.research.measurement.v1","id":%q,"observed":0}`, selected.Choice)
 	cases := map[string]map[string]artifacts.Payload{
+		contracts.ResearchPrepare:         prepareInputs(t),
 		contracts.ResearchFrontier:        frontierInputs(t),
 		contracts.ResearchObserve:         {"proposals": jsonDoc(string(proposals[0].Input)), "decision": jsonDoc(string(decision)), "measurement": jsonDoc(measurement)},
 		contracts.ResearchSelect:          {"proposals": jsonDoc(string(proposals[0].Input))},
@@ -686,6 +701,67 @@ func TestSharedPostgresResearchFrontier(t *testing.T) {
 			}
 			if _, err := store.Metadata(t.Context(), c.Outputs["frontier"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
 				t.Fatalf("unexpected publication: %v", err)
+			}
+		})
+	}
+}
+
+func prepareInputs(t *testing.T) map[string]artifacts.Payload {
+	t.Helper()
+	tree := frontierInputs(t)["tree"]
+	selection := fmt.Sprintf(`{"schema":"contractor.research.selection.v1","treeDigest":%q,"facts":[]}`, contentdigest.Bytes(tree.Data))
+	return map[string]artifacts.Payload{"tree": tree, "selection": payload("application/json", selection)}
+}
+
+func TestSharedPostgresResearchPrepareRefusesInvalidSelection(t *testing.T) {
+	var docs map[string]string
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &docs); err != nil {
+		t.Fatal(err)
+	}
+	ref := contracts.ResearchPrepare
+	for _, kind := range []string{"projectless", "stale", "forged", "unknown", "null", "excess", "oversize", "collision"} {
+		t.Run(kind, func(t *testing.T) {
+			in := prepareInputs(t)
+			s := string(in["selection"].Data)
+			row := fmt.Sprintf(`{"receiptId":"missing","sourceDigest":%q}`, contentdigest.Bytes([]byte("x")))
+			switch kind {
+			case "stale":
+				in["tree"] = payload("application/json", string(in["tree"].Data)+" ")
+			case "forged":
+				s = strings.Replace(s, "[]", `[{"observed":1}]`, 1)
+			case "unknown":
+				s = strings.Replace(s, "[]", "["+row+"]", 1)
+			case "null":
+				s = strings.TrimSuffix(s, "}") + `,"audit":null}`
+			case "excess":
+				s = strings.Replace(s, "[]", "["+strings.Repeat(row+",", artifactops.MaxTreeQuestions)+row+"]", 1)
+			case "oversize":
+				s += strings.Repeat(" ", artifactops.MaxResearchBytes)
+			}
+			in["selection"] = payload("application/json", s)
+			registry, c, _, store := owned(t, ref, docs[ref], in, kind != "projectless")
+			if kind == "collision" {
+				if _, err := store.Write(t.Context(), c.Outputs["facts"], payload("application/json", "{}"), nil); err != nil {
+					t.Fatal(err)
+				}
+			}
+			_, err := registry.Run(t.Context(), ref, c)
+			if err == nil {
+				t.Fatal("accepted invalid selection")
+			}
+			if kind != "collision" {
+				var failure *operations.Failure
+				if !errors.As(err, &failure) || failure.Code != "invalid_request" || failure.Retryable {
+					t.Fatalf("unexpected failure %v", err)
+				}
+			}
+			for name, r := range c.Outputs {
+				if kind == "collision" && name == "facts" {
+					continue
+				}
+				if _, err := store.Read(t.Context(), r); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+					t.Fatalf("partial %s: %v", name, err)
+				}
 			}
 		})
 	}

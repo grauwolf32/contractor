@@ -1,0 +1,108 @@
+schema_version: "1.0"
+id: V564-128
+title: Prepare research-frontier inputs from retained Project facts and Audit evidence
+milestone: research-context-2026-12
+epic: execution-core
+kind: feature
+priority: P2
+status: completed
+depends_on: [V564-120]
+languages: [go, typescript]
+goal: >-
+  Select accepted observations once and rank a frozen tree without transcribing
+  two results by hand or granting a Worker another store.
+demonstration: >-
+  In an ordinary Project, select a retained informational receipt and an
+  accepted Audit evidence record about bonus orders. Pass their selected
+  measurements through research-prepare@1 and then research-frontier@1.
+  A repeated question counts once and replay returns the same exact outputs.
+context:
+  authority: >-
+    On 2026-12-14 the user asked to reuse fact and evidence, update the
+    proposal, diagrams and tasks and implement and test the Server operation.
+    The operation identity, structured readings, bounds and opt-in Workflow
+    are implementation choices. No live campaign or deployment.
+  specification:
+    - docs/spec/execution/server-operations.md#SOP-R14
+    - docs/spec/execution/server-operations.md#SOP-R31
+    - docs/spec/execution/server-operations.md#SOP-R32
+    - docs/spec/findings/findings.md#FND-R210
+    - docs/spec/findings/findings.md#FND-R242
+    - docs/spec/audits/worker-completion.md#AWC-R59
+  proposal: docs/proposals/0067-research-cycle.md
+  boundary: >-
+    Producer interprets the original and supplies a typed measurement tied to
+    the exact forecasts. Server verifies retained records under the current
+    Project and projects readings. Text, receipt status and severity cannot
+    decide truth. Preserve the existing manual frontier and both tool contracts.
+scope:
+  in:
+    - "Registry, public clients, shared Workflow fixture, pinned two-stage example, documentation and tests with PostgreSQL."
+    - "Select exact Project-held informational sources and acknowledged evidence from one Audit execution in that Project. Check selected source membership and digest."
+  out:
+    - "No new store, automatic extraction from prose, cross-Project history discovery, implicit latest, direct Finding-check history, ranking change or acceptance verdict."
+requirements:
+  - id: R1
+    text: "Require pinned Project selection. Read only authorized exact retained materials. Validate the tree, readings and digest binding, reject contradictory observations and preserve source groups."
+  - id: R2
+    text: "Write facts and evidence in stable order together through Stage fencing. Make both outputs directly consumable by the existing frontier."
+failure_outcomes:
+  - operation: "Resolve selected receipts and publish two tables"
+    permanent: "Invalid, foreign, missing, oversized or inconsistent selection fails with invalid_request and no partial result."
+    retryable: "Only classified transient storage failures follow existing bounded Stage recovery."
+    ambiguous: "Reconcile exact existing output revisions atomically."
+    cancelled: "Return cancellation through the Stage transaction. No detached work."
+    timeout: "Use the existing Stage deadline."
+cardinality:
+  - collection: "One frozen tree and Project selection"
+    expected: "One informational observation and two readings from one Audit"
+    maximum: "24 selections, one Audit execution of at most 256 records, 32 KiB per research document."
+    bound: "Batch reads, validate metadata and cap aggregate bytes. Reject overflow without truncation."
+lifecycle:
+  - entity: "Observation projections"
+    delete: "Run and Project deletion own the ordinary outputs."
+    cascade: "No new relationship or retention hold."
+    retention: "Original receipts remain with their current owner."
+acceptance_criteria:
+  - id: A1
+    given: "Both source kinds, overlapping copies, a missing answer and a valid tree"
+    when: "Preparing and ranking the selection"
+    then: "A single vote survives each agreeing duplicate and both typed outputs match the original frontier contract. No text is promoted."
+  - id: A2
+    given: "A persisted Stage, foreign or mismatched references, conflicts and a replay"
+    when: "The operation executes with PostgreSQL"
+    then: "Invalid inputs publish nothing. Correct inputs publish exactly two stable revisions. Clients and shipped Workflow agree."
+tests:
+  - command: "go test -count=1 ./internal/artifactops ./internal/config ./internal/config/resolved -run 'Research|Frontier|SharedServerOperation|TransformStage'"
+    covers: [A1, A2]
+  - command: "go test -count=1 -tags=integration ./internal/operations/transform ./internal/findingintake ./internal/auditservice -run 'TestSharedPostgresArtifactTransforms|TestSharedPostgresResearch|TestPostgresFactEvidenceEquality|TestSharedPostgresIncrementalEvidenceExactReplay|TestSharedPostgresEvidenceAndFactRetainOneObservation|TestSharedPostgresDocumentMerge|TestSharedDocumentApplyTransaction'"
+    covers: [A1, A2]
+  - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
+    covers: [A2]
+  - command: "make verify-public-api generate-public-client-check ui-generate-check"
+    covers: [A2]
+  - command: "cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts"
+    covers: [A2]
+  - command: "python3 scripts/check_spec.py"
+    covers: [A2]
+  - command: "make docs-dependencies-check"
+    covers: [A2]
+  - command: "go test -count=1 ./internal/archtest -run 'TestLayerDependencies|TestForbiddenImports|TestLocalsDoNotShadowImportedPackages'"
+    covers: [A2]
+implementation_commit: 1db044fd80db597c84e942fc258aa21617a32afb
+verification:
+  result: >-
+    The two-stage research-frontier@2 Workflow ranked member before amount
+    with three remaining classes. The prepared tables and the final frontier
+    matched manual inputs byte for byte after compacting the input JSON.
+    Replays returned the same revisions after the original source changed.
+  checks: >-
+    Passed all listed commands. The 27 selected top-level Go tests include
+    nine using PostgreSQL and three architecture checks. All 12 variants of
+    the accepted-source scenario and eight invalid-selection cases passed.
+    Checked the public API, both generated clients, 40 Studio cases,
+    80 locked Workflows, the dependency graph and 52 specification documents.
+  limits: >-
+    Deterministic Server fixtures only. No live model or deployment. The
+    producer supplies the forecast tree and binary readings. A hash binds
+    the tree version but cannot prove when a prediction was formed.
