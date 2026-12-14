@@ -305,6 +305,31 @@ class AssignmentTest(unittest.TestCase):
         self.assertEqual(Assignment(job.plan, job.directory, api).run(), job.log)
         self.assertEqual(api.cancelled, [])
 
+    def test_interrupted_close_waits_for_accepted_cancellation(self):
+        p = plan("generation", single=True)
+        p["requestAttempts"] = 1
+        job, api = self.create(p)
+        api.stall = True
+        job.submit("left", p["producers"][0], p["source"]["ref"])
+        original = api.request
+
+        def delayed_cancel(method, path, *args):
+            response = original(method, path, *args)
+            if path.endswith("/cancel"):
+                api.created["test-left"]["state"] = "cancelling"
+                raise SystemExit
+            if path == "/v1/runs/run_left":
+                api.created["test-left"]["state"] = "cancelled"
+            return response
+
+        api.request = delayed_cancel
+        with self.assertRaises(SystemExit):
+            job.close("cancelled")
+        result = Assignment(p, job.directory, api, now=lambda: api.clock).run()
+        self.assertEqual(result["unresolved"], [])
+        self.assertEqual(result["runs"]["left"]["state"], "cancelled")
+        self.assertEqual(api.cancelled, ["run_left"])
+
     def reader(self, polls=20):
         p = plan("generation")
         p["pollLimit"] = polls

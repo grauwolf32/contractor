@@ -581,13 +581,14 @@ class Assignment:
                     self.refresh(position, closing=True)
                     if record["state"] in TERMINAL:
                         continue
-                self.json(
-                    "POST",
-                    "/v1/runs/" + segment(record["runId"]) + "/cancel",
-                    {},
-                    key=key,
-                    closing=True,
-                )
+                if record["state"] != "cancelling":
+                    self.json(
+                        "POST",
+                        "/v1/runs/" + segment(record["runId"]) + "/cancel",
+                        {},
+                        key=key,
+                        closing=True,
+                    )
                 for _ in range(10):
                     self.refresh(position, closing=True)
                     if record["state"] in TERMINAL:
