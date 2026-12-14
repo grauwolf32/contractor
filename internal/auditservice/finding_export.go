@@ -12,9 +12,9 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-func (s *Service) FindingExportScope(ctx context.Context, tx pgx.Tx, ownerID, auditID string, lock bool) (string, error) {
-	id, err := querystore.New(tx, s.storage).FindingExportScope(ctx, ownerID, auditID, lock)
-	return id, collectionError(err)
+func (s *Service) AuthorizeFindingExport(ctx context.Context, tx pgx.Tx, ownerID, auditID string, lock bool) error {
+	err := querystore.New(tx, s.storage).AuthorizeFindingExport(ctx, ownerID, auditID, lock)
+	return collectionError(err)
 }
 
 // SelectExportFindings freezes only this Audit's finding revisions, full

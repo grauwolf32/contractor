@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditservice"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/auditstore/auditstoretest"
@@ -237,7 +236,7 @@ func TestSharedPostgresEvalSubmissionPilotCancellationBetweenSteps(t *testing.T)
 				if err != nil || len(claims) != 1 {
 					t.Fatalf("draft deletion claim: %+v %v", claims, err)
 				}
-				if err := store.PurgeClaimed(t.Context(), claims[0], auditdomain.ArtifactNamespace(claims[0].AuditID)); err != nil {
+				if err := store.PurgeClaimed(t.Context(), claims[0]); err != nil {
 					t.Fatal(err)
 				}
 			}

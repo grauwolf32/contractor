@@ -48,7 +48,7 @@ func TestPostgresAuditPurgeLeavesTheCanonicalProjectFenceAlone(t *testing.T) {
 	if err := projectstore.NewPostgresTxStore(tx).LockDeletionClaim(f.ctx, claim); err != nil {
 		t.Fatal(err)
 	}
-	if err := audits.PurgeClaimed(f.ctx, claims[0], auditdomain.ArtifactNamespace(f.request.AuditID)); err != nil {
+	if err := audits.PurgeClaimed(f.ctx, claims[0]); err != nil {
 		t.Fatal(err)
 	}
 	var afterRevision int64

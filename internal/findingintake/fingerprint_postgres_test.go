@@ -170,7 +170,7 @@ func TestPostgresFindingFingerprintIntakeReplayAndRetention(t *testing.T) {
 		if err != nil || len(claims) != 1 {
 			t.Fatalf("claim=%+v %v", claims, err)
 		}
-		if err := audits.PurgeClaimed(ctx, claims[0], auditdomain.ArtifactNamespace(id)); err != nil {
+		if err := audits.PurgeClaimed(ctx, claims[0]); err != nil {
 			t.Fatal(err)
 		}
 	}

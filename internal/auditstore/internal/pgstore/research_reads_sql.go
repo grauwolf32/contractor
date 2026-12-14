@@ -9,7 +9,7 @@ WITH candidates AS MATERIALIZED (
         CASE WHEN artifact_scope='audit' AND logical_key LIKE 'execution/%/output/%'
              THEN source_provenance END AS source_provenance,
         octet_length(artifact_ref::text)+octet_length(to_jsonb(logical_key)::text)+octet_length(to_jsonb(media_type)::text)+2048 AS bytes
- FROM audit_artifact_links WHERE audit_id=$1 AND material_ordinal>$2
+ FROM audit_artifact_links WHERE audit_id=$1 AND material_ordinal>$2 AND logical_key NOT LIKE 'finding-export/%'
  ORDER BY material_ordinal LIMIT $3
 ), bounded AS (
  SELECT candidates.*,sum(bytes) OVER (ORDER BY material_ordinal) AS used_bytes,

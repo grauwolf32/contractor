@@ -2,7 +2,6 @@ package findingintake
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"strings"
 	"time"
@@ -10,6 +9,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	"github.com/grauwolf32/contractor/internal/auditdomain"
+	"github.com/grauwolf32/contractor/internal/auditstore/ownerstore"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/findinganalysis"
 	"github.com/grauwolf32/contractor/internal/findingexport"
@@ -19,14 +19,6 @@ import (
 	postgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/jackc/pgx/v5"
 )
-
-const exportPublicationSchema = "contractor.findings.export-publication.v1"
-
-type exportPublication struct {
-	Schema        string          `json:"schema" strictjson:"required"`
-	RequestDigest string          `json:"request_digest" strictjson:"required"`
-	Published     PublishedExport `json:"published" strictjson:"required"`
-}
 
 func exportID(auditID, key string) string {
 	data, _ := strictjson.Canonical([]string{auditID, key})
@@ -38,7 +30,7 @@ func exportRef(auditID, id, part string) contracts.ArtifactRef {
 }
 
 // PublishFindingExport atomically commits one Audit-local snapshot, SARIF,
-// diagnostics and frozen publication receipt. A replay consults no live finding.
+// diagnostics and their exact Audit links. A replay consults no live finding.
 func (p *CollectionPublisher) PublishFindingExport(ctx context.Context, ownerID, auditID string, input findingexport.Request) (PublishedExport, error) {
 	request, digest, err := input.Normalize(auditID)
 	if err != nil {
@@ -58,16 +50,16 @@ func (p *CollectionPublisher) PublishFindingExport(ctx context.Context, ownerID,
 		if err := postgres.LockAdvisory(ctx, tx, postgres.NewAdvisoryKey("finding-export", auditID, request.ClientKey)); err != nil {
 			return err
 		}
-		projectID, err := reviews.FindingExportScope(ctx, tx, ownerID, auditID, true)
+		err := reviews.AuthorizeFindingExport(ctx, tx, ownerID, auditID, true)
 		if err != nil {
 			return err
 		}
-		scope, err := artifacts.ProjectScope(projectID)
+		scope, err := artifacts.AuditScope(auditID)
 		if err != nil {
 			return err
 		}
 		repository := p.storage.Repository(tx)
-		previous, _, found, err := readExportPublication(ctx, repository, scope, auditID, id, digest)
+		previous, _, found, err := p.readExportPublication(ctx, tx, scope, auditID, id, digest)
 		if err != nil || found {
 			result = previous
 			return err
@@ -162,11 +154,11 @@ func (p *CollectionPublisher) PublishFindingExport(ctx context.Context, ownerID,
 			}
 			return ExactArtifact{Ref: written.Ref, Digest: contentdigest.Bytes(data), MediaType: written.MediaType, SizeBytes: written.Size}, nil
 		}
-		groups, err := snapshot.ResultGroups()
+		count, err := sarif.ResultCount(rendered, snapshot, contentdigest.Bytes(frozen))
 		if err != nil {
 			return err
 		}
-		result = PublishedExport{ExportID: id, SnapshotAt: snapshot.SnapshotAt, SelectedCount: len(request.Findings), ResultCount: len(groups), WarningCount: len(diagnostics.Items)}
+		result = PublishedExport{ExportID: id, SnapshotAt: snapshot.SnapshotAt, SelectedCount: len(request.Findings), ResultCount: count, WarningCount: len(diagnostics.Items)}
 		if result.Snapshot, err = write("export-snapshot", frozen); err != nil {
 			return err
 		}
@@ -176,14 +168,7 @@ func (p *CollectionPublisher) PublishFindingExport(ctx context.Context, ownerID,
 		if result.Diagnostics, err = write("export-diagnostics", diagnosticBytes); err != nil {
 			return err
 		}
-		encoded, err := json.Marshal(exportPublication{Schema: exportPublicationSchema, RequestDigest: digest, Published: result})
-		if err != nil {
-			return err
-		}
-		if _, err := write("export-receipt", encoded); err != nil {
-			return err
-		}
-		return ctx.Err()
+		return ownerstore.NewTx(tx, p.storage).LinkFindingExport(ctx, auditID, [3]ExactArtifact{result.Snapshot, result.Artifact, result.Diagnostics})
 	})
 	if err != nil {
 		return PublishedExport{}, err
@@ -204,15 +189,15 @@ func (p *CollectionPublisher) ReadFindingExport(ctx context.Context, ownerID, au
 	}
 	var result ExportDownload
 	err := postgres.InTxWithRetry(ctx, p.pool, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
-		projectID, err := reviews.FindingExportScope(ctx, tx, ownerID, auditID, false)
+		err := reviews.AuthorizeFindingExport(ctx, tx, ownerID, auditID, false)
 		if err != nil {
 			return err
 		}
-		scope, err := artifacts.ProjectScope(projectID)
+		scope, err := artifacts.AuditScope(auditID)
 		if err != nil {
 			return err
 		}
-		_, contents, found, err := readExportPublication(ctx, p.storage.Repository(tx), scope, auditID, id, "")
+		_, contents, found, err := p.readExportPublication(ctx, tx, scope, auditID, id, "")
 		if err != nil {
 			return err
 		}

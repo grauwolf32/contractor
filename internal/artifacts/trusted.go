@@ -16,14 +16,14 @@ import (
 // freezes and publishes outputs, finding intake writes proposals, the Skill
 // and Audit standard catalogs seed and fork packages, and Audits import and
 // write their material (ART-R72). The primitives enforce only the rules that
-// hold for every caller: Run outputs are bound only by a fork (ART-R73), and an
-// Audit-managed Project binding is always created frozen (ART-R26, REV-R146).
+// hold for every caller: Run outputs are bound only by a fork (ART-R73), and no
+// Project writer may use the reserved Audit namespace (ART-R26, REV-R146).
 
 // Create creates target in scope at its first revision. It never replaces a
 // binding: an existing one is a *ConflictError, or ErrArtifactFrozen when it
 // is frozen.
 func (s *Service) Create(ctx context.Context, scope Scope, target ArtifactRef, payload Payload) (WriteResult, error) {
-	if err := ValidateCreate(scope, target, payload, false); err != nil {
+	if err := ValidateCreate(scope, target, payload); err != nil {
 		return WriteResult{}, err
 	}
 	return s.repository.Write(ctx, scope, target, payload, nil)
@@ -32,7 +32,7 @@ func (s *Service) Create(ctx context.Context, scope Scope, target ArtifactRef, p
 // Replace advances a purpose-owned mutable binding by exact CAS. The trusted
 // caller owns domain validation and authorization, as it does for Create.
 func (s *Service) Replace(ctx context.Context, scope Scope, target ArtifactRef, payload Payload, expectedRevision string) (WriteResult, error) {
-	if err := ValidateCreate(scope, target, payload, false); err != nil {
+	if err := ValidateCreate(scope, target, payload); err != nil {
 		return WriteResult{}, err
 	}
 	if err := validateRevision(expectedRevision); err != nil {
@@ -50,7 +50,7 @@ func (s *Service) Replace(ctx context.Context, scope Scope, target ArtifactRef, 
 // written without staging another blob (REV-R149). Any other existing binding
 // is ErrAuditArtifactCollision.
 func (s *Service) CreateFrozen(ctx context.Context, scope Scope, target ArtifactRef, payload Payload) (WriteResult, error) {
-	if err := ValidateCreate(scope, target, payload, true); err != nil {
+	if err := ValidateCreate(scope, target, payload); err != nil {
 		return WriteResult{}, err
 	}
 	if written, found, err := s.writtenFrozen(ctx, scope, target, payload); err != nil || found {
@@ -90,14 +90,14 @@ func (s *Service) writtenFrozen(
 	}, true, nil
 }
 
-func ValidateCreate(scope Scope, target ArtifactRef, payload Payload, frozen bool) error {
+func ValidateCreate(scope Scope, target ArtifactRef, payload Payload) error {
 	if err := ValidateScope(scope); err != nil {
 		return err
 	}
 	if err := validateTarget(target); err != nil {
 		return err
 	}
-	if scope.kind == ScopeRun && target.Namespace == "outputs" || !frozen && auditManaged(scope, target) {
+	if scope.kind == ScopeRun && target.Namespace == "outputs" || auditManaged(scope, target) {
 		return ErrReservedNamespace
 	}
 	return ValidatePayload(payload)
@@ -150,7 +150,7 @@ func (s *Service) Fork(ctx context.Context, fork Fork) (ForkResult, error) {
 	if fork.ExpectedRevision != nil && (validateRevision(*fork.ExpectedRevision) != nil || fork.Frozen || fork.Replay) {
 		return ForkResult{}, ErrInvalidName
 	}
-	if !fork.Frozen && auditManaged(fork.Target, fork.TargetRef) {
+	if auditManaged(fork.Target, fork.TargetRef) {
 		return ForkResult{}, ErrReservedNamespace
 	}
 	return s.repository.Fork(ctx, fork)

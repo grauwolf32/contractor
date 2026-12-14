@@ -326,7 +326,7 @@ func churnPurge(t *testing.T, f reportFixture) {
 	}
 	store := newTestStore(f.pool)
 	for range 32 {
-		if err := store.PurgeClaimed(t.Context(), f.claim, auditdomain.ArtifactNamespace(a.AuditID)); err != nil {
+		if err := store.PurgeClaimed(t.Context(), f.claim); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := store.Get(t.Context(), a.OwnerID, a.AuditID); errors.Is(err, auditstore.ErrNotFound) {
@@ -334,7 +334,7 @@ func churnPurge(t *testing.T, f reportFixture) {
 		}
 	}
 	var names []string
-	rows, err := f.pool.Query(t.Context(), `SELECT name FROM artifact_bindings WHERE scope_kind='project' AND scope_id=$1 AND namespace=$2`, a.ProjectID, auditdomain.ArtifactNamespace(a.AuditID))
+	rows, err := f.pool.Query(t.Context(), `SELECT name FROM artifact_bindings WHERE scope_kind='audit' AND scope_id=$1 AND namespace=$2`, a.AuditID, auditdomain.ArtifactNamespace(a.AuditID))
 	if err != nil {
 		t.Fatal(err)
 	}

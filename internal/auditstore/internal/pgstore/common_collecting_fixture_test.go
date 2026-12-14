@@ -3,6 +3,7 @@ package pgstore
 import (
 	"context"
 	"encoding/json"
+	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	"os"
 	"testing"
 	"time"
@@ -127,11 +128,11 @@ func insertAuditChildFinding(
 	scope, _ := artifacts.ProjectScope(f.project.ProjectID)
 	proposalData := []byte(`{"retained":"proposal"}`)
 	evidenceData := []byte("def retained_evidence():\n    return True\n")
-	proposalWritten, err := service.CreateFrozen(f.ctx, scope, contracts.ArtifactRef{Namespace: auditdomain.ArtifactNamespace(f.audit.AuditID), Name: receiptID + "-retained-proposal"}, artifacts.Payload{MediaType: "application/json", Data: proposalData})
+	proposalWritten, err := service.CreateFrozen(f.ctx, scope, contracts.ArtifactRef{Namespace: artifactpolicy.FindingMaterialsNamespace, Name: receiptID + "-retained-proposal"}, artifacts.Payload{MediaType: "application/json", Data: proposalData})
 	if err != nil {
 		t.Fatal(err)
 	}
-	evidenceWritten, err := service.CreateFrozen(f.ctx, scope, contracts.ArtifactRef{Namespace: auditdomain.ArtifactNamespace(f.audit.AuditID), Name: receiptID + "-retained-evidence.py"}, artifacts.Payload{MediaType: "text/x-python", Data: evidenceData})
+	evidenceWritten, err := service.CreateFrozen(f.ctx, scope, contracts.ArtifactRef{Namespace: artifactpolicy.FindingMaterialsNamespace, Name: receiptID + "-retained-evidence.py"}, artifacts.Payload{MediaType: "text/x-python", Data: evidenceData})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -20,6 +20,8 @@ func StageMigrationBlobs(path string) func(context.Context, pgx.Tx, string) erro
 			query = migrationFindingHistorySQL
 		case strings.HasSuffix(name, "_audit_report_pages.sql"):
 			query = migrationReportPagesSQL
+		case strings.HasSuffix(name, "_audit_documents.sql"):
+			query = migrationAuditDocumentsSQL
 		default:
 			return nil
 		}
