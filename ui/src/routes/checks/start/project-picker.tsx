@@ -1,3 +1,4 @@
+import { useProjectSearch } from "../../projects/project-search";
 import { Link, useSearchParams } from "react-router";
 
 import { useProjectsIndex } from "../../../api/cross-project";
@@ -24,6 +25,12 @@ function firstLine(text: string): string | undefined {
 export function ProjectPicker({ notice }: { notice?: string | undefined }) {
   const [params] = useSearchParams();
   const index = useProjectsIndex();
+  const search = useProjectSearch("Filter projects", "Project search pages");
+  const { visible, count, pagination } = search.results(
+    index.projects.toSorted(
+      (a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt),
+    ),
+  );
 
   function startIn(projectId: string): string {
     const next = new URLSearchParams(params);
@@ -60,8 +67,13 @@ export function ProjectPicker({ notice }: { notice?: string | undefined }) {
     );
   else
     body = (
-      <ListSection title="Projects" count={index.projects.length}>
-        {index.projects.map((project) => (
+      <ListSection title="Projects" count={count}>
+        {!count && (
+          <p className="start-pane-block">
+            No matching projects. Try another name.
+          </p>
+        )}
+        {visible.map((project) => (
           <ListRow
             key={project.projectId}
             to={startIn(project.projectId)}
@@ -82,7 +94,12 @@ export function ProjectPicker({ notice }: { notice?: string | undefined }) {
       detailLabel="Set up the check"
       showDetail={false}
       list={
-        <ListPane title="Start a check" subtitle="Choose the project to check.">
+        <ListPane
+          title="Start a check"
+          subtitle="Choose the project to check."
+          toolbar={search.field}
+          footer={pagination}
+        >
           {notice === undefined ? null : (
             <p className="start-pane-block start-notice" role="alert">
               {notice}

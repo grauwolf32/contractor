@@ -638,7 +638,7 @@ describe("Project routes", () => {
       "payment-service",
     );
     await user.click(
-      within(dialog).getByRole("button", { name: "Create binding" }),
+      within(dialog).getByRole("button", { name: "Add material" }),
     );
 
     expect(

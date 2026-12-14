@@ -470,7 +470,9 @@ remain inspectable, with shared Project editing and confirmed deletion.
 
 Experiments, Leaderboard, Efficiency, Findings, Datasets and Workspaces
 share the Evals navigation. The experiment table, search and outcome
-counts describe the current page. Workspace selection filters on the server.
+counts describe the current page. Show that boundary on paged results and
+keep the visited cursors for Previous and First page. Workspace selection
+filters on the server.
 The experiment preview keeps the workspace selector visible in its list
 pane. All experiments restores the filtered collection and Leaderboard
 carries the selected experiment.
@@ -935,7 +937,10 @@ and comparisons, and distinguish missing prices from zero. The pending link
 preserves the Project and period and opens the corresponding review queue.
 Run Failures, Spend and Performance default to Projects. Evals selects
 evaluation Runs and All includes both populations with a current breakdown
-by source. Switching dashboards keeps the selected source.
+by source. Switching between those three dashboards keeps the selected
+source, Project and period. Reset view-specific drilldowns. An in-page
+attempt shortcut retains the source list and its return destination. Daily
+spend distinguishes no Runs, a recorded zero and unavailable pricing.
 
 The same 20 second visible first-page refresh applies to Check efficiency and
 Runs → Completed, Failures, Spend and Performance. Keep each view's reporting
@@ -1007,6 +1012,10 @@ item.
 
 **UI-R108.** Project navigation leads to Overview, Artifacts, Workflows, Runs,
 Audits, Findings, Facts and Settings at independent URLs under `/projects/:projectId`.
+Section actions sit below navigation. Returning from a Project preserves
+its source list or portfolio. Keep Project search, pagination and reading
+position for the current visit. Label partial spend with the number of
+Projects priced and distinguish this from the number checked.
 
 **UI-R109.** Add artifact is a contextual Artifacts action; Workflow cards open
 exact Run setup.

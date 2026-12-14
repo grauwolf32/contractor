@@ -36,8 +36,14 @@ function RunOutputPreview({
 }) {
   const titleId = useId();
   const artifact = entry.artifact;
-  const { requested, requestPreview, metadata, download, loadPreview } =
-    useRunArtifactActions(runId, artifact);
+  const {
+    requested,
+    requestPreview,
+    closePreview,
+    metadata,
+    download,
+    loadPreview,
+  } = useRunArtifactActions(runId, artifact);
   const primary = entry.kind === "primary";
   if (artifact === undefined) {
     return (
@@ -96,11 +102,16 @@ function RunOutputPreview({
             </StatusChip>
           ) : null}
           <div className="runs-result-buttons">
-            {requested ? null : (
+            {requested ? (
+              <Button size="sm" aria-expanded={true} onClick={closePreview}>
+                Collapse preview
+              </Button>
+            ) : (
               <Button
                 size="sm"
                 variant={primary ? "primary" : undefined}
                 onClick={requestPreview}
+                aria-expanded={false}
                 icon={<Icon name="arrow-right" size={15} />}
               >
                 Preview

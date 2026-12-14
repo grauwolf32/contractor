@@ -347,7 +347,7 @@ test("Project file-drop uploads exact bytes directly to Go API", async ({
   await expect(dialog.getByLabel("Name", { exact: true })).toHaveValue(
     "browser-source",
   );
-  await dialog.getByRole("button", { name: "Create binding" }).click();
+  await dialog.getByRole("button", { name: "Add material" }).click();
 
   await expect(
     page.getByRole("link", { name: "sources/browser-source", exact: true }),

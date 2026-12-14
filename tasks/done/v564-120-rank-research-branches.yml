@@ -1,0 +1,99 @@
+schema_version: "1.0"
+id: V564-120
+title: "Select research branches from a frozen tree, facts and evidence on Server"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: completed
+depends_on: [V564-048, V564-112, V564-113]
+languages: [go]
+goal: >-
+  Give a Workflow an explicit priority list for its next research step.
+  A new observation can restore an earlier branch without regenerating the
+  candidates or having a model assemble the ranking.
+demonstration: >-
+  Give a neutral order-rule Workflow a tree, confirmed constraints and
+  noisy observations. Re-evaluate the same forecasts with more observations.
+  See priorities change, identical predictions counted once and no
+  conclusion when every rule conflicts with the confirmed facts.
+context:
+  authority: >-
+    On 2026-12-14 the user asked to move tree management into Server
+    operations where possible, using both facts and evidence. The opt-in
+    operation, binary likelihood model and limits below are design proposals
+    drawn from G23 and G24. They do not change global research defaults.
+  specification: docs/spec/execution/server-operations.md#SOP-R31
+  boundary: >-
+    The producer owns domain interpretation, truth of facts and attribution
+    of source groups. Server compares immutable normalized artifacts and
+    emits branch priorities. Existing selection and observation operate on
+    a flat pool and cannot represent ancestry or common source errors.
+    Workflow owns repetition and downstream actions. Revisit a registry
+    projection only with a real producer and provenance policy.
+scope:
+  in:
+    - "Register research-frontier@1 and ship an opt-in, deterministic Workflow, public identity, both generated clients, shared fixture and neutral example."
+    - "Check the tree, bind observations to frozen predictions, filter by facts, score dependent binary evidence, group aliases and recompute the active branches."
+  out:
+    - "No Audit mutation or implicit reading of Audit content, verdict, action dispatch, evidence acquisition, live run, change to selector semantics or policy deployment."
+requirements:
+  - id: R1
+    text: "Strict bounded JSON. Reject stale or ambiguous input, preserve concrete ancestors, make duplicate forecasts and repeated observations harmless."
+  - id: R2
+    text: "Re-evaluate every branch on the full tree. Return active and inactive candidates and an explicit empty-pool outcome. Scores describe the assumed model only."
+  - id: R3
+    text: "Use the existing transform registry, artifact binding and replay. No independent storage, authority, Worker or new API endpoint."
+failure_outcomes:
+  - operation: "Publish one frontier under the current Stage claim"
+    permanent: "Reject invalid descriptors, data or forecast binding with invalid_request before publication."
+    retryable: "Existing classified storage retries only, within the Stage deadline."
+    ambiguous: "Reconcile the ordinary exact artifact receipt and never append a vote."
+    cancelled: "Honor cancellation before publication. No background work or external call."
+    timeout: "The ordinary Stage deadline applies. No continuation is dispatched."
+cardinality:
+  - collection: "One research ranking"
+    expected: "Two families, four rules and a few binary observations"
+    maximum: "Three 32 KiB inputs, one 32 KiB result. Up to 127 nodes, six edges per path, 64 candidates, 24 binary questions, 24 source groups and four active branches."
+    bound: "Validate metadata before payload fetch. Bound the evidence table and branch selection under LIM-SOP-6."
+lifecycle:
+  - entity: "Tree, facts, evidence and frontier artifacts"
+    delete: "Standard Run and Project deletion."
+    cascade: "No separate cursor, cache or tree store."
+    retention: "Exact inputs and result follow normal artifact retention."
+acceptance_criteria:
+  - id: A1
+    given: "Valid trees at small and maximum size, and invalid or stale input"
+    when: "Facts or evidence change"
+    then: "A branch can return, overlap does not multiply mass, shared errors are modeled jointly and no-fit differs from malformed input."
+  - id: A2
+    given: "The opt-in Workflow and a PostgreSQL-backed artifact store"
+    when: "The registered operation executes and replays"
+    then: "The same exact result is returned. Malformed input publishes nothing. Config, UI and public API agree."
+tests:
+  - command: "go test -count=1 ./internal/artifactops ./internal/config ./internal/config/resolved -run 'Research|Frontier|SharedServerOperation|TransformStage'"
+    covers: [A1, A2]
+  - command: "go test -count=1 -tags=integration ./internal/operations/transform -run 'TestSharedPostgresArtifactTransforms|TestSharedPostgresResearchFrontier'"
+    covers: [A2]
+  - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
+    covers: [A2]
+  - command: "make verify-public-api generate-public-client-check ui-generate-check"
+    covers: [A2]
+  - command: "cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts"
+    covers: [A2]
+  - command: "python3 scripts/check_spec.py"
+    covers: [A1, A2]
+implementation_commit: 84a642f593776507b1bc53aca1d92bb274a902ce
+verification:
+  result: >-
+    The shipped research-frontier@1 Workflow accepts three frozen artifacts.
+    A fresh independent reading in the example changes the priority from
+    membership to amount. The registry remains unchanged.
+  checks: >-
+    Focused Go and PostgreSQL tests, config validation with lock, public API
+    and both generated clients passed. 39 Studio tests and the specification
+    check passed. All 1024 observation patterns agreed with direct enumeration.
+    The database test uses TestShared naming to participate in fixture checks.
+  limits: >-
+    Inputs are explicit binary projections. Source rates and the designation
+    of facts come from the producer. No automatic Audit import or verdict.

@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it } from "vitest";
+import StructuredOutput from "./result-fields";
 import { LoadedArtifactPreview } from "../view";
 import { createArtifactPreviewPlan } from "../plan";
 
@@ -127,4 +128,28 @@ it("reads retained audit evidence, shows exact source, and explains malformed no
       JSON.stringify({ ...doc, sources: [{}] }),
     ),
   ).resolves.toEqual({ kind: "invalid-retained-evidence" });
+});
+
+it("expands the first populated collection past empty result groups", () => {
+  render(
+    <StructuredOutput
+      value={{
+        checks: [],
+        hypotheses: [{ title: "Saved observation" }],
+        references: ["More"],
+      }}
+    />,
+  );
+  expect(screen.getByRole("button", { name: /Checks/ })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  expect(screen.getByRole("button", { name: /Hypotheses/ })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  expect(screen.getByRole("button", { name: /References/ })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
 });

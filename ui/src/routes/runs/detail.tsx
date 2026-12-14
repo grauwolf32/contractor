@@ -307,6 +307,19 @@ function RunBody({
   ]);
   const liveKey = `${run.eventCursor?.generation ?? "none"}:${run.eventCursor?.sequence ?? "none"}`;
   const triage = deriveRunTriage(run);
+  const { hash } = useLocation();
+  const [linkedAttempt] = useState(
+    () =>
+      run.attempts.find(
+        (attempt) => hash === "#attempt-" + attempt.stageExecutionId,
+      )?.stageExecutionId,
+  );
+  useEffect(() => {
+    if (!linkedAttempt) return;
+    document
+      .getElementById("attempt-" + linkedAttempt)
+      ?.scrollIntoView?.({ block: "start" });
+  }, [linkedAttempt]);
   // Heavy sections stay open while a Run is active or failed (diagnostics
   // matter) and start collapsed once it ended otherwise; reference material
   // always starts collapsed.
@@ -314,7 +327,7 @@ function RunBody({
     const open = !isTerminalRunState(run.state) || run.state === "failed";
     return {
       metrics: run.state !== "succeeded",
-      attempts: open,
+      attempts: open || !!linkedAttempt,
       labels: false,
       bindings: false,
       runtime: false,
@@ -324,7 +337,7 @@ function RunBody({
   });
   const [attemptOverrides, setAttemptOverrides] = useState<
     Record<string, boolean>
-  >({});
+  >(() => (linkedAttempt ? { [linkedAttempt]: true } : {}));
   const [instructionOverrides, setInstructionOverrides] = useState<
     Record<string, boolean>
   >({});

@@ -57,8 +57,8 @@
 }
 .rp-sidebar-head {
   display: grid;
-  gap: 12px;
-  padding: 21px 18px 16px;
+  gap: 8px;
+  padding: 14px 16px 10px;
   border-bottom: 1px solid var(--line);
   background: var(--surface);
   position: sticky;
@@ -1006,6 +1006,9 @@
   gap: 12px;
   justify-content: center;
   flex-wrap: wrap;
+}
+.rp .rp-sidebar-head .ui-stack {
+  gap: var(--space-1);
 }
 .rp .rp-sidebar-head .pagination {
   justify-content: space-between;

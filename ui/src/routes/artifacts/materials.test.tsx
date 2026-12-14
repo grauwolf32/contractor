@@ -312,6 +312,27 @@ describe("Project materials", () => {
     ).toBeVisible();
   });
 
+  it("suggests the document format before opening technical details and keeps manual choices", async () => {
+    const { user } = renderRegion(
+      { [LIST_READ]: () => listOf([]) },
+      `/projects/${PROJECT}/artifacts?add=artifact`,
+    );
+    const picker = await screen.findByRole("dialog", { name: "Add material" });
+    await user.click(within(picker).getByRole("button", { name: "Docs" }));
+    const form = within(screen.getByRole("dialog", { name: "Docs" }));
+    const input = form.getByLabelText("Drop a file here");
+    await user.upload(input, new File(["sample"], "guide.pdf"));
+    expect(form.getByLabelText("Name")).toHaveValue("guide");
+    expect(form.getByLabelText("Media type")).toHaveValue("application/pdf");
+    const more = form.getByText(/Technical details/);
+    expect(more.closest("details")).not.toHaveAttribute("open");
+    await user.click(more);
+    await user.selectOptions(form.getByLabelText("File format"), "text/plain");
+    await user.upload(input, new File(["sample"], "notes.md"));
+    expect(form.getByLabelText("Name")).toHaveValue("notes");
+    expect(form.getByLabelText("Media type")).toHaveValue("text/plain");
+  });
+
   it("opens the Add material sheet from ?add=artifact and keeps other filters", async () => {
     const { router, user } = renderRegion(
       { [LIST_READ]: () => listOf([]) },
@@ -403,7 +424,7 @@ describe("Project materials", () => {
     );
     await user.click(
       within(upload).getByRole("button", {
-        name: "Create binding",
+        name: "Add material",
       }),
     );
     const notice = await screen.findByRole("status", {
@@ -462,7 +483,7 @@ describe("Project materials", () => {
       "application/yaml",
     );
     await user.click(
-      within(upload).getByRole("button", { name: "Create binding" }),
+      within(upload).getByRole("button", { name: "Add material" }),
     );
 
     const notice = await screen.findByRole("status", {
@@ -528,7 +549,7 @@ describe("Project materials", () => {
       new File(["# Readme"], "readme.md", { type: "text/markdown" }),
     );
     await user.click(
-      within(upload).getByRole("button", { name: "Create binding" }),
+      within(upload).getByRole("button", { name: "Add material" }),
     );
 
     expect(await within(upload).findByRole("alert")).toHaveTextContent(
@@ -577,7 +598,7 @@ describe("Project materials", () => {
       new File(["# Readme"], "readme.md", { type: "text/markdown" }),
     );
     await user.click(
-      within(upload).getByRole("button", { name: "Create binding" }),
+      within(upload).getByRole("button", { name: "Add material" }),
     );
     await waitFor(() => expect(signal).toBeDefined());
     expect(

@@ -501,9 +501,9 @@ export function StageAttemptView({
       <div className="runs-attempt-body">
         <div className="runs-block runs-objective">
           <p className="runs-label">Stage objective</p>
-          <h3 className="runs-objective-title">
+          <p className="runs-objective-title">
             {attempt.objective ?? "Unavailable before Stage preparation"}
-          </h3>
+          </p>
           {attempt.previousExecutionId === undefined ? null : (
             <p className="runs-block-note">
               Continues{" "}

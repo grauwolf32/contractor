@@ -175,7 +175,7 @@ outside write transactions. The operation publishes its complete output set in a
 single fenced transaction under SOP-R5–R9. An identical existing binding must
 verify against the exact stored bytes, media and size on replay. A different
 binding conflicts permanently. Invalid content, incompatible formats, incomplete
-input sets and work beyond [LIM-SOP-1 through LIM-SOP-5](../platform/limits.md)
+input sets and work beyond [LIM-SOP-1 through LIM-SOP-6](../platform/limits.md)
 fail permanently. Outputs use ordinary Run
 retention and publication. A reference inside a document conveys no authority. See SOP-R24 for the
 Run-local diagnostic on an unsuccessful comparison.
@@ -188,6 +188,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `audit-report-diff@1` | `before`, `after` JSON report exports | JSON `diff`, Markdown `report` |
 | `artifact-manifest@1` | Named artifacts | JSON `manifest` |
 | `research-select@1` | JSON `proposals` | JSON `decision` |
+| `research-frontier@1` | JSON `tree`, `facts`, `evidence` | JSON `frontier` |
 | `research-observe@1` | JSON `proposals`, `decision`, `measurement` | JSON `proposals` |
 | `artifact-text-diff@1` | `before` (optional), `after` UTF-8 documents | Unified text `patch` |
 | `document-merge@1` | `base`, `left`, `right` documents of one type | Merged `document` of that type |
@@ -420,3 +421,86 @@ byte bound before publication. This transformation does not accept a hypothesis,
 calibrate confidence or infer independent evidence. Existing exact output
 receipts make replay byte-identical; changed inputs and stale claims cannot
 append another observation to an accepted output.
+
+## Prioritizing branches of a research tree
+
+**SOP-R31.** `research-frontier@1` takes no arguments. Bind three exact
+`application/json` artifacts `tree`, `facts` and `evidence`. The only required
+result is `frontier` of the same type. Check all descriptors before payload
+reads and apply [LIM-SOP-6](../platform/limits.md). Apply SOP-R14 to publication,
+claim checks, cancellation and replay. Invalid input fails with `invalid_request`
+and publishes nothing. A valid empty pool is a successful decision to expand.
+
+All objects are closed, strict UTF-8 JSON with no duplicate keys or nulls.
+Members are required except `parent`. IDs follow SOP-R29. Binary values are
+integers 0 and 1. The producer owns the normalized tree, the reliability
+assumptions, the provenance of each question and the basis for treating a fact
+as conclusive. Server does not read other Runs, resolve Audit IDs from text,
+interpret prose, estimate error rates or establish the truth of an assertion.
+
+### Frozen model and observations
+
+The `tree` object has the following members.
+
+- `schema` equals `contractor.research.tree.v1`. Integer `level` is 1–6,
+  `width` is 1–4 and `targetPpm` is 1–1,000,000 inclusive.
+- `nodes` lists 1–127 unique `id` values with optional `parent` naming a node
+  in this tree. Exactly one node omits its parent. All nodes must reach that
+  root within six edges, including unused nodes. Forward references are valid.
+- `hypotheses` lists 1–64 distinct node IDs in prediction column order.
+  Structural nodes need no column. A concrete ancestor can have a column
+  alongside a refinement. A link records derivation only.
+- `constraints` lists forecasts for confirmed facts. `sources` lists up to
+  24 groups with unique `id`, integer `noisePermille` from 1 to 499, integer
+  `sharedFlipPermille` from 0 to 499 and nonempty `checks` listing forecasts
+  for noisy readings. A forecast has `id` and `predictions` with one binary
+  value per column. There are 1–24 forecasts in total. IDs are unique across
+  constraints and all groups. Any number may remain unobserved.
+
+`facts` and `evidence` contain `schema` equal to `contractor.research.facts.v1`
+and `contractor.research.evidence.v1` respectively, `treeDigest` equal to the
+`sha256:` lowercase hexadecimal digest of the exact `tree` bytes, and `rows`
+with 0–24 entries before deduplication. Each entry contains an `id` from the
+corresponding forecast list and a binary `observed` value. Require identical
+values for repeated IDs and count them once. Reject unknown or crossed IDs.
+The digest binds the table to the declared forecasts. The binding alone
+provides no guarantee that a producer made its predictions before observation.
+The Workflow must pin the forecast table before obtaining the answers.
+
+### Ranking and selection
+
+Start from every column on every invocation. Exclude only a column that
+disagrees with an observed constraint. Group equal predictions across the
+entire table, including unanswered questions. Each remaining class has unit
+prior weight regardless of aliases. For each source let p and s be the
+declared noise and shared flip rates divided by 1000. Among its observed
+checks let m count matches and d differences for a class. Multiply its
+weight by the joint likelihood
+
+`(1−s) × (1−p)^m × p^d + s × p^m × (1−p)^d`.
+
+The common flip is shared across this group before independent per-question
+errors. Distinct groups are assumed independent. Empty groups of observations
+contribute a factor of one. Use exact integer comparisons with the common
+denominators cancelled.
+
+Assign each surviving column to the ancestor at `level` (root depth zero),
+or the column itself if shallower. Only nonempty branches participate.
+The support of a branch is the mass of its distinct classes divided by total
+surviving class mass. A class present in two branches contributes to both
+supports but only once to their union. Rank by descending unrounded support,
+then ascending ASCII branch ID. Greedily activate the branch adding the
+largest uncovered mass, breaking ties in rank order. Stop at `width` or when
+the union covers at least `targetPpm` millionths. A fresh call can restore a
+previously inactive branch from the same full tree.
+
+The result contains `schema` equal to `contractor.research.frontier.v1`,
+`treeDigest`, `kind`, `classes` (surviving class count), `coveredPpm` (union
+coverage), `active` (branch IDs in activation order), `rank` and `excluded`
+(sorted conflicting column IDs). Each ranked entry contains its `id`, sorted
+surviving `hypotheses` and `supportPpm`. Displayed fractions are rounded down
+to integer millionths. For zero classes return `kind` of `expand`, empty
+`active` and `rank` and zero coverage. Otherwise return `focus`, including for
+a single remaining rule. Neither outcome is an acceptance decision. The
+operation does not dispatch work, change the Audit tree or authorize new
+inputs. Any subsequent action requires an explicit Workflow binding.

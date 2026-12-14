@@ -119,9 +119,15 @@ export function ChecksOverview({
         {
           ...select("stopped"),
           heading: "Stopped / failed",
-          caption: partial ? "Ended early" : numberIn("failed") + " failed",
+          caption:
+            counts.stopped -
+            numberIn("failed") +
+            " stopped · " +
+            numberIn("failed") +
+            " failed" +
+            (partial ? " shown" : ""),
           icon: "stop",
-          tone: "rose",
+          tone: numberIn("failed") ? "rose" : "blue",
         },
         {
           ...select("all"),

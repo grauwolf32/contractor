@@ -33,6 +33,7 @@ export function inferredArtifactMediaType(
   if (lower.endsWith(".yaml") || lower.endsWith(".yml")) {
     return "application/yaml";
   }
+  if (lower.endsWith(".pdf")) return "application/pdf";
   if (lower.endsWith(".json")) {
     return "application/json";
   }

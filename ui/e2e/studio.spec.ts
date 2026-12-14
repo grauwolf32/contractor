@@ -721,3 +721,60 @@ for (const width of [1440, 390]) {
     });
   }
 }
+
+for (const width of [390, 1024, 1280]) {
+  test(
+    "Studio shows an entry node and retains the graph on return at " + width,
+    async ({ page }, info) => {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 720 });
+      await mockAPI(page, async (route) => fulfillEmptyPageOrNotFound(route));
+      await page.addInitScript(() =>
+        localStorage.setItem("contractor.theme", "dark"),
+      );
+      await page.goto("/catalog/studio");
+      const viewport = page.locator(".studio-viewport");
+      const node = page.locator('.studio-node[data-selected="true"]');
+      await expect(viewport).toBeVisible();
+      await expect(node).toBeInViewport({ ratio: 0.9 });
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBeLessThanOrEqual(width);
+      const before = (await viewport.boundingBox())!.height;
+      await page.locator(".studio-edge-list summary").click();
+      expect((await viewport.boundingBox())!.height).toBeGreaterThanOrEqual(
+        before,
+      );
+      await page.locator(".studio-edge-list summary").click();
+      await page.getByRole("button", { name: "Zoom in" }).click();
+      await page.getByRole("button", { name: "Live", exact: true }).click();
+      await expect(page.getByLabel("Find a check")).toBeVisible();
+      await page.getByRole("button", { name: "Design", exact: true }).click();
+      await expect(page.getByLabel("Canvas zoom")).toHaveText("120%");
+      await expect(node).toBeInViewport({ ratio: 0.99 });
+      await page.screenshot({
+        path: info.outputPath("studio-" + width + ".png"),
+      });
+      const rect = (await viewport.boundingBox())!;
+      const position = await viewport.evaluate((el) => [
+        el.scrollLeft,
+        el.scrollTop,
+      ]);
+      await page.getByRole("button", { name: "Expand graph" }).click();
+      const larger = (await viewport.boundingBox())!;
+      expect(larger.height).toBeGreaterThan(rect.height + 100);
+      if (width > 820) expect(larger.width).toBeGreaterThan(rect.width + 350);
+      await expect(node).toBeInViewport({ ratio: 0.9 });
+      await page.screenshot({
+        path: info.outputPath("expanded-" + width + ".png"),
+      });
+      await page.keyboard.press("Escape");
+      await expect(
+        page.getByRole("button", { name: "Expand graph" }),
+      ).toBeVisible();
+      await expect(page.getByLabel("Canvas zoom")).toHaveText("120%");
+      await expect
+        .poll(() => viewport.evaluate((el) => [el.scrollLeft, el.scrollTop]))
+        .toEqual(position);
+    },
+  );
+}

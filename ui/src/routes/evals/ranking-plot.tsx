@@ -157,7 +157,15 @@ export function RankingPlot({
                 style={{ left: x + "%", top: y + "%" }}
                 onClick={() => select(row)}
               >
-                <span>{name}</span>
+                <span>
+                  {name.length > 15 ||
+                  points.some(
+                    ({ row: other }) =>
+                      other !== row && other.pair[other.arm] === name,
+                  )
+                    ? `#${Math.floor(row.color / 2) + 1} · ${row.arm.toUpperCase()}`
+                    : name}
+                </span>
               </button>
             );
           })}

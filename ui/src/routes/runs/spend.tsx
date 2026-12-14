@@ -149,7 +149,11 @@ export function RunSpendPanel() {
               )}
             </section>
           ) : (
-            <SpendCharts data={data} drill={drill} />
+            <SpendCharts
+              data={data}
+              drill={drill}
+              selectedDay={view.facet === "day" ? view.value : undefined}
+            />
           )}
           {!blank && (
             <section

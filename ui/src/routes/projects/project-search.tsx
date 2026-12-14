@@ -1,3 +1,4 @@
+import "./project-search.css";
 import { useId, useState } from "react";
 
 import type { Project } from "../../api/projects";
@@ -7,10 +8,14 @@ import { Button } from "../../ui";
 const PAGE_SIZE = 50;
 
 /** Search the supplied inventory without losing the page the user was browsing. */
-export function useProjectSearch(label: string, pageLabel: string) {
+export function useProjectSearch(
+  label: string,
+  pageLabel: string,
+  initial?: { filter: string; page: number },
+) {
   const filterId = useId();
-  const [filter, setFilter] = useState("");
-  const [page, setPage] = useState(0);
+  const [filter, setFilter] = useState(initial?.filter ?? "");
+  const [page, setPage] = useState(initial?.page ?? 0);
   const needle = filter.trim().toLowerCase();
   const searching = needle !== "";
   const field = (
@@ -66,5 +71,5 @@ export function useProjectSearch(label: string, pageLabel: string) {
       );
     return { visible, count: matches.length, pagination };
   }
-  return { filter, searching, field, results };
+  return { filter, page, searching, field, results };
 }

@@ -333,38 +333,6 @@
 
 /* ---------- Projects list pane ---------- */
 
-.projects-filter {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.projects-filter > svg {
-  position: absolute;
-  left: 0.625rem;
-  width: 15px;
-  height: 15px;
-  color: var(--muted);
-  pointer-events: none;
-}
-
-.projects-filter input {
-  width: 100%;
-  min-width: 0;
-  height: 2rem;
-  padding: 0 var(--space-2-5) 0 var(--space-8);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--sunken);
-  color: var(--text);
-  font-size: var(--text-sm);
-}
-
-.projects-filter input::placeholder {
-  color: var(--faint);
-  opacity: 1;
-}
-
 .projects-list-body
   > :is(.ui-empty, .notice, .loading-copy, .projects-list-error) {
   margin-inline: var(--ui-pad-start, 1.25rem) var(--ui-pad-end, 1rem);
@@ -495,47 +463,40 @@
   outline-offset: -2px;
 }
 
-.projects-section-actions,
-.project-section-actions {
+.project-section-actions,
+.project-section-heading {
   display: flex;
-  flex: 0 1 auto;
-  max-width: 55%;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
   gap: var(--space-2);
   min-width: 0;
+  flex-wrap: wrap;
+}
+.project-section-actions {
   margin-left: auto;
-  padding-block: var(--space-1-5);
+  justify-content: flex-end;
 }
-
-.projects-section-actions:empty,
-.project-section-actions:empty {
-  display: none;
+.project-section-heading {
+  justify-content: space-between;
 }
-
-.projects-section-actions > :is(a, span):not(.ui-btn) {
+.project-section-heading h2,
+.project-section-heading h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.projects-workspace
+  :is(.projects-inline-field, .issues-select-field, .facts-options)
+  select,
+.projects-workspace .issues-search-field input {
+  min-height: 2.5rem;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding-inline: var(--space-2);
   font-size: var(--text-sm);
+  color: var(--text);
+  background: var(--sunken);
 }
-
-/* The bar is as tall as the tabs: section buttons there are compact. */
-.projects-section-actions :is(button, a.ui-btn) {
-  min-height: 2rem;
-}
-
-/* Let section actions wrap below the tabs before they can displace them. */
-@container (max-width: 52rem) {
-  .projects-tabs-bar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-  }
-
-  .projects-section-actions {
-    max-width: 100%;
-  }
-}
-
 @container (max-width: 38rem) {
   .projects-tabs-bar {
     position: static;
@@ -560,10 +521,6 @@
     width: 100%;
     min-height: 2.375rem;
     font-size: var(--text-xs);
-  }
-
-  .projects-section-actions {
-    padding-inline: var(--space-2);
   }
 }
 

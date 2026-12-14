@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useExperimentChoices } from "./queries";
+import { useId, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
   getProjectFindingSource,
@@ -210,6 +211,9 @@ function ObservationDetail({
 
 function Filters() {
   const [params, setParams] = useSearchParams();
+  const suggestions = useId();
+  const [browse, setBrowse] = useState(false);
+  const choices = useExperimentChoices(browse);
   return (
     <form
       className="eval-observation-filters"
@@ -232,7 +236,11 @@ function Filters() {
             <input
               {...control}
               name={key}
-              placeholder="All"
+              list={key === "evalId" ? suggestions : undefined}
+              onFocus={() => {
+                if (key === "evalId") setBrowse(true);
+              }}
+              placeholder={key === "evalId" ? "Choose or paste an ID" : "All"}
               defaultValue={params.get(key) ?? ""}
               maxLength={evaluationFilter.maxLength}
               onChange={({ currentTarget }) => {
@@ -249,6 +257,21 @@ function Filters() {
           )}
         </Field>
       ))}
+      <datalist id={suggestions}>
+        {choices.data?.map((item) => (
+          <option key={item.experimentId} value={item.experimentId}>
+            {item.name}
+          </option>
+        ))}
+      </datalist>
+      {choices.isError && (
+        <p role="status">
+          Could not load suggestions. Enter the experiment ID or{" "}
+          <Button size="xs" onClick={() => void choices.refetch()}>
+            Retry
+          </Button>
+        </p>
+      )}
       <div className="ui-toolbar">
         <label>
           <input

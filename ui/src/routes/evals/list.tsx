@@ -1,3 +1,4 @@
+import { useURLCursorStack } from "../../app/pagination";
 import { filterExperiments } from "./experiment-filters";
 import { EvalHub } from "./hub";
 import { Icon } from "../../app/icon";
@@ -67,7 +68,8 @@ export function EvalListRoute() {
     projects = useEvalProjects(),
     navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const cursor = params.get("cursor"),
+  const pages = useURLCursorStack({ clearOnChange: ["experiment"] });
+  const cursor = pages.cursor,
     projectId = params.get("projectId"),
     selectedId = params.get("experiment") || undefined;
   const query: EvalListQuery = {
@@ -81,12 +83,17 @@ export function EvalListRoute() {
     refetchInterval: cursor ? false : evalListPollInterval,
   });
   const items = list.data?.items ?? [];
+  const controls = pages.controls(list.data?.page);
   const filtered = !!projectId;
   const paged = !!cursor || !!list.data?.page.hasMore;
 
   function filter(key: string, value: string) {
     const next = new URLSearchParams(params);
-    if (key !== "outcome") next.delete("cursor");
+    if (key !== "outcome") {
+      next.delete("cursor");
+      if (key === "cursor" || (value && selectedItem?.projectId !== value))
+        next.delete("experiment");
+    }
     if (value) next.set(key, value);
     else next.delete(key);
     setParams(next);
@@ -130,13 +137,16 @@ export function EvalListRoute() {
             </Button>
             <Button
               size="xs"
-              disabled={!list.data?.page.hasMore}
+              disabled={!controls.canGoBack}
+              onClick={controls.onBack}
+            >
+              Previous
+            </Button>
+            <Button
+              size="xs"
+              disabled={!controls.nextCursor}
               onClick={() => {
-                if (list.data?.page.nextCursor) {
-                  const next = new URLSearchParams(params);
-                  next.set("cursor", list.data.page.nextCursor);
-                  setParams(next);
-                }
+                if (controls.nextCursor) controls.onNext(controls.nextCursor);
               }}
             >
               Next page
@@ -175,6 +185,11 @@ export function EvalListRoute() {
     return (
       <EvalHub>
         <section className="eh-stack" aria-label="Experiments">
+          {paged && (
+            <small className="ui-caption">
+              Counts, search and outcomes cover this page only
+            </small>
+          )}
           {items.length > 0 && (
             <Highlights
               items={items}
@@ -188,7 +203,9 @@ export function EvalListRoute() {
               <input
                 aria-label="Search experiments on this page"
                 type="search"
-                placeholder="Search experiments or variants"
+                placeholder={
+                  paged ? "Search this page" : "Search experiments or variants"
+                }
                 value={search}
                 onChange={(ev) => {
                   const next = new URLSearchParams(params);

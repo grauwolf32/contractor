@@ -770,7 +770,33 @@ code.issues-attempt-request {
   cursor: pointer;
 }
 .issues-extra-filters[open] .issues-select-field {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
   margin-top: var(--space-2);
+}
+.issues-extra-filters .issues-select {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.issues-extra-filters .ui-caption {
+  grid-column: 1/-1;
+}
+.issues-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.issues-active-filters button {
+  min-width: 0;
+  max-width: 100%;
+}
+.issues-active-filters button span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 .issues-workspace .ui-detail-pane {
   --ui-pad-start: 2rem;

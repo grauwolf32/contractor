@@ -134,6 +134,7 @@ test("uploads a Project wordlist, pins its revision and opens a real ffuf report
       has: page.getByRole("heading", { name: "Other", exact: true }),
     });
     await expect(upload).toBeVisible();
+    await upload.getByText("Technical details", { exact: true }).click();
     await upload
       .getByRole("combobox", { name: "File format", exact: true })
       .selectOption("text/vnd.contractor.wordlist");
@@ -154,7 +155,7 @@ test("uploads a Project wordlist, pins its revision and opens a real ffuf report
         new URL(response.url()).pathname ===
           `/v1/projects/${projectId}/artifacts/lists/paths`,
     );
-    await upload.getByRole("button", { name: "Create binding" }).click();
+    await upload.getByRole("button", { name: "Add material" }).click();
     const storedResponse = await stored;
     expect(storedResponse.ok(), await storedResponse.text()).toBe(true);
     const written =
