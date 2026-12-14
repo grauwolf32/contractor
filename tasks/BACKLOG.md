@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-132 open tasks: 25 in progress, 85 pending, 4 partial, 18 deferred. 2294 finished: 2269 completed, 25 archived.
+133 open tasks: 26 in progress, 85 pending, 4 partial, 18 deferred. 2294 finished: 2269 completed, 25 archived.
 
 ## In progress
 
@@ -35,6 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V576-009](v576-009-document-release-checks.yml) | quality | defect | P1 | Keep document process and material checks effective across catalog changes |
 | [V577-009](v577-009-model-settings-gate.yml) | quality | chore | P1 | Verify shared model capacity and Project choices across production processes |
 
 ## Pending
@@ -261,7 +262,7 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
 | Workflow catalog and document workflows (`workflows`) | 8 | 61 | 43 | 33 | 63 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 6 | 54 | 51 | 28 | 92 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 6 | 54 | 51 | 28 | 93 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 29 | 61 | 74 | 111 | 99 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
@@ -269,4 +270,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 27 | 73 | 24 | 54 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
-| Quality, CI and process (`quality`) | 16 | 2 | 41 | 185 | 35 |
+| Quality, CI and process (`quality`) | 17 | 2 | 42 | 185 | 35 |

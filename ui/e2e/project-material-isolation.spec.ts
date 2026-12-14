@@ -309,6 +309,9 @@ test("Project materials keep marked secondary results and exclude technical file
   await expect(page.getByText("No matching Workflows.")).toBeVisible();
   await page.goto(project + "/workflows?workflowQ=artifact-archive");
   await page
+    .getByRole("combobox", { name: "Version of artifact-archive" })
+    .selectOption("2");
+  await page
     .getByRole("button", { name: "Configure artifact-archive@2" })
     .click();
   const chooser = page.locator('select[name="artifact-source"]');
