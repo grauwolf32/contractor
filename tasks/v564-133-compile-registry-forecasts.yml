@@ -1,0 +1,91 @@
+schema_version: "1.0"
+id: V564-133
+title: Turn registered hypotheses into forecasts with one typed Worker judgment at a time
+milestone: research-context-2026-12
+epic: execution-core
+kind: feature
+priority: P2
+status: in_progress
+depends_on: [V564-128]
+languages: [go, python, typescript]
+goal: >-
+  Translate a small accepted hypothesis tree once. The model describes a
+  rule or names the ambiguity. Code prepares the predictions for a fixed
+  set of inputs before any answers are available.
+demonstration: >-
+  Freeze bonus hypotheses from a Project Audit. A Worker records the
+  inclusive and strict amount comparisons and leaves the broad family
+  open. At the threshold the two columns disagree. Pass the resulting
+  tree to the existing frontier without copying IDs or computing cells by hand.
+context:
+  authority: >-
+    On 2026-12-14 the user selected translation by Worker, computation by
+    code and retaining ambiguous versions. The user requested structured
+    tool arguments and a simple model interface. The bounded integer
+    language, separate roles and Workflow are implementation choices.
+    The user requested focused checks only. No live campaign or deployment.
+  specification:
+    - docs/spec/audits/hypotheses.md#HG-R20
+    - docs/spec/artifacts/artifact-store.md#ART-R149
+    - docs/spec/execution/server-operations.md#SOP-R31
+    - docs/spec/execution/server-operations.md#SOP-R32
+  proposal: docs/proposals/0067-research-cycle.md
+  boundary: >-
+    Keep proposal and measurement tools unchanged. Server owns the exact
+    registry view, relationship checks and deterministic evaluation. The
+    Runtime handles typed choices and final artifact assembly. Revisit
+    single judgments if measured turn cost dominates batch correction.
+scope:
+  in:
+    - "A pinned Project registry selection, narrow interpreter tools and a model-free compiler in one opt-in Workflow."
+    - "Keep the original version mapping, open reasons and comparable predictions. Document role separation and the all-open outcome."
+  out:
+    - "No executable model code, automatic acceptance, arbitrary text parsing, guessed truth, new store or changes to existing Audit or ranking semantics."
+requirements:
+  - id: R1
+    text: "Require an authorized exact Project selection and one matching Audit revision. Preserve accepted parent revisions and reject truncation."
+  - id: R2
+    text: "One active short name, a bounded typed rule or a reason to leave open. No model-supplied result package, paths, observations or IDs."
+  - id: R3
+    text: "Bind all interpretations to the snapshot. Compute each binary cell from declared integer inputs. Preserve unknown versions separately."
+failure_outcomes:
+  - operation: "Read snapshot, translate, publish forecasts"
+    permanent: "Reject stale, foreign, malformed and incomplete inputs. A valid all-open interpretation has no rankable tree."
+    retryable: "Existing Stage deadlines and storage classification only. Correct local tool input before advancing."
+    ambiguous: "Reuse exact Artifact publication and Worker write reconciliation."
+    cancelled: "No detached model work. Discard local unfinished decisions with the allocation."
+    timeout: "Use ordinary Stage and tool limits. Never publish partial interpretations."
+cardinality:
+  - collection: "One selected Audit tree and menu"
+    expected: "Seven versions and four questions"
+    maximum: "16 versions, eight named integer fields, four comparisons per rule, 24 questions and 32 KiB per artifact."
+    bound: "Read one bounded registry page with overflow detection. Check before evaluation and before publishing."
+lifecycle:
+  - entity: "Interpretations and projection"
+    delete: "Reuse Run deletion."
+    cascade: "No writes to Audit or Project registry."
+    retention: "Ordinary exact outputs only. Local draft lives for the allocation."
+acceptance_criteria:
+  - id: A1
+    given: "Versioned proposals and one ambiguous parent"
+    when: "A Worker translates the clauses and Server evaluates the checks"
+    then: "A shared fixture produces the expected exact tree, traceable versions and open reasons. Repeated decisions never add votes."
+  - id: A2
+    given: "Stale pins, invalid fields, missing entries, overflow or only open versions"
+    when: "Preparing or compiling"
+    then: "Reject invalid cases before publication. Keep the explicit all-open result distinct from zero predictions. Verify Project authority on PostgreSQL."
+tests:
+  - command: "go test -count=1 ./internal/artifactops ./internal/config ./internal/config/resolved -run 'ResearchForecast|ResearchFrontier|SharedServerOperationStageCases|TransformStageRejectsWrongBindings|SharedToolsetDescriptorParity'"
+    covers: [A1, A2]
+  - command: "go test -tags=integration -count=1 ./internal/operations/transform ./internal/auditservice -run 'TestSharedPostgresArtifactTransforms/research-(forecast|registry)|TestSharedPostgresResearchRegistry'"
+    covers: [A1, A2]
+  - command: "cd runtime && uv run pytest -q tests/test_research_rules.py tests/test_capabilities.py::test_shared_toolset_descriptor_parity tests/test_text_artifacts_toolset.py::test_factory_rejects_unknown_tools_and_builtin_registry_matches"
+    covers: [A1, A2]
+  - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
+    covers: [A1]
+  - command: "make verify-public-api generate-public-client-check ui-generate-check docs-dependencies-check"
+    covers: [A1]
+  - command: "cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts"
+    covers: [A1]
+  - command: "python3 scripts/check_spec.py"
+    covers: [A1, A2]
