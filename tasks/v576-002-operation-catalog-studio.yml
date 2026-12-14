@@ -1,0 +1,107 @@
+schema_version: "1.0"
+id: V576-002
+title: Choose an exact Server operation in Studio from one checked catalog
+milestone: server-operations-2026-12
+epic: workflows
+kind: feature
+priority: P2
+status: pending
+depends_on: []
+languages: [go, typescript, yaml, json, markdown]
+goal: Authors can see what a Stage reads, returns and changes before selecting its exact operation in Node Studio.
+demonstration: >-
+  Start with a new comparison Stage, choose Text, bind two documents and resolve the saved draft through
+  the Server. Reopen an older merge and a map preview. Show their actual contracts and identify the
+  separate actions that write shared data.
+context:
+  authority: >-
+    User 2026-12-14 requested grouped tasks with minimal passes and planning only.
+    The offline catalog, group names and recommendations below are proposals. Existing exact selections remain authoritative.
+  review: docs/plans/2026-12-14-server-operations.md
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R89
+    - docs/spec/configuration/workflows.md#WFL-R69
+    - docs/spec/execution/server-operations.md#SOP-R4
+    - docs/spec/execution/server-operations.md#SOP-R14
+    - docs/spec/ui/ui.md#UI-R252
+  finding: >-
+    At a532e6f86087 internal/contracts/server_operation.go defines 24 transform shapes.
+    internal/app/composition_execution.go:112 adds six direct registrations. The OpenAPI ref enum is
+    separate. Studio renders exact refs in the graph but its inspector offers Planner controls on operation Stages.
+  decision_needed: >-
+    Before implementation choose a local generated catalog with a picker for operation Stages (recommended)
+    or a read-only reference panel. The panel costs less but keeps manual selector entry. A local picker
+    works offline and needs drift checks against the Server. The Server remains the publication authority.
+  boundary: >-
+    Extend the existing contracts and composition. Derive descriptions for Studio and public schema documentation
+    at build time. Keep domain parsers, authority, publication and failure rules with their owners. Revisit
+    server discovery only if independently installed operation sets must be selectable.
+scope:
+  in:
+    - >-
+      Prove a single comparison through the actual editor and loader first. Then cover every registered ref,
+      including special modules, using one source for identity, purpose, input alternatives, argument bindings,
+      result names, types, Project requirements, direct effects and conflict behavior. Preserve conditional rules
+      in existing validators. Reuse shared fixtures under api/testdata and dependency graph generation.
+    - >-
+      Group text, source, OpenAPI and Audit report under Compare. Preserve optional before only for text
+      and OpenAPI. Offer document-merge@2 first for new merges. Present registry, predict and compare
+      together, with fixed-pool, binary and budgeted research choices separately discoverable.
+    - >-
+      Show explicit shared writes for document-apply, sitemap-apply-openapi and publish-findings, including
+      partial retention for the last. Keep preview separate. Check exact refs, public descriptions, both generated
+      clients and Studio for drift. Update relevant specs, guide and the UI version for release.
+  out:
+    - Dynamic module loading, a new catalog service or endpoint, a generic diff executor, implicit apply, automatic upgrades, changing pins, new operations and new Planner behavior.
+requirements:
+  - id: R1
+    text: Reject duplicate, missing, unknown or mismatched descriptors during build checks. The registry, public ref set, generated projections and test fixtures must agree bidirectionally. No hardcoded count in production.
+  - id: R2
+    text: >-
+      Preserve YAML and exact refs when opening, cancelling or inspecting. Do not discard bindings, gates,
+      transitions or unknown draft fields when changing selection. Report incompatible fields and prevent
+      silent conversion of Planner Stages. Preserve the Server's conflict and revision checks.
+failure_outcomes:
+  - operation: Select, resolve and publish a draft through the existing Studio flow
+    permanent: Invalid or incompatible bindings stay visible for correction. The Server rejects invalid publication under the existing API. Stale revision conflicts preserve the draft.
+    retryable: The picker is local. Preserve ordinary bounded publication retries only for classified transient failures.
+    ambiguous: Reuse the original publication key and immutable request. Never select another ref on retry.
+    cancelled: Close the picker without applying an edit. Existing request ownership handles pending publication.
+    timeout: Keep existing Studio request and Server publication deadlines. No polling for operation metadata.
+cardinality:
+  - collection: Installed refs and one draft
+    expected: 30 exact refs across 29 names at the reviewed revision, including both merge contracts.
+    maximum: The complete statically registered set once per build. One bounded Workflow under existing WFL and catalog limits.
+    bound: Filter locally in one pass. No request per entry, per-Run reads or scans of catalog files in ordinary tests.
+lifecycle:
+  - entity: Operation descriptors and draft selection
+    delete: The build owns generated data. The user can discard draft edits.
+    cascade: A recommendation cannot rewrite published configurations or Run snapshots.
+    retention: Use ordinary immutable catalog retention. No persisted selection preferences.
+acceptance_criteria:
+  - id: A1
+    given: Every direct module and transform including one intentionally omitted or duplicated fixture entry
+    when: Compare registration, descriptions, schema enum and generated client projections
+    then: A mismatch fails deterministically. All supported exact selectors round-trip and optional, alternative and zero-output shapes remain accurate.
+  - id: A2
+    given: A new Stage, an older merge, a Planner and a draft with incompatible bindings
+    when: Choose, cancel, edit and resolve from Studio
+    then: The new comparison resolves without a Worker, original versions stay exact, invalid edits remain visible and cancelled selection changes nothing.
+  - id: A3
+    given: The full list, all three shared writes, comparison and research variants
+    when: Inspect with keyboard at 390 px and desktop under light, dark and black themes
+    then: Every ref is reachable. Readers can distinguish previews, direct writes and ordinary Workflow publication. No clipped controls.
+tests:
+  - command: go test -count=1 ./internal/config -run '^Test(SharedServerOperationStageCases|SharedDocumentTransitions|ServerOperationWorkflowUsesNoPlannerOrWorker)$'
+    covers: [A1, A2]
+  - command: go test -count=1 ./internal/app -run '^TestServerOperationCatalogParity$'
+    covers: [A1]
+  - command: go test -count=1 ./internal/httpapi/public -run '^TestPublicServerOperation(Projection|FailOnSuccess)Contracts$'
+    covers: [A1]
+  - command: make generate-public-client-check ui-generate-check docs-dependencies-check
+    covers: [A1]
+  - command: cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts src/routes/studio/operation-picker.test.tsx src/routes/studio/advanced-forms.test.tsx
+    covers: [A1, A2, A3]
+  - command: python3 scripts/check_spec.py
+    covers: [A1, A2, A3]
+verification: Add the parity test and picker cases in this task. Record the browser checks separately. Use fixture catalogs and fail an empty test selection.

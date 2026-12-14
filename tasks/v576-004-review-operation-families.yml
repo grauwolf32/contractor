@@ -1,0 +1,69 @@
+schema_version: "1.0"
+id: V576-004
+title: Verify the operation catalog and review specialized research consumers
+milestone: server-operations-2026-12
+epic: workflows
+kind: chore
+priority: P2
+status: pending
+depends_on: [V576-001, V576-002]
+languages: [go, python, markdown]
+goal: Give authors a checked inventory of supported operations and explain which research contracts still have distinct consumers.
+context:
+  authority: >-
+    User 2026-12-14 requested grouped tasks with minimal passes and planning only.
+    The common research path was selected on 2026-12-14 in V564-135. The existing V564-126 owns
+    research-update@1 and its demonstration. This review cannot change those selections.
+  review: docs/plans/2026-12-14-server-operations.md
+  specification:
+    - docs/spec/execution/server-operations.md#SOP-R29
+    - docs/spec/execution/server-operations.md#SOP-R31
+    - docs/spec/execution/server-operations.md#SOP-R35
+    - docs/spec/execution/server-operations.md#SOP-R37
+    - docs/spec/configuration/workflows.md#WFL-R108
+    - docs/spec/configuration/catalog.md#CAT-R74
+  finding: >-
+    At a532e6f86087, 22 of 30 exact refs occur in 91 authored Stages across 60 of 115 Workflow
+    versions. Seven research operations and memory-snapshot@1 have zero occurrences. The research
+    collection driver and compiled calls provide examples of consumers outside static YAML counts.
+  boundary: >-
+    The checked catalog and shipped dependency graph own the inventory. Keep execution measurements separate.
+    Record unknown external use as unknown. Reopen retirement only with owner evidence about exact pins and
+    an explicit decision on the distinct behavior that would disappear.
+scope:
+  in:
+    - >-
+      Compare the new descriptions with real Stage wiring, public projections and generated dependencies.
+      Report direct authored occurrences for all versions and separately the highest numeric version per
+      name at this baseline. Document the version selection rule and exceptions if version grammar changes.
+      Distinguish compiled copies, tool-generated Workflows, fixtures and managed catalogs.
+    - >-
+      Record a disposition and evidence for each research ref. Compare fixed proposals (select, observe),
+      binary forecasts (forecast, prepare, frontier), common tables (registry, predict, compare) and
+      collection or budgeted actions (input, next). Check correlated noise, grouped observations,
+      indeterminate answers and budgeted stops. Include memory-snapshot and document-merge@1 in the
+      low-use review. Use tools/researchcycle and retained contracts as well as configs.
+    - >-
+      Mark the milestone exit against the reviewed revision. Reuse unchanged focused verification from
+      the catalog task. List any independent optional extensions separately, including V564-126 if still pending.
+  out:
+    - Removing refs, publishing replacements, reinterpreting stop as acceptance, implementing research-update, collecting live data, launching Evals or requiring optional features for exit.
+acceptance_criteria:
+  - id: A1
+    text: Every installed ref has a description and a traceable usage classification. Explain any movement from the baseline including all eight zero-reference cases. Catalog counts do not claim runtime frequency.
+  - id: A2
+    text: The four research families have explicit input and output distinctions, production or fixture evidence, gaps and conditions for reconsideration. The common path still works on a neutral example. Pins remain unchanged.
+  - id: A3
+    text: The corrected guidance, Studio demonstration and public operation selectors agree at one revision. Record checks, nonzero selections, skips and remaining decisions without implying deployment.
+tests:
+  - command: python3 -m unittest scripts.test_dependencies_operations
+    covers: [A1, A3]
+  - command: make docs-dependencies-check
+    covers: [A1, A3]
+  - command: go test -count=1 ./internal/artifactops -run '^Test(SharedResearchSelection|SharedResearchObservation|SharedResearchForecast|ResearchPrepare|ResearchFrontierSharedSource|SharedResearchTableDifferentDomains|SharedResearchNextUsesPublishedTable)$'
+    covers: [A2]
+  - command: make require-database && go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^Test(ResearchHierarchyAcrossProductionProcesses|ResearchCollectionAcrossProductionProcesses)$'
+    covers: [A2]
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+    covers: [A1, A3]
+verification: Use an offline inventory against the shipped catalog and fixtures in ordinary tests. Real process cases use a disposable database and scripted responses. Recheck changed projections only.

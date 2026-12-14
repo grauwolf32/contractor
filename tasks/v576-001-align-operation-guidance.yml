@@ -1,0 +1,46 @@
+schema_version: "1.0"
+id: V576-001
+title: Align Server operation guidance with the installed Workflow contracts
+milestone: server-operations-2026-12
+epic: workflows
+kind: chore
+introduced_by: V461-003
+priority: P3
+status: pending
+depends_on: []
+languages: [markdown]
+goal: Let authors distinguish a registered operation from an available Workflow and supply the inputs that the Server actually accepts.
+context:
+  authority: >-
+    User 2026-12-14 requested grouped tasks with minimal passes and planning only.
+    V461-003 retired the settings artifact. V564-135 retained explicit numeric operations while retiring their bundled Workflows.
+  review: docs/plans/2026-12-14-server-operations.md
+  specification:
+    - docs/spec/execution/server-operations.md#SOP-R10
+    - docs/spec/audits/scans.md#ASC-R95
+    - docs/spec/execution/server-operations.md#SOP-R32
+    - docs/spec/execution/server-operations.md#SOP-R33
+  finding: >-
+    docs/spec/execution/server-operations.md:106 and configs/README.md:36 still require settings.
+    The resolved validator at internal/config/resolved/server_operation.go:134 and Workflow accept
+    parameters with optional request_values. Release history 63cdc7d6a removed the former input.
+    SOP-R32/R33 still describe separately pinned Workflows. The catalog guide records their removal.
+scope:
+  in:
+    - Correct SOP-R10 and the catalog guide using the existing domain contract. Check adjacent preparation examples and current guides for the same obsolete input.
+    - Distinguish exact operation refs from Workflow versions in the document table and research examples. Identify the supported common research entry points and explicitly label unbundled examples.
+    - Keep a single link to the owning input rule. Check the existing shared example against the resolved loader. Record inspected siblings and any historical exceptions.
+  out:
+    - Changing execution, editing published identities, restoring a retired reader or Workflow, modifying historical evidence or starting any Run.
+acceptance_criteria:
+  - id: A1
+    text: Current authoring guidance and the existing shared fixture agree on inputs and optionality. No current example asks for a retired settings artifact.
+  - id: A2
+    text: A reader can distinguish Workflow document-merge@3 from its operation document-merge@2 and can tell which numeric research Workflows require a separately supplied catalog. Requirement IDs remain stable.
+tests:
+  - command: go test -count=1 ./internal/config -run '^Test(SharedOpenAPIPreparationOperationStage|OpenAPIPreparationWorkflowHasNoRuntimeExecutor)$'
+    covers: [A1]
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+    covers: [A1, A2]
+  - command: python3 scripts/check_spec.py
+    covers: [A1, A2]
