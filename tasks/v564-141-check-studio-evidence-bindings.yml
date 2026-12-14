@@ -1,0 +1,46 @@
+schema_version: "1.0"
+id: V564-141
+title: "Check Studio evidence bindings without assuming indexed entries exist"
+milestone: research-context-2026-12
+epic: ui
+kind: defect
+introduced_by: V564-106
+priority: P1
+status: in_progress
+depends_on: [V564-106]
+languages: [typescript]
+goal: "Keep Studio's two-exit evidence checks usable with strict TypeScript and incomplete drafts."
+context:
+  authority: "Integration verification during the user-requested local merge on 2026-12-15."
+  specification:
+    - docs/spec/execution/server-operations.md#SOP-R43
+    - docs/spec/configuration/workflows.md#WFL-R107
+  severity: medium
+  finding: >-
+    At e1bc76590, ui/src/routes/studio/validation.ts:61,66,71-73,255
+    and server-operation.test.ts:100 assume indexed values always exist.
+    Under noUncheckedIndexedAccess, TypeScript reported TS18048, TS2345,
+    TS2532 and TS2322 despite passing Vitest examples.
+  siblings: >-
+    Exercise selection, finish and invalid origin groups in the Studio draft.
+    The Go literal parser and Workflow validation already reject incomplete pins.
+    No wire fields, calibration or server behavior change.
+scope:
+  in:
+    - "Narrow optional identifiers and argument values before using them. Retain the common catalog and test shared draft mutations."
+  out:
+    - "No relaxation of TypeScript checks and no new operation identity."
+acceptance_criteria:
+  - id: A1
+    text: "Strict TypeScript accepts the affected Studio files under the repository compiler options."
+  - id: A2
+    text: "The complete shared example passes and missing, malformed, duplicate or mismatched bindings are rejected."
+  - id: A3
+    text: "The focused compiler check reproduces the original errors and succeeds after the fix."
+tests:
+  - command: "cd ui && node -e 'const t=require(\"typescript\"), c=t.readConfigFile(\"tsconfig.json\",t.sys.readFile), opts=t.parseJsonConfigFileContent(c.config,t.sys,process.cwd()), files=[\"src/routes/studio/validation.ts\",\"src/routes/studio/server-operation.test.ts\",\"src/routes/studio/operation-picker.test.tsx\"], p=t.createProgram(files,opts.options);for(const path of files){const f=p.getSourceFile(path);if(!f)throw Error(path);for(const d of [...p.getSyntacticDiagnostics(f),...p.getSemanticDiagnostics(f)]){console.error(path,d.code,d.messageText);process.exitCode=1}}'"
+    covers: [A1, A3]
+  - command: "cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts src/routes/studio/operation-picker.test.tsx"
+    covers: [A2]
+  - command: "cd ui && corepack pnpm exec eslint src/routes/studio/{operation-picker.test.tsx,server-operation.test.ts,validation.ts} && corepack pnpm exec prettier --check src/routes/studio/{operation-picker.test.tsx,server-operation.test.ts,validation.ts}"
+    covers: [A1, A2]

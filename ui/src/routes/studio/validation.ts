@@ -58,6 +58,7 @@ function validCoverage(args: Record<string, unknown>): boolean {
     gate !== "coverage@1" ||
     calibration !==
       "sha256:1618ed54f1a170bee19c5f0224b7ed36f3abd3a6fee9ebff502592d87c34d730" ||
+    !origins ||
     origins.length > 783
   )
     return false;
@@ -68,7 +69,7 @@ function validCoverage(args: Record<string, unknown>): boolean {
       /^([a-zA-Z_][a-zA-Z0-9_]{0,47})=([a-zA-Z_][a-zA-Z0-9_]{0,47})$/.exec(
         pair,
       );
-    if (!m || ids.has(m[1])) return false;
+    if (!m?.[1] || !m[2] || ids.has(m[1])) return false;
     ids.add(m[1]);
     groups.set(m[2], (groups.get(m[2]) ?? 0) + 1);
   }
@@ -244,7 +245,9 @@ export function validateDraft(draft: Draft): Problem[] {
       .map((op) => record(op.arguments));
     const coverageKeys = ["evidence", "calibration", "origins"];
     if (decisions.some((a) => coverageKeys.some((k) => k in a))) {
+      const [first] = decisions;
       if (
+        !first ||
         decisions.length !== 2 ||
         decisions.filter((a) => record(a.mode).value === "finish").length !==
           1 ||
@@ -252,7 +255,7 @@ export function validateDraft(draft: Draft): Problem[] {
           (a) =>
             !validCoverage(a) ||
             coverageKeys.some(
-              (k) => record(a[k]).value !== record(decisions[0][k]).value,
+              (k) => record(a[k]).value !== record(first[k]).value,
             ),
         )
       ) {

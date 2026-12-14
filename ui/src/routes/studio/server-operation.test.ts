@@ -94,7 +94,7 @@ describe("shared server operation stage contract", () => {
       ["calibration", "other"],
       ["origins", "q0=g0,q1=g1"],
       ["origins", "q1=g0,q0=g0,q2=g1,q3=g1,q4=g2,q5=g2,q6=g3,q7=g3"],
-    ]) {
+    ] as const) {
       const bad = patchDraft(
         draft,
         ["spec", "stages", "exhausted", "operation", "arguments", key, "value"],
@@ -104,6 +104,42 @@ describe("shared server operation stage contract", () => {
         validateDraft(bad).some((p) => p.message.includes("evidence rule")),
       ).toBe(true);
     }
+  });
+  it("rejects equally invalid origin pins even when both exits agree", () => {
+    for (const origins of [
+      null,
+      "",
+      "q0=,q1=g0,q2=g1,q3=g1,q4=g2,q5=g2,q6=g3,q7=g3",
+      "q0=g0,q0=g0,q2=g1,q3=g1,q4=g2,q5=g2,q6=g3,q7=g3",
+    ]) {
+      let draft = readDraft(decision.workflow);
+      for (const stage of ["check", "exhausted"]) {
+        draft = patchDraft(
+          draft,
+          [
+            "spec",
+            "stages",
+            stage,
+            "operation",
+            "arguments",
+            "origins",
+            "value",
+          ],
+          origins,
+        );
+      }
+      expect(
+        validateDraft(draft).some((p) => p.message.includes("evidence rule")),
+      ).toBe(true);
+    }
+    const missing = patchDraft(
+      readDraft(decision.workflow),
+      ["spec", "stages", "exhausted", "operation"],
+      null,
+    );
+    expect(
+      validateDraft(missing).some((p) => p.message.includes("evidence rule")),
+    ).toBe(true);
   });
   it("requires a pinned research-next strategy", () => {
     const draft = readDraft(transforms["research-next@1"]);
