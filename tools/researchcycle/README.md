@@ -1,0 +1,82 @@
+# A shared decision for counting experiments
+
+The simulator calls [simulate](experiment.py). The offline Python Worker calls
+[check.py](check.py) in its disposable workspace. Both call the same
+[decide](policy.py) with the same projection of visible data. Neither the
+server nor the Audit continuation contract changes. For the latter, see
+[StrategyReplay](../strategyreplay/README.md).
+
+The Worker designs a graph and edits a short text file. Only data crosses that
+boundary. The research driver chooses actions, issues observations from a
+frozen table and publishes a replayable decision record. The final choice
+can differ from the initial leader. A tie yields no prediction.
+
+For a variable action budget and a model-directed control, see the
+[five research strategies](strategies.md).
+
+## Decision contract
+
+A candidate ID identifies one hypothesis. A fact is a weighted response plus
+the predictions available for that input. Its origin identifies a particular
+measurement, so a copy of that same fact contributes once. Two independent
+measurements have distinct origins even when the input is identical. A
+conflicting reuse of an origin is invalid. The policy does not infer a
+correlation model from those IDs.
+
+1. Rank by ascending weighted disagreements, using ID only for ordering ties.
+2. With two credits remaining, `fit` opens additional candidates when the
+   best penalty is at least two. `always` and `never` are the controls.
+   Expansion costs a credit and retains the old candidates. The driver
+   recomputes predictions on the same recorded observations for the new pool.
+3. With an observation available, `first` follows a fixed schedule. `separate`
+   prefers an input that distinguishes the leading pair, then the greatest
+   number of separated pairs. Ties use the visible input order. Each observation
+   costs one credit. A repeated origin is unavailable.
+4. Stop on exhausted credits or exhausted useful questions. Return the unique
+   leader or abstain on a tie. A forced schedule may spend an observation on
+   an uninformative input, which is essential to measuring a weak control.
+
+Two to four candidates, at most eight initial facts and sixteen questions per
+choice bound the computation. Each of the two actions and the final decision
+has a visible snapshot. The policy receives no answer table, hidden candidate
+predictions, truth labels or future response weights.
+
+## Run locally
+
+Run from the repository root with Python 3.13 or later.
+
+```sh
+python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'
+PYTHONPATH=tools/researchcycle python3 -B - <<'PY'
+from experiment import simulate
+from test_policy import project
+
+fixture = project()
+for mode in ("fit", "always", "proposed", "separate"):
+    report = simulate(fixture, mode, fixture["allowed"])
+    print(mode, [e["decision"]["kind"] for e in report["events"]], report["winner"])
+PY
+```
+
+For the real Worker, package `policy.py`, `experiment.py` and `check.py` byte
+for byte with `world.json` (the frozen project), `brief.txt` (the public
+assignment) and `query.txt` containing `PENDING`. The model may read only
+`brief.txt` and `query.txt` and may edit only `query.txt`. Verify these
+restrictions using debug traces. The answer table is in the workspace.
+The visibility check is a research protocol and provides no file isolation
+between files of one allocation.
+
+A proposal lists forward edges as two-digit tokens. For the test fixture,
+`01 02 03 12 13 23` proposes all forward edges on four ordered vertices.
+Invoke `python3 -B check.py proposed`. Exit 2 rejects a malformed proposal
+before an observation is delivered. Exit 0 permits publication of the
+unchanged `report.json`. The single-writer sandbox returns the same receipt
+on retry and rejects a different input after publication. Replay recomputes
+the full trajectory, checks the exact policy and driver fingerprints and
+compares the complete report. A valid file alone does not establish a correct
+prediction.
+
+In the graph driver, `always` and `fit` keep the final source fixed, `proposed`
+and `random` fix expansion and vary the final question. `separate` and `never`
+are offline controls. This lab assumes a small closed family and treats
+weights as penalties. These weights are not calibrated probabilities.
