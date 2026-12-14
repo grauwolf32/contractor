@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 954cdb03247516f4d41cc6f6472188e1e9b2b978
 depends_on: [V497-049]
 languages: [typescript]
 goal: Readers can return to experiments, open their leaderboard and see the active workspace directly.
@@ -55,3 +56,6 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  result: >-
+    Chromium verified aligned title actions, navigation, workspace filtering and retained selection at 821, 1024 and 1440 px, plus the 390 and 1280 px Evals layout tests. All 23 selected browser scenarios passed. make -j4 lint, make ui-gates and make ui-verify passed with 2782 Vitest passes, one expected failure and 17 server tests.
