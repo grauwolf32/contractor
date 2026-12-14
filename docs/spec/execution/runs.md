@@ -460,6 +460,36 @@ Run-first transaction locking. Planner start checks under that lock that the
 Run is still `running` or `waiting`; a cancellation that committed first
 prevents the Stage start, session creation and event allocation.
 
+**RUN-R116.** A RunStore caller may pin a non-negative total token limit and
+a verification reserve no greater than that limit at Run creation. Each fits
+the exact integer bound. Absence disables this accounting. A zero limit permits
+only zero reservations. This is a store contract. Public Workflow selection,
+the Scheduler's allocation of limits and per-request provider enforcement
+are separate boundaries.
+
+**RUN-R117.** For such a Run, an expected Planner or allocation report
+reserves its token sublimit in the same Run-first transaction that registers
+the participant. Each existing participant identity owns at most one
+reservation. The same amount and purpose replay without a new hold, while
+a different request conflicts. Only preparing Stages in pending or running
+Runs may open new reservations. Admission compares the request to the
+non-negative remainder of the limit after known total tokens and outstanding
+holds. Except for verification it also protects the configured reserve.
+A refusal changes neither the participant nor the Run. No parent Stage debit
+is added to the participant debits.
+
+**RUN-R118.** RunStore uses the same cumulative receipt replacement and
+bounded Run token totals as the cost projection. A full measurement replaces
+the hold with the provider total, including the separate terminal summarizer
+once ([EVM-R75](../evals/managed-evals.md)). Partial reports leave their
+unconfirmed remainder held and suspend further paid reservations. A complete
+measurement above the participant sublimit retains the full known charge
+and blocks new paid reservations even if the Run total is below the limit.
+Cancellation, timeout and a lost acknowledgement do not release funds.
+Reports for existing reservations can settle after cancellation. Store the
+balance on the Run and the sublimits on their Stage or allocation rows,
+under existing retention and purge ownership.
+
 **RUN-R106.** RunStore alone changes the state of a Run or a
 StageExecution and takes their exclusive row locks
 ([PER-R23](../platform/persistence.md)). The Scheduler's commit points,
