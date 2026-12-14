@@ -3,12 +3,85 @@ package config
 import (
 	"encoding/json"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 	"go.yaml.in/yaml/v4"
 )
+
+func TestWorkflowRepeatAuthoredFields(t *testing.T) {
+	fixture := string(readFile(t, "testdata/workflow-repeat/workflow.yaml"))
+	const state = "source: {repeat: state, required: true}"
+	const input = "source: {namespace: inputs, name: source, required: true}"
+	const prelude = `    prepare:
+      operation: {ref: artifact-copy@1, arguments: {}}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+      result:
+        artifacts:
+          copied: {required: true, mediaTypes: [application/json], from: {namespace: prepared, name: seed}}
+      on:
+        succeeded: {next: check}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+`
+	withPrelude := strings.Replace(fixture, "entryStage: check", "entryStage: prepare", 1)
+	withPrelude = strings.Replace(withPrelude, "    check:\n", prelude+"    check:\n", 1)
+	withPrelude = strings.Replace(withPrelude, "initial: {namespace: inputs, name: source}", "initial: {namespace: prepared, name: seed}", 1)
+	replaceIn := func(source, stage, binding string) string {
+		prefix, rest, ok := strings.Cut(source, "    "+stage+":\n")
+		if !ok || !strings.Contains(rest, state) {
+			t.Fatal("missing Stage or context in fixture")
+		}
+		return prefix + "    " + stage + ":\n" + strings.Replace(rest, state, binding, 1)
+	}
+	for _, tc := range []struct {
+		name, source string
+		valid        bool
+	}{
+		{"unknown-body-source", replaceIn(fixture, "check", "source: {namespace: typo, name: copied, required: true}"), false},
+		{"unavailable-input", replaceIn(fixture, "update", "source: {namespace: inputs, name: sourc, required: true}"), false},
+		{"optional-input", replaceIn(strings.Replace(fixture, "  inputs:\n", "  inputs:\n    extra: {required: false, mediaTypes: [application/json]}\n", 1), "update", "source: {namespace: inputs, name: extra, required: true}"), false},
+		{"unknown-stop-source", replaceIn(fixture, "stopped", "source: {namespace: missing, name: copied, required: true}"), false},
+		{"future-stop-source", replaceIn(fixture, "stopped", "source: {namespace: update, name: copied, required: true}"), false},
+		{"unknown-exhausted-source", replaceIn(fixture, "exhausted", "source: {namespace: missing, name: copied, required: true}"), false},
+		{"missing-prelude-input", strings.Replace(withPrelude, input, "source: {namespace: inputs, name: absent, required: true}", 1), false},
+		{"missing-prelude-result", replaceIn(withPrelude, "check", "source: {namespace: prepared, name: absent, required: true}"), false},
+		{"required-input", replaceIn(withPrelude, "update", input), true},
+		{"prior-result", replaceIn(fixture, "update", "source: {namespace: check, name: copied, required: true}"), true},
+		{"stop-result", replaceIn(fixture, "stopped", "source: {namespace: check, name: copied, required: true}"), true},
+		{"omitted-arguments", strings.Replace(fixture, ", arguments: {}", "", 1), false},
+		{"boolean", strings.Replace(fixture, "equals: stop", "equals: true", 1), false},
+		{"number", strings.Replace(fixture, "equals: stop", "equals: 1", 1), false},
+		{"quoted", strings.Replace(fixture, "equals: stop", `equals: "true"`, 1), true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := copyCoreFixture(t)
+			writeFile(t, filepath.Join(root, "workflows/repeat.yaml"), []byte(tc.source))
+			catalog, err := LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+			if (err == nil) != tc.valid {
+				t.Fatalf("want valid=%v, got %v", tc.valid, err)
+			}
+			if tc.valid {
+				wf, err := catalog.Workflow("bounded-repeat@1")
+				if err != nil {
+					t.Fatal(err)
+				}
+				if tc.name == "quoted" && wf.Stages["r2_check"].ResultGate.Equals != "true" {
+					t.Fatal("lost quoted comparison")
+				}
+				if wf.Stages["r1_update"].Result.Artifacts["copied"].From.Namespace != "r1_update" ||
+					wf.Stages["r2_update"].Result.Artifacts["copied"].From.Namespace != "r2_update" ||
+					wf.Stages["r1_update"].On.Succeeded.NextStage != "r2_check" {
+					t.Fatal("generated iterations share rewritten fields")
+				}
+			}
+		})
+	}
+}
 
 func TestSharedWorkflowRepeat(t *testing.T) {
 	var fixture struct {

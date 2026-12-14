@@ -7,6 +7,7 @@ import (
 
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/helpers/clone"
 	"go.yaml.in/yaml/v4"
 )
 
@@ -21,9 +22,9 @@ type workflowRepeatSource struct {
 		Next    artifactBindingSource `yaml:"next"`
 	} `yaml:"state"`
 	Until struct {
-		Artifact string `yaml:"artifact"`
-		Field    string `yaml:"field"`
-		Equals   string `yaml:"equals"`
+		Artifact string    `yaml:"artifact"`
+		Field    string    `yaml:"field"`
+		Equals   yaml.Node `yaml:"equals"`
 	} `yaml:"until"`
 	OnStop      string `yaml:"onStop"`
 	OnExhausted string `yaml:"onExhausted"`
@@ -41,6 +42,9 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 	}
 	if err := spec.Repeat.Load(&repeat, yaml.WithKnownFields(), yaml.WithUniqueKeys()); err != nil {
 		return err
+	}
+	if repeat.Until.Equals.Kind != yaml.ScalarNode || repeat.Until.Equals.ShortTag() != "!!str" {
+		return fmt.Errorf("repeat until.equals must be a string")
 	}
 	if repeat.MaxIterations < 1 || repeat.MaxIterations > resolved.MaxRepeatIterations || len(repeat.Stages) < 2 || len(repeat.Stages) > resolved.MaxRepeatStages {
 		return fmt.Errorf("repeat requires 1..%d iterations and 2..%d ordered Stages", resolved.MaxRepeatIterations, resolved.MaxRepeatStages)
@@ -177,11 +181,41 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 	if _, inside := owners[repeat.State.Initial.Namespace]; inside {
 		return fmt.Errorf("repeat initial state cannot come from its body")
 	}
-	// Verify the initial state on the single prelude path, before expanding it.
-	available := false
-	if spec.Inputs != nil && repeat.State.Initial.Namespace == "inputs" {
-		slot, ok := (*spec.Inputs)[repeat.State.Initial.Name]
-		available = ok && slot.Required != nil && *slot.Required
+	// Only required inputs and results already produced on the linear path
+	// can supply a required binding. The state alias is checked separately.
+	guaranteed := make(map[artifactBindingSource]bool)
+	if spec.Inputs != nil {
+		for name, slot := range *spec.Inputs {
+			if slot.Required != nil && *slot.Required {
+				guaranteed[artifactBindingSource{Namespace: "inputs", Name: name}] = true
+			}
+		}
+	}
+	checkContext := func(name string, completed int) error {
+		ctx := original[name].Context
+		if ctx == nil || ctx.Artifacts == nil {
+			return nil
+		}
+		for alias, a := range *ctx.Artifacts {
+			if a.Repeat.Kind != 0 {
+				if a.Repeat.Kind != yaml.ScalarNode || a.Repeat.Tag != "!!str" || a.Repeat.Value != repeat.State.Name || a.Namespace != "" || a.Name != "" || a.Required == nil || !*a.Required {
+					return fmt.Errorf("repeat context must select the declared state alone and be required")
+				}
+				continue
+			}
+			ref := artifactBindingSource{Namespace: a.Namespace, Name: a.Name}
+			available := guaranteed[ref]
+			if owner, ok := owners[a.Namespace]; ok {
+				if index, inside := body[owner]; !inside || index >= completed {
+					return fmt.Errorf("repeat Stage %q reads an unavailable result for %q", name, alias)
+				}
+				available = hasRequiredResult(original[owner], ref)
+			}
+			if a.Required != nil && *a.Required && !available {
+				return fmt.Errorf("repeat Stage %q requires unavailable artifact %q for %q", name, a.Namespace+"/"+a.Name, alias)
+			}
+		}
+		return nil
 	}
 	cursor, visited := spec.EntryStage, map[string]bool{}
 	for cursor != repeat.Stages[0] {
@@ -193,7 +227,16 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 			return fmt.Errorf("repeat can only enter its first Stage")
 		}
 		visited[cursor] = true
-		available = available || hasRequiredResult(stage, repeat.State.Initial)
+		if err := checkContext(cursor, 0); err != nil {
+			return err
+		}
+		if stage.Result != nil && stage.Result.Artifacts != nil {
+			for _, slot := range *stage.Result.Artifacts {
+				if slot.Required != nil && *slot.Required && slot.From != nil {
+					guaranteed[*slot.From] = true
+				}
+			}
+		}
 		if stage.On == nil || stage.On.Succeeded == nil || stage.On.Succeeded.Next == nil {
 			return fmt.Errorf("repeat prelude must lead to its first Stage")
 		}
@@ -204,56 +247,22 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 		}
 		cursor = *stage.On.Succeeded.Next
 	}
-	if !available {
+	if !guaranteed[repeat.State.Initial] {
 		return fmt.Errorf("repeat initial state is not guaranteed by a required input or prelude result")
 	}
 	if len(original) != len(body)+len(visited)+2 {
 		return fmt.Errorf("repeat permits only its linear prelude, body and two terminal exits")
 	}
-	// Every body reference to a body-owned namespace must come from an earlier
-	// Stage in this iteration. Carried state uses an explicit repeat alias.
-	for name, index := range body {
-		stage := original[name]
-		if stage.Context == nil || stage.Context.Artifacts == nil {
-			continue
-		}
-		for _, binding := range *stage.Context.Artifacts {
-			if owner, ok := owners[binding.Namespace]; ok {
-				prior, inside := body[owner]
-				if !inside || prior >= index {
-					return fmt.Errorf("repeat Stage %q reads a future or its own result", name)
-				}
-				if binding.Required != nil && *binding.Required && !hasRequiredResult(original[owner], artifactBindingSource{Namespace: binding.Namespace, Name: binding.Name}) {
-					return fmt.Errorf("repeat Stage %q reads a missing required result", name)
-				}
-			}
+	for index, name := range repeat.Stages {
+		if err := checkContext(name, index); err != nil {
+			return err
 		}
 	}
-	for _, exit := range []string{repeat.OnStop, repeat.OnExhausted} {
-		stage := original[exit]
-		if stage.Context == nil || stage.Context.Artifacts == nil {
-			continue
-		}
-		for _, binding := range *stage.Context.Artifacts {
-			if owner, ok := owners[binding.Namespace]; ok {
-				index, inside := body[owner]
-				if !inside || (exit == repeat.OnStop && index != 0) {
-					return fmt.Errorf("repeat exit reads an unavailable result")
-				}
-				if binding.Required != nil && *binding.Required && !hasRequiredResult(original[owner], artifactBindingSource{Namespace: binding.Namespace, Name: binding.Name}) {
-					return fmt.Errorf("repeat exit reads a missing required result")
-				}
-			}
-		}
+	if err := checkContext(repeat.OnStop, 1); err != nil {
+		return err
 	}
-	for _, stage := range original {
-		if stage.Context != nil && stage.Context.Artifacts != nil {
-			for _, a := range *stage.Context.Artifacts {
-				if a.Repeat.Kind != 0 && (a.Repeat.Kind != yaml.ScalarNode || a.Repeat.Tag != "!!str" || a.Repeat.Value != repeat.State.Name || a.Namespace != "" || a.Name != "" || a.Required == nil || !*a.Required) {
-					return fmt.Errorf("repeat context must select the declared state alone and be required")
-				}
-			}
-		}
+	if err := checkContext(repeat.OnExhausted, len(repeat.Stages)); err != nil {
+		return err
 	}
 	expanded := make(map[string]stageSource)
 	execution := map[string]stageExecutionConfigSource{}
@@ -292,14 +301,10 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 		if occupied[newName] {
 			return fmt.Errorf("generated repeat Stage %q collides with authored identity", newName)
 		}
-		raw, err := yaml.Marshal(original[name])
-		if err != nil {
-			return err
-		}
-		var stage stageSource
-		if err = yaml.Unmarshal(raw, &stage); err != nil {
-			return err
-		}
+		// Copy only the paths rewritten here. All other source fields remain
+		// read-only, including absent maps that a YAML round trip would fill.
+		stage := original[name]
+		stage.Agents = maps.Clone(stage.Agents)
 		for logical, binding := range stage.Agents {
 			ns := logical
 			if binding.Namespace != nil {
@@ -316,7 +321,10 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 			stage.Agents[logical] = binding
 		}
 		if stage.Result != nil && stage.Result.Artifacts != nil {
-			for local, slot := range *stage.Result.Artifacts {
+			stage.Result = clone.Pointer(stage.Result)
+			slots := maps.Clone(*stage.Result.Artifacts)
+			stage.Result.Artifacts = &slots
+			for local, slot := range slots {
 				if slot.From != nil {
 					mapped := namespaces[slot.From.Namespace]
 					if mapped == "" {
@@ -325,19 +333,23 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 					if occupied[mapped] {
 						return fmt.Errorf("generated repeat namespace %q collides", mapped)
 					}
+					slot.From = clone.Pointer(slot.From)
 					slot.From.Namespace = mapped
-					(*stage.Result.Artifacts)[local] = slot
+					slots[local] = slot
 				}
 			}
 		}
 		if stage.Context != nil && stage.Context.Artifacts != nil {
-			for local, binding := range *stage.Context.Artifacts {
+			stage.Context = clone.Pointer(stage.Context)
+			bindings := maps.Clone(*stage.Context.Artifacts)
+			stage.Context.Artifacts = &bindings
+			for local, binding := range bindings {
 				if binding.Repeat.Kind != 0 {
 					binding.Namespace, binding.Name, binding.Repeat = state.Namespace, state.Name, yaml.Node{}
 				} else if mapped := namespaces[binding.Namespace]; mapped != "" {
 					binding.Namespace = mapped
 				}
-				(*stage.Context.Artifacts)[local] = binding
+				bindings[local] = binding
 			}
 		}
 		if index, inside := body[name]; inside {
@@ -347,9 +359,11 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 			} else if iteration < repeat.MaxIterations {
 				target = repeatName(iteration+1, repeat.Stages[0])
 			}
+			stage.On = clone.Pointer(stage.On)
+			stage.On.Succeeded = clone.Pointer(stage.On.Succeeded)
 			stage.On.Succeeded.Next = &target
 			if index == 0 {
-				stage.ResultGate = &resolved.ResultGate{Artifact: repeat.Until.Artifact, Field: repeat.Until.Field, Equals: repeat.Until.Equals, NextStage: repeatName(iteration, repeat.OnStop)}
+				stage.ResultGate = &resolved.ResultGate{Artifact: repeat.Until.Artifact, Field: repeat.Until.Field, Equals: repeat.Until.Equals.Value, NextStage: repeatName(iteration, repeat.OnStop)}
 			}
 		}
 		expanded[newName] = stage
@@ -386,6 +400,8 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 		stage := original[name]
 		if *stage.On.Succeeded.Next == repeat.Stages[0] {
 			target := repeatName(1, repeat.Stages[0])
+			stage.On = clone.Pointer(stage.On)
+			stage.On.Succeeded = clone.Pointer(stage.On.Succeeded)
 			stage.On.Succeeded.Next = &target
 		}
 		expanded[name] = stage

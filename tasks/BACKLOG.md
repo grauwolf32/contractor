@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-120 open tasks: 24 in progress, 76 pending, 2 partial, 18 deferred. 2199 finished: 2175 completed, 24 archived.
+120 open tasks: 24 in progress, 76 pending, 2 partial, 18 deferred. 2202 finished: 2178 completed, 24 archived.
 
 ## In progress
 
@@ -233,7 +233,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 7 | 57 | 95 | 67 | 136 |
+| Run execution core (`execution-core`) | 7 | 57 | 96 | 67 | 136 |
 | Planners and the Worker model boundary (`planner-worker`) | 12 | 63 | 82 | 67 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
@@ -246,7 +246,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 8 | 56 | 40 | 28 | 61 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 49 | 51 | 27 | 92 |
 | Audits (`audits`) | 14 | 91 | 117 | 50 | 205 |
-| Evaluations (`evals`) | 24 | 50 | 72 | 77 | 92 |
+| Evaluations (`evals`) | 24 | 50 | 74 | 77 | 95 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 81 | 101 | 56 | 109 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 72 | 23 | 52 |

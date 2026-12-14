@@ -197,6 +197,53 @@ class CollectTest(unittest.TestCase):
                 },
             )
 
+    def test_generation_preserves_number_tokens_and_item_boundaries(self):
+        p = plan("generation")
+        left = (
+            b' [\n 9007199254740993.0,\r\n {"data":[1e-500,\n-0.00,1E+400],'
+            b'"text":"a,]\\nb"} ] \t'
+        )
+        right = b"[0.10000000000000001,9007199254740993.0]"
+        raw, lineage = assemble(
+            p, {"left": delivery(left, "left"), "right": delivery(right, "right")}
+        )
+        self.assertEqual(
+            raw,
+            b'[9007199254740993.0,\n{"data":[1e-500,-0.00,1E+400],"text":"a,]\\nb"},'
+            b"\n0.10000000000000001,\n9007199254740993.0]",
+        )
+        self.assertEqual([row["count"] for row in lineage], [2, 2])
+
+    def test_invalid_generation_array_cannot_be_spliced(self):
+        p = plan("generation", single=True)
+        for raw in (
+            b"{}",
+            b"[,1]",
+            b"[1,]",
+            b"[0 1]",
+            b"[1,,2]",
+            b"[1] []",
+            b'[{"a":1,"a":2}]',
+            b"[NaN]",
+            b"[-Infinity]",
+            b"[Infinity]",
+            b'["bad\nstring"]',
+            b'["\xff"]',
+            b"[1]\v",
+            b"[]" + b" " * MAX_BYTES,
+        ):
+            with self.subTest(raw=raw[:32]), self.assertRaises(ValueError):
+                assemble(p, {"left": delivery(raw, "left")})
+
+    def test_generation_utf8_and_combined_bound(self):
+        p = plan("generation")
+        source = ('["' + "я" * 12000 + '"]').encode()
+        raw, _ = assemble(p, {k: delivery(source, k) for k in ("left", "right")})
+        self.assertEqual(raw, source[:-1] + b",\n" + source[1:])
+        dense = b"[" + b"1," * 12000 + b"1]"
+        with self.assertRaisesRegex(ValueError, "combined list byte limit"):
+            assemble(p, {k: delivery(dense, k) for k in ("left", "right")})
+
     def test_alignment_is_strict_and_keeps_zero(self):
         self.assertEqual(
             align(

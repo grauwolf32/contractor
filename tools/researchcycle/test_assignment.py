@@ -8,7 +8,7 @@ from pathlib import Path
 from assignment import Assignment, HTTPFailure
 from documents import decode
 from experiment import canonical
-from test_collect import plan
+from test_collect import forecast, plan
 
 
 class Transport:
@@ -233,8 +233,106 @@ class AssignmentTest(unittest.TestCase):
         self.assertEqual(api.posts, [])
         self.assertEqual(job.log["pending"]["left"]["key"], "test-left")
 
-    def reader(self):
+    def test_interrupted_close_reconciles_only_owned_unfinished_runs(self):
+        for reason, after in (("failed", 0), ("cancelled", 1)):
+            with self.subTest(reason=reason):
+                job, api = self.create()
+                api.stall = True
+                for p in job.plan["producers"]:
+                    job.submit(p["position"], p, job.plan["source"]["ref"])
+                save = job.save
+
+                def interrupt(save=save, api=api, after=after):
+                    save()
+                    if len(api.cancelled) == after:
+                        raise SystemExit
+
+                job.save = interrupt
+                with self.assertRaises(SystemExit):
+                    job.close(reason)
+                api.clock = job.plan["deadline"] + 1
+                again = Assignment(
+                    job.plan, job.directory, api, now=lambda api=api: api.clock
+                )
+                self.assertIn("run_right", again.log.get("unresolved", []))
+                result = again.run()
+                self.assertEqual(result["state"], reason)
+                self.assertEqual(result["unresolved"], [])
+                self.assertEqual(api.cancelled, ["run_left", "run_right"])
+                self.assertEqual(api.posts, ["test-left", "test-right"])
+                self.assertNotIn("collected", result)
+                self.assertEqual(Assignment(job.plan, job.directory, api).run(), result)
+                self.assertEqual(len(api.cancelled), 2)
+
+    def test_close_replay_after_lost_cancel_acknowledgement(self):
+        p = plan("generation", single=True)
+        p["requestAttempts"] = 1
+        job, api = self.create(p)
+        api.stall = True
+        job.submit("left", p["producers"][0], p["source"]["ref"])
+        original = api.request
+
+        def lose_ack(method, path, *args):
+            response = original(method, path, *args)
+            if path.endswith("/cancel"):
+                raise SystemExit
+            return response
+
+        api.request = lose_ack
+        with self.assertRaises(SystemExit):
+            job.close("failed")
+        api.request = original
+        result = Assignment(p, job.directory, api, now=lambda: api.clock).run()
+        self.assertEqual(result["runs"]["left"]["state"], "cancelled")
+        self.assertEqual(result["unresolved"], [])
+        self.assertEqual(api.cancelled, ["run_left"])
+
+    def test_failed_cancel_retains_unresolved_without_redispatch(self):
+        job, api = self.create()
+        api.stall = True
+        job.submit("left", job.plan["producers"][0], job.plan["source"]["ref"])
+        original = api.request
+
+        def unavailable(method, path, *args):
+            if path.endswith("/cancel"):
+                raise HTTPFailure(503)
+            return original(method, path, *args)
+
+        api.request = unavailable
+        job.close("failed")
+        self.assertEqual(job.log["unresolved"], ["run_left"])
+        api.request = original
+        self.assertEqual(Assignment(job.plan, job.directory, api).run(), job.log)
+        self.assertEqual(api.cancelled, [])
+
+    def test_interrupted_close_waits_for_accepted_cancellation(self):
+        p = plan("generation", single=True)
+        p["requestAttempts"] = 1
+        job, api = self.create(p)
+        api.stall = True
+        job.submit("left", p["producers"][0], p["source"]["ref"])
+        original = api.request
+
+        def delayed_cancel(method, path, *args):
+            response = original(method, path, *args)
+            if path.endswith("/cancel"):
+                api.created["test-left"]["state"] = "cancelling"
+                raise SystemExit
+            if path == "/v1/runs/run_left":
+                api.created["test-left"]["state"] = "cancelled"
+            return response
+
+        api.request = delayed_cancel
+        with self.assertRaises(SystemExit):
+            job.close("cancelled")
+        result = Assignment(p, job.directory, api, now=lambda: api.clock).run()
+        self.assertEqual(result["unresolved"], [])
+        self.assertEqual(result["runs"]["left"]["state"], "cancelled")
+        self.assertEqual(api.cancelled, ["run_left"])
+
+    def reader(self, polls=20):
         p = plan("generation")
+        p["pollLimit"] = polls
         p["reader"] = {
             "workflow": "reader@1",
             "contractDigest": "d" * 64,
@@ -242,6 +340,53 @@ class AssignmentTest(unittest.TestCase):
             "output": "result",
         }
         return self.create(p)
+
+    def test_last_poll_never_starts_an_unobservable_consumer(self):
+        for consumer in ("reader", "selector"):
+            with self.subTest(consumer=consumer):
+                if consumer == "reader":
+                    job, api = self.reader(polls=1)
+                else:
+                    p = plan()
+                    p["pollLimit"] = 1
+                    job, api = self.create(p)
+                    for index, producer in enumerate(p["producers"]):
+                        pos = producer["position"]
+                        job.submit(pos, producer, p["source"]["ref"])
+                        api.outputs["run_" + pos] = canonical(
+                            forecast(p, [index] * 3, pos)
+                        )
+                result = job.run()
+                self.assertEqual(result["collectionState"], "complete")
+                self.assertEqual(result["consumerState"], "failed")
+                self.assertEqual(result["failureDetail"], "assignment polling bound")
+                self.assertEqual(api.posts, ["test-left", "test-right"])
+                self.assertNotIn(consumer, result["runs"])
+
+    def test_last_poll_can_still_accept_existing_reader(self):
+        job, api = self.reader(polls=2)
+        self.assertEqual(job.run()["state"], "complete")
+        self.assertEqual(api.posts.count("test-reader"), 1)
+
+    def test_exact_generation_numbers_reach_publication_and_replay(self):
+        job, api = self.reader()
+        original = job.submit
+
+        def submit(position, selection, ref):
+            original(position, selection, ref)
+            if position == "left":
+                api.outputs["run_left"] = b'[{"amount":9007199254740993.0}]'
+            if position == "right":
+                api.outputs["run_right"] = b"[1e-500]"
+
+        job.submit = submit
+        result = job.run()
+        self.assertEqual(result["state"], "complete")
+        self.assertEqual(
+            list(api.artifacts.values()), [b'[{"amount":9007199254740993.0},\n1e-500]']
+        )
+        self.assertEqual(Assignment(job.plan, job.directory, api).run(), result)
+        self.assertEqual(api.posts, ["test-left", "test-right", "test-reader"])
 
     def test_reader_reuses_collected_pin_and_has_separate_accounting(self):
         job, api = self.reader()

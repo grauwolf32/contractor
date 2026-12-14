@@ -557,28 +557,47 @@ class Assignment:
         self.log["state"] = reason
         if self.log.get("consumerState") == "open":
             self.log["consumerState"] = reason
-        self.save()  # Closed assignments never accept late bytes.
-        unresolved = []
+        # Stop accepting output and record the cleanup obligation atomically.
+        self.log["closing"] = True
+        self.log["unresolved"] = self.unfinished_runs()
+        self.save()
+        self.finish_close()
+
+    def unfinished_runs(self):
+        return [
+            record["runId"]
+            for record in self.log["runs"].values()
+            if record["state"] not in TERMINAL
+        ]
+
+    def finish_close(self):
         for position, record in self.log["runs"].items():
-            if record["state"] not in TERMINAL:
-                try:
+            if record["state"] in TERMINAL:
+                continue
+            key = self.plan["id"] + "-cancel-" + position
+            try:
+                if key in self.log["mutations"]:
+                    # The prior cancellation may already have taken effect.
+                    self.refresh(position, closing=True)
+                    if record["state"] in TERMINAL:
+                        continue
+                if record["state"] != "cancelling":
                     self.json(
                         "POST",
                         "/v1/runs/" + segment(record["runId"]) + "/cancel",
                         {},
-                        key=self.plan["id"] + "-cancel-" + position,
+                        key=key,
                         closing=True,
                     )
-                    for _ in range(10):
-                        self.refresh(position, closing=True)
-                        if record["state"] in TERMINAL:
-                            break
-                        self.sleep(0.2)
-                except (HTTPFailure, TimeoutError, ValueError):
-                    pass
-                if record["state"] not in TERMINAL:
-                    unresolved.append(record["runId"])
-        self.log["unresolved"] = unresolved
+                for _ in range(10):
+                    self.refresh(position, closing=True)
+                    if record["state"] in TERMINAL:
+                        break
+                    self.sleep(0.2)
+            except (HTTPFailure, TimeoutError, ValueError):
+                pass
+        self.log["unresolved"] = self.unfinished_runs()
+        del self.log["closing"]
         self.save()
 
     def check_allowance(self, position, allowance):
@@ -611,13 +630,14 @@ class Assignment:
         else:
             if "collected" not in self.log:
                 self.publish(raw)
-            self.log["collectionState"] = (
-                "empty_pool" if decode(raw, 2 * MAX_BYTES) == [] else "complete"
-            )
+            # assemble always emits exactly [] for an empty generation pool.
+            self.log["collectionState"] = "empty_pool" if raw == b"[]" else "complete"
         self.save()
 
     def run(self):
         if self.log["state"] != "open":
+            if self.log.get("closing"):
+                self.finish_close()
             return self.log
         try:
             if not self.log.get("preflight"):
@@ -655,6 +675,12 @@ class Assignment:
                         self.log["state"] = state
                     else:
                         self.log["consumerState"] = "open"
+                        # A new consumer is first refreshed on the next poll.
+                        if (
+                            consumer not in self.log["runs"]
+                            and self.log["polls"] >= self.plan["pollLimit"]
+                        ):
+                            raise TimeoutError("assignment polling bound")
                         self.submit(
                             consumer, self.plan[consumer], self.log["collected"]["ref"]
                         )

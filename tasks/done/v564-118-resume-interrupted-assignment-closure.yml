@@ -1,0 +1,51 @@
+schema_version: "1.0"
+id: V564-118
+title: Resume interrupted assignment cleanup and reserve a consumer poll
+milestone: research-context-2026-12
+epic: evals
+kind: defect
+introduced_by: V564-108
+priority: P1
+status: completed
+implementation_commit: ca1f7373e343e514ffcb629907d76e71aa7ab8f1
+depends_on: []
+languages: [python]
+goal: Recover unfinished cancellation from the journal and avoid dispatching a consumer without a poll.
+context:
+  authority: User requested the focused P1 and P2 repairs from the v2.3 review on 2026-12-14.
+  severity: high
+  finding: >-
+    At 84657f7b2 tools/researchcycle/assignment.py:556,619 saves final state before cancellation.
+    Interrupt after saving and replay skips an owned running Run. At lines 625,658 the last
+    poll can create a consumer whose result will never be checked.
+  siblings: >-
+    V564-108 introduced the selector and journal. V564-111 added the reader using the same loop.
+    Both terminal reasons and all recorded owned positions need the same bounded cleanup.
+scope:
+  in:
+    - Exercise the real file journal, forced interruptions and reentry with deterministic API responses.
+    - Persist unresolved IDs before cleanup. On reentry reconcile unfinished cleanup within existing bounds.
+    - Require a remaining observation before starting reader or selector, preserving already collected outputs.
+  out:
+    - New Runs on replay of closed assignments, changing deadlines or retry bounds, live model calls or Server changes.
+acceptance_criteria:
+  - id: A1
+    text: Interrupt before or between cancellations. Reentry handles only unfinished owned Runs and never resubmits new work.
+  - id: A2
+    text: Preserve unknown creation keys and terminal evidence, and retain unresolved IDs if bounded reconciliation fails.
+  - id: A3
+    text: Reproduce both defects before repair. The final poll can collect an existing consumer but cannot launch an unobservable one.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2, A3]
+  - command: "make lint"
+    covers: [A1, A2, A3]
+verification:
+  result: >-
+    The original driver failed five interruption and poll-limit cases. Recovery
+    also covers an accepted cancellation still in progress at the last attempt.
+    All 53 research tool tests, Ruff checks for changed modules and make -j4 lint
+    passed. TestResearchCollectionAcrossProductionProcesses and
+    TestResearchReaderAcrossProductionProcesses passed all 11 scenarios with
+    disposable PostgreSQL, including both cancellation scenarios repeated after
+    the final cleanup adjustment. No live model or demo data was used.

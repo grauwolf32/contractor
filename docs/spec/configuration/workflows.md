@@ -150,10 +150,13 @@ Stages do so under the ordinary path-sensitive output rules.
 
 **WFL-R103.** Repeat state declares one required initial binding from a Workflow
 input or the prelude and one required result of the last body Stage. Body-owned
-namespaces are distinct, including the exit namespaces. A body Stage may read
-only earlier body results in its iteration, or the explicit carried state.
-A stop exit may read the first Stage's result and the state entering that
-iteration. A required binding must have a required producer result. Compilation
+namespaces are distinct, including the exit namespaces. Fixed Workflow inputs
+and earlier prelude results remain available. Within an iteration a body Stage
+may read only earlier body results or the explicit carried state. The stop
+exit sees the first Stage's result and the state entering that iteration.
+The exhausted exit sees the completed body and final updated state. Compilation
+rejects a required binding unless its exact namespace and name identify a
+required input or a required result already available on that path. Compilation
 rewrites Stage and produced namespace identities to `r<iteration>_<name>`;
 authored collisions or names exceeding their existing grammar limits are invalid.
 The first iteration carries the initial binding; each later iteration carries

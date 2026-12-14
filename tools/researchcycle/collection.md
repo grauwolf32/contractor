@@ -8,8 +8,10 @@ Credentials are read from `CONTRACTOR_TOKEN`, never written to the journal.
 Two purposes share the same submission, collection and recovery path:
 
 - `generation` concatenates complete JSON arrays in declared producer order.
-  Local order, duplicate entries and local IDs survive. The JSON array places
-  each element on its own line for bounded filesystem reads. Empty lists are valid.
+  Local order, duplicate entries, local IDs and exact JSON numbers survive.
+  The collector validates each element and copies its UTF-8 bytes, removing
+  literal line breaks outside strings to keep each element on its own line
+  for bounded filesystem reads. Empty lists are valid.
   This path never calls the selector. A missing branch is a delivery failure.
 - `selection` accepts two candidate positions, supplied by one producer or two.
   Rules and forecasts are collected against a frozen menu. An exact repeated
@@ -85,8 +87,11 @@ replays check exact content before continuing.
 
 The assignment deadline includes queueing and execution. SIGINT closes the
 assignment, cancels only recorded owned Runs and performs bounded termination
-reconciliation. Closed assignments never consume late output. `unresolved`
-Run IDs and any `pending` creation keys remain in the journal when communication
+reconciliation. Closed assignments never consume late output. The journal
+records the unfinished Run IDs in the same write that closes the assignment.
+If interrupted during cleanup, the next invocation resumes only that cleanup
+with the saved cancellation keys and remaining attempts. Once cleanup ends,
+`unresolved` Run IDs and any `pending` creation keys remain in the journal when communication
 cannot establish the outcome; operator reconciliation is required before
 starting another assignment. In particular, closure never repeats an unknown
 creation after the deadline, because that could create new work. This journal
@@ -141,6 +146,10 @@ present. The list serialization keeps entries on separate lines.
 For an already available same-Run output, use its actual binding in
 `context.artifacts.collected` instead of `inputs/collected`; the same
 `workspace.files` declaration applies. This does not grant cross-Run access.
+
+The final poll may collect an existing consumer. Starting a new reader or
+selector requires at least one more poll. If none remains, the complete
+collection is retained and the consumer phase fails without creating a Run.
 
 The journal records `collectionState` separately from `consumerState`, exact
 consumer Run input, report binding/digest/size and its own native metrics and
