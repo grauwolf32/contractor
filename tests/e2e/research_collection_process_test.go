@@ -90,7 +90,8 @@ func collectionScript(role string, generation, single, seeded bool) domainGatewa
 				return nil, err
 			}
 			var source struct {
-				Threshold int `json:"threshold"`
+				Threshold int                   `json:"threshold"`
+				Questions []struct{ ID string } `json:"questions"`
 			}
 			if err = json.Unmarshal(raw, &source); err != nil || !seeded && source.Threshold == 0 {
 				return nil, fmt.Errorf("wrong source")
@@ -108,12 +109,23 @@ func collectionScript(role string, generation, single, seeded bool) domainGatewa
 				if role == "role_right" {
 					prediction, rule = 0, "above 100"
 				}
+				values := map[string]any{"amount_99": 0, "amount_100": prediction, "amount_101": 1, "amount_102": 1}
+				scope := "all orders"
+				if len(source.Questions) > 0 && source.Questions[0].ID == "loan_duration" {
+					duration := 7
+					if role == "role_right" {
+						duration = 14
+					}
+					scope = "library loans"
+					rule = fmt.Sprintf("loan period of %d days", duration)
+					values = map[string]any{"loan_duration": duration, "collection": "east", "renewal": false, "display_code": "0"}
+				}
 				makeRow := func(id, parent string) map[string]any {
 					forecasts := map[string]any{}
-					for key, v := range map[string]int{"amount_99": 0, "amount_100": prediction, "amount_101": 1, "amount_102": 1} {
+					for key, v := range values {
 						forecasts[key] = map[string]any{"value": v}
 					}
-					return map[string]any{"id": id, "parent": parent, "rule": rule, "scope": "all orders", "assumptions": role, "snapshot": params["snapshot"], "predictions": forecasts}
+					return map[string]any{"id": id, "parent": parent, "rule": rule, "scope": scope, "assumptions": role, "snapshot": params["snapshot"], "predictions": forecasts}
 				}
 				output = []any{makeRow("A", ""), makeRow("B", "A")}
 			} else if generation {
@@ -172,12 +184,19 @@ func TestCollectedResearchStateAcrossProductionProcesses(t *testing.T) {
 		{"seed-left", "concurrent", "role_left", 2, true, false},
 		{"seed-right", "concurrent", "role_right", 2, true, false},
 	})
+	exerciseResearchCollection(t, true, []collectionScenario{
+		{"library", "concurrent", "role_right", 2, true, false},
+	})
 }
 
 func exerciseResearchCollection(t *testing.T, seeded bool, scenarios []collectionScenario) {
 	var selectionDigest string
 	for _, scenario := range scenarios {
 		t.Run(scenario.name, func(t *testing.T) {
+			materialName, alias, want, left, right := "seed", "separate", "amount_100@1", 1, 0
+			if scenario.name == "library" {
+				materialName, alias, want, left, right = "library", "compare-loans", "loan_duration@1", 7, 14
+			}
 			roles := []string{"role_left", "role_right"}
 			if scenario.single {
 				roles = roles[:1]
@@ -205,6 +224,7 @@ func exerciseResearchCollection(t *testing.T, seeded bool, scenarios []collectio
 							t.Fatal(err)
 						}
 						b = bytes.Replace(b, []byte("kind: falsify"), []byte("kind: discriminate"), 1)
+						b = bytes.Replace(b, []byte("second:"), []byte(alias+":"), 1)
 						if err := os.WriteFile(filepath.Join(root, "workflows", name), b, 0600); err != nil {
 							t.Fatal(err)
 						}
@@ -264,7 +284,7 @@ func exerciseResearchCollection(t *testing.T, seeded bool, scenarios []collectio
 			project := createProjectResource(t, h.client, h.baseURL)
 			source := []byte(`{"threshold":100}`)
 			if seeded {
-				source, err = os.ReadFile(filepath.Join(repoRoot(t), "tests/e2e/testdata/research-collection/seed.json"))
+				source, err = os.ReadFile(filepath.Join(repoRoot(t), "tests/e2e/testdata/research-collection", materialName+".json"))
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -304,14 +324,18 @@ func exerciseResearchCollection(t *testing.T, seeded bool, scenarios []collectio
 			plan := map[string]any{"schema": "research.assignment.v1", "id": "case_" + strings.ReplaceAll(scenario.name, "-", "_"), "projectId": project.ProjectID, "source": map[string]any{"ref": ref, "digest": researchHash(source)}, "purpose": purpose, "mode": scenario.mode, "deadline": time.Now().Add(180 * time.Second).Unix(), "pollLimit": 600, "requestAttempts": 3, "tokenBudget": 50000001, "measurementReserve": reserve, "producers": producers, "observations": []any{}, "checks": checks, "selector": selector, "reader": nil}
 			if seeded {
 				var material struct {
-					Checks       []string
+					Questions    []struct{ ID string }
 					Observations []map[string]any
 				}
 				if err := json.Unmarshal(source, &material); err != nil {
 					t.Fatal(err)
 				}
-				plan["purpose"], plan["checks"], plan["observations"] = "seed", material.Checks, material.Observations
-				plan["selector"] = map[string]any{"workflow": "research-next@1", "output": "result", "contractDigest": researchHash(researchCanonical(t, workflow("research-next")))}
+				ids := []string{}
+				for _, q := range material.Questions[:len(material.Questions)-len(material.Observations)] {
+					ids = append(ids, q.ID)
+				}
+				plan["purpose"], plan["checks"], plan["observations"] = "seed", ids, material.Observations
+				plan["selector"] = map[string]any{"workflow": "research-next@1", "output": "result", "actions": []string{alias}, "contractDigest": researchHash(researchCanonical(t, workflow("research-next")))}
 			}
 			work := t.TempDir()
 			planPath := filepath.Join(work, "plan.json")
@@ -491,10 +515,10 @@ func exerciseResearchCollection(t *testing.T, seeded bool, scenarios []collectio
 				}
 				selectionDigest = researchHash(actual)
 				var d struct {
-					Target, Reason string
-					Predictions    map[string]struct{ Value int }
+					Target, Reason, Action string
+					Predictions            map[string]struct{ Value int }
 				}
-				if err := json.Unmarshal([]byte(log.Runs["selector"].Output.Text), &d); err != nil || d.Reason != "split_classes" || d.Target != "amount_100@1" || len(d.Predictions) != 4 || d.Predictions["P1_1@1"].Value != 1 || d.Predictions["P2_1@1"].Value != 0 {
+				if err := json.Unmarshal([]byte(log.Runs["selector"].Output.Text), &d); err != nil || d.Reason != "split_classes" || d.Action != alias || d.Target != want || len(d.Predictions) != 4 || d.Predictions["P1_1@1"].Value != left || d.Predictions["P2_1@1"].Value != right {
 					t.Fatal(d, err)
 				}
 				var journal struct {

@@ -117,7 +117,16 @@ def validate(plan):
             or plan["measurementReserve"]
         ):
             raise ValueError("two generation slots and a free selector required")
-        fields(plan["selector"], "workflow contractDigest output")
+        fields(plan["selector"], "workflow contractDigest output actions")
+        actions = plan["selector"]["actions"]
+        if (
+            type(actions) is not list
+            or not 1 <= len(actions) <= 8
+            or any(type(a) is not str or not a for a in actions)
+            or len(set(actions)) != len(actions)
+            or len(actions) * len(plan["checks"]) > 64
+        ):
+            raise ValueError("invalid action menu")
         workflow_ref(plan["selector"])
         seed_state.validate_menu(plan)
     elif plan["purpose"] == "generation":
@@ -352,7 +361,7 @@ class Assignment:
             if digest(canonical(wf)) != selection["contractDigest"]:
                 raise ValueError("changed or unsupported Workflow")
             if kind == "selector" and self.plan["purpose"] == "seed":
-                seed_state.verify_consumer(wf)
+                seed_state.verify_consumer(wf, selection["actions"])
                 continue
             if len(wf["stages"]) != 1:
                 raise ValueError("changed or unsupported Workflow")

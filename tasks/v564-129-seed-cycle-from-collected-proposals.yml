@@ -21,6 +21,9 @@ context:
     This proposed consumer extends the use of V564-108 and V564-111. It keeps
     the existing plain list concatenation and selection modes unchanged.
     The common SOP-R35 table selected on 2026-12-14 bounds the imported list by 16 versions and 24 total checks.
+    On 2026-12-14 the user clarified that this is a general research tool.
+    Only fixtures supply domain goals, tests, labels, producer answers and
+    expected selections. The plan selects aliases from the pinned Workflow.
   specification:
     - docs/spec/artifacts/artifact-store.md#ART-R8
     - docs/spec/execution/server-operations.md#SOP-R2
@@ -35,7 +38,7 @@ context:
     authorized material and local identities into the consumer.
 scope:
   in:
-    - "Add one opt-in neutral fixture and adapter after generation. Validate producer-supplied typed interpretations against a shared frozen input and menu. Keep the generic collector independent of candidate semantics."
+    - "Add a common adapter after generation and verify it on independent neutral fixtures. Validate producer-supplied typed interpretations against a shared frozen input and menu. Keep the generic collector independent of candidate semantics."
     - "Document the driver path and demonstrate it with scripted responses, ordinary Run submission and a real research-next consumer."
   out:
     - "No new server-side join, Audit graph, parallel Stages, peer access, hidden answers, live dispatch or automatic acceptance. V564-109 owns the quality comparison."

@@ -53,26 +53,38 @@ def validate_menu(plan):
 
 def verify_source(plan, raw):
     doc = decode(raw)
-    fields(doc, "goal outcomes group checks observations")
+    fields(doc, "goal questions observations")
     _text(doc["goal"], 1024)
-    _identifier(doc["group"])
-    if type(doc["outcomes"]) is not list or not 2 <= len(doc["outcomes"]) <= 16:
-        raise ValueError("outcome count")
-    domain = {_scalar(v) for v in doc["outcomes"]}
-    if len(domain) != len(doc["outcomes"]) or any(
-        _scalar(r["observed"]) not in domain for r in plan["observations"]
-    ):
-        raise ValueError("invalid source outcome")
     if (
         digest(raw) != plan["source"]["digest"]
-        or canonical(doc["checks"]) != canonical(plan["checks"])
         or canonical(doc["observations"]) != canonical(plan["observations"])
+        or type(doc["questions"]) is not list
+        or len(doc["questions"]) > 24
     ):
-        raise ValueError("mismatched neutral source")
-    return doc
+        raise ValueError("mismatched source")
+    domains = {}
+    for q in doc["questions"]:
+        fields(q, "id question channel group outcomes")
+        key = _identifier(q["id"])
+        _identifier(q["group"])
+        _text(q["question"], 512)
+        if key in domains or q["channel"] not in ("fact", "evidence"):
+            raise ValueError("repeated question or invalid channel")
+        options = q["outcomes"]
+        if type(options) is not list or not 2 <= len(options) <= 16:
+            raise ValueError("outcome count")
+        domains[key] = {_scalar(x) for x in options}
+        if len(domains[key]) != len(options):
+            raise ValueError("duplicate typed outcome")
+    if list(domains) != validate_menu(plan):
+        raise ValueError("changed question order")
+    for item in plan["observations"]:
+        if _scalar(item["observed"]) not in domains[item["id"]]:
+            raise ValueError("invalid source outcome")
+    return doc, domains
 
 
-def verify_consumer(wf):
+def verify_consumer(wf, actions):
     """The measured action here is forwarding a frozen decision, with zero share."""
     stages = wf["stages"]
     if (
@@ -95,8 +107,14 @@ def verify_consumer(wf):
     stage = next(
         x for x in stages.values() if x["operation"]["ref"] == "research-next@1"
     )
-    if stage["actionGate"]["choices"]["second"]["kind"] != "discriminate":
-        raise ValueError("missing discriminator")
+    choices = stage["actionGate"]["choices"]
+    for alias in actions:
+        if choices.get(alias, {}).get("kind") not in (
+            "discriminate",
+            "falsify",
+            "observe",
+        ):
+            raise ValueError("unavailable verification action")
 
 
 def _cell(value, domain):
@@ -116,8 +134,7 @@ def _cell(value, domain):
 
 def seed(plan, raw, origins, source):
     """Build the sealed projection from the original material and both exact lists."""
-    doc = verify_source(plan, source)
-    domain = {_scalar(v) for v in doc["outcomes"]}
+    doc, domains = verify_source(plan, source)
     registry = []
     rows = decode(raw, MAX_STATE_BYTES)
     if type(rows) is not list or len(rows) > 16 or len(origins) != 2:
@@ -164,7 +181,7 @@ def seed(plan, raw, origins, source):
             if type(cells) is not dict or set(cells) != set(columns):
                 raise ValueError("incomplete seed forecasts")
             for question, column in columns.items():
-                column[short] = _cell(cells[question], domain)
+                column[short] = _cell(cells[question], domains[question])
             versions.append(item)
             lineage.append(
                 {"key": key, "localId": name, "position": p["position"], "index": index}
@@ -182,22 +199,16 @@ def seed(plan, raw, origins, source):
         "menu": [],
     }
     if registry:
-        menu = [
-            {
-                "id": k,
-                "question": k,
-                "channel": "fact" if k not in plan["checks"] else "evidence",
-                "group": doc["group"],
-                "outcomes": doc["outcomes"],
-            }
-            for k in columns
-        ]
+        menu = doc["questions"]
+        vocabulary = {
+            "goal": doc["goal"],
+            "outcomes": {q["id"]: q["outcomes"] for q in menu},
+        }
         table = {
             "schema": "contractor.research.table.v1",
             "goal": doc["goal"],
             "registryDigest": "sha256:" + digest(canonical(registry)),
-            "vocabularyDigest": "sha256:"
-            + digest(canonical({"goal": doc["goal"], "outcomes": doc["outcomes"]})),
+            "vocabularyDigest": "sha256:" + digest(canonical(vocabulary)),
             "rulesDigest": "sha256:" + digest(raw),
             "menuDigest": "sha256:" + digest(canonical(menu)),
             "versions": registry,
@@ -216,7 +227,9 @@ def seed(plan, raw, origins, source):
             for row in plan["observations"]
         ]
         state["menu"] = [
-            {"action": "second", "target": k + "@1"} for k in plan["checks"]
+            {"action": alias, "target": k + "@1"}
+            for k in plan["checks"]
+            for alias in plan["selector"]["actions"]
         ]
     encoded = canonical(state)
     if len(encoded) > MAX_STATE_BYTES:

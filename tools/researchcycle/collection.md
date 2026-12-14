@@ -174,16 +174,32 @@ the direct-selector cases they verify the two optional paths independently.
 They use scripted model replies and disposable PostgreSQL, not a live Eval.
 
 
-## Start an order-rule comparison from two lists
+## Seed a comparison from two lists
 
-Use `purpose: seed` with [the neutral order material](../../tests/e2e/testdata/research-collection/seed.json).
-Pin that Project revision and the digest of its exact bytes. Copy its `checks`
-and `observations` into the plan verbatim. Give each producer an empty
-`candidates` array, a position, a role and its own token allowance. The selector
-uses zero tokens. Use `reader: null` and `measurementReserve: 0`. The process
-test installs the [one-turn caller](../../internal/config/testdata/workflow-call/research-next.yaml)
-with `second` classified as `discriminate` and two free copy targets. Pin this
-resolved Workflow and output `result`. No observation is acquired in the test.
+Use `purpose: seed`. Pin the Project revision and the digest of its exact
+bytes. The Project supplies `goal`, `questions` and `observations`. Each
+question declares an `id`, its `question` text, origin `group`, `channel`
+(`fact` or `evidence`) and its own `outcomes`. Outcomes may be strings,
+booleans or signed 32-bit integers. Values compare by type and value.
+An observation names the question and its `observed` value. Keep hidden
+test answers outside this document.
+
+In the frozen plan put the IDs of unanswered questions in `checks` and
+copy `observations` exactly. The question order in the material is checks
+followed by observed questions. Give each producer an empty `candidates`
+list, a position, a role and its own token allowance. The selector uses
+zero tokens. Use `reader: null` and `measurementReserve: 0`.
+
+In `selector` set `workflow`, `contractDigest`, `output` and an ordered
+list of `actions`. Each alias must be pinned in this Workflow as
+`discriminate`, `falsify` or `observe`. The adapter offers each alias
+for each unanswered question in order, at most 64 pairs. This consumer
+performs selection and copies the decision. It does not acquire an answer.
+The examples [orders](../../tests/e2e/testdata/research-collection/seed.json)
+and [library](../../tests/e2e/testdata/research-collection/library.json)
+use the same adapter with different questions, response domains and Workflow
+aliases. The [caller fixture](../../internal/config/testdata/workflow-call/research-next.yaml)
+is configured in the process test with a discriminator for each example.
 
 Each producer writes a JSON array. For each proposal supply the following
 fields. Replace the illustrative digest with the input SHA-256 without a prefix.
@@ -207,7 +223,7 @@ same list. The first element of the first declared slot becomes `P1_1@1`.
 The second producer starts with `P2_1@1`, regardless of completion order.
 `versions` maps these keys to local IDs and one-based list indices. Join by
 position to `lineage` in the assignment journal for the original Run, revision
-and digest. Only source observations count as facts. All derived claims remain
+and digest. Only source observations supply votes, under their declared channels. All derived claims remain
 forecasts, including matching ones from both lists. A repeated display name
 in another list has no effect on origin or weight.
 

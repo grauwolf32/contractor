@@ -26,8 +26,8 @@ class SeedStateTest(unittest.TestCase):
         p.update(
             purpose="seed",
             observations=doc["observations"],
-            checks=doc["checks"],
-            selector=dict(plan()["selector"], output="result"),
+            checks=[q["id"] for q in doc["questions"][:-1]],
+            selector=dict(plan()["selector"], output="result", actions=["separate"]),
         )
         self.plan = validate(p)
         verify_source(p, self.raw)
@@ -77,6 +77,46 @@ class SeedStateTest(unittest.TestCase):
             decode(self.build([], [self.row])[0])["candidates"][0]["key"], "P2_1@1"
         )
         self.assertEqual(decode(self.build([], [])[0])["candidates"], [])
+
+    def test_new_subject_uses_its_own_channels_and_typed_answers(self):
+        self.raw = (
+            Path(__file__).resolve().parents[2]
+            / "tests/e2e/testdata/research-collection/library.json"
+        ).read_bytes()
+        doc = decode(self.raw)
+        self.plan["checks"] = [q["id"] for q in doc["questions"][:-1]]
+        self.plan["observations"] = doc["observations"]
+        self.plan["selector"]["actions"] = ["challenge", "other"]
+        self.plan["source"]["digest"] = digest(self.raw)
+        validate(self.plan)
+        row = dict(
+            self.row,
+            snapshot=digest(self.raw),
+            rule="The west desk handles short loans",
+            scope="loans",
+            assumptions="open",
+            predictions={
+                "loan_duration": {"value": 7},
+                "collection": {"value": "west"},
+                "renewal": {"value": False},
+                "display_code": {"value": "0"},
+            },
+        )
+        raw, _ = self.build([row], [])
+        result = decode(raw)
+        self.assertEqual(result["goal"], doc["goal"])
+        self.assertEqual(
+            result["table"]["checks"][0]["question"], "Loan length in days?"
+        )
+        self.assertEqual(result["table"]["checks"][1]["channel"], "fact")
+        self.assertEqual(result["observations"][0]["observed"], "0")
+        self.assertEqual(len(result["menu"]), 6)
+        self.assertEqual(
+            [x["action"] for x in result["menu"][:2]], ["challenge", "other"]
+        )
+        row["predictions"]["renewal"] = {"value": 0}
+        with self.assertRaises(ValueError):
+            self.build([row], [])
 
     def test_missing_unknown_or_unbound(self):
         for cell in (
