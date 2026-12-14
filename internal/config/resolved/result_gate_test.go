@@ -13,6 +13,10 @@ func TestResultGateExactJSON(t *testing.T) {
 	}{
 		{"stop", `{"kind":"stop"}`, true, true},
 		{"continue", `{"kind":"observe"}`, false, true},
+		{"unpaired-high", `{"kind":"\ud800"}`, false, false},
+		{"unpaired-low", `{"kind":"\udfff"}`, false, false},
+		{"pair", `{"kind":"\ud83d\uded1"}`, false, true},
+		{"valid-replacement", `{"kind":"�"}`, false, true},
 		{"missing", `{}`, false, false},
 		{"null", `{"kind":null}`, false, false},
 		{"number", `{"kind":1}`, false, false},
@@ -55,10 +59,14 @@ func TestResultGateComparisonCountsUTF8Bytes(t *testing.T) {
 }
 
 func TestWorkflowCallClosedResultTargets(t *testing.T) {
-	targets := map[string]string{"summary": "r1_summary_start", "reread": "r1_reread_start"}
+	stage := ResolvedStage{ActionGate: &ActionGate{Field: "action", Choices: map[string]ActionTarget{
+		"summary": {NextStage: "r1_summary_start"},
+		"reread":  {NextStage: "r1_reread_start"},
+	}}}
 	for _, tc := range []struct{ name, data, want string }{
 		{"first", `{"action":"summary","other":"reread"}`, "r1_summary_start"},
 		{"second", `{"action":"reread"}`, "r1_reread_start"},
+		{"unpaired", `{"action":"summary","other":"\ud800"}`, ""},
 		{"unknown", `{"action":"other"}`, ""},
 		{"direct-stage", `{"action":"r1_summary_start"}`, ""},
 		{"ref", `{"action":"summary@1"}`, ""},
@@ -73,7 +81,7 @@ func TestWorkflowCallClosedResultTargets(t *testing.T) {
 		{"oversize", `{"action":"summary"}` + strings.Repeat(" ", MaxResultGateBytes), ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := selectResultTarget([]byte(tc.data), "action", targets, "")
+			got, err := stage.SelectNext([]byte(tc.data))
 			if got != tc.want || (err != nil) != (tc.want == "") {
 				t.Fatalf("got %q, err=%v, want %q", got, err, tc.want)
 			}

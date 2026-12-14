@@ -89,59 +89,44 @@ func validateResultGate(stage ResolvedStage) error {
 // SelectNext checks stop first. Only the continuation path needs an action.
 // Both fields come from a single bounded read of the same exact revision.
 func (stage ResolvedStage) SelectNext(data []byte) (string, error) {
-	if g := stage.ResultGate; g != nil {
-		if stage.ActionGate == nil {
-			return selectResultTarget(data, g.Field, map[string]string{g.Equals: g.NextStage}, stage.On.Succeeded.NextStage)
+	if len(data) > MaxResultGateBytes || !utf8.Valid(data) || !strictjson.ValidUnicodeEscapes(data) {
+		return "", fmt.Errorf("resultGate JSON exceeds its byte limit or contains invalid Unicode")
+	}
+	var object map[string]json.RawMessage
+	if err := strictjson.DecodeNonNull(data, &object); err != nil {
+		return "", err
+	}
+	field := func(name string) (string, error) {
+		var value string
+		if err := strictjson.DecodeNonNull(object[name], &value); err != nil {
+			return "", fmt.Errorf("resultGate field must be a string: %w", err)
 		}
-		stop, err := resultString(data, g.Field)
+		return value, nil
+	}
+	if g := stage.ResultGate; g != nil {
+		stop, err := field(g.Field)
 		if err != nil {
 			return "", err
 		}
 		if stop == g.Equals {
 			return g.NextStage, nil
 		}
+		if stage.ActionGate == nil {
+			return stage.On.Succeeded.NextStage, nil
+		}
 	}
 	a := stage.ActionGate
 	if a == nil {
 		return "", fmt.Errorf("no result selector")
 	}
-	targets := make(map[string]string, len(a.Choices))
-	for alias, target := range a.Choices {
-		targets[alias] = target.NextStage
-	}
-	return selectResultTarget(data, a.Field, targets, "")
-}
-
-// A closed action table has no continuation: an unknown choice is an error.
-// The payload can supply a key, never a Stage name, reference or path.
-func selectResultTarget(data []byte, field string, targets map[string]string, continuation string) (string, error) {
-	value, err := resultString(data, field)
+	// The payload supplies only a key into the pinned choice table.
+	alias, err := field(a.Field)
 	if err != nil {
 		return "", err
 	}
-	if next, found := targets[value]; found {
-		if value == "" || next == "" {
-			return "", fmt.Errorf("empty resultGate choice or target")
-		}
-		return next, nil
-	}
-	if continuation == "" {
+	target, ok := a.Choices[alias]
+	if !ok || alias == "" || target.NextStage == "" {
 		return "", fmt.Errorf("resultGate choice is not declared")
 	}
-	return continuation, nil
-}
-
-func resultString(data []byte, field string) (string, error) {
-	if len(data) > MaxResultGateBytes || !utf8.Valid(data) {
-		return "", fmt.Errorf("resultGate JSON exceeds its byte or UTF-8 contract")
-	}
-	var object map[string]json.RawMessage
-	if err := strictjson.DecodeNonNull(data, &object); err != nil {
-		return "", err
-	}
-	var value string
-	if err := strictjson.DecodeNonNull(object[field], &value); err != nil {
-		return "", fmt.Errorf("resultGate field must be a string: %w", err)
-	}
-	return value, nil
+	return target.NextStage, nil
 }

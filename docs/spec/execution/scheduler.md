@@ -1975,7 +1975,8 @@ request, finalization, abort and joined cleanup budgets stay separate.
 non-summarized Stage result. Scheduler verifies its exact named Artifact revision,
 JSON media type and 32 KiB metadata limit before reading and validating the bytes.
 A permanent rejection follows the existing `result_contract_violation` abort;
-transient storage failure follows existing candidate-verification handling. Before
+transient storage failure follows existing candidate-verification handling.
+Direct finalization reuses the verified target without another payload read. Before
 committing a finalizing candidate, recovery reads the same immutable revision and
 selects the same ordinary `next` action. The existing finalization deadline bounds
 transient retries. An unavailable condition at or after that saved deadline ends

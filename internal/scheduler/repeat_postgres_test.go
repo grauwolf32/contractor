@@ -130,6 +130,7 @@ func TestPostgresRepeatProgression(t *testing.T) {
 		{"type", `{"kind":true}`, "", 1, runstore.RunFailed},
 		{"duplicate", `{"kind":"stop","k\u0069nd":"continue"}`, "", 1, runstore.RunFailed},
 		{"nested-only", `{"decision":{"kind":"stop"}}`, "", 1, runstore.RunFailed},
+		{"invalid-surrogate", `{"kind":"\ud800"}`, "", 1, runstore.RunFailed},
 		{"malformed", `{"kind":`, "", 1, runstore.RunFailed},
 		{"oversize", `{"kind":"stop"}` + strings.Repeat(" ", 32768), "", 1, runstore.RunFailed},
 	} {
@@ -146,7 +147,12 @@ func TestPostgresRepeatProgression(t *testing.T) {
 				persistence = fault
 			}
 			scheduler := h.scheduler(t, persistence, h.registry)
+			reader := &repeatGateReadFault{ArtifactResolver: scheduler.artifacts}
+			scheduler.artifacts = reader
 			_, err := scheduler.RunOnce(t.Context())
+			if c.name == "stop" && reader.reads != 1 {
+				t.Fatalf("direct selection read the payload %d times", reader.reads)
+			}
 			if c.fault == "before" || c.fault == "after" {
 				if !errors.Is(err, errStagePilotLostAcknowledgement) || !fault.done {
 					t.Fatalf("fault not observed: %v", err)
@@ -169,6 +175,11 @@ func TestPostgresRepeatProgression(t *testing.T) {
 			stages, err := h.store.ListStageExecutions(t.Context(), run.RunID)
 			if err != nil || len(stages) != c.stages {
 				t.Fatalf("stages=%d err=%v", len(stages), err)
+			}
+			if c.state == runstore.RunFailed {
+				if failure := stages[0].Termination; failure == nil || failure.Code != "result_contract_violation" || failure.Retryable {
+					t.Fatalf("invalid condition termination: %+v", failure)
+				}
 			}
 			names := map[string]bool{}
 			for _, stage := range stages {
