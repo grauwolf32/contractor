@@ -1,0 +1,85 @@
+schema_version: "1.0"
+id: V574-010
+title: Reuse the research prediction table and comparison as Project materials
+milestone: project-materials-2026-12
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V574-003]
+languages: [yaml, json, go, markdown]
+goal: >-
+  Use the exact published research prediction table in the next comparison
+  without uploading a second copy. Retain the comparison for human review.
+  Keep branch proposals private to their Audit.
+demonstration: >-
+  On disposable PostgreSQL with scripted local responses, create one Project
+  and run the existing synthetic document-routing scenario. Compare the Run
+  and Project bytes of the tree and pass its published revision directly to
+  the comparison Run. Retrieve the exact published result and check its meaning.
+context:
+  authority: >-
+    User 2026-12-14 selected explicitly marked reusable outputs only and
+    excluded service files. The reviewed catalog proposal identifies two
+    reusable documents in the general research cycle added in main 0588b5ec6.
+  proposal: docs/proposals/0069-project-materials.md
+  specification:
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/configuration/workflows.md#WFL-R68
+    - docs/spec/configuration/workflows.md#WFL-R69
+    - docs/spec/artifacts/projects.md#PRJ-R52
+    - docs/spec/artifacts/projects.md#PRJ-R53
+  boundary: >-
+    The existing research-compare operation consumes the original prediction
+    table and verifies its digest. People use comparison to select the next
+    observation. The temporary registry, interpreter rules and branch proposals
+    remain with their producer. Revisit eligibility if a retained document
+    becomes unusable without producer state. No new publication or recovery API.
+scope:
+  in:
+    - Add immutable research-predict@2 and research-compare@2 with only tree and comparison opted in, regenerate the lock and graph, reconcile counts and operator guidance.
+    - Test the reviewed matrix and public publication, bytes, lineage and exact handoff in the existing local scripted process scenario.
+  out:
+    - Model or research logic changes, existing identities and pins, real research, Eval runs and deployment.
+requirements:
+  - id: R1
+    text: Keep all earlier manifests and lock entries unchanged. The two new versions differ only in identity and their one projectMaterial declaration.
+  - id: R2
+    text: Use the exact published Project output for comparison without a second upload. Technical intermediate outputs and unmarked research-branch@1 proposals have no publication.
+failure_outcomes:
+  - operation: Resolve the selected Workflow and publish a completed result
+    permanent: Reject invalid or changed locked identities. Existing destinations remain unchanged with the ordinary already_present outcome.
+    retryable: Keep the existing bounded Scheduler retries and failed outcome in PRJ-R58.
+    ambiguous: Consult the terminal publication result and original revision. Never resolve a newer destination or repeat the Run to repair publication.
+    cancelled: A cancelled or failed Run publishes no output.
+    timeout: Preserve the existing Workflow, storage and process deadlines.
+cardinality:
+  - collection: Shipped versions and outputs
+    expected: Two additional versions and two reusable output slots
+    maximum: The existing catalog and Workflow bounds, one declared output per new version
+    bound: Walk the loaded catalog once in the release check. Verify one exact published output per successful synthetic Run.
+lifecycle:
+  - entity: Published prediction or comparison
+    delete: The Project owns its material. Source Run deletion releases only the original Run scope.
+    cascade: Automatic publication never replaces an existing Project revision or modifies any prior Run or Audit.
+    retention: Use ordinary Project history. Existing catalog selections and snapshots remain immutable.
+acceptance_criteria:
+  - id: A1
+    given: The reviewed matrix and the newly merged research catalog
+    when: Catalog lock validation and the release inventory test run
+    then: Only two new Workflow identities opt in the reusable slots. No earlier digest or Audit pin changes. Documentation and dependency graph reflect the resulting catalog.
+  - id: A2
+    given: A local scripted research Audit followed by prediction and comparison in its Project
+    when: The comparison uses the exact Project revision of the published tree
+    then: Each published JSON document matches its producer bytes and exact lineage. The comparison preserves its expected result. The branch proposals stay private.
+tests:
+  - command: make require-database
+    covers: [A2]
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+    covers: [A1]
+  - command: go test -tags=e2e -count=1 -run '^Test(RetiredCatalogVersionsAreFixtureOnly|CatalogProjectMaterials)$' ./tests/e2e
+    covers: [A1]
+  - command: go test -tags=e2e -count=1 -timeout=18m -run '^TestResearchHierarchyAcrossProductionProcesses$' ./tests/e2e
+    covers: [A2]
+  - command: make docs-dependencies-check
+    covers: [A1]
