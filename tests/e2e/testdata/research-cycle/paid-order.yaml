@@ -1,0 +1,39 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: order-verify, version: "1"}
+spec:
+  tokenBudget: {maxTotalTokens: 96, verificationReserve: 48}
+  parameters: {}
+  inputs:
+    source: {required: true, mediaTypes: [application/json]}
+  outputs:
+    result: {required: true, mediaTypes: [application/json]}
+  executionConfig:
+    workers:
+      llmGateway: local-litellm@1
+      credential: development-worker
+      modelPolicy: worker@1
+  entryStage: verify
+  stages:
+    verify:
+      objective: Return the order amount and proposed next action.
+      instructions: {ref: instructions/research-fixture.md}
+      planner: passthrough@1
+      tokenGrant: {planner: 0, agents: {producer: 48}, verification: true}
+      agents:
+        producer: {template: research_producer@1}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+      result:
+        artifacts:
+          copied:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: producer, name: copied}
+      workflowOutputs: {result: copied}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+

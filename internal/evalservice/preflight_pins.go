@@ -48,6 +48,12 @@ func (p workflowPins) addStage(key string, stage resolved.ResolvedStage) {
 	}
 	p.models[key] = map[string]any{"executionConfig": stage.ExecutionConfig, "modelDefaults": stage.ModelDefaults}
 	p.execution[key] = stage.On
+	if stage.ActionGate != nil {
+		p.execution[key+"/$actionGate"] = stage.ActionGate
+	}
+	if stage.ResultGate != nil {
+		p.execution[key+"/$resultGate"] = stage.ResultGate
+	}
 	if stage.TokenGrant != nil {
 		p.execution[key+"/$tokenGrant"] = stage.TokenGrant
 	}

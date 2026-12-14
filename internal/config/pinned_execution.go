@@ -66,7 +66,7 @@ func (s *Snapshot) validatePinnedWorkflow(pinned resolved.ResolvedWorkflow) erro
 			}
 		}
 		baseline, ok := current.Stages[stageName]
-		if !ok || !reflect.DeepEqual(baseline.TokenGrant, stage.TokenGrant) || !reflect.DeepEqual(baseline.PlannerContextManagement, stage.PlannerContextManagement) {
+		if !ok || !reflect.DeepEqual(baseline.ActionGate, stage.ActionGate) || !reflect.DeepEqual(baseline.ResultGate, stage.ResultGate) || !reflect.DeepEqual(baseline.TokenGrant, stage.TokenGrant) || !reflect.DeepEqual(baseline.PlannerContextManagement, stage.PlannerContextManagement) {
 			return fmt.Errorf("%w: pinned Stage no longer matches the catalog", contentdigest.ErrPinnedSelectionChanged)
 		}
 		for name, binding := range stage.Agents {

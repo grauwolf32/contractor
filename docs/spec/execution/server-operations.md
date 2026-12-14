@@ -7,7 +7,9 @@ adapt declared inputs, arguments and outputs; their domain modules own algorithm
 and mutations. Scheduler invokes operations directly. Planner and Runtime Worker
 execution do not participate in this path.
 
-**SOP-R1.** A Stage selects exactly one of `planner` or `operation`. An operation
+**SOP-R1.** A compiled Stage selects exactly one of `planner` or `operation`.
+An authored [Workflow call](../configuration/workflows.md#WFL-R106) expands
+to ordinary Stages before execution. An operation
 contains an exact registered `ref` and an `arguments` map using the common
 literal/parameter binding grammar. Its `context`, `result`, Workflow output
 mappings and transitions use the ordinary Stage contracts. Arbitrary module paths,

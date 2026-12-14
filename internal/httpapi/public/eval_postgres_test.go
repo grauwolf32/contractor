@@ -55,8 +55,18 @@ type evalAPIHarness struct {
 
 func newEvalAPIHarness(t *testing.T) *evalAPIHarness {
 	t.Helper()
+	return newEvalAPIWithCatalog(t, loadPublicAuditConfiguration(t))
+}
+
+type evalTestCatalog interface {
+	testCatalog
+	auditservice.ProfileCatalog
+	LLMGateway(string) (llmgateway.ResolvedLLMGatewayConfig, error)
+}
+
+func newEvalAPIWithCatalog(t *testing.T, catalog evalTestCatalog) *evalAPIHarness {
+	t.Helper()
 	pool := isolatedPublicPool(t, t.Context())
-	catalog := loadPublicAuditConfiguration(t)
 	credentialLookup := newFakeManagedCredentials()
 	gateway, err := catalog.LLMGateway("local-litellm@1")
 	if err != nil {
@@ -74,6 +84,9 @@ func newEvalAPIHarness(t *testing.T) *evalAPIHarness {
 	h := &evalAPIHarness{pool: pool, resolver: resolver}
 	fixture := newHandlerFixtureWithAuth(t, publicCatalogFixture, newTestAuthentication(t), mustTestOrigins(t), false, nil, func(d *testServices) {
 		d.Config = catalog
+		if publisher, ok := catalog.(ConfigurationPublisher); ok {
+			d.ConfigurationPublisher = publisher
+		}
 		d.Audits = audits
 		d.Projects = projectstore.NewPostgresStore(pool)
 		d.Artifacts = artifacts.NewService(artifactpgtest.NewStorage().Repository(pool))
@@ -163,6 +176,10 @@ func evalFixture(t *testing.T, name string, out any) {
 }
 func (h *evalAPIHarness) dataset(t *testing.T, kind string) (evaldomain.Draft, evaldomain.DatasetInput) {
 	t.Helper()
+	return h.datasetWithSource(t, kind, artifacts.Payload{MediaType: "text/plain", Data: []byte("fixture")})
+}
+func (h *evalAPIHarness) datasetWithSource(t *testing.T, kind string, source artifacts.Payload) (evaldomain.Draft, evaldomain.DatasetInput) {
+	t.Helper()
 	var draft evaldomain.Draft
 	var data evaldomain.DatasetInput
 	evalFixture(t, "draft", &draft)
@@ -177,7 +194,7 @@ func (h *evalAPIHarness) dataset(t *testing.T, kind string) (evaldomain.Draft, e
 		c.Requires = []string{}
 		c.Outputs = map[string]evaldomain.Output{}
 		c.Task.Parameters = map[string]string{}
-		payloads := map[string]artifacts.Payload{"source": {MediaType: "text/plain", Data: []byte("fixture")}}
+		payloads := map[string]artifacts.Payload{"source": source}
 		if kind == "audit" {
 			payloads["source"] = artifacts.Payload{MediaType: "application/zip", Data: []byte("fixture archive")}
 			payloads["checklist"] = artifacts.Payload{MediaType: "application/json", Data: []byte(`{"schema":"contractor.audit.checklist.v1","items":[{"key":"check","version":"1","statement":"Review fixture.","applicability":"always","allowed_methods":["static"],"required_evidence":[],"review_policy":"automatic"}]}`)}

@@ -168,7 +168,8 @@ body Stage, a top-level field (1–64 ASCII name characters) and a nonempty UTF-
 string comparison (at most 128 bytes). It has no expression or nested path
 language. The compiled first Stage retains `resultGate` with `artifact`, `field`,
 `equals` and `nextStage`; a match takes that ordinary next transition, otherwise
-`actionGate` applies when declared, or `on.succeeded` without a call. Missing, malformed, duplicate-key, oversized or non-string
+`actionGate` applies when declared, or `on.succeeded` without a call.
+Missing, malformed, duplicate-key, oversized or non-string
 condition data is a permanent result contract violation. Other JSON fields are
 allowed. The exact result is limited to 32 KiB before payload retrieval.
 
@@ -180,6 +181,12 @@ are copied to each generated Stage. Native deadlines, model budgets, receipts,
 cancellation, retention and deletion apply. Public read models show both possible
 success edges. Studio shows the declared repeat bound and both exits; Server
 validation owns compilation and publication.
+
+The user selected this boundary on 2026-12-14. Workflow declares the
+cycle, Server owns its lifecycle and Workers return domain artifacts.
+A bounded graph reuses atomic progression and carries one artifact
+through the loop. Revisit dynamic scheduling only for a caller whose graph
+cannot be bounded at Run creation.
 
 ### Run token accounting
 
@@ -234,14 +241,6 @@ success fallback is fail. Only the selected branch can execute. A final
 per-turn location before continuing. All Stages use the parent Run's
 existing transition receipt, cancellation and retention. Resuming a Run
 uses its pinned graph without a new catalog lookup.
-
-The boundary was selected by the user on 2026-12-14: Workflow declares the cycle;
-Server owns its lifecycle; Workers return domain artifacts. Bounded compilation
-reuses the existing atomic progression store. A dynamic loop controller/store
-would add another lifecycle and is deferred until a concrete caller requires a
-graph that cannot be bounded at Run creation. The current mechanism intentionally
-supports one carried artifact and terminal exits; composition into multiple or
-nested repeats requires a new concrete caller and contract review.
 
 ### Outcomes and transition actions
 
