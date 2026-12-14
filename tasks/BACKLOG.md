@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-144 open tasks: 26 in progress, 96 pending, 4 partial, 18 deferred. 2239 finished: 2214 completed, 25 archived.
+145 open tasks: 26 in progress, 97 pending, 4 partial, 18 deferred. 2239 finished: 2214 completed, 25 archived.
 
 ## In progress
 
@@ -48,6 +48,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
 | [V564-125](v564-125-select-next-research-action.yml) | feature | P2 | V564-122, V564-123 | Choose the next permitted action and target with a pinned research-next strategy |
 | [V564-126](v564-126-update-research-state.yml) | feature | P2 | V564-124, V564-125 | Apply one verified action result with research-update and carry the full research state |
+| [V564-130](v564-130-verify-cycle-reserve-across-actions.yml) | chore | P2 | V564-122, V564-123, V564-124, V564-125, V564-126 | Verify the last affordable check across action selection, dispatch and recovery |
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with one global concurrency budget |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
@@ -267,7 +268,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 10 | 61 | 97 | 67 | 137 |
+| Run execution core (`execution-core`) | 11 | 61 | 97 | 68 | 137 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 64 | 82 | 67 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
