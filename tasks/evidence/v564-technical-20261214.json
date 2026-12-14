@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-14",
+  "scope": "Technical delivery only; no live Eval, research campaign, deployment or model change.",
+  "tasks": [
+    "V564-101",
+    "V564-108",
+    "V564-110",
+    "V564-111",
+    "V564-113",
+    "V564-114",
+    "V564-115"
+  ],
+  "merges": {
+    "implementation": "08c88bdcd65d1ec70a60865bbdd420e9d172d1d1",
+    "verified_test_repairs": "2330864314c18e0238be5c46c1f27682179c9a64"
+  },
+  "passed": [
+    {
+      "check": "Touched Go config/Scheduler/Run-store/public packages with disposable PostgreSQL",
+      "passed_test_events": 2933,
+      "skipped_test_events": 0
+    },
+    {
+      "check": "Artifact operations/transform/config packages with disposable PostgreSQL",
+      "passed_test_events": 1048,
+      "skipped_test_events": 0
+    },
+    {
+      "check": "Final authored-name config regression and full config packages",
+      "passed_test_events": 987,
+      "skipped_test_events": 0
+    },
+    {
+      "check": "python3 -B -m unittest discover -s tools/researchcycle",
+      "passed": 43
+    },
+    {
+      "check": "Research collection and reader real process roots",
+      "passed_test_events": 13,
+      "roots": 2,
+      "skipped_test_events": 0
+    },
+    {
+      "check": "make test-research-turn-e2e on native Linux Podman",
+      "roots": 2,
+      "scenarios": [
+        "two-turn normal",
+        "two-turn changed-input control",
+        "three-turn F01 with restart after final report collection",
+        "three-turn numeric adapter",
+        "early stop",
+        "cancellation and allocation release"
+      ]
+    },
+    {
+      "check": "Merged hierarchy process proof after V564-115",
+      "roots": 1,
+      "skipped_test_events": 0
+    },
+    {
+      "check": "Merged-tree make verify-public-api ui-verify lint",
+      "ui_files": 249,
+      "ui_passed": 2787,
+      "ui_expected_failure": 1
+    },
+    {
+      "check": "make test-wire-cross-language with GOFLAGS=-p=2",
+      "fixtures": 468,
+      "go_shared_roots": 536,
+      "python_shared_roots": 343,
+      "optional_disk_heavy_skips": 1
+    },
+    {
+      "check": "Shipped catalog validation, task/spec consistency and diff whitespace checks"
+    }
+  ],
+  "common_process_gate": {
+    "command": "make test-e2e",
+    "outcome": "failed: group A reached its aggregate 50-minute Go timeout",
+    "passed_test_events": 97,
+    "completed_roots": 18,
+    "skipped_test_events": 0,
+    "unfinished_root": "TestWorkflowMaterialSetsAcrossProductionProcesses",
+    "active_case": "investigation-documents/taint-trace-from-workspace-compact@3",
+    "material_sets_elapsed_before_timeout_seconds": 1848,
+    "active_case_elapsed_before_timeout_seconds": 11,
+    "groups_b_c": "not started by this command",
+    "limit": "This is not a green common or release gate. No claim about the latest concurrent main changes follows from the feature checks. No unmodified-baseline comparison was made.",
+    "delivery": "User explicitly requested merging before the remaining results. V564-101/108/111/114 remain in_progress for their required common gate; no acceptance waiver."
+  },
+  "cleanup": {
+    "native_linux": "Owned database dropped, container and volume removed, scratch checkout/toolchains removed; shared VM/image preserved.",
+    "host": "Owned base database and two leftover process-isolation databases dropped after verifying no connections; owned PostgreSQL cluster stopped. Local reports and stopped cluster files retained.",
+    "shared_resources": "No demo or other agent processes/database were changed."
+  }
+}

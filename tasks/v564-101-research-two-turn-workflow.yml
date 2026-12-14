@@ -11,7 +11,7 @@ languages: [go, python]
 goal: >-
   Show that a real measurement changes the next choice in a neutral text experiment without another planning call to the model.
 demonstration: >-
-  Use the F01 editor. A Worker submits three predictions, research-select@1 selects ALN, the driver measures one line break, and a second pinned selection chooses ETL. A different first measurement must be able to change the second decision on a control fixture.
+  Use the F01 editor. A Worker submits three predictions, research-select@1 selects ALN, the trusted Worker fixture measures one line break, and a second pinned selection chooses ETL. A different first measurement must be able to change the second decision on a control fixture.
 context:
   updated_direction: >-
     User decision 2026-12-14: the delivered F01/two-turn path is a technical
@@ -53,7 +53,7 @@ failure_outcomes:
     permanent: "Wrong version, missing ID, stale binding or invalid data fails the attempt under the existing failure mapping before any measurement."
     retryable: "Use only existing bounded Stage retries for classified transient failures."
     ambiguous: "Reconcile exact output bytes and revision with the ordinary publication receipt before retrying."
-    cancelled: "Cancel and join the driver during allocation release. A stale claim cannot publish."
+    cancelled: "Cancel and join the measurement program during allocation release. A stale claim cannot publish."
     timeout: "Use the configured Stage deadline and retain the incomplete trace."
 cardinality:
   - collection: "One text research Run"
@@ -89,3 +89,17 @@ tests:
     covers: [A1, A2]
   - command: "make lint"
     covers: [A1, A2, A3]
+
+progress:
+  implementation: >-
+    The real F01 producer/select/archive/measure/update example retains exact predictions and executes ALN then ETL. Changing the first measurement selects ILL. V564-113 owns Server observation assembly and V564-114 owns the general repeat.
+  verification: >-
+    Profiled technical checks passed, including real Server/Runtime/PostgreSQL
+    cases and final lint. See tasks/evidence/v564-technical-20261214.json for
+    the exact gate results, declared skips and cleanup. The common make test-e2e
+    command reached its aggregate 50-minute group-A timeout during Material Sets;
+    groups B/C did not start. No gate waiver: this task remains in_progress.
+  delivery: >-
+    User decision 2026-12-14 explicitly requested merging before the remaining
+    test results. The implementation and verified test repairs are in local main.
+    Live Evals and research remain separate.

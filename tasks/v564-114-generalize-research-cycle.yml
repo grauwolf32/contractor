@@ -131,4 +131,9 @@ progress:
     cancellation). Restart waits for the durable validated candidate and ordinary
     report collection/allocation release while Queue Pause defers progression.
     Merged-tree API, UI and lint passed (2787 UI passes, one expected failure);
-    only the common process gate remains pending.
+    The common process gate ended at its aggregate 50-minute timeout during
+    Material Sets (97 passed test events, 18 completed roots); groups B/C did not
+    start. See tasks/evidence/v564-technical-20261214.json. This task remains
+    in_progress without a gate waiver. The user explicitly requested merging
+    before the remaining results; implementation and verified test repairs are
+    already in main. Owned test databases and the native container are removed.
