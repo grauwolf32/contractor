@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-137 open tasks: 25 in progress, 90 pending, 4 partial, 18 deferred. 2261 finished: 2236 completed, 25 archived.
+136 open tasks: 24 in progress, 90 pending, 4 partial, 18 deferred. 2262 finished: 2237 completed, 25 archived.
 
 ## In progress
 
@@ -28,7 +28,6 @@ the epics are in [epics.yml](epics.yml).
 | [V563-108](v563-108-retire-catalog-versions.yml) | workflows | chore | P2 | Retire superseded AuditProfile and Workflow versions from the shipped catalog |
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
-| [V564-102](v564-102-compare-stopping-evidence.yml) | evals | feature | P2 | Separate evidence sufficiency from exhaustion of available questions |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
@@ -155,8 +154,8 @@ the epics are in [epics.yml](epics.yml).
 | [V564-074](v564-074-qualify-when-to-reopen-generation.yml) | chore | P2 | — | Confirm when to reopen generation after switching to verification |
 | [V564-103](v564-103-recover-missing-hypotheses.yml) | feature | P2 | — | Recover missing hypotheses while protecting a previously correct leader |
 | [V564-104](v564-104-reconcile-observation-origins.yml) | feature | P2 | — | Reconcile rereads and common origins before updating research beliefs |
-| [V564-105](v564-105-compare-research-actions.yml) | feature | P2 | V564-102, V564-103, V564-104 | Compare the next measurement with a reread and a reserved pool expansion |
-| [V564-106](v564-106-apply-research-decision.yml) | feature | P2 | V564-102, V564-103, V564-104, V564-105 | Qualify evidence acceptance in the assembled research Workflow |
+| [V564-105](v564-105-compare-research-actions.yml) | feature | P2 | V564-103, V564-104 | Compare the next measurement with a reread and a reserved pool expansion |
+| [V564-106](v564-106-apply-research-decision.yml) | feature | P2 | V564-103, V564-104, V564-105 | Qualify evidence acceptance in the assembled research Workflow |
 | [V564-107](v564-107-qualify-research-cycle.yml) | feature | P2 | V564-106 | Compare long research strategies and a compact loop under equal per-Run token caps |
 | [V564-109](v564-109-compare-parallel-proposals.yml) | chore | P2 | — | Measure the separate effects of splitting generation, changing roles and overlapping Workers |
 | [V564-127](v564-127-compare-calibrated-action-strategies.yml) | feature | P2 | V564-105 | Qualify UCB and expected information per token as optional research-next strategies |
@@ -268,7 +267,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 8 | 59 | 42 | 28 | 62 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 50 | 51 | 28 | 92 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
-| Evaluations (`evals`) | 35 | 61 | 74 | 109 | 97 |
+| Evaluations (`evals`) | 34 | 61 | 74 | 109 | 97 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 83 | 102 | 56 | 110 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 72 | 24 | 53 |

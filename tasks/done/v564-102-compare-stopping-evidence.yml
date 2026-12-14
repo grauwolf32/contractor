@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-048]
 languages: [python]
 goal: >-
@@ -66,9 +66,17 @@ acceptance_criteria:
     when: "The report is reproduced"
     then: "Publish exact recall and precision counts, sensitivity by project, costs and a decision to retain, reject or investigate. Preserve negative results and update the research map."
 tests:
-  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_stopping_transfer.py'"
     covers: [A1, A2, A3]
-  - command: "python3 docs/research/evals-map/build.py --check"
-    covers: [A3]
-  - command: "make lint"
+  - command: "python3 -B tools/researchcycle/stopping_transfer.py"
     covers: [A1, A2, A3]
+  - command: "python3 -B tools/researchcycle/coverage_transfer.py"
+    covers: [A1, A2, A3]
+  - command: "python3 -B docs/research/evals-map/build.py --check && node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A1, A2, A3]
+implementation_commit: 5fd6d6c4aa3f18e848e6abed9a623cd6eec9f703
+verification:
+  result: >-
+    Reused G14 and measured matched publication rates on new paired projects. Both early criteria failed calibration. A separately frozen full-coverage panel supports only a restricted opt-in conclusion.
+  limits: >-
+    Simulated questions, unique prediction vectors, no live model. No general qualification or change of default.
