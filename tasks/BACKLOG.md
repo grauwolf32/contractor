@@ -106,7 +106,7 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V410-006](v410-006-sitemap-workflow-composition.yml) | feature | P1 | — | Complete standalone sitemap composition and exact snapshot handoff |
-| [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
+| [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007, V574-002 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V574-003](v574-003-catalog-project-materials.yml) | feature | P1 | V574-001 | Select reusable documents and secondary results in versioned Workflows |
