@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-145 open tasks: 28 in progress, 95 pending, 4 partial, 18 deferred. 2242 finished: 2217 completed, 25 archived.
+144 open tasks: 27 in progress, 95 pending, 4 partial, 18 deferred. 2243 finished: 2218 completed, 25 archived.
 
 ## In progress
 
@@ -37,7 +37,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V574-002](v574-002-audit-material-publication.yml) | audits | feature | P1 | Restrict explicit Audit publication to accepted reusable materials |
 | [V574-006](v574-006-finding-history.yml) | findings | feature | P1 | Keep Finding history in PostgreSQL and use accepted results for replay |
 
 ## Pending
@@ -104,7 +103,7 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V410-006](v410-006-sitemap-workflow-composition.yml) | feature | P1 | — | Complete standalone sitemap composition and exact snapshot handoff |
-| [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007, V574-002 | Compose exact sitemap artifacts through ordinary Audit tasks |
+| [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V574-003](v574-003-catalog-project-materials.yml) | feature | P1 | — | Select reusable documents and secondary results in versioned Workflows |
@@ -135,7 +134,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-011](v564-011-replay-frozen-decision-transcript.yml) | feature | P2 | — | Verify an immutable offline transcript across continuation decisions |
 | [V572-005](v572-005-audit-settings-order.yml) | chore | P1 | V572-002 | Allow independent Audit reservations to overlap while ordering settings changes |
 | [V572-006](v572-006-audit-claim-refill.yml) | feature | P1 | V572-002 | Keep short Audits progressing while a slow claim drains |
-| [V574-005](v574-005-audit-private-documents.yml) | feature | P1 | V574-002 | Keep private Audit documents and export recovery outside Project storage |
+| [V574-005](v574-005-audit-private-documents.yml) | feature | P1 | — | Keep private Audit documents and export recovery outside Project storage |
 
 ### Evaluations (`evals`)
 
@@ -220,7 +219,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V574-007](v574-007-project-materials-gate.yml) | chore | P1 | V574-002, V574-003, V574-005, V574-006 | Verify Project material isolation and exact recovery across owners |
+| [V574-007](v574-007-project-materials-gate.yml) | chore | P1 | V574-003, V574-005, V574-006 | Verify Project material isolation and exact recovery across owners |
 
 ## Partial (non-blocking)
 
@@ -275,7 +274,7 @@ tasks in `introduced_by`.
 | Findings tools and collections (`findings`) | 1 | 32 | 26 | 18 | 47 |
 | Workflow catalog and document workflows (`workflows`) | 10 | 58 | 41 | 28 | 61 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 50 | 51 | 27 | 92 |
-| Audits (`audits`) | 16 | 94 | 117 | 50 | 206 |
+| Audits (`audits`) | 15 | 94 | 117 | 50 | 206 |
 | Evaluations (`evals`) | 35 | 61 | 74 | 108 | 96 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 83 | 101 | 56 | 109 |
