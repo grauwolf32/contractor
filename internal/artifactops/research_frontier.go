@@ -98,11 +98,15 @@ func ResearchFrontier(tree, facts, evidence []byte) ([]byte, error) {
 	return data, nil
 }
 
+func (p researchTree) validSettings() bool {
+	return !(p.Width < 1 || p.Width > 4 || p.Level < 1 || p.Level > maxTreeDepth ||
+		p.TargetPPM < 1 || p.TargetPPM > 1_000_000)
+}
+
 func parseResearchTree(data []byte) (researchTree, map[string]string, bool) {
 	var p researchTree
 	if !decodeResearch(data, &p) || p.Schema != "contractor.research.tree.v1" ||
-		p.Width < 1 || p.Width > 4 || p.Level < 1 || p.Level > maxTreeDepth ||
-		p.TargetPPM < 1 || p.TargetPPM > 1_000_000 || len(p.Nodes) < 1 || len(p.Nodes) > 127 ||
+		!p.validSettings() || len(p.Nodes) < 1 || len(p.Nodes) > 127 ||
 		len(p.Hypotheses) < 1 || len(p.Hypotheses) > 64 || len(p.Sources) > MaxTreeQuestions {
 		return p, nil, false
 	}

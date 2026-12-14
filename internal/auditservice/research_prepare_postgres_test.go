@@ -13,6 +13,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifactops"
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
+	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/configtest"
@@ -89,11 +90,6 @@ func TestSharedPostgresResearchPrepareFromAcceptedSources(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	registry, err := operations.NewRegistry(transform.Modules(f.pool, storage)...)
-	if err != nil {
-		t.Fatal(err)
-	}
-	runs := runstore.NewPostgresStore(f.pool, storage)
 	const other = "another-research-project"
 	if _, _, err := projectstore.NewPostgresStore(f.pool).Create(ctx, projectstore.CreateParams{
 		ProjectID: other, OwnerID: f.audit.OwnerID, Kind: projectstore.KindProject, Name: other, IdempotencyKey: other, RequestDigest: contentdigest.Bytes([]byte(other)),
@@ -150,136 +146,210 @@ func TestSharedPostgresResearchPrepareFromAcceptedSources(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			encoded, _ := json.Marshal(wf)
-			_, err = runstoretest.CreateRun(ctx, runs, runstore.CreateRunParams{RunID: id, OwnerID: f.audit.OwnerID, ProjectID: &project, LaneClass: resolved.LaneClassTool, WorkflowName: wf.Ref.Name, WorkflowVersion: wf.Ref.Version, WorkflowSchemaVersion: contracts.APIVersion, WorkflowSnapshot: encoded, Parameters: map[string]string{}, RuntimeConfig: runtimeconfigtest.BuiltInRunSnapshot()})
+			var want map[string][]byte
+			if variant == "valid" || variant == "capacity" {
+				want = map[string][]byte{}
+				for _, k := range []string{"facts", "evidence"} {
+					var b bytes.Buffer
+					if err := json.Compact(&b, fixture(k)); err != nil {
+						t.Fatal(err)
+					}
+					want[k] = b.Bytes()
+				}
+				want["frontier"], err = artifactops.ResearchFrontier(tree, fixture("facts"), fixture("evidence"))
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			runResearchStages(t, f, wf, project, id, variant == "forged-input", []string{wf.EntryStage, "rank"}, map[string][]byte{"tree": tree, "selection": raw}, want)
+
+		})
+	}
+}
+
+func runResearchStages(t *testing.T, f judgmentFixture, wf resolved.ResolvedWorkflow, project, id string, forged bool, stages []string, inputs, want map[string][]byte) {
+	t.Helper()
+	ctx := t.Context()
+	storage := artifactpgtest.NewStorage()
+	service := artifacts.NewService(storage.Repository(f.pool))
+	registry, err := operations.NewRegistry(transform.Modules(f.pool, storage)...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	runs := runstore.NewPostgresStore(f.pool, storage)
+	encoded, _ := json.Marshal(wf)
+	_, err = runstoretest.CreateRun(ctx, runs, runstore.CreateRunParams{RunID: id, OwnerID: f.audit.OwnerID, ProjectID: &project, LaneClass: resolved.LaneClassTool, WorkflowName: wf.Ref.Name, WorkflowVersion: wf.Ref.Version, WorkflowSchemaVersion: contracts.APIVersion, WorkflowSnapshot: encoded, Parameters: map[string]string{}, RuntimeConfig: runtimeconfigtest.BuiltInRunSnapshot()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	runScope, _ := artifacts.RunScope(id)
+	proj, _ := artifacts.ProjectScope(project)
+	local, _ := service.Run(id)
+	available := map[string]contracts.ArtifactRef{}
+	for name, data := range inputs {
+		if name == "selection" && forged {
+			v, err := service.Create(ctx, runScope, contracts.ArtifactRef{Namespace: "inputs", Name: name}, artifacts.Payload{MediaType: "application/json", Data: data})
 			if err != nil {
 				t.Fatal(err)
 			}
-			runScope, _ := artifacts.RunScope(id)
-			proj, _ := artifacts.ProjectScope(project)
-			local, _ := service.Run(id)
-			available := map[string]contracts.ArtifactRef{}
-			for name, data := range map[string][]byte{"tree": tree, "selection": raw} {
-				if name == "selection" && variant == "forged-input" {
-					v, err := service.Create(ctx, runScope, contracts.ArtifactRef{Namespace: "inputs", Name: name}, artifacts.Payload{MediaType: "application/json", Data: data})
-					if err != nil {
-						t.Fatal(err)
-					}
-					available[name] = v.Ref
-					continue
-				}
-				src, err := service.Create(ctx, proj, contracts.ArtifactRef{Namespace: id, Name: name}, artifacts.Payload{MediaType: "application/json", Data: data})
-				if err != nil {
-					t.Fatal(err)
-				}
-				fork, err := service.Fork(ctx, artifacts.Fork{Source: proj, SourceRef: src.Ref, Target: runScope, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: name}, Kind: artifacts.LineageInputFork})
-				if err != nil {
-					t.Fatal(err)
-				}
-				available[name] = fork.TargetRef
+			available[name] = v.Ref
+			continue
+		}
+		src, err := service.Create(ctx, proj, contracts.ArtifactRef{Namespace: id, Name: name}, artifacts.Payload{MediaType: "application/json", Data: data})
+		if err != nil {
+			t.Fatal(err)
+		}
+		fork, err := service.Fork(ctx, artifacts.Fork{Source: proj, SourceRef: src.Ref, Target: runScope, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: name}, Kind: artifacts.LineageInputFork})
+		if err != nil {
+			t.Fatal(err)
+		}
+		available[name] = fork.TargetRef
+	}
+	if _, err := runs.TransitionRun(ctx, id, runstore.RunInitializing, runstore.RunPending, runstore.Reason{Code: "initialized"}); err != nil {
+		t.Fatal(err)
+	}
+	claim := "claim-" + id
+	if _, err := runs.ClaimRunnableRun(ctx, claim, time.Minute, nil, resolved.LaneClassTool); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := runs.TransitionRun(ctx, id, runstore.RunPending, runstore.RunRunning, runstore.Reason{Code: "admitted"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range stages {
+		spec := wf.Stages[name]
+		stageID := id + "-" + name
+		c := operations.Call{RunID: id, StageExecutionID: stageID, ClaimID: claim, Arguments: map[string]any{}, Inputs: map[string]contracts.ArtifactRef{}, Outputs: map[string]contracts.ArtifactRef{}}
+		pins := map[string]runstore.PinnedContextArtifact{}
+		for k := range spec.Context.Artifacts {
+			ref := available[k]
+			pins[k] = runstore.PinnedContextArtifact{Required: true, Artifact: &ref}
+			c.Inputs[k] = ref
+		}
+		for k, v := range spec.Result.Artifacts {
+			c.Outputs[k] = contracts.ArtifactRef{Namespace: v.From.Namespace, Name: v.From.Name}
+		}
+		body, _ := json.Marshal(spec)
+		_, err := runs.CreateStageExecution(ctx, runstore.CreateStageExecutionParams{StageExecutionID: stageID, RunID: id, StageName: name, Attempt: 1, LaneClass: resolved.LaneClassTool, StageSpecSchemaVersion: contracts.APIVersion, StageSpecSnapshot: body, StageContextSchemaVersion: contracts.APIVersion, StageContext: runstore.StageContextSnapshot{Parameters: map[string]string{}, Artifacts: pins}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = postgres.InTx(ctx, f.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
+			store := runstore.NewPostgresTxStore(tx, storage)
+			if _, err := store.LockRunState(ctx, id, runstore.RunRunning); err != nil {
+				return err
 			}
-			if _, err := runs.TransitionRun(ctx, id, runstore.RunInitializing, runstore.RunPending, runstore.Reason{Code: "initialized"}); err != nil {
+			if _, err := store.LockStageState(ctx, id, stageID, runstore.StagePreparing); err != nil {
+				return err
+			}
+			if _, err := store.MarkStageAdmitted(ctx, stageID); err != nil {
+				return err
+			}
+			_, err := store.StartStageOperation(ctx, id, stageID, claim)
+			return err
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := registry.Run(ctx, spec.Operation.Ref, c)
+		if want == nil {
+			var failure *operations.Failure
+			if !errors.As(err, &failure) || failure.Code != "invalid_request" || failure.Retryable {
+				t.Fatalf("expected permanent failure: %v", err)
+			}
+			for _, r := range c.Outputs {
+				if _, err := local.Metadata(ctx, r); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+					t.Fatalf("partial output %v", err)
+				}
+			}
+			return
+		}
+		if err != nil {
+			t.Fatal(name, err)
+		}
+		again, err := registry.Run(ctx, spec.Operation.Ref, c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for k := range spec.Result.Artifacts {
+			ref := got.Artifacts[k]
+			if !ref.SameExact(again.Artifacts[k]) {
+				t.Fatal("replay changed", k)
+			}
+			r, err := local.Read(ctx, ref)
+			if err != nil {
 				t.Fatal(err)
 			}
-			claim := "claim-" + id
-			if _, err := runs.ClaimRunnableRun(ctx, claim, time.Minute, nil, resolved.LaneClassTool); err != nil {
+			if !bytes.Equal(want[k], r.Payload.Data) {
+				t.Fatalf("%s changed: %s", k, r.Payload.Data)
+			}
+			available[k] = ref
+		}
+		if err := runs.EnterFinalizing(ctx, runstore.EnterFinalizingParams{
+			StageExecutionID: stageID, ResultSchemaVersion: contracts.APIVersion, Candidate: got,
+			FinalizationID: stageID + "-finish", Deadline: time.Now().Add(time.Minute), Reason: runstore.Reason{Code: "result"},
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if err := runs.CompleteStageResult(ctx, stageID, contracts.APIVersion, got); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestSharedPostgresResearchRegistry(t *testing.T) {
+	ctx := t.Context()
+	f := newJudgmentFixture(t, 1, true)
+	audit, err := f.service.Get(ctx, f.audit.OwnerID, f.audit.AuditID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := f.service.Hypotheses(ctx, auditstore.ListHypothesesParams{OwnerID: audit.OwnerID, AuditID: audit.AuditID, Limit: 16})
+	if err != nil || len(page.Items) != 1 {
+		t.Fatalf("registry fixture: %d %v", len(page.Items), err)
+	}
+	h := page.Items[0].Document
+	fields := map[string]string{"amount": "order total"}
+	expected, err := (artifactops.ResearchRegistry{Schema: "contractor.research.registry.v1", AuditID: audit.AuditID, AuditRevision: audit.Revision, Fields: fields, Hypotheses: []artifactops.RegistryVersion{{Key: "H1", ID: h.ID, Revision: h.Revision, Statement: h.Statement, Scope: h.Scope}}}).Encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var definitions map[string]string
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &definitions); err != nil {
+		t.Fatal(err)
+	}
+	root := configtest.CopyWithPolicies(t, "../config/testdata/valid")
+	if err := os.WriteFile(filepath.Join(root, "workflows", "registry.yaml"), []byte(definitions[contracts.ResearchRegistry]), 0600); err != nil {
+		t.Fatal(err)
+	}
+	catalog, _, err := configload.LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wf, err := catalog.ResolveRunWorkflow(ctx, contracts.ResearchRegistry, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const other = "different-project"
+	if _, _, err := projectstore.NewPostgresStore(f.pool).Create(ctx, projectstore.CreateParams{ProjectID: other, OwnerID: audit.OwnerID, Kind: projectstore.KindProject, Name: other, IdempotencyKey: other, RequestDigest: contentdigest.Bytes([]byte(other))}); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []string{"valid", "foreign", "stale", "forged"} {
+		t.Run(tc, func(t *testing.T) {
+			project, rev := audit.ProjectID, audit.Revision
+			var want map[string][]byte
+			switch tc {
+			case "valid":
+				want = map[string][]byte{"registry": expected}
+			case "foreign":
+				project = other
+			case "stale":
+				rev++
+			}
+			selection, err := json.Marshal(map[string]any{"schema": "contractor.research.registry-selection.v1", "auditId": audit.AuditID, "auditRevision": rev, "fields": fields})
+			if err != nil {
 				t.Fatal(err)
 			}
-			if _, err := runs.TransitionRun(ctx, id, runstore.RunPending, runstore.RunRunning, runstore.Reason{Code: "admitted"}); err != nil {
-				t.Fatal(err)
-			}
-			for _, name := range []string{wf.EntryStage, "rank"} {
-				spec := wf.Stages[name]
-				stageID := id + "-" + name
-				c := operations.Call{RunID: id, StageExecutionID: stageID, ClaimID: claim, Arguments: map[string]any{}, Inputs: map[string]contracts.ArtifactRef{}, Outputs: map[string]contracts.ArtifactRef{}}
-				pins := map[string]runstore.PinnedContextArtifact{}
-				for k := range spec.Context.Artifacts {
-					ref := available[k]
-					pins[k] = runstore.PinnedContextArtifact{Required: true, Artifact: &ref}
-					c.Inputs[k] = ref
-				}
-				for k, v := range spec.Result.Artifacts {
-					c.Outputs[k] = contracts.ArtifactRef{Namespace: v.From.Namespace, Name: v.From.Name}
-				}
-				body, _ := json.Marshal(spec)
-				_, err := runs.CreateStageExecution(ctx, runstore.CreateStageExecutionParams{StageExecutionID: stageID, RunID: id, StageName: name, Attempt: 1, LaneClass: resolved.LaneClassTool, StageSpecSchemaVersion: contracts.APIVersion, StageSpecSnapshot: body, StageContextSchemaVersion: contracts.APIVersion, StageContext: runstore.StageContextSnapshot{Parameters: map[string]string{}, Artifacts: pins}})
-				if err != nil {
-					t.Fatal(err)
-				}
-				err = postgres.InTx(ctx, f.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
-					store := runstore.NewPostgresTxStore(tx, storage)
-					if _, err := store.LockRunState(ctx, id, runstore.RunRunning); err != nil {
-						return err
-					}
-					if _, err := store.LockStageState(ctx, id, stageID, runstore.StagePreparing); err != nil {
-						return err
-					}
-					if _, err := store.MarkStageAdmitted(ctx, stageID); err != nil {
-						return err
-					}
-					_, err := store.StartStageOperation(ctx, id, stageID, claim)
-					return err
-				})
-				if err != nil {
-					t.Fatal(err)
-				}
-				got, err := registry.Run(ctx, spec.Operation.Ref, c)
-				if variant != "valid" && variant != "capacity" {
-					var failure *operations.Failure
-					if !errors.As(err, &failure) || failure.Code != "invalid_request" || failure.Retryable {
-						t.Fatalf("expected permanent failure: %v", err)
-					}
-					for _, r := range c.Outputs {
-						if _, err := local.Metadata(ctx, r); !errors.Is(err, artifacts.ErrArtifactNotFound) {
-							t.Fatalf("partial output %v", err)
-						}
-					}
-					return
-				}
-				if err != nil {
-					t.Fatal(name, err)
-				}
-				again, err := registry.Run(ctx, spec.Operation.Ref, c)
-				if err != nil {
-					t.Fatal(err)
-				}
-				for k := range spec.Result.Artifacts {
-					ref := got.Artifacts[k]
-					if !ref.SameExact(again.Artifacts[k]) {
-						t.Fatal("replay changed", k)
-					}
-					r, err := local.Read(ctx, ref)
-					if err != nil {
-						t.Fatal(err)
-					}
-					var want []byte
-					if k == "frontier" {
-						want, err = artifactops.ResearchFrontier(tree, fixture("facts"), fixture("evidence"))
-						if err != nil {
-							t.Fatal(err)
-						}
-					} else {
-						var b bytes.Buffer
-						if err := json.Compact(&b, fixture(k)); err != nil {
-							t.Fatal(err)
-						}
-						want = b.Bytes()
-					}
-					if !bytes.Equal(want, r.Payload.Data) {
-						t.Fatalf("%s changed: %s", k, r.Payload.Data)
-					}
-					available[k] = ref
-				}
-				if err := runs.EnterFinalizing(ctx, runstore.EnterFinalizingParams{
-					StageExecutionID: stageID, ResultSchemaVersion: contracts.APIVersion, Candidate: got,
-					FinalizationID: stageID + "-finish", Deadline: time.Now().Add(time.Minute), Reason: runstore.Reason{Code: "result"},
-				}); err != nil {
-					t.Fatal(err)
-				}
-				if err := runs.CompleteStageResult(ctx, stageID, contracts.APIVersion, got); err != nil {
-					t.Fatal(err)
-				}
-			}
+			runResearchStages(t, f, wf, project, "snapshot-"+tc, tc == "forged", []string{wf.EntryStage}, map[string][]byte{"selection": selection}, want)
 		})
 	}
 }
