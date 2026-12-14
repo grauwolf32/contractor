@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-108, V564-111, V564-125]
 languages: [python, go]
 goal: >-
@@ -75,5 +75,17 @@ tests:
     covers: [A1, A2]
   - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_collect.py'"
     covers: [A1, A2]
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_assignment.py'"
+    covers: [A1, A2]
   - command: "go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestCollectedResearchStateAcrossProductionProcesses$'"
     covers: [A1, A2]
+  - command: "go test -count=1 -tags=e2e -timeout=10m ./tests/e2e -run '^TestResearchCollectionAcrossProductionProcesses$/(right-first|lists|cancel)$'"
+    covers: [A1, A2]
+  - command: "python3 scripts/check_release_verify_graph.py"
+    covers: [A1, A2]
+implementation_commit: 8faf327ae571000790ef2681b230214ea9744aca
+verification:
+  result: >-
+    Two scripted Workers completed in either order. The exact same four versions, two scoped parent links and a single observation reached research-next through the public API. The operation chose amount_100@1 and a lost consumer reply was retried with the original key. Adapter checks covered empty lists, invalid cells, stale inputs, incomplete and excessive usage, and an unpriced free selection.
+  limits: >-
+    Real Server, Runtime and disposable PostgreSQL with scripted responses. The free consumer copies one committed decision. No live model or subsequent measurement. The assignment verifies recorded usage after delivery and does not qualify a hard pre-send route.
