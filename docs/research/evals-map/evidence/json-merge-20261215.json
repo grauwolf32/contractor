@@ -1,0 +1,4330 @@
+{
+  "date": "2026-12-15",
+  "timezone": "Europe/Moscow",
+  "serverAndUI": "0b1492d8105a8439732c57ef3e972f9f8230e277",
+  "dataset": {
+    "datasetId": "document-merge-json",
+    "name": "Слияние JSON · 6 правок полей и 6 контрольных примеров",
+    "projectId": "project_3090e0e71140fbf378d1d23efd5323ff",
+    "revision": "revision-de20e3cf6cf7a833fe67da04b0dfbdf8",
+    "visibleSha256": "sha256:5f3dabc723577bb532a8302858d1aabc719b5669febf66042321ad0337f0331c",
+    "caseCount": 12
+  },
+  "series": {
+    "seriesId": "sha256:ecb64ad247f2fd3ba1fb8e42ba182860d685f5f5e544e2cc8950856228e05cf2",
+    "experimentId": "experiment-efa378421b7ff8b27bfd099d70e15549",
+    "name": "JSON · строки @4 и поля @1 · 12 × 3",
+    "projectId": "project_3090e0e71140fbf378d1d23efd5323ff",
+    "dataset": {
+      "id": "document-merge-json",
+      "revision": "revision-de20e3cf6cf7a833fe67da04b0dfbdf8"
+    },
+    "experimentCount": 1,
+    "updatedAt": "2026-12-14T21:24:29.911814Z"
+  },
+  "experiment": {
+    "experimentId": "experiment-efa378421b7ff8b27bfd099d70e15549",
+    "projectId": "project_3090e0e71140fbf378d1d23efd5323ff",
+    "executionKind": "workflow",
+    "controlMode": "server",
+    "state": "finished",
+    "planSha256": "sha256:18e0e39b0f1af7a74b260fea553992d8a43a1dc732ef30254fcf42540f12e87b",
+    "viewSnapshot": "view-c9914192f4d37cb4ee7b6c16afe5e6aa2510e16d42785557d72207499521e8d6",
+    "freshness": "current",
+    "startedAt": "2026-12-14T21:21:58.129831Z",
+    "updatedAt": "2026-12-14T21:24:29.900694Z",
+    "expectedMembers": 72,
+    "diagnostics": [],
+    "setup": {
+      "dataset": {
+        "id": "document-merge-json",
+        "revision": "revision-de20e3cf6cf7a833fe67da04b0dfbdf8"
+      },
+      "caseIds": [
+        "compact",
+        "nested",
+        "large-number",
+        "two-new",
+        "remove-and-null",
+        "array-and-other",
+        "lines",
+        "right-only",
+        "left-only",
+        "same-edit",
+        "unchanged",
+        "remove"
+      ],
+      "repetitions": 3,
+      "variants": [
+        {
+          "id": "a",
+          "kind": "workflow",
+          "selector": "document-merge@4",
+          "runtimeLabels": [
+            "facts-ab-debug"
+          ]
+        },
+        {
+          "id": "b",
+          "kind": "workflow",
+          "selector": "document-merge-json@1",
+          "runtimeLabels": [
+            "facts-ab-debug"
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "id": "valid-json",
+          "evaluator": "json-schema@1",
+          "required": true,
+          "implementationSha256": "sha256:8694fa9204632b1ad79072d685d20c6e14cbcfcda21179ce013f14d0a728b17e",
+          "parameters": {
+            "output": "merged_document",
+            "schema": "json@1"
+          }
+        },
+        {
+          "id": "patch",
+          "evaluator": "media-type@1",
+          "required": true,
+          "implementationSha256": "sha256:8694fa9204632b1ad79072d685d20c6e14cbcfcda21179ce013f14d0a728b17e",
+          "parameters": {
+            "mediaType": "text/x-diff",
+            "output": "merge_patch"
+          }
+        }
+      ],
+      "comparison": {
+        "baseline": "a",
+        "candidate": "b",
+        "gates": {
+          "minCandidateEndToEndPass": 1,
+          "maxQualityDrop": 0
+        },
+        "requiredEqual": [
+          "source",
+          "tasks",
+          "scorers",
+          "tools",
+          "skills",
+          "runtime-config"
+        ],
+        "allowedDifferences": [
+          "execution",
+          "instructions",
+          "models",
+          "sampling"
+        ]
+      },
+      "budgets": {
+        "maxMembers": 72,
+        "maxInFlight": 1,
+        "wallMs": 1800000,
+        "maxObservedTotalTokens": null
+      }
+    },
+    "summary": {
+      "counts": {
+        "a": {
+          "expected": 36,
+          "eligible": 36,
+          "unsupported": 0,
+          "blocked": 0,
+          "submitted": 36,
+          "terminal": 36,
+          "missing": 0,
+          "conflicting": 0,
+          "collectionComplete": 18,
+          "scored": 18,
+          "qualityPassed": 18,
+          "executionSucceeded": 18,
+          "endToEndPassed": 18
+        },
+        "b": {
+          "expected": 36,
+          "eligible": 36,
+          "unsupported": 0,
+          "blocked": 0,
+          "submitted": 36,
+          "terminal": 36,
+          "missing": 0,
+          "conflicting": 0,
+          "collectionComplete": 36,
+          "scored": 36,
+          "qualityPassed": 36,
+          "executionSucceeded": 36,
+          "endToEndPassed": 36
+        }
+      },
+      "quality": {
+        "a": {
+          "executionSuccess": {
+            "numerator": 18,
+            "denominator": 36,
+            "value": 0.5
+          },
+          "endToEndPass": {
+            "numerator": 18,
+            "denominator": 36,
+            "value": 0.5
+          },
+          "conditionalQuality": {
+            "numerator": 18,
+            "denominator": 18,
+            "value": 1
+          }
+        },
+        "b": {
+          "executionSuccess": {
+            "numerator": 36,
+            "denominator": 36,
+            "value": 1
+          },
+          "endToEndPass": {
+            "numerator": 36,
+            "denominator": 36,
+            "value": 1
+          },
+          "conditionalQuality": {
+            "numerator": 36,
+            "denominator": 36,
+            "value": 1
+          }
+        }
+      },
+      "terminalPairs": 36,
+      "completeQualityPairs": 18,
+      "completeTokenPairs": 0,
+      "conclusion": "inconclusive"
+    },
+    "observedTokens": 0
+  },
+  "order": {
+    "kind": "alternating"
+  },
+  "readiness": {
+    "pins": [
+      {
+        "dimension": "execution",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "different"
+      },
+      {
+        "dimension": "expected",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "instructions",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "different"
+      },
+      {
+        "dimension": "model-revision",
+        "requiredEqual": false,
+        "baselineOrigin": "unavailable",
+        "candidateOrigin": "unavailable",
+        "status": "unavailable"
+      },
+      {
+        "dimension": "models",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "different"
+      },
+      {
+        "dimension": "runtime-build",
+        "requiredEqual": false,
+        "baselineOrigin": "unavailable",
+        "candidateOrigin": "unavailable",
+        "status": "unavailable"
+      },
+      {
+        "dimension": "runtime-config",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "sampling",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "different"
+      },
+      {
+        "dimension": "scorers",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "skills",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "source",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "standards",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "tasks",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "tool-docstrings",
+        "requiredEqual": false,
+        "baselineOrigin": "unavailable",
+        "candidateOrigin": "unavailable",
+        "status": "unavailable"
+      },
+      {
+        "dimension": "tools",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      }
+    ],
+    "arms": [
+      {
+        "variantId": "a",
+        "expected": 36,
+        "eligible": 36,
+        "unsupported": 0,
+        "blocked": 0
+      },
+      {
+        "variantId": "b",
+        "expected": 36,
+        "eligible": 36,
+        "unsupported": 0,
+        "blocked": 0
+      }
+    ]
+  },
+  "workflowRefs": {
+    "workflows/document-merge-json@1": {
+      "name": "document-merge-json",
+      "version": "1"
+    },
+    "workflows/document-merge@4": {
+      "name": "document-merge",
+      "version": "4"
+    }
+  },
+  "bindings": {
+    "a": [
+      "sha256:3fe816ff166629eed2aa376c7b5e4e6010b73ee3ef5a12a983f3bca37048d890"
+    ],
+    "b": [
+      "sha256:90dcae11563038818aa177c6a6203cdb8d4fa8f34743dd973f6373c178fa4f1f"
+    ]
+  },
+  "debugBinding": {
+    "label": "facts-ab-debug",
+    "bindingRevision": "1",
+    "config": {
+      "name": "facts-ab-demo-debug-20261128",
+      "version": "1",
+      "digest": "sha256:d1166bcb531f1f5758c04de9145fa7e0de15b89b486d83295baf92fda18cabc2"
+    }
+  },
+  "leaderboard": {
+    "seriesId": "sha256:ecb64ad247f2fd3ba1fb8e42ba182860d685f5f5e544e2cc8950856228e05cf2",
+    "experimentId": "experiment-efa378421b7ff8b27bfd099d70e15549",
+    "name": "JSON · строки @4 и поля @1 · 12 × 3",
+    "viewSnapshot": "view-c9914192f4d37cb4ee7b6c16afe5e6aa2510e16d42785557d72207499521e8d6",
+    "a": "document-merge@4",
+    "b": "document-merge-json@1",
+    "total": {
+      "suiteId": "",
+      "count": 36,
+      "priced": 0,
+      "timed": 36,
+      "reported": false,
+      "estimated": false,
+      "both": 18,
+      "lost": 0,
+      "gain": 18,
+      "miss": 0,
+      "unresolved": 0,
+      "gaps": 36,
+      "a": {
+        "variantId": "a",
+        "passed": 18,
+        "amount": null,
+        "medianMs": 65
+      },
+      "b": {
+        "variantId": "b",
+        "passed": 36,
+        "amount": null,
+        "medianMs": 82
+      }
+    }
+  },
+  "llmCost": {
+    "total": {
+      "amount": null,
+      "coverage": "unavailable",
+      "basis": "none",
+      "executions": 72,
+      "priced": 0,
+      "pending": false
+    },
+    "variants": {
+      "a": {
+        "amount": null,
+        "coverage": "unavailable",
+        "basis": "none",
+        "executions": 36,
+        "priced": 0,
+        "pending": false
+      },
+      "b": {
+        "amount": null,
+        "coverage": "unavailable",
+        "basis": "none",
+        "executions": 36,
+        "priced": 0,
+        "pending": false
+      }
+    }
+  },
+  "operationUsage": {
+    "before": {
+      "since": "2026-12-14T21:18:11.632874Z",
+      "rows": [
+        {
+          "ref": "artifact-copy@1",
+          "succeeded": 1,
+          "failed": 0,
+          "errors": 0,
+          "cancelled": 0,
+          "deadlines": 0,
+          "elapsedSeconds": 0.00188325
+        },
+        {
+          "ref": "artifact-text-diff@1",
+          "succeeded": 1,
+          "failed": 0,
+          "errors": 0,
+          "cancelled": 0,
+          "deadlines": 0,
+          "elapsedSeconds": 0.002963583
+        },
+        {
+          "ref": "document-merge@2",
+          "succeeded": 0,
+          "failed": 0,
+          "errors": 0,
+          "cancelled": 0,
+          "deadlines": 0,
+          "elapsedSeconds": 0
+        },
+        {
+          "ref": "document-validate@1",
+          "succeeded": 0,
+          "failed": 0,
+          "errors": 0,
+          "cancelled": 0,
+          "deadlines": 0,
+          "elapsedSeconds": 0
+        },
+        {
+          "ref": "json-merge@1",
+          "succeeded": 1,
+          "failed": 0,
+          "errors": 0,
+          "cancelled": 0,
+          "deadlines": 0,
+          "elapsedSeconds": 0.0045475
+        }
+      ]
+    },
+    "after": {
+      "since": "2026-12-14T21:18:11.632874Z",
+      "rows": [
+        {
+          "ref": "artifact-copy@1",
+          "succeeded": 55,
+          "failed": 0,
+          "errors": 0,
+          "cancelled": 0,
+          "deadlines": 0,
+          "elapsedSeconds": 0.09826104499999998
+        },
+        {
+          "ref": "artifact-text-diff@1",
+          "succeeded": 55,
+          "failed": 0,
+          "errors": 0,
+          "cancelled": 0,
+          "deadlines": 0,
+          "elapsedSeconds": 0.16466362299999998
+        },
+        {
+          "ref": "document-merge@2",
+          "succeeded": 18,
+          "failed": 0,
+          "errors": 18,
+          "cancelled": 0,
+          "deadlines": 0,
+          "elapsedSeconds": 0.167168079
+        },
+        {
+          "ref": "document-validate@1",
+          "succeeded": 18,
+          "failed": 0,
+          "errors": 0,
+          "cancelled": 0,
+          "deadlines": 0,
+          "elapsedSeconds": 0.053628582999999994
+        },
+        {
+          "ref": "json-merge@1",
+          "succeeded": 37,
+          "failed": 0,
+          "errors": 0,
+          "cancelled": 0,
+          "deadlines": 0,
+          "elapsedSeconds": 0.143684128
+        }
+      ]
+    }
+  },
+  "pilot": {
+    "caseId": "compact",
+    "sample": 0,
+    "arm": "b",
+    "runId": "run_8907386b527970833b4406f2d052ee49",
+    "state": "succeeded",
+    "code": null,
+    "stages": [
+      "merge",
+      "review",
+      "release"
+    ],
+    "publications": {
+      "merge_patch": "published",
+      "merged_document": "published"
+    },
+    "document": "{\"count\":2,\"name\":\"new\"}\n",
+    "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"name\":\"new\",\"count\":1}\n+{\"count\":2,\"name\":\"new\"}\n",
+    "patchReplays": true,
+    "documentRevision": "rev_cf87e93803f1dc6e58c59bf5af6c820e",
+    "patchRevision": "rev_8e2807d7fc955353d0e92a3304012c84",
+    "correct": true,
+    "expectedBytes": true,
+    "runActiveUs": 63396,
+    "projectHeadsAfterSeries": {
+      "merge_patch": "rev_233cde874a1a103898cfefda0e00a6cd",
+      "merged_document": "rev_a7ab984d14ddafebda449a78787374cc"
+    }
+  },
+  "fixtures": [
+    {
+      "id": "compact",
+      "group": "fields",
+      "base": "{\"name\":\"old\",\"count\":1}\n",
+      "left": "{\"name\":\"new\",\"count\":1}\n",
+      "right": "{\"name\":\"old\",\"count\":2}\n",
+      "expected": "{\"count\":2,\"name\":\"new\"}\n"
+    },
+    {
+      "id": "nested",
+      "group": "fields",
+      "base": "{\"pref\":{\"lang\":\"ru\",\"size\":8}}\n",
+      "left": "{\"pref\":{\"lang\":\"en\",\"size\":8}}\n",
+      "right": "{\"pref\":{\"lang\":\"ru\",\"size\":10}}\n",
+      "expected": "{\"pref\":{\"lang\":\"en\",\"size\":10}}\n"
+    },
+    {
+      "id": "large-number",
+      "group": "fields",
+      "base": "{\"id\":9007199254740992,\"x\":1}\n",
+      "left": "{\"id\":9007199254740993,\"x\":1}\n",
+      "right": "{\"id\":9007199254740992,\"x\":1.0}\n",
+      "expected": "{\"id\":9007199254740993,\"x\":1.0}\n"
+    },
+    {
+      "id": "two-new",
+      "group": "fields",
+      "base": "{}\n",
+      "left": "{\"я\":\"мир\"}\n",
+      "right": "{\"beta\":false}\n",
+      "expected": "{\"beta\":false,\"я\":\"мир\"}\n"
+    },
+    {
+      "id": "remove-and-null",
+      "group": "fields",
+      "base": "{\"a\":1,\"b\":2}\n",
+      "left": "{\"b\":2}\n",
+      "right": "{\"a\":1,\"b\":null}\n",
+      "expected": "{\"b\":null}\n"
+    },
+    {
+      "id": "array-and-other",
+      "group": "fields",
+      "base": "{\"a\":[1,2],\"b\":3}\n",
+      "left": "{\"a\":[2,1],\"b\":3}\n",
+      "right": "{\"a\":[1,2],\"b\":4}\n",
+      "expected": "{\"a\":[2,1],\"b\":4}\n"
+    },
+    {
+      "id": "lines",
+      "group": "control",
+      "base": "{\n  \"x\": 1,\n  \"y\": 2,\n  \"z\": 3\n}\n",
+      "left": "{\n  \"x\": 4,\n  \"y\": 2,\n  \"z\": 3\n}\n",
+      "right": "{\n  \"x\": 1,\n  \"y\": 2,\n  \"z\": 6\n}\n",
+      "expected": "{\"x\":4,\"y\":2,\"z\":6}\n"
+    },
+    {
+      "id": "right-only",
+      "group": "control",
+      "base": "{\"a\":1}\n",
+      "left": "{\"a\":1}\n",
+      "right": "{\"a\":2}\n",
+      "expected": "{\"a\":2}\n"
+    },
+    {
+      "id": "left-only",
+      "group": "control",
+      "base": "{\"b\":3,\"a\":2}\n",
+      "left": "{ \"b\": 3, \"a\": 4 }\n",
+      "right": "{\"b\":3,\"a\":2}\n",
+      "expected": "{ \"b\": 3, \"a\": 4 }\n"
+    },
+    {
+      "id": "same-edit",
+      "group": "control",
+      "base": "{\"k\":\"old\"}\n",
+      "left": "{\"k\":\"ok\"}\n",
+      "right": "{\"k\":\"ok\"}\n",
+      "expected": "{\"k\":\"ok\"}\n"
+    },
+    {
+      "id": "unchanged",
+      "group": "control",
+      "base": "{ \"z\": 10, \"a\": 2 }\n",
+      "left": "{ \"z\": 10, \"a\": 2 }\n",
+      "right": "{ \"z\": 10, \"a\": 2 }\n",
+      "expected": "{ \"z\": 10, \"a\": 2 }\n"
+    },
+    {
+      "id": "remove",
+      "group": "control",
+      "base": "{\"a\":1,\"b\":2}\n",
+      "left": "{\"a\":1,\"b\":2}\n",
+      "right": "{\"a\":1}\n",
+      "expected": "{\"a\":1}\n"
+    },
+    {
+      "id": "same-key",
+      "group": "guard",
+      "base": "{\"x\":0}\n",
+      "left": "{\"x\":1}\n",
+      "right": "{\"x\":2}\n",
+      "expected": "conflict"
+    },
+    {
+      "id": "delete-null",
+      "group": "guard",
+      "base": "{\"x\":1}\n",
+      "left": "{}\n",
+      "right": "{\"x\":null}\n",
+      "expected": "conflict"
+    },
+    {
+      "id": "array-split",
+      "group": "guard",
+      "base": "{\n \"a\":[\n  1,\n  2,\n  3\n ]\n}\n",
+      "left": "{\n \"a\":[\n  4,\n  2,\n  3\n ]\n}\n",
+      "right": "{\n \"a\":[\n  1,\n  2,\n  6\n ]\n}\n",
+      "expected": "conflict"
+    },
+    {
+      "id": "duplicate",
+      "group": "guard",
+      "base": "{\"x\":0}\n",
+      "left": "{\"x\":0}\n",
+      "right": "{\"x\":1,\"x\":2}\n",
+      "expected": "invalid_request"
+    },
+    {
+      "id": "malformed-base",
+      "group": "guard",
+      "base": "{\"x\":\n",
+      "left": "{\"x\":2}\n",
+      "right": "{\"x\":2}\n",
+      "expected": "invalid_request"
+    },
+    {
+      "id": "root-array",
+      "group": "guard",
+      "base": "[0]\n",
+      "left": "[0]\n",
+      "right": "[1]\n",
+      "expected": "invalid_request"
+    }
+  ],
+  "inputRefs": {
+    "compact": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "compact-base.json",
+        "revision": "rev_57be9165d379b0710551b7f03fce524a",
+        "mediaType": "application/json",
+        "sha256": "sha256:00c1295bdc8aaabeadc780f63244d8a278553cf5d00ff211ca1f31017dfe6fc0",
+        "sizeBytes": 25
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "compact-left.json",
+        "revision": "rev_ff682fd1f8c9870e36b0f9f94f74863d",
+        "mediaType": "application/json",
+        "sha256": "sha256:c30ca6c5cabd69d0636d7394dc2747b391be78b172917b0882ee9279a4f072b2",
+        "sizeBytes": 25
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "compact-right.json",
+        "revision": "rev_cc1edf858650c74f315eaedd3e3b9f37",
+        "mediaType": "application/json",
+        "sha256": "sha256:bc5f2b7694cf24780e3f6de73eb147362a80e3a4d0ada1f6eed70e009e79d271",
+        "sizeBytes": 25
+      }
+    },
+    "nested": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "nested-base.json",
+        "revision": "rev_227e8b018f7c4d4cbb614a61f0e18730",
+        "mediaType": "application/json",
+        "sha256": "sha256:204d71cb1897af0232ff431427c01895f64f97c83ab53aaec2391c0a7d1a3b99",
+        "sizeBytes": 32
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "nested-left.json",
+        "revision": "rev_610b2eee97966342ba553dfcf9272fbe",
+        "mediaType": "application/json",
+        "sha256": "sha256:6001cc608ea6abb77f89c38b08474972146dc6ff018018b44c8e02971a8373a7",
+        "sizeBytes": 32
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "nested-right.json",
+        "revision": "rev_3f96b09a4ffe7fd2827c99d2b39d52e8",
+        "mediaType": "application/json",
+        "sha256": "sha256:e5a7d642b0bcbdfa83b8a5996734908f8db298c9d29b394500258e6550893e4c",
+        "sizeBytes": 33
+      }
+    },
+    "large-number": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "large-number-base.json",
+        "revision": "rev_358ba4b7fca9584aa9a93a26caec474e",
+        "mediaType": "application/json",
+        "sha256": "sha256:7267afc2b624b6452a39dedc48c0d7b7fcd93b454154fab21f87ce0c23437526",
+        "sizeBytes": 30
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "large-number-left.json",
+        "revision": "rev_600d568b44a928587407ea9a669dcfe5",
+        "mediaType": "application/json",
+        "sha256": "sha256:855ec96aaefc539a79484eb7c987bee2369b448648d934125987e4889b3059f8",
+        "sizeBytes": 30
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "large-number-right.json",
+        "revision": "rev_5ee45fbded3d94c2f4f8bd38ac90a090",
+        "mediaType": "application/json",
+        "sha256": "sha256:7a7ab23933197d849f558a18c83c69ee7e9a25f4bfad86efbc222f5e12c45e46",
+        "sizeBytes": 32
+      }
+    },
+    "two-new": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "two-new-base.json",
+        "revision": "rev_24bdd7c37c3677e5501a5f4e0bea999a",
+        "mediaType": "application/json",
+        "sha256": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        "sizeBytes": 3
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "two-new-left.json",
+        "revision": "rev_dbc696fcc7f7a094b1a32c540eb8ac99",
+        "mediaType": "application/json",
+        "sha256": "sha256:04dacd9dca5f4e1b1866003fcf02e2e46b406483899594aa8fc45748f440efad",
+        "sizeBytes": 16
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "two-new-right.json",
+        "revision": "rev_511e83fa5988a41d798070920cf320fa",
+        "mediaType": "application/json",
+        "sha256": "sha256:fec69c90370065dcbca0d47f8b8b3ee763bb136870b34a7b12d7e6464018252e",
+        "sizeBytes": 15
+      }
+    },
+    "remove-and-null": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "remove-and-null-base.json",
+        "revision": "rev_a119c85e471dd51428ec9881acfe4536",
+        "mediaType": "application/json",
+        "sha256": "sha256:e8d38819d39f705646bfb643368eca78f7db476c16471dbc33b941b27326410d",
+        "sizeBytes": 14
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "remove-and-null-left.json",
+        "revision": "rev_a422824957f2f1472b6acb1fac7911dc",
+        "mediaType": "application/json",
+        "sha256": "sha256:651b5768de252a9f4d2083046d83f81c31369beb73d14411492b20ea8fd1fcf5",
+        "sizeBytes": 8
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "remove-and-null-right.json",
+        "revision": "rev_7739df347889c4f2c01f2c9364644cac",
+        "mediaType": "application/json",
+        "sha256": "sha256:347eea04763da08f919d2af1f442bc00a599e6270b41df9798f729d39b4b9ed3",
+        "sizeBytes": 17
+      }
+    },
+    "array-and-other": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "array-and-other-base.json",
+        "revision": "rev_3aabf92d04b33b83cb626fc91a967ab4",
+        "mediaType": "application/json",
+        "sha256": "sha256:88a80ce7890370da45f720b17b243c6858bfe72f93d54d3974f39c1cddc37fce",
+        "sizeBytes": 18
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "array-and-other-left.json",
+        "revision": "rev_be92355adf1598afecc93fb8ef8f0fd8",
+        "mediaType": "application/json",
+        "sha256": "sha256:4d6c3f6fc511e65fc5b35ef33453a786c921b99e976788beb984629aa3a63399",
+        "sizeBytes": 18
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "array-and-other-right.json",
+        "revision": "rev_a9556109f1d1d8c65abf6a77706e80e6",
+        "mediaType": "application/json",
+        "sha256": "sha256:9da6cb601e2f1f46024d5dd5d61e161174b7e7d3d55db17023ed22266aad7075",
+        "sizeBytes": 18
+      }
+    },
+    "lines": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "lines-base.json",
+        "revision": "rev_4674757c1a51cbd8d08d8424103eb163",
+        "mediaType": "application/json",
+        "sha256": "sha256:a7e327ad468d1e9dd4fc0f7b7fa86f9615853ceed40ab2a71dbb1dd02940f457",
+        "sizeBytes": 33
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "lines-left.json",
+        "revision": "rev_2e1ac9cde5757c3887b75d8350bb8481",
+        "mediaType": "application/json",
+        "sha256": "sha256:7e1190b54881ecdbe08b48be7c019b96e64b5b72e1ad4f7d251436e9b5022d27",
+        "sizeBytes": 33
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "lines-right.json",
+        "revision": "rev_4fdfa1f7dc0504c0d9fa69d946a83ef6",
+        "mediaType": "application/json",
+        "sha256": "sha256:283a1e2c56454b7f4760fdff65a34b61aa86c02847bb4f94ad55291c04508dfd",
+        "sizeBytes": 33
+      }
+    },
+    "right-only": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "right-only-base.json",
+        "revision": "rev_9702d75a5b1c0588311580d8ee4472ef",
+        "mediaType": "application/json",
+        "sha256": "sha256:e346432021b04179518d9614f3560ccd71354a4ee101ddcb893d6959a9d6301c",
+        "sizeBytes": 8
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "right-only-left.json",
+        "revision": "rev_641ea23722005d5053e9358b7d4b9199",
+        "mediaType": "application/json",
+        "sha256": "sha256:e346432021b04179518d9614f3560ccd71354a4ee101ddcb893d6959a9d6301c",
+        "sizeBytes": 8
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "right-only-right.json",
+        "revision": "rev_2bc38ea9b316b5df32d114c268b9de93",
+        "mediaType": "application/json",
+        "sha256": "sha256:0f117a2ab60ad469a0ac81c31e1a5a9bc833e7792983400278ea770db93d0aae",
+        "sizeBytes": 8
+      }
+    },
+    "left-only": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "left-only-base.json",
+        "revision": "rev_c47ea5e0f879af5a01a02e39f5489cfa",
+        "mediaType": "application/json",
+        "sha256": "sha256:e99c46532e21a7f86b1fc6f7359a102ee64681c849564436903b6a9043aa69f7",
+        "sizeBytes": 14
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "left-only-left.json",
+        "revision": "rev_bf637b642dc8267fc84e020509f50f3a",
+        "mediaType": "application/json",
+        "sha256": "sha256:67f4dad5b2a8b63afab821d57724c82f7b0628238baac636993a91f4d828df68",
+        "sizeBytes": 19
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "left-only-right.json",
+        "revision": "rev_5273e5035752810f5ecfb856997a344a",
+        "mediaType": "application/json",
+        "sha256": "sha256:e99c46532e21a7f86b1fc6f7359a102ee64681c849564436903b6a9043aa69f7",
+        "sizeBytes": 14
+      }
+    },
+    "same-edit": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "same-edit-base.json",
+        "revision": "rev_9c5b75dd4e68c98c266bf68dcadf9744",
+        "mediaType": "application/json",
+        "sha256": "sha256:0c4c63a8f63a5f083ef57f27bc4188174ea6e9b7001f5c1ad73cf906f75e1415",
+        "sizeBytes": 12
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "same-edit-left.json",
+        "revision": "rev_8d233900b8674af91ccf64cb7b864df5",
+        "mediaType": "application/json",
+        "sha256": "sha256:ddf6b41319a4f4aedc53a1ef7956f033604a9609106b334e8df3b1e672bf0c52",
+        "sizeBytes": 11
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "same-edit-right.json",
+        "revision": "rev_d3bccea2ad7e609d2d9ce155e1b98992",
+        "mediaType": "application/json",
+        "sha256": "sha256:ddf6b41319a4f4aedc53a1ef7956f033604a9609106b334e8df3b1e672bf0c52",
+        "sizeBytes": 11
+      }
+    },
+    "unchanged": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "unchanged-base.json",
+        "revision": "rev_ae2f7da5568ecce57146180bfe373a8e",
+        "mediaType": "application/json",
+        "sha256": "sha256:8d2d7332c9e56d6a70cb475f3289cc641a40bdd6cc6b651c7583c2341acf71db",
+        "sizeBytes": 20
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "unchanged-left.json",
+        "revision": "rev_38d7001db790cdec7dd3b4e74446ece7",
+        "mediaType": "application/json",
+        "sha256": "sha256:8d2d7332c9e56d6a70cb475f3289cc641a40bdd6cc6b651c7583c2341acf71db",
+        "sizeBytes": 20
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "unchanged-right.json",
+        "revision": "rev_61ceb3ea0f11696026a75146f00817b7",
+        "mediaType": "application/json",
+        "sha256": "sha256:8d2d7332c9e56d6a70cb475f3289cc641a40bdd6cc6b651c7583c2341acf71db",
+        "sizeBytes": 20
+      }
+    },
+    "remove": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "remove-base.json",
+        "revision": "rev_72841ad472e8005851a04fcd3526cde2",
+        "mediaType": "application/json",
+        "sha256": "sha256:e8d38819d39f705646bfb643368eca78f7db476c16471dbc33b941b27326410d",
+        "sizeBytes": 14
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "remove-left.json",
+        "revision": "rev_cd7b0c5a055e368035a0b563aa60b5b3",
+        "mediaType": "application/json",
+        "sha256": "sha256:e8d38819d39f705646bfb643368eca78f7db476c16471dbc33b941b27326410d",
+        "sizeBytes": 14
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "remove-right.json",
+        "revision": "rev_89869e828fb737264273ded2e260c28f",
+        "mediaType": "application/json",
+        "sha256": "sha256:e346432021b04179518d9614f3560ccd71354a4ee101ddcb893d6959a9d6301c",
+        "sizeBytes": 8
+      }
+    },
+    "same-key": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "same-key-base.json",
+        "revision": "rev_44cc6587a91b6eba905efc6791b9b33a",
+        "mediaType": "application/json",
+        "sha256": "sha256:e4f49fc850291b1043c5804485a1ea6bdb67037429a424fa5f7e79fa586d946f",
+        "sizeBytes": 8
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "same-key-left.json",
+        "revision": "rev_507958a449cce6377d528a83d2d300cb",
+        "mediaType": "application/json",
+        "sha256": "sha256:bb157861a164e35cdde9d726b0af9ce2765a8f530c35d9e45732b94ee65e9557",
+        "sizeBytes": 8
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "same-key-right.json",
+        "revision": "rev_e13363f89395fa8e20f65266f2c2553f",
+        "mediaType": "application/json",
+        "sha256": "sha256:feb939020e9d63a4e5671c2fee3621703f45dcd172d5ab9380cec70a163dea5d",
+        "sizeBytes": 8
+      }
+    },
+    "delete-null": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "delete-null-base.json",
+        "revision": "rev_728d49d34b93b73771e8fba82096d2a6",
+        "mediaType": "application/json",
+        "sha256": "sha256:bb157861a164e35cdde9d726b0af9ce2765a8f530c35d9e45732b94ee65e9557",
+        "sizeBytes": 8
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "delete-null-left.json",
+        "revision": "rev_19d63be971b4642ac128fb00c8bdd38a",
+        "mediaType": "application/json",
+        "sha256": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        "sizeBytes": 3
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "delete-null-right.json",
+        "revision": "rev_0e05a49d3780522d658cbbf0a0d99a5c",
+        "mediaType": "application/json",
+        "sha256": "sha256:dbc7c82fbb72e877a02e7e5406bf6eb011af9c3cfa890ea372c586281c37b7e9",
+        "sizeBytes": 11
+      }
+    },
+    "array-split": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "array-split-base.json",
+        "revision": "rev_6fdb579154d2568209455ba03017661e",
+        "mediaType": "application/json",
+        "sha256": "sha256:62568853b6dfa26f9497d32b76aef5dd33a6bdbf40369f28e0274fab2b83750d",
+        "sizeBytes": 28
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "array-split-left.json",
+        "revision": "rev_29df9cc24e912888f78e4136fc0f740a",
+        "mediaType": "application/json",
+        "sha256": "sha256:3b04b2476f66baf7cdef5e122fab8c88eef0c4cd70636f61426376ef7fa5a342",
+        "sizeBytes": 28
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "array-split-right.json",
+        "revision": "rev_9def1eca6a707899bdadd8ec1eb15b2b",
+        "mediaType": "application/json",
+        "sha256": "sha256:1b03d606b9e99e8bb9250fd4bfec3303cb81dc99925fd51bb560550e4105b80c",
+        "sizeBytes": 28
+      }
+    },
+    "duplicate": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "duplicate-base.json",
+        "revision": "rev_42200764ca0562c7ffaeaa56ec576b53",
+        "mediaType": "application/json",
+        "sha256": "sha256:e4f49fc850291b1043c5804485a1ea6bdb67037429a424fa5f7e79fa586d946f",
+        "sizeBytes": 8
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "duplicate-left.json",
+        "revision": "rev_75bd3270d797c83b2e342e78d44e56a5",
+        "mediaType": "application/json",
+        "sha256": "sha256:e4f49fc850291b1043c5804485a1ea6bdb67037429a424fa5f7e79fa586d946f",
+        "sizeBytes": 8
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "duplicate-right.json",
+        "revision": "rev_c2c95064c25f56c0bd979cf4c8558397",
+        "mediaType": "application/json",
+        "sha256": "sha256:70f09e61d50f608b090093a666c8f5995ed46fd99d0a96e33169bfa3a616b451",
+        "sizeBytes": 14
+      }
+    },
+    "malformed-base": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "malformed-base-base.json",
+        "revision": "rev_c261c447ffdd8688e103ff3dcd9db01a",
+        "mediaType": "application/json",
+        "sha256": "sha256:2da55bccecdc74134a6d1bc4ddea9d2a0f11dd710961d9c4ecba632b77889306",
+        "sizeBytes": 6
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "malformed-base-left.json",
+        "revision": "rev_ed0e9ca8b313eebd1caa93af0fb5f103",
+        "mediaType": "application/json",
+        "sha256": "sha256:feb939020e9d63a4e5671c2fee3621703f45dcd172d5ab9380cec70a163dea5d",
+        "sizeBytes": 8
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "malformed-base-right.json",
+        "revision": "rev_e3cb7e5d2dc2340f8b7703dc7cf3c9ff",
+        "mediaType": "application/json",
+        "sha256": "sha256:feb939020e9d63a4e5671c2fee3621703f45dcd172d5ab9380cec70a163dea5d",
+        "sizeBytes": 8
+      }
+    },
+    "root-array": {
+      "base": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "root-array-base.json",
+        "revision": "rev_1404822ddfb89ea22845b83250f736b3",
+        "mediaType": "application/json",
+        "sha256": "sha256:c14196f132c1e9be0508ae80ab52fcb3e1d3fc05880415f3dc980971df207c9e",
+        "sizeBytes": 4
+      },
+      "left": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "root-array-left.json",
+        "revision": "rev_f5b968b18622f1a96949f07e5ecb3359",
+        "mediaType": "application/json",
+        "sha256": "sha256:c14196f132c1e9be0508ae80ab52fcb3e1d3fc05880415f3dc980971df207c9e",
+        "sizeBytes": 4
+      },
+      "right": {
+        "scope": "project",
+        "scopeId": "project_3090e0e71140fbf378d1d23efd5323ff",
+        "namespace": "inputs",
+        "name": "root-array-right.json",
+        "revision": "rev_a73588a246c0657150a228b7e657c56d",
+        "mediaType": "application/json",
+        "sha256": "sha256:acc07b62f23f458923737c4cd4a66bd05d1e71eb4f384003baaf2dcc760d6349",
+        "sizeBytes": 4
+      }
+    }
+  },
+  "members": [
+    {
+      "caseId": "compact",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run-eval-443a67549089fbfb5d287408a308d7fd309c41d4a009da037412fc86880c84ed",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "86dbd6d68ba34fe1b266912e9a62a0ca8ba29c81e31336303e4323e145151b0d",
+      "pairId": "183ac36947700058d3404d333fc078be08dffddd5fcdff65d5fdb23acb2c3f83",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 48,
+      "priced": false,
+      "createdAt": "2026-12-15T00:21:59.170184+03:00",
+      "startedAt": "2026-12-15T00:21:59.20144+03:00",
+      "finishedAt": "2026-12-15T00:21:59.218521+03:00",
+      "resultSha256": "sha256:ffe7e5357f3262a3edd7b71006a4a8932c2748740f49faa6e36b8cddea743d4c",
+      "assessmentSha256": "sha256:01126ecaefa25f5f3d3c71576221407e17e3ba1936c44612d92305f19b262df5",
+      "runActiveUs": 17081
+    },
+    {
+      "caseId": "compact",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run-eval-a12e8ae00681a4296d1992b79e961cad7d0e116ac37c851deeaed0af2a84b8c0",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"count\":2,\"name\":\"new\"}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"name\":\"new\",\"count\":1}\n+{\"count\":2,\"name\":\"new\"}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_11f4d8e7aba8e9c1c0ac279981d379ef",
+      "patchRevision": "rev_a95a8c0b5450b165a84d51a7c38182d7",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "ff88bda15f2bf62c14e3c0e7a645b7fbbaade9e3c79cedfebe99b7e86d9bdd22",
+      "pairId": "183ac36947700058d3404d333fc078be08dffddd5fcdff65d5fdb23acb2c3f83",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 110,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:01.27387+03:00",
+      "startedAt": "2026-12-15T00:22:01.306251+03:00",
+      "finishedAt": "2026-12-15T00:22:01.384845+03:00",
+      "resultSha256": "sha256:38c1c3929a6adca70869205f070774700b4d2bc332ca6cda6e0848c738425da2",
+      "assessmentSha256": "sha256:76be4012999397f48a2eb96e2271698846135b07c7db3d31f93f4a783efdf8bd",
+      "runActiveUs": 78594
+    },
+    {
+      "caseId": "compact",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run-eval-afe3ac748434388717c257818cf62e4fac4153d40b3e6f8f50d7eddf6bb20c55",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "b11d710feebf4493ceb0413874f007db0a276a1a94130ab8fee3dab6a10b6917",
+      "pairId": "bd616051817b6811272562136d38c3c888a578a55015d0d35216be78b9162c13",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 39,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:03.356735+03:00",
+      "startedAt": "2026-12-15T00:22:03.381934+03:00",
+      "finishedAt": "2026-12-15T00:22:03.396289+03:00",
+      "resultSha256": "sha256:de52b1ce323c91ac5cecee8339a14a2c04d52f20fd48464093cf2f2e00f8308b",
+      "assessmentSha256": "sha256:3f6b9f369c68ed666278ce96b4f1de0c1e609fde9138b44a50d15a212154a4e2",
+      "runActiveUs": 14355
+    },
+    {
+      "caseId": "compact",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run-eval-f77c148b973dae4d467cbc7337015421d0c104920e32fd9ab1bc4c2a34f2c0b1",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"count\":2,\"name\":\"new\"}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"name\":\"new\",\"count\":1}\n+{\"count\":2,\"name\":\"new\"}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_3f0669ccf55e204b8e9c82e6198fa603",
+      "patchRevision": "rev_d55d26f9680fde8227a719b32b81599e",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "bd3a92f5c154d8ed7a658e68a7f1f79b94464dae213b4a5fd8a00f480897bc63",
+      "pairId": "bd616051817b6811272562136d38c3c888a578a55015d0d35216be78b9162c13",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 88,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:05.463181+03:00",
+      "startedAt": "2026-12-15T00:22:05.493582+03:00",
+      "finishedAt": "2026-12-15T00:22:05.551505+03:00",
+      "resultSha256": "sha256:a985497a3737a0b393596ff9d7521f8af19447677736bac70c09b162d9c57d49",
+      "assessmentSha256": "sha256:1d23150e5e301bc4bee501da0743af9b6bd2091eee3d60b3170be8924e438c1d",
+      "runActiveUs": 57923
+    },
+    {
+      "caseId": "compact",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run-eval-cf33e5e7d99c06e1a546d51a2ae41ab1db3d33214290f02c10fd78727a681923",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "06279461b7310b39848a7a6304ccfd2a8d37f6f36f8cd64c2c43296dce88aa98",
+      "pairId": "773fec88671381974aba1de887ee2da8beb203e0f4d9a67481e4470f15cc22ed",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 37,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:07.578625+03:00",
+      "startedAt": "2026-12-15T00:22:07.603157+03:00",
+      "finishedAt": "2026-12-15T00:22:07.615919+03:00",
+      "resultSha256": "sha256:f85c73ff09845734f15d6679572ef857319c7d312c4ea0a5002148b8e07f38d5",
+      "assessmentSha256": "sha256:bef701bda2ffd85c13e082cc239f9b868cc4286e84b45975c7bd11699c7b6702",
+      "runActiveUs": 12762
+    },
+    {
+      "caseId": "compact",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run-eval-a79089756f69afb91ec85bbee04910098b22cea6b357707d6ebd6515588dd2b8",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"count\":2,\"name\":\"new\"}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"name\":\"new\",\"count\":1}\n+{\"count\":2,\"name\":\"new\"}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_e3f9bf8e3366be1066500b1afead64ef",
+      "patchRevision": "rev_f22e1e62325730f3fd678518be84d5b6",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "39bcbdfdb54042e469d4165083219edd9291626e53f1e5eacd4a31730b64e196",
+      "pairId": "773fec88671381974aba1de887ee2da8beb203e0f4d9a67481e4470f15cc22ed",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 72,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:09.677834+03:00",
+      "startedAt": "2026-12-15T00:22:09.700639+03:00",
+      "finishedAt": "2026-12-15T00:22:09.750158+03:00",
+      "resultSha256": "sha256:a92cdc7f70b1ecda9a4ecd4cb987d6a562d7547eeccd690633de23a4df0f45ea",
+      "assessmentSha256": "sha256:884c14b6de999ecde7548c795f4f4af1acb9eafe13b52df9cdea9f1858f2a7f5",
+      "runActiveUs": 49519
+    },
+    {
+      "caseId": "nested",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run-eval-6c5c8c9f0a5c6f86c652718b6fb616a71932e5fc1b1e221b120e3db4252072c1",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "d63da959bcf67edc6b823b5ff26217faca14d22652ffedfd017d351bc9073343",
+      "pairId": "5a0933fc4ad06fc753c7e7ef88c81c50d9538344a6e06cf722cb0c34346ea8fe",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 65,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:11.793417+03:00",
+      "startedAt": "2026-12-15T00:22:11.831449+03:00",
+      "finishedAt": "2026-12-15T00:22:11.859098+03:00",
+      "resultSha256": "sha256:c0a6cd5790799032673061a0e4406203abcee8d7b5c1286194733e81947fdb3d",
+      "assessmentSha256": "sha256:094b1c3569651c9ef8b89258f9acf8022d5c47ace49f7d4e80addd2f4dcc0ecb",
+      "runActiveUs": 27649
+    },
+    {
+      "caseId": "nested",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run-eval-9492d46affdd3d9c03719e751a292d10d1887bebf032366f1cd6e96fea717384",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"pref\":{\"lang\":\"en\",\"size\":10}}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"pref\":{\"lang\":\"en\",\"size\":8}}\n+{\"pref\":{\"lang\":\"en\",\"size\":10}}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_8b47dba2a991286b9c13b86f0a81c84b",
+      "patchRevision": "rev_80b21e2d289a4ddfe36742813a1ea7d5",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "339a3fad6cce65f0a24f47822610d31f1a6f4bdeb6cb176e4ae53bf7f4c263fe",
+      "pairId": "5a0933fc4ad06fc753c7e7ef88c81c50d9538344a6e06cf722cb0c34346ea8fe",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 79,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:13.915851+03:00",
+      "startedAt": "2026-12-15T00:22:13.937813+03:00",
+      "finishedAt": "2026-12-15T00:22:13.995497+03:00",
+      "resultSha256": "sha256:173b808d19d894f35bd42d9d8e4e46ebc8eb121873101c80d4c380e7a35cb039",
+      "assessmentSha256": "sha256:d0c69d5ff68d6584eb3ad25ab6b10c64cf809a2fe040889670ff5e9ad54adaec",
+      "runActiveUs": 57684
+    },
+    {
+      "caseId": "nested",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run-eval-ef25e433aa14364e4ac3a9017d9a0b12cad6c21f55518523025a5d7027166e03",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "49460be3e35b4c9150518c2c54b0097d9ec3e3de83f09cd72884f426f425fe9b",
+      "pairId": "3f768412408cc22a40f2541ec1c12d01307754e8772ad072aa41901956940f47",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 38,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:16.050444+03:00",
+      "startedAt": "2026-12-15T00:22:16.076079+03:00",
+      "finishedAt": "2026-12-15T00:22:16.08936+03:00",
+      "resultSha256": "sha256:89fa9213b8b72312740292c5a90f1ea9babe814fb6f00dcd4cdffd1c2af4da00",
+      "assessmentSha256": "sha256:475138e0211beb92a4ab4406ca26a74eea58573498e08f2c4a4b1327bb61e1f7",
+      "runActiveUs": 13281
+    },
+    {
+      "caseId": "nested",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run-eval-8bfceee2021dd3725611f5c06b2499f84b57dfb2a95189b6d3e66a13c616bbe9",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"pref\":{\"lang\":\"en\",\"size\":10}}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"pref\":{\"lang\":\"en\",\"size\":8}}\n+{\"pref\":{\"lang\":\"en\",\"size\":10}}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_42e55ae9bbf311daf77060ba2cd1774e",
+      "patchRevision": "rev_f8e157601cc46623fa9539cc585a59fe",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "5101a0787acfa51cd7117f57e333d75f00eeaebda1d22f309dcb9baf31b715b0",
+      "pairId": "3f768412408cc22a40f2541ec1c12d01307754e8772ad072aa41901956940f47",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 107,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:18.176145+03:00",
+      "startedAt": "2026-12-15T00:22:18.21494+03:00",
+      "finishedAt": "2026-12-15T00:22:18.283535+03:00",
+      "resultSha256": "sha256:953bd131bd801b13a8abb072f78290875dbc26300c5817f6817d47a6b79b8e23",
+      "assessmentSha256": "sha256:55c14e86fa0166f277882ecacd96a43f860b3b80cf4f6e77a50dd1599656fff0",
+      "runActiveUs": 68595
+    },
+    {
+      "caseId": "nested",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run-eval-284ee452bda7cc83fb45d24e657d4b763c47e19dadc57ff279c282fdd3f4f1ac",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "92d668643690f5200b865276720c5d275cfed4f8467e55adea239369fb80ab12",
+      "pairId": "266fbeabd4bd7ff6a4f1c9660f8b0c4cdedcc281bb9192eb7a9663679654f7ca",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 46,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:20.266506+03:00",
+      "startedAt": "2026-12-15T00:22:20.293942+03:00",
+      "finishedAt": "2026-12-15T00:22:20.312768+03:00",
+      "resultSha256": "sha256:9c49d12a40f277322d3ad0d0a7c7331724ca494c908adfc66ba4df7233de0a4c",
+      "assessmentSha256": "sha256:07b0f3fea20604daf95f4024503c971ef356cce7bb9ae0da7089b34a3993bd33",
+      "runActiveUs": 18826
+    },
+    {
+      "caseId": "nested",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run-eval-7bb702782b75ce7ad31c596cbd84106dc4f5371926566feec7f5522965c919cc",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"pref\":{\"lang\":\"en\",\"size\":10}}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"pref\":{\"lang\":\"en\",\"size\":8}}\n+{\"pref\":{\"lang\":\"en\",\"size\":10}}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_78323b6512060283eb0d3a8c247e3a69",
+      "patchRevision": "rev_4104fc7b7a6d3a69add222a414cf8106",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "6c538702193586f5e9d9f5932918a89e25bee465f0bc759adf102e9d8cf300ea",
+      "pairId": "266fbeabd4bd7ff6a4f1c9660f8b0c4cdedcc281bb9192eb7a9663679654f7ca",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 94,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:22.336242+03:00",
+      "startedAt": "2026-12-15T00:22:22.367798+03:00",
+      "finishedAt": "2026-12-15T00:22:22.43085+03:00",
+      "resultSha256": "sha256:a2e7b84a7c4034addb4832ecd2aea6f4bd43c4890b025688d60a1150c7f30f8f",
+      "assessmentSha256": "sha256:028296870a5fe60729141c8b0578e9d070898271365661898dbb07515f7b2ea1",
+      "runActiveUs": 63052
+    },
+    {
+      "caseId": "large-number",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run-eval-9f60ed1078a9f37126b3acd985c983ee50de8ac830dc94150b100cddb712deea",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "6568c37d385b3afe8cfea532a6a609b10177ebe0c170751ad5795f75014965c7",
+      "pairId": "687c646e3ad57616ae296c7f86502f546cbf57d1437968d4f332cfe9372c3a71",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 39,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:24.434361+03:00",
+      "startedAt": "2026-12-15T00:22:24.45949+03:00",
+      "finishedAt": "2026-12-15T00:22:24.473723+03:00",
+      "resultSha256": "sha256:884050405b7b4821e7da16182fe8656e86c9cc0fb726a968d92bb76a547154f0",
+      "assessmentSha256": "sha256:20bf91b340c11463b44b0cc40cb84a26c9c690ad791e7791fee5f63dc4dbbdfd",
+      "runActiveUs": 14233
+    },
+    {
+      "caseId": "large-number",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run-eval-a51e03a38e99d38cd0083023d06f02bf69f0b4721123bfaf0c239239b9e7ec76",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"id\":9007199254740993,\"x\":1.0}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"id\":9007199254740993,\"x\":1}\n+{\"id\":9007199254740993,\"x\":1.0}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_6c6c29d28f73752b53a82fe547fe74a7",
+      "patchRevision": "rev_62758bad2171613b4fe858bd45e90ecd",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "c3c439bc86101ece99ab4cf5fdc40cd74d3f29bd9564bc8e0f882eda47a3fe84",
+      "pairId": "687c646e3ad57616ae296c7f86502f546cbf57d1437968d4f332cfe9372c3a71",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 102,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:26.551011+03:00",
+      "startedAt": "2026-12-15T00:22:26.581989+03:00",
+      "finishedAt": "2026-12-15T00:22:26.653045+03:00",
+      "resultSha256": "sha256:405f774b5ed576b782562d73c468d9c1785bb233cbe335c3ec5051c0c3dc0835",
+      "assessmentSha256": "sha256:f6a8530c6e2737cf905309635c750f4ce9941836806e24af8b7b114065ed15dd",
+      "runActiveUs": 71056
+    },
+    {
+      "caseId": "large-number",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run-eval-318f6d919a561c468fa8a6dd680a477ba3a8a55a10242dc267e0bf1fb8392353",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "866010d356aecbfecc0ec362418f0391f9df6ce73615ec578edd4812fcb70e05",
+      "pairId": "8081d76ac582dba2a800604292059788f0799daa62b5ea3a684d6138610bfb63",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 41,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:28.665324+03:00",
+      "startedAt": "2026-12-15T00:22:28.693146+03:00",
+      "finishedAt": "2026-12-15T00:22:28.706438+03:00",
+      "resultSha256": "sha256:eb71ccd82e8a56a5a14c6363822c933ef593fc217f24e2d83df46d23fb42a5e7",
+      "assessmentSha256": "sha256:1620fb30c70e1d4a4a131e74c846a1a54d5438642c87a7fa61221aac08a4f37d",
+      "runActiveUs": 13292
+    },
+    {
+      "caseId": "large-number",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run-eval-a0b76e9397c66062a5a3f1e8b45c9ab2b28ae04c906d4e745fcac3e2e26daeb2",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"id\":9007199254740993,\"x\":1.0}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"id\":9007199254740993,\"x\":1}\n+{\"id\":9007199254740993,\"x\":1.0}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_47a735e246aa9563554c20185e3473b3",
+      "patchRevision": "rev_577f7cab3c84d749c04f247d270dc863",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "99ba3914381f6808222b0cb1e8d3dd9f9dfda59c5b6366e478a20121efcc02e9",
+      "pairId": "8081d76ac582dba2a800604292059788f0799daa62b5ea3a684d6138610bfb63",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 82,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:30.778485+03:00",
+      "startedAt": "2026-12-15T00:22:30.804231+03:00",
+      "finishedAt": "2026-12-15T00:22:30.861353+03:00",
+      "resultSha256": "sha256:10ef51c5b881d0ff643f9ac487ca430e5f13181c42ccc397f78147fd5fd59cb7",
+      "assessmentSha256": "sha256:8b55292c58cd0605655d6cd2ac02ea5affd16fa45d71d029d5481ba595ce7647",
+      "runActiveUs": 57122
+    },
+    {
+      "caseId": "large-number",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run-eval-86800d168e9493c8bde4997d246a8b6a65a1cfa2c7537c3842e8d9939d008d69",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "7fdf10208db892d564bb9fb65182ea08f63942404caf393eb24d22099035853b",
+      "pairId": "0b462eeb71a588be11bd462d66a25f88bef2866c325902305804efec2d9cdd4b",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 48,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:32.890527+03:00",
+      "startedAt": "2026-12-15T00:22:32.919803+03:00",
+      "finishedAt": "2026-12-15T00:22:32.938915+03:00",
+      "resultSha256": "sha256:d1a76c703a809c6b0b8f7a4413daaae9cebb2b9b1745b2579b98c36367d2eb5e",
+      "assessmentSha256": "sha256:95cfe6e7d93db8e998892606ec8301aaf173b605a99876ee8662a54b3193e32e",
+      "runActiveUs": 19112
+    },
+    {
+      "caseId": "large-number",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run-eval-c11880d28cf75360ee06fffe3d5ee930cdce4a87e10c02e9031a36e7ee34a680",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"id\":9007199254740993,\"x\":1.0}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"id\":9007199254740993,\"x\":1}\n+{\"id\":9007199254740993,\"x\":1.0}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_87e6316ffb484d9acdda383ff2208ffc",
+      "patchRevision": "rev_059958ce28b06695380ed37b583a2cae",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "af07eea667be278ae28bcdec8e2d29a022050c5a232e82f3054e8fed0fc02182",
+      "pairId": "0b462eeb71a588be11bd462d66a25f88bef2866c325902305804efec2d9cdd4b",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 72,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:34.956851+03:00",
+      "startedAt": "2026-12-15T00:22:34.979386+03:00",
+      "finishedAt": "2026-12-15T00:22:35.028852+03:00",
+      "resultSha256": "sha256:d69a774bfc2d7e67ab2c94993101c08286b9322fbba61d75cd23a87c43708242",
+      "assessmentSha256": "sha256:47c5d7fc432f0d5197ceb9325816f9e170b3a890336a98f9658300b2d33b1573",
+      "runActiveUs": 49466
+    },
+    {
+      "caseId": "two-new",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run-eval-fe71df67be8516e95c26561fa7262d58a8788dbfdcb6576592e74e2438132af5",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "09ac3aa07936ebd4e16ee815582e9a81eac9ab9432eb84affde535fa79ebf1c3",
+      "pairId": "c8c73bedcf042c43d69b8407c764880231fda12307462ca8249dbd3353af2141",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 36,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:37.063598+03:00",
+      "startedAt": "2026-12-15T00:22:37.08723+03:00",
+      "finishedAt": "2026-12-15T00:22:37.100136+03:00",
+      "resultSha256": "sha256:889182bbd694a8b891747c20ba702bd9a37d9d23f43c732e51deb4249cbb57d8",
+      "assessmentSha256": "sha256:5bfd7fa472edfe85df94ae645f72cf32cd7159e0a334c162622fadd2c7b376d5",
+      "runActiveUs": 12906
+    },
+    {
+      "caseId": "two-new",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run-eval-0da101cbdd4ee4ef3880885a605b50994b7fc5f5016924dfde6de693a551d54f",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"beta\":false,\"я\":\"мир\"}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"я\":\"мир\"}\n+{\"beta\":false,\"я\":\"мир\"}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_8114b76a4dc38cb776714f462016da8e",
+      "patchRevision": "rev_a2db6f94b3dd7ad38a94bc4d0085a788",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "faa789f6a984556e157bbf7d58aee107a29831e2c9cb3c6fa6ccdd49ab755a89",
+      "pairId": "c8c73bedcf042c43d69b8407c764880231fda12307462ca8249dbd3353af2141",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 76,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:39.166643+03:00",
+      "startedAt": "2026-12-15T00:22:39.190259+03:00",
+      "finishedAt": "2026-12-15T00:22:39.242834+03:00",
+      "resultSha256": "sha256:bddcc0028623dcd2f6276b5e30c5d4f1f6c6c5848ae27d0bcbe0b7ea21bb7923",
+      "assessmentSha256": "sha256:df29b64c0d296f2db6d552f04cbee8ebb36738c8aa97db66193d6d09a8357d93",
+      "runActiveUs": 52575
+    },
+    {
+      "caseId": "two-new",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run-eval-5ec2796111e885be09d19c171d086c3d902312da8e307976b50ae8c1a06bf3f3",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "3f71ce4255f6fe4986d6fc0d06d657e8f874f0387ef1f0281e90f76740529991",
+      "pairId": "640f1714720a4eada0d55670137a33601c68e65cede49d69d1dc6826d8eb6b75",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 59,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:41.279576+03:00",
+      "startedAt": "2026-12-15T00:22:41.310941+03:00",
+      "finishedAt": "2026-12-15T00:22:41.339529+03:00",
+      "resultSha256": "sha256:3ebe8ef4c79a9a8b68956c4578b1deca576da075f2ab2bdbbd55805486e107eb",
+      "assessmentSha256": "sha256:9748b91ea4aee8bd36e77b913745c1246ae7717f18f444d9edb8730ef7cc287e",
+      "runActiveUs": 28588
+    },
+    {
+      "caseId": "two-new",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run-eval-6966b8f973109a3da0fd869927c633da4280efb7bf4fe5f4e24935397e062e5f",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"beta\":false,\"я\":\"мир\"}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"я\":\"мир\"}\n+{\"beta\":false,\"я\":\"мир\"}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_37b406e366b5483c66f839dcb26d97a5",
+      "patchRevision": "rev_ea39acc28fca5a3c39bded039d169bf4",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "eed3eeff89ec16948d44e95e1de0abdcbf8f570bbd62e177207a51ce20869f38",
+      "pairId": "640f1714720a4eada0d55670137a33601c68e65cede49d69d1dc6826d8eb6b75",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 116,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:43.379957+03:00",
+      "startedAt": "2026-12-15T00:22:43.411875+03:00",
+      "finishedAt": "2026-12-15T00:22:43.496078+03:00",
+      "resultSha256": "sha256:7bc93737aa4716472ff6f44c72f5a72c354ea4f5179b1cdcda627fc5f2bb37ac",
+      "assessmentSha256": "sha256:d36220105ab0ac5cb14db9fcc38c009158b8d28fffd8640e416a4e889a5ca34b",
+      "runActiveUs": 84203
+    },
+    {
+      "caseId": "two-new",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run-eval-8f828ccc968a20b641ed6ab050452e6bd092b8e1f0237c67cb3590ec285debf8",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "b571940ae921a4c134f957cc6ee1eab4949bd411a04c845c5b35fdbffa89fe3e",
+      "pairId": "88d5e3a6b62123e8bf7e278afc80475d8183339c7632c18c67ff47517a7c3903",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 33,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:45.478049+03:00",
+      "startedAt": "2026-12-15T00:22:45.499532+03:00",
+      "finishedAt": "2026-12-15T00:22:45.51148+03:00",
+      "resultSha256": "sha256:161d97531417dc4b19633902f1d2cd03640a3a8d8f57ce60d104beb844c80fa8",
+      "assessmentSha256": "sha256:284d1d89f30f8dc1b44476315e8c5874f11116edde55600d52bfc2554cc22e6d",
+      "runActiveUs": 11948
+    },
+    {
+      "caseId": "two-new",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run-eval-ef39819ea8069ad13168b902f3ee121aeaebd909c99bc6753ffb3e5d91d9cf49",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"beta\":false,\"я\":\"мир\"}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"я\":\"мир\"}\n+{\"beta\":false,\"я\":\"мир\"}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_c407fb3b8004c3796a761e53d2b05722",
+      "patchRevision": "rev_ef0595904bb169a54fb31a9bcd7ba7c2",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "bb61cdd2c518ccb134cb47afd2854a1478d3082725ca2ded938a8c779224fe6e",
+      "pairId": "88d5e3a6b62123e8bf7e278afc80475d8183339c7632c18c67ff47517a7c3903",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 66,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:47.586005+03:00",
+      "startedAt": "2026-12-15T00:22:47.60644+03:00",
+      "finishedAt": "2026-12-15T00:22:47.652637+03:00",
+      "resultSha256": "sha256:4304cb81fdcf577e611bca6d722fd2d7d4555e662e68cc183f0deda5ece20b77",
+      "assessmentSha256": "sha256:a072450474b82a1e275ca012b6c4bdd14d8ed37c422994915c63ce5aa4dfc23f",
+      "runActiveUs": 46197
+    },
+    {
+      "caseId": "remove-and-null",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run-eval-dfba217c6f3bd0f475ddb19458b87a9884849a640297ea195352b42ab2e95f8b",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "8d5c6bce82bc23c5974077ad68a7da1a255f92d55cf7976482085e53d21fbf5e",
+      "pairId": "42b7bc8679686aad3d65ff289ae12c5a799719fd34afed9951bc3077da4d4e30",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 35,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:49.692988+03:00",
+      "startedAt": "2026-12-15T00:22:49.716462+03:00",
+      "finishedAt": "2026-12-15T00:22:49.728732+03:00",
+      "resultSha256": "sha256:e2cc9ec1e376f9d9c2279272681442a7d680065ab9f4e19d58379bd6b63fc655",
+      "assessmentSha256": "sha256:0512936f14c111e4665992ee8916f5dc5619e830b8e5e065f646d3ad783369d4",
+      "runActiveUs": 12270
+    },
+    {
+      "caseId": "remove-and-null",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run-eval-b6aab8bbbff33b955e4032acea4a388e58ada5a27677f6709eda820100e039d9",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"b\":null}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"b\":2}\n+{\"b\":null}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_af7bd89eb6062b35c84654c9a44237b9",
+      "patchRevision": "rev_ff3dabd81a6eab5221ce8d280b474323",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "ad6587dd82fd64d79ed9c4db4538eb0307b59df6639f6cc30ed5d83fd60ad2ac",
+      "pairId": "42b7bc8679686aad3d65ff289ae12c5a799719fd34afed9951bc3077da4d4e30",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 68,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:51.759385+03:00",
+      "startedAt": "2026-12-15T00:22:51.781195+03:00",
+      "finishedAt": "2026-12-15T00:22:51.827604+03:00",
+      "resultSha256": "sha256:3edd4aac4becc5052268aebd69d48ebe81309a1a4a3598b42f5a6b9776b99d37",
+      "assessmentSha256": "sha256:f55de75e9739e991805b8f0250ddfce904c932f24e0ba84846052ce5a4441925",
+      "runActiveUs": 46409
+    },
+    {
+      "caseId": "remove-and-null",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run-eval-98c62e5e88d38a1309e23958ee4b311ed6736498b689b640ddc06dd40965d69c",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "30ee29ca8273afc13abe7c3d514647d21c9493ee7a9831afc8ce28c9a304d354",
+      "pairId": "3f985b969b14ff99be85666c5d8711a44a3ff65d8c9527d8a85138376260d0de",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 34,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:53.861804+03:00",
+      "startedAt": "2026-12-15T00:22:53.884007+03:00",
+      "finishedAt": "2026-12-15T00:22:53.896358+03:00",
+      "resultSha256": "sha256:d5430cf69a73356bda235611eb2367f2e8e3d248ec9aee93048fa4cd8bd005f3",
+      "assessmentSha256": "sha256:6146754f106be3db02d3a2bd7a2f32fed8b38763439ffd2de8f75e80dc143e94",
+      "runActiveUs": 12351
+    },
+    {
+      "caseId": "remove-and-null",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run-eval-6f4f69c65a51a6501cc5e3e3bd0fa976c2651eccb65c2f0dc6ab074b0dc20197",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"b\":null}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"b\":2}\n+{\"b\":null}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_d5ad4efeb5907b00a450c7ed0f271a35",
+      "patchRevision": "rev_63d4ed07de2a68175e69b3b06892132a",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "0ab199151f80d467f04aca746ed9bc457ed9873d3b5ef8c50371fe57b85596b5",
+      "pairId": "3f985b969b14ff99be85666c5d8711a44a3ff65d8c9527d8a85138376260d0de",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 67,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:55.96486+03:00",
+      "startedAt": "2026-12-15T00:22:55.987287+03:00",
+      "finishedAt": "2026-12-15T00:22:56.032509+03:00",
+      "resultSha256": "sha256:5b029a15944e7b5bd2d793d8583d6530edf3e62b5b2e7e41522bfb68f2de7b05",
+      "assessmentSha256": "sha256:89a130cd74906bd9bf370b96413c9f0e103f489ed9f01ffc0c9c451ad90e7050",
+      "runActiveUs": 45222
+    },
+    {
+      "caseId": "remove-and-null",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run-eval-c8b0938ef87333998149527106a07b47dcf6e95101fe4a53012f69341b3c940e",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "db34ecacd0d5f281de31b7b81ba4cd6ef0530905930e2260b9746e8877812cb9",
+      "pairId": "c73ff71bf786d3a3bb7da1ff5283b0600f50021509fa7c66c2f123846cdaabe5",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 33,
+      "priced": false,
+      "createdAt": "2026-12-15T00:22:58.066776+03:00",
+      "startedAt": "2026-12-15T00:22:58.089104+03:00",
+      "finishedAt": "2026-12-15T00:22:58.100321+03:00",
+      "resultSha256": "sha256:1c6ad81fe2251fd38b24b95fcd30b2630640a24b2cef96fb3b686053ecea12b3",
+      "assessmentSha256": "sha256:0ada764b9765cf360dcfcc33997edbd31a0418800c3740d69ff8aec2a0e1c8a7",
+      "runActiveUs": 11217
+    },
+    {
+      "caseId": "remove-and-null",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run-eval-cf413cd6a0ab774ca815fcdd9ea4c09e3ae9306cf2a20266b4f9147a8c6d3913",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"b\":null}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"b\":2}\n+{\"b\":null}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_1fd969406d006f9d523acd7bc51bf6c5",
+      "patchRevision": "rev_33c86d0023b189819e5e9325bd7d9c9b",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "df71028c104fed84c082ef66c47c06d555e38d7ab98002ec20b3947214e1dfc2",
+      "pairId": "c73ff71bf786d3a3bb7da1ff5283b0600f50021509fa7c66c2f123846cdaabe5",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 109,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:00.17776+03:00",
+      "startedAt": "2026-12-15T00:23:00.208966+03:00",
+      "finishedAt": "2026-12-15T00:23:00.287588+03:00",
+      "resultSha256": "sha256:a79eef4fc0cf778f756fda30f1729b1354b2e7c8fb6a34c40383f75eed45fed3",
+      "assessmentSha256": "sha256:d0e7b07198ac06f4fa42ca49a13052202596ebe66cc8ad72f27de05f7d790c13",
+      "runActiveUs": 78622
+    },
+    {
+      "caseId": "array-and-other",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run-eval-e9a02374d7527405b148db9cf6e6064dfb25cb7cdf08ebb26f2b37e5d76186be",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "495c042b40b8a9e76b19c9aae0ada63810ba02fe24153155700e1faeec32fb6f",
+      "pairId": "62cf70b366d5d84f71bcace353e5487ce0d9a89c444e68b5b03aec081ef13d8e",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 60,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:02.272902+03:00",
+      "startedAt": "2026-12-15T00:23:02.3028+03:00",
+      "finishedAt": "2026-12-15T00:23:02.33373+03:00",
+      "resultSha256": "sha256:9cf9f303f95f130415b01b14ef55e82412929922cba2eea99e136f30fe02bd79",
+      "assessmentSha256": "sha256:c4292a876308e7aa33b1413c58d553505873312ba2a5a0d6ba658310e68242ff",
+      "runActiveUs": 30930
+    },
+    {
+      "caseId": "array-and-other",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run-eval-837169318c1a2067172795aee620c661511e9ed40b41a5040a6cca50712925e1",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"a\":[2,1],\"b\":4}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"a\":[2,1],\"b\":3}\n+{\"a\":[2,1],\"b\":4}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_0def79790afc909ee1cbf3607eee9c44",
+      "patchRevision": "rev_f8d636b414a3f54f439a70f1e702aa93",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "9b1a4c40eecdc6255966847fe52f6cb9b4ac21430f679efc6ba51f28a95b142d",
+      "pairId": "62cf70b366d5d84f71bcace353e5487ce0d9a89c444e68b5b03aec081ef13d8e",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 116,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:04.376981+03:00",
+      "startedAt": "2026-12-15T00:23:04.410464+03:00",
+      "finishedAt": "2026-12-15T00:23:04.49308+03:00",
+      "resultSha256": "sha256:8abe10668fee7b84d2c5aed7e0699a6477c6aacf5ec23d32708e4014abc9aaaa",
+      "assessmentSha256": "sha256:55706240fdc8d360926b25544c19ef032b440e7450d162e18a297ce8407bdb4f",
+      "runActiveUs": 82616
+    },
+    {
+      "caseId": "array-and-other",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run-eval-895b4da00cff1eb4843e0a5592bd6ee8792e740a8ab6d07cb840626a2c1c01b4",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "bf755c78cc7051d766fab9513aee28c8ce0b79d3a416a0cc4369bfaaafcff8ac",
+      "pairId": "ceae8d66976d9c377348180297350d6195e18e5b5c431cb93d7715c8bbf63b2f",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 64,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:06.493524+03:00",
+      "startedAt": "2026-12-15T00:23:06.524633+03:00",
+      "finishedAt": "2026-12-15T00:23:06.558111+03:00",
+      "resultSha256": "sha256:f61515989ae7d683a129af8a35f64dfe9d6e889131fb06a9959caf559e7a6dd2",
+      "assessmentSha256": "sha256:4ea3c8ad252efa1b7c3a978c9d53b0ad09d7b25569bd2c76910a60e6e0a474b6",
+      "runActiveUs": 33478
+    },
+    {
+      "caseId": "array-and-other",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run-eval-08a5773d010d31e16bcd1449c49601da1f38983bb333c680a7947db68e8efc48",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"a\":[2,1],\"b\":4}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"a\":[2,1],\"b\":3}\n+{\"a\":[2,1],\"b\":4}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_fe1ffb7bead03d8170271f062123b2b3",
+      "patchRevision": "rev_ba181bfddeeff433ffffe37b5b725b73",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "9f1e0ca82a38e3a43231dba2318b7f6739ec7975fe303b3f1cdd10d6db89553f",
+      "pairId": "ceae8d66976d9c377348180297350d6195e18e5b5c431cb93d7715c8bbf63b2f",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 110,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:08.601256+03:00",
+      "startedAt": "2026-12-15T00:23:08.632687+03:00",
+      "finishedAt": "2026-12-15T00:23:08.711545+03:00",
+      "resultSha256": "sha256:421ae0e1e2cf89c4b6ebd3c2087a18a3000cb6f5b04d738aeaddb1b94a0620d0",
+      "assessmentSha256": "sha256:825ec83e61ded913bc697da60518a920f303747f9c7b6ecfa27aed3342aa2c72",
+      "runActiveUs": 78858
+    },
+    {
+      "caseId": "array-and-other",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run-eval-339e5e1f9b4f2920a48a0fa8f2b201d98bf647607d49037654bd4484807e3694",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": false,
+      "memberId": "59647a5ad97e7d5e429f3db9a1d22b4d6f550711a7044279e2d96e9fc15b3706",
+      "pairId": "e221a8ba4e546ad5a0416561a3cd20141448cc2e9fb368896d6ce28be64f21c3",
+      "assessment": "incomplete",
+      "nativePass": false,
+      "nativeMs": 60,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:10.715229+03:00",
+      "startedAt": "2026-12-15T00:23:10.745063+03:00",
+      "finishedAt": "2026-12-15T00:23:10.776184+03:00",
+      "resultSha256": "sha256:22b80ffc821e758aa4ba86e92b50cea01a2efb1ec96ff02a4a72f4483d10c4ae",
+      "assessmentSha256": "sha256:878a79617c2fe9fba22e25d0eb4ddbfd21787791582f053ed496656321775af0",
+      "runActiveUs": 31121
+    },
+    {
+      "caseId": "array-and-other",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run-eval-5f4f910f9093b2f456d715bbb437e6bd72c78e375cd124ad9cdffea8fcd2644a",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"a\":[2,1],\"b\":4}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"a\":[2,1],\"b\":3}\n+{\"a\":[2,1],\"b\":4}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_92f2019f360bc4b80b58e72f1c1ea76f",
+      "patchRevision": "rev_ce4f6a4b9c6710258914ca187ddcd2ef",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "1491c7e98efe911110429fb3277a5115ca8949e294d9600362ac0e0272579b2a",
+      "pairId": "e221a8ba4e546ad5a0416561a3cd20141448cc2e9fb368896d6ce28be64f21c3",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 68,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:12.842909+03:00",
+      "startedAt": "2026-12-15T00:23:12.864528+03:00",
+      "finishedAt": "2026-12-15T00:23:12.911893+03:00",
+      "resultSha256": "sha256:49b6e5e12ee9ecc29bab906d941a1d95d31645a86e39cafe1679e3db1730d061",
+      "assessmentSha256": "sha256:165637893e19d63ce85d38115c37da5fbf61e3f5008faf91f3e8851aac7695b3",
+      "runActiveUs": 47365
+    },
+    {
+      "caseId": "lines",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run-eval-68bec87cdf3675d0fd294e81183d516b62696ea74693920c5ca6c4e67ac89f79",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\n  \"x\": 4,\n  \"y\": 2,\n  \"z\": 6\n}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -4,1 +4,1 @@\n-  \"z\": 3\n+  \"z\": 6\n",
+      "patchReplays": true,
+      "documentRevision": "rev_c41abb473aa9703443852b4a736a4173",
+      "patchRevision": "rev_6d680482c63a45b07d8e09b4b3c53907",
+      "correct": true,
+      "memberId": "17616e9977b43b40a2d7efaf1b5824851e25b1c7b21405a16524701cdddcbb20",
+      "pairId": "d6ca7dff8d72d9572de099aa9abb364954fb5a089b9204f0299fc7c5d5276b8b",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 93,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:14.960166+03:00",
+      "startedAt": "2026-12-15T00:23:14.986281+03:00",
+      "finishedAt": "2026-12-15T00:23:15.054083+03:00",
+      "resultSha256": "sha256:51de651c4f4848928115b9a12d5b08496f53c78186f527470239a1b9664c0bcb",
+      "assessmentSha256": "sha256:5225504e6aef7d8a3ed131721fd84dfaed3388b6a2258f6b0ce0e8c68a04ccbf",
+      "runActiveUs": 67802
+    },
+    {
+      "caseId": "lines",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run-eval-349a565832615c28dad1d14250c728c03157fd7ba4437d76402ac2e81ba32417",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"x\":4,\"y\":2,\"z\":6}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,5 +1,1 @@\n-{\n-  \"x\": 4,\n-  \"y\": 2,\n-  \"z\": 3\n-}\n+{\"x\":4,\"y\":2,\"z\":6}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_a48a8f95b652f07916051d1065ace54b",
+      "patchRevision": "rev_df5fad290f3506027d30585f13c990ab",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "7bbde7de1b1002b8f2efa567b3f76b5242e7ef9481b498356dcc041907679f83",
+      "pairId": "d6ca7dff8d72d9572de099aa9abb364954fb5a089b9204f0299fc7c5d5276b8b",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 118,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:17.106268+03:00",
+      "startedAt": "2026-12-15T00:23:17.143823+03:00",
+      "finishedAt": "2026-12-15T00:23:17.224454+03:00",
+      "resultSha256": "sha256:b56df0a446beb433d9c532fc963986075f17196e379ee4a37e35c1cfddea5a04",
+      "assessmentSha256": "sha256:996e1522f1cbd472e49940b1fd3facff3eefd0f7b078b94609cd6d84fbb163bd",
+      "runActiveUs": 80631
+    },
+    {
+      "caseId": "lines",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run-eval-daf764cf76bb0d5e18e2122f8be41575081223fc1f451c38fe18b286a2ca74de",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\n  \"x\": 4,\n  \"y\": 2,\n  \"z\": 6\n}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -4,1 +4,1 @@\n-  \"z\": 3\n+  \"z\": 6\n",
+      "patchReplays": true,
+      "documentRevision": "rev_e58f370a8d359632c6fe55e1304e092f",
+      "patchRevision": "rev_92b13bb15995fd5d6085e74642dd92ef",
+      "correct": true,
+      "memberId": "5c847f167768adf1b33882d54eaea4ea156ffa9321c0a33fedf06f4ce6f62c0e",
+      "pairId": "8d67d734ba64e07d256bc82ec3bb2a166686b4424b18be40c0fe88a418d1d0c3",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 132,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:19.240885+03:00",
+      "startedAt": "2026-12-15T00:23:19.277777+03:00",
+      "finishedAt": "2026-12-15T00:23:19.373856+03:00",
+      "resultSha256": "sha256:6661b3bfcd00c2a3ccbb9150266b59587acd2475e1f1ad8a59ef829412c663cd",
+      "assessmentSha256": "sha256:0a61af419bc01938f8311a678928fd840494ac4b6f1aa08a47ccf4dbfe8dfd7f",
+      "runActiveUs": 96079
+    },
+    {
+      "caseId": "lines",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run-eval-da1521524769fde56276e346ec055b9ff49fc3c781a97f0a944973caa06399f2",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"x\":4,\"y\":2,\"z\":6}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,5 +1,1 @@\n-{\n-  \"x\": 4,\n-  \"y\": 2,\n-  \"z\": 3\n-}\n+{\"x\":4,\"y\":2,\"z\":6}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_0046380a7d2fe4584ed9ec9d11f9a062",
+      "patchRevision": "rev_18bee277d7d4616827de0c49e4fa5152",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "7cc0fc04ff01e34f4ed802ac1eebbcc09327cf1afc66c8d382e254c8951d9be8",
+      "pairId": "8d67d734ba64e07d256bc82ec3bb2a166686b4424b18be40c0fe88a418d1d0c3",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 119,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:21.367701+03:00",
+      "startedAt": "2026-12-15T00:23:21.403586+03:00",
+      "finishedAt": "2026-12-15T00:23:21.487442+03:00",
+      "resultSha256": "sha256:515699d096c2e1e4f2131990f919b34be50fa594dbdb1eb09b6d551560a3c43c",
+      "assessmentSha256": "sha256:b2ff9719b55a54419ebc3b2bb96f66057050a39dea62b31b9bd74cf264484f07",
+      "runActiveUs": 83856
+    },
+    {
+      "caseId": "lines",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run-eval-a53d9c53bed8fbe8b683c29f5a4e7dfe4314538eaaf621529219ac792df59550",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\n  \"x\": 4,\n  \"y\": 2,\n  \"z\": 6\n}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -4,1 +4,1 @@\n-  \"z\": 3\n+  \"z\": 6\n",
+      "patchReplays": true,
+      "documentRevision": "rev_5de0f9a6d92d8b600b715f3b38aa8a29",
+      "patchRevision": "rev_f4469aa891f3b635d50bb3991a257dd9",
+      "correct": true,
+      "memberId": "cca8d8c8213adc28e8220eaa7483602312d34475f1d5759199691770966ac260",
+      "pairId": "3152d6b95433cac3c98b996be6eab56ab5d0bad275f09657a2e6b036ba97e982",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 88,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:23.481541+03:00",
+      "startedAt": "2026-12-15T00:23:23.502382+03:00",
+      "finishedAt": "2026-12-15T00:23:23.570402+03:00",
+      "resultSha256": "sha256:3bed76f13066b93705bf5f8c315c26df7881e0de6414dc53d8582f15145516ac",
+      "assessmentSha256": "sha256:50a7a26ec6cb1f321a44bcd1764ab40a9fb85165a17406a2c676dc7d4741a3ec",
+      "runActiveUs": 68020
+    },
+    {
+      "caseId": "lines",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run-eval-9f85229f77391c01703d961d0bc2f94d922bc57b95728951d62f2ac945bb9e3f",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"x\":4,\"y\":2,\"z\":6}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,5 +1,1 @@\n-{\n-  \"x\": 4,\n-  \"y\": 2,\n-  \"z\": 3\n-}\n+{\"x\":4,\"y\":2,\"z\":6}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_868f7f8dbe92e1ecf660029a5079582d",
+      "patchRevision": "rev_2c84b6376904fd37236ec8efb9d6024e",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "65aa65b9c261cfc1ae92ac7325308869a2511d6d9c83e83c0c2092d13349cb90",
+      "pairId": "3152d6b95433cac3c98b996be6eab56ab5d0bad275f09657a2e6b036ba97e982",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 64,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:25.581257+03:00",
+      "startedAt": "2026-12-15T00:23:25.602823+03:00",
+      "finishedAt": "2026-12-15T00:23:25.646014+03:00",
+      "resultSha256": "sha256:1dbf4deb44020030e4d051dc1cdb7f3a8eb7ae7135d59a97a03f3b575e645119",
+      "assessmentSha256": "sha256:e6a935d7e08ba97b0aa1d4ee372c788c79d7f0c8b76bff00462b0549e822be6e",
+      "runActiveUs": 43191
+    },
+    {
+      "caseId": "right-only",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run-eval-dd78cd230f06e9e71f7e625625b6eb6ae412dc3a77c79d2a775a9ad94f79218b",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"a\":2}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"a\":1}\n+{\"a\":2}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_41d652ae0e4f019e6f82baa1d97e59ea",
+      "patchRevision": "rev_358c6f8a131aa9a7009d7e2e53466965",
+      "correct": true,
+      "memberId": "dd1795443502b08ec2d2022e6db28b9203024dd910e12ea0823fc59adcdb65f3",
+      "pairId": "c92798336838d3e64400d0c1c5ec87f5e1ff5cba884709cd1387e7a5e2903e92",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 87,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:27.685936+03:00",
+      "startedAt": "2026-12-15T00:23:27.706957+03:00",
+      "finishedAt": "2026-12-15T00:23:27.773172+03:00",
+      "resultSha256": "sha256:e5e2bb8394bd9aa54c90bd755ced2c37cf1fa3436e490085965398f0d5846c29",
+      "assessmentSha256": "sha256:b8bfa063953b89995b3302a41c5f073adf71f02999827194a7727b7053e033da",
+      "runActiveUs": 66215
+    },
+    {
+      "caseId": "right-only",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run-eval-3c4656d99fcc9c4bb709b061d3fd255023812647968a9cea13d32671e4c056cf",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"a\":2}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"a\":1}\n+{\"a\":2}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_9f0ffc4709b67db8183a3db074b368c2",
+      "patchRevision": "rev_b9008d763686e18024f6532e92f73f3f",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "8ce506856f52ec50da58a306f409ca1421ad341e895dc5b11e229733379db5cc",
+      "pairId": "c92798336838d3e64400d0c1c5ec87f5e1ff5cba884709cd1387e7a5e2903e92",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 114,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:29.790346+03:00",
+      "startedAt": "2026-12-15T00:23:29.820273+03:00",
+      "finishedAt": "2026-12-15T00:23:29.904819+03:00",
+      "resultSha256": "sha256:33d654910ec351c280398fd0b694de98a394450271ab19c0000bb684f5435f1b",
+      "assessmentSha256": "sha256:53c411e63be1930824bd48bb5fb8f364f98c21265b7d57ea0f1345a76254b2fd",
+      "runActiveUs": 84546
+    },
+    {
+      "caseId": "right-only",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run-eval-81dfa8461e86d3c0d844eb60767fc9492f64010c84c764e16104982450ae8d5c",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"a\":2}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"a\":1}\n+{\"a\":2}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_21517e183c1d0b6c4acc43b0d2e248b0",
+      "patchRevision": "rev_7ff012e502c436bcababa56b0f6d45b2",
+      "correct": true,
+      "memberId": "05757f11cf71ce01f52d51065dac88b10c80dda452ac473c7a56283548ff9671",
+      "pairId": "52622712a86e2c35f9182c9658cc63319382eebc13e13e485086c7374bc237f6",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 130,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:31.901803+03:00",
+      "startedAt": "2026-12-15T00:23:31.93344+03:00",
+      "finishedAt": "2026-12-15T00:23:32.031864+03:00",
+      "resultSha256": "sha256:a59e8300d830d9067e5d9f6400659b55b62e5e913a0ceee411531a07f7459a05",
+      "assessmentSha256": "sha256:6ba3e3719019d78b50dae5ccaf5d17c4bfafc2fef3101b98c2346ad522a83ffd",
+      "runActiveUs": 98424
+    },
+    {
+      "caseId": "right-only",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run-eval-08e948fdbfb07281b6ab9b0f7e3104d57028243b6dd8b7347929493ac110952a",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"a\":2}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"a\":1}\n+{\"a\":2}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_6860115cf997c0c6b029de0074ce8354",
+      "patchRevision": "rev_3ad965ad8e505d81c2d212503f747a2c",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "b0605595d82b47979bc3cbd8214aba550da33f6420a490a959d0e8a4a05b4c3b",
+      "pairId": "52622712a86e2c35f9182c9658cc63319382eebc13e13e485086c7374bc237f6",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 111,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:34.022094+03:00",
+      "startedAt": "2026-12-15T00:23:34.052124+03:00",
+      "finishedAt": "2026-12-15T00:23:34.1339+03:00",
+      "resultSha256": "sha256:4bffe878ecafa91534b0a513adf5fc1a1458542a7e52117969f622b22c6e4776",
+      "assessmentSha256": "sha256:04d1b1181191f0495c078ea893e57dba304cf8f5f9e41ea425441b4c63a4ec15",
+      "runActiveUs": 81776
+    },
+    {
+      "caseId": "right-only",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run-eval-0f405d7231dacd775069c22af133d18d6cd115602e19a96290463a05beb53c5b",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"a\":2}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"a\":1}\n+{\"a\":2}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_e53029b4567d3ff4602cecbd69d81aef",
+      "patchRevision": "rev_bcff493ee4ddd05a39a4561473a7a635",
+      "correct": true,
+      "memberId": "3989bef1689d787d091a362073c040b149518f569cc3362fe4df5eb1402138ca",
+      "pairId": "ab911c232ad0d49e6ab3ac9028c6c93e329c082fd254028b31bb4cad134025da",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 84,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:36.13386+03:00",
+      "startedAt": "2026-12-15T00:23:36.156379+03:00",
+      "finishedAt": "2026-12-15T00:23:36.218169+03:00",
+      "resultSha256": "sha256:16c06fc8fd1e407e1620f1bd69d9c058bbcb07cc7efc733643d6a708726e96d4",
+      "assessmentSha256": "sha256:d4c2acc28a4c43b477a3a29d0e85f4cfccbf5eadaeafbae33e019336c0e87e12",
+      "runActiveUs": 61790
+    },
+    {
+      "caseId": "right-only",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run-eval-7a6cf8247df103a560305ae6c6adf78f29f49cc0c96c89e6fb65aae8f170a152",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"a\":2}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"a\":1}\n+{\"a\":2}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_4cee0c83885b774ef69b982436be90e5",
+      "patchRevision": "rev_f24bbd6c31ed4bcc549049640d971ee5",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "e1980128c408dea235000bdd42d92c1fa1e7f752acc1ff78a9464edaca599a43",
+      "pairId": "ab911c232ad0d49e6ab3ac9028c6c93e329c082fd254028b31bb4cad134025da",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 67,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:38.238761+03:00",
+      "startedAt": "2026-12-15T00:23:38.262262+03:00",
+      "finishedAt": "2026-12-15T00:23:38.306455+03:00",
+      "resultSha256": "sha256:28e4fd5fa7262316eb8702c970849dd36f3e6108ebb5c3d79d88509f9407ba50",
+      "assessmentSha256": "sha256:2439e063a1e109cb325924183c9f6ee14a0346196f6cde4108fa5da0e9fd100b",
+      "runActiveUs": 44193
+    },
+    {
+      "caseId": "left-only",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run-eval-5a5359263ffd1634bab724d9a5b77df7f850dc82eb64a4a63ed4da8c17d772e7",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{ \"b\": 3, \"a\": 4 }\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_b3c9756ff441d68061125a1cff1fee3e",
+      "patchRevision": "rev_80ea09925a98bbc2b2d2fa6c4caef2d9",
+      "correct": true,
+      "memberId": "32df1e060eb0181868d292396c44ba3a6d3e9d965afc0563dad288af1f0369f4",
+      "pairId": "0c9306df120868e51b8ee3161a8b6b2ef90325ba84140042d1c548a2b79cd1b8",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 133,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:40.348008+03:00",
+      "startedAt": "2026-12-15T00:23:40.381165+03:00",
+      "finishedAt": "2026-12-15T00:23:40.481713+03:00",
+      "resultSha256": "sha256:81b827e7895d7fa3236a92db5ea1a4f84d9f3f97feebe3660cf4079bb510584c",
+      "assessmentSha256": "sha256:22bea120f201e8f34b46199da0e262ac83f09cb72a9bc983654021cde20d9d48",
+      "runActiveUs": 100548
+    },
+    {
+      "caseId": "left-only",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run-eval-500c2454373c4a65974020bd2e8b0f59c641837331feb1e521c7718917dfd65d",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{ \"b\": 3, \"a\": 4 }\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_8ad40aca0f6dc6960d3420132e785da1",
+      "patchRevision": "rev_6687d4ca64447a4867c6c04505e561ec",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "63c174d78ebbf41e5752867cd0990b2490aba489176431ebe1e3cb39fae85b2f",
+      "pairId": "0c9306df120868e51b8ee3161a8b6b2ef90325ba84140042d1c548a2b79cd1b8",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 112,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:42.464915+03:00",
+      "startedAt": "2026-12-15T00:23:42.497397+03:00",
+      "finishedAt": "2026-12-15T00:23:42.57764+03:00",
+      "resultSha256": "sha256:5094e8f1ea5a1b3fbf6b08585ff37ddc1023d2aaaad245a89b80531261c5bf5a",
+      "assessmentSha256": "sha256:bf2ebf00ca76c41e323e60f50a90fe9edeede966b498cd047f3cd596c5efd1d8",
+      "runActiveUs": 80243
+    },
+    {
+      "caseId": "left-only",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run-eval-fd85c8a8ec5d70678651f5eb1e96656dd06cf526b0c8eb9e4dfe035e7c221d28",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{ \"b\": 3, \"a\": 4 }\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_07c2fd6e306372de9b157f2be1fe6eee",
+      "patchRevision": "rev_c68132b1e9744e702c429df6198eba26",
+      "correct": true,
+      "memberId": "6c212f243e456baaf8d4b05905f78c1405d1791a687911726fc11254e0f3fbd0",
+      "pairId": "3fef87c9ece4ae60f375a2fdabb0c87c8d6467bb230920915f5f88a04e6b6003",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 129,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:44.578427+03:00",
+      "startedAt": "2026-12-15T00:23:44.607943+03:00",
+      "finishedAt": "2026-12-15T00:23:44.707651+03:00",
+      "resultSha256": "sha256:5aac6ef4a400e673934d8b5928c1b32814ef88c46a31104f3ca90fbef220bb65",
+      "assessmentSha256": "sha256:06b8113c10211d737469dc8e3d63818e22194d28eecb6f23c5b4755eecc34ac0",
+      "runActiveUs": 99708
+    },
+    {
+      "caseId": "left-only",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run-eval-75f7f2df2e2fb0407e8ec9eb6be97d7e4b172166e511ca1650d80b669b9ac9ce",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{ \"b\": 3, \"a\": 4 }\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_ddecaf5bf87cfac6a693d2ed45b0a3a0",
+      "patchRevision": "rev_e790d1f9bf9c89ac97158f5564b9c968",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "c90035628db8eca3bac9cfb11a774176e4a82ad91f768d7c3adfd8cd9fe215e7",
+      "pairId": "3fef87c9ece4ae60f375a2fdabb0c87c8d6467bb230920915f5f88a04e6b6003",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 83,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:46.691874+03:00",
+      "startedAt": "2026-12-15T00:23:46.716349+03:00",
+      "finishedAt": "2026-12-15T00:23:46.775326+03:00",
+      "resultSha256": "sha256:9b01d51badb669f7cfa96d156d75cf59a38797a10340cb057c1e3512108f36f6",
+      "assessmentSha256": "sha256:598cf1afec5414cf7577ec4b44a0524f936368e6def7ac6b1d9754e20f40edaf",
+      "runActiveUs": 58977
+    },
+    {
+      "caseId": "left-only",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run-eval-3831c1a40a61e19280ab0b9a85936c8f4ab20c0f4fb97a295c4935e0823b3fc7",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{ \"b\": 3, \"a\": 4 }\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_ef68394479bedf007a069eb7df398b14",
+      "patchRevision": "rev_9a28546402ef46b6c25af389def7104d",
+      "correct": true,
+      "memberId": "43fd2663864a383f30fdec02e8b7a3dbebe0824626eaa1bbaac844e15c822215",
+      "pairId": "8825df3c7178776bbede48eeb9780f984a643c9e526673643032228a836ad610",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 131,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:48.795929+03:00",
+      "startedAt": "2026-12-15T00:23:48.827528+03:00",
+      "finishedAt": "2026-12-15T00:23:48.926938+03:00",
+      "resultSha256": "sha256:c2b56eacfc875a13bd7bde6d2c0bdb4be5da43a6da4c04db25eb6461c5f46d0f",
+      "assessmentSha256": "sha256:f22daa1a784667be8ec75ae576d082a137576630d6ccd659d99fdf3e47853dae",
+      "runActiveUs": 99410
+    },
+    {
+      "caseId": "left-only",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run-eval-c870dcef0e23ddc93edaa4df32dbd6908df67e69fccadf278ace1fcd8cfa2901",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{ \"b\": 3, \"a\": 4 }\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_8b1daf2ae21f53fd2c2a223fc4187678",
+      "patchRevision": "rev_d0435ff2c67fa874bed74adb128257c7",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "d2029f90e0d2e45eee0a54805f872c772e6b61bcb10a19c98646469a5a743b29",
+      "pairId": "8825df3c7178776bbede48eeb9780f984a643c9e526673643032228a836ad610",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 116,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:50.914951+03:00",
+      "startedAt": "2026-12-15T00:23:50.949167+03:00",
+      "finishedAt": "2026-12-15T00:23:51.031112+03:00",
+      "resultSha256": "sha256:9dcc5047ce988fc9cbeb8345ff125527824be47c5a8b024fe826308e6160a191",
+      "assessmentSha256": "sha256:d0481fcba00491322478ac7487be69d22ae0129033b4e0be75efb1ecfd602132",
+      "runActiveUs": 81945
+    },
+    {
+      "caseId": "same-edit",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run-eval-23c548fbca9a8fe7d28dae4b7a2cda815e99ddb5f75f9ad3d8d375c51cfae6d7",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"k\":\"ok\"}\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_7460cfc1919be0af1b7b8b1ff0f68dfd",
+      "patchRevision": "rev_ba49dae1878af3e46544f067ec16041e",
+      "correct": true,
+      "memberId": "79b0b93b41594fea806f79c46c2dc9f4173b673fed107639892d25f6d6310754",
+      "pairId": "ff6bdb3452bb3aa9c823ef5215db284ff41d06b2a3cd858403fa56da106b1603",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 118,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:53.03189+03:00",
+      "startedAt": "2026-12-15T00:23:53.063273+03:00",
+      "finishedAt": "2026-12-15T00:23:53.150386+03:00",
+      "resultSha256": "sha256:71c22f24dcbb356c12fe468cd5aee08acb4494f9706a76fa89a005a1da4eee4a",
+      "assessmentSha256": "sha256:3b03c09f2010ecb6e92037bdaaeca313ece18689686776b934bc648a1913c6b3",
+      "runActiveUs": 87113
+    },
+    {
+      "caseId": "same-edit",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run-eval-3ccb9e2ae6984d5241acb4cdae5a86fbfb51cd0caba9c3f82384f3f0c4191609",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"k\":\"ok\"}\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_3b32f04a56dc04e3beda30b2d270a573",
+      "patchRevision": "rev_216af949d047311a24fb52e7bebab6eb",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "3e1b1beb19eadfdfc214b65c35cb664d4327428c4b2bc762fa433eda81909361",
+      "pairId": "ff6bdb3452bb3aa9c823ef5215db284ff41d06b2a3cd858403fa56da106b1603",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 111,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:55.143677+03:00",
+      "startedAt": "2026-12-15T00:23:55.173565+03:00",
+      "finishedAt": "2026-12-15T00:23:55.254739+03:00",
+      "resultSha256": "sha256:838bd8b1c81ad2db2294a94e128807787d8ab912533276f05bb9413e39bdad0b",
+      "assessmentSha256": "sha256:b122faee783584edcfc6e670be77c304a3c7c41e5aa12b4761cfd6b30181681f",
+      "runActiveUs": 81174
+    },
+    {
+      "caseId": "same-edit",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run-eval-5e6b404cf136a68a2be123548ed8b6a07d4fd242c32441ac1f4ac69bd1dffd68",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"k\":\"ok\"}\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_aea91e168e4bd6e8d7f970d9a4acd70e",
+      "patchRevision": "rev_ab33dc2d95716e14fdcf48bbefe447d1",
+      "correct": true,
+      "memberId": "e60266d9a4103d8c04387669436e074760287832c848460fab9a23b11365521a",
+      "pairId": "c2c9a90ee050e7c46c45f1790b7c08876ee0d9c28a9ffbc7fc2cf72abf3dbcef",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 134,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:57.254547+03:00",
+      "startedAt": "2026-12-15T00:23:57.286154+03:00",
+      "finishedAt": "2026-12-15T00:23:57.38875+03:00",
+      "resultSha256": "sha256:a6d7db6564d3c829344b41c9827d96b7b50faf6f2075bf6cfcf74f94cd633342",
+      "assessmentSha256": "sha256:5853647065f06efbc1b546ee63890ef3c6f361aa8e3267b1d0c17779aea9277c",
+      "runActiveUs": 102596
+    },
+    {
+      "caseId": "same-edit",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run-eval-652a4987f8c0ad47872edf2603bf352fa15dc8047519191b3db9c734641e859c",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"k\":\"ok\"}\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_ed6b760ff4f584e7881a8925c88a2e6a",
+      "patchRevision": "rev_cb027fd5bd37ff02e891d6d7a57191bc",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "a312b17cbf80b741ab823a4ee4a8c4226e5afa9ac4cea277e112b8c5e9816250",
+      "pairId": "c2c9a90ee050e7c46c45f1790b7c08876ee0d9c28a9ffbc7fc2cf72abf3dbcef",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 65,
+      "priced": false,
+      "createdAt": "2026-12-15T00:23:59.357207+03:00",
+      "startedAt": "2026-12-15T00:23:59.377815+03:00",
+      "finishedAt": "2026-12-15T00:23:59.423076+03:00",
+      "resultSha256": "sha256:086fb14ff0ee4c8d0d196bb5cf01adbbbe19b4c23072c39be3b36c5bbbbedbab",
+      "assessmentSha256": "sha256:ad78e7b8ba4f4614ddaac0510527f1b6634c88b56b22cde94611656e1eda475a",
+      "runActiveUs": 45261
+    },
+    {
+      "caseId": "same-edit",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run-eval-ab71ccd13cd66dc5b8948878ac87a1d3631d5cc4c4fc99e91929759306c0698d",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"k\":\"ok\"}\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_1601ccaa17454be0272b03c7c4ba2dc3",
+      "patchRevision": "rev_4293f70eb52e8da607ded25de2dcadd2",
+      "correct": true,
+      "memberId": "0c53c98e3643fe02836809201516344916599a85b9c1561b4aa7f5273d831810",
+      "pairId": "05013357608fe0f97fcd85f9e8686a363c4e1e29eb5879df41415d7c94c09af2",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 83,
+      "priced": false,
+      "createdAt": "2026-12-15T00:24:01.456601+03:00",
+      "startedAt": "2026-12-15T00:24:01.480417+03:00",
+      "finishedAt": "2026-12-15T00:24:01.539703+03:00",
+      "resultSha256": "sha256:5b1ceba09f45a51667e6fe5a5f69222ed289b7b850181ac69e37b31bf610a573",
+      "assessmentSha256": "sha256:13e3957dce8333bae3c9fb0c24f5b7582b0059b06b1e5b441d1d0f26cf330640",
+      "runActiveUs": 59286
+    },
+    {
+      "caseId": "same-edit",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run-eval-eb7e20c78f424526b13c7f3db0d71c28144bc29c610492733dd21646799dbd75",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"k\":\"ok\"}\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_309710cc855ef204ddccdb9e2aea19aa",
+      "patchRevision": "rev_8fc0b1d3eef10969df464c6d4ef7632f",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "3102fbd4c5a71a95cc7f661416b1fb619a30422facf6ba41cf9869cdbb4885e9",
+      "pairId": "05013357608fe0f97fcd85f9e8686a363c4e1e29eb5879df41415d7c94c09af2",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 65,
+      "priced": false,
+      "createdAt": "2026-12-15T00:24:03.559809+03:00",
+      "startedAt": "2026-12-15T00:24:03.581369+03:00",
+      "finishedAt": "2026-12-15T00:24:03.625486+03:00",
+      "resultSha256": "sha256:600816182d00e97bdab60d02e54e3f56f5c6a2a26604a9f2250f47464e244566",
+      "assessmentSha256": "sha256:85aa5abc3e52228636782b2805de9f8cf5f43a982e0b3ac071c9bcbe4be845e0",
+      "runActiveUs": 44117
+    },
+    {
+      "caseId": "unchanged",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run-eval-4dc4675a9d3cefd39a15289dc4c366ca296f1504724ed38abce0a1e673a35107",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{ \"z\": 10, \"a\": 2 }\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_49cab50c2ff2dd4e660e69cd149c2383",
+      "patchRevision": "rev_02a9a189fbbfa3d24d753c4a61363a93",
+      "correct": true,
+      "memberId": "d464090842775fa8bb202aff5b1720073e2c5d83d686e9b3be24edac05954994",
+      "pairId": "e73b2a8fb9ab4c536676603543b5ad50e9735915b8489985cbca96aa0a7eb4d0",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 86,
+      "priced": false,
+      "createdAt": "2026-12-15T00:24:05.662995+03:00",
+      "startedAt": "2026-12-15T00:24:05.684522+03:00",
+      "finishedAt": "2026-12-15T00:24:05.749875+03:00",
+      "resultSha256": "sha256:1531b37684c2c480d2485bc807c6aba39bed66192edfc5fae2760528ecc8744f",
+      "assessmentSha256": "sha256:57812bd982fea13bab15513d84bf0606514def812166090c4acfb538b9505188",
+      "runActiveUs": 65353
+    },
+    {
+      "caseId": "unchanged",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run-eval-fdb4165b08b0f8ce71b104cb480c26292319c4175a8895088c2c92a80053b61b",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{ \"z\": 10, \"a\": 2 }\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_90c1584a26f9eb5b251ec454e8acd33f",
+      "patchRevision": "rev_45b0f79cdf73635cf3bf20c25fb04c26",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "4f18bcb457cd08687dca0f71972cfb3ea1a76d1779a4417471ea9bb880052b6b",
+      "pairId": "e73b2a8fb9ab4c536676603543b5ad50e9735915b8489985cbca96aa0a7eb4d0",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 68,
+      "priced": false,
+      "createdAt": "2026-12-15T00:24:07.769128+03:00",
+      "startedAt": "2026-12-15T00:24:07.790628+03:00",
+      "finishedAt": "2026-12-15T00:24:07.837707+03:00",
+      "resultSha256": "sha256:88e9b43324a12e4420be70f7925489bdd44520165809312da0d2669f908960b6",
+      "assessmentSha256": "sha256:74ba6daed64f2dbc4c27f758e23eb098de3383724acfb649fcd30470d285e513",
+      "runActiveUs": 47079
+    },
+    {
+      "caseId": "unchanged",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run-eval-568d947e0f49beed7a2ac614ea466793ba6dae4652b6e6db61bcffbbb0f4f40e",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{ \"z\": 10, \"a\": 2 }\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_9d1d54a77a29dc63b8e92747316dc7ec",
+      "patchRevision": "rev_caecb539c91c701aaf65e117c99101eb",
+      "correct": true,
+      "memberId": "8500ba0e8f93054353abd461f3a98d4b5b66605151bbd3b792711775d3c382fb",
+      "pairId": "67372f76d1e6767d3aef38270dfabab8fecd53b3cab09cc52ece2ed7f8c0620a",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 90,
+      "priced": false,
+      "createdAt": "2026-12-15T00:24:09.871176+03:00",
+      "startedAt": "2026-12-15T00:24:09.894227+03:00",
+      "finishedAt": "2026-12-15T00:24:09.961611+03:00",
+      "resultSha256": "sha256:8dce99f6b86d7f4a595a26b84316ee8a31658e9e55ff59b8eba3d9bc254d5e91",
+      "assessmentSha256": "sha256:72285f4c6e184bb5c791006f6b9674b02c490bfba99a577bd69e26ea1a2d1191",
+      "runActiveUs": 67384
+    },
+    {
+      "caseId": "unchanged",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run-eval-c1d5357b27241992abc2f65acf317cffec4bb4b4d84ed00a59461cdce2a9102b",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{ \"z\": 10, \"a\": 2 }\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_1f67dbfb870e35dd32f76ff182e2a3e9",
+      "patchRevision": "rev_a4c8e4d05d1cfeecf21a9cd2ccb15fc1",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "1276fbf994fcf403660cd42837106c8d2080564472d2b47f640becb413522329",
+      "pairId": "67372f76d1e6767d3aef38270dfabab8fecd53b3cab09cc52ece2ed7f8c0620a",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 71,
+      "priced": false,
+      "createdAt": "2026-12-15T00:24:11.98628+03:00",
+      "startedAt": "2026-12-15T00:24:12.00818+03:00",
+      "finishedAt": "2026-12-15T00:24:12.057586+03:00",
+      "resultSha256": "sha256:09d3d09d5cdce7296824a91b534102b5d9c0e19789a221b0bba89268723212f4",
+      "assessmentSha256": "sha256:9371948df0ea1a3e0808869278681a4bebfc4b4d3bbf744ec8117c877f699a94",
+      "runActiveUs": 49406
+    },
+    {
+      "caseId": "unchanged",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run-eval-3917d072a5905ab681f05e0ed622ed369845812526a2576da40a0cee41516899",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{ \"z\": 10, \"a\": 2 }\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_3f3046b4aa4ad137b711f1ac377de0f2",
+      "patchRevision": "rev_005b9d348d2b1652b361d1ceef57418d",
+      "correct": true,
+      "memberId": "cdf03089a29e83214c52a215d294ec0f8851f6cce756974b3f8e9278e3f0e650",
+      "pairId": "e6712ea4d46848fb92d7b694f7f5f9ddba3606afc3106eefeb867c8bd2057117",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 87,
+      "priced": false,
+      "createdAt": "2026-12-15T00:24:14.09615+03:00",
+      "startedAt": "2026-12-15T00:24:14.11192+03:00",
+      "finishedAt": "2026-12-15T00:24:14.183591+03:00",
+      "resultSha256": "sha256:6d948083ba0ba33dbb9244f87d2e6f66993539f34e91306928e1c35302df4c18",
+      "assessmentSha256": "sha256:309129c8c04fb99bef6b6a69959815a7b0f0d1ecef1699e6b00816d3a942e8bd",
+      "runActiveUs": 71671
+    },
+    {
+      "caseId": "unchanged",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run-eval-9d4d3eff66a949c0ef4f1639dee50a4fcb187ac9908cd74f1ab32f960b203c91",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{ \"z\": 10, \"a\": 2 }\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_c080aff3d9eb6c089db8d4f0b61c77dd",
+      "patchRevision": "rev_77289e3eb4b50d7380f4a869f5c0e427",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "392050ee0b6d5ae3e63b98923ff1452be28c4e1bba0e9b8d6625677e99bb9f2f",
+      "pairId": "e6712ea4d46848fb92d7b694f7f5f9ddba3606afc3106eefeb867c8bd2057117",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 73,
+      "priced": false,
+      "createdAt": "2026-12-15T00:24:16.206795+03:00",
+      "startedAt": "2026-12-15T00:24:16.229483+03:00",
+      "finishedAt": "2026-12-15T00:24:16.28052+03:00",
+      "resultSha256": "sha256:633594380e6697fde836f2185840395559f7b9ee13f51787624d0cb95e690dd3",
+      "assessmentSha256": "sha256:e95b7456bb717297ad4582605077f4a50d633adfd2ced7d311ddd2e38135cfe8",
+      "runActiveUs": 51037
+    },
+    {
+      "caseId": "remove",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run-eval-9b15d8be477fff3c6d0c123dc1a797915fcbfe2a7187b5eeff02e0cf84aeeae1",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"a\":1}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"a\":1,\"b\":2}\n+{\"a\":1}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_b719a4edd7ea34587d25433033ad5e31",
+      "patchRevision": "rev_d42f8e652b118b4e8f3d201c7b9c0c4c",
+      "correct": true,
+      "memberId": "9288060123cf1057681dca1004be2617afd0b9ade5ffb4c0ff1c8c419147a616",
+      "pairId": "44dad7a384c88452e6bd461be01b7e9bb2d5c9ecb4bed1c901db1daeb5bcd98d",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 89,
+      "priced": false,
+      "createdAt": "2026-12-15T00:24:18.318366+03:00",
+      "startedAt": "2026-12-15T00:24:18.342181+03:00",
+      "finishedAt": "2026-12-15T00:24:18.407398+03:00",
+      "resultSha256": "sha256:9757ce46187e5bf730d19b4ccbacff47edea4dbdde02acf09789e19e8da9546d",
+      "assessmentSha256": "sha256:cfa264a061fd1912c14742758acad443f7aff33164d4558f2ab8e9ecd0082722",
+      "runActiveUs": 65217
+    },
+    {
+      "caseId": "remove",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run-eval-e2cf21a1f7c80142b10d8fed25457bf988153bdb0e39ea375f5886327e39a1fb",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"a\":1}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"a\":1,\"b\":2}\n+{\"a\":1}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_511de8b26b9fe2f55d27b7ae21a0fc6b",
+      "patchRevision": "rev_aef39deddf8258fff4ed83bb6c8eaccf",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "20c678a35a0ad0c0bc30de516b4b24439c065322d0a1d32f60a1bba859bc3628",
+      "pairId": "44dad7a384c88452e6bd461be01b7e9bb2d5c9ecb4bed1c901db1daeb5bcd98d",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 64,
+      "priced": false,
+      "createdAt": "2026-12-15T00:24:20.386539+03:00",
+      "startedAt": "2026-12-15T00:24:20.407381+03:00",
+      "finishedAt": "2026-12-15T00:24:20.450874+03:00",
+      "resultSha256": "sha256:12f2747d0dc1637a16921ba7d710b2a103b733a6776ac3079c000dfa4d8dc201",
+      "assessmentSha256": "sha256:05a976329e4e0248a5d88efae2d0ae81a35189355c62dbcd48985318a0662d70",
+      "runActiveUs": 43493
+    },
+    {
+      "caseId": "remove",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run-eval-c6fe12b327630f1f72d18fe8696580fc0a4b4e1071a31d5e4d5182f6c6666311",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"a\":1}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"a\":1,\"b\":2}\n+{\"a\":1}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_6eea123ba0688fedaf15c6df1bd490ed",
+      "patchRevision": "rev_3b6433081eaf985d7f685764582666ad",
+      "correct": true,
+      "memberId": "80b589b7f865463489e8e30005d5fd3cb19a0630a26818403f922608fadecc61",
+      "pairId": "0af3ba3cef4b56f5619981baaefee8f34c5cf36cd760a6daefb07572542ce208",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 84,
+      "priced": false,
+      "createdAt": "2026-12-15T00:24:22.489658+03:00",
+      "startedAt": "2026-12-15T00:24:22.513867+03:00",
+      "finishedAt": "2026-12-15T00:24:22.573703+03:00",
+      "resultSha256": "sha256:4768efa19ab09de029b32bfb0e5c9484e1c35ee5462c32fdedd493589ebdd459",
+      "assessmentSha256": "sha256:99ca04f54805d0d13c3429d020c3318281e69df74e4287d004503531a2c0f633",
+      "runActiveUs": 59836
+    },
+    {
+      "caseId": "remove",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run-eval-a12a75a40c630ffd27aa3ef5abc5893d7b1ec3bab497bf1e0876208addbba1d8",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"a\":1}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"a\":1,\"b\":2}\n+{\"a\":1}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_b132015dd84839109a6dd42387a90e80",
+      "patchRevision": "rev_69fb6f7bd98e57357e97005751922065",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "a2ea5deadae242e58700c9b2b86debf0983bb58431f6bdc2e138ba1e5e3bb17a",
+      "pairId": "0af3ba3cef4b56f5619981baaefee8f34c5cf36cd760a6daefb07572542ce208",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 67,
+      "priced": false,
+      "createdAt": "2026-12-15T00:24:24.59702+03:00",
+      "startedAt": "2026-12-15T00:24:24.617555+03:00",
+      "finishedAt": "2026-12-15T00:24:24.664814+03:00",
+      "resultSha256": "sha256:0697fb9bba3ede4ac39aada30bc312e500d1135fa646941363211e568aba7af7",
+      "assessmentSha256": "sha256:c0df28398165768c9121c53ddaf86ee1f9471b80744751a6779931a1ce701c38",
+      "runActiveUs": 47259
+    },
+    {
+      "caseId": "remove",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run-eval-6aaae30d37998e96538935d4e1a4538a628abf257fe4b80a3aa1656cc108e665",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"a\":1}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"a\":1,\"b\":2}\n+{\"a\":1}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_b4305babf25ab54ddc330cb4e8a9f95b",
+      "patchRevision": "rev_d02aeaeb7b75e97d57b2071e0dad5add",
+      "correct": true,
+      "memberId": "217151df4c30b907880d08495a46dc4145320acbf349155cb96bba5ed4516d10",
+      "pairId": "a5745029413f6cd6b5dda3e5b7eae0da62b9785445f02b9dba21690968be2fe8",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 134,
+      "priced": false,
+      "createdAt": "2026-12-15T00:24:26.703386+03:00",
+      "startedAt": "2026-12-15T00:24:26.735564+03:00",
+      "finishedAt": "2026-12-15T00:24:26.837946+03:00",
+      "resultSha256": "sha256:20048bd83bfa9b7fec36b4af55ee51e79d3fb976b180b257190102599ae67e1a",
+      "assessmentSha256": "sha256:c4b02f4c021ccf72b60b2bd19b86ebce766db35848992ebad1d3e4d2633ec880",
+      "runActiveUs": 102382
+    },
+    {
+      "caseId": "remove",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run-eval-e76fd01f088e2e6a7167ec90b6ebac5a12301e952656bcec3eab4918e9f416e2",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"a\":1}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-{\"a\":1,\"b\":2}\n+{\"a\":1}\n",
+      "patchReplays": true,
+      "documentRevision": "rev_b08df8456adcc49fca7744fb4f3acf05",
+      "patchRevision": "rev_fa60ccf6f2a2dd6fc7b365fc5571d22c",
+      "correct": true,
+      "expectedBytes": true,
+      "memberId": "3169826fc506a924650073d805f342ba86ec6657c99065b083d3062bf1667d3d",
+      "pairId": "a5745029413f6cd6b5dda3e5b7eae0da62b9785445f02b9dba21690968be2fe8",
+      "assessment": "pass",
+      "nativePass": true,
+      "nativeMs": 111,
+      "priced": false,
+      "createdAt": "2026-12-15T00:24:28.822542+03:00",
+      "startedAt": "2026-12-15T00:24:28.852794+03:00",
+      "finishedAt": "2026-12-15T00:24:28.93403+03:00",
+      "resultSha256": "sha256:3beb609465991c23aae9c5cde76d84f7bf42402b9fd21a24110455ce5b528283",
+      "assessmentSha256": "sha256:30ab4be68ef821cc31095e170c0dfade116a0d49bb0478d37fb4afe119b4ec66",
+      "runActiveUs": 81236
+    }
+  ],
+  "ordinaryGuards": [
+    {
+      "caseId": "same-key",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run_2727924ee1768242f8ca8393be03459d",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 17431
+    },
+    {
+      "caseId": "same-key",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run_391692c8aa88b0e7ba567494fa975459",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 19337
+    },
+    {
+      "caseId": "same-key",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run_fbd92b461706417aeddd19effaab194b",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 12810
+    },
+    {
+      "caseId": "same-key",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run_3ff4b9fb7fbb82b245fcf6b702fe98a8",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 22029
+    },
+    {
+      "caseId": "same-key",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run_64c8b048777fade575dbe2a05fda7e73",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 20398
+    },
+    {
+      "caseId": "same-key",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run_ca69fba1c97010ef57146f8fe2537860",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 17008
+    },
+    {
+      "caseId": "delete-null",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run_8d419df47b01383092bf0fd0917d0030",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 20972
+    },
+    {
+      "caseId": "delete-null",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run_2066ba6c078a50472638e528c65c74ca",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 12711
+    },
+    {
+      "caseId": "delete-null",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run_4d250d688ff468d051fcc6e470dba2d8",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 18093
+    },
+    {
+      "caseId": "delete-null",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run_71eaf8a47bf4902ab1c4ab5b0c5b1ff6",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 18822
+    },
+    {
+      "caseId": "delete-null",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run_bead0bf6c967de5a8a63dec7f1a5ae4a",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 14418
+    },
+    {
+      "caseId": "delete-null",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run_8f988a9d9ea17deadabf114fe7587ac0",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 11280
+    },
+    {
+      "caseId": "array-split",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run_e9a56885c00fba05c8b5cf38fd551477",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\n \"a\":[\n  4,\n  2,\n  6\n ]\n}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -5,1 +5,1 @@\n-  3\n+  6\n",
+      "patchReplays": true,
+      "documentRevision": "rev_7fe600f57428df84015d23a5ef611a09",
+      "patchRevision": "rev_9abbf1d4d74a99d79e722c084cb2ff98",
+      "correct": false,
+      "runActiveUs": 61710
+    },
+    {
+      "caseId": "array-split",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run_e853b90008f63e9f57c47bcaace8cac5",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 11752
+    },
+    {
+      "caseId": "array-split",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run_d111766878fde24f8f01181287a3bc17",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 12512
+    },
+    {
+      "caseId": "array-split",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run_ee02d4abd2e5424fd8fb43fde66100b3",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\n \"a\":[\n  4,\n  2,\n  6\n ]\n}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -5,1 +5,1 @@\n-  3\n+  6\n",
+      "patchReplays": true,
+      "documentRevision": "rev_011aaaccae8d03aa3c9e7359b15fd202",
+      "patchRevision": "rev_2a88a1fb50e914293ddb19955e0005b2",
+      "correct": false,
+      "runActiveUs": 83539
+    },
+    {
+      "caseId": "array-split",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run_85bde4f9be06a033ef812e8d2deff3d4",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\n \"a\":[\n  4,\n  2,\n  6\n ]\n}\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -5,1 +5,1 @@\n-  3\n+  6\n",
+      "patchReplays": true,
+      "documentRevision": "rev_59019048e509c11a1b41807bf2c93b6d",
+      "patchRevision": "rev_64af235ded983803ba3c1011f64a8f54",
+      "correct": false,
+      "runActiveUs": 89301
+    },
+    {
+      "caseId": "array-split",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run_56894eaf31cc95d4e421f1a587609ca4",
+      "state": "failed",
+      "code": "conflict",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 17277
+    },
+    {
+      "caseId": "duplicate",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run_8796787bb5fd860e4acdfe0eb2ac4e3c",
+      "state": "failed",
+      "code": "invalid_request",
+      "stages": [
+        "merge",
+        "validate"
+      ],
+      "publications": {},
+      "retainedOutputs": [
+        "merge_report"
+      ],
+      "correct": true,
+      "runActiveUs": 43527
+    },
+    {
+      "caseId": "duplicate",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run_82e94fb061ec9625e8707d8f782dd9f7",
+      "state": "failed",
+      "code": "invalid_request",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 18791
+    },
+    {
+      "caseId": "duplicate",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run_9cbbf8d752a82affffe3a16981c6ff40",
+      "state": "failed",
+      "code": "invalid_request",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 19003
+    },
+    {
+      "caseId": "duplicate",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run_25342bdce9e8fde444b0b2155e5db419",
+      "state": "failed",
+      "code": "invalid_request",
+      "stages": [
+        "merge",
+        "validate"
+      ],
+      "publications": {},
+      "retainedOutputs": [
+        "merge_report"
+      ],
+      "correct": true,
+      "runActiveUs": 44113
+    },
+    {
+      "caseId": "duplicate",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run_e8c0adfd399c3feb61ea43b8628d4009",
+      "state": "failed",
+      "code": "invalid_request",
+      "stages": [
+        "merge",
+        "validate"
+      ],
+      "publications": {},
+      "retainedOutputs": [
+        "merge_report"
+      ],
+      "correct": true,
+      "runActiveUs": 45410
+    },
+    {
+      "caseId": "duplicate",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run_5bc8e2d7edbcfa33ce26dcbf70d72554",
+      "state": "failed",
+      "code": "invalid_request",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 18723
+    },
+    {
+      "caseId": "malformed-base",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run_97468e83bee3001d1cac9f6253ec22f9",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"x\":2}\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_813459816254a1b9afd67645c702bde9",
+      "patchRevision": "rev_1670d0a2845e3ff92f44a762e568cf8c",
+      "correct": false,
+      "runActiveUs": 83528
+    },
+    {
+      "caseId": "malformed-base",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run_a3ffa64e401cd547723caf1a9ffdfdd6",
+      "state": "failed",
+      "code": "invalid_request",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 17500
+    },
+    {
+      "caseId": "malformed-base",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run_7477363d6a0d45f171e753de98a26e28",
+      "state": "failed",
+      "code": "invalid_request",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 18976
+    },
+    {
+      "caseId": "malformed-base",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run_36c2be7747333f2052a6b1a0fe5ccbc9",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"x\":2}\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_280f6d6771e0bdad7c1ae0e418cfa9b1",
+      "patchRevision": "rev_9a13da168efdf5bd820046e8e258d0df",
+      "correct": false,
+      "runActiveUs": 77695
+    },
+    {
+      "caseId": "malformed-base",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run_254d7cc5d140de691abfa270e84be858",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "{\"x\":2}\n",
+      "patch": "",
+      "patchReplays": true,
+      "documentRevision": "rev_9dd286f3031fbc95ecc06588243827df",
+      "patchRevision": "rev_ebb0b98154f2624bdc3b1f671ce29558",
+      "correct": false,
+      "runActiveUs": 82636
+    },
+    {
+      "caseId": "malformed-base",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run_a379accf6675445988328c055b1b8434",
+      "state": "failed",
+      "code": "invalid_request",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 19193
+    },
+    {
+      "caseId": "root-array",
+      "sample": 1,
+      "arm": "a",
+      "runId": "run_452ac9ab203a54848ec0121280b9043b",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "[1]\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-[0]\n+[1]\n",
+      "patchReplays": true,
+      "documentRevision": "rev_9bd52bb64a76690d25beaa63daf123c4",
+      "patchRevision": "rev_ba8cd074c76fcb1ca9f50b07ce788960",
+      "correct": false,
+      "runActiveUs": 87606
+    },
+    {
+      "caseId": "root-array",
+      "sample": 1,
+      "arm": "b",
+      "runId": "run_5d30cbd6864c299eb5e59d7bda104cc6",
+      "state": "failed",
+      "code": "invalid_request",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 19193
+    },
+    {
+      "caseId": "root-array",
+      "sample": 2,
+      "arm": "b",
+      "runId": "run_360d4469f296506180476f2c77093591",
+      "state": "failed",
+      "code": "invalid_request",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 17361
+    },
+    {
+      "caseId": "root-array",
+      "sample": 2,
+      "arm": "a",
+      "runId": "run_610af895e1b1c87233b8d3890f4ab113",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "[1]\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-[0]\n+[1]\n",
+      "patchReplays": true,
+      "documentRevision": "rev_c6f42ceb93ddce42e1c5ff74b8799937",
+      "patchRevision": "rev_a0ac3b06d1558f73d4016a5a4901ebea",
+      "correct": false,
+      "runActiveUs": 92671
+    },
+    {
+      "caseId": "root-array",
+      "sample": 3,
+      "arm": "a",
+      "runId": "run_583adc18fbfe7710b31f10bf7b4b6a34",
+      "state": "succeeded",
+      "code": null,
+      "stages": [
+        "merge",
+        "validate",
+        "review",
+        "release"
+      ],
+      "publications": {
+        "merge_patch": "already_present",
+        "merged_document": "already_present"
+      },
+      "document": "[1]\n",
+      "patch": "--- a/document\t\n+++ b/document\t\n@@ -1,1 +1,1 @@\n-[0]\n+[1]\n",
+      "patchReplays": true,
+      "documentRevision": "rev_931fe765ec6b400041bb5bd0fb4fc1a1",
+      "patchRevision": "rev_ac233449caba5211b34f10705b485e63",
+      "correct": false,
+      "runActiveUs": 88288
+    },
+    {
+      "caseId": "root-array",
+      "sample": 3,
+      "arm": "b",
+      "runId": "run_133d89aef69693b165f8370c09d3c8aa",
+      "state": "failed",
+      "code": "invalid_request",
+      "stages": [
+        "merge"
+      ],
+      "publications": {},
+      "retainedOutputs": [],
+      "correct": true,
+      "runActiveUs": 16262
+    }
+  ]
+}

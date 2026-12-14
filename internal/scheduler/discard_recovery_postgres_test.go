@@ -86,6 +86,10 @@ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION test_fail_discard_co
 			if err != nil || len(allocations) != 0 || len(allocator.grants) != 0 || h.invoker.calls != 0 {
 				t.Fatalf("paused reconciliation rows=%d grants=%d calls=%d err=%v", len(allocations), len(allocator.grants), h.invoker.calls, err)
 			}
+			costs, _, _, err := h.store.ReadLLMCost(ctx, "user-1", "run-1")
+			if err != nil || costs.Reports != "0" || costs.UnknownReports != "0" {
+				t.Fatalf("reconciled discard left counted reports: %+v, %v", costs, err)
+			}
 			control, err := h.store.GetOwnerQueueControl(ctx, "user-1")
 			if err != nil {
 				t.Fatal(err)

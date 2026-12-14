@@ -1,0 +1,75 @@
+schema_version: "1.0"
+id: V576-006
+title: Share publication bindings when an affected Workflow next changes
+milestone: server-operations-2026-12
+epic: workflows
+kind: chore
+introduced_by: V455-008
+priority: P3
+status: completed
+depends_on: []
+languages: [yaml, go, json, typescript]
+goal: Keep complete and partial publication inputs consistent while preserving their different Run outcomes.
+context:
+  authority: >-
+    User 2026-12-14 selected V576-003, V576-005 and V576-006 in one pass with Workflow updates
+    after the original planning request. The decisions below specify the implementation scope.
+  review: docs/plans/2026-12-14-server-operations.md
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R97
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/execution/server-operations.md#SOP-R11
+  finding: >-
+    At a532e6f86087 eight Workflow versions in seven families repeat operation, context and result
+    for publish and publish-partial. Their objectives and transitions differ. Compare
+    configs/workflows/project_semgrep_scan.yaml:70 and :94. V455-008 introduced this pattern
+    in 73051dbe4, later repeated in 7ae0fcf9b.
+  decision: >-
+    Keep explicit bindings with a focused parity check. Studio refuses YAML aliases
+    before editing, so anchors cannot survive a round trip. Exercise both branches on neutral
+    fixtures and check all paired shipped versions. The new archive and document versions
+    do not publish findings. Do not republish unrelated identities solely for formatting.
+  boundary: Limit the change to authoring. WFL-R97 owns successful cleanup followed by Run failure. Keep the result owner and the two transitions independent.
+scope:
+  in:
+    - Inventory every paired branch once. Exercise a neutral fixture with distinct objectives and outcomes. Compare resolved bindings before and after the proposed reuse.
+    - Apply the accepted pattern only to independently selected new versions. Record unchanged siblings and the reason. Keep all existing digests and pins immutable.
+  out:
+    - Cross-file templates, a new operation, changing publication semantics, new provider behavior, invoking tools, modifying existing identities or mass republishing.
+acceptance_criteria:
+  - id: A1
+    text: The regular loader, managed publication and Studio agree on the same operation, context and result for both paths. A deliberately drifted pair is detected in the fixture.
+  - id: A2
+    text: Successful normal publication retains the successful Run path. Successful partial publication still terminates the Run with failure. Neither path retries the predecessor. No prior identity changes.
+tests:
+  - command: go test -count=1 ./internal/config -run '^Test(WorkflowPublicationValidationCancellationAndAliases|SharedPublicationBranchBindings)$'
+    covers: [A1, A2]
+  - command: go test -tags=e2e -count=1 ./tests/e2e -run '^TestCatalogPublicationBranchBindings$'
+    covers: [A1, A2]
+  - command: go test -count=1 ./internal/httpapi/public -run '^TestPublicServerOperationFailOnSuccessContracts$'
+    covers: [A2]
+  - command: cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts src/routes/studio/document.test.ts src/routes/studio/publication.test.tsx
+    covers: [A1, A2]
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+    covers: [A1, A2]
+implementation_commit: f2c927c6f11462b7a8512844d28ce7831bed256c
+verification:
+  outcome: >-
+    Kept explicit publication bindings. Studio refuses YAML aliases, and none of the
+    three checked Workflow versions needs this pair. Verified resolved operation,
+    context, result and distinct terminal transitions after loading and managed publication.
+    The negative fixture changed a single branch to another valid input and was detected.
+    No publication semantics, prior identities or provider behavior changed.
+  inventory: >-
+    The eight unchanged versions are audit-openapi-nuclei-scan@1 and @2,
+    audit-openapi-sqlmap-scan@1, audit-web-nuclei-scan@1, project-nuclei-scan@1,
+    project-semgrep-scan@1, project-sqlmap-request-scan@1 and project-sqlmap-url-scan@1.
+    The catalog test also inspects future versions with a publish-partial stage.
+  checks: >-
+    Listed tests passed without skips. TestLayerDependencies identified an upward
+    dependency in the first test helper. Moved it into configloadtest and repeated the
+    architecture, loader, managed publication, public projection and catalog checks.
+    Studio edited and reloaded the neutral fixture and rejected the aliased variant.
+    Across the three tasks the final selections passed 47 distinct top-level Go tests,
+    131 Vitest cases in six files, 12 Chromium cases and two graph tests. The isolated
+    PostgreSQL cluster was removed. No live publication, full suite or deployment.

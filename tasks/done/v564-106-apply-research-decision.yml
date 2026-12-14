@@ -1,0 +1,150 @@
+schema_version: "1.0"
+id: V564-106
+title: "Qualify evidence acceptance in the assembled research Workflow"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: completed
+depends_on: [V564-101, V564-102, V564-103, V564-104, V564-105, V564-114, V564-113, V564-126]
+languages: [go, python, typescript]
+goal: >-
+  Let a Workflow distinguish a request for further evidence, a justified conclusion and explicit abstention, with the supporting observations visible for review.
+demonstration: >-
+  Run a bounded editor example with one insufficient unique leader and one adequately supported candidate. The former gets another permitted check or abstains. The latter produces a reproducible conclusion linked to its exact supporting observations.
+context:
+  specification:
+    - docs/spec/audits/common-contract.md#ACT-R4
+    - docs/spec/execution/server-operations.md#SOP-R29
+    - docs/spec/execution/server-operations.md#SOP-R31
+    - docs/spec/configuration/workflows.md#WFL-R102
+    - docs/spec/configuration/workflows.md#WFL-R103
+  proposal: docs/proposals/0067-research-cycle.md
+  authority: >-
+    On 2026-12-14 the user selected Server-owned repeat and then asked for
+    workflow-call, interchangeable research-next strategies, research-update
+    and a common trajectory allowance. V564-122 through V564-126 own that
+    technical path. This task retains the earlier request to compare
+    evidence policies and integrate a tested acceptance rule separately.
+    No live comparison or automatic default change is authorized by this task.
+    On 2026-12-14 the user requested aligning pending tasks with the staged
+    interpretation proposal and keeping active or completed work separate.
+    The following refinements are proposed design choices.
+  boundary: >-
+    Attach one independently pinned evidence gate to research-next and its
+    final assessment. All action policies share it. A ranking, a unique
+    survivor and research-select stop alone never justify acceptance.
+    Reuse the existing Scheduler, publication, recovery and budget owners.
+  fixture_ownership: >-
+    The integrated operation catalog keeps shared Workflow drafts in
+    api/testdata. Server tests compare these with the process fixtures
+    before resolving sibling Workflows. Studio reads the same drafts.
+    The tools/researchcycle oracle checks the separate coverage projection.
+  decision: >-
+    On 2026-12-14 use the narrow, opt-in coverage@1 criterion from
+    docs/research/qualification-stop-20261214.md. Its calibration is the
+    digest of the coverage calibration panel. The separate reliable test
+    and transfer panels returned 54/54 and 63/63 correct publications.
+    Earlier support and unique-leader rules were insufficient. The Workflow
+    author explicitly attests reliable independent groups and pins each
+    admissible question. This is a scoped decision under those assumptions.
+    Leave other Workflows abstention-only. Reopen for new calibration before
+    changing source assumptions, panel dimensions or promotion defaults.
+scope:
+  in:
+    - "Exercise research-next, workflow-call and research-update with shared accounting. Enable a tested acceptance gate on both the early stop and the exhausted exit after the final update. Include reasons, versioned evidence and actual costs."
+    - "For any new wire-visible contract, update the owning spec, limits, failure model, OpenAPI and generated clients together with shared fixtures."
+  out:
+    - "No reinterpretation of research-select@1 stop as acceptance. No automatic release default, change to Audit behavior, arbitrary action execution or unbounded backward transition."
+requirements:
+  - id: R1
+    text: "Treat the lack of a fitting hypothesis, insufficient evidence, lack of a distinguishing check and a genuine execution failure as distinct outcomes. Pin selected policy and calibration identity."
+  - id: R2
+    text: "Validate the evidence projection and remaining budget before each action. Never recompute earlier predictions from a revealed answer. Preserve prior conclusions before revision."
+  - id: R3
+    text: "Bind one exact gate and its calibration to both exits. A positive decision identifies the hypothesis version and fresh supporting observations. Never assess the penultimate state on exhaustion or pay for a further action after stop."
+  - id: R4
+    text: "Run the same evidence gate under at least two action strategies. Verify unchanged verdict on identical final state. Do not silently relax the gate for a cheaper or more expensive policy."
+  - id: R5
+    text: >-
+      Bind each conclusion to the tested scope, conditions and assumptions,
+      exact rule revision, checks and prospective supporting and contrary
+      observations, with origin groups and unresolved questions. Record
+      limitations even on acceptance. Require the pinned applicability,
+      reliability and independence criteria for support or refutation.
+      An untested exception outside this scope remains open. Publish no
+      universal proof from the absence of contradictions.
+  - id: R6
+    text: >-
+      Separate the exit trigger from the evidence verdict. At zero available
+      tokens evaluate the last valid state without a model. An incomplete
+      but valid observation may leave a question open. A failed required
+      source or an invalid transition cannot yield a quality verdict. Keep
+      accounting coverage and technical failures visible under their owners.
+failure_outcomes:
+  - operation: "Publish an opt-in research decision under the active Stage claim"
+    permanent: "Reject invalid authority, unknown policies, forged observations and excess bounds before publication. Insufficient evidence is a domain outcome."
+    retryable: "Only existing classified storage failures use bounded Stage retry within deadline."
+    ambiguous: "Reconcile exact bindings and digests before retrying. Never duplicate a vote or a paid action."
+    cancelled: "Cancel the running step, release its allocation and prevent stale claims from publishing."
+    timeout: "The ordinary Stage deadline owns execution. Unspent credits do not extend it."
+cardinality:
+  - collection: "One finite research Workflow"
+    expected: "A short stop and one complete trajectory with several measurements"
+    maximum: "Up to 16 iterations within WFL-R102 and WFL-R105. Apply the smaller SOP-R29 projection only when using that selector."
+    bound: "Keep LIM-SOP-5 and LIM-SOP-6 on their respective projections. Keep the new operation bounds and the same complete Run allowance on both paths."
+lifecycle:
+  - entity: "Decision and explanation artifacts"
+    delete: "Use normal Run and Project deletion."
+    cascade: "No orphan decisions after a purge and no independent cache."
+    retention: "Keep pinned artifacts, costs and claim history under existing retention."
+acceptance_criteria:
+  - id: A1
+    given: "A reproducible example with adequate and insufficient evidence"
+    when: "The entire Workflow runs through the real Scheduler, Runtime and PostgreSQL"
+    then: "Require the same evidence test on both exits and across two strategies. The last affordable check can justify acceptance. A unique unsupported leader and an exhausted tie both abstain. No selector model call occurs."
+  - id: A2
+    given: "A lost reply, cancellation and replay after a claim change"
+    when: "The controller reconciles exact artifacts"
+    then: "One decision at most is visible, with no double spend, late publication or stale original."
+  - id: A3
+    given: "A supported existing operation and the opted-in composition"
+    when: "Validate, round-trip and run both"
+    then: "Existing v1 fixtures are unchanged. Invalid bindings, limits and hidden labels fail before effects. New behavior is traceable to a concrete Workflow consumer."
+  - id: A4
+    given: "A supported rule in one region with a copied reading, a noisy conflict, a condition outside that region and one unresolved check"
+    when: "Evaluate the same evidence at early stop and after the last affordable update, then remove the sole independent confirmation"
+    then: "Report the same restricted verdict, contrary evidence and limitations on both exits. With insufficient support abstain. A required source failure is separately visible and cannot become abstention."
+tests:
+  - command: "go test -count=1 ./internal/artifactops -run '^Test(Shared)?Research(Coverage|Next|Update)'"
+    covers: [A1, A3, A4]
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_coverage_projection.py'"
+    covers: [A1, A3, A4]
+  - command: "go test -count=1 ./internal/config ./internal/config/resolved -run '^Test(SharedResearchUpdateWorkflow|ResearchNextPinnedChoices|WorkflowCallClosedResultTargets|SharedWorkflowCallPublishedClosure)$'"
+    covers: [A3]
+  - command: "go test -count=1 ./internal/operations/transform -run '^TestSharedPostgresResearch(Next|Update|Coverage)$'"
+    covers: [A2, A3, A4]
+  - command: "go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestResearchDecisionAcrossProductionProcesses$'"
+    covers: [A1, A2, A4]
+  - command: "go test -count=1 -run '^Test(PublicOpenAPIContractIsValidAndPolicySafe|PublicServerOperation.*|WorkflowDetail.*|WorkflowQueries.*|PublicWorkflow.*|PublicLLMCostContracts|PublicEvalCostContract|SharedPublicWorkflowStageTimeoutContract|WorkflowListUsesBearerAndSupportsFlagsAfterCommand|WorkflowContextManagementProjectionIsReferenceOnly)$' ./internal/httpapi/public ./internal/cli"
+    covers: [A3]
+  - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
+    covers: [A3]
+  - command: "cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts"
+    covers: [A3]
+  - command: "cd ui && corepack pnpm exec eslint src/routes/studio/validation.ts src/routes/studio/server-operation.test.ts && corepack pnpm exec prettier --check src/routes/studio/validation.ts src/routes/studio/server-operation.test.ts"
+    covers: [A3]
+  - command: "make generate-public-client-check ui-generate-check docs-dependencies-check && python3 scripts/check_spec.py"
+    covers: [A3]
+  - command: "python3 -B scripts/shared_fixture_gate.py --sources-only && python3 -B -m unittest discover -s scripts -p 'test_shared_fixture_gate.py'"
+    covers: [A3]
+  - command: "python3 -B scripts/check_release_verify_graph.py"
+    covers: [A1, A2]
+  - command: "go vet ./internal/artifactops ./internal/contracts ./internal/config ./internal/config/resolved ./internal/operations/transform && go vet -tags=e2e ./tests/e2e"
+    covers: [A1, A2, A3, A4]
+implementation_commit: 7a50e993a00c32cafa112fcc45f1e83cd7b36abe
+verification:
+  result: >-
+    All 768 full-panel decisions matched the offline criterion. The real Scheduler, PostgreSQL and Runtime with scripted replies abstained on a tie and a unique unsupported leader, then accepted keep@1 after the eighth reading on both exits with 384 of 384 charged in each full Run. Exactly 19 Worker stages and 57 model requests across the four Runs. Restart preserved the original revision. The PostgreSQL guards rejected cancellation, stale claim, missing source and substituted origin. Studio passed 55 tests.
+  limits: >-
+    Opt-in scoped acceptance only. The Workflow author owns source reliability and group attribution. No live model, deployment, full component suite, change to public wire fields or default behavior. Strict provider enforcement remains separate.

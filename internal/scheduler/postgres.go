@@ -20,16 +20,18 @@ import (
 // PostgresPersistence composes transaction-bound RunStore and ArtifactStore
 // repositories. No method performs network I/O or reads artifact payloads.
 type PostgresPersistence struct {
-	storage *artifactpostgres.Storage
-
-	pool *pgxpool.Pool
+	storage      *artifactpostgres.Storage
+	pool         *pgxpool.Pool
+	projectCosts func(context.Context, pgx.Tx, runstore.LLMCostChange) error
 }
 
-func NewPostgresPersistence(pool *pgxpool.Pool, storage *artifactpostgres.Storage) (*PostgresPersistence, error) {
-	if storage == nil || pool == nil {
-		return nil, fmt.Errorf("PostgreSQL pool is required")
+func NewPostgresPersistence(pool *pgxpool.Pool, storage *artifactpostgres.Storage,
+	projectCosts func(context.Context, pgx.Tx, runstore.LLMCostChange) error,
+) (*PostgresPersistence, error) {
+	if storage == nil || pool == nil || projectCosts == nil {
+		return nil, fmt.Errorf("PostgreSQL pool, storage and cost projection are required")
 	}
-	return &PostgresPersistence{storage: storage, pool: pool}, nil
+	return &PostgresPersistence{storage: storage, pool: pool, projectCosts: projectCosts}, nil
 }
 
 func (p *PostgresPersistence) CreateStageWithContext(

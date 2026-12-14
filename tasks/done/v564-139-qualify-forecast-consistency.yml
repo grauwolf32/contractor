@@ -1,0 +1,82 @@
+schema_version: "1.0"
+id: V564-139
+title: Qualify a preflight check for contradictions introduced during translation
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-138]
+languages: [python]
+goal: >-
+  Find out whether checking the translated rules against already available
+  examples exposes unsupported claims before the first paid observation,
+  without rejecting valid partial explanations or collapsing noisy evidence.
+context:
+  authority: >-
+    Follow-up proposed after the user's 2026-12-14 request for real regression
+    tasks. On 2026-12-14 the user approved V564-139, matching Worker limits
+    and repeating the comparison on new tasks with live GLM on the demo.
+    Use focused checks only. No change to production behavior.
+  review: docs/research/glm-regression-cycles-20261214.md
+  specification:
+    - docs/spec/artifacts/artifact-store.md#ART-R151
+    - docs/spec/execution/server-operations.md#SOP-R35
+  finding: >-
+    In G31 edit all six GLM versions used a literal field name in a string
+    comparison. All contradicted two original examples and gave four false
+    negatives after the chosen probes. A literal matching a field name can
+    also be correct. The current wire grammar has no reference operand.
+  experiment: >-
+    Compare a no-change consistency report and a separately priced targeted
+    retranslation with explicit derived relation inputs. Only after independent
+    confirmation decide whether a typed field-reference operand is warranted.
+scope:
+  in:
+    - "Use independent neutral histories with known original examples. Include exact literal collisions, field equality, missing predictions, and a wrong hypothesis translated faithfully."
+    - "Compare identical prior states with no check, abstention and one targeted repair. Keep the hidden answers out. Include charge for every repair and split exact facts from noisy evidence."
+    - "Run G32 via ordinary GLM Audits and Project Runs. Freeze the same two-check budget and cost cutoff, include all assigned tasks, and isolate the effect of translation on shared observations."
+  out:
+    - "No implicit dereferencing, removal of an original version, new Server operation or change to published identities."
+acceptance_criteria:
+  - id: A1
+    text: "Offline fixtures preserve false, zero, unknown, outside and a genuine literal that is also a field name. Report distinct causes for disagreement where known."
+  - id: A2
+    text: "Report cases saved and lost, false positives and negatives, retained scope, repair cost and sensitivity by held-out defect. State if the sign cannot be established."
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_field*.py' -v"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+  - command: "python3 -B tools/researchcycle/field_preflight_replay.py docs/research/evals-map/evidence/glm-translation-check-20261215.json"
+    covers: [A2]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A2]
+implementation_commit: "4b4ab214679891418c37a397a1266f70398627cf"
+verification:
+  report: docs/research/glm-translation-check-20261215.md
+  evidence: docs/research/evals-map/evidence/glm-translation-check-20261215.json
+  date: "2026-12-15"
+  outcome: >-
+    On six new differential tasks the predeclared C contrast improved from
+    22/0/26 to 32/0/16 correct/wrong/skipped. Extra cost 480874 tokens.
+    With the same policy the direct A cycle went from 17/10/21 to
+    39/0/9 at 118439 extra tokens. A blind repeat of A reproduced 17/10/21.
+    All 120 scored Runs succeeded, 543 GLM calls and 2846646 tokens.
+    Six of 14 technical Runs failed in preparation before any reported model
+    usage. All 577 observed calls including pilots reconciled with traces.
+    Restored demo default for local Qwen after peak eight GLM calls and
+    observed all 29 slots free, including both gw-home agents. Successful
+    dispatch to gw-home remains unverified.
+  limits: >-
+    Ordinary Audits and Runs with external grading, not Managed Evals.
+    Fixed question histories. Feedback and derived fields varied together.
+    One task per module and two transfer modules in one ecosystem.
+    On transfer C scored 11/16 versus 10/16 for A. D never triggered.
+    One expensive tree translation lost six correct answers to the cutoff.
+  checks: >-
+    All 19 targeted field tests passed. Ruff check and format checks passed
+    for the four new Python files. Offline replay verified all 16 rows,
+    the independent library predicates, full direct grid and costs. The map
+    built and passed its check and 21 browser checks. G32 search and both
+    evidence links also passed in a local browser. Only focused checks ran.

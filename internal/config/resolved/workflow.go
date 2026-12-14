@@ -248,7 +248,7 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 		if err := validateResolvedStageMappings(name, stage, workflow.Outputs); err != nil {
 			return err
 		}
-		if err := validateResearchActions(workflow, stage); err != nil {
+		if err := validateResearchActions(workflow, name, stage); err != nil {
 			return fmt.Errorf("Stage %q: %w", name, err)
 		}
 		if err := validateResultGate(stage); err != nil {
@@ -371,7 +371,7 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 			}
 		}
 	}
-	return nil
+	return validateResearchCoverage(workflow)
 }
 
 func validateResolvedStageMappings(

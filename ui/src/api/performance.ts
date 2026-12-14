@@ -129,6 +129,24 @@ function requireSnapshot(
   value: PerformanceSnapshot,
   status: number,
 ): PerformanceSnapshot {
+  if (value.operationUsage) {
+    const { rows } = value.operationUsage;
+    if (
+      !value.enabled ||
+      new Set(rows.map((row) => row.ref)).size !== rows.length ||
+      rows.some(
+        (r) =>
+          !Number.isSafeInteger(
+            r.succeeded + r.failed + r.errors + r.cancelled + r.deadlines,
+          ),
+      )
+    ) {
+      throw invalidAPIResponse(
+        status,
+        "Server returned invalid operation totals",
+      );
+    }
+  }
   // The current sample belongs to the snapshot's collector generation.
   if (
     value.current !== undefined &&

@@ -1,370 +1,289 @@
-# Run-scoped toolset configuration and MCP Streamable HTTP
+# V61 · LiteLLM MCP Gateway and the Runtime MCP client
 
-Plan dated 2026-09-19. Series V61, status: planned, not implemented.
-On 2026-09-20, tasks were moved into main and renumbered from V56 to V61 without
-changing scope. Statuses, dependencies, readiness criteria and verification
-commands are in [`tasks/index.yml`](../../tasks/index.yml) and `tasks/v61-*.yml`.
+Revised 2026-12-15 · Original plan 2026-09-19 · **Deferred, P2** ·
+[Milestone](../../tasks/index.yml) · [Backlog](../../tasks/BACKLOG.md)
 
-The user requested a general tool-configuration mechanism through AgentTemplate
-and existing bindings, selection at launch in the UI, and access to arbitrary
-MCP endpoints. Accepted constraints: Streamable HTTP only, one configuration per
-toolset for the entire Run, maximum reuse of RuntimeConfig and minimal YAML changes.
+## Outcome and authority
 
-This document records implementation decisions. V61-001 transfers normative
-contracts into the existing AgentTemplate, Runtime, RuntimeConfig and Audit
-specifications and shared schemas/fixtures. Implementation must follow those
-contracts; the plan and tasks are not evidence that the feature is ready.
+An operator connects a service to LiteLLM once. A Workflow author gives an ADK
+Worker an explicit list of its tools. A user selects a reusable Gateway connection
+when starting a Run. The Worker can use its local tools and the selected remote
+tools in the same model turn, with the usual call limits and observations.
 
-## User-facing contract
+- **User decision, 2026-12-15.** LiteLLM is the MCP Gateway. Runtime uses a
+  standard MCP client. The request revises the plan and all nine tasks.
+- **Retained from September.** Streamable HTTP, one connection for `mcp@1`
+  per Run, explicit AgentTemplate selection and existing RuntimeConfig labels.
+  Operators add upstream services in LiteLLM. A Run selects a connection to
+  the Gateway. Contractor does not maintain a second upstream registry.
+- **Scheduling decision, 2026-12-03.** Keep V61 deferred at P2. Reactivation
+  requires explicit user direction naming the first Workflow, its external
+  service and the tools it needs. Review that scope against current contracts
+  first. No implementation, deployment or external operation is scheduled.
+- **Proposal for that review.** Start with a stateless documentation lookup
+  in an ordinary Run. All names, bounds, credential shape and examples below
+  are planning proposals. The user has not selected a production service.
+  The [specification](../spec/README.md) remains authoritative today.
 
-AgentTemplate retains its current structure and explicitly selects tools:
+The first demonstration pairs a local function with one lookup behind the
+pinned LiteLLM image, using a scripted model. Verify the provider sees both
+results, the local function runs locally, the remote service counts exactly one
+call, and the Worker can refuse the next operation before dispatch. Only then
+extend the production contracts. Release additionally requires the real Run,
+credential, browser and failure cases in V61-009.
+
+## Two separate calls
+
+```text
+ADK Worker in one Runtime allocation
+  |-- model request, ordinary function declarations
+  |     -> configured OpenAI-compatible Gateway /v1/chat/completions
+  |     <- assistant message with tool_calls
+  |
+  +-- Worker validates and admits each tool call
+        |-- native function -> current local implementation
+        +-- selected MCP function -> allocation-owned Python MCP SDK client
+                  -> LiteLLM /docs/mcp -> operator-registered service
+                  <- bounded CallToolResult
+        -> Worker records each outcome and decides whether another model call fits
+```
+
+| Owner | Responsibility |
+| --- | --- |
+| LiteLLM operator | Register upstreams, configure their credentials, grant access to specific servers and tools, rotate and revoke Gateway keys. |
+| Contractor Server | Validate template selection and eligible uses, pin one connection in the Run transaction, project settings only to consuming allocations, maintain credential holds. |
+| Runtime | Own the MCP session, discovery, schema checks, HTTP route, calls, cleanup and safe diagnostics. |
+| Worker | Present only selected functions, enforce model and tool budgets before dispatch, keep observations, history, completion and cancellation under the existing ADK callbacks. |
+
+Keep the model route independent under [RCF-R10](../spec/configuration/runtime-config.md)
+and [WRK-R8–9](../spec/execution/worker.md). Both routes may use the same
+LiteLLM deployment. Changing one never implicitly changes the other. The Worker presents ordinary
+function declarations to the model. No `type: mcp`, `litellm_proxy`,
+`require_approval`, tool credentials or automatic tool loop in Chat Completions
+or Responses. No LiteLLM SDK, REST bridge or provider-specific API in the model
+adapter. A direct connection to an upstream, stdio and legacy SSE transports
+are outside V61. Streamable HTTP can return JSON or an event stream.
+
+### Evidence and alternatives
+
+On 2026-12-14 an isolated check used LiteLLM 1.85.0 from the
+[deployment pin](../../deploy/litellm/run.sh), a local MCP fixture and
+scripted OpenAI-compatible replies. The image included MCP SDK 1.26.0. These
+observations qualify the design choice only. The actual Worker, DB-backed
+virtual keys and a deployed Run were outside that check.
+
+| One client request or session | Observation | Consequence |
+| --- | --- | --- |
+| Plain function call | One model call, local request returned to client | Retain normal ADK dispatch. |
+| MCP inside Chat Completions, approval omitted | One model call, remote call returned to client | Still needs a local handler. Avoid a second source of tool declarations. |
+| Auto-execution with `require_approval: "never"` | Two model calls reported 8 and 15 tokens. Final usage was 15. With both functions selected the proxy sent a local-function error to the model. | Worker cannot enforce the intermediate limit or dispatch the local function. The experiment measured response usage. Billing was outside its scope. |
+| Standard SDK through `/docs/mcp` and `/mcp/` | Exact name `docs-lookup`, structured result and business error preserved. `/mcp` returned 307. One client list and two calls saw three upstream initializations per route. | Supply the exact endpoint. Keep redirects off. Allocate a private client and make no upstream session-affinity promise. |
+| LiteLLM REST list/call | Worked with a separate server ID and unprefixed name | Simpler HTTP client, but introduces a provider-specific protocol. Reconsider only by explicit transport decision. |
+
+See the [LiteLLM connection reference](https://docs.litellm.ai/docs/mcp_config_reference),
+[permission model](https://docs.litellm.ai/docs/mcp_control),
+[Streamable HTTP specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
+and [Python SDK](https://github.com/modelcontextprotocol/python-sdk).
+Qualify exact pins in V61-001 and V61-009. Reopen automatic execution only
+if the Worker can admit each action before it happens and mixed dispatch,
+complete accounting, cancellation and safe replay are demonstrated.
+
+## First connection
+
+Proposed examples use test identities. Nothing here is a published config.
 
 ```yaml
+# AgentTemplate fragment
 spec:
   toolsets:
     - ref: mcp@1
-      tools: [search, fetch]
+      tools: [docs-lookup]
 ```
-
-`mcp@1` is a new toolset implementation. Endpoint and credentials are supplied
-through a new section of the existing RuntimeConfig:
 
 ```yaml
 apiVersion: contractor/v1alpha1
 kind: RuntimeConfig
 metadata:
-  name: knowledge-production
+  name: documentation
   version: "1"
 spec:
   worker:
-    toolsets:
-      mcp@1:
-        endpoint: https://knowledge.example.com/mcp
-        credential: knowledge-access
+    mcp:
+      endpoint: https://gateway.example.org/docs/mcp
+      credential: docs-reader
 ```
 
-The existing runtime label `knowledge-prod` binds to the document's exact name,
-version and digest. Run creation uses the existing field:
+The existing binding `docs-read` points at the exact RuntimeConfig version
+and digest. The Run sends `{"runtimeLabels":["docs-read"]}` alongside its
+ordinary fields. No Workflow or Stage connection fields, model-policy changes,
+new resource or generic schema registry. One explicit `worker.mcp` block
+follows the existing adapter pattern. Revisit a common settings map when a
+second concrete consumer needs it.
 
-```json
-{"runtimeLabels": ["knowledge-prod"]}
-```
+### Credentials and authority
 
-Workflow and Stage agent bindings retain their current shape. No new
-ToolConfiguration, configurationInputs, mandatory configBinding or toolset fields
-in executionConfig are introduced. Configuration differs from call arguments:
-existing `tool@1.execution.arguments` continues to define literal/parameter/artifact
-arguments for the operation.
+- LiteLLM owns upstream URLs, upstream auth and the effective permission
+  policy. A dedicated restricted virtual key is provisioned there. Contractor
+  imports that key via the encrypted write-only Runtime credential store,
+  proposed kind `mcp-gateway-key@1`, bound to the exact approved endpoint.
+  Runtime sends it only to that endpoint as `x-litellm-api-key: Bearer …`.
+  No arbitrary header map, forwarded upstream auth, master key, model-key
+  reuse or changes to the managed inference-key manager.
+- Do not infer access from `key_type: llm_api`. The pinned proxy includes MCP
+  routes in its inference route group. Check actual list and call permissions
+  with dedicated and ordinary model keys, including team inheritance. A model
+  key must have no access to the pilot tools. Prove the MCP key cannot use
+  unrelated tools. A broader permission grant never expands a template.
+  This design assumes one trusted Gateway connection per Run. If two Workers
+  require independently enforced upstream identities, reopen that boundary
+  before onboarding them. Template filtering alone cannot provide that isolation.
+- Require an explicit full HTTPS endpoint, with HTTP limited to isolated
+  loopback fixtures. No userinfo, query, fragment, redirects or path derivation
+  from the model URL. Preserve meaningful trailing slashes. Validate CA, host
+  restrictions and configured `tool-http` routing on every request. Network
+  policy for Runtime to Gateway cannot attest to upstream routing.
+- Credentials and session IDs stay out of public responses, drafts, arguments,
+  logs, errors, traces and results. Rotate through a new credential and config
+  version. Deletion obeys current binding, snapshot and allocation holds.
+  Deleting a local reference does not revoke a key at LiteLLM.
+- The pilot covers ordinary `adk@1` Workers only. Reject generic MCP selection
+  for `tool@1`, Planner, auxiliary model roles and Audit admission. Reopen
+  Audit use only with separately reviewed effect classification and authority.
+  Remote names, annotations and descriptions grant no native privileges.
 
-The map key is an exact `<toolset-id>@<version>`. For native toolsets, contents
-are defined by their registered schema; the mechanism is not endpoint-specific.
-Individual tools may have nested settings where their toolset schema permits it.
-The first delivery adds only one user-facing schema, MCP; extensibility is
-verified with a test native toolset.
+### Selection and snapshot
 
-`mcp@1` has one endpoint per Run. Two agents may select different tools from that
-connection. Multiple instances of one ref, different endpoints for the same ref
-per agent, and dynamic registration of arbitrary aliases are outside this delivery.
-Different future registered toolset refs may share one client implementation.
+Apply the existing [Run pinning rules](../spec/configuration/runtime-config.md)
+to the new atomic setting. Omission inherits, an object replaces the whole
+block and explicit null clears it. Normalize before comparison. Equal values
+retain all sources. Conflicting values in one layer fail regardless of order,
+including clear versus object. Permit default and explicit Run bindings only.
+Reject physical Agent assignment and rebind to any document carrying the patch,
+including null and mixed profiles. Other settings keep their current precedence.
 
-## Descriptor, typing and compatibility
+Validate the union of consumers across all Stages before accepting a Run.
+Lock and pin the same revisions used for validation. No MCP I/O in a database
+transaction. An accepted idempotency key replays the original Run before
+checking changed labels. Later Stages and replacement allocations reuse its
+pins. Repeat reviews current bindings and creates a new Run. Private settings
+and materialized secrets go only to selected consumers. The snapshot pins
+the connection and selection. External availability, permissions, server code
+and schemas can change. Each allocation establishes its own validated view.
 
-Extend the existing code-owned ToolsetDescriptor with tool source `static` or
-`allocation`, configuration schema/requirement, supported Worker runtimes and
-shared infrastructure channels for dynamic tool lists. These properties are not
-duplicated in user YAML. Each schema registers typed normalization/validation
-and credential-reference extraction. Unknown refs, unsupported configuration and
-unknown fields are rejected.
+Keep explicit case-sensitive Gateway names end to end. In the archived branch
+the name grammar rejected hyphens. Current Contractor names allow them and
+an ADK 2.15.0 declaration check on 2026-12-15 passed `docs-lookup` through the Contractor
+request encoder unchanged. Verify the complete round trip before settling the
+portable subset. Reject unsupported names, collisions with native, Skill or
+history functions, duplicates and wildcards. Never silently rewrite names or
+alter the global LiteLLM separator.
 
-`mcp@1` requires MCP configuration; its tool list is checked at allocation time.
-Initially, only `adk@1` is supported; HTTP uses the existing `runtime-http-client`
-channel. Native static validation, visible names, collision prevention and
-special Agent Skill names are preserved. Shared native configuration delivery
-also works for model-free Workers without introducing model credentials.
+The proposed `mcp@1` descriptor advertises local ability to discover tools at
+allocation time. Preserve strict static tool inventories. Document the narrow
+exception to [TPL-R39 and TPL-R42](../spec/configuration/agent-templates.md),
+[TLS-R16–21 and TLS-R38](../spec/tools/toolsets.md) and
+[Runtime probes](../spec/execution/runtime-agent.md) with its implementation.
+Startup checks local prerequisites only. Registration and placement convey no
+claim about remote availability. No production advertisement until the whole
+Worker path exists.
 
-Contracts are extended together in Go, Python, JSON Schema, OpenAPI and strict
-UI parsers. Absent new fields are not serialized: old canonical bytes, digests,
-the empty built-in RuntimeConfig and static capabilities are preserved.
-The unified V50 private protocol remains `contractor/v1alpha1`.
+## Runtime contract and proposed bounds
 
-New required configuration for an existing native toolset needs a separate
-contract/capability version: the old static ref alone does not establish that
-an older Runtime supports new settings. The test native descriptor has its own
-ref; this series does not redefine existing production native toolsets.
+An allocation owns its client, cookies, headers, SDK context and in-flight work
+before the first cancellable await. Selected tools share that client within
+one allocation. Use official SDK initialization, complete paginated `tools/list`
+and `tools/call`. Inspect the full bounded inventory before admitting the Worker.
+Missing or duplicate names, incompatible selected declarations or incomplete
+discovery fail preparation before a model call. Freeze selected descriptions
+and input/output schemas with a digest for the allocation. Reconnection must
+revalidate them. A change notification cannot add tools or replace a schema.
+No sampling, prompts, resource fetching, external schema resolution, roots or
+upstream instructions as system authority.
 
-## MCP schema and credentials
+These starting limits come from the old design and the proposed pilot.
+V61-001 tests and records the selected values. The implementing tasks update
+their owning contracts and limit registries when each reader lands.
+Use [platform limits](../spec/platform/limits.md) for existing bounds.
 
-| RuntimeConfig field | Contract |
+| Subject | Proposed ceiling and owner |
 | --- | --- |
-| `endpoint` | Required HTTP/HTTPS URL, up to 2048 bytes; no userinfo, query or fragment; the client does not append a path |
-| `credential` | Optional immutable credential ID of kind `mcp-headers@1` |
-| `caBundlePem` | Optional additional CA, existing 64 KiB limit; normal TLS verification preserved |
-| `connectTimeoutSeconds` | Integer 1–60, default 10 |
-| `requestTimeoutSeconds` | Integer 1–600, default 60; total budget for one MCP RPC |
+| Connection | One per Run, one client per consuming allocation. Existing RuntimeConfig, URL, PEM, credential and label bounds apply. |
+| Time | Optional connect 1–60 s (default 10), RPC 1–600 s (default 60). Apply the earliest relevant RPC, Runtime request, preparation, invocation and Stage deadline. Use the existing independent release deadline. |
+| Discovery | 16 pages, 1,024 entries, 2,048-byte cursor, 8 MiB total, 2 MiB per message. Reject repeated cursors and oversized streams before buffering them. |
+| Selected declarations | 1–64 names per template, 64 characters each, 4 KiB per description, 64 KiB per schema, depth 16, 2,048 nodes and 256 KiB combined declarations per allocation. Validate the supported object-schema subset without fetching references. |
+| Invocation | 64 KiB arguments, 256 KiB encoded result. Keep text, structured JSON and `isError`. Reject unsupported or oversized blocks explicitly. Existing Worker policy limits and smaller enclosing byte budgets still apply. |
 
-An earlier enclosing deadline always bounds the nested operation. Individual
-HTTP connect, full RPC, allocation preparation and cleanup timeouts have distinct
-owners; MCP settings do not extend the Scheduler deadline. A long-lived inbound
-stream is not an unlimited tools/call budget.
-
-The toolsets map is limited to 128 refs and the existing 128 KiB total RuntimeConfig
-bound. Objects are normalized before comparison and digest calculation; optional
-defaults are materialized consistently across layers. URL normalization preserves
-meaningful path semantics and does not arbitrarily rewrite the user's endpoint.
-
-The new credential stores `{"headers": {"Authorization": "Bearer ..."}}`.
-Reuse encryption, write-only creation, idempotency and the reference barrier.
-Header normalization is shared with existing header credentials: at most 32
-headers, names up to 64 bytes, values up to 4096 bytes, total values up to 16 KiB;
-case-insensitive duplicates and CR/LF are forbidden. Besides hop-by-hop/proxy
-headers, SDK-managed Accept, Content-Type, MCP-Session-Id, MCP-Protocol-Version
-and Last-Event-ID are forbidden. No authorization is supplied without a credential.
-
-Implementation defines new defaults and bounds as named constants. URL, PEM and
-RuntimeConfig size bounds reuse existing constants. Shared header limits receive
-names without an OTLP prefix and are used by both credential kinds without changing
-values. V61-001 records the values in normative specifications and shared fixtures
-for Go, Python and JSON Schema default/boundary checks.
-
-RuntimeConfig, Run drafts, provenance, descriptions and tool arguments contain no
-plaintext secrets. Headers are materialized only immediately before private
-allocation delivery. Extend allowed-credential-kind CHECK constraints, metadata
-validators, SQL lookup of referencing bindings, Run/Audit holds and allocation
-references. All secret-redaction collectors, safe repr, cleanup and SDK logging
-account for new values and session IDs. Rotation uses a new credential ID and
-config version. Interactive OAuth and automatic refresh are outside the first delivery.
-
-## Merge, bindings and Run snapshot
-
-Only `default` and explicit Run `runtimeLabels` layers apply to `worker.toolsets`.
-The object for one ref is an atomic setting.
-
-| Input | Result |
+| Event | Required disposition |
 | --- | --- |
-| Ref absent from the Run layer | Inherit the value from `default` |
-| Object for a ref in the Run layer | Replace that ref's entire `default` value; object fields are not merged |
-| `ref: null` | Clear the ref's value in this layer |
-| `toolsets: {}` | Leave the layer unchanged; normalize to an absent section |
-| `toolsets: null` | Reject as invalid |
-| Different refs in labels of one layer | Combine into one map |
-| Identical normalized values for one ref in labels of one layer | Merge without conflict, preserving sources |
-| Different values for one ref in labels of one layer, including object vs `null` | Produce a stable conflict identifying ref/path and sources |
+| Invalid configuration, missing or conflicting selection | Existing typed validation/conflict responses. No partial Run or best-effort subset. |
+| Unavailable client or failed preparation | Distinguish placement, auth, protocol, schema and transient connection failure. Bound work by the original deadline. Fail closed and join cleanup. |
+| Local argument error or exhausted budget | Zero outbound calls. Preserve normal Worker accounting for rejected operations. |
+| Tool returns `isError` | Record a tool-domain failure even with HTTP 200. Keep it separate from SDK, transport and model failures. |
+| Lost reply after dispatch | Report unknown outcome. Never resubmit the operation automatically through client, proxy, reconnect or model transport retry. Count actual upstream calls in the fixture. A fresh explicit model decision is a separate invocation. |
+| Abort, cancellation, timeout or lease loss | Stop admissions, join owned work, close the session without closing borrowed clients. Preserve the existing fence if release is unconfirmed. Cancellation cannot promise remote rollback. |
 
-Label order does not determine a winner. Conflicts are checked across all selected
-labels before projecting onto an individual agent. If required configuration is
-missing after merging layers, Run creation fails.
+## Operations and launch
 
-Labels with a nonempty toolsets patch, including clearing, cannot be assigned to
-a physical Runtime Agent. Rebinding a label already assigned to agents to such a
-document is also rejected under existing locks/revision checks. Mixed configs
-follow the same rule. The resolver additionally rejects such an agent layer.
-Existing proxy/telemetry rules do not change Run-selected endpoint and credential;
-the physical route may differ under current policy.
+Keep server registration, upstream secrets, grants and key issuance in LiteLLM.
+Reuse Operations for importing a restricted key, publishing RuntimeConfig and
+creating a binding. Each mutation retains its own idempotency key and revision
+preconditions. Resume only the unfinished step after an ambiguous response.
+Never retarget a shared label implicitly or delete another user's resources.
 
-Run creation collects the union of requirements from all Workflow AgentTemplates,
-including later Stages. Within the binding-pinning transaction, validate merge,
-required configurations and credential kinds using the same exact refs that will
-be stored in the Run snapshot. No network calls to MCP occur in that transaction.
-Reuse existing immutable-document storage, without a new configuration table or
-copies of document bodies in the Run. Credentials participate in existing holds.
+The launch form uses paged label summaries and Workflow requirements. Show
+selected functions, affected logical agents, defaults, clear, equal settings,
+conflicts and other effects of mixed profiles. Distinguish configuration
+coverage from availability. Runtime supplies the latter during preparation.
+No browser connection probe, live catalog sync, extra preflight service or
+one config read per label. Show safe diagnostic categories and provenance
+without private values.
 
-Replay of an accepted idempotent request returns the original Run before checking
-current aliases. Repeat creates a new Run and retains existing review of changed
-or deleted bindings. Changing a default or label after Run creation does not alter
-the existing Run, its later Stages or replacement allocations. Pinning an endpoint
-does not pin the remote server implementation.
+## Delivery sequence
 
-Audit reuses baseline/credential holds and validates requirements across all its
-workflow bindings. Until trusted classification exists, generic MCP has unknown
-external effects and is incompatible with Audit profiles requiring action
-classification/approval. This is an explicit compatibility reason through existing
-admission, not a new approval flow. MCP annotations and names are not trusted
-classifications. Native Audit behavior is preserved.
+All nine task IDs, historical implementation pointers and external prerequisites
+are retained. The dependency column shows only edges inside V61.
 
-## Allocation and capabilities
-
-The shared pure toolsets-map resolver is used at Run creation and placement.
-For an allocation, intersect the effective map with AgentTemplate refs before
-loading secrets and computing that allocation's requirements. Additional known
-settings in the Run are not delivered to unrelated agents. The existing snapshot
-may conservatively retain all selected credential references.
-
-Add `toolsets` to the existing `AllocationSpec.runtimeSettings`.
-For MCP, the private value contains endpoint, materialized secret headers, CA
-and timeouts. Public and stored projections contain only safe refs/origins.
-`origins.toolsets[ref]` uses the existing value-provenance format.
-Default/run pin refs and binding revisions are preserved; deduplication records
-sources deterministically without inventing precedence.
-
-Proposed new capability:
-
-```json
-{"ref": "mcp@1", "tools": [], "toolDiscovery": "allocation"}
-```
-
-Absent `toolDiscovery` means the existing `static` mode, where tools is nonempty.
-Allocation mode is allowed only for a matching Server descriptor and local
-factory. Wildcard names and fabricated startup inventories are forbidden.
-The startup probe checks local client readiness without a user endpoint.
-The production factory must not advertise MCP before the complete ADK path is
-implemented. Placement checks the generic capability; preparation checks actual
-selected tools. Required proxy adapters still pass existing capability checks.
-
-## Runtime: transport, lifecycle and Worker
-
-Use the official Python MCP SDK at a compatible version pinned in uv.lock and
-the existing ADK BaseTool. The SDK handles JSON-RPC, initialization, session
-headers and Streamable HTTP JSON/streaming responses. Legacy HTTP+SSE, stdio,
-transport fallback and server subprocess launch are not implemented.
-
-The MCP client receives separate HTTP state/headers/cookies. A configured
-`tool-http` route uses existing proxy policy and host restrictions. SDK integration
-must not bypass those checks through a raw underlying AsyncClient or allow closing
-the MCP client to close the allocation's shared adapter. Redirects are disabled;
-CA, forbidden internal Contractor origins and deadlines also apply to reconnect
-requests. Existing restrictions are not replaced by a blanket ban on all
-private/local endpoints.
-
-The factory creates ToolInstance and a shared session owner without network waits.
-The allocation first takes ownership through the current rollback/cleanup path,
-then runs optional `prepare(deadline)`, and only then creates the Worker.
-An equivalent design is acceptable if ownership before the first cancellable await
-is demonstrated; a separate resource supervisor is unnecessary.
-
-Each allocation has its own session. Selected tools of one ref share an owner.
-The owner enters and exits SDK async contexts in the same task, tracks in-flight
-calls, closes idempotently and obeys existing deadlines and abort/release/lease-loss
-fencing. Suppressing an SDK exception does not turn unconfirmed cleanup into
-success. Partial preparation remains accounted for until release is confirmed.
-
-Initialization and complete paginated tools/list have finite limits on time,
-pages, tool count, message/description/schema bytes and schema depth. Code and
-normative specifications define these limits before enabling the factory.
-Check missing/duplicate/reserved names, exact allowlists and supported schemas
-for selected tools. Arbitrary remote schema refs are not fetched. Unselected
-tools do not become model-visible. Selected schemas/tool lists are frozen per
-allocation; list-changed cannot expand authority.
-
-BaseTool uses the selected tool's description and JSON Schema; the owner performs
-tools/call. Native callables continue through FunctionTool. Worker callbacks,
-tool budgets, metrics, observation/completion semantics and the tool-free
-finalizer/summarizer are preserved. Native typed effects/evidence are not inferred
-from remote names or text. Generic MCP under tool@1 is rejected before allocation;
-model-free native tool parameters do not become LLM settings.
-
-Results preserve isError, structuredContent and supported content blocks in a
-bounded representation. Unsupported blocks or limit violations produce explicit
-outcomes, without hidden URI fetching, loss of the error flag or unbounded base64
-in context. Tool business errors differ from transport/protocol errors.
-V61-001 defines the exact supported schema/content subset and bounds; V61-006
-adds fixtures and implementation before advertising the capability.
-
-Setup/discovery may retry within bounded preparation deadlines. After an
-ambiguous tools/call, no new POST is sent automatically. Stream recovery differs
-from repeating a remote operation; a new session rechecks frozen selected schemas.
-Cancellation/closure does not promise remote rollback. Sampling, prompts, automatic
-resource fetching and server requests for local-root access are not enabled.
-Session IDs and credentials do not appear in logs.
-
-## Public API, UI and observability
-
-Workflow detail gains computed `toolsetConfigurationRequirements`: ref, required,
-a union of tools and bounded consumers (stage/agent). The label picker receives
-safe ref coverage (configured/cleared), a `valueDigest` for each configured ref's
-normalized non-secret value, modified sections, an exact config ref and binding
-revision. The value digest excludes document metadata: identical settings in
-different RuntimeConfigs must be recognized as identical. Forms do not fetch a
-full config for every label; projection/query count stays bounded. Endpoint and
-secret values are unnecessary for selection/comparison. Existing APIs remain
-the write surface.
-
-The Run form shows required toolsets, tools/consumers, selected profile, inherited
-defaults, missing settings and conflicts. Draft/POST stores only existing
-runtimeLabels. The shared profile is selected once; mixed LLM/telemetry effects
-are displayed rather than silently discarded.
-
-Connection creation uses existing Operations mutations: create a credential if
-needed, publish RuntimeConfig, create a binding, select a label. Each step has a
-stable idempotency identity; after failure, obtained refs are preserved and only
-the unfinished step is retried. An existing shared label is not implicitly rebound.
-Incomplete publication does not delete someone else's resources. Secrets are not
-written to URLs/localStorage/Run drafts or read back. The current global
-Operations/auth model is preserved.
-
-Initially, use a dedicated MCP form within the existing UI framework. No new
-universal schema-form platform or separate network preflight job/RPC is required.
-Runtime checks actual availability during preparation; the UI reports that state
-accurately rather than simulating a browser probe.
-
-Diagnostics distinguish missing/conflicting config, incompatible credentials,
-unsupported capability, connect/auth/schema/missing-tool errors, tool business
-errors, timeout/ambiguous calls and unconfirmed cleanup. Setting provenance,
-selected names, selected-schema digests and bounded timings/counters are safe;
-endpoint/session/credential plaintext is not added as metric labels.
-
-## Tasks and dependencies
-
-| ID | Outcome | New dependencies |
+| Task | Deliverable | Requires |
 | --- | --- | --- |
-| V61-001 | Normative contracts, schemas, typed models and golden fixtures | — |
-| V61-002 | RuntimeConfig normalization/merge, MCP credentials and reference lifecycle | 001 |
-| V61-003 | Run/Audit pinning, allocation projection, secret materialization and origins | 002, 004 |
-| V61-004 | Dynamic tool discovery, template/placement validation and Audit admission | 001 |
-| V61-005 | Allocation-owned MCP transport/session, proxy integration and preparation/cleanup | 003 |
-| V61-006 | MCP ToolsetFactory, ADK BaseTool, exact selection, calls and accounting | 005 |
-| V61-007 | Public requirements/label coverage/provenance projections | 003 |
-| V61-008 | Operations and Run UI, connection creation/selection and draft recovery | 007 |
-| V61-009 | End-to-end release gate, examples and documentation | 006, 008 |
+| [V61-001](../../tasks/v61-001-toolset-configuration-contracts.yml) | Pinned LiteLLM, restricted keys and real ADK demonstration. Settle contract and limits. | — |
+| [V61-002](../../tasks/v61-002-toolset-runtime-config-store.yml) | Typed Gateway connection, encrypted credential, merge and binding lifecycle | 001 |
+| [V61-004](../../tasks/v61-004-allocation-tool-discovery.yml) | Exact template names, eligibility, local capability and admission | 001 |
+| [V61-003](../../tasks/v61-003-run-toolset-pinning-allocation.yml) | Run pinning and private allocation projection | 002, 004 |
+| [V61-005](../../tasks/v61-005-mcp-session-lifecycle.yml) | Official SDK transport, discovery and owned cleanup | 003 |
+| [V61-006](../../tasks/v61-006-mcp-tools-adk.yml) | Production ADK dispatch, budgets, observations and activation | 005 |
+| [V61-007](../../tasks/v61-007-toolset-configuration-read-api.yml) | Safe Workflow requirements and paged label summaries | 003 |
+| [V61-008](../../tasks/v61-008-toolset-connections-ui.yml) | Operations setup and Run selection, recovery and Repeat | 007 |
+| [V61-009](../../tasks/v61-009-toolset-configuration-release.yml) | Real multi-agent Run, PostgreSQL, Gateway, browser and failure verification | 006, 008 |
 
-Detailed depends_on also lists required completed tasks from earlier series.
-V61 order: 001 → (002, 004) → 003 → (005 → 006, 007 → 008) → 009.
-This does not change other queues' priorities in tasks/index.yml.
-All V61 tasks remain pending until their implementation begins.
+Each task owns its corresponding specification, shared fixtures, wire changes,
+and any OpenAPI changes and regenerated clients together with their readers.
+Use shared cases in `api/testdata/mcp-gateway/` for the connection and private
+settings and extend `api/testdata/toolset-descriptors.json` for the descriptor.
+Declare actual readers in `api/testdata/readers.json`. Use targeted checks.
+New test names and targets in the tasks are deliverables.
+A zero-match selection or skipped required case cannot establish acceptance.
+No full component suite or release-wide gate is authorized by this plan.
 
-## Delivery criterion
+**Release evidence.** Demonstrate two Workers sharing one pinned connection
+with different tool lists and isolated clients, plus a native-only Worker with
+no MCP settings. Verify mixed calls, access boundaries, bounded failure cases,
+rebind, restart, recovery and browser Repeat through real components. Use
+disposable databases, fixture catalogs and a scripted model. No live upstream
+or deployment is required. Record exact versions, outcomes and remaining limits.
 
-A controlled local MCP fixture and scripted model execute an ordinary Run through
-real Server/PostgreSQL/Scheduler/private allocation/Runtime/ADK boundaries.
-Two agents use one pinned configuration, different allowlists and separate
-sessions; a third native agent receives no MCP settings or secrets. Rebinding
-does not affect a later Stage/replacement allocation of the original Run;
-Repeat for a new Run shows the change and pins the new config.
+## Historical implementation
 
-Fixtures cover JSON and streaming transport, pagination, missing/duplicate tools,
-incompatible schemas, auth/proxy/TLS failures, oversized content, ambiguous calls,
-cancellation during setup/call, lease loss, failed prepare, concurrent close and
-unconfirmed cleanup. The browser journey checks connection creation, conflicts
-and recovery between publication steps. A regression native Run and model-free
-Worker pass with the old settings.
+The original V56 plan became V61 on 2026-09-20. Its implementation and release
+evidence stayed on an unmerged branch. The series was deferred on 2026-10-11.
+The archived tip is `f6dfd6ed16240574ed3565bc6460f737fd072b49` under
+`refs/archive/origin-cleanup/20261124-012537/feat/v61-toolset-runtime-configuration`.
+Each task records its corresponding archived commit. Inspect with
+`git show f6dfd6ed1:tasks/evidence/v61-009.json` where available. Historical
+results do not verify today's code.
 
-V61-009 adds `make test-toolset-runtime-configuration-release` with an isolated
-database, MCP fixture and browser prerequisites. A missing prerequisite,
-unselected required case or skipped mandatory case fails the gate. External MCP,
-a paid LLM and production deployment are unnecessary for verification. Evidence
-precisely records boundaries, executed cases and absence of resource leaks.
-
-Rollout: update schema/server, then Runtime with the implemented capability,
-then enable new templates and connections. The new Server accepts old static
-registrations; old Runtimes do not receive allocations with unknown fields.
-Rollback after publishing new documents requires retaining a compatible reader
-or explicitly disabling/draining new runs; an old binary is not declared
-compatible with documents it cannot understand.
-
-## Main reuse points
-
-- `internal/config/descriptors.go`, `template.go`: toolset and selection contracts.
-- `internal/runtimeconfig`: immutable versions, normalization, merge, bindings,
-  transaction pinning, credential references and origins.
-- `internal/credentials`: encrypted write-only store and usage barriers.
-- `internal/runservice`, `auditservice`: shared Run pinning and Audit baseline.
-- `internal/controlplane`, `scheduler`: placement, allocation and materialization.
-- `runtime/src/contractor_runtime/factories.py`, `allocation`: ownership/cleanup.
-- `runtime/src/contractor_runtime/adapters/http_proxy.py`: HTTP route and guards.
-- `runtime/src/contractor_runtime/worker`, `llm/openai.py`: ADK and JSON Schema.
-- `ui/src/routes/operations`, `routes/workflows/run-form.tsx`, `run-drafts`:
-  existing CRUD, dialogs, labels and idempotent draft lifecycle.
-
-Protocol sources: [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
-and the [official Python SDK](https://github.com/modelcontextprotocol/python-sdk).
-The SDK version and actual supported protocol/schema/content features are pinned
-by contract tests; latest-SDK examples do not supersede uv.lock.
+Port useful SDK session, schema, redaction and fixture tests selectively.
+The archive used ADK 2.8.0 and MCP 1.30.0. Recheck dependency resolution,
+Worker ownership, the current baseline migration, descriptors, generated
+clients and UI. Retire direct endpoint management, arbitrary auth headers,
+the speculative general settings map and the old release commands from the
+implementation scope. No merge of pre-release history or compatibility shim.

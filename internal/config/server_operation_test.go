@@ -242,7 +242,8 @@ func TestSharedStudioTextComparison(t *testing.T) {
 }
 
 // A table-driven consumer alone would not notice a deleted example. Require
-// exactly one shared Workflow with the correct entry selector per transform.
+// one shared Workflow per transform. The seed update consumes the immediately
+// preceding comparison. Resolve that edge instead of accepting a free-standing update.
 func TestSharedServerOperationTransformInventory(t *testing.T) {
 	var docs map[string]string
 	if err := strictjson.Decode(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &docs); err != nil {
@@ -255,6 +256,21 @@ func TestSharedServerOperationTransformInventory(t *testing.T) {
 			continue
 		}
 		delete(shapes, ref)
+		if ref == contracts.ResearchUpdate {
+			root := copyCoreFixture(t)
+			writeFile(t, filepath.Join(root, "workflows", "update.yaml"), []byte(source))
+			w, err := mustLoad(t, root).ResolveRunWorkflow(t.Context(), ref, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			compare := w.Stages[w.EntryStage]
+			update := w.Stages[compare.On.Succeeded.NextStage]
+			if compare.Operation == nil || compare.Operation.Ref != contracts.ResearchCompare ||
+				update.Operation == nil || update.Operation.Ref != ref || !update.Context.Artifacts["comparison"].Required {
+				t.Fatal("research-update example must consume the preceding comparison")
+			}
+			continue
+		}
 		var doc struct {
 			Spec struct {
 				Entry  string `yaml:"entryStage"`

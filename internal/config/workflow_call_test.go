@@ -1,16 +1,18 @@
 package config
 
 import (
+	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 )
 
-func TestWorkflowCallPublishedClosure(t *testing.T) {
+func TestSharedWorkflowCallPublishedClosure(t *testing.T) {
 	root := copyCoreFixture(t)
 	for _, name := range []string{"order-copy.yaml", "order-read.yaml"} {
 		writeFile(t, filepath.Join(root, "workflows", name), readFile(t, "testdata/workflow-call/"+name))
@@ -19,7 +21,14 @@ func TestWorkflowCallPublishedClosure(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	source := string(readFile(t, "testdata/workflow-call/caller.yaml"))
+	var fixture struct{ Workflow string }
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "workflow-call.json"), &fixture); err != nil {
+		t.Fatal(err)
+	}
+	source := fixture.Workflow
+	if source != string(readFile(t, "testdata/workflow-call/caller.yaml")) {
+		t.Fatal("workflow-call fixture differs from the Scheduler and process catalog")
+	}
 	candidate, err := catalog.prepareWorkflowDocument(source)
 	if err != nil {
 		t.Fatal(err)
@@ -172,5 +181,62 @@ func TestResearchNextPinnedChoices(t *testing.T) {
 	}
 	if err == nil {
 		t.Fatal("accepted a price unrelated to the selected Workflow")
+	}
+}
+
+func TestSharedResearchUpdateWorkflow(t *testing.T) {
+	root := copyCoreFixture(t)
+	for _, name := range []string{"research-propose.yaml", "research-read.yaml"} {
+		writeFile(t, filepath.Join(root, "workflows", name), readFile(t, "testdata/workflow-call/"+name))
+	}
+	writeFile(t, filepath.Join(root, "agent-templates", "research_producer.yaml"), readFile(t, "../../tests/e2e/testdata/research-cycle/producer.yaml"))
+	writeFile(t, filepath.Join(root, "instructions", "research-fixture.md"), []byte("Return the chosen observation."))
+	catalog, err := LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct{ Workflow string }
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "research-decision.json"), &fixture); err != nil {
+		t.Fatal(err)
+	}
+	gated := fixture.Workflow
+	if gated != string(readFile(t, "testdata/workflow-call/research-decision.yaml")) {
+		t.Fatal("evidence fixture differs from the process catalog")
+	}
+	decision, err := catalog.prepareWorkflowDocument(gated)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snapshot, err := resolved.EncodeResolvedWorkflowSnapshot(*decision.workflow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = resolved.DecodeResolvedWorkflowSnapshot(snapshot); err != nil {
+		t.Fatal(err)
+	}
+	for _, pair := range [][2]string{{"q0=g0", "q0=g1"}, {"q0=g0", "q1=g0"}, {"coverage@1", "coverage@2"}, {"sha256:1618", "sha256:1619"}, {"q0=g0,q1=g0", "q1=g0,q0=g0"}, {"mode: {source: literal, value: finish}", "mode: {source: literal, value: choose}"}} {
+		if _, err := catalog.prepareWorkflowDocument(strings.Replace(gated, pair[0], pair[1], 1)); err == nil {
+			t.Fatalf("accepted %v", pair)
+		}
+	}
+	source := string(readFile(t, "testdata/workflow-call/research-update.yaml"))
+	good, err := catalog.prepareWorkflowDocument(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(good.workflow.Stages) < 16*6 {
+		t.Fatal("missing turns")
+	}
+	for _, slot := range []string{"decision", "state", "result", "source"} {
+		w := good.workflow.Clone()
+		bad := w.Stages["r2_update"].Context.Artifacts
+		bad[slot] = bad[map[string]string{"decision": "source", "source": "state", "state": "decision", "result": "decision"}[slot]]
+		raw, err := resolved.EncodeResolvedWorkflowSnapshot(w)
+		if err == nil {
+			_, err = resolved.DecodeResolvedWorkflowSnapshot(raw)
+		}
+		if err == nil {
+			t.Fatalf("unbound %s", slot)
+		}
 	}
 }

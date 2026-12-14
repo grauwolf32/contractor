@@ -149,6 +149,10 @@ def decode_audit_document(data: bytes, *, schema: str) -> dict:
 
 
 def _validate_program(program):
+    if program["policy"].get("hypothesis_tree") == "single_seed" and (
+        len(program["hypotheses"]) != 1 or "seed_source" in program
+    ):
+        raise ValueError("A single-seed tree needs exactly one pinned hypothesis")
     limits = program["limits"]
     if not (limits["batch_size"] <= limits["max_tasks_per_iteration"] <= limits["max_tasks"]):
         raise ValueError("Audit work budget")

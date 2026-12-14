@@ -14,26 +14,26 @@ func TestSharedPostgresCostSurvivesAuditPurge(t *testing.T) {
 	f := newCollectingAuditFixture(t, "cost-purge", 1<<20)
 	collectPurgeFinding(t, f, "cost-collection")
 	c := reporting.CostContribution{ReportID: "cost", ReceivedAt: time.Date(2026, 11, 8, 0, 0, 0, 0, time.UTC), Complete: true, ModelCalls: 1, Cost: &reporting.LLMCost{Currency: "USD", Calls: 1, Groups: []reporting.LLMCostGroup{{Model: "model", Phase: "main", Source: "provider", Calls: 1, Amount: "0.25"}}}}
-	total, err := reporting.UpdateLLMCostTotals([]byte("{}"), nil, &c, "worker", true)
+	total, err := reporting.UpdateLLMCostTotals([]byte("{}"), reporting.CostDelta{Role: "worker", Next: &c}, true)
 	if err != nil {
 		t.Fatal(err)
 	}
 	missing := reporting.CostContribution{ReceivedAt: c.ReceivedAt}
-	total, err = reporting.UpdateLLMCostTotals([]byte(total.JSON()), nil, &missing, "planner", true)
+	total, err = reporting.UpdateLLMCostTotals([]byte(total.JSON()), reporting.CostDelta{Role: "planner", Next: &missing}, true)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := persistencepostgres.InTx(f.ctx, f.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
-		if err := NewRunCostsTx(tx).Apply(f.ctx, f.execution.ExecutionID, *f.execution.RunID, "worker", nil, &c, total); err != nil {
+		if err := NewRunCostsTx(tx).Apply(f.ctx, f.execution.ExecutionID, *f.execution.RunID, reporting.CostDelta{Role: "worker", Next: &c}, total); err != nil {
 			return err
 		}
-		if err := projectstore.NewPostgresStore(tx).ApplyLLMCost(f.ctx, f.audit.OwnerID, f.project.ProjectID, "worker", true, nil, &c); err != nil {
+		if err := projectstore.NewPostgresStore(tx).ApplyLLMCost(f.ctx, f.audit.OwnerID, f.project.ProjectID, reporting.CostDelta{Role: "worker", Next: &c}, true); err != nil {
 			return err
 		}
-		if err := NewRunCostsTx(tx).Apply(f.ctx, f.execution.ExecutionID, *f.execution.RunID, "planner", nil, &missing, total); err != nil {
+		if err := NewRunCostsTx(tx).Apply(f.ctx, f.execution.ExecutionID, *f.execution.RunID, reporting.CostDelta{Role: "planner", Next: &missing}, total); err != nil {
 			return err
 		}
-		return projectstore.NewPostgresStore(tx).ApplyLLMCost(f.ctx, f.audit.OwnerID, f.project.ProjectID, "planner", true, nil, &missing)
+		return projectstore.NewPostgresStore(tx).ApplyLLMCost(f.ctx, f.audit.OwnerID, f.project.ProjectID, reporting.CostDelta{Role: "planner", Next: &missing}, true)
 	}); err != nil {
 		t.Fatal(err)
 	}

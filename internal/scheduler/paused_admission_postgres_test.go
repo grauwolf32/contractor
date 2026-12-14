@@ -7,8 +7,11 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/controlplane"
+	"github.com/grauwolf32/contractor/internal/runcost"
 	"github.com/grauwolf32/contractor/internal/runstore"
+	"github.com/jackc/pgx/v5"
 )
 
 // The owner's queue pauses after placement pinned the Stage's allocation rows
@@ -115,12 +118,38 @@ WHERE run_id = 'run-1'`); err != nil {
 			}
 
 			checkBalance(0)
+			empty, _, _, err := h.store.ReadLLMCost(ctx, "user-1", "run-1")
+			if err != nil || empty.Reports != "0" || empty.UnknownReports != "0" || empty.Usage == nil || empty.Usage.Missing != "0" {
+				t.Fatalf("discarded placement still counted: %+v, %v", empty, err)
+			}
 			setPaused(false)
 			if worked, err := h.scheduler.RunOnce(ctx); err != nil || !worked {
 				t.Fatalf("resumed RunOnce = (%v, %v)", worked, err)
 			}
 			h.requireSingleSucceededStage(t, ctx)
 			checkBalance(8000)
+			live, err := h.store.ListStageAllocations(ctx, executions[0].StageExecutionID)
+			if err != nil || len(live) != 1 {
+				t.Fatalf("resumed placement: %d rows, %v", len(live), err)
+			}
+			input, output, total := int64(4), int64(6), int64(10)
+			paid := runstore.LLMCostReport{StageExecutionID: executions[0].StageExecutionID, AllocationID: live[0].AllocationID,
+				Contribution: reporting.CostContribution{Complete: true, ReportID: "paid", ReceivedAt: time.Now().UTC(), ModelCalls: 1,
+					Usage: &reporting.TokenContribution{Groups: []reporting.TokenObservation{{Model: "primary", Input: &input, Output: &output, Total: &total}}},
+					Cost:  &reporting.LLMCost{Calls: 1, Currency: "USD", Groups: []reporting.LLMCostGroup{{Model: "primary", Phase: "main", Source: "provider", Calls: 1, Amount: "0.01"}}}}}
+			for range 2 {
+				if err := pgx.BeginFunc(ctx, h.pool, func(tx pgx.Tx) error { return runcost.ApplyReport(ctx, tx, paid) }); err != nil {
+					t.Fatal(err)
+				}
+			}
+			costs, pending, hasWork, err := h.store.ReadLLMCost(ctx, "user-1", "run-1")
+			if err != nil {
+				t.Fatal(err)
+			}
+			info := reporting.BuildLLMCostSummary("run", "run-1", costs.LLMCostTotals, pending, hasWork, time.Now())
+			if info.Reports != "1" || info.UnknownReports != "0" || info.Calls != "1" || info.Coverage != "complete" || info.Amount == nil || *info.Amount != "0.01" || costs.Usage.Missing != "0" {
+				t.Fatalf("after report replay: %+v", info)
+			}
 			if executions, err := h.store.ListStageExecutions(ctx, "run-1"); err != nil || executions[0].Attempt != 1 {
 				t.Fatalf("resumed Stage attempt = (%v, %v), want the first attempt", stageExecutionStates(executions), err)
 			}

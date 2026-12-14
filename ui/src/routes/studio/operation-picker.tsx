@@ -18,7 +18,9 @@ function names(slots: Slot[]) {
     slots
       .map((s) =>
         s.name === "*"
-          ? "Named files (at least one required)"
+          ? slots.length > 1
+            ? "One or more named files (all required)"
+            : "Named files (at least one required)"
           : s.name +
             (s.required ? "" : " (optional)") +
             (s.types ? " · " + s.types.join(", ") : ""),

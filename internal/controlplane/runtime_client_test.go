@@ -73,7 +73,7 @@ func TestRuntimeControlClientRejectsDifferentCAValidPrincipalBeforeRequest(t *te
 
 	client, err := NewMTLSRuntimeControlClient(mtls.Files{
 		Certificate: controlPlane.Certificate, PrivateKey: controlPlane.PrivateKey, CA: ca.Certificate,
-	}, 2*time.Second, &projectionGrantReader{}, nil)
+	}, 2*time.Second, &projectionGrantReader{}, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

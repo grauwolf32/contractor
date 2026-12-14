@@ -1,0 +1,17 @@
+{
+  "vocabulary": {
+    "signal": [
+      "red",
+      "blue",
+      "green"
+    ]
+  },
+  "readings": [
+    {
+      "id": "light",
+      "question": "Which signal is visible at noon?",
+      "group": "sensor",
+      "signal": "green"
+    }
+  ]
+}

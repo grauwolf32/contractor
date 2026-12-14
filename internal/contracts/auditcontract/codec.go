@@ -356,6 +356,9 @@ func validProgram(v map[string]any) bool {
 	workflows := v["workflows"].(map[string]any)
 	inputs := v["inputs"].(map[string]any)
 	hypotheses := v["hypotheses"].(map[string]any)
+	if v["policy"].(map[string]any)["hypothesis_tree"] == "single_seed" && (len(hypotheses) != 1 || v["seed_source"] != nil) {
+		return false
+	}
 	limits := v["limits"].(map[string]any)
 	if limits["batch_size"].(float64) > limits["max_tasks_per_iteration"].(float64) ||
 		limits["max_tasks_per_iteration"].(float64) > limits["max_tasks"].(float64) ||
@@ -627,6 +630,10 @@ func validProposals(v, program, materials map[string]any) bool {
 				return false
 			}
 			parents[alias] = parent
+		} else if program["policy"].(map[string]any)["hypothesis_tree"] == "single_seed" {
+			// All links resolve and cycles are rejected below. Requiring an
+			// edge on each proposal leaves exactly the pinned seed as a sink.
+			return false
 		}
 		if sources, ok := raw.(map[string]any)["sources"].([]any); ok {
 			for _, key := range sources {

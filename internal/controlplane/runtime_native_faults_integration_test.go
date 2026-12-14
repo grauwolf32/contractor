@@ -235,7 +235,7 @@ func startNativeHarness(t *testing.T, mode string, configure ...func(*nativeHarn
 		stop()
 	})
 	files := mtls.Files{Certificate: cp.Certificate, PrivateKey: cp.PrivateKey, CA: ca.Certificate}
-	client, err := NewMTLSRuntimeControlClient(files, 5*time.Second, &projectionGrantReader{}, nil)
+	client, err := NewMTLSRuntimeControlClient(files, 5*time.Second, &projectionGrantReader{}, nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

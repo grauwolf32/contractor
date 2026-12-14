@@ -115,6 +115,27 @@
     "conflict": "report"
   },
   {
+    "ref": "json-merge@1",
+    "group": "Documents",
+    "title": "Merge JSON by field",
+    "purpose": "Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.",
+    "inputs": [
+      [
+        { "name": "base", "required": true },
+        { "name": "left", "required": true },
+        { "name": "right", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "document", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
     "ref": "document-merge@1",
     "group": "Documents",
     "title": "Merge without review",
@@ -197,6 +218,21 @@
     "conflict": "fail"
   },
   {
+    "ref": "document-validate@1",
+    "group": "Documents",
+    "title": "Validate document",
+    "purpose": "Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.",
+    "inputs": [[{ "name": "document", "required": true }]],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "report", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
     "ref": "document-compose@1",
     "group": "Documents",
     "title": "Compose",
@@ -252,6 +288,26 @@
     "arguments": [],
     "outputs": [
       { "name": "manifest", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "artifact-manifest-check@1",
+    "group": "Files and memory",
+    "title": "Check manifest",
+    "purpose": "Compare all required named files with a separate JSON manifest by size, media type and digest.",
+    "inputs": [
+      [
+        { "name": "manifest", "required": true },
+        { "name": "*", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "report", "required": true, "types": ["application/json"] }
     ],
     "project": false,
     "write": "",
@@ -620,7 +676,7 @@
     "ref": "research-next@1",
     "group": "Research · Collection and budget",
     "title": "Next action",
-    "purpose": "Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. Stopping is not acceptance.",
+    "purpose": "Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.",
     "inputs": [
       [
         { "name": "source", "required": true },
@@ -633,10 +689,42 @@
       { "name": "mode", "required": false },
       { "name": "cutoff", "required": false },
       { "name": "epsilonPpm", "required": false },
-      { "name": "seed", "required": false }
+      { "name": "seed", "required": false },
+      { "name": "evidence", "required": false },
+      { "name": "calibration", "required": false },
+      { "name": "origins", "required": false }
     ],
     "outputs": [
       { "name": "decision", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "research-update@1",
+    "group": "Research · Collection and budget",
+    "title": "Update research state",
+    "purpose": "Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.",
+    "inputs": [
+      [
+        { "name": "decision", "required": true },
+        { "name": "result", "required": true },
+        { "name": "source", "required": true },
+        { "name": "state", "required": true }
+      ],
+      [
+        { "name": "comparison", "required": true },
+        { "name": "selection", "required": true },
+        { "name": "source", "required": true },
+        { "name": "state", "required": true },
+        { "name": "tree", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "state", "required": true, "types": ["application/json"] }
     ],
     "project": false,
     "write": "",

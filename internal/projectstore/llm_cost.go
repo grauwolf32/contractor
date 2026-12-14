@@ -10,7 +10,7 @@ import (
 
 // ApplyLLMCost adds one participant replacement delta to the existing Project.
 // The caller owns the report/Run/Audit/Project transaction.
-func (s *PostgresStore) ApplyLLMCost(ctx context.Context, ownerID, projectID, role string, inCheck bool, old, next *reporting.CostContribution) error {
+func (s *PostgresStore) ApplyLLMCost(ctx context.Context, ownerID, projectID string, delta reporting.CostDelta, inCheck bool) error {
 	if _, ok := s.db.(pgx.Tx); !ok {
 		return ErrInvalid
 	}
@@ -18,7 +18,7 @@ func (s *PostgresStore) ApplyLLMCost(ctx context.Context, ownerID, projectID, ro
 	if err := s.db.QueryRow(ctx, lockProjectCostSQL, ownerID, projectID).Scan(&raw); err != nil {
 		return err
 	}
-	updated, err := reporting.UpdateLLMCostTotals(raw, old, next, role, inCheck)
+	updated, err := reporting.UpdateLLMCostTotals(raw, delta, inCheck)
 	if err != nil {
 		return err
 	}

@@ -138,7 +138,7 @@ func TestSharedEngagementPreparationPreservesAuthorityAndPrivateMaterialLifetime
 					return material, nil
 				},
 			}
-			client, err := controlplane.NewMTLSRuntimeControlClient(files, time.Second, grants, adapter)
+			client, err := controlplane.NewMTLSRuntimeControlClient(files, time.Second, grants, adapter, nil)
 			if err != nil {
 				t.Fatal(err)
 			}

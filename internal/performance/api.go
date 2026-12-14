@@ -23,14 +23,15 @@ type APIDiagnostics struct {
 }
 
 type SnapshotResponse struct {
-	Enabled                     bool           `json:"enabled"`
-	Generation                  string         `json:"generation"`
-	ObservedAt                  time.Time      `json:"observedAt"`
-	SampleIntervalSeconds       uint32         `json:"sampleIntervalSeconds"`
-	DatabaseIntervalSeconds     uint32         `json:"databaseIntervalSeconds"`
-	DatabaseSizeIntervalSeconds uint32         `json:"databaseSizeIntervalSeconds"`
-	Current                     *Sample        `json:"current,omitempty"`
-	Diagnostics                 APIDiagnostics `json:"diagnostics"`
+	OperationUsage              *OperationSnapshot `json:"operationUsage,omitempty"`
+	Enabled                     bool               `json:"enabled"`
+	Generation                  string             `json:"generation"`
+	ObservedAt                  time.Time          `json:"observedAt"`
+	SampleIntervalSeconds       uint32             `json:"sampleIntervalSeconds"`
+	DatabaseIntervalSeconds     uint32             `json:"databaseIntervalSeconds"`
+	DatabaseSizeIntervalSeconds uint32             `json:"databaseSizeIntervalSeconds"`
+	Current                     *Sample            `json:"current,omitempty"`
+	Diagnostics                 APIDiagnostics     `json:"diagnostics"`
 }
 
 type FineHistoryPoint struct {
@@ -92,6 +93,9 @@ func (s *ReadService) Snapshot() SnapshotResponse {
 		view := s.collector.Snapshot()
 		result.Generation = view.Generation
 		result.Current = view.Current
+		if s.enabled {
+			result.OperationUsage = s.collector.operations.snapshot()
+		}
 		result.Diagnostics.SkippedSamples = view.SkippedSamples
 		result.Diagnostics.RejectedSamples = view.RejectedSamples
 		if view.RejectedSamples != 0 {

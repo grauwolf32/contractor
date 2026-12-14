@@ -172,6 +172,39 @@ If there is no matching original input, use an explicit three-way merge.
 
 ### Handle conflicting edits
 
+For independent changes to keys in a JSON object, choose
+[`document-merge-json@1`](../../configs/workflows/document_merge_json.yaml).
+Select the common `base`, current `left` and proposed `right` as exact
+`application/json` revisions. A single line can contain both changes.
+
+| Selection | Content |
+| --- | --- |
+| `base` | `{"name":"A","count":1}` |
+| `left` | `{"name":"B","count":1}` |
+| `right` | `{"name":"A","count":2}` |
+| `merged_document` | `{"count":2,"name":"B"}` |
+
+Review `merge_patch` against `left`. A changed result uses compact JSON,
+sorted keys and a final newline. An unchanged result preserves the current
+bytes. Nested objects merge by key, arrays as a whole. Deleting a key
+differs from setting it to `null`. Numbers retain their spelling, including
+the distinction between `1` and `1.0`. Incompatible edits stop before
+release. If you accept the result, select the exact `merged_document` in
+`document-apply@1` and use `base_input=left` with that current revision.
+A moved head requires a fresh review.
+
+For line-based JSON or YAML edits, choose `document-merge@4` or `document-rebase@3` to check
+the exact result before creating a patch. A clean line merge can still
+produce duplicate keys. On syntax failure read the intermediate document in
+the Run. The validation stage stops before release. On success the Run keeps
+`validate/report` and releases the checked bytes unchanged. Review the patch
+and adopt the result separately. These checks cover syntax only.
+
+For a checked ZIP, pass `source`, `document` and an independent JSON manifest
+with exactly those two entry names to `artifact-archive@3`. A match covers
+the bytes, length and media type. Anyone can supply a manifest, so establish
+its origin independently. The ZIP carries a fresh manifest for this Run.
+
 `document-merge@3` accepts the same inputs as v1 and returns an additional
 `merge_report`. It and `document-rebase@2` stop on content conflicts. Read the
 failed Run's report with `GET /v1/runs/{runId}/artifacts/merge/report` or

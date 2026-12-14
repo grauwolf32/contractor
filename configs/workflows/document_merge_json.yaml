@@ -1,0 +1,88 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: document-merge-json
+  version: '1'
+spec:
+  parameters: {}
+  inputs:
+    base:
+      required: true
+      mediaTypes: [application/json]
+    left:
+      required: true
+      mediaTypes: [application/json]
+    right:
+      required: true
+      mediaTypes: [application/json]
+  outputs:
+    merged_document:
+      projectMaterial: true
+      required: true
+      mediaTypes: [application/json]
+      primary: true
+    merge_patch:
+      projectMaterial: true
+      required: true
+      mediaTypes: [text/x-diff]
+  entryStage: merge
+  stages:
+    merge:
+      objective: Merge independent field edits to a common JSON object
+      operation:
+        ref: json-merge@1
+        arguments: {}
+      context:
+        artifacts:
+          base: {namespace: inputs, name: base, required: true}
+          left: {namespace: inputs, name: left, required: true}
+          right: {namespace: inputs, name: right, required: true}
+      result:
+        artifacts:
+          document:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: merge, name: document}
+      on:
+        succeeded: {next: review}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    review:
+      objective: Show what accepting the merge would change in the current document
+      operation:
+        ref: artifact-text-diff@1
+        arguments: {}
+      context:
+        artifacts:
+          before: {namespace: inputs, name: left, required: true}
+          after: {namespace: merge, name: document, required: true}
+      result:
+        artifacts:
+          patch:
+            required: true
+            mediaTypes: [text/x-diff]
+            from: {namespace: review, name: patch}
+      workflowOutputs: {merge_patch: patch}
+      on:
+        succeeded: {next: release}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    release:
+      objective: Return the exact merged JSON used for the review patch
+      operation:
+        ref: artifact-copy@1
+        arguments: {}
+      context:
+        artifacts:
+          source: {namespace: merge, name: document, required: true}
+      result:
+        artifacts:
+          copied:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: release, name: document}
+      workflowOutputs: {merged_document: copied}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

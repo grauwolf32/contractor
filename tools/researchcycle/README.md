@@ -1,6 +1,44 @@
 # Contractor research cycles
 
+## Checking translations against known facts (G32)
+
+[Study design and outcomes](../../docs/research/glm-translation-check-20261215.md).
+The offline replay checks the six library comparisons, shared questions,
+paired admission decisions, model usage and the post hoc direct rule coverage.
+Only the evaluator receives hidden labels. Replaying a different translation
+does not create new Server observations.
+
+```sh
+data=docs/research/evals-map/evidence/glm-translation-check-20261215.json
+python3 -B tools/researchcycle/field_preflight_replay.py "$data"
+```
+
+## Historical regressions with GLM (G31)
+
+[Study design and outcomes](../../docs/research/glm-regression-cycles-20261214.md)
+cover four cycles. `field_cycles.py` defines the external policy for a direct
+Worker, a tree with a fixed question order, a tree with Server-selected checks
+and conditional reopening. Only the evaluator sees the hidden labels.
+`regression_replay.py` checks the recorded decisions, receipts and scores offline.
+Each policy bears the full cost of any shared stages it uses. The supplemental
+direct Worker comparison has a separate denominator.
+
+```sh
+data=docs/research/evals-map/evidence/glm-regression-cycles-20261214.json
+python3 -B tools/researchcycle/regression_replay.py "$data"
+runtime/.venv/bin/python -B tools/researchcycle/field_regressions.py --verify "$data"
+```
+
+The second command requires local Git history and Runtime dependencies. It
+runs the functions from the pinned revision pairs on the recorded inputs.
+Neither command submits new Runs or calls a model.
+
 ## Common research cycle
+
+The `research-cycle@2` profile selects a single pinned seed. Set the family
+`parent` to the seed alias from the Program. Refinements must name their
+local parent. A detached branch is rejected before saving, so submit the
+complete corrected package. An empty proposal remains valid.
 
 Use the same path for each subject. Only the inputs and the method for
 obtaining an observation change. Each handoff below is explicit. The Audit
@@ -8,10 +46,36 @@ ends after authoring. Prediction and comparison are ordinary Project Runs.
 
 | Step | Exact inputs | Result |
 |---|---|---|
-| [research-cycle@1](../../configs/audit-profiles/research_cycle.yaml) | `material` as text/plain or application/json, `vocabulary` as application/json | Accepted versions and parent links in one Project Audit |
+| [research-cycle@2](../../configs/audit-profiles/research_cycle.yaml) | `material` as text/plain or application/json, `vocabulary` as application/json | Accepted versions and parent links in one Project Audit |
 | [research-predict@2](../../configs/workflows/research_predict_v2.yaml) | Project `selection` for this Audit, the same `vocabulary`, `menu` without measurements | `tree` containing `contractor.research.table.v1` |
 | [research-compare@2](../../configs/workflows/research_compare_v2.yaml) | Exact `tree` and a Project `selection` of retained measurements | `comparison` suggesting a check, clarification, expansion or stop |
 | Continue | Acquire the selected measurement separately, retain its source through `fact` or `evidence` and compare the same table with the full updated selection | A new comparison with one contribution per observed question |
+
+### One bounded Run
+
+For a self-contained example select the **Workflow**
+[research-cycle@1](../../configs/workflows/research_cycle.yaml). The Audit
+profile with the same name above has its own inputs and lifecycle. Supply
+the exact bytes of [source](../../api/testdata/research-cycle/source.json)
+and [state](../../api/testdata/research-cycle/state.json) as two JSON inputs
+named `source` and `state`. Changing source bytes, including whitespace,
+requires updating `sourceDigest` in state. The goal and observation vocabulary
+belong to the inputs. The server makes no assumptions about signal colors.
+
+The first turn offers `first` to propose alternatives. For a new pool the
+proposal must include a check with predictions for each new local key.
+The server exposes each new row to `second` for a reading. The producer
+contract is in the [action instructions](../../configs/instructions/research-action-v1.md).
+The source is shared here, so this is a protocol example. To measure
+forecast accuracy separately, withhold answers from the proposal Worker.
+
+The Workflow allows four turns. It sets an accounting allowance of 131,072
+tokens with 32,768 protected for verification. Each selected Worker requests
+32,768. The provider may report a higher spend. Server operations cost zero
+model tokens. `outputs/result` is a terminal abstention with the exact last
+`state` reference, including its revision. Follow `history[].trace` for the
+accepted result, prior state, reading assessment and balance after each
+action. An execution error leaves no invented observation or abstention.
 
 ### Hypothesis tree
 

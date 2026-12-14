@@ -79,6 +79,10 @@ func TestCatalogProjectMaterials(t *testing.T) {
 		base      string
 		materials []string
 	}{
+		"artifact-archive@3":                   {"", []string{"archive"}},
+		"document-merge-json@1":                {"", []string{"merged_document", "merge_patch"}},
+		"document-merge@4":                     {"", []string{"merged_document", "merge_patch"}},
+		"document-rebase@3":                    {"", []string{"rebased_document", "rebase_patch"}},
 		"artifact-archive@2":                   {"artifact-archive@1", []string{"archive"}},
 		"artifact-copy@2":                      {"artifact-copy@1", []string{"result"}},
 		"artifact-text-diff@2":                 {"artifact-text-diff@1", []string{"patch"}},
@@ -129,6 +133,10 @@ func TestCatalogProjectMaterials(t *testing.T) {
 			continue
 		}
 		delete(expected, ref)
+		// Checked pipelines introduce stages in addition to material eligibility.
+		if release.base == "" {
+			continue
+		}
 		base, err := catalog.Workflow(release.base)
 		if err != nil {
 			t.Fatal(err)

@@ -4,6 +4,8 @@
 
 [Целевой исследовательский цикл и задачи](../proposals/0067-research-cycle.md) · [Реализованный выбор проверки](../spec/execution/server-operations.md#sop-r29)
 
+[Слияние JSON по строкам и по полям](json-merge-20261215.md) · [Измерения Managed Eval и проверки отказов](evals-map/evidence/json-merge-20261215.json).
+
 [G12 · Первый различающий вопрос и цена порядка](g12-question-order-20261214.md) · [Входы для пересчёта](evals-map/evidence/g12-question-order-20261214.json).
 
 [F01 · Проверка поведения исторической версии редактора](field-text-edit-20261214.md) · [Измерения](evals-map/evidence/field-text-edit-20261214.json) · [Отдельный выбор сервером по прогнозам Worker](field-research-select-20261214.md).
@@ -68,6 +70,12 @@ imported external results with source digests.
 [G29 · Шесть раундов поиска](glm-six-rounds-20261214.md) · [Измерения](evals-map/evidence/glm-six-rounds-20261214.json).
 
 [G30 · Общий цикл GLM на четырёх задачах](glm-general-cycle-20261214.md) · [Измерения](evals-map/evidence/glm-general-cycle-20261214.json).
+
+[G30R · Повтор G30 и проверка смысла перевода](glm-general-repeat-20261214.md) · [Измерения](evals-map/evidence/glm-general-repeat-20261214.json).
+
+[G31 · Четыре цикла на исторических дефектах](glm-regression-cycles-20261214.md) · [Измерения](evals-map/evidence/glm-regression-cycles-20261214.json).
+
+[G32 · Проверка перевода гипотез на известных фактах](glm-translation-check-20261215.md) · [Измерения](evals-map/evidence/glm-translation-check-20261215.json).
 
 [Исследовательские циклы до v31, 13 декабря 2026](research-cycle-program.md) ·
 [Сводные данные серий](evals-map/evidence/research-cycles-20261213.json).

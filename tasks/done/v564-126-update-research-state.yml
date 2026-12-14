@@ -1,0 +1,165 @@
+schema_version: "1.0"
+id: V564-126
+title: "Apply one verified action result with research-update and carry the full research state"
+milestone: research-context-2026-12
+epic: execution-core
+kind: feature
+priority: P2
+status: completed
+depends_on: [V564-134, V564-113, V564-123, V564-125]
+languages: [go, typescript]
+goal: >-
+  Run a bounded end-to-end loop in which one exact action result advances the visible state once. Preserve alternatives and the prior leader so a new observation can reactivate an ignored branch.
+demonstration: >-
+  On a goal and typed vocabulary supplied by the Project, generate alternatives, choose a distinguishing input, record its answer and reactivate a previously inactive family. Replay a committed update after a lost reply. Close with the last observation visible even if the final iteration spent the remaining allowance.
+context:
+  specification:
+    - "docs/spec/execution/server-operations.md#SOP-R42"
+    - "docs/spec/execution/server-operations.md#SOP-R37"
+    - "docs/spec/execution/runs.md#RUN-R116"
+    - "docs/spec/execution/server-operations.md#SOP-R35"
+    - "docs/spec/execution/server-operations.md#SOP-R36"
+    - "docs/spec/execution/server-operations.md#SOP-R14"
+    - "docs/spec/execution/server-operations.md#SOP-R30"
+    - "docs/spec/execution/server-operations.md#SOP-R31"
+    - "docs/spec/execution/server-operations.md#SOP-R32"
+    - "docs/spec/configuration/workflows.md#WFL-R102"
+    - "docs/spec/configuration/workflows.md#WFL-R103"
+    - "docs/spec/configuration/workflows.md#WFL-R104"
+    - "docs/spec/audits/hypotheses.md#HG-R20"
+  proposal: docs/proposals/0067-research-cycle.md
+  authority: >-
+    On 2026-12-14 the user requested planning for workflow-call, interchangeable research-next
+    strategies, research-update and a shared token budget for the complete cycle.
+    The user intends to keep tree management on Server and compare long cycles under the same budget. The proposed technical demonstrator permits conservative abstention until the separate sufficiency policy is ready.
+    On 2026-12-14 the user requested reuse of existing fact and evidence records.
+    The mechanisms, names, limits and tests below are proposals. No live dispatch or rollout is assigned.
+    On 2026-12-14 the user requested aligning pending tasks with the staged
+    interpretation proposal and keeping active or completed work separate.
+    The following refinements are proposed design choices.
+    On 2026-12-14 the user selected the common cycle across subjects.
+    Use the frozen SOP-R35 table and SOP-R36 observation semantics in the
+    visible state. Keep task fields and expected labels in fixtures only.
+    On 2026-12-14 the user removed the V564-124 dependency. Use settled
+    Run accounting and retain incomplete or excessive spend. Server operations
+    consume zero model tokens. Strict pre-send enforcement remains separate.
+  boundary: >-
+    The producer interprets material and emits a typed result. The research domain validates and applies that delta. Authoritative spend comes from Run accounting. Reuse exact Artifact publication and existing Stage recovery. The Audit registry remains independent.
+scope:
+  in:
+    - "Define the typed result envelope, exact state transition and turn invariant. Register research-update@1 as an ordinary Server transformation, including Workflow validation, Studio, public API and generated clients. Ship a new pinned neutral example using decide, call, update, both terminal paths and the shared token allowance."
+    - "Support candidate sets with predictions, measurements and original rereads. Cover an empty result, equivalent rules, a stale forecast, a missing true version, a corrected child and a no-progress response. Preserve receipts and history when a retry crosses a restart."
+    - "When initializing from retained observations, use research-compare@1 and retain the exact common table, authorized full selection and comparison. Reuse verified bindings instead of resolving receipt IDs from action text. Direct measurements still use the selected Workflow result."
+  out:
+    - "No mutation of existing Audit hypotheses, interpretation of raw source prose, new storage owner or self-authorized action. No assertion of truth from one remaining rule. Keep research-observe@1 and its limits unchanged."
+requirements:
+  - id: "R1"
+    text: "Bind previous state, decision, successful selected Workflow result and the exact Server accounting snapshot to one turn. Check execution membership, input fingerprints, action alias, target version, forecast and paid attempt. Reject stop, cross-turn substitution and unbound deltas. Replay uses the original pinned selection inputs."
+  - id: "R2"
+    text: "Accept a new bounded revision without erasing old versions. Keep prediction timing explicit. Evidence already seen when repairing a rule is not independent validation. Keep the prior leader available until a fresh comparison. Never transfer a refutation down a parent link. On updated readings recompute from the entire retained pool, including inactive branches."
+  - id: "R3"
+    text: "Verify the selected measurement against its prospective forecasts, deduplicate identical observation IDs and reject conflicting reuse. A corrected reread has its own revision and supersedes only the active contribution for the same origin. Keep copies in a common source group. Do not treat distinct identifiers as proof of independence."
+  - id: "R4"
+    text: "Publish a single next-state artifact. Mark valid no-progress results and suppress identical ineffective choices until relevant inputs change. Use the existing stop exit and execute finish on the exhausted exit against the final updated state. Emit no additional charge on either terminal path."
+  - id: "R5"
+    text: >-
+      Retain each candidate's original formulation, assumptions, scope, producing
+      slot and exact material references. Distinguish observed inputs from
+      derivations. Track active or reserve membership, current or superseded
+      revision and scoped evidence assessment independently. Preserve the reason
+      and previous revision for every change. A refinement or replacement link
+      confers no support. Keep the existing single-parent Audit contract.
+  - id: "R6"
+    text: >-
+      Group alternatives for comparison only on the current applicable menu
+      within the same scope using complete, equal concrete prediction vectors.
+      Never infer equivalence from an empty comparison or an unknown cell.
+      Keep every alias and its provenance. Recompute groups on menu, scope or
+      forecast changes, including reserved alternatives. Splitting a group
+      creates no observations. Repeating an alias creates no new evidence.
+  - id: "R7"
+    text: >-
+      Store the typed reading separately from its interpretation against each
+      frozen forecast. A valid indeterminate response records its reason, cost
+      and lack of progress with zero votes. An out-of-scope or unknown prediction
+      gets no vote even if other candidates can be assessed. Keep soft conflicts
+      as ranking evidence. Apply exclusion only under a pinned reliable,
+      applicable constraint. V564-106 owns acceptance. A missing required source,
+      failed delivery or missing result remains technical failure.
+failure_outcomes:
+  - operation: "Validate and commit the next state"
+    permanent: "Stale or forged data, malformed forecasts, conflicting measurement or bounds violations fail with invalid_request before publication. A valid no-change reply is a recorded domain transition."
+    retryable: "Use existing bounded Stage retries for transient storage errors only."
+    ambiguous: "Check the existing exact output receipt. Never rerun the paid action to recover the update."
+    cancelled: "Lost ownership or cancellation blocks new writes without undoing settled usage."
+    timeout: "Normal Stage and Run deadlines apply. No unrecorded background continuation."
+  - operation: "Finish a repeated trajectory"
+    permanent: "Missing, failed or mismatched action output remains an execution error. Never synthesize a measurement or quality refusal."
+    retryable: "Only declared ordinary retry behavior before the deadline."
+    ambiguous: "Resume the persisted transition and selected exit."
+    cancelled: "Cancel and join owned work through the existing Run path."
+    timeout: "An interrupted path stays distinct from exhausted iterations or funds."
+cardinality:
+  - collection: "One transition"
+    expected: "One selected target, a measurement or three new candidates"
+    maximum: "One state up to 64 KiB, one decision and one result up to 32 KiB each, one next state up to 64 KiB, at most 16 turns."
+    bound: "Keep one bounded transition summary per turn with exact links to the retained history. Count aliases and superseded entries toward their applicable bounds. Verify sizes before reading. Keep bounded summaries and exact history links. Apply the common SOP-R35 limits of 16 versions, depth six and 24 checks. Reject excess without silent eviction."
+lifecycle:
+  - entity: "State, delta and observation bindings"
+    delete: "Existing Run and Project deletion, holds and ownership checks."
+    cascade: "Purge derived artifacts, original links and retained exact outputs under existing Artifact rules."
+    retention: "Keep the state chain, failed delivery status and charged usage for the ordinary retention period."
+acceptance_criteria:
+  - id: "A1"
+    given: "A short and a maximum-length fixture with mixed actions"
+    when: "Run the selected branches through real Server, Runtime and PostgreSQL"
+    then: "Every later decision sees exactly the selected output and prior state. With new evidence the inactive family can return. A final observation reaches finish."
+  - id: "A2"
+    given: "A duplicate answer, corrected reread, copied source, forged turn or unusable result"
+    when: "Apply one update and replay after a lost reply"
+    then: "The accepted revision is stable. A reread changes one contribution. A measurement already present via fact and evidence is not fresh support. Invalid cases produce no next state and no extra vote or charge."
+  - id: "A3"
+    given: "No progress, loss of a claim, cancellation, a failed publication and an exhausted allowance"
+    when: "Settle, restart and purge under ordinary Run lifecycle"
+    then: "No infinite loop, repeated charge, stale output or lost accounting. State and usage are reproducible, terminal reasons remain distinct."
+  - id: "A4"
+    given: "Two isolated proposals with the same predictions but distinct assumptions and local names, a revised child and one reserved alternative"
+    when: "Group, expand the available checks to separate the pair, correct one reading and replay"
+    then: "Originals and exact links survive merging and splitting. Each version receives only its own applicable evidence. The reserve may return without regenerating or inheriting a vote."
+  - id: "A5"
+    given: "An unknown prediction, an inconclusive reading, a noisy mismatch, a reliable contradiction and a missing required response"
+    when: "Apply each to the same frozen state and retry the unchanged check"
+    then: "Only the reliable applicable contradiction can exclude a candidate. Preserve inconclusive history and cost without an extra vote or repeated ineffective action. Missing input produces no successor."
+tests:
+  - command: "go test -count=1 -run '^Test(SharedResearch(Next|Table|Update).*|Research(Compare|Next|Update|Seed).*|ResearchInput.*|SharedServerOperationStageCasesResearchInput|ProjectMaterialSourceRoles|SharedProjectMaterial|WorkflowCallPublishedClosure|TransformStageRejectsWrongBindings)$' ./internal/artifactops ./internal/config/resolved ./internal/config"
+    covers: [A1, A2, A4, A5]
+  - command: "go test -count=1 -tags=integration ./internal/operations/transform -run '^TestSharedPostgres(ResearchUpdate|ArtifactTransforms|ResearchNext|ResearchInput)$/^(research-update@1|research-next@1|research-input@1|adaptive@1|round-robin@1|publication_conflict)$'"
+    covers: [A2, A3]
+  - command: "make require-database && go test -count=1 -tags=integration ./internal/operations/transform -run '^TestSharedPostgresResearchUpdate$'"
+    covers: [A2, A3]
+  - command: "go test -count=1 -tags=integration ./internal/artifacts/postgres -run '^TestPostgresIntegrationDeletesReleasedTerminalRunWithoutSharedArtifacts$'"
+    covers: [A3]
+  - command: "go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestResearchUpdateAcrossProductionProcesses$'"
+    covers: [A1, A2, A3, A4]
+  - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
+    covers: [A1]
+  - command: "go test -count=1 -run '^Test(PublicOpenAPIContractIsValidAndPolicySafe|PublicServerOperation.*|WorkflowDetail.*|WorkflowQueries.*|PublicWorkflow.*|PublicLLMCostContracts|PublicEvalCostContract|SharedPublicWorkflowStageTimeoutContract|WorkflowListUsesBearerAndSupportsFlagsAfterCommand|WorkflowContextManagementProjectionIsReferenceOnly)$' ./internal/httpapi/public ./internal/cli"
+    covers: [A1, A2]
+  - command: "make generate-public-client-check ui-generate-check docs-dependencies-check"
+    covers: [A1, A2]
+  - command: "cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts"
+    covers: [A1, A2]
+  - command: "cd ui && corepack pnpm exec eslint src/routes/studio/validation.ts src/routes/studio/server-operation.test.ts"
+    covers: [A1, A2]
+  - command: "go vet ./internal/artifactops ./internal/operations/transform ./internal/config/resolved ./internal/config ./internal/runstore ./internal/contracts"
+    covers: [A1, A2, A3, A4, A5]
+  - command: "python3 scripts/check_spec.py"
+    covers: [A1, A2, A3]
+  - command: "python3 -B scripts/check_release_verify_graph.py"
+    covers: [A1, A3]
+implementation_commit: 0dd391f37c61adb2e7924fdaacb4443b815b68ba
+verification:
+  result: >-
+    Real Server, Runtime and disposable PostgreSQL passed at one and sixteen paid turns with scripted model responses. One inconclusive action stopped after 48 reported tokens. The full path proposed a reserve, contradicted the original candidate, reopened the reserve on turn three and retained 14 readings. The final state reached finish at exactly 768 reported tokens. Across the two Runs there were 17 Worker allocations and 51 scripted calls. A separate restart before acceptance reused the same published revision. The merged configuration passed 54 Studio checks, public contracts, catalog, release graph, project isolation, publication conflict and ordinary purge tests. A second subject starts with an empty pool and can leave every forecast unsupported.
+  limits: >-
+    Focused checks under repository section 5. No live model or quality comparison, no strict pre-send cap and no sufficiency verdict. The production-process fixture has its own names, 48-token grants and a 12-minute harness deadline for 17 sequential allocations. This replaces the original four-minute test timeout without changing production deadlines. The shipped four-turn example exposes the source to both Workers. It demonstrates the protocol only.

@@ -67,6 +67,7 @@ type stageTx struct {
 	owner   runstore.ProjectContext
 	slots   map[string]resolved.ArtifactSlot
 	spec    resolved.ResolvedStage
+	name    string
 }
 
 // Both reading and writing check the persisted Stage and exact intent. Locks
@@ -134,10 +135,10 @@ func (m *module) fenced(ctx context.Context, c operations.Call, fn func(stageTx)
 		if selected != len(c.Inputs) {
 			return invalid()
 		}
-		if m.ref == contracts.ResearchNext && (stage.StageContext.TokenBudget == nil || c.TokenBudget == nil || *stage.StageContext.TokenBudget != *c.TokenBudget) {
+		if (m.ref == contracts.ResearchNext || m.ref == contracts.ResearchUpdate) && (stage.StageContext.TokenBudget == nil || c.TokenBudget == nil || *stage.StageContext.TokenBudget != *c.TokenBudget) {
 			return invalid()
 		}
-		if err := fn(stageTx{tx, artifacts.NewService(m.storage.TxRepository(tx)), runs.PostgresStore, owner, spec.Result.Artifacts, spec}); err != nil {
+		if err := fn(stageTx{tx, artifacts.NewService(m.storage.TxRepository(tx)), runs.PostgresStore, owner, spec.Result.Artifacts, spec, stage.StageName}); err != nil {
 			return err
 		}
 		if err := ctx.Err(); err != nil {
@@ -152,7 +153,7 @@ func (m *module) needsContent(slot string) bool {
 	switch m.ref {
 	case contracts.ArtifactManifest:
 		return false
-	case contracts.AnalysisProvenanceCheck:
+	case contracts.AnalysisProvenanceCheck, contracts.ArtifactManifestCheck:
 		return slot == "manifest"
 	default:
 		return true
@@ -177,6 +178,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	inputs := map[string]artifactops.Input{}
 	var members []contracts.MaterialDescriptor
 	var readings preparedReadings
+	var witness artifactops.ResearchExecution
 	var policy contracts.ResearchPolicy
 	var choices map[string]contracts.ResearchAction
 	var registry artifactops.ResearchRegistry
@@ -188,10 +190,10 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			if policyErr != nil {
 				return invalid()
 			}
-			choices = map[string]contracts.ResearchAction{}
-			if g := t.spec.ActionGate; g != nil {
-				for alias, target := range g.Choices {
-					choices[alias] = contracts.ResearchAction{Kind: target.Kind, Tokens: target.Tokens, Workflow: target.Workflow, Digest: target.Digest}
+			choices = researchChoices(t.spec)
+			if policy.Evidence != "" {
+				if err := t.coverageState(ctx, c); err != nil {
+					return err
 				}
 			}
 		}
@@ -223,22 +225,24 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			}
 			limit := int64(contracts.MaxArtifactPayloadBytes)
 			switch m.ref {
-			case contracts.ResearchSelect, contracts.ResearchObserve, contracts.ResearchFrontier, contracts.ResearchPrepare, contracts.ResearchRegistry, contracts.ResearchForecast, contracts.ResearchPredict, contracts.ResearchCompare, contracts.ResearchNext:
+			case contracts.ResearchSelect, contracts.ResearchObserve, contracts.ResearchFrontier, contracts.ResearchPrepare, contracts.ResearchRegistry, contracts.ResearchForecast, contracts.ResearchPredict, contracts.ResearchCompare, contracts.ResearchNext, contracts.ResearchUpdate:
 				limit = artifactops.MaxResearchBytes
-				if m.ref == contracts.ResearchNext && names[i] == "state" {
+				if (m.ref == contracts.ResearchNext || m.ref == contracts.ResearchUpdate) && names[i] == "state" {
 					limit = artifactops.MaxResearchStateBytes
 				}
 				if item.MediaType != "application/json" {
 					return invalid()
 				}
-			case contracts.DocumentMerge, contracts.DocumentMergeReview:
+			case contracts.DocumentMerge, contracts.DocumentMergeReview, contracts.JSONMerge:
 				limit = artifactops.MaxDocumentBytes
 				if item.MediaType != exact[0].MediaType || !slices.Contains(slots["document"].MediaTypes, item.MediaType) {
 					return invalid()
 				}
 			case contracts.OpenAPIDiff:
 				limit = scanplan.MaxSourceBytes
-			case contracts.AnalysisProvenanceCheck:
+			case contracts.DocumentValidate:
+				limit = artifactops.MaxDocumentBytes
+			case contracts.AnalysisProvenanceCheck, contracts.ArtifactManifestCheck:
 				limit = contracts.MaxMaterialDescriptorBytes
 			case contracts.WorkspaceOverlayMerge:
 				if names[i] != "source" {
@@ -265,7 +269,13 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			registry, err = m.registryView(ctx, t, c, inputs["selection"].Data)
 			return err
 		}
-		if m.ref == contracts.ResearchPrepare || m.ref == contracts.ResearchCompare {
+		if m.ref == contracts.ResearchUpdate {
+			witness, err = t.researchExecution(ctx, c)
+			if err != nil || c.Inputs["selection"].Revision == nil {
+				return err
+			}
+		}
+		if m.ref == contracts.ResearchPrepare || m.ref == contracts.ResearchCompare || m.ref == contracts.ResearchUpdate {
 			readings, err = m.selectedReadings(ctx, t, c, inputs)
 			return err
 		}
@@ -285,6 +295,14 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		var decision []byte
 		decision, err = artifactops.NextResearch(inputs["state"], inputs["source"], policy, choices, *c.TokenBudget)
 		outputs = map[string][]byte{"decision": decision}
+	} else if m.ref == contracts.ResearchUpdate {
+		var data []byte
+		if _, ok := inputs["selection"]; ok {
+			data, err = artifactops.SeedResearch(inputs, readings.facts, readings.evidence)
+		} else {
+			data, err = artifactops.UpdateResearch(inputs, witness)
+		}
+		outputs = map[string][]byte{"state": data}
 	} else if m.ref == contracts.ResearchSelect {
 		strategy, _ := c.Arguments["strategy"].(string)
 		var decision []byte
@@ -338,17 +356,33 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		if errors.As(err, &conflict) {
 			return empty, &operations.Failure{Code: apierror.Conflict.Code(), Message: conflict.Error()}
 		}
+		if errors.Is(err, artifactops.ErrJSONMergeConflict) {
+			return empty, &operations.Failure{Code: apierror.Conflict.Code(), Message: artifactops.ErrJSONMergeConflict.Error()}
+		}
 		if errors.Is(err, artifactops.ErrOverlayConflict) {
 			return empty, &operations.Failure{Code: "invalid_request", Message: "Workspace overlays contain conflicting changes"}
+		}
+		if m.ref == contracts.DocumentValidate {
+			return empty, &operations.Failure{Code: "invalid_request", Message: "The document is not valid bounded JSON or YAML"}
+		}
+		if m.ref == contracts.ArtifactManifestCheck {
+			return empty, &operations.Failure{Code: "invalid_request", Message: "The manifest is invalid or does not match the selected files"}
 		}
 		if errors.Is(err, artifactops.ErrManifestMismatch) {
 			return empty, &operations.Failure{Code: "invalid_request", Message: "The selected source or reports do not match the analysis manifest"}
 		}
 		return empty, invalid()
 	}
+	if err := ctx.Err(); err != nil {
+		return empty, err
+	}
+	limit := contracts.MaxArtifactPayloadBytes
+	if m.ref == contracts.ArtifactManifestCheck || m.ref == contracts.DocumentValidate {
+		limit = contracts.MaxMaterialDescriptorBytes
+	}
 	digests := map[string]string{}
 	for name, data := range outputs {
-		if len(data) > contracts.MaxArtifactPayloadBytes || len(m.shape.Outputs[name]) == 0 {
+		if len(data) > limit || len(m.shape.Outputs[name]) == 0 {
 			return empty, invalid()
 		}
 		digests[name] = contentdigest.Bytes(data)
@@ -472,10 +506,16 @@ func (m *module) compute(ctx context.Context, id string, in map[string]artifacto
 		out["manifest"], err = artifactops.Manifest(id, in)
 	case contracts.ArtifactTextDiff:
 		out["patch"], err = artifactops.TextDiff(in)
+	case contracts.JSONMerge:
+		out["document"], err = artifactops.MergeJSON(ctx, in["base"], in["left"], in["right"])
 	case contracts.DocumentMerge:
 		out["document"], err = artifactops.MergeDocument(ctx, in["base"], in["left"], in["right"])
 	case contracts.DocumentCompose:
 		out["document"], err = artifactops.Compose(in)
+	case contracts.ArtifactManifestCheck:
+		out["report"], err = artifactops.CheckManifest(in)
+	case contracts.DocumentValidate:
+		out["report"], err = artifactops.ValidateStructuredDocument(ctx, in["document"])
 	case contracts.ArtifactArchive:
 		out["archive"], err = artifactops.Archive(ctx, id, in)
 	case contracts.WorkspaceOverlayMerge:

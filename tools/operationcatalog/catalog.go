@@ -80,6 +80,7 @@ func catalog() ([]operation, error) {
 	add(c.AuditReportDiff, compare, "Audit report", "Compare technical progress in two exported JSON reports from the same Project.")
 	op := add(c.DocumentMergeReview, docs, "Merge with review", "Merge edits to one document type. A conflict leaves only the Run report.")
 	op.Conflict = "report"
+	add(c.JSONMerge, docs, "Merge JSON by field", "Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.")
 	add(c.DocumentMerge, docs, "Merge without review", "Merge edits to one document type. Conflicting edits fail without a document or report.")
 	for _, ref := range []string{c.DocumentRebase, c.DocumentApply} {
 		if ref == c.DocumentRebase {
@@ -94,6 +95,7 @@ func catalog() ([]operation, error) {
 		op.Binding = "parameter"
 		op.Arguments = slots(true, "source_run", "source_output", "source_revision", "base_input")
 	}
+	add(c.DocumentValidate, docs, "Validate document", "Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.")
 	add(c.DocumentCompose, docs, "Compose", "Combine named Markdown sections in slot order with a contents list and sources.")
 	op = add(c.ArtifactCopyOperation, files, "Copy", "Fork one visible artifact in this Run. The copy keeps its source media type.")
 	op.Inputs = [][]slot{slots(true, "source")}
@@ -103,6 +105,8 @@ func catalog() ([]operation, error) {
 	op.Arguments = slots(true, "namespace", "notes")
 	op.Outputs = []slot{{"snapshot", true, []string{jsonType}}}
 	add(c.ArtifactManifest, files, "Manifest", "List exact revisions, sizes, media types and digests for named files.")
+	op = add(c.ArtifactManifestCheck, files, "Check manifest", "Compare all required named files with a separate JSON manifest by size, media type and digest.")
+	op.Inputs = [][]slot{slots(true, "manifest", "*")}
 	add(c.ArtifactArchive, files, "Archive", "Package named files and a manifest in a ZIP.")
 	add(c.MaterialSetMerge, files, "Merge material sets", "Combine two distinct material-set inputs into one flat JSON selection without duplicates.")
 	add(c.WorkspaceOverlayMerge, files, "Merge workspace changes", "Merge two overlay states against the same source ZIP. Conflicting edits fail.")
@@ -141,9 +145,11 @@ func catalog() ([]operation, error) {
 	op = add(c.ResearchInput, budget, "Collect", "Bind the collected string parameter at entry stage handoff. Pass JSON to the next stage only.")
 	op.Binding = "parameter"
 	op.Arguments = slots(true, c.ResearchInputParameter)
-	op = add(c.ResearchNext, budget, "Next action", "Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. Stopping is not acceptance.")
+	op = add(c.ResearchNext, budget, "Next action", "Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.")
 	op.Binding = "literal"
-	op.Arguments = append(slots(true, "strategy"), slots(false, "mode", "cutoff", "epsilonPpm", "seed")...)
+	op.Arguments = append(slots(true, "strategy"), slots(false, "mode", "cutoff", "epsilonPpm", "seed", "evidence", "calibration", "origins")...)
+	op = add(c.ResearchUpdate, budget, "Update research state", "Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.")
+	op.Inputs = [][]slot{slots(true, "decision", "result", "source", "state"), slots(true, "comparison", "selection", "source", "state", "tree")}
 	if len(source) > 0 {
 		return nil, fmt.Errorf("missing descriptions for %v", slices.Sorted(maps.Keys(source)))
 	}

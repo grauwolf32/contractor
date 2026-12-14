@@ -6,6 +6,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
+	"slices"
+	"time"
+
+	"github.com/grauwolf32/contractor/internal/performance"
 
 	"github.com/grauwolf32/contractor/internal/apierror"
 	"github.com/grauwolf32/contractor/internal/contracts"
@@ -41,7 +46,18 @@ type Failure struct {
 
 func (f *Failure) Error() string { return f.Message }
 
-type Registry struct{ operations map[string]Operation }
+type Registry struct {
+	operations map[string]Operation
+	usage      *performance.OperationUsage
+	now        func() time.Time
+}
+
+// EnableUsage runs once during composition before the first dispatch.
+func (r *Registry) EnableUsage(now func() time.Time) *performance.OperationUsage {
+	r.now = now
+	r.usage = performance.NewOperationUsage(slices.Sorted(maps.Keys(r.operations)), now())
+	return r.usage
+}
 
 func NewRegistry(modules ...Operation) (*Registry, error) {
 	r := &Registry{operations: make(map[string]Operation, len(modules))}
@@ -56,7 +72,7 @@ func NewRegistry(modules ...Operation) (*Registry, error) {
 
 // Run joins the operation before returning, including cancellation. Recovering
 // an interrupted call uses the same Stage identity and existing domain receipts.
-func (r *Registry) Run(ctx context.Context, ref string, call Call) (stageresult.StageContentResult, error) {
+func (r *Registry) Run(ctx context.Context, ref string, call Call) (returned stageresult.StageContentResult, returnErr error) {
 	module := r.operations[ref]
 	if module == nil {
 		return stageresult.StageContentResult{}, contracts.Invalidf("unknown Server operation")
@@ -74,6 +90,12 @@ func (r *Registry) Run(ctx context.Context, ref string, call Call) (stageresult.
 	}
 	if err := ctx.Err(); err != nil {
 		return stageresult.StageContentResult{}, err
+	}
+	if r.usage != nil {
+		start := r.now()
+		defer func() {
+			r.usage.Observe(ref, r.now().Sub(start), returned.Outcome == stageresult.StageFailed, returnErr)
+		}()
 	}
 	result, err := module.Run(ctx, call)
 	if err != nil {

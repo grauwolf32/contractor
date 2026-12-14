@@ -37,6 +37,71 @@ function yaml() {
 }
 
 describe("Server operation catalog", () => {
+  it("offers exactly the action and retained comparison paths for a research update", () => {
+    const op = operationFor("research-update@1")!;
+    expect(op.inputs).toHaveLength(2);
+    for (const [index, names] of [
+      ["decision", "result", "source", "state"],
+      ["comparison", "selection", "source", "state", "tree"],
+    ].entries()) {
+      const { draft, path } = addOperation(starter("Workflow"), op, index);
+      const stage = record(at(draft.value, path));
+      const wires = record(record(stage.context).artifacts);
+      expect(Object.keys(wires).sort()).toEqual(names);
+      expect(operationIssues(stage)).toEqual([]);
+      const other = index === 0 ? "selection" : "decision";
+      expect(
+        operationIssues({
+          ...stage,
+          context: { artifacts: { ...wires, [other]: { required: true } } },
+        }),
+      ).not.toEqual([]);
+    }
+  });
+  it("keeps the manifest separate from required named files", () => {
+    const source = parse(transforms["artifact-manifest-check@1"]);
+    source.spec.stages = {};
+    const op = operationFor("artifact-manifest-check@1")!;
+    const { draft, path } = addOperation(readDraft(stringify(source)), op, 0);
+    const stage = record(at(draft.value, path));
+    const files = record(record(stage.context).artifacts);
+    expect(Object.keys(files)).toEqual(["manifest", "source"]);
+    expect(operationIssues(stage)).toEqual([]);
+    for (const bad of [
+      { manifest: files.manifest },
+      { source: files.source },
+      { ...files, other: { required: false } },
+    ]) {
+      expect(
+        operationIssues({ ...stage, context: { artifacts: bad } }),
+      ).toContain(
+        "Check incoming file names and required flags against the selected inputs.",
+      );
+    }
+  });
+  it("round-trips the JSON field merge and flags a missing side or a non-JSON result", () => {
+    const shared = parse(transforms["json-merge@1"]);
+    const op = operationFor("json-merge@1")!;
+    const start = { ...shared, spec: { ...shared.spec, stages: {} } };
+    const { draft, path } = addOperation(readDraft(stringify(start)), op, 0);
+    const stage = record(at(readDraft(draft.source).value, path));
+    expect(stage.operation).toEqual(shared.spec.stages.merge.operation);
+    expect(stage.context).toEqual(shared.spec.stages.merge.context);
+    expect(operationIssues(stage)).toEqual([]);
+    const inputs = shared.spec.stages.merge.context.artifacts;
+    expect(
+      operationIssues({
+        ...stage,
+        context: { artifacts: { base: inputs.base, left: inputs.left } },
+      }),
+    ).not.toEqual([]);
+    const changed = patchDraft(
+      draft,
+      [...path, "result", "artifacts", "document", "mediaTypes"],
+      ["application/yaml"],
+    );
+    expect(operationIssues(record(at(changed.value, path)))).not.toEqual([]);
+  });
   it("authors the exact shared comparison accepted by the Server loader", () => {
     const expected = parse(transforms["artifact-text-diff@1"]);
     const start = structuredClone(expected);

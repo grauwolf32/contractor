@@ -362,19 +362,20 @@ def _response_text(value: Any) -> str:
         return ""
     if isinstance(value, str):
         return value
-    if isinstance(value, Sequence):
-        texts: list[str] = []
-        for part in value:
-            text = part.get("text") if isinstance(part, Mapping) else getattr(part, "text", None)
-            if isinstance(text, str):
-                texts.append(text)
-        return "".join(texts)
-    raise _AdapterFailure("InvalidGatewayContent")
+    if not isinstance(value, list):
+        raise _AdapterFailure("InvalidGatewayContent")
+    texts: list[str] = []
+    for part in value:
+        if not isinstance(part, Mapping) or part.get("type") != "text":
+            raise _AdapterFailure("InvalidGatewayContent")
+        text = part.get("text")
+        if not isinstance(text, str):
+            raise _AdapterFailure("InvalidGatewayContent")
+        texts.append(text)
+    return "".join(texts)
 
 
 def _tool_arguments(value: Any) -> dict[str, Any]:
-    if value is None or value == "":
-        return {}
     if not isinstance(value, str):
         raise _AdapterFailure("InvalidGatewayToolArguments")
     try:

@@ -3,7 +3,7 @@
   "kind": "AuditProfile",
   "metadata": {
     "name": "research-cycle",
-    "version": "1"
+    "version": "2"
   },
   "spec": {
     "schema": "contractor.audit.program.v1",
@@ -83,7 +83,8 @@
       "max_hypothesis_bytes": 524288
     },
     "policy": {
-      "active_operations": "prohibited"
+      "active_operations": "prohibited",
+      "hypothesis_tree": "single_seed"
     }
   }
 }

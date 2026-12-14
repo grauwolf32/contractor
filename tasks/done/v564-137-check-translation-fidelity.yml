@@ -1,0 +1,74 @@
+schema_version: "1.0"
+id: V564-137
+title: Measure lost and invented predictions separately from final answer quality
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-134, V564-135]
+languages: [python]
+goal: >-
+  Determine whether a bounded semantic check preserves the meaning of a
+  hypothesis when translating it to cases, without filling intentional gaps.
+context:
+  authority: >-
+    On 2026-12-14 the user requested real GLM trials on different tasks
+    and recording proposals as tasks. Later that day the user requested
+    V564-136, V564-137, demo deployment and a live G30 repeat with GLM.
+  review: docs/research/glm-general-cycle-20261214.md
+  specification:
+    - docs/spec/execution/server-operations.md#SOP-R33
+    - docs/spec/execution/server-operations.md#SOP-R35
+    - docs/spec/execution/server-operations.md#SOP-R36
+  finding: >-
+    In G30 lamps H3 the general Boolean statement became four named examples
+    with zero menu coverage. In fare H4 a proposed exception at 65 disappeared,
+    improving agreement with the world while changing the hypothesis.
+    All 21 checked cards and successful tool inputs matched the saved data.
+    Five leave_open calls exceeded the 160 character limit and were corrected.
+scope:
+  in:
+    - "Compare the frozen translator with a bounded check for explicit exceptions, irrelevant fields and counterexamples on the same cards. Include incomplete and inexpressible claims. Use new neutral families and disjoint calibration cases."
+    - "Use the existing demo for live work. Freeze project groups, prompts, token cap including repair, attribution rules, concurrency and references before dispatch. Verify debug traces in a separate pilot."
+    - "Score against the meaning of each card first, then against hidden world outcomes. Report omissions, unsupported commitments, contradictions, open versions, disagreements lost between candidates, delivery failures and actual tokens."
+    - "Replay strict unanimity and agreement among concrete forecasts on the same states as a separate analysis. Keep missing projects and clarify outcomes visible."
+  out:
+    - "No production behavior change, automatic verdict, subject-specific prompt, live answer leakage or training on the final panel."
+acceptance_criteria:
+  - id: A1
+    text: "Offline regression fixtures distinguish a correct translation of a wrong claim, a correct answer from a changed claim, and a justified refusal. Preserve false, zero and string labels."
+  - id: A2
+    text: "Paired results by independent project and family include precommitted criteria, recorded costs, interruptions and sensitivity to removing one family. Record an inconclusive outcome if transfer is unresolved."
+  - id: A3
+    text: "Update the research map and source evidence with identities, costs, native outcomes and the limits of the separate replays."
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_translation_fidelity.py' -v"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2, A3]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A3]
+implementation_commit: "fc1a405fcccd37ce69001046806f90edd2a2513f"
+verification:
+  report: docs/research/glm-general-repeat-20261214.md
+  evidence: docs/research/evals-map/evidence/glm-general-repeat-20261214.json
+  outcome: >-
+    On the G30 repeat all four author pairs produced a single-root tree.
+    Ordinary translation gave 24/0/8 strict and 27/0/5 among concrete votes.
+    With a self-check those counts were 14/0/18 and 23/0/9. Eight of twelve
+    additional correct concrete results versus G30 came from one project.
+    Three results relied on a questionable extrapolation. Both translators
+    preserved 200 consequences, 220 gaps and 50 splits on six prepared sets.
+    Transfer to newly generated trees remains inconclusive.
+  live: >-
+    Demo e2a1dc468, GLM 5.3 Flash. Four Audit and 128 of 128 main Runs
+    succeeded, 430 model calls, 1625471 tokens, USD 0.2214245214. Separate
+    pilots used 18 Runs, 240893 tokens and USD 0.0279692596. All usage
+    matched traces. External scoring only, no Server verdict changes.
+  checks: >-
+    All three listed commands passed with 7 scorer tests, current generated
+    map and 21 browser tests. Reproduced saved G30R scores with the offline
+    CLI. Checked G30 controls and masks with the same evaluator. Verified
+    both new nodes and their local sources in Chromium. Ruff check and
+    format check passed for the two scoring files.
