@@ -5,7 +5,7 @@ milestone: project-materials-2026-12
 epic: audits
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V574-001]
 languages: [go, sql, typescript, yaml, markdown]
 goal: Let an owner save a useful accepted Audit result even after its producer is gone while keeping technical material private.

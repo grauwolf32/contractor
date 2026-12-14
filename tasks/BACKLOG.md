@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-146 open tasks: 26 in progress, 98 pending, 4 partial, 18 deferred. 2241 finished: 2216 completed, 25 archived.
+146 open tasks: 27 in progress, 97 pending, 4 partial, 18 deferred. 2241 finished: 2216 completed, 25 archived.
 
 ## In progress
 
@@ -37,6 +37,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V574-002](v574-002-audit-material-publication.yml) | audits | feature | P1 | Restrict explicit Audit publication to accepted reusable materials |
 
 ## Pending
 
@@ -139,7 +140,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-011](v564-011-replay-frozen-decision-transcript.yml) | feature | P2 | — | Verify an immutable offline transcript across continuation decisions |
 | [V572-005](v572-005-audit-settings-order.yml) | chore | P1 | V572-002 | Allow independent Audit reservations to overlap while ordering settings changes |
 | [V572-006](v572-006-audit-claim-refill.yml) | feature | P1 | V572-002 | Keep short Audits progressing while a slow claim drains |
-| [V574-002](v574-002-audit-material-publication.yml) | feature | P1 | — | Restrict explicit Audit publication to accepted reusable materials |
 | [V574-004](v574-004-report-page-storage.yml) | feature | P1 | — | Store private report assembly pages with Audit progress in PostgreSQL |
 | [V574-005](v574-005-audit-private-documents.yml) | feature | P1 | V574-002, V574-004 | Keep private Audit documents and export recovery outside Project storage |
 
