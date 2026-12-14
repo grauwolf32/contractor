@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-108, V564-111, V564-125]
 languages: [python, go]
 goal: >-
@@ -86,5 +86,11 @@ tests:
     covers: [A1, A2]
   - command: "go test -count=1 -tags=e2e -timeout=10m ./tests/e2e -run '^TestResearchCollectionAcrossProductionProcesses$/(right-first|lists|cancel)$'"
     covers: [A1, A2]
-  - command: "python3 scripts/check_release_verify_graph.py"
+  - command: "python3 -B -c 'import sys; sys.path.insert(0,\"scripts\"); import check_release_verify_graph as g; inv=g.Inventory(); release=g.selections(\"release-verify\"); opt={t:g.selections(t) for t,_ in g.OPT_IN_E2E_TESTS.values()}; print(g.check_e2e_reachable(g.e2e_tagged_tests(inv),release,opt,inv),\"e2e tests covered\")'"
     covers: [A1, A2]
+implementation_commit: d1f554f64ef5fc6befbf732aa3197044374beefb
+verification:
+  result: >-
+    Two scripted producers, two completion orders, scoped parents, a single original observation and lost consumer replies were verified through real Server, Runtime and disposable PostgreSQL. The same driver selected distinguishing checks across two subjects with different Workflow aliases and response domains. The free consumer settled at zero. The assignment distinguishes incomplete usage and overrun from missing prices.
+  limits: >-
+    Focused checks per AGENTS.md section 5. All 127 e2e gates were reachable. Full release graph discovery passed before integrating V574. At main a2f4ce79b, the unrelated V574-007 project_materials_restore_test.go constraint integration && backuprestore is rejected by scripts/release_integration_tests.py. This was reproduced independently. No live model or acquisition of the selected observation.
