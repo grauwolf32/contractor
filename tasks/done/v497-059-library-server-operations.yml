@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: fc07b17c71c201bc7e54bb1729b0f36e81b2a1a1
 depends_on: []
 languages: [typescript, javascript]
 goal: Find a Server operation and understand its inputs, results and Project effects before using it in a Workflow.
@@ -67,3 +68,11 @@ tests:
     covers: [A1, A2, A3]
   - command: cd runtime && uv run python ../scripts/check_spec.py
     covers: [A1, A2]
+verification:
+  result: >-
+    All 184 Vitest cases across the nine selected files, 11 Node static-server tests and
+    13 Chromium cases in catalog and performance passed. Used the production UI with a
+    mock API and the 35 generated descriptors. Checked exact links, navigation, direct
+    loads, search, filters, keyboard selection and the 390 to 1440 px layouts in light,
+    dark and black. Scoped Prettier, ESLint, CSS validation, both TypeScript projects,
+    and specification checks passed. No live execution, full suite or deployment.
