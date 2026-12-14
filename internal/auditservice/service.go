@@ -12,7 +12,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
-	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstandards"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/auditstore/querystore"
@@ -254,28 +253,20 @@ func readReport(ctx context.Context, ownerID, auditID string, reads *querystore.
 	if machineErr != nil || summaryErr != nil {
 		return ReportProjection{}, errors.New("stored Audit report link set is incomplete")
 	}
-	project, err := service.Project(audit.ProjectID)
+	if machine.Scope != artifacts.ScopeAudit || summary.Scope != artifacts.ScopeAudit ||
+		machine.Artifact.MediaType != "application/json" || summary.Artifact.MediaType != "text/markdown" ||
+		machine.Artifact.SizeBytes > auditstore.MaxReportMachineBytes || summary.Artifact.SizeBytes > auditstore.MaxSummaryBytes {
+		return ReportProjection{}, errors.New("stored Audit report metadata is invalid")
+	}
+	machineRead, err := readLinkedArtifact(ctx, service, audit, machine)
 	if err != nil {
 		return ReportProjection{}, err
 	}
-	machineRead, err := project.Read(ctx, machine.Artifact.Ref)
+	summaryRead, err := readLinkedArtifact(ctx, service, audit, summary)
 	if err != nil {
 		return ReportProjection{}, err
 	}
-	summaryRead, err := project.Read(ctx, summary.Artifact.Ref)
-	if err != nil {
-		return ReportProjection{}, err
-	}
-	if machine.Artifact.MediaType != "application/json" ||
-		summary.Artifact.MediaType != "text/markdown" ||
-		machineRead.Payload.MediaType != machine.Artifact.MediaType ||
-		summaryRead.Payload.MediaType != summary.Artifact.MediaType ||
-		auditdomain.DigestBytes(machineRead.Payload.Data) != machine.Artifact.Digest ||
-		auditdomain.DigestBytes(summaryRead.Payload.Data) != summary.Artifact.Digest ||
-		int64(len(machineRead.Payload.Data)) != machine.Artifact.SizeBytes ||
-		int64(len(summaryRead.Payload.Data)) != summary.Artifact.SizeBytes ||
-		!json.Valid(machineRead.Payload.Data) || len(machineRead.Payload.Data) > auditstore.MaxReportMachineBytes || len(summaryRead.Payload.Data) > auditstore.MaxSummaryBytes ||
-		!utf8.Valid(summaryRead.Payload.Data) || strings.ContainsRune(string(summaryRead.Payload.Data), 0) {
+	if !utf8.Valid(summaryRead.Payload.Data) || strings.ContainsRune(string(summaryRead.Payload.Data), 0) {
 		return ReportProjection{}, errors.New("stored Audit report failed integrity validation")
 	}
 	var object map[string]json.RawMessage

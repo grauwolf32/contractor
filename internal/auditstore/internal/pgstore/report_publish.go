@@ -101,7 +101,7 @@ func (s *ClaimStore) publishReport(ctx context.Context, claim auditstore.Control
 	if len(machine) > reportMachineBytes || len(summary) > auditstore.MaxSummaryBytes {
 		return errReportInvalid
 	}
-	scope, err := artifacts.ProjectScope(audit.ProjectID)
+	scope, err := artifacts.AuditScope(audit.AuditID)
 	if err != nil {
 		return err
 	}
@@ -119,7 +119,7 @@ func (s *ClaimStore) publishReport(ctx context.Context, claim auditstore.Control
 		}
 		exact := contracts.ExactContent(written.Ref, written.MediaType, part.data)
 		raw, _ := json.Marshal(exact.Ref)
-		if _, err = s.db.Exec(ctx, reportLinkSQL, audit.AuditID, part.key, raw, exact.Digest, exact.MediaType, exact.SizeBytes, provenance); err != nil {
+		if _, err = s.db.Exec(ctx, auditDocumentLinkSQL, audit.AuditID, part.key, raw, exact.Digest, exact.MediaType, exact.SizeBytes, provenance); err != nil {
 			return err
 		}
 	}

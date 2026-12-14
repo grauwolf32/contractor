@@ -82,7 +82,7 @@ func TestPostgresSameReceiptImportsIntoIndependentAudits(t *testing.T) {
 	if err != nil || len(claims) != 1 {
 		t.Fatalf("purge claim: %+v %v", claims, err)
 	}
-	if err := audits.PurgeClaimed(f.ctx, claims[0], auditdomain.ArtifactNamespace(first.AuditID)); err != nil {
+	if err := audits.PurgeClaimed(f.ctx, claims[0]); err != nil {
 		t.Fatal(err)
 	}
 	receipt, err := readOneAuditReceipt(t, f.intake, f.ctx, f.request.OwnerID, secondAudit, f.receiptID)

@@ -8,7 +8,6 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
-	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/jackc/pgx/v5"
 )
@@ -16,7 +15,7 @@ import (
 // purgeBatchSize bounds the binding revisions one purge batch removes and the
 // candidate versions or blobs one purge statement locks or deletes
 // (LIM-DEL-2). A Run purge stays one transaction whose total work the Run
-// revision limit (LIM-ART-6) bounds; Project and Audit scope or namespace
+// revision limit (LIM-ART-6) bounds; Project and Audit scope
 // purges commit one batch per transaction.
 var purgeBatchSize = persistencepostgres.CleanupBatchRows
 
@@ -41,7 +40,7 @@ func (p *Purger) PurgeAudit(ctx context.Context, auditID string) (bool, error) {
 	if _, err := p.tx.Exec(ctx, `SELECT set_config('contractor.lifecycle_purge', 'audit', true)`); err != nil {
 		return false, err
 	}
-	batch, err := p.purgeRevisionBatch(ctx, scope, "", revisionKey{})
+	batch, err := p.purgeRevisionBatch(ctx, scope, revisionKey{})
 	if err != nil {
 		return false, err
 	}
@@ -50,40 +49,6 @@ func (p *Purger) PurgeAudit(ctx context.Context, auditID string) (bool, error) {
 	}
 	_, err = p.tx.Exec(ctx, `DELETE FROM artifact_scopes WHERE scope_kind='audit' AND scope_id=$1`, auditID)
 	return err == nil, err
-}
-
-// PurgeAuditNamespace removes one Server-reserved Audit namespace without
-// touching owner-authored Project bindings. Each call removes one revision
-// batch and reports whether the namespace is empty. The owning Audit stays
-// deleting across committed batches and is removed last.
-func (p *Purger) PurgeAuditNamespace(
-	ctx context.Context, projectID, namespace string,
-) (bool, error) {
-	scope, err := artifacts.ProjectScope(projectID)
-	if err != nil {
-		return false, err
-	}
-	if !artifactpolicy.IsAuditManagedProjectNamespace(namespace) || artifacts.ValidateComponent(namespace) != nil {
-		return false, artifacts.ErrInvalidName
-	}
-	ctx, cancel := persistencepostgres.WithCleanupBudget(ctx)
-	defer cancel()
-	if err := p.lockScope(ctx, scope); err != nil {
-		return false, err
-	}
-	if _, err := p.tx.Exec(
-		ctx, `SELECT set_config('contractor.lifecycle_purge', 'audit', true)`,
-	); err != nil {
-		return false, fmt.Errorf("enable Audit lifecycle purge: %w", err)
-	}
-	batch, err := p.purgeRevisionBatch(ctx, scope, namespace, revisionKey{namespace: namespace})
-	if err != nil {
-		return false, fmt.Errorf("purge Audit Artifact namespace: %w", err)
-	}
-	if err := p.collectUnreferencedVersions(ctx, p.tx, batch.versionIDs); err != nil {
-		return false, err
-	}
-	return len(batch.versionIDs) < purgeBatchSize, nil
 }
 
 func (s *Storage) Purger(tx pgx.Tx) (*Purger, error) {
@@ -116,7 +81,7 @@ func (p *Purger) PurgeRun(ctx context.Context, runID string) error {
 	); err != nil {
 		return fmt.Errorf("enable Run lifecycle purge: %w", err)
 	}
-	versionIDs, err := p.purgeAllRevisions(ctx, scope, "")
+	versionIDs, err := p.purgeAllRevisions(ctx, scope)
 	if err != nil {
 		return fmt.Errorf("purge WorkflowRun Artifacts: %w", err)
 	}
@@ -154,7 +119,7 @@ func (p *Purger) PurgeProject(ctx context.Context, projectID string) (bool, erro
 	); err != nil {
 		return false, fmt.Errorf("enable Project lifecycle purge: %w", err)
 	}
-	batch, err := p.purgeRevisionBatch(ctx, scope, "", revisionKey{})
+	batch, err := p.purgeRevisionBatch(ctx, scope, revisionKey{})
 	if err != nil {
 		return false, fmt.Errorf("purge Project Artifact batch: %w", err)
 	}
@@ -194,7 +159,7 @@ WHERE scope_kind = $1 AND scope_id = $2 FOR UPDATE`, scope.Kind(), scope.ID())
 }
 
 // revisionKey is the primary key of a binding revision within its scope. The
-// zero key, or a key with only a namespace, sorts before every stored key of
+// zero key sorts before every stored key of
 // that range, because stored names and revisions are never empty.
 type revisionKey struct {
 	namespace, name, revision string
@@ -207,16 +172,16 @@ type revisionBatch struct {
 	last       revisionKey
 }
 
-// purgeAllRevisions deletes every binding revision of scope, or of one
-// namespace in it, batch by batch, and returns the versions they referenced
+// purgeAllRevisions deletes every binding revision of scope
+// batch by batch, and returns the versions they referenced
 // for the caller to collect.
 func (p *Purger) purgeAllRevisions(
-	ctx context.Context, scope artifacts.Scope, namespace string,
+	ctx context.Context, scope artifacts.Scope,
 ) ([]string, error) {
 	versionIDs := make([]string, 0)
-	after := revisionKey{namespace: namespace}
+	after := revisionKey{}
 	for {
-		batch, err := p.purgeRevisionBatch(ctx, scope, namespace, after)
+		batch, err := p.purgeRevisionBatch(ctx, scope, after)
 		if err != nil {
 			return nil, err
 		}
@@ -229,23 +194,14 @@ func (p *Purger) purgeAllRevisions(
 }
 
 // purgeRevisionBatch deletes the next batch of at most purgeBatchSize binding
-// revisions of scope after the key after, restricted to namespace when it is
-// not empty: first the lineage edges into or out of them, because those
+// revisions of scope after the key after. First remove the lineage edges into or out of them, because those
 // foreign keys are immediate, then the bindings whose current revision is in
 // the batch, then the revisions. An empty batch means nothing is left.
 func (p *Purger) purgeRevisionBatch(
-	ctx context.Context, scope artifacts.Scope, namespace string, after revisionKey,
+	ctx context.Context, scope artifacts.Scope, after revisionKey,
 ) (revisionBatch, error) {
-	var rows pgx.Rows
-	var err error
-	if namespace == "" {
-		rows, err = p.tx.Query(ctx, purgeScopeRevisionBatchSQL,
-			scope.Kind(), scope.ID(), after.namespace, after.name, after.revision, purgeBatchSize)
-	} else {
-		after.namespace = namespace
-		rows, err = p.tx.Query(ctx, purgeNamespaceRevisionBatchSQL,
-			scope.Kind(), scope.ID(), namespace, after.name, after.revision, purgeBatchSize)
-	}
+	rows, err := p.tx.Query(ctx, purgeScopeRevisionBatchSQL,
+		scope.Kind(), scope.ID(), after.namespace, after.name, after.revision, purgeBatchSize)
 	if err != nil {
 		return revisionBatch{}, fmt.Errorf("list lifecycle purge Artifact revisions: %w", err)
 	}

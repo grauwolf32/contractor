@@ -6,7 +6,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/helpers/disktest"
 	"github.com/jackc/pgx/v5"
@@ -176,7 +175,7 @@ UPDATE audit_controller_claims SET expires_at = clock_timestamp() + interval '1 
 			return relations
 		}
 		before := reads()
-		if err := newTestStore(purge).PurgeClaimed(ctx, claim, auditdomain.ArtifactNamespace(f.audit.AuditID)); err != nil {
+		if err := newTestStore(purge).PurgeClaimed(ctx, claim); err != nil {
 			t.Fatal(err)
 		}
 		// Run the deferred checks inside the purge transaction, where it still

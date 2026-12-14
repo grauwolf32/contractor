@@ -39,7 +39,7 @@ func TestPostgresIntegrationProjectArchiveDefaultPages(t *testing.T) {
 INSERT INTO artifact_binding_revisions(scope_kind,scope_id,namespace,name,revision,version_id)
 SELECT 'project',$1, CASE i%4 WHEN 0 THEN 'historical-audits'
  WHEN 1 THEN 'historical-materials' WHEN 2 THEN 'historical-results'
- ELSE 'audit-cutover-materials' END, 'entry-'||i,'archive-rev-'||i,
+ ELSE 'historical-cutover-materials' END, 'entry-'||i,'archive-rev-'||i,
  (SELECT version_id FROM artifact_binding_revisions WHERE scope_kind='project' AND scope_id=$1 LIMIT 1)
 FROM generate_series(1,8000) i`, `
 INSERT INTO artifact_bindings(scope_kind,scope_id,namespace,name,current_revision,frozen,retained_revisions,retained_bytes)

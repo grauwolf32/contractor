@@ -17,11 +17,11 @@ func TestClaimedArtifactWritesFenceTakeoverAndPurge(t *testing.T) {
 	f := newCollectingAuditFixture(t, "artifact-fence", 1<<20)
 	writes := NewClaimedArtifacts(f.pool, artifactpgtest.NewStorage())
 	namespace := auditdomain.ArtifactNamespace(f.audit.AuditID)
-	project, _ := artifacts.ProjectScope(f.project.ProjectID)
+	scope, _ := artifacts.AuditScope(f.audit.AuditID)
 	payload := artifacts.Payload{MediaType: "application/json", Data: []byte(`{"stable":true}`)}
 	write := func(claim auditstore.ControllerClaim, name string) error {
 		return writes.WithArtifactWrite(f.ctx, claim, f.project.ProjectID, namespace, func(service *artifacts.Service) error {
-			_, err := service.CreateFrozen(f.ctx, project, contracts.ArtifactRef{Namespace: namespace, Name: name}, payload)
+			_, err := service.CreateFrozen(f.ctx, scope, contracts.ArtifactRef{Namespace: namespace, Name: name}, payload)
 			return err
 		})
 	}
@@ -59,7 +59,7 @@ WHERE audit_id = $1`, f.audit.AuditID); err != nil {
 	}
 	var bindings int
 	if err := f.pool.QueryRow(f.ctx, `SELECT count(*) FROM artifact_bindings
-WHERE scope_kind = 'project' AND scope_id = $1 AND namespace = $2`, f.project.ProjectID, namespace).Scan(&bindings); err != nil || bindings != 0 {
+WHERE scope_kind = 'audit' AND scope_id = $1 AND namespace = $2`, f.audit.AuditID, namespace).Scan(&bindings); err != nil || bindings != 0 {
 		t.Fatalf("bindings after purge and stale writes: %d, %v", bindings, err)
 	}
 }

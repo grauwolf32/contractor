@@ -146,7 +146,7 @@ func TestFindingExportInvalidInputsAndAtomicRollback(t *testing.T) {
 			t.Fatalf("%s: %v", tc.name, err)
 		}
 	}
-	if _, err := pool.Exec(ctx, `CREATE FUNCTION fail_export_receipt() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.name LIKE 'finding-export-receipt.%' THEN RAISE EXCEPTION 'injected failure'; END IF; RETURN NEW; END $$; CREATE TRIGGER fail_export_receipt BEFORE INSERT ON artifact_bindings FOR EACH ROW EXECUTE FUNCTION fail_export_receipt()`); err != nil {
+	if _, err := pool.Exec(ctx, `CREATE FUNCTION fail_last_export_link() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.logical_key LIKE 'finding-export/finding-export-diagnostics.%' THEN RAISE EXCEPTION 'injected failure'; END IF; RETURN NEW; END $$; CREATE TRIGGER fail_last_export_link BEFORE INSERT ON audit_artifact_links FOR EACH ROW EXECUTE FUNCTION fail_last_export_link()`); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := publisher.PublishFindingExport(ctx, "owner", "audit", request); err == nil {
@@ -156,7 +156,7 @@ func TestFindingExportInvalidInputsAndAtomicRollback(t *testing.T) {
 	if err := pool.QueryRow(ctx, `SELECT count(*) FROM artifact_bindings WHERE namespace=$1`, auditdomain.ArtifactNamespace("audit")).Scan(&count); err != nil || count != 0 {
 		t.Fatalf("partial publication: %d %v", count, err)
 	}
-	if _, err := pool.Exec(ctx, `DROP TRIGGER fail_export_receipt ON artifact_bindings`); err != nil {
+	if _, err := pool.Exec(ctx, `DROP TRIGGER fail_last_export_link ON audit_artifact_links`); err != nil {
 		t.Fatal(err)
 	}
 	cancelled, cancel := context.WithCancel(ctx)
@@ -174,7 +174,7 @@ func TestFindingExportInvalidInputsAndAtomicRollback(t *testing.T) {
 			t.Fatalf("download %s: %v", part, err)
 		}
 	}
-	scope, _ := artifacts.ProjectScope("project")
+	scope, _ := artifacts.AuditScope("audit")
 	metadata, err := artifactpgtest.NewStorage().Repository(pool).Metadata(ctx, scope, result.Artifact.Ref)
 	if err != nil || !metadata.Frozen {
 		t.Fatalf("not frozen: %+v %v", metadata, err)
@@ -218,7 +218,7 @@ func TestFindingExportMaximumSelectionAndAuditPurge(t *testing.T) {
 	}
 	claim := claimAuditForPurge(t, ctx, store, "audit")
 	for tick := 0; tick < 16; tick++ {
-		if err := store.PurgeClaimed(ctx, claim, auditdomain.ArtifactNamespace("audit")); err != nil {
+		if err := store.PurgeClaimed(ctx, claim); err != nil {
 			t.Fatal(err)
 		}
 		_, err := store.Get(ctx, "owner", "audit")

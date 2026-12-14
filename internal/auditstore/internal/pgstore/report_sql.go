@@ -45,10 +45,10 @@ SELECT execution_id, jsonb_build_object(
  FROM audit_executions WHERE audit_id=$1 AND execution_id>$2
  ORDER BY execution_id LIMIT 200`
 
-// reportLinkSQL publishes one half inside the encompassing pair transaction.
-const reportLinkSQL = `INSERT INTO audit_artifact_links
+// auditDocumentLinkSQL pins one part inside the encompassing group transaction.
+const auditDocumentLinkSQL = `INSERT INTO audit_artifact_links
  (audit_id,artifact_scope,logical_key,artifact_ref,artifact_digest,media_type,size_bytes,source_provenance)
- VALUES ($1,'project',$2,$3::jsonb,$4,$5,$6,$7::jsonb)`
+ VALUES ($1,'audit',$2,$3::jsonb,$4,$5,$6,$7::jsonb)`
 
 // A locked Audit serializes writers. A replay of this key must agree on every
 // byte, including the original encoding. Neither path updates the stored page.

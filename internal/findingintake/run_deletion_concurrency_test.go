@@ -162,7 +162,6 @@ func TestPostgresFindingRunDeletionSerializesWithAuditPurge(t *testing.T) {
 				t.Fatalf("claims = %+v, %v", claims, err)
 			}
 			claim := claims[0]
-			namespace := auditdomain.ArtifactNamespace(f.request.AuditID)
 			tx, err := f.pool.Begin(f.ctx)
 			if err != nil {
 				t.Fatal(err)
@@ -175,10 +174,10 @@ func TestPostgresFindingRunDeletionSerializesWithAuditPurge(t *testing.T) {
 					t.Fatal(err)
 				}
 				go func() {
-					finished <- auditstoretest.NewStore(actorPool, artifactpgtest.NewStorage()).WithPurgeDependencies(DeleteAuditHoldsBatch).PurgeClaimed(f.ctx, claim, namespace)
+					finished <- auditstoretest.NewStore(actorPool, artifactpgtest.NewStorage()).WithPurgeDependencies(DeleteAuditHoldsBatch).PurgeClaimed(f.ctx, claim)
 				}()
 			} else {
-				if err := auditstoretest.NewStore(tx, artifactpgtest.NewStorage()).WithPurgeDependencies(DeleteAuditHoldsBatch).PurgeClaimed(f.ctx, claim, namespace); err != nil {
+				if err := auditstoretest.NewStore(tx, artifactpgtest.NewStorage()).WithPurgeDependencies(DeleteAuditHoldsBatch).PurgeClaimed(f.ctx, claim); err != nil {
 					t.Fatal(err)
 				}
 				go func() {

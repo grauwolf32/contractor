@@ -7,7 +7,6 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 
-	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
@@ -75,8 +74,7 @@ func TestPostgresPurgeCoversEveryAuditOwnedForeignKey(t *testing.T) {
 			t.Errorf("%s: fixture holds no %s row referencing %s", key.name, key.referencing, key.referenced)
 		}
 	}
-	namespace := auditdomain.ArtifactNamespace(f.audit.AuditID)
-	if err := f.store.PurgeClaimed(f.ctx, claim, namespace); !errors.Is(err, auditstore.ErrPrecondition) {
+	if err := f.store.PurgeClaimed(f.ctx, claim); !errors.Is(err, auditstore.ErrPrecondition) {
 		t.Fatalf("purge with a live child Run = %v, want precondition failure", err)
 	}
 	deleteChildRunForPurge(t, f)
@@ -348,7 +346,7 @@ func TestProjectFindingPurgeBoundsLargeAnalystMetadata(t *testing.T) {
 func purgeFixtureUntilAbsent(t *testing.T, f collectingAuditFixture, claim auditstore.ControllerClaim) error {
 	t.Helper()
 	for range 16 {
-		if err := f.store.PurgeClaimed(f.ctx, claim, auditdomain.ArtifactNamespace(f.audit.AuditID)); err != nil {
+		if err := f.store.PurgeClaimed(f.ctx, claim); err != nil {
 			return err
 		}
 		var exists bool

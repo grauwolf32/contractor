@@ -9,7 +9,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/persistence/explaintest"
 	"github.com/jackc/pgx/v5"
@@ -410,7 +409,6 @@ func TestPostgresAuditDeletionProbeTraversesRunsInOriginalOrder(t *testing.T) {
 	}
 	lost := f.claim
 	lost.Epoch++
-	namespace := auditdomain.ArtifactNamespace(f.audit.AuditID)
 	for step := 0; len(remaining) > 0; step++ {
 		runID, ok, err := f.store.NextLiveRunForDeletion(f.ctx, f.claim)
 		want, wantOK := original()
@@ -423,7 +421,7 @@ func TestPostgresAuditDeletionProbeTraversesRunsInOriginalOrder(t *testing.T) {
 		if rewritten, originalGate := purgeGates(); rewritten || originalGate {
 			t.Fatalf("step %d: purge gate passed with Run %s left (rewritten %t, original %t)", step, runID, rewritten, originalGate)
 		}
-		if err := f.store.PurgeClaimed(f.ctx, f.claim, namespace); !errors.Is(err, auditstore.ErrPrecondition) {
+		if err := f.store.PurgeClaimed(f.ctx, f.claim); !errors.Is(err, auditstore.ErrPrecondition) {
 			t.Fatalf("step %d: purge with Run %s left = %v, want ErrPrecondition", step, runID, err)
 		}
 		switch step {

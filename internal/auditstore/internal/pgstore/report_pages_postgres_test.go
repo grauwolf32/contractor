@@ -11,7 +11,6 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
@@ -44,11 +43,10 @@ func (f reportFixture) exactPair(t *testing.T, db persistencepostgres.DBTX) [2][
 		if err != nil {
 			t.Fatal(err)
 		}
-		id := f.audit.ProjectID
-		if link.Scope == artifacts.ScopeAudit {
-			id = f.audit.AuditID
+		if link.Scope != artifacts.ScopeAudit {
+			t.Fatalf("report scope = %s", link.Scope)
 		}
-		read, err := reader.ReadExact(t.Context(), string(link.Scope), id, link.Artifact)
+		read, err := reader.ReadExact(t.Context(), string(link.Scope), f.audit.AuditID, link.Artifact)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -220,7 +218,7 @@ func TestSharedPostgresAuditReportPageStorageLimitsAndPurge(t *testing.T) {
 	}
 	store := newTestStore(f.pool)
 	for left := reportPages; left > 0; {
-		if err := store.PurgeClaimed(ctx, f.claim, auditdomain.ArtifactNamespace(a.AuditID)); err != nil {
+		if err := store.PurgeClaimed(ctx, f.claim); err != nil {
 			t.Fatal(err)
 		}
 		var remaining int

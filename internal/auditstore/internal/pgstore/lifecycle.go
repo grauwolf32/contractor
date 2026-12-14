@@ -6,7 +6,6 @@ import (
 	"fmt"
 
 	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
-	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/jackc/pgx/v5"
@@ -77,28 +76,25 @@ func (s *ClaimStore) NextLiveRunForDeletion(
 }
 
 // PurgeClaimed removes a bounded batch of one drained Audit's owned artifacts,
-// protected Project bindings and domain rows. The claim row is cascaded last,
+// private Audit bindings and domain rows. The claim row is cascaded last,
 // so the caller treats a
 // subsequent ReleaseClaim miss as the expected successful terminal outcome.
 func (s *ClaimStore) PurgeClaimed(
-	ctx context.Context, claim auditstore.ControllerClaim, namespace string,
+	ctx context.Context, claim auditstore.ControllerClaim,
 ) error {
 	if err := validateClaimIdentity(claim); err != nil {
 		return err
-	}
-	if namespace != auditdomain.ArtifactNamespace(claim.AuditID) {
-		return invalidf("Audit purge namespace is invalid")
 	}
 	if s.purgeDependencies == nil {
 		return invalidf("Audit purge requires dependent-row cleanup")
 	}
 	return persistencepostgres.Within(ctx, s.db, pgx.TxOptions{}, func(tx pgx.Tx) error {
-		return purgeClaimedAudit(ctx, tx, claim, namespace, s.purgeDependencies, s.storage)
+		return purgeClaimedAudit(ctx, tx, claim, s.purgeDependencies, s.storage)
 	})
 }
 
 func purgeClaimedAudit(
-	ctx context.Context, tx pgx.Tx, claim auditstore.ControllerClaim, namespace string, purgeDependencies auditstore.PurgeDependencies,
+	ctx context.Context, tx pgx.Tx, claim auditstore.ControllerClaim, purgeDependencies auditstore.PurgeDependencies,
 	storage *artifactpostgres.Storage,
 ) error {
 	if err := auditClaims.Lock(ctx, tx, claim.AuditID, claim.HolderID, int64(claim.Epoch)); err != nil {
@@ -107,8 +103,7 @@ func purgeClaimedAudit(
 		}
 		return err
 	}
-	var projectID string
-	err := tx.QueryRow(ctx, purgeClaimedAuditSQL, claim.AuditID, claim.HolderID, claim.Epoch).Scan(&projectID)
+	err := tx.QueryRow(ctx, purgeClaimedAuditSQL, claim.AuditID, claim.HolderID, claim.Epoch).Scan(nil)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return auditstore.ErrPrecondition
 	}
@@ -154,13 +149,6 @@ func purgeClaimedAudit(
 	complete, err := purger.PurgeAudit(ctx, claim.AuditID)
 	if err != nil || !complete {
 		return err
-	}
-	complete, err = purger.PurgeAuditNamespace(ctx, projectID, namespace)
-	if err != nil {
-		return fmt.Errorf("purge Audit artifacts: %w", err)
-	}
-	if !complete {
-		return nil
 	}
 	tag, err := tx.Exec(ctx, `
 DELETE FROM audits AS audit

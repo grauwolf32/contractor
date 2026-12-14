@@ -15,7 +15,6 @@ import (
 	"github.com/grauwolf32/contractor/internal/findingintake"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
-	"github.com/grauwolf32/contractor/internal/artifacts/artifactstest"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob/backends/filesystem"
 	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
@@ -98,9 +97,10 @@ func TestProjectAndAuditPurgesUnlinkOnlyUnreferencedFilesystemBlobs(t *testing.T
 	write(service.Project, project.ProjectID, "sources", "shared", shared)
 	write(service.Project, project.ProjectID, "sources", "project-only", projectOnly)
 	write(service.Project, project.ProjectID, "sources", "audit-copy", auditProject)
+	scope, _ := artifacts.AuditScope(audit.AuditID)
 	namespace := auditdomain.ArtifactNamespace(audit.AuditID)
 	for name, content := range map[string]string{"report": auditOnly, "copy": auditProject} {
-		if _, err := artifactstest.WriteAuditArtifact(ctx, service, project.ProjectID,
+		if _, err := service.CreateFrozen(ctx, scope,
 			artifacts.ArtifactRef{Namespace: namespace, Name: name},
 			artifacts.Payload{MediaType: "text/plain", Data: []byte(content)}); err != nil {
 			t.Fatal(err)
@@ -168,8 +168,11 @@ SELECT object_key FROM artifact_blobs WHERE backend = 'filesystem' AND sha256 = 
 	if err != nil || len(claims) != 1 || claims[0].AuditID != audit.AuditID {
 		t.Fatalf("claim deleting Audit = (%+v, %v)", claims, err)
 	}
-	if err := audits.PurgeClaimed(ctx, claims[0], namespace); err != nil {
-		t.Fatalf("purge deleting Audit: %v", err)
+	// One pass consumes this small batch and the next removes its empty scope.
+	for range 2 {
+		if err := audits.PurgeClaimed(ctx, claims[0]); err != nil {
+			t.Fatalf("purge deleting Audit: %v", err)
+		}
 	}
 	assertObjects("after the Audit purge", []string{shared, projectOnly, auditProject, runOnly}, []string{auditOnly}, 4)
 
