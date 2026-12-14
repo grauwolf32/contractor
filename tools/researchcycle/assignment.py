@@ -665,7 +665,12 @@ class Assignment:
         self.log["lineage"] = lineage
         empty = raw == b"[]"
         if seeded:
-            raw, self.log["versions"] = seed_state.seed(self.plan, raw, lineage)
+            source = self.read_artifact(
+                "projects/" + segment(self.plan["projectId"]),
+                self.plan["source"]["ref"],
+                MAX_BYTES,
+            )
+            raw, self.log["versions"] = seed_state.seed(self.plan, raw, lineage, source)
             self.log["candidateState"] = "empty_pool" if empty else "available"
         if raw is None:
             self.log["collectionState"] = "insufficient_candidates"

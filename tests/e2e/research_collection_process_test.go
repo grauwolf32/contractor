@@ -92,7 +92,7 @@ func collectionScript(role string, generation, single, seeded bool) domainGatewa
 			var source struct {
 				Threshold int `json:"threshold"`
 			}
-			if err = json.Unmarshal(raw, &source); err != nil || source.Threshold == 0 {
+			if err = json.Unmarshal(raw, &source); err != nil || !seeded && source.Threshold == 0 {
 				return nil, fmt.Errorf("wrong source")
 			}
 			params := researchParameters(request)
@@ -111,7 +111,7 @@ func collectionScript(role string, generation, single, seeded bool) domainGatewa
 				makeRow := func(id, parent string) map[string]any {
 					forecasts := map[string]any{}
 					for key, v := range map[string]int{"amount_99": 0, "amount_100": prediction, "amount_101": 1, "amount_102": 1} {
-						forecasts[key] = map[string]any{"kind": "value", "value": v}
+						forecasts[key] = map[string]any{"value": v}
 					}
 					return map[string]any{"id": id, "parent": parent, "rule": rule, "scope": "all orders", "assumptions": role, "snapshot": params["snapshot"], "predictions": forecasts}
 				}
@@ -474,13 +474,16 @@ func exerciseResearchCollection(t *testing.T, seeded bool, scenarios []collectio
 			if seeded {
 				actual, _ := download(t, h.client, h.baseURL+"/v1/projects/"+project.ProjectID+"/artifacts/research/"+log.Collected.Ref.Name+"?revision="+*log.Collected.Ref.Revision)
 				var state struct {
-					Candidates   []struct{ Key, Parent, Producer string }
+					Table struct {
+						Versions []struct{ Key, Parent string }
+					}
+					Candidates   []struct{ Key, Producer string }
 					Observations []json.RawMessage
 				}
-				if err := json.Unmarshal(actual, &state); err != nil || len(state.Candidates) != 4 || len(state.Observations) != 1 {
+				if err := json.Unmarshal(actual, &state); err != nil || len(state.Candidates) != 4 || len(state.Table.Versions) != 4 || len(state.Observations) != 1 {
 					t.Fatal("bad seed", err)
 				}
-				if state.Candidates[1].Parent != "P1_1@1" || state.Candidates[3].Parent != "P2_1@1" || state.Candidates[0].Producer != "role_left" || state.Candidates[2].Producer != "role_right" {
+				if state.Table.Versions[1].Parent != "P1_1" || state.Table.Versions[3].Parent != "P2_1" || state.Candidates[0].Producer != "role_left" || state.Candidates[2].Producer != "role_right" {
 					t.Fatal("crossed parents", state.Candidates)
 				}
 				if selectionDigest != "" && selectionDigest != researchHash(actual) {

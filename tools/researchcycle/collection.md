@@ -194,10 +194,10 @@ fields. Replace the illustrative digest with the input SHA-256 without a prefix.
   "snapshot": "<source digest>", "scope": "orders",
   "assumptions": "amounts include tax",
   "predictions": {
-    "amount_99": {"kind":"value","value":0},
-    "amount_100": {"kind":"value","value":1},
-    "amount_101": {"kind":"unknown","reason":"rate missing"},
-    "amount_102": {"kind":"outside","reason":"exempt order"}
+    "amount_99": {"value":0},
+    "amount_100": {"value":1},
+    "amount_101": {"unknown":"rate missing"},
+    "amount_102": {"outside":"exempt order"}
   }
 }]
 ```
@@ -211,9 +211,9 @@ and digest. Only source observations count as facts. All derived claims remain
 forecasts, including matching ones from both lists. A repeated display name
 in another list has no effect on origin or weight.
 
-The adapter requires all cells for up to 24 checks and eight known observations.
-It allows 64 versions total and six parent edges per path. Each list must fit
-32 KiB and both the combined collection and encoded state must fit 64 KiB each.
+The adapter requires all cells for up to 24 checks including known observations.
+It allows 16 versions total and six parent edges per path. Each list must fit
+32 KiB. The embedded SOP-R35 table must fit 32 KiB. Both the combined collection and encoded state must fit 64 KiB each.
 A missing delivery, invalid binding, incomplete usage or overspend blocks the
 consumer. Two valid empty lists produce `empty_pool`. The `usage` journal
 records branch shares, known costs and unresolved slots separately. Verify reported token

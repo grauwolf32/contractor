@@ -39,10 +39,10 @@ class SeedStateTest(unittest.TestCase):
             "assumptions": "net amount",
             "snapshot": digest(self.raw),
             "predictions": {
-                "amount_99": {"kind": "value", "value": 0},
-                "amount_100": {"kind": "value", "value": 1},
-                "amount_101": {"kind": "unknown", "reason": "missing rate"},
-                "amount_102": {"kind": "outside", "reason": "exempt order"},
+                "amount_99": {"value": 0},
+                "amount_100": {"value": 1},
+                "amount_101": {"unknown": "missing rate"},
+                "amount_102": {"outside": "exempt order"},
             },
         }
 
@@ -52,7 +52,7 @@ class SeedStateTest(unittest.TestCase):
             "left": delivery(canonical(left), "left"),
         }
         raw, origins = assemble(dict(self.plan, purpose="generation"), outputs)
-        return seed(self.plan, raw, origins)
+        return seed(self.plan, raw, origins, self.raw)
 
     def test_scoped_parents_duplicate_forecasts_and_no_peer_import(self):
         child = dict(self.row, id="B", parent="A")
@@ -62,9 +62,11 @@ class SeedStateTest(unittest.TestCase):
         self.assertNotIn(b"run-left", raw)
         s = decode(raw)
         self.assertEqual(len(s["observations"]), 1)
-        self.assertEqual(s["candidates"][1]["parent"], "P1_1@1")
-        self.assertEqual(s["candidates"][3]["parent"], "P2_1@1")
-        self.assertEqual(s["menu"][1]["predictions"]["P2_1@1"]["kind"], "unknown")
+        self.assertEqual(s["table"]["versions"][1]["parent"], "P1_1")
+        self.assertEqual(s["table"]["versions"][3]["parent"], "P2_1")
+        self.assertEqual(
+            s["table"]["checks"][1]["predictions"]["P2_1"]["unknown"], "missing rate"
+        )
         self.assertEqual(len(lineage), 4)
         self.assertEqual([x["localId"] for x in lineage], ["A", "B", "A", "B"])
         with self.assertRaises(ValueError):
@@ -82,8 +84,8 @@ class SeedStateTest(unittest.TestCase):
             {},
             {"kind": "unknown"},
             {"kind": "outside", "value": 0},
-            {"kind": "value", "value": True},
-            {"kind": "value", "value": 2},
+            {"value": True},
+            {"value": 2},
         ):
             candidate = copy.deepcopy(self.row)
             if cell is None:
@@ -105,14 +107,14 @@ class SeedStateTest(unittest.TestCase):
             validate(dict(self.plan, checks=["q"] * 25))
 
     def test_state_size_and_version_count(self):
-        rows = [dict(self.row, id=f"x{i}") for i in range(33)]
+        rows = [dict(self.row, id=f"x{i}") for i in range(9)]
         self.assertEqual(
-            len(decode(self.build(rows[:32], rows[:32])[0], 65536)["candidates"]), 64
+            len(decode(self.build(rows[:8], rows[:8])[0], 65536)["candidates"]), 16
         )
         with self.assertRaises(ValueError):
-            self.build(rows[:32], rows)
+            self.build(rows[:8], rows)
         with self.assertRaises(ValueError):
-            self.build([dict(x, scope="*" * 256, rule="*" * 1024) for x in rows], [])
+            self.build([dict(x, scope="*" * 257) for x in rows], [])
 
     def job(self):
         temp = tempfile.TemporaryDirectory()
@@ -125,6 +127,14 @@ class SeedStateTest(unittest.TestCase):
             now=lambda: api.clock,
             sleep=lambda n: setattr(api, "clock", api.clock + n),
         )
+        read = job.read_artifact
+
+        def read_original(scope, ref, limit, media="application/json"):
+            if ref == self.plan["source"]["ref"]:
+                return self.raw
+            return read(scope, ref, limit, media)
+
+        job.read_artifact = read_original
         job.log["preflight"] = True
         submit = job.submit
 

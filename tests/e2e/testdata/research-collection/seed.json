@@ -1,1 +1,1 @@
-{"threshold":100,"checks":["amount_100","amount_101","amount_102"],"observations":[{"id":"amount_99","observed":0}]}
+{"checks":["amount_100","amount_101","amount_102"],"observations":[{"id":"amount_99","observed":0}],"goal":"Explain the order bonus","group":"orders","outcomes":[0,1]}
