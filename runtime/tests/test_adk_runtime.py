@@ -1956,7 +1956,7 @@ def test_adk_worker_reports_output_limit_instead_of_accepting_partial_result(
         response.finish_reason = types.FinishReason.MAX_TOKENS
         response.error_code = "MAX_TOKENS"
         response.error_message = SECRET
-        model = scripted_model([response])
+        model = scripted_model([response, response.model_copy(deep=True)])
         state = WorkerState()
         runtime = await create_runtime(tmp_path, state, {}, model)
         result = await runtime.invoke(stage_request())
@@ -1964,7 +1964,7 @@ def test_adk_worker_reports_output_limit_instead_of_accepting_partial_result(
         assert result.failure is not None
         assert result.failure.code == "worker_output_limit_exceeded"
         assert result.failure.retryable
-        assert len(model.requests) == 1
+        assert len(model.requests) == 2
         assert SECRET not in result.model_dump_json(by_alias=True)
         report = state.metrics.build_report(report_id="worker-report", duration_ms=1)
         assert report.metrics.total_tokens > 0
@@ -4214,13 +4214,10 @@ async def create_runtime(
     session_mode: WorkerSessionMode = WorkerSessionMode.SHARED,
     settings: RuntimeSettings | None = None,
     instruction: str | None = None,
-    response_recovery: str | None = None,
 ) -> AdkWorkerRuntime:
     tmp_path.mkdir(parents=True, exist_ok=True)
     context = build_context(tmp_path, state, tools)
-    context = replace(
-        context, worker_session_mode=session_mode, response_recovery=response_recovery
-    )
+    context = replace(context, worker_session_mode=session_mode)
     if instruction is not None:
         context = replace(context, instruction=instruction)
     if settings is not None:

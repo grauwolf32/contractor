@@ -22,8 +22,8 @@ func TestRetiredCatalogVersionsAreFixtureOnly(t *testing.T) {
 		t.Fatal(err)
 	}
 	workflows, profiles := current.Workflows(), current.AuditProfiles()
-	if n := len(full.Workflows()) - len(workflows); n != 65 {
-		t.Fatalf("historical Workflow count = %d, want 65", n)
+	if n := len(full.Workflows()) - len(workflows); n != 63 {
+		t.Fatalf("historical Workflow count = %d, want 63", n)
 	}
 	if n := len(full.AuditProfiles()) - len(profiles); n != 41 {
 		t.Fatalf("historical AuditProfile count = %d, want 41", n)

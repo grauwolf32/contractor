@@ -1875,8 +1875,8 @@ Artifact authority,fencing,Runtime-owned selected bases (ART-R147),bounded exact
 publication reconciliation and returned exact refs as `write_text_artifact`.
 A call is measured once under `write_report`; the saved exact ref is visible to
 ordinary deterministic result finalization. Cancellation introduces no detached
-work. It is eligible as document-only authoring for `document@1` response
-recovery,with the same explicit selection and authorization rules.
+work. Worker recovery (WRK-R198) preserves the same tool authorization and
+publication preconditions.
 
 Rationale: required report publication has a known destination and format;
 exposing these as model choices permits a successful write under the wrong

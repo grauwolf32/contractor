@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/config"
@@ -25,6 +26,34 @@ func comparisonCatalog(t *testing.T) *config.Snapshot {
 	if err := os.CopyFS(catalog, os.DirFS(filepath.Join(filepath.Dir(source), "catalog"))); err != nil {
 		t.Fatal(err)
 	}
+	// The historical comparison and its preparation locks are evidence.
+	// Stage private test identities for the three affected revisions. Their
+	// old selectors must never resolve to different content.
+	for _, arm := range []string{"streamline-summary", "passthrough-compaction"} {
+		old := "planner-worker-eval-" + arm
+		for _, v := range []string{"4", "5", "6"} {
+			for _, kind := range []string{"agent-templates", "workflows"} {
+				path := filepath.Join(catalog, kind, old+"-v"+v+".yaml")
+				data, err := os.ReadFile(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				text := strings.Replace(string(data), "name: "+old+"\n", "name: recovery-fixture-"+arm+"\n", 1)
+				if kind == "agent-templates" {
+					const option = "  responseRecovery: document@1\n"
+					if strings.Count(text, option) != 1 {
+						t.Fatal("historical template drift")
+					}
+					text = strings.Replace(text, option, "", 1)
+				} else {
+					text = strings.Replace(text, "template: "+old+"@"+v, "template: recovery-fixture-"+arm+"@"+v, 1)
+				}
+				if err := os.WriteFile(path, []byte(text), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+	}
 	managed := filepath.Join(t.TempDir(), "managed")
 	if _, err := configload.UpdateCatalogLock(catalog, managed); err != nil {
 		t.Fatal(err)
@@ -39,11 +68,11 @@ func comparisonCatalog(t *testing.T) *config.Snapshot {
 func TestOrdinaryCompositionsResolveWithSameWorkerContract(t *testing.T) {
 	_, source, _, _ := runtime.Caller(0)
 	snapshot := comparisonCatalog(t)
-	a, err := snapshot.Workflow("planner-worker-eval-streamline-summary@6")
+	a, err := snapshot.Workflow("recovery-fixture-streamline-summary@6")
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := snapshot.Workflow("planner-worker-eval-passthrough-compaction@6")
+	b, err := snapshot.Workflow("recovery-fixture-passthrough-compaction@6")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,9 +87,6 @@ func TestOrdinaryCompositionsResolveWithSameWorkerContract(t *testing.T) {
 		t.Fatal("Independent Planner compaction must remain disabled")
 	}
 	lw, rw := left.Agents["builder"], right.Agents["builder"]
-	if lw.Template.ResponseRecovery != "document@1" || rw.Template.ResponseRecovery != "document@1" {
-		t.Fatal("Both candidates must use the existing bounded document recovery")
-	}
 	if lw.Template.Summarizer == nil || lw.ContextManagement.IsCompact() || rw.Template.Summarizer != nil || !rw.ContextManagement.IsCompact() {
 		t.Fatal("Expected terminal summary versus native Worker compaction")
 	}
@@ -88,7 +114,7 @@ func TestOrdinaryCompositionsResolveWithSameWorkerContract(t *testing.T) {
 	if left.ExecutionConfig.Planner.ModelPolicy.MaxOutputTokens != 24576 || lc.SummarizerModelPolicy.MaxOutputTokens != 24576 || rc.CompactorModelPolicy.MaxOutputTokens != 56000 {
 		t.Fatal("User output floor must raise Planner and summarizer without lowering compactor")
 	}
-	old, err := snapshot.Workflow("planner-worker-eval-streamline-summary@4")
+	old, err := snapshot.Workflow("recovery-fixture-streamline-summary@4")
 	if err != nil {
 		t.Fatal(err)
 	}

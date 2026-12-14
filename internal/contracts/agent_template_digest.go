@@ -34,9 +34,6 @@ func (template ResolvedAgentTemplate) ContentDigest() (string, error) {
 			"version":          template.SandboxProfile.Version,
 		},
 	}
-	if template.ResponseRecovery != "" {
-		spec["responseRecovery"] = template.ResponseRecovery
-	}
 	if template.IsToolWorker() {
 		delete(spec, "instructions")
 		spec["execution"] = template.Execution

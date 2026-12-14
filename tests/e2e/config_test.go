@@ -85,6 +85,11 @@ func stageE2EConfiguration(t *testing.T, source, target, gatewayURL string) stri
 	if _, err := os.Stat(filepath.Join(source, "model-selection.json")); err == nil {
 		// Process regressions include exact comparisons with versions outside the default catalog.
 		catalogtest.AddHistory(t, target)
+		// The retired review templates used a removed wire field. Independent
+		// process fixtures exercise the same documents under new identities.
+		if err := os.CopyFS(target, os.DirFS(filepath.Join(repoRoot(t), "tests/e2e/testdata/worker-recovery"))); err != nil {
+			t.Fatal(err)
+		}
 		fixture, err := os.ReadFile(filepath.Join(repoRoot(t), "tests/e2e/testdata/production-memory/workflow.yaml"))
 		if err != nil {
 			t.Fatal(err)

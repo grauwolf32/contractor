@@ -1,0 +1,132 @@
+schema_version: '1.0'
+id: V573-001
+title: Recover unusable main replies for every LLM Worker without replaying tools
+milestone: model-response-recovery-2026-11
+epic: planner-worker
+kind: feature
+priority: P1
+status: completed
+depends_on: []
+languages: [python, go]
+goal: >-
+  Every ordinary LLM Worker receives the existing single opportunity to repair
+  an empty or truncated reply, including Workers with Skills or a workspace.
+  Prior actions stay settled and a repeated action cannot run twice on recovery.
+demonstration: >-
+  A real ADK Runner performs an append, receives a thought-only STOP or a
+  truncated call, then requests the same append under a fresh id. Observe one
+  append and the rejected retry in the existing invocation, with usage charged.
+context:
+  authority: >-
+    User 2026-12-14 requested default recovery for all LLM Workers, removal of
+    document@1 and verification that recovery cannot duplicate side effects.
+    Retain the single shared consecutive allowance of V522-003. The agent
+    proposes exact call matching inside the existing tool admission path and
+    keeping Planner recovery restricted to document work.
+    The shared contract gate also required registering the existing UI reader
+    of workspace-set-target-cases.json alongside Go and Python in readers.json.
+  specification:
+    - docs/spec/execution/worker.md#WRK-R198
+    - docs/spec/configuration/agent-templates.md#TPL-R119
+    - docs/spec/execution/planners.md#PLN-R132
+    - docs/spec/platform/limits.md#LIM-WRK-38
+    - docs/spec/configuration/catalog.md#CAT-R74
+scope:
+  in:
+    - Main Worker admission, feedback, tool repeat protection, cost and deadlines.
+    - Remove the mode from templates, digests, config, wire and public API. Update generated clients, fixtures, and immutable selections.
+    - Keep the existing separate terminal Planner recovery restricted to completed document plans.
+  out:
+    - Transport retries, changing the model or limits, auxiliary calls, deployment, historical records and live runs.
+requirements:
+  - id: R1
+    text: One extra main turn per unusable sequence. Usable replies renew it. Refusals, malformed responses, cancellation and hard limits do not.
+  - id: R2
+    text: Preserve accepted results, discard truncated tool calls and guard against re-dispatch on the corrective turn, including parallel calls and changed call IDs.
+  - id: R3
+    text: Remove the obsolete field strictly. Reserve retired identities and verify the current catalog and clients.
+failure_outcomes:
+  - operation: Recover an unusable reply
+    permanent: Second consecutive empty or limited reply returns the existing owning failure.
+    retryable: One corrective main turn in the same logical invocation under existing budgets.
+    ambiguous: Never replay a prior tool operation automatically. Use existing tool history and domain receipts.
+    cancelled: Join the running turn before cleanup. No new call on cancellation.
+    timeout: Invocation and Stage deadlines bound recovery.
+cardinality:
+  - collection: Invocation tool calls
+    expected: A few calls per Worker.
+    maximum: 10000
+    bound: Existing tool history admission limit. Retain only fixed-size fingerprints for duplicate detection.
+lifecycle:
+  - entity: Recovery state
+    delete: Clear at logical invocation end.
+    cascade: No state shared across Worker invocations.
+    retention: Keep through continuation and compaction.
+acceptance_criteria:
+  - id: A1
+    given: An ordinary LLM Worker with no response mode
+    when: An empty or length-limited reply follows a successful tool action
+    then: One same-session repair, no partial action or repeated effect, and a fresh allowance after progress.
+  - id: A2
+    given: Full budgets, consecutive bad replies or cancellation
+    when: Recovery is considered
+    then: Existing failure precedence, usage accounting and lifecycle hold.
+  - id: A3
+    given: Authored and resolved templates
+    when: Loaded by Go and Python and projected to clients
+    then: The removed option is rejected. Current catalog, Planner constraints and generated contracts agree.
+tests:
+  - command: cd runtime && uv run pytest -q tests/test_document_response_recovery.py tests/test_fact_response_recovery.py tests/test_adk_runtime.py
+    covers: [A1, A2]
+  - command: go test ./internal/config ./internal/contracts ./internal/planner/streamline
+    covers: [A2, A3]
+  - command: cd runtime && uv run pytest -q tests/test_adk_runtime_history.py tests/test_adk_migration_contracts.py tests/test_audit_completion_continuation.py tests/test_adk_gateway_conformance.py
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=e2e -timeout 33m -run '^TestFactResponseRecoveryAcrossProcesses$/^replay$' ./tests/e2e
+    covers: [A1]
+  - command: go test -count=1 -tags=e2e -timeout 33m -run '^TestWorkerSessionModesAcrossProductionProcesses$' ./tests/e2e
+    covers: [A1, A2]
+  - command: make verify-public-api
+    covers: [A3]
+  - command: make test-wire-cross-language
+    covers: [A3]
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+
+implementation_commit: 14d2e7e4e65f1568780a44f77552de17d0651376
+verification:
+  result: >-
+    All listed commands passed. The real Server and ADK Runtime test used a
+    scripted Gateway and a private PostgreSQL database. Three fact receipts
+    remained after an attempted fourth publication duplicated the first.
+    The corrective request received tool_call_not_executed. Session probes
+    counted exactly two charged main replies after consecutive empty STOP,
+    thought-only STOP or length responses. The separate finalizer still ran
+    at most once.
+  boundaries: >-
+    Compare the tool name and JSON arguments on the corrective batch only.
+    Reject exact duplicates including uncertain admissions, parallel siblings
+    and reads. Preserve ordinary intentional repeats and independent tasks.
+    Changed arguments and separate logical invocations still require domain
+    idempotency. No deployment or live inference was performed.
+  regression: >-
+    Parallel tool dispatch exposed an ordering regression when hashing inside
+    individual callbacks. The final implementation hashes the persisted batch
+    off the event loop before dispatch. The interruption, cancellation and
+    invalid argument cases passed after this change.
+  checks: >-
+    Verified catalog lock, generated clients, public API and 465 shared
+    fixtures (one optional heavy case skipped). UI tests passed, including
+    2780 browser-client cases plus one expected failure and 17 server cases.
+    Runtime passed 7625 cases with 161 skips and 670 compaction cases covered.
+    The final Runtime rerun excluded test_ffuf_engagement.py after the full
+    run reported 17 proxy-related failures in that separate module.
+  supplementary_process_checks: >-
+    The wider group reached its 33-minute aggregate timeout during a separate
+    material-set case. Audit continuation, retired catalog selection and all
+    seven fact recovery scenarios passed before the timeout. The remaining
+    affected tests passed in separate runs for project facts, reader, empty
+    and limited replies and the review-fixture@3 material-set case. No full
+    material-set suite pass is claimed.

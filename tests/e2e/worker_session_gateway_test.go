@@ -543,7 +543,13 @@ func (g *workerSessionGateway) serveADKProbe(w http.ResponseWriter, r *http.Requ
 		message = toolCallMessage(fmt.Sprintf("probe-%s-%d", mode, normalCount), "read_artifact", map[string]any{"namespace": "inputs", "name": "source", "line_offset": value})
 		finish = "tool_calls"
 	}
-	if !finalizer && normalCount > 1 {
+	if !finalizer && normalCount > 1 && strings.HasPrefix(kind, "main-") {
+		encoded, _ := json.Marshal(request)
+		if strings.Count(string(encoded), "Do not repeat previous actions.") != 1 {
+			g.writeFailure(w, http.StatusBadRequest, "expected exactly one main response correction")
+			return true
+		}
+	} else if !finalizer && normalCount > 1 {
 		response, err := adkProbeToolResponse(request, fmt.Sprintf("probe-%s-%d", mode, normalCount-1))
 		if err != nil {
 			g.writeFailure(w, http.StatusBadRequest, err.Error())

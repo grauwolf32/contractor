@@ -1351,18 +1351,12 @@ because it makes no Planner LLM call.
 - Inferring model strength for escalation (TPL-R88).
 
 
-**TPL-R119.** Optional responseRecovery selects document@1 on an adk@1
-template. It is included in the immutable template digest, resource body and
-allocation. Omission disables response recovery. This mode requires at least
-one selected document toolset, excludes Skills and permits only version 1 of
-memory-tools, run-artifacts.read_artifact, text-artifacts.write_text_artifact/write_report,
-and security-findings.fact and its Project reader/selection tools. Fact
-publication retains one logical invocation, the remaining distinct-call quota
-and existing receipts across recovery. Other Finding mutations remain excluded.
-The ordinary
-per-tool authorization and receipt rules apply. Validate this selection in
-authoring and on resolved Server and Runtime reads. The Project findings analyst
-and review Workflow version 2 are the first caller.
+**TPL-R119.** Every model-backed Worker uses the main response recovery
+contract in [WRK-R198](../execution/worker.md), independent of tools, Skills,
+sandbox, session mode and context management. There is no template setting.
+Reject the removed `responseRecovery` field, including null, on authoring and
+resolved reads. It has no digest or allocation representation. Model-free
+Workers make no model calls. Planner finish recovery follows PLN-R132 separately.
 
 **TPL-R120.** ModelPolicy optionally pins nullable boolean `supportsImages`.
 `true` is the operator's assertion that this policy's model accepts native image

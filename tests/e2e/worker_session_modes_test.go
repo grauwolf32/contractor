@@ -363,9 +363,9 @@ func runWorkerSessionADKProbes(t *testing.T, h workerSessionProbeHarness) {
 		}
 		if session == "isolated" {
 			cases = append(cases,
-				workerSessionProbeExpectation{kind: "main-empty", failure: "worker_gateway_unavailable", modelCalls: 1, spentResponses: 1},
-				workerSessionProbeExpectation{kind: "main-thought", failure: "worker_result_missing", modelCalls: 1, spentResponses: 1},
-				workerSessionProbeExpectation{kind: "main-limit", failure: "worker_output_limit_exceeded", modelCalls: 1, spentResponses: 1},
+				workerSessionProbeExpectation{kind: "main-empty", failure: "worker_result_missing", modelCalls: 2, spentResponses: 2},
+				workerSessionProbeExpectation{kind: "main-thought", failure: "worker_result_missing", modelCalls: 2, spentResponses: 2},
+				workerSessionProbeExpectation{kind: "main-limit", failure: "worker_output_limit_exceeded", modelCalls: 2, spentResponses: 2},
 				workerSessionProbeExpectation{kind: "finalizer-empty", failure: "worker_gateway_unavailable", modelCalls: 2, spentResponses: 2},
 				workerSessionProbeExpectation{kind: "finalizer-thought", failure: "worker_result_missing", modelCalls: 2, spentResponses: 2},
 				workerSessionProbeExpectation{kind: "finalizer-limit", failure: "worker_output_limit_exceeded", modelCalls: 2, spentResponses: 2},

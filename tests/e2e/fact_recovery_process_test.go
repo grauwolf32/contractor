@@ -22,7 +22,7 @@ import (
 // Select the locked successor through the public API, with real Finding intake
 // and the real ADK continuation rather than a replacement publisher.
 func TestFactResponseRecoveryAcrossProcesses(t *testing.T) {
-	for _, mode := range []string{"zero", "empty", "length", "exhausted", "quota", "cancelled"} {
+	for _, mode := range []string{"zero", "empty", "length", "replay", "exhausted", "quota", "cancelled"} {
 		t.Run(mode, func(t *testing.T) {
 			var h *findingsHarness
 			blocked := make(chan (<-chan struct{}), 1)
@@ -57,6 +57,10 @@ func TestFactResponseRecoveryAcrossProcesses(t *testing.T) {
 			if mode == "exhausted" {
 				stage.steps = append(stage.steps, domainGatewayStep{})
 			} else {
+				if mode == "replay" {
+					// Same mutation after two intervening publications.
+					stage.steps = append(stage.steps, publish(0))
+				}
 				if mode == "quota" {
 					wantFacts = 8
 					for i := 3; i < 9; i++ {
@@ -70,6 +74,15 @@ func TestFactResponseRecoveryAcrossProcesses(t *testing.T) {
 						for _, result := range responses {
 							if result["finding_id"] != nil {
 								accepted++
+							}
+						}
+						if mode == "replay" {
+							if len(responses) != wantFacts+1 {
+								return nil, fmt.Errorf("unexpected fact response count %d", len(responses))
+							}
+							failure, _ := responses[wantFacts]["error"].(map[string]any)
+							if failure["code"] != "tool_call_not_executed" {
+								return nil, errors.New("duplicate was not blocked at tool admission")
 							}
 						}
 						if accepted != wantFacts {
@@ -108,7 +121,7 @@ func TestFactResponseRecoveryAcrossProcesses(t *testing.T) {
 				t.Fatal(err)
 			}
 			source := uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "source", "memories", "application/json", snapshot)
-			body, _ := json.Marshal(map[string]any{"workflow": "project-facts-extract@4", "artifacts": map[string]any{"memories": source}})
+			body, _ := json.Marshal(map[string]any{"workflow": "project-facts-extract@5", "artifacts": map[string]any{"memories": source}})
 			run := postProjectRun(t, h.client, h.baseURL, project.ProjectID, "fact-recovery", body, false)
 			wanted := "succeeded"
 			if mode == "exhausted" {

@@ -1,9 +1,11 @@
 # Historical catalog fixtures
 
-The December 2026 catalog reduction moved 41 AuditProfiles and 65 Workflows
-here byte for byte. Their original identities and dependency digests remain in
-[the shipped lock](../../../configs/catalog.lock.json). The Server does not
-discover this directory.
+The December 2026 catalog reduction retained 41 AuditProfiles and 65 Workflows.
+The 41 AuditProfiles and 63 Workflows here still load byte for byte. Project
+review versions 1 and 3 required a retired template field. Original identities
+and dependency digests remain in [the shipped lock](../../../configs/catalog.lock.json).
+The [process fixtures](../../e2e/testdata/worker-recovery) use separate identities.
+The Server does not discover this directory.
 
 Tests that exercise the current selection should load `configs/` directly.
 For a frozen comparison, `catalogtest.WithHistory` copies the current catalog

@@ -74,7 +74,7 @@ The following selections cover common uses.
 - `finding-http-validation@1` / `finding-http-retest@1` for explicit target checks
   and `finding-source-validation@1` / `finding-source-retest@1` for explicit exact
   source checks of one existing Finding, using common accepted evidence/results;
-- `project-facts-extract@4` for optional observation selection from an exact Memory snapshot, using one passthrough Worker and common fact, with bounded same-Stage response recovery preserving partial publications;
+- `project-facts-extract@5` for optional observation selection from an exact Memory snapshot, using one passthrough Worker and common fact, with bounded same-Stage response recovery preserving partial publications;
 - `artifact-copy@1` as a deterministic Server copy over an exact source, without a Worker;
 - `podman-python-check@1` as the explicitly selected offline Podman execution fixture.
 
@@ -343,10 +343,15 @@ ordinary Markdown report output. The package checks each capability-to-condition
 bridge, compatible identity/tenant/baseline/session state and missing evidence;
 analytical support is separate from an observed end-to-end sequence. It adds no
 target activity, graph publication or finding-verification authority.
-`project_findings_analyst@2` uses ordinary Worker response handling: the separate
-`document@1` recovery mode does not admit Skills. Existing caller identities and
-the old recovery selection stay exact. These additions are opt-in methodology,
-not evidence of improved model quality; native qualification is recorded separately.
+The Skill is opt-in. Native model qualification is recorded separately.
+
+All model-backed Workers recover one consecutive unusable main reply by default,
+including Workers with Skills. Templates cannot configure this behavior. The
+operator must replace templates containing the retired field and repin callers
+before upgrading. The shipped facts workflow now selects `fact_extractor@3`
+with its original tools and instructions. The lock reserves the retired
+`fact_extractor@4`, `project-findings-review@1`, `project_findings_analyst@1`
+and `project-facts-extract@4` identities.
 
 `patch-diff-research@1` is an opt-in source-only comparison Workflow. It requires
 an `objective` and two source ZIPs named `vulnerable` and `fixed`, and accepts

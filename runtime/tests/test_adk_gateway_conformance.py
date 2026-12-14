@@ -327,7 +327,10 @@ def test_main_gateway_finish_reason_survives_output_failure_or_truncation(tmp_pa
     else:
         output = json.loads(attributes["gen_ai.output.messages"].string_value)[0]
         if case == "length":
-            assert reasons == ["length"]
+            assert [finish_reasons(m) for m in model_span_attributes(exports)] == [
+                ["length"],
+                ["length"],
+            ]
             assert output["parts"][0]["truncated"] is True
         elif case == "omitted":
             # Safety classification discards the malformed call before parsing.
