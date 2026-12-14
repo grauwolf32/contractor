@@ -6,14 +6,16 @@ epic: execution-core
 kind: feature
 priority: P2
 status: pending
-depends_on: [V564-048, V564-120, V564-122, V564-123]
+depends_on: [V564-134, V564-048, V564-120, V564-122, V564-123]
 languages: [go, typescript]
 goal: >-
   Expose research-next@1 as a deterministic Server operation over one visible state, a bounded menu and a trusted remaining allowance. Switch policies in Eval by pinning a different strategy while keeping actions and stopping semantics identical.
 demonstration: >-
-  On the same neutral order-rule fixture, round-robin asks the first admissible question while adaptive challenges a lone untested leader. Both dispatch through the same action map. Replay the decision after a restart and show its original ranked alternatives and cost exclusions.
+  On the same frozen comparison across subjects, round-robin asks the first admissible question while adaptive challenges a lone untested leader. Both dispatch through the same action map. Replay the decision after a restart and show its original ranked alternatives and cost exclusions.
 context:
   specification:
+    - "docs/spec/execution/server-operations.md#SOP-R35"
+    - "docs/spec/execution/server-operations.md#SOP-R36"
     - "docs/spec/execution/server-operations.md#SOP-R1"
     - "docs/spec/execution/server-operations.md#SOP-R14"
     - "docs/spec/execution/server-operations.md#SOP-R29"
@@ -29,6 +31,9 @@ context:
     On 2026-12-14 the user requested aligning pending tasks with the staged
     interpretation proposal and keeping active or completed work separate.
     The following refinements are proposed design choices.
+    On 2026-12-14 the user selected the common cycle across subjects.
+    Use the frozen SOP-R35 table and SOP-R36 observation semantics in the
+    visible state. Keep task fields and expected labels in fixtures only.
   boundary: >-
     Use one closed, versioned strategy registry in the research domain. The common selector enforces eligibility, validated observations and stopping. The operation publishes only a decision. Workflow execution and atomic reservation remain with their existing owners.
 scope:

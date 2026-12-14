@@ -514,7 +514,7 @@ inputs. Any subsequent action requires an explicit Workflow binding.
 
 **SOP-R32.** The argument-free Server operation `research-prepare@1` binds
 exact `application/json` artifacts `tree` and `selection`. It emits both
-`facts` and `evidence` for SOP-R31 under SOP-R14. The Workflow
+`facts` and `evidence` for SOP-R31 under SOP-R14. The separately pinned Workflow
 `research-frontier@2` passes the same tree and these exact outputs to
 `research-frontier@1`. The latter operation has no ambient registry access.
 
@@ -565,7 +565,7 @@ before processing. These tables convey no verdict or new read grant.
 
 ## Translating hypotheses before measuring outcomes
 
-**SOP-R33.** The opt-in Workflow `research-forecast@1` freezes one small Audit
+**SOP-R33.** The separately pinned Workflow `research-forecast@1` freezes one small Audit
 tree, runs the interpreter in [ART-R150](../artifacts/artifact-store.md) and
 computes its forecasts. Both Server operations use SOP-R14 without arguments.
 Use strict JSON under SOP-R31 and [LIM-SOP-8](../platform/limits.md). No
@@ -627,7 +627,18 @@ argument-free operations under SOP-R14. Apply strict JSON as in SOP-R31 and
 fail with `invalid_request` before publication. Use the same claim, replay,
 transient error, cancellation and retention rules as SOP-R32.
 
-The prediction Workflow first takes a SOP-R33 snapshot. `fields` describes
+The bundled `research-cycle@1` AuditProfile binds a JSON `vocabulary`
+and `material` (text/plain or application/json) to two `research-branch@1`
+Runs. They share a structural root. One explores recurring explanations,
+the other looks for alternatives or exceptions. The material supplies the
+subject. Each assignment requests at most one family and two refinements.
+The Audit cap is seven hypotheses including the root. This is a producer,
+with no automatic dispatch of a prediction or observation Run.
+
+The caller supplies the same vocabulary and an exact Audit selection to
+the separate `research-predict@1` Workflow. The Project owns this handoff.
+The Server does not attest that two independently supplied vocabularies
+match across Runs. The Workflow first takes a SOP-R33 snapshot. `fields` describes
 the inputs in natural language. The interpreter gets this snapshot and a
 `vocabulary` under [ART-R151](../artifacts/artifact-store.md). The vocabulary
 has schema `contractor.research.vocabulary.v1`, a nonblank `goal` of at most
@@ -660,7 +671,8 @@ the exact `registryDigest`, `vocabularyDigest`, `rulesDigest` and `menuDigest`,
 The digest binds the exact table. It cannot certify timing or authorship.
 
 **SOP-R36.** Compare a frozen SOP-R35 table without reading producer rules
-or interpreting the domain. Revalidate it including all digests, up to 16
+or interpreting the domain. The bundled `research-compare@1` Workflow
+invokes this operation once. Revalidate the table including all digests, up to 16
 versions with unique SOP-R29 keys and unique resource IDs, positive exact
 revisions, all parents present, depth up to six and no cycles. The comparison
 also accepts flat pools and forests from other producers. A table grants
