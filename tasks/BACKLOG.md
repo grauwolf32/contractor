@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-145 open tasks: 25 in progress, 98 pending, 4 partial, 18 deferred. 2270 finished: 2245 completed, 25 archived.
+144 open tasks: 25 in progress, 97 pending, 4 partial, 18 deferred. 2271 finished: 2246 completed, 25 archived.
 
 ## In progress
 
@@ -35,7 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V577-008](v577-008-model-settings-transfer.yml) | operations | feature | P1 | Validate explicit profile allocation during installation and catalog changes |
+| [V577-009](v577-009-model-settings-gate.yml) | quality | chore | P1 | Verify shared model capacity and Project choices across production processes |
 
 ## Pending
 
@@ -220,7 +220,6 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V577-009](v577-009-model-settings-gate.yml) | chore | P1 | V577-008 | Verify shared model capacity and Project choices across production processes |
 
 ## Partial (non-blocking)
 
@@ -279,7 +278,7 @@ tasks in `introduced_by`.
 | Evaluations (`evals`) | 35 | 61 | 74 | 109 | 97 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 83 | 102 | 56 | 110 |
-| Operations, authentication, CLI and deployment (`operations`) | 8 | 27 | 72 | 24 | 53 |
+| Operations, authentication, CLI and deployment (`operations`) | 7 | 27 | 72 | 24 | 53 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
 | Quality, CI and process (`quality`) | 16 | 2 | 41 | 185 | 35 |

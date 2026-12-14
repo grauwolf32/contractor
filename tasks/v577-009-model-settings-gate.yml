@@ -5,7 +5,7 @@ milestone: model-settings-2026-12
 epic: quality
 kind: chore
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V577-001, V577-002, V577-003, V577-004, V577-005, V577-006, V577-007, V577-008]
 languages: [go, typescript, markdown]
 goal: >-

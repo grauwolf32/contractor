@@ -5,7 +5,8 @@ milestone: model-settings-2026-12
 epic: operations
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 534618b35febd215cfaa05fc67f320ae01b66e57
 depends_on: [V577-002, V577-004]
 languages: [go, sql, markdown]
 goal: >-
@@ -137,3 +138,5 @@ tests:
     covers: [A1, A2, A3]
   - command: "python3 scripts/check_release_verify_graph.py"
     covers: [A3]
+verification_results: >-
+  make require-database, focused -tags=integration TestModelCapacity{Inventory,Transfer,MigrationExclusive} and TestPostgresModelCapacityMigration covered source CAS, lease exclusion, rollback, scalar and catalog-free sources, target changes and repeat. TestModelCapacityOfflineTransfer used the real CLI and pg_dump/pg_restore on an owned PostgreSQL database at version 8. Among 257 stored Runs it observed one compatible live pin, rejected route replacement, then reported one unavailable preference and zero executable pins after settlement. Restored revision 2 and the original Run. Config CLI, native binding/restart, SQL placement, layers, ERD generation and release graph checks passed. No live transfer.
