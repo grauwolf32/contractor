@@ -1,6 +1,6 @@
 schema_version: "1.0"
 id: V61-009
-title: Verify configured toolsets and MCP across Run, Runtime and browser boundaries
+title: Verify an ordinary Run through the LiteLLM MCP Gateway, Runtime, ADK and browser
 milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
@@ -10,129 +10,152 @@ deferral:
   date: "2026-10-11"
   previous_status: pending
   reason: >-
-    Implemented and verified on 2026-09-20 on branch
-    feat/v61-toolset-runtime-configuration but never merged; main has since
-    moved about 1,700 commits (contract package split, credential table
-    folds, V3B UI, layer checks). V62 and V64 do not depend on it, so the
-    port is postponed instead of resolving 35 conflicts now.
+    The implementation verified on 2026-09-20 stayed on feat/v61-toolset-runtime-configuration. A
+    trial merge found 35 conflicts and a migration clash. The later Gateway decision supersedes its
+    direct connection design.
   reactivate_when: >-
-    Explicit user decision that external MCP tools are needed (for example
-    for autonomous pentest Audits, proposal 0033); then port the branch onto main
-    rather than reimplementing, renumber its migration and rerun the V61-009
-    release gate.
+    User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM
+    MCP Gateway plan.
   branch_commit: "caaca07543d3ef15db679a44ad250069f2815acf"
 implementation_commit: null
 depends_on: [V61-006, V61-008]
 languages: [go, python, typescript, yaml, markdown]
 goal: >-
-  Prove the complete reusable-connection journey and failure matrix through
-  production boundaries with isolated infrastructure and no paid model service.
+  Demonstrate the full operator and user journey with independently verifiable permission,
+  dispatch, budget, recovery and cleanup outcomes.
+demonstration: >-
+  Use real Contractor Server, PostgreSQL, Scheduler, Control Plane, Runtime and ADK, a pinned
+  LiteLLM proxy with its own disposable DB, two restricted identities, a local documentation
+  fixture and scripted inference. Launch and Repeat through the browser.
 context:
   authority: >-
-    User requested a complete task specification for the agreed Run-scoped toolset/MCP feature,
-    including verification. User request 2026-12-03: keep the MCP series deferred and lower its
-    queue priority. Tracker classification: P2 optional follow-up rather than first-slice hardening.
-    Uncovered product paths and scale/conformance work take precedence. Reactivation still requires
-    an explicitly selected external-MCP caller and review of the historical branch against current
-    contracts; this queue review does not resume or archive the series.
+    User decision 2026-12-15 updates V61 to use LiteLLM as MCP Gateway and a standard MCP client in
+    Runtime. The 2026-12-03 deferral at P2 stands. This is the V61 exit. Prior branch evidence and
+    the December isolated proxy checks do not qualify the integrated product.
   design: docs/plans/2026-09-19-toolset-runtime-configuration.md
   specification:
-    - docs/spec/configuration/agent-templates.md
-    - docs/spec/execution/control-plane.md
-    - docs/spec/configuration/runtime-config.md
-    - docs/spec/audits/audits.md
-    - docs/spec/ui/journeys.md
-  acceptance: >-
-    Use real Server/PostgreSQL/Scheduler/private allocation/Runtime/ADK boundaries,
-    a controlled local Streamable HTTP server and scripted model responses.
-    Browser creation/selection must call production APIs. No external MCP,
-    live-provider benchmark, production Run or deployment is authorized by this task.
-  revalidated: >-
-    2026-10-24 on b523ae77: still deferred, not superseded; main has no MCP or generic
-    worker.toolsets code or specification. The work remains on the unmerged branch
-    origin/feat/v61-toolset-runtime-configuration (head f6dfd6ed16240574ed3565bc6460f737fd072b49,
-    merge base c41a5989, 18 commits). Main is now 2,850 commits past that merge base and git
-    merge-tree reports 75 conflicting paths (35 at deferral), including modify/delete conflicts on
-    files main removed: docs/spec/01-agent-template.md, 02-runtime-and-a2a.md,
-    06-server-ui-and-operations.md, 07-runtime-labels-and-infrastructure-config.md, 19-audits.md,
-    29-tool-workers.md and ui-user-stories.md (retired for the domain documents by af85cc54),
-    internal/config/descriptors.go (now internal/config/resolved/descriptors.go, c8cbf2e1),
-    internal/contracts/agent.go (now internal/contracts/control/agent.go, ToolsetCapability at line
-    26, 6d277c5c), internal/runtimeconfig/principal.go (Agent principal labels now in
-    internal/agentprincipal, 3ecd3f2f) and
-    api/descriptor-parity/toolset-infrastructure-channels.yaml (replaced by
-    api/testdata/toolset-descriptors.json under TLS-R38, 35f59294). The example in reactivate_when
-    no longer applies: proposal 0033 section 14 says V61 MCP configuration is not a prerequisite of
-    the V411 HTTP/API pentest delivery, its section 4.3 keeps MCP tools out of the controlled-proof
-    path without their own gate, and V411-001 explicitly excludes V61 reactivation, so reactivation
-    needs a user decision that names a concrete MCP consumer. Task-specific: the Makefile was split
-    into make/*.mk (the root Makefile is now 55 lines), so the branch's release target must move
-    into the matching make/*.mk file; scripts/check_release_verify_graph.py requires every e2e test
-    to run in release-verify or carry an allowlist reason; tests/e2e/e2e_test.go conflicts; the
-    branch's tasks/evidence/v61-009.json describes its 2026-09-20 revision only and is not evidence
-    for main.
+    - docs/spec/configuration/runtime-config.md#RCF-R77
+    - docs/spec/configuration/runtime-config.md#RCF-R133
+    - docs/spec/tools/toolsets.md#TLS-R4
+    - docs/spec/execution/worker.md#WRK-R23
+    - docs/spec/execution/runs.md#RUN-R116
+    - docs/spec/execution/runs.md#RUN-R118
+    - docs/spec/execution/control-plane.md#CTL-R59
+    - docs/spec/execution/scheduler.md#SCH-R69
+    - docs/spec/ui/journeys.md#UIJ-R57
+    - docs/spec/audits/audits.md#AUD-R29
+  reuse: >-
+    Compose V61-001 fixtures with tests/e2e, the real UI stack, existing registration and
+    allocation probes, and scripts/check_release_verify_graph.py. Register focused targets in
+    make/*.mk.
 scope:
   in:
-    - Add isolated catalogs and fixtures for two agents sharing mcp@1 config with different tools plus a native-only consumer.
-    - Exercise actual publish/bind/Run-create, placement, session initialization, calls, completion, report/provenance and confirmed release.
-    - Verify changed default/binding behavior for late stages, replacement allocations, exact request replay and reviewed Repeat with a new Run.
-    - Exercise mandatory protocol/lifecycle/credential/reference faults and native/model-free/Audit-admission regressions across component boundaries.
-    - Add real-browser connection creation/selection, mixed-profile/conflict display, partial-publication recovery and changed-binding review.
-    - Document usage, supported auth/schema/content/transport boundaries, capability diagnostics and server-first rollout/rollback constraints.
-    - Provide one release target that checks prerequisites and mandatory-case execution with durable truthful verification evidence.
+    - >-
+      Add a V61-only verification target with explicit prerequisites, named cases, truthful skip
+      detection and cleanup. Update deployment docs for exact Gateway URL, dedicated key grants,
+      key rotation, observability and rollback.
+    - >-
+      Use fixture catalogs and synthetic documents. Cover publication, Run and Repeat, dispatch,
+      admission, transport failures, rebind, restart, redaction and browser recovery. Record
+      sanitized current evidence in tasks/evidence/v61-009.json at verification.
   out:
-    - Deploy services, mutate existing immutable published configurations, run user Audits or treat fixture results as live-model quality evidence.
-deliverables:
-  - path: Makefile
-    description: New test-toolset-runtime-configuration-release target covering required persistence/process/browser cases and regressions.
-  - path: scripts/test-toolset-runtime-configuration-release.py
-    description: New bounded release orchestrator that fails on absent prerequisites, missing selected cases or skipped mandatory cases.
-  - path: tests/e2e/toolset_runtime_configuration_test.go
-    description: New real process/DB/Scheduler/MCP integration scenarios and injected failures.
-  - path: tests/e2e/testdata
-    description: Isolated versioned MCP/native workflow catalog and scripted-model/local-server fixtures.
-  - path: ui
-    description: Browser journey fixtures using real public endpoints and exact mutation recovery checks.
-  - path: docs/guides
-    description: User connection/configuration launch guide with validated short YAML examples.
-  - path: docs/operations
-    description: Capability, credentials, connection errors, lifecycle and mixed-fleet rollout/rollback reference.
-  - path: tasks/evidence/v61-009.json
-    description: Create only during implementation verification; record actual commands/cases, prerequisites and residual limits.
+    - >-
+      No production credentials, paid models, live external servers, demo writes, full release
+      gate, blanket task completion or replay of the archived evidence.
 requirements:
   - id: R1
-    text: Prove common non-secret Run settings and separate session IDs for two allocations, exact per-agent allowlists and absence of MCP settings/secrets on the native-only allocation.
+    text: >-
+      Exercise two ADK consumers with disjoint explicit tool lists on one Run connection and a
+      native sibling with no MCP settings. Observe separate client ownership, one mixed
+      local/remote response, real calls and exact Worker and Run accounting.
   - id: R2
-    text: A changed binding cannot alter existing Run late-stage/replacement settings; replay returns its original Run and Repeat reviews and pins a newly selected current version.
+    text: >-
+      Record permitted and denied list and call outcomes for the Gateway key and ordinary model
+      key, including inherited access. Verify missing capabilities, changed tools, protocol and
+      size limits, proxy/TLS errors and unchanged native and model-free behavior.
   - id: R3
-    text: Mandatory faults include missing config, equal/conflicting profiles, wrong credential kind, missing capability/tool, pagination, bad/oversized schema/content, auth/proxy/TLS failure and accepted-call response loss.
+    text: >-
+      Cover slow preparation, lost replies, lease loss, abort, cancellation, release fences,
+      immutable pins, idempotency replay and Repeat. Count requests at the fixture to detect proxy
+      retries. Include V61-004 Audit exclusions.
   - id: R4
-    text: Preparation/call cancellation, lease loss, failed prepare, concurrent close and cleanup deadline expiry assert actual owner/task/socket accounting and truthful release/fencing.
+    text: >-
+      Exercise real Operations publication and Run UI across pages, interruption recovery,
+      conflicts, failed preparation and Repeat after rebind. Document compatibility limits and
+      draining before rollback. No legacy readers.
   - id: R5
-    text: Credential deletion/rebind races, Run/Audit holds, public/log/metrics redaction, native/tool@1 compatibility and unknown-effect Audit rejection execute as mandatory cases.
+    text: >-
+      Wire new e2e cases into the existing graph with explicit prerequisite handling. Record exact
+      image digest, SDK, ADK, protocol, schema digests, selected cases, counts, skips and residual
+      limits. Never log secrets or session IDs.
   - id: R6
-    text: Release target fails if database, runtime dependencies, local MCP fixture or browser are absent, or a mandatory case is not selected/skips; ordinary unit success is insufficient.
+    text: >-
+      Exercise Run-level accounting with an existing budgeted store fixture separately from
+      the browser launch. Check reported token totals and held partial usage under RUN-R118.
+      Do not add a public budget input or count MCP discovery as a model call.
+failure_outcomes:
+  - operation: Run the focused verification target
+    permanent: >-
+      Fail on missing prerequisites, zero matches, skipped mandatory cases, false success, leakage
+      or wrong dispatch.
+    retryable: Bound service readiness and startup. Do not mask failures with a fresh Run.
+    ambiguous: Inspect actual counters, receipts and pinned rows after lost replies. No blind replay.
+    cancelled: Teardown joins all fixture processes and removes only owned resources.
+    timeout: >-
+      Use case deadlines and a separate cleanup budget. Report unconfirmed cleanup as a failure.
+cardinality:
+  - collection: One fixture Run and its Repeat
+    expected: Two MCP consumers and one native-only consumer
+    maximum: One connection per Run and one client per consuming allocation
+    bound: >-
+      Include 201 label rows, at-limit and over-limit V61-001 payloads, and real per-operation
+      service counters.
+lifecycle:
+  - entity: Verification resources and release evidence
+    delete: >-
+      Stop fixture processes and drop only the disposable databases and resources created by the
+      target.
+    cascade: Release all local sessions and clients before teardown.
+    retention: >-
+      Keep bounded sanitized evidence and version pins under tasks/evidence. No test business data
+      or credentials.
 acceptance_criteria:
   - id: A1
-    text: Real ordinary Runs execute the shared-config/two-session/three-consumer fixture, expose only selected tools and end with confirmed cleanup and valid existing completion semantics.
+    given: A paged catalog and approved virtual key
+    when: the browser creates and reuses a connection and starts the Workflow
+    then: >-
+      each Worker sees exactly its selection. The native sibling receives no key. The real mixed
+      turn and accounting match the fixture.
   - id: A2
-    text: Persistence/restart/binding/replay/Repeat tests prove immutable Run configuration and credential references across late stages and allocation replacement.
+    given: A rebind, restart and replacement after the original request
+    when: the client replays, reviews Repeat and launches again
+    then: >-
+      the original Run keeps its pins. The new Run uses reviewed bindings. Holds and cleanup remain
+      correct.
   - id: A3
-    text: Every required protocol/lifecycle fault produces bounded truthful errors with no automatic duplicate operation, leaked local resources, plaintext exposure or false cleanup success.
+    given: Permission, limit, missing-tool, transport, reply loss and cancellation cases
+    when: required faults are exercised through the relevant real boundaries
+    then: >-
+      known failures remain distinct from unknown outcomes. No duplicate call, exposed key or false
+      release occurs.
   - id: A4
-    text: A browser user creates and reuses a connection, resolves a conflict, recovers partial publication and reviews changed Repeat bindings against real APIs.
-  - id: A5
-    text: Native/model-free/static-fleet/Audit regressions and generated wire/public contracts pass; the release gate proves mandatory cases ran and records honest evidence plus supported limits.
+    given: A static fleet, native and model-free Workflows and excluded consumers
+    when: the focused release target verifies the affected paths and browser states
+    then: >-
+      regressions pass, every mandatory case ran and the versioned report identifies remaining
+      limits.
 tests:
-  - command: make test-toolset-runtime-configuration-release
-    covers: [A1, A2, A3, A4, A5]
-  - command: make test-wire-cross-language verify-public-api test-config
-    covers: [A1, A5]
-  - command: make ui-generate-check ui-typecheck ui-test ui-build
-    covers: [A4, A5]
-test_prerequisites:
-  - Disposable isolated PostgreSQL via CONTRACTOR_TEST_DATABASE_URL, compatible locked Runtime dependencies and controlled localhost MCP fixture.
-  - Local browser/runtime/server build prerequisites, mTLS fixture identities and scripted model; no external service credential is required.
+  - command: "make test-toolset-runtime-configuration-release"
+    covers: [A1, A2, A3, A4]
+  - command: "python3 scripts/check_release_verify_graph.py"
+    covers: [A4]
+  - command: "python3 scripts/check_spec.py"
+    covers: [A4]
+  - command: "make generate-public-client-check ui-generate-check"
+    covers: [A1, A4]
 verification_requirements:
-  - Record executed mandatory case counts and zero mandatory skips, real component boundaries, browser evidence, exact SDK version and cleanup/secret assertions.
-  - Keep status pending/in_progress until all criteria and commands pass; do not fill implementation_commit or verification evidence with planning-only work.
+  - >-
+    Implement the named target to run only the V61 integration matrix, including
+    test-litellm-mcp-contract, selected process and browser cases. Check 390 px and desktop in
+    light, dark and black themes. Require fresh evidence from the exact tested source and no
+    mandatory skips.
