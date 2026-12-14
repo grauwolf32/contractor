@@ -150,7 +150,7 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 		}
 	} else {
 		for name, payload := range data {
-			if (ref == contracts.ResearchPrepare || ref == contracts.ResearchRegistry) && name == "selection" && projectID != nil {
+			if (ref == contracts.ResearchPrepare || ref == contracts.ResearchCompare || ref == contracts.ResearchRegistry) && name == "selection" && projectID != nil {
 				proj, _ := artifacts.ProjectScope(*projectID)
 				source, err := service.Create(ctx, proj, contracts.ArtifactRef{Namespace: "research", Name: name}, payload)
 				if err != nil {
@@ -312,6 +312,16 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 	for _, key := range []string{"registry", "rules", "menu"} {
 		cases[contracts.ResearchForecast][key] = jsonDoc(string(contractstest.ReadFile(t, "api", "testdata", "research-forecast", key+".json")))
 	}
+	predict := map[string]artifacts.Payload{}
+	for _, name := range []string{"registry", "rules", "menu", "vocabulary"} {
+		predict[name] = jsonDoc(string(contractstest.ReadFile(t, "api", "testdata", "research-table", name+".json")))
+	}
+	cases[contracts.ResearchPredict] = predict
+	table, err := artifactops.PredictResearch(predict["registry"].Data, predict["vocabulary"].Data, predict["rules"].Data, predict["menu"].Data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases[contracts.ResearchCompare] = map[string]artifacts.Payload{"tree": jsonDoc(string(table)), "selection": jsonDoc(fmt.Sprintf(`{"schema":"contractor.research.selection.v1","treeDigest":%q,"facts":[]}`, contentdigest.Bytes(table)))}
 	shapes := contracts.ArtifactTransforms()
 	if len(definitions) != len(cases) || len(shapes) != len(cases) {
 		t.Fatal("missing operation cases")

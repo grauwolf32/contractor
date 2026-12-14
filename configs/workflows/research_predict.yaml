@@ -1,10 +1,11 @@
 apiVersion: contractor/v1alpha1
 kind: Workflow
-metadata: {name: research-forecast, version: '1'}
+metadata: {name: research-predict, version: '1'}
 spec:
   parameters: {}
   inputs:
     selection: {required: true, mediaTypes: [application/json]}
+    vocabulary: {required: true, mediaTypes: [application/json]}
     menu: {required: true, mediaTypes: [application/json]}
   outputs:
     tree: {required: true, mediaTypes: [application/json], primary: true}
@@ -25,13 +26,14 @@ spec:
         failed: {fail: {}}
         interrupted: {fail: {}}
     translate:
-      objective: Translate each assigned hypothesis into an exact rule or explain why it remains open.
-      instructions: {ref: instructions/research-translate-v1.md}
+      objective: Translate each assigned hypothesis into observable consequences or explain why it remains open.
+      instructions: {ref: instructions/research-expectations-stage-v1.md}
       planner: passthrough@1
       agents:
-        interpreter: {template: research_interpreter@1, namespace: interpreter}
+        interpreter: {template: research_expectations@1, namespace: interpreter}
       context:
         artifacts:
+          vocabulary: {namespace: inputs, name: vocabulary, required: true}
           registry: {namespace: registry, name: snapshot, required: true}
       result:
         artifacts:
@@ -41,9 +43,10 @@ spec:
         failed: {fail: {}}
         interrupted: {fail: {}}
     compute:
-      operation: {ref: research-forecast@1, arguments: {}}
+      operation: {ref: research-predict@1, arguments: {}}
       context:
         artifacts:
+          vocabulary: {namespace: inputs, name: vocabulary, required: true}
           registry: {namespace: registry, name: snapshot, required: true}
           rules: {namespace: interpreter, name: rules, required: true}
           menu: {namespace: inputs, name: menu, required: true}

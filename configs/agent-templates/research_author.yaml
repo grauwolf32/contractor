@@ -2,14 +2,14 @@
   "apiVersion": "contractor/v1alpha1",
   "kind": "AgentTemplate",
   "metadata": {
-    "name": "research_rule_author",
+    "name": "research_author",
     "version": "1"
   },
   "spec": {
-    "description": "Propose a family of candidate rules and contrasting refinements for a document question",
+    "description": "Propose scoped explanations and distinguishing consequences for the supplied research goal",
     "runtime": "adk@1",
     "instructions": {
-      "ref": "instructions/research-rule-author-v1.md"
+      "ref": "instructions/research-author-v1.md"
     },
     "toolsets": [
       {

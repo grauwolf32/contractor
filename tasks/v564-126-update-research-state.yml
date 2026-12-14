@@ -6,14 +6,16 @@ epic: execution-core
 kind: feature
 priority: P2
 status: pending
-depends_on: [V564-113, V564-124, V564-125]
+depends_on: [V564-134, V564-113, V564-124, V564-125]
 languages: [go, typescript]
 goal: >-
   Run a bounded end-to-end loop in which one exact action result advances the visible state once. Preserve alternatives and the prior leader so a new observation can reactivate an ignored branch.
 demonstration: >-
-  On a neutral bonus rule, generate alternatives, choose a distinguishing input, record its answer and reactivate a previously inactive family. Replay a committed update after a lost reply. Close with the last observation visible even if the final iteration spent the remaining allowance.
+  On a goal and typed vocabulary supplied by the Project, generate alternatives, choose a distinguishing input, record its answer and reactivate a previously inactive family. Replay a committed update after a lost reply. Close with the last observation visible even if the final iteration spent the remaining allowance.
 context:
   specification:
+    - "docs/spec/execution/server-operations.md#SOP-R35"
+    - "docs/spec/execution/server-operations.md#SOP-R36"
     - "docs/spec/execution/server-operations.md#SOP-R14"
     - "docs/spec/execution/server-operations.md#SOP-R30"
     - "docs/spec/execution/server-operations.md#SOP-R31"
@@ -32,13 +34,16 @@ context:
     On 2026-12-14 the user requested aligning pending tasks with the staged
     interpretation proposal and keeping active or completed work separate.
     The following refinements are proposed design choices.
+    On 2026-12-14 the user selected the common cycle across subjects.
+    Use the frozen SOP-R35 table and SOP-R36 observation semantics in the
+    visible state. Keep task fields and expected labels in fixtures only.
   boundary: >-
     The producer interprets material and emits a typed result. The research domain validates and applies that delta. Authoritative spend comes from Run accounting. Reuse exact Artifact publication and existing Stage recovery. The Audit registry remains independent.
 scope:
   in:
     - "Define the typed result envelope, exact state transition and turn invariant. Register research-update@1 as an ordinary Server transformation, including Workflow validation, Studio, public API and generated clients. Ship a new pinned neutral example using decide, call, update, both terminal paths and the shared token allowance."
     - "Support candidate sets with predictions, measurements and original rereads. Cover an empty result, equivalent rules, a stale forecast, a missing true version, a corrected child and a no-progress response. Preserve receipts and history when a retry crosses a restart."
-    - "When initializing from retained observations, use research-prepare@1 and keep the exact tree and authorized selection with the two tables. Reuse verified bindings instead of resolving receipt IDs from action text. Direct measurements still use the selected Workflow result."
+    - "When initializing from retained observations, use research-compare@1 and retain the exact common table, authorized full selection and comparison. Reuse verified bindings instead of resolving receipt IDs from action text. Direct measurements still use the selected Workflow result."
   out:
     - "No mutation of existing Audit hypotheses, interpretation of raw source prose, new storage owner or self-authorized action. No assertion of truth from one remaining rule. Keep research-observe@1 and its limits unchanged."
 requirements:

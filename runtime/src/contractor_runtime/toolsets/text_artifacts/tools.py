@@ -81,7 +81,9 @@ class TextArtifactsToolsetFactory:
             "write_report": partial(WriteReportTool, client, namespace=namespace),
         }
         if RULE_TOOLS.keys() & set(selected):
-            session = Session(client, namespace, resources)
+            session = Session(
+                client, namespace, resources, conditional="record_expectations" in selected
+            )
             constructors.update({name: partial(cls, session) for name, cls in RULE_TOOLS.items()})
         return {name: constructors[name](metrics, secrets) for name in selected}
 

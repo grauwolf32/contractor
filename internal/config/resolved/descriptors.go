@@ -289,7 +289,7 @@ func builtInDescriptors() descriptorTable {
 				Tools: []string{"list_source_files", "read_source", "search_source"},
 			},
 			"text-artifacts@1": {
-				Tools: []string{"leave_open", "next_hypothesis", "record_rule", "write_report", "write_text_artifact"},
+				Tools: []string{"leave_open", "next_hypothesis", "record_expectations", "record_rule", "write_report", "write_text_artifact"},
 			},
 			"taint-annotations@1": {
 				RequiresWorkspace:         true,
