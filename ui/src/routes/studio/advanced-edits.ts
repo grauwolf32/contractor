@@ -10,17 +10,15 @@ export function setSelectionField(
 ) {
   if (value === undefined || value === "") {
     document.deleteIn([...path, field]);
-    const selection = document.getIn(path, true);
-    if (isMap(selection) && selection.items.length === 0)
-      document.deleteIn(path);
-    const parent = path.slice(0, -1);
-    const agents = document.getIn(parent, true);
-    if (
-      parent.at(-1) === "agents" &&
-      isMap(agents) &&
-      agents.items.length === 0
-    )
-      document.deleteIn(parent);
+    // Stop at the execution block. Its parent can be a Stage or transition.
+    const root = path.lastIndexOf("executionConfig");
+    if (root < 0) return;
+    for (let depth = path.length; depth > root; depth--) {
+      const current = path.slice(0, depth);
+      const value = document.getIn(current, true);
+      if (!isMap(value) || value.items.length > 0) break;
+      document.deleteIn(current);
+    }
   } else document.setIn([...path, field], value);
 }
 

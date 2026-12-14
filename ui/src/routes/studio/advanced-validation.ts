@@ -144,6 +144,8 @@ export function validateAdvanced(draft: Draft): Problem[] {
   const selection = (value: unknown, path: Path, allowClear: boolean) => {
     if (!map(value, path)) return;
     const row = record(value);
+    if (!Object.keys(row).length)
+      error(path, "Remove the empty selection to inherit its defaults.");
     for (const key of [
       "modelPolicy",
       "summarizerModelPolicy",
