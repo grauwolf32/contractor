@@ -6,7 +6,7 @@ epic: quality
 kind: chore
 introduced_by: V553-005
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go]
 goal: Exercise material ranking after a successful ordinary Run.
@@ -33,3 +33,6 @@ tests:
   - command: >-
       go test -count=1 -v -run '^(TestPostgresProjectMaterialOrderPagesBeforeHydration|TestSharedMaterialKindMatchesUIFixtures)$' ./internal/artifacts/postgres
     covers: [A1, A2]
+implementation_commit: 5801be5816aa4518b51df7d8e369ddc3253dd785
+verification:
+  result: Both selected PostgreSQL tests passed with no skips. All 24 focused store, policy and API tests also passed.
