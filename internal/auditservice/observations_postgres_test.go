@@ -18,7 +18,10 @@ import (
 	"github.com/grauwolf32/contractor/internal/runstore/runstoretest"
 )
 
-func TestSharedPostgresEvidenceAndFactRetainOneObservation(t *testing.T) {
+type factPublisher func(id string, refs ...contracts.ArtifactRef) (findingintake.Receipt, error)
+
+func observationFixture(t *testing.T) (judgmentFixture, factPublisher) {
+	t.Helper()
 	ctx := t.Context()
 	f := newJudgmentSelectionFixture(t, 1, 1, true, contracts.ToolsetSelection{Ref: contracts.ToolsetRef{ToolsetID: "security-findings", Version: "1"}, Tools: []string{"fact"}})
 	storage := artifactpgtest.NewStorage()
@@ -41,6 +44,34 @@ func TestSharedPostgresEvidenceAndFactRetainOneObservation(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
+	f.grant = grant
+	key := auditcontract.ExecutionItemKey(0)
+	intake, err := findingintake.New(f.pool, storage)
+	if err != nil {
+		t.Fatal(err)
+	}
+	publish := func(id string, refs ...contracts.ArtifactRef) (findingintake.Receipt, error) {
+		ids := make([]string, len(refs))
+		for i := range refs {
+			ids[i] = fmt.Sprintf("evidence-%d", i+1)
+		}
+		submissionID := fmt.Sprintf("finding-%x", sha256.Sum256([]byte("contractor.finding.submission.v1\x00document-read\x00"+id)))
+		proposal := auditdomain.FindingProposal{Schema: auditdomain.FindingProposalSchema, ClientKey: id, Title: "Edition " + id, Description: "The document is marked edition one", SeveritySuggestion: "informational",
+			Subject: &auditdomain.FindingSubject{Kind: "code", Key: "document"}, Preconditions: []string{}, StandardRefs: []auditdomain.StandardReference{}, EvidenceIDs: ids, ProposedChecks: []auditdomain.ProposedCheck{}, Limitations: []string{}}
+		got, replayed, err := intake.Submit(ctx, grant, findingintake.Submission{APIVersion: contracts.APIVersion, InvocationID: "document-read", SubmissionID: submissionID, ItemKey: &key, Proposal: proposal, EvidenceRefs: refs})
+		if replayed {
+			t.Fatal("unexpected replay")
+		}
+		return got, err
+	}
+	return f, publish
+}
+
+func TestSharedPostgresEvidenceAndFactRetainOneObservation(t *testing.T) {
+	ctx := t.Context()
+	f, publish := observationFixture(t)
+	grant := f.grant
+	storage := artifactpgtest.NewStorage()
 	service := artifacts.NewService(storage.Repository(f.pool))
 	run, _ := service.Run(grant.RunID)
 	target := contracts.ArtifactRef{Namespace: grant.Namespace, Name: "document"}
@@ -74,24 +105,6 @@ func TestSharedPostgresEvidenceAndFactRetainOneObservation(t *testing.T) {
 	equal, err := run.Write(ctx, target, payload, original.Ref.Revision)
 	if err != nil {
 		t.Fatal(err)
-	}
-	intake, err := findingintake.New(f.pool, storage)
-	if err != nil {
-		t.Fatal(err)
-	}
-	publish := func(id string, refs ...contracts.ArtifactRef) (findingintake.Receipt, error) {
-		ids := make([]string, len(refs))
-		for i := range refs {
-			ids[i] = fmt.Sprintf("evidence-%d", i+1)
-		}
-		submissionID := fmt.Sprintf("finding-%x", sha256.Sum256([]byte("contractor.finding.submission.v1\x00"+input.InvocationID+"\x00"+id)))
-		proposal := auditdomain.FindingProposal{Schema: auditdomain.FindingProposalSchema, ClientKey: id, Title: "Edition " + id, Description: "The document is marked edition one", SeveritySuggestion: "informational",
-			Subject: &auditdomain.FindingSubject{Kind: "code", Key: "document"}, Preconditions: []string{}, StandardRefs: []auditdomain.StandardReference{}, EvidenceIDs: ids, ProposedChecks: []auditdomain.ProposedCheck{}, Limitations: []string{}}
-		got, replayed, err := intake.Submit(ctx, grant, findingintake.Submission{APIVersion: contracts.APIVersion, InvocationID: input.InvocationID, SubmissionID: submissionID, ItemKey: &key, Proposal: proposal, EvidenceRefs: refs})
-		if replayed {
-			t.Fatal("unexpected replay")
-		}
-		return got, err
 	}
 	if _, err = publish("via-alias", original.Ref, alias); !errors.Is(err, findingintake.ErrInvalid) {
 		t.Fatalf("duplicate fact: %v", err)

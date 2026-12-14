@@ -166,6 +166,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	}
 	inputs := map[string]artifactops.Input{}
 	var members []contracts.MaterialDescriptor
+	var readings preparedReadings
 	err = m.fenced(ctx, c, func(t stageTx) error {
 		service, runs, slots := t.service, t.runs, t.slots
 		if m.ref == contracts.DocumentRebase {
@@ -196,7 +197,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			}
 			limit := int64(contracts.MaxArtifactPayloadBytes)
 			switch m.ref {
-			case contracts.ResearchSelect, contracts.ResearchObserve, contracts.ResearchFrontier:
+			case contracts.ResearchSelect, contracts.ResearchObserve, contracts.ResearchFrontier, contracts.ResearchPrepare:
 				limit = artifactops.MaxResearchBytes
 				if item.MediaType != "application/json" {
 					return invalid()
@@ -231,6 +232,10 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			}
 			inputs[names[i]] = in
 		}
+		if m.ref == contracts.ResearchPrepare {
+			readings, err = m.selectedReadings(ctx, t, c, inputs)
+			return err
+		}
 		return nil
 	})
 	if err != nil {
@@ -243,6 +248,8 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		var decision []byte
 		decision, err = artifactops.SelectResearch(inputs["proposals"].Data, strategy)
 		outputs = map[string][]byte{"decision": decision}
+	} else if m.ref == contracts.ResearchPrepare {
+		outputs, err = artifactops.PrepareResearch(inputs["tree"].Data, readings.facts, readings.evidence)
 	} else if m.ref == contracts.ResearchFrontier {
 		var frontier []byte
 		frontier, err = artifactops.ResearchFrontier(inputs["tree"].Data, inputs["facts"].Data, inputs["evidence"].Data)

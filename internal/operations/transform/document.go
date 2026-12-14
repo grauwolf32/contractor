@@ -41,10 +41,10 @@ func (d selectedDocument) read(ctx context.Context, inputs map[string]artifactop
 	return nil
 }
 
-// The declared Project input is the only destination authority. It must still
+// Only the declared Project input grants authority. It must still
 // be the original Run fork, never an edited working copy or a JSON-supplied ref.
-func (t stageTx) currentDocument(ctx context.Context, c operations.Call) (contracts.ArtifactRef, error) {
-	local := c.Inputs["current"]
+func (t stageTx) projectInput(ctx context.Context, c operations.Call, slot string) (contracts.ArtifactRef, error) {
+	local := c.Inputs[slot]
 	if t.owner.ProjectID == "" || local.Namespace != "inputs" {
 		return contracts.ArtifactRef{}, invalid()
 	}
@@ -112,7 +112,7 @@ func (t stageTx) selectDocument(ctx context.Context, c operations.Call, apply bo
 	if id == c.RunID || !contracts.ValidResourceID(id) || !contracts.ValidName(name) || output.ValidateExact() != nil || artifactpolicy.IsModelHiddenBinding(output.Namespace, name) {
 		return d, invalid()
 	}
-	current, err := t.currentDocument(ctx, c)
+	current, err := t.projectInput(ctx, c, "current")
 	if err != nil {
 		return d, err
 	}

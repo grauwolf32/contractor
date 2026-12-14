@@ -110,6 +110,78 @@ links. Use separate stages for any follow-up question or revision.
 See [SOP-R31](../../docs/spec/execution/server-operations.md#SOP-R31)
 for the ranking, assumptions and limits.
 
+## Prepare a frontier from fact and evidence
+
+Use the two-stage [research-frontier@2](../../configs/workflows/research_frontier_v2.yaml)
+Workflow in a Project when observations have already been retained. Pin the
+[tree](../../internal/artifactops/testdata/frontier/tree.json) before observing
+any answers. A Worker can submit branches through `audit-proposals@1` and
+read selected prior checks through `read_hypothesis_results` when enabled.
+The [example author](../../configs/agent-templates/research_rule_author.yaml)
+only submits proposals. The tree producer still maps exact revisions to
+columns and computes the forecasts. Server never guesses predictions from
+their text.
+
+Store each answer in its own exact `application/json` material. For the
+unmodified bonus example the first measurement is
+
+```json
+{
+  "schema": "contractor.research.reading.v1",
+  "treeDigest": "sha256:866c49c94a95bef525f2350226779e04cd396227eb344104f452a2766173d511",
+  "id": "member_low",
+  "observed": 0
+}
+```
+
+For the other two materials change the ID to `ordinary_at` and
+`ordinary_over` respectively. Keep the two zero answers and the digest.
+
+1. Select the first two materials in a Project `fact`. Keep its `receipt_id`
+   and the digests of the selected revisions. The shared intake represents
+   this as a published informational submission. Other informational
+   submissions must meet the same material requirements.
+2. Select the last two materials in one Audit `evidence` call. Wait for
+   `persistence=accepted`. Keep the Audit and execution IDs, the record
+   digest from `material.digest` and the matching digests from `sources`.
+3. Replace the placeholders below with those returned values. Store the
+   selection in the same Project. Bind its original Project revision as
+   `selection` and the exact forecast file as `tree` in an ordinary Project
+   Run. Both inputs are JSON. A Run-local selection cannot grant access.
+
+```json
+{
+  "schema": "contractor.research.selection.v1",
+  "treeDigest": "sha256:866c49c94a95bef525f2350226779e04cd396227eb344104f452a2766173d511",
+  "facts": [
+    {"receiptId": "<receipt>", "sourceDigest": "<member_low digest>"},
+    {"receiptId": "<receipt>", "sourceDigest": "<ordinary_at digest>"}
+  ],
+  "audit": {
+    "auditId": "<audit>",
+    "executionId": "<execution>",
+    "evidence": [
+      {"recordDigest": "<record digest>", "sourceDigest": "<ordinary_at digest>"},
+      {"recordDigest": "<record digest>", "sourceDigest": "<ordinary_over digest>"}
+    ]
+  }
+}
+```
+
+The [PostgreSQL example](../../internal/auditservice/research_prepare_postgres_test.go)
+runs both stages and replays them. `research-prepare@1` emits one constraint
+and two noisy readings. The shared answer counts once. The existing
+`research-frontier@1` operation returns the same ordering as the manual
+example. The two tables are intermediate artifacts. A conflict rejects
+both tables. An unanswered question contributes nothing.
+
+Use `facts: []` for Audit-only input. Omit `audit` for Project-only input.
+Select at most 24 materials total from the Project and one Audit execution.
+Only a Project receipt can supply a predeclared hard constraint. Use a
+separate question for a genuine independent observation. See
+[SOP-R32](../../docs/spec/execution/server-operations.md#SOP-R32) for the
+strict formats, access checks and size limits.
+
 ## Decision contract
 
 A candidate ID identifies one hypothesis. A fact is a weighted response plus

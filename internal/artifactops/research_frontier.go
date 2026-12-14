@@ -13,8 +13,11 @@ import (
 )
 
 const (
-	maxTreeDepth     = 6
-	maxTreeQuestions = 24
+	maxTreeDepth = 6
+	// MaxTreeQuestions bounds forecasts and selected measurements before deduplication.
+	MaxTreeQuestions = 24
+	factsSchema      = "contractor.research.facts.v1"
+	evidenceSchema   = "contractor.research.evidence.v1"
 )
 
 type researchTree struct {
@@ -73,21 +76,14 @@ type branchRank struct {
 // ResearchFrontier reconstructs a bounded selection from the full frozen tree.
 // No previous frontier, hidden answer or mutable Audit state is consulted.
 func ResearchFrontier(tree, facts, evidence []byte) ([]byte, error) {
-	var p researchTree
+	p, branches, ok := parseResearchTree(tree)
 	var hard, soft treeReadings
-	if !decodeResearch(tree, &p) || !decodeResearch(facts, &hard) || !decodeResearch(evidence, &soft) {
+	if !ok || !decodeResearch(facts, &hard) || !decodeResearch(evidence, &soft) {
 		return nil, errResearch
 	}
 	digest := contentdigest.Bytes(tree)
-	if p.Schema != "contractor.research.tree.v1" || hard.Schema != "contractor.research.facts.v1" || soft.Schema != "contractor.research.evidence.v1" ||
-		hard.TreeDigest != digest || soft.TreeDigest != digest || p.Width < 1 || p.Width > 4 ||
-		p.Level < 1 || p.Level > maxTreeDepth || p.TargetPPM < 1 || p.TargetPPM > 1_000_000 ||
-		len(p.Nodes) < 1 || len(p.Nodes) > 127 || len(p.Hypotheses) < 1 || len(p.Hypotheses) > 64 ||
-		len(p.Sources) > maxTreeQuestions || len(hard.Rows) > maxTreeQuestions || len(soft.Rows) > maxTreeQuestions {
-		return nil, errResearch
-	}
-	branches, ok := p.branches()
-	if !ok {
+	if hard.Schema != factsSchema || soft.Schema != evidenceSchema ||
+		hard.TreeDigest != digest || soft.TreeDigest != digest || len(hard.Rows) > MaxTreeQuestions || len(soft.Rows) > MaxTreeQuestions {
 		return nil, errResearch
 	}
 	observations, ok := p.bind(hard, soft)
@@ -100,6 +96,18 @@ func ResearchFrontier(tree, facts, evidence []byte) ([]byte, error) {
 		return nil, errResearch
 	}
 	return data, nil
+}
+
+func parseResearchTree(data []byte) (researchTree, map[string]string, bool) {
+	var p researchTree
+	if !decodeResearch(data, &p) || p.Schema != "contractor.research.tree.v1" ||
+		p.Width < 1 || p.Width > 4 || p.Level < 1 || p.Level > maxTreeDepth ||
+		p.TargetPPM < 1 || p.TargetPPM > 1_000_000 || len(p.Nodes) < 1 || len(p.Nodes) > 127 ||
+		len(p.Hypotheses) < 1 || len(p.Hypotheses) > 64 || len(p.Sources) > MaxTreeQuestions {
+		return p, nil, false
+	}
+	branches, ok := p.branches()
+	return p, branches, ok
 }
 
 func decodeResearch(data []byte, target any) bool {
@@ -154,7 +162,7 @@ func (p researchTree) branches() (map[string]string, bool) {
 func (p researchTree) bind(hard, soft treeReadings) (map[string]int, bool) {
 	kinds := map[string]bool{}
 	add := func(rows []forecast, isFact bool) bool {
-		if len(kinds)+len(rows) > maxTreeQuestions {
+		if len(kinds)+len(rows) > MaxTreeQuestions {
 			return false
 		}
 		for _, q := range rows {
