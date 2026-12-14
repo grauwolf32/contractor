@@ -4447,6 +4447,8 @@ export interface components {
         AuditProgramPolicy: {
             /** @enum {string} */
             active_operations: "allowed" | "prohibited";
+            /** @enum {string} */
+            hypothesis_tree?: "single_seed";
         };
         AuditProgramSeedSource: {
             entry_ids?: components["schemas"]["AuditCommonText"][];

@@ -25,7 +25,28 @@ func TestResearchHierarchyAcrossProductionProcesses(t *testing.T) {
 		for _, slot := range []string{"context", "analysis", "vocabulary", "material"} {
 			stage.steps = append(stage.steps, toolGatewayStep("read_artifact", stageReadArguments(slot, nil)))
 		}
+		// The first author omits the family parent. Require a correction
+		// while the model still owns the draft, before any valid submission.
+		if topic == "format" {
+			family := rules["family"]
+			family.Parent = ""
+			rules["family"] = family
+			bad := fixedArguments(map[string]any{"hypotheses_json": string(mustBasicJSON(t, rules)), "work_json": "[]"})
+			stage.steps = append(stage.steps, toolGatewayStep("submit_hypothesis_proposals", bad))
+			family.Parent = "root"
+			rules["family"] = family
+		}
 		submit := fixedArguments(map[string]any{"hypotheses_json": string(mustBasicJSON(t, rules)), "work_json": "[]"})
+		if topic == "format" {
+			corrected := submit
+			submit = func(req map[string]any) (map[string]any, error) {
+				responses := findingsToolResponses(req, "submit_hypothesis_proposals")
+				if len(responses) != 1 || !strings.Contains(fmt.Sprint(responses[0]), "parent") {
+					return nil, fmt.Errorf("missing parent correction")
+				}
+				return corrected(req)
+			}
+		}
 		stage.steps = append(stage.steps, toolGatewayStep("submit_hypothesis_proposals", submit), finalGatewayStep("Saved rule branch", map[string]domainArtifactBinding{"proposals": {namespace: "generator", name: "proposals"}}))
 		stages = append(stages, stage)
 	}
@@ -75,7 +96,7 @@ func TestResearchHierarchyAcrossProductionProcesses(t *testing.T) {
 		return uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "examples", name, "application/json", raw)
 	}
 	vocab := upload("vocabulary", []byte(`{"schema":"contractor.research.vocabulary.v1","goal":"Determine how a document is routed.","types":{"format":"string","language":"string"},"outcomes":{"review":"review","publish":"publish","hold":"hold"}}`))
-	draft, _ := basicAuditRequest(t, h, http.MethodPost, "/v1/projects/"+project.ProjectID+"/audits", map[string]any{"profile": map[string]string{"name": "research-cycle", "version": "1"}, "inputs": map[string]artifactRef{"material": material, "vocabulary": vocab}}, "rule-tree-draft", 0, http.StatusCreated)
+	draft, _ := basicAuditRequest(t, h, http.MethodPost, "/v1/projects/"+project.ProjectID+"/audits", map[string]any{"profile": map[string]string{"name": "research-cycle", "version": "2"}, "inputs": map[string]artifactRef{"material": material, "vocabulary": vocab}}, "rule-tree-draft", 0, http.StatusCreated)
 	id := draft["auditId"].(string)
 	basicAuditRequest(t, h, http.MethodPost, "/v1/audits/"+id+"/start", nil, "rule-tree-start", uint64(draft["revision"].(float64)), http.StatusOK)
 	waitBasicTask(t, h, id, 2, "settled")

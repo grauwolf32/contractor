@@ -159,7 +159,7 @@ the original exact Workflow is absent. Removing a bundled resource does not
 remove copies published into a separate managed or operator catalog. Frozen
 instruction-evaluation inputs retain their own exact catalog under `tests/eval`.
 
-For general research use [research-cycle@1](audit-profiles/research_cycle.yaml)
+For general research use [research-cycle@2](audit-profiles/research_cycle.yaml)
 with `material` and `vocabulary`. Two [research-branch@1](workflows/research_branch.yaml)
 Runs investigate patterns and alternative explanations. Continue from
 accepted versions with [research-predict@1](workflows/research_predict.yaml),

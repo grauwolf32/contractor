@@ -2,13 +2,18 @@
 
 ## Common research cycle
 
+The `research-cycle@2` profile selects a single pinned seed. Set the family
+`parent` to the seed alias from the Program. Refinements must name their
+local parent. A detached branch is rejected before saving, so submit the
+complete corrected package. An empty proposal remains valid.
+
 Use the same path for each subject. Only the inputs and the method for
 obtaining an observation change. Each handoff below is explicit. The Audit
 ends after authoring. Prediction and comparison are ordinary Project Runs.
 
 | Step | Exact inputs | Result |
 |---|---|---|
-| [research-cycle@1](../../configs/audit-profiles/research_cycle.yaml) | `material` as text/plain or application/json, `vocabulary` as application/json | Accepted versions and parent links in one Project Audit |
+| [research-cycle@2](../../configs/audit-profiles/research_cycle.yaml) | `material` as text/plain or application/json, `vocabulary` as application/json | Accepted versions and parent links in one Project Audit |
 | [research-predict@1](../../configs/workflows/research_predict.yaml) | Project `selection` for this Audit, the same `vocabulary`, `menu` without measurements | `tree` containing `contractor.research.table.v1` |
 | [research-compare@1](../../configs/workflows/research_compare.yaml) | Exact `tree` and a Project `selection` of retained measurements | `comparison` suggesting a check, clarification, expansion or stop |
 | Continue | Acquire the selected measurement separately, retain its source through `fact` or `evidence` and compare the same table with the full updated selection | A new comparison with one contribution per observed question |
