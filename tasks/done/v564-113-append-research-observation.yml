@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 397f29b02bea0cdd2df3146b38b19f3a12657900
 depends_on: [V564-048]
 languages: [go, python]
 goal: >-
@@ -96,5 +97,8 @@ progress:
     Go artifactops/operations-transform/config suites: 1048 passed, no skips,
     with disposable PostgreSQL enabled. Python: 43 passed. Native Linux Podman
     Server/Runtime/PostgreSQL two-turn normal and changed-input controls passed.
-    Public API verification and UI verification passed (2784 tests passed,
-    one declared expected failure). Final common lint remains pending.
+    The final native target also passed three-turn F01 restart, numeric adapter,
+    stop and cancellation scenarios. Public API, UI and lint on the merged tree
+    passed (2787 UI tests, one declared expected failure). Shared wire fixtures
+    passed; the optional disk-heavy case stayed disabled and is not coverage.
+    No live Eval, research conclusion or deployment was performed.
