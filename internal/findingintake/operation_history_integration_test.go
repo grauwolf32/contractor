@@ -11,7 +11,6 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/contracts"
-	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runstore"
 )
@@ -108,15 +107,11 @@ func TestPostgresOperationHistorySurvivesRunAndKeepsFactIdentity(t *testing.T) {
 			}
 		}
 		page, err := intake.ListProjectSourceHistory(ctx, owner, project, receipt.ReceiptID, "", 2, nil)
-		if err != nil || len(page.Items) != 1 || !page.Items[0].Frozen {
+		if err != nil || len(page.Items) != 1 || page.Items[0].Kind != "operations" {
 			t.Fatalf("history count %d: %v", len(page.Items), err)
 		}
-		index, err := retained.Read(ctx, page.Items[0].Ref)
-		if err != nil {
-			t.Fatal(err)
-		}
-		var history operationHistory
-		if strictjson.Decode(index.Payload.Data, &history) != nil || history.ReceiptID != receipt.ReceiptID || len(history.Operations) != 1 {
+		history := page.Items[0]
+		if history.ReceiptID != receipt.ReceiptID || len(history.Operations) != 1 {
 			t.Fatal("missing operation link")
 		}
 		ref := history.Operations[0]

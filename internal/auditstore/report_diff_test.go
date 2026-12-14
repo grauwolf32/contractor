@@ -13,7 +13,7 @@ func TestCompareExportsRetainsLimitationsAndRejectsBadCounts(t *testing.T) {
 		Schema: ReportSchema, ProjectID: "project", AuditID: "first", Profile: ProfileIdentity{"test", "1", "sha256:" + strings.Repeat("a", 64)},
 		Limits:   Limits{MaxRounds: 1, BatchSize: 1, MaxItemsPerRound: 1, MaxItemsTotal: 1, MaxSubmittedRuns: 1, MaxItemRunAttempts: 1, MaxEvidenceBytes: 1024},
 		Baseline: map[string]json.RawMessage{"revision": json.RawMessage("1")}, Limitations: []string{"earlier"},
-		Tasks: []json.RawMessage{}, Executions: []map[string]json.RawMessage{}, Findings: map[string][]json.RawMessage{},
+		Tasks: []json.RawMessage{}, Executions: []json.RawMessage{}, Findings: map[string][]json.RawMessage{},
 	}
 	for _, section := range ReportSections() {
 		r.Findings[section] = []json.RawMessage{}

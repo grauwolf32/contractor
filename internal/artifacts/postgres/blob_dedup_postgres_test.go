@@ -171,13 +171,14 @@ func TestFilesystemDedupAuditWriteRepairsMissingContent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	written, err := f.storage.Repository(f.pool).CreateFrozen(f.ctx, mustProjectScope(t, "dedup-audit"),
+	scope := testPrivateAuditScope(t, f.ctx, f.pool, f.storage, "dedup-audit")
+	written, err := f.storage.Repository(f.pool).CreateFrozen(f.ctx, scope,
 		ArtifactRef{Namespace: "audit-test", Name: "repaired"}, f.payload)
 	if err != nil {
 		t.Fatal(err)
 	}
-	project, _ := NewService(f.storage.Repository(f.pool)).Project("dedup-audit")
-	if read, err := project.Read(f.ctx, written.Ref); err != nil || string(read.Payload.Data) != string(f.payload.Data) {
+	reader, _ := NewService(f.storage.Repository(f.pool)).Scoped(scope)
+	if read, err := reader.Read(f.ctx, written.Ref); err != nil || string(read.Payload.Data) != string(f.payload.Data) {
 		t.Fatalf("Audit repair: %v", err)
 	}
 	if _, err := f.store.Read(f.ctx, f.first.Ref); err != nil {

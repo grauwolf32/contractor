@@ -5,7 +5,7 @@ milestone: project-materials-2026-12
 epic: findings
 kind: feature
 priority: P1
-status: pending
+status: completed
 depends_on: []
 languages: [go, sql, typescript, yaml, json, python, markdown]
 goal: >-
@@ -21,6 +21,8 @@ context:
     eliminating separate receipts wherever no guarantee is lost. Typed immutable
     source history with exact result selection is an agent proposal. Keep a separate
     proof only for a demonstrated guarantee that the owning result cannot represent.
+    On 2026-12-14 the user confirmed that old automatic publication does not warrant
+    compatibility code. Conversion runs once, with no legacy history reader.
   proposal: docs/proposals/0069-project-materials.md
   specification:
     - docs/spec/findings/findings.md#FND-R211
@@ -46,7 +48,7 @@ context:
     Extend the affected cases below with the stated regressions. Use a disposable
     PostgreSQL database for store and process checks. Verify each selected case
     executed, including new cases. A skipped case or empty selection is not evidence.
-    Add TestPostgresFindingHistoryMigration for the populated conversion and recovery cases.
+    TestPostgresFindingHistoryMigration covers populated conversion and recovery.
 scope:
   in:
     - Inventory every FindingHistoryNamespace reader and writer including launch, discovery, execution on deletion, evidence, judgment and corrections, operation references, Audit import, direct verification and analyst edits.
@@ -128,12 +130,10 @@ acceptance_criteria:
 tests:
   - command: make require-database
     covers: [A1, A2, A3]
-  - command: go test -count=1 -tags=integration -run '^Test(ProjectFindingEdit|SharedPostgresFindingCheck|SharedPostgresJudgment)' ./internal/auditservice
+  - command: go test -v -count=1 -tags=integration -run '^Test(ProjectFindingEdit|SharedPostgresFindingCheck|SharedPostgresJudgment|SharedWorkerOperationHistory|PostgresOperationHistory|ProjectFinding|PublicProjectFindingPagesAndDirectCanonicalEdit|SharedPublicRequestAndHistoryContracts|PostgresDirectAssessmentReplay|PostgresFindingReceiptAuditImportDirectVerificationAndRunDeletion|PostgresSameReceiptImportsIntoIndependentAudits)' ./internal/auditservice ./internal/findingintake ./internal/httpapi/public
     covers: [A1, A2, A3]
-  - command: go test -count=1 -tags=integration -run '^Test(SharedWorkerOperationHistory|PostgresOperationHistory|ProjectFinding)' ./internal/findingintake
-    covers: [A1, A2]
-  - command: go test -count=1 -tags=integration -run '^Test(PublicProjectFindingPagesAndDirectCanonicalEdit|SharedPublicRequestAndHistoryContracts)' ./internal/httpapi/public
-    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -v -run '^Test(AuditCLITraversesResearchPagesAndExactResult|FindingDuplicateReviewAndAtomicConfirmationPostgres|FindingDuplicateConfirmationBindsProjectRequestPostgres|PostgresProjectReceiptPurgeIsBoundedAndScoped|SharedPostgresFindingCheck|SharedWorkerOperationHistory|PostgresOperationHistory|PostgresSameReceiptImportsIntoIndependentAudits|PostgresFindingReceiptAuditImportDirectVerificationAndRunDeletion|PostgresDirectAssessmentReplay|SharedAuditCommonDocuments)' ./internal/cli ./internal/auditservice ./internal/findingintake ./internal/contracts/auditcontract
+    covers: [A1, A2, A3]
   - command: go test -count=1 -tags=integration -run '^Test(PostgresFindingHistoryMigration|PostgresMigrationRunCommitsEveryPendingMigrationOrNone)' ./internal/persistence/postgres
     covers: [A3]
   - command: go test -tags=e2e -count=1 -timeout=18m -run '^Test(FindingSourceValidationAndRetestAcrossProcesses|FindingSourceDiscoveryRetestAcrossProcesses|FindingValidationUncertainAndCancelledAcrossProcesses|FindingHTTPRetestAfterFixAcrossProcesses)$' ./tests/e2e
@@ -144,3 +144,41 @@ tests:
     covers: [A1, A2]
   - command: python3 scripts/check_database_erd.py
     covers: [A3]
+  - command: go test -count=1 -tags=integration -run '^Test(SQLAccessFollowsTableOwnership|TableOwnershipMatchesTheSchemaDocuments|SQLPlacementKeepsLongStatementsInSQLFiles|LayerDependencies|UpwardReadsNameTheirAcceptance|SharedAuditCommonDocuments|ProjectFindingPurgeBoundsLargeAnalystMetadata)$' ./internal/persistence ./internal/archtest ./internal/contracts/auditcontract ./internal/auditstore/internal/pgstore
+    covers: [A1, A3]
+  - command: go test -v -count=1 -tags=integration -run '^Test(ContractsKernelImportersUseWireSymbols|LayerDependencies|ForbiddenImports|LocalsDoNotShadowImportedPackages|PublicOpenAPIContractIsValidAndPolicySafe|SharedPublicAuditTaskSchemasMatchCommonContract|PublicProjectFindingPagesAndDirectCanonicalEdit|SharedPublicRequestAndHistoryContracts|ProjectRunHandlersConformToOpenAPI|SharedUTF8ByteBoundsAreDeclared)$' ./internal/archtest ./internal/httpapi/public
+    covers: [A1, A2]
+  - command: cd runtime && uv run pytest -q tests/test_audit_common_contract.py -k 'shared_production_completion_contexts_and_owner_bounds or shared_audit_common_documents'
+    covers: [A1, A2]
+  - command: cd runtime && uv run pytest -q tests/test_operation_sources.py -k test_shared_operation_history
+    covers: [A1]
+  - command: cd ui && corepack pnpm exec playwright test e2e/project-finding-sources.spec.ts
+    covers: [A1]
+implementation_commit: 7ef190402e30dd66f04b338a70dd20293330fc27
+verification:
+  result: >-
+    Indexed immutable history retains launches, outcomes, operation references,
+    imports, direct assessments, analyst edits, evidence and prior judgments.
+    The accepted result owns replay. Ordinary checks project the selected launch
+    only in the consuming Run. No Project history files are produced. Commit
+    6ace43b231e51de3c8891a420038783a24321136 contains the conversion and readers.
+  retained_guarantees: >-
+    The original proposal receipt identifies a source independently of checks.
+    Replaying the first edit after a second edit requires the original keyed
+    response. A duplicate-group command also covers several edited Findings.
+    The original mutation receipt covers both cases without an additional
+    confirmation for any result. Concurrent equal submissions produce a single
+    accepted revision and fence advance. Changed intent conflicts.
+  checks: >-
+    The targeted checks passed on disposable PostgreSQL, including both blob
+    backends, atomic rollback, missing bytes, shared uploads, foreign keys,
+    historical pins, a 10000-row history with one connection, byte-limited
+    pagination and purge, and all four selected process scenarios. Six browser
+    cases checked 390 and 1440 pixel widths in three themes against a production
+    UI preview. Sixteen focused UI tests passed. The generated clients, dependency
+    graph, ERD, specification and touched UI formatting and lint checks passed.
+  limits: >-
+    An active hold, lineage dependency, missing blob or immutable retest that
+    embeds a retired acknowledgement blocks the offline migration with the
+    offending identity. The original graph remains intact. No live migration
+    or full component suite ran.

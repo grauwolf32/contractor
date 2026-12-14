@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 	"github.com/grauwolf32/contractor/internal/helpers/disktest"
@@ -143,7 +142,7 @@ func TestSharedPostgresCommonTaskPagesAndPurgeAtCeiling(t *testing.T) {
 	}
 	previous := total
 	for pass := 0; pass < 105; pass++ {
-		if err := claims.PurgeClaimed(ctx, claimed[0], auditdomain.ArtifactNamespace(f.audit.AuditID)); err != nil {
+		if err := claims.PurgeClaimed(ctx, claimed[0]); err != nil {
 			t.Fatal(err)
 		}
 		var remaining int

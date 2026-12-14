@@ -164,7 +164,7 @@ func TestPostgresMemoryFactGroundsSurviveBothAuditLifecycles(t *testing.T) {
 			t.Fatal(err)
 		}
 		for range 20 {
-			if err := audits.PurgeClaimed(ctx, claim, auditdomain.ArtifactNamespace(origin.AuditID)); err != nil {
+			if err := audits.PurgeClaimed(ctx, claim); err != nil {
 				t.Fatal(err)
 			}
 			if _, err := audits.Get(ctx, owner, origin.AuditID); errors.Is(err, auditstore.ErrNotFound) {

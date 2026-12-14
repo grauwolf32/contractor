@@ -10,7 +10,6 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/findingintake"
 
-	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/auditstore/auditstoretest"
 	"github.com/grauwolf32/contractor/internal/contracts"
@@ -46,7 +45,7 @@ func TestSharedPostgresEvalAuditWithDecidedHistoryPurges(t *testing.T) {
 	if err != nil || len(claims) != 1 || claims[0].AuditID != auditID {
 		t.Fatal(claims, err)
 	}
-	if err = store.PurgeClaimed(t.Context(), claims[0], auditdomain.ArtifactNamespace(auditID)); err != nil {
+	if err = store.PurgeClaimed(t.Context(), claims[0]); err != nil {
 		t.Fatalf("purge Eval-managed Audit with decided history: %v", err)
 	}
 	tick(t, c)

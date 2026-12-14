@@ -5,6 +5,7 @@ package public
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -183,19 +184,19 @@ func TestAuditPostgresCLIResearchAndMaterialPublication(t *testing.T) {
 	}
 	selected := materials.Items[0]
 	bytesRead := call(nil, "materials", "get", audit.AuditID, selected.Key, "--revision", *selected.Material.Ref.Revision)
-	publication := map[string]any{"auditId": audit.AuditID, "source": selected.Material.Ref, "target": map[string]string{"namespace": "materials", "name": "published"}}
-	var published auditservice.MaterialPublication
-	data = call(publication, "materials", "publish", project.ProjectID, "--idempotency-key", "publish", "--request", "-")
-	if json.Unmarshal(data, &published) != nil {
-		t.Fatalf("publication: %s", data)
+	if selected.CanPublish || string(bytesRead) != "exact source" {
+		t.Fatal("unmarked input must stay readable and private")
 	}
-	again := call(publication, "materials", "publish", project.ProjectID, "--idempotency-key", "publish", "--request", "-")
-	if !bytes.Equal(data, again) {
-		t.Fatalf("publication replay changed identity: %s %s", data, again)
+	publication := map[string]any{"auditId": audit.AuditID, "materialKey": selected.Key, "source": selected.Material.Ref, "target": map[string]string{"namespace": "materials", "name": "published"}}
+	body, _ := json.Marshal(publication)
+	cmd := exec.CommandContext(ctx, binary, "--server", server.URL, "--output", "json", "audit", "materials", "publish", project.ProjectID, "--idempotency-key", "publish", "--request", "-")
+	cmd.Env = append(os.Environ(), "CONTRACTOR_API_TOKEN="+testBearerToken)
+	cmd.Stdin = bytes.NewReader(body)
+	if out, err := cmd.CombinedOutput(); err == nil || !bytes.Contains(out, []byte("not_found")) {
+		t.Fatalf("expected private material denial: %v %s", err, out)
 	}
-	read, err := store.Read(ctx, published.Artifact)
-	if err != nil || !bytes.Equal(read.Payload.Data, bytesRead) {
-		t.Fatalf("published bytes differ: %v", err)
+	if _, err := store.Metadata(ctx, contracts.ArtifactRef{Namespace: "materials", Name: "published"}); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+		t.Fatalf("private bytes became a Project binding: %v", err)
 	}
 	current, err = service.Get(ctx, "user-1", audit.AuditID)
 	if err != nil {

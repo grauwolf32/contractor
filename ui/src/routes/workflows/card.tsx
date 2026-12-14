@@ -16,6 +16,7 @@ import type { WorkflowCompatibility } from "../projects/recommendations";
 import { hasNumericVersions } from "./families";
 import { formatLabel } from "../artifacts/kinds";
 import {
+  projectMaterialLabel,
   workflowDescription,
   workflowDisplayName,
   workflowSelector,
@@ -23,7 +24,13 @@ import {
 import { WorkflowVersionSelect, WorkflowVersionTag } from "./version-select";
 import "./cards.css";
 
-function Slots({ slots }: { slots: WorkflowSummary["outputs"] }) {
+function Slots({
+  slots,
+  output = false,
+}: {
+  slots: WorkflowSummary["outputs"];
+  output?: boolean;
+}) {
   return Object.keys(slots).length === 0 ? (
     <p className="workflow-card-empty">None declared</p>
   ) : (
@@ -41,6 +48,7 @@ function Slots({ slots }: { slots: WorkflowSummary["outputs"] }) {
               {slot.primary ? (
                 <small className="workflow-primary-output"> primary</small>
               ) : null}
+              {output ? <small> · {projectMaterialLabel(slot)}</small> : null}
             </dt>
             <dd title={slot.mediaTypes.join(", ")}>
               {slot.mediaTypes.map(formatLabel).join(" · ")}
@@ -57,7 +65,7 @@ function matchingStatus(
   ambiguous: boolean,
 ): { label: string; tone: StatusTone } {
   if (matching.suppressed)
-    return { label: "Primary result exists", tone: "info" };
+    return { label: "Primary project materials exist", tone: "info" };
   if (!matching.compatible) return { label: "Missing inputs", tone: "warning" };
   if (ambiguous) return { label: "Choose inputs", tone: "review" };
   return { label: "Format matches found", tone: "success" };
@@ -177,7 +185,7 @@ export function WorkflowCard({
             </section>
             <section>
               <h4>Outputs</h4>
-              <Slots slots={workflow.outputs} />
+              <Slots slots={workflow.outputs} output />
             </section>
           </div>
           <p className="workflow-card-parameters">
@@ -212,6 +220,15 @@ export function WorkflowCard({
                     ? ` · ${matching.candidates[name]?.length ?? 0} matching materials`
                     : ""
                 }`,
+              })),
+              ...Object.entries(workflow.outputs).map(([name, slot]) => ({
+                key: `output:${name}`,
+                term: (
+                  <>
+                    Output <code>{name}</code>
+                  </>
+                ),
+                value: `${projectMaterialLabel(slot)} · ${slot.mediaTypes.join(", ")}`,
               })),
               ...Object.entries(workflow.parameters).map(([name, slot]) => ({
                 key: `parameter:${name}`,

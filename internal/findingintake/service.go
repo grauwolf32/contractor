@@ -354,11 +354,6 @@ SELECT count(*) FROM finding_proposal_receipts WHERE run_id = $1`, execution.Run
 		if err != nil {
 			return err
 		}
-		if len(canonical.request.OperationRefs) != 0 {
-			if err := retainOperationHistory(ctx, artifactService, runArtifacts, *execution.Worker, *projectID, receiptID, canonical.request); err != nil {
-				return err
-			}
-		}
 		if err := insertReceipt(
 			ctx, tx, receiptID, proposalID, canonical, fingerprintJSON, proposal, evidence,
 			origin, ownerID, projectID, execution.Worker,
@@ -366,7 +361,12 @@ SELECT count(*) FROM finding_proposal_receipts WHERE run_id = $1`, execution.Run
 		); err != nil {
 			return err
 		}
-		if err := retainSourceDiscovery(ctx, artifactService, *projectID, receiptID, origin, *projectProposal, projectEvidence); err != nil {
+		if len(canonical.request.OperationRefs) != 0 {
+			if err := retainOperationHistory(ctx, tx, artifactService, runArtifacts, *execution.Worker, *projectID, receiptID, canonical.request); err != nil {
+				return err
+			}
+		}
+		if err := retainSourceDiscovery(ctx, tx, *projectID, receiptID, origin, *projectProposal, projectEvidence); err != nil {
 			return err
 		}
 		if _, err := hookstore.NewFindingEventsTx(tx, s.storage).AdmitProjectFinding(ctx, *projectID, receiptID,

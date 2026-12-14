@@ -1,0 +1,16 @@
+[
+  {"name":"omitted","location":"output","fields":{},"valid":true,"eligible":false},
+  {"name":"primary only","location":"output","fields":{"primary":true},"valid":true,"eligible":false},
+  {"name":"primary private","location":"output","fields":{"primary":true,"projectMaterial":false},"valid":true,"eligible":false},
+  {"name":"secondary","location":"output","fields":{"projectMaterial":true},"valid":true,"eligible":true},
+  {"name":"primary material","location":"output","fields":{"primary":true,"projectMaterial":true},"valid":true,"eligible":true},
+  {"name":"null","location":"output","fields":{"projectMaterial":null},"valid":false,"eligible":false},
+  {"name":"string","location":"output","fields":{"projectMaterial":"true"},"valid":false,"eligible":false},
+  {"name":"number","location":"output","fields":{"projectMaterial":1},"valid":false,"eligible":false},
+  {"name":"alias","location":"output","fields":{"project_material":true},"valid":false,"eligible":false},
+  {"name":"wrong case","location":"output","fields":{"ProjectMaterial":true},"valid":false,"eligible":false},
+  {"name":"input","location":"input","fields":{"projectMaterial":true},"valid":false,"eligible":false},
+  {"name":"input false","location":"input","fields":{"projectMaterial":false},"valid":false,"eligible":false},
+  {"name":"result","location":"result","fields":{"projectMaterial":true},"valid":false,"eligible":false},
+  {"name":"result false","location":"result","fields":{"projectMaterial":false},"valid":false,"eligible":false}
+]

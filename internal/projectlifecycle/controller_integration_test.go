@@ -333,7 +333,7 @@ INSERT INTO stage_allocations (
 	if err != nil || len(claims) != 1 || claims[0].AuditID != audit.AuditID {
 		t.Fatalf("claim deleting Audit = (%+v, %v)", claims, err)
 	}
-	if err := audits.PurgeClaimed(ctx, claims[0], auditdomain.ArtifactNamespace(audit.AuditID)); err != nil {
+	if err := audits.PurgeClaimed(ctx, claims[0]); err != nil {
 		t.Fatalf("purge deleting Audit = %v", err)
 	}
 	expireDeletionClaim(t, ctx, pool, project.ProjectID)
@@ -483,7 +483,7 @@ func TestProjectDeletionWaitsForLockedAuditBeforeDraining(t *testing.T) {
 			if err != nil || len(claims) != 1 {
 				t.Fatalf("claim deleting Audit = (%+v, %v)", claims, err)
 			}
-			if err := audits.PurgeClaimed(ctx, claims[0], auditdomain.ArtifactNamespace(audit.AuditID)); err != nil {
+			if err := audits.PurgeClaimed(ctx, claims[0]); err != nil {
 				t.Fatal(err)
 			}
 			iterations := 4
@@ -558,7 +558,7 @@ func TestProjectDeletionPurgesRetainedProjectFindingHistory(t *testing.T) {
 	if err != nil || len(claims) != 1 {
 		t.Fatalf("claim deleting Audit = (%+v, %v)", claims, err)
 	}
-	if err := audits.PurgeClaimed(ctx, claims[0], auditdomain.ArtifactNamespace(audit.AuditID)); err != nil {
+	if err := audits.PurgeClaimed(ctx, claims[0]); err != nil {
 		t.Fatalf("purge Audit with canonical assessment: %v", err)
 	}
 	for iteration := 0; iteration < 16; iteration++ {

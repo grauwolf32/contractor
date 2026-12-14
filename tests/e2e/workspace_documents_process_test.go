@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 
@@ -17,6 +18,7 @@ import (
 // regression covers both exact Planner variants; this proof uses all four real
 // modeling templates and their ordinary dedicated mutations/validators.
 func testWorkspaceDocuments(t *testing.T) {
+	t.Run("project-materials", testPublishedProjectDocuments)
 	for _, c := range []struct{ domain, mode, version string }{
 		{"openapi", "absent", "3"}, {"openapi", "single", "3"}, {"likec4", "set", "3"},
 		{"openapi", "absent", "4"}, {"likec4", "set", "4"},
@@ -151,6 +153,110 @@ func testWorkspaceDocuments(t *testing.T) {
 					}
 				} else if !strings.Contains(string(get("likec4_change_patch")), "@@") {
 					t.Fatal("missing LikeC4 changes")
+				}
+			}
+		})
+	}
+}
+
+// Run the current direct and combined builders. The ordinary readers must
+// accept the exact Project revisions after their producing Run is gone.
+func testPublishedProjectDocuments(t *testing.T) {
+	stages := domainGatewayStages()[:2]
+	for _, direct := range []bool{false, true} {
+		script := domainGatewayStages()
+		builder := script[2]
+		builder.tools = slices.DeleteFunc(builder.tools, func(name string) bool { return name == "validate_openapi" })
+		builder.tools = append(builder.tools, "check_openapi_coverage", "upsert_openapi_paths", "write_text_artifact", "list_skills", "load_skill", "load_skill_resource")
+		builder.steps = slices.Insert(builder.steps, 4, toolGatewayStep("set_openapi_info", fixedArguments(map[string]any{
+			"title": "Widget Service", "description": "Widget availability by ID.",
+		})))
+		if direct {
+			builder.tools = append(builder.tools, "read_context_history")
+			builder.steps = builder.steps[2:] // no discovery reports selected
+		}
+		validator := script[3].steps
+		builder.steps = append(builder.steps[:len(builder.steps)-2], toolGatewayStep("check_openapi_coverage", fixedArguments(nil)))
+		builder.steps = append(builder.steps, validator[len(validator)-2:]...)
+		builder.steps[len(builder.steps)-2].validate = func(request map[string]any) error {
+			results := findingsToolResponses(request, "check_openapi_coverage")
+			if len(results) != 1 || results[0]["ready"] != true {
+				return fmt.Errorf("document failed coverage and validation: %v", results)
+			}
+			return nil
+		}
+		stages = append(stages, builder)
+	}
+	h := startConfiguredFindingsHarness(t, stages, nil)
+	for _, version := range []string{"8", "9"} {
+		t.Run("openapi-from-workspace@"+version, func(t *testing.T) {
+			project := createProjectResource(t, h.client, h.baseURL, "materials-project-"+version)
+			upload := func(name, media string, data []byte) artifactRef {
+				return uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", name, media, data)
+			}
+			run := func(key, selector string, inputs map[string]artifactRef) runStatus {
+				t.Helper()
+				body := mustBasicJSON(t, map[string]any{"workflow": selector, "artifacts": inputs})
+				id := postProjectRun(t, h.client, h.baseURL, project.ProjectID, key+"-"+version, body, false)
+				return waitForFindingsRun(t, h, id, "succeeded")
+			}
+			source := upload("source", "application/zip", projectSourceArchive(t))
+			seed := upload("seed", "application/yaml", []byte(openAPISeed))
+			producer := run("builder", "openapi-from-workspace@"+version, map[string]artifactRef{"source": source, "existing_openapi": seed})
+			materials := map[string]artifactRef{}
+			for _, pub := range producer.OutputPublications {
+				if pub.Status != "published" || pub.Target == nil || pub.Target.Revision == nil || pub.Output == "document_manifest" {
+					t.Fatalf("unexpected publication: %+v", pub)
+				}
+				materials[pub.Output] = *pub.Target
+			}
+			if version == "8" {
+				if len(materials) != 7 || len(producer.Outputs) != 7 {
+					t.Fatalf("combined builder outputs: %+v", producer.OutputPublications)
+				}
+			} else if len(materials) != 4 || len(producer.Outputs) != 5 || producer.Outputs["document_manifest"].Revision == nil {
+				t.Fatalf("direct builder outputs: %+v", producer.OutputPublications)
+			}
+			diff, _ := download(t, h.client, h.baseURL+"/v1/runs/"+producer.RunID+"/outputs/openapi_change_diff")
+			if !strings.Contains(string(diff), "widgets") {
+				t.Fatal("missing document change")
+			}
+			deleteASVSBacktraceRun(t, h.ctx, h.client, h.baseURL, producer.RunID)
+			assertProjectArtifactBytes(t, h.client, h.baseURL, project.ProjectID, materials["openapi_change_diff"], diff, "application/json")
+			owner := upload("chosen", "application/json", []byte(`{"openapi":"3.0.3","info":{"title":"Before","version":"1"},"paths":{}}`))
+			var page struct {
+				Items []struct{ Artifact artifactRef }
+			}
+			auditProgramGET(t, h.client, h.baseURL+"/v1/projects/"+project.ProjectID+"/artifacts?limit=50", &page)
+			if len(page.Items) != len(materials)+3 {
+				t.Fatalf("unexpected project inventory: %+v", page.Items)
+			}
+			for _, item := range page.Items {
+				if item.Artifact.Name == "document_manifest" {
+					t.Fatal("private manifest in project")
+				}
+			}
+			consumer := run("compare", "openapi-diff@2", map[string]artifactRef{"before": owner, "after": materials["openapi"]})
+			assertRunProjectAndPublications(t, consumer, project.ProjectID, map[string]string{"diff": "published", "report": "published"})
+			if version == "8" {
+				inputs := map[string]artifactRef{
+					"source":            source,
+					"dependency_report": materials["dependency_report"],
+					"project_report":    materials["project_report"],
+					"manifest":          materials["analysis_manifest"],
+				}
+				check := run("verify", "analysis-provenance-check@1", inputs)
+				raw, _ := download(t, h.client, h.baseURL+"/v1/runs/"+check.RunID+"/outputs/provenance")
+				var result struct{ Status, ManifestRunID string }
+				if json.Unmarshal(raw, &result) != nil || result.Status != "matched" || result.ManifestRunID != producer.RunID || len(check.OutputPublications) != 0 {
+					t.Fatalf("invalid post-purge provenance: %+v", result)
+				}
+				inputs["project_report"] = upload("changed", "text/markdown", []byte("Unrelated overview"))
+				body := mustBasicJSON(t, map[string]any{"workflow": "analysis-provenance-check@1", "artifacts": inputs})
+				id := postProjectRun(t, h.client, h.baseURL, project.ProjectID, "reject-change", body, false)
+				rejected := waitForFindingsRun(t, h, id, "failed")
+				if len(rejected.OutputPublications) != 0 || len(rejected.Outputs) != 0 {
+					t.Fatalf("mismatched reports produced results: %+v", rejected.Outputs)
 				}
 			}
 		})

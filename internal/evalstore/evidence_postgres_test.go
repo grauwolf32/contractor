@@ -92,7 +92,7 @@ func TestPostgresEvalRunOutputAndEvidenceReadTheArtifactStore(t *testing.T) {
 	for name, mutate := range map[string]func(*evaldomain.Artifact){
 		"an unknown revision": func(ref *evaldomain.Artifact) { ref.Revision = "unknown" },
 		"another scope":       func(ref *evaldomain.Artifact) { ref.Scope, ref.ScopeID = "project", "outputs" },
-		"an unknown scope":    func(ref *evaldomain.Artifact) { ref.Scope = "audit" },
+		"an unknown scope":    func(ref *evaldomain.Artifact) { ref.Scope = "unknown" },
 		"an empty revision":   func(ref *evaldomain.Artifact) { ref.Revision = "" },
 	} {
 		ref := want

@@ -9,9 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
-
 	"github.com/getkin/kin-openapi/routers/gorillamux"
+	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/auditservice"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/auditstore/auditstoretest"
@@ -139,7 +138,7 @@ func TestPublicProjectFindingPagesAndDirectCanonicalEdit(t *testing.T) {
 	// A populated source history uses the same public Artifact metadata contract.
 	history := contractCall(t, router, fixture.handler, newPublicContractRequest(http.MethodGet, "/v1/projects/"+projectID+"/finding-sources/receipt-page-000/history?limit=1", nil), http.StatusOK)
 	var historyPage projectSourceHistoryPageResponse
-	if err := json.Unmarshal(history.Body.Bytes(), &historyPage); err != nil || len(historyPage.Items) != 1 || !historyPage.Items[0].Frozen || historyPage.Items[0].CanUploadNewVersion {
+	if err := json.Unmarshal(history.Body.Bytes(), &historyPage); err != nil || len(historyPage.Items) != 1 || historyPage.Items[0].Kind != "analyst-edit" || historyPage.Items[0].Edit == nil {
 		t.Fatalf("missing retained assessment history: %s: %v", history.Body.Bytes(), err)
 	}
 	for _, path := range []string{"/v1/projects/" + projectID + "/findings/" + selected, "/v1/audits/" + auditID + "/findings/" + selected} {

@@ -88,8 +88,8 @@ func (s ScopedStore) Write(
 
 // genericWriteReserved reports whether a generic write may not reach
 // namespace in scope, because a purpose-specific flow owns it: the Audit
-// standard catalog (ART-R25), the Audit-managed Project Namespaces, created
-// frozen only by the trusted primitives (ART-R26, REV-R146), and the
+// standard catalog (ART-R25), the reserved Audit prefix in ProjectScope
+// which also rejects trusted writes (ART-R26, REV-R146), and the
 // purpose-reserved Run Namespaces (ART-R114). Only the trusted input forks
 // create inputs/<slot>; a generic writer may only advance an existing working
 // copy by exact CAS (ART-R16, ART-R37, ART-R76).

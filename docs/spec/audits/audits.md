@@ -550,15 +550,15 @@ revision (FAIL-AUD-2, LIFE-AUD-2).
 
 **AUD-R56.** At Audit start the Server resolves every profile `(scheme,
 version)` to the current exact catalog revision, validates the package again,
-and copies its canonical bytes into a frozen create-only binding in the
-matching protected `audit-<audit-id>` Project namespace (LIFE-AUD-3).
+and forks its exact bytes into the frozen `inputs/assertion-source`
+binding of the owning AuditScope (LIFE-AUD-3).
 
 **AUD-R57.** The baseline records both the catalog and the retained exact refs,
 the digest, size, title, source, license and disclosure policy of every pinned
 standard.
 
-**AUD-R58.** Matching `standard/<scheme>/<version>` artifact links and their
-source provenance commit atomically with the first Round. Retained package
+**AUD-R58.** The matching `assertion-source` link and source provenance
+commit atomically with activation. Retained package
 bytes count against `maxEvidenceBytes` (LIFE-AUD-3).
 
 **AUD-R59.** Reports include these baseline pins, so later catalog additions,
@@ -765,15 +765,12 @@ starting an Audit, so later dispatch cannot fail from inherited-label growth.
 - standard version, selected level, and requirement/asset selection rules;
 - limits and human-interaction policy.
 
-**AUD-R225.** Start stages its content-named artifacts before that
-transaction: the retained standard copies (AUD-R56), the task packages and the
-first worklist are written frozen into the Audit namespace while the draft row
-is held against purge, so a purge either removes what was staged or has
-already removed the Audit. The start transaction then writes only rows and
-accepts the staging only for the same draft revision. A start whose
-transaction does not commit leaves the staging behind; a retry of the same
-draft revision finds every artifact already written and writes none again, and
-Audit deletion purges the namespace with everything staged in it.
+**AUD-R225.** Start commits the frozen baseline, the optional checklist or
+standard input fork (AUD-R56), its exact AuditScope link and activation in
+one transaction. The link comes from the same authorized descriptor as the
+baseline. A failed start leaves no staged packages or worklist. The controller
+admits initial Tasks through bounded Task mutations after activation. Deletion
+and activation serialize on the draft so a purged Audit cannot gain bindings.
 
 **AUD-R96.** Draft input bindings may be edited with Audit revision CAS.
 
@@ -1385,7 +1382,7 @@ conventions are in [public API](../api/public-api.md).
 | `PATCH /v1/projects/{projectId}/findings/{findingId}` | Direct CAS/idempotent analyst edit |
 | `GET /v1/projects/{projectId}/finding-sources?findingId={findingId}` | Bounded independent source previews |
 | `GET /v1/projects/{projectId}/finding-sources/{receiptId}` | Exact retained source detail |
-| `GET /v1/projects/{projectId}/finding-sources/{receiptId}/history` | Bounded ordinary immutable history metadata |
+| `GET /v1/projects/{projectId}/finding-sources/{receiptId}/history` | Bounded immutable source facts with exact material references |
 | `GET /v1/audits/{auditId}/report` | Pending, frozen proposed, exact accepted, or unavailable report projection |
 | `DELETE /v1/audits/{auditId}` | Begin/replay durable delete and return current deletion state |
 

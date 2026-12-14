@@ -3,7 +3,6 @@ package pgstore
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/auditdomain"
@@ -13,7 +12,7 @@ import (
 )
 
 func (s *ClaimStore) publishReport(ctx context.Context, claim auditstore.ControllerClaim, audit auditstore.Audit, p reportProgress, service *artifacts.Service) error {
-	project, err := service.Project(audit.ProjectID)
+	pages, err := s.readReportPages(ctx, audit.AuditID, p)
 	if err != nil {
 		return err
 	}
@@ -22,34 +21,13 @@ func (s *ClaimStore) publishReport(ctx context.Context, claim auditstore.Control
 	for _, state := range auditstore.ReportSections() {
 		findings[state] = []json.RawMessage{}
 	}
-	used := 0
 	analytics := reportAnalytics{States: map[string]int{}, AnalystSeverity: map[string]int{}, SuggestedSeverity: map[string]int{}}
-	for index := 0; index < p.Pages; index++ {
-		ref := contracts.ArtifactRef{Namespace: auditdomain.ArtifactNamespace(audit.AuditID), Name: reportName(p, fmt.Sprintf("page-%06d.json", index))}
-		metadata, err := project.Metadata(ctx, ref)
-		if err != nil {
-			return err
-		}
-		if !metadata.Frozen || metadata.MediaType != "application/json" || metadata.Exact().SizeBytes > reportPageBytes {
-			return errReportInvalid
-		}
-		read, err := project.ReadExact(ctx, metadata.Exact())
-		if err != nil {
-			return err
-		}
-		used += len(read.Payload.Data)
-		if used > reportMachineBytes {
-			return errReportInvalid
-		}
-		var page reportPage
-		if strictjson.Decode(read.Payload.Data, &page) != nil || len(page.Entries) > reportPageEntries {
-			return errReportInvalid
-		}
+	for _, page := range pages {
 		switch page.Kind {
 		case "tasks":
 			for _, entry := range page.Entries {
 				var task auditstore.ReportTaskEntry
-				if strictjson.Decode(entry, &task) != nil || task.Task.AuditID != audit.AuditID || task.State != auditstore.TaskSettled {
+				if strictjson.Decode(entry, &task) != nil || task.Task.AuditID != audit.AuditID || task.State != auditstore.TaskSettled || task.Attempts < 0 || task.Attempts > audit.Limits.MaxItemRunAttempts {
 					return errReportInvalid
 				}
 				if task.Gap != nil {
@@ -62,11 +40,16 @@ func (s *ClaimStore) publishReport(ctx context.Context, claim auditstore.Control
 			}
 			tasks = append(tasks, page.Entries...)
 		case "executions":
+			for _, entry := range page.Entries {
+				if !auditstore.ValidReportExecution(entry) {
+					return errReportInvalid
+				}
+			}
 			executions = append(executions, page.Entries...)
 		case "findings":
 			for _, entry := range page.Entries {
 				var finding auditstore.ReportFindingEntry
-				if strictjson.Decode(entry, &finding) != nil || finding.Validate() != nil || finding.Claim == nil {
+				if strictjson.Decode(entry, &finding) != nil || finding.Validate() != nil || finding.Claim == nil || finding.ProjectID != audit.ProjectID {
 					return errReportInvalid
 				}
 				state := "unreviewed"
@@ -89,7 +72,7 @@ func (s *ClaimStore) publishReport(ctx context.Context, claim auditstore.Control
 			return errReportInvalid
 		}
 	}
-	if used != p.Bytes || len(tasks) != audit.TaskCount {
+	if len(tasks) != audit.TaskCount {
 		return errReportInvalid
 	}
 	count := 0
@@ -118,7 +101,7 @@ func (s *ClaimStore) publishReport(ctx context.Context, claim auditstore.Control
 	if len(machine) > reportMachineBytes || len(summary) > auditstore.MaxSummaryBytes {
 		return errReportInvalid
 	}
-	scope, err := artifacts.ProjectScope(audit.ProjectID)
+	scope, err := artifacts.AuditScope(audit.AuditID)
 	if err != nil {
 		return err
 	}
@@ -136,7 +119,7 @@ func (s *ClaimStore) publishReport(ctx context.Context, claim auditstore.Control
 		}
 		exact := contracts.ExactContent(written.Ref, written.MediaType, part.data)
 		raw, _ := json.Marshal(exact.Ref)
-		if _, err = s.db.Exec(ctx, reportLinkSQL, audit.AuditID, part.key, raw, exact.Digest, exact.MediaType, exact.SizeBytes, provenance); err != nil {
+		if _, err = s.db.Exec(ctx, auditDocumentLinkSQL, audit.AuditID, part.key, raw, exact.Digest, exact.MediaType, exact.SizeBytes, provenance); err != nil {
 			return err
 		}
 	}

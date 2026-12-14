@@ -3,6 +3,7 @@ package public
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -10,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/getkin/kin-openapi/routers/gorillamux"
+	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 )
 
 func TestPublicWorkflowPublication(t *testing.T) {
@@ -65,5 +67,45 @@ func TestPublicWorkflowPublication(t *testing.T) {
 	invalid := publish([]byte(`{"manifestYaml":"kind: Workflow","Name":"no"}`), "invalid")
 	if invalid.Code != 400 {
 		t.Fatalf("strict JSON: %d", invalid.Code)
+	}
+}
+
+func TestSharedPublicWorkflowProjectMaterial(t *testing.T) {
+	fixture := newHandlerFixtureWithConfig(t, publicCatalogFixture)
+	source, err := os.ReadFile("testdata/catalog/workflows/artifact_copy_v2_memory.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, tc := range contractstest.ProjectMaterialCases(t) {
+		t.Run(tc.Name, func(t *testing.T) {
+			name := fmt.Sprintf("project-material-%d", i)
+			manifest := tc.Manifest(t, strings.Replace(string(source), "name: artifact-copy", "name: "+name, 1))
+			data, err := json.Marshal(map[string]string{"manifestYaml": manifest})
+			if err != nil {
+				t.Fatal(err)
+			}
+			req := newPublicContractRequest(http.MethodPost, "/v1/workflows", data)
+			req.Header.Set("Content-Type", "application/json")
+			req.Header.Set(idempotencyKeyHeader, name)
+			response := httptest.NewRecorder()
+			fixture.handler.ServeHTTP(response, req)
+			if !tc.Valid {
+				if response.Code != http.StatusBadRequest {
+					t.Fatalf("invalid manifest: %d %s", response.Code, response.Body)
+				}
+				return
+			}
+			if response.Code != http.StatusCreated {
+				t.Fatalf("publish: %d %s", response.Code, response.Body)
+			}
+			detail := serveQuery(t, fixture.handler, "/v1/workflows/"+name+"/versions/2")
+			var workflow workflowResourceResponse
+			if err := json.Unmarshal(detail.Body.Bytes(), &workflow); err != nil {
+				t.Fatal(err)
+			}
+			if workflow.Outputs["result"].IsProjectMaterial() != tc.Eligible || !bytes.Equal(detail.Body.Bytes(), response.Body.Bytes()) {
+				t.Fatalf("material mismatch: %v", workflow.Outputs)
+			}
+		})
 	}
 }

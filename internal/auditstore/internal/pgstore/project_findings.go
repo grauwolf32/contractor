@@ -2,16 +2,11 @@ package pgstore
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"strconv"
 
-	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
-	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
-	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
-	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/findinghistory"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	"github.com/jackc/pgx/v5"
 )
@@ -83,19 +78,7 @@ func (s *OwnerTxStore) AssessProjectFinding(ctx context.Context, edit auditstore
 	if err != nil {
 		return result, err
 	}
-	scope, err := artifacts.ProjectScope(result.ProjectID)
-	if err != nil {
-		return result, err
-	}
-	body, err := json.Marshal(map[string]any{"schema": auditdomain.FindingSourceHistorySchema,
-		"receiptId": result.FirstReceiptID, "kind": "analyst-edit", "original": result, "materials": map[string]any{}})
-	if err != nil {
-		return result, err
-	}
-	if _, err := artifacts.NewService(s.storage.Repository(s.tx)).CreateFrozen(ctx, scope,
-		contracts.ArtifactRef{Namespace: artifactpolicy.FindingHistoryNamespace,
-			Name: auditdomain.FindingSourceHistoryName(result.FirstReceiptID, "analyst-edit", result.FindingID+":"+strconv.FormatUint(result.Revision, 10))},
-		artifacts.Payload{MediaType: "application/json", Data: body}); err != nil {
+	if err := findinghistory.Append(ctx, s.tx, result.ProjectID, findinghistory.Record{Kind: "analyst-edit", ReceiptID: result.FirstReceiptID, Edit: &result}, nil); err != nil {
 		return result, err
 	}
 	if _, err := s.tx.Exec(ctx, `SELECT contractor_advance_finding_correlation(ARRAY[$1::text])`, edit.ProjectID); err != nil {

@@ -5,6 +5,11 @@ package pgstore
 // one remaining-row budget across all statements and commits each pass. Empty
 // tables use their Audit FK indexes; pointer resets use partial purge indexes.
 var purgeAuditDomainSQL = []string{
+	`WITH batch AS (
+  SELECT ctid FROM audit_report_pages WHERE audit_id=$1
+  ORDER BY audit_revision,project_revision,ordinal LIMIT $2
+)
+DELETE FROM audit_report_pages AS target USING batch WHERE target.ctid=batch.ctid`,
 	`WITH batch AS (SELECT audit_id,finding_id FROM project_finding_audits WHERE audit_id=$1 ORDER BY finding_id LIMIT LEAST($2,128))
  DELETE FROM project_finding_audits AS membership USING batch WHERE membership.audit_id=batch.audit_id AND membership.finding_id=batch.finding_id`,
 

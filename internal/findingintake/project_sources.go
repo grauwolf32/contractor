@@ -6,12 +6,11 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
-	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
-	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
+	"github.com/grauwolf32/contractor/internal/findinghistory"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	"github.com/jackc/pgx/v5"
 )
@@ -43,8 +42,9 @@ type ProjectSourcePage struct {
 }
 
 type ProjectSourceHistoryPage struct {
-	Items           []artifacts.Metadata `json:"items"`
-	ProjectRevision uint64               `json:"projectRevision"`
+	Items           []findinghistory.Record `json:"items"`
+	ByteSentinel    bool                    `json:"-"`
+	ProjectRevision uint64                  `json:"projectRevision"`
 }
 
 func (s *Service) GetProjectReceipt(ctx context.Context, ownerID, projectID, receiptID string) (Receipt, error) {
@@ -172,8 +172,7 @@ func (s *Service) projectSourceRevision(ctx context.Context, ownerID, projectID,
 	return revision, nil
 }
 
-// ListProjectSourceHistory returns exact ordinary Artifact metadata. Reading
-// history never instantiates or decodes an old Finding model.
+// ListProjectSourceHistory projects typed facts without private executor snapshots.
 func (s *Service) ListProjectSourceHistory(ctx context.Context, ownerID, projectID, receiptID, after string, limit int, expected *uint64) (ProjectSourceHistoryPage, error) {
 	if contracts.ValidateResourceID("receipt", receiptID) != nil || limit < 1 || limit > MaxProjectSourcePage+1 {
 		return ProjectSourceHistoryPage{}, ErrInvalid
@@ -189,24 +188,14 @@ func (s *Service) ListProjectSourceHistory(ctx context.Context, ownerID, project
 	if !owned {
 		return ProjectSourceHistoryPage{}, ErrNotFound
 	}
-	project, err := artifacts.NewService(s.storage.Repository(s.pool)).Project(projectID)
-	if err != nil {
-		return ProjectSourceHistoryPage{}, err
-	}
-	namespace := artifactpolicy.FindingHistoryNamespace
-	query := artifacts.BindingPageQuery{Namespace: &namespace, NamePrefix: auditdomain.FindingSourceHistoryPrefix(receiptID), Limit: limit}
-	if after != "" {
-		query.AfterNamespace = namespace
-		query.AfterName = after
-	}
-	items, err := project.ListMetadata(ctx, query)
+	items, sentinel, err := findinghistory.Page(ctx, s.pool, projectID, receiptID, after, limit)
 	if err != nil {
 		return ProjectSourceHistoryPage{}, err
 	}
 	if _, err := s.projectSourceRevision(ctx, ownerID, projectID, "", &revision); err != nil {
 		return ProjectSourceHistoryPage{}, err
 	}
-	return ProjectSourceHistoryPage{Items: items, ProjectRevision: revision}, nil
+	return ProjectSourceHistoryPage{Items: items, ByteSentinel: sentinel, ProjectRevision: revision}, nil
 }
 
 // ProjectFactSources returns only selected exact materials of published

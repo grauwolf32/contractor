@@ -1,0 +1,35 @@
+schema_version: "1.0"
+id: V574-009
+title: Register the stored size checks for Finding history
+milestone: project-materials-2026-12
+epic: findings
+kind: chore
+introduced_by: V574-006
+priority: P1
+status: completed
+implementation_commit: 271b80e27340ccfd7c75a6534348e97c2cfe9273
+depends_on: [V574-006]
+languages: [sql, markdown]
+goal: Keep the limits registry and the database checks for retained Finding history in agreement.
+context:
+  authority: PostgreSQL integration check on 70d4560f0 and the persistence registry contract.
+  specification: docs/spec/platform/persistence.md#PER-R44
+  finding: >-
+    internal/persistence/migrations/000004_finding_history.sql:12-27 adds four
+    octet_length checks without registered dispositions. PostgreSQL reports
+    the missing history identifier, logical key, workflow and provenance entries.
+scope:
+  in:
+    - Document the generated identity and the three enforced byte bounds with their exact database constraint names.
+  out:
+    - Changing schema, accepted data, limits or test selectors.
+acceptance_criteria:
+  - id: A1
+    text: Every new size check has one disposition and each enforced limit names the actual constraint.
+  - id: A2
+    text: The populated history migration and specification checks pass with unchanged limits.
+tests:
+  - command: go test -count=1 -tags=integration -run '^Test(PostgresStoredSizeChecksHaveADisposition|PostgresFindingHistoryMigration)' ./internal/persistence/postgres
+    covers: [A1, A2]
+  - command: python3 scripts/check_spec.py
+    covers: [A1, A2]

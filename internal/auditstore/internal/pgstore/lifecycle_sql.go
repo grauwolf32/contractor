@@ -69,12 +69,12 @@ SELECT next.run_id
    AND ` + auditClaims.LiveCondition("claim", "$2", "$3")
 
 // purgeClaimedAuditSQL locks a drained deleting Audit and its live claim
-// ($1-$3) for purge and returns its Project ID. Drained means dispatch closed,
+// ($1-$3) for purge. Drained means dispatch closed,
 // hold not held, deletion requested, every item settled, every execution
 // collected and no child Run left in workflow_runs.
 // Used by purgeClaimedAudit.
 var purgeClaimedAuditSQL = `
-SELECT audit.project_id
+SELECT 1
   FROM audits AS audit
   JOIN audit_controller_claims AS claim USING (audit_id)
  WHERE audit.audit_id = $1 AND audit.state = 'deleting'

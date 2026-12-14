@@ -261,6 +261,9 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 			}
 		}
 	}
+	if err := validateProjectMaterials(workflow); err != nil {
+		return err
+	}
 	if err := ValidateWorkflowExecutionConfigs(workflow); err != nil {
 		return err
 	}

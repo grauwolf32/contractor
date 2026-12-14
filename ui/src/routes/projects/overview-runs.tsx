@@ -27,6 +27,7 @@ import { ArtifactPreviewPanel } from "../artifacts/preview";
 import { useRunArtifactActions } from "../artifacts/use-run-artifact-actions";
 import type { OutputEntry } from "../runs/output-model";
 import { sitemapFormatLabel, workflowFormats } from "../workflows/formats";
+import { projectMaterialLabel } from "../workflows/presentation";
 import { projectPath } from "./project-sections";
 import { runStateLabel } from "../../app/vocabulary";
 import { Icon } from "../../app/icon";
@@ -63,8 +64,8 @@ function useRunOutputs(summary: RunSummary) {
 }
 
 /**
- * The published primary results of a succeeded Run, as links: nothing while
- * the roles are unknown or when no primary output was published, so no other
+ * The primary results produced by a successful Run, as links. Show nothing while
+ * the roles are unknown or when no primary output was produced, so no other
  * file is ever offered in its place (US-05).
  */
 export function RunPrimaryResult({
@@ -154,7 +155,7 @@ function ProjectResult({
                 ? "Supporting result"
                 : "Saved result"}
             {entry.declaration
-              ? ` · ${entry.declaration.mediaTypes.map((type) => sitemapFormatLabel(type) ?? workflowFormats[type] ?? type).join(" / ")}`
+              ? ` · ${projectMaterialLabel(entry.declaration)} · ${entry.declaration.mediaTypes.map((type) => sitemapFormatLabel(type) ?? workflowFormats[type] ?? type).join(" / ")}`
               : ""}
           </small>
         </div>
@@ -276,7 +277,7 @@ function RecentRunResult({
           ) : null}
           {shown.length === 0 ? (
             <>
-              <p className="ui-caption">No output published by this Run.</p>
+              <p className="ui-caption">This Run produced no outputs.</p>
               <ResultProvenance summary={summary} />
             </>
           ) : (
@@ -296,7 +297,7 @@ function RecentRunResult({
                     <div className="projects-output">
                       <p className="ui-caption">
                         {entry.kind === "primary" ? "Primary result" : "Output"}{" "}
-                        <code>{entry.slot}</code> was not published.
+                        <code>{entry.slot}</code> was not produced.
                       </p>
                       <ResultProvenance summary={summary} />
                     </div>
@@ -353,7 +354,7 @@ export function RecentResults({
           isEmpty={(data) => data.items.length === 0}
           empty={
             <p className="ui-caption">
-              No successful Runs to show. Published results appear here.
+              No successful Runs to show. Run results appear here.
             </p>
           }
         >

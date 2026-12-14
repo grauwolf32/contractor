@@ -351,8 +351,10 @@ capacity.
 
 ### US-05 — Retrieve and use a result
 
-**UIJ-R51.** Primary outputs are highlighted using the published `primary`
-flag ([Workflows](../configuration/workflows.md)).
+**UIJ-R51.** Highlight primary outputs using the published `primary` flag
+([Workflows](../configuration/workflows.md)). Show whether each declared
+output is eligible as Project material. Only recorded publication outcomes
+establish which exact results the Project received.
 
 **UIJ-R52.** A supported small file opens through one explicit action on that
 file.

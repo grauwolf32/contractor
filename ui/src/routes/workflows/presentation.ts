@@ -142,6 +142,13 @@ export function workflowDescription(workflow: WorkflowSummary): string {
   return results.length ? `Primary results · ${results.join(", ")}` : "";
 }
 
+/** Describes the output declaration, independent of any publication attempt. */
+export function projectMaterialLabel(
+  slot: WorkflowSummary["outputs"][string],
+): string {
+  return slot.projectMaterial === true ? "Eligible for project" : "Run only";
+}
+
 export function workflowSelector(workflow: WorkflowSummary): string {
   return `${workflow.ref.name}@${workflow.ref.version}`;
 }

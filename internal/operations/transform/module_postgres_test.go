@@ -82,6 +82,12 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 		if err != nil {
 			t.Fatal(err)
 		}
+		output := producer.Outputs["merged_document"]
+		output.Primary = false
+		if len(fixture) == 0 || !fixture[0].private {
+			output.ProjectMaterial = new(true)
+		}
+		producer.Outputs["merged_document"] = output
 		document = prepareDocument(t, service, store, producer, *projectID)
 		if len(fixture) > 0 {
 			*fixture[0] = document
@@ -547,6 +553,7 @@ func TestSharedPostgresDocumentMerge(t *testing.T) {
 }
 
 type documentFixture struct {
+	private      bool
 	project      artifacts.ScopedStore
 	head, output contracts.ArtifactRef
 }
@@ -588,7 +595,7 @@ func prepareDocument(t *testing.T, svc *artifacts.Service, runs *runstore.Postgr
 		state = next
 	}
 	project, _ := svc.Project(projectID)
-	return documentFixture{project, head.Ref, output.TargetRef}
+	return documentFixture{project: project, head: head.Ref, output: output.TargetRef}
 }
 
 func TestSharedDocumentApplyTransaction(t *testing.T) {
@@ -784,6 +791,34 @@ func TestSharedPostgresResearchPrepareRefusesInvalidSelection(t *testing.T) {
 				}
 				if _, err := store.Read(t.Context(), r); !errors.Is(err, artifacts.ErrArtifactNotFound) {
 					t.Fatalf("partial %s: %v", name, err)
+				}
+			}
+		})
+	}
+}
+
+func TestSharedDocumentApplyTransactionRejectsPrivateDocument(t *testing.T) {
+	var definitions map[string]string
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &definitions); err != nil {
+		t.Fatal(err)
+	}
+	for _, ref := range []string{contracts.DocumentApply, contracts.DocumentRebase} {
+		t.Run(ref, func(t *testing.T) {
+			f := documentFixture{private: true}
+			registry, call, _, store := owned(t, ref, definitions[ref], nil, true, &f)
+			_, err := registry.Run(t.Context(), ref, call)
+			var failure *operations.Failure
+			if !errors.As(err, &failure) || failure.Code != "invalid_request" || failure.Retryable {
+				t.Fatalf("expected permanent rejection: %v", err)
+			}
+			target := contracts.ArtifactRef{Namespace: f.head.Namespace, Name: f.head.Name}
+			current, err := f.project.Metadata(t.Context(), target)
+			if err != nil || !current.Ref.SameExact(f.head) {
+				t.Fatalf("private document changed the target: %v", err)
+			}
+			for name, output := range call.Outputs {
+				if _, err := store.Metadata(t.Context(), output); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+					t.Fatalf("unexpected %s: %v", name, err)
 				}
 			}
 		})

@@ -112,3 +112,22 @@ func TestSharedPinnedProgramCloneDetachesAuthoringAndExecutionMaps(t *testing.T)
 		t.Fatalf("caller changed catalog-owned program: %s %v", digest, err)
 	}
 }
+
+func TestAuditControlOutputsRejectProjectMaterial(t *testing.T) {
+	catalog := loadCatalog(t, copyCatalog(t, "audit-common-catalog"))
+	pinned, err := catalog.AuditProfile("common-tasks@1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	workflow := pinned.Workflows["inspect"]
+	workflow.Outputs["result"] = resolved.ArtifactSlot{Required: true, MediaTypes: []string{"application/json"}, ProjectMaterial: new(true)}
+	for _, name := range []string{"result", "work", "proposals", "material"} {
+		binding := pinned.Program.Workflows["inspect"]
+		binding.Outputs = map[string]string{name: "result"}
+		pinned.Program.Workflows["inspect"] = binding
+		_, err := auditprofile.ResolveProgramWorkflows(pinned.Program, func(string) (resolved.ResolvedWorkflow, error) { return workflow, nil })
+		if (err == nil) != (name == "material") {
+			t.Fatalf("mapping %s: %v", name, err)
+		}
+	}
+}

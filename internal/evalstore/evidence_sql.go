@@ -4,9 +4,8 @@ package evalstore
 
 // authorizeEvidenceSQL reports whether an artifact reference is evidence for a
 // member of the owner's experiment. A 'run' scope must name the member's
-// submitted Run or a child Run of its submitted Audit; a 'project' scope must
-// be that Audit's Project and match one of its audit_artifact_links by exact
-// namespace, name and revision. Used by Store.AuthorizeEvidence.
+// submitted Run or a child Run of its submitted Audit. Project evidence and
+// private reports require distinct exact links on the member's Audit.
 var authorizeEvidenceSQL = `
 SELECT EXISTS (
     SELECT 1 FROM eval_submissions s
@@ -19,15 +18,19 @@ SELECT EXISTS (
                     WHERE s.execution_kind = 'audit'
                         AND x.audit_id = s.execution_id AND x.run_id = $5)
             ))
-            OR ($4 = 'project' AND EXISTS (
+            OR EXISTS (
                 SELECT 1 FROM audits a
                 JOIN audit_artifact_links l USING (audit_id)
                 WHERE s.execution_kind = 'audit' AND a.audit_id = s.execution_id
-                    AND a.owner_id = e.owner_id AND a.project_id = $5
+                    AND a.owner_id = e.owner_id AND l.artifact_scope = $4
+                    AND (
+                        ($4 = 'project' AND a.project_id = $5)
+                        OR ($4 = 'audit' AND a.audit_id = $5 AND l.logical_key IN ($9, $10))
+                    )
                     AND l.artifact_ref ->> 'namespace' = $6
                     AND l.artifact_ref ->> 'name' = $7
                     AND l.artifact_ref ->> 'revision' = $8
-            ))
+            )
         )
 )
 `

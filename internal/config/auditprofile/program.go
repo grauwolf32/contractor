@@ -88,7 +88,11 @@ func ResolveProgramWorkflows(program auditcontract.Program, lookup func(string) 
 		}
 		for logical, output := range binding.Outputs {
 			slot, ok := workflow.Outputs[output]
-			if !ok || !slot.Required || (logical == "result" || logical == "work" || logical == "proposals") && !contracts.AcceptsMediaType(slot.MediaTypes, "application/json") {
+			internal := logical == "result" || logical == "work" || logical == "proposals"
+			if internal && slot.IsProjectMaterial() {
+				return nil, apierror.New(apierror.AuditDocumentInvalid, "audit_document_invalid: Audit control outputs cannot be Project materials")
+			}
+			if !ok || !slot.Required || internal && !contracts.AcceptsMediaType(slot.MediaTypes, "application/json") {
 				return nil, apierror.New(apierror.AuditDocumentInvalid, "audit_document_invalid: output must name a required Workflow output")
 			}
 		}

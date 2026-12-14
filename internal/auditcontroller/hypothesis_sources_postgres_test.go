@@ -129,10 +129,6 @@ func TestPostgresHypothesisGroundsUseOrdinaryRetentionPublicationAndReplay(t *te
 	if err != nil || string(material.Payload.Data) != "exact selected snapshot" {
 		t.Fatal("grounds lost after producer deletion", err)
 	}
-	publication, err := h.service.PublishMaterial(ctx, "owner", audit.ProjectID, "publish-ground", auditservice.MaterialPublicationRequest{AuditID: audit.AuditID, Source: retained.Ref, Target: contracts.ArtifactRef{Namespace: "analysis", Name: "selected-ground"}}, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
 	// Receipt lookup precedes all deleted Run/context reads.
 	claims, err := h.audits.Claim(ctx, auditstore.ClaimParams{HolderID: "replay", Lease: time.Minute, Limit: 1})
 	if err != nil || len(claims) != 1 {
@@ -175,6 +171,13 @@ func TestPostgresHypothesisGroundsUseOrdinaryRetentionPublicationAndReplay(t *te
 		if err != nil || string(read.Payload.Data) != "exact selected snapshot" {
 			t.Fatalf("retained public grounds: %v", err)
 		}
+		if entry.CanPublish {
+			t.Fatal("selected grounds cannot opt themselves in")
+		}
+		_, err = h.service.PublishMaterial(ctx, "owner", audit.ProjectID, "publish-ground", auditservice.MaterialPublicationRequest{AuditID: audit.AuditID, MaterialKey: entry.Key, Source: retained.Ref, Target: contracts.ArtifactRef{Namespace: "analysis", Name: "selected-ground"}}, nil)
+		if !errors.Is(err, auditstore.ErrNotFound) {
+			t.Fatalf("expected owner-safe denial: %v", err)
+		}
 		foundGround = true
 	}
 	if !foundGround {
@@ -211,9 +214,8 @@ func TestPostgresHypothesisGroundsUseOrdinaryRetentionPublicationAndReplay(t *te
 		t.Fatalf("Audit did not finish purge: %v", err)
 	}
 	project, _ := h.artifacts.Project(audit.ProjectID)
-	published, err := project.Read(ctx, publication.Artifact)
-	if err != nil || string(published.Payload.Data) != "exact selected snapshot" {
-		t.Fatal("explicit publication lost after Audit deletion", err)
+	if _, err := project.Metadata(ctx, contracts.ArtifactRef{Namespace: "analysis", Name: "selected-ground"}); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+		t.Fatalf("unmarked grounds leaked after deletion: %v", err)
 	}
 }
 

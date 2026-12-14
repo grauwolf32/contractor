@@ -1,0 +1,156 @@
+schema_version: "1.0"
+id: V574-005
+title: Keep private Audit documents and export recovery outside Project storage
+milestone: project-materials-2026-12
+epic: audits
+kind: feature
+priority: P1
+status: completed
+implementation_commit: 675ab2d0ccc5f830b52db2bd2fe1557f661ed95c
+depends_on: [V574-002, V574-004]
+languages: [go, sql, markdown, typescript, json]
+goal: >-
+  Preserve exact Audit downloads and replay through the Audit owner without writing
+  private documents into a hidden Project namespace.
+demonstration: >-
+  Finish an Audit, download both report formats and export a selected set of results.
+  Repeat with a lost response. Verify all bytes, revisions and Project bindings at the
+  database boundary. Publish one eligible material explicitly and purge the Audit.
+context:
+  authority: >-
+    User 2026-12-14 excluded technical files from Project Artifacts, even outside
+    automatic publication, and requested removal of every dispensable receipt.
+    The user also requested a single active contract without legacy readers.
+    Use the existing AuditScope for independently readable documents.
+  proposal: docs/proposals/0069-project-materials.md
+  specification:
+    - docs/spec/audits/review-and-reports.md#REV-R146
+    - docs/spec/artifacts/artifact-store.md#ART-R26
+    - docs/spec/artifacts/artifact-store.md#ART-R140
+    - docs/spec/findings/findings.md#FND-R200
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R68
+    - docs/spec/platform/failure-model.md#FAIL-FND-8
+    - docs/spec/audits/audits.md#AUD-R225
+    - docs/spec/evals/managed-evals.md#EVM-R70
+    - docs/spec/platform/persistence.md#PER-R30
+    - docs/spec/platform/lifecycle.md#LIFE-FND-7
+  finding: >-
+    internal/auditstore/internal/pgstore/report_publish.go:121 and
+    internal/findingintake/export_publication.go:65 use ProjectScope.
+    internal/findingintake/export_replay.go:23 checks a fourth binding to verify
+    three exact parts. Hiding audit-* at read time leaves Project writes in place.
+  verification: >-
+    Extend the affected cases below with the stated regressions. Use a disposable
+    PostgreSQL database for store and process checks. Verify each selected case
+    executed, including new cases. A skipped case or empty selection is not evidence.
+    Add TestPostgresAuditDocumentMigration for the populated conversion and recovery cases.
+  evidence: >-
+    On disposable PostgreSQL 17 the original report pair and three export files
+    preserved their exact revisions, media, sizes and digests on inline and
+    filesystem backends. Both migrations replayed a snapshot whose exporter
+    version the current renderer rejects. The original SARIF binds its snapshot
+    digest, request and result count. The snapshot pins selection and time.
+    Diagnostics supply warnings. The ordinary immutable Audit links pin all
+    three revisions, so removing the fourth binding loses no response field.
+    Reopen only if a future field cannot be recovered from this group.
+    Reordered and conflicting requests raced after a live assessment change.
+    Missing links, orphans, replacement revision with identical bytes, wrong
+    metadata and corrupt payloads all rejected replay and partial downloads.
+    Both production-process fixtures passed. A drained migrated Audit released
+    its own bindings and a shared independent Project revision remained readable.
+    A probe found activation retained its standard/checklist in AuditScope but
+    dropped the scope of its link. Activation now derives the sole initial link
+    from that exact baseline input and migration proves the match or aborts.
+    Eval accepts only exact report outputs, with no new input or lifetime.
+    No live Eval, deployment or business database was used. Targeted Go checks
+    ran with -v and no skips in the final selections. Disk-heavy fixtures were
+    excluded after their opt-in skips and are not counted as coverage.
+scope:
+  in:
+    - Trace actual audit-* Project writers, readers, link constraints, export lookup, report summaries, retention holds, purge and owner migrations on both blob backends.
+    - Amend ART-R26/R115/R136, REV-R144 to R150 and R197, FND-R200/R201 and lifecycle rules. Remove obsolete writers and cleanup paths once all callers move.
+  out:
+    - Independently retained Finding evidence, user documents, live sitemap, presentation-only hiding, new scopes and general receipt infrastructure.
+requirements:
+  - id: R1
+    text: >-
+      Write private deliverables and their staging to AuditScope. Keep exact links,
+      download URLs, report pair atomicity, independent authorized publication and
+      origin. Reconcile actual writers against older descriptions of task packages.
+      Reuse the existing scope-aware reader. No probing alternate scopes or resolving latest.
+  - id: R2
+    text: >-
+      Try replay from the immutable export snapshot and exact linked parts without
+      a fourth document. Prove normalized request matching, original response and
+      exact revision, type, length and digest of each part even after renderer or
+      source changes. If an invariant cannot be proved, record the failing case
+      and retain only the necessary proof under the Audit owner. Do not weaken
+      integrity, replace the receipt with a second ledger or regenerate an export.
+  - id: R3
+    text: >-
+      Validate conversion of existing exact links, scope IDs, references and held
+      generations with PostgreSQL migration tests. Fail closed on ambiguous ownership
+      or incomplete sets. Do not move unrelated Project evidence with the same digest.
+failure_outcomes:
+  - operation: Publish and retrieve an Audit document group
+    permanent: Preserve report-invalid and FAIL-FND-8, owner-safe 404, permanent 409 idempotency_conflict on changed selection and explicit integrity failure on damaged parts.
+    retryable: Keep original transaction attempts and 503 storage_transaction_conflict with Retry-After. No new retry layer.
+    ambiguous: Resolve the committed build or original export by its exact request. Never re-render from changed sources.
+    cancelled: Roll back incomplete groups and join transfers. Preserve committed groups if cancellation loses the race.
+    timeout: Preserve separate controller, transaction and transfer bounds.
+cardinality:
+  - collection: One report pair or one export group in an Audit
+    expected: Two report documents or three export downloads
+    maximum: LIM-REV-8 and LIM-FND-49, one bounded original proof only if required
+    bound: Constant exact metadata lookups per group, no Audit history scans. Batched deletion and conversion under owner row and byte caps.
+lifecycle:
+  - entity: Private Audit document group
+    delete: The drained Audit owns deletion through DEL-R68. Project purge invokes the same owner.
+    cascade: Purge private staging, original groups and proof. Published Project revisions and independently retained evidence survive.
+    retention: Exact private revisions live until Audit purge. A read or failed publication creates no additional hold.
+acceptance_criteria:
+  - id: A1
+    given: Fresh and migrated Audits with reports, exports, shared blobs and independent evidence
+    when: Download, explicitly publish a permitted material, then purge a populated Audit and Project
+    then: >-
+      No technical Project binding exists even in direct storage queries. Only the
+      designated material appears on explicit publication. Digests, downloads, origin,
+      independent retention, bounded purge and cross-owner denial hold.
+  - id: A2
+    given: Lost responses, changed request, changed live findings, missing, replaced or corrupted parts and cancellation
+    when: Original and conflicting requests replay concurrently
+    then: >-
+      Return exact original success once or the existing classified error. No mixed
+      pair or new export. Show the removed confirmation, or a regression proving
+      why its minimal retained data remains necessary.
+tests:
+  - command: make require-database
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(SharedAuditReport|FindingExport|PostgresAuditArtifactWriter|SharedPostgresAuditReport|ClaimedArtifactWritesFence|PostgresAuditPurgeCommitsBoundedBatchesAndResumesAfterTakeover|PostgresPurgeCoversEveryAuditOwnedForeignKey|PostgresDeletedRunInvalidationPreservesFinalizingReportTime|PostgresAuditReportChurnOracles|ProjectAndAuditPurgesUnlinkOnlyUnreferencedFilesystemBlobs|ProjectDeletionCancelsDrainsPurgesAndRetainsSharedResources|ProjectDeletionWaitsForLockedAuditBeforeDraining|ProjectDeletionPurgesRetainedProjectFindingHistory)' ./internal/auditservice ./internal/artifacts/postgres ./internal/auditstore/internal/pgstore ./internal/projectlifecycle
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(AuditPostgresCLIResearchAndMaterialPublication|SharedAuditMaterialPublicContract|SharedPublicAuditMaterialPublicationContract)' ./internal/httpapi/public
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(PostgresIntegrationProjectListingSkipsAuditNamespacesByIndex|PostgresIntegrationProjectArchiveDefaultPages|FilesystemDedupAuditWriteRepairsMissingContent|PostgresArtifactBindingWritesFireOnlyTheTriggersTheyConcern|StorageReviewProjectDeletionBetweenScopeAndBinding|PostgresAuditReportSummaryReadsAuditScopedHypothesisEvidence|RowTriggerGuardsFireOnTheColumnsTheyCompare|RowTriggerInventory|PostgresReportPageMigration|PostgresMigrationRunCommitsEveryPendingMigrationOrNone)$' ./internal/artifacts/postgres ./internal/auditstore/internal/pgstore ./internal/persistence/postgres
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(SharedAssertionSourcesFreezeRealArtifactsBeforeBoundedAdmission|AuditStartRetriesAtomicActivationWithoutStagedPackages|AuditStartStagingWaitsForPurge|AuditStartReplaysTheWinnerAfterADeadlockAbort|TrustedPrimitivesValidateBeforeRepository|ProjectScopeIsDistinctAndDoesNotUseRunReservedNamespaces|GenericReplacementAvailabilityUsesNamespaceAdmission|WriteRejectsDistinctInvalidInputsBeforeRepository|PostgresAuditDocumentMigration)$' ./internal/artifacts ./internal/auditservice ./internal/persistence/postgres
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(PostgresAuditDocumentMigration|PostgresMigrationRunCommitsEveryPendingMigrationOrNone)$' ./internal/persistence/postgres
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(ReservedNamespacesAreNamedOnlyByArtifactPolicy|PurposeReservedProjectNamespace|SQLPlacementKeepsLongStatementsInSQLFiles|MigrationRoutinesFollowTableOwnership|SQLAccessFollowsTableOwnership|TableOwnershipMatchesTheSchemaDocuments|LayerDependencies|ForbiddenImports|LocalsDoNotShadowImportedPackages|UpwardReadsNameTheirAcceptance|SQLReadsTheJSONMembersItsGoTypesEncode)$' ./internal/persistence ./internal/archtest ./internal/artifacts/policy
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(PostgresFindingAnchorRuntimeIntakeReplayAndRetention|PostgresAuditPurgeLeavesTheCanonicalProjectFenceAlone|PostgresMemoryFactGroundsSurviveBothAuditLifecycles|PostgresFindingFingerprintIntakeReplayAndRetention|ProjectFindingRetainsExactHypothesisAfterAuditPurge|PostgresSameReceiptImportsIntoIndependentAudits|ProjectFindingExplicitPublicationRetainsIndependentSources|PostgresFindingRunDeletionSerializesWithAuditPurge|EngagementOrdinaryInputsRetainExactRevisionsAndPurgeReleasesHolds|SharedPostgresCommonTaskCollectionAndPurge|ControllerDeletionBatchStopsAtABlockedRun|ControllerLogsADeletionStepBeyondTheOperationBudget|SharedPostgresCancelAfterAuditCreateBeforeStartDrainsThroughOrdinaryDeletion|SharedPostgresResearchMaterialsTraverseLongKeys|PostgresAuditDeletionProbeTraversesRunsInOriginalOrder)$' ./internal/findingintake ./internal/auditservice ./internal/auditstore/internal/pgstore ./internal/auditcontroller ./internal/evalservice
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(SharedPostgresEvalPrivateAuditReport|SharedPostgresEvalAuditWithDecidedHistoryPurges|EvalNativeStructuralChecksAndPinnedFailures|AuditOutputEligibilityMatchesCollectedArtifacts|PostgresEvalRunOutputAndEvidenceReadTheArtifactStore|SharedPostgresEvalBindsOnlyTheAuditItsMemberCreated|SharedEvalRejectsExecutionEvidenceAsDatasetInput|SharedEvalConformanceFixtures|SharedEvalTypedAuthoringRoundTrips)$' ./internal/evalservice ./internal/evalstore ./internal/evaldomain
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(ERDUsageMatchesTheSQLScan|EmbeddedMigrations|PostgresStoredSizeChecksHaveADisposition|ForeignKeysHaveProbeIndexes)' ./internal/persistence ./internal/persistence/postgres
+    covers: [A1, A2]
+  - command: go test -tags=e2e -count=1 -timeout=18m -run '^Test(AuditWorkspaceAcrossProductionProcesses|AuditCompositionAcrossProductionProcesses)$' ./tests/e2e
+    covers: [A1, A2]
+  - command: cd ui && corepack pnpm test --run src/api/finding-export-contract.test.ts src/routes/projects/audits/finding-export.test.tsx src/routes/evals/links.test.ts src/api/evals.test.ts
+    covers: [A1, A2]
+  - command: python3 scripts/check_database_erd.py
+    covers: [A1]
+  - command: make docs-dependencies-check
+    covers: [A1]
+  - command: cd runtime && uv run python ../scripts/check_spec.py
+    covers: [A1, A2]

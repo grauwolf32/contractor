@@ -18,7 +18,6 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
-	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/auditstore/auditstoretest"
 	"github.com/grauwolf32/contractor/internal/auditstore/hookstore"
@@ -341,7 +340,7 @@ func TestEngagementOrdinaryInputsRetainExactRevisionsAndPurgeReleasesHolds(t *te
 			t.Fatal(err)
 		}
 	}
-	if err = store.PurgeClaimed(f.ctx, claim, auditdomain.ArtifactNamespace(draft.AuditID)); err != nil {
+	if err = store.PurgeClaimed(f.ctx, claim); err != nil {
 		t.Fatal(err)
 	}
 	if _, err = f.credentials.Delete(f.ctx, "source-account", f.project.OwnerID); err != nil {

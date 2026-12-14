@@ -296,6 +296,12 @@ describe("combined Checks research workspace", () => {
       )[0]!,
     );
     const dialog = screen.getByRole("dialog");
+    expect(
+      screen.getAllByRole("button", {
+        name: "Publish to Project",
+        hidden: true,
+      }),
+    ).toHaveLength(1);
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Publish exact revision" }),
     );
@@ -313,6 +319,9 @@ describe("combined Checks research workspace", () => {
     );
     expect(writes).toHaveLength(2);
     expect(writes[0]?.key).toBe(writes[1]?.key);
+    expect(writes[0]?.body).toMatchObject({
+      materialKey: "material/order-api-observations",
+    });
     expect(writes[0]?.body).toEqual(writes[1]?.body);
   });
   it("retries accepted ordinary work without changing its identity or exact inputs", async () => {

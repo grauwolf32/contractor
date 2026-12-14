@@ -2,6 +2,7 @@ package postgres_test
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"reflect"
 	"strings"
@@ -226,9 +227,26 @@ FROM artifact_binding_revisions WHERE scope_kind='project' AND scope_id=$1
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Exercise the shared storage replacement statement directly; the Service
-	// separately restricts its public caller to Audit-to-Project publication.
-	if _, err := storage.Repository(pool).Fork(ctx, Fork{Source: runScope, SourceRef: replacement.Ref, Target: scope, TargetRef: ArtifactRef{Namespace: "z-published", Name: "code"}, Kind: LineageProjectOutputPublish, ExpectedRevision: published.TargetRef.Revision}); err != nil {
+	// A replacement from an ordinary Run is eligible only after success.
+	repo := storage.Repository(pool)
+	fork := Fork{
+		Source: runScope, SourceRef: replacement.Ref,
+		Target: scope, TargetRef: ArtifactRef{Namespace: "z-published", Name: "code"},
+		Kind: LineageProjectOutputPublish, ExpectedRevision: published.TargetRef.Revision,
+	}
+	if _, err := repo.Fork(ctx, fork); !errors.Is(err, ErrArtifactNotFound) {
+		t.Fatalf("replacement before success: %v", err)
+	}
+	for _, transition := range [][2]runstore.WorkflowRunState{
+		{runstore.RunInitializing, runstore.RunPending},
+		{runstore.RunPending, runstore.RunRunning},
+		{runstore.RunRunning, runstore.RunSucceeded},
+	} {
+		if _, err := runs.TransitionRun(ctx, runScope.ID(), transition[0], transition[1], runstore.Reason{Code: "material-order"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := repo.Fork(ctx, fork); err != nil {
 		t.Fatal(err)
 	}
 	if err := pool.QueryRow(ctx, "SELECT material_rank FROM artifact_bindings WHERE scope_id=$1 AND namespace='z-published'", id).Scan(&rank); err != nil || rank != 4 {

@@ -695,23 +695,26 @@ and exact-version actions together.
 **UI-R188.** An already open Run setup remains pinned to its selected version.
 
 **UI-R66.** The selected Catalog detail displays input and output contracts,
-primary-output flags, formats and parameter counts. Inventory rows show the
-published purpose and compact contract counts.
+primary-output flags, Project eligibility, formats and parameter counts.
+Show each output's eligibility in the exact contract under Technical details.
+Inventory rows show the published purpose and compact contract counts.
 
 **UI-R182.** Project cards display only the selected version's artifact
 matches, ambiguous choices, missing requirements and primary outputs.
+The detailed contract distinguishes outputs eligible for the Project from
+Run-only results, including supporting outputs.
 
 **UI-R183.** Matching media types is not proof of semantic suitability or
 Runtime capacity.
 
-**UI-R184.** Existing outputs suppress recommendations, but the suppressed
-Workflows remain available through **All workflows**.
+**UI-R184.** Suppress a compatible Workflow when it has at least one primary
+output marked `projectMaterial: true` and every such Project destination
+already exists. Keep it available through **All workflows**.
 
 **UI-R185.** The UI never silently selects an older compatible version.
 
-The Workflow recommendation model and the suppression rule for Workflows whose
-primary outputs exist are defined in [Projects](../artifacts/projects.md)
-(PRJ-R49).
+[Projects](../artifacts/projects.md) defines the recommendation model and
+suppression rule (PRJ-R49).
 
 **UI-R67.** Workflow quick starts use the complete Workflow inventory and the
 same numeric version policy as Project and Catalog cards.
@@ -847,8 +850,12 @@ is sufficient, without a repeated success summary, next-step guidance or result
 shortcuts. Other states show authoritative outcome and guidance in a responsive
 surface before outputs and Technical details; causes, recovery controls and
 focused-attempt links preserve their behavior. Declared primary outputs receive
-visual emphasis for display order only. Preview remains explicit; opening the
-page fetches no output payloads.
+visual emphasis for display order only. Show Project eligibility from the
+exact Workflow version and identify a missing declaration as unknown.
+Keep actual Project publication outcomes from the Run visible independently
+of this declaration. Technical details distinguish a recorded outcome from
+an absent record. Preview remains explicit and opening the page fetches no
+output payloads.
 
 The heading omits the version already shown in Workflow. Run/Workflow copy and
 output download controls show only their icon, retaining accessible names and
@@ -1119,8 +1126,9 @@ Failed or capped reads qualify totals and the copyable brief. An unknown
 total is distinct from a known zero. Summaries add no per-record requests.
 
 **UI-R115.** Recent results resolve exact successful Run outputs and published
-Workflow output roles; missing or unavailable primary outputs are not replaced
-with guessed results. Run and Recent results cards use the same bounded preview
+Workflow output roles. Identify results reserved for the Run. Never substitute
+another result for a missing or unavailable primary output. Run and Recent
+results cards use the same bounded preview
 as the exact artifact reader. Authored Audit proposals and conclusions show
 their saved hypotheses, proposed work, rationale, conditions, and limitations.
 JSON output objects and arrays without a specialized renderer expose their fields
@@ -2218,7 +2226,7 @@ producer Run deletion. The existing 390-pixel layout and three themes apply.
 ### Finding validation and retest
 
 **UI-R250.** The common Finding History view offers HTTP validation of one
-explicit source and retest of one accepted judgment acknowledgement. Setup
+explicit source and retest of one exact accepted judgment revision. Setup
 shows the assertion, current Project target and authentication type, exact
 profile/executor, configured budget and selected material revisions. Retest
 keeps the baseline assertion and displays its reported conditions. Deployment,
@@ -2230,9 +2238,9 @@ requires another explicit launch; an unconfirmed launch retains its identical
 body and ordinary Run idempotency key across dialog and section changes.
 
 **UI-R249.** Source/history readers follow bounded pages, including empty
-continuation pages. Exact record bodies, result comparison and HTTP capture
-previews load on demand through ordinary Project Artifact reads. Only an
-acknowledged common result belonging to the selected Finding/source supplies a
+continuation pages. Typed history includes safe launch details and exact
+material references. Result bodies, comparisons and HTTP captures load on
+demand through ordinary Project Artifact reads. Only an accepted result belonging to the selected Finding/source supplies a
 conclusion. Execution status, model conclusion and analyst assessment are
 separate; a refutation reads **Not reproduced under tested conditions** and
 never implies remediation. Accepted evidence and conclusions remain readable
@@ -2241,7 +2249,7 @@ reads its exact baseline and selected result without recursive ancestry.
 Existing Run queries own polling/backoff and cancellation truth; an observed
 terminal transition refreshes the Finding and selected source history. Reopening
 history refreshes its loaded pages even when a Run finished while the view was
-absent; immutable exact record bodies remain cached. Closing
+absent; immutable exact result bodies remain cached. Closing
 an evidence disclosure or navigating away aborts its dependent reads, without
 cancelling backend work. Technical references stay under Technical details.
 The verification panel links to the selected Finding’s History in Issues and Inbox.
@@ -2306,6 +2314,9 @@ Other kinds and users without Operations keep local validation and export.
 
 **UI-R259.** Workflow edits give immediate offline feedback on YAML, field
 types, selector syntax, file paths, local references and graph structure.
+Only the Workflow output inspector offers Project eligibility, separately
+from primary display order. Use the generated slot schemas to check the
+boolean declaration and placement. Server validates the producing role.
 Check the entry Stage, transition destinations including retry and escalation
 continuations, cycles and reachability. Undo recomputes these checks without
 contacting the catalog. A warning about a possible read before a declared

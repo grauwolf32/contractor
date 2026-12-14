@@ -22,6 +22,7 @@ const workflow = workflowResource("source-review", "1", {
       required: true,
       mediaTypes: ["text/plain"],
       primary: true,
+      projectMaterial: true,
     },
     missing: {
       required: true,
@@ -55,7 +56,11 @@ function metadata(
 }
 
 /** The gallery of a succeeded Run with `outputs`; the Workflow is published. */
-function renderGallery(outputs: RunStatus["outputs"], routes: Routes = {}) {
+function renderGallery(
+  outputs: RunStatus["outputs"],
+  routes: Routes = {},
+  outputPublications: RunStatus["outputPublications"] = [],
+) {
   const server = fakeServer({
     "GET /v1/workflows/{name}/versions/{version}": () => json(workflow),
     ...routes,
@@ -66,6 +71,8 @@ function renderGallery(outputs: RunStatus["outputs"], routes: Routes = {}) {
         runId: "run-primary",
         workflow: "source-review@1",
         state: "succeeded",
+        projectId: "project-primary",
+        outputPublications,
         outputs,
       }}
     />,
@@ -121,6 +128,19 @@ describe("Run primary output preview", () => {
       (heading) => heading.textContent,
     );
     expect(headings).toEqual(["report", "missing", "trace", "legacy"]);
+    expect(resultCard("report")).toHaveTextContent("Eligible for project");
+    expect(resultCard("trace")).toHaveTextContent("Run only");
+    const settings = screen
+      .getByText("Output settings and project publication")
+      .closest("details");
+    expect(settings).toHaveTextContent(
+      "Eligible for project · No publication recorded",
+    );
+    expect(settings).toHaveTextContent("Run only · No publication recorded");
+    expect(resultCard("missing")).toHaveTextContent("Run only");
+    expect(resultCard("legacy")).not.toHaveTextContent(
+      /Eligible for project|Run only/,
+    );
     expect(resultCard("missing")).toHaveTextContent(
       "Required output is missing",
     );
@@ -150,6 +170,25 @@ describe("Run primary output preview", () => {
     expect(screen.queryByRole("button", { name: "Load preview" })).toBeNull();
   });
 
+  it("shows a failed publication independently of eligibility and Run success", async () => {
+    renderGallery({ report: REPORT }, {}, [
+      {
+        output: "report",
+        source: REPORT,
+        status: "failed",
+        errorCode: "publication_attempts_exhausted",
+        createdAt: "2026-09-07T08:00:00Z",
+      },
+    ]);
+    expect(
+      await screen.findByText("Eligible for project · Failed"),
+    ).toBeInTheDocument();
+    expect(resultCard("report")).toHaveTextContent("Eligible for project");
+    expect(
+      within(resultCard("report")).getByRole("button", { name: "Preview" }),
+    ).toBeEnabled();
+  });
+
   it("keeps present outputs unclassified when the exact Workflow is unavailable", async () => {
     const { reads } = renderGallery(
       { report: REPORT },
@@ -164,6 +203,7 @@ describe("Run primary output preview", () => {
     ).toBeInTheDocument();
     expect(resultCard("report")).toHaveTextContent("Unclassified Run output");
     expect(screen.queryByText("Declared primary result")).toBeNull();
+    expect(screen.queryByText(/Eligible for project|Run only/)).toBeNull();
     expect(reads()).toHaveLength(1);
   });
 

@@ -23,7 +23,7 @@ func TestPostgresAuditPurgeCommitsBoundedBatchesAndResumesAfterTakeover(t *testi
 	duplicateID := insertAuditChildFinding(t, f, "batch-duplicate", duplicateProposal)
 	seedPurgeFindingAssessments(t, f, confirmedID, duplicateID)
 	namespace := auditdomain.ArtifactNamespace(f.audit.AuditID)
-	scope, _ := artifacts.ProjectScope(f.project.ProjectID)
+	scope, _ := artifacts.AuditScope(f.audit.AuditID)
 	service := artifacts.NewService(artifactpgtest.NewStorage().Repository(f.pool))
 	for index := range 2005 {
 		if _, err := service.CreateFrozen(f.ctx, scope,
@@ -47,13 +47,13 @@ FROM reserved CROSS JOIN generate_series(1,4005) AS n`, f.audit.AuditID); err !=
 		t.Helper()
 		var n int
 		if err := f.pool.QueryRow(f.ctx, `SELECT count(*) FROM artifact_binding_revisions
-WHERE scope_kind = 'project' AND scope_id = $1 AND namespace = $2`, f.project.ProjectID, namespace).Scan(&n); err != nil {
+WHERE scope_kind = 'audit' AND scope_id = $1 AND namespace = $2`, f.audit.AuditID, namespace).Scan(&n); err != nil {
 			t.Fatal(err)
 		}
 		return n
 	}
 	previous := revisions()
-	if err := f.store.PurgeClaimed(f.ctx, claim, namespace); err != nil {
+	if err := f.store.PurgeClaimed(f.ctx, claim); err != nil {
 		t.Fatal(err)
 	}
 	if left := revisions(); left != previous {
@@ -70,7 +70,7 @@ WHERE audit_id = $1`, f.audit.AuditID); err != nil {
 		t.Fatalf("purge takeover: %v %v", claims, err)
 	}
 	claim = claims[0]
-	if err := f.store.PurgeClaimed(f.ctx, stale, namespace); !errors.Is(err, auditstore.ErrClaimLost) {
+	if err := f.store.PurgeClaimed(f.ctx, stale); !errors.Is(err, auditstore.ErrClaimLost) {
 		t.Fatalf("stale purge: %v", err)
 	}
 	tables := auditOwnedTables(t, f)
@@ -80,7 +80,7 @@ WHERE audit_id = $1`, f.audit.AuditID); err != nil {
 		if err := f.pool.QueryRow(f.ctx, `SELECT count(*) FROM audit_events WHERE audit_id = $1`, claim.AuditID).Scan(&eventsBefore); err != nil {
 			t.Fatal(err)
 		}
-		if err := f.store.PurgeClaimed(f.ctx, claim, namespace); err != nil {
+		if err := f.store.PurgeClaimed(f.ctx, claim); err != nil {
 			t.Fatalf("purge pass %d: %v", pass, err)
 		}
 		if removed := before - revisions(); removed > persistencepostgres.CleanupBatchRows {

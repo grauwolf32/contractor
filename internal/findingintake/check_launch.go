@@ -16,6 +16,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
+	"github.com/grauwolf32/contractor/internal/findinghistory"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runstore"
@@ -37,7 +38,7 @@ type checkLaunch struct {
 }
 
 // PrepareCheck captures one current selection and its launch provenance in the
-// Run creation transaction. Its ordinary Artifact acknowledgement survives Run purge.
+// Run creation transaction. Its immutable source fact survives Run purge.
 func PrepareCheck(ctx context.Context, tx pgx.Tx, storage *artifactpostgres.Storage, runID string, check contracts.FindingCheck) (map[string]contracts.ExactArtifact, error) {
 	run, err := runstore.NewPostgresStore(tx, storage).GetRun(ctx, runID)
 	if err != nil {
@@ -100,9 +101,9 @@ func PrepareCheck(ctx context.Context, tx pgx.Tx, storage *artifactpostgres.Stor
 			return nil, err
 		}
 		if check.Source != nil && check.Baseline.SameExact(receipt.ProjectProposal.Ref) {
-			baseline, err = selectDiscoveryBaseline(ctx, repository, check, projectID, workflow, receipt, inputs)
+			baseline, err = selectDiscoveryBaseline(ctx, tx, runID, repository, check, projectID, workflow, receipt, inputs)
 		} else {
-			baseline, err = selectCheckBaseline(ctx, repository, check, projectID, workflow, inputs)
+			baseline, err = selectCheckBaseline(ctx, tx, runID, repository, check, projectID, workflow, inputs)
 		}
 		if err != nil {
 			return nil, err
@@ -135,10 +136,14 @@ func PrepareCheck(ctx context.Context, tx pgx.Tx, storage *artifactpostgres.Stor
 	refs := make([]contracts.ArtifactRef, 0, len(inputs))
 	var sources []contracts.ExactArtifact
 	bytes = 0
-	for _, source := range inputs {
+	for name, source := range inputs {
+		bytes += source.SizeBytes
+		// The selected launch was created directly in this Run.
+		if name == "baseline-launch" {
+			continue
+		}
 		sources = append(sources, source)
 		refs = append(refs, source.Ref)
-		bytes += source.SizeBytes
 	}
 	if len(inputs) > MaxEvidenceRefs+1 || bytes > auditdomain.MaximumExpandedBytes {
 		return nil, ErrInvalid
@@ -163,9 +168,9 @@ func PrepareCheck(ctx context.Context, tx pgx.Tx, storage *artifactpostgres.Stor
 	if len(data) > auditdomain.MaximumCollectionJSONBytes {
 		return nil, ErrInvalid
 	}
-	scope, _ := artifacts.ProjectScope(projectID)
-	_, err = artifacts.NewService(storage.Repository(tx)).CreateFrozen(ctx, scope, contracts.ArtifactRef{Namespace: artifactpolicy.FindingHistoryNamespace, Name: auditdomain.FindingSourceHistoryName(check.ReceiptID, "check-launch", runID)}, artifacts.Payload{MediaType: "application/json", Data: data})
-	if err != nil {
+	launch := findinghistory.Launch{Workflow: run.WorkflowName + "@" + run.WorkflowVersion, Finding: &check, Target: run.ProjectHTTPTarget,
+		Inputs: findinghistory.Materials{Proposal: *receipt.ProjectProposal, Evidence: receipt.ProjectEvidence}, Source: source, Baseline: baseline}
+	if err = findinghistory.Append(ctx, tx, projectID, findinghistory.Record{Kind: kind, ReceiptID: check.ReceiptID, RunID: runID, Launch: &launch}, run.WorkflowSnapshot); err != nil {
 		return nil, err
 	}
 	if err = events.AdvanceFindingHistory(ctx, projectID); err != nil {
@@ -175,7 +180,7 @@ func PrepareCheck(ctx context.Context, tx pgx.Tx, storage *artifactpostgres.Stor
 }
 
 // RetainCheckRunOutcome freezes the execution outcome before ordinary Run purge.
-// Project purge needs no additional hold or history; it deletes these bindings.
+// Project purge deletes the retained facts before their source receipts.
 func RetainCheckRunOutcome(ctx context.Context, tx pgx.Tx, storage *artifactpostgres.Storage, runID string) error {
 	run, err := runstore.NewPostgresStore(tx, storage).GetRun(ctx, runID)
 	if err != nil {
@@ -199,14 +204,27 @@ func RetainCheckRunOutcome(ctx context.Context, tx pgx.Tx, storage *artifactpost
 		return err
 	}
 	check := *run.AuditCompletion.Finding
-	data, err := strictjson.Canonical(map[string]any{"schema": auditdomain.FindingSourceHistorySchema, "kind": "execution", "receiptId": check.ReceiptID, "runId": runID, "finding": check, "state": run.State, "reasonCode": run.StateReason.Code, "finishedAt": run.FinishedAt})
-	if err != nil {
-		return err
+	if run.FinishedAt == nil {
+		return ErrInvalid
 	}
-	scope, _ := artifacts.ProjectScope(project.ProjectID)
-	_, err = artifacts.NewService(storage.Repository(tx)).CreateFrozen(ctx, scope, contracts.ArtifactRef{Namespace: artifactpolicy.FindingHistoryNamespace, Name: auditdomain.FindingSourceHistoryName(check.ReceiptID, "check-execution", runID)}, artifacts.Payload{MediaType: "application/json", Data: data})
-	if err != nil {
+	outcome := findinghistory.Execution{Finding: check, State: run.State, ReasonCode: run.StateReason.Code, FinishedAt: *run.FinishedAt}
+	if err = findinghistory.Append(ctx, tx, project.ProjectID, findinghistory.Record{Kind: "execution", ReceiptID: check.ReceiptID, RunID: runID, Execution: &outcome}, nil); err != nil {
 		return err
 	}
 	return events.AdvanceFindingHistory(ctx, project.ProjectID)
+}
+
+// projectLaunch materializes only the selected launch for the new Run's
+// existing context reader. No Project binding or historical Run hold is needed.
+func projectLaunch(ctx context.Context, repository *artifactpostgres.Repository, runID string, projection any) (contracts.ExactArtifact, error) {
+	data, err := strictjson.Canonical(projection)
+	if err != nil || len(data) > auditdomain.MaximumCollectionJSONBytes {
+		return contracts.ExactArtifact{}, ErrInvalid
+	}
+	local, _ := artifacts.RunScope(runID)
+	written, err := artifacts.NewService(repository).CreateFrozen(ctx, local, contracts.ArtifactRef{Namespace: "inputs", Name: "baseline-launch"}, artifacts.Payload{MediaType: "application/json", Data: data})
+	if err != nil {
+		return contracts.ExactArtifact{}, err
+	}
+	return contracts.ExactContent(written.Ref, "application/json", data), nil
 }

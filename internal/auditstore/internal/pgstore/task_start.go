@@ -18,12 +18,8 @@ import (
 // Activate pins the common baseline through the existing owner Start receipt.
 // Initial Tasks are admitted by the controller's ordinary bounded mutation.
 func (s *OwnerStore) Activate(ctx context.Context, p auditstore.ActivateParams) (auditstore.Audit, bool, error) {
-	if validateText("ownerID", p.OwnerID, 256, true) != nil || !contracts.ValidResourceID(p.AuditID) || p.ExpectedRevision == 0 || p.ExpectedRevision > contracts.MaxExactInteger || validateIdempotency(p.IdempotencyKey, p.RequestDigest) != nil || len(p.InitialRetained) > auditstore.MaxArtifactLinksPerCall || validateJSONObject("Audit baseline", p.BaselineSnapshot, auditstore.MaxSnapshotBytes) != nil {
+	if validateText("ownerID", p.OwnerID, 256, true) != nil || !contracts.ValidResourceID(p.AuditID) || p.ExpectedRevision == 0 || p.ExpectedRevision > contracts.MaxExactInteger || validateIdempotency(p.IdempotencyKey, p.RequestDigest) != nil || validateJSONObject("Audit baseline", p.BaselineSnapshot, auditstore.MaxSnapshotBytes) != nil {
 		return auditstore.Audit{}, false, auditstore.ErrInvalid
-	}
-	bytes, err := validateArtifactLinks(p.InitialRetained)
-	if err != nil {
-		return auditstore.Audit{}, false, err
 	}
 	return s.keyedAuditMutation(ctx, p.OwnerID, auditstore.MutationStart, p.IdempotencyKey, p.RequestDigest, func(tx pgx.Tx) (auditMutationResult, error) {
 		audit, err := NewQueryStore(tx, s.storage).Get(ctx, p.OwnerID, p.AuditID)
@@ -57,9 +53,10 @@ func (s *OwnerStore) Activate(ctx context.Context, p auditstore.ActivateParams) 
 		if _, err := auditdomain.ExecutionProgram(pinned.Program, p.BaselineSnapshot); err != nil {
 			return auditMutationResult{}, auditstore.ErrInvalid
 		}
+		var initial []auditstore.ArtifactLink
 		if raw := fields["initial_assertions"]; raw != nil {
 			var plan auditcontract.InitialAssertions
-			if strictjson.Decode(raw, &plan) != nil || plan.Source.ScopeID != p.AuditID {
+			if strictjson.Decode(raw, &plan) != nil || plan.Source.ScopeKind != "audit" || plan.Source.ScopeID != p.AuditID {
 				return auditMutationResult{}, auditstore.ErrInvalid
 			}
 			scope, _ := artifacts.AuditScope(p.AuditID)
@@ -67,12 +64,23 @@ func (s *OwnerStore) Activate(ctx context.Context, p auditstore.ActivateParams) 
 			if err != nil {
 				return auditMutationResult{}, err
 			}
-			want := contracts.ExactArtifact{Ref: plan.Source.Ref, Digest: plan.Source.Digest, MediaType: plan.Source.MediaType, SizeBytes: plan.Source.SizeBytes}
+			want := plan.Source.Exact()
 			if !metadata.Frozen || want.Verify(metadata.Exact()) != nil {
 				return auditMutationResult{}, auditstore.ErrInvalid
 			}
+			// Derive the sole initial link from the very descriptor checked
+			// above. Activation cannot supply a second owner or revision.
+			provenance, err := strictjson.Canonical(map[string]any{"source": plan.Source})
+			if err != nil {
+				return auditMutationResult{}, err
+			}
+			initial = []auditstore.ArtifactLink{{Scope: artifacts.ScopeAudit, LogicalKey: "assertion-source", Artifact: want, SourceProvenance: provenance}}
 		}
-		links, _ := prepareRetainedLinks(auditstore.CollectParams{Retained: p.InitialRetained})
+		bytes, err := validateArtifactLinks(initial)
+		if err != nil {
+			return auditMutationResult{}, err
+		}
+		links, _ := prepareRetainedLinks(auditstore.CollectParams{Retained: initial})
 		started, err := scanAudit(postgres.SavepointQueryRow(ctx, tx, activateAuditSQL, p.OwnerID, p.AuditID, p.ExpectedRevision, []byte(p.BaselineSnapshot), optionalDeadline(p.DeadlineAt), links, bytes))
 		if postgres.Classify(err) == postgres.ClassDeleting {
 			err = auditstore.ErrProjectDeleting

@@ -5,7 +5,8 @@ milestone: project-materials-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: pending
+status: completed
+implementation_commit: c8fae9d98add8755e748211f6b0c9de010a41b65
 depends_on: [V574-001]
 languages: [yaml, json, go, typescript, markdown]
 goal: >-
@@ -31,9 +32,19 @@ context:
     configs/workflows/workspace_overlay_merge.yaml:22. The flag primary alone loses
     a usable patch and permits an internal checkpoint.
   verification: >-
-    Extend the affected cases below with the stated regressions. Use a disposable
-    PostgreSQL database for store and process checks. Verify each selected case
-    executed, including new cases. A skipped case or empty selection is not evidence.
+    Targeted checks below ran against a disposable PostgreSQL database and
+    scripted model responses. Both builder variants published exact reusable
+    documents, private build metadata stayed local, and a substituted report
+    failed verification after the original Run was deleted. The Project UI
+    loaded 114 versions over three pages and two pages of materials without
+    requesting details or payloads. No live execution or deployment.
+  delivery: >-
+    On top of e1faf11f5, 33 new Workflow versions opt in 73 of 83 outputs,
+    preserving 81 previous versions with 126 unmarked outputs. A new
+    project-discovery@2 AuditProfile pins the matching Workflow. Ordinary and
+    Streamline builders share the portable analysis selection in WFL-R69.
+    Historical test fixtures retain their locked contents. A separate local
+    fixture identity exercises the older four-stage builder with opt-ins.
 scope:
   in:
     - Review every declared output against the proposal matrix and its actual readers. Reconcile catalog drift since the inventory.
@@ -65,7 +76,7 @@ failure_outcomes:
     timeout: Existing loader and execution deadlines remain independent.
 cardinality:
   - collection: Reviewed catalog and one Project recommendation read
-    expected: 79 baseline versions, 0 to 7 outputs per version
+    expected: 114 shipped versions across 68 names, 0 to 7 outputs per version
     maximum: All selected identities under CAT-R74 and LIM-CAT-4/5, managed versions within LIM-CAT-12/13
     bound: Walk definitions once offline. Project selection follows all normal pages without hydrating each payload or requesting one detail per output.
 lifecycle:
@@ -99,5 +110,19 @@ tests:
     covers: [A2]
   - command: go test -tags=e2e -count=1 -timeout=18m -run '^Test(ProjectWorkspaceLifecycleAcrossProductionProcesses|DocumentMergeAcrossProjectRuns|ProjectSitemapServerOperationsAcrossProductionProcesses)$' ./tests/e2e
     covers: [A2]
-  - command: cd ui && corepack pnpm test --run src/routes/projects/recommendations.test.ts src/routes/workflows/consumer-config.test.tsx src/routes/artifacts/materials.test.tsx
+  - command: cd ui && corepack pnpm test --run src/routes/projects/recommendations.test.ts src/routes/projects/projects.test.tsx src/routes/workflows/cards.test.tsx src/routes/workflows/consumer-config.test.tsx src/routes/artifacts/materials.test.tsx
     covers: [A1, A2]
+  - command: go test -count=1 -tags=e2e -run '^Test(RetiredCatalogVersionsAreFixtureOnly|CatalogProjectMaterials)$' ./tests/e2e
+    covers: [A1]
+  - command: go test -count=1 -tags=e2e -run '^TestUIStackConfigurationClosure$' ./tests/ui-stack
+    covers: [A1]
+  - command: go test -count=1 -run '^Test(SharedProjectMaterial|ProjectMaterial)' ./internal/config/resolved
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^Test(DecodeResolvedWorkflowSnapshot|WorkflowPrimaryMarker|WorkflowGraphRejectsOutputMappedTwice|WorkflowTransitionRejects|WorkflowProjectMaterial|SharedWorkflowProjectMaterial|WorkflowPresentationIsOptional)' ./internal/config
+    covers: [A1]
+  - command: make ui-typecheck ui-generate-check generate-public-client-check
+    covers: [A1]
+  - command: cd ui && corepack pnpm exec eslint e2e/stack.spec.ts src/routes/projects/projects.test.tsx
+    covers: [A1]
+  - command: python3 scripts/check_spec.py
+    covers: [A1]

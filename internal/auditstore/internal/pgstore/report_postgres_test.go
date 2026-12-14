@@ -123,8 +123,9 @@ func (f reportFixture) machine(t *testing.T) []byte {
 	if err != nil {
 		t.Fatal(err)
 	}
-	project, _ := f.service.Project(f.audit.ProjectID)
-	read, err := project.ReadExact(t.Context(), link.Artifact)
+	scope, _ := artifacts.AuditScope(f.audit.AuditID)
+	reader, _ := f.service.Scoped(scope)
+	read, err := reader.ReadExact(t.Context(), link.Artifact)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -141,7 +142,7 @@ func TestSharedPostgresAuditReportResumesPagesAndLostReply(t *testing.T) {
 	if (first.AfterTask < 1 || first.AfterTask > reportPageEntries) || first.Pages != 1 || f.linkCount(t) != 0 {
 		t.Fatalf("unbounded/published preparation: %+v", first)
 	}
-	// Recreate the store: only PostgreSQL and ordinary frozen Artifacts survive.
+	// Recreate the store with only the committed PostgreSQL checkpoint.
 	fresh := NewClaimStore(f.pool, artifactpgtest.NewStorage())
 	if changed, err := fresh.FinalizeReport(t.Context(), f.claim, f.audit.Revision); err != nil || !changed {
 		t.Fatalf("resume: %v %v", changed, err)
@@ -198,7 +199,7 @@ func TestSharedPostgresAuditReportPublicationRollbackIsComplete(t *testing.T) {
 		t.Fatal("rollback lost checkpoint or leaked link")
 	}
 	var outputs int
-	if err := f.pool.QueryRow(t.Context(), `SELECT count(*) FROM artifact_bindings WHERE scope_kind='project' AND scope_id=$1 AND namespace=$2 AND name LIKE '%-report.%'`, f.audit.ProjectID, auditdomain.ArtifactNamespace(f.audit.AuditID)).Scan(&outputs); err != nil || outputs != 0 {
+	if err := f.pool.QueryRow(t.Context(), `SELECT count(*) FROM artifact_bindings WHERE scope_kind='audit' AND scope_id=$1 AND namespace=$2 AND name LIKE '%-report.%'`, f.audit.AuditID, auditdomain.ArtifactNamespace(f.audit.AuditID)).Scan(&outputs); err != nil || outputs != 0 {
 		t.Fatalf("rollback leaked output binding: %d %v", outputs, err)
 	}
 	if _, err := f.claims.FinalizeReport(t.Context(), f.claim, f.audit.Revision); err != nil {
@@ -311,8 +312,9 @@ func TestSharedPostgresAuditReportUsesFirstReceiptProjection(t *testing.T) {
 		t.Fatal(err)
 	}
 	service := artifacts.NewService(artifactpgtest.NewStorage().Repository(f.pool))
-	project, _ := service.Project(a.ProjectID)
-	read, err := project.ReadExact(f.ctx, link.Artifact)
+	scope, _ := artifacts.AuditScope(a.AuditID)
+	reader, _ := service.Scoped(scope)
+	read, err := reader.ReadExact(f.ctx, link.Artifact)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -338,7 +340,7 @@ func TestSharedPostgresAuditReportUsesFirstReceiptProjection(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	summary, err := project.ReadExact(f.ctx, summaryLink.Artifact)
+	summary, err := reader.ReadExact(f.ctx, summaryLink.Artifact)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -431,7 +433,7 @@ func TestSharedPostgresAuditReportPurgeRemovesCompletedAndAbandonedArtifacts(t *
 			}
 			store := newTestStore(f.pool)
 			for range 20 {
-				if err := store.PurgeClaimed(t.Context(), f.claim, auditdomain.ArtifactNamespace(a.AuditID)); err != nil {
+				if err := store.PurgeClaimed(t.Context(), f.claim); err != nil {
 					t.Fatal(err)
 				}
 				_, err = store.Get(t.Context(), a.OwnerID, a.AuditID)
@@ -448,6 +450,9 @@ func TestSharedPostgresAuditReportPurgeRemovesCompletedAndAbandonedArtifacts(t *
 			var remaining int
 			if err := f.pool.QueryRow(t.Context(), `SELECT count(*) FROM artifact_bindings WHERE (scope_kind='project' AND scope_id=$1 AND namespace=$2) OR (scope_kind='audit' AND scope_id=$3)`, a.ProjectID, auditdomain.ArtifactNamespace(a.AuditID), a.AuditID).Scan(&remaining); err != nil || remaining != 0 {
 				t.Fatalf("owned bytes survived purge: %d %v", remaining, err)
+			}
+			if err := f.pool.QueryRow(t.Context(), `SELECT count(*) FROM audit_report_pages WHERE audit_id=$1`, a.AuditID).Scan(&remaining); err != nil || remaining != 0 {
+				t.Fatalf("private pages survived purge: %d %v", remaining, err)
 			}
 			if _, err := f.claims.FinalizeReport(t.Context(), f.claim, a.Revision); !errors.Is(err, auditstore.ErrClaimLost) {
 				t.Fatalf("purged Audit resurrected: %v", err)

@@ -129,15 +129,16 @@ export async function exerciseFindingChecks(
         `/v1/projects/${projectId}/finding-sources/${before.firstReceiptId}/history?limit=64${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
       );
       for (const record of records.items) {
-        const ref = record.artifact;
-        const doc = await read<{ kind: string; runId: string }>(
-          `/v1/projects/${projectId}/artifacts/${ref.namespace}/${ref.name}?revision=${ref.revision}`,
-        );
-        if (doc.kind === "judgment" && doc.runId === runId) return ref;
+        if (
+          record.kind === "judgment" &&
+          record.runId === runId &&
+          record.artifact
+        )
+          return record.artifact.ref;
       }
       cursor = records.page.hasMore ? records.page.nextCursor : undefined;
     } while (cursor);
-    throw new Error("No accepted check acknowledgement in retained history");
+    throw new Error("No accepted check result in retained history");
   };
   const openResult = async (ref: S["ExactArtifactRef"]) => {
     await history

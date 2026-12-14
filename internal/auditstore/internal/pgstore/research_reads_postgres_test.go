@@ -121,3 +121,54 @@ func TestSharedPostgresTaskAttemptReadAndCoordination(t *testing.T) {
 		}
 	}
 }
+
+func TestPostgresAuditMaterialPublication(t *testing.T) {
+	f := newCommonTaskFixture(t, 1)
+	ctx := t.Context()
+	ref, _ := json.Marshal(f.material.Ref)
+	if _, err := f.pool.Exec(ctx, `INSERT INTO audit_artifact_links(audit_id,artifact_scope,logical_key,artifact_ref,artifact_digest,media_type,size_bytes,source_provenance)
+ SELECT $1,'audit','alias/'||n,$2,$3,$4,$5,'{}' FROM generate_series(1,5000) AS n`, f.audit.AuditID, ref, f.material.Digest, f.material.MediaType, f.material.SizeBytes); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.pool.Exec(ctx, "ANALYZE audit_artifact_links"); err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"alias/1", "alias/5000", "execution/other/output/material"} {
+		if _, err := f.reads.Material(ctx, f.audit, key, f.material.Ref); !errors.Is(err, auditstore.ErrNotFound) {
+			t.Fatalf("untrusted alias %s: %v", key, err)
+		}
+	}
+	for _, mode := range explaintest.Modes {
+		plan := explainPrepared(t, ctx, f.pool, mode, materialSQL, f.audit.AuditID, "alias/5000", f.material.Ref.Namespace, f.material.Ref.Name, *f.material.Ref.Revision)
+		if n := plan.Reads.Of("audit_artifact_links"); n > 1 {
+			t.Fatalf("%s read %d aliases: %s", mode, n, plan.Plan.String())
+		}
+	}
+	policy := materialPolicy{audit: f.audit}
+	origin := materialOrigin{role: "inspect", logical: "material", slot: "result"}
+	if policy.permits(origin, "text/plain") || !policy.resolved || policy.pinned.Ref.Digest != f.audit.Profile.Digest {
+		t.Fatal("expected pinned unmarked output")
+	}
+	slot := f.pinned.Workflows["inspect"].Outputs["result"]
+	slot.ProjectMaterial = new(true)
+	f.pinned.Workflows["inspect"].Outputs["result"] = slot
+	digest, err := f.pinned.Digest()
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.pinned.Ref.Digest = digest
+	changed := f.audit
+	changed.ProfileSnapshot, err = json.Marshal(f.pinned)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bad := materialPolicy{audit: changed}
+	if bad.permits(origin, "text/plain") || policy.permits(origin, "text/plain") {
+		t.Fatal("changed snapshot accepted under old identity")
+	}
+	changed.Profile.Digest = digest
+	ok := materialPolicy{audit: changed}
+	if !ok.permits(origin, "text/plain") || ok.permits(origin, "application/json") || ok.permits(materialOrigin{role: "inspect", logical: "bogus", slot: "result"}, "text/plain") {
+		t.Fatal("expected only exact pinned mapping")
+	}
+}

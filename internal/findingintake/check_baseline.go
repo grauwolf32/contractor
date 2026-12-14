@@ -7,52 +7,56 @@ import (
 	"reflect"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
-	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
+	"github.com/grauwolf32/contractor/internal/findinghistory"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
+	"github.com/jackc/pgx/v5"
 )
 
 // One explicit supported pair, checked against retained executable content.
 // Historical sessions and the baseline Run are never read or reconstructed.
-func selectCheckBaseline(ctx context.Context, repository *artifactpostgres.Repository, check contracts.FindingCheck, projectID string, current resolved.ResolvedWorkflow, inputs map[string]contracts.ExactArtifact) (*contracts.ExactArtifact, error) {
+func selectCheckBaseline(ctx context.Context, tx pgx.Tx, runID string, repository *artifactpostgres.Repository, check contracts.FindingCheck, projectID string, current resolved.ResolvedWorkflow, inputs map[string]contracts.ExactArtifact) (*contracts.ExactArtifact, error) {
 	store, _ := artifacts.NewService(repository).Project(projectID)
 	if check.Baseline == nil {
 		return nil, ErrInvalid
 	}
-	if check.Baseline.Namespace != artifactpolicy.FindingHistoryNamespace {
+	link, priorRun, err := findinghistory.Baseline(ctx, tx, projectID, check.ReceiptID, *check.Baseline)
+	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}
-	ack, err := readCheckJSON(ctx, store, *check.Baseline, auditdomain.MaximumCollectionJSONBytes)
 	if err != nil {
 		return nil, err
 	}
-	var link CheckResultLink
-	if strictjson.DecodeNonNull(ack.Payload.Data, &link) != nil || link.Schema != auditdomain.FindingSourceHistorySchema || link.Kind != "judgment" || link.SourceCount != 0 || link.SourceBytes != 0 || link.ReceiptID != check.ReceiptID || link.Link.Scope != artifacts.ScopeProject || link.Link.Artifact.Validate() != nil || check.Baseline.Name != auditdomain.FindingCheckHistoryName(check.ReceiptID, link.RunID, link.Link.LogicalKey) {
+	if !link.Artifact.Ref.SameExact(*check.Baseline) {
+		return nil, ErrInvalid
+	}
+	result, err := readCheckJSON(ctx, store, link.Artifact.Ref, auditcontract.MaximumDocumentBytes)
+	if err != nil {
+		return nil, err
+	}
+	if err := link.Artifact.Verify(result.Exact()); err != nil {
+		return nil, err
+	}
+	mutation, document, err := auditcontract.DecodeJudgment(result.Payload.Data, link.SourceProvenance)
+	if err != nil || mutation.RunID != priorRun || mutation.Finding == nil || mutation.Finding.FindingID != check.FindingID || mutation.Finding.ReceiptID != check.ReceiptID || mutation.Finding.Assertion != check.Assertion || len(document.Items) != 1 || document.Items[0].Verdict == nil {
+		return nil, ErrInvalid
+	}
+	saved, workflow, err := findinghistory.Get(ctx, tx, projectID, check.ReceiptID, auditdomain.FindingSourceHistoryName(check.ReceiptID, "check-launch", priorRun))
+	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}
-	result, err := readCheckJSON(ctx, store, link.Link.Artifact.Ref, auditcontract.MaximumDocumentBytes)
 	if err != nil {
 		return nil, err
 	}
-	if err := link.Link.Artifact.Verify(result.Exact()); err != nil {
-		return nil, err
-	}
-	mutation, document, err := auditcontract.DecodeJudgment(result.Payload.Data, link.Link.SourceProvenance)
-	if err != nil || mutation.RunID != link.RunID || mutation.Finding == nil || mutation.Finding.FindingID != check.FindingID || mutation.Finding.ReceiptID != check.ReceiptID || mutation.Finding.Assertion != check.Assertion || len(document.Items) != 1 || document.Items[0].Verdict == nil {
+	if saved.Launch == nil || saved.RunID != priorRun || !reflect.DeepEqual(saved.Launch.Finding, mutation.Finding) {
 		return nil, ErrInvalid
 	}
-	launch, err := readCheckJSON(ctx, store, contracts.ArtifactRef{Namespace: artifactpolicy.FindingHistoryNamespace, Name: auditdomain.FindingSourceHistoryName(check.ReceiptID, "check-launch", link.RunID)}, auditdomain.MaximumCollectionJSONBytes)
-	if err != nil {
-		return nil, err
-	}
-	var prior checkLaunch
-	if strictjson.DecodeNonNull(launch.Payload.Data, &prior) != nil || prior.Schema != auditdomain.FindingSourceHistorySchema || prior.RunID != link.RunID || prior.ReceiptID != check.ReceiptID || !reflect.DeepEqual(prior.Finding, *mutation.Finding) || (prior.Kind != "validation" && prior.Kind != "retest") {
-		return nil, ErrInvalid
-	}
+	l := saved.Launch
+	prior := checkLaunch{Schema: auditdomain.FindingSourceHistorySchema, Kind: saved.Kind, RunID: priorRun, ReceiptID: check.ReceiptID, Finding: *l.Finding, Workflow: workflow, Target: l.Target, Proposal: &l.Inputs.Proposal, Evidence: l.Inputs.Evidence, Source: l.Source, Baseline: l.Baseline}
 	if prior.Proposal == nil || !reflect.DeepEqual(*prior.Proposal, inputs["finding"]) || len(prior.Evidence) != len(inputs)-1 {
 		return nil, ErrInvalid
 	}
@@ -80,7 +84,11 @@ func selectCheckBaseline(ctx context.Context, repository *artifactpostgres.Repos
 	} else if prior.Target == nil || prior.Target.Validate() != nil {
 		return nil, ErrInvalid
 	}
-	inputs["baseline"], inputs["baseline-launch"] = result.Exact(), launch.Exact()
+	inputs["baseline"] = result.Exact()
+	inputs["baseline-launch"], err = projectLaunch(ctx, repository, runID, prior)
+	if err != nil {
+		return nil, err
+	}
 	// Count every selected input before payload reads; follow only this result,
 	// never a prior result's ancestry. Exact metadata and payload reads are batched.
 	sources := map[string]contracts.ExactArtifact{}
@@ -168,7 +176,7 @@ func selectCheckBaseline(ctx context.Context, repository *artifactpostgres.Repos
 				return nil, ErrInvalid
 			}
 			// Historical comparison material introduces no ancestry traversal.
-			if record.Origin.RunID != link.RunID {
+			if record.Origin.RunID != priorRun {
 				continue
 			}
 			if !reflect.DeepEqual(record.Origin.Finding, mutation.Finding) {
@@ -193,7 +201,7 @@ func selectCheckBaseline(ctx context.Context, repository *artifactpostgres.Repos
 		return nil, fmt.Errorf("%w: baseline has no accepted method evidence", ErrInvalid)
 	}
 
-	exact := ack.Exact()
+	exact := result.Exact()
 	return &exact, nil
 }
 

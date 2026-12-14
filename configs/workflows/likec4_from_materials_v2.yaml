@@ -1,0 +1,74 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: likec4-from-materials
+  version: '2'
+spec:
+  parameters:
+    objective: {required: false}
+  inputs:
+    draft: {required: true, mediaTypes: [text/markdown]}
+    existing_likec4: {required: false, mediaTypes: [text/vnd.likec4, text/plain]}
+    references:
+      required: false
+      materialSet: true
+      mediaTypes: [text/plain, text/markdown, application/json, application/yaml, text/vnd.likec4, image/png, image/jpeg]
+  outputs:
+    architecture: {projectMaterial: true, required: true, primary: true, mediaTypes: [text/vnd.likec4]}
+    revised: {projectMaterial: true, required: true, mediaTypes: [text/markdown]}
+  executionConfig:
+    workers:
+      modelPolicy: worker@1
+      llmGateway: local-litellm@1
+      credential: development-worker
+      compactorModelPolicy: compactor@1
+  entryStage: likec4_build
+  stages:
+    likec4_build:
+      objective: Build a LikeC4 model and update the accompanying Markdown notes.
+      instructions:
+        ref: instructions/likec4-materials-stage.md
+      planner: passthrough@1
+      agents:
+        builder:
+          template: workspace_likec4_builder@3
+          namespace: builder
+          contextManagement:
+            strategy: compact@1
+            instructions:
+              ref: instructions/worker-compaction.md
+            includeReasoning: false
+            contextWindowRatio: 0.125
+            keepRecentGroups: 2
+            maxCompactions: 16
+      context:
+        artifacts:
+          draft: {namespace: inputs, name: draft, required: true}
+          references: {namespace: inputs, name: references, required: false}
+          baseline: {namespace: inputs, name: existing_likec4, required: false}
+        workspace:
+          mode: overlay
+          sources: []
+          files:
+            - {artifact: draft, target: notes.md, output: revised}
+          sets:
+            - {artifact: references, target: references}
+        documents:
+          - {artifact: baseline, toolset: likec4@1, target: architecture}
+      result:
+        artifacts:
+          architecture:
+            required: true
+            mediaTypes: [text/vnd.likec4]
+            from: {namespace: builder, name: architecture}
+          revised:
+            required: true
+            mediaTypes: [text/markdown]
+            from: {namespace: builder, name: revised}
+      workflowOutputs:
+        architecture: architecture
+        revised: revised
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

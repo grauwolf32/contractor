@@ -57,7 +57,7 @@ Terms are defined once in the [glossary](../glossary.md).
 | Publication | A controlled fork of an exact version into UserScope or ProjectScope. Automatic output publication is create-only. Explicit document adoption checks the reviewed Project revision (ART-R99). |
 | Write fence | The Server-side rejection of an allocation's Artifact writes once its StageExecution enters `finalizing` or `aborting`. |
 | Allocation grant | The Server-side record that authorizes one Runtime Agent process to use the private Artifact API for one allocation. |
-| Frozen binding | A binding that can no longer advance: for example a Run `outputs` binding once the Run is terminal (manual continuation of an eligible failed Run unfreezes it without changing its revision, ART-R97), or an Audit-managed `audit-*` Project binding, which is created frozen ([Review and reports](../audits/review-and-reports.md)). |
+| Frozen binding | A binding that can no longer advance: for example a Run `outputs` binding once the Run is terminal (manual continuation of an eligible failed Run unfreezes it without changing its revision, ART-R97), or a private AuditScope document, which is created frozen ([Review and reports](../audits/review-and-reports.md)). |
 
 ## Model
 
@@ -67,7 +67,7 @@ Terms are defined once in the [glossary](../glossary.md).
 | --- | --- |
 | `UserScope(user_id)` | The user's durable artifact library. |
 | `ProjectScope(project_id)` | The owner's long-lived reusable workspace for one [Project](projects.md). |
-| `AuditScope(audit_id)` | Frozen selected inputs, accepted Run outputs and retained evidence for the owning Audit (ART-R136–138). |
+| `AuditScope(audit_id)` | Frozen selected inputs, accepted Run outputs, retained evidence, reports and exports for the owning Audit (ART-R136–138). |
 | `RunScope(run_id)` | The `RunArtifactSpace` of one Workflow Run: durable Stage outputs and the data plane for concurrent Worker collaboration. |
 
 `RunArtifactSpace` is a scoped view of `ArtifactStore`, not another storage
@@ -109,7 +109,7 @@ Reserved Namespaces and name prefixes:
 | `tool-invocation.` | Name prefix | RunScope | Runtime-owned receipts of model-free tool Workers ([Scanners](../tools/scanners.md)) | ART-R23 |
 | `http.body.` | Name prefix | The allocation's logical Namespace | HTTP response bodies ([HTTP and Caido](../tools/http-caido.md)) | ART-R24 |
 | `audit-standards` | Namespace | UserScope | Curated Audit standard packages ([Audits](../audits/audits.md)) | ART-R25 |
-| `audit-*` | Namespace prefix | ProjectScope | Audit-managed results, evidence and reports ([Review and reports](../audits/review-and-reports.md)) | ART-R26 |
+| `audit-*` | Namespace prefix | ProjectScope | Reserved against every write. Private documents belong to AuditScope ([Review and reports](../audits/review-and-reports.md)) | ART-R26 |
 
 ### Version states
 
@@ -340,18 +340,17 @@ public UserScope list hides the reserved Namespace in storage before keyset
 pagination, together with any caller `excludeNamespace` (ART-R71). The catalog
 rules are owned by [Audits](../audits/audits.md).
 
-**ART-R26.** The Server derives and reserves the `audit-*` Project
-Namespace prefix. Generic Project list, read, metadata, version, lineage and
-mutation routes hide the entire reserved prefix, and ordinary public Project
-Artifact mutation cannot write or delete Audit-managed bindings; the store
-itself refuses every generic ProjectScope write under the prefix as reserved.
-Owner uploads continue through non-reserved Namespaces. Frozen Audit bindings, recovery
-staging, artifact links and crash replay are owned by
+**ART-R26.** The Server reserves the `audit-*` Project namespace prefix.
+ProjectScope creation, replacement and forks into the prefix are forbidden,
+including frozen writes by trusted callers. PostgreSQL rejects the binding.
+Generic Project list, read, metadata, version, lineage and mutation routes
+exclude the reserved prefix. Owner uploads use non-reserved namespaces.
+Private Audit documents, staging, acceptance and recovery belong to
 [Review and reports](../audits/review-and-reports.md).
 
-**ART-R115.** The generic Project list reads its pages from an index of
-exactly the listable Project bindings, those outside the reserved prefix, so
-a page never reads an Audit-managed binding however many an Audit holds.
+**ART-R115.** The generic Project list uses the partial listing index
+outside the reserved prefix. A page reads no private Audit documents
+regardless of the number held by each Audit.
 Without an explicit namespace filter, it also hides migration archives under
 `historical-*`, before the page limit through a
 matching partial index. Selecting an archive namespace explicitly lists it;
@@ -1104,13 +1103,14 @@ a separate CAS precondition. Publication records lineage and may reuse the
 existing blob.
 
 **ART-R99.** A successful ordinary Project Run additionally performs the
-create-only `outputs/<slot>` publication contract of [Projects](projects.md);
-it never silently replaces an existing Project binding or changes the semantic
+create-only `outputs/<slot>` publication of [PRJ-R52](projects.md) for
+eligible materials only. The caller verifies the pinned declaration and
+never silently replaces an existing Project binding or changes the semantic
 Run outcome. The successful cross-scope lineage edge has kind
 `project_output_publish`, distinct from the Run-internal `output_bind` edge.
 Explicit [document adoption](../execution/server-operations.md) uses the same
 lineage kind and may advance a mutable, ordinary Project target by exact CAS.
-This fork requires the frozen exact output of an ordinary successful member
+This fork requires the eligible frozen exact output of an ordinary successful member
 Run. It reuses the immutable version and the same history admission and
 retention checks as a payload replacement. No generic replacement API follows.
 
@@ -1636,8 +1636,10 @@ shape that cannot be expressed as a binding and selected operation.
 bindings use the ordinary store, exact metadata/read, history and purge APIs.
 The collector retains each accepted producer Run/output once, as a frozen
 binding of that output's existing immutable version/blob. Multiple logical
-aliases and repeated collection reuse that binding. Other Audit documents
-retain their own existing publication contracts until their callers migrate.
+aliases and repeated collection reuse that binding. The same owner holds
+private documents, including both report formats and the three Finding
+export parts. Exact links describe the original revisions and never resolve
+a current head on replay (REV-R146, FND-R200).
 
 **ART-R137.** Selected Audit inputs are exact descriptors admitted by the
 owning execution intent. Ordinary Run initialization verifies metadata and
@@ -1656,14 +1658,25 @@ recursive reference import participates.
 
 **ART-R138.** An owner may explicitly publish one accepted exact Audit material
 through `POST /v1/projects/{projectId}/audit-material-publications`. The Audit
-must belong to that active owned Project. Creation is create-only; replacement
+must belong to that active owned Project. Supply both the accepted
+`materialKey` and exact `source`. The chosen link, original `audit_output`
+lineage, collector origin and successfully collected execution must agree
+on Audit, Run, output and exact source. Resolve its logical mapping by
+execution role in the verified pinned Program. Only a mapped Workflow
+output marked `projectMaterial: true` qualifies. Work lists, proposals and
+task result envelopes are internal Audit roles. Reject a Program that
+maps a Project material into such a role. There is no implicit designation
+for evidence, staging, private documents or other links. Unknown, foreign,
+mismatched and private selections return the same 404. Creation is create-only. Replacement
 requires the exact destination Artifact `If-Match`. Publication reuses the
 source immutable version/blob, retains independent Project bytes and records
 `audit_publish` lineage. It follows no JSON refs, URLs or implicit dependencies.
 Ordinary explicit multi-input Workflows remain supported.
 
 **ART-R139.** Publication and its Project-scoped keyed receipt commit together.
-A repeated key with the same exact request returns its original destination;
+Request identity includes the accepted key, exact source, destination and
+precondition. Reconcile a committed request under its Project before reading
+mutable source state. The same request returns its original destination and
 a changed request is an idempotency conflict. The receipt survives source Audit
 purge until Project purge and creates no extra hold. Source and destination
 retain independent lifetimes. New `audit_output`, `audit_input`, `audit_publish`
@@ -1672,7 +1685,9 @@ provenance grants no byte access and never resurrects deleted sources.
 
 **ART-R140.** The owner-authenticated committed Artifact read also resolves
 Audit-owned output links by their persisted scope. An unknown scope is invalid;
-reads never probe another scope as a fallback. Staged unaccepted outputs are
+reads never probe another scope as a fallback. Only the Finding export routes can read private
+export links, after validating all three parts (FND-R201). Reading an
+accepted link does not authorize publication. Staged unaccepted outputs are
 not public or publishable. Artifact material publication accepts the ordinary 1 MiB JSON bound
 for request metadata; the existing payload and transaction/history limits apply.
 
