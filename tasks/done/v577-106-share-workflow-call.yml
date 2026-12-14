@@ -1,0 +1,57 @@
+schema_version: '1.0'
+id: V577-106
+title: Share the workflow-call example between Studio and Server tests
+milestone: research-context-2026-12
+epic: workflows
+kind: chore
+introduced_by: V564-122
+priority: P3
+status: completed
+depends_on: []
+languages:
+- go
+- typescript
+goal: Verify the same pinned aliases at publication and in Studio.
+context:
+  authority: Agent follow-up to the 2026-12-14 review after the shared fixture source gate failed.
+  finding: ui/src/routes/studio/server-operation.test.ts:22 and internal/config/workflow_call_test.go:22
+    share internal/config/testdata/workflow-call/caller.yaml outside the shared contract directory.
+  readers: TestWorkflowCallPublishedClosure is now TestSharedWorkflowCallPublishedClosure so the fixture
+    gate runs and records the Go reader. The catalog copy is still used by isolated Scheduler and process
+    tests.
+scope:
+  in:
+  - Use the existing Workflow repeat fixture pattern. Compare the shared authored document to the process
+    catalog copy byte for byte.
+  out:
+  - Changes to production behavior, process inputs, gate exceptions or UI version.
+acceptance_criteria:
+- id: A1
+  text: The fixture is declared for Go and Studio. The source gate passes without exceptions.
+- id: A2
+  text: Server publication, PostgreSQL progression and Studio validation exercise the same workflow-call
+    example.
+tests:
+- command: python3 scripts/shared_fixture_gate.py --sources-only
+  covers:
+  - A1
+- command: go test -count=1 -run 'TestSharedWorkflowCall|TestPostgresWorkflowCall' ./internal/{config,scheduler}
+  covers:
+  - A2
+- command: cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts
+  covers:
+  - A2
+- command: cd ui && corepack pnpm exec prettier --check src/routes/studio/server-operation.test.ts ../api/testdata/workflow-call.json
+  covers: &id001
+  - A1
+  - A2
+- command: go test -count=1 -tags=e2e -timeout=5m ./tests/e2e -run '^Test(WorkflowCallAcrossProductionProcesses|FactResponseRecoveryAcrossProcesses)/(paid|model-free|empty|replay)$'
+  covers: *id001
+implementation_commit: 5db6ef594d4684fc8ab876a6d6040e732a4e5cb6
+verification:
+  date: '2026-12-14'
+  result: The source check rejected the cross-directory read before this change. It now passes without
+    a new exception. The fixture reader log names TestSharedWorkflowCallPublishedClosure and the Studio
+    import matches the manifest. All 52 cases in the targeted Vitest file passed.
+  process: Selected workflow-call and response recovery process scenarios passed with local scripted Gateway
+    responses and disposable PostgreSQL.

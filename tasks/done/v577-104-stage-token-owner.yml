@@ -1,0 +1,50 @@
+schema_version: '1.0'
+id: V577-104
+title: Keep Stage admission as the only token reservation path
+milestone: research-context-2026-12
+epic: execution-core
+kind: chore
+introduced_by: V564-123
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+goal: Keep Stage admission as the only token reservation path.
+context:
+  authority: User decision 2026-12-14 to address the Server and Runtime review in one pass.
+  finding: internal/runstore/token_budget.go:151 issues grants via LLMCostReport fields used only by internal/runstore/token_budget_postgres_test.go:41.
+scope:
+  in:
+  - Use ReserveStageTokens on the real pinned Stage for test setup. Keep registration and settlement on
+    the existing cost receipt path.
+  out:
+  - Live model dispatch, deployment, schema changes and per-request token enforcement (V564-124).
+acceptance_criteria:
+- id: A1
+  text: Remove per-report grant requests and their duplicate checks without changing the existing Stage
+    admission contract.
+- id: A2
+  text: Cover concurrent settlement, bounds, protected generation, verification, cancellation, late and
+    duplicate reports, unknown coverage and overrun on PostgreSQL.
+tests:
+- command: go test -tags=integration -count=1 -run 'Test(PostgresRunTokenBudget|RunTokenBudget|PostgresPausedAdmission|PostgresStageAdmission|PostgresCost|PostgresPauseDiscard|PostgresWorkflowCall|SharedPostgresExpectedCost|SharedPostgresDiscard|ModelTokenReplacement)'
+    ./internal/{scheduler,runstore,telemetry,config,contracts/reporting,runservice}
+  covers: &id001
+  - A1
+  - A2
+- command: go test -race -count=1 -tags=integration -run 'Test(PostgresRunTokenBudget|PostgresPausedAdmission|PostgresPauseDiscard|SharedPostgresDiscardUnadmittedCost)'
+    ./internal/{scheduler,runstore,runservice}
+  covers: *id001
+- command: go test -count=1 -tags=e2e -timeout=5m ./tests/e2e -run '^Test(WorkflowCallAcrossProductionProcesses|FactResponseRecoveryAcrossProcesses)/(paid|model-free|empty|replay)$'
+  covers: *id001
+implementation_commit: d17322d03acc5a54413f0aaa6de23e9003df6845
+verification:
+  date: '2026-12-14'
+  result: The tests use pinned Stage grants, real Run and Stage locks and the admitted_at fence. Concurrent
+    admission holds once, racing receipts settle once, a late charge after refusal records an overrun.
+    Verified partial reports, protected reserve, cancellation and final summary attribution.
+  process: Selected workflow-call and response recovery process scenarios passed with local scripted Gateway
+    responses and disposable PostgreSQL.
+  implementation: The single admission path landed in b9f54b473. The final test covers simultaneous receipt
+    replacement.

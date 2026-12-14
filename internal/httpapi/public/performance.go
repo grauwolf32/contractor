@@ -63,7 +63,7 @@ func (h *runHandlers) runPerformance(w http.ResponseWriter, r *http.Request) err
 		return err
 	}
 	if len(cursor) > 0 {
-		p.End, err = parseRunAnalyticsCutoff(cursor[0])
+		p.End, err = time.Parse(time.RFC3339Nano, cursor[0])
 		if err != nil {
 			return errInvalidRequest
 		}

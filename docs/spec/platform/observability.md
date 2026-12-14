@@ -543,6 +543,12 @@ unknown report. `reports` counts participant slots; `unknownReports` includes
 missing as well as incomplete reports. A received report replaces the slot
 regardless of its timestamp; registration replay cannot replace an observation.
 Registration does not invent or advance the last execution-observation time.
+Discarding a never-admitted placement (SCH-R152) retracts only the empty slots
+of the deleted allocations. The same transaction removes their missing reports
+from Run costs and usage, Project and Audit totals and the retained execution
+snapshot, once per scope for the batch. A replay with no deleted rows has no
+effect. A received report, reservation or inconsistent aggregate prevents
+discard. Parent update failures roll back the entire operation.
 Failure to persist the slot or any parent delta rolls participant creation back.
 Best-effort diagnostic delivery cannot turn a missing report into complete
 coverage, even when every received report has complete cost metadata.

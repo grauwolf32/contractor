@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -34,24 +35,54 @@ func (s *PostgresStore) MarkStageAdmitted(ctx context.Context, stageExecutionID 
 // the Stage again instead of finding pinned rows without grants (SCH-R152).
 // It locks the Stage row after the caller locked the Run row (LockRunState);
 // a Stage that was admitted or left preparing is a StateConflictError.
-func (s *PostgresTxStore) DiscardUnadmittedAllocations(ctx context.Context, runID, stageExecutionID string) error {
-	if _, err := s.LockStageState(ctx, runID, stageExecutionID); err != nil {
-		return err
+// The caller must project the returned delta into the owning parents before commit.
+func (s *PostgresTxStore) DiscardUnadmittedAllocations(ctx context.Context, runID, stageExecutionID string) (LLMCostChange, error) {
+	var change LLMCostChange
+	if _, err := s.LockStageState(ctx, runID, stageExecutionID, StagePreparing); err != nil {
+		return change, err
 	}
 	var unadmitted bool
-	if err := s.tx.QueryRow(ctx, `
-SELECT state = 'preparing' AND admitted_at IS NULL FROM stage_executions
-WHERE stage_execution_id = $1`, stageExecutionID).Scan(&unadmitted); err != nil {
-		return fmt.Errorf("check admission of StageExecution %q: %w", stageExecutionID, err)
+	var raw []byte
+	if err := s.tx.QueryRow(ctx, `SELECT e.admitted_at IS NULL, r.owner_id, r.project_id, r.audit_execution_id, r.llm_cost
+		FROM stage_executions e JOIN workflow_runs r USING(run_id)
+		WHERE e.stage_execution_id=$1`, stageExecutionID).Scan(&unadmitted, &change.OwnerID, &change.ProjectID, &change.AuditExecutionID, &raw); err != nil {
+		return change, fmt.Errorf("check admission of StageExecution %q: %w", stageExecutionID, err)
 	}
 	if !unadmitted {
-		return &StateConflictError{Resource: "StageExecution", ID: stageExecutionID, Expected: "unadmitted preparing"}
+		return change, &StateConflictError{Resource: "StageExecution", ID: stageExecutionID, Expected: "unadmitted preparing"}
 	}
-	if _, err := s.tx.Exec(ctx, `
+	// Count only this transaction's deleted rows. On replay there are none.
+	rows, err := s.tx.Query(ctx, `
 DELETE FROM stage_allocations
-WHERE stage_execution_id = $1 AND release_attempted_at IS NULL AND release_completed_at IS NULL`,
-		stageExecutionID); err != nil {
-		return fmt.Errorf("discard unadmitted allocations of StageExecution %q: %w", stageExecutionID, err)
+WHERE stage_execution_id = $1 AND release_attempted_at IS NULL AND release_completed_at IS NULL
+RETURNING llm_cost, token_reservation IS NOT NULL`, stageExecutionID)
+	if err != nil {
+		return change, err
 	}
-	return nil
+	var slot []byte
+	var reserved bool
+	tag, err := pgx.ForEachRow(rows, []any{&slot, &reserved}, func() error {
+		c, err := reporting.DecodeCostContribution(slot)
+		if err != nil {
+			return err
+		}
+		if c == nil || c.ReportID != "" || reserved {
+			return invalidf("unadmitted Worker must have an empty report slot and no reservation")
+		}
+		return nil
+	})
+	if err != nil {
+		return change, fmt.Errorf("discard unadmitted allocations of StageExecution %q: %w", stageExecutionID, err)
+	}
+	if tag.RowsAffected() == 0 {
+		return change, nil
+	}
+	change.RunID, change.Changed = runID, true
+	change.CostDelta = reporting.CostDelta{Role: "worker", Discarded: tag.RowsAffected()}
+	change.RunTotal, err = reporting.UpdateRunLLMCostTotals(raw, change.CostDelta, change.AuditExecutionID != nil)
+	if err != nil {
+		return change, err
+	}
+	_, err = s.tx.Exec(ctx, "UPDATE workflow_runs SET llm_cost=$2::jsonb WHERE run_id=$1", runID, change.RunTotal.JSON())
+	return change, err
 }
