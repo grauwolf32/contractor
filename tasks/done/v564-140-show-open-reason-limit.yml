@@ -6,11 +6,14 @@ epic: execution-core
 kind: defect
 introduced_by: V564-133
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [python]
 goal: "Expose the actual size limit for leaving a claim open on the first tool call, while retaining strict validation and correction on the same card."
 context:
+  specification:
+    - docs/spec/artifacts/artifact-store.md#ART-R150
+    - docs/spec/artifacts/artifact-store.md#ART-R151
   authority: >-
     Proposed after the live G32 study of 2026-12-15. The user requested
     simple structured tools and tasks for observed issues. On 2026-12-15 the user requested implementation. No live change
@@ -46,3 +49,24 @@ acceptance_criteria:
 tests:
   - command: "cd runtime && uv run pytest -q tests/test_research_rules.py"
     covers: [A1, A2]
+implementation_commit: "2ba6bb6f0dba4640463509191fd289c74e825fcc"
+verification:
+  date: "2026-12-15"
+  outcome: >-
+    The rendered model declaration omitted the length and nonblank rule in
+    both modes before the change. The same constant now supplies the limit to
+    validation, the tool description and the remedy. Both ADK paths reject
+    empty or whitespace-only text, a 161-character reason and lone surrogates
+    without advancing or writing. Corrected 160-character non-BMP text survives
+    publication unchanged. Replay does not advance twice. One-character
+    reasons work on remaining cards. No schema, acceptance or catalog changes.
+  focused_checks:
+    - "cd runtime && uv run pytest -q -rA tests/test_research_rules.py tests/test_text_artifacts_toolset.py::test_factory_rejects_unknown_tools_and_builtin_registry_matches"
+    - "cd runtime && uv run ruff check src/contractor_runtime/toolsets/text_artifacts/rules.py tests/test_research_rules.py"
+    - "cd runtime && uv run ruff format --check src/contractor_runtime/toolsets/text_artifacts/rules.py tests/test_research_rules.py"
+    - "go test -count=1 -v -run '^TestSharedResearch(Forecast|TableLoop|TableDifferentDomains|TableBoundsAndFlatPool)$' ./internal/artifactops"
+    - "python3 scripts/check_spec.py"
+  results: >-
+    Eight Runtime tests and four shared Server consumer tests passed with no
+    skips. Focused Ruff checks and specification validation passed.
+    Actual model error reduction has not been measured.
