@@ -6,7 +6,8 @@ epic: workflows
 kind: defect
 introduced_by: V564-108
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 91dd789c084321687c83c6cac51a8d426a8b175e
 depends_on: [V574-001, V574-010]
 languages: [go, python, typescript, yaml, json, markdown]
 goal: Preserve exact consumer input and retry behaviour without uploading intermediate JSON to a Project.
