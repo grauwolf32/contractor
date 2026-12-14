@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V564-134, V564-135]
 languages: [python]
 goal: >-
