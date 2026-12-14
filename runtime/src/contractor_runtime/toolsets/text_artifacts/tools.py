@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from functools import partial
 from types import MappingProxyType
-from typing import Any
+from typing import Any, Literal
 
 from contractor_runtime import threads
 from contractor_runtime.adapters import AdapterHandles
@@ -37,6 +37,12 @@ from contractor_runtime.toolsets.common.finding_analysis import (
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.common.tool_base import ArtifactTool
 from contractor_runtime.toolsets.common.versions import ModelArtifacts
+from contractor_runtime.toolsets.text_artifacts.research import (
+    MAX_REASON,
+    ReadResearchContext,
+    ResearchInputs,
+    review_text,
+)
 from contractor_runtime.toolsets.text_artifacts.rules import RULE_TOOLS, Session
 from contractor_runtime.workspace import AllocationWorkspace
 
@@ -47,7 +53,15 @@ class TextArtifactsToolsetFactory:
     """Construct only the explicitly selected ``text-artifacts@1`` tools."""
 
     ref = "text-artifacts@1"
-    exported_tools = frozenset({"write_text_artifact", "write_report", *RULE_TOOLS})
+    exported_tools = frozenset(
+        {
+            "write_text_artifact",
+            "write_report",
+            "read_research_context",
+            "record_research_review",
+            *RULE_TOOLS,
+        }
+    )
     infrastructure_channels = MappingProxyType({})
 
     def __init__(self, client_factory: ArtifactClientFactory | None = None) -> None:
@@ -80,6 +94,12 @@ class TextArtifactsToolsetFactory:
             "write_text_artifact": partial(WriteTextArtifactTool, client, namespace=namespace),
             "write_report": partial(WriteReportTool, client, namespace=namespace),
         }
+        if {"read_research_context", "record_research_review"}.intersection(selected):
+            inputs = ResearchInputs(client, resources)
+            constructors["read_research_context"] = partial(ReadResearchContext, inputs)
+            constructors["record_research_review"] = partial(
+                RecordResearchReview, inputs, namespace=namespace
+            )
         if RULE_TOOLS.keys() & set(selected):
             session = Session(
                 client, namespace, resources, conditional="record_expectations" in selected
@@ -211,3 +231,27 @@ class WriteReportTool(WriteTextArtifactTool):
 
     async def __call__(self, text: str) -> dict[str, Any]:
         return await super().__call__(name="report", text=text, media_type="text/markdown")
+
+
+class RecordResearchReview(WriteTextArtifactTool):
+    name = "record_research_review"
+    description = f"""Record your evidence sufficiency decision for this exact state.
+    Use sufficient with a current candidate key including @revision and one or more
+    distinct observed check IDs without @revision. Use insufficient with an empty
+    candidate and optionally cite observations. Explain why in 1-{MAX_REASON}
+    characters. Returns the saved review binding."""
+
+    def __init__(self, inputs: ResearchInputs, metrics, secrets, namespace: str):
+        super().__init__(inputs.client, metrics, secrets, namespace)
+        self.inputs = inputs
+
+    async def __call__(
+        self,
+        decision: Literal["sufficient", "insufficient"],
+        candidate: str,
+        observations: list[str],
+        reason: str,
+    ) -> dict[str, Any]:
+        view, pin = await self.inputs.load(review=True)
+        text = review_text(view, pin, decision, candidate, observations, reason)
+        return await super().__call__(name="review", text=text, media_type="application/json")

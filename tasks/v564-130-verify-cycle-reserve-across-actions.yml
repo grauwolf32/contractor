@@ -6,13 +6,16 @@ epic: execution-core
 kind: chore
 priority: P2
 status: pending
-depends_on: [V564-122, V564-123, V564-124, V564-125, V564-126]
+depends_on: [V564-122, V564-123, V564-124, V564-125, V564-126, V564-142]
 languages: [go]
 goal: >-
   Demonstrate that only an eligible verification action can spend the
-  protected remainder of a real cycle and that finishing costs no model call.
+  protected remainder of a real cycle and that deterministic finishing costs no model call. Measure paid review separately.
 context:
   authority: >-
+    On 2026-12-15 the user selected Simple and Adaptive on shared components
+    and assigned general evidence sufficiency to the LLM.
+    Exercise the paid review separately from the free Server finish path.
     On 2026-12-14 the user requested follow-ups for work already under way.
     This proposed integration test leaves the ownership and acceptance of
     V564-122 and V564-123 intact. No live model or deployment is assigned.
@@ -28,6 +31,13 @@ context:
     starts where the last admissible measurement competes with generation.
 scope:
   in:
+    - >-
+      On the Simple and Adaptive graphs, distinguish the shared verification
+      reserve from a guaranteed final review. Account for both search Stages
+      and the terminal grant. Cover a last affordable review, an overrun
+      leaving too little for review and a failed review after observation.
+      Missing delivery must never become an insufficient judgement. Retain
+      the no-call finish assertions for the deterministic control alone.
     - >-
       Extend the existing deterministic process fixtures with a neutral
       repeat, real Server, Runtime and disposable PostgreSQL plus a recording

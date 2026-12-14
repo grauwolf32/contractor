@@ -1,0 +1,15 @@
+{
+  "schema": "contractor.research.state.v1",
+  "goal": "Explain when the lamp is on, using the supplied observations.",
+  "sourceDigest": "sha256:e45348d7fa1a2bc8862aac2f2d63033f0f665289f25da8bd8961236ad28991b3",
+  "turn": 0,
+  "candidates": [],
+  "observations": [],
+  "history": [],
+  "menu": [
+    {
+      "action": "explore",
+      "target": "schedule@1"
+    }
+  ]
+}

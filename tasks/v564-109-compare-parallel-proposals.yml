@@ -20,6 +20,9 @@ context:
   specification: docs/spec/execution/server-operations.md#SOP-R29
   review: docs/research/g12-question-order-20261214.md
   authority: >-
+    On 2026-12-15 the user selected Simple and Adaptive on shared components
+    and assigned general evidence sufficiency to the LLM.
+    Treat the four modes below as a Distributed ablation, separate from the primary pair.
     On 2026-12-14 the user requested separate technical and research tasks
     for parallel Workers. The four modes, sample and scoring rule are proposals.
     This plan does not dispatch a series.
@@ -40,7 +43,7 @@ requirements:
   - id: R1
     text: "Freeze the same starting snapshot, two candidate positions, one fresh measurement allowance and total token cap per assignment. Split the remaining cap in B through D. Include both contexts, retries, collection, validation and publication."
   - id: R2
-    text: "Use explore_verify for the first discriminating check. On noiseless examples accept only one candidate consistent with every visible observation including that fresh result. Label a tie, no fit, no discriminator, duplicate rule and delivery failure separately. Keep every assigned hidden input in scoring."
+    text: "Use explore_verify for the first discriminating check. Keep the following deterministic rule as the diagnostic for exact noiseless pool selection. Score the same separately paid Reviewer on all arms for end-to-end decisions. On noiseless examples accept only one candidate consistent with every visible observation including that fresh result. Label a tie, no fit, no discriminator, duplicate rule and delivery failure separately. Keep every assigned hidden input in scoring."
   - id: R3
     text: "Report exact pool coverage before and after assembly, exact selection, correct, wrong and missing predictions, paired project uncertainty and transfer sensitivity. Use strict recall above 80% and precision above 93%, then higher recall, higher precision and lower cost. Undefined precision fails. Retain A on inconclusive transfer."
 failure_outcomes:

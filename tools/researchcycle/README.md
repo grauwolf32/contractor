@@ -35,6 +35,60 @@ Neither command submits new Runs or calls a model.
 
 ## Common research cycle
 
+### Simple and Adaptive
+
+Choose [research-simple@1](../../configs/workflows/research_simple.yaml) or
+[research-adaptive@1](../../configs/workflows/research_adaptive.yaml) for **one
+ordinary Run per strategy**. Use these same three exact JSON inputs for both.
+
+| Binding | Example input | Responsibility |
+|---|---|---|
+| `state` | [Empty pool](testdata/research-pair/state.json) | Goal, digest of the exact source bytes, empty history and an initial `explore` target with revision |
+| `source` | [Visible material](testdata/research-pair/source.json) | Public background and ordered checks with IDs, wording, origin groups and typed outcomes. Omit measurements. |
+| `measurements` | [Private readings](testdata/research-pair/measurements.json) | At most 24 entries keyed by check ID. Repeat the exact group and question in each entry. Put only that question's material in its entry. Keep grading answers outside the Run. |
+
+Select the Workflow by its full name and version, use empty parameters and
+bind the three inputs as `application/json`. To switch subjects change the
+inputs and recompute `sourceDigest` as `sha256:` followed by the lowercase
+hex digest of the uploaded source bytes, including any final newline.
+Keep each input below 32 KiB. See [the general cycle](../../docs/proposals/0067-research-cycle.md#simple-и-adaptive-на-общих-компонентах).
+
+Both graphs use one `research-next@1` selection, one call, then one
+`research-update@1` per completed action. Simple prefers search on turn
+zero, then verification in menu order. Adaptive prefers an available
+split over a common prediction. Both can call
+[research-search@1](../../configs/workflows/research_search.yaml) for
+`explore` or `refine`. A researcher drafts text and an interpreter supplies a
+typed delta. [research-measure@1](../../configs/workflows/research_measure.yaml)
+handles `observe`. Its tool returns just the selected material and question,
+without forecasts. Newly proposed checks have evidence reliability. Scope
+and origin labels depend on the input producer. A matching label alone
+cannot prove source independence.
+
+At most three actions precede an independent Reviewer invocation. Its
+[review](../../docs/spec/artifacts/artifact-store.md#ART-R153) is
+`outputs/result`. Follow `state.ref` in the same Run and verify
+`state.digest`. Look up `observations` by check ID on that revision.
+A model may return `insufficient` even with a sole survivor. A failed
+review has no such meaning. The accounting limit is 262144 tokens with
+65536 protected for verification. Each modeled Stage requests 32768,
+including the Reviewer. A provider overrun can prevent final delivery.
+The workflow does not adopt findings or use the specialized coverage gate.
+
+For the scripted demonstration, prepare the Runtime and a **disposable**
+test database as in [testing](../../docs/testing/README.md), then run
+
+```sh
+go test -tags=e2e ./tests/e2e -run '^TestResearchPairAcrossProductionProcesses$' -count=1
+```
+
+With fixed drafts, forecasts and responses, Simple asks about Monday
+first and Adaptive asks about Saturday first. Both read both answers.
+A separate inconclusive case exercises the early exit. This test checks
+routing, isolation and handoff. It cannot establish model quality.
+
+### Separate registry path
+
 The `research-cycle@2` profile selects a single pinned seed. Set the family
 `parent` to the seed alias from the Program. Refinements must name their
 local parent. A detached branch is rejected before saving, so submit the

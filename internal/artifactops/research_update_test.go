@@ -271,3 +271,34 @@ func TestSharedResearchUpdateStartsWithoutRules(t *testing.T) {
 		t.Fatal("invented a winner outside the pool", err)
 	}
 }
+
+// A comparison can replay just selection. Only the policy which actually
+// issued the action may bind the paid observation to its predecessor.
+func TestResearchSelectionOnSameUpdatedState(t *testing.T) {
+	f := nextCase(t)
+	f.state = cycleState{Schema: "contractor.research.state.v1", Goal: "Explain the sequence", Source: f.source.Exact.Digest, Candidates: []cycleCandidate{}, Observations: []tableAnswer{}, History: []cycleRecord{}, Menu: []cycleChoice{{Action: "explore", Target: "pattern@1"}}}
+	f.actions = map[string]contracts.ResearchAction{"explore": {Kind: "explore"}, "refine": {Kind: "refine"}, "observe": {Kind: "observe"}}
+	applyTurn(t, &f, `"kind":"candidates","candidates":[
+       {"key":"flat","rule":"zero","assumptions":"","scope":"all","reserve":false,"predictions":{}},
+       {"key":"inc","rule":"index","assumptions":"","scope":"all","reserve":false,"predictions":{}}
+    ],"checks":[
+       {"id":"start","question":"First?","group":"stream","channel":"evidence","outcomes":[0,1],"predictions":{"flat":{"value":0},"inc":{"value":0}}},
+       {"id":"next","question":"Second?","group":"stream","channel":"evidence","outcomes":[0,1],"predictions":{"flat":{"value":0},"inc":{"value":1}}}
+    ]`)
+	adaptive := f.run(t, "split_classes")
+	simple := f
+	simple.policy = contracts.ResearchPolicy{Strategy: "explore-verify@1", Mode: "choose", Cutoff: 1}
+	ordered := simple.run(t, "phase_cutoff")
+	if adaptive.State.Digest != ordered.State.Digest || adaptive.Menu != ordered.Menu || adaptive.Target != "next@1" || ordered.Target != "start@1" {
+		t.Fatal("strategies must diverge on the same post-update snapshot")
+	}
+	in, w := updateCase(t, f, `"kind":"reading","observed":1`)
+	w.Policy = simple.policy
+	if _, err := UpdateResearch(in, w); err == nil {
+		t.Fatal("applied a reading under the wrong policy")
+	}
+	applyTurn(t, &f, `"kind":"reading","observed":1`)
+	if len(f.state.Observations) != 1 || f.state.Observations[0].ID != "next" {
+		t.Fatal("replay introduced a reading")
+	}
+}

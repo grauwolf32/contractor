@@ -1,0 +1,120 @@
+schema_version: "1.0"
+id: V564-142
+title: "Run Simple and Adaptive through the same bounded research actions"
+milestone: research-context-2026-12
+epic: execution-core
+kind: feature
+priority: P2
+status: completed
+implementation_commit: 492dc03cb7881344ae7e055e33ed2cc5f79a087b
+depends_on: [V564-125, V564-126, V564-135]
+languages: [go, python]
+goal: >-
+  Select Simple or Adaptive on the same material and measure how the choice
+  of the next question changes without changing producers, inputs or prices.
+demonstration: >-
+  Start two ordinary Runs from an empty pool. A researcher drafts alternatives
+  and a separate interpreter freezes forecasts. The first question has an
+  agreed prediction and a later one separates the versions. Inspect the
+  different first readings and the exact state and balance on completion.
+context:
+  authority: >-
+    User decision 2026-12-15 to record the shared architecture and begin
+    with Simple and Adaptive. The user then assigned general evidence sufficiency to the LLM.
+    The reviewer on both exits, three turns, the grants, the cutoff and a
+    separate input of measurements are implementation proposals for this slice.
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R106
+    - docs/spec/execution/server-operations.md#SOP-R37
+    - docs/spec/execution/server-operations.md#SOP-R42
+  proposal: docs/proposals/0067-research-cycle.md
+  boundary: >-
+    Keep branch selection and state on Server. Use one two-stage callee
+    for explore and refine because a call cannot recursively select another
+    Workflow. Keep source material distinct from the measurement input.
+    Restrict the observer to the selected question and supplied material.
+    A stop only ends scheduling. A separate bounded model judgement
+    interprets evidence on the final state. Runtime binds the references
+    and writes the review. No automatic adoption or universal score.
+scope:
+  in:
+    - Immutable paired catalog entries, role instructions, neutral inputs and scripted process test.
+    - Two scoped text-artifacts tools for role context and a cited model judgement on either exit.
+    - Proposal, diagram, follow-up tasks and operating example.
+  out:
+    - Live runs, model or API changes, automatic acceptance, hard request caps and Distributed.
+requirements:
+  - id: R1
+    text: Pin identical actions, grants, reserve, update and stop paths. Only policy and identity may vary.
+  - id: R2
+    text: Bind measurement material only on the observer Stage. Preserve turn, target, type and provenance in the existing update path.
+  - id: R3
+    text: Keep selection independent of the update and compare both policies over one frozen updated state. Let the model assess sufficiency at either exit.
+  - id: R4
+    text: Distinguish proposing alternatives from interpreting the draft. Preserve the existing Audit and standalone examples.
+failure_outcomes:
+  - operation: Select one action, execute the pinned Stages and update once
+    permanent: Invalid or mismatched deltas fail without a successor. Inconclusive is a recorded attempt without an observation.
+    retryable: No paid Stage retries. Fail on interruption.
+    ambiguous: Recover by ordinary Stage and publication receipts.
+    cancelled: Ordinary Run cancellation joins the allocation and fences publication.
+    timeout: Existing Stage timeout applies. Exhaustion finishes without a paid action.
+cardinality:
+  - collection: One Run with three declared actions
+    expected: One proposal and three readings
+    maximum: Three turns, two paid Stages per action, one exit review, 262144 accounting tokens with 65536 protected
+    bound: LIM-SOP-10 and WFL-R106 through WFL-R110. Use small supplied JSON fixtures.
+lifecycle:
+  - entity: Ordinary Run artifacts
+    delete: Existing project and Run rules
+    cascade: No new persistence
+    retention: Exact state references and traces follow ordinary Run retention
+acceptance_criteria:
+  - id: A1
+    given: The locked shipped catalog
+    when: Both workflows resolve
+    then: The paired graph differs only by strategy and identity and the four roles have explicit artifact bindings.
+  - id: A2
+    given: Identical observations and scripted model replies
+    when: The real Server and Runtime run each strategy
+    then: The chosen first check differs, the shared updates record the selected readings and the final state is reviewed. A separate early stop can return insufficient without inventing evidence.
+  - id: A3
+    given: An inconclusive action or invalid binding
+    when: The existing Server decision and update path handles the result
+    then: There is no invented observation or unsupported verdict. The proposal distinguishes current and planned behavior.
+  - id: A4
+    given: Pinned inputs for the selected role
+    when: The model requests context or records its decision
+    then: Hide other measurements and the observer's forecasts. Reject stale or missing references. Bind the exact state and observation IDs to a model judgement.
+tests:
+  - command: cd runtime && uv run pytest -q tests/test_research_turn.py
+    covers: [A4]
+  - command: go test ./internal/config/resolved -run '^TestSharedToolsetDescriptorParity$' -count=1
+    covers: [A4]
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+    covers: [A1]
+  - command: go test -tags=e2e ./tests/e2e -run '^TestResearchPairAcrossProductionProcesses$' -count=1
+    covers: [A1, A2, A3]
+  - command: go test ./internal/artifactops -run '^TestResearch(SelectionOnSameUpdatedState|NextPolicies|UpdateBindings|UpdateCorrections)$' -count=1
+    covers: [A3]
+verification:
+  date: "2026-12-15"
+  outcome: >-
+    The shipped pair ran on real Server, Runtime and disposable PostgreSQL
+    with a scripted gateway. Simple selected morning then weekend. Adaptive
+    reversed those checks. Both bound sufficient to v1_2@1 on the final
+    state. An inconclusive proposal took the early exit and delivered
+    insufficient. The first 3-minute harness expired during the second case.
+    The same cases completed with a 7-minute harness budget in 257 seconds.
+    No live model or transfer claim. After moving the example inputs into
+    tools/researchcycle/testdata, SHA-256 matched each tested file and the
+    process test recompiled. No change to model settings or token limits.
+  additional_checks:
+    - "go test ./internal/config -run '^Test(ResearchNextPinnedChoices|SharedResearchUpdateWorkflow)$' -count=1"
+    - "cd runtime && uv run pytest -q tests/test_research_turn.py tests/test_text_artifacts_toolset.py::test_factory_rejects_unknown_tools_and_builtin_registry_matches tests/test_capabilities.py::test_shared_toolset_descriptor_parity"
+    - "Ruff on changed Python files, scripts/check_spec.py, scripts/check_release_verify_graph.py and the generated backlog passed."
+  unrelated_gap: >-
+    The shared fixture source check still reports two existing direct reads
+    of model-capacity.json in internal/config/model_selection_test.go and
+    tests/e2e/scheduler_concurrency_test.go. Both files and the checker
+    are unchanged from the base. No full test suite was run.

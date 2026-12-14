@@ -18,6 +18,9 @@ demonstration: >-
   Show that a structurally valid but wrong rule still fails hidden grading.
 context:
   authority: >-
+    On 2026-12-15 the user selected Simple and Adaptive on shared components
+    and assigned general evidence sufficiency to the LLM.
+    Check the recorded review and its references without regenerating the judgement.
     On 2026-12-14 the user requested separate follow-ups to the staged
     interpretation proposal. This offline verifier is a proposed research
     tool. It changes no live publication or acceptance policy.
@@ -51,7 +54,7 @@ requirements:
   - id: R2
     text: >-
       From the visible prefix alone reconstruct the permitted menu, ranking,
-      exclusions, tie rule, selected action and target under round-robin and
+      exclusions, tie rule, selected action and target under explore-verify, round-robin and
       adaptive. Check all declared parameters and seeds. Verify the chosen
       branch, forecast applicability, active and reserve sets, aliases,
       revisions, replacements, source groups, zero-weight unknowns and
@@ -62,6 +65,10 @@ requirements:
       Check charged attempts and holds against the retained accounting
       snapshots. Distinguish an unresolved hold from a second debit. Verify
       that stop executes no action and exhaustion includes the last update.
+      On model-reviewed paths account for the separate exit charge and verify
+      ART-R153 state, candidate and citations, including a stale reference,
+      a false typed value and a missing review. Selection stop forbids a
+      further research action, but permits the declared terminal assessment.
       Compare the scoped decision and unresolved questions to their recorded
       inputs. Report integrity, coverage and first failing turn apart from
       external grading. A failed Run with no terminal result remains failed.
