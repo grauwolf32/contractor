@@ -1,0 +1,93 @@
+schema_version: "1.0"
+id: V576-007
+title: Select and compare exact materials for a named downstream Workflow
+milestone: server-operations-2026-12
+epic: projects-artifacts
+kind: feature
+priority: P2
+status: pending
+depends_on: [V576-002]
+languages: [go, yaml, json, typescript, markdown]
+goal: Let a downstream Stage reuse only the exact materials it needs, with a reproducible explanation of changes between selections.
+demonstration: >-
+  For a confirmed document assembly caller, compare two retained selections, filter eligible
+  members by declared metadata and consume the resulting revision through a supported reader.
+  Consider collection from prior Stages only if ordinary named inputs cannot describe that handoff.
+context:
+  authority: >-
+    User 2026-12-14 requested grouped tasks with minimal passes and planning only.
+    All three proposed operations are conditional on distinct production needs. The sample assembly
+    path has not been selected for delivery.
+  review: docs/plans/2026-12-14-server-operations.md
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R96
+    - docs/spec/configuration/workflows.md#WFL-R69
+    - docs/spec/artifacts/artifact-store.md#ART-R143
+    - docs/spec/execution/server-operations.md#SOP-R19
+  decision_needed: >-
+    Name the real producer, consumer, selection key and required result for each candidate.
+    First try explicit slots, existing material-set-merge, manifest and Stage bindings.
+    Recommend adding only transformations with an independently demonstrated gap. A materialSet
+    declaration is input-only. If consuming an intermediate selection needs broader materialization
+    authority, stop and scope that prerequisite separately. No supported reader means no new ref.
+  boundary: >-
+    ArtifactStore owns member authority, metadata and lineage. Domain transformations operate on
+    exact authorized selections. A JSON list cannot authorize reading its members. Retain the
+    canonical descriptor identity instead of matching filenames or payload digests alone.
+scope:
+  in:
+    - For material-set-filter@1 propose closed metadata predicates such as exact media type. Settle empty selection semantics for required and optional consumers.
+    - For material-set-diff@1 compare membership by canonical descriptors. Report additions and removals. Only call a pair changed if the caller supplies an unambiguous logical identity rule.
+    - For artifact-collect@1 combine explicitly bound upstream outputs only. Verify each member fits the downstream authority and lineage rules. Prefer ordinary named inputs where sufficient.
+    - Specify and ship selected refs with their caller, existing catalog projection, positive and negative api/testdata fixtures, generated clients, immutable configuration and updated limits in one pass.
+  out:
+    - Recursive sets, unbounded namespace enumeration, arbitrary expressions, an independent set store, generic foreign Run access, private Project publication or automatic dispatch.
+requirements:
+  - id: R1
+    text: Select only visible exact inputs. Preserve distinct source identities and revisions. Collapse exact duplicates deterministically and separate a valid empty difference from an unavailable selection.
+  - id: R2
+    text: Require downstream validation using existing authority and holds. Keep descriptors private through aliases and copies. Document each unselected proposal and the existing path that covers it.
+failure_outcomes:
+  - operation: Read member descriptors and publish one derived selection or difference
+    permanent: Reject invalid predicates, ambiguous pairing, missing members, stale input, foreign authority and overflow before publication. Conflicting destinations remain permanent.
+    retryable: Common classified storage retries only under the admitted Stage budget.
+    ambiguous: Reconcile the original exact output binding and bytes. Never resolve a newer member or append a new result on replay.
+    cancelled: Join work before release and enforce Project, Run, Stage and claim fences in the existing publication transaction.
+    timeout: Ordinary Stage deadline including metadata preparation. No additional job.
+cardinality:
+  - collection: All named sources and members in one Run selection
+    expected: Two small sets or a few explicit Stage outputs.
+    maximum: LIM-ART-14 across sets and singleton inputs, at most 32 distinct descriptors and 1 MiB cumulative canonical descriptor bytes. Respect LIM-SOP-1 and stricter owner limits.
+    bound: Bound raw descriptors before deduplication, use batched exact metadata reads under LIM-ART-8 and bound output bytes. No file bodies for metadata-only operations.
+lifecycle:
+  - entity: Selection or difference in RunScope
+    delete: The Run owner purges the derived document with ordinary artifacts.
+    cascade: A list alone cannot pin a producer. Consumer acceptance must hold or fork actual members under existing rules.
+    retention: Preserve only ordinary binding and lineage retention. No new expiry policy.
+acceptance_criteria:
+  - id: A1
+    given: Each approved operation with a named consumer, duplicates, reordered rows, two revisions and an empty difference
+    when: Run the chosen path through the real loader, Server, PostgreSQL and downstream reader
+    then: Membership, pairing and ordering match the recorded rule. Verify a consumer actually uses the result. Unselected refs remain absent.
+  - id: A2
+    given: Exact count and byte limits, one member over, forged or private members and a deleted producer
+    when: Validate, publish, cancel and retry a lost acknowledgement
+    then: No new authority, leaked private output, silent truncation, duplicate binding or dangling unvalidated read. Confirm retention after an accepted fork.
+  - id: A3
+    given: The selected refs and their fixtures
+    when: Check registration, API, Studio, catalog and exact pins
+    then: One shared contract is visible to every consumer. Existing versions remain unchanged.
+tests:
+  - command: go test -count=1 ./internal/contracts -run '^TestSharedMaterialSetDescriptorsAndCumulativeLimits$'
+    covers: [A1, A2]
+  - command: go test -count=1 ./internal/config/resolved -run '^Test(TransformStageRejectsWrongBindings|SharedProjectMaterial)$'
+    covers: [A2, A3]
+  - command: make require-database && go test -count=1 -tags=integration ./internal/operations/transform -run '^TestPostgresMaterialSelectionOperations$'
+    covers: [A1, A2]
+  - command: make require-database && go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestMaterialSelectionConsumer$'
+    covers: [A1, A2, A3]
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock && make generate-public-client-check ui-generate-check docs-dependencies-check
+    covers: [A3]
+  - command: cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts
+    covers: [A3]
+verification: Add the focused real-store and process cases for the selected caller. Record the approved subset before work. Use disposable storage, fail missing expected cases and report skips.
