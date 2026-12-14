@@ -249,8 +249,12 @@ Model authoring is split into three deployment sources:
 
 For a changed locked policy, increment its `policyVersion` and update the
 referring manifest versions before extending the catalog lock.
-Run `make model-config` after editing these deployment sources, then
-`make test-config`. The generated `model-policies/*.yaml`,
+The five standard policies under `model-policies/` are immutable inputs, even
+where the original header records how they were first generated. The compiler
+checks their exact versions and budgets against `roles.yaml`. A bootstrap edit
+changes only `initialSelection` in the catalog. Existing installations retain
+their saved choice. Run `make model-config` and `make model-config-check` after
+editing deployment sources. The generated
 `model-policies/models/*.yaml`, `model-selection.json` and
 `deploy/litellm/litellm_config.yaml` must not be edited by hand;
 `make model-config-check` (also in `make lint`) detects drift. The model-choice
@@ -260,7 +264,7 @@ is a deployment bootstrap; it is not a mutable setting of an active Run.
 E2E and optional Eval fixtures have their own policies outside this generator.
 
 The default catalog uses `planner@1` and `worker@1` for normal execution,
-`summarizer@1` for terminal summaries, `audit_completion_worker@1` for the
+`summarizer@1` for terminal summaries, `audit_completion_worker@2` for the
 separately selected Audit completion example and `compactor@1` for Workflows
 that select `compact@1`. Each model also has up to five exact model-specific
 policies under `model-policies/models/`. The canonical

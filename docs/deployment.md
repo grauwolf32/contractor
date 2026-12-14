@@ -231,8 +231,9 @@ roles:
   summarizer: another-deployed-model
 ```
 
-Run `make model-config` and `make test-config`. Generation creates the existing
-five bootstrap ModelPolicies (including compactor), up to five compatible model-specific ModelPolicies per profile,
+Run `make model-config` and `make model-config-check`. The compiler validates
+the five immutable standard policy versions and budgets against `roles.yaml`.
+It emits up to five compatible model-specific ModelPolicies per profile,
 `configs/model-selection.json` and
 [`deploy/litellm/litellm_config.yaml`](../deploy/litellm/litellm_config.yaml).
 The Server/Runtime continue to consume ordinary resolved ModelPolicies;
@@ -272,8 +273,9 @@ An unauthenticated LM Studio server can use a non-secret placeholder key.
 For `lm_studio/` profiles, HTTP is allowed on loopback/private IP literals,
 `localhost` and `host.containers.internal`; other endpoints require HTTPS.
 Use Operations to select the deployed profile on an existing stand. Changing
-the bootstrap selection is not required and would change canonical policy
-content, which needs new immutable versions.
+the bootstrap selection changes only `initialSelection` for a new installation.
+The internal `inferenceRoutes` index includes exact aliases for all compatible
+roles including compactor. A custom policy must use a deployed alias.
 
 The run script uses digest-pinned LiteLLM
 and PostgreSQL images, retains LiteLLM's virtual-key database in a named Podman

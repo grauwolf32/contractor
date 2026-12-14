@@ -2,6 +2,7 @@ package config
 
 import (
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -99,7 +100,10 @@ func TestWorkerAndPlannerDefaultCompactorInheritParent(t *testing.T) {
 func TestInheritedSummaryDoesNotRequireSeparateProfileRole(t *testing.T) {
 	root, models := modelSelectionFixture(t)
 	delete(models[0].Policies, "summarizer")
-	body, err := json.Marshal(modelChoiceCatalog{SchemaVersion: "1", Models: models, InitialSelection: settingsstore.ModelSelectionValue{DefaultModel: "fixture-a", Roles: map[string]string{}}})
+	if err := os.Remove(filepath.Join(root, "model-policies/summarizer_fixture_a.yaml")); err != nil {
+		t.Fatal(err)
+	}
+	body, err := json.Marshal(fixtureModelCatalog(models, settingsstore.ModelSelectionValue{DefaultModel: "fixture-a", Roles: map[string]string{}}))
 	if err != nil {
 		t.Fatal(err)
 	}

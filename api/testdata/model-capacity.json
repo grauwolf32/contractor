@@ -1,0 +1,5 @@
+{
+  "roles": ["planner", "worker", "summarizer", "audit_completion_worker", "compactor"],
+  "modelLimits": {"fixture-a": 1, "fixture-b": 4},
+  "maxConcurrentToolRuns": 2
+}

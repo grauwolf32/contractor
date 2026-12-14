@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"maps"
 	"os"
+	"reflect"
 	"strconv"
 	"strings"
 	"time"
@@ -32,7 +33,15 @@ type ModelChoice struct {
 	Policies            map[string]string `json:"policies" strictjson:"required"`
 }
 
+// Routes include non-selectable inference sources and stay out of public ModelChoice.
+type inferenceRoute struct {
+	Profile string `json:"profile" strictjson:"required"`
+	Role    string `json:"role" strictjson:"required"`
+	Policy  string `json:"policy" strictjson:"required"`
+}
+
 type modelChoiceCatalog struct {
+	InferenceRoutes  map[string]inferenceRoute         `json:"inferenceRoutes" strictjson:"required"`
 	SchemaVersion    string                            `json:"schemaVersion" strictjson:"required"`
 	InitialSelection settingsstore.ModelSelectionValue `json:"initialSelection" strictjson:"required"`
 	Models           []ModelChoice                     `json:"models" strictjson:"required"`
@@ -75,17 +84,17 @@ func readModelChoiceCatalog(root string, snapshot *Snapshot) (*deploymentModelSe
 	if err := strictjson.Decode(data, &catalog); err != nil {
 		return nil, fmt.Errorf("decode model-choice catalog: %w", err)
 	}
-	if catalog.SchemaVersion != "1" || len(catalog.Models) == 0 || len(catalog.Models) > 32 {
+	if catalog.SchemaVersion != "2" || len(catalog.Models) == 0 || len(catalog.Models) > 32 {
 		return nil, fmt.Errorf("invalid model-choice catalog bounds or schema")
 	}
 	current := &deploymentModelSelection{catalog: catalog}
-	seen := map[string]bool{}
+	seen := map[string]ModelChoice{}
 	policies := map[string]bool{}
 	for _, model := range catalog.Models {
-		if seen[model.ID] || (settingsstore.ModelSelectionValue{DefaultModel: model.ID, Roles: map[string]string{}}).Validate() != nil {
+		if seen[model.ID].ID != "" || (settingsstore.ModelSelectionValue{DefaultModel: model.ID, Roles: map[string]string{}}).Validate() != nil {
 			return nil, fmt.Errorf("invalid or duplicate model choice")
 		}
-		seen[model.ID] = true
+		seen[model.ID] = model
 		hash, err := hex.DecodeString(strings.TrimPrefix(model.Digest, "sha256:"))
 		if err != nil || len(hash) != sha256.Size || model.Digest != "sha256:"+hex.EncodeToString(hash) {
 			return nil, fmt.Errorf("invalid model profile digest")
@@ -98,36 +107,84 @@ func readModelChoiceCatalog(root string, snapshot *Snapshot) (*deploymentModelSe
 				return nil, fmt.Errorf("invalid or duplicate model role policy")
 			}
 			policies[selector] = true
-			policy, err := snapshot.ModelPolicy(selector)
-			if err != nil {
-				return nil, err
+		}
+	}
+	if len(catalog.InferenceRoutes) == 0 || len(catalog.InferenceRoutes) > len(seen)*5 {
+		return nil, fmt.Errorf("invalid model route count")
+	}
+	compactors := map[string]bool{}
+	standards := map[string]bool{}
+	for alias, route := range catalog.InferenceRoutes {
+		model, ok := seen[route.Profile]
+		if !ok || route.Policy == "" {
+			return nil, fmt.Errorf("unknown inference route profile or policy")
+		}
+		if route.Role == "compactor" {
+			if compactors[route.Profile] || policies[route.Policy] {
+				return nil, fmt.Errorf("duplicate compactor route")
 			}
-			if policy.ContextWindowTokens != model.ContextWindowTokens || policy.MaxOutputTokens > model.MaxOutputTokens || !strings.HasPrefix(policy.Model, model.UpstreamModel+"@"+hex.EncodeToString(hash)[:16]+"/") {
-				return nil, fmt.Errorf("model choice capability or route does not match policy")
-			}
-			switch role {
-			case "planner":
-				err = resolved.ValidatePlannerModelPolicy(policy)
-			case "summarizer":
-				err = policy.ValidateForWorkerSummarizer()
-			default:
-				err = policy.ValidateForWorker(true)
-			}
-			if err != nil {
-				return nil, err
-			}
+			compactors[route.Profile] = true
+		} else if model.Policies[route.Role] != route.Policy || !policies[route.Policy] {
+			return nil, fmt.Errorf("inference route disagrees with role policy")
+		}
+		delete(policies, route.Policy)
+		policy, err := snapshot.ModelPolicy(route.Policy)
+		if err != nil {
+			return nil, err
+		}
+		prefix := model.UpstreamModel + "@" + strings.TrimPrefix(model.Digest, "sha256:")[:16] + "/"
+		if policy.ContextWindowTokens != model.ContextWindowTokens || policy.MaxOutputTokens > model.MaxOutputTokens || policy.Model != alias || !strings.HasPrefix(alias, prefix) {
+			return nil, fmt.Errorf("model choice capability or route does not match policy")
+		}
+		key := route.Role + "@" + policy.Ref.Version
+		standard, err := snapshot.ModelPolicy(key)
+		if err != nil {
+			return nil, err
+		}
+		standards[key] = true
+		if !sameModelBudget(standard, policy) {
+			return nil, fmt.Errorf("model choice budget differs from standard policy %s", key)
+		}
+		switch route.Role {
+		case "planner":
+			err = resolved.ValidatePlannerModelPolicy(policy)
+		case "summarizer":
+			err = policy.ValidateForWorkerSummarizer()
+		case "compactor":
+			err = policy.ValidateForCompactor()
+		default:
+			err = policy.ValidateForWorker(true)
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	if len(policies) != 0 {
+		return nil, fmt.Errorf("incomplete model route inventory")
+	}
+	for key, policy := range snapshot.policies {
+		if _, ok := catalog.InferenceRoutes[policy.Model]; !ok && !standards[key] && policy.Ref.PolicyID != "summarizer" && policy.Ref.PolicyID != "compactor" {
+			return nil, fmt.Errorf("model policy %s has no deployed inference route", key)
 		}
 	}
 	if err := current.validate(catalog.InitialSelection); err != nil {
 		return nil, err
 	}
-	canonical, err := json.Marshal(catalog.Models)
+	// Bootstrap edits do not invalidate operator revisions.
+	catalog.InitialSelection = settingsstore.ModelSelectionValue{}
+	canonical, err := json.Marshal(catalog)
 	if err != nil {
 		return nil, err
 	}
 	digest := sha256.Sum256(canonical)
 	current.fingerprint = "sha256:" + hex.EncodeToString(digest[:])
 	return current, nil
+}
+
+func sameModelBudget(a, b contracts.ResolvedModelPolicy) bool {
+	return a.MaxModelCalls == b.MaxModelCalls && a.MaxOutputTokens == b.MaxOutputTokens &&
+		a.MaxToolCalls == b.MaxToolCalls && a.MaxWorkerCalls == b.MaxWorkerCalls &&
+		a.MaxTotalTokens == b.MaxTotalTokens && reflect.DeepEqual(a.Temperature, b.Temperature)
 }
 
 // ValidateModelChoiceCatalog validates the optional compiled operator artifact
@@ -190,6 +247,22 @@ func (m *Manager) ConfigureModelSelection(ctx context.Context, store ModelSelect
 	if err != nil {
 		return err
 	}
+	// Validate both the reloaded union and the proposed publication against the
+	// same immutable inventory. A bootstrap edit alone preserves the digest.
+	m.rootChecks = append(m.rootChecks, OperatorRootCheck{
+		Subject: "deployment inference routes",
+		Check:   func(string) error { return nil },
+		AfterLoad: func(snapshot *Snapshot) error {
+			next, err := readModelChoiceCatalog(m.operatorRoot, snapshot)
+			if err != nil {
+				return err
+			}
+			if (next == nil) != (selection == nil) || (next != nil && next.fingerprint != selection.fingerprint) {
+				return fmt.Errorf("deployment model catalog changed during publication")
+			}
+			return nil
+		},
+	})
 	if selection == nil {
 		return nil
 	}

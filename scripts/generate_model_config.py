@@ -24,10 +24,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 SELECTION_ROLES = ("planner", "worker", "summarizer", "audit_completion_worker")
-# The compact@1 compactor policy is pinned by the Workflows that select it.
-# Deployment model selection does not retarget it (compactorModelPolicy
-# overrides belong to V417-006), so it always uses the default model and stays
-# out of the Server's selection catalog.
+# Compact uses the parent route by default. Explicit compactor routes still consume capacity.
 ROLES = (*SELECTION_ROLES, "compactor")
 ONE_CALL_ROLES = ("summarizer", "compactor")
 MAX_BYTES = 65536
@@ -208,7 +205,7 @@ def render(root: Path) -> dict[str, bytes]:
     output = {}
     routes = []
     choices = []
-    compiled = {}
+    inference_routes = {}
     validated_budgets = {role: role_budget(role, budgets[role]) for role in ROLES}
     if len({budget["gatewayAlias"] for budget in validated_budgets.values()}) != len(ROLES):
         raise ConfigError("role Gateway aliases must be distinct")
@@ -242,9 +239,15 @@ def render(root: Path) -> dict[str, bytes]:
                 "spec": spec,
             }
             output[f"configs/model-policies/models/{name}.yaml"] = encode(document)
-            compiled[model_id, role] = document
+            if alias in inference_routes:
+                raise ConfigError("duplicate inference route")
+            inference_routes[alias] = {
+                "profile": model_id,
+                "role": role,
+                "policy": f"{name}@{budget['policyVersion']}",
+            }
             if role in SELECTION_ROLES:
-                policies[role] = f"{name}@{budget['policyVersion']}"
+                policies[role] = inference_routes[alias]["policy"]
             routes.append(
                 {
                     "model_name": alias,
@@ -268,17 +271,31 @@ def render(root: Path) -> dict[str, bytes]:
                 "policies": policies,
             }
         )
-    for role in ROLES:
+    for role in SELECTION_ROLES:
+        if role == "summarizer" and role not in selected:
+            continue
         model_id = selected.get(role, default)
         if not isinstance(model_id, str) or model_id not in models:
             raise ConfigError(f"{role}: must select an existing model profile")
-        if (model_id, role) not in compiled:
+        if not any(item["id"] == model_id and role in item["policies"] for item in choices):
             raise ConfigError(
                 f"{role}: output limit exceeds selected model output capacity or context"
             )
-        document = dict(compiled[model_id, role])
-        document["metadata"] = {"name": role, "version": validated_budgets[role]["policyVersion"]}
-        output[f"configs/model-policies/{role}.yaml"] = encode(document)
+    # Published standard manifests are inputs. Their historical model and context are
+    # independent of the installation seed and never enter a generated role budget.
+    for role, budget in validated_budgets.items():
+        standard = load(root, f"configs/model-policies/{role}.yaml")
+        expected = {k: v for k, v in budget.items() if k not in {"policyVersion", "gatewayAlias"}}
+        spec = standard.get("spec")
+        if (
+            standard.get("apiVersion") != "contractor/v1alpha1"
+            or standard.get("kind") != "ModelPolicy"
+            or standard.get("metadata") != {"name": role, "version": budget["policyVersion"]}
+            or not isinstance(spec, dict)
+            or not {"model", "contextWindowTokens"} <= spec.keys()
+            or {k: v for k, v in spec.items() if k not in {"model", "contextWindowTokens"}} != expected
+        ):
+            raise ConfigError(f"{role}: standard policy version or budget differs from roles.yaml")
     output["deploy/litellm/litellm_config.yaml"] = encode(
         {
             "model_list": routes,
@@ -288,9 +305,10 @@ def render(root: Path) -> dict[str, bytes]:
     output["configs/model-selection.json"] = (
         json.dumps(
             {
-                "schemaVersion": "1",
+                "schemaVersion": "2",
                 "initialSelection": selection,
                 "models": choices,
+                "inferenceRoutes": inference_routes,
             },
             indent=2,
             ensure_ascii=False,
@@ -311,7 +329,7 @@ def generate(root: Path, check: bool = False) -> list[str]:
     model_directory = root / "configs/model-policies/models"
     if model_directory.exists():
         for index, path in enumerate(model_directory.iterdir()):
-            if index >= MAX_PROFILES * len(ROLES) * 2:
+            if index >= 256:
                 raise ConfigError("generated model policy directory exceeds recovery bound")
             name = str(path.relative_to(root))
             safe_path(root, name)

@@ -2,6 +2,8 @@ package config
 
 import (
 	"context"
+	"encoding/json"
+	"path/filepath"
 	"reflect"
 	"testing"
 
@@ -145,4 +147,57 @@ func modelAuditPool(t *testing.T) *pgxpool.Pool {
 		t.Fatal(err)
 	}
 	return pool
+}
+
+func TestModelCapacityBootstrapRestart(t *testing.T) {
+	root, models := modelSelectionFixture(t)
+	modelAuditProfileFixture(t, root)
+	ctx := t.Context()
+	open := func(store *settingsstore.PostgresStore) *Manager {
+		m, err := NewManager(ManagerOptions{OperatorRoot: root, ManagedRoot: filepath.Join(t.TempDir(), "managed")})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := m.ConfigureModelSelection(ctx, store); err != nil {
+			t.Fatal(err)
+		}
+		return m
+	}
+	store := settingsstore.NewPostgresStore(modelAuditPool(t))
+	m := open(store)
+	before, err := m.GetModelSelection(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lookup := developmentCredentialLookup(t, m.Snapshot())
+	run, err := m.ResolveRunWorkflow(ctx, "artifact-modeled@1", lookup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	audit, err := m.ResolveAuditProfile(ctx, "model-checklist@1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	seed := settingsstore.ModelSelectionValue{DefaultModel: "fixture-b", Roles: map[string]string{}}
+	data, err := json.Marshal(fixtureModelCatalog(models, seed))
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, filepath.Join(root, "model-selection.json"), data)
+	restarted := open(store)
+	after, err := restarted.GetModelSelection(ctx)
+	if err != nil || !reflect.DeepEqual(before, after) {
+		t.Fatalf("bootstrap replaced stored selection: %v", err)
+	}
+	fresh := open(settingsstore.NewPostgresStore(modelAuditPool(t)))
+	info, err := fresh.GetModelSelection(ctx)
+	if err != nil || info.Selection.DefaultModel != "fixture-b" || info.CatalogDigest != before.CatalogDigest {
+		t.Fatalf("fresh selection or digest: %v", err)
+	}
+	if _, err := fresh.ResolvePinnedRunWorkflow(ctx, run, lookup); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fresh.ResolvePinnedAuditProfile(ctx, audit); err != nil {
+		t.Fatal(err)
+	}
 }
