@@ -2284,8 +2284,8 @@ actual ref/window and image generation. Fresh namespace/name reads remain
 unguarded and interrupt an exact-read series. Revision metadata stays visible
 but is not a model input precondition or a source of recovered authority.
 
-**WRK-R206.** Before the ordinary result finalizer, a Worker executing a full
-terminal Passthrough publication selected by WFL-R99 checks the projected exact
+**WRK-R206.** Before the ordinary result finalizer, a Worker executing a
+terminal publication or checked private handoff selected by WFL-R99 checks the projected exact
 result references through CTL-R178. Projection uses the same invocation-owned
 observations and reserved-binding exclusions as the final result. A stored
 revision proves a successful write. The check determines whether the selected

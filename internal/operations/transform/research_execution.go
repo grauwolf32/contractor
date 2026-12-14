@@ -60,7 +60,7 @@ func (t stageTx) researchExecution(ctx context.Context, c operations.Call) (arti
 	cursor := t.name
 	var result *contracts.ArtifactRef
 	var amount int64
-	for depth := 0; depth <= 9; depth++ {
+	for depth := 0; depth <= resolved.MaxCallStages+1; depth++ {
 		stage, err := t.runs.SuccessfulPredecessor(ctx, c.RunID, cursor)
 		if errors.Is(err, runstore.ErrNotFound) {
 			return w, invalid()

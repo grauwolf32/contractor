@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -224,6 +225,78 @@ func TestSharedResearchUpdateWorkflow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Run("feedback", func(t *testing.T) {
+		const marker = "call: {selector:"
+		sourceWith := func(v string) string {
+			return strings.Replace(source, marker, "call: {checkWorkerResults: "+v+", selector:", 1)
+		}
+		for _, raw := range []string{"false", "null", `"true"`, "1", "[]"} {
+			if _, err := catalog.prepareWorkflowDocument(sourceWith(raw)); err == nil {
+				t.Fatalf("accepted %s", raw)
+			}
+		}
+		checked, err := catalog.prepareWorkflowDocument(sourceWith("true"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		raw, err := resolved.EncodeResolvedWorkflowSnapshot(*checked.workflow)
+		if err != nil {
+			t.Fatal(err)
+		}
+		w, err := resolved.DecodeResolvedWorkflowSnapshot(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		marked := 0
+		for k, stage := range w.Stages {
+			old := good.workflow.Stages[k]
+			if old.CheckBeforeNext || old.ChecksWorkerResults() {
+				t.Fatalf("control changed: %s", k)
+			}
+			want := strings.HasSuffix(k, "_verify")
+			if stage.CheckBeforeNext != want || stage.ChecksWorkerResults() != want {
+				t.Fatalf("unexpected check selection %s", k)
+			}
+			if !want {
+				continue
+			}
+			marked++
+			slot := resolved.NewWorkerResultRequirements(stage, w.Outputs).Slots()["copied"]
+			if !slot.Required || slot.From.Namespace != strings.TrimSuffix(k, "verify")+"producer" || !slices.Equal(slot.MediaTypes, []string{"application/json"}) {
+				t.Fatalf("wrong grant %s: %+v", k, slot)
+			}
+		}
+		if marked != 32 {
+			t.Fatalf("checked %d branches", marked)
+		}
+		child, err := catalog.Workflow("research-propose@1")
+		if err != nil || !child.Stages["verify"].ChecksWorkerResults() || child.Stages["verify"].CheckBeforeNext {
+			t.Fatalf("changed child: %v", err)
+		}
+		for _, tc := range []string{"missing-reader", "partial", "stray"} {
+			tampered := w.Clone()
+			const name = "r2_execute_c1_verify"
+			x := tampered.Stages[name]
+			switch tc {
+			case "missing-reader":
+				x.Result.Artifacts["copied"].From.Name = "other"
+			case "partial":
+				x.CheckBeforeNext = false
+			case "stray":
+				y := tampered.Stages["r2_update"]
+				y.CheckBeforeNext = true
+				tampered.Stages["r2_update"] = y
+			}
+			tampered.Stages[name] = x
+			raw, err = resolved.EncodeResolvedWorkflowSnapshot(tampered)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err = resolved.DecodeResolvedWorkflowSnapshot(raw); err == nil {
+				t.Fatalf("accepted %s", tc)
+			}
+		}
+	})
 	if len(good.workflow.Stages) < 16*6 {
 		t.Fatal("missing turns")
 	}

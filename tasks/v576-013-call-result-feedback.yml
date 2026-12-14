@@ -1,0 +1,82 @@
+schema_version: "1.0"
+id: V576-013
+title: "Check required Worker deliveries inside selected Workflow calls"
+milestone: server-operations-2026-12
+epic: execution-core
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V564-144]
+languages: [go, yaml, typescript]
+goal: >-
+  Let an isolated Worker correct a missed delivery before its immediate reader
+  runs, then compare the paired typed tools with and without that check.
+demonstration: >-
+  Omit a required role write once in a real process test. Observe one in-session
+  repair and the exact result consumed by the next step. Measure completion on
+  shared demo inputs with the original paired Workflow as control.
+context:
+  authority: >-
+    User 2026-12-15 requested both passes after G33 and authorized updating the
+    idle demo without interrupting other Runs for a live A/B. V564-144 already
+    shipped the first pass. Agent proposes opt-in on the parent call so that
+    both arms can reuse identical immutable roles, grants, inputs and instructions.
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R99
+    - docs/spec/configuration/workflows.md#WFL-R106
+    - docs/spec/execution/worker.md#WRK-R206
+    - docs/spec/execution/control-plane.md#CTL-R178
+    - docs/spec/execution/server-operations.md#SOP-R42
+    - docs/spec/artifacts/artifact-store.md#ART-R153
+  boundary: >-
+    The existing role publishers construct and validate payloads. Runtime may
+    request one metadata correction before finalization. Planner and Server
+    remain authoritative. No guesses from names, no broader generic writes.
+    Keep the default control unless the matched comparison shows a recovered
+    delivery without semantic regression. Revisit after observed omissions.
+scope:
+  in:
+    - Optional call-level activation, immutable execution pins and visible expanded stages.
+    - Focused process verification, live comparison and evidence.
+  out:
+    - Changes to generic writes, role semantics, model selection or existing identities.
+requirements:
+  - id: R1
+    text: Keep all ordinary exclusions and require a real immediate consumer of each checked slot.
+failure_outcomes:
+  - operation: Existing CheckResultArtifacts on eligible stages
+    permanent: Reject invalid declarations and snapshots. A second mismatch follows ordinary final validation.
+    retryable: Preserve the existing transport policy and the sole correction budget.
+    ambiguous: Read-only feedback does not replay a write. Retain the publisher's ordinary exact revision rules.
+    cancelled: Existing invocation cancellation and joined cleanup.
+    timeout: Original invocation and metadata deadlines apply.
+cardinality:
+  - collection: Inlined action path
+    expected: One or two Workers and one join.
+    maximum: Eight private stages per action and the existing Workflow graph bound.
+    bound: One required slot per checked Stage, a single continuation and one recheck.
+lifecycle:
+  - entity: Existing immutable Workflow snapshot and Run artifacts
+    delete: Existing project and Run rules
+    cascade: Existing retention boundaries
+    retention: No new persistence
+acceptance_criteria:
+  - id: A1
+    given: Matched control and opted-in calls
+    when: Published, compiled, pinned and reloaded
+    then: Only the selected eligible stages with a required reader gain the existing check.
+  - id: A2
+    given: An omitted mandatory write
+    when: A typed Worker repairs it on feedback
+    then: The same invocation supplies the result to the next reader and the review is delivered.
+  - id: A3
+    given: The two alternatives
+    when: Measured on the shared stand
+    then: Record delivery, correctness, usage, time, native verdict and adoption limits.
+tests:
+  - command: "go test -count=1 ./internal/config ./internal/config/resolved -run 'TestSharedResearchUpdateWorkflow|TestResultFeedback'"
+    covers: [A1]
+  - command: "go test -tags=e2e ./tests/e2e -run '^TestResearchPairAcrossProductionProcesses$' -count=1"
+    covers: [A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A3]

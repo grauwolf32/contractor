@@ -13101,6 +13101,7 @@
         "tokenGrant": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowTokenGrant"
         },
+        "checkBeforeNext": { "type": "boolean", "const": true },
         "actionGate": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowActionGate"
         },

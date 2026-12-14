@@ -11,6 +11,7 @@ import (
 
 const (
 	MaxActionChoices         = 8
+	MaxCallStages            = 8
 	MaxRepeatIterations      = 16
 	MaxRepeatStages          = 8
 	MaxResultGateBytes       = 32 << 10
@@ -43,6 +44,9 @@ type ActionTarget struct {
 }
 
 func validateResultGate(stage ResolvedStage) error {
+	if stage.CheckBeforeNext && !stage.ChecksWorkerResults() {
+		return fmt.Errorf("checkBeforeNext requires an isolated single-output Worker handoff")
+	}
 	if a := stage.ActionGate; a != nil {
 		slot, ok := stage.Result.Artifacts[a.Artifact]
 		if !ok || !slot.Required || len(slot.MediaTypes) != 1 || slot.MediaTypes[0] != "application/json" || len(a.Field) > 64 || ValidateWorkflowName("actionGate field", a.Field) != nil {

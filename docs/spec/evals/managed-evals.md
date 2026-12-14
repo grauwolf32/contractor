@@ -488,7 +488,8 @@ declares one of those names, the same mapped value binds both destinations.
 matching binding kinds.
 
 **EVM-R54.** An AgentTemplate change requires an explicit executable Workflow
-version or wrapper.
+version or wrapper. A compiled `checkBeforeNext` selection belongs to the
+execution comparison pin of each checked Stage.
 
 **EVM-R55.** No arbitrary Python scorer, document-named module or shell command
 is imported.
