@@ -1,0 +1,43 @@
+schema_version: "1.0"
+id: V576-011
+title: Verify the output evidence and coverage of the server operation Evals
+milestone: server-operations-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: in_progress
+depends_on: [V576-007, V576-008]
+languages: [python, json, markdown]
+goal: Make a coverage claim for each exact operation verifiable offline, including gaps in positive live coverage.
+context:
+  authority: >-
+    User 2026-12-15 requested trying to cover all server operations with Evals. The agent
+    selected repeatability controls for single implementations and deterministic checks
+    of exact output revisions. User authorized cancelling only the unstarted December 2
+    plan if incompatible with the required demo upgrade. Both catalogs rejected its pins.
+  review: docs/guides/server-operations.md
+  finding: >-
+    A Workflow verdict on a media type alone does not establish a correct operation
+    result. A declared stage can be skipped. Ordinary Project writes and missing producer
+    state need separate denominators.
+scope:
+  in:
+    - Preserve immutable series IDs, denominators, native verdicts, costs, and the separate readiness cancellation.
+    - Match actual stages to operations, verify contents, and distinguish managed, ordinary and refusal-only coverage.
+    - Keep a standalone offline evidence check, a report and the research map together.
+  out:
+    - No production code, admission changes, new evaluators, synthetic authority, paid calls or blanket success claims.
+acceptance_criteria:
+  - id: A1
+    text: Each of the 35 installed refs is accounted for once. Check pairs and exact result evidence independently of the media evaluator. Fail on missing evidence or a wrong output.
+  - id: A2
+    text: Retain separate ordinary Run outcomes and historic experiments. Verify fresh Leaderboard and Efficiency snapshots, report gaps, and validate links and map interactions.
+tests:
+  - command: python3 docs/research/server-operations-20261215/verify.py
+    covers: [A1, A2]
+  - command: python3 docs/research/evals-map/build.py --check && node --test docs/research/evals-map/browser.test.cjs
+    covers: [A2]
+  - command: >-
+      go test -count=1 -tags=integration -v ./internal/auditservice ./internal/findingintake ./internal/operations/memorysnapshot
+      -run '^Test(SharedPostgresResearchRegistry|SharedPostgresResearchPrepareFromAcceptedSources|PostgresCandidateOperationReplayAfterSourcePurgeAndNewRun|PostgresMemorySnapshotSelectsNotesAndReplaysBeforeMutableReads|PostgresMemorySnapshotRejectsSourcesCollisionsAndLostAuthority)$'
+    covers: [A2]
