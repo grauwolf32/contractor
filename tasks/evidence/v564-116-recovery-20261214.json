@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-14",
+  "tasks": [
+    "V564-116",
+    "V487-020"
+  ],
+  "scope": "Bound saved resultGate recovery and prove observation-driven stopping; preserve the hybrid default. No live Eval or model experiment.",
+  "implementation": {
+    "recovery": "a8d60a4800dba14fc0821bc94e0558dbd8df4410",
+    "hybridDefault": "8f240abe06393e7b5249526d5e7c4b3b77cbc630"
+  },
+  "checks": [
+    {
+      "command": "go test -json -count=1 ./internal/scheduler ./internal/runstore",
+      "database": "disposable PostgreSQL 17",
+      "outcome": "passed",
+      "passedTestEvents": 832,
+      "roots": 370,
+      "skips": 0
+    },
+    {
+      "command": "go test -json -tags=e2e -count=1 -timeout=20m ./tests/e2e -run ^(TestResearchTwoTurnAcrossProductionProcesses|TestWorkflowRepeatAcrossProductionProcesses)$",
+      "environment": "native Linux Podman; disposable PostgreSQL 17; scripted Gateway",
+      "outcome": "passed",
+      "passedTestEvents": 9,
+      "roots": 2,
+      "skips": 0,
+      "scenarios": [
+        "two-turn control false",
+        "two-turn control true",
+        "F01 restart after terminal report collection",
+        "numeric three-turn adapter",
+        "initial stop",
+        "stop after retained observation",
+        "cancellation and release"
+      ]
+    },
+    {
+      "command": "make test-hybrid",
+      "outcome": "passed",
+      "tests": 56
+    },
+    {
+      "command": "make lint",
+      "outcome": "passed"
+    },
+    {
+      "command": "Regression with original stage_finalization.go via go -overlay",
+      "outcome": "failed as required",
+      "cases": [
+        "expired",
+        "boundary",
+        "cancel-during-read"
+      ],
+      "note": "All three fail on original production code and pass with the fix."
+    },
+    {
+      "command": "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'",
+      "outcome": "passed",
+      "tests": 43
+    },
+    {
+      "command": "go test -json -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^(TestResearchCollectionAcrossProductionProcesses|TestResearchReaderAcrossProductionProcesses)$'",
+      "outcome": "passed",
+      "database": "disposable PostgreSQL 17",
+      "passedTestEvents": 13,
+      "roots": 2,
+      "skips": 0
+    }
+  ],
+  "deployment": {
+    "status": "verified",
+    "revision": "8f240abe06393e7b5249526d5e7c4b3b77cbc630",
+    "serverOnly": true,
+    "runtimes": 6,
+    "slots": 29,
+    "modelsUnchanged": true,
+    "businessPreserved": true,
+    "migrationsApplied": [],
+    "queuePaused": false
+  },
+  "releaseBinarySHA256": "21a38eed9ac9d180415925234bded3bf8b1540a4c799b23e6e44285359754369",
+  "sourceArchiveSHA256": "2580284f8aea6d2462bd3e3953759a1fbe7ec777fc88a18bdeddcacbc45daa1e",
+  "backup": {
+    "restoreVerified": true,
+    "tables": 61,
+    "scratchDatabaseRemoved": true
+  },
+  "delivery": "Deployed from codex/research-cycle-recovery, not merged into main; Runtime and UI remain at 382d4d9e78b28a52592a321d1b2e06c36e6ceb1a.",
+  "additionalCommonProcessGate": {
+    "commands": [
+      "make test-e2e",
+      "make -j2 test-release-process-e2e-b test-release-process-e2e-c"
+    ],
+    "outcome": "Stopped at user request; not counted as passed. All 17 owned runner/process descendants joined and three identified process databases removed.",
+    "reports": [
+      {
+        "report": "go-process-a.jsonl",
+        "completedTestEvents": {
+          "pass": 36
+        },
+        "failedTests": [],
+        "outcome": "interrupted by user; not a passing gate"
+      },
+      {
+        "report": "go-process-b.jsonl",
+        "completedTestEvents": {
+          "pass": 35
+        },
+        "failedTests": [],
+        "outcome": "interrupted by user; not a passing gate"
+      },
+      {
+        "report": "go-process-c.jsonl",
+        "completedTestEvents": {
+          "pass": 2
+        },
+        "failedTests": [],
+        "outcome": "interrupted by user; not a passing gate"
+      }
+    ]
+  },
+  "localEvidence": {
+    "go-final.jsonl": "1e869ab5fa3c0f77523323f01865d7fcfa3def159f0639a83bfe9bcd12d8c2f1",
+    "native-final.jsonl": "92bdc1de4035116b21e7091872b20d640d66675aaacbba4a276d38f35d871736",
+    "regression-before.log": "51305dcdc18ac87effabd1a4c5410ea5e884824a27efc9665fd267da6ef061d3",
+    "hybrid-final.log": "d31a354c2e2a63ba777e3261eb2916f3b4d16d974bf4b7c541eca03fbe36494f",
+    "lint-verified.log": "bb1affc7c2a3ae73b098efa02b17dfb7b2a25a4ebd884286941f1c4afebb1419",
+    "researchcycle-final.log": "db15fbf83703954e15d0449fa05683e1a721c966e77021a15faee71b8b8208da",
+    "collection-reader-final.jsonl": "fa5572b145c255fbc42d834241fc14b02d200bfbeeb0b5cea16883b6a051f937"
+  },
+  "verificationDecision": {
+    "authority": "User, 2026-12-14",
+    "instruction": "\u041d\u0435 \u043d\u0430\u0434\u043e \u0448\u0438\u0440\u043e\u043a\u0438\u0439 - \u0441\u0434\u0435\u043b\u0430\u0439 \u0442\u043e\u0447\u0435\u0447\u043d\u044b\u0439 \u0438 \u0437\u0430\u043a\u0440\u043e\u0439 \u0437\u0430\u0434\u0430\u0447\u0438",
+    "effect": "Replace common make test-e2e acceptance with relevant deterministic research process roots; retain historical timeout and stopped broad runs as non-passing outcomes."
+  },
+  "cleanup": {
+    "native": "Owned PostgreSQL container, its verified fixture volume and scratch source/toolchain directory removed. Shared image and VM retained.",
+    "interruptedBroadProcesses": "All owned processes joined; all three captured process databases removed.",
+    "focusedBaseDatabase": "Dropped after the focused checks completed and no connections remained."
+  },
+  "acceptedTechnicalTasks": [
+    "V564-101",
+    "V564-108",
+    "V564-111",
+    "V564-114",
+    "V564-116",
+    "V487-020"
+  ],
+  "priorUnchangedContractEvidence": "tasks/evidence/v564-technical-20261214.json"
+}

@@ -6,7 +6,8 @@ epic: execution-core
 kind: defect
 introduced_by: V564-114
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: a8d60a4800dba14fc0821bc94e0558dbd8df4410
 depends_on: []
 languages: [go]
 goal: >-
@@ -18,6 +19,10 @@ context:
   authority: >-
     User decision 2026-12-14: fix the review of 08c88bdcd and update the existing
     demo deployment, preserving business data and configured models.
+    User decision 2026-12-14 after deployment: stop the broad run, use focused
+    checks and close the tasks. Replace make test-e2e as an acceptance requirement
+    with the relevant deterministic research process roots; retain historical
+    broad failures/interruption as non-passing evidence. No live Eval is assigned.
   severity: high
   finding: >-
     internal/scheduler/stage_finalization.go:268 returns a transient resultGate
@@ -51,7 +56,7 @@ acceptance_criteria:
   - id: A3
     text: "A real Server/Runtime/PostgreSQL cycle accepts an observation, stops on a later iteration and publishes precisely the retained state without another measurement."
   - id: A4
-    text: "The deadline regression fails on the reviewed code; full touched suites, common lint and native research process checks pass."
+    text: "The deadline regression fails on the reviewed code; full Scheduler and Run-store suites, common lint and native research process checks pass."
 tests:
   - command: "go test -count=1 ./internal/scheduler ./internal/runstore"
     covers: [A1, A2, A4]
@@ -59,3 +64,23 @@ tests:
     covers: [A2, A3, A4]
   - command: "make lint"
     covers: [A1, A2, A3, A4]
+verification:
+  evidence: tasks/evidence/v564-116-recovery-20261214.json
+  checks: >-
+    Full Scheduler and Run-store suites pass with real disposable PostgreSQL:
+    832 test events, 370 roots, no skips. All seven native Linux process scenarios
+    pass, including the new observation-driven stop and original restart/cancel
+    cases. The expired/boundary/cancellation-race regression fails on the original
+    implementation. Full make lint passes after the separate V487-020 repair.
+  deployment: >-
+    Existing demo updated to 8f240abe06393e7b5249526d5e7c4b3b77cbc630 on
+    2026-12-14. Server-only release; unchanged Runtime/UI and catalog content.
+    Backup restored into an owned scratch database and all 61 table counts and
+    migration ledger verified; scratch removed. Server/UI readiness, all six
+    Runtime registrations and 29 slots, original queue state, models/admission,
+    migration ledger and business counts verified after switching. No migrations.
+    Branch remains unmerged into main.
+  common_gate: >-
+    Broad runs were stopped at the user's explicit request and are not counted
+    as passed. Focused native cycle and collection/reader roots plus the touched
+    PostgreSQL suites and lint provide the accepted technical verification.

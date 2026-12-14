@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-125 open tasks: 29 in progress, 76 pending, 2 partial, 18 deferred. 2194 finished: 2170 completed, 24 archived.
+124 open tasks: 28 in progress, 76 pending, 2 partial, 18 deferred. 2195 finished: 2171 completed, 24 archived.
 
 ## In progress
 
@@ -32,7 +32,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-108](v564-108-collect-parallel-proposals.yml) | evals | feature | P2 | Collect independent hypothesis lists and align forecasts for a shared question |
 | [V564-111](v564-111-pass-collected-output-to-worker.yml) | evals | feature | P2 | Let a downstream Worker read a collected list or joined forecast table |
 | [V564-114](v564-114-generalize-research-cycle.yml) | evals | feature | P2 | Execute bounded repeats inside a Server-owned Workflow |
-| [V564-116](v564-116-bound-repeat-finalization-recovery.yml) | execution-core | defect | P1 | Bound repeat condition recovery and verify observation-driven stop |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
@@ -238,7 +237,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 8 | 57 | 95 | 67 | 136 |
+| Run execution core (`execution-core`) | 7 | 57 | 95 | 67 | 136 |
 | Planners and the Worker model boundary (`planner-worker`) | 12 | 63 | 82 | 67 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
