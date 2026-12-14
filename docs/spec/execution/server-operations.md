@@ -170,7 +170,9 @@ through ordinary Stage bindings.
 ## Document and artifact transformations
 
 **SOP-R14.** The operations in this table take ordinary visible exact Stage
-inputs. Arguments are empty except for the literal strategy in SOP-R29 and policy in SOP-R37. Results are required, use the media types below and
+inputs, except for the parameter-only prelude in SOP-R38. Arguments are empty
+except for the literal strategy in SOP-R29, policy in SOP-R37 and collected
+input in SOP-R38. Results are required, use the media types below and
 have distinct explicit bindings. The Server verifies input selection, result
 bindings, operation and claim against the persisted Stage. It calculates results
 outside write transactions. The operation publishes its complete output set in a
@@ -189,6 +191,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `source-diff@1` | `before`, `after` source ZIPs | JSON `diff`, unified text `patch` |
 | `audit-report-diff@1` | `before`, `after` JSON report exports | JSON `diff`, Markdown `report` |
 | `artifact-manifest@1` | Named artifacts | JSON `manifest` |
+| `research-input@1` | Required string parameter `collected` | Run-local JSON `handoff/collected` |
 | `research-select@1` | JSON `proposals` | JSON `decision` |
 | `research-next@1` | JSON `state` and Workflow input `source` | JSON `decision` |
 | `research-registry@1` | Project JSON input `selection` | JSON `registry` |
@@ -803,3 +806,40 @@ Each ranked pair records priority, token cost and reason including exclusions.
 forecasts when applicable. `stop` has `outcome` and `phase` equal to `abstain`
 and no action. Distinguish `finish`, `turn_limit`, `empty_pool`, `exhausted`,
 `insufficient_evidence` and `budget`. No stop implies a proven hypothesis.
+
+## Private input from a research collection
+
+**SOP-R38.** A collection assembled outside the Server may enter its consumer
+Run through the model-free entry Stage `handoff` with operation
+`research-input@1`. Its only argument is `collected`, bound directly to the
+required string parameter of the same name. It takes no input artifacts,
+emits only the required `application/json` result `collected` at
+`handoff/collected`, and advances to the consumer on success. It has no
+Workflow output or result or action gate. Project publication through a
+binding alias or an exact copy is invalid.
+
+Check the byte limit in [LIM-SOP-10](../platform/limits.md) before parsing.
+Accept a single valid UTF-8 JSON object or array without duplicate keys or
+invalid Unicode escapes. Reject all other payloads permanently. Store the
+exact string bytes, including whitespace, escapes and number spelling.
+Reconcile an interrupted write under SOP-R14. Validate the pinned argument
+and destination again before committing. The consumer validates its own
+schema and smaller limits, including SOP-R29 for selection. Only the prelude
+receives the raw parameter in its StageContext. Later Stages pin ordinary
+Run artifacts under [SCH-R15](scheduler.md) and may not bind that parameter.
+
+The collection driver assembles producer outputs in the declared order and
+keeps one exact collection in its assignment journal, including when there
+is no consumer. For a consumer it reuses the Run creation key and checks the
+returned exact handoff revision against the journal bytes. An ambiguous
+creation cannot authorize another Run. For seeded decisions the original
+source is still an independent, pinned Project input. The consumer owns the
+handoff until Run deletion. No Project upload, new receipt or cross-Run
+hold is required.
+
+The original upload path exposed intermediate state even when all Workflow
+outputs were private. The bounded parameter uses the existing Run request
+and remains visible as ordinary Run data under [RUN-R15](runs.md). It
+costs one model-free Stage and a persisted parameter in addition to the
+Run artifact. Revisit this choice if collections exceed the limit or
+require confidentiality beyond ordinary Run access.

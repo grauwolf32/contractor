@@ -22,6 +22,8 @@ const (
 	MaterialSetMerge             = "material-set-merge@1"
 	ArtifactArchive              = "artifact-archive@1"
 	WorkspaceOverlayMerge        = "workspace-overlay-merge@1"
+	ResearchInput                = "research-input@1"
+	ResearchInputParameter       = "collected"
 	ResearchNext                 = "research-next@1"
 	ResearchSelect               = "research-select@1"
 	ResearchObserve              = "research-observe@1"
@@ -51,6 +53,7 @@ func DocumentMergeMediaTypes() []string {
 }
 
 // A nil Inputs map accepts named slots, at least one of which is required.
+// An empty non-nil map forbids artifact inputs.
 // Otherwise each value marks a mandatory slot (false allows optional binding).
 type TransformShape struct {
 	Inputs  map[string]bool
@@ -95,6 +98,7 @@ func ArtifactTransforms() map[string]TransformShape {
 		ResearchForecast:        {map[string]bool{"registry": true, "rules": true, "menu": true}, map[string][]string{"tree": {"application/json"}}},
 		ResearchPrepare:         {map[string]bool{"tree": true, "selection": true}, map[string][]string{"facts": {"application/json"}, "evidence": {"application/json"}}},
 		ResearchFrontier:        {map[string]bool{"tree": true, "facts": true, "evidence": true}, map[string][]string{"frontier": {"application/json"}}},
+		ResearchInput:           {map[string]bool{}, map[string][]string{ResearchInputParameter: {"application/json"}}},
 		ResearchNext:            {map[string]bool{"state": true, "source": true}, map[string][]string{"decision": {"application/json"}}},
 		ResearchSelect:          {map[string]bool{"proposals": true}, map[string][]string{"decision": {"application/json"}}},
 		ResearchObserve:         {map[string]bool{"proposals": true, "decision": true, "measurement": true}, map[string][]string{"proposals": {"application/json"}}},

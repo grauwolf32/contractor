@@ -13132,6 +13132,7 @@
             "artifact-archive@1",
             "workspace-overlay-merge@1",
             "analysis-provenance-check@1",
+            "research-input@1",
             "research-select@1",
             "research-next@1",
             "research-observe@1",

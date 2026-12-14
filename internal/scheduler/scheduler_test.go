@@ -44,6 +44,27 @@ import (
 	"github.com/grauwolf32/contractor/internal/telemetry"
 )
 
+func TestResearchInputParametersStayInEntryStage(t *testing.T) {
+	original := map[string]string{"collected": "[1.000, 2]", "other": "worker"}
+	w := executableWorkflow{stageName: "handoff", workflow: resolved.ResolvedWorkflow{
+		EntryStage: "handoff",
+		Stages: map[string]resolved.ResolvedStage{
+			"handoff": {Operation: &resolved.ServerOperationConfig{Ref: contracts.ResearchInput}},
+		},
+	}}
+	if !maps.Equal(w.stageParameters(original), original) {
+		t.Fatal("prelude lost its input")
+	}
+	w.stageName = "interpret"
+	if got := w.stageParameters(original); len(got) != 1 || got["other"] != "worker" {
+		t.Fatal("later stage did not isolate the collected input")
+	}
+	delete(w.workflow.Stages, "handoff")
+	if len(original) != 2 || !maps.Equal(w.stageParameters(original), original) {
+		t.Fatal("unrelated workflow or original parameters changed")
+	}
+}
+
 func TestDecodeExecutableWorkflowAllowsMultiWorkerRouterOnly(t *testing.T) {
 	snapshot, _, err := configload.LoadUnionReadOnly(configtest.CopyWithPolicies(t, "../../testdata/configs"), filepath.Join(t.TempDir(), "managed"))
 	if err != nil {

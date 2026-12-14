@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -164,6 +165,47 @@ func collectionScript(role string, generation, single, seeded bool) domainGatewa
 	}}
 }
 
+type collectedResearch struct {
+	Text, Digest string
+	Size         int
+}
+
+func (c collectedResearch) bytes(t *testing.T) []byte {
+	t.Helper()
+	raw := []byte(c.Text)
+	if len(raw) != c.Size || c.Size > 64<<10 || !json.Valid(raw) || researchHash(raw) != c.Digest {
+		t.Fatal("invalid collected payload in the assignment journal")
+	}
+	return raw
+}
+
+func (c collectedResearch) assertHandoff(t *testing.T, h *findingsHarness, runID string, input artifactRef) {
+	t.Helper()
+	if runID == "" || input.Namespace != "handoff" || input.Name != "collected" || input.Revision == nil {
+		t.Fatal("consumer did not retain the exact handoff revision")
+	}
+	path := h.baseURL + "/v1/runs/" + runID + "/artifacts/handoff/collected"
+	actual, media := download(t, h.client, path+"?revision="+url.QueryEscape(*input.Revision))
+	if media != "application/json" || !bytes.Equal(actual, c.bytes(t)) {
+		t.Fatal("Run did not materialize the exact collected JSON")
+	}
+	pool, err := pgxpool.New(h.ctx, h.databaseURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	var revisions, handoffs, downstream, copies int
+	err = pool.QueryRow(h.ctx, `SELECT
+      (SELECT count(*) FROM artifact_binding_revisions WHERE scope_kind='run' AND scope_id=$1 AND namespace='handoff' AND name='collected'),
+      count(*) FILTER (WHERE stage_name='handoff' AND stage_context_snapshot->'parameters'->>'collected'=$2),
+      count(*) FILTER (WHERE stage_name<>'handoff'),
+      count(*) FILTER (WHERE stage_name<>'handoff' AND stage_context_snapshot->'parameters' ? 'collected')
+      FROM stage_executions WHERE run_id=$1`, runID, c.Text).Scan(&revisions, &handoffs, &downstream, &copies)
+	if err != nil || revisions != 1 || handoffs != 1 || downstream < 1 || copies != 0 {
+		t.Fatalf("handoff revisions=%d stages=%d downstream=%d parameter copies=%d err=%v", revisions, handoffs, downstream, copies, err)
+	}
+}
+
 func TestResearchCollectionAcrossProductionProcesses(t *testing.T) {
 	exerciseResearchCollection(t, false, []collectionScenario{
 		{"left-first", "concurrent", "role_left", 2, false, false}, {"right-first", "concurrent", "role_right", 2, false, false},
@@ -219,11 +261,16 @@ func exerciseResearchCollection(t *testing.T, seeded bool, scenarios []collectio
 				installResearchCollection(t, root)
 				if seeded {
 					for _, name := range []string{"order-copy.yaml", "order-read.yaml", "research-next.yaml"} {
-						b, err := os.ReadFile(filepath.Join(repoRoot(t), "internal/config/testdata/workflow-call", name))
+						path := filepath.Join(repoRoot(t), "internal/config/testdata/workflow-call", name)
+						if name == "research-next.yaml" {
+							path = filepath.Join(repoRoot(t), "tests/e2e/testdata/research-collection/seed-workflow.yaml")
+						}
+						b, err := os.ReadFile(path)
 						if err != nil {
 							t.Fatal(err)
 						}
-						b = bytes.Replace(b, []byte("kind: falsify"), []byte("kind: discriminate"), 1)
+						// Child calls declare their parent’s exact parameter set.
+						b = bytes.Replace(b, []byte("parameters: {}"), []byte("parameters: {collected: {required: true}}"), 1)
 						b = bytes.Replace(b, []byte("second:"), []byte(alias+":"), 1)
 						if err := os.WriteFile(filepath.Join(root, "workflows", name), b, 0600); err != nil {
 							t.Fatal(err)
@@ -446,6 +493,7 @@ func exerciseResearchCollection(t *testing.T, seeded bool, scenarios []collectio
 					case <-time.After(100 * time.Millisecond):
 					}
 				}
+				assertProjectInventory(t, h, project.ProjectID, ref)
 				return
 			}
 			first := scenario.first
@@ -474,8 +522,7 @@ func exerciseResearchCollection(t *testing.T, seeded bool, scenarios []collectio
 			select {
 			case err = <-completed:
 				if err != nil {
-					raw, _ := os.ReadFile(filepath.Join(work, "assignment/assignment.json"))
-					t.Fatalf("driver %v: %s\n%s", err, logs.String(), raw)
+					t.Fatalf("driver %v: %s", err, logs.String())
 				}
 			case <-h.ctx.Done():
 				t.Fatal("driver did not close")
@@ -486,17 +533,23 @@ func exerciseResearchCollection(t *testing.T, seeded bool, scenarios []collectio
 			}
 			var log struct {
 				State     string
-				Collected struct {
-					Ref    artifactRef
-					Digest string
+				Collected collectedResearch
+				Runs      map[string]struct {
+					RunID  string
+					Input  artifactRef
+					Output struct{ Text string }
 				}
-				Runs map[string]struct{ Output struct{ Text string } }
 			}
 			if err = json.Unmarshal(raw, &log); err != nil || log.State != "complete" {
-				t.Fatalf("log %s: %v", raw, err)
+				t.Fatalf("unexpected assignment state %q: %v", log.State, err)
+			}
+			assertProjectInventory(t, h, project.ProjectID, ref)
+			if seeded || !scenario.generation {
+				run := log.Runs["selector"]
+				log.Collected.assertHandoff(t, h, run.RunID, run.Input)
 			}
 			if seeded {
-				actual, _ := download(t, h.client, h.baseURL+"/v1/projects/"+project.ProjectID+"/artifacts/research/"+log.Collected.Ref.Name+"?revision="+*log.Collected.Ref.Revision)
+				actual := log.Collected.bytes(t)
 				var state struct {
 					Table struct {
 						Versions []struct{ Key, Parent string }
@@ -529,7 +582,7 @@ func exerciseResearchCollection(t *testing.T, seeded bool, scenarios []collectio
 					t.Fatal("lost lineage or reconciliation", err)
 				}
 			} else if scenario.generation {
-				actual, _ := download(t, h.client, h.baseURL+"/v1/projects/"+project.ProjectID+"/artifacts/research/"+log.Collected.Ref.Name+"?revision="+*log.Collected.Ref.Revision)
+				actual := log.Collected.bytes(t)
 				var list []map[string]any
 				if err = json.Unmarshal(actual, &list); err != nil || len(list) != 4 || list[1]["id"] != "H2" || list[2]["id"] != "H2" || len(log.Runs) != 2 {
 					t.Fatalf("list assembly: %s %v", actual, err)
