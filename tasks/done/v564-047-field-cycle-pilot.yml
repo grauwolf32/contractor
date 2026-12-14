@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-045]
 languages: [python]
 goal: >-
@@ -66,3 +66,6 @@ tests:
     covers: [A1, A2]
   - command: "make lint"
     covers: [A1, A2]
+implementation_commit: 6d005a3c25ddd494e8fd719d3ecfa1ff167e91aa
+verification: >-
+  Passed 20 research tests, Ruff, make lint and 21 map tests. Reproduced three failures on the old implementation and three passes on the fix. All four assignments recorded, including two failures before the first adaptive observation.
