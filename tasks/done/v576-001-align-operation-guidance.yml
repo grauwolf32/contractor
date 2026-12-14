@@ -6,7 +6,7 @@ epic: workflows
 kind: chore
 introduced_by: V461-003
 priority: P3
-status: in_progress
+status: completed
 depends_on: []
 languages: [markdown]
 goal: Let authors distinguish a registered operation from an available Workflow and supply the inputs that the Server actually accepts.
@@ -44,3 +44,15 @@ tests:
     covers: [A1, A2]
   - command: python3 scripts/check_spec.py
     covers: [A1, A2]
+implementation_commit: bd151307e191ecdedd286f4b1c3bec179b19862f
+verification:
+  outcome: >-
+    The guide distinguishes the 13 Workflow selections from their ordered Stage references.
+    SOP-R10 and the preparation example now follow ASC-R95. SOP-R32 and SOP-R33 identify
+    separately supplied numeric examples. Checked current preparation and comparison examples,
+    the catalog guide, Project guide, resolved loader and shared preparation fixture.
+    Historical snapshots, lock entries and past reports retain their original identities.
+  checks: >-
+    Both selected config tests passed without skips. The locked catalog validated with
+    115 Workflows. The specification check passed. The generated dependency graph fingerprint
+    was refreshed with the authoring specification in V576-002.

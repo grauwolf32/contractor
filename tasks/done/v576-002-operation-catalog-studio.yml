@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, typescript, yaml, json, markdown]
 goal: Authors can see what a Stage reads, returns and changes before selecting its exact operation in Node Studio.
@@ -103,4 +103,25 @@ tests:
     covers: [A1, A2, A3]
   - command: python3 scripts/check_spec.py
     covers: [A1, A2, A3]
-verification: Add the parity test and picker cases in this task. Record the browser checks separately. Use fixture catalogs and fail an empty test selection.
+implementation_commit: e686e696c5f519135147b137a69c35a54ee316cf
+verification:
+  outcome: >-
+    Studio and the public contract use the generated exact operation list. A new Text
+    Stage with two named inputs and a bound patch round-trips the shared authored
+    document. TestSharedStudioTextComparison resolves it with the real loader without
+    a Planner or Worker. Existing merge and preview refs remain exact. No Run or
+    publication is required for the local example.
+  checks: >-
+    All listed checks passed without skips. Also ran go test -count=1 -v
+    ./internal/app ./internal/config ./internal/httpapi/public ./internal/config/resolved
+    ./tools/operationcatalog -run '^Test(ServerOperationCatalogParity|SharedStudioTextComparison|SharedServerOperationStageCases|SharedDocumentTransitions|ServerOperationWorkflowUsesNoPlannerOrWorker|SharedOpenAPIPreparationOperationStage|SharedMemorySnapshotStageContract|SharedArtifactCopyStageContract|PublicServerOperation(Projection|FailOnSuccess)Contracts|PublicOpenAPIContractIsValidAndPolicySafe|ServerOperationRejectsConflictingOrUnboundConfiguration|CatalogBindings|TransformStageRejectsWrongBindings)$'
+    (14 top-level tests, including all 30 catalog shapes and 24 transform contracts).
+    Regenerated both clients and dependency graph, then checked their outputs.
+  ui: >-
+    make ui-typecheck, ESLint and Prettier on changed sources and
+    node --test server/browser-gate.test.mjs passed. In ui, corepack pnpm exec vitest run
+    src/routes/studio/{server-operation.test.ts,operation-picker.test.tsx,advanced-forms.test.tsx,index.test.tsx,publication.test.tsx,catalog-picker.test.tsx,document.test.ts,repeat.test.ts,tool-binding.test.ts}
+    passed 190 tests. corepack pnpm exec playwright test e2e/studio-operations.spec.ts
+    passed all six cases against local Vite with a mocked API. Keyboard search reached
+    every ref in light, dark and black at 390 and 1440 px, with no horizontal overflow.
+    Esc cancels and returns focus. No live publication, full suite or deployment.
