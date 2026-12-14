@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-151 open tasks: 29 in progress, 100 pending, 4 partial, 18 deferred. 2261 finished: 2236 completed, 25 archived.
+150 open tasks: 28 in progress, 100 pending, 4 partial, 18 deferred. 2262 finished: 2237 completed, 25 archived.
 
 ## In progress
 
@@ -35,7 +35,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V577-102](v577-102-repeat-validation.yml) | workflows | defect | P2 | Validate repeat transitions and reuse the exact selection during finalization |
 | [V577-103](v577-103-discard-unadmitted-cost.yml) | operations | defect | P2 | Remove discarded Worker expectations from all cost totals |
 | [V577-104](v577-104-stage-token-owner.yml) | execution-core | chore | P2 | Keep Stage admission as the only token reservation path |
 | [V577-105](v577-105-analytics-cutoff.yml) | ui | defect | P3 | Require timestamp cutoffs on signed Run analytics cursors |
@@ -279,7 +278,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 15 | 61 | 43 | 32 | 63 |
+| Workflow catalog and document workflows (`workflows`) | 14 | 61 | 43 | 32 | 63 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 7 | 52 | 51 | 28 | 92 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 35 | 61 | 74 | 109 | 98 |
