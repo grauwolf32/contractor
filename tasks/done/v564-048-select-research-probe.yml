@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-045, V564-047]
 languages: [go, python]
 goal: >-
@@ -75,3 +75,6 @@ tests:
     covers: [A2]
   - command: "make lint"
     covers: [A1, A2]
+implementation_commit: 8efd409df1f56695e35bf0bd503921d4f61379bf
+verification: >-
+  All listed checks passed with local disposable PostgreSQL and a canonical macOS temporary directory. Replayed all four policies on exact GLM output. Passed 23 research tests, 37 Studio tests, 21 map tests, targeted race tests, public API checks with and without PostgreSQL, make lint and make test-wire-cross-language. One disabled optional heavy disk test is excluded. No demo rollout.
