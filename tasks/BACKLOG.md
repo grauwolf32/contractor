@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-120 open tasks: 24 in progress, 76 pending, 2 partial, 18 deferred. 2203 finished: 2179 completed, 24 archived.
+120 open tasks: 25 in progress, 75 pending, 2 partial, 18 deferred. 2207 finished: 2183 completed, 24 archived.
 
 ## In progress
 
@@ -20,6 +20,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
 | [V458-021](v458-021-model-token-attribution.yml) | operations | feature | P2 | Preserve token usage by selected model for Runs and Spend |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
+| [V487-021](v487-021-fix-concurrent-worker-handoff.yml) | execution-core | defect | P1 | Prevent loss of Worker invocations during concurrent allocation startup |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
 | [V547-001](v547-001-long-source-cycle-eval.yml) | evals | chore | P1 | Compare long source hypothesis cycles under shared real compaction and accumulating results |
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
@@ -44,7 +45,6 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
-| [V487-019](v487-019-qualify-eight-live-worker-invocations.yml) | chore | P1 | — | Locate pre-model Worker invocation loss at eight live allocation slots |
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with one global concurrency budget |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
@@ -233,7 +233,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 7 | 57 | 96 | 67 | 136 |
+| Run execution core (`execution-core`) | 7 | 57 | 97 | 67 | 137 |
 | Planners and the Worker model boundary (`planner-worker`) | 12 | 63 | 82 | 67 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
@@ -243,13 +243,13 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 8 | 56 | 40 | 28 | 61 |
+| Workflow catalog and document workflows (`workflows`) | 8 | 56 | 41 | 28 | 61 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 49 | 51 | 27 | 92 |
-| Audits (`audits`) | 14 | 91 | 117 | 50 | 205 |
+| Audits (`audits`) | 14 | 91 | 117 | 50 | 206 |
 | Evaluations (`evals`) | 24 | 51 | 74 | 77 | 95 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 82 | 101 | 56 | 109 |
-| Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 72 | 23 | 52 |
+| Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 72 | 24 | 53 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
 | Quality, CI and process (`quality`) | 14 | 2 | 41 | 181 | 34 |

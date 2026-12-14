@@ -429,9 +429,23 @@ request names (CTL-R17, CTL-R18).
 and no connection outlives its owner. The Server's Runtime control client is
 owned by the Server process: releasing an allocation retires the channels
 of its Runtime principal (CTL-R124), closing them after active sibling calls finish, and Server shutdown closes the rest after
-the Scheduler has stopped. An A2A invocation owns the connections of its
-`SendMessage`, its polls and its best-effort `CancelTask` and closes them
-before it returns. The Runtime process owns one gRPC channel for bootstrap, registration and
+the Scheduler has stopped.
+
+The Server's A2A invoker owns a separate channel set. Overlapping invocations
+for the same verified Runtime principal and endpoint share the current HTTP/2
+channel. Each retains the endpoint through `SendMessage`, polling and
+best-effort `CancelTask`. Each RPC borrows a generation independently under
+CTL-R165. A sibling can finish or cancel without closing the channel between
+another invocation's polls. The last invocation retires the endpoint before
+returning. Tenant, Task and context correlation remain invocation-local.
+
+A dedicated connection per invocation would exhaust the shared TLS listener
+(LIM-CTL-24) at full allocation capacity (LIM-CTL-4) with the control
+connection still open. Multiplexing preserves the pre-handshake bound.
+Reassess the transport budget if control or A2A owners change or either
+call limit becomes smaller than supported simultaneous demand.
+
+The Runtime process owns one gRPC channel for bootstrap, registration and
 heartbeats, an allocation-domain channel owner and a separate connection set for Artifact payload traffic, so a heartbeat never waits
 behind an Artifact transfer, and closes them at shutdown after its private
 listener has stopped. Closing ends idle connections at once and a connection
@@ -448,7 +462,8 @@ owner admits at most LIM-CTL-16 active calls per principal and endpoint,
 using one current HTTP/2 channel. Exhaustion returns `ResourceExhausted` within
 the caller's deadline. Retired channels finish only existing calls and remain
 inside the same call bound. At LIM-CTL-17 it evicts the least recently used
-idle endpoint; if all endpoints are borrowed it rejects admission.
+idle endpoint. If every entry has an active RPC or retained invocation,
+it rejects admission.
 
 The Server closes idle channels at LIM-CTL-14 and replaces aged channels before
 another call at LIM-CTL-15. Runtime control serializes calls within their
@@ -469,10 +484,11 @@ Its Server call ceiling is separate from the Runtime's channel admission.
 
 **CTL-R166.** Reuse changes neither request deadlines, error classification
 nor retry semantics (FAIL-CTL-11). Native retries and hedging are disabled;
-reconnection does not authorize a new semantic mutation. Cancellation and
-transport/protocol failure retire the affected generation without interrupting
-borrowed sibling calls. A2A cancellation uses its invocation-owned channel
-before that owner closes. The original call deadline covers admission,
+reconnection does not authorize a new semantic mutation. Control calls
+retire the affected generation on cancellation or transport or protocol
+failure. Retirement never interrupts borrowed sibling calls. Cancelling one A2A RPC
+cancels its stream. Best-effort Task cancellation uses the retained endpoint
+before the invocation releases it. The original call deadline covers admission,
 connection establishment, actual-peer verification, encoding and response
 validation. A failed peer check sends no application bytes to that peer.
 

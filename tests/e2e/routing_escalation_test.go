@@ -299,7 +299,7 @@ func TestRoutingAndEscalationProductionBoundaries(t *testing.T) {
 	for _, scenario := range []string{"empty-usage", "inconsistent-usage", "duplicate-envelope", "duplicate-arguments", "filtered"} {
 		t.Run("runtime-planner-"+scenario, func(t *testing.T) {
 			body := `{"choices":[{"finish_reason":"tool_calls","message":{"tool_calls":[{"id":"review-call","function":{"name":"add_subtask","arguments":"{\"objective\":\"Inspect input\",\"instructions\":\"Return evidence\"}"}}]}}],"usage":{"prompt_tokens":13,"completion_tokens":5,"total_tokens":18}}`
-			wantTokens := int64(0)
+			knownUsage := false
 			switch scenario {
 			case "empty-usage":
 				body = strings.Replace(body, `{"prompt_tokens":13,"completion_tokens":5,"total_tokens":18}`, `{}`, 1)
@@ -309,10 +309,10 @@ func TestRoutingAndEscalationProductionBoundaries(t *testing.T) {
 				body = strings.Replace(body, `"total_tokens":18`, `"total_tokens":99,"total_tokens":18`, 1)
 			case "duplicate-arguments":
 				body = strings.Replace(body, `\"objective\":\"Inspect input\"`, `\"objective\":\"Other input\",\"objective\":\"Inspect input\"`, 1)
-				wantTokens = 18
+				knownUsage = true
 			case "filtered":
 				body = `{"choices":[{"finish_reason":"content_filter","message":{"content":""}}],"usage":{"prompt_tokens":13,"completion_tokens":5,"total_tokens":18}}`
-				wantTokens = 18
+				knownUsage = true
 			}
 			before, workerBefore := gateway.ModelCalls("planner-model"), gateway.ModelCalls("worker-model")
 			gateway.mu.Lock()
@@ -333,8 +333,24 @@ func TestRoutingAndEscalationProductionBoundaries(t *testing.T) {
 			if err := json.Unmarshal(raw, &report); err != nil {
 				t.Fatal(err)
 			}
-			if report.Metrics.TotalTokens == nil || *report.Metrics.TotalTokens != wantTokens || len(report.ToolCalls) != 0 || gateway.ModelCalls("planner-model") != before+1 || gateway.ModelCalls("worker-model") != workerBefore {
-				t.Fatalf("invalid reply was retried, charged untrusted usage or authorized tools: %+v", report)
+			metrics := report.Metrics
+			if metrics.ModelPhases == nil || metrics.ModelPhases.Main.ModelCalls != 1 {
+				t.Fatalf("missing rejected Planner call in main phase: %+v", metrics.ModelPhases)
+			}
+			main := metrics.ModelPhases.Main
+			if !knownUsage {
+				if metrics.InputTokens != nil || metrics.OutputTokens != nil || metrics.TotalTokens != nil ||
+					main.TokenUsageUnavailable != 1 || main.TotalTokens != 0 {
+					t.Fatalf("unmeasured Planner call counted as measured: %+v, phase=%+v", metrics, main)
+				}
+			} else if metrics.InputTokens == nil || *metrics.InputTokens != 13 ||
+				metrics.OutputTokens == nil || *metrics.OutputTokens != 5 ||
+				metrics.TotalTokens == nil || *metrics.TotalTokens != 18 ||
+				main.TokenUsageUnavailable != 0 || main.TotalTokens != 18 {
+				t.Fatalf("rejected Planner call lost measured usage: %+v, phase=%+v", metrics, main)
+			}
+			if len(report.ToolCalls) != 0 || gateway.ModelCalls("planner-model") != before+1 || gateway.ModelCalls("worker-model") != workerBefore {
+				t.Fatalf("invalid reply was retried or authorized tools: %+v", report)
 			}
 			assertCompleteAllocations(t, ctx, store, telemetryReports, execution, 1, "builder")
 		})

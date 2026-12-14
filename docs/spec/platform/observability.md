@@ -274,6 +274,15 @@ within one transport series; `recoveryPoll` counts authority acquisitions and
 changing them. Each scoped phase emits at most one slow WARNING after30seconds
 (LIM-OBS-29); cancellation and cleanup/fence failures remain WARN/ERROR without
 DEBUG. Runtime DEBUG never enables unreviewed SDK DEBUG/INFO payload dumps.
+
+For A2A the Runtime records a rejected tenant lookup as `a2a_lookup` with
+the method and local error code. A unary SendMessage decision emits
+`a2a_dispatch` with its allocation and accepted, rejected or unknown outcome
+before the reply is handed to gRPC. Both use the bounded private request ID
+as `callId` for correlation with Server diagnostics (OBS-R6). Acceptance is
+a protocol observation. It establishes neither completion nor delivery of
+the reply. Journal entries never authorize replay or substitute for a Task.
+
 The ordinary Planner invocation binds the same trusted identities and its
 effective invocation deadline. `planner_operation` separates ordered host
 requests, including time waiting for their existing serialization lock;
@@ -360,6 +369,14 @@ in typed `ErrorDetail.request_id`.
 **OBS-R6.** Server-side 5xx diagnostics record the request ID, boundary,
 method, status and safe error type. They do not record raw URL paths, request
 bodies, artifact bytes, provider exception messages, RuntimeSettings or tokens.
+
+A failed Worker invocation records its request ID, validated allocation ID,
+Planner error code, dispatch phase (`build`, `connect`, `send_message`,
+`poll_wait` or `get_task`), safe gRPC status when observed and acceptance
+(`not_sent`, `unknown`, `accepted` or `rejected`). A lost reply leaves
+acceptance unknown unless a definite decision is available. Any cleanup
+status is separate. All RPCs of the invocation carry its request ID.
+Payloads, exception text, peer details and credentials are excluded.
 
 Rationale: an operator gets a stable lookup key without a user-controlled path
 or a nested tool argument becoming a logging channel.

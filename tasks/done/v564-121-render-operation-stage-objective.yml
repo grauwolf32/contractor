@@ -1,0 +1,54 @@
+schema_version: "1.0"
+id: V564-121
+title: "Render an omitted Server operation objective in the dependency graph"
+milestone: research-context-2026-12
+epic: workflows
+kind: defect
+introduced_by: V64-026
+priority: P2
+status: completed
+depends_on: []
+languages: [python]
+goal: "The offline graph shows the resolved Stage objective for each valid Server operation."
+context:
+  authority: >-
+    Verification prerequisite found on 2026-12-14 after integrating main
+    5ba86099b into V487-021. WFL-R89 already specifies the resolution.
+  specification: docs/spec/configuration/workflows.md#WFL-R89
+  severity: medium
+  finding: >-
+    scripts/dependencies/build_graph.py:270 indexes objective unconditionally.
+    Running make docs-dependencies-check raises KeyError when loading the
+    operation-only transform in research-frontier@1 (V564-120).
+    V64-026 added operation edges and an explicit-objective test at 20f66c02a
+    but retained the Planner-only assumption for descriptions.
+  siblings: >-
+    internal/config/workflow.go:355 already resolves the omitted objective to
+    operation.ref. Both graph views share workflow_edges. Planner objectives
+    are mandatory and explicit objectives must be preserved.
+scope:
+  in:
+    - "Resolve only omitted operation descriptions. Test graph nodes and edges with inline fixtures and regenerate the page."
+  out:
+    - "No change to the catalog, Planner requirements, Server resolution, graph schema or UI."
+acceptance_criteria:
+  - id: A1
+    text: "Given an operation without an objective, generation succeeds and uses its exact ref as the Stage description."
+  - id: A2
+    text: "An explicit objective is retained. Both views keep their operation edges and create no Planner or Worker. A missing Planner objective still fails."
+  - id: A3
+    text: "The regression fails before the fix and the generated graph passes the deterministic check on the merged inputs."
+tests:
+  - command: "cd runtime && uv run python -m unittest discover -s ../scripts -p test_dependencies_operations.py"
+    covers: [A1, A2, A3]
+  - command: make docs-dependencies-check
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+implementation_commit: 1893f83cd53fdb517785d0d0349098d86137d467
+verification: >-
+  The omitted-objective test reproduced KeyError on the unchanged generator.
+  Both tests passed on the fix, including explicit descriptions, both operation
+  edges, the absence of synthetic executors and the mandatory Planner field.
+  Regenerated the merged page with make docs-dependencies. The deterministic
+  check and make lint passed on 2026-12-14.

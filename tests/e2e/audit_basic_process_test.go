@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -21,6 +22,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // Public API, real Server/Runtime/PostgreSQL. Only model judgment is scripted.
@@ -33,13 +35,7 @@ func TestAuditBasicExactHandoffAcrossProductionProcesses(t *testing.T) {
 			}
 			stages := []domainGatewayStage{basicReportStage(), basicConclusionStage(withFinding)}
 			h := startConfiguredFindingsHarness(t, stages, func(root string) { installBasicAuditProgram(t, root) })
-			project := createProjectResource(t, h.client, h.baseURL)
-			sourceBytes := auditProgramZip(t, map[string][]byte{"app.py": []byte(findingsSource)})
-			source := uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", "source", "application/zip", sourceBytes)
-			report := uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", "report", "text/plain", []byte("Inspect the selected source and author a review report.\n"))
-			draft, _ := basicAuditRequest(t, h, http.MethodPost, "/v1/projects/"+project.ProjectID+"/audits", map[string]any{
-				"profile": map[string]string{"name": "basic-process", "version": "1"}, "inputs": map[string]artifactRef{"source": source, "report": report}, "scope": map[string]string{"objective": "Inspect exact retained source across two ordinary Workflows"},
-			}, "draft", 0, http.StatusCreated)
+			draft := basicHandoffDraft(t, h)
 			auditID := draft["auditId"].(string)
 			blocked := h.gateway.blockNextRequest()
 			started, _ := basicAuditRequest(t, h, http.MethodPost, "/v1/audits/"+auditID+"/start", nil, "start", uint64(draft["revision"].(float64)), http.StatusOK)
@@ -162,6 +158,59 @@ func TestAuditBasicExactHandoffAcrossProductionProcesses(t *testing.T) {
 			}
 			assertCommonAuditEventContract(t, h, auditID)
 		})
+	}
+	t.Run("exhausted_handoff", testExhaustedWorkerHandoff)
+}
+
+func basicHandoffDraft(t *testing.T, h *findingsHarness) map[string]any {
+	t.Helper()
+	project := createProjectResource(t, h.client, h.baseURL)
+	sourceBytes := auditProgramZip(t, map[string][]byte{"app.py": []byte(findingsSource)})
+	source := uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", "source", "application/zip", sourceBytes)
+	report := uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", "report", "text/plain", []byte("Inspect the selected source and author a review report.\n"))
+	draft, _ := basicAuditRequest(t, h, http.MethodPost, "/v1/projects/"+project.ProjectID+"/audits", map[string]any{
+		"profile": map[string]string{"name": "basic-process", "version": "1"}, "inputs": map[string]artifactRef{"source": source, "report": report}, "scope": map[string]string{"objective": "Inspect exact retained source across two ordinary Workflows"},
+	}, "draft", 0, http.StatusCreated)
+	return draft
+}
+
+// Advertise a local endpoint incapable of a TLS handshake for A2A only.
+// The real Runtime still prepares, aborts and releases over its control URL.
+func testExhaustedWorkerHandoff(t *testing.T) {
+	unavailable := httptest.NewServer(http.NotFoundHandler())
+	defer unavailable.Close()
+	h := startConfiguredFindingsHarness(t, []domainGatewayStage{basicReportStage()}, func(root string) {
+		installBasicAuditProgram(t, root)
+		profile := replaceAuditFixture(t, basicProcessProgram, "max_attempts: 2", "max_attempts: 1")
+		if err := os.WriteFile(filepath.Join(root, "audit-profiles", "basic_process.yaml"), []byte(profile), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}, func(h *findingsHarness) {
+		h.runtimeExtraArguments = []string{"--advertised-a2a-url", "https://" + unavailable.Listener.Addr().String()}
+	})
+	draft := basicHandoffDraft(t, h)
+	id := draft["auditId"].(string)
+	basicAuditRequest(t, h, http.MethodPost, "/v1/audits/"+id+"/start", nil, "start", uint64(draft["revision"].(float64)), http.StatusOK)
+	task := waitBasicTask(t, h, id, 1, "settled")[0]
+	if task.Attempts != 1 || task.GapCode == nil || *task.GapCode != "execution-failed" || task.Result != nil || task.LastExecution == nil {
+		t.Fatalf("unexpected exhausted handoff: %+v", task)
+	}
+	pool, err := pgxpool.New(h.ctx, h.databaseURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	var attempts, interrupted int
+	err = pool.QueryRow(h.ctx, `SELECT count(*), count(*) FILTER (WHERE e.execution_id=$2 AND e.collection_disposition='execution-failed'
+		AND s.state='interrupted' AND s.attempt=1 AND s.stage_termination->>'code'='worker_unavailable'
+		AND s.accepted_stage_result IS NULL AND a.release_completed_at IS NOT NULL
+		AND p.report#>>'{metrics,tools,a2a.invoke,calls}'='1' AND w.report#>>'{worker,metrics,modelCalls}'='0')
+		FROM audit_executions e LEFT JOIN stage_executions s USING (run_id)
+		LEFT JOIN stage_allocations a USING (stage_execution_id)
+		LEFT JOIN planner_execution_reports p USING (stage_execution_id)
+		LEFT JOIN allocation_execution_reports w USING (allocation_id) WHERE e.audit_id=$1`, id, *task.LastExecution).Scan(&attempts, &interrupted)
+	if err != nil || attempts != 1 || interrupted != 1 || h.gateway.CompletedStages() != 0 {
+		t.Fatalf("expected one released interrupted attempt with no Worker result, got %d/%d: %v", interrupted, attempts, err)
 	}
 }
 

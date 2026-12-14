@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import tempfile
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
@@ -59,8 +60,10 @@ def model_result(result: str) -> object:
 
 
 def test_a2a_sdk_round_trip_and_stale_allocation_rejection(
-    tmp_path: Path, runtime_capabilities: CapabilitySnapshot
+    tmp_path: Path, runtime_capabilities: CapabilitySnapshot, caplog: pytest.LogCaptureFixture
 ) -> None:
+    caplog.set_level(logging.INFO, logger="contractor_runtime.core.diagnostics")
+
     async def scenario() -> None:
         model = scripted_model([model_result("done")])
         _state, service = await allocation_service(tmp_path, model, runtime_capabilities)
@@ -86,6 +89,12 @@ def test_a2a_sdk_round_trip_and_stale_allocation_rejection(
             assert sessions.sessions == []
 
             result = await send(client, data_request(spec.allocation_id))
+            decisions = [r for r in caplog.records if getattr(r, "phase", None) == "a2a_dispatch"]
+            assert len(decisions) == 1
+            assert decisions[0].outcome == "accepted"
+            assert decisions[0].allocationId == spec.allocation_id
+            assert decisions[0].callId.startswith("request_")
+            assert "Produce a result" not in str(vars(decisions[0]))
             assert "failure" not in result
             assert result["result"]["result"] == "done"
             assert result["result"]["subtaskId"] == "0"
@@ -579,13 +588,14 @@ def test_shared_planner_a2a_struct_restores_only_exact_integral_budgets():
 @pytest.mark.parametrize(
     ("tenant", "expected_status"),
     [
+        ("lookup-failure", grpc.StatusCode.INTERNAL),
         ("released-1", grpc.StatusCode.FAILED_PRECONDITION),
         ("a.b:c-" + "x" * 250, grpc.StatusCode.FAILED_PRECONDITION),
         ("x" * 257, grpc.StatusCode.INVALID_ARGUMENT),
     ],
 )
 def test_native_a2a_rejection_carries_bounded_correlation(
-    metadata, expected, tenant, expected_status
+    metadata, expected, tenant, expected_status, caplog
 ):
     from a2a.types import a2a_pb2_grpc
 
@@ -593,6 +603,8 @@ def test_native_a2a_rejection_carries_bounded_correlation(
 
     class ReleasedAllocation:
         async def active_a2a_application(self, allocation_id):
+            if allocation_id == "lookup-failure":
+                raise RuntimeError(SECRET)
             return None
 
     async def scenario():
@@ -612,6 +624,15 @@ def test_native_a2a_rejection_carries_bounded_correlation(
                     assert error.value.code() == expected_status
                     values = [v for k, v in await call.initial_metadata() if k == "x-request-id"]
                     assert len(values) == 1 and REQUEST_ID_PATTERN.fullmatch(values[0])
+                    records = [
+                        r for r in caplog.records if getattr(r, "phase", None) == "a2a_lookup"
+                    ]
+                    assert len(records) == 1
+                    assert records[0].outcome == "rejected"
+                    assert records[0].callId == values[0]
+                    assert records[0].ownerPhase == "GetTask"
+                    assert records[0].errorCode == error.value.details()
+                    assert SECRET not in str(vars(records[0]))
                     if expected:
                         assert values == [expected]
                     else:

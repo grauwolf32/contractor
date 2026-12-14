@@ -267,7 +267,9 @@ def workflow_edges(graph, label, spec, source):
             "Stage",
             f"{label}/{name}",
             source,
-            stage["objective"],
+            stage["operation"]["ref"]
+            if "operation" in stage and "objective" not in stage
+            else stage["objective"],
             stage,
             workflow=origin,
             ordinal=index,

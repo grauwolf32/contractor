@@ -5,7 +5,7 @@ milestone: runtime-allocation-slots-2026-11
 epic: execution-core
 kind: chore
 priority: P1
-status: pending
+status: completed
 depends_on: [V487-018]
 languages: [go, python]
 goal: >-
@@ -46,3 +46,13 @@ acceptance_criteria:
 tests:
   - command: "cd runtime && uv run python ../scripts/check_tasks.py"
     covers: [A1, A2]
+implementation_commit: 5be22b48cfe787299c974ca3bb6d07fad503d0a0
+verification:
+  evidence: tasks/evidence/v487-019-worker-handoff.md
+  outcomes: >-
+    The two gw-home instances saw five interruptions in five starts with
+    eight overlapping Planner reports and none in eighteen other starts.
+    Historical acceptance remains unknown. Two independent disposable runs
+    delivered 1/1, 4/4 and 7/8 with all slots drained. The diagnostic run
+    observed one TLS listener refusal before dispatch. V487-021 owns the fix.
+  checks: "cd runtime && uv run python ../scripts/check_tasks.py"

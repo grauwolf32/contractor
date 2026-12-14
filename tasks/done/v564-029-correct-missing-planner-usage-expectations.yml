@@ -1,0 +1,47 @@
+schema_version: "1.0"
+id: V564-029
+title: "Distinguish unavailable Planner usage in the routing process regression"
+milestone: llm-cost-reporting-2026-11
+epic: operations
+kind: chore
+introduced_by: V458-022
+priority: P2
+status: completed
+depends_on: []
+languages: [go]
+goal: "Keep the real-process gate strict about both unmeasured calls and measured rejected responses."
+context:
+  authority: "Agent proposal during verification of Worker delivery. User 2026-12-13 requested focused verification."
+  review: "V458-022 omitted unmeasured totals in the Planner but left a zero expectation in the process fixture."
+  finding: >-
+    tests/e2e/routing_escalation_test.go:336 still requires a numeric zero
+    for missing, inconsistent and duplicate usage. OBS-R133 requires distinct
+    unknown and measured counts. A rejected envelope with known usage must
+    still charge 18 tokens for duplicate arguments and filtered output.
+scope:
+  in:
+    - "Update the single PostgreSQL-backed process assertion for all five invalid Gateway cases."
+  out:
+    - "No changes to Planner behaviour, retry policy, accounting or stored reports."
+acceptance_criteria:
+  - id: A1
+    text: "Require absent aggregate counters and a single main-phase usage gap when the gateway supplied no trusted measurements."
+  - id: A2
+    text: "Require measured counts on both known cases, exactly one call, no authorized tool use or Worker dispatch."
+tests:
+  - command: "go test -tags=e2e -count=1 -timeout=22m -v -run '^(TestRoutingAndEscalationProductionBoundaries)$' ./tests/e2e"
+    covers: [A1, A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A1, A2]
+implementation_commit: d77bc05ca33b794505152db8a708a179833351b9
+verification:
+  origin: >-
+    Ported only the process test from 4e74579ec3615e54d65e2b98b45337110722d2c3
+    and its task from the previous release line. The unchanged assertion
+    failed in all three unmeasured scenarios during V487-021 verification.
+  results: >-
+    Both listed commands passed on 2026-12-14. The real routing process
+    test passed all seven subtests on a disposable PostgreSQL cluster.
+    The three unmeasured cases had one unavailable call and no token
+    counters. Both measured rejections retained 13 input and 5 output
+    tokens. No additional call, authorized tool or Worker dispatch occurred.
