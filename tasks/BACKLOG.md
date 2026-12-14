@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-150 open tasks: 24 in progress, 104 pending, 4 partial, 18 deferred. 2273 finished: 2248 completed, 25 archived.
+151 open tasks: 24 in progress, 105 pending, 4 partial, 18 deferred. 2273 finished: 2248 completed, 25 archived.
 
 ## In progress
 
@@ -44,6 +44,7 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
+| [V487-022](v487-022-diagnose-runtime-control-loss.yml) | feature | P1 | — | Distinguish Runtime preparation loss from subsequent cleanup failures |
 | [V564-126](v564-126-update-research-state.yml) | feature | P2 | — | Apply one verified action result with research-update and carry the full research state |
 | [V564-130](v564-130-verify-cycle-reserve-across-actions.yml) | chore | P2 | V564-124, V564-126 | Verify the last affordable check across action selection, dispatch and recovery |
 | [V564-131](v564-131-assemble-research-result.yml) | feature | P2 | V564-106, V564-126 | Publish a deterministic research result with a bounded index of the exact history |
@@ -268,7 +269,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 12 | 67 | 98 | 70 | 139 |
+| Run execution core (`execution-core`) | 13 | 68 | 98 | 70 | 139 |
 | Planners and the Worker model boundary (`planner-worker`) | 14 | 64 | 84 | 67 | 137 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
