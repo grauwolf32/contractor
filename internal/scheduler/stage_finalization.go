@@ -266,7 +266,12 @@ func (s *Scheduler) resumeFinalizing(
 		cancelCommit()
 		var unavailable *candidateVerificationError
 		if errors.As(gateErr, &unavailable) {
-			return gateErr
+			if execution.FinalizationDeadline.After(s.now()) {
+				return gateErr
+			}
+			// A queue pause may outlive finalization, so a successful exact read
+			// can still progress. An unavailable condition cannot renew that budget.
+			gateErr = fmt.Errorf("resultGate verification exceeded its finalization deadline: %w", gateErr)
 		}
 		return s.failInvalidRunState(ctx, run.RunID, gateErr)
 	}

@@ -1,0 +1,61 @@
+schema_version: "1.0"
+id: V564-116
+title: "Bound repeat condition recovery and verify observation-driven stop"
+milestone: research-context-2026-12
+epic: execution-core
+kind: defect
+introduced_by: V564-114
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go]
+goal: >-
+  Finish a bounded Workflow when its saved stop-condition result cannot be read,
+  and stop after accepted evidence without measuring again or losing that evidence.
+context:
+  specification: docs/spec/execution/scheduler.md#SCH-R188
+  design: docs/spec/configuration/workflows.md#WFL-R102
+  authority: >-
+    User decision 2026-12-14: fix the review of 08c88bdcd and update the existing
+    demo deployment, preserving business data and configured models.
+  severity: high
+  finding: >-
+    internal/scheduler/stage_finalization.go:268 returns a transient resultGate
+    read error without checking the persisted finalization deadline. Repeated
+    recovery leaves Run running and Stage finalizing after that deadline.
+    tests/e2e/workflow_repeat_process_test.go:35 only stops with an initially
+    empty menu, leaving evidence-driven stopping and carried state unproven.
+  siblings: >-
+    Initial candidate verification already uses the ordinary bounded abort path;
+    finalizing recovery needs its own saved deadline. Ordinary finalization,
+    cancellation, queue pause, native transition receipts, permanent condition
+    rejection and terminal allocation release must retain their guarantees.
+  boundary: >-
+    Reuse existing Scheduler recovery failure and release mechanisms. Do not add
+    a table, receipt, controller, model call or external cycle owner. A successful
+    exact read after a long queue pause may still progress; an unavailable read
+    must not renew its recovery budget or select an unverified branch.
+scope:
+  in:
+    - "Bound transient finalizing resultGate verification by the saved deadline and test real PostgreSQL recovery, cancellation and release."
+    - "Add process coverage of a stop after a retained observation and run the research cycle process gate."
+    - "Clarify the owning specification and record validation and deployment evidence."
+    - "Wait for ordinary terminal telemetry and allocation release before the process restart fixture; candidate persistence alone is not that boundary."
+  out:
+    - "Research policy, live Evals, model/admission changes, schema changes and unrelated in-progress tasks."
+acceptance_criteria:
+  - id: A1
+    text: "A resultGate store outage cannot keep a finalizing Stage alive beyond its existing budget; recovery closes durably, does not measure again and releases owned allocations."
+  - id: A2
+    text: "Transient recovery before the deadline, success after queue pause, cancellation and permanent invalid data retain correct outcomes and exactly-once progression."
+  - id: A3
+    text: "A real Server/Runtime/PostgreSQL cycle accepts an observation, stops on a later iteration and publishes precisely the retained state without another measurement."
+  - id: A4
+    text: "The deadline regression fails on the reviewed code; full touched suites, common lint and native research process checks pass."
+tests:
+  - command: "go test -count=1 ./internal/scheduler ./internal/runstore"
+    covers: [A1, A2, A4]
+  - command: "go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^(TestResearchTwoTurnAcrossProductionProcesses|TestWorkflowRepeatAcrossProductionProcesses)$'"
+    covers: [A2, A3, A4]
+  - command: "make lint"
+    covers: [A1, A2, A3, A4]

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-125 open tasks: 29 in progress, 76 pending, 2 partial, 18 deferred. 2191 finished: 2167 completed, 24 archived.
+126 open tasks: 30 in progress, 76 pending, 2 partial, 18 deferred. 2191 finished: 2167 completed, 24 archived.
 
 ## In progress
 
@@ -33,6 +33,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-111](v564-111-pass-collected-output-to-worker.yml) | evals | feature | P2 | Let a downstream Worker read a collected list or joined forecast table |
 | [V564-113](v564-113-append-research-observation.yml) | evals | feature | P2 | Append a validated research measurement on Server |
 | [V564-114](v564-114-generalize-research-cycle.yml) | evals | feature | P2 | Execute bounded repeats inside a Server-owned Workflow |
+| [V564-116](v564-116-bound-repeat-finalization-recovery.yml) | execution-core | defect | P1 | Bound repeat condition recovery and verify observation-driven stop |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
@@ -238,7 +239,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 7 | 57 | 93 | 67 | 135 |
+| Run execution core (`execution-core`) | 8 | 57 | 94 | 67 | 135 |
 | Planners and the Worker model boundary (`planner-worker`) | 12 | 63 | 82 | 67 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
@@ -251,7 +252,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 8 | 56 | 40 | 28 | 61 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 49 | 51 | 27 | 92 |
 | Audits (`audits`) | 14 | 91 | 116 | 50 | 204 |
-| Evaluations (`evals`) | 29 | 50 | 72 | 77 | 91 |
+| Evaluations (`evals`) | 29 | 50 | 72 | 77 | 92 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 81 | 101 | 56 | 109 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 72 | 23 | 52 |
