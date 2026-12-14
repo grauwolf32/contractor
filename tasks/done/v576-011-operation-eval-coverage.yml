@@ -5,7 +5,8 @@ milestone: server-operations-2026-12
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 66e165e4d67a84029d4f021b22a0946e8f54c336
 depends_on: [V576-007, V576-008]
 languages: [python, json, markdown]
 goal: Make a coverage claim for each exact operation verifiable offline, including gaps in positive live coverage.
@@ -41,3 +42,23 @@ tests:
       go test -count=1 -tags=integration -v ./internal/auditservice ./internal/findingintake ./internal/operations/memorysnapshot
       -run '^Test(SharedPostgresResearchRegistry|SharedPostgresResearchPrepareFromAcceptedSources|PostgresCandidateOperationReplayAfterSourcePurgeAndNewRun|PostgresMemorySnapshotSelectsNotesAndReplaysBeforeMutableReads|PostgresMemorySnapshotRejectsSourcesCollisionsAndLostAuthority)$'
     covers: [A2]
+verification:
+  managed: >-
+    On demo e659e2a29 checked all 20 series in the Leaderboard, the matching
+    snapshots for Efficiency and pairs, and the precise stage outputs. A and B
+    passed 99/99 each. Two different-version comparisons and 18 same-version
+    controls, no losses or wins, no prices and no model calls. Retained both
+    earlier series with their native verdicts and a separate unstarted cancellation.
+  coverage: >-
+    Offline check passed. Of 35 refs, positive evidence for 24 in the new series,
+    four more in earlier Managed Evals and four more in ordinary Runs. Preserved all
+    57 ordinary Runs including two pilot failures and 13 deliberate refusals.
+    Three operations only have rejection evidence on demo. Five selected top-level
+    tests on disposable PostgreSQL passed without skips, recorded separately.
+    In-memory mutations dropping a member, substituting an input for the merged
+    document, adding a zero amount and changing a required pin were each rejected.
+  report: >-
+    docs/research/server-operations-20261215/README.md. Rebuilt and verified the map.
+    Passed 21 browser checks, opened all 22 new cards, and checked 88 source links.
+    Verified all 20 experiment IDs, revisions and report links. Focused Ruff checks
+    and tracker validation passed. No full component suites.
