@@ -1960,7 +1960,12 @@ A permanent rejection follows the existing `result_contract_violation` abort;
 transient storage failure follows existing candidate-verification handling. Before
 committing a finalizing candidate, recovery reads the same immutable revision and
 selects the same ordinary `next` action. The existing finalization deadline bounds
-transient retries; invalid durable state cannot cause repeated interpretation.
+transient retries. An unavailable condition at or after that saved deadline ends
+through SCH-R102 with `scheduler_state_invalid`, retaining the candidate without
+progression or output binding; terminal release recovery releases its allocations.
+A successful exact read may still progress after a long Queue Pause. Neither
+restart nor a failed read renews the deadline, and cancellation retains precedence.
+Invalid durable state cannot cause repeated interpretation.
 
 The accepted result and chosen progression use the existing atomic transaction
 and source-execution transition receipt. No new loop table, claim or controller is

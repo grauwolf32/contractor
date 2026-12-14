@@ -26,7 +26,7 @@ func TestWorkflowRepeatAcrossProductionProcesses(t *testing.T) {
 	t.Setenv("CONTRACTOR_PODMAN_ENABLED", "true")
 	t.Setenv("CONTRACTOR_PODMAN_IMAGE", image)
 	t.Setenv("CONTRACTOR_PODMAN_OWNER", "research-repeat-"+randomHex(t, 8))
-	for _, scenario := range []string{"f01-restart", "numeric", "stop", "cancel"} {
+	for _, scenario := range []string{"f01-restart", "numeric", "stop", "stop-after-observation", "cancel"} {
 		t.Run(scenario, func(t *testing.T) {
 			forecast := researchForecast
 			if scenario != "f01-restart" {
@@ -35,13 +35,20 @@ func TestWorkflowRepeatAcrossProductionProcesses(t *testing.T) {
 			if scenario == "stop" {
 				forecast = `{"schema":"contractor.research.proposals.v1","hypotheses":["sum","sum_plus_one"],"observations":[],"checks":[]}`
 			}
+			if scenario == "stop-after-observation" {
+				forecast = `{"schema":"contractor.research.proposals.v1","hypotheses":["sum","sum_plus_one"],"observations":[],"checks":[{"id":"pair_a","predictions":[3,4]},{"id":"pair_b","predictions":[5,5]}]}`
+			}
 			producer := domainGatewayStage{name: "producer", tools: []string{"write_text_artifact"}, steps: []domainGatewayStep{
 				toolGatewayStep("write_text_artifact", fixedArguments(map[string]any{"name": "proposals", "media_type": "application/json", "text": forecast})),
 				finalGatewayStep("Forecasts prepared", map[string]domainArtifactBinding{"proposals": {namespace: "producer", name: "proposals"}}),
 			}}
 			scripts := []domainGatewayStage{producer}
 			if scenario != "stop" {
-				for i := 1; i <= 3; i++ {
+				measurements := 3
+				if scenario == "stop-after-observation" {
+					measurements = 1
+				}
+				for i := 1; i <= measurements; i++ {
 					scripts = append(scripts, researchMeterScript(fmt.Sprintf("r%d_measure", i)))
 				}
 			}
@@ -196,7 +203,17 @@ func TestWorkflowRepeatAcrossProductionProcesses(t *testing.T) {
 			if scenario == "stop" {
 				expected, attempts, workers, exit = 0, 3, 1, "r1_stopped"
 			}
-			if len(result.Observations) != expected || len(result.Checks) != 0 || len(status.Attempts) != attempts || h.gateway.CompletedStages() != workers || len(h.gateway.Failures()) != 0 {
+			remaining := 0
+			if scenario == "stop-after-observation" {
+				expected, attempts, workers, exit, remaining = 1, 7, 2, "r2_stopped", 1
+				if len(result.Observations) != 1 || len(result.Checks) != 1 || result.Observations[0].ID != "pair_a" || result.Observations[0].Observed != 3 || !bytes.Equal(result.Checks[0], []byte(`{"id":"pair_b","predictions":[5,5]}`)) {
+					t.Fatal("stop exit did not preserve the accepted observation and remaining check")
+				}
+				if len(result.Observations[0].Predictions) != 2 || result.Observations[0].Predictions[0] != 3 || result.Observations[0].Predictions[1] != 4 {
+					t.Fatal("stop exit changed the original predictions")
+				}
+			}
+			if len(result.Observations) != expected || len(result.Checks) != remaining || len(status.Attempts) != attempts || h.gateway.CompletedStages() != workers || len(h.gateway.Failures()) != 0 {
 				t.Fatalf("repeat accounting: observations=%d attempts=%d workers=%d failures=%v", len(result.Observations), len(status.Attempts), h.gateway.CompletedStages(), h.gateway.Failures())
 			}
 			seen := map[string]bool{}
@@ -215,6 +232,10 @@ func TestWorkflowRepeatAcrossProductionProcesses(t *testing.T) {
 			if !foundExit || calls != int64(h.gateway.Calls()) {
 				t.Fatalf("exit or native metrics mismatch: exit=%t calls=%d gateway=%d", foundExit, calls, h.gateway.Calls())
 			}
+			if scenario == "stop-after-observation" && (seen["r2_archive"] || seen["r2_measure"] || seen["r2_update"]) {
+				t.Fatal("stop dispatched another measurement")
+			}
+			waitResearchRelease(t, h)
 			if scenario == "numeric" {
 				for i, observation := range result.Observations {
 					if observation.Observed != 3+2*i || observation.Predictions[0] != observation.Observed {

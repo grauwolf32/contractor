@@ -108,16 +108,31 @@ class RuntimePlacement(unittest.TestCase):
                             source.get("allocation_slots", 4),
                         )
 
-    def test_invalid_capacity_preserves_existing_inventory(self):
+    def test_shared_capacity_cases_preserve_explicit_values_and_reject_before_write(self):
         path = self.inventory()
         original = path.read_bytes()
-        for value in (0, 5, True, "4", None):
-            with self.subTest(value=value):
+        cases = json.loads(
+            (DEPLOY.parent / "api/testdata/v1alpha1/runtime-slots-cases.json").read_text()
+        )
+        for case in cases:
+            if case["type"] != "AgentRegistration" or set(case["patch"]) != {"allocationSlots"}:
+                continue
+            with self.subTest(case=case["name"]):
                 source = copy.deepcopy(self.document)
+                value = case["patch"]["allocationSlots"]
                 source["hosts"][0]["allocation_slots"] = value
-                with self.assertRaisesRegex(ValueError, "allocation_slots"):
+                if case["valid"]:
                     self.inventory(source)
-                self.assertEqual(path.read_bytes(), original)
+                    config = json.loads(path.read_bytes())["contractor_runtime"]
+                    self.assertEqual(
+                        config["hosts"]["cloud-fixture"]["contractor_runtime_allocation_slots"],
+                        value,
+                    )
+                    original = path.read_bytes()
+                else:
+                    with self.assertRaisesRegex(ValueError, "allocation_slots"):
+                        self.inventory(source)
+                    self.assertEqual(path.read_bytes(), original)
 
     def test_shared_grammar_rejects_invalid_sources_before_replacing_inventory(self):
         path = self.inventory()

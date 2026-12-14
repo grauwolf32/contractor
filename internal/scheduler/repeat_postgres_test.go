@@ -175,3 +175,138 @@ func TestPostgresRepeatProgression(t *testing.T) {
 		})
 	}
 }
+
+// Recovery must retain the saved candidate and its original deadline across
+// process loss, including when a condition payload is temporarily unavailable.
+type repeatGateReadFault struct {
+	ArtifactResolver
+	failure    error
+	beforeRead func()
+	reads      int
+}
+
+func (r *repeatGateReadFault) ReadExactJSON(ctx context.Context, runID string, ref contracts.ArtifactRef, maximum int) ([]byte, error) {
+	r.reads++
+	if r.beforeRead != nil {
+		r.beforeRead()
+	}
+	if r.failure != nil {
+		return nil, r.failure
+	}
+	return r.ArtifactResolver.ReadExactJSON(ctx, runID, ref, maximum)
+}
+
+func TestPostgresRepeatConditionRecoveryDeadline(t *testing.T) {
+	for _, scenario := range []string{"recover", "expired", "boundary", "late-success", "cancel", "cancel-during-read", "permanent"} {
+		t.Run(scenario, func(t *testing.T) {
+			ctx := t.Context()
+			h := newRepeatHarness(t, `{"kind":"stop"}`)
+			fault := &repeatProgressionFault{PostgresPersistence: h.transactions, mode: "before"}
+			first := h.scheduler(t, fault, h.registry)
+			if _, err := first.RunOnce(ctx); !errors.Is(err, errStagePilotLostAcknowledgement) {
+				t.Fatalf("retain candidate: %v", err)
+			}
+			saved, err := h.store.GetActiveStageExecution(ctx, "operation-run")
+			if err != nil || saved.State != runstore.StageFinalizing || saved.FinalizationDeadline == nil {
+				t.Fatalf("candidate: %+v %v", saved, err)
+			}
+			restarted := h.scheduler(t, h.transactions, h.registry)
+			now := saved.FinalizationDeadline.Add(-time.Second)
+			if scenario != "recover" && scenario != "permanent" {
+				now = saved.FinalizationDeadline.Add(time.Hour)
+			}
+			if scenario == "boundary" {
+				now = *saved.FinalizationDeadline
+			}
+			restarted.options.Clock = staticClock{now: now}
+			resolver := &repeatGateReadFault{ArtifactResolver: restarted.artifacts, failure: errors.New("temporary condition read failure")}
+			restarted.artifacts = resolver
+			if scenario == "late-success" {
+				resolver.failure = nil
+			}
+			if scenario == "permanent" {
+				resolver.failure = contracts.Invalidf("condition rejected")
+			}
+			cancel := func() {
+				if _, err := h.store.RequestRunCancellation(ctx, "operation-run", runstore.WorkflowRunCancellation{Code: runstore.CancellationUserRequested, RequestedAt: now}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if scenario == "cancel" {
+				cancel()
+			}
+			if scenario == "cancel-during-read" {
+				resolver.beforeRead = cancel
+			}
+			_, err = restarted.RunOnce(ctx)
+			if scenario == "recover" {
+				var unavailable *candidateVerificationError
+				if !errors.As(err, &unavailable) {
+					t.Fatalf("before deadline: %v", err)
+				}
+				still, e := h.store.GetActiveStageExecution(ctx, "operation-run")
+				if e != nil || still.State != runstore.StageFinalizing || !still.FinalizationDeadline.Equal(*saved.FinalizationDeadline) {
+					t.Fatalf("budget changed: %+v %v", still, e)
+				}
+				resolver.failure = nil
+			} else if err != nil {
+				t.Fatal(err)
+			}
+			// The next ordinary Stage is admitted by the store's real clock;
+			// restore normal time after exercising the saved source deadline.
+			restarted.options.Clock = first.options.Clock
+			for range 4 {
+				if _, err := restarted.RunOnce(ctx); err != nil {
+					t.Fatal(err)
+				}
+			}
+			run, err := h.store.GetRun(ctx, "operation-run")
+			want, count := runstore.RunFailed, 1
+			switch scenario {
+			case "recover", "late-success":
+				want, count = runstore.RunSucceeded, 2
+			case "cancel", "cancel-during-read":
+				want = runstore.RunCancelled
+			}
+			if err != nil || run.State != want {
+				t.Fatalf("state=%s want=%s error=%v", run.State, want, err)
+			}
+			if want == runstore.RunFailed && run.StateReason.Code != "scheduler_state_invalid" {
+				t.Fatalf("reason: %+v", run.StateReason)
+			}
+			stages, err := h.store.ListStageExecutions(ctx, run.RunID)
+			if err != nil || len(stages) != count {
+				t.Fatalf("stages=%d error=%v", len(stages), err)
+			}
+			for _, stage := range stages {
+				if !stage.State.Terminal() || stage.Attempt != 1 {
+					t.Fatalf("nonterminal/replayed stage: %+v", stage)
+				}
+			}
+			if stages[0].AcceptedResult == nil {
+				t.Fatal("lost accepted candidate")
+			}
+			scope, err := h.artifacts.Run(run.RunID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = scope.Metadata(ctx, contracts.ArtifactRef{Namespace: "outputs", Name: "result"})
+			if want == runstore.RunSucceeded && err != nil {
+				t.Fatal(err)
+			}
+			if want != runstore.RunSucceeded && !errors.Is(err, artifacts.ErrArtifactNotFound) {
+				t.Fatalf("failed/cancelled Run published output: %v", err)
+			}
+			expectedReads := 1
+			if scenario == "recover" {
+				expectedReads = 2
+			}
+			if scenario == "cancel" {
+				expectedReads = 0
+			}
+			if resolver.reads != expectedReads {
+				t.Fatalf("condition reads=%d want=%d", resolver.reads, expectedReads)
+			}
+		})
+	}
+}
