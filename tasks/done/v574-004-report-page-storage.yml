@@ -5,7 +5,8 @@ milestone: project-materials-2026-12
 epic: audits
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: de42d4aca7b603e693c52300efa9ff7492c41e8a
 depends_on: []
 languages: [go, sql, markdown]
 goal: Resume report assembly after interruption without creating a Project Artifact for each temporary page.
@@ -41,6 +42,22 @@ context:
     PostgreSQL database for store and process checks. Verify each selected case
     executed, including new cases. A skipped case or empty selection is not evidence.
     Add TestPostgresReportPageMigration for the populated conversion and recovery cases.
+  evidence: >-
+    On disposable PostgreSQL 17 the same 401-Task fixture on one connection produced
+    22 pages of 294,852 original JSON bytes before and after the change. Preparation
+    and publication took 483 pgx query starts before and 374 after, measured between
+    fixture setup and report reads on the uninterrupted path. Temporary Artifact
+    bindings fell from 22 to zero. This compares logical bytes and query calls.
+    Physical disk use, compression and latency were outside the measurement.
+    An interrupted build returned the same exact machine and Markdown bytes as a
+    transactionally rolled-back reference build. The budget test published at
+    4,096 identities and 64 MiB with a previous generation, then removed them in
+    passes of at most 1,000. The populated migration retained cursor, prior and
+    current generations, a shared user blob and the filesystem object. A held
+    revision, missing filesystem, corrupt bytes and inconsistent counters each
+    blocked migration without changing source bindings or ledger. No deployment.
+    All targeted Go selections ran with -v and no skips. Regenerated the ERD with
+    make docs-erd and checked the specification with scripts/check_spec.py.
 scope:
   in:
     - Replace page Artifact writes and reads, preserve the current progress cursor and deliverable report pair. Update REV, FAIL-REV-13, LIFE-REV-6 and LIM-REV-9 together.
@@ -102,3 +119,17 @@ tests:
     covers: [A1]
   - command: python3 scripts/check_database_erd.py
     covers: [A2]
+  - command: go test -count=1 -tags=integration -run '^Test(PostgresAuditReportCumulative|PostgresAuditReportCheckpoint|PostgresAuditReportSummary|PostgresPurgeCoversEveryAuditOwnedForeignKey|PostgresAuditPurgeCommitsBoundedBatches)' ./internal/auditstore/internal/pgstore
+    covers: [A2]
+  - command: go test -count=1 -tags=integration -run '^TestPostgresAuditReportChurnStudy$/^tasks=1$/^unrelated-history$/^changes=1$' ./internal/auditstore/internal/pgstore
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration -run '^TestCompareExports' ./internal/auditstore
+    covers: [A1]
+  - command: go test -count=1 -tags=integration -run '^Test(SQLAccessFollowsTableOwnership|TableOwnershipMatchesTheSchemaDocuments|SQLPlacementKeepsLongStatementsInSQLFiles|ERDUsageMatchesTheSQLScan)' ./internal/persistence
+    covers: [A2]
+  - command: go test -count=1 -tags=integration -run '^Test(EmbeddedMigrations|PostgresStoredSizeChecksHaveADisposition|ForeignKeysHaveProbeIndexes)' ./internal/persistence/postgres
+    covers: [A2]
+  - command: go test -count=1 -tags=integration -run '^TestMigrationRoutinesFollowTableOwnership$' ./internal/persistence
+    covers: [A2]
+  - command: go test -count=1 -tags=integration -run '^TestParseMigrationInputs$' ./internal/app
+    covers: [A1]
