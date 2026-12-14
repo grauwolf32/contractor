@@ -1,0 +1,63 @@
+schema_version: "1.0"
+id: V564-021
+title: "Collect Qwen4 readings of new prose with and without selective expansion"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-018]
+languages: [python]
+goal: >-
+  Measure whether extra context recovers correct answers at the same series
+  budget. Preserve a new paired sample for independent closed analysis.
+context:
+  authority: >-
+    User 2026-12-13 requested continuing after L05. The next comparison
+    follows the proposal to expand compound questions. Use only Qwen4 on the
+    authorized LiteLLM route with serial requests and the separate local
+    simulator. This collection is separate from the offline replay task.
+  review: docs/research/research-cycle-prose-code-20261213.md
+  finding: >-
+    Six shortened readings lost a paragraph in L05. Historical replies
+    cannot establish the quality of a different text or a new output cap.
+scope:
+  in:
+    - "Freeze new prose, labels, question order, a rule developed on L05 and identical prices. Use 8 pairs, 8 comparisons per pair, 2 sources, at most 4 paths and 16,384 tokens per path including selection. Keep the second source intact."
+    - "Compare originals, L05 extraction and selective expansion. Retain all costs including invalid and capped responses. Reuse an identical call within a pair at the same cap only. Stop on missing usage or ambiguous delivery without automatic retries."
+    - "Keep the complete study local and publish compact evidence and a map entry. Record measurement limits separately from conclusions."
+  out:
+    - "Changing the deployed model or admission, native Evals, production defaults, editing previous series or contacting external data services."
+acceptance_criteria:
+  - id: A1
+    text: "Check no previous documents, freeze before inference, verify model identity and cost coverage, and reproduce each trajectory from exact recorded requests offline."
+  - id: A2
+    text: "Report recall >80% and precision >93% separately, common attempts and blocked questions, source visibility and paid tokens. Include the limitations of repeated facts."
+  - id: A3
+    text: "Check map and evidence links, task consistency and the existing replay adapter."
+tests:
+  - command: "go test ./tools/strategyreplay"
+    covers: [A3]
+  - command: "python3 -m unittest discover -s scripts -p 'test_strategy_replay.py'"
+    covers: [A3]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A1, A2, A3]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A3]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A3]
+implementation_commit: 66f77f6ea0f24a482615205d8400960dbc9f0f1a
+verification:
+  report: docs/research/research-cycle-paragraphs-20261213.md
+  measurements: docs/research/evals-map/evidence/research-cycles-l06.json
+  results: >-
+    On eight held-out technical texts, selective widening gave 104/128
+    correct facts, ordinary fragments 102, full text on the same signal
+    100 and originals 96. Two fewer answer attempts reduced the gain from
+    four facts to two. The thresholds survived five of eight document
+    exclusions. The study is external to the demo.
+  gates: >-
+    Checked all 133 receipts and 24 strategy decisions, all answer references,
+    source overlap, exact closed replay, the Go tool, eight Python adapter
+    tests, 18 research tests, task checks, the map build and check, 21 browser
+    tests and L06 links. All passed.

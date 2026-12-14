@@ -1,0 +1,97 @@
+schema_version: "1.0"
+id: V564-034
+title: "Separate the value of opening new hypotheses from choosing an informative observation"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: completed
+depends_on: [V564-030]
+languages: [python]
+goal: "Identify when an extra candidate family is worth giving up an experiment."
+demonstration: >-
+  On fresh neutral graph puzzles, obtain different final predictions from
+  always expanding and from buying an informative input before the final
+  question. Compare the resulting policies on fresh paired projects.
+context:
+  authority: >-
+    User 2026-12-14 asked to debug the research cycle, vary the problems
+    and retain generalization. This is an agent proposal. The user then
+    selected GLM 5.3 Flash with maxInFlight 8 for research on 2026-12-14.
+    Use the existing demo and focused verification. Measure actual model
+    concurrency separately from the five slots with offline Python.
+    Keep local Qwen serial outside the campaign.
+  review: docs/research/math-hypothesis-cycle-20261214.md
+  finding: >-
+    On the four M04 rings, expanding only on poor fit and expanding always
+    produce identical decisions when the last action depends on origin.
+    Neither the four live pairs nor the same-input replay establish that
+    paying for expansion conditionally improves performance.
+scope:
+  in:
+    - "Construct neutral labelled acyclic graph puzzles with a hidden counter for shortest, simple or edge-disjoint paths. Vary candidate coverage, noise and common-source errors."
+    - "Keep the last choice fixed by source in the primary expansion comparison. In a separate contrast hold expansion fixed and vary query design."
+    - "Include cases with no distinguishing query, log abstentions, and withhold final prediction inputs from the agent."
+  out:
+    - "No live external targets, model changes, product behavior or claims of a globally optimal loop."
+requirements:
+  - id: R1
+    text: "Freeze the simulator, policy, calibration split and equal action and token budgets before assignment. Keep every failure. Verify trace delivery on a pilot."
+  - id: R2
+    text: "Check graph outcomes independently by enumeration, dynamic programming and minimum cuts. Evaluate one model-designed query against a random graph and a deterministic discriminator."
+  - id: R3
+    text: "Report exact rules, held-out answers, source provenance, transitions before and after each query, cost, native verdicts and uncertainty by project in the Eval map."
+failure_outcomes:
+  - operation: "Offline query or submission"
+    permanent: "Reject an invalid graph and record the result without issuing another observation."
+    retryable: "Only configured recovery within the same attempt and budget."
+    ambiguous: "Read the existing receipt and immutable observation journal."
+    cancelled: "Retain the assigned denominator and release the sandbox."
+    timeout: "Count missing answers and record observed costs and gaps."
+cardinality:
+  - collection: "Candidate graphs"
+    expected: "Four or five ordered vertices per query."
+    maximum: "Six vertices, 15 forward edges, 32768 subsets."
+    bound: "One graph at a time. At most two query actions per project and 24 formal Runs plus a pilot."
+lifecycle:
+  - entity: "Eval series"
+    delete: "Use ordinary retention and Project controls only."
+    cascade: "No mutation of existing Evals or model selections."
+    retention: "Keep raw traces private and publish aggregate evidence with immutable identities."
+acceptance_criteria:
+  - id: A1
+    given: "Three distinct path counters and the common four-vertex calibration case"
+    when: "All forward-edge subsets are evaluated for one reachable source and sink pair"
+    then: "Of 47 reachable graphs, exactly three distinguish all counters. Exclude this calibration from generalization claims."
+  - id: A2
+    given: "New paired projects including missing rules and critical distinguishing inputs"
+    when: "One decision is changed at a time with the other decision fixed"
+    then: "Show disagreements and exact outcome changes by project. If the policies coincide, record non-identification."
+tests:
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A1, A2]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A1, A2]
+implementation_commit: 30f495581c48cf327c0184f108986d63c1ac78b1
+verification:
+  results: >-
+    On the demo GLM completed two paired Evals at admission eight, observed
+    model peak five. G05 always 24 correct and zero wrong, fit 32 correct
+    and eight wrong. G06 random 16 correct and proposed 32, no false
+    predictions. Each arm has 48 assigned predictions over six projects.
+    The deterministic offline discriminator matched the answers from GLM.
+    Native verdicts pass and inconclusive. The missing publication on one
+    control remains counted as eight absent answers.
+  checks: >-
+    The four-vertex calibration gave 47 reachable graphs and three
+    discriminators. Verified path counts, sources, hidden-input separation,
+    all 23 published ledgers, terminal statuses, costs, token and trace
+    totals. Confirmed four rows from the UI ranking logic on API snapshots.
+    Map build and check, 21 browser tests, 31 nodes and links and task
+    checks passed. Admission and both agent bindings restored.
+  limits: >-
+    One GLM proposal per assignment including controls. Six constructed
+    projects with eight correlated answers each. Simulation controls have
+    no independently measured cost. Ranking verified without UI login.

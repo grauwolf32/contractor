@@ -1,0 +1,74 @@
+schema_version: "1.0"
+id: V564-070
+title: Qualify conditional expansion against early tree and flat controls
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-069]
+languages: [python]
+goal: >-
+  Learn whether to spend a second generation on a new family, select
+  another question or finish with the initial tree under a measured cap.
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-14 after the user's request to compare
+    live GLM diversity and record experimental problems and improvements.
+  review: docs/research/glm-hierarchy-diversity-20261214.md
+  finding: >-
+    G25 early stopping replay gave 4 correct and 1 false, compared to
+    3 correct with 1 to 3 false from the live strategies. The adaptive
+    path contained six exact versions and lost three to unresolved ties.
+    Its second step exceeded the combined allowance on 8 of 16 projects.
+    In run_e6b00ee246648298653b6b6c58357cfb six writes and two output
+    limit errors preceded a gateway failure at 198841 recorded tokens.
+    See V564-058 for costly recovery and V564-060 for delivery failures.
+scope:
+  in:
+    - "Check actual debit and delivery on separate pilot cases. Establish how the existing Run can bound repeated generation before claiming physically equal spending. If it cannot, record that limitation and propose the smallest separate change."
+    - "Freeze fresh projects and distinct transfer structures. Compare the early tree, the flat control and a conditional policy. On no surviving class try independent generation without old formulas. On ties choose a discriminating question from a fresh allowed menu. On a unique survivor seek a contradiction. Keep final tests blind. Use one common limit on questions and a common token allowance."
+    - "Separate the delivered candidate set from final selection. Keep the original denominator, shared first-step costs and over-limit physical use. Reconcile failure traces and cost coverage before attributing a difference to strategy."
+  out:
+    - "No global limit changes, release updates, reuse of G25 hidden answers, or production behavior changes."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      A separate demo pilot shows empty, unique and tied states with
+      recorded pre-answer choices, the actual completion path and
+      measured spending. Record an unresolved gate if that fails.
+  - id: A2
+    text: >-
+      Report paired changes on both panels, exact recall and precision,
+      prediction metrics, failure and overrun counts, leave-one-out
+      sensitivity and whether a policy can be recommended. Retain the
+      simple control if the advantage fails to transfer.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+implementation_commit: 2d919fee1462613614f4be609020f24572f79edc
+verification:
+  results: >-
+    After isolated pilots including all three states, compared 16 new projects
+    on the shared demo, with GLM Flash 5.3, a 32768 output limit and compact
+    continuation. The flat pool, early tree and conditional policy returned
+    1/5/10, 3/2/11 and 4/4/8 exact/wrong/abstain respectively. Conditional
+    generation recovered two true rules in seven empty states. One survived
+    as a tie. Neither quality threshold was reached by any primary arm.
+    Retain the early tree control. Physical cost was 1232043 tokens over
+    194 calls in 62 Runs across the main and transfer panels.
+  checks: >-
+    All 82 researchcycle tests passed, with Ruff and git diff --check.
+    Map build and --check, 21 browser tests, task checks and 51 node and
+    evidence link checks passed. Independent replay of 246 expressions
+    verified 48 primary and 64 additional paths. Checked 288 report views
+    and 996 step displays at widths 390, 760 and 1440. Offline archive
+    matched both panels and their separate delivery counterfactuals.
+  limits: >-
+    The 65536 limit was enforced on inclusion after calls. Two paths spent
+    more physically. 51 of 62 Runs met the publication protocol. Conditional
+    questions were simulated on actual GLM proposals. These are ordinary
+    demo Runs with one sample per instruction and project. See
+    docs/research/glm-conditional-expansion-20261214.md.

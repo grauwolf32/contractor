@@ -1,0 +1,80 @@
+schema_version: "1.0"
+id: V564-050
+title: Test contradiction feedback when GLM revises business rule hypotheses
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-049]
+languages: [python]
+goal: >-
+  Measure recovery and loss when a model revises its own two hypotheses
+  from the same observations with or without explicit mismatch annotations.
+context:
+  authority: >-
+    User 2026-12-14 accepted the proposed regeneration experiment on concrete
+    contradictions. Keep GLM 5.3 Flash and maxInFlight 8 on the demo. The
+    equal-evidence control and selective replay are agent proposals. Apply
+    the user decision of 2026-12-13 to run focused checks.
+  tracking: >-
+    On 2026-12-14 the research branch moved this task from V564-048
+    after that number was independently used in main (824cdc96a). Earlier
+    commit subjects retain the original number. No Eval identity changed.
+  review: docs/research/glm-business-alternatives-20261214.md
+  finding: >-
+    Seven delivered G12 proposals omitted the true rule. Twenty-four had it.
+    Additional model calls can also damage an initially correct decision.
+  boundary: >-
+    Keep G12 inputs and results immutable. A bounded offline research fixture
+    presents the original two expressions and four known replies with or
+    without computed disagreements. No customer data or hidden truth goes to
+    the model. Reuse the unchanged checker and external scorer.
+scope:
+  in:
+    - "One new paired native Eval for the 31 published G12 states. Two separate technical pilots. Count the missing G12 publication only in historical and end-to-end denominators."
+    - "Check effective file visibility, tool traces, canonical replay, all 32 input predictions, spend, cap, overlapping calls, verdict and route restoration."
+    - "Compare exact rule recovery, harm, held-out quality and selective revision without counting replays as live trials. Preserve the plan, IDs, documents and evidence in the map."
+  out:
+    - "No service deployment, production policy, real customer inputs, live target or change to retained G12 observations."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Prove that both presentations disclose the same input and output facts,
+      mismatches are computed only from public information and held-out labels
+      cannot affect the prompt. Test paired repairs, loss and failed publication.
+  - id: A2
+    text: >-
+      Reconcile every formal assignment and pilot, independent prediction
+      evaluation, costs and coverage, protocol deviations and missing outcomes.
+      Distinguish eight source documents from correlated repeats and report
+      matched effects and stability at the document level.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A1, A2]
+implementation_commit: 6b5e7b3d591f1b4b39de2ddb611861d25ae42f73
+verification:
+  results: >-
+    The two pilots passed. Native G13 ended inconclusive with 28/31 and
+    29/31 reports. All 62 formal runs used 1,942,470 tokens with complete
+    cost coverage. The unmarked arm had 14 correct, 2 wrong and 232 missing
+    predictions. Marked revisions produced 248 missing predictions.
+    Among seven disputed pairs, five and six gained the true rule, but none
+    could be selected. Selective replay preserved 176/248 correct forecasts.
+  checks: >-
+    Passed 31 Python tests, Ruff lint and format checks, both offline
+    replays, the two-row ranking snapshot, map build and check, 21 browser
+    tests, 38 map and evidence links, 186 report views and task validation.
+    Confirmed 64 traces including pilots, both gateway bindings and restored
+    admission at one. Numbered read formatting was verified on exact lines.
+  limits: >-
+    Eight reused documents and 18 distinct proposal states. The holdout
+    remained unseen by Workers. The revision selector reused the visible
+    fitting examples and tied in 55 of 57 delivered pairs. Four output
+    cutoffs and one missing publication were retained in all primary costs.

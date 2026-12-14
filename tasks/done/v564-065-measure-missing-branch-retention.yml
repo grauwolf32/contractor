@@ -1,0 +1,61 @@
+schema_version: "1.0"
+id: V564-065
+title: Verify complete branch delivery and retention before selecting a rule
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-064]
+languages: [python]
+goal: >-
+  Prevent silent loss of a branch or a concrete parent rule from turning
+  a partial set of alternatives into an apparently unique conclusion.
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-14 under the user's request to record
+    experimental problems and improvement proposals.
+  review: docs/research/glm-linked-branches-20261214.md
+  finding: >-
+    G19 shop 3 run_382590785e5b52201f7d575648cdd9aa ended worker_unavailable
+    before its first model call. The other branch delivered H2 to H3 to H4.
+    Three of four wrong answers in a retrospective four-action replay occurred
+    here. Across the series 46 read attempts hit ToolInputError, including
+    39 cursor-only calls. Two submission failures also need separate review.
+scope:
+  in:
+    - "Trace that failed allocation and inspect the recoverable input and submission errors from saved evidence. Separate transport, model usage, output contract and collection states. Keep unobserved causes unknown."
+    - "Freeze held-out neutral trees and controlled omissions, including internal executable ancestors, duplicate names, ambiguous thresholds and an honestly empty branch. Retain the original family and parent revision."
+    - "Compare terminal leaves, distinct executable ancestors and a missing-branch abstention or bounded recovery at equal cost. Report per-task coverage, errors avoided, correct answers lost and extra actions."
+  out:
+    - "No service updates, global retries, model switches, changed G19 outcomes or implicit votes for a parent."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      A regression distinguishes absent, failed and accepted-empty branches.
+      A completed Audit alone is insufficient to classify both branches as
+      delivered. Every accepted refinement has an exact provenance check.
+  - id: A2
+    text: >-
+      Compare paired decisions with a fixed budget on fresh trees, including
+      failures and true rules outside the catalog. Report whether the apparent
+      benefit of abstention survives without choosing cases by their losses.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+implementation_commit: 728a0810e5bbd9124524b318fafeceb550ead3bf
+verification:
+  results: >-
+    Sixteen demo Audits produced 30 accepted results and 29 linked branches.
+    The saved submissions and all revisions were checked. One accepted second
+    root was excluded by a pre-score eligibility amendment. Three parent rules
+    added three correct decisions in 80 paired scenarios. Continuing cut errors
+    from 29 to 3 with all 50 correct retained. See glm-parent-retention-20261214.
+  checks: >-
+    64 module tests including five delivery regressions, Ruff, replay of 1920
+    decisions, map build and check, 21 browser tests and 46 evidence links passed.
+  limits: >-
+    Ordinary Audits, simulated questions. One task family. No causal inference
+    about transient Worker failures. Threshold certificates are exploratory.

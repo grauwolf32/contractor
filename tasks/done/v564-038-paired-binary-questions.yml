@@ -1,0 +1,95 @@
+schema_version: "1.0"
+id: V564-038
+title: Test complementary binary questions and deferred expansion in the neutral research cycle
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: completed
+depends_on: [V564-034, V564-037]
+languages: [python]
+goal: "Measure whether an agent can design two complementary observations and whether waiting for a contradiction improves expansion."
+demonstration: >-
+  From eight directed graphs GLM chooses two queries. A single answer
+  contains one bit while four candidate rules can be active. A real offline
+  Worker and the simulator execute the same policy with three action credits.
+context:
+  authority: >-
+    User 2026-12-14 requested harder tasks and increased parallelism
+    with two additional Runtimes. Continue on the demo with GLM 5.3 Flash,
+    maxInFlight 8 and all available Python slots. Keep Qwen admission serial
+    outside the series. Focused verification per 2026-12-13.
+    The parity problem and timing contrast are an agent proposal.
+  review: docs/research/glm-graph-actions-20261214.md
+  boundary: >-
+    Keep the published two-credit graph lab intact. A new research driver
+    owns graph parity observations and the extra leading action. The existing
+    research policy ranks visible predictions and consumes the remaining
+    budget. Do not change server contracts or sandbox placement.
+scope:
+  in:
+    - "Freeze eight fresh paired tasks with controls for noisy answers, duplicate origins and restricted query menus. Check a pilot before running the native Eval."
+    - "Verify each transcript against independent path enumeration. Compare identical proposals under both policies and exhaustive design using visible predictions only."
+    - "Verify admission and actual Run, model and new Runtime participation. Record all terminal outcomes, cost and uncertainty in the Eval map."
+  out:
+    - "No service deployment, model substitution, proctor access to hidden truth during selection or active external targets."
+requirements:
+  - id: R1
+    text: "One bit per answer. Reject malformed or repeated questions before delivery. Score exact rule and held-out predictions separately. No replay of model code."
+  - id: R2
+    text: "Same budget and observations for paired policies, charge expansion, preserve at least one observation after it, reconcile repeated submissions and retain failures."
+failure_outcomes:
+  - operation: "Submit and replay a bounded offline Worker"
+    permanent: "Reject an invalid proposal. Keep failed publications as missing predictions."
+    retryable: "Only normal in-budget recovery. Corrections of syntax do not disclose new facts."
+    ambiguous: "Check immutable receipts and compare the entire replay."
+    cancelled: "Retain the affected slot and restore the scheduler and agent routes."
+    timeout: "Use existing per-stage and common Eval bounds with no replacements."
+cardinality:
+  - collection: "Paired binary panels"
+    expected: "Eight paired projects plus a separate calibration pilot"
+    maximum: "Sixteen formal members, four rules, eight visible choices, three credits, eight held-out predictions per member"
+    bound: "Read a page of at most 16 members and one bounded trace at a time. Enumerate at most 56 ordered distinct pairs per task."
+lifecycle:
+  - entity: "Immutable experiment and trace"
+    delete: "Normal retention only."
+    cascade: "Old identities and experiments remain unchanged."
+    retention: "Keep raw traces local. Publish checked aggregate evidence and input identities."
+acceptance_criteria:
+  - id: A1
+    given: "A complementary pair, two redundant queries, a copied fact and a new contradiction"
+    when: "Visible prefixes and complete trajectories are replayed"
+    then: "Verify class separation, timing, budget, hidden-answer invariance, abstention and malformed inputs."
+  - id: A2
+    given: "The paired GLM series on the existing demo"
+    when: "All accepted members settle"
+    then: "Reconcile outcomes, true peaks, capacity, replay, denominator and publication gaps. Keep pilot and offline comparisons separate."
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A1, A2]
+implementation_commit: 8a76eacc4f7f928e620f9c6afb45c55af8cf7af8
+verification:
+  results: >-
+    Demo pilot and 16 of 16 members published. Native required-artifact pass
+    with eight resolved pairs and complete cost. Peak seven overlapping model
+    calls and seven Python slots, both gw-home Runtimes participated. All 16
+    receipts and trajectories matched. The early and deferred arms recovered
+    3/8 exact rules each. Neither met the target on predictions. See
+    docs/research/glm-binary-questions-20261214.md.
+  checks: >-
+    Focused Ruff passed and 12 Python unit tests ran. Verified all 162 graphs
+    and 448 ordered case and pair combinations. Documentation replay matched
+    all 16 reports. Map build and check, 21 browser tests, 32 map node/link
+    checks, task consistency and the ranking module on API snapshots passed.
+    The scheduler and temporary route labels were restored.
+  limits: >-
+    Eight dependent pairs of generated question lists on eight projects.
+    Answers beyond the initial observation are clean. Downweighting history
+    and moving the error are exploratory offline controls. Browser login to
+    the demo was not tested. No production rollout or full repository gate.

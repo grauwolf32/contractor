@@ -1,0 +1,68 @@
+schema_version: "1.0"
+id: V564-073
+title: Trace independent search and repair across six feedback rounds
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-070]
+languages: [python]
+goal: >-
+  Learn whether the preferred way to generate hypotheses changes as more
+  observations arrive or as neutral rules get more complex.
+context:
+  authority: >-
+    On 2026-12-14 the user asked for meaningful architecture experiments
+    and suggested longer runs and more complex tasks could change the result.
+    The agent proposes six sequential GLM decisions per path with matched
+    observations, starting from a shared answer and tracking first success,
+    recovery, reversals and charged work.
+  review: docs/research/glm-conditional-expansion-20261214.md
+  finding: >-
+    Single-round comparison mixes missing candidates and selection failure.
+    One extra generation with a fixed set of facts does not show whether
+    subsequent contradictory evidence can restore the correct rule.
+scope:
+  in:
+    - "Use the shared demo, pinned GLM and separate projects with paired neutral rules. Register materials, held-out rows, budgets, tie handling, grouped errors and gates before launch."
+    - "Generate new independent proposals or revise the best previous rule. Preserve earlier proposals, measure selection on fresh labels after each step and score final hidden rows separately. Include controls reusing only the first proposals and using the last proposals."
+    - "Reconcile every physical Run with snapshots, trace, costs and output. Report missing assignments, costs by logical path and complexity, limits and the decision for future testing."
+  out:
+    - "No edits to deployed algorithms or catalog identities. Do not equate scripted multi-Run orchestration with a single persistent Worker."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      A separate demo calibration demonstrates feedback in a second turn.
+      A frozen protocol records decision rows before receiving new labels,
+      with a transfer subgroup and strict accounting of loss and revision.
+  - id: A2
+    text: >-
+      Report every scheduled step or reason it was skipped, compare pooled,
+      frozen and last-only answers under equal checkpoints and token caps,
+      and report paired sensitivity at the independent block level.
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A2]
+implementation_commit: efcf8b42ee80c11a21dff8b21a3928d4f76d8fce
+verification:
+  results: >-
+    Six feedback rounds on twelve policies in six independent blocks on demo
+    GLM yielded 7 exact, 0 wrong and 5 abstentions per arm. Correct rules
+    had been generated for 11 policies per arm. The registered replay
+    truncating independent generation after four steps with all facts
+    available returned 10 exact and no errors. An exploratory simplicity
+    rule returned 11 exact. See docs/research/glm-six-rounds-20261214.md.
+  checks: >-
+    All 92 researchcycle tests, focused Ruff, map build and --check,
+    21 browser tests and 55 map source checks passed. The independent
+    interpreter confirmed 1008 case-step comparisons and 60 feedback
+    records. The visualization passed 243 configurations, 5832 chart
+    changes and 216 case steps. Archived offline rerun matched.
+  limits: >-
+    65 of 66 planned Runs launched with 58 successful deliveries. Two
+    paths exceeded their accounting cap. Free observations arrived even
+    after the last generation. Six blocks limit generalization. Single
+    persistent Worker history and learned question choice were not tested.
