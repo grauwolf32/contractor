@@ -68,10 +68,12 @@ interface LibraryInventoryItem {
 }
 
 export function LibraryInventory({
+  label = "Published versions",
   items,
   selected,
   state,
 }: {
+  label?: string;
   items: LibraryInventoryItem[];
   selected: string | undefined;
   state: unknown;
@@ -88,7 +90,7 @@ export function LibraryInventory({
   return (
     <div {...containerProps} className="library-inventory-rows">
       <ListSection
-        aria-label="Published versions"
+        aria-label={label}
         aria-keyshortcuts="J K ArrowDown ArrowUp Enter"
       >
         {items.map((item) => (

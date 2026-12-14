@@ -79,7 +79,14 @@ describe("Artifact routes", () => {
       within(tabs)
         .getAllByRole("link")
         .map((link) => link.textContent),
-    ).toEqual(["Check types", "Workflows", "Agents", "Skills", "Files"]);
+    ).toEqual([
+      "Check types",
+      "Workflows",
+      "Agents",
+      "Operations",
+      "Skills",
+      "Files",
+    ]);
     expect(
       screen.getByRole("heading", { level: 2, name: "Files" }),
     ).toBeVisible();

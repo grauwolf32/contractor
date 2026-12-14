@@ -20,6 +20,7 @@ describe("Library tabs", () => {
       ["Check types", "/catalog/audit-presets"],
       ["Workflows", "/catalog/workflows"],
       ["Agents", "/catalog/agents"],
+      ["Operations", "/catalog/operations"],
       ["Skills", "/catalog/skills"],
       ["Files", "/artifacts"],
     ]);
@@ -30,6 +31,8 @@ describe("Library tabs", () => {
     ["/catalog/audit-presets/owasp-top10-2025-source-risk/1", "Check types"],
     ["/catalog/workflows/openapi-from-source/1", "Workflows"],
     ["/catalog/agents/source-reviewer/2", "Agents"],
+    ["/catalog/operations", "Operations"],
+    ["/catalog/operations/document-merge/2", "Operations"],
     ["/catalog/skills", "Skills"],
     // Skill packages open as files but belong to Skills.
     ["/artifacts/skills/openapi-analysis", "Skills"],

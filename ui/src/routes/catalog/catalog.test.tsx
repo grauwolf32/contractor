@@ -566,6 +566,7 @@ describe("Catalog", () => {
       ["Check types", "/catalog/audit-presets"],
       ["Workflows", "/catalog/workflows"],
       ["Agents", "/catalog/agents"],
+      ["Operations", "/catalog/operations"],
       ["Skills", "/catalog/skills"],
       ["Files", "/artifacts"],
     ]);

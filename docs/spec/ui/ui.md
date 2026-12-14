@@ -107,7 +107,7 @@ Issues (/issues)      findings across Projects
 Reports (/reports)    Report overview and selected Audit report
 
 Runs (/runs)          Queue (default), Completed, Failures, Spend, Performance, Run details
-Library (/catalog)    Check types, Workflows, Agents, Skills, Files (/artifacts)
+Library (/catalog)    Check types, Workflows, Agents, Operations, Skills, Files (/artifacts)
 Evals (/evals)
 
 Operations            Runtime Agents, Allocations, LLM configurations,
@@ -443,7 +443,8 @@ Settings (`/operations/settings`, with the Git SSH key) does not need it.
 loads directly.
 
 **UI-R43.** The Catalog's canonical routes are `/catalog/audit-presets`
-(Check types), `/catalog/workflows`, `/catalog/agents` and `/catalog/skills`;
+(Check types), `/catalog/workflows`, `/catalog/agents`, `/catalog/operations`
+and `/catalog/skills`.
 `/catalog` opens Check types. Exact Workflow details use
 `/catalog/workflows/:name/:version`.
 
@@ -531,6 +532,16 @@ A Project may show the Skills required by a candidate Workflow (PRJ-R21) only
 read-only; it cannot own, copy or override them.
 
 ### Library
+
+**UI-R262.** The read-only Library → Operations browser shares the build catalog
+with Node Studio ([SOP-R4](../execution/server-operations.md#SOP-R4)).
+List each exact version, search locally and filter by group, Project requirement
+or direct writes. Show the authored purpose, input alternatives, argument
+bindings, results, Project requirements, direct writes and conflict outcomes.
+The catalog describes this build and makes no live availability claim. A
+Workflow stage or Performance row links to its exact catalog entry when known.
+Preserve the originating view on return. Unknown references remain identifiable
+and an unavailable URL never selects a different version.
 
 **UI-R50.** Agents, in the authenticated Library, lists exact published
 AgentTemplate versions, with description and links to a read-only detail at
@@ -748,7 +759,7 @@ summaries do not imply a linear execution graph.
 **UI-R73.** Stage cards link directly to exact Agents. Resolved execution
 settings and complete transitions remain accessible in Technical details.
 
-**UI-R242.** Check types, Workflows and Agents use a persistent Library list/detail
+**UI-R242.** Check types, Workflows, Agents and Library Operations use a persistent Library list/detail
 workspace. Selection preserves the inventory pane and its scroll position;
 390px layouts show one pane with an explicit return to the same search/page.
 Exact-version URLs remain authoritative even when the inventory is filtered or
@@ -757,8 +768,8 @@ presentation; Workflow filters use the input contract. Agent counts and runtime
 composition describe the current server page, not a global inventory. Friendly
 formatting retains the exact copyable identity, and authored descriptions are
 never invented. Shared typography, icons and light/dark/black theme tokens own
-all three sections. The Library title, section links and Open Node Studio action
-keep the same position across all five Library tabs at each viewport width.
+the list/detail sections. The Library title, section links and Open Node Studio
+action keep the same position across the six Library tabs at each viewport width.
 
 Rationale: this adapts the approved Library design to existing public readers
 without a new catalog/filter API, extra persisted state or config edits. Reopen
@@ -1592,7 +1603,8 @@ Client routes owned here:
 | `/projects/:projectId/audits/:auditId` | Audit page | UI-R40, UI-R139 |
 | `/checks`, `/issues`, `/reports` | Audits, findings and Audit reports across Projects | UI-R37 |
 | `/runs` | Runs surface, Queue view | UI-R107 |
-| `/catalog`, `/catalog/audit-presets`, `/catalog/workflows`, `/catalog/agents`, `/catalog/skills` | Library | UI-R43 |
+| `/catalog`, `/catalog/audit-presets`, `/catalog/workflows`, `/catalog/agents`, `/catalog/operations`, `/catalog/skills` | Library | UI-R43 |
+| `/catalog/operations/:name/:version` | Exact Server operation | UI-R262 |
 | `/catalog/workflows/:name/:version` | Exact Workflow detail | UI-R43, UI-R68 |
 | `/catalog/agents/:name/:version` | Read-only Agent detail | UI-R50 |
 | `/artifacts` | Owner UserScope Artifact library | UI-R130 |

@@ -8,7 +8,7 @@ import { conformsTo } from "../../api/contract";
 import { renderWithAPI, testSession } from "../../test/render";
 import { StudioRoute } from ".";
 import { at, patchDraft, readDraft, record, starter } from "./document";
-import { operationFor, operations } from "./operation-catalog";
+import { operationFor, operations } from "../../api/operation-catalog";
 import { OperationPicker } from "./operation-picker";
 import { addOperation, operationIssues } from "./operations";
 import { validateDraft } from "./validation";

@@ -18,7 +18,7 @@ import { nodeValue, type StudioNode } from "./graph";
 
 import { CatalogField, type CatalogKind } from "./catalog-picker";
 import { OperationInspector } from "./operation-picker";
-import { operationFor } from "./operation-catalog";
+import { operationFor } from "../../api/operation-catalog";
 import { resultFor } from "./operations";
 import { WorkspaceForm } from "./workspace-form";
 import {

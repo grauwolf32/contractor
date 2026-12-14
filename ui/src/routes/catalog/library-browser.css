@@ -28,6 +28,25 @@
 .library-page .library-tab {
   font-weight: 500;
 }
+@media (min-width: 821px) and (max-width: 1100px) {
+  .library-page > .library-header {
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-2);
+  }
+  .library-page .library-tabs a {
+    padding-inline: var(--space-1-5);
+    font-size: var(--text-xs);
+  }
+}
+@media (max-width: 640px) {
+  .library-page .library-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(max-content, 1fr));
+  }
+  .library-page .library-tabs a {
+    justify-content: center;
+  }
+}
 .library-browser.ui-panes {
   --ui-list-width: 330px;
   height: calc(100dvh - var(--shell-topbar-height, 0px) - 78px);
@@ -47,6 +66,7 @@
   padding: var(--space-6) var(--space-3);
 }
 .library-inventory .library-section-header {
+  border-top: 0;
   flex-wrap: nowrap;
   gap: var(--space-2);
   padding: 0 var(--space-2);

@@ -188,6 +188,9 @@ test("known client routes get no-store index and a derived CSP", async (t) => {
     "/catalog/audit-presets/owasp-top10-2025-source-risk/2?q=access",
     "/catalog/agents",
     "/catalog/agents/worker/1",
+    "/catalog/operations",
+    "/catalog/operations/document-merge",
+    "/catalog/operations/document-merge/2?q=merge",
     "/catalog/skills",
     "/operations",
     "/operations/runtime-agents",
@@ -284,6 +287,7 @@ test("configuration identity routes accept exactly the shared grammar", async (t
   const configRoutes = [
     (name, value) => `/catalog/workflows/${name}/${value}`,
     (name, value) => `/catalog/agents/${name}/${value}`,
+    (name, value) => `/catalog/operations/${name}/${value}`,
     (name, value) => `/catalog/audit-presets/${name}/${value}`,
     (name, value) => `/projects/project-1/workflows/${name}/${value}/run`,
     ...[
@@ -508,6 +512,7 @@ test("API-looking, missing asset, extension, retired and unknown routes never fa
     "/workflows/name/1/extra",
     "/catalog/unknown",
     "/catalog/agents/worker/1/extra",
+    "/catalog/operations/document-merge/2/extra",
     "/catalog/workflows/name/1/extra",
     "/catalog/audit-presets/name/1/extra",
     "/catalog/audit-presets/_invalid/1",
