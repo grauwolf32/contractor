@@ -215,6 +215,9 @@ func (c WorkflowRunCancellation) Validate() error {
 }
 
 type CreateRunParams struct {
+	// Optional limit pinned at Run creation. Zero is a model-free allowance.
+	MaxTotalTokens          *int64
+	VerificationReserve     int64
 	RequiredPlacementLabels []string
 	RunID                   string
 	OwnerID                 string

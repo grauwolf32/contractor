@@ -257,7 +257,7 @@ function RunRow({ row, selected, onChoose, data }: RowProps<"run">) {
   let note: string | undefined;
   if (row.reason === "model") {
     tone = "warning";
-    detail = [<State key="state">Needs a model retry</State>];
+    detail = [<State key="state">Retrying the model connection</State>];
   } else if (row.reason === "failed") {
     tone = "blocked";
     detail = [<State key="state">Failed</State>];

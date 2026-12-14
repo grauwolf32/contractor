@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-137 open tasks: 25 in progress, 90 pending, 4 partial, 18 deferred. 2238 finished: 2213 completed, 25 archived.
+137 open tasks: 27 in progress, 88 pending, 4 partial, 18 deferred. 2239 finished: 2214 completed, 25 archived.
 
 ## In progress
 
@@ -28,6 +28,8 @@ the epics are in [epics.yml](epics.yml).
 | [V563-108](v563-108-retire-catalog-versions.yml) | workflows | chore | P2 | Retire superseded AuditProfile and Workflow versions from the shipped catalog |
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
+| [V564-122](v564-122-compile-workflow-call.yml) | workflows | feature | P2 | Compile a bounded workflow-call into one Run and execute the selected branch |
+| [V564-123](v564-123-account-cycle-token-budget.yml) | execution-core | feature | P2 | Account for reservations and settled token usage across one complete Workflow Run |
 | [V564-128](v564-128-prepare-research-observations.yml) | execution-core | feature | P2 | Prepare research-frontier inputs from retained Project facts and Audit evidence |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
@@ -45,7 +47,6 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
-| [V564-123](v564-123-account-cycle-token-budget.yml) | feature | P2 | — | Account for reservations and settled token usage across one complete Workflow Run |
 | [V564-125](v564-125-select-next-research-action.yml) | feature | P2 | V564-122, V564-123 | Choose the next permitted action and target with a pinned research-next strategy |
 | [V564-126](v564-126-update-research-state.yml) | feature | P2 | V564-124, V564-125 | Apply one verified action result with research-update and carry the full research state |
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
@@ -103,7 +104,6 @@ the epics are in [epics.yml](epics.yml).
 | [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
-| [V564-122](v564-122-compile-workflow-call.yml) | feature | P2 | — | Compile a bounded workflow-call into one Run and execute the selected branch |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -255,7 +255,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 11 | 61 | 97 | 67 | 137 |
+| Run execution core (`execution-core`) | 11 | 62 | 97 | 67 | 137 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 64 | 82 | 67 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |

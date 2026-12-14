@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: execution-core
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V564-114]
 languages: [go, typescript]
 goal: >-
@@ -15,6 +15,9 @@ demonstration: >-
 context:
   specification:
     - "docs/spec/configuration/workflows.md#WFL-R105"
+    - "docs/spec/execution/runs.md#RUN-R116"
+    - "docs/spec/execution/runs.md#RUN-R117"
+    - "docs/spec/execution/runs.md#RUN-R118"
     - "docs/spec/execution/scheduler.md#SCH-R3"
     - "docs/spec/execution/planners.md#PLN-R86"
     - "docs/spec/execution/worker.md#WRK-R23"
@@ -28,6 +31,20 @@ context:
     strategies, research-update and a shared token budget for the complete cycle.
     The shared allowance applies to one complete research path. Whole-experiment enforcement and model policies remain independent.
     The mechanisms, names, limits and tests below are proposals. No live dispatch or rollout is assigned.
+    On 2026-12-14 the user requested starting V564-122 and V564-123 in parallel.
+  progress: >-
+    RunStore reserves sublimits against existing Planner and allocation identities
+    under the Run lock and settles them alongside cumulative cost reports (RUN-R116–118).
+    PostgreSQL exercises a competing reservation, fresh connections, replay, partial
+    usage, protected capacity, cancellation, overrun and direct plus auxiliary phases.
+    These tests supply the internal limit and reservations directly.
+  remaining: >-
+    Wire the validated immutable Workflow selection through Run creation and Scheduler.
+    Pass bounded participant amounts and purpose at registration, reconcile discarded
+    unadmitted allocations on queue pause, handle missing final measurements and expose
+    the versioned balance and refusal in the decision path, public contract and UI.
+    Reconcile Eval totals and verify a repeated Workflow with model-free exit and purge.
+    A fresh database connection does not establish process-level recovery.
   boundary: >-
     Use existing Run ownership, admission, claims, exact attempt identities and reported usage. The Run store owns the balance. A carried research artifact or Eval aggregate is never the authority. V564-124 owns strict provider admission.
 scope:

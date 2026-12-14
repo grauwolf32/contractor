@@ -78,7 +78,7 @@ func (s *Service) Admit(ctx context.Context, runID, stageID string, routes []Rou
 			continue
 		}
 
-		if state.waiters != 0 || state.automaticExpired(now) || now.Before(state.next) || state.activeProbe(now) {
+		if state.waiters != 0 || now.Before(state.next) || state.activeProbe(now) {
 			allowed = false
 		}
 	}

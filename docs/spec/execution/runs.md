@@ -460,6 +460,36 @@ Run-first transaction locking. Planner start checks under that lock that the
 Run is still `running` or `waiting`; a cancellation that committed first
 prevents the Stage start, session creation and event allocation.
 
+**RUN-R116.** A RunStore caller may pin a non-negative total token limit and
+a verification reserve no greater than that limit at Run creation. Each fits
+the exact integer bound. Absence disables this accounting. A zero limit permits
+only zero reservations. This is a store contract. Public Workflow selection,
+the Scheduler's allocation of limits and per-request provider enforcement
+are separate boundaries.
+
+**RUN-R117.** For such a Run, an expected Planner or allocation report
+reserves its token sublimit in the same Run-first transaction that registers
+the participant. Each existing participant identity owns at most one
+reservation. The same amount and purpose replay without a new hold, while
+a different request conflicts. Only preparing Stages in pending or running
+Runs may open new reservations. Admission compares the request to the
+non-negative remainder of the limit after known total tokens and outstanding
+holds. Except for verification it also protects the configured reserve.
+A refusal changes neither the participant nor the Run. No parent Stage debit
+is added to the participant debits.
+
+**RUN-R118.** RunStore uses the same cumulative receipt replacement and
+bounded Run token totals as the cost projection. A full measurement replaces
+the hold with the provider total, including the separate terminal summarizer
+once ([EVM-R75](../evals/managed-evals.md)). Partial reports leave their
+unconfirmed remainder held and suspend further paid reservations. A complete
+measurement above the participant sublimit retains the full known charge
+and blocks new paid reservations even if the Run total is below the limit.
+Cancellation, timeout and a lost acknowledgement do not release funds.
+Reports for existing reservations can settle after cancellation. Store the
+balance on the Run and the sublimits on their Stage or allocation rows,
+under existing retention and purge ownership.
+
 **RUN-R106.** RunStore alone changes the state of a Run or a
 StageExecution and takes their exclusive row locks
 ([PER-R23](../platform/persistence.md)). The Scheduler's commit points,
@@ -494,15 +524,20 @@ same serialized input; tools and findings already produced by the invocation
 are not replayed (FAIL-RUN-3). The recovery gate itself is specified in
 [Scheduler](scheduler.md).
 
-**RUN-R32.** Public `RunStatus.recovery` contains a safe cause and
-timing and whether a manual retry is required. It is a live process snapshot for
-the exact active Stage, and is reset on Server restart (SCH-R169). Pending
-admission considers all required routes. Once the invocation is active, status
-and manual retry consider only its blocked routes with current waits. Among
-these, an expired automatic window takes priority over an automatic retry.
+**RUN-R32.** Public `RunStatus.recovery` reports a safe cause, the outage
+start and a phase. The phase is `checking` during a live probe, `backoff`
+during initial automatic retries and `periodic` during continued automatic
+retries (SCH-R107). Only a future eligibility time without a reservation or live
+probe is reported as `nextRetryAt`. It never reports lease expiry as a retry.
+This live process snapshot is scoped to the exact Stage and resets on Server
+restart (SCH-R169). Pending admission considers all required routes. Once the
+invocation is active, status and manual retry consider only blocked routes with
+current waits. Status prefers a periodic route, then the latest scheduled
+eligibility time, breaking ties by route key.
 
 **RUN-R33.** `POST /v1/runs/{runId}/retry-gateway` is
-owner-scoped and preserves the current invocation. Local recovery settings are
+an optional owner-scoped request to accelerate recovery. It preserves the
+current invocation and any live probe. Local recovery settings are
 described in the
 [local stack guide](../../guides/local-stack.md#model-availability-and-queued-runs).
 

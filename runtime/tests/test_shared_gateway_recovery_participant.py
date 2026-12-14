@@ -20,6 +20,7 @@ from contractor_runtime.llm.recovery import (
     RECOVERY_ACTIONS,
     RECOVERY_FAILURE_CODES,
     TERMINAL_RECOVERY_ACTIONS,
+    RecoveryDecision,
     RecoveryUpdate,
 )
 
@@ -33,6 +34,7 @@ def _fixture(name: str) -> Any:
 CASES = _fixture("gateway-recovery-participant-cases.json")
 if set(CASES) != {
     "description",
+    "decisions",
     "actions",
     "failureCodes",
     "requests",
@@ -46,6 +48,14 @@ def _arguments(update: dict[str, Any]) -> tuple[str, str | None, float]:
     if not {"action"} <= set(update) <= {"action", "code", "retryAfterSeconds"}:
         raise ValueError(f"invalid participant update {update}")
     return (update["action"], update.get("code"), update.get("retryAfterSeconds", 0))
+
+
+def test_shared_gateway_recovery_decisions() -> None:
+    decisions = [RecoveryDecision.model_validate(row) for row in CASES["decisions"]]
+    assert [(d.allowed, d.code, d.retry_after_seconds) for d in decisions] == [
+        (True, None, 0),
+        (False, "gateway_unavailable", 30),
+    ]
 
 
 def test_shared_gateway_recovery_actions_and_failure_codes() -> None:

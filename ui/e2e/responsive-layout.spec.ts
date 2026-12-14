@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import {
   runRuntimeConfiguration,
+  runStatus,
   workflowResource,
 } from "../src/test/builders-execution";
 import {
@@ -463,6 +464,46 @@ for (const width of [390, 1440]) {
 }
 
 for (const theme of ["light", "dark", "black"] as const) {
+  test(`Queued recovery offers an earlier retry at 390 px in ${theme}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(
+      (theme) => localStorage.setItem("contractor.theme", theme),
+      theme,
+    );
+    await mockAPI(page, async (route, _request, url) => {
+      if (url.pathname === `/v1/runs/${RUN_ID}`) {
+        await fulfillJSON(
+          route,
+          runStatus(RUN_ID, {
+            state: "pending",
+            deletable: false,
+            recovery: {
+              code: "gateway_timeout",
+              phase: "periodic",
+              since: "2026-09-04T08:00:00Z",
+              nextRetryAt: "2026-09-04T08:06:00Z",
+            },
+          }),
+        );
+      } else if (url.pathname === "/v1/workflows/analysis/versions/1") {
+        await fulfillJSON(route, workflowResource("analysis", "1"));
+      } else {
+        await fulfillEmptyPageOrNotFound(route);
+      }
+    });
+    await page.goto(`/runs/${RUN_ID}`);
+    await expect(page.getByText(/Automatic retries continue/)).toBeVisible();
+    await expect(page.getByText(/Next retry no earlier than/)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Retry model connection" }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(390);
+  });
+
   test(`Tool-call detail remains exact at 390 px in ${theme}`, async ({
     page,
   }, testInfo) => {

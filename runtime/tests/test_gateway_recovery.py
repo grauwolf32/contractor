@@ -23,7 +23,6 @@ class Authority:
         return RecoveryDecision(
             allowed=not self.wait,
             retry_after_seconds=60,
-            requires_retry=self.wait,
         )
 
 
@@ -505,7 +504,7 @@ class ScriptedTransport:
             return {}
 
 
-DECISION = json.dumps({"allowed": True, "retryAfterSeconds": 0, "requiresRetry": False}).encode()
+DECISION = json.dumps({"allowed": True, "retryAfterSeconds": 0}).encode()
 
 
 def recovery_client(script, clock, *, on_retry=None):
@@ -657,7 +656,7 @@ def test_authority_4xx_and_invalid_decisions_stop_without_retry():
             ([b"not json"], "invalid decision"),
             ([b'{"allowed": "yes"}'], "invalid decision"),
             (
-                [b'{"allowed": true, "retryAfterSeconds": -1, "requiresRetry": false}'],
+                [b'{"allowed": true, "retryAfterSeconds": -1}'],
                 "invalid decision",
             ),
         ]:
@@ -673,23 +672,20 @@ def test_authority_4xx_and_invalid_decisions_stop_without_retry():
 def test_complete_server_decision_shape_is_the_strict_wire_contract():
     from contractor_runtime.llm.recovery import RecoveryStoppedError
 
-    blocked = (
-        b'{"allowed":false,"code":"model_unavailable","retryAfterSeconds":30,"requiresRetry":true}'
-    )
+    blocked = b'{"allowed":false,"code":"model_unavailable","retryAfterSeconds":30}'
 
     async def scenario():
         client, _ = recovery_client([blocked], FakeClock())
         decision = await client.update("worker", "req", "acquire")
         assert decision.allowed is False
         assert decision.code == "model_unavailable"
-        assert decision.requires_retry is True
         assert decision.retry_after_seconds == 30
         for body in (
-            b'{"allowed":true,"retryAfterSeconds":0}',
-            b'{"allowed":true,"retryAfterSeconds":0,"requiresRetry":false,"unknown":1}',
+            b'{"allowed":true}',
+            b'{"allowed":true,"retryAfterSeconds":0,"requiresRetry":false}',
+            b'{"allowed":true,"retryAfterSeconds":0,"unknown":1}',
             # Model request timeouts belong to the allocation, not the authority.
-            b'{"allowed":true,"retryAfterSeconds":0,"requestTimeoutSeconds":60,'
-            b'"requiresRetry":false}',
+            b'{"allowed":true,"retryAfterSeconds":0,"requestTimeoutSeconds":60}',
         ):
             client, _ = recovery_client([body], FakeClock())
             with pytest.raises(RecoveryStoppedError, match="invalid decision"):

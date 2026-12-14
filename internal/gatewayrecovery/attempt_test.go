@@ -110,23 +110,23 @@ func TestRecoveryStatusForUnusedModel(t *testing.T) {
 	if err != nil || status == nil || cause != "model_unavailable" {
 		t.Fatalf("fixture %q %v %v", cause, status, err)
 	}
-	if status.Code != cause || status.RequiresRetry {
+	if status.Code != cause || status.Phase != "backoff" {
 		t.Errorf("wrong recovery for active wait: %+v", status)
 	}
 	if err := f.s.Retry(ctx, "owner", "one"); err != nil {
 		t.Fatal(err)
 	}
-	if !f.s.routes[aux.Key()].automaticExpired(f.now) {
+	if !f.s.routes[aux.Key()].periodic(f.now) {
 		t.Error("reset an unused route")
 	}
 	if ok, err := f.s.Admit(ctx, "queued", "stage-queued", []Route{aux}); err != nil || ok {
 		t.Fatalf("queued admission %t: %v", ok, err)
 	}
 	pending, err := f.s.ReadStatus(ctx, "queued", "stage-queued")
-	if err != nil || pending == nil || !pending.RequiresRetry || pending.Code != "gateway_timeout" {
+	if err != nil || pending == nil || pending.Phase != "periodic" || pending.Code != "gateway_timeout" {
 		t.Fatalf("pending status %+v: %v", pending, err)
 	}
-	if err := f.s.Retry(ctx, "owner", "queued"); err != nil || f.s.routes[aux.Key()].automaticExpired(f.now) {
+	if err := f.s.Retry(ctx, "owner", "queued"); err != nil || f.s.routes[aux.Key()].periodic(f.now) {
 		t.Fatal("pending retry ignored admission route", err)
 	}
 }
@@ -148,10 +148,10 @@ func TestRecoveryWaitingAttemptChangesBeforeGrant(t *testing.T) {
 		t.Fatal("no probe")
 	}
 	update(t, p, "new", "failed")
-	next, until := state.next, state.automaticUntil
+	next, until := state.next, state.fastUntil
 	update(t, p, "new", "released")
 	update(t, p, "new", "released")
-	if state.waiters != 0 || !state.blocked || state.probeID != "" || state.next != next || state.automaticUntil != until {
+	if state.waiters != 0 || !state.blocked || state.probeID != "" || state.next != next || state.fastUntil != until {
 		t.Fatal("abandoned probe kept a wait or changed the retry window")
 	}
 }

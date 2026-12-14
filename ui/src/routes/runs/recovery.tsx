@@ -14,11 +14,14 @@ type Recovery = NonNullable<RunStatus["recovery"]>;
 
 /** What automatic model recovery of a waiting Run does now, in one sentence. */
 export function recoveryProgress(recovery: Recovery): string {
-  return recovery.requiresRetry
-    ? "Automatic recovery has paused. Restore the model, then use Retry model connection to continue."
-    : recovery.nextRetryAt === undefined
-      ? "Waiting for automatic recovery."
-      : `Next recovery check: ${formatTimestamp(recovery.nextRetryAt)}.`;
+  if (recovery.phase === "checking") return "Checking the model connection.";
+  const message =
+    recovery.phase === "periodic"
+      ? "Automatic retries continue. You can retry sooner."
+      : "The system will retry automatically.";
+  return recovery.nextRetryAt === undefined
+    ? message
+    : `${message} Next retry no earlier than ${formatTimestamp(recovery.nextRetryAt)}.`;
 }
 
 /**
@@ -51,7 +54,7 @@ export function useRetryModelConnection(
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: queryKeys.runs.all }),
   });
-  const offer = run.recovery?.requiresRetry === true ? run.recovery : undefined;
+  const offer = run.recovery?.phase === "periodic" ? run.recovery : undefined;
 
   function clear(): void {
     setTarget(undefined);
@@ -81,7 +84,7 @@ export function useRetryModelConnection(
           tone="primary"
           cancelLabel="Not now"
           confirmLabel="Confirm retry"
-          pendingLabel="Enabling retry…"
+          pendingLabel="Requesting retry…"
           pending={retry.isPending}
           error={
             retry.error === null ? null : <ErrorNotice error={retry.error} />
@@ -101,9 +104,9 @@ export function useRetryModelConnection(
         >
           <p>{runRecoveryReason(target.code)}</p>
           <p>
-            The current invocation continues where it stopped. Completed work is
-            kept and no new stage attempt starts. Restore the model before you
-            retry.
+            Automatic retries will continue. An earlier check also affects other
+            Runs waiting for this connection. Completed work is kept and no new
+            stage attempt starts.
           </p>
         </AlertDialog>
       ),
