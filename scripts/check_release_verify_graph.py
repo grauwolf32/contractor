@@ -98,6 +98,7 @@ EXPECTED_BROWSER_STACK_TESTS = {
     "TestBrowserUIBuildSurvivesSiblingRebuild",
     "TestBrowserGatewayGeneratedModelRoutes",
     "TestBrowserOperationsStack",
+    "TestBrowserModelSettings",
     "TestBrowserProjectMaterialIsolation",
     "TestBrowserScanWidgetsStack",
     "TestManagedEvalsNativeStack",

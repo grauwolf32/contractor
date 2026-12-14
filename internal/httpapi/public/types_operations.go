@@ -10,6 +10,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/rundeletion"
 	"github.com/grauwolf32/contractor/internal/runstore"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 )
 
 type operationsCursorResponse struct {
@@ -43,9 +44,10 @@ type authSessionResponse struct {
 }
 
 type operationsSnapshotResponse struct {
-	Cursor        operationsCursorResponse               `json:"cursor"`
-	RuntimeAgents []controlplane.RuntimeAgentObservation `json:"runtimeAgents"`
-	Allocations   []controlplane.AllocationObservation   `json:"allocations"`
+	SchedulerCapacity *settingsstore.CapacityObservation     `json:"schedulerCapacity,omitempty"`
+	Cursor            operationsCursorResponse               `json:"cursor"`
+	RuntimeAgents     []controlplane.RuntimeAgentObservation `json:"runtimeAgents"`
+	Allocations       []controlplane.AllocationObservation   `json:"allocations"`
 }
 
 type runtimeAgentPageResponse struct {

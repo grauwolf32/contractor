@@ -23,6 +23,7 @@ import (
 	publicevents "github.com/grauwolf32/contractor/internal/httpapi/public/events"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runservice"
+	"github.com/grauwolf32/contractor/internal/settingsstore"
 	"github.com/grauwolf32/contractor/internal/telemetry"
 )
 
@@ -171,8 +172,9 @@ func (s testServices) dependencies() Dependencies {
 			Evals: s.Evals, EvalNotifier: s.EvalNotifier, CatalogSnapshot: testCapabilitySnapshot(s.Config),
 		},
 		Operations: OperationsDependencies{
-			ModelSelection: s.ModelSelection,
-			Operations:     s.Operations, Performance: s.Performance,
+			CapacityObservation: func() *settingsstore.CapacityObservation { return nil },
+			ModelSelection:      s.ModelSelection,
+			Operations:          s.Operations, Performance: s.Performance,
 			AllocationResources: s.AllocationResources, SchedulerSettings: s.SchedulerSettings,
 			OperationsInvalidator: s.OperationsInvalidator, RunNotifier: s.RunNotifier, Logger: s.Logger,
 		},

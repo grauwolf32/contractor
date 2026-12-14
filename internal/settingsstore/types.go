@@ -105,3 +105,17 @@ func (inventory ModelInventory) Profile(alias string) string {
 	}
 	return inventory.Aliases[alias]
 }
+
+// CapacityObservation is a single volatile Scheduler sample. It has no
+// independent persistence or effect on the Operations paging cursor.
+type CapacityObservation struct {
+	Revision      string                      `json:"revision"`
+	CatalogDigest string                      `json:"catalogDigest"`
+	ObservedAt    time.Time                   `json:"observedAt"`
+	Profiles      map[string]ProfileOccupancy `json:"profiles"`
+	ToolLanes     int                         `json:"toolLanes"`
+}
+type ProfileOccupancy struct {
+	Occupied     int    `json:"occupied"`
+	BlockedRunID string `json:"blockedRunId,omitempty"`
+}

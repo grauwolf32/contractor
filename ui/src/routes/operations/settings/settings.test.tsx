@@ -442,3 +442,56 @@ describe("Operations Scheduler settings", () => {
     expect(screen.getByText("4")).toBeInTheDocument();
   });
 });
+
+it.each(["matching", "pending", "catalog", "absent"])(
+  "renders only matching occupancy (%s)",
+  async (mode) => {
+    const digest = "sha256:" + "a".repeat(64);
+    renderApplication("/operations/settings", {
+      server: {
+        ...common,
+        "GET /v1/operations/settings/scheduler": () =>
+          schedulerSettings({ local: 1, cloud: 2 }, "3"),
+        "GET /v1/operations/snapshot": () =>
+          json(
+            operationsSnapshot(
+              "1",
+              mode === "absent"
+                ? {}
+                : {
+                    schedulerCapacity: {
+                      revision: mode === "pending" ? "2" : "3",
+                      catalogDigest:
+                        mode === "catalog"
+                          ? "sha256:" + "b".repeat(64)
+                          : digest,
+                      observedAt: "2026-09-06T01:00:04Z",
+                      profiles: {
+                        local: { occupied: 1, blockedRunId: "run_mixed" },
+                        cloud: { occupied: 3 },
+                      },
+                      toolLanes: 2,
+                    },
+                  },
+            ),
+          ),
+      },
+    });
+    await screen.findByLabelText("Concurrent steps · local");
+    if (mode === "matching") {
+      const usage = screen.getByRole("region", { name: "Observed usage" });
+      expect(usage).toHaveTextContent("cloud · 3 of 2 · Draining");
+      expect(usage).toHaveTextContent("Without a model · 2 of 2");
+      expect(
+        within(usage).getByRole("link", { name: "run_mixed" }),
+      ).toHaveAttribute("href", "/runs/run_mixed");
+    } else {
+      expect(screen.queryByText(/Draining/)).toBeNull();
+      expect(
+        screen.getByText(
+          /usage unavailable|Usage unavailable|Waiting for matching/,
+        ),
+      ).toBeVisible();
+    }
+  },
+);

@@ -4,7 +4,9 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"strconv"
 	"sync"
+	"time"
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/controlplane"
@@ -33,6 +35,8 @@ type capacityGrant struct {
 // At most one grant per active model lane. Grants are process-local. No I/O
 // occurs under mu and a stale release can only match its own grant pointer.
 type modelCapacity struct {
+	tools    int
+	blocked  map[string]capacityWait
 	mu       sync.Mutex
 	settings settingsstore.SchedulerSettings
 	stopped  bool
@@ -50,6 +54,9 @@ func (c *modelCapacity) apply(v settingsstore.SchedulerSettings, i settingsstore
 	if c.grants == nil {
 		c.grants = map[string]*capacityGrant{}
 		c.used = map[string]int{}
+	}
+	if v.Revision > c.settings.Revision || c.stopped {
+		c.blocked = map[string]capacityWait{}
 	}
 	if v.Revision >= c.settings.Revision {
 		v.ModelLimits = maps.Clone(v.ModelLimits)
@@ -69,19 +76,26 @@ func (c *modelCapacity) lanes() int {
 	defer c.mu.Unlock()
 	return c.settings.ModelLimits.Lanes(c.used)
 }
-func (c *modelCapacity) reserve(stage, claim string, profiles profileSet) (*capacityGrant, bool) {
+func (c *modelCapacity) reserve(stage, claim string, profiles profileSet, wait capacityWait) (*capacityGrant, bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if old := c.grants[stage]; old != nil {
 		return old, old.claim == claim && maps.Equal(old.profiles, profiles)
 	}
-	if c.stopped || len(profiles) == 0 || len(c.grants) >= settingsstore.MaximumConcurrentRuns {
+	if c.stopped || len(profiles) == 0 {
 		return nil, false
 	}
+	full := false
 	for id := range profiles {
 		if c.used[id] >= c.settings.ModelLimits[id] {
-			return nil, false
+			if wait.run != "" && c.settings.ModelLimits[id] > 0 {
+				c.blocked[id] = wait
+			}
+			full = true
 		}
+	}
+	if full || len(c.grants) >= settingsstore.MaximumConcurrentRuns {
+		return nil, false
 	}
 	g := &capacityGrant{stage, claim, profiles}
 	for id := range profiles {
@@ -99,6 +113,9 @@ func (c *modelCapacity) release(g *capacityGrant) {
 	delete(c.grants, g.stage)
 	for id := range g.profiles {
 		c.used[id]--
+		if c.used[id] < c.settings.ModelLimits[id] {
+			delete(c.blocked, id)
+		}
 	}
 }
 
@@ -112,4 +129,47 @@ func (s *Scheduler) confirmCapacity(ctx context.Context, run runstore.WorkflowRu
 	defer s.capacity.mu.Unlock()
 	g := s.capacity.grants[stage]
 	return err == nil && g != nil && g.claim == claim && maps.Equal(ids, g.profiles)
+}
+
+type capacityWait struct {
+	run   string
+	until time.Time
+}
+
+func (c *modelCapacity) forget(run string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for id, last := range c.blocked {
+		if last.run == run {
+			delete(c.blocked, id)
+		}
+	}
+}
+func (c *modelCapacity) toolLane(delta int) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.tools += delta
+}
+func (s *Scheduler) CapacityObservation() *settingsstore.CapacityObservation {
+	return s.capacity.observe(s.now())
+}
+func (c *modelCapacity) observe(now time.Time) *settingsstore.CapacityObservation {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.stopped || c.settings.Revision == 0 {
+		return nil
+	}
+	v := &settingsstore.CapacityObservation{Revision: strconv.FormatUint(c.settings.Revision, 10), CatalogDigest: c.settings.CatalogDigest, ObservedAt: now.UTC(), ToolLanes: c.tools, Profiles: make(map[string]settingsstore.ProfileOccupancy, len(c.settings.ModelLimits))}
+	for id := range c.settings.ModelLimits {
+		value := settingsstore.ProfileOccupancy{Occupied: c.used[id]}
+		if last, ok := c.blocked[id]; ok {
+			if now.Before(last.until) {
+				value.BlockedRunID = last.run
+			} else {
+				delete(c.blocked, id)
+			}
+		}
+		v.Profiles[id] = value
+	}
+	return v
 }

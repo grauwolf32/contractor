@@ -7,6 +7,7 @@ import {
   RUNTIME_CREDENTIAL_ID,
   RUNTIME_INFRASTRUCTURE_ID,
   schemaEnum,
+  schemaViolation,
   schemaLimit,
   stringRule,
 } from "./contract";
@@ -417,6 +418,9 @@ export async function getOperationsSnapshot(
   );
   const snapshot = requireData(result);
   if (
+    (snapshot.schedulerCapacity !== undefined &&
+      schemaViolation("SchedulerCapacity", snapshot.schedulerCapacity) !==
+        undefined) ||
     !snapshot.runtimeAgents.every(consistentRuntimeAgent) ||
     !snapshot.allocations.every(consistentAllocation)
   ) {

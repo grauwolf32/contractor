@@ -20832,11 +20832,32 @@ components:
         reason: {$ref: '#/components/schemas/SafeReason'}
         metrics: {$ref: '#/components/schemas/MetricsSummary'}
         exhaustedDimension: {type: string, enum: [model_calls, tool_calls, total_tokens, worker_calls, wall_time]}
+    SchedulerCapacity:
+      type: object
+      additionalProperties: false
+      required: [revision, catalogDigest, observedAt, profiles, toolLanes]
+      properties:
+        revision: {type: string, pattern: '^[1-9][0-9]{0,19}$'}
+        catalogDigest: {$ref: '#/components/schemas/Digest'}
+        observedAt: {type: string, format: date-time}
+        toolLanes: {type: integer, minimum: 0, maximum: 32}
+        profiles:
+          type: object
+          minProperties: 1
+          maxProperties: 32
+          additionalProperties:
+            type: object
+            additionalProperties: false
+            required: [occupied]
+            properties:
+              occupied: {type: integer, minimum: 0, maximum: 32}
+              blockedRunId: {$ref: '#/components/schemas/ResourceId'}
     OperationsSnapshot:
       type: object
       additionalProperties: false
       required: [cursor, runtimeAgents, allocations]
       properties:
+        schedulerCapacity: {$ref: '#/components/schemas/SchedulerCapacity'}
         cursor: {$ref: '#/components/schemas/SnapshotCursor'}
         runtimeAgents: {type: array, maxItems: 10000, items: {$ref: '#/components/schemas/RuntimeAgentObservation'}}
         allocations: {type: array, maxItems: 10000, items: {$ref: '#/components/schemas/AllocationObservation'}}

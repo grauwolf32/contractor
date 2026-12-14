@@ -15329,11 +15329,49 @@
         }
       }
     },
+    "SchedulerCapacity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "catalogDigest",
+        "observedAt",
+        "profiles",
+        "toolLanes"
+      ],
+      "properties": {
+        "revision": { "type": "string", "pattern": "^[1-9][0-9]{0,19}$" },
+        "catalogDigest": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Digest"
+        },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "toolLanes": { "type": "integer", "minimum": 0, "maximum": 32 },
+        "profiles": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 32,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["occupied"],
+            "properties": {
+              "occupied": { "type": "integer", "minimum": 0, "maximum": 32 },
+              "blockedRunId": {
+                "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"
+              }
+            }
+          }
+        }
+      }
+    },
     "OperationsSnapshot": {
       "type": "object",
       "additionalProperties": false,
       "required": ["cursor", "runtimeAgents", "allocations"],
       "properties": {
+        "schedulerCapacity": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/SchedulerCapacity"
+        },
         "cursor": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/SnapshotCursor"
         },

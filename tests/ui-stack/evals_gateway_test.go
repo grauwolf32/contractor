@@ -245,6 +245,7 @@ func TestUIStackConfigurationClosure(t *testing.T) {
 			}
 			stagedWorker, err := snapshot.ModelPolicy("ui-worker@1")
 			expectedWorker := worker
+			expectedWorker.Model = productionWorker.Model
 			expectedWorker.Ref = stagedWorker.Ref
 			if err != nil || stagedWorker.Ref.PolicyID != "ui-worker" || !reflect.DeepEqual(stagedWorker, expectedWorker) {
 				t.Fatalf("staged Worker fixture model or budgets changed: %v", err)

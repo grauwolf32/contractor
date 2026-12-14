@@ -139,8 +139,9 @@ func configureHTTP(
 			CatalogSnapshot: configurationManager.Snapshot,
 		},
 		Operations: publicapi.OperationsDependencies{
-			ModelSelection: configurationManager,
-			Operations:     control.registry, Performance: performanceReader,
+			CapacityObservation: workflows.scheduler.CapacityObservation,
+			ModelSelection:      configurationManager,
+			Operations:          control.registry, Performance: performanceReader,
 			AllocationResources: telemetry.NewRepository(pool), SchedulerSettings: workflows.settings,
 			OperationsInvalidator: control.registry, RunNotifier: workflows.scheduler, Logger: logger,
 		},

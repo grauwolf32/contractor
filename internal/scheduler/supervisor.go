@@ -44,6 +44,7 @@ func (s *Scheduler) Run(ctx context.Context) error {
 		return errors.New("Workflow Scheduler is already running")
 	}
 	defer s.endProductionRun()
+	defer s.capacity.stop()
 	desired, err := s.readLaneLimits(ctx)
 	if ctx.Err() != nil {
 		return nil
@@ -179,6 +180,11 @@ func (s *Scheduler) progressOneClaim(
 	}
 	if err != nil {
 		return false, err
+	}
+	s.capacity.forget(run.RunID)
+	if class == resolved.LaneClassTool {
+		s.capacity.toolLane(1)
+		defer s.capacity.toolLane(-1)
 	}
 	ownershipContext = WithRunClaim(ownershipContext, run.RunID, claimID)
 	executionContext = WithRunClaim(executionContext, run.RunID, claimID)

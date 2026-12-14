@@ -506,7 +506,7 @@ func (s *PostgresStore) ClaimRunnableRun(
 	if microseconds <= 0 {
 		return WorkflowRun{}, invalidf("claim duration must be at least one microsecond")
 	}
-	result, err := scanWorkflowRun(s.db.QueryRow(ctx, claimRunnableRunSQL+prefixedWorkflowRunColumns("run"), claimID, microseconds, deferredClaimYield.Microseconds(), excludedRunIDs, string(laneClass)))
+	result, err := scanWorkflowRun(s.db.QueryRow(ctx, claimRunnableRunSQL+prefixedWorkflowRunColumns("run"), claimID, microseconds, DeferredClaimYield.Microseconds(), excludedRunIDs, string(laneClass)))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return WorkflowRun{}, ErrNoWork
 	}
@@ -520,14 +520,14 @@ func (s *PostgresStore) ReleaseRunClaim(ctx context.Context, runID, claimID stri
 	return s.releaseRunClaim(ctx, runID, claimID, false)
 }
 
-// deferredClaimYield is how long a deferred Run ranks behind pending work.
+// DeferredClaimYield is how long a deferred Run ranks behind pending work.
 // After it, the Run competes in its own state's tier again, so a Run that stays
 // blocked takes at most one claim per window and never starves behind newer
 // Runs.
-const deferredClaimYield = 30 * time.Second
+const DeferredClaimYield = 30 * time.Second
 
 // DeferRunClaim releases the lease while moving this Run behind pending work
-// for deferredClaimYield. A later successful attempt clears the marker
+// for DeferredClaimYield. A later successful attempt clears the marker
 // through ReleaseRunClaim.
 func (s *PostgresStore) DeferRunClaim(ctx context.Context, runID, claimID string) error {
 	return s.releaseRunClaim(ctx, runID, claimID, true)

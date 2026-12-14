@@ -135,6 +135,7 @@ func (s *Scheduler) Cancel(runID string) {
 		s.options.GatewayRecovery.EndRun(runID)
 	}
 	s.interruptRun(runID, ErrRunCancellationRequested)
+	s.capacity.forget(runID)
 	s.Wake()
 }
 

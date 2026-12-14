@@ -102,6 +102,8 @@ func TestBrowserOperationsStack(t *testing.T) {
 	runBrowserStack(t, "")
 }
 
+func TestBrowserModelSettings(t *testing.T) { runBrowserStack(t, "models") }
+
 func TestBrowserProjectMaterialIsolation(t *testing.T) {
 	runBrowserStack(t, "materials")
 }
@@ -347,7 +349,9 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		"e2e/performance.spec.ts",
 		"e2e/studio-catalog.spec.ts",
 	}
-	if widgets {
+	if evalMode == "models" {
+		requiredBrowserSpecs = []string{"e2e/model-settings-stack.spec.ts"}
+	} else if widgets {
 		requiredBrowserSpecs = []string{"e2e/stack.spec.ts"}
 	} else if materials {
 		requiredBrowserSpecs = []string{"e2e/project-material-isolation.spec.ts"}
@@ -408,7 +412,7 @@ func runBrowserStack(t *testing.T, evalMode string) {
 			t.Fatalf("Project bindings = %v, want %v", bindings, want)
 		}
 	}
-	if widgets || materials {
+	if widgets || materials || evalMode == "models" {
 		calls, completedStages, failures := modelGateway.snapshot()
 		if calls != 0 || completedStages != 0 || len(failures) != 0 {
 			t.Fatalf("model-free %s called the model: calls=%d completed=%d failures=%v", evalMode, calls, completedStages, failures)
@@ -865,13 +869,14 @@ func stageUIStackConfiguration(
 ) string {
 	t.Helper()
 	source := filepath.Join(repositoryRoot, "configs")
-	if _, _, err := configload.LoadUnionReadOnly(source, filepath.Join(t.TempDir(), "managed")); err != nil {
+	catalog, _, err := configload.LoadUnionReadOnly(source, filepath.Join(t.TempDir(), "managed"))
+	if err != nil {
 		t.Fatalf("UI-stack source configuration: %v", err)
 	}
 	encodedGatewayURL, _ := json.Marshal(gatewayURL)
 	encodedManagementURL, _ := json.Marshal(managementURL)
 	gatewayUpdated, managerUpdated := false, false
-	err := filepath.WalkDir(source, func(path string, entry fs.DirEntry, walkErr error) error {
+	err = filepath.WalkDir(source, func(path string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
 		}
@@ -927,11 +932,16 @@ func stageUIStackConfiguration(
 	// Browser journeys exercise version selection and exact historical repeats.
 	catalogtest.AddHistory(t, target)
 	catalogtest.AddProjectOpenAPI(t, target)
-	// Keep the e2e model and budgets under a distinct fixture identity.
+	// Keep the fixture budgets and use a deployed route on the scripted Gateway.
+	worker, err := catalog.ModelPolicy("worker@1")
+	if err != nil {
+		t.Fatal(err)
+	}
 	workerBytes, err := os.ReadFile(filepath.Join(source, "e2e", "model-policies", "worker.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
+	workerBytes = bytes.Replace(workerBytes, []byte("  model: worker-model\n"), []byte("  model: "+worker.Model+"\n"), 1)
 	workerBytes = bytes.Replace(workerBytes, []byte("  name: worker\n"), []byte("  name: ui-worker\n"), 1)
 	if err := os.WriteFile(filepath.Join(target, "model-policies", "worker_ui_fixture.yaml"), workerBytes, 0o600); err != nil {
 		t.Fatal(err)

@@ -175,8 +175,11 @@ func (s *Scheduler) prepareAndPlan(ctx context.Context, run runstore.WorkflowRun
 		if err != nil {
 			return err
 		}
-		grant, ok := s.capacity.reserve(execution.StageExecutionID, claim, profiles)
+		grant, ok := s.capacity.reserve(execution.StageExecutionID, claim, profiles, capacityWait{run.RunID, s.now().Add(runstore.DeferredClaimYield)})
 		if !ok {
+			if ctx.Err() != nil {
+				s.capacity.forget(run.RunID)
+			}
 			return ErrDeferred
 		}
 		// Invocation recovery and Gateway waits live inside the call. All work

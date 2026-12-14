@@ -7846,6 +7846,19 @@ export interface components {
             /** @enum {string} */
             exhaustedDimension?: "model_calls" | "tool_calls" | "total_tokens" | "worker_calls" | "wall_time";
         };
+        SchedulerCapacity: {
+            revision: string;
+            catalogDigest: components["schemas"]["Digest"];
+            /** Format: date-time */
+            observedAt: string;
+            toolLanes: number;
+            profiles: {
+                [key: string]: {
+                    occupied: number;
+                    blockedRunId?: components["schemas"]["ResourceId"];
+                };
+            };
+        };
         /**
          * @example {
          *       "cursor": {
@@ -7857,6 +7870,7 @@ export interface components {
          *     }
          */
         OperationsSnapshot: {
+            schedulerCapacity?: components["schemas"]["SchedulerCapacity"];
             cursor: components["schemas"]["SnapshotCursor"];
             runtimeAgents: components["schemas"]["RuntimeAgentObservation"][];
             allocations: components["schemas"]["AllocationObservation"][];

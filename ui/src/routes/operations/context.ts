@@ -6,6 +6,7 @@ export interface OperationsOutletContext {
   snapshot: OperationsSnapshot;
   refresh: () => void;
   refreshing: boolean;
+  stale?: boolean;
 }
 
 export function useOperationsSnapshot(): OperationsOutletContext {

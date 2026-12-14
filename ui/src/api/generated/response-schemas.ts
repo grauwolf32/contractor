@@ -616,6 +616,7 @@ export type PublicSchemaName =
   | "AllocationResourceSummary"
   | "AllocationResourcePage"
   | "AllocationObservation"
+  | "SchedulerCapacity"
   | "OperationsSnapshot"
   | "RuntimeAgentPage"
   | "AllocationPage"

@@ -11599,9 +11599,10 @@ type OTLPHeadersMaterial struct {
 
 // OperationsSnapshot defines model for OperationsSnapshot.
 type OperationsSnapshot struct {
-	Allocations   []AllocationObservation   `json:"allocations"`
-	Cursor        SnapshotCursor            `json:"cursor"`
-	RuntimeAgents []RuntimeAgentObservation `json:"runtimeAgents"`
+	Allocations       []AllocationObservation   `json:"allocations"`
+	Cursor            SnapshotCursor            `json:"cursor"`
+	RuntimeAgents     []RuntimeAgentObservation `json:"runtimeAgents"`
+	SchedulerCapacity *SchedulerCapacity        `json:"schedulerCapacity,omitempty"`
 }
 
 // OutputPublication defines model for OutputPublication.
@@ -13404,6 +13405,18 @@ type RuntimeWorkerPatch struct {
 type SafeReason struct {
 	Code      ConfigId `json:"code"`
 	Retryable bool     `json:"retryable"`
+}
+
+// SchedulerCapacity defines model for SchedulerCapacity.
+type SchedulerCapacity struct {
+	CatalogDigest Digest    `json:"catalogDigest"`
+	ObservedAt    time.Time `json:"observedAt"`
+	Profiles      map[string]struct {
+		BlockedRunId *ResourceId `json:"blockedRunId,omitempty"`
+		Occupied     int         `json:"occupied"`
+	} `json:"profiles"`
+	Revision  string `json:"revision"`
+	ToolLanes int    `json:"toolLanes"`
 }
 
 // SchedulerSettings defines model for SchedulerSettings.

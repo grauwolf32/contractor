@@ -1,4 +1,5 @@
 import "./settings.css";
+import { useOperationsSnapshot } from "../context";
 import { ModelSettings } from "./models";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, type ReactNode, useState } from "react";
@@ -95,6 +96,62 @@ function validateLimit(
   return undefined;
 }
 
+function Occupancy({
+  data,
+  failed,
+}: {
+  data: SchedulerSettingsSnapshot;
+  failed: boolean;
+}) {
+  const { snapshot, stale } = useOperationsSnapshot();
+  const sample = snapshot.schedulerCapacity;
+  const saved = data.resource;
+  if (failed || stale)
+    return <p role="status">Usage unavailable. The last refresh failed.</p>;
+  if (!sample) return <p>Current usage unavailable.</p>;
+  if (sample.catalogDigest !== saved.catalogDigest)
+    return <p>Usage unavailable. The model catalog changed.</p>;
+  if (sample.revision !== saved.revision)
+    return (
+      <p role="status">Waiting for matching Scheduler settings and usage.</p>
+    );
+  if (
+    Object.keys(sample.profiles).length !==
+      Object.keys(saved.modelLimits).length ||
+    Object.keys(saved.modelLimits).some(
+      (id) => !Object.hasOwn(sample.profiles, id),
+    )
+  )
+    return <p>Current usage unavailable.</p>;
+  return (
+    <section aria-label="Observed usage" className="ops-occupancy">
+      <strong>Occupied places</strong> · {formatTimestamp(sample.observedAt)}
+      {rows(data).map((row) => {
+        const profile = sample.profiles[row.name];
+        const used = row.pool === "tool" ? sample.toolLanes : profile!.occupied;
+        const limit =
+          row.pool === "tool"
+            ? saved.maxConcurrentToolRuns
+            : saved.modelLimits[row.name]!;
+        return (
+          <div key={row.name}>
+            <b>{row.fact}</b> · {used} of {limit}
+            {used > limit ? " · Draining" : null}
+            {profile?.blockedRunId && (
+              <div>
+                Waiting for this model ·{" "}
+                <Link to={"/runs/" + encodeURIComponent(profile.blockedRunId)}>
+                  {profile.blockedRunId}
+                </Link>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
 function SchedulerSettings() {
   const api = usePublicAPI();
   const queryClient = useQueryClient();
@@ -116,6 +173,9 @@ function SchedulerSettings() {
       replaceSchedulerSettings(api, limits, etag),
     onSuccess: (current) => {
       queryClient.setQueryData(queryKeys.operations.schedulerSettings, current);
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.operations.snapshot,
+      });
       setEditBaseline(undefined);
       setDraft(undefined);
       setConflict(undefined);
@@ -232,7 +292,8 @@ function SchedulerSettings() {
             distinct model it uses and waits until all are available. Steps
             without a model have a separate limit. Actual throughput can be
             lower when compatible Runtime Agent slots are unavailable, and one
-            Workflow Run may require several agents.
+            Workflow Run may require several agents. When both need the same
+            Runtime slot, model work has placement priority.
           </p>
 
           <p className="ui-caption">
@@ -252,6 +313,7 @@ function SchedulerSettings() {
       >
         {(data) => (
           <form className="ops-setting-form" onSubmit={submit}>
+            <Occupancy data={data} failed={query.isRefetchError} />
             <TechnicalDetails summary="Saved scheduling settings">
               <Facts
                 className="ops-glance"
