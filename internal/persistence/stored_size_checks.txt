@@ -148,3 +148,7 @@ audit_execution_items_collection_shape                     LIM-ACT-8
 audit_tasks_stop_record_check                               LIM-ACT-8
 audit_report_pages_payload_check                           LIM-REV-9
 audits_report_progress_check                               invariant: compact deterministic finalization cursor with bounded IDs, revisions, phase and counters. Checkpoint bytes live in audit_report_pages
+finding_source_history_history_id_check                    invariant: Server-generated history key from fixed-width digests and a closed record kind
+finding_source_history_logical_key_check                   LIM-FND-63
+finding_source_history_workflow_check                      LIM-FND-63
+finding_source_history_provenance_check                    LIM-FND-63

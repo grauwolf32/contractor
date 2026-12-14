@@ -1131,7 +1131,7 @@ its owning requirement.
 
 | `LIM-FND-62` | 1 MiB canonical launch metadata; at most 256 selected evidence refs and 32 MiB selected proposal/evidence | Ordinary Finding validation launch | Finding owner transaction and existing exact Artifact metadata/fork validation | [FND-R248](../findings/findings.md) |
 
-| `LIM-FND-63` | One exact baseline; 1 MiB each launch, result metadata and projected history page; common 8 MiB result/evidence JSON bound; 256 evidence inputs plus one proposal and 32 MiB combined selected bytes | HTTP/source retest admission and supported source-discovery provenance | Prospective count/byte checks, indexed source/result selection and existing 32-row exact Artifact metadata/payload batches without ancestry traversal | [FND-R249](../findings/findings.md), [FND-R251](../findings/findings.md) |
+| `LIM-FND-63` | One exact baseline. Each launch, pinned Workflow, result metadata record, provenance document and projected history page is limited to 1 MiB. A stored result logical key takes 1 to 512 UTF-8 bytes. Results and evidence share an 8 MiB JSON budget. Select up to 256 evidence inputs plus one proposal within 32 MiB. | Finding source history, HTTP/source retest admission and supported source-discovery provenance | Prospective count/byte checks, indexed source/result selection and existing 32-row exact Artifact metadata/payload batches without ancestry traversal. PostgreSQL CHECK constraints `finding_source_history_workflow_check`, `finding_source_history_provenance_check` and `finding_source_history_logical_key_check` | [FND-R249](../findings/findings.md), [FND-R251](../findings/findings.md) |
 
 
 ### Optional Linux HTTP VPN
