@@ -1,0 +1,50 @@
+{
+  "schema": "contractor.research.registry.v1",
+  "auditId": "audit_shop",
+  "auditRevision": 12,
+  "fields": {
+    "amount": "Integer order total",
+    "member": "1 for members, 0 otherwise"
+  },
+  "hypotheses": [
+    {
+      "key": "H1",
+      "id": "hypothesis_1",
+      "revision": 1,
+      "statement": "Eligibility depends on the order.",
+      "scope": {
+        "domain": "orders"
+      }
+    },
+    {
+      "key": "H2",
+      "id": "hypothesis_2",
+      "revision": 1,
+      "statement": "Bonus exactly at or above 100.",
+      "scope": {
+        "domain": "orders"
+      },
+      "parent": "H1"
+    },
+    {
+      "key": "H3",
+      "id": "hypothesis_3",
+      "revision": 2,
+      "statement": "Bonus only and always above 100.",
+      "scope": {
+        "domain": "orders"
+      },
+      "parent": "H2"
+    },
+    {
+      "key": "H4",
+      "id": "hypothesis_4",
+      "revision": 1,
+      "statement": "Bonus exactly for members spending at least 100.",
+      "scope": {
+        "domain": "orders"
+      },
+      "parent": "H1"
+    }
+  ]
+}

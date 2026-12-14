@@ -27,8 +27,11 @@ context:
   specification:
     - docs/spec/audits/hypotheses.md#HG-R20
     - docs/spec/artifacts/artifact-store.md#ART-R149
+    - docs/spec/artifacts/artifact-store.md#ART-R150
     - docs/spec/execution/server-operations.md#SOP-R31
     - docs/spec/execution/server-operations.md#SOP-R32
+    - docs/spec/execution/server-operations.md#SOP-R33
+    - docs/spec/execution/server-operations.md#SOP-R34
   proposal: docs/proposals/0067-research-cycle.md
   boundary: >-
     Keep proposal and measurement tools unchanged. Server owns the exact
@@ -77,7 +80,7 @@ acceptance_criteria:
 tests:
   - command: "go test -count=1 ./internal/artifactops ./internal/config ./internal/config/resolved -run 'ResearchForecast|ResearchFrontier|SharedServerOperationStageCases|TransformStageRejectsWrongBindings|SharedToolsetDescriptorParity'"
     covers: [A1, A2]
-  - command: "go test -tags=integration -count=1 ./internal/operations/transform ./internal/auditservice -run 'TestSharedPostgresArtifactTransforms/research-(forecast|registry)|TestSharedPostgresResearchRegistry'"
+  - command: "go test -tags=integration -count=1 ./internal/operations/transform ./internal/auditservice -run 'TestSharedPostgresArtifactTransforms/research-(forecast|registry)|TestSharedPostgresResearchRegistry|TestSharedPostgresResearchPrepareFromAcceptedSources'"
     covers: [A1, A2]
   - command: "cd runtime && uv run pytest -q tests/test_research_rules.py tests/test_capabilities.py::test_shared_toolset_descriptor_parity tests/test_text_artifacts_toolset.py::test_factory_rejects_unknown_tools_and_builtin_registry_matches"
     covers: [A1, A2]
@@ -88,4 +91,6 @@ tests:
   - command: "cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts"
     covers: [A1]
   - command: "python3 scripts/check_spec.py"
+    covers: [A1, A2]
+  - command: "go test -count=1 ./internal/archtest -run 'TestLayerDependencies|TestForbiddenImports|TestLocalsDoNotShadowImportedPackages'"
     covers: [A1, A2]
