@@ -15,9 +15,6 @@ import (
 var ErrObsoletePartialReport = errors.New("obsolete partial cost report")
 
 type LLMCostReport struct {
-	// Only the initial participant registration can request a reservation.
-	ReserveTokens    *int64
-	Verification     bool
 	StageExecutionID string
 	AllocationID     string // Empty identifies the Stage's single Planner.
 	Contribution     reporting.CostContribution
@@ -81,7 +78,7 @@ func (s *PostgresStore) ApplyLLMCostReport(ctx context.Context, p LLMCostReport)
 		return result, ErrObsoletePartialReport
 	}
 	active := (state == RunRunning || state == RunPending) && stageState == StagePreparing
-	budget, reservation, err = applyTokenReservation(budget, reservation, total, p, result.Previous, result.Changed, active)
+	budget, reservation, err = settleTokenReservation(budget, reservation, p, result.Previous, result.Changed, active)
 	if err != nil {
 		return result, err
 	}
