@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: planner-worker
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: e6ead193a360ee2d853097e66795cad8579164a4
 depends_on: [V564-146, V578-019]
 languages: [go, python]
 goal: >-
@@ -88,5 +89,25 @@ acceptance_criteria:
 tests:
   - command: cd runtime && uv run pytest tests/test_research_turn.py -k review
     covers: [A1, A2]
-  - command: go test -tags=e2e ./tests/e2e -run '^TestResearchPairAcrossProductionProcesses$' -count=1
+  - command: go test ./internal/artifactops -run '^Test(Shared)?Research(Review|Update|Next|Seed)' -count=1
+    covers: [A1, A2]
+  - command: go test -tags=e2e ./tests/e2e -run '^TestResearchPairAcrossProductionProcesses$/^evidence$' -count=1
     covers: [A3]
+
+verification:
+  outcome: >-
+    The Server compares a frozen state on the existing operation. The Runtime
+    verifies the exact comparison and still accepts a reasoned refusal even
+    with one compatible hypothesis. The same G34C objective is shipped in
+    research-review@5 and @6. No default was changed. The separately requested
+    demo and live experiment are recorded in
+    docs/research/glm-review-table-20261215/README.md. The initial incomplete
+    pilot stopped before the main campaign and is retained separately.
+  additional_checks:
+    - "The combined TestResearchPairAcrossProductionProcesses exceeded the Go 10 minute process timeout during typed. Reran the named paired, typed and views subtests separately with -timeout 12m. Each passed with PostgreSQL. The evidence subtest also passed on the updated main with the new Planner and Stage changes."
+    - "go test ./internal/config/resolved ./internal/config ./internal/app -run '^Test(TransformStageRejectsWrongBindings|SharedServerOperationTransformInventory|SharedServerOperationStageCases|ServerOperationCatalogParity)$' -count=1"
+    - "go test ./internal/operations/transform -run '^TestSharedPostgresArtifactTransforms$/^compare-predictions@1$' -count=1"
+    - "cd runtime && uv run pytest tests/test_research_turn.py -o addopts= -q (19 passed), Ruff on both changed files"
+    - "cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts (61 passed)"
+    - "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
+    - "make operation-catalog-check, scripts/check_spec.py, scripts/check_tasks.py and the generated evaluation map checks"
