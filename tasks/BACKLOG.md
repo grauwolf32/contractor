@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-136 open tasks: 27 in progress, 87 pending, 4 partial, 18 deferred. 2365 finished: 2340 completed, 25 archived.
+135 open tasks: 26 in progress, 87 pending, 4 partial, 18 deferred. 2366 finished: 2341 completed, 25 archived.
 
 ## In progress
 
@@ -35,7 +35,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V577-313](v577-313-deflate-end.yml) | http-tools | defect | P2 | Reject bytes following the end of one deflate stream |
 | [V577-314](v577-314-private-timestamps.yml) | api-contracts | defect | P3 | Check timestamp syntax before private model conversion |
 | [V577-315](v577-315-artifact-models.yml) | projects-artifacts | chore | P3 | Carry validated Artifact metadata through to its consumers |
 
@@ -261,7 +260,7 @@ tasks in `introduced_by`.
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
 | Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 8 | 33 |
 | Code analysis and taint annotations (`code-analysis`) | 2 | 15 | 19 | 4 | 26 |
-| HTTP and Caido tools (`http-tools`) | 4 | 28 | 43 | 19 | 43 |
+| HTTP and Caido tools (`http-tools`) | 3 | 28 | 43 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
 | Workflow catalog and document workflows (`workflows`) | 9 | 81 | 46 | 38 | 68 |

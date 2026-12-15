@@ -6,7 +6,7 @@ epic: http-tools
 kind: defect
 introduced_by: V506-003
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -38,3 +38,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: de1f3f1216214d3fbd0b715b302de0e2f6c0508d
+verification: 17 new cases failed before the fix. All 248 selected HTTP reader, tool, Gateway and OTLP checks
+  passed, including nested layers and split or trailing data.
