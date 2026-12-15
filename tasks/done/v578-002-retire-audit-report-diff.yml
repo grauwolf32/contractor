@@ -6,7 +6,7 @@ epic: workflows
 kind: chore
 introduced_by: V553-001
 priority: P1
-status: in_progress
+status: completed
 depends_on:
 - V578-001
 languages:
@@ -49,3 +49,11 @@ tests:
 - command: go run ./cmd/contractor server config validate --root ./configs
   covers:
   - A1
+implementation_commit: 3cf055633a88a28daa4262d329527de43f9d1ebd
+verification:
+- Passed the two e2e catalog tests with -tags=e2e, transform inventory, TestCatalogBindings, PostgreSQL TestSharedPostgresArtifactTransforms
+  and TestSharedPostgresAuditReportUsesFirstReceiptProjection with no skips. Both targeted UI files passed 19
+  tests. Checked generated clients, dependency graph, specification and shipped config. The first UI run found
+  a stale comparison label, removed before the rerun.
+- No upgrade authorized. Installed manifests and snapshots naming the retired operation block a safe upgrade under
+  CAT-R78. All 15 observed uses were validation or measurement. No stored data was modified.
