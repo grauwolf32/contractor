@@ -29,23 +29,29 @@ type RunMetadataLabels map[string]string
 // accepted at internal normalization boundaries and becomes an explicit empty
 // map; wire DTO validation rejects nil so JSON always carries an object.
 func NormalizeRunMetadataLabels(source map[string]string) (RunMetadataLabels, error) {
-	if len(source) > MaxRunMetadataLabels {
-		return nil, contracts.Invalidf("Run metadata labels exceed %d entries", MaxRunMetadataLabels)
+	labels := RunMetadataLabels(source)
+	if err := labels.validate(); err != nil {
+		return nil, err
 	}
-	result := make(RunMetadataLabels, len(source))
-	for key, value := range source {
+	return labels.Clone(), nil
+}
+
+func (labels RunMetadataLabels) validate() error {
+	if len(labels) > MaxRunMetadataLabels {
+		return contracts.Invalidf("Run metadata labels exceed %d entries", MaxRunMetadataLabels)
+	}
+	for key, value := range labels {
 		if err := ValidateRunMetadataLabel(key, value); err != nil {
-			return nil, err
+			return err
 		}
-		result[key] = value
 	}
-	return result, nil
+	return nil
 }
 
 // PlacementRequirements derives the reserved cloud/local paths from ordinary
 // labels. An empty value selects the whole namespace; a value selects a child.
 func (labels RunMetadataLabels) PlacementRequirements() ([]string, error) {
-	if _, err := NormalizeRunMetadataLabels(labels); err != nil {
+	if err := labels.validate(); err != nil {
 		return nil, err
 	}
 	paths := make([]string, 0, 2)

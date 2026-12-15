@@ -44,23 +44,25 @@ func TestPostgresNullRunLabelCannotCreateOrSelectPlacement(t *testing.T) {
 		}
 	}
 	for _, path := range []string{"/v1/runs", "/v1/projects/project-labels/runs"} {
-		for _, label := range []string{`"cloud":null`, `"purpose":null`} {
-			body := []byte(`{"workflow":"artifact-copy@1","parameters":{},"artifacts":{"source":{"namespace":"sources","name":"input"}},"labels":{` + label + `}}`)
+		for _, field := range []string{
+			`"labels":{"cloud":null}`, `"labels":{"purpose":null}`, `"parameters":{"objective":null}`,
+		} {
+			body := []byte(`{"workflow":"artifact-copy@1","artifacts":{"source":{"namespace":"sources","name":"input"}},` + field + `}`)
 			r := authenticatedRequest(http.MethodPost, path, bytes.NewReader(body))
 			r.Header.Set(idempotencyKeyHeader, "null-label")
 			w := httptest.NewRecorder()
 			fixture.handler.ServeHTTP(w, r)
 			if w.Code != http.StatusBadRequest {
-				t.Fatalf("%s %s = %d %s", path, label, w.Code, w.Body.String())
+				t.Fatalf("%s %s = %d %s", path, field, w.Code, w.Body.String())
 			}
 			assertErrorCode(t, w, "invalid_request")
 		}
 	}
 	var count int
 	if err := pool.QueryRow(ctx, "SELECT count(*) FROM workflow_runs").Scan(&count); err != nil || count != 0 {
-		t.Fatalf("null labels stored %d Runs: %v", count, err)
+		t.Fatalf("null input stored %d Runs: %v", count, err)
 	}
-	body := []byte(`{"workflow":"artifact-copy@1","parameters":{},"artifacts":{"source":{"namespace":"sources","name":"input"}},"labels":{"cloud":""}}`)
+	body := []byte(`{"workflow":"artifact-copy@1","parameters":{"objective":""},"artifacts":{"source":{"namespace":"sources","name":"input"}},"labels":{"cloud":""}}`)
 	r := authenticatedRequest(http.MethodPost, "/v1/runs", bytes.NewReader(body))
 	r.Header.Set(idempotencyKeyHeader, "null-label")
 	w := httptest.NewRecorder()
@@ -69,6 +71,9 @@ func TestPostgresNullRunLabelCannotCreateOrSelectPlacement(t *testing.T) {
 		t.Fatalf("valid empty label/reused refused key = %d %s", w.Code, w.Body.String())
 	}
 	run, err := runs.GetRun(ctx, "run_fixed")
+	if objective, ok := run.Parameters["objective"]; !ok || objective != "" {
+		t.Fatal("missing explicit empty parameter")
+	}
 	if err != nil || fmt.Sprint(run.RequiredPlacementLabels) != "[cloud]" {
 		t.Fatalf("empty cloud placement = %v (%v)", run.RequiredPlacementLabels, err)
 	}
@@ -80,6 +85,19 @@ func TestRunAndAuditMetadataLabelsKeepStrictJSONTypes(t *testing.T) {
 			if err := decodeRequestJSON([]byte(`{"labels":`+labels+`}`), target); err == nil {
 				t.Fatalf("%T accepted labels %s", target, labels)
 			}
+		}
+	}
+}
+
+func TestRunParameterMapAllowsNullOnlyAtTopLevel(t *testing.T) {
+	for _, raw := range []string{`{}`, `{"parameters":null}`, `{"parameters":{}}`, `{"parameters":{"objective":""},"artifacts":{"source":{"namespace":"sources","name":"input","revision":null}}}`} {
+		if err := decodeRequestJSON([]byte(raw), &createRunRequest{}); err != nil {
+			t.Errorf("%s: %v", raw, err)
+		}
+	}
+	for _, raw := range []string{`{"parameters":{"objective":null}}`, `{"parameters":{"objective":false}}`, `{"parameters":{"objective":"","objective":""}}`, `{"runtimeLabels":[null]}`} {
+		if err := decodeRequestJSON([]byte(raw), &createRunRequest{}); err == nil {
+			t.Errorf("accepted %s", raw)
 		}
 	}
 }

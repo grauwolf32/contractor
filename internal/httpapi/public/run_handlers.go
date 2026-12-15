@@ -229,18 +229,19 @@ func runListCursorKindForProject(
 }
 
 func (h *runHandlers) createRun(w http.ResponseWriter, r *http.Request) error {
-	if idempotencyKey, ok := runCreationKey(w, r); ok {
-		return h.createRunFromProject(w, r, nil, idempotencyKey)
+	idempotencyKey, err := runCreationKey(r)
+	if err != nil {
+		return err
 	}
-	return nil
+	return h.createRunFromProject(w, r, nil, idempotencyKey)
 }
 
 // createProjectRun checks the request metadata, then Project ownership, and
 // only then reads the body (API-R112).
 func (h *runHandlers) createProjectRun(w http.ResponseWriter, r *http.Request) error {
-	idempotencyKey, ok := runCreationKey(w, r)
-	if !ok {
-		return nil
+	idempotencyKey, err := runCreationKey(r)
+	if err != nil {
+		return err
 	}
 	projectID := r.PathValue("projectId")
 	if _, err := h.Projects.Get(
@@ -253,21 +254,14 @@ func (h *runHandlers) createProjectRun(w http.ResponseWriter, r *http.Request) e
 
 // runCreationKey checks the query and media type of a Run creation and
 // returns its Idempotency-Key before a Project or the body is read.
-func runCreationKey(w http.ResponseWriter, r *http.Request) (string, bool) {
+func runCreationKey(r *http.Request) (string, error) {
 	if _, err := exactQuery(r.URL.RawQuery); err != nil {
-		handleError(w, err)
-		return "", false
+		return "", err
 	}
 	if err := requireJSONMediaType(r); err != nil {
-		handleError(w, err)
-		return "", false
+		return "", err
 	}
-	idempotencyKey, err := requireIdempotencyKey(r)
-	if err != nil {
-		handleError(w, err)
-		return "", false
-	}
-	return idempotencyKey, true
+	return requireIdempotencyKey(r)
 }
 
 func (h *runHandlers) createRunFromProject(
@@ -277,20 +271,12 @@ func (h *runHandlers) createRunFromProject(
 	if err := decodeJSON(w, r, &request); err != nil {
 		return err
 	}
-	normalizedLabels, err := runtimeconfig.NormalizeLabels([]string(request.RuntimeLabels))
-	if err != nil {
-		return err
-	}
-	metadataLabels, err := runstore.NormalizeRunMetadataLabels(request.Labels)
-	if err != nil {
-		return err
-	}
 	credentialUser := runtimeCredentialUser(r.Context())
 	params := runservice.PublicCreateParams{
 		FindingCheck: request.FindingCheck,
 		OwnerID:      credentialUser.UserID, OperationsPrincipal: credentialUser.Operations,
-		ProjectID: projectID, Workflow: request.Workflow, RuntimeLabels: normalizedLabels,
-		MetadataLabels: metadataLabels, Parameters: request.Parameters, Inputs: request.Artifacts,
+		ProjectID: projectID, Workflow: request.Workflow, RuntimeLabels: request.RuntimeLabels,
+		MetadataLabels: runstore.RunMetadataLabels(request.Labels), Parameters: request.Parameters, Inputs: request.Artifacts,
 		IdempotencyKey: idempotencyKey,
 		NewRunID:       func() (string, error) { return h.NewID("run_") },
 	}
@@ -299,10 +285,6 @@ func (h *runHandlers) createRunFromProject(
 			return errInvalidRequest
 		}
 		params.ExpectedModelSelectionDigest = *d
-	}
-	params.RequestDigest, err = runservice.PublicRequestDigest(params)
-	if err != nil {
-		return fmt.Errorf("digest Run request: %w", err)
 	}
 	result, err := h.RunCreator.CreatePublic(r.Context(), params)
 	if err != nil {

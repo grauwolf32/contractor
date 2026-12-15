@@ -204,10 +204,6 @@ func TestPostgresMaterialSetsUseOrdinaryRunCreationAndAtomicRejection(t *testing
 				source.Ref.Revision = nil
 				params.Inputs["materials"] = source.Ref
 			}
-			params.RequestDigest, e = PublicRequestDigest(params)
-			if e != nil {
-				t.Fatal(e)
-			}
 			if scenario.name == "lost-response" {
 				lostResponse = true
 			}

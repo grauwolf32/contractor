@@ -7,6 +7,13 @@ import (
 	"github.com/grauwolf32/contractor/internal/runstore"
 )
 
+func normalizedDigest(params PublicCreateParams) (string, error) {
+	params.OwnerID, params.IdempotencyKey = "owner", "key"
+	params.NewRunID = func() (string, error) { return "run", nil }
+	normalized, err := normalizePublicCreate(params)
+	return normalized.RequestDigest, err
+}
+
 // TestPublicRequestDigestIsPinned pins the canonical encoding a public Run
 // creation key binds, so a change to it is deliberate rather than a side
 // effect of a refactoring: a changed digest turns every retry of a committed
@@ -23,7 +30,7 @@ func TestPublicRequestDigestIsPinned(t *testing.T) {
 		{"project run", PublicCreateParams{Workflow: "scan", ProjectID: &projectID},
 			"sha256:5c327e88b95acdbd378c326188e609eb934fc2157fcd25039dcfddde37fcb668"},
 	} {
-		if got, err := PublicRequestDigest(test.params); err != nil || got != test.want {
+		if got, err := normalizedDigest(test.params); err != nil || got != test.want {
 			t.Errorf("%s digest = %s, %v; want %s", test.name, got, err, test.want)
 		}
 	}
@@ -32,7 +39,7 @@ func TestPublicRequestDigestIsPinned(t *testing.T) {
 func TestPublicRequestDigestNormalizesEquivalentRequests(t *testing.T) {
 	digest := func(params PublicCreateParams) string {
 		t.Helper()
-		value, err := PublicRequestDigest(params)
+		value, err := normalizedDigest(params)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -75,7 +82,7 @@ func TestPublicRequestDigestBindsTheSourceScope(t *testing.T) {
 	first, second := "project-one", "project-two"
 	seen := map[string]string{}
 	for name, projectID := range map[string]*string{"standalone": nil, first: &first, second: &second} {
-		value, err := PublicRequestDigest(PublicCreateParams{Workflow: "artifact-copy@1", ProjectID: projectID})
+		value, err := normalizedDigest(PublicCreateParams{Workflow: "artifact-copy@1", ProjectID: projectID})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -87,12 +94,18 @@ func TestPublicRequestDigestBindsTheSourceScope(t *testing.T) {
 }
 
 func TestPublicRequestDigestRejectsInvalidLabels(t *testing.T) {
-	if _, err := PublicRequestDigest(PublicCreateParams{Workflow: "scan", RuntimeLabels: []string{"Not A Label"}}); err == nil {
+	if _, err := normalizedDigest(PublicCreateParams{Workflow: "scan", RuntimeLabels: []string{"Not A Label"}}); err == nil {
 		t.Fatal("an invalid Runtime label was digested")
 	}
-	if _, err := PublicRequestDigest(PublicCreateParams{
+	if _, err := normalizedDigest(PublicCreateParams{
 		Workflow: "scan", MetadataLabels: runstore.RunMetadataLabels{"Upper": "value"},
 	}); err == nil {
 		t.Fatal("an invalid metadata label was digested")
+	}
+}
+
+func TestPublicRequestDigestRejectsCallerOverride(t *testing.T) {
+	if _, err := normalizedDigest(PublicCreateParams{Workflow: "scan", RequestDigest: testDigest("a")}); err == nil {
+		t.Fatal("ordinary request supplied its own digest")
 	}
 }

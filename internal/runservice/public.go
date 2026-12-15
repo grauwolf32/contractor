@@ -319,9 +319,11 @@ func (s *Service) CreatePublic(ctx context.Context, params PublicCreateParams) (
 }
 
 func normalizePublicCreate(params PublicCreateParams) (PublicCreateParams, error) {
-	if params.OwnerID == "" || params.Workflow == "" || params.IdempotencyKey == "" ||
-		params.RequestDigest == "" || params.NewRunID == nil {
+	if params.OwnerID == "" || params.Workflow == "" || params.IdempotencyKey == "" || params.NewRunID == nil {
 		return PublicCreateParams{}, fmt.Errorf("%w: required public Run field is missing", ErrInvalid)
+	}
+	if (params.PinnedWorkflow != nil) != (params.RequestDigest != "") {
+		return PublicCreateParams{}, fmt.Errorf("%w: a pinned Workflow and its operation digest must be supplied together", ErrInvalid)
 	}
 	if params.PinnedWorkflow != nil {
 		if !contentdigest.Valid(params.ExpectedWorkflowSHA256) || params.Workflow != params.PinnedWorkflow.Ref.Name+"@"+params.PinnedWorkflow.Ref.Version {
@@ -334,16 +336,13 @@ func normalizePublicCreate(params PublicCreateParams) (PublicCreateParams, error
 	if err != nil {
 		return PublicCreateParams{}, err
 	}
-	metadata, err := runstore.NormalizeRunMetadataLabels(params.MetadataLabels)
-	if err != nil {
-		return PublicCreateParams{}, err
-	}
 	params.RuntimeLabels = labels
-	params.requiredPlacementLabels, err = metadata.PlacementRequirements()
+	// PlacementRequirements checks every label before we detach the map.
+	params.requiredPlacementLabels, err = params.MetadataLabels.PlacementRequirements()
 	if err != nil {
-		return PublicCreateParams{}, fmt.Errorf("%w: invalid required placement labels: %v", ErrInvalid, err)
+		return PublicCreateParams{}, fmt.Errorf("%w: invalid Run metadata or placement labels: %v", ErrInvalid, err)
 	}
-	params.MetadataLabels = metadata
+	params.MetadataLabels = params.MetadataLabels.Clone()
 	params.Parameters = clone.Map(params.Parameters)
 	params.Inputs = contracts.CloneArtifactRefs(params.Inputs)
 	if params.FindingCheck != nil {
@@ -359,6 +358,14 @@ func normalizePublicCreate(params PublicCreateParams) (PublicCreateParams, error
 			return PublicCreateParams{}, fmt.Errorf("%w: Project identity is empty", ErrInvalid)
 		}
 		params.ProjectID = &projectID
+	}
+	// Pinned submissions bind their own journaled operation. An ordinary
+	// public request binds the exact normalized inputs used for creation.
+	if params.PinnedWorkflow == nil {
+		params.RequestDigest, err = publicRequestDigest(params)
+		if err != nil {
+			return PublicCreateParams{}, fmt.Errorf("digest Run request: %w", err)
+		}
 	}
 	return params, nil
 }

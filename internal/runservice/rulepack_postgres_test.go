@@ -90,10 +90,6 @@ func TestPostgresUserRulepackForksAcrossProjectsAndRejectsInvalidSourcesAtomical
 		if projectID != nil {
 			params.Inputs["source"] = projectSource
 		}
-		params.RequestDigest, err = PublicRequestDigest(params)
-		if err != nil {
-			t.Fatal(err)
-		}
 		result, err := service.CreatePublic(ctx, params)
 		if err != nil || !result.Created {
 			t.Fatalf("create: %+v, %v", result, err)
@@ -191,10 +187,6 @@ func TestPostgresUserRulepackForksAcrossProjectsAndRejectsInvalidSourcesAtomical
 	for index, ref := range []contracts.ArtifactRef{wrongOwner.Ref, badMedia.Ref, tooBig.Ref} {
 		id := fmt.Sprintf("bad-pack-%d", index)
 		params := PublicCreateParams{OwnerID: "pack-owner", Workflow: "nuclei-target@1", Parameters: map[string]string{"target": "https://fixture.invalid/"}, Inputs: map[string]contracts.ArtifactRef{"rulepack": ref}, IdempotencyKey: id, NewRunID: func() (string, error) { return id, nil }}
-		params.RequestDigest, err = PublicRequestDigest(params)
-		if err != nil {
-			t.Fatal(err)
-		}
 		if _, err := service.CreatePublic(ctx, params); err == nil {
 			t.Fatal("invalid source accepted")
 		}
