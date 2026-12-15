@@ -512,7 +512,7 @@ variant, case, sample and managed-only filters. A link from an experiment
 selects its ID and registered membership. Each row opens the canonical issue
 and can reveal its own retained observation. Pages with no matches keep a
 continuation when the Server supplies one. Ordinary Projects, Checks and
-Run history exclude evaluation-only activity. An explicit `purpose=eval`
+Run history exclude evaluation-only activity by default. An explicit `purpose=eval`
 Run filter selects evaluation activity. The operational Queue remains complete.
 
 A dataset revision links directly to its visible cases. Desktop readers keep
@@ -992,8 +992,17 @@ group. Its views are Queue (default), Completed, Failures, Spend and Performance
 optional Project display context.
 
 **UI-R104.** Completed uses the ordinary newest-first `/v1/runs` collection
-with an additive `lifecycle=terminal` filter. The Server applies the filter
-before keyset pagination; filtering one browser page is incorrect.
+with an additive `lifecycle=terminal` filter. Offer All, Projects (default)
+and Evals alongside the state filter. Use the same source control as Run
+analytics. The Server applies source, state and metadata filters before
+keyset pagination. All uses `scope=all` in the browser URL and omits `scope`
+in the inventory request. Projects and Evals request `project` and `eval`
+respectively. Evals includes managed activity without a purpose label.
+Carry an explicit source between Completed and Run analytics, through
+pagination and into the Run's source list. Changing source resets the
+page cursors and keeps the selected state and exact labels. Switching to
+Projects clears an incompatible `purpose=eval` shortcut and its evaluation
+name, ID and leg. Keep unrelated labels.
 Above the filters, a page summary shows outcomes, distinct workflow names
 across versions and median elapsed time from creation to finish including
 queue time. It covers only the filtered page and indicates missing timings.

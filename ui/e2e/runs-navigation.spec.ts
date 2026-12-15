@@ -1,4 +1,6 @@
-import { expectRunScope } from "./support/run-scope";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expectRunScope, expectScopeButtons } from "./support/run-scope";
 import { ARTIFACT_STORAGE_TIMESTAMPS, project } from "../src/test/builders";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -464,7 +466,90 @@ test("Failures keeps the period totals and source page when drilling into a caus
   await expectRunScope(panel, "Evals");
   expect(reads.at(-1)?.searchParams.has("projectId")).toBe(false);
   expect(reads.at(-1)?.searchParams.has("cause")).toBe(false);
+  await expect(
+    page.getByRole("link", { name: "Completed", exact: true }),
+  ).toHaveAttribute("href", "/runs?view=completed&scope=eval");
 });
+
+for (const theme of ["light", "dark", "black"]) {
+  test(`Completed filters the terminal page by source in ${theme}`, async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      (value) => localStorage.setItem("contractor.theme", value),
+      theme,
+    );
+    const rows = ["invoice-review", "order-summary", "delivery-status"].map(
+      (name, i) => ({
+        runId: "run_" + (i + 1).toString().repeat(32),
+        workflow: name + "@1",
+        labels: i === 1 ? { "eval.name": "Order quality" } : {},
+        state: i === 2 ? "failed" : "succeeded",
+        deletable: false,
+        createdAt: "2026-12-15T10:00:00Z",
+        updatedAt: "2026-12-15T10:0" + (i + 1) + ":00Z",
+        finishedAt: "2026-12-15T10:0" + (i + 1) + ":00Z",
+      }),
+    );
+    await mockAPI(page, async (route, _, url) => {
+      if (url.pathname === "/v1/queue/control")
+        return fulfillJSON(route, { paused: false, revision: "0" }, 200, {
+          etag: '"0"',
+        });
+      if (url.pathname !== "/v1/runs") return fulfillEmptyPageOrNotFound(route);
+      const scope = url.searchParams.get("scope");
+      expect(url.searchParams.get("lifecycle")).toBe("terminal");
+      expect(url.searchParams.has("label")).toBe(false);
+      expect([null, "project", "eval"]).toContain(scope);
+      return fulfillJSON(route, {
+        items:
+          scope === null
+            ? rows
+            : scope === "project"
+              ? rows.slice(0, 1)
+              : rows.slice(1),
+        page: { hasMore: false },
+      });
+    });
+    await page.goto("/runs?view=completed");
+    const summary = page.getByRole("region", {
+      name: "Completed Runs on this page",
+    });
+    const toolbar = page.locator(".runs-completed-toolbar");
+    const sources = toolbar.getByRole("group", { name: "Run scope" });
+    await expect(summary).toContainText("1 run on this page");
+    await expectScopeButtons(toolbar, "Projects");
+    await sources.getByRole("button", { name: "All" }).click();
+    await expect(summary).toContainText("3 runs on this page");
+    await expectScopeButtons(toolbar, "All");
+    await sources.getByRole("button", { name: "Evals" }).click();
+    await expect(summary).toContainText("2 runs on this page");
+    await expect(
+      page.getByRole("link", { name: "delivery-status@1" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "invoice-review@1" }),
+    ).toHaveCount(0);
+    await page.reload();
+    await expect(summary).toContainText("2 runs on this page");
+    for (const width of [1440, 760, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      const scope = await expectScopeButtons(toolbar, "Evals");
+      const filters = await toolbar
+        .getByRole("button", { name: "Metadata & eval filters" })
+        .boundingBox();
+      expect(filters!.x).toBeGreaterThanOrEqual(scope.x + scope.width);
+      expect(Math.abs(filters!.y - scope.y)).toBeLessThan(3);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
+      await page.screenshot({
+        path: join(tmpdir(), `completed-scope-${theme}-${width}.png`),
+        animations: "disabled",
+      });
+    }
+  });
+}
 
 test("Completed shows page outcomes, elapsed time and removable exact filters", async ({
   page,
@@ -550,6 +635,12 @@ test("Completed shows page outcomes, elapsed time and removable exact filters", 
   await page.getByLabel("Eval ID").fill("sample=01");
   for (const width of [1440, 760, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });
+    const scope = await page
+      .getByRole("group", { name: "Run scope" })
+      .boundingBox();
+    expect(Math.abs((await toggle.boundingBox())!.y - scope!.y)).toBeLessThan(
+      3,
+    );
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);

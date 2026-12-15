@@ -279,17 +279,17 @@ export function useInboxData(): InboxData {
     loadReport,
   );
   const failed = useQuery({
-    queryKey: queryKeys.runs.list("failed", undefined),
+    queryKey: queryKeys.runs.list({ state: "failed" }),
     queryFn: () => listRuns(api, { state: "failed" }),
     ...POLLED,
   });
   const succeeded = useQuery({
-    queryKey: queryKeys.runs.list("succeeded", undefined),
+    queryKey: queryKeys.runs.list({ state: "succeeded" }),
     queryFn: () => listRuns(api, { state: "succeeded" }),
     ...POLLED,
   });
   const active = useQuery({
-    queryKey: queryKeys.runs.list(undefined, undefined, [], "active"),
+    queryKey: queryKeys.runs.list({ lifecycle: "active" }),
     queryFn: () => listRuns(api, { lifecycle: "active" }),
     ...POLLED,
   });

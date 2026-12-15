@@ -49,14 +49,7 @@ function SourceRunList({
                 source.options.cursor,
               )
             : source.kind === "completed"
-              ? queryKeys.runs.list(
-                  source.options.state,
-                  source.options.cursor,
-                  (source.options.labelSelectors ?? []).map(
-                    ({ key, value }) => `${key}=${value}`,
-                  ),
-                  "terminal",
-                )
+              ? queryKeys.runs.list(source.options)
               : queryKeys.projects.runView(source.projectId, source.options);
   const query = useQuery<SourcePage>({
     queryKey,
@@ -70,7 +63,7 @@ function SourceRunList({
             : source.kind === "queue"
               ? listRunQueue(api, source.options)
               : source.kind === "completed"
-                ? listRuns(api, source.options)
+                ? listRuns(api, source.options, signal)
                 : listProjectRuns(api, {
                     projectId: source.projectId,
                     ...source.options,

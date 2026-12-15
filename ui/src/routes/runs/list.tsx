@@ -19,9 +19,11 @@ import {
   type RunMetadataLabelSelector,
 } from "../../api/run-metadata-labels";
 import {
+  defaultRunScope,
   deleteRun,
   listRuns,
   TERMINAL_RUN_STATES,
+  type RunPageRequest,
   type WorkflowRunState,
   type RunSummary,
 } from "../../api/runs";
@@ -48,6 +50,8 @@ import {
   IconButton,
   IdChip,
 } from "../../ui";
+import { RunScopePicker } from "../../ui/analytics-controls";
+import { isRunScope } from "./analytics-params";
 import {
   DisclosureChevron,
   RunMetadataLabelChips,
@@ -148,6 +152,7 @@ function firstSelectorValue(
 
 function RunLabelFilters({
   stateFilter,
+  scopeFilter,
   refresh,
   choices,
   selectors,
@@ -155,6 +160,7 @@ function RunLabelFilters({
   onReplace,
 }: {
   stateFilter: ReactNode;
+  scopeFilter: ReactNode;
   refresh: ReactNode;
   choices: readonly RunSummary[];
   selectors: readonly RunMetadataLabelSelector[];
@@ -247,15 +253,18 @@ function RunLabelFilters({
     <>
       <div className="runs-toolbar runs-completed-toolbar">
         {stateFilter}
+        {scopeFilter}
         <div className="runs-filter-actions">
           <Button
             size="sm"
             aria-label="Metadata & eval filters"
+            title="Metadata & eval filters"
             aria-expanded={filtersOpen}
             aria-controls={drawer}
             onClick={() => setFiltersOpen(!filtersOpen)}
           >
-            <Icon name="filter" size={15} /> Filters
+            <Icon name="filter" size={15} />
+            <span className="runs-filter-title">Filters</span>
             {selectors.length > 0 && (
               <span
                 className="runs-filter-count"
@@ -541,7 +550,7 @@ function CompletedRunRow({
 }
 
 /**
- * Runs → Completed: terminal Runs newest first (S18), filtered by state and
+ * Runs → Completed: terminal Runs newest first (S18), filtered by scope, state and
  * exact metadata labels, with deletion for Runs the Server marks deletable.
  * Filters and the page cursor live in the URL.
  */
@@ -559,15 +568,19 @@ export function CompletedRunsPanel() {
   const cursor = pages.cursor;
   const encodedLabelSelectors = searchParams.getAll("label");
   const decoded = safelyDecodeLabelSelectors(encodedLabelSelectors, limits);
-  const selectorTokens = decoded.selectors.map(selectorToken);
-  const options = {
+  const requestedScope = searchParams.get("scope");
+  const scope = isRunScope(requestedScope)
+    ? requestedScope
+    : defaultRunScope(decoded.selectors);
+  const options: RunPageRequest = {
+    scope,
     ...(state === undefined ? {} : { state }),
-    lifecycle: "terminal" as const,
+    lifecycle: "terminal",
     ...(cursor === undefined ? {} : { cursor }),
     labelSelectors: decoded.selectors,
   };
   const query = useQuery({
-    queryKey: queryKeys.runs.list(state, cursor, selectorTokens, "terminal"),
+    queryKey: queryKeys.runs.list(options),
     queryFn: ({ signal }) => listRuns(api, options, signal),
     ...dashboardPolling(cursor, deleteTarget !== undefined),
     enabled: decoded.error === undefined,
@@ -590,6 +603,26 @@ export function CompletedRunsPanel() {
     },
   });
 
+  function replaceScope(_: string, selected: string): void {
+    const next = completedParams(searchParams);
+    next.delete("cursor");
+    next.set("scope", selected);
+    // The evaluation shortcut cannot match a Project Run.
+    if (
+      selected === "project" &&
+      defaultRunScope(decoded.selectors) === "eval"
+    ) {
+      for (const selector of decoded.selectors) {
+        if (
+          EVAL_FILTER_KEYS.includes(selector.key) &&
+          (selector.key !== "purpose" || selector.value === "eval")
+        )
+          next.delete("label", selectorToken(selector));
+      }
+    }
+    setSearchParams(next, { replace: true });
+  }
+
   function replaceState(selected: WorkflowRunState | ""): void {
     const next = completedParams(searchParams);
     next.delete("cursor");
@@ -611,6 +644,9 @@ export function CompletedRunsPanel() {
     const next = completedParams(searchParams);
     next.delete("cursor");
     next.delete("label");
+    // Let the shortcut select Evals only while its label is applied.
+    if (scope === "project" && defaultRunScope(normalized) === "eval")
+      next.delete("scope");
     for (const selector of normalized) {
       next.append("label", selectorToken(selector));
     }
@@ -631,6 +667,7 @@ export function CompletedRunsPanel() {
           choices={query.data?.items ?? []}
           parseError={decoded.error}
           onReplace={replaceLabelSelectors}
+          scopeFilter={<RunScopePicker scope={scope} filter={replaceScope} />}
           stateFilter={
             <RunsFilter
               label="State"
@@ -663,7 +700,7 @@ export function CompletedRunsPanel() {
               isEmpty={(data) => data.items.length === 0}
               empty={
                 <EmptyState title="No completed Runs match this view.">
-                  {state || decoded.selectors.length ? (
+                  {state || scope !== "project" || decoded.selectors.length ? (
                     <Button
                       size="sm"
                       onClick={() =>

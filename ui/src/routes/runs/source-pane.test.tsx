@@ -32,6 +32,7 @@ const completed: RunListOrigin["runSource"] = {
   kind: "completed",
   label: "Completed",
   options: {
+    scope: "eval",
     lifecycle: "terminal",
     state: "succeeded",
     cursor: "next-page",
@@ -89,6 +90,7 @@ describe("originating Run list", () => {
       expect(url.searchParams.get("cursor")).toBe("next-page");
       expect(url.searchParams.get("state")).toBe("succeeded");
       expect(url.searchParams.get("lifecycle")).toBe("terminal");
+      expect(url.searchParams.get("scope")).toBe("eval");
       expect(url.searchParams.getAll("label")).toEqual(["purpose=eval"]);
     }
     await view.user.click(
@@ -96,6 +98,30 @@ describe("originating Run list", () => {
     );
     await waitFor(() => expect(view.location()).toBe(origin.returnTo));
     expect(view.router.state.location.state).toEqual(origin.returnState);
+  });
+
+  it("keeps a combined page in the source pane and when returning to Completed", async () => {
+    const path = "/runs?view=completed&scope=all&cursor=next";
+    const view = renderApplication(path, {
+      server: { ...routes, "GET /v1/runs": () => json(page(items)) },
+    });
+    await view.user.click(
+      await screen.findByRole("link", { name: first.runId }),
+    );
+    const pane = await screen.findByRole("region", { name: "Source Runs" });
+    await within(pane).findByRole("link", { name: /run-second/ });
+    expect(view.router.state.location.state).toMatchObject({
+      runSource: { options: { scope: "all", cursor: "next" } },
+    });
+    await view.user.click(
+      within(pane).getByRole("link", { name: "Back to Completed" }),
+    );
+    await waitFor(() => expect(view.location()).toBe(path));
+    for (const request of view.sent("GET", "/v1/runs")) {
+      const params = new URL(request.url).searchParams;
+      expect(params.has("scope")).toBe(false);
+      expect(params.get("cursor")).toBe("next");
+    }
   });
 
   it("captures Queue state, membership and cursor from the real source link", async () => {
@@ -332,6 +358,13 @@ describe("Run list origin validation", () => {
       { ...origin, returnTo: "https://example.test/runs" },
       { ...origin, returnLabel: "" },
       { ...origin, runSource: { ...completed, refreshMs: 1 } },
+      {
+        ...origin,
+        runSource: {
+          ...completed,
+          options: { ...completed.options, scope: "other" },
+        },
+      },
       {
         ...origin,
         runSource: {

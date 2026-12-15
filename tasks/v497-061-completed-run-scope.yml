@@ -1,0 +1,68 @@
+schema_version: "1.0"
+id: V497-061
+title: Filter completed Runs by project or evaluation activity
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P2
+status: in_progress
+depends_on: []
+languages: [typescript]
+goal: Choose All, Projects or Evals directly in Completed without opening the metadata drawer.
+demonstration: >-
+  Switch a filtered terminal page to Evals, open a Run, return to its source
+  list, then select All and see the combined page and its summary.
+context:
+  specification: docs/spec/ui/ui.md#UI-R104
+  authority: User requested the existing All / Projects / Evals switch in Completed on 2026-12-15.
+  decision: >-
+    Reuse the analytics control and the ordinary list contract. Server classification before
+    pagination includes managed evaluation Runs without a purpose label. Never approximate
+    with page-local filtering or merge two lists. Revisit only if the list contract changes.
+scope:
+  in: [Completed toolbar and filters, terminal list request and cache, source pane, Run view links]
+  out: [Queue changes, Server changes, new analytics, deployment]
+requirements:
+  - id: R1
+    text: Keep Projects as the default. Request Evals explicitly and omit the API scope for All.
+  - id: R2
+    text: Retain the source in URLs and cache keys, clear cursors on changes and keep compatible filters.
+failure_outcomes:
+  - operation: Read a completed Run page
+    permanent: Preserve validation and list errors. Offer reset for empty filtered results.
+    retryable: Keep existing dashboard backoff and manual refresh.
+    ambiguous: No additional mutations.
+    cancelled: React Query owns cancellation of superseded list reads.
+    timeout: Keep the public API read timeout.
+cardinality:
+  - collection: Completed Runs
+    expected: One page
+    maximum: 50 rows per request
+    bound: One scoped list request per page, with state and up to 32 label filters.
+lifecycle:
+  - entity: Selection
+    delete: Reset to the default Projects selection.
+    cascade: Changing the source drops its page cursors.
+    retention: URL, query cache and source navigation state.
+acceptance_criteria:
+  - id: A1
+    given: Project and evaluation activity
+    when: Changing the source on the toolbar or following a link
+    then: Request the correct page and show its own rows and summary, including unlabeled evaluations.
+  - id: A2
+    given: A state, labels and pagination
+    when: Changing scope, opening a Run or returning
+    then: Keep compatible filters, reset cursors on scope changes and restore the exact source page.
+  - id: A3
+    given: Compact and wide screens in light, dark and black themes
+    when: Using the source control next to state and advanced filters
+    then: All three choices are visible, with exactly one pressed and no horizontal page overflow.
+tests:
+  - command: >-
+      cd ui && corepack pnpm exec vitest run src/api/runs.test.ts src/routes/runs/runs.test.tsx src/routes/runs/source-pane.test.tsx src/routes/inbox/inbox.test.tsx src/routes/evals/activity.test.tsx
+    covers: [A1, A2]
+  - command: >-
+      node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs"; await runBrowserGate("completed-scope", "Completed run scope", ["e2e/runs-navigation.spec.ts", "e2e/analytics.spec.ts"]);'
+    covers: [A1, A2, A3]
+  - command: cd runtime && uv run python ../scripts/check_spec.py
+    covers: [A1, A2]

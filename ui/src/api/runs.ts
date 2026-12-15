@@ -51,8 +51,8 @@ type ArtifactLineagePage = components["schemas"]["ArtifactLineagePage"];
 export type RunRepeatDraftResponse =
   components["schemas"]["RunRepeatDraftResponse"];
 
-interface RunPageRequest {
-  scope?: components["parameters"]["DiscoveryScope"];
+export interface RunPageRequest {
+  scope?: components["parameters"]["DiscoveryScope"] | "all";
   state?: WorkflowRunState;
   lifecycle?: WorkflowRunLifecycle;
   cursor?: string;
@@ -136,6 +136,16 @@ export function isTerminalRunState(state: WorkflowRunState): boolean {
   return isStateIn(TERMINAL_RUN_STATES, state);
 }
 
+export function defaultRunScope(
+  selectors: readonly RunMetadataLabelSelector[],
+) {
+  return selectors.some(
+    ({ key, value }) => key === "purpose" && value === "eval",
+  )
+    ? "eval"
+    : "project";
+}
+
 export async function listRuns(
   api: PublicAPI,
   request: RunPageRequest = {},
@@ -145,19 +155,15 @@ export async function listRuns(
     request.labelSelectors ?? [],
     (await getSharedConfig(api)).limits,
   );
+  const scope = request.scope ?? defaultRunScope(labelSelectors);
   const result = await api.request((client) =>
     client.GET("/v1/runs", {
       ...(signal === undefined ? {} : { signal }),
       params: {
         query: {
           limit: RUN_PAGE_SIZE,
-          scope:
-            request.scope ??
-            (labelSelectors.some(
-              ({ key, value }) => key === "purpose" && value === "eval",
-            )
-              ? "eval"
-              : "project"),
+          // Unlike the analytics endpoints, the inventory combines both scopes by omission.
+          ...(scope === "all" ? {} : { scope }),
           ...(request.state === undefined ? {} : { state: request.state }),
           ...(request.lifecycle === undefined
             ? {}

@@ -897,6 +897,84 @@ describe("Run routes", () => {
     expect(screen.queryByRole("navigation", { name: "Run pages" })).toBeNull();
   });
 
+  it("switches terminal scope before paging and keeps state and exact labels", async () => {
+    const project = summary("run-project", {
+      state: "failed",
+      labels: { team: "a=b" },
+    });
+    const evaluation = summary("run-managed", {
+      state: "failed",
+      labels: { team: "a=b" },
+    });
+    const view = renderApplication(
+      "/runs?state=failed&label=team%3Da%3Db&cursor=first&cursor=second",
+      {
+        server: fakeServer({
+          "GET /v1/runs": ({ url }) => {
+            const scope = url.searchParams.get("scope");
+            if (scope === "project") return json(page([project]));
+            if (scope === "eval") return json(page([evaluation], "more-evals"));
+            if (scope === null) return json(page([project, evaluation]));
+            throw new Error("Unsupported scope");
+          },
+        }),
+      },
+    );
+    const last = () =>
+      new URL(view.sent("GET", "/v1/runs").at(-1)!.url).searchParams;
+    const choice = (name: string) =>
+      within(screen.getByRole("group", { name: "Run scope" })).getByRole(
+        "button",
+        { name },
+      );
+    await screen.findByRole("link", { name: "run-project" });
+    expect(choice("Projects")).toHaveAttribute("aria-pressed", "true");
+    expect(last().get("cursor")).toBe("second");
+    await view.user.click(choice("Projects"));
+    expect(view.sent("GET", "/v1/runs")).toHaveLength(1);
+    await view.user.click(choice("Evals"));
+    await screen.findByRole("link", { name: "run-managed" });
+    expect(screen.queryByRole("link", { name: "run-project" })).toBeNull();
+    expect(last().get("scope")).toBe("eval");
+    expect(last().get("state")).toBe("failed");
+    expect(last().get("lifecycle")).toBe("terminal");
+    expect(last().getAll("label")).toEqual(["team=a=b"]);
+    expect(last().has("cursor")).toBe(false);
+    expect(view.location()).toContain("view=completed");
+    expect(view.location()).not.toContain("cursor");
+    await view.user.click(screen.getByRole("button", { name: "Next" }));
+    await waitFor(() => expect(last().get("cursor")).toBe("more-evals"));
+    expect(last().get("scope")).toBe("eval");
+    await view.user.click(choice("All"));
+    await screen.findByText("2 runs");
+    expect(last().has("scope")).toBe(false);
+    expect(last().has("cursor")).toBe(false);
+    expect(last().getAll("label")).toEqual(["team=a=b"]);
+    expect(view.location()).toContain("scope=all");
+    expect(screen.getByRole("link", { name: "Spend" })).toHaveAttribute(
+      "href",
+      "/runs?view=spend&scope=all",
+    );
+    expect(view.sent("GET", "/v1/runs")).toHaveLength(4);
+  });
+
+  it("resets empty scope results to Projects and keeps Completed selected", async () => {
+    const view = renderApplication("/runs?view=completed&scope=eval", {
+      server: fakeServer({ "GET /v1/runs": () => json(page([])) }),
+    });
+    await view.user.click(
+      await screen.findByRole("button", { name: "Clear all filters" }),
+    );
+    await waitFor(() => expect(view.location()).toBe("/runs?view=completed"));
+    await waitFor(() =>
+      expect(
+        new URL(view.sent("GET", "/v1/runs").at(-1)!.url).searchParams.get(
+          "scope",
+        ),
+      ).toBe("project"),
+    );
+  });
+
   it("honors a deep-linked Run state filter", async () => {
     const view = renderApplication("/runs?state=failed", {
       server: fakeServer({ "GET /v1/runs": () => json(page([])) }),
@@ -1064,6 +1142,15 @@ describe("Run routes", () => {
       "eval.leg=b",
       "purpose=eval",
     ]);
+    expect(lastList().get("scope")).toBe("eval");
+    const scope = within(screen.getByRole("group", { name: "Run scope" }));
+    expect(scope.getByRole("button", { name: "Evals" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await user.click(scope.getByRole("button", { name: "Projects" }));
+    await waitFor(() => expect(lastList().get("scope")).toBe("project"));
+    expect(lastList().has("label")).toBe(false);
   });
 
   it("shows a global task and advances only its nested typed Planner projection", async () => {
@@ -1428,7 +1515,7 @@ describe("Run routes", () => {
       runSource: {
         kind: "completed",
         label: "Completed",
-        options: { lifecycle: "terminal", state: "failed" },
+        options: { lifecycle: "terminal", state: "failed", scope: "project" },
       },
     };
     const view = renderApplication(

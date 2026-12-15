@@ -291,6 +291,12 @@ describe("Run API", () => {
     expect(requests[5]?.url).toContain("cursor=lineage-next");
     await listRuns(api);
     expect(new URL(requests[6]!.url).searchParams.get("scope")).toBe("project");
+    await listRuns(api, { scope: "all", lifecycle: "terminal" });
+    expect(new URL(requests[7]!.url).searchParams.has("scope")).toBe(false);
+    await listRuns(api, { scope: "eval", lifecycle: "terminal" });
+    const evalQuery = new URL(requests[8]!.url).searchParams;
+    expect(evalQuery.get("scope")).toBe("eval");
+    expect(evalQuery.has("label")).toBe(false);
   });
 
   it("rejects a RunScope Artifact page without continuation", async () => {
