@@ -20,16 +20,15 @@ from contractor_runtime.a2a_server import (
     grpc_endpoint,
 )
 from contractor_runtime.artifacts import ArtifactAPIError, ArtifactClient
-from contractor_runtime.contracts import (
-    API_VERSION,
-    ArtifactRef,
+from contractor_runtime.contracts.artifacts import MEMORY_ARTIFACT_PREFIX, ArtifactRef
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.worker import (
     StageContentRequest,
     WorkerCompletion,
     WorkerFailure,
     WorkerObservations,
     WorkerResult,
 )
-from contractor_runtime.contracts.artifacts import MEMORY_ARTIFACT_PREFIX
 from contractor_runtime.core.async_tasks import join_owned_task
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.digests import jcs_digest, sha256_digest

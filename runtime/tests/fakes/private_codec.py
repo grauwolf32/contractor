@@ -2,7 +2,7 @@
 
 import jcs
 
-from contractor_runtime.contracts import WireModel
+from contractor_runtime.contracts.base import WireModel
 
 
 def encode_private(value: WireModel) -> bytes:

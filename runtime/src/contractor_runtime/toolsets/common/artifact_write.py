@@ -10,8 +10,12 @@ from contractor_runtime.artifacts import (
     ArtifactTransportError,
     ArtifactValue,
 )
-from contractor_runtime.contracts import ArtifactRef, ArtifactWriteResult
-from contractor_runtime.contracts.artifacts import validate_artifact_name, validate_media_type
+from contractor_runtime.contracts.artifacts import (
+    ArtifactRef,
+    ArtifactWriteResult,
+    validate_artifact_name,
+    validate_media_type,
+)
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.toolsets.common.artifact_visibility import require_model_visible_binding
 

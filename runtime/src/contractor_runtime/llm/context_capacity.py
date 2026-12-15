@@ -10,7 +10,7 @@ from typing import Literal
 
 from google.adk.models.llm_request import LlmRequest
 
-from contractor_runtime.contracts import ResolvedModelPolicy
+from contractor_runtime.contracts.settings import ResolvedModelPolicy
 from contractor_runtime.core.diagnostics import event
 from contractor_runtime.llm.request import completion_request, encode_request
 from contractor_runtime.threads import to_thread_until_done

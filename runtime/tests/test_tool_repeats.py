@@ -9,7 +9,7 @@ from fakes.worker_state import WorkerState
 from test_adk_runtime import CapturingScriptedLlm, create_runtime, stage_request
 from test_run_artifacts_toolset import FakeArtifactClient
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.toolsets.common.versions import ModelArtifacts
 from contractor_runtime.toolsets.run_artifacts.tools import ReadArtifactTool
 from contractor_runtime.worker.repeats import ToolRepeatPlugin

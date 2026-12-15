@@ -39,13 +39,13 @@ from contractor_runtime.adapters.otlp_retry import (
     backoff_seconds,
     classify_response,
 )
-from contractor_runtime.contracts import (
+from contractor_runtime.contracts.base import (
+    RESOURCE_ID_PATTERN,
     RUN_METADATA_LABEL_KEY_PATTERN,
-    DroppedSpanCounts,
     RuntimeAdapterRef,
-    TelemetrySettings,
 )
-from contractor_runtime.contracts.base import RESOURCE_ID_PATTERN
+from contractor_runtime.contracts.reports import DroppedSpanCounts
+from contractor_runtime.contracts.settings import TelemetrySettings
 from contractor_runtime.http_body import BOUNDED_ACCEPT_ENCODING, HTTP_TRANSPORT_ERRORS
 from contractor_runtime.redaction import contains_private_value
 from contractor_runtime.shared_config import get_shared_config

@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 
 from contractor_runtime.artifacts import ArtifactTransportError
-from contractor_runtime.contracts import API_VERSION
+from contractor_runtime.contracts.base import API_VERSION
 from contractor_runtime.contracts.planner import MAX_PLANNER_OPERATION_BYTES, PlannerOperationResult
 from contractor_runtime.core.diagnostics import bind_correlation
 from contractor_runtime.log import JsonFormatter

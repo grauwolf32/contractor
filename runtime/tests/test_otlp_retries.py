@@ -24,12 +24,8 @@ from contractor_runtime import http_body
 from contractor_runtime.adapters import otlp_retry
 from contractor_runtime.adapters.host import RuntimeAdapterMetricsState
 from contractor_runtime.adapters.otlp_http import OTLPDeliveryError, OTLPHTTPAdapterFactory
-from contractor_runtime.contracts import (
-    DroppedSpanCounts,
-    RuntimeReport,
-    TelemetryExportSettings,
-    TelemetryRetrySettings,
-)
+from contractor_runtime.contracts.reports import DroppedSpanCounts, RuntimeReport
+from contractor_runtime.contracts.settings import TelemetryExportSettings, TelemetryRetrySettings
 
 
 def settings(*, attempts: int = 3, initial: int = 10, maximum: int = 40):

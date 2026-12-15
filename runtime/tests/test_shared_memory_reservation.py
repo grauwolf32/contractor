@@ -14,13 +14,13 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from contractor_runtime.contracts import WorkerCompletion
 from contractor_runtime.contracts.artifacts import (
     MEMORY_ARTIFACT_PREFIX,
     PURPOSE_RESERVED_NAMESPACES,
     is_reserved_memory_binding,
     is_reserved_result_binding,
 )
+from contractor_runtime.contracts.worker import WorkerCompletion
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.memory.tools import MemoryToolsetFactory
 

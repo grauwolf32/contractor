@@ -10,7 +10,7 @@ import jcs
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError, field_validator
 
 from contractor_runtime import threads
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.base import MAX_EXACT_INTEGER
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.tool_errors import ToolResultDiagnostic

@@ -9,7 +9,7 @@ import threading
 import pytest
 from test_findings_reader_toolset import Transport, _digest, _fixture, _json, _package, _tools
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.toolsets.security_findings import reader
 from contractor_runtime.toolsets.security_findings.collection import (
     MAX_ARCHIVE_BYTES,

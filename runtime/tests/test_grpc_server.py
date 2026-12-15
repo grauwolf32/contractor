@@ -15,7 +15,8 @@ from fakes.spec import allocation_spec
 from test_allocation import NOW, make_service, make_spec, resign_template, sha256_digest
 
 from contractor_runtime._grpc_metadata import decode_rpc_error
-from contractor_runtime.contracts import API_VERSION, PrepareAllocationRequest
+from contractor_runtime.contracts.allocation import PrepareAllocationRequest
+from contractor_runtime.contracts.base import API_VERSION
 from contractor_runtime.contracts.grpc_wire import codec, runtime_pb2_grpc
 from contractor_runtime.contracts.grpc_wire import runtime_pb2 as pb
 from contractor_runtime.grpc_server import LifecycleHandler, RPCAdmission

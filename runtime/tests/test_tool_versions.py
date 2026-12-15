@@ -7,7 +7,7 @@ import pytest
 from fakes.worker_state import WorkerState
 from test_text_artifacts_toolset import MemoryArtifactClient, make_tools
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.toolsets.common.versions import MAX_SELECTED_VERSIONS, SelectedVersions
 from contractor_runtime.worker.function_tools import ContractorFunctionTool

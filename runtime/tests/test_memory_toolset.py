@@ -29,7 +29,9 @@ from contractor_runtime.artifacts import (
     ArtifactValue,
     ArtifactWriteValue,
 )
-from contractor_runtime.contracts import API_VERSION, ArtifactRef, RuntimeSettings
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.toolsets.common.memory_codec import (
     MAXIMUM_NAME_BYTES,
     MAXIMUM_PAYLOAD_BYTES,

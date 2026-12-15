@@ -6,8 +6,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from contractor_runtime.contracts import API_VERSION
-from contractor_runtime.contracts.base import json_byte_size
+from contractor_runtime.contracts.base import API_VERSION, json_byte_size
 from contractor_runtime.contracts.planner import (
     MAX_PLANNER_INVOCATION_BYTES,
     MAX_PLANNER_OPERATION_BYTES,
@@ -62,7 +61,8 @@ def test_shared_planner_execution_bounds_and_utf8_envelope():
 def test_shared_planner_allocation_null_settings():
     from private_schemas import private_validator
 
-    from contractor_runtime.contracts import AllocationSpec, decode_private
+    from contractor_runtime.contracts.allocation import AllocationSpec
+    from contractor_runtime.contracts.codec import decode_private
 
     root = Path(__file__).parents[2] / "api/testdata/v1alpha1"
     value = json.loads((root / "valid/allocation-spec-planner.json").read_text())

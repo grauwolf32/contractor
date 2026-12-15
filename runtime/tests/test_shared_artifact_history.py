@@ -28,7 +28,7 @@ from contractor_runtime.artifacts import (
     ArtifactAPIError,
     ArtifactClient,
 )
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.toolsets.common.document_write import write_document_exact
 from contractor_runtime.toolsets.memory.tools import MemoryToolError, MemoryToolsetFactory
 

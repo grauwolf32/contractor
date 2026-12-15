@@ -10,7 +10,7 @@ from google.genai import types
 from test_adk_runtime import FeedbackModel, create_runtime, stage_request
 from test_text_artifacts_toolset import MemoryArtifactClient, runtime_settings
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.llm.request import _tools
 from contractor_runtime.toolsets.text_artifacts.tools import TextArtifactsToolsetFactory

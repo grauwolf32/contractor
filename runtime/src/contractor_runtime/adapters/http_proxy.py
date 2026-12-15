@@ -21,7 +21,8 @@ from contractor_runtime.adapters.host import (
     RuntimeAdapterBuildContext,
     RuntimeAdapterMetricsState,
 )
-from contractor_runtime.contracts import HTTPProxySettings, RuntimeAdapterRef
+from contractor_runtime.contracts.base import RuntimeAdapterRef
+from contractor_runtime.contracts.settings import HTTPProxySettings
 from contractor_runtime.core.process import (
     ProcessOutputLimitError,
     ProcessTimeoutError,

@@ -23,7 +23,8 @@ from test_otlp_adapter import adapter_context, telemetry_settings
 
 from contractor_runtime.adapters.otlp_http import OTLPHTTPAdapterFactory
 from contractor_runtime.artifacts import ArtifactTransportError, ArtifactValue
-from contractor_runtime.contracts import API_VERSION, ArtifactMetadataResult, ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactMetadataResult, ArtifactRef
+from contractor_runtime.contracts.base import API_VERSION
 from contractor_runtime.core.images import MAX_IMAGE_BYTES, validate_image
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.llm.client import new_gateway_client

@@ -22,7 +22,8 @@ from contractor_runtime.adapters.interactsh import (
     InteractshClient,
     InteractshError,
 )
-from contractor_runtime.contracts import ArtifactRef, InteractshSettings, RuntimeSettings
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.settings import InteractshSettings, RuntimeSettings
 from contractor_runtime.toolsets.interactsh.tools import (
     EVIDENCE_MEDIA_TYPE,
     MAX_EVIDENCE_BYTES,

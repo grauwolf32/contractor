@@ -247,7 +247,7 @@ def test_shared_removed_recovery_option_is_forbidden():
 
     from fakes.spec import allocation_spec
 
-    from contractor_runtime.contracts import ResolvedAgentTemplate
+    from contractor_runtime.contracts.settings import ResolvedAgentTemplate
 
     cases = json.loads(
         (

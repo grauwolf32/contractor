@@ -6,9 +6,9 @@ import json
 import jcs
 
 from contractor_runtime import threads
-from contractor_runtime.contracts import ArtifactRef
 from contractor_runtime.contracts.artifacts import (
     HTTP_EXCHANGE_NAMESPACE,
+    ArtifactRef,
     http_exchange_artifact_name,
 )
 from contractor_runtime.digests import sha256_digest

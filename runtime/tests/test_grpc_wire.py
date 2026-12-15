@@ -15,16 +15,15 @@ from contractor_runtime._grpc_client import (
     _encode_request,
 )
 from contractor_runtime._grpc_metadata import ControlRPCError
-from contractor_runtime.contracts import (
+from contractor_runtime.contracts.base import WireModel
+from contractor_runtime.contracts.codec import PrivateProtocolDecodeError, decode_private
+from contractor_runtime.contracts.grpc_wire import codec, limits
+from contractor_runtime.contracts.grpc_wire import runtime_pb2 as pb
+from contractor_runtime.contracts.registration import (
     AgentHeartbeat,
     AgentRegistration,
     HeartbeatResponse,
-    PrivateProtocolDecodeError,
-    decode_private,
 )
-from contractor_runtime.contracts.base import WireModel
-from contractor_runtime.contracts.grpc_wire import codec, limits
-from contractor_runtime.contracts.grpc_wire import runtime_pb2 as pb
 from contractor_runtime.grpc_server import _decode_request
 
 FIXTURES = Path(__file__).parents[2] / "api/testdata/v1alpha1"

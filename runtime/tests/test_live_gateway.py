@@ -12,15 +12,13 @@ from fakes.worker_state import WorkerState
 from google.adk.models.llm_request import LlmRequest
 from google.genai import types
 
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.base import API_VERSION, WorkerSessionMode
+from contractor_runtime.contracts.settings import (
     ModelPolicyRef,
     ResolvedModelPolicy,
     RuntimeSettings,
-    StageContentRequest,
-    WorkerModelResult,
-    WorkerSessionMode,
 )
+from contractor_runtime.contracts.worker import StageContentRequest, WorkerModelResult
 from contractor_runtime.factories import WorkerBuildContext
 from contractor_runtime.llm.client import new_gateway_client
 from contractor_runtime.llm.openai import OpenAICompatibleGatewayLlm

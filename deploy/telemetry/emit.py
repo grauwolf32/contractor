@@ -12,7 +12,7 @@ async def emit_runtime(endpoint, headers):
     from contractor_runtime.adapters.genai import usage_attributes
     from contractor_runtime.adapters.host import RuntimeAdapterBuildContext
     from contractor_runtime.adapters.otlp_http import OTLPHTTPAdapterFactory
-    from contractor_runtime.contracts import TelemetrySettings
+    from contractor_runtime.contracts.settings import TelemetrySettings
 
     context = RuntimeAdapterBuildContext(
         allocation_id="runtime-allocation",

@@ -15,11 +15,11 @@ from test_engagement_target import Results, policy_config
 
 from contractor_runtime.allocation import AllocationService
 from contractor_runtime.capabilities import discover_capabilities
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import (
     FinalizeAllocationRequest,
     ReleaseAllocationRequest,
 )
+from contractor_runtime.contracts.base import API_VERSION
 from contractor_runtime.factories import built_in_factories
 from contractor_runtime.state import RuntimeState
 

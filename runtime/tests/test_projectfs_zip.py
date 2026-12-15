@@ -12,10 +12,10 @@ from pathlib import Path
 import pytest
 
 from contractor_runtime.artifacts import ArtifactClientError, ArtifactValue
-from contractor_runtime.contracts import (
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.workspace import (
     AllocationWorkspaceSource,
     AllocationWorkspaceSpec,
-    ArtifactRef,
 )
 from contractor_runtime.projectfs import (
     LocalWorkspaceProvider,

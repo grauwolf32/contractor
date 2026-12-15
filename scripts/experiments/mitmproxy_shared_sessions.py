@@ -35,11 +35,9 @@ from contractor_runtime.adapters.bridge.mitmproxy.runtime import (
 )
 from contractor_runtime.adapters.http_session import PrivateResponse
 from contractor_runtime.adapters.http_transport import HTTPTransport
-from contractor_runtime.contracts import (
-    AllocationSpec,
-    SharedConfig,
-    decode_private,
-)
+from contractor_runtime.contracts.allocation import AllocationSpec
+from contractor_runtime.contracts.codec import decode_private
+from contractor_runtime.contracts.shared_config import SharedConfig
 from contractor_runtime.shared_config import install_shared_config
 from fakes.engagement_socket import (
     SocketTarget,

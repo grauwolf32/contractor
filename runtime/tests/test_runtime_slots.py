@@ -17,7 +17,8 @@ from contractor_runtime.state import ProcessState
 def test_release_pilot_replays_preserve_fenced_identity_and_replacement(
     tmp_path, runtime_capabilities, monkeypatch, failure
 ):
-    from contractor_runtime.contracts import API_VERSION, ReleaseAllocationRequest
+    from contractor_runtime.contracts.allocation import ReleaseAllocationRequest
+    from contractor_runtime.contracts.base import API_VERSION
 
     async def scenario():
         state, service = await make_service(tmp_path, runtime_capabilities, allocation_slots=2)
@@ -202,7 +203,10 @@ def test_allocations_count_prepare_and_cleanup_without_blocking_neighbors(
 def test_cache_four_readers_authorize_each_grant_and_keep_mutable_workspaces_private(tmp_path):
     from test_projectfs_zip import archive, settings
 
-    from contractor_runtime.contracts import AllocationWorkspaceSource, AllocationWorkspaceSpec
+    from contractor_runtime.contracts.workspace import (
+        AllocationWorkspaceSource,
+        AllocationWorkspaceSpec,
+    )
     from contractor_runtime.projectfs import LocalWorkspaceProvider, hydrate_workspace
 
     async def scenario():
@@ -272,12 +276,11 @@ def test_shared_runtime_slot_contracts():
     from jsonschema import Draft202012Validator
     from referencing import Registry, Resource
 
-    from contractor_runtime.contracts import (
+    from contractor_runtime.contracts.codec import PrivateProtocolDecodeError, decode_private
+    from contractor_runtime.contracts.registration import (
         AgentHeartbeat,
         AgentRegistration,
         HeartbeatResponse,
-        PrivateProtocolDecodeError,
-        decode_private,
     )
 
     root = Path(__file__).parents[2] / "api/testdata/v1alpha1"

@@ -5,11 +5,11 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import AllocationSpec
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.base import API_VERSION, WorkerSessionMode
+from contractor_runtime.contracts.settings import (
     AgentTemplateRef,
-    AllocationSpec,
-    ArtifactRef,
     ModelPolicyRef,
     NoWorkerContextManagement,
     ResolvedAgentTemplate,
@@ -24,9 +24,8 @@ from contractor_runtime.contracts import (
     ToolsetSelection,
     WorkerContextManagement,
     WorkerRuntimeRef,
-    WorkerSessionMode,
+    WorkerSummarizerSettings,
 )
-from contractor_runtime.contracts.settings import WorkerSummarizerSettings
 from contractor_runtime.digests import (
     _agent_template_digest,
     _model_policy_digest,

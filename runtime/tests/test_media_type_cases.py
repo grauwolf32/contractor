@@ -7,11 +7,8 @@ import pytest
 from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 
-from contractor_runtime.contracts import (
-    MEDIA_TYPE_PATTERN,
-    ArtifactReadResult,
-    validate_media_type,
-)
+from contractor_runtime.contracts.artifacts import ArtifactReadResult, validate_media_type
+from contractor_runtime.contracts.base import MEDIA_TYPE_PATTERN
 
 ROOT = Path(__file__).parents[2]
 CASES = json.loads((ROOT / "api/testdata/v1alpha1/media-type-cases.json").read_text())

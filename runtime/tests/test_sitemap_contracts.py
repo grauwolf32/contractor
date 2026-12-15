@@ -5,12 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from contractor_runtime.contracts import (
-    PrivateProtocolDecodeError,
-    ProjectSitemapPolicy,
-    ResolvedAgentTemplate,
-    decode_private,
-)
+from contractor_runtime.contracts.codec import PrivateProtocolDecodeError, decode_private
+from contractor_runtime.contracts.settings import ResolvedAgentTemplate
+from contractor_runtime.contracts.sitemap import ProjectSitemapPolicy
 from contractor_runtime.digests import _agent_template_digest
 
 

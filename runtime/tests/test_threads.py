@@ -2,12 +2,30 @@ from __future__ import annotations
 
 import asyncio
 import gc
+import subprocess
+import sys
 import threading
 from typing import Any
 
 import pytest
 
 from contractor_runtime.threads import consume_task_exception, to_thread_until_done
+
+
+def test_cold_thread_import_does_not_load_unrelated_contract_families():
+    check = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys, contractor_runtime.threads\nprint(*sys.modules, sep='\\n')",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    loaded = set(check.stdout.splitlines())
+    assert "contractor_runtime.contracts.allocation" not in loaded
+    assert "contractor_runtime.contracts.worker" not in loaded
 
 
 def test_returns_result_and_propagates_thread_errors() -> None:

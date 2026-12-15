@@ -21,7 +21,7 @@ from test_code_analysis_child_lifecycle import (
 import contractor_runtime.toolsets.code_analysis.tools as code_analysis
 import contractor_runtime.toolsets.common.source_languages as source_languages
 import contractor_runtime.toolsets.common.source_names as source_names
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.projectfs.storage import (
     ManagedWorkspaceTree,
     WorkspaceSnapshot,

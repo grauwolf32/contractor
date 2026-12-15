@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.toolsets.common.artifacts import (
     _reject_unconfigured_client,
     _unconfigured_client,

@@ -29,7 +29,7 @@ from contractor_runtime.archive_cache import (
 )
 from contractor_runtime.archive_cache_files import CACHE_DIRECTORY, MARKER, CacheFiles
 from contractor_runtime.artifacts import ArtifactAPIError, ArtifactClient, ArtifactTransportError
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 
 
 class ArchiveTransport(AllocationRPCFixture):
@@ -548,7 +548,10 @@ def test_same_key_success_downloads_once(tmp_path):
 def test_production_workspace_hydration_reuses_archive_but_snapshots_fresh_disk(tmp_path):
     from test_projectfs_zip import archive, settings
 
-    from contractor_runtime.contracts import AllocationWorkspaceSource, AllocationWorkspaceSpec
+    from contractor_runtime.contracts.workspace import (
+        AllocationWorkspaceSource,
+        AllocationWorkspaceSpec,
+    )
     from contractor_runtime.projectfs import LocalWorkspaceProvider, hydrate_workspace
 
     async def scenario():

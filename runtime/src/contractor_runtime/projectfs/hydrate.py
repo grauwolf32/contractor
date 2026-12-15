@@ -24,12 +24,8 @@ from contractor_runtime.artifacts import (
     ArtifactResponseLimitError,
     ArtifactValue,
 )
-from contractor_runtime.contracts import (
-    AllocationWorkspaceSpec,
-    ArtifactMetadataResult,
-    ArtifactRef,
-)
-from contractor_runtime.contracts.workspace import AllocationWorkspaceFile
+from contractor_runtime.contracts.artifacts import ArtifactMetadataResult, ArtifactRef
+from contractor_runtime.contracts.workspace import AllocationWorkspaceFile, AllocationWorkspaceSpec
 from contractor_runtime.core.images import IMAGE_MEDIA_TYPES, MAX_IMAGE_BYTES, validate_image
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.projectfs.local_io import RootedLocalFilesystem

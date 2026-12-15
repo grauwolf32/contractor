@@ -13,12 +13,9 @@ from contractor_runtime.artifacts import (
     ArtifactClient,
     ArtifactTransportError,
 )
-from contractor_runtime.contracts import (
-    AllocationWorkspaceExport,
-    ArtifactReadResult,
-    ArtifactRef,
-    WorkerResult,
-)
+from contractor_runtime.contracts.artifacts import ArtifactReadResult, ArtifactRef
+from contractor_runtime.contracts.worker import WorkerResult
+from contractor_runtime.contracts.workspace import AllocationWorkspaceExport
 from contractor_runtime.projectfs.overlay import (
     MAX_WORKSPACE_EXPORT_BYTES,
     WORKSPACE_OVERLAY_MEDIA_TYPE,

@@ -13,7 +13,8 @@ import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
-from contractor_runtime.contracts import MAX_EXACT_INTEGER, ResourceReason, RuntimeResources
+from contractor_runtime.contracts.base import MAX_EXACT_INTEGER
+from contractor_runtime.contracts.reports import ResourceReason, RuntimeResources
 
 try:
     import psutil

@@ -13,13 +13,13 @@ from typing import Any, Protocol
 
 from contractor_runtime._grpc_metadata import ControlRPCError
 from contractor_runtime.backoff import bounded_backoff
-from contractor_runtime.contracts import (
+from contractor_runtime.contracts.base import ReconciliationAction
+from contractor_runtime.contracts.registration import (
+    MAX_ALLOCATION_SLOTS,
     AgentRegistrationResponse,
     HeartbeatResponse,
-    ReconciliationAction,
-    SharedConfig,
 )
-from contractor_runtime.contracts.registration import MAX_ALLOCATION_SLOTS
+from contractor_runtime.contracts.shared_config import SharedConfig
 from contractor_runtime.lease import LeaseWatchdog
 from contractor_runtime.settings import Settings
 from contractor_runtime.shared_config import install_shared_config

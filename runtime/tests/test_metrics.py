@@ -8,17 +8,17 @@ import pytest
 from fakes.private_codec import encode_private
 from pydantic import ValidationError
 
-from contractor_runtime.contracts import (
-    MAX_EXACT_INTEGER,
-    ExecutionReport,
-    TerminationError,
-    ToolCallRecord,
-    WorkerCompletionDiagnostics,
-)
 from contractor_runtime.contracts.base import (
     ARGUMENT_NUMBER_MARKER,
     MAX_ARGUMENT_NUMBER_EXPONENT,
+    MAX_EXACT_INTEGER,
     MIN_ARGUMENT_NUMBER_EXPONENT,
+    TerminationError,
+)
+from contractor_runtime.contracts.reports import (
+    ExecutionReport,
+    ToolCallRecord,
+    WorkerCompletionDiagnostics,
 )
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.telemetry import metrics as metrics_module

@@ -18,13 +18,12 @@ from test_allocation import NOW, TrackedMetricsState, make_service, make_spec
 
 import contractor_runtime.worker.state as state_module
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import (
-    API_VERSION,
-    ExecutionError,
+from contractor_runtime.contracts.allocation import (
     FinalizeAllocationRequest,
     ReleaseAllocationRequest,
-    ToolCallRecord,
 )
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.reports import ExecutionError, ToolCallRecord
 from contractor_runtime.observations import WorkspaceToolObservation
 from contractor_runtime.projectfs import WorkspaceObservationMetadata
 from contractor_runtime.telemetry.invocations import InvocationMetricsReducer

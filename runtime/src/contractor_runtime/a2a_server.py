@@ -37,13 +37,10 @@ from google.protobuf.struct_pb2 import Value
 from pydantic import ValidationError
 
 from contractor_runtime._grpc_metadata import response_request_id
-from contractor_runtime.contracts import (
-    StageContentRequest,
-    WorkerCompletion,
-)
 from contractor_runtime.contracts.base import RESOURCE_ID_PATTERN, parse_private_rpc_origin
 from contractor_runtime.contracts.codec import decode_private_value
 from contractor_runtime.contracts.grpc_wire.limits import MAX_A2A_BYTES
+from contractor_runtime.contracts.worker import StageContentRequest, WorkerCompletion
 from contractor_runtime.core.diagnostics import event
 
 STAGE_CONTENT_MEDIA_TYPE = "application/vnd.contractor.stage-content+json"

@@ -41,14 +41,12 @@ from contractor_runtime.a2a_server import (
 )
 from contractor_runtime.allocation import AllocationService
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import (
     FinalizeAllocationRequest,
     ReleaseAllocationRequest,
-    StageContentRequest,
-    WorkerCompletion,
-    WorkerFailure,
 )
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.worker import StageContentRequest, WorkerCompletion, WorkerFailure
 from contractor_runtime.factories import built_in_factories
 from contractor_runtime.state import RuntimeState
 

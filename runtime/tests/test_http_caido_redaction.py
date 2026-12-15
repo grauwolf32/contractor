@@ -17,8 +17,8 @@ from test_caido_read_tools import create_tools as create_caido_tools
 from test_http_toolset import FakeArtifactClient, close_tools, create_tools
 
 import contractor_runtime.telemetry.metrics as runtime_metrics
-from contractor_runtime.contracts import (
-    ArtifactRef,
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.settings import (
     CaidoSettings,
     HTTPOriginTargetSettings,
     HTTPProxySettings,

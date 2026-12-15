@@ -19,7 +19,7 @@ from test_interactsh import Artifacts
 
 from contractor_runtime.adapters.host import RuntimeAdapterMetricsState
 from contractor_runtime.adapters.interactsh import InteractshClient
-from contractor_runtime.contracts import InteractshSettings
+from contractor_runtime.contracts.settings import InteractshSettings
 from contractor_runtime.toolsets.interactsh.tools import _Session
 
 

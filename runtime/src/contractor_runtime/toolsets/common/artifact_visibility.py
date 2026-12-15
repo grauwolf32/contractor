@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from contractor_runtime.contracts import ArtifactRef
 from contractor_runtime.contracts.artifacts import (
     MODEL_HIDDEN_NAMESPACES,
+    ArtifactRef,
 )
 from contractor_runtime.contracts.artifacts import (
     is_model_hidden_binding as is_model_hidden_binding,

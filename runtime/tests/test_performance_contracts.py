@@ -11,15 +11,14 @@ from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 from referencing import Registry, Resource
 
-from contractor_runtime.contracts import (
-    AgentRegistration,
+from contractor_runtime.contracts.allocation import AllocationSpec
+from contractor_runtime.contracts.codec import PrivateProtocolDecodeError, decode_private
+from contractor_runtime.contracts.registration import AgentRegistration
+from contractor_runtime.contracts.reports import (
     AllocationFinalResponse,
-    AllocationSpec,
     PerformanceMetricsRequest,
-    PrivateProtocolDecodeError,
     RuntimeReport,
     RuntimeResources,
-    decode_private,
 )
 
 ROOT = Path(__file__).parents[2]

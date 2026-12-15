@@ -15,7 +15,8 @@ from test_cli import ConfigTransport, make_settings
 from contractor_runtime import cli, shared_config
 from contractor_runtime._grpc_metadata import ControlRPCError
 from contractor_runtime.artifacts import ArtifactClient
-from contractor_runtime.contracts import ArtifactRef, decode_private
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.codec import decode_private
 from contractor_runtime.contracts.shared_config import SharedConfig
 from contractor_runtime.control_client import (
     ControlClient,
@@ -253,15 +254,15 @@ def test_fetched_artifact_list_ceiling_controls_client_before_transport(monkeypa
 def test_shared_received_worker_policy_controls_post_import_models(monkeypatch):
     from dataclasses import replace
 
-    from contractor_runtime.contracts import (
+    from contractor_runtime.contracts.worker import (
         AgentStateSnapshot,
         WorkerCompletion,
         WorkerFailure,
         WorkerObservations,
         WorkerResult,
-        WorkspaceObservationSummary,
+        WorkerStateWorkspaceObservation,
     )
-    from contractor_runtime.contracts.worker import WorkerStateWorkspaceObservation
+    from contractor_runtime.contracts.workspace import WorkspaceObservationSummary
 
     original = shared_config.get_shared_config()
     monkeypatch.setattr(

@@ -12,7 +12,7 @@ from fakes.http_transport import HTTPTransport
 from fakes.worker_state import WorkerState
 from test_engagement_identity import identity_spec
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.engagement import HTTPLimits
 from contractor_runtime.toolsets.scan import tools as scan
 from contractor_runtime.workspace import AllocationWorkspace

@@ -8,7 +8,7 @@ import pytest
 from google.adk.tools import FunctionTool
 from test_projectfs_zip import archive, settings, workspace_inputs
 
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.lines import split_lines
 from contractor_runtime.projectfs import (
     LocalWorkspaceProvider,

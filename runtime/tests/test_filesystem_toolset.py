@@ -13,7 +13,7 @@ from test_projectfs_paths import reference_glob_matches
 
 import contractor_runtime.projectfs.paths as paths_module
 import contractor_runtime.toolsets.filesystem.tools as filesystem_module
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.lines import split_lines
 from contractor_runtime.factories import built_in_factories
 from contractor_runtime.projectfs import (

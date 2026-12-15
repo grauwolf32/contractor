@@ -14,7 +14,7 @@ from contractor_runtime.artifacts import (
     ArtifactResponseLimitError,
     ArtifactTransportError,
 )
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.async_tasks import join_owned_task
 from contractor_runtime.core.http_session import (
     MAX_COOKIE_SESSION_BYTES,

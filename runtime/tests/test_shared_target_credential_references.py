@@ -15,11 +15,8 @@ from typing import Any
 
 from private_schemas import private_validator
 
-from contractor_runtime.contracts import (
-    PrivateProtocolDecodeError,
-    RuntimeCredentialRef,
-    decode_private,
-)
+from contractor_runtime.contracts.codec import PrivateProtocolDecodeError, decode_private
+from contractor_runtime.contracts.settings import RuntimeCredentialRef
 
 FIXTURE = (
     Path(__file__).resolve().parents[2]

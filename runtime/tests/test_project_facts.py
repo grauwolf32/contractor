@@ -14,7 +14,7 @@ from test_finding_facades import context
 from test_security_findings_toolset import FakeFindingClient, _settings, _workspace
 
 from contractor_runtime.artifacts import ArtifactClient
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.toolsets.common.finding_locations import FindingSeverity
 from contractor_runtime.toolsets.security_findings.facades import (

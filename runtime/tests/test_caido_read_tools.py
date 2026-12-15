@@ -14,11 +14,8 @@ from fakes.worker_state import WorkerState
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.caido_graphql import CaidoGraphQLClient
 from contractor_runtime.adapters.host import RuntimeAdapterMetricsState
-from contractor_runtime.contracts import (
-    ArtifactRef,
-    CaidoSettings,
-    RuntimeSettings,
-)
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.settings import CaidoSettings, RuntimeSettings
 from contractor_runtime.toolsets.caido.tools import (
     CAIDO_TOOL_NAMES,
     CaidoToolError,

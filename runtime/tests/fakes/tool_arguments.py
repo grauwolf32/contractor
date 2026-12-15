@@ -12,7 +12,7 @@ from test_http_toolset import make_tools
 
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.adapters.http_proxy import HTTPProxyAdapter
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.contracts.settings import RuntimeSettings
 from fakes.engagement_socket import SocketTarget, preflight
 from fakes.model import scripted_model, text_result, tool_call
 from fakes.worker_state import WorkerState

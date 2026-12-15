@@ -24,7 +24,7 @@ from test_source_preparation_admission import add_capture, preparer
 from test_trace_findings import capture
 
 from contractor_runtime.artifacts import ArtifactClient, ArtifactTransportError
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.diagnostics import bind_correlation
 from contractor_runtime.projectfs.storage import WorkspaceStorageError
 from contractor_runtime.toolsets.audit_results.evidence import EvidenceTool

@@ -21,9 +21,8 @@ from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 from referencing import Registry, Resource
 
-from contractor_runtime.contracts import RuntimeSettings
 from contractor_runtime.contracts.fields import is_credential_field_value
-from contractor_runtime.contracts.settings import default_source_archive_limits
+from contractor_runtime.contracts.settings import RuntimeSettings, default_source_archive_limits
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "api" / "testdata" / "v1alpha1"

@@ -17,14 +17,9 @@ from typing import TYPE_CHECKING, Protocol
 if TYPE_CHECKING:
     from contractor_runtime.sandbox.podman.volumes import WorkspaceVolumes
 
-from contractor_runtime.contracts import (
-    WorkspaceCapabilities,
-    WorkspaceMode,
-    WorkspaceStorage,
-)
-from contractor_runtime.contracts import (
-    WorkspaceLimits as WireWorkspaceLimits,
-)
+from contractor_runtime.contracts.base import WorkspaceMode, WorkspaceStorage
+from contractor_runtime.contracts.workspace import WorkspaceCapabilities
+from contractor_runtime.contracts.workspace import WorkspaceLimits as WireWorkspaceLimits
 from contractor_runtime.projectfs.config import (
     DEFAULT_WORKSPACE_OPERATION_TIMEOUT_SECONDS,
     WorkspaceLimits,

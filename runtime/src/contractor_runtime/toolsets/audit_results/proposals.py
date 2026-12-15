@@ -9,8 +9,7 @@ from jsonschema.exceptions import ValidationError
 
 from contractor_runtime import threads
 from contractor_runtime.artifacts import ArtifactAPIError
-from contractor_runtime.contracts import ArtifactRef
-from contractor_runtime.contracts.artifacts import AUDIT_CONTEXT_NAMESPACE
+from contractor_runtime.contracts.artifacts import AUDIT_CONTEXT_NAMESPACE, ArtifactRef
 from contractor_runtime.contracts.audit_documents import decode_audit_document
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.tool_errors import ToolResultDiagnostic

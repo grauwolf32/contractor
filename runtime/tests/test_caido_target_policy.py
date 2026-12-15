@@ -21,7 +21,7 @@ from test_http_toolset import make_tools
 
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.http_proxy import ProxyHTTPClient
-from contractor_runtime.contracts import (
+from contractor_runtime.contracts.settings import (
     CaidoSettings,
     HTTPOriginTargetSettings,
     HTTPProxySettings,

@@ -22,7 +22,7 @@ from test_caido_read_tools import CAIDO_TOKEN, FakeArtifactClient, close_tools
 
 from contractor_runtime.adapters import caido_graphql
 from contractor_runtime.adapters.caido_graphql import CaidoGraphQLAdapter
-from contractor_runtime.contracts import CaidoSettings, RuntimeSettings
+from contractor_runtime.contracts.settings import CaidoSettings, RuntimeSettings
 from contractor_runtime.toolsets.caido import tools as caido_tools
 from contractor_runtime.toolsets.caido.tools import CaidoToolError, CaidoToolsetFactory
 from contractor_runtime.workspace import AllocationWorkspace

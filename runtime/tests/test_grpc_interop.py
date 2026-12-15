@@ -23,7 +23,8 @@ from google.protobuf.wrappers_pb2 import BytesValue
 from test_mtls import PKI, generate_pki
 
 from contractor_runtime.a2a_server import ContractorAgentExecutor, build_agent_card
-from contractor_runtime.contracts import API_VERSION, WorkerCompletion, WorkerFailure
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.worker import WorkerCompletion, WorkerFailure
 from contractor_runtime.mtls import runtime_agent_client_context, runtime_agent_server_context
 
 ROOT = Path(__file__).resolve().parents[2]

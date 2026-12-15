@@ -19,7 +19,7 @@ from contractor_runtime.artifacts import (
     ArtifactClient,
     ArtifactTransportError,
 )
-from contractor_runtime.contracts import decode_private
+from contractor_runtime.contracts.codec import decode_private
 from contractor_runtime.contracts.sitemap import (
     SitemapMutationResponse,
     SitemapMutationResult,

@@ -14,13 +14,11 @@ import grpc
 
 from contractor_runtime._grpc_metadata import ControlRPCError, decode_rpc_error
 from contractor_runtime._grpc_tls import TLSForwarder
-from contractor_runtime.contracts import (
-    AgentRegistrationResponse,
-    HeartbeatResponse,
+from contractor_runtime.contracts.codec import (
+    PrivateProjectionTooLarge,
     PrivateProtocolDecodeError,
-    SharedConfig,
+    decode_private_projection,
 )
-from contractor_runtime.contracts.codec import PrivateProjectionTooLarge, decode_private_projection
 from contractor_runtime.contracts.grpc_wire import codec, runtime_pb2, runtime_pb2_grpc
 from contractor_runtime.contracts.grpc_wire.limits import (
     IDLE_SECONDS,
@@ -28,6 +26,8 @@ from contractor_runtime.contracts.grpc_wire.limits import (
     MAX_CONTROL_BYTES,
     METADATA_OPTIONS,
 )
+from contractor_runtime.contracts.registration import AgentRegistrationResponse, HeartbeatResponse
+from contractor_runtime.contracts.shared_config import SharedConfig
 from contractor_runtime.core.async_tasks import join_owned_task
 from contractor_runtime.threads import to_thread_until_done
 

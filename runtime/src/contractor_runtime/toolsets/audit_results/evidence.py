@@ -3,7 +3,7 @@
 from google.adk.tools.tool_context import ToolContext
 
 from contractor_runtime.audit_evidence import AuditEvidenceClient, evidence_snapshot_ref
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.base import is_blank
 from contractor_runtime.toolsets.audit_results.arguments import array_argument
 from contractor_runtime.toolsets.common.argument_diagnostics import NormalizationNotices

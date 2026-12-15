@@ -4,8 +4,8 @@ import asyncio
 from datetime import UTC, datetime
 
 from contractor_runtime.artifacts import ArtifactAPIError, ArtifactTransport, ArtifactTransportError
-from contractor_runtime.contracts import API_VERSION, PrivateProtocolDecodeError
-from contractor_runtime.contracts.codec import decode_private_projection
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.codec import PrivateProtocolDecodeError, decode_private_projection
 from contractor_runtime.contracts.planner import (
     PlannerOperation,
     PlannerOperationResult,

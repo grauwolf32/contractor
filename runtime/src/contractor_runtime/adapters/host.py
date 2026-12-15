@@ -11,14 +11,13 @@ from typing import Any, Protocol
 from urllib.parse import urlsplit
 
 from contractor_runtime.adapters.instrumentation import RuntimeInstrumentation
-from contractor_runtime.contracts import (
-    AllocationSpec,
+from contractor_runtime.contracts.allocation import AllocationSpec
+from contractor_runtime.contracts.base import RuntimeAdapterRef
+from contractor_runtime.contracts.reports import DroppedSpanCounts, RuntimeAdapterMetrics
+from contractor_runtime.contracts.settings import (
     CaidoSettings,
-    DroppedSpanCounts,
     HTTPProxySettings,
     InteractshSettings,
-    RuntimeAdapterMetrics,
-    RuntimeAdapterRef,
     RuntimeSettings,
     TelemetrySettings,
 )

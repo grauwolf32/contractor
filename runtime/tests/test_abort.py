@@ -11,7 +11,8 @@ from fakes.worker_runtime import StubADKWorkerRuntimeFactory, StubWorkerRuntime
 
 from contractor_runtime.allocation import AllocationError, AllocationService
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import API_VERSION, AbortAllocationRequest, TerminationError
+from contractor_runtime.contracts.allocation import AbortAllocationRequest
+from contractor_runtime.contracts.base import API_VERSION, TerminationError
 from contractor_runtime.factories import (
     FactoryRegistry,
     RunArtifactsToolsetFactory,

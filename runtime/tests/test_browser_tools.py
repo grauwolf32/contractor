@@ -12,7 +12,7 @@ from fakes.worker_state import WorkerState
 from PIL import Image
 from test_text_artifacts_toolset import MemoryArtifactClient
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.toolsets.browser.tools import BrowserToolsetFactory
 from contractor_runtime.toolsets.common.sources import SourcePreparer

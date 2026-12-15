@@ -19,11 +19,11 @@ from test_workspace_auto_export import MemoryArtifactClient, StoredArtifact
 from test_workspace_process_e2e import direct_workspace_spec, make_service, read_only_model
 
 from contractor_runtime.allocation import AllocationError
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import (
     FinalizeAllocationRequest,
     ReleaseAllocationRequest,
 )
+from contractor_runtime.contracts.base import API_VERSION
 from contractor_runtime.projectfs import WorkspaceStorageError
 from contractor_runtime.state import ProcessState
 

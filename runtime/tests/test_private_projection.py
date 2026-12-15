@@ -5,8 +5,11 @@ import json
 import pytest
 from test_contracts import FIXTURES, INVALID_MODELS, VALID_MODELS
 
-from contractor_runtime.contracts import PrivateProtocolDecodeError, decode_private
-from contractor_runtime.contracts.codec import decode_private_projection
+from contractor_runtime.contracts.codec import (
+    PrivateProtocolDecodeError,
+    decode_private,
+    decode_private_projection,
+)
 from contractor_runtime.strict_json import strict_json_loads
 
 
@@ -41,7 +44,7 @@ def test_shared_private_projection_matches_json_fixtures(filename, model):
 
 def test_private_projection_does_not_rescan_generated_json(monkeypatch):
     import contractor_runtime.contracts.codec as private_codec
-    from contractor_runtime.contracts import ReleaseAllocationRequest
+    from contractor_runtime.contracts.allocation import ReleaseAllocationRequest
 
     scans = []
     original = private_codec.strict_json_loads

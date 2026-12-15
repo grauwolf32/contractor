@@ -5,11 +5,8 @@ from __future__ import annotations
 from datetime import datetime
 
 from contractor_runtime.allocation.context import _AllocationContext
-from contractor_runtime.contracts import (
-    AllocationFinalReport,
-    RuntimeReport,
-    TerminationError,
-)
+from contractor_runtime.contracts.base import TerminationError
+from contractor_runtime.contracts.reports import AllocationFinalReport, RuntimeReport
 from contractor_runtime.telemetry.metrics import MetricsState
 
 

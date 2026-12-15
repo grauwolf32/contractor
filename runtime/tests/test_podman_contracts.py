@@ -13,7 +13,7 @@ from test_workspace_process_e2e import direct_workspace_spec
 from contractor_runtime.adapters.host import AdapterHandles
 from contractor_runtime.allocation import AllocationError, AllocationService
 from contractor_runtime.capabilities import CapabilitySnapshot, discover_capabilities
-from contractor_runtime.contracts import SandboxProfileRef, ToolsetRef, ToolsetSelection
+from contractor_runtime.contracts.settings import SandboxProfileRef, ToolsetRef, ToolsetSelection
 from contractor_runtime.digests import _agent_template_digest
 from contractor_runtime.factories import FactoryRegistry, built_in_factories
 from contractor_runtime.sandbox.contracts import (

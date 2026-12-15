@@ -34,7 +34,7 @@ from contractor_runtime.adapters.http_proxy import (
     ProxyTargetDenied,
     _ObservedProxyTransport,
 )
-from contractor_runtime.contracts import HTTPProxySettings, ResolvedModelPolicy
+from contractor_runtime.contracts.settings import HTTPProxySettings, ResolvedModelPolicy
 from contractor_runtime.core.target_policy import (
     TargetPolicy,
     parse_allowed_networks,

@@ -9,7 +9,7 @@ from fakes.worker_state import WorkerState
 from test_text_artifacts_toolset import SECRET, MemoryArtifactClient, make_tools
 
 from contractor_runtime.artifacts import ArtifactAPIError, ArtifactTransportError
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.toolsets.text_artifacts.tools import MAX_TEXT_WRITE_BYTES
 from contractor_runtime.worker.function_tools import ContractorFunctionTool

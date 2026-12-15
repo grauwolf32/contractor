@@ -7,12 +7,11 @@ import pytest
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from contractor_runtime.contracts import (
+from contractor_runtime.contracts.allocation import AllocationSpec, WorkerCompletionContract
+from contractor_runtime.contracts.codec import decode_private
+from contractor_runtime.contracts.registration import (
     AgentRegistration,
-    AllocationSpec,
     RuntimeCompletionCapabilities,
-    WorkerCompletionContract,
-    decode_private,
 )
 
 ROOT = Path(__file__).parents[2]

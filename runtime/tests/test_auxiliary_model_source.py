@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from contractor_runtime.contracts import ResolvedModelPolicy
+from contractor_runtime.contracts.settings import ResolvedModelPolicy
 from contractor_runtime.digests import TemplateDigestMismatch, verify_model_policy_digest
 from contractor_runtime.llm.context_capacity import RequestCapacity
 

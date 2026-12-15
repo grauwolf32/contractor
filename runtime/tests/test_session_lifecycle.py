@@ -8,7 +8,7 @@ from google.adk.events import Event, EventActions
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
-from contractor_runtime.contracts import WorkerSessionMode
+from contractor_runtime.contracts.base import WorkerSessionMode
 from contractor_runtime.worker.sessions import (
     WorkerSessionLifecycle,
     WorkerSessionLifecycleError,

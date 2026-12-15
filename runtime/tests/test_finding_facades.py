@@ -19,7 +19,8 @@ from test_http_toolset import FakeArtifactClient, close_tools, create_tools, mak
 from test_security_findings_toolset import FakeFindingClient, _settings, _workspace
 
 from contractor_runtime.artifacts import ArtifactClient
-from contractor_runtime.contracts import ArtifactRef, HTTPOriginTargetSettings, RuntimeSettings
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.settings import HTTPOriginTargetSettings, RuntimeSettings
 from contractor_runtime.core.http_limits import MAX_HISTORY, MAX_REQUEST_HEADER_BYTES
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.llm.request import _tools

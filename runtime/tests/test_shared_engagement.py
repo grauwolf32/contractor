@@ -8,7 +8,7 @@ from pathlib import Path
 import jcs
 from private_schemas import private_validator
 
-from contractor_runtime.contracts import PrivateProtocolDecodeError, decode_private
+from contractor_runtime.contracts.codec import PrivateProtocolDecodeError, decode_private
 from contractor_runtime.contracts.engagement import Engagement, canonical_url
 from contractor_runtime.digests import sha256_digest
 

@@ -31,7 +31,8 @@ async def measure():
 
     import contractor_runtime.cli  # noqa: F401
     from contractor_runtime import shared_config
-    from contractor_runtime.contracts import SharedConfig, decode_private
+    from contractor_runtime.contracts.codec import decode_private
+    from contractor_runtime.contracts.shared_config import SharedConfig
 
     shared_config._snapshot = decode_private(
         SharedConfig, (ROOT / "runtime/tests/testdata/shared-config.json").read_bytes()

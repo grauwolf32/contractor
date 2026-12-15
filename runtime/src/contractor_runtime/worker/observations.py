@@ -11,8 +11,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
-from contractor_runtime.contracts import WorkspaceObservationSummary
 from contractor_runtime.contracts.base import _require_workspace_target, json_byte_size
+from contractor_runtime.contracts.workspace import WorkspaceObservationSummary
 from contractor_runtime.observations import (
     WorkspaceToolObservation,
     exact_observation_path,

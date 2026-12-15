@@ -12,7 +12,8 @@ import pytest
 from test_projectfs_zip import REVISION, archive, settings, workspace_inputs
 
 from contractor_runtime.artifacts import ArtifactValue
-from contractor_runtime.contracts import AllocationWorkspaceState, ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.workspace import AllocationWorkspaceState
 from contractor_runtime.projectfs import (
     DirectWorkspaceSession,
     LocalWorkspaceProvider,

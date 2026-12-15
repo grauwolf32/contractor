@@ -21,11 +21,10 @@ from contractor_runtime.artifacts import (
     ArtifactResponseLimitError,
     ArtifactTransportError,
 )
-from contractor_runtime.contracts import (
+from contractor_runtime.contracts.artifacts import ArtifactListResult, ArtifactRef
+from contractor_runtime.contracts.base import (
     ARTIFACT_LIST_CURSOR_PATTERN,
     MAX_ARTIFACT_LIST_CURSOR_LENGTH,
-    ArtifactListResult,
-    ArtifactRef,
 )
 from contractor_runtime.toolsets.common.versions import ModelArtifacts, SelectedVersions
 

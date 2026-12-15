@@ -5,12 +5,8 @@ import json
 import grpc
 
 from contractor_runtime._grpc_metadata import ControlRPCError
-from contractor_runtime.contracts import (
-    AgentRegistrationResponse,
-    HeartbeatResponse,
-    PrivateProtocolDecodeError,
-    decode_private,
-)
+from contractor_runtime.contracts.codec import PrivateProtocolDecodeError, decode_private
+from contractor_runtime.contracts.registration import AgentRegistrationResponse, HeartbeatResponse
 
 
 def control_response(model, raw):
