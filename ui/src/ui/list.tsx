@@ -217,6 +217,8 @@ export interface FilterChipOption<T extends string = string> {
 }
 
 interface FilterChipsProps<T extends string = string> {
+  /** For layout within the surrounding toolbar. */
+  className?: string | undefined;
   /** Accessible name of the group, e.g. "Filter by status". */
   label: string;
   options: readonly FilterChipOption<T>[];
@@ -226,17 +228,22 @@ interface FilterChipsProps<T extends string = string> {
 }
 
 /**
- * One-of-many filter as a group of aria-pressed pill buttons with counts.
+ * One-of-many filter as a group of aria-pressed buttons with counts.
  * Pressing the chip that is already pressed changes nothing.
  */
 export function FilterChips<T extends string = string>({
+  className,
   label,
   options,
   value,
   onChange,
 }: FilterChipsProps<T>) {
   return (
-    <div role="group" aria-label={label} className="ui-filter-chips">
+    <div
+      role="group"
+      aria-label={label}
+      className={className ? `ui-filter-chips ${className}` : "ui-filter-chips"}
+    >
       {options.map((option) => (
         <button
           key={option.value}

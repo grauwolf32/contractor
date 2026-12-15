@@ -330,7 +330,11 @@ export function EvalEfficiency({
           >
             <div className="tabletitle">
               <h3>Case comparison</h3>
-              <div role="group" aria-label="Outcome filter" className="tabs">
+              <div
+                role="group"
+                aria-label="Outcome filter"
+                className="tabs ui-filter-chips"
+              >
                 {(Object.keys(filters) as Filter[])
                   .filter(
                     (k) =>

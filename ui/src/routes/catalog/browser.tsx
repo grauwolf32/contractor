@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router";
 
 import { Icon, type IconName } from "../../app/icon";
 import {
-  Button,
   IdChip,
   ListRow,
   ListSection,
@@ -141,33 +140,6 @@ export function LibraryTag({
     <span className="library-pill" data-tone={tone}>
       {children}
     </span>
-  );
-}
-
-export function LibraryFilters({
-  value,
-  onChange,
-  options,
-  label,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  options: ReadonlyArray<readonly [string, string]>;
-  label: string;
-}) {
-  return (
-    <div className="library-browser-filters" role="group" aria-label={label}>
-      {options.map(([id, text]) => (
-        <Button
-          size="sm"
-          key={id}
-          aria-pressed={value === id}
-          onClick={() => onChange(id)}
-        >
-          {text}
-        </Button>
-      ))}
-    </div>
   );
 }
 

@@ -34,7 +34,11 @@ export function Suites({
     <section className="panel trend suite-chart" tabIndex={-1}>
       <div className="title">
         <h3>By suite</h3>
-        <div className="tabs" role="group" aria-label="Compare metric">
+        <div
+          className="tabs ui-filter-chips"
+          role="group"
+          aria-label="Compare metric"
+        >
           {keys.map((k) => (
             <button
               key={k}

@@ -6,7 +6,7 @@ import { Link, useBlocker, useSearchParams } from "react-router";
 import { Dialog, DialogHeader } from "../../app/dialog";
 import { useDocumentTitle } from "../../app/document-title";
 import { saveBlob } from "../../app/download";
-import { AlertDialog, Button, Field } from "../../ui";
+import { AlertDialog, Button, Field, FilterChips } from "../../ui";
 import { StudioCanvas } from "./canvas";
 import {
   addBlock,
@@ -327,17 +327,15 @@ export function StudioRoute() {
         </div>
       </header>
       <div className="studio-toolbar">
-        <div role="group" aria-label="Studio mode">
-          {["Design", "Live"].map((value) => (
-            <Button
-              key={value}
-              aria-pressed={mode === value}
-              onClick={() => setMode(value)}
-            >
-              {value}
-            </Button>
-          ))}
-        </div>
+        <FilterChips
+          label="Studio mode"
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: "Design", label: "Design" },
+            { value: "Live", label: "Live" },
+          ]}
+        />
         <span className="studio-identity">
           {textValue(at(draft.value, ["metadata", "name"]))}@
           {textValue(at(draft.value, ["metadata", "version"]))}

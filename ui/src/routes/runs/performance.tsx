@@ -258,7 +258,11 @@ export function RunPerformancePanel() {
               >
                 <div className="tabletitle">
                   <h3>Time breakdown</h3>
-                  <div role="group" aria-label="Group by" className="tabs">
+                  <div
+                    role="group"
+                    aria-label="Group by"
+                    className="tabs ui-filter-chips"
+                  >
                     {groups.map((k) => (
                       <button
                         key={k}

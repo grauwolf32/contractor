@@ -153,36 +153,10 @@
   padding-inline: var(--space-1-5);
   border-radius: var(--radius-xs);
 }
-.mp .mp-toolbar .ui-filter-chips {
-  gap: var(--space-1);
-  border: none;
-  padding: 0;
-  background: none;
-}
-.mp .mp-toolbar .ui-filter-chip {
-  border-radius: 999px;
-  min-height: var(--control-sm);
-  background: none;
-  border-color: transparent;
-  font-size: var(--text-xs);
-  font-weight: 540;
-}
-.mp .mp-toolbar .ui-filter-chip:hover {
-  background: var(--surface-hover);
-}
-.mp .mp-toolbar .ui-filter-chip[aria-pressed="true"] {
-  color: var(--accent);
-  border-color: var(--accent-line);
-  background: var(--accent-dark);
-}
 .mp-toolbar[data-usage="true"]
   .ui-filter-chip:nth-child(2)
   .ui-filter-chip-count {
   color: var(--warning);
-}
-.mp .ui-filter-chip-count {
-  font: inherit;
-  font-weight: 650;
 }
 .mp-bulk {
   padding: var(--space-3) var(--space-4);

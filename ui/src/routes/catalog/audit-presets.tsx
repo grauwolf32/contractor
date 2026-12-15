@@ -5,7 +5,7 @@ import { auditPresetPath } from "../../api/audit-presets";
 import { ENGAGEMENT_MEDIA_TYPE } from "../../api/artifacts";
 import { plural } from "../../app/format";
 import { QueryView } from "../../app/query-view";
-import { EmptyState } from "../../ui";
+import { EmptyState, FilterChips } from "../../ui";
 import { presentCheckType, inputLabel } from "../checks/start/check-types";
 import {
   checkTypeSearchText,
@@ -13,12 +13,7 @@ import {
   useAuditPresets,
 } from "./audit-preset-data";
 import { AuditPresetDetailRoute } from "./audit-preset-detail";
-import {
-  LibraryBrowser,
-  LibraryFilters,
-  LibraryInventory,
-  LibraryTag,
-} from "./browser";
+import { LibraryBrowser, LibraryInventory, LibraryTag } from "./browser";
 import { LibrarySearch, LibrarySectionHeader } from "./library-parts";
 import { useCatalogQueryState } from "./query-state";
 
@@ -93,14 +88,14 @@ export function AuditPresetListRoute() {
             value={state.draftSearch}
             onChange={state.changeDraftSearch}
           />
-          <LibraryFilters
+          <FilterChips
             label="Check type filters"
             value={mode}
             onChange={(v) => filter("mode", v)}
             options={[
-              ["all", "All types"],
-              ["source", "Source"],
-              ["http", "Engagement"],
+              { value: "all", label: "All types" },
+              { value: "source", label: "Source" },
+              { value: "http", label: "Engagement" },
             ]}
           />
           <label className="library-material-filter">

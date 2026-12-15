@@ -26,7 +26,7 @@ import { LoadMoreButton } from "../../app/load-more";
 import { nextPageCursor } from "../../api/pages";
 import { compareVersions, plural } from "../../app/format";
 import { QueryView } from "../../app/query-view";
-import { Button, ButtonLink, TechnicalDetails } from "../../ui";
+import { Button, ButtonLink, FilterChips, TechnicalDetails } from "../../ui";
 import { ConfigurationBodyView } from "../operations/llm-configurations/body";
 import { useCatalogCursorState } from "./cursor-state";
 import { LibraryDetailHeading, LibraryTag } from "./browser";
@@ -176,26 +176,15 @@ function AgentPrompt({ resource }: { resource: ConfigurationResource }) {
             </h3>
           </div>
           <div className="ui-toolbar">
-            <div
-              className="library-segmented"
-              role="group"
-              aria-label="Prompt view"
-            >
-              <button
-                type="button"
-                aria-pressed={view === "preview"}
-                onClick={() => setView("preview")}
-              >
-                Preview
-              </button>
-              <button
-                type="button"
-                aria-pressed={view === "source"}
-                onClick={() => setView("source")}
-              >
-                Source
-              </button>
-            </div>
+            <FilterChips
+              label="Prompt view"
+              value={view}
+              onChange={setView}
+              options={[
+                { value: "preview", label: "Preview" },
+                { value: "source", label: "Source" },
+              ]}
+            />
             <Button
               size="sm"
               disabled={query.data === undefined || query.error !== null}
