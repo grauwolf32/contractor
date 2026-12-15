@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-139 open tasks: 30 in progress, 87 pending, 4 partial, 18 deferred. 2363 finished: 2338 completed, 25 archived.
+140 open tasks: 31 in progress, 87 pending, 4 partial, 18 deferred. 2363 finished: 2338 completed, 25 archived.
 
 ## In progress
 
@@ -41,6 +41,7 @@ the epics are in [epics.yml](epics.yml).
 | [V579-004](v579-004-spend-filter.yml) | api-contracts | defect | P2 | Validate model filters against the observed UTF-8 byte limit |
 | [V579-005](v579-005-strict-readers.yml) | api-contracts | chore | P3 | Remove unused second JSON passes from policy readers |
 | [V579-006](v579-006-event-delivery.yml) | api-contracts | chore | P3 | Share public Run event conversion across subscriptions |
+| [V579-007](v579-007-snapshot-coverage.yml) | projects-artifacts | chore | P3 | Cover Project model selection in the catalog deep-copy check |
 
 ## Pending
 
@@ -268,7 +269,7 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
 | Workflow catalog and document workflows (`workflows`) | 9 | 81 | 46 | 38 | 68 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 56 | 30 | 101 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 6 | 54 | 56 | 31 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 30 | 61 | 74 | 114 | 100 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
