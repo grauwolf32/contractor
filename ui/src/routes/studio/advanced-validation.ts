@@ -41,7 +41,7 @@ function isWorkspaceTarget(target: string): boolean {
   );
 }
 
-// Only the entry operation reads the collected string. Other operations
+// Only the entry operation reads the selected string. Other operations
 // consume the resulting Run artifact. The Server resolves template arguments
 // and validates the parameter's actual bytes when executing the Run.
 function validateResearchInput(
@@ -55,24 +55,28 @@ function validateResearchInput(
       [...path, "operation", "ref"],
       "Use research-input@1 only in the handoff entry stage.",
     );
-  const parameter = record(record(spec.parameters).collected);
-  if (parameter.required !== true || Object.keys(parameter).length !== 1)
-    error(
-      ["spec", "parameters", "collected"],
-      "Declare collected as a required string parameter.",
-    );
   const args = record(record(stage.operation).arguments);
   const binding = record(args.collected);
+  const name = binding.name;
   if (
     Object.keys(args).length !== 1 ||
     binding.source !== "parameter" ||
-    binding.name !== "collected" ||
-    Object.keys(binding).length !== 2
+    !bindingName(name) ||
+    Object.keys(binding).length !== 2 ||
+    !Object.hasOwn(record(spec.parameters), name)
   )
     error(
       [...path, "operation", "arguments"],
-      "Bind only collected directly to the collected parameter, without conversion or a default.",
+      "Bind collected directly to a declared string parameter, without conversion or a default.",
     );
+  if (bindingName(name)) {
+    const parameter = record(record(spec.parameters)[name]);
+    if (parameter.required !== true || Object.keys(parameter).length !== 1)
+      error(
+        ["spec", "parameters", name],
+        "Declare the input as a required string parameter.",
+      );
+  }
   const context = record(stage.context);
   const nonempty = (value: unknown) =>
     value !== undefined && (!mapping(value) || Object.keys(value).length !== 0);
@@ -204,8 +208,11 @@ export function validateAdvanced(draft: Draft): Problem[] {
           stageSelections(value, [...configPath, "stages", name], false);
         }
     }
-    const hasHandoff =
-      record(record(stages.handoff).operation).ref === "research-input@1";
+    const handoff = record(record(stages.handoff).operation);
+    const privateParameter =
+      handoff.ref === "research-input@1"
+        ? record(record(handoff.arguments).collected).name
+        : undefined;
     for (const [name, value] of Object.entries(stages)) {
       const stage = record(value),
         p: Path = ["spec", "stages", name],
@@ -214,15 +221,18 @@ export function validateAdvanced(draft: Draft): Problem[] {
       const operation = record(stage.operation);
       if (operation.ref === "research-input@1")
         validateResearchInput(spec, stage, p, error);
-      else if (hasHandoff) {
+      else if (bindingName(privateParameter)) {
         for (const [arg, value] of Object.entries(
           record(operation.arguments),
         )) {
           const binding = record(value);
-          if (binding.source === "parameter" && binding.name === "collected")
+          if (
+            binding.source === "parameter" &&
+            binding.name === privateParameter
+          )
             error(
               [...p, "operation", "arguments", arg],
-              "Only the handoff may read the collected parameter.",
+              "Only the handoff may read the selected parameter.",
             );
         }
       }

@@ -623,8 +623,8 @@
   {
     "ref": "research-input@1",
     "group": "Research · Collection and budget",
-    "title": "Collect",
-    "purpose": "Bind the collected string parameter at entry stage handoff. Pass JSON to the next stage only.",
+    "title": "JSON from a parameter",
+    "purpose": "Bind collected to one required string parameter at entry stage handoff. Keep the exact JSON object or array private to this Run.",
     "inputs": [[]],
     "binding": "parameter",
     "arguments": [{ "name": "collected", "required": true }],

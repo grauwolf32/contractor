@@ -316,3 +316,39 @@ func TestSharedMarkdownSelectionBindings(t *testing.T) {
 		})
 	}
 }
+
+func TestSharedParameterJSONBindings(t *testing.T) {
+	var docs map[string]string
+	var cases []struct {
+		Name, Parameter, Binding string
+		Required, Valid          bool
+	}
+	if err := strictjson.Decode(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &docs); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "parameter-json-bindings.json"), &cases); err != nil || len(cases) == 0 {
+		t.Fatal("missing parameter cases", err)
+	}
+	for _, tc := range cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			required := "false"
+			if tc.Required {
+				required = "true"
+			}
+			doc := strings.Replace(docs[contracts.ResearchInput], "collected: {required: true}", tc.Parameter+": {required: "+required+"}", 1)
+			doc = strings.Replace(doc, "source: parameter, name: collected", "source: parameter, name: "+tc.Binding, 1)
+			root := copyCoreFixture(t)
+			writeFile(t, filepath.Join(root, "workflows", "handoff.yaml"), []byte(doc))
+			snap, err := LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+			if (err == nil) != tc.Valid {
+				t.Fatalf("expected valid=%t, got %v", tc.Valid, err)
+			}
+			if tc.Valid {
+				w, err := snap.ResolveRunWorkflow(t.Context(), contracts.ResearchInput, nil)
+				if err != nil || w.Stages[w.EntryStage].Operation.Arguments[contracts.ResearchInputParameter].Name != tc.Parameter {
+					t.Fatal("lost parameter binding", err)
+				}
+			}
+		})
+	}
+}

@@ -91,7 +91,7 @@ func (m *module) fenced(ctx context.Context, c operations.Call, fn func(stageTx)
 			return invalid()
 		}
 		// The persisted Stage pins the strategy or the exact Run parameters
-		// for document selection and the research handoff.
+		// for document selection and private JSON input.
 		for name, binding := range spec.Operation.Arguments {
 			actual, ok := c.Arguments[name].(string)
 			if !ok {
@@ -306,7 +306,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	if m.ref == contracts.ResearchInput {
 		raw, _ := c.Arguments[contracts.ResearchInputParameter].(string)
 		var data []byte
-		data, err = artifactops.ResearchInput(raw)
+		data, err = artifactops.ParameterJSON(raw)
 		outputs = map[string][]byte{contracts.ResearchInputParameter: data}
 	} else if m.ref == contracts.ArtifactManifestCheck || m.ref == contracts.AnalysisProvenanceCheck {
 		slot := "report"

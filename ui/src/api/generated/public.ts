@@ -7027,7 +7027,7 @@ export interface components {
          *     - `research-forecast@1` Translate a JSON registry with integer rules and a binary menu into a tree or an open result.
          *     - `research-prepare@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
          *     - `research-frontier@1` Rank binary forecasts using JSON facts and evidence, accounting for shared noise.
-         *     - `research-input@1` Bind the collected string parameter at entry stage handoff. Pass JSON to the next stage only.
+         *     - `research-input@1` Bind collected to one required string parameter at entry stage handoff. Keep the exact JSON object or array private to this Run.
          *     - `research-next@1` Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.
          *     - `research-update@1` Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.
          * @enum {string}

@@ -127,9 +127,9 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 
 func TestTransformStageRejectsWrongBindingsAfterResearchInput(t *testing.T) {
 	w := ResolvedWorkflow{EntryStage: "handoff", Stages: map[string]ResolvedStage{
-		"handoff": {Operation: &ServerOperationConfig{Ref: contracts.ResearchInput}},
+		"handoff": {Operation: &ServerOperationConfig{Ref: contracts.ResearchInput, Arguments: map[string]contracts.ToolArgumentBinding{"collected": {Source: "parameter", Name: "payload"}}}},
 	}}
-	args := map[string]contracts.ToolArgumentBinding{"alias": {Source: "parameter", Name: "collected"}}
+	args := map[string]contracts.ToolArgumentBinding{"alias": {Source: "parameter", Name: "payload"}}
 	operation := ResolvedStage{Operation: &ServerOperationConfig{Ref: contracts.DocumentApply, Arguments: args}}
 	worker := ResolvedStage{Agents: map[string]ResolvedAgentBinding{
 		"tool": {Template: contracts.ResolvedAgentTemplate{Execution: &contracts.ToolExecutionConfig{Arguments: args}}},
@@ -142,7 +142,7 @@ func TestTransformStageRejectsWrongBindingsAfterResearchInput(t *testing.T) {
 		if err := validateResearchHandoff(w, "later", stage); err != nil {
 			t.Fatal(err)
 		}
-		args["alias"] = contracts.ToolArgumentBinding{Source: "parameter", Name: "collected"}
+		args["alias"] = contracts.ToolArgumentBinding{Source: "parameter", Name: "payload"}
 		if err := validateResearchHandoff(ResolvedWorkflow{}, "ordinary", stage); err != nil {
 			t.Fatal("changed the parameter contract outside research-input", err)
 		}

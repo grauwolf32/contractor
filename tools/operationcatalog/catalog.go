@@ -141,7 +141,7 @@ func catalog() ([]operation, error) {
 	add(c.ResearchForecast, binary, "Forecast", "Translate a JSON registry with integer rules and a binary menu into a tree or an open result.")
 	add(c.ResearchPrepare, binary, "Prepare observations", "Resolve a Project selection against the frozen JSON tree into facts and evidence.").Project = true
 	add(c.ResearchFrontier, binary, "Frontier", "Rank binary forecasts using JSON facts and evidence, accounting for shared noise.")
-	op = add(c.ResearchInput, budget, "Collect", "Bind the collected string parameter at entry stage handoff. Pass JSON to the next stage only.")
+	op = add(c.ResearchInput, budget, "JSON from a parameter", "Bind collected to one required string parameter at entry stage handoff. Keep the exact JSON object or array private to this Run.")
 	op.Binding = "parameter"
 	op.Arguments = slots(true, c.ResearchInputParameter)
 	op = add(c.ResearchNext, budget, "Next action", "Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.")

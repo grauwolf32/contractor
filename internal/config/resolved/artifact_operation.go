@@ -24,8 +24,9 @@ func validateTransform(stage ResolvedStage, shape contracts.TransformShape) erro
 	} else if stage.Operation.Ref == contracts.ResearchInput {
 		const key = contracts.ResearchInputParameter
 		args := stage.Operation.Arguments
-		if len(args) != 1 || args[key] != (contracts.ToolArgumentBinding{Source: "parameter", Name: key}) {
-			return fmt.Errorf("research-input requires the plain collected parameter")
+		binding := args[key]
+		if len(args) != 1 || binding.Source != "parameter" || binding.Parse != "" || binding.Optional || binding.Default != nil {
+			return fmt.Errorf("JSON input requires one direct, required parameter binding")
 		}
 		slot := outputs[key]
 		if slot.From == nil || *slot.From != (ArtifactBinding{"handoff", key}) || len(stage.WorkflowOutputs) != 0 ||
@@ -116,13 +117,15 @@ func validateResearchHandoff(w ResolvedWorkflow, name string, stage ResolvedStag
 		}
 		return nil
 	}
-	if entry := w.Stages[w.EntryStage].Operation; entry == nil || entry.Ref != contracts.ResearchInput {
+	entry := w.Stages[w.EntryStage].Operation
+	if entry == nil || entry.Ref != contracts.ResearchInput {
 		return nil
 	}
+	private := entry.Arguments[contracts.ResearchInputParameter].Name
 	check := func(args map[string]contracts.ToolArgumentBinding) error {
 		for _, b := range args {
-			if b.Source == "parameter" && b.Name == contracts.ResearchInputParameter {
-				return fmt.Errorf("use the handoff/collected artifact instead of the collected parameter")
+			if b.Source == "parameter" && b.Name == private {
+				return fmt.Errorf("use the handoff/collected artifact instead of its raw parameter")
 			}
 		}
 		return nil

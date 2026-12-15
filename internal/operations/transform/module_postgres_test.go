@@ -90,7 +90,7 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 	var document documentFixture
 	parameters := map[string]string{}
 	if ref == contracts.ResearchInput {
-		parameters["collected"] = string(data["collected"].Data)
+		parameters[workflow.Stages[workflow.EntryStage].Operation.Arguments["collected"].Name] = string(data["collected"].Data)
 	}
 	if fromRun {
 		producer, err := catalog.ResolveRunWorkflow(ctx, contracts.DocumentMergeReview, nil)
@@ -134,7 +134,7 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 		call.Arguments["strategy"] = spec.Operation.Arguments["strategy"].Value
 	}
 	if ref == contracts.ResearchInput {
-		call.Arguments["collected"] = parameters["collected"]
+		call.Arguments["collected"] = parameters[spec.Operation.Arguments["collected"].Name]
 	} else if fromRun {
 		project, _ := artifacts.ProjectScope(*projectID)
 		fork, err := service.Fork(ctx, artifacts.Fork{Source: project, SourceRef: document.head, Target: scope, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: "current"}, Kind: artifacts.LineageInputFork})

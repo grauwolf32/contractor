@@ -23,7 +23,7 @@ func TestSharedPostgresResearchInput(t *testing.T) {
 	const ref = contracts.ResearchInput
 	const key = contracts.ResearchInputParameter
 	const exact = " \n{ \"items\": [1.2300, -0, 1e+60, \"é\\u0061\"] }\t"
-	boundary := exact + strings.Repeat(" ", artifactops.MaxResearchStateBytes-len(exact))
+	boundary := exact + strings.Repeat(" ", artifactops.MaxParameterJSONBytes-len(exact))
 	for _, tc := range []struct {
 		name, input string
 		valid       bool
@@ -75,6 +75,22 @@ func TestSharedPostgresResearchInput(t *testing.T) {
 			}
 		})
 	}
+	t.Run("custom declared parameter", func(t *testing.T) {
+		doc := strings.Replace(defs[ref], "collected: {required: true}", "payload: {required: true}", 1)
+		doc = strings.Replace(doc, "source: parameter, name: collected", "source: parameter, name: payload", 1)
+		if strings.Contains(doc, "source: parameter, name: collected") || doc == defs[ref] {
+			t.Fatal("fixture drift")
+		}
+		registry, call, _, store := owned(t, ref, doc, map[string]artifacts.Payload{key: payload("application/json", exact)}, true)
+		result, err := registry.Run(t.Context(), ref, call)
+		if err != nil {
+			t.Fatal(err)
+		}
+		saved, err := store.Read(t.Context(), result.Artifacts[key])
+		if err != nil || string(saved.Payload.Data) != exact {
+			t.Fatalf("unexpected JSON output: %v", err)
+		}
+	})
 	t.Run("fences", func(t *testing.T) {
 		ctx := t.Context()
 		registry, call, _, store := owned(t, ref, defs[ref], map[string]artifacts.Payload{key: payload("application/json", exact)}, true)

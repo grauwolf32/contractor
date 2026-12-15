@@ -215,7 +215,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `artifact-manifest@1` | Named artifacts | JSON `manifest` |
 | `artifact-manifest-check@1` | JSON `manifest` and required named files | Run-local JSON `report` |
 | `document-validate@1` | JSON or YAML `document` | Run-local JSON `report` |
-| `research-input@1` | Required string parameter `collected` | Run-local JSON `handoff/collected` |
+| `research-input@1` | One required string parameter | Run-local JSON `handoff/collected` |
 | `research-select@1` | JSON `proposals` | JSON `decision` |
 | `research-next@1` | JSON `state` and Workflow input `source` | JSON `decision` |
 | `research-update@1` | JSON `state`, Workflow `source` and either `decision` and `result` or `tree`, Project `selection` and `comparison` | JSON `state` |
@@ -837,12 +837,13 @@ forecasts when applicable. By default `stop` has `outcome` and `phase` equal to 
 and no action. Distinguish `finish`, `turn_limit`, `empty_pool`, `exhausted`,
 `insufficient_evidence` and `budget`. No stop implies a proven hypothesis.
 
-## Private input from a research collection
+## Private JSON from a Run parameter
 
-**SOP-R38.** A collection assembled outside the Server may enter its consumer
-Run through the model-free entry Stage `handoff` with operation
+**SOP-R38.** A Workflow can materialize one required Run parameter as a JSON
+artifact through the model-free entry Stage `handoff` with operation
 `research-input@1`. Its only argument is `collected`, bound directly to the
-required string parameter of the same name. It takes no input artifacts,
+required string parameter chosen by the author. The collection driver binds
+the parameter named `collected`. The operation takes no input artifacts,
 emits only the required `application/json` result `collected` at
 `handoff/collected`, and advances to the consumer on success. It has no
 Workflow output or result or action gate. Project publication through a

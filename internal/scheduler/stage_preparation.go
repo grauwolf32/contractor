@@ -34,7 +34,7 @@ func (s *Scheduler) createStageExecution(
 	return s.persistence.CreateStageWithContext(operationContext, creation.Params, creation.ContextPins)
 }
 
-// Only the research prelude consumes the collected JSON. Later stages pin
+// Only the entry operation consumes the raw JSON parameter. Later stages pin
 // the resulting artifact and must not also receive it in their prompt.
 func (w executableWorkflow) stageParameters(parameters map[string]string) map[string]string {
 	// The common case is also used during recovery validation. Leave it
@@ -44,7 +44,7 @@ func (w executableWorkflow) stageParameters(parameters map[string]string) map[st
 		return parameters
 	}
 	selected := maps.Clone(parameters)
-	delete(selected, contracts.ResearchInputParameter)
+	delete(selected, entry.Arguments[contracts.ResearchInputParameter].Name)
 	return selected
 }
 

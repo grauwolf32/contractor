@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import publication from "../../../../api/testdata/server-operation-publication.json";
 import decision from "../../../../api/testdata/research-decision.json";
 import caller from "../../../../api/testdata/workflow-call.json";
+import parameterCases from "../../../../api/testdata/parameter-json-bindings.json";
 import transforms from "../../../../api/testdata/server-operation-transforms.json";
 import cases from "../../../../api/testdata/server-operation-stage-cases.json";
 import snapshot from "../../../../api/testdata/server-operation-memory-snapshot.json";
@@ -244,6 +245,51 @@ describe("private research input", () => {
     expect(
       validateDraft(changed).filter((p) => p.severity === "error"),
     ).toEqual([]);
+  });
+
+  it.each(parameterCases)(
+    "matches the Server for $name",
+    ({ parameter, binding, required, valid }) => {
+      const changed = patchDraft(
+        patchDraft(draft, ["spec", "parameters"], {
+          [parameter]: { required },
+        }),
+        [...args, "collected", "name"],
+        binding,
+      );
+      expect(validateDraft(changed).every((p) => p.severity !== "error")).toBe(
+        valid,
+      );
+    },
+  );
+  it("isolates the configured parameter independently of the result slot", () => {
+    const input = patchDraft(
+      patchDraft(draft, ["spec", "parameters"], {
+        payload: { required: true },
+      }),
+      [...args, "collected", "name"],
+      "payload",
+    );
+    expect(validateDraft(input).filter((p) => p.severity === "error")).toEqual(
+      [],
+    );
+    const reused = [
+      "spec",
+      "stages",
+      "select",
+      "operation",
+      "arguments",
+      "strategy",
+    ];
+    const changed = patchDraft(input, reused, {
+      source: "parameter",
+      name: "payload",
+    });
+    expect(
+      validateDraft(changed)
+        .filter((p) => p.severity === "error")
+        .map((p) => p.path),
+    ).toContainEqual(reused);
   });
 
   it("requires the declared entry stage and one mandatory string parameter", () => {
