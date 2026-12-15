@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-133 open tasks: 26 in progress, 85 pending, 4 partial, 18 deferred. 2352 finished: 2327 completed, 25 archived.
+133 open tasks: 25 in progress, 86 pending, 4 partial, 18 deferred. 2353 finished: 2328 completed, 25 archived.
 
 ## In progress
 
@@ -29,7 +29,6 @@ the epics are in [epics.yml](epics.yml).
 | [V563-111](v563-111-preserve-document-scope.yml) | workflows | feature | P1 | Keep unfinished source groups visible across incremental documentation passes |
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
-| [V564-150](v564-150-qualify-reviewer-evidence-scope.yml) | planner-worker | feature | P2 | Test a bounded comparison of observations and origins for the research Reviewer |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
@@ -158,6 +157,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-109](v564-109-compare-parallel-proposals.yml) | chore | P2 | — | Measure the separate effects of splitting generation, changing roles and overlapping Workers |
 | [V564-127](v564-127-compare-calibrated-action-strategies.yml) | feature | P2 | — | Qualify UCB and expected information per token as optional research-next strategies |
 | [V564-132](v564-132-verify-research-history.yml) | feature | P2 | V564-131 | Independently verify retained research decisions and evidence history |
+| [V564-151](v564-151-qualify-typed-review-comparisons.yml) | chore | P2 | — | Separate typed comparison errors from evidence sufficiency on new rule families |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
 
 ### Podman sandbox (`sandbox`)
@@ -252,7 +252,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 10 | 72 | 105 | 72 | 147 |
-| Planners and the Worker model boundary (`planner-worker`) | 14 | 67 | 85 | 68 | 141 |
+| Planners and the Worker model boundary (`planner-worker`) | 13 | 67 | 85 | 68 | 141 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
@@ -264,7 +264,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 9 | 79 | 46 | 36 | 68 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 56 | 30 | 100 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
-| Evaluations (`evals`) | 29 | 61 | 74 | 113 | 100 |
+| Evaluations (`evals`) | 30 | 61 | 74 | 114 | 100 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 88 | 105 | 57 | 112 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 27 | 73 | 25 | 55 |

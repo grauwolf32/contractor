@@ -28,6 +28,13 @@ context:
     The mechanisms, names, limits and tests below are proposals. No live dispatch or rollout is assigned.
     On 2026-12-14 the user kept strict admission separate from V564-126.
     Updating an existing result requires no model call or strict provider.
+  live_observation: >-
+    G36 on 2026-12-15. In run_b41c0e501da1e9387f1e40dad0ff585e,
+    a Reviewer with an assigned 32768 tokens consumed 41188 over four
+    calls. The Server recorded overrun and delivered the review. The common
+    262144 Run cap was not exceeded. See the sensitivity analysis in
+    docs/research/glm-review-table-20261215/README.md. This observation
+    does not resolve the strict provider guarantee below.
   decision_needed: >-
     The current route reports usage after sending. It has no pinned pre-send
     bound for serialized input, hidden work and retries. The recording gateway
