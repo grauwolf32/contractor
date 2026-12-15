@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-133 open tasks: 25 in progress, 86 pending, 4 partial, 18 deferred. 2305 finished: 2280 completed, 25 archived.
+133 open tasks: 26 in progress, 85 pending, 4 partial, 18 deferred. 2305 finished: 2280 completed, 25 archived.
 
 ## In progress
 
@@ -29,6 +29,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V564-145](v564-145-select-observation-by-id.yml) | planner-worker | feature | P2 | Let the observer select an exact typed outcome by a local option ID |
+| [V564-146](v564-146-align-review-observations.yml) | planner-worker | feature | P2 | Test a question-by-question evidence view for the research Reviewer |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
@@ -61,7 +62,6 @@ the epics are in [epics.yml](epics.yml).
 | [V469-001](v469-001-opencode-audit-prototype.yml) | chore | P1 | — | Prove two ordinary Runs can reuse one OpenCode Audit container |
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
 | [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | — | Enforce the remaining cycle allowance before every paid model attempt |
-| [V564-146](v564-146-align-review-observations.yml) | feature | P2 | — | Test a question-by-question evidence view for the research Reviewer |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
 
 ### Runtime labels, configuration and credentials (`runtime-config`)

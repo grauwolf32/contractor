@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: planner-worker
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V564-144]
 languages: [python, go]
 goal: >-
@@ -18,6 +18,8 @@ demonstration: >-
   whether a precise conclusion follows.
 context:
   authority: >-
+    User 2026-12-15 assigned this task and authorized paired live comparisons
+    on updated demo Runtimes after the queue clears, preserving active Runs.
     User decision 2026-12-15 leaves general sufficiency to the model.
     Agent proposal from G33R. In run_3d3b678a8d4b5b79388f1174887482bf
     the model reported no observed values even though its input contained
