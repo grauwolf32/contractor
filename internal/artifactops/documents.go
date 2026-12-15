@@ -161,27 +161,59 @@ func text(in Input) bool {
 	return (strings.HasPrefix(mt, "text/") || mt == "application/json" || mt == "application/yaml") && utf8.Valid(in.Data) && !bytes.Contains(in.Data, []byte{0})
 }
 
-func Compose(inputs map[string]Input) ([]byte, error) {
-	var out bytes.Buffer
-	names := slices.Sorted(maps.Keys(inputs))
-	out.WriteString("# Contents\n\n")
-	for i, name := range names {
-		if !contracts.ValidName(name) {
-			return nil, contracts.Invalidf("invalid document slot")
-		}
-		fmt.Fprintf(&out, "- [%s](#section-%d)\n", name, i+1)
+const contentsHeading = "# Contents\n\n"
+
+func markdownHeadings(index int, name string, source contracts.ExactArtifact) (string, string) {
+	link := fmt.Sprintf("- [%s](#section-%d)\n", name, index)
+	header := fmt.Sprintf("\n<a id=\"section-%d\"></a>\n\n## %s\n\nSource `%s/%s` · revision `%s` · `%s`\n\n", index, name, source.Ref.Namespace, source.Ref.Name, *source.Ref.Revision, source.Digest)
+	return link, header
+}
+
+// MarkdownSize checks both kinds of section source before any body read.
+// Citations, anchors and the contents list count toward the output limit.
+func MarkdownSize(inputs map[string]Input) (int, error) {
+	if len(inputs) == 0 || len(inputs) > contracts.MaxSelectedMaterials {
+		return 0, contracts.Invalidf("invalid Markdown section count")
 	}
+	total := int64(len(contentsHeading))
+	for i, name := range slices.Sorted(maps.Keys(inputs)) {
+		source := inputs[name].Exact
+		if !contracts.ValidName(name) || source.MediaType != "text/markdown" || source.Validate() != nil {
+			return 0, contracts.Invalidf("invalid Markdown section")
+		}
+		link, header := markdownHeadings(i+1, name, source)
+		total += int64(len(link) + len(header) + 1)
+		if source.SizeBytes > contracts.MaxArtifactPayloadBytes-total {
+			return 0, contracts.Invalidf("document exceeds artifact budget")
+		}
+		total += source.SizeBytes
+	}
+	return int(total), nil
+}
+
+func Compose(inputs map[string]Input) ([]byte, error) {
+	size, err := MarkdownSize(inputs)
+	if err != nil {
+		return nil, err
+	}
+	names := slices.Sorted(maps.Keys(inputs))
+	headers := make([]string, len(names))
+	var out bytes.Buffer
+	out.Grow(size)
+	out.WriteString(contentsHeading)
 	for i, name := range names {
 		in := inputs[name]
-		if in.Exact.MediaType != "text/markdown" || !text(in) || len(in.Data) > contracts.MaxArtifactPayloadBytes-out.Len() {
+		if int64(len(in.Data)) != in.Exact.SizeBytes || !text(in) {
 			return nil, contracts.Invalidf("invalid Markdown input or size")
 		}
-		fmt.Fprintf(&out, "\n<a id=\"section-%d\"></a>\n\n## %s\n\nSource `%s/%s` · revision `%s` · `%s`\n\n", i+1, name, in.Exact.Ref.Namespace, in.Exact.Ref.Name, *in.Exact.Ref.Revision, in.Exact.Digest)
-		out.Write(in.Data)
-		out.WriteString("\n")
+		link, header := markdownHeadings(i+1, name, in.Exact)
+		out.WriteString(link)
+		headers[i] = header
 	}
-	if out.Len() > contracts.MaxArtifactPayloadBytes {
-		return nil, contracts.Invalidf("document exceeds artifact budget")
+	for i, name := range names {
+		out.WriteString(headers[i])
+		out.Write(inputs[name].Data)
+		out.WriteByte('\n')
 	}
 	return out.Bytes(), nil
 }

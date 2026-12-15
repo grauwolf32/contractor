@@ -16,6 +16,12 @@ func readMarkdown(ctx context.Context, service *artifacts.Service, runID string,
 	if err != nil {
 		return invalid()
 	}
+	for i, source := range sections {
+		inputs[fmt.Sprintf("part-%02d", i+1)] = artifactops.Input{Exact: source.Exact()}
+	}
+	if _, err := artifactops.MarkdownSize(inputs); err != nil {
+		return invalid()
+	}
 	store, err := service.Run(runID)
 	if err != nil {
 		return err

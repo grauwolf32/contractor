@@ -269,7 +269,10 @@ gives `matched`. A supplied mismatch fails. Matching
 bytes do not certify the producer or accuracy of an owner-supplied manifest.
 Archive output contains `manifest.json` and `artifacts/<slot>` in stable order
 with fixed ZIP metadata. Composition orders sections by slot, includes a
-contents list and cites each selected revision and digest.
+contents list and cites each selected revision and digest. For both named
+sections and verified selections, check the exact rendered byte count from
+metadata before fetching any section. Include the contents, headings,
+citations and line endings in the result limit.
 
 **SOP-R19.** Material merge revalidates the two Run views and their original
 member lineage under [ART-R143](../artifacts/artifact-store.md), then emits one

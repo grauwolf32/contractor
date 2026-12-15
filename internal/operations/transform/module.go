@@ -226,6 +226,14 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		if err != nil {
 			return err
 		}
+		if m.ref == contracts.DocumentCompose {
+			for i, item := range exact {
+				inputs[names[i]] = artifactops.Input{Exact: item}
+			}
+			if _, err := artifactops.MarkdownSize(inputs); err != nil {
+				return invalid()
+			}
+		}
 		// Reject the whole selection before fetching even the first payload.
 		var total int64
 		for i, item := range exact {

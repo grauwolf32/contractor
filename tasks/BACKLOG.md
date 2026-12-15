@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-146 open tasks: 25 in progress, 99 pending, 4 partial, 18 deferred. 2310 finished: 2285 completed, 25 archived.
+146 open tasks: 26 in progress, 98 pending, 4 partial, 18 deferred. 2310 finished: 2285 completed, 25 archived.
 
 ## In progress
 
@@ -36,6 +36,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V578-004](v578-004-manifest-check.yml) | workflows | feature | P1 | Share exact and subset manifest verification |
+| [V578-005](v578-005-document-compose.yml) | workflows | feature | P1 | Share Markdown assembly across section sources |
 
 ## Pending
 
@@ -103,7 +104,6 @@ the epics are in [epics.yml](epics.yml).
 | [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
-| [V578-005](v578-005-document-compose.yml) | feature | P1 | — | Share Markdown assembly across section sources |
 | [V578-006](v578-006-parameter-to-artifact.yml) | feature | P1 | — | Decouple private JSON input from the collection driver |
 | [V578-007](v578-007-evaluate-rules.yml) | feature | P2 | — | Share deterministic rule evaluation |
 | [V578-008](v578-008-compare-predictions.yml) | feature | P2 | — | Separate prediction comparison from research policy |
