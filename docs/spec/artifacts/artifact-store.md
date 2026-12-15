@@ -901,7 +901,7 @@ incorrectly claim completion after browser-side filtering. The exact
 routes that use them are owned by [UI](../ui/ui.md).
 
 **ART-R72.** Only purpose-specific trusted Server operations may
-perform a controlled source-to-RunScope or successful-Run-to-ProjectScope fork,
+perform a controlled source-to-RunScope or Run-to-ProjectScope fork,
 including selected Run-to-Audit output collection, Audit-to-child-Run inputs,
 explicit Audit-to-owning-Project material publication, Workflow input and output forks ([Projects](projects.md)) and Agent
 Skill forks ([Skills](../tools/skills.md)). There is no generic client
@@ -1101,6 +1101,16 @@ versionless `ArtifactRef` in UserScope. Creating a new user binding is
 create-only; replacing an existing one requires its current opaque revision as
 a separate CAS precondition. Publication records lineage and may reuse the
 existing blob.
+
+**ART-R155.** During successful Stage acceptance in an ordinary Project
+Run, the Scheduler may fork a checked pass under
+[PRJ-R111](projects.md#PRJ-R111) from the exact declared Worker revision.
+Use `project_output_publish` lineage and reuse the immutable version. Enforce
+same-Project membership, active Run state and an unreserved mutable target.
+The first unseeded write is create-only. Replacements use the exact revision
+under ordinary history admission. The current binding and its incoming
+lineage are indexed lookups independent of the number of readers. No
+additional payload, receipt table or generic public write is needed.
 
 **ART-R99.** A successful ordinary Project Run additionally performs the
 create-only `outputs/<slot>` publication of [PRJ-R52](projects.md) for

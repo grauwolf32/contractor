@@ -19,7 +19,7 @@ var replaceForkSourceSQL = `
       AND revision.revision = COALESCE($5::text, binding.current_revision)
       AND ($1::text <> 'run' OR EXISTS (
           SELECT 1 FROM workflow_runs AS run
-          WHERE run.run_id=$2 AND run.project_id=$7 AND run.state='succeeded'
+          WHERE run.run_id=$2 AND run.project_id=$7 AND (CASE WHEN $9::boolean THEN run.state IN ('running','waiting') ELSE run.state='succeeded' END)
             AND run.publication_mode='ordinary'
       ))
       AND (NOT $8::boolean OR (binding.frozen AND binding.current_revision=revision.revision))
@@ -49,3 +49,14 @@ WITH changed AS (
     SELECT $1,$2,$3,$4,$6,$13,$14,$15,$16,$17,$18 FROM revision RETURNING 1
 )
 SELECT revision.revision,changed.created_at,revision.created_at FROM revision,changed,lineage`
+
+// checkpointHeadSQL follows the primary key of the current target revision.
+// Outgoing input forks and older versions cannot mask an intervening edit.
+const checkpointHeadSQL = `
+SELECT b.current_revision
+FROM artifact_bindings b
+JOIN artifact_lineage l ON (l.target_scope_kind,l.target_scope_id,l.target_namespace,l.target_name,l.target_revision)
+  = (b.scope_kind,b.scope_id,b.namespace,b.name,b.current_revision)
+WHERE b.scope_kind='project' AND b.scope_id=$1 AND b.namespace=$2 AND b.name=$3
+  AND l.lineage_kind='project_output_publish' AND l.source_scope_kind='run'
+  AND l.source_scope_id=$4 AND l.source_name=$5`

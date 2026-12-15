@@ -2,6 +2,7 @@ package resolved
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
@@ -58,7 +59,13 @@ func validateProjectMaterials(w ResolvedWorkflow) error {
 		inputs  map[string]ContextArtifact
 	}
 	var manifests []manifestSource
-	for _, stage := range w.Stages {
+	for stageName, stage := range w.Stages {
+		if len(stage.Context.Documents) == 1 && stage.Context.Documents[0].ProjectOutput != "" {
+			if err := validateDocumentPublication(w, stageName, stage); err != nil {
+				return err
+			}
+			link(*stage.Result.Artifacts["document"].From, ArtifactBinding{"outputs", stage.Context.Documents[0].ProjectOutput})
+		}
 		if ws := stage.Context.Workspace; ws != nil {
 			if ws.Export != nil {
 				for _, a := range stage.Agents {
@@ -157,4 +164,35 @@ func portableAnalysisInputs(inputs map[string]ArtifactSlot, selection map[string
 		}
 	}
 	return true
+}
+
+// Only the initial Project input grants authority. A later pass may read a
+// Run-local successor but cannot redirect the write to a second document.
+func validateDocumentPublication(w ResolvedWorkflow, name string, stage ResolvedStage) error {
+	d := stage.Context.Documents[0]
+	entry := w.Stages[w.EntryStage].Context
+	if len(entry.Documents) != 1 || entry.Documents[0].ProjectOutput != d.ProjectOutput || entry.Documents[0].Toolset != d.Toolset {
+		return fmt.Errorf("document projectOutput requires a matching entry document")
+	}
+	seed := entry.Artifacts[entry.Documents[0].Artifact]
+	slot, ok := w.Inputs[seed.Name]
+	if seed.Namespace != "inputs" || !ok || slot.SourceScope != "" || slot.MaterialSet {
+		return fmt.Errorf("document projectOutput requires a Project input")
+	}
+	if prior := stage.Context.Artifacts[d.Artifact]; name != w.EntryStage && (prior.Namespace == "inputs" || !prior.Required) {
+		return fmt.Errorf("document projectOutput must continue from a required previous result")
+	}
+	output := w.Outputs[d.ProjectOutput]
+	doc, progress := stage.Result.Artifacts["document"], stage.Result.Artifacts["progress"]
+	if !output.IsProjectMaterial() || !output.Primary || !doc.Required || doc.From == nil || doc.From.Name != d.Target ||
+		!progress.Required || progress.From == nil || progress.From.Name != "progress" || progress.From.Namespace != doc.From.Namespace ||
+		!slices.Equal(progress.MediaTypes, []string{"application/json"}) || !slices.Equal(doc.MediaTypes, output.MediaTypes) {
+		return fmt.Errorf("document projectOutput requires a checked document and a matching primary Project material")
+	}
+	for _, a := range stage.Agents {
+		if a.Namespace != doc.From.Namespace {
+			return fmt.Errorf("document projectOutput requires the producing Worker namespace")
+		}
+	}
+	return nil
 }

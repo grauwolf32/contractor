@@ -222,7 +222,7 @@ const (
 // shares.
 type Fork struct {
 	// ExpectedRevision explicitly replaces an unfrozen destination by CAS.
-	// Supported for Audit publication and exact frozen Run output adoption. A nil
+	// Supported for Audit publication, checked passes and frozen output adoption. A nil
 	// precondition retains create-only semantics.
 	ExpectedRevision *string
 	// Kind is one of the Lineage kinds.
@@ -237,7 +237,10 @@ type Fork struct {
 	// SourceFrozen admits only the frozen current revision of the source
 	// binding.
 	SourceFrozen bool
-	Target       Scope
+	// ProjectCheckpoint is restricted to the Scheduler transaction that
+	// accepts a checked pass before the Run has terminal outputs.
+	ProjectCheckpoint bool
+	Target            Scope
 	// TargetRef is versionless. Without ExpectedRevision it is create-only.
 	TargetRef ArtifactRef
 	// Frozen creates the target binding frozen.

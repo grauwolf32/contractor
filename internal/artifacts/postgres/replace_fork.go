@@ -24,7 +24,7 @@ func (r *Repository) replaceFork(ctx context.Context, fork artifacts.Fork) (arti
 		var size int64
 		err := tx.QueryRow(ctx, replaceForkSourceSQL,
 			fork.Source.Kind(), fork.Source.ID(), fork.SourceRef.Namespace, fork.SourceRef.Name,
-			fork.SourceRef.Revision, fork.Target.Kind(), fork.Target.ID(), fork.SourceFrozen,
+			fork.SourceRef.Revision, fork.Target.Kind(), fork.Target.ID(), fork.SourceFrozen, fork.ProjectCheckpoint,
 		).Scan(&version, &sourceRevision, &media, &size)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return artifacts.ErrArtifactNotFound
@@ -60,4 +60,15 @@ func (r *Repository) replaceFork(ctx context.Context, fork artifacts.Fork) (arti
 		return nil
 	})
 	return result, err
+}
+
+// CheckpointHead resolves only a previous pass by this Run. The subsequent
+// fork still compares this exact revision, including after a concurrent write.
+func (r *Repository) CheckpointHead(ctx context.Context, projectID string, target artifacts.ArtifactRef, runID, name string) (string, error) {
+	var revision string
+	err := r.db.QueryRow(ctx, checkpointHeadSQL, projectID, target.Namespace, target.Name, runID, name).Scan(&revision)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", artifacts.ErrArtifactConflict
+	}
+	return revision, err
 }

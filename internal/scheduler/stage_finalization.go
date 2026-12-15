@@ -295,11 +295,13 @@ func (s *Scheduler) resumeFinalizing(
 		commitContext, run, workflow, execution, action, retryable, reasonCode, escalationVariant,
 	)
 	if err == nil {
+		outputs, checkpoint := documentPublication(run, workflow, execution)
 		err = s.persistence.CommitResultProgression(commitContext, ResultProgression{
-			RunID: run.RunID, StageExecutionID: execution.StageExecutionID,
+			checkpoint: checkpoint,
+			RunID:      run.RunID, StageExecutionID: execution.StageExecutionID,
 			Result:          execution.CandidateResult.Clone(),
 			WorkflowOutputs: clone.Map(workflow.stage.WorkflowOutputs),
-			OutputContracts: resolved.CloneArtifactSlots(workflow.workflow.Outputs),
+			OutputContracts: outputs,
 			Progression:     progression,
 		})
 	}
@@ -311,6 +313,9 @@ func (s *Scheduler) resumeFinalizing(
 		// revision that no longer exists (ART-R90): end the Run as durable
 		// state the Scheduler cannot progress (SCH-R102).
 		return s.failInvalidRunState(ctx, run.RunID, err)
+	}
+	if errors.Is(err, errDocumentConflict) {
+		return s.failActiveRun(ctx, run.RunID, "conflict", err)
 	}
 	if errors.Is(err, errTransientOutputPublication) {
 		err = errors.Join(err, s.countTransientOutputPublication(ctx, execution))

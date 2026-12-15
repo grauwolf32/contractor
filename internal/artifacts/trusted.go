@@ -137,13 +137,22 @@ func (s *Service) Fork(ctx context.Context, fork Fork) (ForkResult, error) {
 	if err := validateTarget(fork.TargetRef); err != nil {
 		return ForkResult{}, err
 	}
+	if fork.ProjectCheckpoint && (fork.Source.kind != ScopeRun || fork.Target.kind != ScopeProject ||
+		fork.Kind != LineageProjectOutputPublish || fork.SourceFrozen || fork.Frozen || fork.Replay ||
+		fork.SourceRef.ValidateExact() != nil ||
+		artifactpolicy.IsPurposeReservedNamespace(fork.SourceRef.Namespace) ||
+		artifactpolicy.IsModelHiddenBinding(fork.SourceRef.Namespace, fork.SourceRef.Name) ||
+		artifactpolicy.IsPurposeReservedProjectNamespace(fork.TargetRef.Namespace) ||
+		artifactpolicy.IsModelHiddenBinding(fork.TargetRef.Namespace, fork.TargetRef.Name)) {
+		return ForkResult{}, ErrInvalidScope
+	}
 	if fork.ExpectedRevision != nil {
 		audit := fork.Source.kind == ScopeAudit && fork.Kind == LineageAuditPublish
 		document := fork.Source.kind == ScopeRun && fork.Kind == LineageProjectOutputPublish &&
 			fork.SourceFrozen && fork.SourceRef.Namespace == "outputs" && fork.SourceRef.ValidateExact() == nil &&
 			!artifactpolicy.IsPurposeReservedProjectNamespace(fork.TargetRef.Namespace) &&
 			!artifactpolicy.IsModelHiddenBinding(fork.TargetRef.Namespace, fork.TargetRef.Name)
-		if fork.Target.kind != ScopeProject || (!audit && !document) {
+		if fork.Target.kind != ScopeProject || (!audit && !document && !fork.ProjectCheckpoint) {
 			return ForkResult{}, ErrInvalidScope
 		}
 	}

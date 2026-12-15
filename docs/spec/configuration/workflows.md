@@ -1106,6 +1106,21 @@ document as companion. Their output slots and bounds are identical
 to the primary builders. At exhaustion the last checked report remains
 available alongside its document in the last builder namespace.
 
+**WFL-R112.** A prepared document may opt into per-pass Project writes with
+`context.documents[].projectOutput`. Name the matching primary
+`projectMaterial` output. The entry document must select a single ordinary
+Project input. Later participating Stages use the same toolset and output
+and a required Run-local predecessor. Require the exact Worker bindings
+`document` for the prepared target and `progress` for its JSON check. Both
+results are required and the document media types must agree with the
+declared output. Private call expansion removes this authority. The model
+cannot supply the destination. See [PRJ-R111](../artifacts/projects.md#PRJ-R111).
+
+`openapi-from-workspace@11`, `likec4-from-workspace@10` and version 2 of
+each reminder and groups variant use this rule on the first pass and each
+extension. Their Run outputs and pass limits follow WFL-R111. The earlier
+versions retain their exact pinned semantics.
+
 **WFL-R79.** The portable `search_def` and `list_symbols` operations
 remain available to operator-authored AgentTemplates, but the built-in project
 Workflows never silently downgrade to them. There is no analyzer-aware
@@ -1151,7 +1166,7 @@ Stage fields:
 | `plannerContextManagement` | `none` or `compact@1` Planner context management | WFL-R90; [Planners](../execution/planners.md) PLN-R125 |
 | `session` | `isolated` or `shared` | WFL-R27 to WFL-R34 |
 | `agents` | Logical Agent name to `{template, namespace?, contextManagement?}` | WFL-R22 to WFL-R26, WFL-R91 to WFL-R95 |
-| `context.documents` | Optional prepared OpenAPI or LikeC4 document | WFL-R101 |
+| `context.documents` | Optional prepared OpenAPI or LikeC4 document | WFL-R101, WFL-R112 |
 | `context.artifacts` | Stage-local name to `{namespace, name, required}` | WFL-R59, WFL-R60 |
 | `context.workspace` | Workspace hydration | [Workspace](../tools/workspace.md) |
 | `result.artifacts` | Stage-local result name to slot contract plus `from` (omitted only by a workspace export slot) | WFL-R61 to WFL-R65 |

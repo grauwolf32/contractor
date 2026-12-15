@@ -136,6 +136,7 @@ type StageProgression struct {
 }
 
 type ResultProgression struct {
+	checkpoint       *documentCheckpoint
 	RunID            string
 	StageExecutionID string
 	Result           stageresult.StageContentResult
