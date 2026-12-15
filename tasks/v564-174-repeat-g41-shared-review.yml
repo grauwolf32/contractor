@@ -1,0 +1,65 @@
+schema_version: "1.0"
+id: V564-174
+title: "Run G41 with the same verified Reviewer on all three open strategies"
+milestone: research-context-2026-12
+epic: planner-worker
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V564-164, V564-166]
+languages: [python, go]
+goal: >-
+  Compare question strategies while holding the independent Reviewer, execution
+  budget and model constant. Preserve earlier failures and separate pilot evidence.
+demonstration: >-
+  Deploy three version 2 Workflows. Use the same neutral pilot and check
+  the saved verdict and accounting before running the predeclared panel.
+context:
+  authority: >-
+    On 2026-12-15 the user requested a local main merge, demo update and
+    live GLM repeat of G41 with the new Reviewer for all three policies.
+  specification:
+    - docs/spec/execution/worker.md#WRK-R210
+    - docs/spec/artifacts/artifact-store.md#ART-R159
+  design: docs/research/open-inquiry-20261215/PLAN.md
+scope:
+  in:
+    - "Add immutable Hybrid and Full LLM version 2. Repeat ordinary Runs with Direct version 2 and publish evidence."
+  out:
+    - "No selector changes, no change to earlier catalog identities, no new model or Pair Adaptive."
+requirements:
+  - id: R1
+    text: "Each strategy uses inquiry_review@2 on both exits with the prior grant and matching role inputs."
+  - id: R2
+    text: "Keep one assignment per material and strategy. Compare choices on frozen menus and report all outcomes including missing assignments."
+failure_outcomes:
+  - operation: "Existing demo Run and artifact creation"
+    permanent: "Preserve failed assignment. Stop dispatch under the registered alert rules."
+    retryable: "Use the existing bounded client and server policies."
+    ambiguous: "Reconcile the original keyed request and exact input bytes."
+    cancelled: "Retain the recorded status and spending."
+    timeout: "Reconcile dispatched Runs before considering further work."
+cardinality:
+  - collection: "Ordinary G41 Runs"
+    expected: "Three calibration and 45 held-out assignments"
+    maximum: "48 Runs at concurrency eight"
+    bound: "Three turns and 983040 tokens per Run. At most six permutations per menu."
+lifecycle:
+  - entity: "Demo research Project"
+    delete: "Preserve all study data."
+    cascade: "Existing Project lifecycle."
+    retention: "Keep traces outside git and preserve derived metrics."
+acceptance_criteria:
+  - id: A1
+    given: "Three original policies"
+    when: "Comparing version 2 to version 1"
+    then: "Only the Reviewer and Workflow versions change. Validate the catalog lock."
+  - id: A2
+    given: "Verified demo and pilot"
+    when: "The study reaches completion or its declared stop rule"
+    then: "Record the original denominators, traces, costs, selection replay and limitations in the report and map."
+tests:
+  - command: "Validate the catalog, compare normalized YAML pairs, verify live bindings."
+    covers: [A1]
+  - command: "Check ledger and replay against archived assignments and rebuild the research map."
+    covers: [A2]

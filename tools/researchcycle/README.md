@@ -32,7 +32,9 @@ The Reviewer calls `finish_inquiry` alone. After verifying the saved revision,
 Runtime returns a short receipt without asking for closing prose. Read
 `result` for the decision, reason and citations. A refusal to pick a winner
 is a valid review. Direct, Hybrid and Full LLM version 1 retain the original
-Reviewer. For comparisons of question strategies, pin the same Reviewer
+Reviewer. [Hybrid version 2](../../configs/workflows/research_open_hybrid_v2.yaml)
+and [Full LLM version 2](../../configs/workflows/research_open_llm_v2.yaml)
+use the same verified review as Direct version 2. Keep the same Reviewer
 version at both exits of every Workflow.
 
 The other comparisons below use historical, closed inputs.
