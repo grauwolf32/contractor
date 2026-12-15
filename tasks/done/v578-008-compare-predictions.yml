@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V578-001
 languages:
@@ -77,3 +77,8 @@ tests:
 - command: go run ./cmd/contractor server config validate --root ./configs
   covers:
   - A1
+implementation_commit: 090f6b2baebd14242ec0c675d76c098324219c33
+verification:
+- Independent scoring no longer selects a next action in cycle state. The standalone projection retains the same
+  recommendation. Focused Go checks passed without skips for ^Test(SharedResearchTable|ResearchUpdateClasses|ResearchNextFrozenCells)
+  and ^TestSharedPostgresResearchUpdate$ against disposable PostgreSQL. The shipped root validated.
