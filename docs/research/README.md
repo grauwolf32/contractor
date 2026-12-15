@@ -8,6 +8,8 @@
 
 [Целевой исследовательский цикл и задачи](../proposals/0067-research-cycle.md) · [Реализованный выбор проверки](../spec/execution/server-operations.md#sop-r29)
 
+[G38 · Компактная таблица на GLM](glm-compact-review-20261215/README.md) · [Решения и затраты](glm-compact-review-20261215/evidence.json) · [Протокол](glm-compact-review-20261215/PLAN.md)
+
 [G37 · Повтор спорного измерения](review-typed-20261215/README.md) · [Протокол](review-typed-20261215/PLAN.md) · [Все классы прогнозов](review-typed-20261215/extension/results.json)
 
 [G36 · Таблица свидетельств для Reviewer](glm-review-table-20261215/README.md) · [Решения и затраты](glm-review-table-20261215/evidence.json) · [Протокол](glm-review-table-20261215/PLAN.md)

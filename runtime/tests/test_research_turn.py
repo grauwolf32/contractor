@@ -768,3 +768,45 @@ def test_shared_compact_review_typed_rows_and_unchanged_publication(tmp_path):
         assert client.write_calls == client.read_calls == 0
 
     asyncio.run(scenario())
+
+
+def test_shared_compact_review_rejects_oversize_on_direct_write(tmp_path):
+    async def scenario():
+        state, table = evidence_pair()
+        # With enough versions the tagged row is larger than the normal table.
+        # Size the original just below the cap so only the typed projection exceeds it.
+        for i in range(2, 16):
+            key = f"alternative{i}"
+            state["candidates"].append({**state["candidates"][0], "key": key + "@2"})
+            state["table"]["versions"].append(
+                {"key": key, "revision": 2, "id": "hypothesis_" + key}
+            )
+            table["versions"].append(key + "@2")
+            for check, row in zip(state["table"]["checks"], table["rows"], strict=True):
+                check["predictions"][key] = check["predictions"]["a"]
+                row["cells"].append(row["cells"][0])
+        for i in range(5, 24):
+            key = f"q{i}"
+            state["table"]["checks"].append({**state["table"]["checks"][-1], "id": key})
+            table["rows"].append({**table["rows"][-1], "id": key})
+
+        def pin():
+            table["state"]["digest"] = digest(json.dumps(state, separators=(",", ":")).encode())
+
+        pin()
+        read, _, _, _ = await assigned(tmp_path, state, compact=True, comparison=table)
+        size = len(json.dumps(await read(), separators=(",", ":")))
+        state["goal"] += "x" * (65535 - size)
+        pin()
+        read, _, _, _ = await assigned(tmp_path, state, compact=True, comparison=table)
+        assert len(json.dumps(await read(), separators=(",", ":"))) == 65535
+        read, record, client, _ = await assigned(
+            tmp_path, state, compact=True, typed_comparison=table
+        )
+        with pytest.raises(ToolInputError, match="64 KiB"):
+            await read()
+        with pytest.raises(ToolInputError, match="64 KiB"):
+            await record("insufficient", "", [], "missing")
+        assert client.write_calls == 0
+
+    asyncio.run(scenario())

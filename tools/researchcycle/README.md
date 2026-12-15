@@ -134,6 +134,15 @@ use [the same state bytes](../../api/testdata/research-cycle/review-state.json)
 as the sole input. The first four observations match one candidate.
 The fifth condition has no measurement. See [the comparison plan](../../docs/research/glm-review-table-20261215/PLAN.md).
 
+[Version 7](../../configs/workflows/research_review_v7.yaml) selects
+`typed_comparison` for the same Server result, goal, tools and grant as
+version 6. The Reviewer receives ordered rows. On each row, check
+`measured` before reading `reading.observed`. Each `forecasts` entry
+uses an exact version key, a status and a typed value or explanation.
+For example, `{"integer":0}` conflicts with `{"string":"0"}`.
+The supplied groups do not certify independence. Use the same state
+for a paired comparison. Publication still cites observed IDs.
+
 ### Separate registry path
 
 The `research-cycle@2` profile selects a single pinned seed. Set the family
