@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-134 open tasks: 24 in progress, 88 pending, 4 partial, 18 deferred. 2379 finished: 2354 completed, 25 archived.
+135 open tasks: 25 in progress, 88 pending, 4 partial, 18 deferred. 2379 finished: 2354 completed, 25 archived.
 
 ## In progress
 
@@ -28,6 +28,7 @@ the epics are in [epics.yml](epics.yml).
 | [V563-108](v563-108-retire-catalog-versions.yml) | workflows | chore | P2 | Retire superseded AuditProfile and Workflow versions from the shipped catalog |
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
+| [V564-156](v564-156-compare-question-generation-and-choice.yml) | evals | chore | P2 | Compare GLM question generation and selection on a paired demo panel |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
@@ -265,7 +266,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 9 | 81 | 46 | 38 | 68 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
-| Evaluations (`evals`) | 31 | 62 | 74 | 117 | 100 |
+| Evaluations (`evals`) | 32 | 62 | 74 | 118 | 100 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 89 | 105 | 57 | 113 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 27 | 74 | 25 | 57 |
