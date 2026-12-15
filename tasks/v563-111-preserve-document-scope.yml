@@ -1,0 +1,90 @@
+schema_version: "1.0"
+id: V563-111
+title: Keep unfinished source groups visible across incremental documentation passes
+milestone: project-workflows-quality
+epic: workflows
+kind: feature
+priority: P1
+status: pending
+depends_on: [V563-109]
+languages: [go, python, yaml, markdown]
+goal: >-
+  Help authors distinguish a quiet review of one service from a review of the
+  selected project. Keep previously reported unfinished work visible at the next
+  pass and identify it on a draft exit.
+demonstration: >-
+  Provide three independent source groups and a first valid document for only
+  one of them. A fresh Worker sees the remaining groups even if the document
+  title mentions only the first one. A quiet review of that service alone leaves
+  the two open groups visible. Closing the groups allows a subsequent quiet pass.
+context:
+  authority: >-
+    User 2026-12-15 requested two independent checks after stopping. This is a
+    proposal prompted by D01. The shipped behaviour follows TLS-R49. In the eShop
+    OpenAPI run the first report named two missing groups. Both rechecks of the
+    accepted revision still missed those groups.
+  specification: docs/spec/tools/toolsets.md#TLS-R49
+  design: docs/research/document-growth-20261215/README.md
+  decision_needed: >-
+    Product owner to choose the next experiment. Recommend comparing an explicit
+    bounded list of open groups with a simpler reminder containing the last
+    progress record. The reminder costs less but can forget earlier omissions.
+    Reconsider the stronger contract if it blocks valid scope reductions or
+    raises token cost without recovering verified coverage on new projects.
+scope:
+  in:
+    - Both incremental builders and their repeat transitions under new immutable identities.
+    - Deterministic fixtures with an omitted group, a spurious group, a narrowed objective and a valid quiet finish.
+  out:
+    - Automatic Project Discovery, changes to other Audits or existing pins, running application code and claims of exhaustive coverage.
+requirements:
+  - id: R1
+    text: >-
+      Bind progress to the exact document and source revision using ordinary
+      artifacts. Keep the requested scope independent of the draft title.
+      Workers judge relevance. Deterministic code checks references and bounds.
+  - id: R2
+    text: >-
+      Compare the same inputs, builder settings and pass limits. Count source-backed
+      changes, unsupported claims, unresolved groups, drafts and tokens separately.
+      A quiet pass may still miss a group. Require explicit reconciliation for the
+      list variant and record any differences in the reminder variant.
+failure_outcomes:
+  - operation: Carry checked progress alongside the draft
+    permanent: Reject stale or malformed bindings before declaring a successful stop.
+    retryable: Keep existing Workflow and Artifact read and write policies.
+    ambiguous: Resolve using the existing revision receipt. Never append twice.
+    cancelled: Keep completed revisions and join in-flight work before release.
+    timeout: Keep the existing Stage deadline. Incomplete work cannot authorize a quiet exit.
+cardinality:
+  - collection: Per-pass scope input
+    expected: One bounded artifact for each inherited revision
+    maximum: One per extension, with eight extensions per Run
+    bound: Propose at most 32 KiB per record. Surface truncation as unfinished work.
+lifecycle:
+  - entity: Scope artifact
+    delete: Ordinary Run ownership and deletion rules
+    cascade: With the owning Run
+    retention: Use existing artifact retention without a separate store
+acceptance_criteria:
+  - id: A1
+    given: A pinned three-group case and a valid document for only the first group
+    when: A fresh Worker reviews the first group alone and reports no work
+    then: The list variant preserves both unresolved groups and cannot publish a converged document.
+  - id: A2
+    given: A stale revision, an oversized record or an unresolved group at exhaustion
+    when: The Workflow evaluates progress
+    then: Reject invalid bindings and allow only an explicit draft on valid exhaustion.
+  - id: A3
+    given: Both formats with every known group accounted for or explicitly excluded by scope
+    when: A fresh pass validates an unchanged result
+    then: Publish the checked revision and compare both variants with the original on held-out material.
+tests:
+  - command: >-
+      go test -tags=e2e -count=1 -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$/^incremental-documents$' ./tests/e2e
+    covers: [A1, A2, A3]
+  - command: contractor server config validate --root ./configs --require-catalog-lock
+    covers: [A1, A3]
+  - command: >-
+      cd runtime && .venv/bin/python -m pytest -o addopts='' -q tests/test_openapi_toolset.py tests/test_likec4_toolset.py -k 'pass or prepared'
+    covers: [A1, A2, A3]
