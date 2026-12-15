@@ -20,6 +20,11 @@ import (
 // Use the shipped identities and the same model replies for both arms.
 // The gateway never chooses a target. A reply for the wrong one must fail update.
 func TestResearchPairAcrossProductionProcesses(t *testing.T) {
+	t.Run("paired", testResearchPair)
+	t.Run("typed", testResearchChoices)
+}
+
+func testResearchPair(t *testing.T) {
 	root := repoRoot(t)
 	read := func(name string) []byte {
 		b, err := os.ReadFile(filepath.Join(root, name))
@@ -117,20 +122,7 @@ func TestResearchPairAcrossProductionProcesses(t *testing.T) {
 		inputs[key] = uploadProjectArtifact(t, h.client, h.baseURL, key, "application/json", read("tools/researchcycle/testdata/research-pair/"+key+".json"))
 	}
 	for _, tc := range cases {
-		body, _ := json.Marshal(map[string]any{"workflow": tc.workflow, "parameters": map[string]string{}, "artifacts": inputs})
-		req, err := http.NewRequestWithContext(h.ctx, http.MethodPost, h.baseURL+"/v1/runs", bytes.NewReader(body))
-		if err != nil {
-			t.Fatal(err)
-		}
-		req.Header.Set("Authorization", "Bearer "+publicToken)
-		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("Idempotency-Key", tc.key)
-		resp := do(t, h.client, req, http.StatusAccepted)
-		var created runCreateResponse
-		decodeResponse(t, resp, &created)
-		resp.Body.Close()
-		waitForFindingsRun(t, h, created.RunID, "succeeded")
-		url := h.baseURL + "/v1/runs/" + created.RunID + "/artifacts/"
+		url := researchRun(t, h, tc.workflow, tc.key, inputs)
 		out, _ := download(t, h.client, url+"outputs/result")
 		var review struct {
 			Schema, Decision, Candidate string
@@ -185,4 +177,22 @@ func TestResearchPairAcrossProductionProcesses(t *testing.T) {
 	if h.gateway.CompletedStages() != len(scripts) || len(h.gateway.Failures()) > 0 {
 		t.Fatal("missing or duplicate worker", h.gateway.Failures())
 	}
+}
+
+func researchRun(t *testing.T, h *findingsHarness, workflow, key string, inputs map[string]artifactRef) string {
+	t.Helper()
+	body, _ := json.Marshal(map[string]any{"workflow": workflow, "parameters": map[string]string{}, "artifacts": inputs})
+	req, err := http.NewRequestWithContext(h.ctx, http.MethodPost, h.baseURL+"/v1/runs", bytes.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Authorization", "Bearer "+publicToken)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Idempotency-Key", key)
+	resp := do(t, h.client, req, http.StatusAccepted)
+	var created runCreateResponse
+	decodeResponse(t, resp, &created)
+	resp.Body.Close()
+	waitForFindingsRun(t, h, created.RunID, "succeeded")
+	return h.baseURL + "/v1/runs/" + created.RunID + "/artifacts/"
 }

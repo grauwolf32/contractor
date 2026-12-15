@@ -1,5 +1,6 @@
 """Model judgements in, one SOP-R42 result for the selected action out."""
 
+import hashlib
 import json
 import re
 
@@ -66,6 +67,16 @@ def _domain(values: list) -> set[tuple[type, object]]:
     return domain
 
 
+def observation_options(view: dict, invocation_id: str, state_digest: str) -> dict[str, object]:
+    """Rebuild the same menu only for this logical invocation and exact selected row."""
+    if not invocation_id or view["action"] != "observe":
+        raise ToolInputError("Expected an assigned observation")
+    _domain(view["outcomes"])
+    encoded = json.dumps([invocation_id, state_digest, view["target"]]).encode()
+    prefix = hashlib.sha256(encoded).hexdigest()[:16]
+    return {f"{prefix}-{i}": value for i, value in enumerate(view["outcomes"], 1)}
+
+
 def observation_text(view: dict, reason: str, observed: object) -> str:
     if view["action"] != "observe":
         raise ToolInputError("Expected an observation action")
@@ -73,9 +84,14 @@ def observation_text(view: dict, reason: str, observed: object) -> str:
         return _result(view, reason, "inconclusive")
     material = view["material"]
     if material is None or (isinstance(material, str) and not material.strip()):
-        raise ToolInputError("No matching material. Omit observed.")
-    if not scalar_kind(observed) or (type(observed), observed) not in _domain(view["outcomes"]):
-        raise ToolInputError("Use one listed outcome with its exact type, or omit observed")
+        raise ToolInputError("No matching material. Supply only a reason.")
+    domain = _domain(view["outcomes"])
+    if not scalar_kind(observed) or (type(observed), observed) not in domain:
+        kinds = ", ".join(sorted({scalar_kind(v) for _, v in domain}))
+        raise ToolInputError(
+            f"Use a listed JSON value of type {kinds}. Pass booleans and integers without "
+            "quotes. Quote only string outcomes. Omit observed if inconclusive."
+        )
     return _result(view, reason, "reading", observed=observed)
 
 

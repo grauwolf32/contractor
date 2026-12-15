@@ -1,6 +1,7 @@
 import asyncio
 import hashlib
 import json
+from types import SimpleNamespace
 
 import pytest
 from fakes.worker_state import WorkerState
@@ -47,7 +48,9 @@ def measured():
     return state
 
 
-async def assigned(tmp_path, state, *, writer="record_research_review", **other):
+async def assigned(
+    tmp_path, state, *, writer="record_research_review", reader="read_research_context", **other
+):
     runtime = WorkerState()
     client = MemoryArtifactClient()
     refs = {}
@@ -59,7 +62,7 @@ async def assigned(tmp_path, state, *, writer="record_research_review", **other)
     runtime.resources.invocation_artifacts = refs
     runtime.resources.selected_versions.assign(list(refs.values()))
     tools = await TextArtifactsToolsetFactory(lambda *_: client).create_selected(
-        selected=["read_research_context", writer],
+        selected=[reader, writer],
         allocation_id="allocation-1",
         run_id="run-1",
         namespace="judge",
@@ -67,7 +70,7 @@ async def assigned(tmp_path, state, *, writer="record_research_review", **other)
         workspace=AllocationWorkspace(root=tmp_path, path=tmp_path),
         resources=runtime.resources,
     )
-    return tools["read_research_context"], tools[writer], client, refs
+    return tools[reader], tools[writer], client, refs
 
 
 def test_observer_sees_only_exact_selected_material(tmp_path):
@@ -362,5 +365,95 @@ def test_refinement_preserves_target_and_only_adds_a_column(tmp_path):
         with pytest.raises(ToolInputError):
             await record("wrong role", True)
         assert client.write_calls == 0
+
+    asyncio.run(scenario())
+
+
+def test_observation_options_preserve_types_and_bind_to_this_turn(tmp_path):
+    async def scenario():
+        state = measured()
+        row = state["table"]["checks"][0]
+        values = [False, 0, "false", "0", *range(1, 13)]
+        row["outcomes"] = values
+        # The selected reading is the only measurement the observer may see.
+        args = dict(
+            reader="read_research_options",
+            writer="record_research_choice",
+            decision=selection(state, "observe", "morning@1"),
+            measurements={
+                "morning": {"group": "camera", "question": "First shift?", "material": "log"},
+                "weekend": {"group": "clock", "question": "Second shift?", "material": "private"},
+            },
+        )
+        ctx = SimpleNamespace(invocation_id="first")
+        other = SimpleNamespace(invocation_id="second")
+        for i in range(4):
+            read, record, client, _ = await assigned(tmp_path, state, **args)
+            view = await read(ctx)
+            assert "private" not in str(view) and "predictions" not in view
+            assert "outcomes" not in view and len(view["options"]) == len(values)
+            assert len({x["id"] for x in view["options"]}) == len(values)
+            option = view["options"][i]
+            assert option["type"] == ["boolean", "integer", "string", "string"][i]
+            assert type(option["value"]) is type(values[i]) and option["value"] == values[i]
+            assert await read(ctx) == view
+            for bad in (
+                False,
+                0,
+                "0",
+                "morning@1",
+                "invented",
+                [],
+                (await read(other))["options"][i]["id"],
+            ):
+                with pytest.raises(ToolInputError):
+                    await record(ctx, "invented", bad)
+            assert client.write_calls == 0
+            await record(ctx, "instrument", option["id"])
+            result = json.loads(client.bindings["judge", "observation"].data)
+            assert result["kind"] == "reading" and result["target"] == "morning@1"
+            assert type(result["observed"]) is type(values[i]) and result["observed"] == values[i]
+            assert option["id"] not in str(result)
+
+        read, record, client, _ = await assigned(tmp_path, state, **dict(args, measurements={}))
+        assert (await read(ctx))["material"] is None
+        with pytest.raises(ToolInputError):
+            await record(ctx, "guess", (await read(ctx))["options"][0]["id"])
+        assert client.write_calls == 0
+        await record(ctx, "missing")
+        assert json.loads(client.bindings["judge", "observation"].data)["kind"] == "inconclusive"
+        args["decision"] = selection(state, "observe", "weekend@1")
+        _, record, client, _ = await assigned(tmp_path, state, **args)
+        with pytest.raises(ToolInputError):
+            await record(ctx, "wrong target", option["id"])
+        assert client.write_calls == 0
+        args["decision"] = selection(state, "observe", "other@1")
+        read, record, client, _ = await assigned(tmp_path, state, **args)
+        with pytest.raises(ToolInputError):
+            await read(ctx)
+        with pytest.raises(ToolInputError):
+            await record(ctx, "bad", option["id"])
+        assert client.write_calls == 0
+
+    asyncio.run(scenario())
+
+
+def test_observation_raw_repair_explains_json_types_before_write(tmp_path):
+    async def scenario():
+        state = measured()
+        _, record, client, _ = await assigned(
+            tmp_path,
+            state,
+            writer="record_research_observation",
+            decision=selection(state, "observe", "morning@1"),
+            measurements={
+                "morning": {"group": "camera", "question": "First shift?", "material": "meter"}
+            },
+        )
+        with pytest.raises(ToolInputError, match=r"boolean.*without quotes"):
+            await record("meter", "false")
+        assert client.write_calls == 0
+        await record("meter", False)
+        assert json.loads(client.bindings["judge", "observation"].data)["observed"] is False
 
     asyncio.run(scenario())
