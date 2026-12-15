@@ -6,7 +6,7 @@ epic: workflows
 kind: chore
 introduced_by: V580-009
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V580-009]
 languages: [go, python]
 goal: Keep closed document tests and input coverage measurements valid after removing read cursors.
@@ -26,3 +26,7 @@ acceptance_criteria:
 tests:
   - {command: "go test -count=1 -tags=e2e ./tests/e2e -run '^TestAuditHypothesisContinuationAcrossProductionProcesses$/^closed-table$'", covers: [A1]}
   - {command: "With the Playground SDK on PYTHONPATH run runtime/.venv/bin/python -m pytest scripts/test_research_context.py tests/eval/planner_worker_comparison/{test_observations,test_live}.py", covers: [A1, A2]}
+
+implementation_commit: c5c890fb1b46dabeab294a23613076de665a94d4
+verification: >-
+  Both closed-table process versions passed on disposable PostgreSQL. All 35 Python checks with 13 subtests passed including the Playground SDK consumer. Verified three offline fixtures, spec and task checks, P6 recount and map. Ruff on the scorer and planner readers passed. The closed document test module retains its pre-existing ten style diagnostics.
