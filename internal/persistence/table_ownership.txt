@@ -117,6 +117,14 @@ internal/findingintake finding_correlation_fences Source/history pages pin and r
 internal/agentprincipal      stage_allocations              Principal deletion refuses a Runtime Agent with unreleased
     allocations.
 
+# Offline model allocation preflight in the migration transaction (OPS-R228).
+internal/app                model_selection_settings       Check whether the deployment has saved defaults before loading them through settingsstore.
+internal/app                projects                       Count unavailable Project preferences without loading individual Projects.
+internal/app                workflow_runs                  Validate only executable Run snapshots against the target model inventory.
+internal/app                audits                         Include draft and resumable Audit profiles even before their first child Run.
+internal/app                eval_experiments               Restrict binding checks to unfinished server-controlled Eval plans.
+internal/app                eval_plan_resources            Read the executable bindings of those plans in bounded pages.
+
 internal/artifacts/postgres           audits                         Ordinary Audit Artifact forks prove source/destination Project and
     child membership inside the fork statement. Accepted upward read PER-UR-6.
 internal/artifacts/postgres           audit_executions               Ordinary Audit Artifact forks prove the immutable Run/Audit
