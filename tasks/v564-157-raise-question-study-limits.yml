@@ -1,0 +1,38 @@
+schema_version: "1.0"
+id: V564-157
+title: "Raise the study-only GLM response and path allowances for G40B"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: in_progress
+depends_on: [V564-153]
+languages: [python]
+goal: >-
+  Repeat the four paired paths with more headroom on the same demo and
+  preserve the original budgets and evidence separately.
+context:
+  authority: >-
+    User 2026-12-15 requested higher limits during G40 on the live demo.
+    Use a separate immutable policy for this campaign. No global
+    model selection changes, capacity changes or changes to running jobs.
+  review: docs/research/question-design-20261215/PLAN.md
+  finding: >-
+    The original menu generator exceeded 32768 tokens on five devices.
+    Two attempts at the output ceiling returned no menu on u109.
+scope:
+  in:
+    - "Confirm the current GLM route and its output maximum. Pin larger response, grant and total limits under distinct Workflow identities. Verify actual model and usage in a traced pilot."
+    - "Reuse the G40 panel, grading and shared menus within this new series. Report pairing, selection, transfers, missed output, actual costs and independent replay separately."
+  out:
+    - "No service replacement, shared route edits, cross-series substitution or recommendation from a single stochastic repeat."
+acceptance_criteria:
+  - id: A1
+    text: "Verify larger model ceilings and grants on published versions and effective Run snapshots. Preserve the old model identity and outputs."
+  - id: A2
+    text: "Account for all four paths at the higher common cap, including failed attempts. Record the evidence, its limitations and map links."
+tests:
+  - command: "Trace pilot and compare effective model policy, stage grants and accounting on the existing stand."
+    covers: [A1]
+  - command: "Offline replay of G40B and cross-check of the updated research map."
+    covers: [A2]
