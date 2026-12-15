@@ -6,7 +6,7 @@ epic: api-contracts
 kind: defect
 introduced_by: V37-006
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -30,8 +30,20 @@ acceptance_criteria:
 - id: A2
   text: Reject malformed or stale continuations. Keep reads detached and bounded for the largest index.
 tests:
-- command: go test -count=1 -run '^Test(AgentTemplateWorkflowBindings|WorkflowBinding|CatalogDiscovery|CatalogPage|PageCursor)'
+- command: go test -count=1 -run '^Test(AgentTemplateWorkflowBindings|WorkflowBinding|WorkflowCatalogSearch|ConfigurationCatalogSearch|PageCursor|SnapshotAccessor|PublicOpenAPICursor|PostgresPublicPagedListsAcceptTheLargestPage)'
     ./internal/config ./internal/httpapi/public
   covers:
   - A1
   - A2
+- command: node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs";await runBrowserGate("server-review-v579","catalog
+    and Spend",["e2e/catalog.spec.ts","e2e/runs-navigation.spec.ts"])'
+  covers:
+  - A1
+  - A2
+implementation_commit: ba88048027fd2e3a1d5a8a0591d2501be27883d5
+verification:
+  date: '2026-12-15'
+  result: Before the change the long-name regression produced 500 with limit 1 and 200 with limit 2. Ten targeted
+    Go tests passed, including the 10000-row index, immutable copies, maximum HTTP page, stale snapshot rejection
+    and long names. Catalog and Runs browser checks passed. The one-based key is valid only for the same immutable
+    sorted snapshot. Revisit this choice if bindings become mutable within one fingerprint.
