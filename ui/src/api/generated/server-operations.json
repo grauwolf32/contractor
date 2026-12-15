@@ -494,6 +494,21 @@
     "conflict": ""
   },
   {
+    "ref": "select-question@1",
+    "group": "Action selection",
+    "title": "Select question",
+    "purpose": "Choose an open question by separated pairs and forecast coverage from a generated JSON menu.",
+    "inputs": [[{ "name": "menu", "required": true }]],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "decision", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
     "ref": "select-check@1",
     "group": "Fixed pool",
     "title": "Select check",

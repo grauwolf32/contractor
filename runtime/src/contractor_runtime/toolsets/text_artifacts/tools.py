@@ -43,6 +43,7 @@ from contractor_runtime.toolsets.text_artifacts.inquiry import (
     MAX_PREDICTIONS,
     MAX_TEXT,
     Inquiry,
+    MenuQuestion,
     Prediction,
     ReadInquiry,
 )
@@ -214,6 +215,28 @@ class AskQuestion(_InquiryWriter):
         return await self.publish("decision", text)
 
 
+class ProposeQuestions(_InquiryWriter):
+    name = "propose_questions"
+    description = f"""Save 2-3 distinct questions and one ordered list of up to
+    {MAX_PREDICTIONS} plain-text hypotheses. For each question supply groups.
+    Each group gives one expected observation and members (1-based hypothesis
+    positions predicting that same outcome). Omit unknown positions. For
+    discovery use empty hypotheses and groups. Texts up to {MAX_TEXT} characters.
+    Returns the saved menu binding."""
+
+    async def __call__(self, hypotheses: list[str], questions: list[MenuQuestion]) -> dict:
+        return await self.publish("decision", await self.inquiry.propose(hypotheses, questions))
+
+
+class ChooseQuestion(_InquiryWriter):
+    name = "choose_question"
+    description = """Select exactly one question from the menu by its one-based
+    number, preserving its original predictions. Returns the saved decision."""
+
+    async def __call__(self, number: int) -> dict:
+        return await self.publish("decision", await self.inquiry.choose(number))
+
+
 class RequestReview(_InquiryWriter):
     name = "request_review"
     description = f"""After at least one observation, stop asking and request independent
@@ -260,7 +283,15 @@ class FinishInquiry(_InquiryWriter):
 
 _INQUIRY_WRITERS = {
     cls.name: cls
-    for cls in (AskQuestion, RequestReview, RecordObservation, AssessEvidence, FinishInquiry)
+    for cls in (
+        AskQuestion,
+        ProposeQuestions,
+        ChooseQuestion,
+        RequestReview,
+        RecordObservation,
+        AssessEvidence,
+        FinishInquiry,
+    )
 }
 _INQUIRY_TOOLS = {*_INQUIRY_WRITERS, ReadInquiry.name}
 

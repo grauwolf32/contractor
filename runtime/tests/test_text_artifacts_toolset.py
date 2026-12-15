@@ -988,6 +988,8 @@ def test_factory_rejects_unknown_tools_and_builtin_registry_matches(tmp_path: Pa
         "write_text_artifact",
         "write_report",
         "ask_question",
+        "choose_question",
+        "propose_questions",
         "assess_evidence",
         "finish_inquiry",
         "read_inquiry",

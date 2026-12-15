@@ -498,9 +498,11 @@
       "tools": [
         "ask_question",
         "assess_evidence",
+        "choose_question",
         "finish_inquiry",
         "leave_open",
         "next_hypothesis",
+        "propose_questions",
         "read_inquiry",
         "read_research_answers",
         "read_research_context",

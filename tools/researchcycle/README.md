@@ -15,6 +15,16 @@ retains every provisional choice and the quoted source revision. Project
 metadata is optional context. This Workflow does not publish Project claims,
 read other Audits or allocate new Audit hypothesis IDs.
 
+Choose [Hybrid](../../configs/workflows/research_open_hybrid.yaml)
+(`research-open-hybrid@1`) or [Full LLM](../../configs/workflows/research_open_llm.yaml)
+(`research-open-llm@1`) with the very same two inputs. The proposer freezes
+two or three questions before each observation. Hybrid uses
+[`select-question@1`](../../docs/spec/execution/server-operations.md#SOP-R46).
+Full LLM chooses a position without editing predictions. The observer,
+assessment, review and total budget are shared with Direct. Inspect each
+`rN_ask/decision` for the menu or stop, then `rN_select/decision` for the
+committed question. Direct commits its question immediately.
+
 The other comparisons below use historical, closed inputs.
 
 ## Checking translations against known facts (G32)

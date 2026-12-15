@@ -345,6 +345,7 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 		contracts.ResolveObservations:   prepareInputs(t),
 		contracts.RankCandidates:        frontierInputs(t),
 		contracts.RecordObservation:     {"proposals": jsonDoc(string(proposals[0].Input)), "decision": jsonDoc(string(decision)), "measurement": jsonDoc(measurement)},
+		contracts.SelectQuestion:        {"menu": jsonDoc(string(contractstest.ReadFile(t, "api", "testdata", "inquiry-menu.json")))},
 		contracts.SelectCheck:           {"proposals": jsonDoc(string(proposals[0].Input))},
 		contracts.OpenAPIDiff:           {"before": jsonDoc(`{"openapi":"3.1.0","paths":{}}`), "after": jsonDoc(`{"openapi":"3.1.0","paths":{"/sample":{"get":{}}}}`)},
 		contracts.SourceDiff:            {"before": src, "after": zipSource(t, map[string]string{"readme": "two\n"})},
