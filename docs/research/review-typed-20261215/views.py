@@ -32,9 +32,7 @@ def digest(value):
 
 def project(pairs):
     """Ask the Go operation for each comparison, then use the unchanged Runtime reader."""
-    payload = b"".join(
-        ref["revision"].encode() + b"\t" + pack(state) + b"\n" for ref, state in pairs
-    )
+    payload = b"".join(ref["revision"].encode() + b"\t" + state + b"\n" for ref, state in pairs)
     results = subprocess.run(
         ["go", "run", str(HERE / "compare.go")],
         input=payload,
@@ -43,13 +41,11 @@ def project(pairs):
         timeout=120,
     ).stdout.splitlines()
     for (ref, state), raw in zip(pairs, results, strict=True):
-        pin = {"ref": ref, "digest": digest(state)}
-        data = {"state": pack(state), "comparison": raw}
+        pin = {"ref": ref, "digest": "sha256:" + hashlib.sha256(state).hexdigest()}
+        data = {"state": state, "comparison": raw}
         original = _project(data, "original", pin)
         typed = join(original)
-        require(
-            pack(restore(typed)) == pack(original), "lost information in typed view"
-        )
+        require(pack(restore(typed)) == pack(original), "lost information in typed view")
         require(max(len(pack(x)) for x in [original, typed]) <= 65536, "view size")
         yield original, typed, json.loads(raw)
 
@@ -57,12 +53,13 @@ def project(pairs):
 def tag(value):
     kind = scalar_kind(value)
     require(kind, "invalid scalar")
-    return {"type": kind, "value": value}
+    return {kind: value}
 
 
 def untag(item):
-    require(item["type"] == scalar_kind(item["value"]), "incorrect type")
-    return item["value"]
+    ((kind, value),) = item.items()
+    require(kind == scalar_kind(value), "incorrect type")
+    return value
 
 
 def join(control):
@@ -74,23 +71,22 @@ def join(control):
         row.update(readingRef=comparison["readingRef"], measured=comparison["measured"])
         if row["measured"]:
             index, answer = answers[q["id"]]
-            row["reading"] = dict(
-                tag(answer["observed"]),
-                index=index,
-                schema=answer["schema"],
-                treeDigest=answer["treeDigest"],
-            )
-        row["cells"] = []
+            row["reading"] = {
+                "observed": tag(answer["observed"]),
+                "index": index,
+                "schema": answer["schema"],
+                "treeDigest": answer["treeDigest"],
+            }
+        row["forecasts"] = {}
         for version, status in zip(table["versions"], comparison["cells"], strict=True):
             pred = q["predictions"][version.split("@")[0]]
             prediction = tag(pred["value"]) if "value" in pred else pred
-            row["cells"].append(
-                dict(version=version, forecast=prediction, status=status)
-            )
+            row["forecasts"][version] = dict(prediction, status=status)
         rows.append(row)
-    return {k: control[k] for k in ("goal", "turn", "candidates")} | dict(
-        provenance=table["provenance"], rows=rows
-    )
+    return {k: control[k] for k in ("goal", "turn", "candidates")} | {
+        "provenance": table["provenance"],
+        "rows": rows,
+    }
 
 
 def restore(view):
@@ -102,45 +98,44 @@ def restore(view):
         check["predictions"] = {}
         if row["measured"]:
             a = row["reading"]
-            answers[a["index"]] = dict(
-                schema=a["schema"],
-                treeDigest=a["treeDigest"],
-                id=row["id"],
-                observed=untag(a),
-            )
-        for key, cell in zip(versions, row["cells"], strict=True):
-            require(cell["version"] == key, "version order")
-            forecast = cell["forecast"]
+            answers[a["index"]] = {
+                "schema": a["schema"],
+                "treeDigest": a["treeDigest"],
+                "id": row["id"],
+                "observed": untag(a["observed"]),
+            }
+        require(set(row["forecasts"]) == set(versions), "version mismatch")
+        for key in versions:
+            forecast = {k: v for k, v in row["forecasts"][key].items() if k != "status"}
             check["predictions"][key.split("@")[0]] = (
-                {"value": untag(forecast)} if "value" in forecast else forecast
+                forecast if forecast.keys() & {"outside", "unknown"} else {"value": untag(forecast)}
             )
         checks.append(check)
         rows.append(
-            dict(
-                id=row["id"],
-                originGroup=row["group"],
-                measured=row["measured"],
-                readingRef=row["readingRef"],
-                cells=[c["status"] for c in row["cells"]],
-            )
+            {
+                "id": row["id"],
+                "originGroup": row["group"],
+                "measured": row["measured"],
+                "readingRef": row["readingRef"],
+                "cells": [row["forecasts"][key]["status"] for key in versions],
+            }
         )
-    return dict(
-        goal=view["goal"],
-        turn=view["turn"],
-        candidates=view["candidates"],
-        checks=checks,
-        observations=[answers[i] for i in range(len(answers))],
-        evidenceTable=dict(versions=versions, rows=rows, provenance=view["provenance"]),
-    )
+    return {
+        "goal": view["goal"],
+        "turn": view["turn"],
+        "candidates": view["candidates"],
+        "checks": checks,
+        "observations": [answers[i] for i in range(len(answers))],
+        "evidenceTable": {"versions": versions, "rows": rows, "provenance": view["provenance"]},
+    }
 
 
 def claims(view, version, references):
     """Check explicit references, without assigning sufficient/insufficient."""
     statuses = {
-        row["id"]: cell["status"]
+        row["id"]: row["forecasts"][version]["status"]
         for row in view["rows"]
-        for cell in row["cells"]
-        if cell["version"] == version
+        if version in row["forecasts"]
     }
     require(statuses, "unknown version")
     require(len({key for key, _ in references}) == len(references), "duplicate ID")
@@ -148,13 +143,13 @@ def claims(view, version, references):
     for key, status in references:
         require(status in ("match", "conflict") and key in statuses, "invalid citation")
         if statuses[key] != status:
-            errors.append(dict(id=key, claimed=status, actual=statuses[key]))
-    return dict(
-        errors=errors,
-        empty=not references,
-        omittedConflicts=[
+            errors.append({"id": key, "claimed": status, "actual": statuses[key]})
+    return {
+        "errors": errors,
+        "empty": not references,
+        "omittedConflicts": [
             key
             for key, value in statuses.items()
             if value == "conflict" and (key, value) not in references
         ],
-    )
+    }

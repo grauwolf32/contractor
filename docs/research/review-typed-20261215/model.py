@@ -49,8 +49,8 @@ def distribution(cases, initial=None, omitted=HALF):
         else:
             for mask in range(64):
                 for missing in (False, True):
-                    totals[mask.bit_count(), classify(case, missing, mask)] += (
-                        weight * (1 if missing else 3)
+                    totals[mask.bit_count(), classify(case, missing, mask)] += weight * (
+                        1 if missing else 3
                     )
     if initial is None:
         return totals
@@ -71,19 +71,17 @@ def metrics(events, p=TENTH, copy=0, extends=HALF):
             # At another previously measured input even a perfect confirmation
             # leaves the original conflict in place under the replacement rule.
             fresh = (1 - copy) * ((1 - p) if agrees else p)
-            right_next = (
-                (1 - extends if agrees_next else extends) if out else int(agrees_next)
-            )
+            right_next = (1 - extends if agrees_next else extends) if out else int(agrees_next)
             novel = p + (1 - 2 * p) * right_next
-            rates = dict(
-                exact=0,
-                nearest=1,
-                copy=0,
-                first=int(action == 0) * fresh,
-                random=fresh / 6,
-                target=fresh,
-                next=novel,
-            )
+            rates = {
+                "exact": 0,
+                "nearest": 1,
+                "copy": 0,
+                "first": int(action == 0) * fresh,
+                "random": fresh / 6,
+                "target": fresh,
+                "next": novel,
+            }
         else:
             rates = dict.fromkeys(ACTIONS, int(action == "clean"))
         for arm, rate in rates.items():
@@ -94,6 +92,8 @@ def metrics(events, p=TENTH, copy=0, extends=HALF):
     base = rows["exact"].copy()
     for arm, row in rows.items():
         t, w = row["correct"], row["wrong"]
+        rows[arm] = dict(row)
+        row = rows[arm]
         row.update(
             n=total,
             positive=positive,
@@ -120,9 +120,7 @@ def summary(cases):
     events = distribution(cases)
     require(sum(events.values()) == 4 * sum(cases.values()), "lost assignments")
     table = metrics(events)
-    require(
-        table["target"]["R"] == table["target"]["P"] == F(29, 30), "analytic benchmark"
-    )
+    require(table["target"]["R"] == table["target"]["P"] == F(29, 30), "analytic benchmark")
     require(
         table["copy"]["R"] == F(2, 3) and table["first"]["R"] == table["random"]["R"],
         "balance",
@@ -143,25 +141,25 @@ def stress(cases):
                 if action in ("tie", "far"):
                     flags[action] += w
             result.append(
-                dict(initial=pct, copy=c, events=flags, arms=metrics(events, copy=c))
+                {"initial": pct, "copy": c, "events": flags, "arms": metrics(events, copy=c)}
             )
     return result
 
 
 def sensitivity(cases):
     events = distribution(cases)
-    return dict(
-        target=[
+    return {
+        "target": [
             dict(p=p, copy=c, **metrics(events, p=F(p, 100), copy=F(c, 100))["target"])
             for p in (0, 5, 10, 15, 20, 21, 25, 30)
             for c in (0, 25, 50, 60, 75, 100)
         ],
-        next=[
+        "next": [
             dict(extends=b, **metrics(events, extends=F(b, 100))["next"])
             for b in (0, 25, 50, 75, 85, 90, 100)
         ],
-        omitted=[
+        "omitted": [
             dict(percent=o, **metrics(distribution(cases, omitted=F(o, 100)))["target"])
             for o in (25, 50, 75)
         ],
-    )
+    }

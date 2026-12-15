@@ -62,8 +62,7 @@ def domain(family):
                     "A is a subset of B.": a <= b,
                     "A intersects B.": bool(a & b),
                     "A union B has three elements.": len(a | b) == 3,
-                    "The sizes of A and B have equal parity.": (len(a) - len(b)) % 2
-                    == 0,
+                    "The sizes of A and B have equal parity.": (len(a) - len(b)) % 2 == 0,
                 },
             )
     elif family == "automata":
@@ -101,10 +100,7 @@ def sample(family):
     for six in combinations(unique, 6):
         columns = list(zip(*six, strict=True))
         if (
-            min(
-                sum(a != b for a, b in zip(u, v, strict=True))
-                for u, v in combinations(columns, 2)
-            )
+            min(sum(a != b for a, b in zip(u, v, strict=True)) for u, v in combinations(columns, 2))
             >= 3
         ):
             fresh = next(row for row in unique if row not in six)
@@ -115,30 +111,27 @@ def sample(family):
 def make(questions, code, order, leader, position, mode):
     names = NAMES[order:] + NAMES[:order]
     versions = [
-        dict(key=name, id="hypothesis_" + name, revision=NAMES.index(name) + 1)
+        {"key": name, "id": "hypothesis_" + name, "revision": NAMES.index(name) + 1}
         for name in names
     ]
     descriptions = list(questions[0][1])
-    suffix = (
-        f" If true return {pack(code[1]).decode()}, otherwise {pack(code[0]).decode()}."
-    )
+    suffix = f" If true return {pack(code[1]).decode()}, otherwise {pack(code[0]).decode()}."
     candidates = [
-        dict(
-            key=f"{name}@{NAMES.index(name) + 1}",
-            rule=descriptions[NAMES.index(name)] + suffix,
-            scope="The six listed inputs",
-            assumptions="One stable rule",
-            producer="author",
-            reserve=False,
-        )
+        {
+            "key": f"{name}@{NAMES.index(name) + 1}",
+            "rule": descriptions[NAMES.index(name)] + suffix,
+            "scope": "The six listed inputs",
+            "assumptions": "One stable rule",
+            "producer": "author",
+            "reserve": False,
+        }
         for name in names
     ]
     checks = []
     values = []
     for j, (question, rules) in enumerate(questions):
         predictions = {
-            name: dict(value=code[bit])
-            for name, bit in zip(NAMES, rules.values(), strict=True)
+            name: {"value": code[bit]} for name, bit in zip(NAMES, rules.values(), strict=True)
         }
         value = list(rules.values())[leader]
         if mode == "disputed" and j == position:
@@ -151,47 +144,47 @@ def make(questions, code, order, leader, position, mode):
                 predictions[NAMES[leader]] = {"outside": "excluded by scope"}
         group = 0 if mode == "shared" and j == 1 else j
         checks.append(
-            dict(
-                id=f"q{j + 1}",
-                question=question,
-                group=f"source{group}",
-                channel="evidence",
-                outcomes=code,
-                predictions=predictions,
-            )
+            {
+                "id": f"q{j + 1}",
+                "question": question,
+                "group": f"source{group}",
+                "channel": "evidence",
+                "outcomes": code,
+                "predictions": predictions,
+            }
         )
-    table = dict(
-        schema="contractor.research.table.v1",
-        goal=GOAL,
-        registryDigest=digest(versions),
-        rulesDigest=digest(candidates),
-        vocabularyDigest=digest(code),
-        menuDigest=digest(checks),
-        versions=versions,
-        checks=checks,
-    )
+    table = {
+        "schema": "contractor.research.table.v1",
+        "goal": GOAL,
+        "registryDigest": digest(versions),
+        "rulesDigest": digest(candidates),
+        "vocabularyDigest": digest(code),
+        "menuDigest": digest(checks),
+        "versions": versions,
+        "checks": checks,
+    }
     tree = digest(table)
     indices = list(range(5 if mode == "partial" else 6))
     obs = [
-        dict(
-            schema="contractor.research.answer.v1",
-            treeDigest=tree,
-            id=checks[i]["id"],
-            observed=values[i],
-        )
+        {
+            "schema": "contractor.research.answer.v1",
+            "treeDigest": tree,
+            "id": checks[i]["id"],
+            "observed": values[i],
+        }
         for i in indices[order:] + indices[:order]
     ]
-    return dict(
-        schema="contractor.research.state.v1",
-        turn=0,
-        goal=GOAL,
-        sourceDigest=digest([q["question"] for q in checks]),
-        candidates=candidates,
-        observations=obs,
-        history=[],
-        menu=[],
-        table=table,
-    )
+    return {
+        "schema": "contractor.research.state.v1",
+        "turn": 0,
+        "goal": GOAL,
+        "sourceDigest": digest([q["question"] for q in checks]),
+        "candidates": candidates,
+        "observations": obs,
+        "history": [],
+        "menu": [],
+        "table": table,
+    }
 
 
 def blocks(family):
@@ -206,10 +199,7 @@ def blocks(family):
                 mode: make(questions, code, order, leader, position, mode)
                 for mode in ("clean", "shared", "disputed", "partial")
             }
-            pred = {
-                name: code[bit]
-                for name, bit in zip(NAMES, seventh[1].values(), strict=True)
-            }
+            pred = {name: code[bit] for name, bit in zip(NAMES, seventh[1].values(), strict=True)}
             fresh = {"question": seventh[0], "predictions": pred}
             truth = {k: key for k in ("clean", "shared", "noise")} | {"missing": None}
             worlds = {
@@ -222,13 +212,13 @@ def blocks(family):
                 pack(state[worlds["noise"]]) == pack(state[worlds["missing"]]),
                 "leaked cause",
             )
-            yield dict(
-                family=family,
-                order=order,
-                encoding=encoding,
-                position=position,
-                truth=truth,
-                views=worlds,
-                states=state,
-                fresh=fresh,
-            )
+            yield {
+                "family": family,
+                "order": order,
+                "encoding": encoding,
+                "position": position,
+                "truth": truth,
+                "views": worlds,
+                "states": state,
+                "fresh": fresh,
+            }

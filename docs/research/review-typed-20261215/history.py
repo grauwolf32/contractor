@@ -22,9 +22,7 @@ EXCERPTS = {
 
 
 def history(archive=None):
-    data = json.loads(
-        (HERE.parent / "glm-review-table-20261215/evidence.json").read_bytes()
-    )
+    data = json.loads((HERE.parent / "glm-review-table-20261215/evidence.json").read_bytes())
     rows = data["pilot"] + data["runs"]
     require(len({x["run"] for x in rows}) == len(rows) == 108, "G36 denominator")
     pairs = []
@@ -44,7 +42,7 @@ def history(archive=None):
             all(a["treeDigest"] == r["tableDigest"] for a in s["observations"]),
             "forecast pin",
         )
-        pairs.append((pin["ref"], s))
+        pairs.append((pin["ref"], pack(s)))
     counts = Counter()
     examples = {}
     archived = {}
@@ -54,49 +52,45 @@ def history(archive=None):
             archived[r["run"]] = digest(comparison)
             if archive:
                 raw = (Path(archive) / r["run"] / "evidence-table.json").read_bytes()
-                require(
-                    pack(json.loads(raw)) == pack(comparison), "archived table differs"
-                )
+                require(pack(json.loads(raw)) == pack(comparison), "archived table differs")
         bindings[r["run"]] = comparison["state"]
         for row in view["rows"]:
-            for cell in row["cells"]:
+            for cell in row["forecasts"].values():
                 counts[cell["status"]] += 1
         if r["case"] in EXCERPTS and r["rep"] == 2 and r["version"] == 6:
             version, excerpt, refs = EXCERPTS[r["case"]]
             require(excerpt in r["reason"], "wrong excerpt")
             audit = claims(view, version, refs)
             require(len(audit["errors"]) == 1, "issue not reproduced")
-            row = next(
-                row for row in view["rows"] if row["id"] == audit["errors"][0]["id"]
-            )
-            cell = next(c for c in row["cells"] if c["version"] == version)
-            examples[r["case"]] = dict(
-                run=r["run"],
-                result=r["actual"],
-                choice=r["choice"],
-                excerpt=excerpt,
-                reported=refs,
-                audit=audit,
-                pair=cell,
-                observed=row["reading"],
-                pin=comparison["state"],
-                originalBytes=len(pack(control)),
-                typedBytes=len(pack(view)),
-            )
+            row = next(row for row in view["rows"] if row["id"] == audit["errors"][0]["id"])
+            cell = {version: row["forecasts"][version]}
+            examples[r["case"]] = {
+                "run": r["run"],
+                "result": r["actual"],
+                "choice": r["choice"],
+                "excerpt": excerpt,
+                "reported": refs,
+                "audit": audit,
+                "pair": cell,
+                "observed": row["reading"],
+                "pin": comparison["state"],
+                "originalBytes": len(pack(control)),
+                "typedBytes": len(pack(view)),
+            }
     require(
         len(examples) == 2 and len(archived) == 53 and sum(counts.values()) == 108 * 24,
         "coverage",
     )
-    return dict(
-        pilot=len(data["pilot"]),
-        formal=len(data["runs"]),
-        versionsAndObservations=counts,
-        distinctStates=len(data["states"]),
-        deliveredTables=len(archived),
-        comparisonDigest=digest(archived),
-        bindingsDigest=digest(bindings),
-        examples=examples,
-    )
+    return {
+        "pilot": len(data["pilot"]),
+        "formal": len(data["runs"]),
+        "versionsAndObservations": counts,
+        "distinctStates": len(data["states"]),
+        "deliveredTables": len(archived),
+        "comparisonDigest": digest(archived),
+        "bindingsDigest": digest(bindings),
+        "examples": examples,
+    }
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from collections import Counter
+from contextlib import nullcontext
 from fractions import Fraction
 from statistics import median
 
@@ -22,8 +23,7 @@ def as_case(block, views):
     controls = [views[state][0] for state in block["views"].values()]
     require(pack(controls[2]) == pack(controls[3]), "unpaired control")
     require(
-        pack(views[block["views"]["noise"]][1])
-        == pack(views[block["views"]["missing"]][1]),
+        pack(views[block["views"]["noise"]][1]) == pack(views[block["views"]["missing"]][1]),
         "unpaired treatment",
     )
     disputed = controls[2]
@@ -41,8 +41,7 @@ def as_case(block, views):
         target = f"{NAMES[leader]}@{leader + 1}"
         require(target == block["truth"]["clean"], "nearest key")
         require(
-            action
-            == ("clean" if condition in ("clean", "shared") else block["position"]),
+            action == ("clean" if condition in ("clean", "shared") else block["position"]),
             "conflict position",
         )
         statuses = [
@@ -61,10 +60,8 @@ def run_family(name, output):
     pairs = []
     for block in tasks:
         for state in block["states"].values():
-            ref = dict(
-                namespace="inputs", name="state", revision="rev_" + digest(state)[7:39]
-            )
-            pairs.append((ref, state))
+            ref = {"namespace": "inputs", "name": "state", "revision": "rev_" + digest(state)[7:39]}
+            pairs.append((ref, pack(state)))
     stream = project(pairs)
     cases = Counter()
     counts = Counter()
@@ -82,7 +79,7 @@ def run_family(name, output):
             for i, view in enumerate((control, treatment)):
                 size[i].append(len(pack(view)))
             for row in treatment["rows"]:
-                counts.update(cell["status"] for cell in row["cells"])
+                counts.update(cell["status"] for cell in row["forecasts"].values())
         case = as_case(task, views)
         cases[case] += 1
         per_code.setdefault(task["encoding"], Counter())[case] += 1
@@ -90,12 +87,9 @@ def run_family(name, output):
         index = views["disputed"][0]["evidenceTable"]["versions"].index(key)
         coverage[task["position"], index, task["encoding"], case[2]] += 1
         probe = views["partial"][1]
-        invalid = claims(
-            probe, key, [("q1", "match"), ("q2", "match"), ("q6", "match")]
-        )
+        invalid = claims(probe, key, [("q1", "match"), ("q2", "match"), ("q6", "match")])
         require(
-            [x["actual"] for x in invalid["errors"]]
-            == ["unknown", "outside", "unmeasured"],
+            [x["actual"] for x in invalid["errors"]] == ["unknown", "outside", "unmeasured"],
             "invalid support",
         )
     require(
@@ -108,17 +102,17 @@ def run_family(name, output):
         all(v == per_code["number"] for v in per_code.values()),
         "encoding changed semantics",
     )
-    sizes = [dict(total=sum(v), median=median(v), max=max(v)) for v in size]
-    return cases, dict(
-        digest="sha256:" + frozen.hexdigest(),
-        blocks=len(tasks),
-        states=len(pairs),
-        cells=counts,
-        control=sizes[0],
-        typed=sizes[1],
-        arms=summary(cases),
-        stress=stress(cases),
-    )
+    sizes = [{"total": sum(v), "median": median(v), "max": max(v)} for v in size]
+    return cases, {
+        "digest": "sha256:" + frozen.hexdigest(),
+        "blocks": len(tasks),
+        "states": len(pairs),
+        "cells": counts,
+        "control": sizes[0],
+        "typed": sizes[1],
+        "arms": summary(cases),
+        "stress": stress(cases),
+    }
 
 
 def report(names, output):
@@ -127,13 +121,13 @@ def report(names, output):
     for family in names:
         groups[family], summaries[family] = run_family(family, output)
     cases = sum(groups.values(), Counter())
-    return dict(
-        families=summaries,
-        combined=summary(cases),
-        stress=stress(cases),
-        sensitivity=sensitivity(cases),
-        omit={name: summary(cases - group) for name, group in groups.items()},
-    )
+    return {
+        "families": summaries,
+        "combined": summary(cases),
+        "stress": stress(cases),
+        "sensitivity": sensitivity(cases),
+        "omit": {name: summary(cases - group) for name, group in groups.items()},
+    }
 
 
 def encode(x):
@@ -151,28 +145,23 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     require(decision((0, 3), 1) == (None, "tie"), "near tie")
-    results = dict(
-        history=history(),
-        sources={
+    results = {
+        "history": history(),
+        "sources": {
             p.name: digest(p.read_text())
             for p in sorted(HERE.iterdir())
             if p.suffix in (".go", ".py") or p.name == "PLAN.md"
         },
-    )
-    output = open(args.panel, "xb") if args.panel else None
-    try:
+    }
+    with open(args.panel, "xb") if args.panel else nullcontext() as output:
         results["calibration"] = report(CAL, output)
+        for name, limit in zip(CAL, [7432736, 7528896], strict=True):
+            require(
+                results["calibration"]["families"][name]["typed"]["total"] < limit, "compactness"
+            )
         if not args.calibrate:
             results["transfer"] = report(TRANSFER, output)
-    finally:
-        if output:
-            output.close()
-    raw = (
-        json.dumps(
-            results, ensure_ascii=False, sort_keys=True, default=encode, indent=2
-        )
-        + "\n"
-    )
+    raw = json.dumps(results, ensure_ascii=False, sort_keys=True, default=encode, indent=2) + "\n"
     if args.check:
         require(raw == (HERE / "results.json").read_text(), "replay differs")
         print(
