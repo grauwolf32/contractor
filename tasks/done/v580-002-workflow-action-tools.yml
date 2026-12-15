@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V580-001]
 languages: [go, python, typescript, yaml]
 goal: Select an action once, with its own inputs and validated arguments, and stop the selecting Worker immediately on verified publication.
@@ -38,3 +38,7 @@ acceptance_criteria:
 tests:
   - {command: Focused config and Scheduler PostgreSQL call tests and public schema checks, covers: [A1, A3]}
   - {command: Focused ADK action tool and process tests with a scripted Gateway, covers: [A1, A2, A3]}
+
+implementation_commit: c461eeb2e9efc2d1114359646069a3b5fc170913
+verification: >-
+  Focused go test across nine affected packages passed 52 top-level tests including PostgreSQL recovery before and after commit, followed by the maximum menu test. ADK 2.16.1 pytest passed 98 cases including the native stop and ignored-signal guard. The one-slot TestWorkflowActionAcrossProductionProcesses and TestWorkflowCallAcrossProductionProcesses passed at normal heartbeat. UI vitest passed 104 tests, pnpm typecheck, generated client, wire, Ruff, Worker import boundary, catalog, spec and task checks passed. Scripted Gateway only. No live model or deployment.
