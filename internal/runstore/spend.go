@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/helpers/pagelimit"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
@@ -46,10 +47,11 @@ type SpendDetail struct {
 
 // SpendUsage contains exact known subtotals for this row's current window.
 type SpendUsage struct {
-	Input    *string `json:"inputTokens,omitempty"`
-	Output   *string `json:"outputTokens,omitempty"`
-	Total    *string `json:"totalTokens,omitempty"`
-	Coverage string  `json:"coverage"`
+	PromptCache *reporting.PromptCacheUsage `json:"promptCache,omitempty"`
+	Input       *string                     `json:"inputTokens,omitempty"`
+	Output      *string                     `json:"outputTokens,omitempty"`
+	Total       *string                     `json:"totalTokens,omitempty"`
+	Coverage    string                      `json:"coverage"`
 }
 
 type SpendRow struct {
@@ -63,18 +65,19 @@ type SpendRow struct {
 	Tie      string       `json:"-"`
 }
 type SpendOverview struct {
-	Current      SpendTotals            `json:"current"`
-	Previous     SpendTotals            `json:"previous"`
-	Failed       SpendTotals            `json:"failed"`
-	Selection    SpendTotals            `json:"selection"`
-	Reported     *string                `json:"reported"`
-	Estimated    *string                `json:"estimated"`
-	ByScope      map[string]SpendTotals `json:"byScope,omitempty"`
-	Daily        []SpendDay             `json:"daily"`
-	Driver       *SpendRow              `json:"driver,omitempty"`
-	Projects     []FailureProject       `json:"projects"`
-	MoreProjects bool                   `json:"moreProjects"`
-	Items        []SpendRow             `json:"items"`
+	PromptCache  *reporting.PromptCacheUsage `json:"promptCache,omitempty"`
+	Current      SpendTotals                 `json:"current"`
+	Previous     SpendTotals                 `json:"previous"`
+	Failed       SpendTotals                 `json:"failed"`
+	Selection    SpendTotals                 `json:"selection"`
+	Reported     *string                     `json:"reported"`
+	Estimated    *string                     `json:"estimated"`
+	ByScope      map[string]SpendTotals      `json:"byScope,omitempty"`
+	Daily        []SpendDay                  `json:"daily"`
+	Driver       *SpendRow                   `json:"driver,omitempty"`
+	Projects     []FailureProject            `json:"projects"`
+	MoreProjects bool                        `json:"moreProjects"`
+	Items        []SpendRow                  `json:"items"`
 }
 
 // RunSpend reads both windows, the driver and a single breakdown page at

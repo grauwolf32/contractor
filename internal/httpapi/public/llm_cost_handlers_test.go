@@ -15,6 +15,14 @@ import (
 
 type contractCostReader struct{ err error }
 
+func contractCacheUsage() *reporting.TokenContribution {
+	calls, input, output := int64(1), int64(75), int64(0)
+	m := reporting.ExecutionMetrics{ModelCalls: &calls, InputTokens: &input, OutputTokens: &output, TotalTokens: &input,
+		ModelPhases: &reporting.WorkerModelPhases{Main: reporting.WorkerModelUsage{ModelCalls: 1, InputTokens: 75, TotalTokens: 75}},
+		PromptCache: map[string]reporting.PromptCacheHits{"main": {Hits: 1, CachedInputTokens: 60}}}
+	return m.TokenContribution()
+}
+
 func (s *contractCostReader) GetLLMCost(_ context.Context, owner, scope, id string) (reporting.LLMCostSummary, error) {
 	if s.err != nil {
 		return reporting.LLMCostSummary{}, s.err
@@ -24,6 +32,7 @@ func (s *contractCostReader) GetLLMCost(_ context.Context, owner, scope, id stri
 	}
 	total := reporting.NewLLMCostTotals(false)
 	contribution := reporting.CostContribution{ReportID: "cost-report", ReceivedAt: time.Date(2026, 11, 8, 0, 0, 0, 0, time.UTC), Complete: true, ModelCalls: 1, Cost: &reporting.LLMCost{Currency: "USD", Calls: 1, Groups: []reporting.LLMCostGroup{{Model: "model", Phase: "main", Source: "provider", Calls: 1, Amount: "0.00000625"}}}}
+	contribution.Usage = contractCacheUsage()
 	if err := total.ReplaceCostContribution(nil, &contribution, "worker", scope != "run", contribution.ReceivedAt); err != nil {
 		return reporting.LLMCostSummary{}, err
 	}

@@ -200,7 +200,15 @@ def logical_model_calls(direct: int | None, summary: WorkerSummarizerMetrics | N
     return min(MAX_EXACT_INTEGER, (direct or 0) + (summary.model_calls if summary else 0))
 
 
+class PromptCacheHits(WireModel):
+    hits: ReportInteger
+    cached_input_tokens: ReportInteger
+
+
 class ExecutionMetrics(WireModel):
+    prompt_cache: dict[CostPhase, PromptCacheHits] | None = Field(
+        default=None, min_length=1, max_length=4
+    )
     model_phases: WorkerModelPhases | None = None
     phase_models: dict[CostPhase, str] | None = Field(default=None, min_length=1, max_length=4)
     llm_cost: LLMCost | None = None
@@ -215,6 +223,14 @@ class ExecutionMetrics(WireModel):
 
     @model_validator(mode="after")
     def validate_cost_coverage(self) -> Self:
+        for phase, cache in (self.prompt_cache or {}).items():
+            usage = getattr(self.model_phases, phase) if self.model_phases else None
+            if (
+                not usage
+                or not 0 < cache.hits <= usage.model_calls
+                or not cache.hits <= cache.cached_input_tokens <= usage.input_tokens
+            ):
+                raise ValueError("Invalid prompt cache measurement")
         for phase, model in (self.phase_models or {}).items():
             if (
                 not valid_model_name(model)

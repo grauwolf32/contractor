@@ -240,7 +240,9 @@ def test_shared_model_token_usage() -> None:
     for case in fixture["cases"]:
         metrics = {**fixture["metrics"], "phaseModels": case["models"]}
         if case["valid"]:
-            assert ExecutionMetrics.model_validate(metrics).phase_models == case["models"]
+            observed = ExecutionMetrics.model_validate(metrics)
+            assert observed.phase_models == case["models"]
+            assert observed.prompt_cache["main"].cached_input_tokens == 720
         else:
             with pytest.raises(ValidationError):
                 ExecutionMetrics.model_validate(metrics)

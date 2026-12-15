@@ -1,4 +1,5 @@
 import type { Spend } from "../../api/run-spend";
+import { PromptCacheLine } from "../../widgets/llm-cost/prompt-cache";
 import { nf } from "./spend-format";
 
 type Usage = Spend["items"][number]["usage"];
@@ -20,6 +21,7 @@ export function SpendTokens({ usage }: { usage: Usage }) {
       <span>
         Total <b>{count(usage.totalTokens)}</b>
       </span>
+      <PromptCacheLine showCalls value={usage.promptCache} />
       {usage.coverage === "partial" && (
         <span className="token-gap">Partial usage</span>
       )}

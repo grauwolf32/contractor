@@ -10,15 +10,18 @@ import (
 // TokenObservation contains known usage for a phase or shared model. Missing
 // values remain distinct from measured zero, independently of pricing.
 type TokenObservation struct {
-	Model   string `json:"model,omitempty"`
-	Input   *int64 `json:"input,omitempty"`
-	Output  *int64 `json:"output,omitempty"`
-	Total   *int64 `json:"total,omitempty"`
-	Partial bool   `json:"partial,omitempty"`
+	Cache   *CachePart `json:"cache,omitempty"`
+	Model   string     `json:"model,omitempty"`
+	Input   *int64     `json:"input,omitempty"`
+	Output  *int64     `json:"output,omitempty"`
+	Total   *int64     `json:"total,omitempty"`
+	Partial bool       `json:"partial,omitempty"`
 }
 
 type TokenContribution struct {
-	Groups []TokenObservation `json:"groups" strictjson:"required"`
+	// A complete model-free report covers a slot even with no phase rows.
+	CacheTracked bool               `json:"cacheTracked,omitempty"`
+	Groups       []TokenObservation `json:"groups" strictjson:"required"`
 }
 
 func (p WorkerModelPhases) usage(phase string) WorkerModelUsage {
@@ -51,7 +54,7 @@ func (u WorkerModelUsage) observation(model string) TokenObservation {
 // when they reconcile with the primary measurements. In particular, never
 // guess a model from a price group, and never add the summarizer twice.
 func (m ExecutionMetrics) TokenContribution() *TokenContribution {
-	result := &TokenContribution{Groups: []TokenObservation{}}
+	result := &TokenContribution{CacheTracked: m.ModelCalls != nil || m.Summarizer != nil, Groups: []TokenObservation{}}
 	var direct WorkerModelUsage
 	if m.ModelPhases != nil {
 		for _, phase := range []string{"main", "compaction", "finalization"} {
@@ -64,7 +67,9 @@ func (m ExecutionMetrics) TokenContribution() *TokenContribution {
 			direct.InputTokens += p.InputTokens
 			direct.OutputTokens += p.OutputTokens
 			direct.TotalTokens += p.TotalTokens
-			result.Groups = append(result.Groups, p.observation(m.PhaseModels[phase]))
+			obs := p.observation(m.PhaseModels[phase])
+			obs.Cache = m.cachePart(p.ModelCalls, phase)
+			result.Groups = append(result.Groups, obs)
 		}
 	}
 	value := func(n *int64) uint64 {
@@ -78,11 +83,20 @@ func (m ExecutionMetrics) TokenContribution() *TokenContribution {
 	if direct.ModelCalls != value(m.ModelCalls) || direct.InputTokens != value(m.InputTokens) ||
 		direct.OutputTokens != value(m.OutputTokens) || direct.TotalTokens != value(m.TotalTokens) ||
 		(direct.ModelCalls > 0 && direct.TokenUsageUnavailable == 0 && (m.InputTokens == nil || m.OutputTokens == nil || m.TotalTokens == nil)) {
-		result.Groups = []TokenObservation{{Input: m.InputTokens, Output: m.OutputTokens, Total: m.TotalTokens, Partial: true}}
+		// Do not split unreconciled measurements across models.
+		var cache *CachePart
+		if calls := value(m.ModelCalls); calls > 0 {
+			cache = &CachePart{Calls: calls}
+			if direct.ModelCalls == calls && direct.InputTokens == value(m.InputTokens) {
+				cache = m.cachePart(calls, "main", "compaction", "finalization")
+			}
+		}
+		result.Groups = []TokenObservation{{Cache: cache, Input: m.InputTokens, Output: m.OutputTokens, Total: m.TotalTokens, Partial: true}}
 	} else if len(result.Groups) == 1 || direct.TokenUsageUnavailable == direct.ModelCalls && sameDirectModel(result.Groups) {
 		// When every bundle is partial, phase zeros have no presence bit.
 		// The direct counters establish presence once for the shared model.
 		result.Groups = []TokenObservation{{
+			Cache: m.cachePart(direct.ModelCalls, "main", "compaction", "finalization"),
 			Model: result.Groups[0].Model, Input: m.InputTokens, Output: m.OutputTokens,
 			Total: m.TotalTokens, Partial: direct.TokenUsageUnavailable != 0,
 		}}
@@ -116,7 +130,12 @@ func (m ExecutionMetrics) TokenContribution() *TokenContribution {
 				model = m.PhaseModels["summarization"]
 			}
 		}
-		result.Groups = append(result.Groups, summary.observation(model))
+		obs := summary.observation(model)
+		obs.Cache = &CachePart{Calls: s.ModelCalls}
+		if m.ModelPhases != nil && m.ModelPhases.Summarization.ModelCalls == s.ModelCalls && m.ModelPhases.Summarization.InputTokens == s.InputTokens {
+			obs.Cache = m.cachePart(s.ModelCalls, "summarization")
+		}
+		result.Groups = append(result.Groups, obs)
 	}
 	return result
 }
@@ -148,6 +167,11 @@ func (c *TokenContribution) validate() error {
 		return contracts.Invalidf("invalid number of token phases")
 	}
 	for _, g := range c.Groups {
+		if p := g.Cache; p != nil && (!c.CacheTracked || p.Calls == 0 || p.Calls > contracts.MaxExactInteger || p.Hits > p.Calls ||
+			p.Hits > p.CachedInputTokens || (p.Hits == 0) != (p.CachedInputTokens == 0) ||
+			p.CachedInputTokens > 0 && (g.Input == nil || p.CachedInputTokens > uint64(*g.Input))) {
+			return contracts.Invalidf("invalid cache observation")
+		}
 		if g.Model != "" && !ValidModelName(g.Model) {
 			return contracts.Invalidf("invalid token model")
 		}
@@ -167,6 +191,7 @@ type ModelTokenTotals struct {
 	Groups  map[string]TokenGroup `json:"groups" strictjson:"required"`
 }
 type TokenGroup struct {
+	Cache   *CacheTotals `json:"cache,omitempty"`
 	Parts   string       `json:"parts" strictjson:"required"`
 	Partial string       `json:"partial" strictjson:"required"`
 	Input   TokenCounter `json:"input" strictjson:"required"`
@@ -198,6 +223,9 @@ func (t *ModelTokenTotals) validate(reports string) error {
 		}
 		if !costCounter.MatchString(g.Parts) || !costCounter.MatchString(g.Partial) || intValue(g.Partial).Cmp(intValue(g.Parts)) > 0 {
 			return contracts.Invalidf("invalid model token coverage")
+		}
+		if err := g.Cache.validate(g.Parts); err != nil {
+			return err
 		}
 		for _, c := range []TokenCounter{g.Input, g.Output, g.Total} {
 			if !costCounter.MatchString(c.Value) || !costCounter.MatchString(c.Known) || intValue(c.Known).Cmp(intValue(g.Parts)) > 0 || (c.Known == "0" && c.Value != "0") {
@@ -242,7 +270,12 @@ func (t *ModelTokenTotals) apply(c *CostContribution, sign int64) error {
 		g, ok := t.Groups[key]
 		if !ok {
 			zero := TokenCounter{"0", "0"}
-			g = TokenGroup{"0", "0", zero, zero, zero}
+			g = TokenGroup{Parts: "0", Partial: "0", Input: zero, Output: zero, Total: zero}
+		}
+		if u.Cache != nil {
+			if err := applyCache(&g.Cache, []TokenObservation{u}, c.Complete, sign); err != nil {
+				return err
+			}
 		}
 		if err := change(&g.Parts, 1); err != nil {
 			return err

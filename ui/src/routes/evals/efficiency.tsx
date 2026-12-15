@@ -23,6 +23,7 @@ import { EvalError } from "./common";
 import { experimentPath } from "./labels";
 import { useEvalViewRefresh } from "./view-refresh";
 import { Outcomes, Suites } from "./efficiency-charts";
+import { PromptCachePanel } from "../../widgets/llm-cost/prompt-cache";
 import { EfficiencySummary } from "./efficiency-metrics";
 import {
   type Measure,
@@ -322,6 +323,10 @@ export function EvalEfficiency({
             <Suites {...{ data, metric, setMetric: setMeasure, select }} />
             <Outcomes {...{ data, select }} open={inspect} />
           </div>
+          <PromptCachePanel
+            value={data.total.a.promptCache}
+            comparison={{ candidate: data.total.b.promptCache }}
+          />
           <section
             className="panel breakdown"
             aria-label="Case comparison"

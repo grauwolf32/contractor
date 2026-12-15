@@ -1191,7 +1191,10 @@ included and excluded pair counts and reasons.
 format](format.md).
 
 **EVM-R174.** Unknown is null, and missing metrics are not zero. Partial totals
-disclose coverage and cannot establish total cost savings.
+disclose coverage and cannot establish total cost savings. In the operational
+Efficiency and Leaderboard views, OBS-R133 defines a cache hit as a call with
+positive reported reuse. Absence of a cache counter on an observed call is
+a miss. This does not change frozen assessment inputs or ranking.
 
 ### Conclusions and gates
 

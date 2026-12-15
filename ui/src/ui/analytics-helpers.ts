@@ -36,3 +36,16 @@ export function period(end: string, days: number, previous = false) {
     " UTC"
   );
 }
+
+export const pct = (n: bigint, d: bigint) => {
+  if (!d) return "—";
+  const tenths = (1000n * n + d / 2n) / d;
+  return (
+    (tenths / 10n).toLocaleString("en-US") +
+    "." +
+    (tenths % 10n).toString() +
+    "%"
+  );
+};
+export const width = (n: bigint, d: bigint) =>
+  d ? Number((n * 1000000n) / d) / 10000 : 0;

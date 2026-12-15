@@ -305,7 +305,8 @@ func TestPostgresRunTokenBudgetIgnoresModelAttribution(t *testing.T) {
 		requireBudgetAdmission(t, pool, nil)
 		calls, input, output, total := int64(1), int64(900), int64(100), int64(1100)
 		m := reporting.ExecutionMetrics{Tools: map[string]reporting.ToolMetrics{}, ModelCalls: &calls, InputTokens: &input, OutputTokens: &output, TotalTokens: &total,
-			ModelPhases: &reporting.WorkerModelPhases{Main: reporting.WorkerModelUsage{ModelCalls: 1, InputTokens: 900, OutputTokens: 100, TotalTokens: 1100}}, PhaseModels: models}
+			ModelPhases: &reporting.WorkerModelPhases{Main: reporting.WorkerModelUsage{ModelCalls: 1, InputTokens: 900, OutputTokens: 100, TotalTokens: 1100}}, PhaseModels: models,
+			PromptCache: map[string]reporting.PromptCacheHits{"main": {Hits: 1, CachedInputTokens: 800}}}
 		if err := m.Validate(); err != nil {
 			t.Fatal(err)
 		}

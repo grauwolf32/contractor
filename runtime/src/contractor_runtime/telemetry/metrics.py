@@ -27,6 +27,7 @@ from contractor_runtime.contracts.reports import (
     ExecutionError,
     ExecutionMetrics,
     ExecutionReport,
+    PromptCacheHits,
     ToolCallOutcome,
     ToolCallRecord,
     ToolMetrics,
@@ -152,6 +153,7 @@ class MetricsState:
     _next_call_number: int = 1
     _worker_budget: WorkerBudgetMetrics | None = None
     _summarizer: WorkerSummarizerMetrics | None = None
+    _cache: dict[CostPhase, PromptCacheHits] = field(default_factory=dict)
     _completion: WorkerCompletionDiagnostics | None = None
     _model_phases: dict[str, dict[str, int]] = field(
         default_factory=lambda: {
@@ -259,6 +261,7 @@ class MetricsState:
         output_tokens: int,
         total_tokens: int,
         token_usage_unavailable: int,
+        cached_input_tokens: int = 0,
         failure_code: str | None = None,
     ) -> None:
         if model_calls not in {0, 1} or token_usage_unavailable not in {0, 1}:
@@ -277,6 +280,7 @@ class MetricsState:
         ):
             raise ValueError("summarizer failure code is invalid")
 
+        self._record_cache_hit("summarization", cached_input_tokens)
         current = self._summarizer
         attempts = (current.attempts if current is not None else 0) + 1
         succeeded_count = (current.succeeded if current is not None else 0) + int(succeeded)
@@ -427,8 +431,22 @@ class MetricsState:
         # An in-flight or rejected response is unavailable until actual usage arrives.
         self._increment_phase(phase, "token_usage_unavailable")
 
+    def _record_cache_hit(self, phase: CostPhase, cached: int | None) -> None:
+        # A missing cache counter counts as no reuse. Each logical response
+        # contributes at most one hit, even if its transport retried.
+        if cached:
+            previous = self._cache.get(phase)
+            self._cache[phase] = PromptCacheHits(
+                hits=_report_integer(1 + (previous.hits if previous else 0)),
+                cachedInputTokens=_report_integer(
+                    cached + (previous.cached_input_tokens if previous else 0)
+                ),
+            )
+
     def record_model_usage(self, usage: Any, *, phase: CostPhase = "main") -> None:
         projected = project_token_usage(usage)
+        if projected.prompt_tokens is not None:
+            self._record_cache_hit(phase, projected.cached_input_tokens)
         for value, counter in (
             (projected.prompt_tokens, "input_tokens"),
             (projected.output_tokens, "output_tokens"),
@@ -619,6 +637,7 @@ class MetricsState:
             if valid_model_name(model) and self.model_phase_usage(phase).model_calls
         }
         optional_metrics = {
+            "promptCache": self._cache.copy() or None,
             "phaseModels": selected or None,
             "modelPhases": self.model_phases()
             if any(v["model_calls"] for v in self._model_phases.values())

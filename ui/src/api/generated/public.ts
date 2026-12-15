@@ -3975,7 +3975,17 @@ export interface components {
         /** @description Portable capability, evaluator or import-version identity; distinct from a published configuration selector. */
         EvalVersionedId: string;
         EvalMediaRange: "*/*" | components["schemas"]["EvalMedia"];
+        /** @description Logical calls and input tokens independent of pricing. Positive cached input counts as a hit. Missing cached tokens count as a miss. Omitted when no logical calls were tracked. */
+        EvalPromptCacheUsage: {
+            /** @enum {string} */
+            coverage: "complete" | "partial";
+            calls: string;
+            hits: string;
+            inputTokens: string;
+            cachedInputTokens: string;
+        };
         EvalEfficiencyArm: {
+            promptCache?: components["schemas"]["EvalPromptCacheUsage"];
             variantId: components["schemas"]["EvalId"];
             passed: number;
             amount: string | null;
@@ -5626,7 +5636,9 @@ export interface components {
             uncertain: boolean;
             overrun: boolean;
         };
+        PromptCacheUsage: components["schemas"]["EvalPromptCacheUsage"];
         LLMCostSummary: {
+            promptCache?: components["schemas"]["PromptCacheUsage"];
             tokenBudget?: components["schemas"]["RunTokenBalance"];
             /** @enum {string} */
             scope: "run" | "audit" | "project";
@@ -6539,6 +6551,7 @@ export interface components {
         };
         /** @description Known logical token subtotals for the selected model or Run, independent of price coverage. */
         RunSpendUsage: {
+            promptCache?: components["schemas"]["PromptCacheUsage"];
             /** @enum {string} */
             coverage: "complete" | "partial" | "unavailable";
             inputTokens?: components["schemas"]["CostCounter"];
@@ -6554,6 +6567,7 @@ export interface components {
             usage?: components["schemas"]["RunSpendUsage"];
         };
         RunSpend: {
+            promptCache?: components["schemas"]["PromptCacheUsage"];
             /**
              * Format: date-time
              * @description Inclusive finish cutoff pinned across continuation pages.

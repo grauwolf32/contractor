@@ -1,5 +1,11 @@
 package evalstore
 
+import (
+	"strings"
+
+	"github.com/grauwolf32/contractor/internal/persistence/postgres"
+)
+
 // End-to-end eligibility follows evaldomain.EndToEnd. Incomplete assessment
 // is not a failure. A known execution failure is a non-pass.
 // The pair projection already omits incompatible duration measurements.
@@ -16,6 +22,9 @@ facts AS (
        WHEN p.execution_state_b='succeeded' AND p.complete_b AND p.assessment_b IN ('pass','fail')
        THEN p.assessment_b='pass' END END AS pass_b,
  a.amount cost_a,b.amount cost_b,
+ a.cache_data cache_data_a, b.cache_data cache_data_b,
+ a.cache_gap OR coalesce(a.pending,false) AS cache_gap_a,
+ b.cache_gap OR coalesce(b.pending,false) AS cache_gap_b,
  (a.amount IS NOT NULL AND NOT coalesce(a.pending,false) AND NOT coalesce(a.partial,false)
  AND p.execution_state_a IN ('succeeded','failed','cancelled')) priced_a,
  (b.amount IS NOT NULL AND NOT coalesce(b.pending,false) AND NOT coalesce(b.partial,false)
@@ -33,9 +42,14 @@ facts AS (
  FROM facts
 )`
 
+// Only the two fixed arm suffixes are substituted, never request values.
+func armCacheSQL(arm string) string {
+	return strings.NewReplacer("cache_data", "cache_data_"+arm, "cache_gap", "cache_gap_"+arm).Replace(postgres.PromptCacheAggregateSQL)
+}
+
 // Both queries use the same paired facts and aggregate expression. Only
 // the single-experiment query also groups those facts by suite.
-const efficiencyTotals = `
+var efficiencyTotals = `
  'count',count(*),
  'priced',count(*) FILTER(WHERE priced_a AND priced_b),
  'timed',count(*) FILTER(WHERE duration_a IS NOT NULL AND duration_b IS NOT NULL),
@@ -43,13 +57,13 @@ const efficiencyTotals = `
  'both',count(*) FILTER(WHERE outcome='both'),'lost',count(*) FILTER(WHERE outcome='lost'),
  'gain',count(*) FILTER(WHERE outcome='gain'),'miss',count(*) FILTER(WHERE outcome='miss'),
  'unresolved',count(*) FILTER(WHERE outcome='unresolved'),'gaps',count(*) FILTER(WHERE gap),
- 'a',jsonb_build_object('variantId',min(variant_a),'passed',count(*) FILTER(WHERE pass_a),
+ 'a',jsonb_build_object('promptCache',` + armCacheSQL("a") + `,'variantId',min(variant_a),'passed',count(*) FILTER(WHERE pass_a),
  'amount',trim_scale(sum(cost_a))::text,'medianMs',percentile_disc(0.5) WITHIN GROUP (ORDER BY duration_a) FILTER(WHERE duration_b IS NOT NULL)),
- 'b',jsonb_build_object('variantId',min(variant_b),'passed',count(*) FILTER(WHERE pass_b),
+ 'b',jsonb_build_object('promptCache',` + armCacheSQL("b") + `,'variantId',min(variant_b),'passed',count(*) FILTER(WHERE pass_b),
  'amount',trim_scale(sum(cost_b))::text,'medianMs',percentile_disc(0.5) WITHIN GROUP (ORDER BY duration_b) FILTER(WHERE duration_a IS NOT NULL))) AS stats
  FROM pairs`
 
-const efficiencySQL = `
+var efficiencySQL = `
 WITH metric_source AS (SELECT $2::text AS experiment_id,$3::bigint AS generation),
 ` + efficiencyCTE + `,
 totals AS (

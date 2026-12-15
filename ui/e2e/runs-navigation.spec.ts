@@ -848,7 +848,15 @@ test("Spend reconciles the chart and follows model charges into the original Run
       previous,
     };
     const group = q.get("group");
+    const promptCache = {
+      coverage: "complete",
+      inputTokens: "321",
+      cachedInputTokens: "214",
+      calls: "1",
+      hits: "1",
+    };
     const usage = {
+      promptCache,
       coverage: "complete",
       inputTokens: "321",
       outputTokens: "123",
@@ -885,7 +893,7 @@ test("Spend reconciles the chart and follows model charges into the original Run
       failed: zero,
       reported: empty ? null : current.amount,
       estimated: null,
-      ...(empty ? {} : { driver }),
+      ...(empty ? {} : { driver, promptCache }),
       asOf,
       daily: Array.from({ length: days }, (_, i) => {
         const date = new Date(asOf);
@@ -915,6 +923,13 @@ test("Spend reconciles the chart and follows model charges into the original Run
     .click();
   const panel = page.getByRole("region", { name: "Spend analytics" });
   await expect(panel).toContainText("7 Dec – 13 Dec · 23:59:50 UTC");
+  const cache = panel.getByRole("region", { name: "Prompt cache" });
+  await expect(cache).toContainText("66.7%");
+  await expect(cache).toContainText("107 uncached");
+  await cache.getByRole("button", { name: "Calls", exact: true }).click();
+  await expect(cache).toContainText("100.0%");
+  await cache.getByRole("button", { name: "Input tokens" }).click();
+  await cache.screenshot({ path: test.info().outputPath("spend-cache.png") });
   asOf = "2026-12-14T00:00:10Z";
   await page.clock.fastForward(20_001);
   await expect(panel).toContainText("8 Dec – 14 Dec · 00:00:10 UTC");
@@ -945,6 +960,7 @@ test("Spend reconciles the chart and follows model charges into the original Run
   await panel.getByRole("button", { name: "Models", exact: true }).click();
   const model = panel.getByRole("button", { name: /model-a/ });
   await expect(model).toContainText("In 321");
+  await expect(model).toContainText("66.7% cached · 1/1 hits");
   await expect(model).toContainText("Out 123");
   await expect(model).toContainText("Total 500");
   await page.setViewportSize({ width: 390, height: 844 });

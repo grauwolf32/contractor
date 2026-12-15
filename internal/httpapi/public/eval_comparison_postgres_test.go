@@ -9,12 +9,14 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 
 	"github.com/getkin/kin-openapi/openapi3filter"
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/evaldomain"
 	"github.com/grauwolf32/contractor/internal/evalservice"
 	"github.com/grauwolf32/contractor/internal/evalstore"
@@ -292,6 +294,15 @@ func TestSharedEvalPostgresDeletedEvidenceInvalidatesSelectedAssessment(t *testi
 
 func TestSharedEvalPostgresEfficiency(t *testing.T) {
 	h, e, _ := completedEvalFixture(t)
+	// Pin one logical call on each parent without providing a price.
+	c := reporting.CostContribution{Complete: true, ReportID: "worker", ReceivedAt: time.Now(), ModelCalls: 1, Usage: contractCacheUsage()}
+	snapshot, err := reporting.UpdateRunLLMCostTotals([]byte("{}"), reporting.CostDelta{Role: "worker", Next: &c}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.pool.Exec(t.Context(), `UPDATE workflow_runs SET llm_cost=$1::jsonb`, snapshot.JSON()); err != nil {
+		t.Fatal(err)
+	}
 	base := "/v1/eval-experiments/" + e.ID + "/efficiency"
 	type result struct {
 		evalservice.Efficiency
@@ -299,6 +310,11 @@ func TestSharedEvalPostgresEfficiency(t *testing.T) {
 	}
 	read := func(q string) result { return apiDecode[result](t, h.request(t, "GET", base+q, nil, "", "", 200)) }
 	v := read("?limit=2")
+	for _, arm := range []evalstore.EfficiencyArm{v.Total.A, v.Total.B} {
+		if c := arm.PromptCache; c == nil || c.Coverage != "complete" || c.Calls != "4" || c.InputTokens != "300" || c.CachedInputTokens != "240" {
+			t.Fatalf("cache totals must precede paging: %+v", c)
+		}
+	}
 	if v.Total.Count != 4 || v.Total.Timed != 4 || v.Total.A.Median == nil || *v.Total.A.Median != 1000 || len(v.Items) != 2 || !v.Page.HasMore || v.Snapshot != *e.ViewSnapshot || v.FilteredCount != 4 {
 		t.Fatalf("efficiency %+v", v)
 	}

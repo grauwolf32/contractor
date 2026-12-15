@@ -1,5 +1,7 @@
 package evalstore
 
+import "github.com/grauwolf32/contractor/internal/persistence/postgres"
+
 // Read the owner's frozen matrix and its unique parent submission per member.
 // The parent Audit already includes its child Runs. Grouping sets return the
 // experiment and both arms in one snapshot, independent of view pagination.
@@ -22,6 +24,7 @@ parent AS (
    WHERE e.owner_id=$1
 ), amounts AS (
   SELECT ordinal,case_id,sample,variant_id, (execution_id IS NOT NULL OR submission = 'intent') AS started, pending,
+         cost->'promptCache' AS cache_data, ` + postgres.PromptCacheGapSQL + ` AS cache_gap,
          CASE WHEN cost IS NULL THEN NULL
               WHEN COALESCE(cost->>'pricedCalls','0') <> '0' THEN (cost->>'amount')::numeric
               WHEN COALESCE(cost->>'historicalGap','false') = 'false'
