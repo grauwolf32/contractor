@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V578-001
 languages:
@@ -80,3 +80,8 @@ tests:
 - command: go run ./cmd/contractor server config validate --root ./configs
   covers:
   - A1
+implementation_commit: fa711662a6db441c082b1ec5af9cebdd1a735553
+verification:
+- The same conflict rule covers typed and binary observations. Absence, zero and false are distinct. Focused Go
+  checks passed without skips for ^Test(ResearchPrepare|SharedResearchTable|ResearchFrontier) and ^TestSharedPostgres(ResearchPrepareRefusesInvalidSelection|ResearchFrontier)$
+  against disposable PostgreSQL. The shipped root validated.
