@@ -29,15 +29,15 @@ type WorkerCheckpointHold struct {
 	Artifact   contracts.ArtifactRef `json:"artifact"`
 	KeyID      string                `json:"keyId"`
 	Digest     string                `json:"digest"`
-	Deadline   time.Time             `json:"deadline,omitzero"`
+	DeadlineUS int64                 `json:"deadlineUs"`
 }
 
 func (h WorkerCheckpointHold) valid(run string) bool {
 	ref := contracts.CheckpointBinding(run, h.Source)
 	return h.Artifact.ValidateExact() == nil && h.Artifact.Namespace == ref.Namespace && h.Artifact.Name == ref.Name &&
 		contracts.ValidResourceID(h.Source) && contracts.ValidResourceID(h.Holder) && contracts.ValidResourceID(h.Allocation) && contracts.ValidBoundedOpaqueWorkerID(h.Invocation) &&
-		len(h.KeyID) == 71 && len(h.Digest) == 71 && (h.Phase == "uploaded" && h.Holder == h.Source && h.Deadline.IsZero() ||
-		!h.Deadline.IsZero() && (h.Phase == "accepted" && h.Holder == h.Source || (h.Phase == "waiting" || h.Phase == "resume") && h.Holder != h.Source))
+		len(h.KeyID) == 71 && len(h.Digest) == 71 && h.DeadlineUS > 0 &&
+		((h.Phase == "uploaded" || h.Phase == "accepted") && h.Holder == h.Source || (h.Phase == "waiting" || h.Phase == "resume") && h.Holder != h.Source)
 }
 
 func (h WorkerCheckpointHold) aad(run string) []byte {
@@ -49,6 +49,7 @@ func (h WorkerCheckpointHold) aad(run string) []byte {
 // owner. Every database effect independently checks durable allocation identity.
 type CheckpointAssignment struct {
 	Run, Stage, Allocation, Agent, Namespace string
+	PlannerTimeout                           time.Duration
 }
 
 type checkpointEnvelope struct {
@@ -103,23 +104,25 @@ func decodeCheckpoint(data []byte, run, source string) (checkpointEnvelope, erro
 	return envelope, nil
 }
 
-func (s *PostgresStore) checkpointStage(ctx context.Context, a CheckpointAssignment) (resolved.ResolvedStage, error) {
+func (s *PostgresStore) checkpointStage(ctx context.Context, a CheckpointAssignment) (resolved.ResolvedStage, time.Time, error) {
+	var admitted time.Time
 	var raw []byte
-	err := s.db.QueryRow(ctx, checkpointAssignmentSQL, a.Run, a.Stage, a.Allocation, a.Agent, a.Namespace).Scan(&raw)
+	err := s.db.QueryRow(ctx, checkpointAssignmentSQL, a.Run, a.Stage, a.Allocation, a.Agent, a.Namespace).Scan(&raw, &admitted)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return resolved.ResolvedStage{}, ErrInvalid
+		return resolved.ResolvedStage{}, time.Time{}, ErrInvalid
 	}
 	if err != nil {
-		return resolved.ResolvedStage{}, err
+		return resolved.ResolvedStage{}, time.Time{}, err
 	}
-	return resolved.DecodeResolvedStageSnapshot(raw)
+	spec, err := resolved.DecodeResolvedStageSnapshot(raw)
+	return spec, admitted, err
 }
 
 func (s *PostgresStore) CheckCheckpointWriter(ctx context.Context, a CheckpointAssignment) error {
 	if s == nil || s.inputCipher == nil || s.inputCipher.KeyID() == "" {
 		return ErrInputUnavailable
 	}
-	spec, err := s.checkpointStage(ctx, a)
+	spec, _, err := s.checkpointStage(ctx, a)
 	if err != nil {
 		return err
 	}
@@ -156,7 +159,7 @@ func (s *PostgresStore) WriteWorkerCheckpoint(ctx context.Context, a CheckpointA
 		if _, err := store.LockStageState(ctx, a.Run, a.Stage, StageRunning); err != nil {
 			return err
 		}
-		spec, err := store.checkpointStage(ctx, a)
+		spec, admitted, err := store.checkpointStage(ctx, a)
 		if err != nil {
 			return err
 		}
@@ -189,6 +192,9 @@ func (s *PostgresStore) WriteWorkerCheckpoint(ctx context.Context, a CheckpointA
 		}
 		repo := s.storage.Repository(tx)
 		if old := run.WorkerCheckpoint; old != nil {
+			if err := store.checkUploadDeadline(ctx, old.DeadlineUS); err != nil {
+				return err
+			}
 			if old.Phase != "uploaded" || string(old.aad(a.Run)) != string(h.aad(a.Run)) {
 				return ErrConflict
 			}
@@ -201,6 +207,20 @@ func (s *PostgresStore) WriteWorkerCheckpoint(ctx context.Context, a CheckpointA
 			}
 			result = artifacts.WriteResult{Ref: old.Artifact, BindingCreatedAt: existing.BindingCreatedAt, RevisionCreatedAt: existing.CreatedAt}
 			return nil
+		}
+		if err := pg.LockAdvisory(ctx, tx, pg.NewAdvisoryKey("run-input-capacity")); err != nil {
+			return err
+		}
+		var available bool
+		if err := tx.QueryRow(ctx, checkpointCapacitySQL, run.OwnerID).Scan(&available); err != nil {
+			return err
+		}
+		if !available {
+			return ErrInputCapacity
+		}
+		h.DeadlineUS = admitted.Add(spec.StageTimeoutSeconds.Duration(a.PlannerTimeout)).UnixMicro()
+		if err := store.checkUploadDeadline(ctx, h.DeadlineUS); err != nil {
+			return err
 		}
 		ref := contracts.CheckpointBinding(a.Run, a.Stage)
 		result, err = artifacts.NewService(repo).CreateFrozen(ctx, scope, ref, artifacts.Payload{MediaType: "application/octet-stream", Data: sealed})
@@ -269,7 +289,7 @@ func (s *PostgresStore) openCheckpoint(ctx context.Context, run string, h Worker
 // revision, AllocationSpec, prompt or public result.
 func (s *PostgresStore) ReadWorkerCheckpoint(ctx context.Context, a CheckpointAssignment, ref contracts.ArtifactRef) (artifacts.ReadResult, error) {
 	var empty artifacts.ReadResult
-	spec, err := s.checkpointStage(ctx, a)
+	spec, _, err := s.checkpointStage(ctx, a)
 	if err != nil {
 		return empty, err
 	}
@@ -281,8 +301,15 @@ func (s *PostgresStore) ReadWorkerCheckpoint(ctx context.Context, a CheckpointAs
 	if h == nil || h.Phase != "resume" || h.Holder != a.Stage || !h.Artifact.SameExact(ref) || run.InputActiveUntil == nil || spec.CanAskHuman() {
 		return empty, ErrInvalid
 	}
+	var receiver bool
+	if err := s.db.QueryRow(ctx, checkpointReceiverSQL, a.Run, a.Stage).Scan(&receiver); err != nil {
+		return empty, err
+	}
+	if !receiver {
+		return empty, ErrInvalid
+	}
 	d, err := s.decision(ctx, a.Run)
-	if err != nil || d.answered == nil || d.body.Choice == "" {
+	if err != nil || d.owner != run.OwnerID || d.answered == nil || d.body.Choice == "" {
 		return empty, ErrInvalid
 	}
 	result, e, err := s.openCheckpoint(ctx, a.Run, *h)
@@ -322,22 +349,29 @@ func (s *PostgresTxStore) AcceptWorkerPause(ctx context.Context, run string, p E
 	if h == nil || h.Source != p.StageExecutionID || !p.Pause.Valid() || h.Invocation != p.Pause.InvocationID || !h.Artifact.SameExact(p.Pause.Artifact) || p.Candidate.Summary != contracts.PauseSummary || len(p.Candidate.Artifacts) != 0 {
 		return ErrInvalid
 	}
-	if h.Phase == "accepted" && h.Deadline.Equal(p.ActiveDeadline) {
+	if h.Phase == "accepted" {
 		return nil
 	}
 	if h.Phase != "uploaded" || p.ActiveDeadline.IsZero() {
 		return ErrInvalid
 	}
+	if err := s.checkUploadDeadline(ctx, min(p.ActiveDeadline.UnixMicro(), h.DeadlineUS)); err != nil {
+		return err
+	}
+	h.Phase = "accepted"
+	h.DeadlineUS = min(p.ActiveDeadline.UnixMicro(), h.DeadlineUS)
+	return s.saveCheckpointHold(ctx, run, *h)
+}
+
+func (s *PostgresTxStore) checkUploadDeadline(ctx context.Context, deadline int64) error {
 	var live bool
-	if err := s.tx.QueryRow(ctx, `SELECT clock_timestamp()<$1::timestamptz`, p.ActiveDeadline).Scan(&live); err != nil {
+	if err := s.tx.QueryRow(ctx, `SELECT clock_timestamp()<$1::timestamptz`, time.UnixMicro(deadline)).Scan(&live); err != nil {
 		return err
 	}
 	if !live {
 		return ErrInvalid
 	}
-	h.Phase = "accepted"
-	h.Deadline = p.ActiveDeadline
-	return s.saveCheckpointHold(ctx, run, *h)
+	return nil
 }
 
 // AdvanceWorkerCheckpoint shares the transaction that creates the selected
@@ -364,4 +398,22 @@ func (s *PostgresTxStore) AdvanceWorkerCheckpoint(ctx context.Context, run, from
 	}
 	h.Holder = to
 	return s.saveCheckpointHold(ctx, run, *h)
+}
+
+// ClaimExpiredWorkerUpload locks one unowned expired generation. Its caller
+// must end the Run within the same transaction. An empty ID means no work.
+func (s *PostgresTxStore) ClaimExpiredWorkerUpload(ctx context.Context, claim string, duration time.Duration, excluded []string) (string, error) {
+	if validateOpaque("claimID", claim) != nil || duration.Microseconds() <= 0 {
+		return "", ErrInvalid
+	}
+	var run string
+	err := s.tx.QueryRow(ctx, claimExpiredUploadSQL, claim, duration.Microseconds(), excluded).Scan(&run)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	_, err = s.LockClaimedRunState(ctx, run, claim, RunRunning)
+	return run, err
 }

@@ -350,6 +350,8 @@ ORDER BY conname`)
 	wantPredicates := map[string][]WorkflowRunState{
 		"workflow_runs_claim_idx":                          nil,
 		"workflow_runs_input_due_idx":                      nil,
+		"workflow_runs_checkpoint_due_idx":                 nil,
+		"workflow_runs_checkpoint_owner_idx":               nil,
 		"workflow_runs_checkpoint_key":                     nil,
 		"workflow_runs_input_key_idx":                      nil,
 		"workflow_runs_input_owner_idx":                    nil,

@@ -63,7 +63,7 @@ func TestWorkerCheckpointArtifactRefPrivateHold(t *testing.T) {
 		t.Fatal("metadata page", err)
 	}
 	assign := func(phase string, r ArtifactRef) error {
-		value, _ := json.Marshal(map[string]any{"phase": phase, "source": "producer", "holder": "producer", "artifact": r, "keyId": "id"})
+		value, _ := json.Marshal(map[string]any{"phase": phase, "source": "producer", "holder": "producer", "artifact": r, "keyId": "id", "deadlineUs": 100})
 		_, err := pool.Exec(ctx, `UPDATE workflow_runs SET worker_checkpoint=$1 WHERE run_id='run-private'`, value)
 		return err
 	}

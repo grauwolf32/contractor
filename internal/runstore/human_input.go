@@ -172,8 +172,8 @@ func (s *PostgresTxStore) WaitForInput(ctx context.Context, run, id, claim strin
 		if form.Validate() != nil {
 			return false, ErrInvalid
 		}
-		if h.Deadline.Before(deadline) {
-			deadline = h.Deadline
+		if original := time.UnixMicro(h.DeadlineUS); original.Before(deadline) {
+			deadline = original
 		}
 	} else {
 		workflow, err := resolved.DecodeResolvedWorkflowSnapshot(parent.WorkflowSnapshot)

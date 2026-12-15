@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-146 open tasks: 24 in progress, 100 pending, 4 partial, 18 deferred. 2410 finished: 2385 completed, 25 archived.
+146 open tasks: 25 in progress, 99 pending, 4 partial, 18 deferred. 2410 finished: 2385 completed, 25 archived.
 
 ## In progress
 
@@ -35,6 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V581-005](v581-005-checkpoint-recovery-and-erasure.yml) | execution-core | feature | P1 | Recover acknowledged questions and release checkpoint holders after faults |
 
 ## Pending
 
@@ -50,7 +51,6 @@ the epics are in [epics.yml](epics.yml).
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with shared profile and lane limits |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
-| [V581-005](v581-005-checkpoint-recovery-and-erasure.yml) | feature | P1 | — | Recover acknowledged questions and release checkpoint holders after faults |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 

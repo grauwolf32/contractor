@@ -375,18 +375,22 @@ func (p *PostgresPersistence) FailRunWithActiveStages(
 		if _, err := lockClaimedRun(ctx, store, runID, expectedRunState); err != nil {
 			return err
 		}
-		if err := store.FailRunWithActiveStages(ctx, runstore.FailRunWithActiveStagesParams{
-			RunID: runID, ExpectedState: expectedRunState, NextState: nextRunState, Reason: reason,
-			TerminationSchemaVersion: contracts.APIVersion, Termination: termination, AbortID: abortID,
-		}); err != nil {
-			return err
-		}
-		// The Run row is locked above, as before every other terminal freeze.
-		if err := freezeOutputs(ctx, artifacts.NewService(p.storage.Repository(tx)), runID); err != nil {
-			return fmt.Errorf("freeze Workflow outputs: %w", err)
-		}
-		return nil
+		return p.finishUnrecoverable(ctx, tx, store, runID, expectedRunState, nextRunState, reason, termination, abortID)
 	})
+}
+
+func (p *PostgresPersistence) finishUnrecoverable(ctx context.Context, tx pgx.Tx, store *runstore.PostgresTxStore, runID string, expectedRunState, nextRunState runstore.WorkflowRunState, reason runstore.Reason, termination runstore.StageTermination, abortID string) error {
+	if err := store.FailRunWithActiveStages(ctx, runstore.FailRunWithActiveStagesParams{
+		RunID: runID, ExpectedState: expectedRunState, NextState: nextRunState, Reason: reason,
+		TerminationSchemaVersion: contracts.APIVersion, Termination: termination, AbortID: abortID,
+	}); err != nil {
+		return err
+	}
+	// The Run row is locked above, as before every other terminal freeze.
+	if err := freezeOutputs(ctx, artifacts.NewService(p.storage.Repository(tx)), runID); err != nil {
+		return fmt.Errorf("freeze Workflow outputs: %w", err)
+	}
+	return nil
 }
 
 // FinishCancelledRun ends a cancelling Run that has no active StageExecution

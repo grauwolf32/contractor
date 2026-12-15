@@ -2089,3 +2089,26 @@ resumed deadline even when its own admission would allow more time. Keep
 the original StageContext pins. Never resolve a newer binding or transfer
 a workspace. The receiver can use a different Runtime. Neither transition
 consumes a failure retry. Only the finishing author publishes its report.
+
+**SCH-R197.** Record the absolute source deadline at upload from the
+admitted Stage and its allowance. Never extend it at restart. Recovery
+requires a committed Planner completion with the matching pause, invocation
+and exact revision. An interrupted call follows the usual interruption
+policy. Before opening the question, check the exact producer's completed
+release marker. Defer while cleanup is pending. A confirmed answer survives
+Queue Pause. Reuse its receipt and the selected successor on lost replies.
+After a receiver completion, reconcile its saved result under the remaining
+active deadline without dispatching it again. These rules ensure one
+accepted decision and one logical continuation target. They provide no
+exactly-once guarantee for a physical Gateway call.
+
+At each release-monitor poll, attempt one expired upload outside Workflow
+lanes, including during Queue Pause. Use the deadline index and exclude
+active local Runs, live claims and locked rows. Under the Run lock claim
+and end the expired unaccepted generation with `stage_deadline_exceeded`
+in one transaction. Acceptance checks the database clock under that same
+lock. A phase change removes the upload from this pass. Use the existing
+terminal release monitor to reconcile grants independently. Apply
+[LIM-WRK-42](../platform/limits.md), [LIFE-WRK-7](../platform/lifecycle.md)
+and [FAIL-SCH-21](../platform/failure-model.md). Reconsider the pass size
+if observed expiry throughput cannot sustain admitted uploads.

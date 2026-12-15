@@ -39,6 +39,23 @@ func (s *Scheduler) executeServerOperation(ctx context.Context, run runstore.Wor
 	if !ok || s.options.ServerOperations == nil {
 		return fail("server_operation_unavailable", "Server operation execution is unavailable", false)
 	}
+	// Terminal release may still be reconciling an unacknowledged edge.
+	// Its completion marker is monotone. Do not park a Run with a live slot.
+	if h := run.WorkerCheckpoint; h != nil && h.Phase == "waiting" && run.InputStageID == nil {
+		if !s.now().Before(time.UnixMicro(h.DeadlineUS)) {
+			return fail("stage_deadline_exceeded", "Stage execution deadline expired", false)
+		}
+		rows, err := s.store.ListStageAllocations(ctx, h.Source)
+		if err != nil {
+			return err
+		}
+		if len(rows) != 1 || rows[0].AllocationID != h.Allocation {
+			return fail("invalid_request", "Source allocation is unavailable", false)
+		}
+		if rows[0].ReleaseCompletedAt == nil {
+			return ErrDeferred
+		}
+	}
 	if run.InputStageID != nil && *run.InputStageID == execution.StageExecutionID {
 		if run.AwaitingInput {
 			// The indexed expiry probe is the only way to claim a pending question.

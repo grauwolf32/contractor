@@ -21,7 +21,7 @@ func assignment(g controlplane.AllocationGrant) runstore.CheckpointAssignment {
 
 func checkpointError(err error) error {
 	switch {
-	case errors.Is(err, runstore.ErrInvalid), errors.Is(err, runstore.ErrConflict), errors.Is(err, runstore.ErrInputUnavailable):
+	case errors.Is(err, runstore.ErrInputCapacity), errors.Is(err, runstore.ErrInvalid), errors.Is(err, runstore.ErrConflict), errors.Is(err, runstore.ErrInputUnavailable):
 		return errInvalidRequest
 	}
 	return err
@@ -52,7 +52,9 @@ func (h *allocationRPCServer) writeCheckpoint(ctx context.Context, scope allocat
 			return errArtifactAccessDenied
 		}
 		var err error
-		result, err = h.owner.dependencies.Checkpoints.WriteWorkerCheckpoint(ctx, assignment(g), data)
+		a := assignment(g)
+		a.PlannerTimeout = h.owner.dependencies.PlannerTimeout
+		result, err = h.owner.dependencies.Checkpoints.WriteWorkerCheckpoint(ctx, a, data)
 		return checkpointError(err)
 	})
 	return result, err

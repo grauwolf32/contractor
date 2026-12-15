@@ -159,7 +159,7 @@ func configureHTTP(
 		return serverHandlers{}, fmt.Errorf("configure public API: %w", err)
 	}
 
-	allocationDependencies := privateartifacts.Dependencies{Transfers: storage, Checkpoints: runStore,
+	allocationDependencies := privateartifacts.Dependencies{Transfers: storage, Checkpoints: runStore, PlannerTimeout: cfg.PlannerTimeout,
 		PlannerOperations: workflows.plannerOperations,
 		Registry:          control.registry, Artifacts: catalogs.artifacts, AuditEvidence: audits.service, AuditJudgments: audits.service, Findings: catalogs.findings, ProjectFindings: collectionPublisher, GatewayRecovery: workflows.gatewayRecovery, Logger: logger,
 		Sitemap:     projectsitemap.NewService(pool, storage),

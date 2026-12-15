@@ -274,17 +274,23 @@ func (s *Scheduler) claimRun(
 	if err := ctx.Err(); err != nil {
 		return runstore.WorkflowRun{}, err
 	}
-	s.activeMu.Lock()
-	excluded := make([]string, 0, len(s.active))
-	for runID := range s.active {
-		excluded = append(excluded, runID)
-	}
-	s.activeMu.Unlock()
+	excluded := s.activeRunIDs()
 	run, err := s.store.ClaimRunnableRun(ctx, claimID, s.options.ClaimDuration, excluded, class)
 	if err == nil {
 		s.registerActiveRun(run.RunID, claimID, cancel)
 	}
 	return run, err
+}
+
+// All callers serialize with claim selection and registration.
+func (s *Scheduler) activeRunIDs() []string {
+	s.activeMu.Lock()
+	defer s.activeMu.Unlock()
+	excluded := make([]string, 0, len(s.active))
+	for id := range s.active {
+		excluded = append(excluded, id)
+	}
+	return excluded
 }
 
 // readLaneLimits reads the size of each lane pool from the one durable
@@ -355,6 +361,11 @@ func (s *Scheduler) monitorTerminalRelease(ctx context.Context) {
 	inFlight, list := 0, true
 	var poll <-chan time.Time
 	for {
+		if poll == nil {
+			if err := s.expireWorkerUpload(ctx); err != nil && ctx.Err() == nil {
+				s.options.Logger.Warn("checkpoint expiry pass failed")
+			}
+		}
 		if list && inFlight < terminalReleaseRecoveryConcurrency {
 			list = false
 			started, err := s.startTerminalReleaseRecovery(ctx, terminalReleaseRecoveryConcurrency-inFlight, start)

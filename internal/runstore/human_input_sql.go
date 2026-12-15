@@ -19,7 +19,7 @@ SELECT NOT EXISTS (SELECT 1 FROM workflow_runs WHERE awaiting_input AND owner_id
 const readInputSQL = `
 SELECT owner_id, input_stage_id, input_key_id, input_body,
        input_expires_at, input_remaining_us, input_answered_at
-FROM workflow_runs WHERE run_id=$1 AND input_stage_id IS NOT NULL`
+FROM workflow_runs WHERE run_id=$1 AND input_body IS NOT NULL`
 
 // Only the next execution named by the source transition may read a reply.
 // A retried or explicitly resumed consumer must descend from that exact

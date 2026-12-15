@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
@@ -19,9 +20,26 @@ import (
 	"github.com/grauwolf32/contractor/internal/operations"
 	"github.com/grauwolf32/contractor/internal/operations/humaninput"
 	"github.com/grauwolf32/contractor/internal/runstore"
+	"github.com/jackc/pgx/v5"
 )
 
 func TestWorkerCheckpointReplayAndTransfer(t *testing.T) {
+	runWorkerCheckpoint(t, "")
+}
+
+func TestCheckpointRecovery(t *testing.T) {
+	for _, fault := range []string{"completion", "abandoned", "upload-cancel", "checkpoint-tamper", "accepted", "waiting", "release", "cancel", "expired", "tamper", "answered-cancel", "answer-transfer", "resume", "receiver", "terminal"} {
+		t.Run(fault, func(t *testing.T) { runWorkerCheckpoint(t, fault) })
+	}
+}
+
+type checkpointCompletionFault struct{ *PostgresPersistence }
+
+func (p checkpointCompletionFault) EnterFinalizingWithResult(context.Context, runstore.EnterFinalizingParams) error {
+	return errStagePilotLostAcknowledgement
+}
+
+func runWorkerCheckpoint(t *testing.T, fault string) {
 	ctx := t.Context()
 	root := configtest.CopyWithPolicies(t, "../../testdata/configs")
 	for dir, file := range map[string]string{"instructions": "question-writer.md", "agent-templates": "question-writer.yaml", "workflows": "author.yaml"} {
@@ -56,13 +74,14 @@ func TestWorkerCheckpointReplayAndTransfer(t *testing.T) {
 	h.scheduler.allocator = checkpointSlot{h.workers.allocator}
 	final := h.invoker.result.Clone()
 	var exact contracts.ArtifactRef
-	var sender runstore.CheckpointAssignment
+	var sender, receiver runstore.CheckpointAssignment
+	var original []byte
 	h.invoker.before = func(ctx context.Context, handle contracts.WorkerHandle) error {
 		g, err := h.workers.allocator.GetGrant(handle.AllocationID)
 		if err != nil {
 			t.Fatal(err)
 		}
-		a := runstore.CheckpointAssignment{Run: g.RunID, Stage: g.StageExecutionID, Allocation: g.AllocationID, Agent: g.LogicalAgentName, Namespace: g.Namespace}
+		a := runstore.CheckpointAssignment{Run: g.RunID, Stage: g.StageExecutionID, Allocation: g.AllocationID, Agent: g.LogicalAgentName, Namespace: g.Namespace, PlannerTimeout: h.scheduler.options.PlannerTimeout}
 		if g.AskHuman == nil {
 			t.Fatal("missing policy")
 		}
@@ -80,6 +99,7 @@ func TestWorkerCheckpointReplayAndTransfer(t *testing.T) {
  {"id":"b","invocation_id":"worker-postgres-test","author":"contractor_worker","content":{"role":"model","parts":[{"function_call":{"name":"ask_human","id":"q","args":{"question":"Private one?"}}}]},"long_running_tool_ids":["q"]}
  ]`)}
 			data, _ := json.Marshal(raw)
+			original = data
 			if _, err := store.WriteWorkerCheckpoint(ctx, a, make([]byte, runstore.MaxCheckpointBytes+1)); !errors.Is(err, runstore.ErrInvalid) {
 				t.Fatal(err)
 			}
@@ -113,6 +133,7 @@ func TestWorkerCheckpointReplayAndTransfer(t *testing.T) {
 			h.invoker.result.Summary = contracts.PauseSummary
 			h.invoker.pause = &exact
 		} else {
+			receiver = a
 			if g.Checkpoint == nil || !exact.SameExact(g.Checkpoint.Artifact) || g.AllocationID == sender.Allocation {
 				t.Fatal("changed pin")
 			}
@@ -158,10 +179,164 @@ func TestWorkerCheckpointReplayAndTransfer(t *testing.T) {
 			t.Fatal("wrong hold", count, err)
 		}
 	}
-	step()
+	pg := h.scheduler.persistence.(*PostgresPersistence)
+	restart := func() {
+		t.Helper()
+		s := h.scheduler
+		h.scheduler, err = New(h.store, pg, s.artifacts, s.allocator, s.workers, s.planners, s.options)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	inject := func(p AtomicPersistence) {
+		t.Helper()
+		h.scheduler.persistence = p
+		if worked, err := h.scheduler.RunOnce(ctx); !worked || !errors.Is(err, errStagePilotLostAcknowledgement) {
+			t.Fatalf("missing fault: %t %v", worked, err)
+		}
+		restart()
+	}
+	verifyClosed := func(state runstore.WorkflowRunState) {
+		t.Helper()
+		if got := run(); got.State != state || got.WorkerCheckpoint != nil || got.AwaitingInput || got.SchedulerClaim != nil {
+			t.Fatalf("unexpected end %s %v", got.State, got.StateReason)
+		}
+		if _, err := h.scheduler.recoverTerminalRelease(ctx); err != nil {
+			t.Fatal(err)
+		}
+		var ok bool
+		if err := h.pool.QueryRow(ctx, `SELECT input_body IS NULL AND input_key_id IS NULL AND NOT EXISTS
+   (SELECT 1 FROM artifact_binding_revisions WHERE scope_id='run-1' AND namespace='checkpoints' AND hold_count<>0)
+   FROM workflow_runs WHERE run_id='run-1'`).Scan(&ok); err != nil || !ok || len(h.workers.allocator.grants) != 0 {
+			t.Fatal("dangling generation", err)
+		}
+		if _, err := store.WriteWorkerCheckpoint(ctx, sender, original); err == nil {
+			t.Fatal("late sender")
+		}
+		if receiver.Allocation != "" {
+			if _, err := store.ReadWorkerCheckpoint(ctx, receiver, exact); err == nil {
+				t.Fatal("late receiver")
+			}
+		}
+	}
+	switch fault {
+	case "completion", "abandoned", "upload-cancel":
+		inject(checkpointCompletionFault{pg})
+		held("uploaded")
+		if run().AwaitingInput {
+			t.Fatal("upload opened a question")
+		}
+		if fault == "upload-cancel" {
+			if _, err := store.RequestRunCancellation(ctx, "run-1", runstore.WorkflowRunCancellation{Code: runstore.CancellationUserRequested, RequestedAt: time.Now()}); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := store.WriteWorkerCheckpoint(ctx, sender, original); err == nil {
+				t.Fatal("cancelled grant replay")
+			}
+			step()
+			verifyClosed(runstore.RunCancelled)
+			return
+		}
+		if fault == "abandoned" {
+			if _, err := store.UpdateOwnerQueueControl(ctx, runstore.UpdateOwnerQueueControlParams{OwnerID: run().OwnerID, Paused: true}); err != nil {
+				t.Fatal(err)
+			}
+			if err := h.scheduler.expireWorkerUpload(ctx); err != nil {
+				t.Fatal(err)
+			}
+			held("uploaded")
+			if _, err := h.pool.Exec(ctx, `UPDATE workflow_runs SET worker_checkpoint=jsonb_set(worker_checkpoint,'{deadlineUs}','1') WHERE run_id='run-1'`); err != nil {
+				t.Fatal(err)
+			}
+			restart()
+			// A saved completion cannot win after the durable upload deadline.
+			if err := pgx.BeginFunc(ctx, h.pool, func(tx pgx.Tx) error {
+				return runstore.NewPostgresTxStore(tx, storage).AcceptWorkerPause(ctx, "run-1", runstore.EnterFinalizingParams{
+					StageExecutionID: sender.Stage, ActiveDeadline: time.Now().Add(time.Hour), Candidate: h.invoker.result, Pause: &contracts.WorkerPause{InvocationID: "worker-postgres-test", Artifact: exact},
+				})
+			}); !errors.Is(err, runstore.ErrInvalid) {
+				t.Fatal("expired acceptance", err)
+			}
+			if err := h.scheduler.expireWorkerUpload(ctx); err != nil {
+				t.Fatal(err)
+			}
+			if err := h.scheduler.expireWorkerUpload(ctx); err != nil {
+				t.Fatal(err)
+			}
+			verifyClosed(runstore.RunFailed)
+			if h.invoker.calls != 1 {
+				t.Fatal("retried abandoned producer")
+			}
+			return
+		}
+		step()
+	case "accepted":
+		inject(&repeatProgressionFault{PostgresPersistence: pg, mode: "before"})
+		held("accepted")
+		if run().AwaitingInput {
+			t.Fatal("accepted snapshot opened a question")
+		}
+		// Attempt the same transfer under a disposable claim, then lose the transaction.
+		rollback := errors.New("rollback")
+		if err := pgx.BeginFunc(ctx, h.pool, func(tx pgx.Tx) error {
+			if _, err := tx.Exec(ctx, `UPDATE workflow_runs SET scheduler_claim_id='rollback',scheduler_claimed_at=clock_timestamp(),scheduler_claim_expires_at=clock_timestamp()+interval '1 minute' WHERE run_id='run-1'`); err != nil {
+				return err
+			}
+			if err := runstore.NewPostgresTxStore(tx, storage).AdvanceWorkerCheckpoint(ctx, "run-1", sender.Stage, "uncommitted"); err != nil {
+				return err
+			}
+			return rollback
+		}); !errors.Is(err, rollback) {
+			t.Fatal(err)
+		}
+		held("accepted")
+		step()
+	case "waiting":
+		inject(&repeatProgressionFault{PostgresPersistence: pg, mode: "after"})
+		if _, err := h.scheduler.recoverTerminalRelease(ctx); err != nil {
+			t.Fatal(err)
+		}
+	case "release":
+		lost := &releasePilotLostMarkerReply{Store: h.scheduler.store}
+		h.scheduler.store = lost
+		if worked, err := h.scheduler.RunOnce(ctx); !worked || !lost.lost || err != nil && !errors.Is(err, errReleasePilotMarkerReply) {
+			t.Fatalf("release reply %t %v", worked, err)
+		}
+		restart()
+		if worked, err := h.scheduler.recoverTerminalRelease(ctx); err != nil || worked {
+			t.Fatal("completed release repeated", err)
+		}
+	default:
+		step()
+	}
 	held("waiting")
+	if fault == "completion" || fault == "accepted" {
+		// A production lane can run before the independent release monitor.
+		worked, err := h.scheduler.progressOneClaim(ctx, run().SchedulerLaneClass, nil)
+		if !worked || err != nil && !errors.Is(err, ErrDeferred) {
+			t.Fatal(err)
+		}
+		if run().AwaitingInput {
+			t.Fatal("opened before release")
+		}
+		if worked, err := h.scheduler.recoverTerminalRelease(ctx); err != nil || !worked {
+			t.Fatal("source cleanup", err)
+		}
+	}
 	if run().AwaitingInput || len(h.workers.allocator.grants) != 0 {
 		t.Fatal("slot not released before question")
+	}
+	if fault == "checkpoint-tamper" {
+		// Metadata is authenticated together with the private ciphertext.
+		if _, err := h.pool.Exec(ctx, `UPDATE workflow_runs SET worker_checkpoint=jsonb_set(worker_checkpoint,'{digest}',to_jsonb('sha256:'||repeat('0',64))) WHERE run_id='run-1'`); err != nil {
+			t.Fatal(err)
+		}
+		step()
+		verifyClosed(runstore.RunFailed)
+		if h.invoker.calls != 1 {
+			t.Fatal("corrupt snapshot reached consumer")
+		}
+		return
 	}
 	step()
 	held("waiting")
@@ -170,13 +345,91 @@ func TestWorkerCheckpointReplayAndTransfer(t *testing.T) {
 	if err != nil || q == nil || q.Question != "Private one?" {
 		t.Fatal("missing private question", err)
 	}
-	if _, err = store.AnswerHumanInput(ctx, r.OwnerID, r.RunID, "key", runstore.InputReply{RequestID: q.RequestID, Choice: "both"}); err != nil {
+	reply := runstore.InputReply{RequestID: q.RequestID, Choice: "both"}
+	cancel := func() {
+		if _, err := store.RequestRunCancellation(ctx, r.RunID, runstore.WorkflowRunCancellation{Code: runstore.CancellationUserRequested, RequestedAt: time.Now()}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if fault == "tamper" {
+		if _, err := h.pool.Exec(ctx, `UPDATE workflow_runs SET input_body=set_byte(input_body,0,get_byte(input_body,0)#1) WHERE run_id='run-1'`); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := store.PendingInput(ctx, r.OwnerID, r.RunID); !errors.Is(err, runstore.ErrInputUnavailable) {
+			t.Fatal("tampered form", err)
+		}
+		if _, err := store.AnswerHumanInput(ctx, r.OwnerID, r.RunID, "key", reply); !errors.Is(err, runstore.ErrInputUnavailable) {
+			t.Fatal("tampered reply", err)
+		}
+		cancel()
+		step()
+		verifyClosed(runstore.RunCancelled)
+		return
+	}
+	if fault == "expired" || fault == "cancel" {
+		want := runstore.RunCancelled
+		if fault == "cancel" {
+			cancel()
+		} else {
+			if _, err := h.pool.Exec(ctx, `UPDATE workflow_runs SET input_expires_at=clock_timestamp()-interval '1 second' WHERE run_id='run-1'`); err != nil {
+				t.Fatal(err)
+			}
+			want = runstore.RunFailed
+		}
+		step()
+		verifyClosed(want)
+		if _, err := store.AnswerHumanInput(ctx, r.OwnerID, r.RunID, "key", reply); !errors.Is(err, runstore.ErrConflict) {
+			t.Fatal("late answer", err)
+		}
+		return
+	}
+	if _, err := store.AnswerHumanInput(ctx, r.OwnerID, r.RunID, "key", reply); err != nil {
 		t.Fatal(err)
 	}
-	step()
+	held("waiting")
+	restart()
+	if fault == "answered-cancel" {
+		cancel()
+		step()
+		verifyClosed(runstore.RunCancelled)
+		if got, err := store.AnswerHumanInput(ctx, r.OwnerID, r.RunID, "key", reply); err != nil || !got.Replayed {
+			t.Fatal("receipt lost", err)
+		}
+		return
+	}
+	switch fault {
+	case "answer-transfer":
+		inject(&repeatProgressionFault{PostgresPersistence: pg, mode: "before"})
+		held("waiting")
+		step()
+	case "resume":
+		inject(&repeatProgressionFault{PostgresPersistence: pg, mode: "after"})
+	default:
+		step()
+	}
 	held("resume")
 	limit := run().InputActiveUntil
-	step()
+	switch fault {
+	case "receiver":
+		inject(checkpointCompletionFault{pg})
+		held("resume")
+		step()
+	case "terminal":
+		inject(&repeatProgressionFault{PostgresPersistence: pg, mode: "after"})
+	default:
+		step()
+	}
+	verifyClosed(runstore.RunSucceeded)
+	stages, err := store.ListStageExecutions(ctx, r.RunID)
+	if err != nil || len(stages) != 3 || h.invoker.calls != 2 || h.workers.releaseCalls != 2 {
+		t.Fatal("duplicate target", err)
+	}
+	if got, err := store.AnswerHumanInput(ctx, r.OwnerID, r.RunID, "key", reply); err != nil || !got.Replayed {
+		t.Fatal("terminal receipt", err)
+	}
+	if _, err := store.AnswerHumanInput(ctx, r.OwnerID, r.RunID, "other", reply); !errors.Is(err, runstore.ErrConflict) {
+		t.Fatal("late decision", err)
+	}
 	if run().State != runstore.RunSucceeded || run().WorkerCheckpoint != nil || len(h.invoker.deadlines) != 2 || h.invoker.deadlines[1].After(*limit) {
 		t.Fatal("incorrect completion", run().State, run().StateReason)
 	}

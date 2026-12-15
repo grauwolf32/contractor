@@ -3,21 +3,34 @@
 package e2e
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/grauwolf32/contractor/internal/credentials"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func TestWorkerAskHumanAcrossProductionProcesses(t *testing.T) {
+	workerQuestionProcess(t, false)
+}
+
+func TestCheckpointFaults(t *testing.T) {
+	workerQuestionProcess(t, true)
+}
+
+func workerQuestionProcess(t *testing.T, faults bool) {
 	master := filepath.Join(t.TempDir(), "master")
 	key := make([]byte, 32)
 	if _, err := rand.Read(key); err != nil {
@@ -52,7 +65,7 @@ func TestWorkerAskHumanAcrossProductionProcesses(t *testing.T) {
 		{name: "direct", tools: author, steps: []domainGatewayStep{read, write("Direct report"), finish}},
 		{name: "resume", tools: []string{"read_artifact", "write_text_artifact"}, steps: []domainGatewayStep{report, finish}},
 	}
-	h := startDocumentHarness(t, scripts, false, 5*time.Minute, master, func(root string) {
+	h := startDocumentHarness(t, scripts, false, 9*time.Minute, master, func(root string) {
 		for dir, file := range map[string]string{"instructions": "question-writer.md", "agent-templates": "question-writer.yaml", "workflows": "author.yaml"} {
 			data, err := os.ReadFile(filepath.Join(repoRoot(t), "testdata/human-input", file))
 			if err != nil {
@@ -103,16 +116,115 @@ func TestWorkerAskHumanAcrossProductionProcesses(t *testing.T) {
 	other := create("direct")
 	waitForFindingsRun(t, h, other, "succeeded")
 	check(other, 0, 0)
+	runs := runstore.NewPostgresStore(pool, nil)
+	waiting, err := runs.GetRun(h.ctx, id)
+	if err != nil || waiting.WorkerCheckpoint == nil {
+		t.Fatal("missing waiting generation", err)
+	}
+	var pause runstore.OwnerQueueControl
+	if faults {
+		pause, err = runs.UpdateOwnerQueueControl(h.ctx, runstore.UpdateOwnerQueueControlParams{OwnerID: waiting.OwnerID, Paused: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		h.restartServer()
+		check(id, 1, 1)
+		checkQuestionBackup(t, h.ctx, pool, key, waiting)
+	}
 	h.restartRuntime()
 	op := runtimeOperations{t: t, client: h.client, baseURL: h.baseURL}
 	reply := runstore.InputReply{RequestID: state.HumanInput.RequestID, Choice: "both"}
-	for range 2 {
+	for attempt := range 2 {
+		if faults && attempt == 1 {
+			h.restartServer()
+			accepted, err := runs.GetRun(h.ctx, id)
+			if err != nil || accepted.InputAnsweredAt == nil || accepted.AwaitingInput || accepted.WorkerCheckpoint == nil || !accepted.WorkerCheckpoint.Artifact.SameExact(waiting.WorkerCheckpoint.Artifact) || h.gateway.Calls() != 5 {
+				t.Fatal("decision or pin lost under pause", err)
+			}
+			check(id, 1, 1)
+		}
 		op.request("POST", "/v1/runs/"+id+"/input", reply, 200, map[string]string{"Idempotency-Key": "report-format"})
+	}
+	if faults {
+		if _, err = runs.UpdateOwnerQueueControl(h.ctx, runstore.UpdateOwnerQueueControlParams{OwnerID: waiting.OwnerID, ExpectedRevision: pause.Revision}); err != nil {
+			t.Fatal(err)
+		}
 	}
 	status := waitForFindingsRun(t, h, id, "succeeded")
 	check(id, 1, 0)
 	result, _ := download(t, h.client, h.baseURL+"/v1/runs/"+id+"/artifacts/outputs/result")
 	if string(result) != expectedReport || h.gateway.Calls() != 7 || len(status.Outputs) != 1 || len(status.Attempts) != 3 {
 		t.Fatal("unexpected author outcome")
+	}
+	if faults {
+		op.request("POST", "/v1/runs/"+id+"/input", reply, 200, map[string]string{"Idempotency-Key": "report-format"})
+		var cleared bool
+		if err := pool.QueryRow(h.ctx, `SELECT input_body IS NULL AND input_key_id IS NULL AND worker_checkpoint IS NULL AND input_answered_at IS NOT NULL FROM workflow_runs WHERE run_id=$1`, id).Scan(&cleared); err != nil || !cleared {
+			t.Fatal("terminal decision not erased", err)
+		}
+		op.request("DELETE", "/v1/runs/"+id, nil, 204, nil)
+		check(id, 0, 0)
+		var receipts int
+		if err := pool.QueryRow(h.ctx, `SELECT count(*) FROM mutation_receipts WHERE run_id=$1`, id).Scan(&receipts); err != nil || receipts != 0 {
+			t.Fatal("retained receipt", err)
+		}
+		preserved, _ := download(t, h.client, h.baseURL+"/v1/runs/"+other+"/artifacts/outputs/result")
+		if string(preserved) != "Direct report" {
+			t.Fatal("unrelated report changed")
+		}
+	}
+}
+
+// Restore the actual process database into a second empty disposable database.
+// No service keys or production connections are used for either database.
+func checkQuestionBackup(t *testing.T, ctx context.Context, pool *pgxpool.Pool, key []byte, waiting runstore.WorkflowRun) {
+	t.Helper()
+	restore, err := pgxpool.New(ctx, isolatedDatabase(t, ctx, os.Getenv("CONTRACTOR_TEST_DATABASE_URL")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer restore.Close()
+	dump := filepath.Join(t.TempDir(), "waiting.dump")
+	pg := func(db *pgxpool.Pool, name string, args ...string) {
+		t.Helper()
+		v := db.Config().ConnConfig
+		c := exec.CommandContext(ctx, name, args...)
+		c.Env = []string{"PGDATABASE=" + v.Database, "PGUSER=" + v.User, "PGHOST=" + v.Host, "PGPORT=" + strconv.Itoa(int(v.Port)), "PGPASSWORD=" + v.Password}
+		if err := c.Run(); err != nil {
+			t.Fatalf("%s failed: %v", name, err)
+		}
+	}
+	pg(pool, "pg_dump", "--format=custom", "--no-owner", "--file", dump)
+	pg(restore, "pg_restore", "--dbname", restore.Config().ConnConfig.Database, "--single-transaction", "--no-owner", dump)
+	store := runstore.NewPostgresStore(restore, nil)
+	for _, good := range []bool{false, true} {
+		raw := append([]byte(nil), key...)
+		if !good {
+			raw[0] ^= 1
+		}
+		cipher, err := credentials.NewTokenCipher(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s := store.WithInputCipher(cipher)
+		verify := s.VerifyInputKey(ctx)
+		q, err := s.PendingInput(ctx, waiting.OwnerID, waiting.RunID)
+		if !good {
+			if !errors.Is(verify, runstore.ErrInputUnavailable) || !errors.Is(err, runstore.ErrInputUnavailable) || q != nil {
+				t.Fatal("wrong key accepted")
+			}
+			continue
+		}
+		if verify != nil || err != nil || q.Question != "How should the river report be formatted?" {
+			t.Fatal("question recovery", verify, err)
+		}
+		r, err := s.GetRun(ctx, waiting.RunID)
+		if err != nil || r.WorkerCheckpoint == nil || !r.WorkerCheckpoint.Artifact.SameExact(waiting.WorkerCheckpoint.Artifact) || r.WorkerCheckpoint.DeadlineUS != waiting.WorkerCheckpoint.DeadlineUS {
+			t.Fatal("restored generation changed", err)
+		}
+		var n int
+		if err := restore.QueryRow(ctx, `SELECT hold_count FROM artifact_binding_revisions WHERE scope_id=$1 AND namespace='checkpoints'`, waiting.RunID).Scan(&n); err != nil || n != 1 {
+			t.Fatal("missing restored hold", err)
+		}
 	}
 }
