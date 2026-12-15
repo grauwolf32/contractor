@@ -573,6 +573,7 @@
     "workflows/semgrep-source-review@1": "sha256:f06efd2f53e9d543c4182309ec002bd696fc78f14f2af289ebf37909ec650844",
     "workflows/semgrep-source-review@2": "sha256:0b67cdd186c9a165a064e2a5bbace6901c6b003d6eba05cbc1069fba4e4fe8a3",
     "workflows/sitemap-openapi-apply@1": "sha256:52abdadb3c76ce78ff888a302d85ac63a77f0beb05654bac9896dba04a7b7aa2",
+    "workflows/sitemap-openapi-apply@2": "sha256:c8886b4084eae5647c8b0b960cae6886ae0be2b93ec89eac8550f14de95206e1",
     "workflows/sitemap-openapi-reconcile@1": "sha256:13da82dd9d310dc73e68aaf797258f923d51ba5dcbc16c72f6abd5509eec5703",
     "workflows/sitemap-openapi-reconcile@2": "sha256:4dd56e53e3211f1fff2b08946e78763e48db8454d0bd438e95d9857b10afa166",
     "workflows/sitemap-openapi-reconcile@3": "sha256:a5054b3405df6cc0d329d2e0969cee5bdb34dee631724f2982d75626cf7fde4e",

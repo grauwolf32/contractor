@@ -82,7 +82,7 @@ func validateProjectMaterials(w ResolvedWorkflow) error {
 					link(ArtifactBinding{source.Namespace, source.Name}, *result.From)
 				case contracts.ArtifactManifest:
 					manifests = append(manifests, manifestSource{*result.From, stage.Context.Artifacts})
-				case contracts.MemorySnapshotOperation, contracts.SitemapApplyOpenAPIOperation,
+				case contracts.MemorySnapshotOperation, contracts.SitemapApplyOperation,
 					contracts.OpenAPIPrepareWorkOperation, contracts.DocumentApply, contracts.WorkspaceOverlayMerge,
 					contracts.MaterialSetMerge,
 					contracts.ManifestCheck, contracts.DocumentValidate,

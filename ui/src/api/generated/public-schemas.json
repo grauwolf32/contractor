@@ -13254,7 +13254,7 @@
         "material-set-merge@1",
         "workspace-overlay-merge@1",
         "sitemap-reconcile@1",
-        "sitemap-apply-openapi@1",
+        "sitemap-apply@1",
         "openapi-prepare-work@1",
         "publish-findings@1",
         "registry-snapshot@1",

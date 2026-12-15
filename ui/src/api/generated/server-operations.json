@@ -354,7 +354,7 @@
     "conflict": ""
   },
   {
-    "ref": "sitemap-apply-openapi@1",
+    "ref": "sitemap-apply@1",
     "group": "Maps and API contracts",
     "title": "Apply map changes",
     "purpose": "Apply one contract to the live map. A stale selection fails without refreshing it.",

@@ -133,30 +133,11 @@ func (s *Service) joinStage(ctx context.Context, request StageJoin, apply bool) 
 			}
 			accepted := StageJoinResult{Summary: computed.summary}
 			if apply {
-				project, err := service.Project(owner.ProjectID)
+				publication, payload, err := computed.publish(ctx, service, owner, request.RunID, document)
 				if err != nil {
 					return postgres.Receipt{}, err
 				}
-				previous, current, err := readMap(ctx, project)
-				if err != nil {
-					return postgres.Receipt{}, err
-				}
-				if manualIntent(current) != manualIntent(document) {
-					return postgres.Receipt{}, ErrConflict
-				}
-				authority := computed.authority
-				authority.OwnerID = owner.OwnerID
-				authority.ProjectID = owner.ProjectID
-				authority.RunID = request.RunID
-				_, payload, err := Reduce(current, computed.mutation, authority)
-				if err != nil {
-					return postgres.Receipt{}, err
-				}
-				published, err := publishMap(ctx, service, owner.ProjectID, previous, payload)
-				if err != nil {
-					return postgres.Receipt{}, err
-				}
-				accepted.Publication = &published.Ref
+				accepted.Publication = publication
 				computed.payload = payload
 			}
 			scope, _ := artifacts.RunScope(request.RunID)
@@ -208,6 +189,35 @@ func (s *Service) joinStage(ctx context.Context, request StageJoin, apply bool) 
 		return nil
 	})
 	return result, err
+}
+
+// Only the explicit apply path may reach the live map. Keep the pinned
+// predecessor and manual intent, even when independent observations advanced.
+func (computed joinedContract) publish(ctx context.Context, service *artifacts.Service, owner runstore.ProjectContext, runID string, selected Document) (*contracts.ArtifactRef, []byte, error) {
+	project, err := service.Project(owner.ProjectID)
+	if err != nil {
+		return nil, nil, err
+	}
+	previous, current, err := readMap(ctx, project)
+	if err != nil {
+		return nil, nil, err
+	}
+	if manualIntent(current) != manualIntent(selected) {
+		return nil, nil, ErrConflict
+	}
+	authority := computed.authority
+	authority.OwnerID = owner.OwnerID
+	authority.ProjectID = owner.ProjectID
+	authority.RunID = runID
+	_, payload, err := Reduce(current, computed.mutation, authority)
+	if err != nil {
+		return nil, nil, err
+	}
+	published, err := publishMap(ctx, service, owner.ProjectID, previous, payload)
+	if err != nil {
+		return nil, nil, err
+	}
+	return &published.Ref, payload, nil
 }
 
 // manualIntent excludes observations and grouping, which may advance while a

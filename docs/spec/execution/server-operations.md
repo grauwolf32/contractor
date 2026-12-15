@@ -117,7 +117,7 @@ stages:
 ```
 
 The complete Workflow declares the input slots and `api_origin` parameter.
-Use `sitemap-apply-openapi@1` for explicit live publication. With
+Use `sitemap-apply@1` for explicit live publication. With
 `result: {artifacts: {}}` either operation returns only its bounded Stage summary;
 no map or report copy is created. Declared outputs may be mapped to ordinary
 Workflow outputs or selected by subsequent Stage context. The concrete operation

@@ -212,7 +212,7 @@ describe("Server operation catalog", () => {
     expect(screen.getByText(/live map stays unchanged/)).toBeVisible();
     click("Change operation");
     fireEvent.change(screen.getByLabelText("Operation"), {
-      target: { value: "sitemap-apply-openapi@1" },
+      target: { value: "sitemap-apply@1" },
     });
     expect(screen.getByText(/Updates the Project map/)).toBeVisible();
     click("Cancel");
@@ -247,11 +247,7 @@ describe("Server operation catalog", () => {
         .filter((o) => o.write)
         .map((o) => o.ref)
         .sort(),
-    ).toEqual([
-      "document-apply@1",
-      "publish-findings@1",
-      "sitemap-apply-openapi@1",
-    ]);
+    ).toEqual(["document-apply@1", "publish-findings@1", "sitemap-apply@1"]);
   });
   it("offers every exact selector, preserves both merges and separates comparison and research choices", async () => {
     const user = userEvent.setup(),
@@ -309,7 +305,7 @@ describe("Server operation catalog", () => {
       ["publish-findings@1", 0],
       ["publish-findings@1", 1],
       ["sitemap-reconcile@1", 0],
-      ["sitemap-apply-openapi@1", 0],
+      ["sitemap-apply@1", 0],
     ] as const) {
       const next = addOperation(source, operationFor(ref)!, index);
       const stage = record(at(next.draft.value, next.path));

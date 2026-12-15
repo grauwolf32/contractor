@@ -23,7 +23,7 @@ func TestProjectSitemapServerOperationsAcrossProductionProcesses(t *testing.T) {
 	}
 	root := repoRoot(t)
 	h := startPlacementStackWithConfiguration(t, func(target string) {
-		for _, name := range []string{"sitemap_openapi_reconcile_v3.yaml", "sitemap_openapi_apply.yaml"} {
+		for _, name := range []string{"sitemap_openapi_reconcile_v3.yaml", "sitemap_openapi_apply_v2.yaml"} {
 			shipped, err := os.ReadFile(filepath.Join(root, "configs", "workflows", name))
 			if err != nil {
 				t.Fatal(err)
@@ -45,7 +45,7 @@ func TestProjectSitemapServerOperationsAcrossProductionProcesses(t *testing.T) {
 			spec := definition["spec"].(map[string]any)
 			stage := spec["stages"].(map[string]any)["join-api"].(map[string]any)
 			if name != "sitemap-join" {
-				stage["operation"].(map[string]any)["ref"] = contracts.SitemapApplyOpenAPIOperation
+				stage["operation"].(map[string]any)["ref"] = contracts.SitemapApplyOperation
 			}
 			if name == "sitemap-apply-only" {
 				spec["outputs"] = map[string]any{}
@@ -193,8 +193,8 @@ func testSitemapCatalogWorkflows(t *testing.T, h *placementProcessHarness, name,
 		outputs                      int
 	}{
 		{"preview", "sitemap-openapi-reconcile@3", "sitemap_comparison", "succeeded", 2},
-		{"publish", "sitemap-openapi-apply@1", "sitemap_publication", "succeeded", 1},
-		{"stale", "sitemap-openapi-apply@1", "sitemap_publication", "failed", 0},
+		{"publish", "sitemap-openapi-apply@2", "sitemap_publication", "succeeded", 1},
+		{"stale", "sitemap-openapi-apply@2", "sitemap_publication", "failed", 0},
 	} {
 		key := name + "-" + step.key
 		request := func(ref contracts.ArtifactRef) map[string]any {

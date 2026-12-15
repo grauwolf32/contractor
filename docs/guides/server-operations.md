@@ -41,7 +41,7 @@ Run и Stage. Если они ссылаются на удалённые опе�
 
 ## Сколько раз операция объявлена в поставке
 
-Срез от 15 декабря 2026 года, граф `1ded9fde1afc`. В столбце
+Срез от 15 декабря 2026 года, граф `7623ff0a8f53`. В столбце
 «Все» учтены все 127 версий Workflow, в «Последние» — максимальная
 числовая версия каждого из 77 имён. Единица подсчёта — один этап с явным
 `operation.ref`. В последнем столбце приведён один пример такого этапа.
@@ -66,7 +66,7 @@ Run и Stage. Если они ссылаются на удалённые опе�
 | `material-set-merge@1` | Объединяет две выборки материалов без дубликатов, сохраняя исходные ссылки. | 1 | 1 | [`material-set-merge@1` · transform](../../configs/workflows/material_set_merge.yaml) |
 | `workspace-overlay-merge@1` | Сводит два состояния рабочего пространства с общей ZIP-основой. Отклоняет конфликтующие изменения. | 1 | 1 | [`workspace-overlay-merge@1` · transform](../../configs/workflows/workspace_overlay_merge.yaml) |
 | `sitemap-reconcile@1` | Показывает изменения карты по OpenAPI без записи в общую карту. Копии карты и отчёта необязательны. | 1 | 1 | [`sitemap-openapi-reconcile@3` · reconcile](../../configs/workflows/sitemap_openapi_reconcile_v3.yaml) |
-| `sitemap-apply-openapi@1` | **Запись в Project.** Обновляет общую карту при совпадении условий. Запись возможна и без выходных файлов. | 1 | 1 | [`sitemap-openapi-apply@1` · apply](../../configs/workflows/sitemap_openapi_apply.yaml) |
+| `sitemap-apply@1` | **Запись в Project.** Обновляет общую карту при совпадении условий. Запись возможна и без выходных файлов. | 1 | 1 | [`sitemap-openapi-apply@2` · apply](../../configs/workflows/sitemap_openapi_apply_v2.yaml) |
 | `openapi-prepare-work@1` | Формирует список работ по контракту. Использует строковые параметры и при выборе запросов принимает необязательный JSON `request_values`. | 4 | 2 | [`openapi-prepare-work@1` · prepare](../../configs/workflows/openapi_prepare_work.yaml) |
 | `publish-findings@1` | **Запись в Project.** Принимает пару `candidates` и `evidence` либо набор `materials`. Выдаёт сводку без файлов. При остановке уже записанные элементы сохраняются. | 17 | 15 | [`audit-openapi-nuclei-scan@2` · publish](../../configs/workflows/audit_openapi_nuclei_scan_v2.yaml) |
 | `registry-snapshot@1` | Фиксирует выбранные версии гипотез из проекта в реестре `registry`. | 1 | 1 | [`research-predict@3` · snapshot](../../configs/workflows/research_predict_v3.yaml) |

@@ -453,7 +453,7 @@ no Runtime, model, proxy or connection to the API.
 | Workflow | Run outputs | Effect on `sitemap/map` |
 | --- | --- | --- |
 | `sitemap-openapi-reconcile@3` | `outputs/sitemap_comparison` and `outputs/sitemap` | Leaves the Project map unchanged |
-| `sitemap-openapi-apply@1` | `outputs/sitemap_publication` with the exact `publication` reference | Updates the selected contract in the Project map |
+| `sitemap-openapi-apply@2` | `outputs/sitemap_publication` with the exact `publication` reference | Updates the selected contract in the Project map |
 
 First run the comparison. Select the full **sitemap/map** revision as
 `sitemap` and the saved JSON or YAML contract as `openapi`. A context snapshot
@@ -492,7 +492,7 @@ and 128 KiB. Both Workflows build a complete candidate map. A contract exceeding
 group can prevent the comparison and publication.
 
 To apply the reviewed contract, start a new Run with
-`sitemap-openapi-apply@1`, a new idempotency key and the **same original
+`sitemap-openapi-apply@2`, a new idempotency key and the **same original
 inputs and parameters**. Keep the original `sitemap/map` revision selected,
 even if `outputs/sitemap` appears as another compatible input. Independent
 observations can arrive during the review. The report compares the selected

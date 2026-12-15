@@ -25,7 +25,7 @@ func NewApply(service *projectsitemap.Service) *Module { return &Module{service:
 
 func (m *Module) Ref() string {
 	if m.apply {
-		return contracts.SitemapApplyOpenAPIOperation
+		return contracts.SitemapApplyOperation
 	}
 	return contracts.SitemapReconcileOperation
 }

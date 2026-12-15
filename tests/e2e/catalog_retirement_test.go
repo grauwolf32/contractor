@@ -54,6 +54,7 @@ func TestRetiredCatalogVersionsAreFixtureOnly(t *testing.T) {
 		"audit-hypothesis-generation@1", "audit-openapi-nuclei-scan@1",
 		"audit-hypothesis-source-generation@2", "audit-hypothesis-source-generation@3",
 		"audit-source-check@4", "audit-source-check@5", "audit-source-check@9", "source-openapi-prepare-work@2",
+		"sitemap-openapi-apply@2",
 		"research-simple@4", "research-simple@5", "research-adaptive@4", "research-adaptive@5", "research-cycle@2",
 		"source-findings-review@1", "document-merge@2", "likec4-from-workspace@5", "openapi-from-workspace@5",
 	} {
@@ -65,6 +66,7 @@ func TestRetiredCatalogVersionsAreFixtureOnly(t *testing.T) {
 		"research-predict@1", "research-predict@2", "research-compare@1", "research-compare@2", "research-cycle@1",
 		"research-simple@1", "research-simple@2", "research-simple@3", "research-adaptive@1", "research-adaptive@2", "research-adaptive@3",
 		"sitemap-openapi-reconcile@1", "sitemap-openapi-reconcile@2",
+		"sitemap-openapi-apply@1",
 		"document-compose@1", "document-compose@2", "document-compose-materials@1",
 		"artifact-archive@3", "analysis-provenance-check@1", "likec4-from-analysis@3", "likec4-from-analysis@4", "openapi-from-analysis@3", "openapi-from-analysis@4",
 	} {

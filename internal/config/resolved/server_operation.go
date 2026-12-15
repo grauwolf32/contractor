@@ -84,7 +84,7 @@ func ValidateStageExecutor(stage ResolvedStage) error {
 	if operation.Ref == contracts.OpenAPIPrepareWorkOperation {
 		return validateOpenAPIWorkStage(stage)
 	}
-	if operation.Ref != contracts.SitemapReconcileOperation && operation.Ref != contracts.SitemapApplyOpenAPIOperation {
+	if operation.Ref != contracts.SitemapReconcileOperation && operation.Ref != contracts.SitemapApplyOperation {
 		return fmt.Errorf("unknown Server operation")
 	}
 	for name, binding := range operation.Arguments {

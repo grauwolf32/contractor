@@ -3,7 +3,7 @@ kind: Workflow
 
 metadata:
   name: sitemap-openapi-apply
-  version: '1'
+  version: '2'
 
 spec:
   parameters:
@@ -23,7 +23,7 @@ spec:
     apply:
       objective: Apply the saved OpenAPI contract to the Project sitemap and report its published revision
       operation:
-        ref: sitemap-apply-openapi@1
+        ref: sitemap-apply@1
         arguments:
           origin: {source: parameter, name: origin}
           contract: {source: parameter, name: contract}
