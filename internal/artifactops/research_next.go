@@ -142,10 +142,8 @@ func (v poolView) priority(p contracts.ResearchPolicy, turn int, c cycleChoice, 
 // server-owned policy, action table and accounting. It cannot call a Worker.
 func NextResearch(state, source Input, policy contracts.ResearchPolicy, actions map[string]contracts.ResearchAction, balance reporting.RunTokenBalance) ([]byte, error) {
 	var s cycleState
-	if len(state.Data) > MaxResearchStateBytes || len(source.Data) > MaxResearchBytes || !utf8.Valid(state.Data) || strictjson.DecodeNonNull(state.Data, &s) != nil ||
-		balance.Validate() != nil || len(actions) > 8 || state.Exact.Validate() != nil || source.Exact.Validate() != nil ||
-		state.Exact.Verify(contracts.ExactContent(state.Exact.Ref, "application/json", state.Data)) != nil ||
-		source.Exact.Verify(contracts.ExactContent(source.Exact.Ref, "application/json", source.Data)) != nil || s.Source != source.Exact.Digest {
+	if !exactResearch(state, MaxResearchStateBytes) || !exactResearch(source, MaxResearchBytes) ||
+		!utf8.Valid(state.Data) || strictjson.DecodeNonNull(state.Data, &s) != nil || balance.Validate() != nil || len(actions) > 8 || s.Source != source.Exact.Digest {
 		return nil, errResearch
 	}
 	v, err := s.view()
@@ -177,44 +175,10 @@ func NextResearch(state, source Input, policy contracts.ResearchPolicy, actions 
 	} else if len(s.Menu) > 0 {
 		d.Reason = "insufficient_evidence"
 	}
-	eligible := 0
-	for i, c := range s.Menu {
-		a, ok := actions[c.Action]
-		if !ok {
-			return nil, errResearch
-		}
-		if a.Verification() {
-			row, exists := v.rows[c.Target]
-			if !exists {
-				return nil, errResearch
-			}
-			c.Predictions = row
-			s.Menu[i] = c
-		}
-		why, err := v.eligible(c, a, balance, s.attempt(c, a.Kind, v.evidence))
-		if err != nil {
-			return nil, err
-		}
-		row := rankedAction{Action: c.Action, Target: c.Target, Tokens: a.Tokens, index: i, Reason: why}
-		if why == "" {
-			row.Priority, row.Reason = v.priority(policy, s.Turn, c, a)
-			if row.Reason == "unknown_strategy" {
-				return nil, errResearch
-			}
-			if row.Priority > 0 {
-				eligible++
-			}
-		} else if why == "budget" {
-			d.Reason = "budget"
-		}
-		d.Ranking = append(d.Ranking, row)
+	eligible, err := d.rankActions(&s, v, actions)
+	if err != nil {
+		return nil, err
 	}
-	// Begin a round at its declared slot, then skip unavailable entries.
-	if len(d.Ranking) > 1 && policy.Strategy == "round-robin@1" {
-		offset := s.Turn % len(d.Ranking)
-		d.Ranking = slices.Concat(d.Ranking[offset:], d.Ranking[:offset])
-	}
-	slices.SortStableFunc(d.Ranking, func(a, b rankedAction) int { return cmp.Compare(b.Priority, a.Priority) })
 	if d.supported() {
 		d.Reason = "evidence"
 	} else if s.Turn == 16 {
@@ -254,4 +218,48 @@ func NextResearch(state, source Input, policy contracts.ResearchPolicy, actions 
 		d.Reason = "no_discriminator"
 	}
 	return researchJSON(d)
+}
+
+// Resolve frozen rows and rank only the actions offered by the Workflow.
+// Exit criteria and the final choice are evaluated by the caller.
+func (d *nextDecision) rankActions(s *cycleState, v poolView, actions map[string]contracts.ResearchAction) (int, error) {
+	eligible := 0
+	for i, c := range s.Menu {
+		a, ok := actions[c.Action]
+		if !ok {
+			return 0, errResearch
+		}
+		if a.Verification() {
+			row, exists := v.rows[c.Target]
+			if !exists {
+				return 0, errResearch
+			}
+			c.Predictions = row
+			s.Menu[i] = c
+		}
+		why, err := v.eligible(c, a, d.Balance, s.attempt(c, a.Kind, v.evidence))
+		if err != nil {
+			return 0, err
+		}
+		row := rankedAction{Action: c.Action, Target: c.Target, Tokens: a.Tokens, index: i, Reason: why}
+		if why == "" {
+			row.Priority, row.Reason = v.priority(d.Policy, s.Turn, c, a)
+			if row.Reason == "unknown_strategy" {
+				return 0, errResearch
+			}
+			if row.Priority > 0 {
+				eligible++
+			}
+		} else if why == "budget" {
+			d.Reason = "budget"
+		}
+		d.Ranking = append(d.Ranking, row)
+	}
+	// Begin a round at its declared slot, then skip unavailable entries.
+	if len(d.Ranking) > 1 && d.Policy.Strategy == "round-robin@1" {
+		offset := s.Turn % len(d.Ranking)
+		d.Ranking = slices.Concat(d.Ranking[offset:], d.Ranking[:offset])
+	}
+	slices.SortStableFunc(d.Ranking, func(a, b rankedAction) int { return cmp.Compare(b.Priority, a.Priority) })
+	return eligible, nil
 }
