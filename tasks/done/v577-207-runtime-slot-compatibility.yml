@@ -1,0 +1,48 @@
+schema_version: '1.0'
+id: V577-207
+title: Check Runtime compatibility once per instance and binding
+milestone: runtime-allocation-slots-2026-11
+epic: execution-core
+kind: chore
+introduced_by: V487-004
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+goal: When building the graph, check each consecutive group of slots once per binding, then include every compatible
+  slot in the same order. Compare one-slot and eight-slot benchmarks.
+context:
+  authority: On 2026-12-15 the user requested all reviewed Server corrections and simplifications in one integration
+    into local main.
+  finding: internal/controlplane/registry_reservations.go:82,181 expands one instance up to eight times. internal/controlplane/capability_matching.go:68
+    repeats the same capability and edge checks for each slot under the registry mutex.
+  siblings: Preserve full matching, principal revisions, adapter checks and atomic reservations. Model holds consider
+    all live slots and actual placement only considers free slots.
+  specification:
+  - docs/spec/execution/control-plane.md#CTL-R143
+  - docs/spec/execution/control-plane.md#CTL-R155
+scope:
+  in:
+  - When building the graph, check each consecutive group of slots once per binding, then include every compatible
+    slot in the same order. Compare one-slot and eight-slot benchmarks.
+  - Add focused Go coverage of the affected production path.
+  out:
+  - Changes to public contracts, stored identities, Runtime protocols or configured models.
+acceptance_criteria:
+- id: A1
+  text: When building the graph, check each consecutive group of slots once per binding, then include every compatible
+    slot in the same order. Compare one-slot and eight-slot benchmarks.
+- id: A2
+  text: Preserve full matching, principal revisions, adapter checks and atomic reservations. Model holds consider
+    all live slots and actual placement only considers free slots.
+tests:
+- command: go test -count=1 -json -run '^Test(Matching.*|CapabilityMatching.*|CapabilityIndex.*|SparseMatchingReusesSearchBuffers|RuntimeSlots.*|ModelStageHold.*|ReserveCandidateEdges.*|ConcurrentReserveAllNeverAssignsSlotTwice|PlacementAttempt.*|PodmanRegisteredFleetPreservesOrdinaryMemoryAndOverlaySlots)$'
+    ./internal/controlplane
+  covers:
+  - A1
+  - A2
+implementation_commit: 4ac5304214af3d7703b38ca35eba9a59756a526e
+verification: 2026-12-15. 25 targeted Go tests passed with no skips. A five-sample same-process comparison with
+  one CPU and 32 bindings over 256 slots measured median 1.118 ms to 0.177 ms for eight slots per Runtime and 1.160
+  ms to 1.147 ms for one. Diagnostic only.

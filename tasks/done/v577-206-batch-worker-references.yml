@@ -1,0 +1,47 @@
+schema_version: '1.0'
+id: V577-206
+title: Verify Worker artifact references in ordered metadata batches
+milestone: architecture-simplification-2026-12
+epic: planner-worker
+kind: chore
+introduced_by: V407-008
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+goal: Use the same bounded metadata verification for Worker requests, Worker results and Stage candidates. Verify
+  a successful 128-reference result with four groups of 32 using the real store.
+context:
+  authority: On 2026-12-15 the user requested all reviewed Server corrections and simplifications in one integration
+    into local main.
+  finding: internal/planner/streamline/tools.go:335,367 issues individual metadata lookups for each request and
+    result. Up to 128 calls occur on a successful Worker result.
+  siblings: Keep the first rejection in name order, exact revision validation, reserved candidate handling, cancellation
+    and transient versus permanent failures. Keep per-reference readers working for in-memory artifacts.
+  specification:
+  - docs/spec/execution/planners.md#PLN-R118
+scope:
+  in:
+  - Use the same bounded metadata verification for Worker requests, Worker results and Stage candidates. Verify
+    a successful 128-reference result with four groups of 32 using the real store.
+  - Add focused Go coverage of the affected production path.
+  out:
+  - Changes to public contracts, stored identities, Runtime protocols or configured models.
+acceptance_criteria:
+- id: A1
+  text: Use the same bounded metadata verification for Worker requests, Worker results and Stage candidates. Verify
+    a successful 128-reference result with four groups of 32 using the real store.
+- id: A2
+  text: Keep the first rejection in name order, exact revision validation, reserved candidate handling, cancellation
+    and transient versus permanent failures. Keep per-reference readers working for in-memory artifacts.
+tests:
+- command: go test -count=1 -json -run '^Test(PostgresWorkerArtifactBatches|WorkerArtifactBatch.*|StreamlineClassifiesWorkerArtifactVerificationAndContinues|StreamlineFinishRejectionKeepsVerificationClass|BatchVerificationKeepsOrderedRejectionsAndCancellation|ValidateCandidate.*|RecoverCompletionClassifiesResultArtifactVerification|ArtifactInspectorsUseExactMetadataWithTransferSlotsSaturated|PostgresRuntimePlannerOrderedReplayAndRequiredEvent|PostgresRuntimeRouterDispatchHistoryAndReplay|PostgresPlannerMetadataInspectionWithTransferSlotsSaturated)$'
+    ./internal/planner/streamline ./internal/planner ./internal/scheduler
+  covers:
+  - A1
+  - A2
+implementation_commit: 83e147a53240bd708901ee1934f1bad5c7582ae2
+verification: 2026-12-15. 13 targeted Go tests passed with no skips. Real PostgreSQL measured 128 single metadata
+  calls before and four batches of 32 after, including the request path. Eight additional consumer and artifact
+  checks passed using a canonical temporary directory.

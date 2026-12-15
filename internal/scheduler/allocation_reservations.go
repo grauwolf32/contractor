@@ -20,7 +20,6 @@ import (
 // by synthetic name or rebuilds the Stage bindings.
 type reservedStage struct {
 	reservations []controlplane.Reservation
-	fresh        bool
 	executor     *controlplane.Reservation
 }
 
@@ -99,24 +98,39 @@ func (s *Scheduler) liveOrNewReservations(
 	request := stagePlacementRequest(run, workflow, execution, requirements)
 	// Gateway admission runs before placement is durable: a denial must not
 	// leave pinned allocation rows without live grants behind.
+	var admittedAllocation string
 	request.Admit = func(ctx context.Context, candidates []controlplane.Reservation) error {
-		if !request.ModelFree && !s.confirmCapacity(ctx, run, execution.StageExecutionID, candidates) {
+		if !request.ModelFree && !s.confirmCapacity(ctx, run.RunID, execution.StageExecutionID, workflow.stage.ExecutionConfig.Planner, candidates) {
 			return controlplane.ErrConfigurationRejected
 		}
 		allowed, err := s.admitModelRoutes(ctx, run, execution.StageExecutionID, candidates)
-		if err == nil && !allowed {
-			err = ErrDeferred
+		if err != nil {
+			return err
 		}
-		return err
+		if !allowed {
+			return ErrDeferred
+		}
+		if s.options.GatewayRecovery != nil && len(candidates) > 0 {
+			admittedAllocation = candidates[0].Grant.AllocationID
+		}
+		return nil
 	}
 	reservations, err := s.reserveStage(ctx, request)
 	if err != nil {
+		// Placement commits or discards the whole batch. Check the last
+		// admitted batch after any internal retry. A lost reply can leave
+		// live grants, but SQL rows alone cannot use the reserved probe.
+		if admittedAllocation != "" {
+			if _, grantErr := s.allocator.GetGrant(admittedAllocation); errors.Is(grantErr, controlplane.ErrAllocationNotFound) {
+				s.options.GatewayRecovery.ReleaseAdmission(run.RunID, execution.StageExecutionID)
+			}
+		}
 		return reservedStage{}, err
 	}
 	if err := verifyReservations(run, workflow, execution, requirements, recorded, reservations); err != nil {
 		return reservedStage{}, err
 	}
-	placed := reservedStage{reservations: reservations, fresh: len(recorded) == 0}
+	placed := reservedStage{reservations: reservations}
 	for i := range reservations {
 		r := &reservations[i]
 		if r.Grant.Lost {

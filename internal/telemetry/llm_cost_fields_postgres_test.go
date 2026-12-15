@@ -85,6 +85,16 @@ func TestPostgresCostFieldsKeepExactProjectSpendThroughReplayRetentionAndDeletio
 	if err := reports.RecordPlannerReport(ctx, p); err != nil {
 		t.Fatal(err)
 	}
+	// A recovered Planner completion without new observations ensures a
+	// placeholder. It must leave the complete original and its cost intact.
+	placeholder := plannerEnvelope(stage, "session-cost", when.Add(time.Minute))
+	placeholder.Report.ReportID = "planner-missing-session-cost"
+	placeholder.Report.Complete = false
+	placeholder.Report.Metrics.ModelCalls = nil
+	if err := reports.RecordPlannerReport(ctx, placeholder); err != nil {
+		t.Fatal(err)
+	}
+	assertTelemetryCount(t, ctx, pool, "planner_execution_reports", stage, 1)
 	require := func(scope, id string) {
 		t.Helper()
 		v, err := reports.GetLLMCost(ctx, "user", scope, id)

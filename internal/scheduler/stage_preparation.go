@@ -238,8 +238,7 @@ func (s *Scheduler) prepareStageWorkers(ctx context.Context, run runstore.Workfl
 	if cause := context.Cause(ctx); errors.Is(cause, ErrAllocationLeaseLost) {
 		return nil, cause
 	}
-	admitting := execution.AdmittedAt == nil
-	if admitting {
+	if execution.AdmittedAt == nil {
 		admissionContext, cancelAdmission := context.WithTimeout(ctx, s.options.OperationTimeout)
 		admitted, err := s.persistence.AdmitStage(admissionContext, run.RunID, execution.StageExecutionID)
 		cancelAdmission()
@@ -272,9 +271,10 @@ func (s *Scheduler) prepareStageWorkers(ctx context.Context, run runstore.Workfl
 		))
 	}
 
-	// Placement pinned the durable allocation rows before it exposed the
-	// reservations, so the Scheduler records none itself.
-	if placed.fresh || admitting {
+	// A lost AdmitStage reply leaves a preparing Stage with committed
+	// allocations and no bindings. Bind is idempotent while preparing.
+	// A running Stage may be replaying a completion after EndStage.
+	if execution.State == runstore.StagePreparing {
 		if err := s.bindModelRoutes(ctx, run, reservations); err != nil {
 			return nil, s.beginAbort(ctx, run, workflow, execution, reservations, planner.Failure{Code: "model_route_binding_failed", Message: "Model recovery route could not be bound", Retryable: true})
 		}
