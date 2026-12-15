@@ -6,7 +6,7 @@ epic: planner-worker
 kind: defect
 introduced_by: V42-001
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python]
 goal: Preserve authored property names and literal objects across tool and structured output encoding.
@@ -25,3 +25,7 @@ acceptance_criteria:
 tests:
   - command: cd runtime && uv run --locked python -m pytest -q tests/test_openai_gateway_llm.py tests/test_worker_function_tools.py
     covers: [A1, A2, A3]
+
+implementation_commit: fbb11694e8b56463cdc7e2d77ec901d70a2f9222
+verification: >-
+  Red before the fix. 77 focused Gateway and function-tool tests passed after it. Ruff and the spec checker passed.
