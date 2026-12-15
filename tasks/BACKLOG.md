@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-133 open tasks: 24 in progress, 87 pending, 4 partial, 18 deferred. 2363 finished: 2338 completed, 25 archived.
+133 open tasks: 25 in progress, 86 pending, 4 partial, 18 deferred. 2363 finished: 2338 completed, 25 archived.
 
 ## In progress
 
@@ -28,6 +28,7 @@ the epics are in [epics.yml](epics.yml).
 | [V563-108](v563-108-retire-catalog-versions.yml) | workflows | chore | P2 | Retire superseded AuditProfile and Workflow versions from the shipped catalog |
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
+| [V564-151](v564-151-qualify-typed-review-comparisons.yml) | evals | chore | P2 | Separate typed comparison errors from evidence sufficiency on new rule families |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
@@ -157,7 +158,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-109](v564-109-compare-parallel-proposals.yml) | chore | P2 | — | Measure the separate effects of splitting generation, changing roles and overlapping Workers |
 | [V564-127](v564-127-compare-calibrated-action-strategies.yml) | feature | P2 | — | Qualify UCB and expected information per token as optional research-next strategies |
 | [V564-132](v564-132-verify-research-history.yml) | feature | P2 | V564-131 | Independently verify retained research decisions and evidence history |
-| [V564-151](v564-151-qualify-typed-review-comparisons.yml) | chore | P2 | — | Separate typed comparison errors from evidence sufficiency on new rule families |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
 
 ### Podman sandbox (`sandbox`)

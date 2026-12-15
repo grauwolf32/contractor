@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V564-150]
 languages: [python]
 goal: >-
@@ -14,6 +14,7 @@ goal: >-
   missing reading, while keeping the judgement of sufficiency with the model.
 context:
   authority: >-
+    User 2026-12-15 requested proceeding after checking updated main.
     Agent proposal following the user's 2026-12-15 comparison of Reviewer
     views on GLM and the earlier request to track experimental issues and
     improvements. This task does not authorize paid Runs or changes to defaults.
@@ -32,6 +33,7 @@ scope:
     - "Cross the same semantic inputs with unambiguous and easily confused scalar encodings. Counterbalance order and conflict positions within each family. Hide truth from the Reviewer."
     - "Compare the unchanged evidence table with a view that puts typed prediction, typed observation, version, check, source and comparison on the same row. Keep evidence, scope, model instructions and budget fixed."
     - "Predeclare how to measure correct keys with inaccurate explanations, missing publications, overrun and transfer. Include incomplete pools, unobserved, outside and unknown cells."
+    - "User follow-up 2026-12-15. On the same frozen panel, check explicit match/conflict references and estimate the value of one remeasurement offline, including dependence. No policy changes."
   out:
     - "No automatic sufficiency threshold, demo changes, paid executions or tuning on the held-out panel."
 acceptance_criteria:
