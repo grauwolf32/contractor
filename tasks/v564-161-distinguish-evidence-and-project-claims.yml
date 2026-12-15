@@ -1,0 +1,40 @@
+schema_version: "1.0"
+id: V564-161
+title: "Distinguish retained evidence from Project claims in model-visible tool descriptions"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python]
+goal: >-
+  Show every existing consumer where its selected tool saves data and
+  avoid directing evidence-only roles to an unavailable publisher.
+context:
+  authority: >-
+    On 2026-12-15 the user requested distinct model-facing actions for
+    findings and evidence, including adjacent Agents, Audits and Workflows.
+    Evidence should remain associated with the assigned hypothesis.
+  review: docs/spec/audits/worker-completion.md#AWC-R133
+  finding: >-
+    The existing evidence description ends with an unconditional instruction
+    to use finding even when the AgentTemplate has only the Audit tool.
+    Existing finding and fact already have independent schemas. Keep their
+    names, receipts, publication authority and storage unchanged.
+scope:
+  in:
+    - "Clarify the shared descriptions of the evidence, fact and finding tools. Check all existing facade variants and template selections without changing permissions."
+    - "Document the distinction between local Run history, assigned Audit evidence and Project publication."
+  out:
+    - "No new data store, active operation, protocol change or automatic publication. Do not infer a hypothesis revision from its text."
+acceptance_criteria:
+  - id: A1
+    text: "Each existing facade identifies its owner and effect. Evidence-only roles receive no unconditional instruction to publish a Finding."
+  - id: A2
+    text: "Verify selected descriptions and existing evidence and finding receipt handling. Inventory the shipped templates, including readers, with no tool grant changes."
+tests:
+  - command: "Targeted model-facing description and existing receipt tests"
+    covers: [A1, A2]
+  - command: "Validate the shipped catalog and check the role inventory"
+    covers: [A2]
