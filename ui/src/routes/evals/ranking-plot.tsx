@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
+import { FilterChips } from "../../ui";
 import { duration } from "../../ui/analytics-helpers";
 import { display, evalUSD, rate } from "./efficiency-data";
 import { measure, type Ranked } from "./ranking";
@@ -111,18 +112,15 @@ export function RankingPlot({
     <section className="eh-panel eh-plot" aria-label="Pass rate scatter plot">
       <div className="eh-row">
         <h2>Pass rate vs {axis}</h2>
-        <div className="eh-toggle">
-          {(["cost", "time"] as const).map((a) => (
-            <button
-              type="button"
-              key={a}
-              onClick={() => onAxis(a)}
-              aria-pressed={axis === a}
-            >
-              {a === "cost" ? "Cost / pass" : "Time"}
-            </button>
-          ))}
-        </div>
+        <FilterChips
+          label="Scatter plot axis"
+          value={axis}
+          onChange={onAxis}
+          options={[
+            { value: "cost", label: "Cost / pass" },
+            { value: "time", label: "Time" },
+          ]}
+        />
       </div>
       {points.length ? (
         <div ref={ref} className="eh-graph">

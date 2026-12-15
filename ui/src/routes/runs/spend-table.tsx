@@ -291,7 +291,11 @@ export function SpendTable({
     <>
       <div className="tabletitle">
         <h3>Spend breakdown</h3>
-        <div className="tabs" role="group" aria-label="Break down by">
+        <div
+          className="tabs ui-filter-chips"
+          role="group"
+          aria-label="Break down by"
+        >
           {groups.map((g) => (
             <button
               key={g}

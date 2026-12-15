@@ -5,10 +5,9 @@ import { useParams, useSearchParams } from "react-router";
 import { plural } from "../../app/format";
 import { QueryView } from "../../app/query-view";
 import { RefreshButton } from "../../app/refresh-button";
-import { Button, EmptyState } from "../../ui";
+import { Button, EmptyState, FilterChips } from "../../ui";
 import {
   LibraryBrowser,
-  LibraryFilters,
   LibraryInventory,
   LibraryTag,
 } from "../catalog/browser";
@@ -74,13 +73,13 @@ export function WorkflowListRoute() {
             value={state.draftSearch}
             onChange={state.changeDraftSearch}
           />
-          <LibraryFilters
+          <FilterChips
             label="Workflow input filters"
             value={mode}
             options={[
-              ["all", "All"],
-              ["files", "With files"],
-              ["none", "No files"],
+              { value: "all", label: "All" },
+              { value: "files", label: "With files" },
+              { value: "none", label: "No files" },
             ]}
             onChange={(value) => {
               const next = new URLSearchParams(params);

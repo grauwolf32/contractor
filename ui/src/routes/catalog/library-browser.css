@@ -99,26 +99,6 @@
   border-radius: var(--radius-sm);
   border-color: var(--line);
 }
-.library-browser-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1-5);
-}
-.library-browser-filters .ui-btn {
-  min-height: var(--control-xs);
-  height: auto;
-  padding: var(--space-1) var(--space-2-5);
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--muted);
-  font-size: var(--text-2xs);
-  font-weight: 500;
-}
-.library-browser-filters .ui-btn[aria-pressed="true"] {
-  background: var(--badge-bg);
-  color: var(--badge-ink);
-  border-color: var(--line-strong);
-}
 .library-material-filter {
   display: flex;
   align-items: center;

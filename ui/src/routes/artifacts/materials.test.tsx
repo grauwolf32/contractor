@@ -92,11 +92,11 @@ describe("Project materials", () => {
     const controls = within(
       screen.getByRole("group", { name: "Material category" }),
     );
-    expect(controls.getAllByRole("button").map((x) => x.textContent)).toEqual([
-      "All3",
-      "Docs2",
-      "Other1",
-    ]);
+    const categories = controls.getAllByRole("button");
+    expect(categories).toHaveLength(3);
+    expect(categories[0]).toHaveAccessibleName("All 3");
+    expect(categories[1]).toHaveAccessibleName("Docs 2");
+    expect(categories[2]).toHaveAccessibleName("Other 1");
     const docs = within(screen.getByRole("region", { name: "Docs" }));
     const names = () => docs.getAllByRole("link").map((x) => x.textContent);
     expect(names()).toEqual(["zebra", "atlas"]);
