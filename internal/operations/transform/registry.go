@@ -66,18 +66,24 @@ func (m *module) registryView(ctx context.Context, t stageTx, c operations.Call,
 		return view, err
 	}
 	view = artifactops.ResearchRegistry{Schema: "contractor.research.registry.v1", AuditID: s.AuditID, AuditRevision: s.AuditRevision, Fields: s.Fields}
+	return projectRegistry(view, page.Items)
+}
+
+// Project a complete authorized page. Parent references must resolve by
+// both identity and revision. Encode owns validation of the resulting graph.
+func projectRegistry(view artifactops.ResearchRegistry, rows []auditstore.Hypothesis) (artifactops.ResearchRegistry, error) {
 	keys := map[auditcontract.HypothesisRef]string{}
-	for _, row := range page.Items {
+	for _, row := range rows {
 		h := row.Document
 		key := fmt.Sprintf("H%d", row.Ordinal)
 		keys[auditcontract.HypothesisRef{ID: h.ID, Revision: h.Revision}] = key
 		view.Hypotheses = append(view.Hypotheses, artifactops.RegistryVersion{Key: key, ID: h.ID, Revision: h.Revision, Statement: h.Statement, Scope: h.Scope})
 	}
-	for i, row := range page.Items {
+	for i, row := range rows {
 		if parent := row.Document.Parent; parent != nil {
 			key, ok := keys[*parent]
 			if !ok {
-				return view, invalid()
+				return artifactops.ResearchRegistry{}, invalid()
 			}
 			view.Hypotheses[i].Parent = &key
 		}
