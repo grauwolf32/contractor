@@ -6,7 +6,8 @@ epic: projects-artifacts
 kind: defect
 introduced_by: V577-108
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 81e5e0afbf7a8f6336790697c2769f6bae6ef13d
 depends_on: []
 languages:
 - typescript
@@ -53,3 +54,6 @@ tests:
   - A1
   - A2
   - A3
+verification: Both reopened form cases failed on 66fc75943 after the first 503. All 59 selected UI tests, both
+  PostgreSQL preview and commit fence tests, tsc, ESLint and Prettier passed. The form retries through two 503s,
+  navigation and loss of model availability. HTTP 412 requires fresh review.
