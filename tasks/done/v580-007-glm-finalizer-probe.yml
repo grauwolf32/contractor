@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V580-006]
 languages: [yaml, python]
 goal: Demonstrate that GLM can complete a text turn and transfer work with one structured continuation on real inputs.
@@ -40,3 +40,7 @@ tests:
   - {command: Verify pilot and managed Eval on demo, covers: [A1, A2]}
   - {command: python3 docs/research/reading-handoff-p5-20261215/verify.py, covers: [A2]}
   - {command: python3 docs/research/evals-map/build.py --check, covers: [A2]}
+
+implementation_commit: 4403c11cfe8c32654c7aac2bec96e54947726f02
+verification: >-
+  P5 duplicated P4 on the active demo, verified both pilots and a matched 48-member panel. All 24 candidate routers used one structured turn without tools and retained history. Sixteen published exact decisions and solver reports, seven exceeded focus length and one abstained. Native inconclusive with 24/24 control and 16/24 candidate publications. Cost complete. Verified P4 and P5 Leaderboard, offline replays, 28 Runtime cases, evidence recount, Ruff, tasks, map build and check, 21 browser tests and P5 detail links.
