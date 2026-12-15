@@ -23,7 +23,7 @@ func TestProjectSitemapServerOperationsAcrossProductionProcesses(t *testing.T) {
 	}
 	root := repoRoot(t)
 	h := startPlacementStackWithConfiguration(t, func(target string) {
-		for _, name := range []string{"sitemap_openapi_reconcile_v2.yaml", "sitemap_openapi_apply.yaml"} {
+		for _, name := range []string{"sitemap_openapi_reconcile_v3.yaml", "sitemap_openapi_apply.yaml"} {
 			shipped, err := os.ReadFile(filepath.Join(root, "configs", "workflows", name))
 			if err != nil {
 				t.Fatal(err)
@@ -192,7 +192,7 @@ func testSitemapCatalogWorkflows(t *testing.T, h *placementProcessHarness, name,
 		key, workflow, report, state string
 		outputs                      int
 	}{
-		{"preview", "sitemap-openapi-reconcile@2", "sitemap_comparison", "succeeded", 2},
+		{"preview", "sitemap-openapi-reconcile@3", "sitemap_comparison", "succeeded", 2},
 		{"publish", "sitemap-openapi-apply@1", "sitemap_publication", "succeeded", 1},
 		{"stale", "sitemap-openapi-apply@1", "sitemap_publication", "failed", 0},
 	} {

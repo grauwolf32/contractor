@@ -6,7 +6,7 @@ const (
 	ArtifactCopyOperation        = "artifact-copy@1"
 	MemorySnapshotOperation      = "memory-snapshot@1"
 	PublishFindingsOperation     = "publish-findings@1"
-	SitemapOpenAPIJoinOperation  = "sitemap-openapi-join@1"
+	SitemapReconcileOperation    = "sitemap-reconcile@1"
 	SitemapApplyOpenAPIOperation = "sitemap-apply-openapi@1"
 	OpenAPIPrepareWorkOperation  = "openapi-prepare-work@1"
 	OpenAPIDiff                  = "openapi-diff@1"

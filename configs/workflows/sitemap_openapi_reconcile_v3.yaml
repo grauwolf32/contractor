@@ -3,7 +3,7 @@ kind: Workflow
 
 metadata:
   name: sitemap-openapi-reconcile
-  version: '2'
+  version: '3'
 
 spec:
   parameters:
@@ -24,7 +24,7 @@ spec:
     reconcile:
       objective: Compare saved OpenAPI and sitemap documents and return a separate map
       operation:
-        ref: sitemap-openapi-join@1
+        ref: sitemap-reconcile@1
         arguments:
           origin: {source: parameter, name: origin}
           contract: {source: parameter, name: contract}

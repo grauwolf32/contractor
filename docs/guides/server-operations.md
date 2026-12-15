@@ -41,8 +41,8 @@ Run и Stage. Если они ссылаются на удалённые опе�
 
 ## Сколько раз операция объявлена в поставке
 
-Срез от 15 декабря 2026 года, граф `62ce74f7e6dd`. В столбце
-«Все» учтены все 128 версий Workflow, в «Последние» — максимальная
+Срез от 15 декабря 2026 года, граф `1ded9fde1afc`. В столбце
+«Все» учтены все 127 версий Workflow, в «Последние» — максимальная
 числовая версия каждого из 77 имён. Единица подсчёта — один этап с явным
 `operation.ref`. В последнем столбце приведён один пример такого этапа.
 У строк с нулём там указаны проверки или примеры вне поставляемого каталога.
@@ -65,7 +65,7 @@ Run и Stage. Если они ссылаются на удалённые опе�
 | `artifact-archive@1` | Упаковывает именованные файлы и манифест в ZIP. | 3 | 1 | [`artifact-archive@2` · transform](../../configs/workflows/artifact_archive_v2.yaml) |
 | `material-set-merge@1` | Объединяет две выборки материалов без дубликатов, сохраняя исходные ссылки. | 1 | 1 | [`material-set-merge@1` · transform](../../configs/workflows/material_set_merge.yaml) |
 | `workspace-overlay-merge@1` | Сводит два состояния рабочего пространства с общей ZIP-основой. Отклоняет конфликтующие изменения. | 1 | 1 | [`workspace-overlay-merge@1` · transform](../../configs/workflows/workspace_overlay_merge.yaml) |
-| `sitemap-openapi-join@1` | Показывает изменения карты по OpenAPI без записи в общую карту. Копии карты и отчёта необязательны. | 2 | 1 | [`sitemap-openapi-reconcile@2` · reconcile](../../configs/workflows/sitemap_openapi_reconcile_v2.yaml) |
+| `sitemap-reconcile@1` | Показывает изменения карты по OpenAPI без записи в общую карту. Копии карты и отчёта необязательны. | 1 | 1 | [`sitemap-openapi-reconcile@3` · reconcile](../../configs/workflows/sitemap_openapi_reconcile_v3.yaml) |
 | `sitemap-apply-openapi@1` | **Запись в Project.** Обновляет общую карту при совпадении условий. Запись возможна и без выходных файлов. | 1 | 1 | [`sitemap-openapi-apply@1` · apply](../../configs/workflows/sitemap_openapi_apply.yaml) |
 | `openapi-prepare-work@1` | Формирует список работ по контракту. Использует строковые параметры и при выборе запросов принимает необязательный JSON `request_values`. | 4 | 2 | [`openapi-prepare-work@1` · prepare](../../configs/workflows/openapi_prepare_work.yaml) |
 | `publish-findings@1` | **Запись в Project.** Принимает пару `candidates` и `evidence` либо набор `materials`. Выдаёт сводку без файлов. При остановке уже записанные элементы сохраняются. | 17 | 15 | [`audit-openapi-nuclei-scan@2` · publish](../../configs/workflows/audit_openapi_nuclei_scan_v2.yaml) |
@@ -81,7 +81,7 @@ Run и Stage. Если они ссылаются на удалённые опе�
 | `apply-action-result@1` | Применяет результат выбранного действия или загружает наблюдения из сравнения проекта. Сохраняет точную ревизию состояния в Run. | 5 | 3 | [`research-cycle@2` · update](../../configs/workflows/research_cycle_v2.yaml) |
 
 Из **30** операций в поставке используются **24**. На них ссылаются
-**105 этапов** в 62 версиях Workflow. В последних версиях используются
+**104 этапов** в 61 версиях Workflow. В последних версиях используются
 **24 операции** на 66 этапах в 38 Workflow.
 
 ### Как выбрать проверку

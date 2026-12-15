@@ -96,7 +96,7 @@ The Workflow form is explicit:
 stages:
   join-api:
     operation:
-      ref: sitemap-openapi-join@1
+      ref: sitemap-reconcile@1
       arguments:
         origin: {source: parameter, name: api_origin}
         contract: {source: literal, value: public-api}

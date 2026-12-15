@@ -89,7 +89,7 @@ func TestServerOperationRejectsConflictingOrUnboundConfiguration(t *testing.T) {
 		{"planner", "      operation:", "      planner: passthrough@1\n      operation:"},
 		{"null planner", "      operation:", "      planner: null\n      operation:"},
 		{"null instructions", "      operation:", "      instructions: null\n      operation:"},
-		{"unknown operation", "sitemap-openapi-join@1", "arbitrary-command@1"},
+		{"unknown operation", "sitemap-reconcile@1", "arbitrary-command@1"},
 		{"unbound parameter", "name: api_origin", "name: missing"},
 		{"artifact argument", "source: parameter", "source: artifact"},
 		{"unknown argument", "          origin:", "          another:"},

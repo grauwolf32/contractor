@@ -801,7 +801,7 @@ provide capabilities; live quality is measured separately.
 
 ## Saved sitemap and OpenAPI documents
 
-Use [sitemap-openapi-reconcile@2](workflows/sitemap_openapi_reconcile_v2.yaml)
+Use [sitemap-openapi-reconcile@3](workflows/sitemap_openapi_reconcile_v3.yaml)
 to compare a full saved Project map and OpenAPI contract. Use
 [sitemap-openapi-apply@1](workflows/sitemap_openapi_apply.yaml) for an explicit
 guarded update. Both run entirely on Server. The comparison and candidate map are

@@ -325,7 +325,7 @@
     "conflict": ""
   },
   {
-    "ref": "sitemap-openapi-join@1",
+    "ref": "sitemap-reconcile@1",
     "group": "Maps and API contracts",
     "title": "Preview map changes",
     "purpose": "Compare the selected map and OpenAPI contract. The live map stays unchanged.",

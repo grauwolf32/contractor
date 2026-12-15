@@ -81,7 +81,7 @@ func TestPlannerIdentityScanReportsLiteralComparisons(t *testing.T) {
 		"resolved constant":        {`return stage.Planner.Selector() != resolved.PassthroughPlanner`, 0},
 		"resolved fact":            {`return resolved.IsSingleAgentPlanner(stage.Planner)`, 0},
 		"unrelated Version":        {`return manifest.Version == "1"`, 0},
-		"unregistered id@version":  {`return ref == "sitemap-openapi-join@1"`, 0},
+		"unregistered id@version":  {`return ref == "sitemap-reconcile@1"`, 0},
 		"selector used as a value": {`stage.Planner = resolved.PlannerRef{PlannerID: "router", Version: "1"}; return true`, 0},
 	} {
 		t.Run(name, func(t *testing.T) {

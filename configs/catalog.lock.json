@@ -575,6 +575,7 @@
     "workflows/sitemap-openapi-apply@1": "sha256:52abdadb3c76ce78ff888a302d85ac63a77f0beb05654bac9896dba04a7b7aa2",
     "workflows/sitemap-openapi-reconcile@1": "sha256:13da82dd9d310dc73e68aaf797258f923d51ba5dcbc16c72f6abd5509eec5703",
     "workflows/sitemap-openapi-reconcile@2": "sha256:4dd56e53e3211f1fff2b08946e78763e48db8454d0bd438e95d9857b10afa166",
+    "workflows/sitemap-openapi-reconcile@3": "sha256:a5054b3405df6cc0d329d2e0969cee5bdb34dee631724f2982d75626cf7fde4e",
     "workflows/source-diff@1": "sha256:5e2e4b03c785dc8434eb11c081b9544ced11525787d92dea8cd21edb476347b7",
     "workflows/source-diff@2": "sha256:c69f99fc27b44e203ce61140832a7ae20db39c78040b9c10fc8f39e0d2d00fbd",
     "workflows/source-findings-review@1": "sha256:7cd2c0876f54f7d976354360ba6baaa562ea7d12a57c5d1a4b2acc40f94db7cd",

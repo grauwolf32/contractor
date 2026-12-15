@@ -90,7 +90,7 @@ func newOperationHarness(t *testing.T, apply bool, customize ...func(*resolved.R
 		t.Fatal(err)
 	}
 	if apply {
-		data = []byte(strings.Replace(string(data), contracts.SitemapOpenAPIJoinOperation, contracts.SitemapApplyOpenAPIOperation, 1))
+		data = []byte(strings.Replace(string(data), contracts.SitemapReconcileOperation, contracts.SitemapApplyOpenAPIOperation, 1))
 	}
 	if err := os.WriteFile(filepath.Join(root, "workflows", "sitemap_join.yaml"), data, 0600); err != nil {
 		t.Fatal(err)

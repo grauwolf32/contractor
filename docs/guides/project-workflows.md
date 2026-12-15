@@ -452,7 +452,7 @@ no Runtime, model, proxy or connection to the API.
 
 | Workflow | Run outputs | Effect on `sitemap/map` |
 | --- | --- | --- |
-| `sitemap-openapi-reconcile@2` | `outputs/sitemap_comparison` and `outputs/sitemap` | Leaves the Project map unchanged |
+| `sitemap-openapi-reconcile@3` | `outputs/sitemap_comparison` and `outputs/sitemap` | Leaves the Project map unchanged |
 | `sitemap-openapi-apply@1` | `outputs/sitemap_publication` with the exact `publication` reference | Updates the selected contract in the Project map |
 
 First run the comparison. Select the full **sitemap/map** revision as
@@ -470,7 +470,7 @@ actual saved revision IDs.
 
 ```json
 {
-  "workflow": "sitemap-openapi-reconcile@2",
+  "workflow": "sitemap-openapi-reconcile@3",
   "parameters": {
     "origin": "https://example.test/api",
     "contract": "inventory",

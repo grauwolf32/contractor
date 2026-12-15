@@ -61,52 +61,62 @@ type contractOperation struct {
 	statuses []string
 }
 
+// A normalized source retains its exact artifact and stable identity.
+// It carries neither a selected map nor permission to publish.
+type contractSnapshot struct {
+	input      contracts.ExactArtifact
+	origin     string
+	authority  Authority
+	operations []contractOperation
+}
+
 func joinOpenAPI(ctx context.Context, previous Document, data []byte, mediaType string, input contracts.ExactArtifact, options JoinOptions) (joinedContract, error) {
+	snapshot, err := decodeOpenAPIContract(ctx, data, mediaType, input, options)
+	if err != nil {
+		return joinedContract{}, err
+	}
+	return snapshot.reconcile(ctx, previous)
+}
+
+func decodeOpenAPIContract(ctx context.Context, data []byte, mediaType string, input contracts.ExactArtifact, options JoinOptions) (contractSnapshot, error) {
 	if !contracts.ValidName(options.Contract) || (options.Deployment != "" && !contracts.ValidResourceID(options.Deployment)) {
-		return joinedContract{}, ErrInvalid
+		return contractSnapshot{}, ErrInvalid
 	}
 	base, err := url.Parse(options.Origin)
 	if err != nil || base.User != nil || base.RawQuery != "" || base.Fragment != "" || strings.ContainsAny(options.Origin, "{}") {
-		return joinedContract{}, ErrInvalid
+		return contractSnapshot{}, ErrInvalid
 	}
 	origin, _, _, err := projectURL(options.Origin)
 	if err != nil {
-		return joinedContract{}, err
+		return contractSnapshot{}, err
 	}
 	basePath := strings.TrimSuffix(base.EscapedPath(), "/")
 	root, err := scanplan.ParseDocument(data, mediaType)
 	if err != nil {
-		return joinedContract{}, ErrInvalid
+		return contractSnapshot{}, ErrInvalid
 	}
 	version, _ := root["openapi"].(string)
 	paths, ok := root["paths"].(map[string]any)
 	if !ok || !scanplan.SupportsOpenAPIVersion(version) {
-		return joinedContract{}, ErrInvalid
+		return contractSnapshot{}, ErrInvalid
 	}
 	id := key("openapi", options.Contract, options.Deployment)
 	authority := Authority{SourceID: id, Kind: "openapi", Deployment: options.Deployment}
-	update := &SourceUpdate{SourceID: id, Artifact: &input, Rules: []Rule{}}
-	for _, source := range previous.Sources {
-		if source.Provenance.SourceID == id {
-			expected := source
-			update.Expected = &expected
-		}
-	}
 	operations := []contractOperation{}
 	budget := &scanplan.ReferenceBudget{}
 	for _, path := range slices.Sorted(maps.Keys(paths)) {
 		if err := ctx.Err(); err != nil {
-			return joinedContract{}, err
+			return contractSnapshot{}, err
 		}
 		if strings.HasPrefix(path, "x-") {
 			continue
 		}
 		if !strings.HasPrefix(path, "/") || strings.ContainsAny(path, "?#\\") {
-			return joinedContract{}, ErrInvalid
+			return contractSnapshot{}, ErrInvalid
 		}
 		item, code := scanplan.ResolveLocalObject(root, paths[path], budget)
 		if code != "" {
-			return joinedContract{}, ErrInvalid
+			return contractSnapshot{}, ErrInvalid
 		}
 		for _, method := range []string{"delete", "get", "head", "options", "patch", "post", "put", "trace"} {
 			raw, found := item[method]
@@ -115,42 +125,57 @@ func joinOpenAPI(ctx context.Context, previous Document, data []byte, mediaType 
 			}
 			op, code := scanplan.ResolveLocalObject(root, raw, budget)
 			if code != "" {
-				return joinedContract{}, ErrInvalid
+				return contractSnapshot{}, ErrInvalid
 			}
 			pointer := "#/paths/" + strings.ReplaceAll(strings.ReplaceAll(path, "~", "~0"), "/", "~1") + "/" + method
 			rule := Rule{SourceID: id, Origin: origin, Method: strings.ToUpper(method), Path: basePath + path, Pointer: pointer, Parameters: []string{}, Structural: []StructuralParameter{}}
 			query, names, err := contractParameters(root, item, op, budget)
 			if err != nil {
-				return joinedContract{}, err
+				return contractSnapshot{}, err
 			}
 			rule.Parameters = names
 			if validateRule(rule) != nil {
-				return joinedContract{}, ErrInvalid
+				return contractSnapshot{}, ErrInvalid
 			}
 			statuses, err := contractStatuses(root, op, budget)
 			if err != nil {
-				return joinedContract{}, err
+				return contractSnapshot{}, err
 			}
 			operations = append(operations, contractOperation{rule: rule, query: query, statuses: statuses})
-			update.Rules = append(update.Rules, rule)
-			if len(update.Rules) > MaxRules {
-				return joinedContract{}, ErrInvalid
+			if len(operations) > MaxRules {
+				return contractSnapshot{}, ErrInvalid
 			}
 		}
+	}
+	return contractSnapshot{input: input, origin: origin, authority: authority, operations: operations}, nil
+}
+
+// Bind the predecessor only to the caller's pinned map. All source
+// declarations have already been decoded and validated by their adapter.
+func (snapshot contractSnapshot) reconcile(ctx context.Context, previous Document) (joinedContract, error) {
+	update := &SourceUpdate{SourceID: snapshot.authority.SourceID, Artifact: &snapshot.input, Rules: make([]Rule, 0, len(snapshot.operations))}
+	for _, source := range previous.Sources {
+		if source.Provenance.SourceID == snapshot.authority.SourceID {
+			expected := source
+			update.Expected = &expected
+		}
+	}
+	for _, operation := range snapshot.operations {
+		update.Rules = append(update.Rules, operation.rule)
 	}
 	mutation := Mutation{Operation: "replace-source", Source: update}
 	if len(jsonBytes(mutation)) > MaxBatchBytes {
 		return joinedContract{}, ErrInvalid
 	}
-	joined, payload, err := Reduce(previous, mutation, authority)
+	joined, payload, err := Reduce(previous, mutation, snapshot.authority)
 	if err != nil {
 		return joinedContract{}, err
 	}
-	summary, err := compareContract(ctx, joined, operations, origin)
+	summary, err := compareContract(ctx, joined, snapshot.operations, snapshot.origin)
 	if err != nil {
 		return joinedContract{}, err
 	}
-	return joinedContract{document: joined, payload: payload, mutation: mutation, authority: authority, summary: summary}, nil
+	return joinedContract{document: joined, payload: payload, mutation: mutation, authority: snapshot.authority, summary: summary}, nil
 }
 
 func contractParameters(root, item, operation map[string]any, budget *scanplan.ReferenceBudget) ([]string, []string, error) {

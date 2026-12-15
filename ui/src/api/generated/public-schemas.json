@@ -13253,7 +13253,7 @@
         "artifact-archive@1",
         "material-set-merge@1",
         "workspace-overlay-merge@1",
-        "sitemap-openapi-join@1",
+        "sitemap-reconcile@1",
         "sitemap-apply-openapi@1",
         "openapi-prepare-work@1",
         "publish-findings@1",

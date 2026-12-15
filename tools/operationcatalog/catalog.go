@@ -111,8 +111,8 @@ func catalog() ([]operation, error) {
 	add(c.ArtifactArchive, files, "Archive", "Package named files and a manifest in a ZIP.")
 	add(c.MaterialSetMerge, files, "Merge material sets", "Combine two distinct material-set inputs into one flat JSON selection without duplicates.")
 	add(c.WorkspaceOverlayMerge, files, "Merge workspace changes", "Merge two overlay states against the same source ZIP. Conflicting edits fail.")
-	for _, ref := range []string{c.SitemapOpenAPIJoinOperation, c.SitemapApplyOpenAPIOperation} {
-		if ref == c.SitemapOpenAPIJoinOperation {
+	for _, ref := range []string{c.SitemapReconcileOperation, c.SitemapApplyOpenAPIOperation} {
+		if ref == c.SitemapReconcileOperation {
 			op = add(ref, api, "Preview map changes", "Compare the selected map and OpenAPI contract. The live map stays unchanged.")
 		} else {
 			op = add(ref, api, "Apply map changes", "Apply one contract to the live map. A stale selection fails without refreshing it.")

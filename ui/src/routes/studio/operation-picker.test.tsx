@@ -207,7 +207,7 @@ describe("Server operation catalog", () => {
     apply(join);
     const node = Array.from(
       document.querySelectorAll(".studio-node-select"),
-    ).find((n) => n.textContent?.includes("sitemap-openapi-join@1"))!;
+    ).find((n) => n.textContent?.includes("sitemap-reconcile@1"))!;
     fireEvent.click(node);
     expect(screen.getByText(/live map stays unchanged/)).toBeVisible();
     click("Change operation");
@@ -219,7 +219,7 @@ describe("Server operation catalog", () => {
     expect(yaml()).toBe(join);
     click("Add result report");
     const stage = parse(yaml()).spec.stages["join-api"];
-    expect(stage.operation.ref).toBe("sitemap-openapi-join@1");
+    expect(stage.operation.ref).toBe("sitemap-reconcile@1");
     expect(stage.result.artifacts.report.from).toEqual({
       namespace: "join-api",
       name: "report",
@@ -241,7 +241,7 @@ describe("Server operation catalog", () => {
       at(draft.value, [...p, "operation", "arguments"]),
     );
     expect(operationIssues(stage).join(" ")).toMatch(/argument names/);
-    expect(operationFor("sitemap-openapi-join@1")!.write).toBe("");
+    expect(operationFor("sitemap-reconcile@1")!.write).toBe("");
     expect(
       operations
         .filter((o) => o.write)
@@ -308,7 +308,7 @@ describe("Server operation catalog", () => {
     for (const [ref, index] of [
       ["publish-findings@1", 0],
       ["publish-findings@1", 1],
-      ["sitemap-openapi-join@1", 0],
+      ["sitemap-reconcile@1", 0],
       ["sitemap-apply-openapi@1", 0],
     ] as const) {
       const next = addOperation(source, operationFor(ref)!, index);

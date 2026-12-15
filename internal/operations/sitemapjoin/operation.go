@@ -27,7 +27,7 @@ func (m *Module) Ref() string {
 	if m.apply {
 		return contracts.SitemapApplyOpenAPIOperation
 	}
-	return contracts.SitemapOpenAPIJoinOperation
+	return contracts.SitemapReconcileOperation
 }
 
 func (m *Module) Run(ctx context.Context, call operations.Call) (stageresult.StageContentResult, error) {

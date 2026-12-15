@@ -213,7 +213,7 @@ describe("shared server operation stage contract", () => {
     const stage = buildGraph(readDraft(source)).nodes.find(
       (node) => node.type === "stage",
     );
-    expect(stage?.subtitle).toContain("sitemap-openapi-join@1");
+    expect(stage?.subtitle).toContain("sitemap-reconcile@1");
   });
 });
 

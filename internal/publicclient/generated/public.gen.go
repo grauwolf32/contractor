@@ -5688,7 +5688,7 @@ const (
 	ServerOperationConfigRefSelectAction1          ServerOperationConfigRef = "select-action@1"
 	ServerOperationConfigRefSelectCheck1           ServerOperationConfigRef = "select-check@1"
 	ServerOperationConfigRefSitemapApplyOpenapi1   ServerOperationConfigRef = "sitemap-apply-openapi@1"
-	ServerOperationConfigRefSitemapOpenapiJoin1    ServerOperationConfigRef = "sitemap-openapi-join@1"
+	ServerOperationConfigRefSitemapReconcile1      ServerOperationConfigRef = "sitemap-reconcile@1"
 	ServerOperationConfigRefSourceDiff1            ServerOperationConfigRef = "source-diff@1"
 	ServerOperationConfigRefWorkspaceOverlayMerge1 ServerOperationConfigRef = "workspace-overlay-merge@1"
 )
@@ -5750,7 +5750,7 @@ func (e ServerOperationConfigRef) Valid() bool {
 		return true
 	case ServerOperationConfigRefSitemapApplyOpenapi1:
 		return true
-	case ServerOperationConfigRefSitemapOpenapiJoin1:
+	case ServerOperationConfigRefSitemapReconcile1:
 		return true
 	case ServerOperationConfigRefSourceDiff1:
 		return true
@@ -12018,7 +12018,7 @@ type PerformanceOperationTotals struct {
 	// - `artifact-archive@1` Package named files and a manifest in a ZIP.
 	// - `material-set-merge@1` Combine two distinct material-set inputs into one flat JSON selection without duplicates.
 	// - `workspace-overlay-merge@1` Merge two overlay states against the same source ZIP. Conflicting edits fail.
-	// - `sitemap-openapi-join@1` Compare the selected map and OpenAPI contract. The live map stays unchanged. Requires a Project.
+	// - `sitemap-reconcile@1` Compare the selected map and OpenAPI contract. The live map stays unchanged. Requires a Project.
 	// - `sitemap-apply-openapi@1` Apply one contract to the live map. A stale selection fails without refreshing it. Requires a Project. Updates the Project map even when no output files are requested.
 	// - `openapi-prepare-work@1` Prepare a list from an OpenAPI contract. Request selection uses additional string parameters and optional JSON request values. Requires a Project.
 	// - `publish-findings@1` Record selected candidates and evidence or one flat material set. Counts appear in the Stage summary. Requires a Project. Writes Project findings. Items already committed remain if a later item fails.
@@ -13543,7 +13543,7 @@ type ServerOperationConfig struct {
 	// - `artifact-archive@1` Package named files and a manifest in a ZIP.
 	// - `material-set-merge@1` Combine two distinct material-set inputs into one flat JSON selection without duplicates.
 	// - `workspace-overlay-merge@1` Merge two overlay states against the same source ZIP. Conflicting edits fail.
-	// - `sitemap-openapi-join@1` Compare the selected map and OpenAPI contract. The live map stays unchanged. Requires a Project.
+	// - `sitemap-reconcile@1` Compare the selected map and OpenAPI contract. The live map stays unchanged. Requires a Project.
 	// - `sitemap-apply-openapi@1` Apply one contract to the live map. A stale selection fails without refreshing it. Requires a Project. Updates the Project map even when no output files are requested.
 	// - `openapi-prepare-work@1` Prepare a list from an OpenAPI contract. Request selection uses additional string parameters and optional JSON request values. Requires a Project.
 	// - `publish-findings@1` Record selected candidates and evidence or one flat material set. Counts appear in the Stage summary. Requires a Project. Writes Project findings. Items already committed remain if a later item fails.
@@ -13649,7 +13649,7 @@ type ServerOperationConfig_Arguments_AdditionalProperties struct {
 // - `artifact-archive@1` Package named files and a manifest in a ZIP.
 // - `material-set-merge@1` Combine two distinct material-set inputs into one flat JSON selection without duplicates.
 // - `workspace-overlay-merge@1` Merge two overlay states against the same source ZIP. Conflicting edits fail.
-// - `sitemap-openapi-join@1` Compare the selected map and OpenAPI contract. The live map stays unchanged. Requires a Project.
+// - `sitemap-reconcile@1` Compare the selected map and OpenAPI contract. The live map stays unchanged. Requires a Project.
 // - `sitemap-apply-openapi@1` Apply one contract to the live map. A stale selection fails without refreshing it. Requires a Project. Updates the Project map even when no output files are requested.
 // - `openapi-prepare-work@1` Prepare a list from an OpenAPI contract. Request selection uses additional string parameters and optional JSON request values. Requires a Project.
 // - `publish-findings@1` Record selected candidates and evidence or one flat material set. Counts appear in the Stage summary. Requires a Project. Writes Project findings. Items already committed remain if a later item fails.

@@ -515,7 +515,7 @@ describe("Workflow routes", () => {
         build: {
           objective: "Join selected artifacts",
           operation: {
-            ref: "sitemap-openapi-join@1",
+            ref: "sitemap-reconcile@1",
             arguments: {
               contract: { source: "literal", value: "api" },
               origin: { source: "literal", value: "https://example.test" },
@@ -544,17 +544,17 @@ describe("Workflow routes", () => {
         await screen.findByText("Agents, execution settings and transitions"),
       );
     expect(
-      await screen.findByText("Server · sitemap-openapi-join@1"),
+      await screen.findByText("Server · sitemap-reconcile@1"),
     ).toBeInTheDocument();
     expect(screen.getByText("Server operation")).toBeInTheDocument();
     const operationLinks = screen.getAllByRole("link", {
-      name: "sitemap-openapi-join@1",
+      name: "sitemap-reconcile@1",
     });
     expect(operationLinks).toHaveLength(2);
     for (const link of operationLinks)
       expect(link).toHaveAttribute(
         "href",
-        "/catalog/operations/sitemap-openapi-join/1",
+        "/catalog/operations/sitemap-reconcile/1",
       );
     expect(
       screen.queryByRole("heading", { name: "Logical Workers" }),
@@ -562,7 +562,7 @@ describe("Workflow routes", () => {
     expect(screen.queryByText("Instructions")).not.toBeInTheDocument();
     await userEvent.click(operationLinks[0]!);
     expect(
-      await screen.findByRole("article", { name: "sitemap-openapi-join@1" }),
+      await screen.findByRole("article", { name: "sitemap-reconcile@1" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", {

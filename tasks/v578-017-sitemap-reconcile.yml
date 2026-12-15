@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on:
 - V578-001
 languages:
@@ -20,7 +20,9 @@ demonstration: sitemap-openapi-reconcile compares existing pinned artifacts. Ver
 context:
   authority: User decision 2026-12-15. Keep scenario strategy in Workflows, interpretation in Workers and deterministic
     capabilities in Server operations. Implement the review in three passes. Names and consolidation choices are
-    proposals subject to demonstrated equivalence.
+    proposals subject to demonstrated equivalence. User 2026-12-15 requires migrating active consumers to new
+    versions and retiring the former public references even when previously pinned selections become unavailable.
+    Stored history must remain unchanged.
   specification:
   - docs/spec/execution/server-operations.md#SOP-R4
   - docs/spec/configuration/catalog.md#CAT-R78
@@ -33,6 +35,8 @@ scope:
   - Reject stale or ambiguous input. Preserve manual edits and unrelated sources.
   - Trace current callers, exact identities and stored references. Update the owning spec and affected contracts,
     fixtures, clients, Studio and versioned Workflows together where public behavior changes.
+  - Reissue sitemap-openapi-reconcile@3 with sitemap-reconcile@1 and retire dependent old versions in the shipped
+    catalog. Retain the OpenAPI adapter as the only supported source format.
   out:
   - No live deployment, changes to retained snapshots or managed identities, legacy readers or speculative operations.
 requirements:
@@ -69,6 +73,11 @@ acceptance_criteria:
   given: A conflicting, invalid or oversized input
   when: Validation or publication fails
   then: Reject stale or ambiguous input. Preserve manual edits and unrelated sources.
+- id: A3
+  given: The shipped catalog and operation inventory
+  when: Resolving current consumers on a clean installation
+  then: Reissue sitemap-openapi-reconcile@3 with sitemap-reconcile@1 and retire dependent old versions in the
+    shipped catalog. Retain the OpenAPI adapter as the only supported source format.
 tests:
 - command: go test ./internal/projectsitemap -run '^TestOpenAPIJoin' -count=1
   covers:
@@ -77,3 +86,6 @@ tests:
 - command: go run ./cmd/contractor server config validate --root ./configs
   covers:
   - A1
+- command: go run ./cmd/contractor server config validate --root ./configs
+  covers:
+  - A3
