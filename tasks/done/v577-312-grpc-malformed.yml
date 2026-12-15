@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V490-003
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -40,3 +40,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 386c47b5bb6bb05437a3d009bd5f8a2be999c103
+verification: All five binary regressions failed before the change. 182 targeted transport, client and codec checks
+  plus 17 gRPC interop and TLS checks passed. Repeated malformed calls release admission and never dispatch.

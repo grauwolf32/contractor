@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-137 open tasks: 28 in progress, 87 pending, 4 partial, 18 deferred. 2364 finished: 2339 completed, 25 archived.
+136 open tasks: 27 in progress, 87 pending, 4 partial, 18 deferred. 2365 finished: 2340 completed, 25 archived.
 
 ## In progress
 
@@ -35,7 +35,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V577-312](v577-312-grpc-malformed.yml) | execution-core | defect | P2 | Classify malformed native RPC messages at the codec boundary |
 | [V577-313](v577-313-deflate-end.yml) | http-tools | defect | P2 | Reject bytes following the end of one deflate stream |
 | [V577-314](v577-314-private-timestamps.yml) | api-contracts | defect | P3 | Check timestamp syntax before private model conversion |
 | [V577-315](v577-315-artifact-models.yml) | projects-artifacts | chore | P3 | Carry validated Artifact metadata through to its consumers |
@@ -255,7 +254,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 11 | 72 | 110 | 73 | 151 |
+| Run execution core (`execution-core`) | 10 | 72 | 110 | 73 | 151 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 67 | 85 | 68 | 143 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
