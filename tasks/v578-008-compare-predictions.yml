@@ -20,7 +20,8 @@ demonstration: research-compare compares a frozen table with selected observatio
 context:
   authority: User decision 2026-12-15. Keep scenario strategy in Workflows, interpretation in Workers and deterministic
     capabilities in Server operations. Implement the review in three passes. Names and consolidation choices are
-    proposals subject to demonstrated equivalence.
+    proposals subject to demonstrated equivalence. User 2026-12-15 selected versioned migration even if old references
+    cease to resolve. V578-019 owns the coordinated public contract and Workflow cutover.
   specification:
   - docs/spec/execution/server-operations.md#SOP-R36
   - docs/spec/configuration/catalog.md#CAT-R78
