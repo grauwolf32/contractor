@@ -37,8 +37,10 @@ class EvidenceTool(ArtifactTool):
     not publish a problem Finding or settle an item. A collection is bounded to
     256 annotation/source occurrences and 8 MiB with reserved result/stop space.
     On a limit or unknown receipt, report the persistence gap; do not repeat traffic.
-    Publish evidenced problems,
-    including incidental ones, through finding before final result submission.
+    Server links the evidence to the assigned Audit item and its exact
+    hypothesis revision when present. This does not create a Project claim.
+    If finding is available, publish evidenced problems, including incidental
+    ones, through that separate tool before final result submission.
 
     Args:
         item_key: Key of the assigned check, including in a singleton.

@@ -139,3 +139,26 @@ def test_shared_fact_evidence_is_selected_without_a_model_matching_key():
         assert request["proposal"]["severity_suggestion"] == "informational"
         assert len(request["evidenceRefs"]) == len(case["evidence"])
         assert not {"fingerprint", "algorithm", "digest", "value", "groupKey"} & request.keys()
+
+
+def test_claim_and_evidence_descriptions_preserve_distinct_roles():
+    from contractor_runtime.toolsets.audit_results.evidence import EvidenceTool
+    from contractor_runtime.toolsets.security_findings.facades import (
+        CodeFindingTool,
+        FactTool,
+        GeneralFindingTool,
+        HTTPFindingTool,
+    )
+    from contractor_runtime.toolsets.security_findings.trace import TraceFindingTool
+
+    for facade in (GeneralFindingTool, CodeFindingTool, HTTPFindingTool, TraceFindingTool):
+        assert facade.name == "finding"
+        assert "report a problem in the Project" in facade.description
+        assert "separate fact tool" in facade.description
+    assert FactTool.name == "fact"
+    assert "creates a Project Finding" in FactTool.description
+    assert EvidenceTool.name == "evidence"
+    assert "assigned Audit item" in EvidenceTool.description
+    assert "hypothesis revision" in EvidenceTool.description
+    assert "does not create a Project claim" in EvidenceTool.description
+    assert "If finding is available" in EvidenceTool.description
