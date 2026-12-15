@@ -1525,9 +1525,11 @@ revisions with different media types.
 `askHuman` form with `question`, `options` and `timeoutSeconds` under the
 owner input limits. The declared question describes the intended decision.
 The Worker supplies the actual question to display. The choices and timeout
-are immutable. Require one isolated ADK author with context strategy `none`,
+are immutable. Require one isolated ADK author with effective context strategy `none` or
+`compact@1` with `includeReasoning: false`,
 one required report and output, required input pins only, no workspace,
-documents, Skills, summary, nested action menu, Audit or Run token grant.
+documents, Skills, terminal summary, nested action menu, Audit or Run token
+grant. Pin the same context policy and compactor model on the continuation.
 Only ordinary Run creation with the encryption key configured is eligible.
 
 Compile a pinned `ask_human` action into an ordinary `human-input@1` Stage

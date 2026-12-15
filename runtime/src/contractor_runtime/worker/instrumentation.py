@@ -19,6 +19,7 @@ from contractor_runtime.adapters.content import capture_span_content
 from contractor_runtime.adapters.genai import usage_attributes
 from contractor_runtime.adapters.instrumentation import end_isolated_span, start_isolated_span
 from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.compaction import WorkerCompactionProgress
 from contractor_runtime.contracts.llm_cost import CostPhase
 from contractor_runtime.core.diagnostics import phase as diagnostic_phase
 from contractor_runtime.core.input_errors import ToolInputError
@@ -88,6 +89,7 @@ class ToolHistory(Protocol):
 
 class CompactionTrigger(Protocol):
     generation: int
+    restored_progress: WorkerCompactionProgress | None
 
     def should_compact(self, latest_prompt_tokens: int | None) -> bool: ...
 
@@ -207,7 +209,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._clock = clock
         self._compactor_model_alias = compactor_model_alias
         self._lock = asyncio.Lock()
-        self._prepared: tuple[str, str] | None = None
+        self._prepared: tuple[str, str, str] | None = None
         self._continuation: tuple[str, str] | None = None
         self._active_session_identity: tuple[Any, ...] | None = None
         self._active_invocation_id: str | None = None
@@ -228,7 +230,9 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._tool_execution_error_code: str | None = None
         self._closed = False
 
-    def prepare_invocation(self, *, invocation_id: str, subtask_id: str) -> None:
+    def prepare_invocation(
+        self, *, invocation_id: str, subtask_id: str, sdk_id: str | None = None
+    ) -> None:
         if self._closed:
             raise RuntimeError("Worker instrumentation is closed")
         if self._prepared is not None or self._active_invocation_id is not None:
@@ -243,7 +247,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._handoff_requested = False
         self.terminal_settled = False
         self.terminal_ref = None
-        self._prepared = (invocation_id, subtask_id)
+        self._prepared = (invocation_id, subtask_id, sdk_id or invocation_id)
 
     def prepare_continuation(self, *, invocation_id: str, sdk_invocation_id: str) -> None:
         """Authorize one more Runner turn of the active logical invocation.
@@ -306,7 +310,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 workspace_projection_failed = True
         async with self._lock:
             prepared = self._prepared
-            if prepared is None or prepared[0] != invocation_context.invocation_id:
+            if prepared is None or prepared[2] != invocation_context.invocation_id:
                 raise RuntimeError("Worker instrumentation invocation is not prepared")
             self._prepared = None
             self._response_recovery_used = False
@@ -333,6 +337,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 workspace=self._workspace_snapshot(),
                 summarizer_enabled=self._summarizer_enabled,
                 compaction_enabled=self._compaction is not None,
+                restored_progress=self._compaction.restored_progress if self._compaction else None,
             )
             _install_session_snapshot(invocation_context, snapshot)
 

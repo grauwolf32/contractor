@@ -76,7 +76,8 @@ func (p *HumanQuestionPolicy) Validate(run, stage string, resume *WorkerCheckpoi
 
 func ValidateQuestionAuthor(options []string, template ResolvedAgentTemplate, session WorkerSessionMode, management WorkerContextManagement) error {
 	if !ValidHumanOptions(options) ||
-		session != WorkerSessionIsolated || management.Strategy != ContextStrategyNone ||
+		session != WorkerSessionIsolated || !(management.Strategy == ContextStrategyNone ||
+		management.IsCompact() && management.WorkerCompaction != nil && !management.IncludeReasoning) ||
 		template.Runtime != (WorkerRuntimeRef{RuntimeID: "adk", Version: "1"}) || template.Summarizer != nil || len(template.Skills) != 0 {
 		return Invalidf("invalid isolated author question policy")
 	}

@@ -312,7 +312,13 @@ class AllocationSpec(VersionedWireModel):
         if (
             self.ask_human is None
             or self.worker_session_mode != "isolated"
-            or self.context_management.strategy != "none"
+            or not (
+                self.context_management.strategy == "none"
+                or (
+                    isinstance(self.context_management, CompactWorkerContextManagement)
+                    and not self.context_management.include_reasoning
+                )
+            )
             or self.workspace is not None
             or self.action_menu is not None
             or self.engagement is not None

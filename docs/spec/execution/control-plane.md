@@ -2223,3 +2223,10 @@ Use `application/vnd.contractor.worker-checkpoint+json`. Attach the accepted
 answer and request ID only to the authenticated read. Never include these,
 payloads, storage locators or keys in allocation configuration. Recheck
 the current grant and durable running assignment before storage access.
+
+For a compacted author the private JSON envelope has a required `compact`
+object with the WRK-R212 fields. Validate the numeric progress, increasing
+marker offsets and group boundaries, unique marker IDs, SDK continuation
+turns, pinned policy and remaining call windows. Require omission for the
+ordinary context strategy. Archive, summary and response use the same
+encrypted revision and lifetime. No additional Artifact read is needed.

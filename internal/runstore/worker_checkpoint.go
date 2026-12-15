@@ -5,11 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"regexp"
+	"strings"
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	pg "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/jackc/pgx/v5"
@@ -52,6 +54,44 @@ type CheckpointAssignment struct {
 	PlannerTimeout                           time.Duration
 }
 
+// One portable projection per event. Markers index the committed boundaries
+// between SDK turns. The archive itself is rebuilt and checked on the receiver.
+type compactBoundary struct {
+	Offset    int     `json:"offset" strictjson:"required"`
+	ID        string  `json:"id" strictjson:"required"`
+	Timestamp float64 `json:"timestamp" strictjson:"required"`
+	LastGroup int     `json:"lastGroup" strictjson:"required"`
+}
+
+type compactResume struct {
+	Progress      reporting.WorkerCompactionProgress `json:"progress" strictjson:"required"`
+	Markers       []compactBoundary                  `json:"markers" strictjson:"required"`
+	Summary       string                             `json:"summary" strictjson:"required"`
+	ArchiveDigest string                             `json:"archiveDigest" strictjson:"required"`
+	LatestPrompt  int                                `json:"latestPrompt" strictjson:"required"`
+	ModelBase     int                                `json:"modelBase" strictjson:"required"`
+	ToolBase      int                                `json:"toolBase" strictjson:"required"`
+}
+
+var compactMarkerID = regexp.MustCompile("^contractor-compaction-[a-f0-9]{32}$")
+var compactTurnID = regexp.MustCompile("^[a-f0-9]{32}$")
+var archiveDigest = regexp.MustCompile("^[a-f0-9]{64}$")
+
+func (e checkpointEnvelope) validWindows(policy contracts.ResolvedModelPolicy, management contracts.WorkerContextManagement) bool {
+	model, tool := e.ModelCalls, e.ToolCalls
+	if management.IsCompact() != (e.Compact != nil) {
+		return false
+	}
+	if c := e.Compact; c != nil {
+		if management.WorkerCompaction == nil || management.IncludeReasoning || len(c.Markers) > management.MaxCompactions {
+			return false
+		}
+		model -= c.ModelBase
+		tool -= c.ToolBase
+	}
+	return model > 0 && model < policy.MaxModelCalls && tool > 0 && tool < policy.MaxToolCalls && e.TotalTokens < policy.MaxTotalTokens
+}
+
 type checkpointEnvelope struct {
 	Version     int               `json:"version"`
 	Run         string            `json:"runId"`
@@ -67,6 +107,7 @@ type checkpointEnvelope struct {
 	ToolCalls   int               `json:"toolCalls"`
 	TotalTokens int               `json:"totalTokens"`
 	Events      []json.RawMessage `json:"events"`
+	Compact     *compactResume    `json:"compact,omitempty"`
 }
 
 var checkpointSessionID = regexp.MustCompile("^adk-session-[0-9a-f]{32}$")
@@ -75,7 +116,7 @@ func decodeCheckpoint(data []byte, run, source string) (checkpointEnvelope, erro
 	var envelope checkpointEnvelope
 	if len(data) > MaxCheckpointBytes || strictjson.DecodeNonNull(data, &envelope) != nil ||
 		envelope.Version != 1 || envelope.Run != run || envelope.Source != source || !contracts.ValidBoundedOpaqueWorkerID(envelope.Invocation) ||
-		envelope.SDK != envelope.Invocation || !checkpointSessionID.MatchString(envelope.Session) ||
+		!checkpointSessionID.MatchString(envelope.Session) ||
 		len(envelope.Events) < 2 || len(envelope.Events) > 512 || envelope.Operation < 1 || envelope.Operation > envelope.ToolCalls ||
 		envelope.ModelCalls < 1 || envelope.TotalTokens < 0 || len(envelope.Question) > 2048 || envelope.Question == "" {
 		return checkpointEnvelope{}, ErrInvalid
@@ -83,7 +124,30 @@ func decodeCheckpoint(data []byte, run, source string) (checkpointEnvelope, erro
 	// ADK owns message semantics. The service accepts only a bounded event
 	// projection from this invocation, without State, credentials or side tables.
 	ids := make(map[string]bool, len(envelope.Events))
-	for _, raw := range envelope.Events {
+	boundaries := make(map[int]bool)
+	if c := envelope.Compact; c != nil {
+		n := len(c.Markers)
+		progress := c.Progress
+		if progress.Validate() != nil || progress.InvocationID != envelope.Invocation || progress.Generation != uint64(n) ||
+			progress.Failures != 0 || progress.SummaryBytes != uint64(len(c.Summary)) || len(c.Summary) > 24<<10 ||
+			n+len(envelope.Events) > 512 || !archiveDigest.MatchString(c.ArchiveDigest) || c.LatestPrompt < 0 ||
+			c.ModelBase < 0 || c.ToolBase < 0 || c.ModelBase >= envelope.ModelCalls || c.ToolBase >= envelope.ToolCalls ||
+			(n == 0 && (progress.Phase != "idle" || len(c.Summary)+c.ModelBase+c.ToolBase != 0)) ||
+			(n > 0 && (progress.Phase != "applied" || strings.TrimSpace(c.Summary) == "" || c.ModelBase < n)) {
+			return checkpointEnvelope{}, ErrInvalid
+		}
+		offset, group := 0, 0
+		for _, marker := range c.Markers {
+			if marker.Offset <= offset || marker.Offset >= len(envelope.Events) || marker.LastGroup <= group || marker.LastGroup > marker.Offset || marker.Timestamp < 0 || !compactMarkerID.MatchString(marker.ID) || ids[marker.ID] {
+				return checkpointEnvelope{}, ErrInvalid
+			}
+			offset, group = marker.Offset, marker.LastGroup
+			ids[marker.ID], boundaries[offset] = true, true
+		}
+	}
+	sdk := envelope.Invocation
+	turns := map[string]bool{sdk: true}
+	for index, raw := range envelope.Events {
 		var event struct {
 			ID         string  `json:"id"`
 			Invocation string  `json:"invocation_id"`
@@ -95,11 +159,25 @@ func decodeCheckpoint(data []byte, run, source string) (checkpointEnvelope, erro
 			} `json:"content"`
 			LongRunning []string `json:"long_running_tool_ids"`
 		}
-		if strictjson.DecodeNonNull(raw, &event) != nil || ids[event.ID] || !contracts.ValidBoundedOpaqueWorkerID(event.ID) || event.Invocation != envelope.SDK ||
+		if strictjson.DecodeNonNull(raw, &event) != nil || ids[event.ID] || !contracts.ValidBoundedOpaqueWorkerID(event.ID) ||
 			(event.Author != "user" && event.Author != "contractor_worker") || len(event.Content.Parts) == 0 || len(event.LongRunning) > 1 {
 			return checkpointEnvelope{}, ErrInvalid
 		}
+		if boundaries[index] {
+			suffix, ok := strings.CutPrefix(event.Invocation, envelope.Invocation+"-turn-")
+			if !ok || turns[event.Invocation] || !compactTurnID.MatchString(suffix) || event.Author != "user" {
+				return checkpointEnvelope{}, ErrInvalid
+			}
+			sdk = event.Invocation
+			turns[sdk] = true
+		}
+		if event.Invocation != sdk {
+			return checkpointEnvelope{}, ErrInvalid
+		}
 		ids[event.ID] = true
+	}
+	if envelope.SDK != sdk {
+		return checkpointEnvelope{}, ErrInvalid
 	}
 	return envelope, nil
 }
@@ -166,7 +244,7 @@ func (s *PostgresStore) WriteWorkerCheckpoint(ctx context.Context, a CheckpointA
 		agent := spec.Agents[a.Agent]
 		model := spec.ExecutionConfig.Agents[a.Agent].ModelPolicy
 		if !spec.CanAskHuman() || agent.Namespace != a.Namespace || envelope.Model != model.Ref.Digest || envelope.Template != agent.Template.Ref.Digest ||
-			envelope.ModelCalls >= model.MaxModelCalls || envelope.ToolCalls >= model.MaxToolCalls || envelope.TotalTokens >= model.MaxTotalTokens {
+			!envelope.validWindows(model, contracts.EffectiveContextManagement(agent.ContextManagement, agent.Template)) {
 			return ErrInvalid
 		}
 		run, err := store.GetRun(ctx, a.Run)

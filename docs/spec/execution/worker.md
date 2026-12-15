@@ -2079,10 +2079,10 @@ These properties follow from the cited requirements, which are authoritative.
   model-visible file reading.
 - ADK native compaction: Contractor neither enables nor wraps ADK
   `EventsCompactionConfig`, token-triggered or post-invocation compaction, or
-  SDK resumability. `compact@1` (WRK-R184) is Runtime-owned, selected by a
-  Workflow binding and separate from the terminal path; compaction of shared
-  sessions, of Audit completion Workers, cumulative-spend triggers and durable
-  checkpoint recovery after a process restart are not supported.
+  automatic SDK persistence. `compact@1` (WRK-R184) is Runtime-owned. Only
+  WRK-R211 and WRK-R212 opt in to ADK resumability across allocations.
+  Shared sessions, Audit completion Workers, cumulative-spend triggers and
+  general recovery from arbitrary process loss remain outside this contract.
 - Rolling, hierarchical, extractive and artifact-backed summarization
   strategies; introducing one requires an explicit discriminator rather than
   changing `terminal@1` semantics.
@@ -2395,3 +2395,29 @@ isolated Session under the new grant, continue numbering without restoring
 citation authority, append one user FunctionResponse with a stable event ID
 derived from the accepted request and resume with `new_message=None`. Admit
 one logical invocation per such allocation. LIM-WRK-42 applies.
+
+**WRK-R212.** For an isolated author using `compact@1`, persist the original
+task, sanitized ADK events in order, active SDK turn, summary, exact marker
+IDs and boundaries, latest measured prompt, call-window bases and numeric
+progress only on the WRK-R211 path. Omit the SDK's content-free stop event
+only immediately before a committed marker. Count markers and history against
+LIM-WRK-42. Keep LIM-WRK-34 through LIM-WRK-36 in force. Refuse export of
+reasoning, local cursors, private material or an incomplete compaction.
+Never trim a required group to fit.
+
+Rebuild the archive once from the same portable events. Verify the SHA-256
+of the ordered group projections, event identities, markers and summary
+before inference. Recover issued history positions by checking completed
+page replies against the archive at their original boundary. A user-authored
+FunctionResponse closes its pending call exactly once and stays in the main
+projection until its whole group is compacted. No group boundary may cut
+an unresolved call. Reject missing, foreign, inconsistent or excessive
+history without a compactor call. Renew neither call window on restore.
+Preserve the logical invocation's aggregate spend and compaction count.
+Charge new physical model calls only to the new allocation. An operation
+number in historical text never restores observation authority.
+
+The sanitized event stream is the only stored history representation.
+The in-memory archive and a rebuilt archive must agree on pages, next model
+projection and next compactor plan. Revisit this choice if an additional
+tool or SDK revision needs a representation that cannot reproduce them.

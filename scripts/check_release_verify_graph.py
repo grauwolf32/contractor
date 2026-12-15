@@ -28,6 +28,7 @@ EXPECTED_PROCESS_TESTS = {
     "TestTemporaryArtifactMaintenance",
     "TestCheckpointFaults",
     "TestWorkerAskHumanAcrossProductionProcesses",
+    "TestCompactedWorkerResume",
     "TestObservedPoolWorkerFixtures",
     "TestObservedPoolAcrossProductionProcesses",
     "TestOpenMenuAcrossProductionProcesses",

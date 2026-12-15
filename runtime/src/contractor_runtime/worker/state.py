@@ -102,6 +102,7 @@ class WorkerStateStore:
         workspace: Mapping[str, Any] | None = None,
         summarizer_enabled: bool = False,
         compaction_enabled: bool = False,
+        restored_progress: WorkerCompactionProgress | None = None,
     ) -> dict[str, Any]:
         _require_identifier("invocationId", invocation_id, _INVOCATION_ID)
         _require_identifier("subtaskId", subtask_id, _SUBTASK_ID)
@@ -123,7 +124,13 @@ class WorkerStateStore:
                 "summarizer": _empty_summarizer(enabled=summarizer_enabled),
                 "workspace": invocation_workspace,
             }
-            if compaction_enabled:
+            if restored_progress is not None:
+                if not compaction_enabled or restored_progress.invocation_id != invocation_id:
+                    raise WorkerStateError("Mismatched compaction progress")
+                state["currentInvocation"]["compaction"] = restored_progress.model_dump(
+                    by_alias=True
+                )
+            elif compaction_enabled:
                 state["currentInvocation"]["compaction"] = {
                     "invocationId": invocation_id,
                     "generation": 0,

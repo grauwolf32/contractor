@@ -562,6 +562,7 @@ class AdkWorkerRuntime:
             if self._completion is not None:
                 self._completion.reset_diagnostics()
             self._plugin.prepare_invocation(
+                sdk_id=self._conversation.sdk_id if self._conversation else None,
                 invocation_id=invocation_id,
                 subtask_id=request.subtask_id,
             )
@@ -753,7 +754,9 @@ class AdkWorkerRuntime:
                 0, int((deadline.when - asyncio.get_running_loop().time()) * 1000)
             ),
         )
-        sdk_invocation_id = invocation_id
+        sdk_invocation_id = (
+            self._conversation.sdk_id if self._conversation else None
+        ) or invocation_id
         can_check = (
             request.check_result_artifacts
             and completion is None
@@ -789,10 +792,19 @@ class AdkWorkerRuntime:
             if self._compaction is not None:
                 self._compaction.begin(
                     invocation_id=invocation_id,
-                    task_prompt=prompt,
+                    task_prompt=_task_prompt(request),
                     secrets=_summarizer_secrets(self._context),
                 )
             async with deadline.scope, invocation_deadline(deadline.when):
+                if self._conversation is not None and self._context.checkpoint is not None:
+                    try:
+                        await self._conversation.restore_events(
+                            self._session_lifecycle, self._compaction
+                        )
+                    except (ValueError, WorkerCompactionError, ToolInputError):
+                        return _failure(
+                            "worker_checkpoint_failed", "Conversation could not be restored", False
+                        ), False
                 # An expired request starts no model or tool work.
                 deadline.check()
                 while True:
@@ -969,6 +981,7 @@ class AdkWorkerRuntime:
                                 self._invocation.budget,
                                 invocation_id,
                                 operation,
+                                self._compaction,
                             )
                         except Exception:
                             return _failure(
@@ -1212,7 +1225,7 @@ class AdkWorkerRuntime:
             correction = self._plugin.handoff_correction
             config.response_json_schema = correction.schema if correction else self._handoff.schema
             instruction = correction.prompt if correction else FINALIZE_HANDOFF
-            # A checkpoint projection omits later user messages. Put the
+            # A checkpoint projection omits later user prompts. Put the
             # final task after the effective history in either representation.
             if (
                 not contents

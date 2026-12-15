@@ -801,3 +801,5 @@ Document the pinned choices in its declaration. Limit template tools to
 reads. Reject a checkpoint after a write, a second question or an unsettled
 sibling. The answer is a single tool response with `choice` and the original
 `operationId`. A receiving author has no question tool.
+For `compact@1` the Runtime-owned `read_context_history` is available on both
+sides of the wait under [WRK-R212](../execution/worker.md).

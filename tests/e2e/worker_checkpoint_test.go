@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -24,6 +25,10 @@ import (
 
 func TestWorkerAskHumanAcrossProductionProcesses(t *testing.T) {
 	workerQuestionProcess(t, "ordinary")
+}
+
+func TestCompactedWorkerResume(t *testing.T) {
+	workerQuestionProcess(t, "compact")
 }
 
 func TestCheckpointFaults(t *testing.T) {
@@ -70,15 +75,81 @@ func workerQuestionProcess(t *testing.T, mode string) {
 		{name: "direct", tools: author, steps: []domainGatewayStep{read, write("Direct report"), finish}},
 		{name: "resume", tools: []string{"read_artifact", "write_text_artifact"}, steps: []domainGatewayStep{report, finish}},
 	}
+	beforeWait, total := 2, 7
+	if mode == "compact" {
+		beforeWait, total = 4, 12
+		history := func(group int) domainGatewayStep {
+			return toolGatewayStep("read_context_history", fixedArguments(map[string]any{"group": group}))
+		}
+		input := toolGatewayStep("read_input", fixedArguments(map[string]any{"name": "source"}))
+		for i := range scripts {
+			scripts[i].tools = append(scripts[i].tools, "read_context_history")
+		}
+		scripts[0].steps = []domainGatewayStep{read, input, read, question}
+		first := history(1)
+		first.validate = report.validate
+		again := input
+		again.validate = func(req map[string]any) error {
+			body, _ := json.Marshal(req["messages"])
+			if strings.Count(string(body), "Rivers run downhill.") != 3 || !strings.Contains(string(body), "lastCompactedGroup") {
+				return fmt.Errorf("missing restored pages")
+			}
+			return nil
+		}
+		later := history(4)
+		later.validate = func(req map[string]any) error {
+			body, _ := json.Marshal(req["messages"])
+			if !strings.Contains(string(body), "Context checkpoint 2") || strings.Contains(string(body), "both") {
+				return fmt.Errorf("unexpected second projection")
+			}
+			return nil
+		}
+		report.validate = func(req map[string]any) error {
+			body, _ := json.Marshal(req["messages"])
+			if strings.Count(string(body), "both") != 1 || !strings.Contains(string(body), "operationId") {
+				return fmt.Errorf("missing external response in archive")
+			}
+			return nil
+		}
+		scripts[2].steps = []domainGatewayStep{first, again, later, report, finish}
+	}
 	h := startDocumentHarness(t, scripts, false, 9*time.Minute, master, func(root string) {
 		for dir, file := range map[string]string{"instructions": "question-writer.md", "agent-templates": "question-writer.yaml", "workflows": "author.yaml"} {
 			data, err := os.ReadFile(filepath.Join(repoRoot(t), "testdata/human-input", file))
 			if err != nil {
 				t.Fatal(err)
 			}
+			if mode == "compact" && dir == "workflows" {
+				data = []byte(strings.NewReplacer("modelPolicy: worker@1", "modelPolicy: portable@1\n      compactorModelPolicy: compactor@1",
+					"template: question_writer@1", `template: question_writer@1
+          contextManagement:
+            strategy: compact@1
+            includeReasoning: false
+            instructions: {ref: instructions/worker-compaction.md}
+            contextWindowRatio: 0.5
+            keepRecentGroups: 1
+            maxCompactions: 4`).Replace(string(data)))
+				policy, err := os.ReadFile(filepath.Join(root, "model-policies", "worker.yaml"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				portable := regexp.MustCompile(`(?m)^  maxToolCalls: [0-9]+$`).ReplaceAllString(strings.Replace(string(policy), "name: worker", "name: portable", 1), "  maxToolCalls: 3")
+				if !strings.Contains(portable, "  maxToolCalls: 3\n") {
+					t.Fatal("missing authored tool window")
+				}
+				if err := os.WriteFile(filepath.Join(root, "model-policies", "portable.yaml"), []byte(portable), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
 			if err = os.WriteFile(filepath.Join(root, dir, file), data, 0600); err != nil {
 				t.Fatal(err)
 			}
+		}
+	}, func(h *findingsHarness) {
+		if mode == "compact" {
+			h.gateway.mu.Lock()
+			h.gateway.compactSummary = "Retain the source."
+			h.gateway.mu.Unlock()
 		}
 	})
 	pool, err := pgxpool.New(h.ctx, h.databaseURL)
@@ -107,7 +178,7 @@ func workerQuestionProcess(t *testing.T, mode string) {
 		case <-time.After(100 * time.Millisecond):
 		}
 	}
-	if state.HumanInput == nil || state.HumanInput.Question != "How should the river report be formatted?" || len(state.Outputs) != 0 || h.gateway.Calls() != 2 {
+	if state.HumanInput == nil || state.HumanInput.Question != "How should the river report be formatted?" || len(state.Outputs) != 0 || h.gateway.Calls() != beforeWait {
 		t.Fatal("unexpected question or early report")
 	}
 	check := func(run string, count, held int) {
@@ -115,6 +186,14 @@ func workerQuestionProcess(t *testing.T, mode string) {
 		var n, holds int
 		if err := pool.QueryRow(h.ctx, `SELECT count(*),coalesce(sum(hold_count),0) FROM artifact_binding_revisions WHERE scope_kind='run' AND scope_id=$1 AND namespace='checkpoints'`, run).Scan(&n, &holds); err != nil || n != count || holds != held {
 			t.Fatalf("revisions=%d holds=%d err=%v", n, holds, err)
+		}
+	}
+	if mode == "compact" {
+		h.gateway.mu.Lock()
+		count := h.gateway.compactions
+		h.gateway.mu.Unlock()
+		if count != 1 {
+			t.Fatalf("expected one compaction before the question, got %d", count)
 		}
 	}
 	check(id, 1, 1)
@@ -135,6 +214,9 @@ func workerQuestionProcess(t *testing.T, mode string) {
 		h.restartServer()
 		check(id, 1, 1)
 		checkQuestionBackup(t, h.ctx, pool, key, waiting)
+	}
+	if mode == "compact" {
+		h.restartServer()
 	}
 	h.restartRuntime()
 	var releaseCollection func()
@@ -207,8 +289,16 @@ func workerQuestionProcess(t *testing.T, mode string) {
 		check(id, 0, 0)
 	}
 	result, _ := download(t, h.client, h.baseURL+"/v1/runs/"+id+"/artifacts/outputs/result")
-	if string(result) != expectedReport || h.gateway.Calls() != 7 || len(status.Outputs) != 1 || len(status.Attempts) != 3 {
+	if string(result) != expectedReport || h.gateway.Calls() != total || len(status.Outputs) != 1 || len(status.Attempts) != 3 {
 		t.Fatal("unexpected author outcome")
+	}
+	if mode == "compact" {
+		h.gateway.mu.Lock()
+		count := h.gateway.compactions
+		h.gateway.mu.Unlock()
+		if count != 2 {
+			t.Fatalf("expected two compactions, got %d", count)
+		}
 	}
 	if faults {
 		op.request("POST", "/v1/runs/"+id+"/input", reply, 200, map[string]string{"Idempotency-Key": "report-format"})

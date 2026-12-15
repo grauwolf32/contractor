@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import TYPE_CHECKING, Any, Literal
 
 from google.adk.events import Event
@@ -12,7 +13,14 @@ from pydantic import Field
 
 from contractor_runtime.contracts.base import WireModel
 from contractor_runtime.threads import to_thread_until_done
-from contractor_runtime.worker.prompts import _task_prompt
+from contractor_runtime.worker.compaction import (
+    HISTORY_TOOL_NAME,
+    MARKER_AUTHOR,
+    MAX_COMPACTION_SUMMARY_BYTES,
+    CompactionCoordinator,
+    CompactResume,
+)
+from contractor_runtime.worker.prompts import _exposes_private_value, _task_prompt
 
 if TYPE_CHECKING:
     from google.adk.sessions.session import Session
@@ -56,6 +64,7 @@ class Snapshot(WireModel):
     model_calls: int = Field(gt=0)
     tool_calls: int = Field(gt=0)
     total_tokens: int = Field(ge=0)
+    compact: CompactResume | None = Field(default=None, exclude_if=lambda v: v is None)
     events: list[dict[str, Any]] = Field(min_length=2, max_length=512)
 
 
@@ -76,7 +85,13 @@ def _project(event: Event) -> dict[str, Any] | None:
             continue
         if part.function_call is not None:
             call = part.function_call
-            if call.name not in {"read_artifact", "read_input", "list_artifacts", "ask_human"}:
+            if call.name not in {
+                "read_artifact",
+                "read_input",
+                "list_artifacts",
+                "ask_human",
+                HISTORY_TOOL_NAME,
+            }:
                 raise ValueError("Cannot pause after an effect")
             args = dict(call.args or {})
             if call.name == "list_artifacts":
@@ -112,6 +127,69 @@ def _project(event: Event) -> dict[str, Any] | None:
     }
 
 
+def _validate_windows(s: Snapshot, c: WorkerBuildContext) -> dict[int, str]:
+    policy = c.model_policy
+    if policy is None or (s.compact is None) != (c.compaction is None):
+        raise ValueError("Changed context policy")
+    turns = {0: s.invocation_id}
+    model_base = tool_base = compactor_calls = 0
+    if (saved := s.compact) is not None:
+        config = c.compaction
+        progress = saved.progress
+        n = len(saved.markers)
+        if (
+            config is None
+            or config.include_reasoning
+            or c.compactor_model_policy is None
+            or progress.invocation_id != s.invocation_id
+            or progress.generation != n
+            or n > config.max_compactions
+            or progress.failures
+            or progress.phase != ("applied" if n else "idle")
+            or len(saved.summary.encode()) != progress.summary_bytes
+            or progress.summary_bytes > MAX_COMPACTION_SUMMARY_BYTES
+            or bool(saved.summary.strip()) != bool(n)
+            or len(s.events) + n > 512
+            or _exposes_private_value(saved.summary, c)
+        ):
+            raise ValueError("Invalid compacted state")
+        last = 0
+        seen = {e.get("id") for e in s.events}
+        for marker in saved.markers:
+            if marker.id in seen or not last < marker.offset < len(s.events):
+                raise ValueError("Invalid marker position")
+            turn = s.events[marker.offset].get("invocation_id")
+            if (
+                not isinstance(turn, str)
+                or turn in turns.values()
+                or not re.fullmatch(re.escape(s.invocation_id) + "-turn-[a-f0-9]{32}", turn)
+            ):
+                raise ValueError("Invalid continuation")
+            seen.add(marker.id)
+            last = marker.offset
+            turns[last] = turn
+        prior = s.events[:last]
+        model_base, tool_base = saved.model_base, saved.tool_base
+        compactor_calls = model_base - sum(e["content"]["role"] == "model" for e in prior)
+        if (
+            not n <= compactor_calls <= n * (c.compactor_model_policy.max_model_calls or 0)
+            or tool_base
+            != sum("function_call" in part for e in prior for part in e["content"]["parts"])
+            or model_base >= s.model_calls
+            or tool_base >= s.tool_calls
+        ):
+            raise ValueError("Invalid checkpoint budget")
+    if (
+        s.sdk_invocation_id != turns[max(turns)]
+        or s.model_calls - model_base >= (policy.max_model_calls or 0)
+        or s.tool_calls - tool_base >= (policy.max_tool_calls or 0)
+        or s.model_calls
+        != sum(event["content"]["role"] == "model" for event in s.events) + compactor_calls
+    ):
+        raise ValueError("Invalid call window")
+    return turns
+
+
 def _validate(
     s: Snapshot, c: WorkerBuildContext, request: StageContentRequest
 ) -> tuple[list[Event], str]:
@@ -124,9 +202,6 @@ def _validate(
         or s.source != c.ask_human.source_stage_execution_id
         or s.template_digest != c.template_ref.digest
         or s.model_digest != policy.ref.digest
-        or s.sdk_invocation_id != s.invocation_id
-        or s.model_calls >= (policy.max_model_calls or 0)
-        or s.tool_calls >= (policy.max_tool_calls or 0)
         or s.total_tokens >= (policy.max_total_tokens or 0)
         or not s.question.strip()
         or len(s.question.encode()) > 2048
@@ -138,12 +213,32 @@ def _validate(
     calls = {}
     pending = {}
     numbers = {s.operation_id}
-    for data in s.events:
+    turns = _validate_windows(s, c)
+    sdk_id = s.invocation_id
+    for index, data in enumerate(s.events):
         event = Event.model_validate(data)
+        if s.compact is not None and _exposes_private_value(
+            json.dumps(data, ensure_ascii=False), c
+        ):
+            raise ValueError("Protected archive data")
+        if index in turns:
+            sdk_id = turns[index]
+            text = (
+                _task_prompt(request) if index == 0 else CompactionCoordinator.continuation_prompt()
+            )
+            if (
+                pending
+                or event.author != "user"
+                or not event.content
+                or event.content.parts != [types.Part(text=text)]
+            ):
+                raise ValueError("Invalid turn prompt")
+        elif event.author == "user":
+            raise ValueError("Unexpected user event")
         if (
             not event.id
             or event.id in seen
-            or event.invocation_id != s.sdk_invocation_id
+            or event.invocation_id != sdk_id
             or _project(event) != data
         ):
             raise ValueError("Invalid event identity")
@@ -152,6 +247,8 @@ def _validate(
         for call in event.get_function_calls():
             if not call.id or call.id in calls or event.author == "user":
                 raise ValueError("Duplicate tool call")
+            if call.name == HISTORY_TOOL_NAME and s.compact is None:
+                raise ValueError("Unexpected history access")
             calls[call.id] = call.name
             pending[call.id] = call.name
             if call.name == "ask_human" and (
@@ -171,13 +268,9 @@ def _validate(
                 raise ValueError("Invalid tool response")
             numbers.add(number)
     if (
-        events[0].author != "user"
-        or not events[0].content
-        or events[0].content.parts != [types.Part(text=_task_prompt(request))]
-        or list(pending.values()) != ["ask_human"]
+        list(pending.values()) != ["ask_human"]
         or len(calls) != s.tool_calls
         or numbers != set(range(1, s.tool_calls + 1))
-        or s.model_calls != sum(e.content is not None and e.content.role == "model" for e in events)
     ):
         raise ValueError("Invalid conversation")
     return events, next(iter(pending))
@@ -190,6 +283,7 @@ def _encode(
     budget: _InvocationBudget,
     invocation: str,
     operation: int,
+    compaction: CompactionCoordinator | None,
 ) -> bytes:
     if (
         len(session.events) > 512
@@ -201,7 +295,44 @@ def _encode(
     items = []
     size = 0
     asks = []
-    for event in session.events:
+    saved = None
+    if compaction is not None:
+        progress = c.state.compaction_progress()
+        if progress is None or budget.latest_prompt_tokens is None:
+            raise ValueError("Unknown compaction progress")
+        saved = compaction.snapshot(
+            session.events,
+            progress,
+            model_base=budget.checkpoint_model_calls,
+            tool_base=budget.checkpoint_tool_calls,
+            latest_prompt=budget.latest_prompt_tokens,
+        )
+    for index, event in enumerate(session.events):
+        # ADK persists the internal before-model stop as a content-free
+        # RuntimeError. Only a committed marker witnesses that boundary.
+        if (
+            saved
+            and event.author == "contractor_worker"
+            and not event.content
+            and not event.partial
+            and event.error_code == "RuntimeError"
+            and index + 1 < len(session.events)
+            and session.events[index + 1].id in {m.id for m in saved.markers}
+        ):
+            continue
+        if compaction and event.author == MARKER_AUTHOR:
+            continue
+        if compaction and (
+            any(
+                call.name == "list_artifacts" and "cursor" in (call.args or {})
+                for call in event.get_function_calls()
+            )
+            or any(
+                reply.name == "list_artifacts" and "nextCursor" in (reply.response or {})
+                for reply in event.get_function_responses()
+            )
+        ):
+            raise ValueError("Cannot transfer a private history cursor")
         item = _project(event)
         if item is not None:
             size += len(
@@ -226,7 +357,8 @@ def _encode(
         templateDigest=c.template_ref.digest,
         modelDigest=c.model_policy.ref.digest,
         invocationId=invocation,
-        sdkInvocationId=invocation,
+        sdkInvocationId=items[-1]["invocation_id"],
+        **({"compact": saved} if saved is not None else {}),
         sessionId=session.id,
         question=asks[0],
         operationId=operation,
@@ -288,6 +420,7 @@ class Conversation:
         budget: _InvocationBudget,
         invocation: str,
         operation: int,
+        compaction: CompactionCoordinator | None,
     ) -> None:
         c = self.context
         if c.ask_human is None or c.checkpoint is not None or self.pause is not None:
@@ -300,6 +433,7 @@ class Conversation:
             budget,
             invocation,
             operation,
+            compaction,
             name="worker-export-conversation",
         )
         receipt = await self.client.write_artifact(
@@ -325,11 +459,14 @@ class Conversation:
         )
         return self.loaded[0]
 
+    @property
+    def sdk_id(self) -> str | None:
+        return self.loaded[0].sdk_invocation_id if self.loaded else None
+
     async def install(self, lifecycle: WorkerSessionLifecycle, budget: _InvocationBudget) -> None:
         if self.loaded is None:
             raise ValueError("Missing checkpoint")
-        s, events = self.loaded
-        self.loaded = None
+        s, _ = self.loaded
         active = await lifecycle.active_session()
         if active.events or active.id != s.session_id:
             raise ValueError("Expected fresh isolated session")
@@ -339,5 +476,23 @@ class Conversation:
             s.total_tokens,
         )
         self.context.resources.operation_sources.resume_after(s.tool_calls)
+        if s.compact:
+            budget.checkpoint_generation = s.compact.progress.generation
+            budget.checkpoint_model_calls = s.compact.model_base
+            budget.checkpoint_tool_calls = s.compact.tool_base
+            budget.latest_prompt_tokens = s.compact.latest_prompt
+
+    async def restore_events(
+        self, lifecycle: WorkerSessionLifecycle, compaction: CompactionCoordinator | None
+    ) -> None:
+        if self.loaded is None:
+            raise ValueError("Missing portable events")
+        snapshot, events = self.loaded
+        self.loaded = None
+        if compaction:
+            if snapshot.compact is None:
+                raise ValueError("Missing compacted history")
+            events = await compaction.restore(snapshot.compact, events)
+        active = await lifecycle.active_session()
         for event in events:
             await lifecycle.service.append_event(session=active, event=event)
