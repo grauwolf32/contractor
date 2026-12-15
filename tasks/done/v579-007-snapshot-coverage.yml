@@ -6,7 +6,7 @@ epic: projects-artifacts
 kind: chore
 introduced_by: V577-004
 priority: P3
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -33,3 +33,8 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: f6059a4d229242a544fe834b781393af80b66830
+verification:
+  date: '2026-12-15'
+  result: The baseline catalog sources from 4fd9e3426 reproduced all three missing accessor errors with a Go overlay.
+    Both Snapshot accessor tests passed after exercising the methods and both pins. Production selection is unchanged.
