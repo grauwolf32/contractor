@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V578-001
 languages:
@@ -77,3 +77,8 @@ tests:
 - command: go run ./cmd/contractor server config validate --root ./configs
   covers:
   - A1
+implementation_commit: 16f6ff32474791329b58d32408870a1d9c64dbc7
+verification:
+- Projection consumes one authorized page and binds parents by exact revision. TestSharedPostgresResearch(PrepareFromAcceptedSources|Registry|Table)
+  passed against disposable PostgreSQL. Focused Go checks passed without skips for ^Test(SharedResearchForecast|SharedResearchTable)
+  and ^TestSharedPostgresArtifactTransforms$ against disposable PostgreSQL. The shipped root validated.
