@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-138 open tasks: 30 in progress, 86 pending, 4 partial, 18 deferred. 2353 finished: 2328 completed, 25 archived.
+137 open tasks: 29 in progress, 86 pending, 4 partial, 18 deferred. 2354 finished: 2329 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V577-302](v577-302-probe-process.yml) | execution-core | defect | P2 | Join external validator process groups during discovery |
 | [V577-303](v577-303-control-validation.yml) | execution-core | defect | P2 | Validate private control messages once with symmetric bounds |
 | [V577-304](v577-304-rpc-ownership.yml) | execution-core | defect | P3 | Share native RPC helpers and close each channel pool once |
 | [V577-305](v577-305-line-index.yml) | code-analysis | chore | P3 | Build compact line offsets directly from UTF-8 bytes |
@@ -256,7 +255,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 14 | 72 | 108 | 73 | 150 |
+| Run execution core (`execution-core`) | 13 | 72 | 108 | 73 | 150 |
 | Planners and the Worker model boundary (`planner-worker`) | 14 | 67 | 85 | 68 | 142 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |

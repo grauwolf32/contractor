@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V7-001
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -34,3 +34,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 998f8665678067272b953d4100e3bd51578fac7d
+verification: The real descendant regression timed out before the fix. 46 focused discovery and process cases
+  now pass, including repeated cancellation at spawn and cleanup. Ruff passes.
