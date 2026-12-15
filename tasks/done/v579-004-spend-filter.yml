@@ -6,7 +6,7 @@ epic: api-contracts
 kind: defect
 introduced_by: V458-021
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -33,7 +33,7 @@ acceptance_criteria:
 - id: A2
   text: The OpenAPI contract and both generated clients agree on model keys.
 tests:
-- command: go test -count=1 -run '^Test(RunSpend|PublicLLMCostContracts|PublicOpenAPIContractIsValidAndPolicySafe|SharedModelToken|SharedUTF8ByteBoundsAreDeclared|ImplementedPublicHandlersConformToOpenAPI)'
+- command: go test -count=1 -run '^Test(RunSpend|SharedRunSpend|PublicLLMCostContracts|PublicOpenAPIContractIsValidAndPolicySafe|SharedModelToken|SharedUTF8ByteBoundsAreDeclared|ImplementedPublicHandlersConformToOpenAPI)'
     ./internal/contracts/reporting ./internal/httpapi/public
   covers:
   - A1
@@ -41,3 +41,22 @@ tests:
 - command: make generate-public-client-check ui-generate-check
   covers:
   - A2
+- command: python3 scripts/check_spec.py
+  covers:
+  - A1
+  - A2
+- command: cd runtime && uv run pytest -q -o addopts="" tests/test_contracts.py::test_shared_model_token_usage
+  covers:
+  - A1
+  - A2
+- command: node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs";await runBrowserGate("server-review-v579","catalog
+    and Spend",["e2e/catalog.spec.ts","e2e/runs-navigation.spec.ts"])'
+  covers:
+  - A1
+  - A2
+implementation_commit: e19bb68694f81b20f849a6f622cd90f9cb410a61
+verification:
+  date: '2026-12-15'
+  result: Before the change a 258-byte name reached storage and received HTTP 200. All eight selected Go tests passed,
+    including the 256-byte and 258-byte shared cases. The Python measurement fixture, generated client checks, specification
+    check and browser Spend drill-down passed. HTTP 400 for unrepresentable names implements the reviewed proposal.
