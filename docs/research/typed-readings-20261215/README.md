@@ -2,6 +2,7 @@
 
 15 декабря 2026 года · [Предыдущие наблюдения G33R](../glm-research-actions-20261215.md) · [Проверка вложенного вызова](../worker-feedback-20261215/README.md)
 
+- [Выбор наблюдения по ID](observe.md) · [Измерения](observe.json).
 - [Reviewer и отрицательные ответы](review.md) · [Измерения](review.json).
 - [Пересчёт без доступа к стенду](verify.py). Из корня репозитория запустить
   `python3 docs/research/typed-readings-20261215/verify.py`.

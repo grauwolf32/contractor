@@ -63,6 +63,16 @@ def grade(row, inputs, gold, review, model):
     assert trace["matchedReads"] > 0
     view = projection(inputs, row, review)
     assert trace["projectionSha256"] == [digest(view, canonical=True)]
+    if not review:
+        writer = (
+            "record_research_choice"
+            if "options" in view
+            else "record_research_observation"
+        )
+        assert trace["tools"][writer] == 1 + len(trace["rejected"])
+        for attempt in trace["rejected"]:
+            assert isinstance(attempt["observed"], str) and type(gold) is bool
+            assert attempt["observed"] not in view["outcomes"]
     if row["state"] != "succeeded":
         assert (
             "result" not in row and row["failure"] == "worker_result_finalizer_mismatch"
@@ -175,6 +185,16 @@ def verify(path):
             assert passed == exp["native"]["counts"][arm]["endToEndPassed"]
             assert passed == board["total"][arm]["passed"]
             summary(name, arm, samples)
+            if name == "repeat":
+                other = [r for r in samples if (r["case"], r["sample"]) != ("rate", 2)]
+                print(
+                    "Excluding rate 2",
+                    arm,
+                    sum(r["usage"]["totalTokens"] for r in other),
+                    "tokens",
+                    sum(Decimal(r["cost"]["amount"]) for r in other),
+                    "USD",
+                )
         changes = Counter()
         for pair in pairs.values():
             a, b = pair["a"], pair["b"]
@@ -196,4 +216,5 @@ def verify(path):
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Enable assertions to verify the evidence")
+    verify(Path(__file__).with_name("observe.json"))
     verify(Path(__file__).with_name("review.json"))

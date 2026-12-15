@@ -37,8 +37,8 @@ Neither command submits new Runs or calls a model.
 
 ### Simple and Adaptive
 
-Choose [research-simple@2](../../configs/workflows/research_simple_v2.yaml) or
-[research-adaptive@2](../../configs/workflows/research_adaptive_v2.yaml) for **one
+Choose [research-simple@3](../../configs/workflows/research_simple_v3.yaml) or
+[research-adaptive@3](../../configs/workflows/research_adaptive_v3.yaml) for **one
 ordinary Run per strategy**. Use these same three exact JSON inputs for both.
 
 | Binding | Example input | Responsibility |
@@ -64,11 +64,21 @@ with rule, assumptions, scope and one forecast per public check. Use
 `{"check":"morning","value":true}` for a concrete forecast. For a gap,
 give `unknown` or `outside` with a short explanation instead of `value`.
 The first action freezes the complete public menu. Later proposals add
-columns to that menu. [research-measure@2](../../configs/workflows/research_measure_v2.yaml)
-shows only the selected measurement. Its observer calls
-`record_research_observation` with a reason and the exact typed observed
-outcome, omitting it if inconclusive. [Runtime](../../docs/spec/artifacts/artifact-store.md#ART-R154)
-binds the output and constructs the action document. New questions have
+columns to that menu. [research-measure@3](../../configs/workflows/research_measure_v3.yaml)
+exposes only the selected measurement. Its observer reads the question,
+material and typed options with `read_research_options`, then calls
+`record_research_choice` with a reason and the exact `option_id`. Omit the
+ID if the material is missing or ambiguous. IDs belong to one invocation.
+[Runtime](../../docs/spec/artifacts/artifact-store.md#ART-R154) resolves the
+value, binds the output and constructs the action document. For example,
+the string `"false"` and the Boolean `false` have separate options.
+
+The @2 callers still use [research-measure@2](../../configs/workflows/research_measure_v2.yaml)
+and explicit scalar arguments. The [paired comparisons](../../docs/research/typed-readings-20261215/observe.md)
+support choosing @3 when exact types matter. The reviewer and decision
+policy are unchanged.
+
+New questions have
 evidence reliability. Scope and origin labels depend on the input producer. A matching label alone
 cannot prove source independence.
 
