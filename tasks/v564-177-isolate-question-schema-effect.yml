@@ -1,0 +1,47 @@
+schema_version: "1.0"
+id: V564-177
+title: "Isolate the effect of nested string patterns on open question generation"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+introduced_by: V564-163
+priority: P1
+status: pending
+depends_on: [V564-175]
+languages: [python]
+goal: >-
+  Determine whether a provider-facing constraint explains single-character
+  questions and forecasts before changing the general investigation cycle.
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-16 under the user's request to track
+    research problems and improvements. No new paid calls in this task.
+  design: docs/research/open-inquiry-20261215/designer/README.md
+  finding: >-
+    In runtime/src/contractor_runtime/toolsets/text_artifacts/inquiry.py:25
+    V564-160 introduced a nonblank pattern. V564-163 made it visible on
+    AnswerGroup.expected and MenuQuestion.question at lines 68 and 74.
+    The hypothesis array advertises plain strings. DeepSeek returned 359/359
+    one-character question fields in G41C and 23/23 in G41D, including
+    rejected and repeated calls. All 21 available forecasts in G41C were
+    one character too. GLM did not exhibit this behavior. Attribution to
+    schema interpretation, proxy, provider or model remains open.
+scope:
+  in:
+    - "Extract bounded neutral tool declarations on the production gateway path. Compare ordinary pattern search and full-match semantics on identical inputs, including nested references and free-text hypotheses."
+    - "Compare the current schema, removal of only the advertised pattern, and an equivalent whole-string expression. Keep actual validation unchanged. Include spaces, Unicode, line breaks, whitespace only and length boundaries."
+    - "Freeze a potential paired follow-up on new neutral materials. Keep budgets, provider, questions per menu, retries and instructions fixed. Score standalone questions, forecasts, distinction and eligibility for review separately."
+  out:
+    - "No relaxation of writes, answer hints, one-letter blacklist, global schema rewrite, live dispatch or change to published identities."
+acceptance_criteria:
+  - id: A1
+    given: "G41C and G41D plus the current serialized function declaration"
+    when: "Checking the synthetic counterexample and per-field lengths"
+    then: "A reproducer distinguishes search and full matching, preserves strict validation, and reports what cannot be inferred without a provider test."
+  - id: A2
+    given: "A follow-up protocol with discovery, competing hypotheses and a genuinely unknown forecast"
+    when: "Validating the rubric on controls"
+    then: "The rubric separates legitimate missing predictions from a label masquerading as a question. Any proposed provider adaptation has a reversal test."
+tests:
+  - command: "python3 -B docs/research/open-inquiry-20261215/designer/check.py and targeted declaration, serialization and nonblank boundary fixtures."
+    covers: [A1, A2]
