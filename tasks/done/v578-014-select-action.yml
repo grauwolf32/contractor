@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V578-001
 languages:
@@ -81,3 +81,8 @@ tests:
 - command: go run ./cmd/contractor server config validate --root ./configs
   covers:
   - A1
+implementation_commit: 1e7e396d26279df45d0910b12669c484455a7dd4
+verification:
+- Ranking receives frozen Workflow policy and budget separately from exit criteria, with common exact input validation.
+  Focused Go checks passed without skips for ^Test(ResearchNext|SharedResearchNext|ResearchCoverage) and ^TestSharedPostgresResearch(Next|Coverage)$
+  against disposable PostgreSQL. The shipped root validated.
