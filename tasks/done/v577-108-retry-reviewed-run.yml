@@ -6,7 +6,8 @@ epic: projects-artifacts
 kind: defect
 introduced_by: V577-005
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 1bb9ac415ea46f89fd015b40d5337b1f2946b867
 depends_on: []
 languages:
 - typescript
@@ -44,3 +45,5 @@ tests:
   covers:
   - A1
   - A2
+verification: Both new remount cases failed against 278a4c97b. All 59 selected UI tests, tsc --noEmit and both
+  PostgreSQL preview and commit fence tests passed.
