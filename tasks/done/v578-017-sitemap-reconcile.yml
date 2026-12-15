@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V578-001
 languages:
@@ -89,3 +89,9 @@ tests:
 - command: go run ./cmd/contractor server config validate --root ./configs
   covers:
   - A3
+implementation_commit: f8fdb2716353929706a460030088a965b50df3ff
+verification:
+- Reused the same normalized source against two predecessors without carrying state across comparisons. Verified
+  Workflow display and preview via Studio and the production process test. Focused tests passed for OpenAPIJoin,
+  invalid bindings, stage configuration, catalog, planner identities, Project materials, PostgreSQL Scheduler
+  operations and the versioned Workflow paths. Specs, lock, graph, clients and Studio validated.
