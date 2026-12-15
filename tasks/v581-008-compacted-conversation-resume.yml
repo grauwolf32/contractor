@@ -21,6 +21,8 @@ context:
     and resume, fork and ask_human, with evidence kept separate. The user asked to plan the work and
     maximize reuse. The user asked about behavior after compaction. The agent proposes equivalence
     to a continuous Worker as the test for removing redundant representations.
+    On 2026-12-16 the user requested a separate general temporary artifact lifecycle.
+    Apply V581-011 to the owning snapshot including its archived groups.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
     - docs/spec/execution/worker.md#WRK-R192
@@ -83,7 +85,8 @@ lifecycle:
     delete: >-
       Use the checkpoint lifetime and existing archive access checks.
     cascade: >-
-      Release unreferenced data with the owning Run. Do not remove independent proof artifacts.
+      Let V581-011 reclaim the archive with its closed snapshot while the Run is retained.
+      Keep independent proof artifacts under their own retention policy.
     retention: >-
       No persistent archive for an ordinary compaction without an explicit request.
 acceptance_criteria:

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-148 open tasks: 24 in progress, 102 pending, 4 partial, 18 deferred. 2393 finished: 2368 completed, 25 archived.
+149 open tasks: 24 in progress, 103 pending, 4 partial, 18 deferred. 2393 finished: 2368 completed, 25 archived.
 
 ## In progress
 
@@ -51,7 +51,7 @@ the epics are in [epics.yml](epics.yml).
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with shared profile and lane limits |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
 | [V581-002](v581-002-human-input-operation.yml) | feature | P1 | — | Let a Run wait for one owner decision without occupying a Scheduler lane |
-| [V581-005](v581-005-checkpoint-recovery-and-erasure.yml) | feature | P1 | V581-004 | Recover acknowledged questions and reclaim encrypted snapshots after faults |
+| [V581-005](v581-005-checkpoint-recovery-and-erasure.yml) | feature | P1 | V581-004 | Recover acknowledged questions and release checkpoint holders after faults |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 
@@ -120,6 +120,7 @@ the epics are in [epics.yml](epics.yml).
 | [V572-009](v572-009-transfer-byte-budget.yml) | feature | P1 | V572-007, V572-008 | Bound simultaneous Artifact transfers by bytes and operation count |
 | [V572-011](v572-011-object-storage.yml) | feature | P2 | V572-010 | Store and restore large Artifacts in an optional S3-compatible backend |
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
+| [V581-011](v581-011-temporary-artifact-lifecycle.yml) | feature | P1 | V581-004 | Reclaim temporary Run artifacts after their last exact holder finishes |
 
 ### Audits (`audits`)
 
@@ -222,7 +223,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V581-006](v581-006-ask-human-acceptance.yml) | chore | P1 | V581-003, V581-005 | Verify the single-question Workflow from the browser through a Runtime change |
+| [V581-006](v581-006-ask-human-acceptance.yml) | chore | P1 | V581-003, V581-005, V581-011 | Verify the single-question Workflow from the browser through a Runtime change |
 | [V581-010](v581-010-conversation-reuse-acceptance.yml) | chore | P2 | V581-007, V581-008, V581-009 | Verify repeated waits, compacted history and independent reviewers under one slot |
 
 ## Partial (non-blocking)
@@ -277,7 +278,7 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
 | Workflow catalog and document workflows (`workflows`) | 10 | 82 | 46 | 38 | 68 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 56 | 32 | 102 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 6 | 55 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 35 | 65 | 74 | 124 | 100 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |

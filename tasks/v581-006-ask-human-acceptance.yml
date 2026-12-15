@@ -6,7 +6,7 @@ epic: quality
 kind: chore
 priority: P1
 status: pending
-depends_on: [V581-003, V581-005]
+depends_on: [V581-003, V581-005, V581-011]
 languages: [go, python, typescript, markdown]
 goal: >-
   Prove that a person can answer and finish a document after the original Worker has gone away,
@@ -22,7 +22,8 @@ context:
     maximize reuse. The agent proposes an independent release decision for one question without
     requiring the later optimization and branching tasks.
     On 2026-12-16 the user chose ArtifactStore, its existing exact revision holds and an exact
-    ArtifactRef in AllocationSpec.
+    ArtifactRef in AllocationSpec. The user also requested a separate general temporary artifact
+    task on 2026-12-16. Verify V581-005 recovery together with V581-011 storage reclamation.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
     - docs/spec/execution/worker.md#WRK-R66
@@ -33,7 +34,7 @@ context:
     - docs/spec/platform/security.md#SEC-R15
     - docs/spec/artifacts/retention-and-deletion.md#DEL-R65
   review: >-
-    Cross-component acceptance for V581-001 through V581-005.
+    Cross-component acceptance for V581-001 through V581-005 and V581-011.
   finding: >-
     SDK probes alone cannot establish Run, UI, persistence, encryption, delivery and cleanup
     behavior together.
@@ -67,7 +68,9 @@ acceptance_criteria:
       checkpoint on ordinary completion. Verify that the receiving AllocationSpec pins exactly
       the accepted ArtifactStore revision, contains no transcript and grants no ordinary access.
       Verify ArtifactStore hold_count stays at one for the sole consumer across answer, replay
-      and reallocation. Check reclamation after final use without another publication or Run deletion.
+      and reallocation. After final release or abandoned upload expiry verify immediate denial,
+      restart before maintenance and observe reclamation under Queue Pause without another write
+      or Run deletion. Ordinary results and independent evidence survive.
   - id: A3
     text: >-
       Record first-slice limits and a ready or blocked verdict. Missing fixtures, skipped required
@@ -77,7 +80,7 @@ tests:
     covers: [A1, A2, A3]
   - command: "go test -tags=e2e -count=1 -timeout=20m ./tests/ui-stack -run '^TestBrowserAskHumanResume'"
     covers: [A1, A2, A3]
-  - command: "go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^(TestHumanInputOperation|TestWorkerAskHuman|TestCheckpointFaults)'"
+  - command: "go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^(TestHumanInputOperation|TestWorkerAskHuman|TestCheckpointFaults|TestTemporaryArtifactMaintenance)'"
     covers: [A1, A2, A3]
   - command: "cd runtime && uv run python -m pytest -q tests/test_worker_checkpoint.py tests/test_operation_sources.py"
     covers: [A1, A3]

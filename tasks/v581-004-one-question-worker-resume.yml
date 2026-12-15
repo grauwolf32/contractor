@@ -25,6 +25,8 @@ context:
     On 2026-12-16 the user chose ArtifactStore for private checkpoints and an exact ArtifactRef
     in the receiving AllocationSpec and required reuse of ArtifactStore's existing exact revision
     holds. Reuse Artifact.Write and Artifact.Read for the payload.
+    On 2026-12-16 the user split general temporary artifact lifecycle into V581-011. This task
+    provides its first caller and transactional holder records without depending on early deletion.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
     - docs/spec/execution/worker.md#WRK-R66
@@ -183,10 +185,11 @@ lifecycle:
   - entity: "Private Worker snapshot"
     delete: >-
       The owning Run governs removal. Scheduler releases each exact hold in the transition
-      transaction. ArtifactStore owns reclamation under V581-005.
+      transaction. V581-005 reconciles abandoned consumers. V581-011 enables early reclamation
+      through the common ArtifactStore policy for this writer.
     cascade: >-
-      Delete orphan uploads, sealed bodies and grants with bounded cleanup. Never delete separately
-      retained domain evidence.
+      Include the private binding in ordinary Run purge. Do not implement a checkpoint-specific
+      collector. Never delete separately retained domain evidence.
     retention: >-
       Protect bodies through recovery. Retain minimal replay identity under Run retention. No
       user-accessible transcript artifacts.
