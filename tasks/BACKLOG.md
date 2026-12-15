@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-133 open tasks: 24 in progress, 87 pending, 4 partial, 18 deferred. 2363 finished: 2338 completed, 25 archived.
+139 open tasks: 30 in progress, 87 pending, 4 partial, 18 deferred. 2363 finished: 2338 completed, 25 archived.
 
 ## In progress
 
@@ -35,6 +35,12 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V579-001](v579-001-token-measurements.yml) | operations | defect | P1 | Keep Run budgets independent of model attribution and preserve measured zeros |
+| [V579-002](v579-002-run-inputs.yml) | api-contracts | defect | P1 | Reject null Run parameter values before idempotency and prepare labels once |
+| [V579-003](v579-003-binding-cursor.yml) | api-contracts | defect | P2 | Bound catalog binding cursors independently of identifier length |
+| [V579-004](v579-004-spend-filter.yml) | api-contracts | defect | P2 | Validate model filters against the observed UTF-8 byte limit |
+| [V579-005](v579-005-strict-readers.yml) | api-contracts | chore | P3 | Remove unused second JSON passes from policy readers |
+| [V579-006](v579-006-event-delivery.yml) | api-contracts | chore | P3 | Share public Run event conversion across subscriptions |
 
 ## Pending
 
@@ -251,7 +257,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 10 | 72 | 108 | 73 | 150 |
+| Run execution core (`execution-core`) | 10 | 72 | 108 | 73 | 151 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 67 | 85 | 68 | 142 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
@@ -262,12 +268,12 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
 | Workflow catalog and document workflows (`workflows`) | 9 | 81 | 46 | 38 | 68 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 56 | 30 | 100 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 56 | 30 | 101 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 30 | 61 | 74 | 114 | 100 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
-| Web UI (`ui`) | 2 | 88 | 105 | 57 | 112 |
-| Operations, authentication, CLI and deployment (`operations`) | 6 | 27 | 73 | 25 | 55 |
-| Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
+| Web UI (`ui`) | 2 | 88 | 105 | 57 | 113 |
+| Operations, authentication, CLI and deployment (`operations`) | 7 | 27 | 74 | 25 | 57 |
+| Public API and wire contracts (`api-contracts`) | 6 | 3 | 47 | 33 | 23 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
 | Quality, CI and process (`quality`) | 15 | 2 | 42 | 185 | 35 |

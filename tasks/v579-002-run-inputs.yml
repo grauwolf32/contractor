@@ -1,0 +1,39 @@
+schema_version: '1.0'
+id: V579-002
+title: Reject null Run parameter values before idempotency and prepare labels once
+milestone: httpapi-review-cleanup-2026-11
+epic: api-contracts
+kind: defect
+introduced_by: MVP-006
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- go
+goal: Reject null Run parameter values before idempotency and prepare labels once.
+context:
+  authority: User requested the contracts and httpapi review corrections in one pass and a local main merge on 2026-12-15.
+  finding: internal/httpapi/public/types_run_project.go:31 decodes null values as empty strings. run_handlers.go:280,
+    runservice/digest.go:17 and public.go:333 repeat label normalization.
+  siblings: RUN-R11, RUN-R12 and RUN-R18 cover standalone and Project creation. HTTP checks wire types. RunService
+    owns normalized inputs and the digest. Preserve pinned Eval receipts and independent store checks.
+scope:
+  in:
+  - RUN-R11, RUN-R12 and RUN-R18 cover standalone and Project creation. HTTP checks wire types. RunService owns
+    normalized inputs and the digest. Preserve pinned Eval receipts and independent store checks.
+  - Exercise the affected production paths with focused regression checks.
+  out:
+  - Deployment, changes to other API operations, and unrelated ongoing work.
+acceptance_criteria:
+- id: A1
+  text: Nested null returns invalid_request before any PostgreSQL write or key claim. Omitted and nullable maps
+    and explicit empty strings remain valid.
+- id: A2
+  text: Canonical Run digests, placement, replay, shared Audit label validation and Eval submissions keep their
+    current semantics.
+tests:
+- command: go test -count=1 -tags integration -run '^Test(.*(CreateRun|RunMetadataLabel|RunAndAuditMetadata|NullRun|RunParameter|PublicRequestDigest|ProjectRun|ToolParameterProjection|RunCreate|RunPlacement|CreatesRun|RunIdempotency|EvalComparesAuthoredWorkflowPolicies)|ImplementedPublicHandlersConformToOpenAPI|SharedPublicRequestAndHistoryContracts)'
+    ./internal/httpapi/public ./internal/runservice ./internal/runstore ./internal/evalservice
+  covers:
+  - A1
+  - A2
