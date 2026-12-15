@@ -37,8 +37,8 @@ Neither command submits new Runs or calls a model.
 
 ### Simple and Adaptive
 
-Choose [research-simple@2](../../configs/workflows/research_simple_v2.yaml) or
-[research-adaptive@2](../../configs/workflows/research_adaptive_v2.yaml) for **one
+Choose [research-simple@3](../../configs/workflows/research_simple_v3.yaml) or
+[research-adaptive@3](../../configs/workflows/research_adaptive_v3.yaml) for **one
 ordinary Run per strategy**. Use these same three exact JSON inputs for both.
 
 | Binding | Example input | Responsibility |
@@ -64,11 +64,21 @@ with rule, assumptions, scope and one forecast per public check. Use
 `{"check":"morning","value":true}` for a concrete forecast. For a gap,
 give `unknown` or `outside` with a short explanation instead of `value`.
 The first action freezes the complete public menu. Later proposals add
-columns to that menu. [research-measure@2](../../configs/workflows/research_measure_v2.yaml)
-shows only the selected measurement. Its observer calls
-`record_research_observation` with a reason and the exact typed observed
-outcome, omitting it if inconclusive. [Runtime](../../docs/spec/artifacts/artifact-store.md#ART-R154)
-binds the output and constructs the action document. New questions have
+columns to that menu. [research-measure@3](../../configs/workflows/research_measure_v3.yaml)
+exposes only the selected measurement. Its observer reads the question,
+material and typed options with `read_research_options`, then calls
+`record_research_choice` with a reason and the exact `option_id`. Omit the
+ID if the material is missing or ambiguous. IDs belong to one invocation.
+[Runtime](../../docs/spec/artifacts/artifact-store.md#ART-R154) resolves the
+value, binds the output and constructs the action document. For example,
+the string `"false"` and the Boolean `false` have separate options.
+
+The @2 callers still use [research-measure@2](../../configs/workflows/research_measure_v2.yaml)
+and explicit scalar arguments. The [paired comparisons](../../docs/research/typed-readings-20261215/observe.md)
+support choosing @3 when exact types matter. The reviewer and decision
+policy are unchanged.
+
+New questions have
 evidence reliability. Scope and origin labels depend on the input producer. A matching label alone
 cannot prove source independence.
 
@@ -93,6 +103,22 @@ With fixed drafts, forecasts and responses, Simple asks about Monday
 first and Adaptive asks about Saturday first. Both read both answers.
 A separate inconclusive case exercises the early exit. This test checks
 routing, isolation and handoff. It cannot establish model quality.
+
+### Compare Reviewer views on a pinned state
+
+For a standalone check, bind only the exact final JSON `state` to
+[research-review@1](../../configs/workflows/research_review_v1.yaml).
+The Reviewer sees the original list of observations. Each entry is an
+answer even when its value is false, zero or a string. An absent entry
+means the question has no reading. An unknown forecast is separate.
+
+[Version 2](../../configs/workflows/research_review_v2.yaml) calls the answer
+`measuredValue`. [Version 3](../../configs/workflows/research_review_v3.yaml)
+attaches a measurement to each question and marks availability explicitly.
+[Version 4](../../configs/workflows/research_review_v4.yaml) explains the
+original field in the instructions. All four publish the same review format.
+The [paired comparisons](../../docs/research/typed-readings-20261215/review.md)
+did not justify changing the Reviewer in Simple or Adaptive.
 
 ### Separate registry path
 

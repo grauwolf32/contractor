@@ -1970,7 +1970,19 @@ measurements, authorizing reads from references or changing the registry.
 - `state` alone yields goal, turn, candidates, checks and observations to
   the Reviewer. Keep the 16 versions and 24 checks and observations bounds
   of [LIM-SOP-10](../platform/limits.md). Omit the history, planner ranking
-  and unqueried materials.
+  and unqueried materials. On review reads and writes reject duplicate
+  check or observation IDs, orphan observations and readings outside their
+  exact typed domain.
+- Two separately selected readers accept only this same final state.
+  `read_research_answers()` changes only the answer field `observed` to
+  `measuredValue`. `read_research_rows()` also joins by exact check ID,
+  replacing the observations list with a `measurement` on each check.
+  A measured row carries `available: true`, the typed `measuredValue`
+  and answer provenance. An unmeasured row has only `available: false`.
+  Preserve source groups, scope, revision, row order and forecast cells,
+  including unknown and outside. Do not rank, infer independence or judge
+  sufficiency. Reject a projection above 64 KiB of compact UTF-8 JSON
+  without truncation. All three readers use the same ART-R153 writer.
 - `state`, `decision`, `source` supply the same view plus selected action,
   target and supplied public material to the author. Adding `draft` passes
   the proposed explanations to the interpreter. These roles have no
@@ -2004,7 +2016,7 @@ A model assessment is a Run artifact. It confers no authority to adopt
 a finding, admit new evidence, or alter the scoped SOP-R43 decision.
 A failed or missing review is an execution gap, never an abstention.
 
-**ART-R154.** Three opt-in tools on `text-artifacts@1` publish research
+**ART-R154.** The opt-in tools on `text-artifacts@1` publish research
 actions. Apply ART-R152 to every invocation including writes. Require
 the exact binding set for the selected role. Use the existing exact
 artifact write, size, cancellation, receipt and retention rules. The
@@ -2033,6 +2045,16 @@ Each output is at most 32 KiB. Server retains final validation under
   or null observed means inconclusive. A concrete answer requires
   matching material and membership in the selected outcome domain with
   the exact scalar type. Preserve false, zero and string values separately.
+  On a type or value error name the allowed JSON types and explain how
+  to distinguish numbers and booleans from strings. Never coerce an answer.
+- The alternative observer uses `read_research_options()` with the same
+  ART-R152 observer inputs. Replace the selected outcomes with 2–16 options
+  containing `id`, `type` and the exact `value` in original order.
+  `record_research_choice(reason, option_id?)` resolves the opaque ID within
+  this logical invocation, exact state and target only. Reject unknown or
+  stale IDs and missing material before writing. Omission or null means
+  inconclusive. Use the same observation envelope and publication rules.
+  No menu ID is persisted in the measurement.
 - For both JSON results Runtime builds the SOP-R42 action envelope from
   the decision and a nonblank reason of at most 160 characters. The
   callee binds the named output to its Workflow result. Only the caller's

@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: planner-worker
 kind: feature
 priority: P2
-status: pending
+status: completed
+implementation_commit: e486fe830419a3b27915d6c1085835be23e812d4
 depends_on: [V564-144]
 languages: [python, go]
 goal: >-
@@ -17,6 +18,8 @@ demonstration: >-
   scalar on the stored measurement and the state consumed by the Reviewer.
 context:
   authority: >-
+    User 2026-12-15 assigned this task and authorized paired live comparisons
+    on updated demo Runtimes after the queue clears, preserving active Runs.
     Agent proposal after the user-requested G33 repeat on 2026-12-15.
     run_b1710a88b7602ef48a95f8c1606f58a1 rejected 27 string answers
     before the observer omitted the value. The action consumed 85201
@@ -72,3 +75,22 @@ tests:
     covers: [A1, A2]
   - command: "go test -tags=e2e ./tests/e2e -run '^TestResearchPairAcrossProductionProcesses$' -count=1"
     covers: [A1]
+
+verification:
+  outcome: >-
+    Real nested Runs preserved false, 0, "false" and "0" through Server
+    updates and the final Reviewer input across three examples. Abstention
+    added no reading. On demo the ID menu won on typed content (18 vs 15 of
+    20, then 19 vs 14 of 20). Both native verdicts were inconclusive. The
+    original lost four preparations. The identical full repeat lost one
+    saved abstention at finalization. Raw entry had five type rejections on
+    one Run in each experiment. Prefer the @3 callers. Revisit if wrong ID
+    choices emerge. See docs/research/typed-readings-20261215/observe.md
+    and observe.json, including separate pilots and price coverage.
+  additional_checks:
+    - "cd runtime && .venv/bin/python -m pytest -q tests/test_research_turn.py tests/test_text_artifacts_toolset.py::test_factory_rejects_unknown_tools_and_builtin_registry_matches tests/test_capabilities.py::test_shared_toolset_descriptor_parity"
+    - "go test -timeout 18m -count=1 -tags=e2e ./tests/e2e -run '^TestResearchPairAcrossProductionProcesses$/^typed$' with disposable PostgreSQL, repeated on the combined implementation"
+    - "go test -tags=integration -count=1 -v ./internal/config/resolved ./internal/config ./internal/operations/transform -run '^Test(RegisteredDescriptorsNormalize|SharedToolsetDescriptorParity|SharedResearchUpdateWorkflow|SharedPostgresResearchUpdate)$'"
+    - "Ruff on changed Runtime files, go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock, check_spec.py and check_tasks.py."
+    - "Matched 76 reads and model inputs. Verified both Leaderboard snapshots and the series picker. Ran python3 docs/research/typed-readings-20261215/verify.py."
+    - "Rebuilt the evaluation map, ran build.py --check and node --test docs/research/evals-map/browser.test.cjs and checked card links in Chromium."

@@ -7,6 +7,8 @@ from functools import partial
 from types import MappingProxyType
 from typing import Any, Literal
 
+from google.adk.tools.tool_context import ToolContext
+
 from contractor_runtime import threads
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
@@ -39,7 +41,10 @@ from contractor_runtime.toolsets.common.tool_base import ArtifactTool
 from contractor_runtime.toolsets.common.versions import ModelArtifacts
 from contractor_runtime.toolsets.text_artifacts.research import (
     MAX_REASON,
+    ReadResearchAnswers,
     ReadResearchContext,
+    ReadResearchOptions,
+    ReadResearchRows,
     ResearchInputs,
     review_text,
 )
@@ -47,6 +52,7 @@ from contractor_runtime.toolsets.text_artifacts.research_actions import (
     MAX_ACTION_BYTES,
     Proposal,
     candidates_text,
+    observation_options,
     observation_text,
 )
 from contractor_runtime.toolsets.text_artifacts.rules import RULE_TOOLS, Session
@@ -231,6 +237,23 @@ class RecordResearchObservation(_ResearchWriter):
         return await super().__call__(name="observation", text=text, media_type="application/json")
 
 
+class RecordResearchChoice(_ResearchWriter):
+    name = "record_research_choice"
+    description = """Save the option matching the assigned material. Give a reason
+    (1-160 characters). Copy option_id from read_research_options. Omit option_id
+    for missing or ambiguous material. Returns the saved observation binding."""
+
+    async def __call__(
+        self, tool_context: ToolContext, reason: str, option_id: str | None = None
+    ) -> dict[str, Any]:
+        view, pin = await self.inputs.load(role="observer")
+        menu = observation_options(view, tool_context.invocation_id, pin["digest"])
+        if option_id is not None and (not isinstance(option_id, str) or option_id not in menu):
+            raise ToolInputError("Copy an option_id from this question's options, or omit it")
+        text = observation_text(view, reason, menu[option_id] if option_id is not None else None)
+        return await super().__call__(name="observation", text=text, media_type="application/json")
+
+
 class RecordResearchReview(_ResearchWriter):
     name = "record_research_review"
     description = f"""Record your evidence sufficiency decision for this exact state.
@@ -256,9 +279,16 @@ _RESEARCH_WRITERS = {
     for cls in (
         RecordResearchDraft,
         RecordResearchCandidates,
+        RecordResearchChoice,
         RecordResearchObservation,
         RecordResearchReview,
     )
+}
+
+
+_RESEARCH_READERS = {
+    cls.name: cls
+    for cls in (ReadResearchContext, ReadResearchOptions, ReadResearchAnswers, ReadResearchRows)
 }
 
 
@@ -270,7 +300,7 @@ class TextArtifactsToolsetFactory:
         {
             "write_text_artifact",
             "write_report",
-            "read_research_context",
+            *_RESEARCH_READERS,
             *_RESEARCH_WRITERS,
             *RULE_TOOLS,
         }
@@ -307,9 +337,11 @@ class TextArtifactsToolsetFactory:
             "write_text_artifact": partial(WriteTextArtifactTool, client, namespace=namespace),
             "write_report": partial(WriteReportTool, client, namespace=namespace),
         }
-        if "read_research_context" in selected or _RESEARCH_WRITERS.keys() & set(selected):
+        if (_RESEARCH_READERS.keys() | _RESEARCH_WRITERS.keys()).intersection(selected):
             inputs = ResearchInputs(client, resources)
-            constructors["read_research_context"] = partial(ReadResearchContext, inputs)
+            constructors.update(
+                {name: partial(cls, inputs) for name, cls in _RESEARCH_READERS.items()}
+            )
             constructors.update(
                 {
                     name: partial(cls, inputs, namespace=namespace)

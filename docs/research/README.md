@@ -4,6 +4,8 @@
 
 [Целевой исследовательский цикл и задачи](../proposals/0067-research-cycle.md) · [Реализованный выбор проверки](../spec/execution/server-operations.md#sop-r29)
 
+[Типы наблюдений](typed-readings-20261215/README.md) · [Выбор наблюдения по ID](typed-readings-20261215/observe.md) · [Reviewer и отрицательные ответы](typed-readings-20261215/review.md)
+
 [Проверка результата внутри вложенного Workflow](worker-feedback-20261215/README.md) · [Данные двух Managed Eval](worker-feedback-20261215/evidence.json) · [Пересчёт](worker-feedback-20261215/verify.py).
 
 [Покрытие 35 версий серверных операций](server-operations-20261215/README.md) · [Измерения](server-operations-20261215/evidence.json) · [Проверка содержимого](server-operations-20261215/verify.py).

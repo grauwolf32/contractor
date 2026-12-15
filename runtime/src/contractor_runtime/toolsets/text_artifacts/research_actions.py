@@ -1,5 +1,6 @@
 """Model judgements in, one SOP-R42 result for the selected action out."""
 
+import hashlib
 import json
 import re
 
@@ -53,7 +54,7 @@ def _result(view: dict, reason: str, kind: str, **payload: object) -> str:
     return text
 
 
-def _domain(values: list) -> set[tuple[type, object]]:
+def outcome_domain(values: list) -> set[tuple[type, object]]:
     if (
         not isinstance(values, list)
         or not 2 <= len(values) <= 16
@@ -66,6 +67,16 @@ def _domain(values: list) -> set[tuple[type, object]]:
     return domain
 
 
+def observation_options(view: dict, invocation_id: str, state_digest: str) -> dict[str, object]:
+    """Rebuild the same menu only for this logical invocation and exact selected row."""
+    if not invocation_id or view["action"] != "observe":
+        raise ToolInputError("Expected an assigned observation")
+    outcome_domain(view["outcomes"])
+    encoded = json.dumps([invocation_id, state_digest, view["target"]]).encode()
+    prefix = hashlib.sha256(encoded).hexdigest()[:16]
+    return {f"{prefix}-{i}": value for i, value in enumerate(view["outcomes"], 1)}
+
+
 def observation_text(view: dict, reason: str, observed: object) -> str:
     if view["action"] != "observe":
         raise ToolInputError("Expected an observation action")
@@ -73,9 +84,14 @@ def observation_text(view: dict, reason: str, observed: object) -> str:
         return _result(view, reason, "inconclusive")
     material = view["material"]
     if material is None or (isinstance(material, str) and not material.strip()):
-        raise ToolInputError("No matching material. Omit observed.")
-    if not scalar_kind(observed) or (type(observed), observed) not in _domain(view["outcomes"]):
-        raise ToolInputError("Use one listed outcome with its exact type, or omit observed")
+        raise ToolInputError("No matching material. Supply only a reason.")
+    domain = outcome_domain(view["outcomes"])
+    if not scalar_kind(observed) or (type(observed), observed) not in domain:
+        kinds = ", ".join(sorted({scalar_kind(v) for _, v in domain}))
+        raise ToolInputError(
+            f"Use a listed JSON value of type {kinds}. Pass booleans and integers without "
+            "quotes. Quote only string outcomes. Omit observed if inconclusive."
+        )
     return _result(view, reason, "reading", observed=observed)
 
 
@@ -97,7 +113,7 @@ def _questions(view: dict) -> list[dict]:
             raise ToolInputError("Invalid check ID or group, or duplicate check ID")
         seen.add(q["id"])
         _require_text(q.get("question"), 512, "question")
-        _domain(q.get("outcomes"))
+        outcome_domain(q.get("outcomes"))
     return rows
 
 
@@ -136,7 +152,7 @@ def candidates_text(view: dict, reason: str, candidates: list[Proposal]) -> str:
     if not candidates:
         return _result(view, reason, "inconclusive")
     rows = _questions(view)
-    domains = {q["id"]: _domain(q["outcomes"]) for q in rows}
+    domains = {q["id"]: outcome_domain(q["outcomes"]) for q in rows}
     initial = not view["checks"]
     if initial != (not view["candidates"]):
         raise ToolInputError("Inconsistent existing research table")

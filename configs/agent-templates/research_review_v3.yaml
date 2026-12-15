@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: research_review, version: "3"}
+spec:
+  description: Judge evidence sufficiency on the exact final state
+  runtime: adk@1
+  instructions: {ref: instructions/research-review-v3.md}
+  toolsets:
+    - ref: text-artifacts@1
+      tools: [read_research_rows, record_research_review]
+  sandboxProfile: local-workdir@1
