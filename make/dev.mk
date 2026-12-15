@@ -90,7 +90,7 @@ generate-public-client-check: operation-catalog-check
 	fi
 
 verify-architecture:
-	npx --yes likec4@1.56.0 validate docs/spec
+	npx --yes likec4@1.61.1 validate docs/spec
 
 # Regenerates docs/spec/database-erd.html from a scratch database migrated to
 # the current schema; see scripts/erd/README.md. make lint fails while the page
