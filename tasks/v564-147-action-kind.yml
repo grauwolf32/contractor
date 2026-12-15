@@ -1,0 +1,47 @@
+schema_version: '1.0'
+id: V564-147
+title: Keep action aliases independent of typed research roles
+milestone: research-context-2026-12
+epic: execution-core
+kind: defect
+introduced_by: V564-144
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- go
+- python
+- json
+- markdown
+goal: Keep action aliases independent of typed research roles.
+context:
+  authority: User follow-up to the local main review on 2026-12-15.
+  finding: internal/artifactops/research_next.go:207 passes the Workflow alias to Runtime. runtime/src/contractor_runtime/toolsets/text_artifacts/research_actions.py:72
+    treats that alias as the role and rejects read bound to observe.
+  siblings: Both observation writers, the option reader and the search interpreter need the pinned kind. Server
+    replay still binds the exact decision and result alias.
+scope:
+  in:
+  - Emit actionKind from the pinned table on execute only and preserve the action alias through the result.
+  - Use the kind for observation, exploration and refinement. Reject missing or mismatched roles before writing.
+  - Verify both consumers with a shared aliased selection and real PostgreSQL selection and update paths.
+  out:
+  - No model, grant, strategy, catalog identity or public API changes.
+acceptance_criteria:
+- id: A1
+  text: Emit actionKind from the pinned table on execute only and preserve the action alias through the result.
+- id: A2
+  text: Use the kind for observation, exploration and refinement. Reject missing or mismatched roles before writing.
+- id: A3
+  text: Verify both consumers with a shared aliased selection and real PostgreSQL selection and update paths.
+tests:
+- command: go test -tags=integration -count=1 -v ./internal/artifactops ./internal/operations/transform -run '^Test(Shared)?(Postgres)?Research(Next|Update|Coverage)'
+  covers:
+  - A1
+  - A2
+  - A3
+- command: cd runtime && .venv/bin/python -m pytest tests/test_research_turn.py
+  covers:
+  - A1
+  - A2
+  - A3

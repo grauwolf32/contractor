@@ -29,6 +29,7 @@ type nextDecision struct {
 	Kind        string                    `json:"kind"`
 	Outcome     string                    `json:"outcome,omitempty"`
 	Action      string                    `json:"action,omitempty"`
+	ActionKind  string                    `json:"actionKind,omitempty"`
 	Target      string                    `json:"target,omitempty"`
 	Reason      string                    `json:"reason"`
 	Phase       string                    `json:"phase"`
@@ -205,6 +206,7 @@ func NextResearch(state, source Input, policy contracts.ResearchPolicy, actions 
 		d.Kind = "execute"
 		d.Outcome = ""
 		d.Action = c.Action
+		d.ActionKind = a.Kind
 		d.Target = c.Target
 		d.Reason = top.Reason
 		d.Reserve = a.Tokens

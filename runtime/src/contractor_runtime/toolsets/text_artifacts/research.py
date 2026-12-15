@@ -107,7 +107,9 @@ def _project(raw: dict[str, bytes], layout: _ReviewLayout = "original") -> dict:
         or decision["state"]["digest"] != _digest(raw["state"])
     ):
         raise ValueError
-    selected = {k: decision[k] for k in ("turn", "action", "target")}
+    selected = {k: decision[k] for k in ("turn", "action", "actionKind", "target")}
+    if not all(isinstance(selected[k], str) and selected[k] for k in ("action", "actionKind")):
+        raise ValueError
     if raw.keys() == _OBSERVE:
         # Keep forecasts, other readings, ranking and earlier claims out of this view.
         (row,) = (q for q in state["checks"] if q["id"] + "@1" == selected["target"])

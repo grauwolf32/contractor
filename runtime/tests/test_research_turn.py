@@ -1,6 +1,7 @@
 import asyncio
 import hashlib
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -92,6 +93,7 @@ def test_observer_sees_only_exact_selected_material(tmp_path):
             "turn": 2,
             "target": "morning@1",
             "action": "observe",
+            "actionKind": "observe",
             "state": {"digest": digest(json.dumps(state).encode())},
             "predictions": {"days@1": {"value": True}},
         }
@@ -120,6 +122,7 @@ def test_observer_sees_only_exact_selected_material(tmp_path):
             assert await read() == {
                 "turn": 2,
                 "action": "observe",
+                "actionKind": "observe",
                 "target": "morning@1",
                 "question": "First shift?",
                 "group": "camera",
@@ -221,6 +224,7 @@ def selection(state, action, target, source=None):
         "kind": "execute",
         "turn": state["turn"],
         "action": action,
+        "actionKind": action,
         "target": target,
         "state": {"digest": digest(json.dumps(state).encode())},
     }
@@ -242,6 +246,7 @@ def test_observation_binds_exact_reading_without_model_supplied_destination(tmp_
                 "morning": {"group": "camera", "question": "First shift?", "material": "meter"}
             },
         )
+        params["decision"]["action"] = "read"
         _, record, client, _ = await assigned(tmp_path, state, **params)
         for bad in [v for v in (False, 0, "0", 1) if type(v) is not type(value) or v != value]:
             with pytest.raises(ToolInputError):
@@ -256,7 +261,7 @@ def test_observation_binds_exact_reading_without_model_supplied_destination(tmp_
             schema="contractor.research.result.v1",
             kind="reading",
             turn=2,
-            action="observe",
+            action="read",
             target="morning@1",
             reason="meter",
             observed=value,
@@ -352,6 +357,7 @@ def test_refinement_preserves_target_and_only_adds_a_column(tmp_path):
         args = dict(
             decision=selection(state, "refine", "week@2", source), source=source, draft="refine"
         )
+        args["decision"]["action"] = "improve"
         _, record, client, _ = await assigned(
             tmp_path, state, writer="record_research_candidates", **args
         )
@@ -363,6 +369,7 @@ def test_refinement_preserves_target_and_only_adds_a_column(tmp_path):
         )
         await record([candidate], "time of day")
         doc = json.loads(client.bindings["judge", "proposals"].data)
+        assert doc["action"] == "improve"
         assert doc["checks"] == []
         assert doc["candidates"][0]["parent"] == "week@2"
         assert doc["candidates"][0]["predictions"] == {
@@ -379,7 +386,33 @@ def test_refinement_preserves_target_and_only_adds_a_column(tmp_path):
     asyncio.run(scenario())
 
 
-def test_observation_options_preserve_types_and_bind_to_this_turn(tmp_path):
+@pytest.mark.parametrize("kind", [None, "explore"])
+def test_observation_alias_cannot_authorize_another_kind(tmp_path, kind):
+    async def scenario():
+        state = measured()
+        decision = selection(state, "observe", "morning@1")
+        if kind is None:
+            del decision["actionKind"]
+        else:
+            decision["actionKind"] = kind
+        read, record, client, _ = await assigned(
+            tmp_path,
+            state,
+            reader="read_research_options",
+            writer="record_research_observation",
+            decision=decision,
+            measurements={},
+        )
+        with pytest.raises(ToolInputError):
+            await read(SimpleNamespace(invocation_id="first"))
+        with pytest.raises(ToolInputError):
+            await record("missing")
+        assert client.write_calls == 0
+
+    asyncio.run(scenario())
+
+
+def test_shared_observation_options_preserve_types_and_bind_to_this_turn(tmp_path):
     async def scenario():
         state = measured()
         row = state["table"]["checks"][0]
@@ -395,6 +428,8 @@ def test_observation_options_preserve_types_and_bind_to_this_turn(tmp_path):
                 "weekend": {"group": "clock", "question": "Second shift?", "material": "private"},
             },
         )
+        pin = Path(__file__).parents[2] / "api/testdata/research-observation-action.json"
+        args["decision"].update(json.loads(pin.read_text()))
         ctx = SimpleNamespace(invocation_id="first")
         other = SimpleNamespace(invocation_id="second")
         for i in range(4):
@@ -421,6 +456,7 @@ def test_observation_options_preserve_types_and_bind_to_this_turn(tmp_path):
             assert client.write_calls == 0
             await record(ctx, "instrument", option["id"])
             result = json.loads(client.bindings["judge", "observation"].data)
+            assert result["action"] == "read"
             assert result["kind"] == "reading" and result["target"] == "morning@1"
             assert type(result["observed"]) is type(values[i]) and result["observed"] == values[i]
             assert option["id"] not in str(result)

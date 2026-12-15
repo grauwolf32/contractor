@@ -1983,12 +1983,13 @@ measurements, authorizing reads from references or changing the registry.
   including unknown and outside. Do not rank, infer independence or judge
   sufficiency. Reject a projection above 64 KiB of compact UTF-8 JSON
   without truncation. All three readers use the same ART-R153 writer.
-- `state`, `decision`, `source` supply the same view plus selected action,
+- `state`, `decision`, `source` supply the same view plus action alias, pinned kind,
   target and supplied public material to the author. Adding `draft` passes
   the proposed explanations to the interpreter. These roles have no
   general artifact reader in the paired Workflows.
 - `state`, `decision`, `measurements` supply the observer only turn,
-  action, target, question, group, outcomes and the selected material.
+  action alias, pinned kind, target, question, group, outcomes and the selected material.
+  Typed tools check `actionKind` and copy the original `action` alias to the result.
   Use an object keyed by at most 24 check IDs. Each available entry
   gives `question`, `group` and `material`. A missing entry or mismatched
   question or group yields null material. Never reveal forecasts or other

@@ -71,6 +71,25 @@ func (f nextFixture) run(t *testing.T, reason string) nextDecision {
 	}
 	return d
 }
+func TestSharedResearchNextAliasedObservation(t *testing.T) {
+	raw, err := os.ReadFile("../../api/testdata/research-observation-action.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want nextDecision
+	if err := json.Unmarshal(raw, &want); err != nil {
+		t.Fatal(err)
+	}
+	f := nextCase(t)
+	f.actions = map[string]contracts.ResearchAction{"read": {Kind: "observe"}}
+	f.state.Menu = []cycleChoice{{Action: "read", Target: "boundary@1"}}
+	f.policy.Strategy = "round-robin@1"
+	d := f.run(t, "declared_order")
+	if d.Action != want.Action || d.ActionKind != want.ActionKind || d.ActionKind == "" {
+		t.Fatalf("unexpected selection %s (%s)", d.Action, d.ActionKind)
+	}
+}
+
 func TestResearchNextPolicies(t *testing.T) {
 	for _, tc := range []struct {
 		strategy, reason string
@@ -86,7 +105,7 @@ func TestResearchNextPolicies(t *testing.T) {
 			t.Fatal(d)
 		}
 		f.policy.Mode = "finish"
-		if d = f.run(t, "finish"); d.Kind != "stop" || d.Action != "" || d.Phase != "abstain" {
+		if d = f.run(t, "finish"); d.Kind != "stop" || d.Action != "" || d.ActionKind != "" || d.Phase != "abstain" {
 			t.Fatal(d)
 		}
 	}
