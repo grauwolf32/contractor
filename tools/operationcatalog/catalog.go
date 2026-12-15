@@ -138,6 +138,7 @@ func catalog() ([]operation, error) {
 	op = add(c.ComparePredictions, common, "Compare predictions", "Compare a table with selected Project observations or prepare a Reviewer evidence table from one exact Run state.")
 	op.Inputs = [][]slot{slots(true, "selection", "tree"), slots(true, "state")}
 	op.Project = true
+	add(c.SelectQuestion, budget, "Select question", "Choose an open question by separated pairs and forecast coverage from a generated JSON menu.")
 	op = add(c.SelectCheck, fixed, "Select check", "Choose from a fixed JSON proposal pool with a literal strategy.")
 	op.Binding = "literal"
 	op.Arguments = slots(true, "strategy")

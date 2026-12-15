@@ -219,6 +219,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `manifest-check@1` | JSON `manifest` binding and required named files | Run-local JSON `report` |
 | `document-validate@1` | JSON or YAML `document` | Run-local JSON `report` |
 | `parameter-to-artifact@1` | One required string parameter | Run-local JSON `handoff/collected` |
+| `select-question@1` | JSON `menu` | JSON `decision` |
 | `select-check@1` | JSON `proposals` | JSON `decision` |
 | `select-action@1` | JSON `state` and Workflow input `source` | JSON `decision` |
 | `apply-action-result@1` | JSON `state`, Workflow `source` and either `decision` and `result` or `tree`, Project `selection` and `comparison` | JSON `state` |
@@ -1172,3 +1173,26 @@ material. The consuming operation reads the already prepared forks directly.
 A separate intermediate set would need a new trusted input boundary.
 Revisit that choice only if another consumer needs the filtered set itself.
 Both modes use the same size checks and output format.
+
+**SOP-R46.** `select-question@1` accepts one exact JSON `menu` up to 32 KiB,
+no operation arguments and no source text. It produces one JSON `decision`
+up to 32 KiB under the publication and replay rules of SOP-R14. The input
+has kind `menu`, an exact Artifact reference `state`, zero to three distinct
+`hypotheses` and two or three distinct questions. Each has a `question` text
+and a `groups` array. Each group has a distinct `expected` observation and
+nonempty `members` containing one-based hypothesis positions. Positions
+may occur at most once per question. All texts are nonblank, at most
+1,024 characters, with distinctness evaluated after trimming whitespace.
+Absent positions have unknown forecasts. With an empty pool all groups
+must be empty. Reject any malformed menu, including an invalid unselected
+entry, with `invalid_request` and no publication.
+
+Rank by decreasing number of unordered pairs in different known groups,
+then decreasing number of known positions, then increasing question text
+in UTF-8 byte order. The result has kind `ask`, unchanged `state` and
+`question`, and `predictions` of known `hypothesis` and `expected` texts
+in pool order. The reference does not authorize reading the state. The
+consumer checks that it matches the carried state before observation.
+The same projection applies to the model's one-based choice. Grouping
+is supplied by the generator. Neither selector establishes truth or
+publishes a Project claim.

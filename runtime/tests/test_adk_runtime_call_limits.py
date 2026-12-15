@@ -12,13 +12,10 @@ from fakes.spec import summarizer_config
 from fakes.worker_state import WorkerState
 from google.adk.runners import Runner
 from test_adk_runtime import build_context, stage_request
-from test_result_finalizer import RecordingObserver, policy
 
-import contractor_runtime.worker.finalizer as finalizer_module
 import contractor_runtime.worker.summarizer as summarizer_module
 from contractor_runtime.llm.client import new_gateway_client
 from contractor_runtime.llm.openai import OpenAICompatibleGatewayLlm
-from contractor_runtime.worker.finalizer import ResultFinalizerFailure, WorkerResultFinalizer
 from contractor_runtime.worker.runtime import AdkWorkerRuntime
 from contractor_runtime.worker.summarizer import SummarizerFailure, TerminalSummarizer
 
@@ -61,7 +58,7 @@ def _record_sdk_limits(monkeypatch):
 
 
 async def _worker_workload(folder, *, maximum, terminal_at):
-    counts = {"main": 0, "finalizer": 0, "tools": 0}
+    counts = {"main": 0, "tools": 0}
 
     async def probe() -> dict:
         """Complete exactly one bounded local operation."""
@@ -70,13 +67,7 @@ async def _worker_workload(folder, *, maximum, terminal_at):
 
     def gateway(request):
         value = json.loads(request.content)
-        if value.get("response_format") is not None:
-            counts["finalizer"] += 1
-            message = {
-                "role": "assistant",
-                "content": json.dumps({"subtaskId": "0", "result": "Done"}),
-            }
-            return _response(request, message)
+        assert value.get("response_format") is None
         counts["main"] += 1
         if counts["main"] == terminal_at:
             return _response(request, {"role": "assistant", "content": "Done"})
@@ -123,14 +114,14 @@ async def _worker_workload(folder, *, maximum, terminal_at):
     return completion, snapshot, counts
 
 
-def test_supported_model_ceiling_includes_999_main_calls_and_finalizer(tmp_path, monkeypatch):
+def test_supported_model_ceiling_includes_1000_main_calls(tmp_path, monkeypatch):
     monkeypatch.delenv("ADK_MAX_LLM_CALLS", raising=False)
     limits = _record_sdk_limits(monkeypatch)
     completion, snapshot, counts = asyncio.run(
-        _worker_workload(tmp_path, maximum=1000, terminal_at=999)
+        _worker_workload(tmp_path, maximum=1000, terminal_at=1000)
     )
     assert completion.failure is None and completion.result.result == "Done"
-    assert counts == {"main": 999, "finalizer": 1, "tools": 998}
+    assert counts == {"main": 1000, "tools": 999}
     metrics = snapshot["lastCompletedInvocation"]["metrics"]
     assert metrics["modelCalls"] == 1000 and metrics["modelErrors"] == 0
     assert (metrics["inputTokens"], metrics["outputTokens"], metrics["totalTokens"]) == (
@@ -138,8 +129,8 @@ def test_supported_model_ceiling_includes_999_main_calls_and_finalizer(tmp_path,
         3000,
         10000,
     )
-    assert metrics["toolCalls"] == 998 and metrics["toolErrors"] == 0
-    assert limits == [1000, 2]
+    assert metrics["toolCalls"] == 999 and metrics["toolErrors"] == 0
+    assert limits == [1000]
 
 
 def test_contractor_refuses_call_1001_before_dispatch_or_charge(tmp_path, monkeypatch):
@@ -150,7 +141,7 @@ def test_contractor_refuses_call_1001_before_dispatch_or_charge(tmp_path, monkey
     )
     assert completion.result is None and completion.failure.code == "worker_budget_exhausted"
     assert completion.failure.retryable
-    assert counts == {"main": 1000, "finalizer": 0, "tools": 1000}
+    assert counts == {"main": 1000, "tools": 1000}
     completed = snapshot["lastCompletedInvocation"]
     assert completed["phase"] == "failed"
     assert completed["metrics"]["modelCalls"] == 1000
@@ -168,25 +159,20 @@ def test_ambient_sdk_limit_cannot_replace_the_pinned_worker_budget(tmp_path, mon
         _worker_workload(tmp_path, maximum=3, terminal_at=None)
     )
     assert completion.failure.code == "worker_budget_exhausted"
-    assert counts == {"main": 3, "finalizer": 0, "tools": 3}
+    assert counts == {"main": 3, "tools": 3}
     assert snapshot["lastCompletedInvocation"]["metrics"]["modelCalls"] == 3
     assert limits == [3]
 
 
-@pytest.mark.parametrize("role", ["finalizer", "summarizer"])
 @pytest.mark.parametrize("ambient", ["1", "0", "1000000", "not-an-integer"])
 @pytest.mark.parametrize("repair", [False, True], ids=["success", "refused-repair"])
 def test_one_shot_sdk_limit_keeps_owned_outcomes_and_one_http_dispatch(
-    monkeypatch, role, ambient, repair
+    monkeypatch, ambient, repair
 ):
     monkeypatch.setenv("ADK_MAX_LLM_CALLS", ambient)
     limits = _record_sdk_limits(monkeypatch)
     requests, guard_errors = [], []
-    model_type = (
-        finalizer_module._OneShotFinalizerModel
-        if role == "finalizer"
-        else summarizer_module._OneShotModel
-    )
+    model_type = summarizer_module._OneShotModel
     original_guard = model_type._call_limit_error
 
     def guarded(self):
@@ -221,37 +207,25 @@ def test_one_shot_sdk_limit_keeps_owned_outcomes_and_one_http_dispatch(
 
     async def scenario():
         async with _model(gateway) as model:
-            if role == "finalizer":
-                observer = RecordingObserver()
-                consumer = WorkerResultFinalizer(model=model, policy=policy(), observer=observer)
-                operation = consumer.run(
-                    subtask_id="0", result_text="Done", invocation_id="worker-invocation"
-                )
-            else:
-                config = summarizer_config()
-                consumer = TerminalSummarizer(
-                    model=model, policy=config.model_policy, include_reasoning=False
-                )
-                operation = consumer.run(prompt="Summarize once", invocation_id="worker-invocation")
+            config = summarizer_config()
+            consumer = TerminalSummarizer(
+                model=model, policy=config.model_policy, include_reasoning=False
+            )
+            operation = consumer.run(prompt="Summarize once", invocation_id="worker-invocation")
             if repair:
-                expected_error = RuntimeError if role == "finalizer" else SummarizerFailure
-                with pytest.raises(expected_error):
+                with pytest.raises(SummarizerFailure):
                     await operation
                 assert len(guard_errors) == 1
                 assert guard_errors[0].code == "call_limit_exceeded"
                 assert isinstance(
                     guard_errors[0],
-                    ResultFinalizerFailure if role == "finalizer" else SummarizerFailure,
+                    SummarizerFailure,
                 )
             else:
                 candidate = await operation
                 assert json.loads(candidate) == {"subtaskId": "0", "result": "Done"}
                 assert guard_errors == []
-            if role == "finalizer":
-                assert observer.before == 1
-                assert (observer.after, observer.errors) == ((0, 1) if repair else (1, 0))
-            else:
-                assert consumer.usage.model_calls == 1 and consumer.usage.total_tokens == 10
+            assert consumer.usage.model_calls == 1 and consumer.usage.total_tokens == 10
 
     asyncio.run(scenario())
     assert len(requests) == 1

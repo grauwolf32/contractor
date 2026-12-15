@@ -269,7 +269,6 @@ def test_real_runner_continues_once_with_one_owner_and_publishes_on_last_allowed
         assert completion.result.artifacts == {
             "report": ArtifactRef(namespace="builder", name="report", revision="published-r1")
         }
-        assert runtime._pipeline.finalizer is None
         assert len(model.requests) == 4 and len(client.writes) == 1
         assert len(client.reads) == 1
         assert "Runtime completion reminder" in model.requests[-1]["contentText"]
@@ -549,7 +548,6 @@ def test_audit_typed_assembly_preserves_reminder_publication_and_refs_without_mo
         assert len(client.writes) == 1
         assert len(model.requests) == 4
         assert all(not request["hasResponseSchema"] for request in model.requests)
-        assert runtime._pipeline.finalizer is None
         assert state.begins == state.completions == 1
         metrics = (await state.snapshot())["lastCompletedInvocation"]["metrics"]
         assert metrics["modelCalls"] == 4 and metrics["toolCalls"] == 2

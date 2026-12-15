@@ -1,0 +1,70 @@
+schema_version: "1.0"
+id: V564-163
+title: "Select open questions by Server or independent model from one generated menu"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P1
+status: completed
+implementation_commit: ed7fa38b0d204c9b202e28dfab9169f0afb7948b
+depends_on: [V564-160]
+languages: [go, python]
+goal: "Choose Direct, Hybrid or Full LLM by Workflow on the same plain goal and material."
+demonstration: "Generate multiple questions before inspection, choose one through each selector, and reuse the blind observer, assessment and independent review."
+context:
+  verification: >-
+    Implementation 2661a19ef was released on the existing demo. Focused Go catalog,
+    transform, disposable PostgreSQL, Runtime, UI and client checks passed.
+    The live pilot selected real questions in both variants, then lost both
+    terminal deliveries before review. No new live Runs. On the local Runtime
+    with V564-165, TestOpenMenuAcrossProductionProcesses reached the common
+    Reviewer twice with a scripted Gateway and different choices on the same
+    proposed content. Direct also passed. Local Go test build used a one-second
+    heartbeat instead of ten. No demo timing settings changed.
+  authority: >-
+    On 2026-12-15 the user requested both variants on shared components and a demo comparison.
+    The proposed Server ranking prioritizes known separated pairs then coverage and a stable tie break.
+    Use generated outcome groups instead of comparing free text in code. Reconsider ranking if
+    predicted discrimination does not survive evidence checks.
+  specification: docs/spec/configuration/workflows.md#WFL-R102
+scope:
+  in:
+    - "Immutable workflows and typed tools, exact bindings, one Server transformation and shared contract checks."
+  out:
+    - "No domain adapters, model changes, automatic publication, prewritten menu or change to Direct."
+requirements:
+  - id: R1
+    text: "Freeze the same candidate schema before selection. Select only a listed question. Unknown predictions do not separate pairs. Use the same observation contract in both variants."
+  - id: R2
+    text: "Keep one total budget and common reviewer reserve. Accept an initial exploratory menu. Request review only after an observation."
+failure_outcomes:
+  - operation: "Select and publish from a pinned menu"
+    permanent: "Reject malformed groups or limits before publication with tool input error or invalid_request."
+    retryable: "No new retries. Existing Stage and storage policy applies."
+    ambiguous: "Reuse exact Artifact publication and existing operation receipts."
+    cancelled: "Respect the Run and allocation lifetime."
+    timeout: "Existing Stage deadlines end the attempt."
+cardinality:
+  - collection: "Menu per turn"
+    expected: "Two or three questions"
+    maximum: "Three questions, three hypotheses, three turns"
+    bound: "32 KiB before decoding, 1024 characters per text."
+lifecycle:
+  - entity: "Menu and decision"
+    delete: "Run deletion"
+    cascade: "Existing artifact lifecycle"
+    retention: "Exact Run artifacts, no additional store"
+acceptance_criteria:
+  - id: A1
+    given: "Generated outcome groups and unknowns"
+    when: "Both strategies choose"
+    then: "A stable Server choice and model choice each preserve the question, predictions and state. Invalid selections fail closed."
+  - id: A2
+    given: "Shipped workflows and one budget"
+    when: "The catalog resolves and selectors run"
+    then: "Contracts validate, observers stay blind, and both routes reach the shared reviewer."
+tests:
+  - command: "Focused Go selector, catalog and disposable PostgreSQL operation tests, Runtime inquiry tests and shared fixture"
+    covers: [A1, A2]
+  - command: "Validate shipped catalog and exercise the workflows on the demo"
+    covers: [A2]

@@ -43,12 +43,10 @@ type workerSessionGateway struct {
 	mu          sync.Mutex
 	plannerStep map[string]int
 	primarySeen map[string]int
-	finalized   map[string]int
 	observed    []string
 	failures    []string
 	probeCalls  map[string]int
 	probeTools  map[string]int
-	probeFinal  map[string]int
 	probeStart  map[string]chan struct{}
 	probeJoined map[string]chan struct{}
 	probeRefs   map[string]artifactRef
@@ -57,8 +55,7 @@ type workerSessionGateway struct {
 func newWorkerSessionGateway(token string) *workerSessionGateway {
 	gateway := &workerSessionGateway{
 		token: token, plannerStep: map[string]int{}, primarySeen: map[string]int{},
-		finalized:  map[string]int{},
-		probeCalls: map[string]int{}, probeTools: map[string]int{}, probeFinal: map[string]int{},
+		probeCalls: map[string]int{}, probeTools: map[string]int{},
 		probeStart: map[string]chan struct{}{}, probeJoined: map[string]chan struct{}{},
 		probeRefs: map[string]artifactRef{},
 	}
@@ -102,9 +99,9 @@ func (g *workerSessionGateway) assertComplete(t *testing.T) {
 		sessionIsolatedFirstResult, sessionIsolatedSecondResult, sessionIsolatedAfterResult,
 		sessionSharedFirstResult, sessionSharedSecondResult, sessionSharedAfterResult,
 	} {
-		if g.primarySeen[result] != 1 || g.finalized[result] != 1 {
-			t.Fatalf("session gateway lifecycle for %s = primary:%d finalizer:%d, want 1/1; observed=%v",
-				result, g.primarySeen[result], g.finalized[result], g.observed)
+		if g.primarySeen[result] != 1 {
+			t.Fatalf("session gateway lifecycle for %s = primary:%d, want 1; observed=%v",
+				result, g.primarySeen[result], g.observed)
 		}
 	}
 }
@@ -161,31 +158,6 @@ func (g *workerSessionGateway) next(
 		return nil, "", "", err
 	}
 	payload := string(encoded)
-
-	if finalizerInput, finalizer, decodeErr := decodeWorkerResultFinalizerRequest(request); decodeErr != nil {
-		return nil, "", "", decodeErr
-	} else if finalizer {
-		if model != "worker-model" || !requestHasNoModelTools(request) {
-			return nil, "", "", errors.New("session Worker result finalizer has an invalid model surface")
-		}
-		var candidate struct {
-			SubtaskID string `json:"subtaskId"`
-			Result    string `json:"result"`
-		}
-		if err := json.Unmarshal([]byte(finalizerInput.ResultText), &candidate); err != nil ||
-			candidate.SubtaskID != finalizerInput.SubtaskID || !knownSessionResult(candidate.Result) {
-			return nil, "", "", fmt.Errorf("unexpected session finalizer result %q", finalizerInput.ResultText)
-		}
-		message, encodeErr := workerResultFinalizerMessage(finalizerInput)
-		if encodeErr != nil {
-			return nil, "", "", encodeErr
-		}
-		g.mu.Lock()
-		g.finalized[candidate.Result]++
-		g.observed = append(g.observed, "finalizer:"+candidate.Result)
-		g.mu.Unlock()
-		return message, "stop", model, nil
-	}
 
 	switch model {
 	case "planner-model":
@@ -361,16 +333,6 @@ func sessionWorkerModelResultMessage(result string) (map[string]any, error) {
 	return map[string]any{"role": "assistant", "content": string(encoded)}, nil
 }
 
-func knownSessionResult(value string) bool {
-	switch value {
-	case sessionIsolatedFirstResult, sessionIsolatedSecondResult, sessionIsolatedAfterResult,
-		sessionSharedFirstResult, sessionSharedSecondResult, sessionSharedAfterResult:
-		return true
-	default:
-		return false
-	}
-}
-
 func (g *workerSessionGateway) writeFailure(w http.ResponseWriter, status int, message string) {
 	g.mu.Lock()
 	g.failures = append(g.failures, message)
@@ -408,10 +370,10 @@ func (g *workerSessionGateway) waitADKProbe(ctx context.Context, mode string, jo
 	}
 }
 
-func (g *workerSessionGateway) adkProbeCounts(mode string) (normal, finalizer, tools int) {
+func (g *workerSessionGateway) adkProbeCounts(mode string) (normal, tools int) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	return g.probeCalls[mode], g.probeFinal[mode], g.probeTools[mode]
+	return g.probeCalls[mode], g.probeTools[mode]
 }
 
 func (g *workerSessionGateway) adkProbeReceipt(mode string) (artifactRef, bool) {
@@ -434,16 +396,8 @@ func (g *workerSessionGateway) serveADKProbe(w http.ResponseWriter, r *http.Requ
 			mode = current
 		}
 	})
-	input, finalizer, decodeErr := decodeWorkerResultFinalizerRequest(request)
-	if finalizer && strings.HasPrefix(input.ResultText, adkProbeResultPrefix) {
-		mode = strings.TrimPrefix(input.ResultText, adkProbeResultPrefix)
-	}
 	if mode == "" {
 		return false
-	}
-	if decodeErr != nil {
-		g.writeFailure(w, http.StatusBadRequest, "invalid ADK probe finalizer")
-		return true
 	}
 	model, _ := request["model"].(string)
 	if model != "worker-model" || requestInteger(request, "max_tokens", "max_completion_tokens") != 4096 {
@@ -457,41 +411,30 @@ func (g *workerSessionGateway) serveADKProbe(w http.ResponseWriter, r *http.Requ
 	}
 	kind := parts[1]
 	g.mu.Lock()
-	if finalizer {
-		g.probeFinal[mode]++
-	} else {
-		g.probeCalls[mode]++
-	}
-	normalCount, finalizerCount := g.probeCalls[mode], g.probeFinal[mode]
+	g.probeCalls[mode]++
+	normalCount := g.probeCalls[mode]
 	started, joined := g.probeStart[mode], g.probeJoined[mode]
-	g.observed = append(g.observed, fmt.Sprintf("adk213:%s:%t:%d:%d", mode, finalizer, normalCount, finalizerCount))
+	g.observed = append(g.observed, fmt.Sprintf("adk213:%s:%d", mode, normalCount))
 	g.mu.Unlock()
 	maximumNormal := 2
 	if kind == "raw-arguments" {
 		maximumNormal = 4
 	}
-	if finalizerCount > 1 || normalCount > maximumNormal {
+	if normalCount > maximumNormal {
 		g.writeFailure(w, http.StatusBadRequest, "ADK probe repeated a semantic request")
 		return true
 	}
-	if finalizer {
-		if !requestHasNoModelTools(request) {
-			g.writeFailure(w, http.StatusBadRequest, "ADK finalizer received tools")
-			return true
-		}
-	} else {
-		names, err := optionalRequestToolNames(request)
-		if err != nil || strings.Join(names, ",") != "read_artifact,write_text_artifact" {
-			g.writeFailure(w, http.StatusBadRequest, "ADK main tool schema changed")
-			return true
-		}
-		encoded, _ := json.Marshal(request)
-		if !strings.Contains(string(encoded), "{literal_probe}") {
-			g.writeFailure(w, http.StatusBadRequest, "ADK instruction braces were templated")
-			return true
-		}
+	names, err := optionalRequestToolNames(request)
+	if err != nil || strings.Join(names, ",") != "read_artifact,write_text_artifact" {
+		g.writeFailure(w, http.StatusBadRequest, "ADK main tool schema changed")
+		return true
 	}
-	if (kind == "main-cancel" && !finalizer) || (kind == "finalizer-cancel" && finalizer) {
+	encoded, _ := json.Marshal(request)
+	if !strings.Contains(string(encoded), "{literal_probe}") {
+		g.writeFailure(w, http.StatusBadRequest, "ADK instruction braces were templated")
+		return true
+	}
+	if kind == "main-cancel" {
 		if started == nil || joined == nil {
 			g.writeFailure(w, http.StatusBadRequest, "ADK cancellation barrier not armed")
 			return true
@@ -504,19 +447,8 @@ func (g *workerSessionGateway) serveADKProbe(w http.ResponseWriter, r *http.Requ
 	}
 	message := map[string]any{"role": "assistant", "content": adkProbeResultPrefix + mode}
 	finish := "stop"
-	if finalizer {
-		var err error
-		message, err = workerResultFinalizerMessage(input)
-		if err != nil {
-			g.writeFailure(w, http.StatusBadRequest, "invalid ADK finalizer projection")
-			return true
-		}
-	}
 	terminalKind := strings.TrimPrefix(kind, "main-")
-	if finalizer {
-		terminalKind = strings.TrimPrefix(kind, "finalizer-")
-	}
-	if (!finalizer && strings.HasPrefix(kind, "main-")) || (finalizer && strings.HasPrefix(kind, "finalizer-")) {
+	if strings.HasPrefix(kind, "main-") {
 		switch terminalKind {
 		case "empty":
 			message = map[string]any{"role": "assistant", "content": ""}
@@ -526,7 +458,7 @@ func (g *workerSessionGateway) serveADKProbe(w http.ResponseWriter, r *http.Requ
 			finish = "length"
 		}
 	}
-	if !finalizer && normalCount == 1 {
+	if normalCount == 1 {
 		name, args := "", map[string]any{}
 		switch kind {
 		case "unknown":
@@ -538,18 +470,18 @@ func (g *workerSessionGateway) serveADKProbe(w http.ResponseWriter, r *http.Requ
 			message, finish = toolCallMessage("probe-"+mode+"-1", name, args), "tool_calls"
 		}
 	}
-	if !finalizer && kind == "raw-arguments" && normalCount <= 3 {
+	if kind == "raw-arguments" && normalCount <= 3 {
 		value := []any{json.Number("1.0"), json.Number("1.5"), true}[normalCount-1]
 		message = toolCallMessage(fmt.Sprintf("probe-%s-%d", mode, normalCount), "read_artifact", map[string]any{"namespace": "inputs", "name": "source", "line_offset": value})
 		finish = "tool_calls"
 	}
-	if !finalizer && normalCount > 1 && strings.HasPrefix(kind, "main-") {
+	if normalCount > 1 && strings.HasPrefix(kind, "main-") {
 		encoded, _ := json.Marshal(request)
 		if strings.Count(string(encoded), "Do not repeat previous actions.") != 1 {
 			g.writeFailure(w, http.StatusBadRequest, "expected exactly one main response correction")
 			return true
 		}
-	} else if !finalizer && normalCount > 1 {
+	} else if normalCount > 1 {
 		response, err := adkProbeToolResponse(request, fmt.Sprintf("probe-%s-%d", mode, normalCount-1))
 		if err != nil {
 			g.writeFailure(w, http.StatusBadRequest, err.Error())

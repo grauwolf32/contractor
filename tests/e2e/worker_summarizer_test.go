@@ -148,12 +148,12 @@ func TestWorkerSummarizerProductionBoundaries(t *testing.T) {
 	for _, expectation := range []summarizerProcessExpectation{
 		{workflow: "worker-summarizer@1", mode: "cumulative", state: "failed", summarized: true, normalCalls: 1, normalTokens: 20_000},
 		{workflow: "worker-summarizer-context@1", mode: "context-window", state: "failed", summarized: true, normalCalls: 1, normalTokens: 7171},
-		{workflow: "worker-summarizer@1", mode: "normal-final", state: "succeeded", normalCalls: 3, normalTokens: 20_010},
+		{workflow: "worker-summarizer@1", mode: "normal-final", state: "succeeded", normalCalls: 2, normalTokens: 20_000},
 		// LiteLLM normalizes an omitted OpenAI usage member to zero-valued
 		// metadata. Runtime recognizes that representation as unavailable and
 		// never guesses it into either soft rule.
-		{workflow: "worker-summarizer@1", mode: "missing-usage", state: "succeeded", normalCalls: 3, normalTokens: 20, tokenUsageUnavailable: 1},
-		{workflow: "worker-summarizer-disabled@1", mode: "disabled", state: "succeeded", normalCalls: 3, normalTokens: 25_020},
+		{workflow: "worker-summarizer@1", mode: "missing-usage", state: "succeeded", normalCalls: 2, normalTokens: 10, tokenUsageUnavailable: 1},
+		{workflow: "worker-summarizer-disabled@1", mode: "disabled", state: "succeeded", normalCalls: 2, normalTokens: 25_010},
 		// Provider reasoning reaches the summary request only when the pinned
 		// AgentTemplate enables it; a provider without reasoning still completes.
 		{workflow: "worker-summarizer-reasoning@1", mode: "reasoning-on", state: "failed", summarized: true, normalCalls: 1, normalTokens: 20_000},
@@ -176,7 +176,7 @@ func TestWorkerSummarizerProductionBoundaries(t *testing.T) {
 		{workflow: "worker-summarizer@1", mode: "empty-summary", state: "failed", summarized: true, normalCalls: 1, normalTokens: 20_000, summaryFailure: "gateway_unavailable"},
 		{workflow: "worker-summarizer@1", mode: "thought-summary", state: "failed", summarized: true, normalCalls: 1, normalTokens: 20_000, summaryFailure: "result_missing"},
 		{workflow: "worker-summarizer@1", mode: "limited-summary", state: "failed", summarized: true, normalCalls: 1, normalTokens: 20_000, summaryFailure: "output_limit_exceeded"},
-		{workflow: "worker-summarizer@1", mode: "reuse-after-failure", state: "succeeded", normalCalls: 3, normalTokens: 20_010},
+		{workflow: "worker-summarizer@1", mode: "reuse-after-failure", state: "succeeded", normalCalls: 2, normalTokens: 20_000},
 	} {
 		t.Run(expectation.mode, func(t *testing.T) {
 			runID, allocationID := runSummarizerProcessScenario(
@@ -227,7 +227,7 @@ func TestWorkerSummarizerProductionBoundaries(t *testing.T) {
 		pool, publicBaseURL, runtimeBaseURL, workRoot, input,
 		summarizerProcessExpectation{
 			workflow: "worker-summarizer@1", mode: "reuse-after-cancel",
-			state: "succeeded", normalCalls: 3, normalTokens: 20_010,
+			state: "succeeded", normalCalls: 2, normalTokens: 20_000,
 		},
 	)
 	runIDs = append(runIDs, reuseRunID)
@@ -615,7 +615,7 @@ func runSummaryContinuationProcess(t *testing.T, ctx context.Context, server, ru
 		t.Fatalf("continued output: %q", body)
 	}
 	normal, summaries := gateway.Counts("continuation")
-	if normal != 4 || summaries != 1 {
+	if normal != 3 || summaries != 1 {
 		t.Fatalf("continuation repeated source work: normal=%d summary=%d", normal, summaries)
 	}
 	reports := telemetry.NewRepository(pool)
@@ -649,7 +649,7 @@ func runSummaryContinuationProcess(t *testing.T, ctx context.Context, server, ru
 		t.Fatal("continuation changed the logical Worker or reused its old allocation")
 	}
 	if status.Attempts[0].Metrics == nil || status.Attempts[1].Metrics == nil ||
-		status.Attempts[0].Metrics.TotalTokens != 20000 || status.Attempts[1].Metrics.TotalTokens != 2*3075+10+60+30 {
+		status.Attempts[0].Metrics.TotalTokens != 20000 || status.Attempts[1].Metrics.TotalTokens != 2*3075+60+30 {
 		t.Fatal("previous usage disappeared from public attempts")
 	}
 	return runID

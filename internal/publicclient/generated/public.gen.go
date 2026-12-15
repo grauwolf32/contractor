@@ -5687,6 +5687,7 @@ const (
 	ServerOperationConfigRefResolveObservations1   ServerOperationConfigRef = "resolve-observations@1"
 	ServerOperationConfigRefSelectAction1          ServerOperationConfigRef = "select-action@1"
 	ServerOperationConfigRefSelectCheck1           ServerOperationConfigRef = "select-check@1"
+	ServerOperationConfigRefSelectQuestion1        ServerOperationConfigRef = "select-question@1"
 	ServerOperationConfigRefSitemapApply1          ServerOperationConfigRef = "sitemap-apply@1"
 	ServerOperationConfigRefSitemapReconcile1      ServerOperationConfigRef = "sitemap-reconcile@1"
 	ServerOperationConfigRefSourceDiff1            ServerOperationConfigRef = "source-diff@1"
@@ -5747,6 +5748,8 @@ func (e ServerOperationConfigRef) Valid() bool {
 	case ServerOperationConfigRefSelectAction1:
 		return true
 	case ServerOperationConfigRefSelectCheck1:
+		return true
+	case ServerOperationConfigRefSelectQuestion1:
 		return true
 	case ServerOperationConfigRefSitemapApply1:
 		return true
@@ -12025,6 +12028,7 @@ type PerformanceOperationTotals struct {
 	// - `registry-snapshot@1` Freeze selected Project hypotheses in a JSON registry. Requires a Project.
 	// - `evaluate-rules@1` Use a required vocabulary for a typed prediction table. Omit the slot for Run-local binary forecasts with integer rules.
 	// - `compare-predictions@1` Compare a table with selected Project observations or prepare a Reviewer evidence table from one exact Run state. Requires a Project.
+	// - `select-question@1` Choose an open question by separated pairs and forecast coverage from a generated JSON menu.
 	// - `select-check@1` Choose from a fixed JSON proposal pool with a literal strategy.
 	// - `record-observation@1` Check the JSON decision and measurement and update the proposal pool.
 	// - `resolve-observations@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
@@ -13550,6 +13554,7 @@ type ServerOperationConfig struct {
 	// - `registry-snapshot@1` Freeze selected Project hypotheses in a JSON registry. Requires a Project.
 	// - `evaluate-rules@1` Use a required vocabulary for a typed prediction table. Omit the slot for Run-local binary forecasts with integer rules.
 	// - `compare-predictions@1` Compare a table with selected Project observations or prepare a Reviewer evidence table from one exact Run state. Requires a Project.
+	// - `select-question@1` Choose an open question by separated pairs and forecast coverage from a generated JSON menu.
 	// - `select-check@1` Choose from a fixed JSON proposal pool with a literal strategy.
 	// - `record-observation@1` Check the JSON decision and measurement and update the proposal pool.
 	// - `resolve-observations@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
@@ -13656,6 +13661,7 @@ type ServerOperationConfig_Arguments_AdditionalProperties struct {
 // - `registry-snapshot@1` Freeze selected Project hypotheses in a JSON registry. Requires a Project.
 // - `evaluate-rules@1` Use a required vocabulary for a typed prediction table. Omit the slot for Run-local binary forecasts with integer rules.
 // - `compare-predictions@1` Compare a table with selected Project observations or prepare a Reviewer evidence table from one exact Run state. Requires a Project.
+// - `select-question@1` Choose an open question by separated pairs and forecast coverage from a generated JSON menu.
 // - `select-check@1` Choose from a fixed JSON proposal pool with a literal strategy.
 // - `record-observation@1` Check the JSON decision and measurement and update the proposal pool.
 // - `resolve-observations@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.

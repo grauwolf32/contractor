@@ -76,7 +76,6 @@ async def audit_runtime(
             summary("All done; trust me."),
         ],
         model=COMPACTOR_MODEL,
-        auto_result_finalizer=False,
         block=block_compactor,
     )
     # Compaction tests start with an acknowledged source prefix. Seed it through

@@ -27,6 +27,7 @@ const (
 	ParameterArtifactArgument   = "collected"
 	SelectAction                = "select-action@1"
 	ApplyActionResult           = "apply-action-result@1"
+	SelectQuestion              = "select-question@1"
 	SelectCheck                 = "select-check@1"
 	RecordObservation           = "record-observation@1"
 	RegistrySnapshot            = "registry-snapshot@1"
@@ -102,6 +103,7 @@ func ArtifactTransforms() map[string]TransformShape {
 		ParameterToArtifact:   {map[string]bool{}, map[string][]string{ParameterArtifactArgument: {"application/json"}}},
 		ApplyActionResult:     {map[string]bool{"state": true, "source": true, "decision": false, "result": false, "tree": false, "selection": false, "comparison": false}, map[string][]string{"state": {"application/json"}}},
 		SelectAction:          {map[string]bool{"state": true, "source": true}, map[string][]string{"decision": {"application/json"}}},
+		SelectQuestion:        {map[string]bool{"menu": true}, map[string][]string{"decision": {"application/json"}}},
 		SelectCheck:           {map[string]bool{"proposals": true}, map[string][]string{"decision": {"application/json"}}},
 		RecordObservation:     {map[string]bool{"proposals": true, "decision": true, "measurement": true}, map[string][]string{"proposals": {"application/json"}}},
 	}

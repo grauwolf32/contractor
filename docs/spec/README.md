@@ -66,7 +66,7 @@ How a Run executes: Runs, the Scheduler, the Control Plane, Runtime Agents, Plan
 | [Control Plane](execution/control-plane.md) | `CTL` | Runtime Agent registration, principals, mTLS identity, heartbeat and lease, capability discovery, placement, allocation and release |
 | [Runtime Agent](execution/runtime-agent.md) | `RTA` | Runtime process, startup probes, allocation lifecycle on the Runtime side, A2A endpoint, work root |
 | [Planners](execution/planners.md) | `PLN` | Server strategies, Streamline and Router in Runtime, ordered callbacks, plan and session ownership |
-| [Worker](execution/worker.md) | `WRK` | Worker model boundary, result finalizer, structured results and observations, live state, summarization, session modes, Gateway client |
+| [Worker](execution/worker.md) | `WRK` | Worker model boundary, result assembly, structured results and observations, live state, summarization, session modes, Gateway client |
 
 ### Artifacts
 

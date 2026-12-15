@@ -1,0 +1,97 @@
+schema_version: "1.0"
+id: V564-166
+title: "Test completing one open inquiry role on its verified terminal write"
+milestone: research-context-2026-12
+epic: planner-worker
+kind: feature
+priority: P1
+status: completed
+implementation_commit: 05a02f22ca116bde0ec060a628db1c19da1de223
+depends_on: [V564-163, V564-164, V564-165]
+languages: [python, go]
+goal: >-
+  Deliver the independent reviewer's saved verdict and citations without
+  asking the model for another message just to announce the write.
+demonstration: >-
+  Compare the ordinary and opt-in reviewer on the same initial input and
+  scripted tool calls through Server, Runtime and disposable PostgreSQL.
+  Both deliver the same pinned verdict. For the opt-in case, have the fake
+  Gateway reject every model request after a confirmed finish_inquiry.
+context:
+  verification: >-
+    The targeted Runtime selection passed 220 cases, including 24 cases in
+    tests/test_inquiry_completion.py, plus inquiry, text artifacts, completion,
+    instrumentation, Audit continuation, document recovery, four ADK consumers
+    and shared toolset parity. Ruff check and format, lint-imports --contract
+    worker-no-concrete-toolsets, four descriptor tests in internal/config/resolved,
+    server config validate --root ./configs and the specification checks passed.
+    The local command go test -tags=e2e -count=1 -run
+    '^TestInquiryReviewReceiptAcrossProductionProcesses$' ./tests/e2e used
+    disposable PostgreSQL and a test-only Go overlay changing only the registry
+    heartbeat from ten seconds to one. Four scripted Runs covered both early
+    acceptance and last-turn abstention on Direct versions 1 and 2. Reviewer
+    calls dropped from three to two for each. The fixture charges sixteen
+    tokens per call. This does not measure live model cost or correctness.
+    Runtime compared exact bytes at fixed revisions. Each process case matched
+    its own output to its saved review. Eval map build --check and all 21 map
+    browser checks passed. No demo changes, live Runs or new Eval.
+  authority: >-
+    On 2026-12-15 the user agreed to start with the Reviewer after the
+    G41 investigation. Implement the proposed opt-in path with a short
+    Runtime receipt and keep the verdict and citations in the artifact.
+    The control still requests terminal prose. Keep all checks local and
+    retain the user's pause on live Runs.
+  specification:
+    - docs/spec/execution/worker.md#WRK-R43
+    - docs/spec/execution/worker.md#WRK-R54
+    - docs/spec/execution/worker.md#WRK-R64
+    - docs/spec/execution/worker.md#WRK-R210
+    - docs/spec/artifacts/artifact-store.md#ART-R159
+  review: docs/research/open-inquiry-20261215/assembly.md
+  evidence: >-
+    G41 used 52126 tokens on terminal answers across 19 stages, separate
+    from the 20735 copy tokens removed by V564-165. This is not a forecast
+    of savings. G36 recorded worker_result_missing after a review write.
+    Verify the analogue on the open path before considering other tools.
+scope:
+  in:
+    - "One versioned opt-in finish_inquiry path, the ordinary control and local scripted comparison. Reuse trusted completion and artifact receipts."
+    - "Preserve the model's authority to accept or abstain and retain citations and reason. Verify evidence, visible text, calls, accounting and delivery."
+  out:
+    - "No auto-stop on general writes, no automatic promotion of a hypothesis, no changes to other roles, document editing, Audit, compaction, demo, live requests or model selection."
+requirements:
+  - id: R1
+    text: "Require an explicit trusted contract, one unambiguous successful terminal write in the current invocation, matching output slot and revision and a drained tool batch. Apply existing checks before completion."
+  - id: R2
+    text: "An earlier read, an invalid tool call or a competing write cannot seal the review. No fresh model call after a verified completion. Retain the ordinary path as a separate control."
+failure_outcomes:
+  - operation: "Existing review publication and confirmed result projection"
+    permanent: "Reject an invalid or conflicting binding. Never fabricate a verdict from incomplete data."
+    retryable: "Only the existing bounded correction and retry policies apply while work remains open."
+    ambiguous: "Use existing bounded exact-write reconciliation with the same revision precondition and identical bytes. Never replay a publication blindly."
+    cancelled: "Join outstanding tool calls and preserve cancellation. No terminal success after cancellation."
+    timeout: "The current invocation deadline remains authoritative. Never extend it to wait for a receipt."
+cardinality:
+  - collection: "Open Reviewer"
+    expected: "One saved verdict"
+    maximum: "One terminal binding, up to three cited turns"
+    bound: "Existing bounded read and publication limits. No artifact listing or history rescan."
+lifecycle:
+  - entity: "Invocation and pinned review"
+    delete: "Existing Run ownership and deletion rules."
+    cascade: "No new persistent entity."
+    retention: "Keep the exact ordinary Artifact revision and existing lifecycle."
+acceptance_criteria:
+  - id: A1
+    given: "A supported answer or an explicit abstention"
+    when: "finish_inquiry saves the verdict and the model has no calls left"
+    then: "The opt-in path publishes that verdict with its original reason and references, no extra model usage, and an accurate visible receipt."
+  - id: A2
+    given: "Stale reads, invalid or conflicting writes, lost acknowledgements, cancellation, deadline expiry and a non-terminal document editor"
+    when: "The Worker considers finishing"
+    then: "It does not falsely complete, duplicate a write, mask an error or truncate the ordinary editor's work."
+tests:
+  - command: "Targeted Runtime completion and inquiry tests covering terminal write and failure outcomes"
+    covers: [A1, A2]
+  - command: "Focused scripted process test through the actual Server and Runtime on temporary PostgreSQL, including both control and candidate"
+    covers: [A1, A2]

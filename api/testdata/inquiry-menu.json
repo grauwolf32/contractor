@@ -1,0 +1,9 @@
+{
+  "kind": "menu",
+  "state": {"namespace": "inputs", "name": "goal", "revision": "rev-1"},
+  "hypotheses": ["Moved", "Delayed", "Cancelled"],
+  "questions": [
+    {"question": "Did the room change?", "groups": [{"members": [1], "expected": "Yes"}, {"members": [2], "expected": "No"}]},
+    {"question": "Is the event still planned?", "groups": [{"members": [3], "expected": "No"}, {"members": [2, 1], "expected": "Yes"}]}
+  ]
+}

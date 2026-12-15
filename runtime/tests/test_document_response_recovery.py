@@ -53,7 +53,7 @@ def test_usable_main_reply_renews_document_recovery(tmp_path, checkpoint, reason
             result = await runtime.invoke(stage_request())
             assert effects == ["one", "two", "three"]
             assert len(compactor.requests) == int(checkpoint)
-            assert len(model.requests) == 7  # six main replies and the finalizer
+            assert len(model.requests) == 6  # six main replies
             assert result.failure is None
             for index, reason in zip((3, 5), reasons, strict=True):
                 expected = (
@@ -63,8 +63,8 @@ def test_usable_main_reply_renews_document_recovery(tmp_path, checkpoint, reason
                 )
                 assert model.requests[index]["contentText"].count(expected) == 1
             metrics = (await state.snapshot())["lastCompletedInvocation"]["metrics"]
-            assert metrics["modelCalls"] == 7 + int(checkpoint)
-            assert metrics["totalTokens"] == 535 + 410 * int(checkpoint)
+            assert metrics["modelCalls"] == 6 + int(checkpoint)
+            assert metrics["totalTokens"] == 525 + 410 * int(checkpoint)
         finally:
             await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
 
@@ -141,7 +141,7 @@ def test_document_worker_recovers_once(tmp_path, kind, repeated):
                 assert len(model.requests) == 2
             else:
                 assert result.failure is None
-                assert len(model.requests) == 3  # two main calls and normal finalizer
+                assert len(model.requests) == 2  # two main calls
             snapshot = await state.snapshot()
             metrics = snapshot["lastCompletedInvocation"]["metrics"]
             assert metrics["modelCalls"] == len(model.requests)
@@ -282,7 +282,7 @@ def test_output_limit_shares_the_empty_response_allowance(tmp_path, sequence):
             result = await runtime.invoke(stage_request())
             if len(sequence) == 1:
                 assert result.failure is None
-                assert len(model.requests) == 3
+                assert len(model.requests) == 2
             else:
                 code = (
                     "worker_output_limit_exceeded"
@@ -327,7 +327,7 @@ def test_valid_stop_at_output_token_cap_has_no_recovery(tmp_path):
         try:
             result = await runtime.invoke(stage_request())
             assert result.failure is None
-            assert len(model.requests) == 2
+            assert len(model.requests) == 1
         finally:
             await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
 

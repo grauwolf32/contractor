@@ -7,12 +7,12 @@ from types import SimpleNamespace
 import httpx
 import pytest
 from fakes.model import json_result, scripted_model
+from fakes.spec import summarizer_config
 from fakes.worker_state import WorkerStateStore
 from google.genai import types
 from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
 from test_instrumentation import FakeContext, FakeOwner, FakeTool
 from test_otlp_adapter import HEADER_SECRET, adapter_context, telemetry_settings
-from test_result_finalizer import policy
 
 from contractor_runtime.adapters.content import (
     MAX_CONTENT_BYTES,
@@ -26,7 +26,7 @@ from contractor_runtime.worker.summarizer import SummarizerFailure, TerminalSumm
 
 
 @pytest.mark.parametrize("enabled", [False, True])
-def test_model_tool_and_finalizer_capture_opt_in(enabled: bool) -> None:
+def test_model_and_tool_capture_opt_in(enabled: bool) -> None:
     payloads: list[bytes] = []
 
     async def collector(request: httpx.Request) -> httpx.Response:
@@ -71,13 +71,6 @@ def test_model_tool_and_finalizer_capture_opt_in(enabled: bool) -> None:
         await plugin.after_tool_callback(
             tool=tool, tool_args={}, tool_context=context, result={"secret": "tool-output-canary"}
         )
-        await plugin.before_result_finalizer_call(invocation_id=context.invocation_id)
-        await plugin.capture_result_finalizer_content(
-            invocation_id=context.invocation_id,
-            input="finalizer-input-canary",
-            output="finalizer-output-canary",
-        )
-        await plugin.after_result_finalizer_call(invocation_id=context.invocation_id, usage=None)
         await adapter.flush()
         await adapter.close()
 
@@ -93,8 +86,6 @@ def test_model_tool_and_finalizer_capture_opt_in(enabled: bool) -> None:
         "response-canary",
         "tool-input-canary",
         "tool-output-canary",
-        "finalizer-input-canary",
-        "finalizer-output-canary",
     ):
         assert (canary.encode() in payload) is enabled
     spans = ExportTraceServiceRequest.FromString(payload).resource_spans[0].scope_spans[0].spans
@@ -147,17 +138,10 @@ def test_terminal_summarizer_captures_actual_adk_request_and_response(limited: b
         if limited:
             response.finish_reason = types.FinishReason.MAX_TOKENS
             response.error_code = "MAX_TOKENS"
-        summary_policy = policy().model_copy(
-            update={
-                "context_window_tokens": 131072,
-                "max_model_calls": 1,
-                "max_tool_calls": None,
-            }
-        )
+        summary_policy = summarizer_config().model_policy
         summarizer = TerminalSummarizer(
             model=scripted_model(
                 [response],
-                auto_result_finalizer=False,
             ),
             policy=summary_policy,
             include_reasoning=False,

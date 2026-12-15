@@ -58,7 +58,7 @@ def test_registered_tool_ceiling_keeps_exact_effects_and_bounded_detail(tmp_path
             if proposed == 10_000:
                 assert result.result is not None and result.failure is None
                 assert sorted(effects) == list(range(10_000))
-                assert len(model.requests) == 3
+                assert len(model.requests) == 2
                 assert report.metrics.tools["scan"].calls == 10_000
                 assert report.metrics.worker_budget.observed_tool_calls == 10_000
                 assert len(state.metrics.tool_calls) == MAX_METRIC_TOOL_CALLS
@@ -90,20 +90,19 @@ def test_registered_tool_ceiling_keeps_exact_effects_and_bounded_detail(tmp_path
 def test_registered_token_ceiling_keeps_known_usage_and_no_recovery_dispatch(tmp_path, over):
     async def scenario():
         response = text_result("Completed at the registered token ceiling")
-        # The ordinary finalizer contributes its known ten tokens.
         response.usage_metadata = types.GenerateContentResponseUsageMetadata(
-            prompt_token_count=99_999_980 + int(over),
+            prompt_token_count=99_999_990 + int(over),
             candidates_token_count=10,
-            total_token_count=99_999_990 + int(over),
+            total_token_count=100_000_000 + int(over),
         )
         state = WorkerState()
         model = scripted_model([response])
         runtime = await create_runtime(
-            tmp_path, state, {}, model, max_model_calls=2, max_total_tokens=100_000_000
+            tmp_path, state, {}, model, max_model_calls=1, max_total_tokens=100_000_000
         )
         try:
             result = await runtime.invoke(stage_request())
-            assert len(model.requests) == 2
+            assert len(model.requests) == 1
             report = state.metrics.build_report(report_id="token-ceiling", duration_ms=0)
             assert report.metrics.total_tokens == 100_000_000 + int(over)
             if over:

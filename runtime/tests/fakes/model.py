@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 from collections.abc import AsyncGenerator, Sequence
 from typing import Any
 
@@ -19,8 +18,6 @@ class ScriptedLlm(BaseLlm):
     responses: list[LlmResponse] = Field(exclude=True)
     block_first_call: bool = Field(default=False, exclude=True)
     block_call_number: int | None = Field(default=None, exclude=True)
-    auto_result_finalizer: bool = Field(default=True, exclude=True)
-    result_finalizer_error: Exception | None = Field(default=None, exclude=True)
     requests: list[dict[str, Any]] = Field(default_factory=list, exclude=True)
     _started: asyncio.Event = PrivateAttr(default_factory=asyncio.Event)
     _blocked: asyncio.Event = PrivateAttr(default_factory=asyncio.Event)
@@ -70,18 +67,6 @@ class ScriptedLlm(BaseLlm):
         if blocked_call == len(self.requests):
             self._blocked.set()
             await self._release.wait()
-        marker = "Contractor Worker result finalization input (JSON):\n"
-        if marker in request_record["contentText"] and self.result_finalizer_error is not None:
-            raise self.result_finalizer_error
-        if self.auto_result_finalizer and marker in request_record["contentText"]:
-            payload = json.loads(request_record["contentText"].split(marker, 1)[1])
-            yield json_result(
-                {
-                    "subtaskId": payload["subtaskId"],
-                    "result": payload["resultText"],
-                }
-            )
-            return
         if not self.responses:
             raise RuntimeError("ScriptedLlm has no response for this model call")
         yield self.responses.pop(0)
@@ -143,8 +128,6 @@ def scripted_model(
     *,
     block: bool = False,
     block_call_number: int | None = None,
-    auto_result_finalizer: bool = True,
-    result_finalizer_error: Exception | None = None,
     model: str = "deterministic-fake",
 ) -> ScriptedLlm:
     return ScriptedLlm(
@@ -152,8 +135,6 @@ def scripted_model(
         responses=list(responses),
         block_first_call=block,
         block_call_number=block_call_number,
-        auto_result_finalizer=auto_result_finalizer,
-        result_finalizer_error=result_finalizer_error,
     )
 
 

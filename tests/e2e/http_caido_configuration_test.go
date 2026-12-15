@@ -64,8 +64,8 @@ func TestHTTPCaidoE2EConfigurationClosure(t *testing.T) {
 	expected := worker
 	expected.Ref = policy.Ref
 	expected.MaxModelCalls = httpCaidoFixtureModelCalls()
-	if policy.Ref.PolicyID != "http-caido-worker" || policy.Ref.Version != "1" || expected.MaxModelCalls != 15 || !reflect.DeepEqual(policy, expected) {
-		t.Fatalf("HTTP fixture must preserve its model and other budgets with exactly 15 calls for the longest unchanged script and finalizer: %+v", policy)
+	if policy.Ref.PolicyID != "http-caido-worker" || policy.Ref.Version != "1" || expected.MaxModelCalls != 14 || !reflect.DeepEqual(policy, expected) {
+		t.Fatalf("HTTP fixture must preserve its model and other budgets with exactly 14 calls for the longest unchanged script: %+v", policy)
 	}
 	summarizer, err := production.ModelPolicy("summarizer@1")
 	if err != nil || selection.SummarizerModelPolicy == nil || !reflect.DeepEqual(*selection.SummarizerModelPolicy, summarizer) {

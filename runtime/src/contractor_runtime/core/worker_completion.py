@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 from contractor_runtime.contracts.allocation import WorkerCompletionContract
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.reports import WorkerCompletionDiagnostics
 from contractor_runtime.contracts.settings import WorkerSummarizerConfig
 from contractor_runtime.contracts.worker import StageContentRequest, WorkerFailure, WorkerResult
@@ -100,6 +101,36 @@ class PreparedWorkerCompletion(ABC):
         deadline: float,
         check_active: Callable[[], None],
     ) -> CompletionDecision: ...
+
+
+@dataclass(frozen=True, slots=True)
+class TerminalWrite:
+    """Trusted opt-in on one prepared writer, independent of model-facing text."""
+
+    target: ArtifactRef
+    slot: str
+    receipt: str
+    readers: frozenset[str]
+
+
+def bind_terminal_write(tools: Mapping[str, Any], namespace: str) -> TerminalWrite | None:
+    writers = [
+        (name, spec)
+        for name, tool in tools.items()
+        if (spec := getattr(tool, "terminal_write", None)) is not None
+    ]
+    if not writers:
+        return None
+    name, spec = writers[0]
+    if (
+        len(writers) != 1
+        or not isinstance(spec, TerminalWrite)
+        or spec.target.namespace != namespace
+        or spec.target.revision is not None
+        or tools.keys() - {name} - spec.readers
+    ):
+        raise ValueError("Terminal write needs one owner and only its permitted readers")
+    return spec
 
 
 def bind_worker_completion(

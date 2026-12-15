@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: inquiry_choose, version: "1"}
+spec:
+  description: Choose one frozen question before inspecting the material.
+  runtime: adk@1
+  instructions: {ref: instructions/inquiry-choose-v1.md}
+  toolsets:
+    - ref: text-artifacts@1
+      tools: [read_inquiry, choose_question]
+  sandboxProfile: local-workdir@1

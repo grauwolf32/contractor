@@ -93,7 +93,7 @@ func validateProjectMaterials(w ResolvedWorkflow) error {
 					contracts.OpenAPIPrepareWorkOperation, contracts.DocumentApply, contracts.WorkspaceOverlayMerge,
 					contracts.MaterialSetMerge,
 					contracts.ManifestCheck, contracts.DocumentValidate,
-					contracts.ParameterToArtifact, contracts.ApplyActionResult, contracts.SelectAction, contracts.SelectCheck,
+					contracts.ParameterToArtifact, contracts.ApplyActionResult, contracts.SelectAction, contracts.SelectQuestion, contracts.SelectCheck,
 					contracts.RecordObservation, contracts.ResolveObservations, contracts.RankCandidates,
 					contracts.RegistrySnapshot:
 					restrict(*result.From)

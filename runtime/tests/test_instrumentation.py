@@ -517,7 +517,7 @@ def test_plugin_close_records_pending_tool_calls_as_cancelled() -> None:
             "self_recorded_probe", arguments={}, error=ToolFailure("cancelled")
         )
 
-        await plugin.before_result_finalizer_call(invocation_id=context.invocation_id)
+        await plugin.before_context_compactor_call(invocation_id=context.invocation_id)
         await plugin.close()
         await plugin.close()
 
@@ -647,9 +647,9 @@ def test_terminal_phase_survives_auxiliary_cleanup(phase: str, auxiliary_complet
         context = FakeContext("worker-auxiliary")
         plugin.prepare_invocation(invocation_id=context.invocation_id, subtask_id="0")
         await plugin.before_run_callback(invocation_context=context)
-        await plugin.before_result_finalizer_call(invocation_id=context.invocation_id)
+        await plugin.before_context_compactor_call(invocation_id=context.invocation_id)
         if auxiliary_completed:
-            await plugin.after_result_finalizer_call(
+            await plugin.after_context_compactor_call(
                 invocation_id=context.invocation_id, usage=None
             )
         snapshot = await plugin.complete_invocation(
@@ -659,7 +659,7 @@ def test_terminal_phase_survives_auxiliary_cleanup(phase: str, auxiliary_complet
         assert snapshot["lastCompletedInvocation"]["phase"] == phase
         assert snapshot["lastCompletedInvocation"]["metrics"]["modelCalls"] == 1
         assert snapshot["lastCompletedInvocation"]["metrics"]["modelErrors"] == 0
-        await plugin.on_result_finalizer_error(
+        await plugin.on_context_compactor_error(
             invocation_id=context.invocation_id, error=asyncio.CancelledError()
         )
         await plugin.close()
@@ -671,7 +671,7 @@ def test_terminal_phase_survives_auxiliary_cleanup(phase: str, auxiliary_complet
     asyncio.run(scenario())
 
 
-def test_finalizer_startup_owns_partial_registration(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_compactor_startup_owns_partial_registration(monkeypatch: pytest.MonkeyPatch) -> None:
     async def scenario() -> None:
         state = WorkerStateStore()
         sink = RecordingInstrumentation()
@@ -695,14 +695,14 @@ def test_finalizer_startup_owns_partial_registration(monkeypatch: pytest.MonkeyP
 
         monkeypatch.setattr(state, "publish_invocation_metrics", reject_publication)
         with pytest.raises(type(error)) as raised:
-            await plugin.before_result_finalizer_call(invocation_id=context.invocation_id)
+            await plugin.before_context_compactor_call(invocation_id=context.invocation_id)
         assert raised.value is error
         # No caller received successful before-call ownership: cleanup must already be done.
         assert plugin._pending_auxiliary_models == {}
         assert sink.spans[0].end_calls == 1
         assert sink.spans[0].outcome == "cancelled"
         monkeypatch.setattr(state, "publish_invocation_metrics", publish)
-        await plugin.on_result_finalizer_error(invocation_id=context.invocation_id, error=error)
+        await plugin.on_context_compactor_error(invocation_id=context.invocation_id, error=error)
         snapshot = await plugin.complete_invocation(
             invocation_id=context.invocation_id, phase="cancelled"
         )
@@ -867,8 +867,8 @@ def test_sdk_turns_keep_one_logical_state_budget_and_tool_identity() -> None:
             assert history.completions[-1][1] is response
         with pytest.raises(RuntimeError, match="cannot continue"):
             plugin.prepare_continuation(invocation_id=logical, sdk_invocation_id=logical)
-        await plugin.before_result_finalizer_call(invocation_id=logical)
-        await plugin.after_result_finalizer_call(invocation_id=logical, usage=None)
+        await plugin.before_context_compactor_call(invocation_id=logical)
+        await plugin.after_context_compactor_call(invocation_id=logical, usage=None)
         completed = await plugin.complete_invocation(invocation_id=logical, phase="succeeded")
         assert completed is not None
         assert completed["lastCompletedInvocation"]["invocationId"] == logical
@@ -931,7 +931,7 @@ def test_stale_or_foreign_native_admission_has_no_charge_or_span(
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("phase", ["model", "tool", "finalizer"])
+@pytest.mark.parametrize("phase", ["model", "tool", "compactor"])
 @pytest.mark.parametrize("error", [TimeoutError("expired"), asyncio.CancelledError()])
 def test_semantic_admission_precedes_summary_budget_and_span(
     phase: str, error: BaseException
@@ -966,7 +966,7 @@ def test_semantic_admission_precedes_summary_budget_and_span(
                     tool=FakeTool("probe", FakeOwner()), tool_args={}, tool_context=context
                 )
             else:
-                await plugin.before_result_finalizer_call(invocation_id=context.invocation_id)
+                await plugin.before_context_compactor_call(invocation_id=context.invocation_id)
         assert raised.value is error
         assert (budget.model_calls, budget.tool_calls, budget.summarize_checks) == (0, 0, 0)
         assert sink.spans == []
@@ -1082,9 +1082,7 @@ def test_history_serialization_releases_plugin_lock_and_fences_premature_complet
         )
         try:
             await asyncio.wait_for(history.started.wait(), 3)
-            await asyncio.wait_for(
-                plugin.capture_result_finalizer_content(invocation_id=context.invocation_id), 3
-            )
+            assert not plugin._lock.locked()
             with pytest.raises(RuntimeError, match="cannot continue"):
                 plugin.prepare_continuation(
                     invocation_id=context.invocation_id, sdk_invocation_id="sdk-next"
@@ -1251,15 +1249,15 @@ def test_spent_callbacks_settle_after_admission_deadline_without_new_charges() -
             tool=tool, tool_args={}, tool_context=context, result={"ok": True}
         )
         expired = False
-        await plugin.before_result_finalizer_call(invocation_id=context.invocation_id)
+        await plugin.before_context_compactor_call(invocation_id=context.invocation_id)
         expired = True
-        await plugin.after_result_finalizer_call(invocation_id=context.invocation_id, usage=None)
+        await plugin.after_context_compactor_call(invocation_id=context.invocation_id, usage=None)
         await plugin.complete_invocation(invocation_id=context.invocation_id, phase="failed")
         await plugin.close()
         assert checks == 3
         assert (budget.model_calls, budget.tool_calls) == (2, 1)
         assert len(budget.usage) == 2
-        # Finalizer usage is charged but never replaces the main prompt measurement.
+        # Compactor usage is charged but never replaces the main prompt measurement.
         assert budget.recorded_prompts == [True, False]
         assert all(span.end_calls == 1 and span.outcome == "succeeded" for span in sink.spans)
 
@@ -1545,22 +1543,22 @@ def test_auxiliary_role_measurement_uses_injected_clock_and_counts_once() -> Non
         context = FakeContext("worker-clock")
         plugin.prepare_invocation(invocation_id=context.invocation_id, subtask_id="0")
         await plugin.before_run_callback(invocation_context=context)
-        await plugin.before_result_finalizer_call(invocation_id=context.invocation_id)
+        await plugin.before_context_compactor_call(invocation_id=context.invocation_id)
         tick[0] = 10.25
-        await plugin.after_result_finalizer_call(invocation_id=context.invocation_id, usage=None)
+        await plugin.after_context_compactor_call(invocation_id=context.invocation_id, usage=None)
         with pytest.raises(RuntimeError, match="stale"):
-            await plugin.after_result_finalizer_call(
+            await plugin.after_context_compactor_call(
                 invocation_id=context.invocation_id, usage=None
             )
-        await plugin.on_result_finalizer_error(
+        await plugin.on_context_compactor_error(
             invocation_id=context.invocation_id, error=RuntimeError("late")
         )
         await plugin.complete_invocation(invocation_id=context.invocation_id, phase="succeeded")
         await plugin.close()
         phases = state.metrics.build_report(report_id="report", duration_ms=1).metrics.model_phases
-        assert phases.finalization.model_calls == phases.finalization.token_usage_unavailable == 1
-        assert phases.finalization.duration_ms == 250
-        assert phases.main.model_calls == phases.compaction.model_calls == 0
+        assert phases.compaction.model_calls == phases.compaction.token_usage_unavailable == 1
+        assert phases.compaction.duration_ms == 250
+        assert phases.main.model_calls == phases.finalization.model_calls == 0
 
     asyncio.run(scenario())
 

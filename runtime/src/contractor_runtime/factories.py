@@ -70,7 +70,10 @@ from contractor_runtime.toolsets.security_findings.trace import TraceFindingsToo
 from contractor_runtime.toolsets.sitemap.tools import SitemapToolsetFactory, import_sitemap_report
 from contractor_runtime.toolsets.source_analysis.tools import SourceAnalysisToolsetFactory
 from contractor_runtime.toolsets.taint_annotations.tools import TaintAnnotationsToolsetFactory
-from contractor_runtime.toolsets.text_artifacts.tools import TextArtifactsToolsetFactory
+from contractor_runtime.toolsets.text_artifacts.tools import (
+    InquiryReviewToolsetFactory,
+    TextArtifactsToolsetFactory,
+)
 from contractor_runtime.toolsets.workspace_changes.tools import WorkspaceChangesToolsetFactory
 from contractor_runtime.worker.factory import AdkWorkerRuntimeFactory
 from contractor_runtime.worker.tool_runtime import ToolWorkerRuntimeFactory
@@ -277,6 +280,7 @@ def built_in_factories(
     source_toolset = SourceAnalysisToolsetFactory()
     scan_toolset = ScanToolsetFactory(artifact_client_factory, target_policy=target_policy)
     taint_annotations_toolset = TaintAnnotationsToolsetFactory()
+    inquiry_review = InquiryReviewToolsetFactory(artifact_client_factory)
     text_toolset = TextArtifactsToolsetFactory(artifact_client_factory)
     sandbox = LocalWorkdirFactory(work_root)
     before_initialize = None
@@ -354,6 +358,7 @@ def built_in_factories(
             source_toolset.ref: source_toolset,
             scan_toolset.ref: scan_toolset,
             taint_annotations_toolset.ref: taint_annotations_toolset,
+            inquiry_review.ref: inquiry_review,
             text_toolset.ref: text_toolset,
             workspace_changes_toolset.ref: workspace_changes_toolset,
         },

@@ -405,10 +405,7 @@ def test_actual_worker_delivers_native_image_through_http_gateway(tmp_path):
                 assert "data:image" not in tool_message["content"]
                 message = {"role": "assistant", "content": "Image delivered"}
             else:
-                message = {
-                    "role": "assistant",
-                    "content": json.dumps({"subtaskId": "0", "result": "Image delivered"}),
-                }
+                pytest.fail("unexpected model call after terminal text")
             return httpx.Response(
                 200,
                 request=request,
@@ -447,7 +444,7 @@ def test_actual_worker_delivers_native_image_through_http_gateway(tmp_path):
                     stage_request().model_copy(update={"result_artifacts": {}})
                 )
                 assert completion.failure is None, completion.failure
-                assert completion.result.result == "Image delivered" and len(sent) == 3
+                assert completion.result.result == "Image delivered" and len(sent) == 2
                 assert_slot_released(runtime)
             finally:
                 await runtime.finalize(datetime.now(UTC) + timedelta(seconds=10))

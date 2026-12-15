@@ -233,7 +233,7 @@ def test_main_gateway_trace_matches_effective_request(tmp_path, compact):
     spans = model_span_attributes(exports)
     main_spans = [attributes for attributes in spans if "gen_ai.tool.definitions" in attributes]
     auxiliary = [attributes for attributes in spans if "gen_ai.tool.definitions" not in attributes]
-    assert len(auxiliary) == 1 + int(compact)
+    assert len(auxiliary) == int(compact)
     assert all(not finish_reasons(attributes) for attributes in auxiliary)
     assert len(main_requests) == len(main_spans) == 4
     for index, (attributes, request) in enumerate(zip(main_spans, main_requests, strict=True)):
@@ -431,7 +431,7 @@ def test_malformed_reply_never_invokes_or_recovers(tmp_path, recovering, message
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("summary", [False, True], ids=["finalizer", "summarizer"])
+@pytest.mark.parametrize("summary", [False, True], ids=["ordinary", "summarizer"])
 @pytest.mark.parametrize(("capture", "sensitive"), [(False, False), (True, False), (True, True)])
 def test_real_gateway_roles_preserve_schemas_reasoning_and_serialized_capture_policy(
     tmp_path, caplog, summary, capture, sensitive
@@ -496,10 +496,10 @@ def test_real_gateway_roles_preserve_schemas_reasoning_and_serialized_capture_po
                 assert calls[0] == ("argument-content-canary", None, 3, completion.invocation_id)
                 assert_slot_released(runtime)
                 report = state.metrics.build_report(report_id="conformance", duration_ms=1)
-                assert report.metrics.model_calls == (1 if summary else 3)
-                assert report.metrics.input_tokens == (11 if summary else 33)
-                assert report.metrics.output_tokens == (7 if summary else 21)
-                assert report.metrics.total_tokens == (18 if summary else 54)
+                assert report.metrics.model_calls == (1 if summary else 2)
+                assert report.metrics.input_tokens == (11 if summary else 22)
+                assert report.metrics.output_tokens == (7 if summary else 14)
+                assert report.metrics.total_tokens == (18 if summary else 36)
                 assert report.metrics.tools["probe"].calls == 1
                 if summary:
                     assert report.metrics.summarizer.model_calls == 1
@@ -514,7 +514,7 @@ def test_real_gateway_roles_preserve_schemas_reasoning_and_serialized_capture_po
 
     asyncio.run(scenario())
     assert trace.get_tracer_provider() is provider
-    assert len(payloads) == (2 if summary else 3)
+    assert len(payloads) == 2
     first = payloads[0]
     assert "stream" not in first and first["model"] == "worker-model"
     assert first["messages"][0]["role"] == "system"
@@ -531,8 +531,11 @@ def test_real_gateway_roles_preserve_schemas_reasoning_and_serialized_capture_po
     assert schema["properties"]["optional_note"]["anyOf"] == [{"type": "string"}, {"type": "null"}]
     assert schema["properties"]["count"]["default"] == 3
     assert REASONING not in json.dumps(payloads[1:])
-    assert_structured_payload(payloads[-1])
-    if summary:
+    if not summary:
+        assert "response_format" not in payloads[-1]
+        assert payloads[-1]["tools"] == first["tools"]
+    else:
+        assert_structured_payload(payloads[-1])
         assert "{unset_summary}" in payloads[-1]["messages"][0]["content"]
     assert all("stream" not in payload for payload in payloads)
 
@@ -571,7 +574,7 @@ def test_real_gateway_roles_preserve_schemas_reasoning_and_serialized_capture_po
         "contractor.worker.a2a_task",
     }
     models = [span for span in spans if span.name == "contractor.worker.model"]
-    assert len(models) == (2 if summary else 3)
+    assert len(models) == 2
     for span in models:
         attributes = {attribute.key: attribute.value for attribute in span.attributes}
         assert attributes["gen_ai.operation.name"].string_value == "chat"
@@ -581,7 +584,7 @@ def test_real_gateway_roles_preserve_schemas_reasoning_and_serialized_capture_po
         assert "gen_ai.system" not in attributes
 
 
-@pytest.mark.parametrize("role", ["main", "finalizer", "summarizer"])
+@pytest.mark.parametrize("role", ["main", "summarizer"])
 @pytest.mark.parametrize("boundary", ["request", "recovery"])
 def test_actual_gateway_role_cancellation_joins_request_or_recovery_without_resend(
     tmp_path, caplog, role, boundary
@@ -596,10 +599,8 @@ def test_actual_gateway_role_cancellation_joins_request_or_recovery_without_rese
         async def gateway(request):
             payload = json.loads(request.content)
             sent.append(payload)
-            blocked_role = (
-                role == "main"
-                or (role == "finalizer" and "response_format" in payload)
-                or (role == "summarizer" and payload["model"] == "worker-summary-model")
+            blocked_role = role == "main" or (
+                role == "summarizer" and payload["model"] == "worker-summary-model"
             )
             if blocked_role:
                 assert boundary == "request"
@@ -633,16 +634,6 @@ def test_actual_gateway_role_cancellation_joins_request_or_recovery_without_rese
                 summary_model=terminal,
                 cumulative_budget=18 if terminal else None,
             )
-            if role == "finalizer" and authority is not None:
-                # Only the isolated serializer waits for recovery; the main
-                # response is already spent and must remain charged once.
-                original = runtime._pipeline.finalizer.run
-
-                async def finalizer_with_recovery(**kwargs):
-                    normal._client_handle.recovery = authority
-                    return await original(**kwargs)
-
-                runtime._pipeline.finalizer.run = finalizer_with_recovery
             task = asyncio.create_task(runtime.invoke(stage_request()))
             try:
                 await asyncio.wait_for(waiting.wait(), timeout=5)
@@ -786,8 +777,8 @@ def test_actual_gateway_rejects_duplicate_arguments_and_allows_envelope_extensio
                 completion = await runtime.invoke(stage_request())
                 assert completion.failure is None and completion.result.result == RESULT
                 assert calls == ["first"]
-                assert len(sent) == 3
-                assert state.metrics.counters["total_tokens"] == 54
+                assert len(sent) == 2
+                assert state.metrics.counters["total_tokens"] == 36
                 assert (
                     state.metrics.build_report(report_id="conformance", duration_ms=1)
                     .metrics.tools["probe"]
@@ -908,7 +899,7 @@ def test_actual_parallel_dispatch_preserves_self_recorded_correlation_for_every_
                 ]
                 assert len(tool_spans) == 5
                 assert all(span.end_calls == 1 for span in instrumentation.spans)
-                assert len(sent) == 3 and report.metrics.total_tokens == 54
+                assert len(sent) == 2 and report.metrics.total_tokens == 36
                 assert "arbitrary-unknown-tool" not in report.model_dump_json(by_alias=True)
                 assert GATEWAY_CREDENTIAL not in report.model_dump_json(by_alias=True)
             finally:
@@ -990,7 +981,7 @@ def test_native_skill_content_reaches_only_the_authorized_serialized_sink(
             try:
                 completion = await runtime.invoke(stage_request())
                 assert completion.failure is None and completion.result.result == RESULT
-                assert len(sent) == 4
+                assert len(sent) == 3
                 assert [call.tool for call in state.metrics.tool_calls] == [
                     "load_skill",
                     "load_skill_resource",

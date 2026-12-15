@@ -8,6 +8,8 @@
 
 [Целевой исследовательский цикл и задачи](../proposals/0067-research-cycle.md) · [Реализованный выбор проверки](../spec/execution/server-operations.md#sop-r29)
 
+[G41 · Открытый выбор вопроса и доставка ответа](open-inquiry-20261215/README.md) · [Где ещё убрать копирование](open-inquiry-20261215/assembly.md) · [Счётчики и меню](open-inquiry-20261215/results.json)
+
 [G40B · Повтор с повышенным лимитом](question-design-20261215/high/README.md) · [Четыре варианта](question-design-20261215/high/DETAILS.md) · [Парные изменения](question-design-20261215/high/paired.json)
 
 [G40 · Генерация вопросов и выбор на GLM](question-design-20261215/README.md) · [Четыре варианта](question-design-20261215/DETAILS.md) · [Снимки и ответы](question-design-20261215/evidence.json)

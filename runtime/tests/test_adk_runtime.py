@@ -32,7 +32,6 @@ from google.adk.sessions import InMemorySessionService
 from google.genai import types
 from pydantic import Field
 
-import contractor_runtime.worker.finalizer as finalizer_module
 import contractor_runtime.worker.runtime as worker_runtime_module
 from contractor_runtime._allocation_errors import ArtifactAPIError, ArtifactTransportError
 from contractor_runtime.adapters import (
@@ -84,8 +83,6 @@ from contractor_runtime.toolsets.text_artifacts.tools import TextArtifactsToolse
 from contractor_runtime.worker.budget import WorkerBudgetExceeded
 from contractor_runtime.worker.factory import AdkWorkerRuntimeFactory
 from contractor_runtime.worker.failures import _chained_error
-from contractor_runtime.worker.finalizer import _SYSTEM_INSTRUCTION as FINALIZER_INSTRUCTION
-from contractor_runtime.worker.finalizer import ResultFinalizerFailure
 from contractor_runtime.worker.instrumentation import WorkerSummarizationRequested
 from contractor_runtime.worker.prompts import _summarizer_secrets
 from contractor_runtime.worker.runtime import INVOCATION_CLEANUP_TIMEOUT_SECONDS, AdkWorkerRuntime
@@ -150,6 +147,7 @@ def assert_balanced_tool_calls(payload: dict[str, Any]) -> None:
 def test_adk_worker_executes_selected_tools_and_validates_exact_result(tmp_path: Path) -> None:
     async def scenario() -> None:
         client = FakeArtifactClient()
+        terminal = 'Готово `report`.\nSchema `{"ответ": [42, null]}`.'
         state = WorkerState()
         tools = await selected_tools(tmp_path, client, state)
         model = scripted_model(
@@ -164,7 +162,7 @@ def test_adk_worker_executes_selected_tools_and_validates_exact_result(tmp_path:
                     {"name": "report", "media_type": "application/json", "text": "{}"},
                     call_id="write-1",
                 ),
-                terminal_text("Report created"),
+                terminal_text(terminal),
             ]
         )
         runtime = await create_runtime(tmp_path, state, tools, model)
@@ -174,13 +172,12 @@ def test_adk_worker_executes_selected_tools_and_validates_exact_result(tmp_path:
         assert runtime._agent.before_model_callback == runtime._prepare_model_request
         assert runtime._agent.after_model_callback is None
         assert runtime._agent.on_model_error_callback is None
-        assert runtime._pipeline.finalizer is not None
 
         result = await runtime.invoke(stage_request())
 
         assert result.result is not None
         assert result.failure is None
-        assert result.result.result == "Report created"
+        assert result.result.result == terminal
         assert result.result.subtask_id == "0"
         assert result.result.artifacts["report"].revision == "write-r1"
         assert result.result.summarized is False
@@ -195,14 +192,14 @@ def test_adk_worker_executes_selected_tools_and_validates_exact_result(tmp_path:
         assert result.invocation_id.startswith("worker-")
         assert client.calls == ["read_artifact", "write_artifact"]
         assert state.metrics.counters == {
-            "input_tokens": 28,
-            "llm_calls": 4,
-            "output_tokens": 12,
+            "input_tokens": 21,
+            "llm_calls": 3,
+            "output_tokens": 9,
             "outcomes.succeeded": 1,
             "tool_calls": 2,
             "tool_calls.read_artifact": 1,
             "tool_calls.write_text_artifact": 1,
-            "total_tokens": 40,
+            "total_tokens": 30,
         }
         budget = state.metrics.build_report(
             report_id="worker-report", duration_ms=1
@@ -211,24 +208,21 @@ def test_adk_worker_executes_selected_tools_and_validates_exact_result(tmp_path:
         assert budget.max_model_calls == 8
         assert budget.max_tool_calls == 16
         assert budget.max_total_tokens == 32768
-        assert budget.observed_model_calls == 4
+        assert budget.observed_model_calls == 3
         assert budget.observed_tool_calls == 2
-        assert budget.observed_total_tokens == 40
+        assert budget.observed_total_tokens == 30
         assert budget.token_usage_unavailable == 0
         assert budget.exhausted is None
+        assert len(model.requests) == 3
         assert all(request["maxOutputTokens"] == 4096 for request in model.requests)
         assert all(request["temperature"] == 0.1 for request in model.requests)
-        assert all(request["responseMimeType"] is None for request in model.requests[:-1])
-        assert all(request["hasResponseSchema"] is False for request in model.requests[:-1])
-        assert model.requests[-1]["responseMimeType"] == "application/json"
-        assert model.requests[-1]["hasResponseSchema"] is True
-        assert all("Subtask ID:\n0" in request["contentText"] for request in model.requests[:-1])
+        assert all(request["responseMimeType"] is None for request in model.requests)
+        assert all(request["hasResponseSchema"] is False for request in model.requests)
+        assert all("Subtask ID:\n0" in request["contentText"] for request in model.requests)
         assert all(
             request["toolNames"] == ["read_artifact", "write_text_artifact"]
-            for request in model.requests[:-1]
+            for request in model.requests
         )
-        assert model.requests[-1]["toolNames"] == []
-        assert "result finalization input" in model.requests[-1]["contentText"]
         session_id = runtime._session_lifecycle.shared_session_id
         assert session_id is not None
         session = await runtime._session_service.get_session(
@@ -449,13 +443,7 @@ def adk_system_instruction(instruction: str, *, agent: str, description: str) ->
         "The session key {contractor} is ordinary text here.",
     ],
 )
-def test_adk_worker_sends_authored_instruction_literally(
-    tmp_path: Path, instruction: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # The finalizer must preserve the same brace forms as the ordinary Worker.
-    finalizer_instruction = f"{FINALIZER_INSTRUCTION}\n{instruction}"
-    monkeypatch.setattr(finalizer_module, "_SYSTEM_INSTRUCTION", finalizer_instruction)
-
+def test_adk_worker_sends_authored_instruction_literally(tmp_path: Path, instruction: str) -> None:
     async def scenario() -> None:
         model = scripted_model([terminal_text("done")])
         runtime = await create_runtime(tmp_path, WorkerState(), {}, model, instruction=instruction)
@@ -465,16 +453,11 @@ def test_adk_worker_sends_authored_instruction_literally(
         assert completion.failure is None
         assert completion.result is not None
         assert completion.result.result == "done"
-        worker_request, finalizer_request = model.requests
+        (worker_request,) = model.requests
         # The Worker session always holds the `contractor` State subtree, so
         # ADK templating would have replaced {contractor} with its value.
         assert worker_request["systemInstruction"] == adk_system_instruction(
             instruction, agent="contractor_worker", description="Build artifacts"
-        )
-        assert finalizer_request["systemInstruction"] == adk_system_instruction(
-            finalizer_instruction,
-            agent="contractor_worker_result_finalizer",
-            description="Serialize one already completed Worker result.",
         )
         await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
 
@@ -578,10 +561,8 @@ def test_adk_worker_emits_content_free_model_tool_and_a2a_hooks(tmp_path: Path) 
             "contractor.worker.model",
             "contractor.worker.tool",
             "contractor.worker.model",
-            "contractor.worker.model",
         ]
         assert [span.outcome for span in instrumentation.spans] == [
-            "succeeded",
             "succeeded",
             "succeeded",
             "succeeded",
@@ -590,11 +571,11 @@ def test_adk_worker_emits_content_free_model_tool_and_a2a_hooks(tmp_path: Path) 
         model_spans = [
             span for span in instrumentation.spans if span.name == "contractor.worker.model"
         ]
-        assert [span.attributes["gen_ai.usage.input_tokens"] for span in model_spans] == [7, 7, 7]
-        assert [span.attributes["gen_ai.usage.output_tokens"] for span in model_spans] == [3, 3, 3]
-        assert model_spans[-1].attributes["model.phase"] == "finalization"
+        assert [span.attributes["gen_ai.usage.input_tokens"] for span in model_spans] == [7, 7]
+        assert [span.attributes["gen_ai.usage.output_tokens"] for span in model_spans] == [3, 3]
+        assert all(span.attributes.get("model.phase") != "finalization" for span in model_spans)
         assert instrumentation.spans[2].attributes["tool.name"] == "read_artifact"
-        assert instrumentation.spans[0].attributes["counts.model_calls"] == 3
+        assert instrumentation.spans[0].attributes["counts.model_calls"] == 2
         assert instrumentation.spans[0].attributes["counts.tool_calls"] == 1
         rendered = repr([span.attributes for span in instrumentation.spans])
         for forbidden in (SECRET, "inputs", "source", "input-r1", "Telemetry-safe result"):
@@ -655,11 +636,11 @@ def test_a2a_task_span_counts_are_per_invocation_and_absent_on_rejection(
                 span.attributes.get("counts.tool_calls"),
             )
             for span in task_spans
-        ] == [(3, 1), (2, 0), (None, None)]
+        ] == [(2, 1), (1, 0), (None, None)]
         for span, invocation in zip(task_spans[:2], (first_state, second_state), strict=True):
             assert span.attributes["counts.model_calls"] == invocation["metrics"]["modelCalls"]
             assert span.attributes["counts.tool_calls"] == invocation["metrics"]["toolCalls"]
-        assert state.metrics.counters["llm_calls"] == 5
+        assert state.metrics.counters["llm_calls"] == 3
         assert state.metrics.counters["tool_calls"] == 1
         await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
 
@@ -730,10 +711,9 @@ def test_failing_telemetry_sink_cannot_change_the_worker_outcome(
             "contractor.worker.model",
             "contractor.worker.tool",
             "contractor.worker.model",
-            "contractor.worker.model",
         ]
         assert sink.end_attempts == (0 if fail_start else len(sink.started))
-        assert state.metrics.counters["llm_calls"] == 3
+        assert state.metrics.counters["llm_calls"] == 2
         assert state.metrics.counters["tool_calls"] == 1
         await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
 
@@ -745,7 +725,6 @@ def test_failing_telemetry_sink_cannot_change_the_worker_outcome(
     [
         WorkerBudgetExceeded("model_calls", 1, 2),
         WorkerSummarizationRequested(),
-        ResultFinalizerFailure("output_limit_exceeded"),
         GatewayModelError("APIConnectionError", retryable=True),
     ],
     ids=lambda signal: type(signal).__name__,
@@ -839,7 +818,7 @@ def test_adk_worker_treats_terminal_text_as_opaque_and_blocks_secrets(
         assert result.failure is None
         assert result.result.result == shaped
         assert result.result.artifacts == {}
-        assert len(model.requests) == 2
+        assert len(model.requests) == 1
         await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
 
         secret_bearing = scripted_model([terminal_text(SECRET)])
@@ -980,77 +959,6 @@ def test_summarizer_secrets_cover_runtime_settings_credentials(tmp_path: Path) -
     assert str(tmp_path) in secrets
 
 
-@pytest.mark.parametrize(
-    ("response", "expected_code", "retryable"),
-    [
-        (text_result("not-json"), "worker_result_invalid", True),
-        (thought_result("no final value"), "worker_result_missing", True),
-        (
-            json_result({"subtaskId": "0", "result": "original", "outcome": "succeeded"}),
-            "worker_result_invalid",
-            True,
-        ),
-        (
-            json_result({"subtaskId": "1", "result": "stale"}),
-            "worker_result_subtask_mismatch",
-            True,
-        ),
-        (json_result({"subtaskId": "0", "result": ""}), "worker_result_invalid", True),
-        (
-            json_result({"subtaskId": "0", "result": "x" * (64 * 1024 + 1)}),
-            "worker_result_too_large",
-            False,
-        ),
-        (
-            json_result({"subtaskId": "0", "result": "rewritten"}),
-            "worker_result_finalizer_mismatch",
-            True,
-        ),
-    ],
-    ids=[
-        "malformed",
-        "missing",
-        "unknown-field",
-        "subtask-mismatch",
-        "empty-result",
-        "oversized-result",
-        "changed-result",
-    ],
-)
-def test_adk_worker_rejects_invalid_result_finalizer_boundaries(
-    tmp_path: Path,
-    response: object,
-    expected_code: str,
-    retryable: bool,
-) -> None:
-    async def scenario() -> None:
-        model = scripted_model(
-            [terminal_text("original"), response],
-            auto_result_finalizer=False,
-        )
-        runtime = await create_runtime(
-            tmp_path / expected_code,
-            WorkerState(),
-            {},
-            model,
-        )
-
-        completion = await runtime.invoke(stage_request())
-
-        assert completion.result is None
-        assert completion.failure is not None
-        assert completion.failure.code == expected_code
-        assert completion.failure.retryable is retryable
-        assert completion.failure.message
-        assert completion.state_revision > 1
-        assert completion.failure.code != "worker_execution_failed"
-        assert len(model.requests) == 2
-        assert len(completion.model_dump_json(by_alias=True).encode("utf-8")) < 256 * 1024
-        await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
-
-    asyncio.run(scenario())
-
-
 def test_adk_worker_maps_unhandled_model_error_to_safe_worker_failure(tmp_path: Path) -> None:
     async def scenario() -> None:
         state = WorkerState()
@@ -1097,7 +1005,7 @@ def test_adk_worker_does_not_count_runtime_defects_as_model_errors(tmp_path: Pat
         invocation = snapshot["lastCompletedInvocation"]
         assert invocation["invocationId"] == completion.invocation_id
         assert invocation["metrics"]["modelErrors"] == 0
-        assert invocation["metrics"]["modelCalls"] == 2
+        assert invocation["metrics"]["modelCalls"] == 1
         await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
 
     asyncio.run(scenario())
@@ -1151,25 +1059,19 @@ REJECTED_TOOL_CALL = {
 
 
 @pytest.mark.parametrize(
-    ("phase", "max_total_tokens", "expected_code", "expected_tokens"),
+    ("max_total_tokens", "expected_code", "expected_tokens"),
     [
-        ("main", 32768, "worker_gateway_unavailable", 30),
-        ("main", 20, "worker_budget_exhausted", 30),
-        ("result_finalizer", 32768, "worker_gateway_unavailable", 42),
+        (32768, "worker_gateway_unavailable", 30),
+        (20, "worker_budget_exhausted", 30),
     ],
 )
 def test_adk_worker_accounts_usage_of_a_rejected_gateway_response(
     tmp_path: Path,
-    phase: str,
     max_total_tokens: int,
     expected_code: str,
     expected_tokens: int,
 ) -> None:
-    responses = (
-        [_chat_completion(REJECTED_TOOL_CALL, 30)]
-        if phase == "main"
-        else [_chat_completion({"content": "done"}, 12), _chat_completion(REJECTED_TOOL_CALL, 30)]
-    )
+    responses = [_chat_completion(REJECTED_TOOL_CALL, 30)]
 
     async def gateway(_request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json=responses.pop(0))
@@ -1257,7 +1159,6 @@ def test_adk_worker_maps_gateway_error_to_safe_retryable_failure(
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("phase", ["main", "result_finalizer"])
 @pytest.mark.parametrize(
     ("status", "provider_error", "retryable"),
     [
@@ -1272,7 +1173,6 @@ def test_adk_worker_maps_gateway_error_to_safe_retryable_failure(
 )
 def test_adk_worker_classified_gateway_errors_keep_stable_failure_code(
     tmp_path: Path,
-    phase: str,
     status: int,
     provider_error: dict[str, str],
     retryable: bool,
@@ -1283,8 +1183,6 @@ def test_adk_worker_classified_gateway_errors_keep_stable_failure_code(
         async def gateway(_request: httpx.Request) -> httpx.Response:
             nonlocal calls
             calls += 1
-            if phase == "result_finalizer" and calls == 1:
-                return httpx.Response(200, json=_chat_completion({"content": "done"}, 12))
             return httpx.Response(status, json={"error": provider_error})
 
         async with httpx.AsyncClient(transport=httpx.MockTransport(gateway)) as http:
@@ -1315,7 +1213,7 @@ def test_adk_worker_classified_gateway_errors_keep_stable_failure_code(
             assert completion.failure is not None
             assert completion.failure.code == "worker_gateway_unavailable"
             assert completion.failure.retryable is retryable
-            assert calls == (1 if phase == "main" else 2)
+            assert calls == 1
             await runtime.abort(datetime.now(UTC) + timedelta(seconds=1))
 
     asyncio.run(scenario())
@@ -1367,6 +1265,38 @@ def test_adk_worker_maps_only_declared_runtime_result_bindings(
     asyncio.run(scenario())
 
 
+def test_adk_worker_uses_last_write_without_copying_terminal_markdown(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        client = FakeArtifactClient()
+        state = WorkerState()
+        tools = await selected_tools(tmp_path, client, state)
+        terminal = "✓" * 2116 + " `report-2`"
+        writes = [
+            tool_call(
+                "write_text_artifact",
+                {"name": "report", "media_type": "application/json", "text": json.dumps({"v": i})},
+                call_id=f"write-{i}",
+            )
+            for i in (1, 2)
+        ]
+        model = scripted_model([*writes, terminal_text(terminal)])
+        runtime = await create_runtime(tmp_path, state, tools, model, max_model_calls=3)
+        try:
+            completed = await runtime.invoke(stage_request())
+            assert completed.failure is None
+            assert completed.result is not None
+            assert completed.result.result.encode() == terminal.encode()
+            assert completed.result.artifacts["report"].revision == "write-r2"
+            assert client.calls.count("write_artifact") == 2
+            assert len(model.requests) == 3
+            metrics = state.metrics.build_report(report_id="two-writes", duration_ms=1).metrics
+            assert metrics.model_phases.finalization.model_calls == 0
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
+
+    asyncio.run(scenario())
+
+
 def test_adk_worker_builds_typed_result_with_trusted_artifacts(tmp_path: Path) -> None:
     async def scenario() -> None:
         client = FakeArtifactClient()
@@ -1389,9 +1319,9 @@ def test_adk_worker_builds_typed_result_with_trusted_artifacts(tmp_path: Path) -
         assert result.result is not None
         assert result.result.artifacts["report"].revision == "write-r1"
         assert result.result.result == "Report created"
-        assert len(model.requests) == 3
-        assert all(request["hasResponseSchema"] is False for request in model.requests[:-1])
-        assert model.requests[-1]["hasResponseSchema"] is True
+        assert len(model.requests) == 2
+        assert all(request["hasResponseSchema"] is False for request in model.requests)
+
         for request in model.requests:
             model_context = request["contentText"] + repr(request["systemInstruction"])
             for forbidden in (
@@ -1470,108 +1400,42 @@ def test_adk_worker_does_not_reuse_artifact_observed_by_an_earlier_invocation(
     asyncio.run(scenario())
 
 
-def test_adk_worker_finalizes_plain_terminal_text_once(tmp_path: Path) -> None:
-    async def scenario() -> None:
-        state = WorkerState()
-        model = scripted_model([text_result("not-json")])
-        runtime = await create_runtime(tmp_path, state, {}, model, max_model_calls=2)
-
-        result = await runtime.invoke(stage_request())
-
-        assert result.result is not None
-        assert result.failure is None
-        assert result.result.result == "not-json"
-        assert len(model.requests) == 2
-        assert model.requests[0]["hasResponseSchema"] is False
-        assert model.requests[1]["hasResponseSchema"] is True
-        report = state.metrics.build_report(report_id="worker-report", duration_ms=1)
-        assert report.metrics.worker_budget is not None
-        assert report.metrics.worker_budget.observed_model_calls == 2
-        assert report.metrics.worker_budget.exhausted is None
-        await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
-
-    asyncio.run(scenario())
-
-
-def test_adk_worker_does_not_start_required_finalizer_without_model_budget(
-    tmp_path: Path,
-) -> None:
-    async def scenario() -> None:
-        state = WorkerState()
-        model = scripted_model([terminal_text("Terminal text is ready")])
-        runtime = await create_runtime(tmp_path, state, {}, model, max_model_calls=1)
-
-        completion = await runtime.invoke(stage_request())
-
-        assert completion.result is None
-        assert completion.failure is not None
-        assert completion.failure.code == "worker_budget_exhausted"
-        assert len(model.requests) == 1
-        budget = state.metrics.build_report(
-            report_id="worker-report", duration_ms=1
-        ).metrics.worker_budget
-        assert budget is not None
-        assert budget.observed_model_calls == 1
-        assert budget.exhausted == "model_calls"
-        await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
-
-    asyncio.run(scenario())
-
-
 @pytest.mark.parametrize(
-    "error_type,retryable", [("TimeoutError", True), ("BadRequestError", False)]
+    "terminal",
+    [
+        "not-json",
+        '  `report`\n`{"ok":true, "path":"a\\\\b"}` — готово 🚀\t ',
+        '{"subtaskId":"forged","result":"changed","artifacts":{"a":"b"}}',
+        "line 1\r\nline 2\u0301",
+    ],
 )
-def test_adk_worker_maps_result_finalizer_gateway_failure_once(
-    tmp_path: Path, error_type: str, retryable: bool
-) -> None:
+def test_adk_worker_preserves_opaque_text_on_last_model_call(tmp_path: Path, terminal: str) -> None:
     async def scenario() -> None:
         state = WorkerState()
-        model = scripted_model(
-            [terminal_text("Terminal text is ready")],
-            result_finalizer_error=GatewayModelError(error_type, retryable=retryable),
-        )
-        runtime = await create_runtime(tmp_path, state, {}, model)
-
-        completion = await runtime.invoke(stage_request())
-
-        assert completion.result is None
-        assert completion.failure is not None
-        assert completion.failure.code == "worker_gateway_unavailable"
-        assert completion.failure.retryable is retryable
-        assert len(model.requests) == 2
-        assert state.metrics.counters["llm_calls"] == 2
-        assert state.metrics.counters["llm_errors"] == 1
-        snapshot = await state.snapshot()
-        metrics = snapshot["lastCompletedInvocation"]["metrics"]
-        assert metrics["modelCalls"] == 2
-        assert metrics["modelErrors"] == 1
-        retained = completion.model_dump_json(by_alias=True) + repr(state.metrics.snapshot())
-        assert "Terminal text is ready" not in retained
-        await runtime.abort(datetime.now(UTC) + timedelta(seconds=1))
-
-    asyncio.run(scenario())
-
-
-def test_adk_worker_maps_unexpected_result_finalizer_failure_safely(tmp_path: Path) -> None:
-    async def scenario() -> None:
-        state = WorkerState()
-        model = scripted_model(
-            [terminal_text("Terminal text is ready")],
-            result_finalizer_error=RuntimeError("sensitive finalizer failure"),
-        )
-        runtime = await create_runtime(tmp_path, state, {}, model)
-
-        completion = await runtime.invoke(stage_request())
-
-        assert completion.result is None
-        assert completion.failure is not None
-        assert completion.failure.code == "worker_result_finalizer_failed"
-        assert completion.failure.retryable is True
-        assert completion.failure.message == "Worker result finalizer failed (runtime_failed)"
-        assert len(model.requests) == 2
-        assert state.metrics.counters["llm_errors"] == 1
-        assert "sensitive finalizer failure" not in completion.model_dump_json(by_alias=True)
-        await runtime.abort(datetime.now(UTC) + timedelta(seconds=1))
+        model = scripted_model([terminal_text(terminal)])
+        runtime = await create_runtime(tmp_path, state, {}, model, max_model_calls=1)
+        try:
+            completion = await runtime.invoke(stage_request())
+            assert completion.failure is None
+            assert completion.result is not None
+            assert completion.result.subtask_id == "0"
+            assert completion.result.result == terminal
+            assert completion.result.artifacts == {}
+            assert (
+                json.loads(completion.result.model_dump_json(by_alias=True))["result"] == terminal
+            )
+            assert len(model.requests) == 1
+            assert model.requests[0]["hasResponseSchema"] is False
+            report = state.metrics.build_report(report_id="worker-report", duration_ms=1)
+            budget = report.metrics.worker_budget
+            assert budget is not None
+            assert budget.observed_model_calls == 1
+            assert budget.observed_total_tokens == 10
+            assert budget.exhausted is None
+            assert report.metrics.model_phases.finalization.model_calls == 0
+            assert report.metrics.model_phases.finalization.total_tokens == 0
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
 
     asyncio.run(scenario())
 
@@ -1579,8 +1443,8 @@ def test_adk_worker_maps_unexpected_result_finalizer_failure_safely(tmp_path: Pa
 @pytest.mark.parametrize(
     ("outcome", "want_failure", "call_count"),
     [
-        ("unknown", None, 2),
-        ("malformed", None, 2),
+        ("unknown", None, 1),
+        ("malformed", None, 1),
         ("summary", None, 1),
         ("grant", "worker_draining", 1),
         ("deadline", "worker_timeout", 1),
@@ -1672,50 +1536,7 @@ def test_cancel_joins_result_metadata_read(tmp_path: Path):
     asyncio.run(scenario())
 
 
-def test_abort_cancels_active_result_finalizer(tmp_path: Path) -> None:
-    async def scenario() -> None:
-        state = WorkerState()
-        instrumentation = RecordingInstrumentation()
-        model = scripted_model(
-            [terminal_text("Terminal text is ready")],
-            block_call_number=2,
-        )
-        runtime = await create_runtime(
-            tmp_path,
-            state,
-            {},
-            model,
-            instrumentation=instrumentation,
-            session_mode=WorkerSessionMode.ISOLATED,
-        )
-        invocation = asyncio.create_task(runtime.invoke(stage_request()))
-        await asyncio.wait_for(model.blocked.wait(), timeout=1)
-
-        await runtime.abort(datetime.now(UTC) + timedelta(seconds=1))
-
-        with pytest.raises(asyncio.CancelledError):
-            await invocation
-        assert len(model.requests) == 2
-        assert state.metrics.counters["llm_calls"] == 2
-        assert state.metrics.counters.get("llm_errors", 0) == 0
-        snapshot = await state.snapshot()
-        assert snapshot["lastCompletedInvocation"]["phase"] == "cancelled"
-        sessions = await runtime._session_service.list_sessions(
-            app_name=runtime._app_name, user_id=runtime._user_id
-        )
-        assert sessions.sessions == []
-        finalizer_spans = [
-            span
-            for span in instrumentation.spans
-            if span.attributes.get("model.phase") == "finalization"
-        ]
-        assert len(finalizer_spans) == 1
-        assert finalizer_spans[0].outcome == "cancelled"
-
-    asyncio.run(scenario())
-
-
-def test_adk_worker_bounds_result_finalizer_document_before_model_call(
+def test_adk_worker_bounds_escaped_result_after_assembly(
     tmp_path: Path,
 ) -> None:
     async def scenario() -> None:
@@ -1764,7 +1585,7 @@ def test_adk_worker_can_recover_from_a_safe_tool_exception(tmp_path: Path) -> No
         result = await runtime.invoke(stage_request())
 
         assert result.result is not None
-        assert len(model.requests) == 3
+        assert len(model.requests) == 2
         session_id = runtime._session_lifecycle.shared_session_id
         assert session_id is not None
         session = await runtime._session_service.get_session(
@@ -1892,7 +1713,7 @@ def test_adk_worker_reduces_malformed_raw_memory_arguments_before_binding(
     asyncio.run(scenario())
 
 
-def test_adk_worker_does_not_start_a_serializer_when_structured_result_is_missing(
+def test_adk_worker_rejects_thought_only_reply_after_successful_artifact_write(
     tmp_path: Path,
 ) -> None:
     async def scenario() -> None:
@@ -1976,28 +1797,6 @@ def test_adk_worker_reports_output_limit_instead_of_accepting_partial_result(
         record.name == "opentelemetry.context" and "Failed to detach context" in record.message
         for record in caplog.records
     )
-
-
-def test_adk_worker_reports_finalizer_output_limit(tmp_path: Path) -> None:
-    async def scenario() -> None:
-        response = thought_result("unfinished serialization")
-        response.finish_reason = types.FinishReason.MAX_TOKENS
-        response.error_code = "MAX_TOKENS"
-        model = scripted_model([text_result("Done"), response], auto_result_finalizer=False)
-        state = WorkerState()
-        runtime = await create_runtime(tmp_path, state, {}, model)
-        result = await runtime.invoke(stage_request())
-        assert result.result is None
-        assert result.failure is not None
-        assert result.failure.code == "worker_output_limit_exceeded"
-        assert result.failure.retryable
-        assert len(model.requests) == 2
-        report = state.metrics.build_report(report_id="worker-report", duration_ms=1)
-        assert report.metrics.model_calls == 2
-        assert report.metrics.total_tokens == 20
-        await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
-
-    asyncio.run(scenario())
 
 
 def test_adk_worker_missing_result_does_not_exhaust_model_budget(tmp_path: Path) -> None:
@@ -2227,8 +2026,8 @@ def test_adk_worker_missing_token_usage_keeps_call_limits_effective(tmp_path: Pa
         assert result.result is not None
         report = state.metrics.build_report(report_id="worker-report", duration_ms=1)
         assert report.metrics.worker_budget is not None
-        assert report.metrics.worker_budget.observed_model_calls == 2
-        assert report.metrics.worker_budget.observed_total_tokens == 10
+        assert report.metrics.worker_budget.observed_model_calls == 1
+        assert report.metrics.worker_budget.observed_total_tokens == 0
         assert report.metrics.worker_budget.token_usage_unavailable == 1
         assert report.metrics.worker_budget.exhausted is None
         await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
@@ -2240,14 +2039,14 @@ def test_adk_worker_accepts_finalized_result_exactly_at_token_limit(tmp_path: Pa
     async def scenario() -> None:
         state = WorkerState()
         model = scripted_model([terminal_text("Finished at the exact token ceiling")])
-        runtime = await create_runtime(tmp_path, state, {}, model, max_total_tokens=20)
+        runtime = await create_runtime(tmp_path, state, {}, model, max_total_tokens=10)
 
         result = await runtime.invoke(stage_request())
 
         assert result.result is not None
         report = state.metrics.build_report(report_id="worker-report", duration_ms=1)
         assert report.metrics.worker_budget is not None
-        assert report.metrics.worker_budget.observed_total_tokens == 20
+        assert report.metrics.worker_budget.observed_total_tokens == 10
         assert report.metrics.worker_budget.exhausted is None
         await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
 
@@ -2705,7 +2504,7 @@ def test_adk_worker_keeps_a_valid_normal_result_at_the_soft_boundary(tmp_path: P
         assert completion.result is not None
         assert completion.result.result == "Normal result wins"
         assert completion.result.summarized is False
-        assert len(normal_model.requests) == 2
+        assert len(normal_model.requests) == 1
         assert summary_model.requests == []
         snapshot = await state.snapshot()
         assert snapshot["lastCompletedInvocation"]["summarizer"]["phase"] == "not_requested"
@@ -2741,7 +2540,7 @@ def test_adk_worker_does_not_guess_missing_usage_for_summarization(tmp_path: Pat
 
         assert completion.result is not None
         assert completion.result.summarized is False
-        assert len(normal_model.requests) == 3
+        assert len(normal_model.requests) == 2
         assert summary_model.requests == []
         snapshot = await state.snapshot()
         assert "latestPromptTokens" not in snapshot["lastCompletedInvocation"]["metrics"]
@@ -2783,18 +2582,18 @@ def test_adk_worker_does_not_trigger_from_inconsistent_provider_usage(
 
         assert completion.result is not None
         assert completion.result.summarized is False
-        assert len(normal_model.requests) == 3
+        assert len(normal_model.requests) == 2
         assert summary_model.requests == []
         snapshot = await state.snapshot()
         invocation = snapshot["lastCompletedInvocation"]
-        assert invocation["metrics"]["totalTokens"] == 20
+        assert invocation["metrics"]["totalTokens"] == 10
         assert invocation["metrics"]["tokenUsageUnavailable"] == 1
         assert invocation["summarizer"]["phase"] == "not_requested"
         budget = state.metrics.build_report(
             report_id="worker-report", duration_ms=1
         ).metrics.worker_budget
         assert budget is not None
-        assert budget.observed_total_tokens == 20
+        assert budget.observed_total_tokens == 10
         assert budget.token_usage_unavailable == 1
         await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
 
@@ -3198,27 +2997,25 @@ def test_partial_invocation_acquisition_releases_session_and_preserves_error(
 
 
 @pytest.mark.parametrize("mode", list(WorkerSessionMode))
-@pytest.mark.parametrize("outcome", ["success", "budget", "finalizer"])
+@pytest.mark.parametrize("outcome", ["success", "budget", "invalid"])
 def test_invocation_ownership_cleans_up_all_execution_outcomes(
     tmp_path: Path, mode: WorkerSessionMode, outcome: str
 ) -> None:
     async def scenario() -> None:
-        model = scripted_model(
-            [terminal_text("result")],
-            result_finalizer_error=RuntimeError("private finalizer failure")
-            if outcome == "finalizer"
-            else None,
-        )
+        state = WorkerState()
+        model = scripted_model([terminal_text(" " if outcome == "invalid" else "result")])
         runtime = await create_runtime(
             tmp_path,
-            WorkerState(),
+            state,
             {},
             model,
             session_mode=mode,
-            max_model_calls=1 if outcome == "budget" else 8,
+            max_total_tokens=5 if outcome == "budget" else 32768,
         )
         completion = await runtime.invoke(stage_request())
         assert (completion.result is not None) is (outcome == "success")
+        if outcome == "budget":
+            assert completion.failure.code == "worker_budget_exhausted"
         assert runtime._invocation.task is None
         assert runtime._invocation.budget is None
         assert not runtime._invocation.lock.locked()
@@ -3597,7 +3394,7 @@ def test_ordinary_worker_with_an_expired_deadline_starts_no_model_or_tool_call(
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("phase", ["model", "tool", "result_finalizer", "summarizer"])
+@pytest.mark.parametrize("phase", ["model", "tool", "summarizer"])
 def test_deadline_during_an_ordinary_phase_cancels_and_joins_its_work(
     tmp_path: Path, phase: str
 ) -> None:
@@ -3623,8 +3420,6 @@ def test_deadline_during_an_ordinary_phase_cancels_and_joins_its_work(
             model = settling_model(
                 [tool_call("probe", {}, call_id="blocked-probe"), terminal_text("late")]
             )
-        elif phase == "result_finalizer":
-            model = settling_model([terminal_text("late")], block_call_number=2)
         else:
             model = settling_model([tool_call("probe", {}, call_id="probe-before-summary")])
             summary_model = settling_model(
@@ -3673,14 +3468,11 @@ def test_deadline_during_an_ordinary_phase_cancels_and_joins_its_work(
         # The terminal revision satisfies the Worker State contract.
         agent_state = await runtime.agent_state_snapshot()
         assert agent_state.state.last_completed_invocation is not None
-        if phase in {"model", "result_finalizer"}:
+        if phase == "model":
             model_spans = [
                 span for span in instrumentation.spans if span.name == "contractor.worker.model"
             ]
             assert model_spans[-1].outcome == "cancelled"
-            assert (model_spans[-1].attributes.get("model.phase") == "finalization") is (
-                phase == "result_finalizer"
-            )
         assert_slot_released(runtime)
         await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
 
@@ -3688,7 +3480,7 @@ def test_deadline_during_an_ordinary_phase_cancels_and_joins_its_work(
 
 
 @pytest.mark.parametrize("mode", list(WorkerSessionMode))
-@pytest.mark.parametrize("phase", ["model", "tool", "result_finalizer"])
+@pytest.mark.parametrize("phase", ["model", "tool"])
 @pytest.mark.parametrize("ending", ["cancellation", "deadline"])
 def test_interrupted_callback_startup_closes_terminal_state(
     tmp_path: Path,
@@ -3727,7 +3519,6 @@ def test_interrupted_callback_startup_closes_terminal_state(
             pending = {
                 "model": runtime._plugin._pending_models,
                 "tool": runtime._plugin._pending_tools,
-                "result_finalizer": runtime._plugin._pending_auxiliary_models,
             }[phase]
             if pending and not entered.is_set():
                 entered.set()
@@ -3752,7 +3543,7 @@ def test_interrupted_callback_startup_closes_terminal_state(
         assert completed["phase"] == ("cancelled" if ending == "cancellation" else "failed")
         assert len(model.requests) == (0 if phase == "model" else 1)
         assert tool_calls == []
-        assert completed["metrics"]["modelCalls"] == (2 if phase == "result_finalizer" else 1)
+        assert completed["metrics"]["modelCalls"] == 1
         assert completed["metrics"]["modelErrors"] == 0
         assert runtime._plugin._active_invocation_id is None
         assert not runtime._plugin._pending_models
@@ -3782,7 +3573,7 @@ def test_interrupted_callback_startup_closes_terminal_state(
     run_with_advanceable_clock(scenario())
 
 
-@pytest.mark.parametrize("boundary", ["next_model_call", "result_finalizer"])
+@pytest.mark.parametrize("boundary", ["next_model_call", "terminal_result"])
 def test_deadline_passing_at_a_step_boundary_starts_no_next_call(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, boundary: str
 ) -> None:
@@ -3830,7 +3621,7 @@ def test_deadline_passing_at_a_step_boundary_starts_no_next_call(
 
         assert_worker_timeout(completion)
         # A call counts as started before the provider sees it: only the first
-        # main model call started, and no model or finalizer call followed.
+        # main model call started, and no further call followed.
         assert state.metrics.counters["llm_calls"] == 1
         assert len(model.requests) == 1
         model_spans = [
@@ -3838,7 +3629,7 @@ def test_deadline_passing_at_a_step_boundary_starts_no_next_call(
         ]
         assert len(model_spans) == 1
         assert model_spans[0].outcome == "succeeded"
-        assert tool_calls == ([] if boundary == "result_finalizer" else ["probe"])
+        assert tool_calls == ([] if boundary == "terminal_result" else ["probe"])
         assert_slot_released(runtime)
         await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
 
@@ -4499,7 +4290,8 @@ class FakeArtifactClient:
     ) -> ArtifactWriteResult:
         del expected_revision
         self.calls.append("write_artifact")
-        exact = ArtifactRef(namespace=target.namespace, name=target.name, revision="write-r1")
+        revision = f"write-r{self.calls.count('write_artifact')}"
+        exact = ArtifactRef(namespace=target.namespace, name=target.name, revision=revision)
         self._remember(exact)
         return ArtifactWriteResult(
             apiVersion=API_VERSION,

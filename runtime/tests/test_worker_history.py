@@ -631,7 +631,6 @@ def test_real_runner_cannot_continue_after_a_caught_snapshot_failure():
                 tool_call("probe", {"tag": "once"}, call_id="call"),
                 text_result("false completion"),
             ],
-            auto_result_finalizer=False,
         )
         service = InMemorySessionService()
         session = await service.create_session(app_name=APP, user_id=USER)
@@ -693,7 +692,6 @@ def test_real_runner_next_request_keeps_completed_sibling_and_truthful_interrupt
         model = CapturingLlm(
             model="scripted",
             responses=[response, text_result("continued")],
-            auto_result_finalizer=False,
         )
         service = InMemorySessionService()
         session = await service.create_session(app_name=APP, user_id=USER)

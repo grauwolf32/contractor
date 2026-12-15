@@ -1,0 +1,41 @@
+schema_version: "1.0"
+id: V564-164
+title: "Measure delivery and replay shared menus on the open inquiry pilot"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: completed
+implementation_commit: b1c5dbd987bb8f2013c4a588783e1a230fd0f5bb
+depends_on: []
+languages: [go, python]
+goal: "Separate the selector effect from different generated menus, finalization losses and Gateway delay before any larger comparison."
+context:
+  verification: >-
+    The user also asked on 2026-12-15 where the same repair applies. The report
+    includes the instruction inventory and a deduplicated historical count.
+    python3 docs/research/open-inquiry-20261215/check.py checked 86 priced calls,
+    204795 tokens, 24 menu permutations, 17 distinct historical copy mismatches
+    including the two new pilot failures, and the untouched panel hash.
+    The generated map check and 21 browser checks passed. The paired choice
+    count is one. No quality ranking, additional model requests or retries.
+  authority: >-
+    On 2026-12-15 the user requested the three live paths at equal budget, a paired menu comparison,
+    then a pause on new Runs. Limit this analysis to the three existing pilot assignments.
+  review: docs/research/question-design-20261215/high/README.md
+  finding: >-
+    The earlier closed comparison supplied exact forecasts. The live open pilot at 2661a19ef
+    records forecasts authored by the model and a real delivery failure after publication.
+scope:
+  in:
+    - "Read only the retained pilot data. Recompute the Server choice on unchanged Full LLM menus and verify order independence, delivery denominators and cost."
+  out:
+    - "No new model calls, Stand settings, additional arms or inference of performance on held out materials."
+acceptance_criteria:
+  - id: A1
+    text: "Reconcile all three pilot receipts with trace and cost coverage, including the finalizer mismatch."
+  - id: A2
+    text: "Compare paired choices before inspecting outcomes. Distinguish forecast separation from measured utility. Record the hold and limits in the report and research map."
+tests:
+  - command: "Offline replay on captured menus and validation of the generated map"
+    covers: [A1, A2]

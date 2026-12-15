@@ -383,7 +383,7 @@ func assertStreamlineMemoryRun(
 	t.Helper()
 	// The release scenario enables Planner OTLP, whose bounded supplementary
 	// telemetry.export record adds one safe tool-call metric to each attempt.
-	assertPublicAttemptMetrics(t, status, [][2]int64{{10, 9}, {10, 9}, {10, 9}})
+	assertPublicAttemptMetrics(t, status, [][2]int64{{9, 9}, {9, 9}, {9, 9}})
 	if len(status.Outputs) != 0 {
 		t.Fatalf("shared-memory Run %s exposed outputs: %+v", runID, status.Outputs)
 	}
@@ -441,7 +441,7 @@ func assertRouterMemoryRun(
 	status runStatus,
 ) []runstore.StageAllocation {
 	t.Helper()
-	assertPublicAttemptMetrics(t, status, [][2]int64{{19, 16}})
+	assertPublicAttemptMetrics(t, status, [][2]int64{{17, 16}})
 	executions := requireExecutions(t, ctx, store, runID, 1)
 	assertSucceededExecution(t, executions[0], 1)
 	allocations := assertCompleteAllocations(t, ctx, store, telemetry.NewRepository(pool), executions[0], 2, "builder", "reviewer")

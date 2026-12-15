@@ -98,11 +98,11 @@ def test_a2a_sdk_round_trip_and_stale_allocation_rejection(
             assert result["result"]["subtaskId"] == "0"
             assert result["result"]["summarized"] is False
             assert result["stateRevision"] > 0
-            assert len(model.requests) == 2
+            assert len(model.requests) == 1
 
             invalid = await send(client, text_request(spec.allocation_id))
             assert invalid["failure"]["code"] == "invalid_stage_content"
-            assert len(model.requests) == 2
+            assert len(model.requests) == 1
 
             wrong_media = await send(
                 client,
@@ -113,7 +113,7 @@ def test_a2a_sdk_round_trip_and_stale_allocation_rejection(
                 ),
             )
             assert wrong_media["failure"]["code"] == "invalid_stage_content"
-            assert len(model.requests) == 2
+            assert len(model.requests) == 1
 
             wrong_version = await send(
                 client,
@@ -124,7 +124,7 @@ def test_a2a_sdk_round_trip_and_stale_allocation_rejection(
                 ),
             )
             assert wrong_version["failure"]["code"] == "invalid_stage_content"
-            assert len(model.requests) == 2
+            assert len(model.requests) == 1
 
             oversized = data_request(spec.allocation_id, message_id="oversized")
             oversized.message.parts[0].data.CopyFrom(
@@ -132,7 +132,7 @@ def test_a2a_sdk_round_trip_and_stale_allocation_rejection(
             )
             with pytest.raises(Exception, match=r"[Rr]esource|[Ll]arger|[Ss]ize|[Ee]xceeds"):
                 await send(client, oversized)
-            assert len(model.requests) == 2
+            assert len(model.requests) == 1
             sessions = await worker._session_service.list_sessions(  # type: ignore[attr-defined]
                 app_name=worker._app_name,
                 user_id=worker._user_id,  # type: ignore[attr-defined]
@@ -149,14 +149,14 @@ def test_a2a_sdk_round_trip_and_stale_allocation_rejection(
             )
             with pytest.raises(Exception, match="allocation_not_active"):
                 await send(client, data_request(spec.allocation_id))
-            assert len(model.requests) == 2
+            assert len(model.requests) == 1
 
             await service.release(
                 ReleaseAllocationRequest(apiVersion=API_VERSION, allocationId=spec.allocation_id)
             )
             with pytest.raises(Exception, match="allocation_not_active"):
                 await send(client, data_request(spec.allocation_id))
-            assert len(model.requests) == 2
+            assert len(model.requests) == 1
             await client.close()
 
     asyncio.run(scenario())

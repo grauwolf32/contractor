@@ -567,6 +567,6 @@ func httpCaidoFixtureModelCalls() int {
 	ordinary := httpCaidoHTTPGatewayStage("fixture", "http://127.0.0.1:1")
 	collection := sitemapHTTPGatewayStage(ordinary)
 	// Every unchanged scripted response costs one call, including its final
-	// semantic reply. The Runtime then makes one mandatory result finalizer call.
-	return max(len(ordinary.steps), len(collection.steps)) + 1
+	// semantic reply.
+	return max(len(ordinary.steps), len(collection.steps))
 }

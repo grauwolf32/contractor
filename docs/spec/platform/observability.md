@@ -941,7 +941,7 @@ automatically exported. Endpoints are not credentials.
 
 **OBS-R56.** Selected tools never suppress an entire Worker's content. HTTP,
 Caido, Interactsh and command output use the same exporter replacement path as
-model messages, summaries and finalizers. Model inputs, tool outputs and retained
+model messages and summaries. Model inputs, tool outputs and retained
 evidence are not modified by telemetry preparation.
 
 **OBS-R57.** Replacement performs no field-name inference, HTTP parsing,
@@ -961,7 +961,7 @@ including paired tool calls and responses. It does not capture discarded
 history, transport headers or a raw Gateway envelope. Worker tool spans
 include arguments and results. Planner invocation
 and passthrough dispatch spans include their semantic input and output. Worker
-result-finalizer and terminal-summarizer model calls also capture input and
+terminal-summarizer model calls also capture input and
 output; a summarizer input that includes provider reasoning
 ([WRK-R181](../execution/worker.md)) is captured only under these rules, and
 `includeReasoning` enables no capture.

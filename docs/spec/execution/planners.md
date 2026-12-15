@@ -33,7 +33,7 @@ It leaves to other documents:
   waiting: [Runs](runs.md);
 - the prepared Worker set, `WorkerHandle` and `WorkerStateReader`:
   [Control Plane](control-plane.md);
-- the Worker model boundary, `subtask_id`, the result finalizer,
+- the Worker model boundary, `subtask_id`, result assembly,
   `WorkerResult`, `WorkerFailure`, the Worker-call deadline and live Worker
   State: [Worker](worker.md);
 - ModelPolicy fields and the resolution of Planner model, Gateway and
@@ -308,7 +308,7 @@ behavior; it does not turn the Stage instruction into reusable Worker
 configuration.
 
 The Passthrough request's fixed subtask ID `0` ([WRK-R29](worker.md)), the
-Worker model and result-finalizer boundary ([WRK-R41](worker.md)) and the
+Worker model and result assembly boundary ([WRK-R41](worker.md)) and the
 deterministic mapping of `WorkerResult` and `WorkerFailure` into candidates
 ([WRK-R40](worker.md)) are owned by [Worker](worker.md).
 

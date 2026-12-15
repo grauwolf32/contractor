@@ -309,7 +309,7 @@ func TestProjectWorkspaceLifecycleAcrossProductionProcesses(t *testing.T) {
 	assertProjectRunStatus(
 		t, openAPIStatus,
 		[]string{"dependency_discovery", "project_discovery", "openapi_build", "openapi_validate"},
-		[]int64{5, 5, 9, 9},
+		[]int64{4, 4, 8, 8},
 	)
 	assertProjectWorkspaceCheckpoints(t, publicClient, publicBaseURL, openAPIStatus)
 	openAPIBytes, openAPIMediaType := download(
@@ -326,7 +326,7 @@ func TestProjectWorkspaceLifecycleAcrossProductionProcesses(t *testing.T) {
 	openAPIEvidence := assertProjectRunDurable(
 		t, ctx, pool, openAPIRunID,
 		[]string{"dependency_discovery", "project_discovery", "openapi_build", "openapi_validate"},
-		[]int64{5, 5, 9, 9},
+		[]int64{4, 4, 8, 8},
 		map[string]string{
 			// Public Run creation retains this exact hidden record (Artifact artifact store spec).
 			"inputs/source": "application/zip", "inputs/existing_openapi": "application/yaml",
@@ -399,7 +399,7 @@ func TestProjectWorkspaceLifecycleAcrossProductionProcesses(t *testing.T) {
 	assertProjectRunStatus(
 		t, likeC4Status,
 		[]string{"dependency_discovery", "project_discovery", "likec4_build", "likec4_validate"},
-		[]int64{5, 5, 11, 9},
+		[]int64{4, 4, 10, 8},
 	)
 	assertProjectWorkspaceCheckpoints(t, publicClient, publicBaseURL, likeC4Status)
 	likeC4Bytes, likeC4MediaType := download(
@@ -416,7 +416,7 @@ func TestProjectWorkspaceLifecycleAcrossProductionProcesses(t *testing.T) {
 	likeC4Evidence := assertProjectRunDurable(
 		t, ctx, pool, likeC4RunID,
 		[]string{"dependency_discovery", "project_discovery", "likec4_build", "likec4_validate"},
-		[]int64{5, 5, 11, 9},
+		[]int64{4, 4, 10, 8},
 		map[string]string{
 			// Public Run creation retains this exact hidden record (Artifact artifact store spec).
 			"inputs/source": "application/zip", "inputs/existing_likec4": "text/plain",
@@ -1224,9 +1224,9 @@ func assertProjectRunStatus(
 			t.Fatalf("attempt %d = %+v, want %s attempt 1 succeeded", index, attempt, stages[index])
 		}
 		if attempt.Metrics == nil || attempt.Metrics.ModelCalls != modelCalls[index] ||
-			attempt.Metrics.ToolCalls != modelCalls[index]-1 || !attempt.Metrics.ReportsComplete {
+			attempt.Metrics.ToolCalls != modelCalls[index] || !attempt.Metrics.ReportsComplete {
 			t.Fatalf("attempt %s metrics = %+v, want model/tool=%d/%d and complete reports",
-				attempt.Stage, attempt.Metrics, modelCalls[index], modelCalls[index]-1)
+				attempt.Stage, attempt.Metrics, modelCalls[index], modelCalls[index])
 		}
 	}
 }
@@ -1284,9 +1284,9 @@ func assertProjectRunDurable(
 				workerToolCalls += *tool.Calls
 			}
 		}
-		if workerToolCalls != modelCalls[index]-2 {
+		if workerToolCalls != modelCalls[index]-1 {
 			t.Fatalf("Worker tool calls for %s = %d, want %d; metrics=%+v",
-				execution.StageName, workerToolCalls, modelCalls[index]-2, metrics.Tools)
+				execution.StageName, workerToolCalls, modelCalls[index]-1, metrics.Tools)
 		}
 		if err := validateProjectWorkerBudget(execution.StageSpecSnapshot, allocation.LogicalAgentName,
 			metrics.WorkerBudget, modelCalls[index], workerToolCalls); err != nil {

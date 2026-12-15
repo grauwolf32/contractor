@@ -3,7 +3,6 @@
 package e2e
 
 import (
-	"encoding/json"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -123,31 +122,6 @@ func TestProductionMemoryConfigurationStaging(t *testing.T) {
 				if _, _, err := gateway.sharedMemoryScenario(expectedPolicy.Model+"-wrong", marker); err == nil {
 					t.Fatal("accepted an unselected Worker model")
 				}
-			}
-			finalizerInput, err := json.Marshal(workerResultFinalizerInput{
-				SubtaskID: "0", ResultText: "streamline-first-worker updated isolated note",
-			})
-			if err != nil {
-				t.Fatal(err)
-			}
-			request := map[string]any{
-				"model": expectedPolicy.Model,
-				"messages": []any{map[string]any{
-					"role": "user", "content": workerResultFinalizerMarker + string(finalizerInput),
-				}},
-			}
-			_, reason, model, _, _, _, err := gateway.next(request)
-			if err != nil || reason != "stop" || model != expectedPolicy.Model {
-				t.Fatalf("selected result-finalizer model rejected: model=%q reason=%q error=%v", model, reason, err)
-			}
-			request["model"] = expectedPolicy.Model + "-wrong"
-			if _, _, _, _, _, _, err := gateway.next(request); err == nil {
-				t.Fatal("result finalizer accepted an unselected Worker model")
-			}
-			request["model"] = expectedPolicy.Model
-			request["tools"] = []any{map[string]any{"function": map[string]any{"name": "read_memory"}}}
-			if _, _, _, _, _, _, err := gateway.next(request); err == nil {
-				t.Fatal("result finalizer accepted model-visible tools")
 			}
 			if !reflect.DeepEqual(actual, expected) {
 				t.Fatal("staging changed the resolved production template, instructions or digests")

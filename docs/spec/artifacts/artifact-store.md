@@ -2151,3 +2151,14 @@ Repeated excerpts of one material share one source. Project metadata from
 for a cited turn. These roles confer no Project publication or Audit authority.
 Run-local labels are never resolved as Audit hypotheses. An Audit check uses
 its own assignment under [AWC-R133](../audits/worker-completion.md).
+
+**ART-R159.** The `inquiry-review@1` toolset exports only `read_inquiry` and
+`finish_inquiry` with the same arguments, evidence checks, pinned history,
+publication and lost acknowledgement reconciliation as ART-R156 through
+ART-R158. Its prepared `finish_inquiry` declares the current Stage's
+`review` Artifact in the sole `review` output slot as a terminal write under
+[WRK-R210](../execution/worker.md). Only `read_inquiry`,
+`list_project_findings` and `read_project_finding` may accompany this writer.
+The receipt confirms storage. The saved Artifact carries the decision, reason
+and evidence for both sufficient and insufficient outcomes. The original
+`text-artifacts@1` writer continues to allow a subsequent model response.

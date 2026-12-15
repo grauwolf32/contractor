@@ -184,8 +184,8 @@ def counters(raw: dict, args: argparse.Namespace) -> dict:
         semantic_effects.extend([[item[0], item[1]] for item in selected])
     work = raw["work"]
     require(
-        work["model_calls"] == turns * subtasks and work["finalizer_calls"] == subtasks,
-        "model/finalizer count differs",
+        work["model_calls"] == turns * subtasks,
+        "main model count differs",
     )
     created, retained = work["created_session_ids"], work["session_ids"]
     session_count = 1 if args.mode == "shared" else subtasks

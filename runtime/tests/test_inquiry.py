@@ -182,3 +182,54 @@ def test_open_inquiry_assignment_and_discovery(tmp_path):
                 await read()
 
     asyncio.run(scenario())
+
+
+def test_shared_frozen_menu_and_blind_observation(tmp_path):
+    from pathlib import Path
+
+    menu = json.loads((Path(__file__).parents[2] / "api/testdata/inquiry-menu.json").read_bytes())
+
+    async def scenario():
+        s = Session(tmp_path)
+        _, propose = await s.tools("generate", "propose_questions", state=s.goal)
+        for indices in ([1, 1], [1, 3], [0], [4], [], [True]):
+            bad = json.loads(json.dumps(menu["questions"]))
+            bad[1]["groups"][1]["members"] = indices
+            with pytest.raises(ToolInputError):
+                await propose(hypotheses=menu["hypotheses"], questions=bad)
+        await propose(hypotheses=menu["hypotheses"], questions=menu["questions"])
+        frozen = s.ref("generate", "decision")
+        read, choose = await s.tools("select", "choose_question", state=s.goal, menu=frozen)
+        assert (await read())["menu"]["questions"] == menu["questions"]
+        for n in (0, 3, True):
+            with pytest.raises(ToolInputError):
+                await choose(number=n)
+        await choose(number=2)
+        d = s.doc("select", "decision")
+        assert d["state"] == s.goal.model_dump()
+        assert d["question"] == menu["questions"][1]["question"]
+        assert [p["hypothesis"] for p in d["predictions"]] == menu["hypotheses"]
+        assert [p["expected"] for p in d["predictions"]] == ["Yes", "Yes", "No"]
+        view, _ = await s.tools(
+            "observe",
+            "record_observation",
+            state=s.goal,
+            decision=s.ref("select", "decision"),
+            material=s.material,
+        )
+        assert set(await view()) == {"question", "material"}
+        _, wrong = await s.tools("wrong", "choose_question", state=s.material, menu=frozen)
+        with pytest.raises(ToolInputError):
+            await wrong(number=1)
+        _, explore = await s.tools("explore", "propose_questions", state=s.goal)
+        await explore(
+            hypotheses=[],
+            questions=[{"question": "When?", "groups": []}, {"question": "Where?", "groups": []}],
+        )
+        _, pick = await s.tools(
+            "pick", "choose_question", state=s.goal, menu=s.ref("explore", "decision")
+        )
+        await pick(number=1)
+        assert s.doc("pick", "decision")["predictions"] == []
+
+    asyncio.run(scenario())

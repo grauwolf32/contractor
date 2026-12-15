@@ -58,7 +58,6 @@ def test_current_capacity_and_checkpoint_reread(tmp_path, mode):
             compactor = scripted_model(
                 [summary("Exact artifact already read")],
                 model=COMPACTOR_MODEL,
-                auto_result_finalizer=False,
             )
             runtime = await compact_runtime(
                 tmp_path, state, {"read_artifact": read}, model, compactor, keep=1
@@ -85,7 +84,8 @@ def test_current_capacity_and_checkpoint_reread(tmp_path, mode):
         try:
             result = await runtime.invoke(stage_request())
             assert result.result is not None
-            main = [request for request in model.requests if not request["hasResponseSchema"]]
+            main = model.requests
+            assert all(not request["hasResponseSchema"] for request in main)
             views = [facts(request) for request in main]
             assert views[0]["contextManagement"] == mode
             assert views[0]["additionalModelCallsAfterThisCall"] >= 1
@@ -102,8 +102,6 @@ def test_current_capacity_and_checkpoint_reread(tmp_path, mode):
                 len((GUIDANCE_PREAMBLE + json.dumps(view)).encode()) < MAX_GUIDANCE_BYTES
                 for view in views
             )
-            # The finalizer is a separate tool-free input, with no capacity hints.
-            assert GUIDANCE_PREAMBLE not in model.requests[-1]["contentText"]
             assert GUIDANCE_PREAMBLE not in str(events)
         finally:
             await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))

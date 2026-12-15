@@ -21,8 +21,6 @@ from contractor_runtime.llm.openai import OpenAICompatibleGatewayLlm
 from contractor_runtime.worker.runtime import AdkWorkerRuntime
 from fakes.worker_state import WorkerState
 
-FINALIZER_MARKER = "Contractor Worker result finalization input (JSON):\n"
-
 
 @dataclass
 class Work:
@@ -36,7 +34,6 @@ class Work:
     request_bytes: int = 0
     max_request_bytes: int = 0
     model_calls: int = 0
-    finalizer_calls: int = 0
     provider_seconds: float = 0.0
     session_read_seconds: float = 0.0
     callback_seconds: dict[str, float] = field(default_factory=dict)
@@ -109,7 +106,7 @@ async def run_workload(
     mode: str,
     subtasks: int,
 ) -> dict[str, Any]:
-    """Execute main turns plus one finalizer per sequential logical invocation."""
+    """Execute main turns per sequential logical invocation."""
     work = Work()
     sessions = MeteredSessions(work)
     state = WorkerState()
@@ -150,34 +147,24 @@ async def run_workload(
         request_sizes.append(len(request.content))
         value = json.loads(request.content)
         # This is the real custom adapter's public OpenAI-compatible payload.
-        if value.get("response_format") is not None:
-            work.finalizer_calls += 1
-            text = value["messages"][-1]["content"]
-            payload = json.loads(text.split(FINALIZER_MARKER, 1)[1])
-            message = {
-                "role": "assistant",
-                "content": json.dumps(
-                    {"subtaskId": payload["subtaskId"], "result": payload["resultText"]}
-                ),
-            }
+        assert value.get("response_format") is None
+        step += 1
+        work.model_calls += 1
+        if step < turns:
+            calls = [
+                {
+                    "id": f"scale-{active}-{step}-{slot}",
+                    "type": "function",
+                    "function": {
+                        "name": "probe",
+                        "arguments": json.dumps({"index": (step - 1) * width + slot}),
+                    },
+                }
+                for slot in range(width)
+            ]
+            message = {"role": "assistant", "content": None, "tool_calls": calls}
         else:
-            step += 1
-            work.model_calls += 1
-            if step < turns:
-                calls = [
-                    {
-                        "id": f"scale-{active}-{step}-{slot}",
-                        "type": "function",
-                        "function": {
-                            "name": "probe",
-                            "arguments": json.dumps({"index": (step - 1) * width + slot}),
-                        },
-                    }
-                    for slot in range(width)
-                ]
-                message = {"role": "assistant", "content": None, "tool_calls": calls}
-            else:
-                message = {"role": "assistant", "content": f"Scale result {active}"}
+            message = {"role": "assistant", "content": f"Scale result {active}"}
         response = httpx.Response(200, json=_reply(message), request=request)
         work.provider_seconds += time.perf_counter() - began
         return response
@@ -196,7 +183,7 @@ async def run_workload(
             context,
             model_policy=context.model_policy.model_copy(
                 update={
-                    "max_model_calls": turns + 1,
+                    "max_model_calls": turns,
                     "max_tool_calls": max(width * (turns - 1), 1),
                     "max_total_tokens": 100_000_000,
                 }

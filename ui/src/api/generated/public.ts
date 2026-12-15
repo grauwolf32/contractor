@@ -7022,6 +7022,7 @@ export interface components {
          *     - `registry-snapshot@1` Freeze selected Project hypotheses in a JSON registry. Requires a Project.
          *     - `evaluate-rules@1` Use a required vocabulary for a typed prediction table. Omit the slot for Run-local binary forecasts with integer rules.
          *     - `compare-predictions@1` Compare a table with selected Project observations or prepare a Reviewer evidence table from one exact Run state. Requires a Project.
+         *     - `select-question@1` Choose an open question by separated pairs and forecast coverage from a generated JSON menu.
          *     - `select-check@1` Choose from a fixed JSON proposal pool with a literal strategy.
          *     - `record-observation@1` Check the JSON decision and measurement and update the proposal pool.
          *     - `resolve-observations@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
@@ -7031,7 +7032,7 @@ export interface components {
          *     - `apply-action-result@1` Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.
          * @enum {string}
          */
-        ServerOperationConfigRef: "artifact-text-diff@1" | "source-diff@1" | "openapi-diff@1" | "document-merge@2" | "json-merge@1" | "document-rebase@1" | "document-apply@1" | "document-validate@1" | "document-compose@3" | "artifact-copy@1" | "memory-snapshot@1" | "artifact-manifest@1" | "manifest-check@1" | "artifact-archive@1" | "material-set-merge@1" | "workspace-overlay-merge@1" | "sitemap-reconcile@1" | "sitemap-apply@1" | "openapi-prepare-work@1" | "publish-findings@1" | "registry-snapshot@1" | "evaluate-rules@1" | "compare-predictions@1" | "select-check@1" | "record-observation@1" | "resolve-observations@1" | "rank-candidates@1" | "parameter-to-artifact@1" | "select-action@1" | "apply-action-result@1";
+        ServerOperationConfigRef: "artifact-text-diff@1" | "source-diff@1" | "openapi-diff@1" | "document-merge@2" | "json-merge@1" | "document-rebase@1" | "document-apply@1" | "document-validate@1" | "document-compose@3" | "artifact-copy@1" | "memory-snapshot@1" | "artifact-manifest@1" | "manifest-check@1" | "artifact-archive@1" | "material-set-merge@1" | "workspace-overlay-merge@1" | "sitemap-reconcile@1" | "sitemap-apply@1" | "openapi-prepare-work@1" | "publish-findings@1" | "registry-snapshot@1" | "evaluate-rules@1" | "compare-predictions@1" | "select-question@1" | "select-check@1" | "record-observation@1" | "resolve-observations@1" | "rank-candidates@1" | "parameter-to-artifact@1" | "select-action@1" | "apply-action-result@1";
         PerformanceOperationRows: components["schemas"]["PerformanceOperationTotals"][];
         /** @description A model-free Stage selected by an exact operation reference. parameter-to-artifact@1 binds collected to one required string parameter. The value is a JSON array or object of at most 65536 UTF-8 bytes. The entry Stage keeps those exact bytes as handoff/collected in the Run without publishing an output. */
         ServerOperationConfig: {

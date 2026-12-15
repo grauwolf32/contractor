@@ -155,13 +155,6 @@ type domainGatewayStep struct {
 	modelFail    bool
 }
 
-const workerResultFinalizerMarker = "Contractor Worker result finalization input (JSON):\n"
-
-type workerResultFinalizerInput struct {
-	SubtaskID  string `json:"subtaskId"`
-	ResultText string `json:"resultText"`
-}
-
 type scriptedModelFailure struct{}
 
 func (*scriptedModelFailure) Error() string { return "scripted model failure" }
@@ -371,32 +364,6 @@ func (g *domainGateway) next(request map[string]any) (map[string]any, string, in
 		encoded, err := json.Marshal(map[string]string{"summary": g.compactSummary})
 		return map[string]any{"role": "assistant", "content": string(encoded)}, "stop", g.calls, err
 	}
-	finalizerInput, isFinalizer, err := decodeWorkerResultFinalizerRequest(request)
-	if err != nil {
-		return nil, "", 0, err
-	}
-	if isFinalizer {
-		if !requestHasNoModelTools(request) {
-			return nil, "", 0, errors.New("Worker result finalizer exposed model-visible tools")
-		}
-		stageName, stepNumber, expected, found := g.completedResultCandidate()
-		if !found {
-			return nil, "", 0, errors.New("Worker result finalizer has no completed Worker candidate")
-		}
-		if finalizerInput.ResultText != expected {
-			return nil, "", 0, fmt.Errorf("%s result finalizer changed its Worker candidate", stageName)
-		}
-		message, encodeErr := workerResultFinalizerMessage(finalizerInput)
-		if encodeErr != nil {
-			return nil, "", 0, encodeErr
-		}
-		g.calls++
-		call := g.calls
-		g.observations = append(g.observations, domainGatewayObservation{
-			Stage: stageName, Step: stepNumber, Tool: "<result-finalizer>", Tools: []string{},
-		})
-		return message, "stop", call, nil
-	}
 	if g.stageIndex >= len(g.stages) {
 		return nil, "", 0, errors.New("unexpected additional LLM invocation")
 	}
@@ -473,67 +440,6 @@ func (g *domainGateway) next(request map[string]any) (map[string]any, string, in
 	return message, finishReason, call, responseErr
 }
 
-func (g *domainGateway) completedResultCandidate() (string, int, string, bool) {
-	for index := g.stageIndex - 1; index >= 0; index-- {
-		stage := g.stages[index]
-		if len(stage.steps) == 0 {
-			continue
-		}
-		last := stage.steps[len(stage.steps)-1]
-		if last.tool == "" && !last.modelFail && last.summary != "" {
-			return stage.name, len(stage.steps) + 1, last.summary, true
-		}
-	}
-	return "", 0, "", false
-}
-
-func decodeWorkerResultFinalizerRequest(
-	request map[string]any,
-) (workerResultFinalizerInput, bool, error) {
-	var result workerResultFinalizerInput
-	found := false
-	var decodeErr error
-	var visit func(any)
-	visit = func(value any) {
-		if decodeErr != nil {
-			return
-		}
-		switch typed := value.(type) {
-		case map[string]any:
-			for _, child := range typed {
-				visit(child)
-			}
-		case []any:
-			for _, child := range typed {
-				visit(child)
-			}
-		case string:
-			index := strings.Index(typed, workerResultFinalizerMarker)
-			if index < 0 {
-				return
-			}
-			var candidate workerResultFinalizerInput
-			if err := json.Unmarshal(
-				[]byte(typed[index+len(workerResultFinalizerMarker):]), &candidate,
-			); err != nil {
-				decodeErr = fmt.Errorf("decode Worker result finalizer input: %w", err)
-				return
-			}
-			if !validFixtureSubtaskID(candidate.SubtaskID) || candidate.ResultText == "" {
-				decodeErr = errors.New("Worker result finalizer input is invalid")
-				return
-			}
-			if found && candidate != result {
-				decodeErr = errors.New("Worker result finalizer input is conflicting")
-				return
-			}
-			result, found = candidate, true
-		}
-	}
-	visit(request)
-	return result, found, decodeErr
-}
-
 func requestHasNoModelTools(request map[string]any) bool {
 	raw, exists := request["tools"]
 	if !exists || raw == nil {
@@ -541,17 +447,6 @@ func requestHasNoModelTools(request map[string]any) bool {
 	}
 	tools, ok := raw.([]any)
 	return ok && len(tools) == 0
-}
-
-func workerResultFinalizerMessage(input workerResultFinalizerInput) (map[string]any, error) {
-	encoded, err := json.Marshal(map[string]any{
-		"subtaskId": input.SubtaskID,
-		"result":    input.ResultText,
-	})
-	if err != nil {
-		return nil, fmt.Errorf("encode Worker result finalizer response: %w", err)
-	}
-	return map[string]any{"role": "assistant", "content": string(encoded)}, nil
 }
 
 func (g *domainGateway) writeFailure(w http.ResponseWriter, status int, message string) {

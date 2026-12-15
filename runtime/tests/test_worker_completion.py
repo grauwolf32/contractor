@@ -298,7 +298,6 @@ async def _finish_collected_result(runtime, binding, request, result):
     return await runtime._pipeline.finish(
         request=request,
         candidate="Model prose does not own collected results",
-        invocation_id="completion-boundary",
         deadline=asyncio.get_running_loop().time() + 1,
     )
 
@@ -507,20 +506,14 @@ def test_lean_observations_reject_a_count_the_a2a_datapart_would_round() -> None
         worker_runtime._lean_observations(snapshot(2**53), "worker-1", projection_failed=False)
 
 
-def test_cancelled_cleanup_children_preserve_observer_and_summary_policy():
+def test_cancelled_cleanup_children_preserve_summary_policy():
     from contractor_runtime.worker.completion import _await_safely
-    from contractor_runtime.worker.finalizer import _notify_cancelled_safely
 
     async def cancelled():
         raise asyncio.CancelledError
 
-    class CancelledObserver:
-        async def on_result_finalizer_error(self, **kwargs):
-            await cancelled()
-
     async def scenario():
         assert await _await_safely(cancelled()) is None
-        await _notify_cancelled_safely(CancelledObserver(), "worker-cleanup")
 
     asyncio.run(scenario())
 

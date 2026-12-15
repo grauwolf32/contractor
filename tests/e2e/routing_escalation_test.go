@@ -223,7 +223,7 @@ func TestRoutingAndEscalationProductionBoundaries(t *testing.T) {
 	streamline := waitForRoutingRun(
 		t, ctx, server, runtimes, gateway, publicClient, publicBaseURL, streamlineRunID,
 	)
-	assertPublicAttemptMetrics(t, streamline, [][2]int64{{7, 5}})
+	assertPublicAttemptMetrics(t, streamline, [][2]int64{{6, 5}})
 	assertRoutingOutput(t, ctx, pool, publicClient, publicBaseURL, streamlineRunID, streamline)
 	streamlineExecutions := requireExecutions(t, ctx, store, streamlineRunID, 1)
 	assertSucceededExecution(t, streamlineExecutions[0], 1)
@@ -234,7 +234,7 @@ func TestRoutingAndEscalationProductionBoundaries(t *testing.T) {
 	assertModeledPlanEvents(t, ctx, store, streamlineExecutions[0], "builder", nil, runtimeURLs)
 	measurePlannerTurnOperations(t, runtimes, "streamline")
 	cost, _, _, err := store.ReadLLMCost(ctx, userID, streamlineRunID)
-	if err != nil || cost.Calls != "7" || cost.PricedCalls != "7" || cost.UnknownReports != "0" || cost.KnownAmount() == nil || *cost.KnownAmount() != "0.007" {
+	if err != nil || cost.Calls != "6" || cost.PricedCalls != "6" || cost.UnknownReports != "0" || cost.KnownAmount() == nil || *cost.KnownAmount() != "0.006" {
 		t.Fatalf("Runtime Planner cost was lost or counted twice: %+v, %v", cost, err)
 	}
 	plannerCostCalls := ""
@@ -255,7 +255,7 @@ func TestRoutingAndEscalationProductionBoundaries(t *testing.T) {
 	routerStatus := waitForRoutingRun(
 		t, ctx, server, runtimes, gateway, publicClient, publicBaseURL, routerRunID,
 	)
-	assertPublicAttemptMetrics(t, routerStatus, [][2]int64{{7, 5}})
+	assertPublicAttemptMetrics(t, routerStatus, [][2]int64{{6, 5}})
 	assertRoutingOutput(t, ctx, pool, publicClient, publicBaseURL, routerRunID, routerStatus)
 	routerExecutions := requireExecutions(t, ctx, store, routerRunID, 1)
 	assertSucceededExecution(t, routerExecutions[0], 1)
@@ -263,7 +263,7 @@ func TestRoutingAndEscalationProductionBoundaries(t *testing.T) {
 		t, ctx, store, telemetryReports, routerExecutions[0], 2, "builder", "reviewer",
 	)
 	if gateway.ModelCalls("worker-model") != builderCallsBeforeRouter ||
-		gateway.ModelCalls("reviewer-worker-model") != 4 {
+		gateway.ModelCalls("reviewer-worker-model") != 3 {
 		t.Fatalf("Router invoked wrong model: builder=%d->%d reviewer=%d", builderCallsBeforeRouter,
 			gateway.ModelCalls("worker-model"), gateway.ModelCalls("reviewer-worker-model"))
 	}
@@ -278,13 +278,13 @@ func TestRoutingAndEscalationProductionBoundaries(t *testing.T) {
 	escalatedStatus := waitForRoutingRun(
 		t, ctx, server, runtimes, gateway, publicClient, publicBaseURL, escalationRunID,
 	)
-	assertPublicAttemptMetrics(t, escalatedStatus, [][2]int64{{1, 1}, {7, 5}})
+	assertPublicAttemptMetrics(t, escalatedStatus, [][2]int64{{1, 1}, {6, 5}})
 	assertRoutingOutput(t, ctx, pool, publicClient, publicBaseURL, escalationRunID, escalatedStatus)
 	assertEscalatedExecution(t, ctx, store, telemetryReports, escalationRunID)
 
 	wantModelCalls := map[string]int{
-		"planner-model": 7, "strong-planner-model": 3, "worker-model": 4,
-		"reviewer-worker-model": 4, "strong-worker-model": 4,
+		"planner-model": 7, "strong-planner-model": 3, "worker-model": 3,
+		"reviewer-worker-model": 3, "strong-worker-model": 3,
 	}
 	for modelName, want := range wantModelCalls {
 		if got := gateway.ModelCalls(modelName); got != want {

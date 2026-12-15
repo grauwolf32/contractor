@@ -98,24 +98,6 @@ func (g *schedulerConcurrencyGateway) serveHTTP(w http.ResponseWriter, r *http.R
 		return
 	}
 
-	finalizerInput, finalizer, err := decodeWorkerResultFinalizerRequest(request)
-	if err != nil {
-		g.fail(w, http.StatusBadRequest, err.Error())
-		return
-	}
-	if finalizer {
-		if !requestHasNoModelTools(request) || finalizerInput.ResultText != "Source inspected and report authored" {
-			g.fail(w, http.StatusBadRequest, "invalid Scheduler-concurrency Worker result finalizer")
-			return
-		}
-		message, encodeErr := workerResultFinalizerMessage(finalizerInput)
-		if encodeErr != nil {
-			g.fail(w, http.StatusBadRequest, encodeErr.Error())
-			return
-		}
-		g.respond(w, request, message, "stop")
-		return
-	}
 	if !selectedTools(request, "read_artifact", "write_text_artifact") &&
 		!selectedTools(request, "read_artifact", "write_text_artifact", "read_context_history") {
 		g.fail(w, http.StatusBadRequest, "unexpected Scheduler-concurrency model-visible tools")

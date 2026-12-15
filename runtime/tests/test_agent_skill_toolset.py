@@ -87,8 +87,8 @@ def test_worker_uses_exact_native_script_free_skill_surface(tmp_path: Path) -> N
 
         assert result.result is not None
         assert result.result.result == "Used the selected skill"
-        assert len(model.requests) == 5
-        for request in model.requests[:-1]:
+        assert len(model.requests) == 4
+        for request in model.requests:
             assert request["toolNames"] == sorted(EXACT_SKILL_TOOL_NAMES)
             instruction = request["systemInstruction"]
             assert isinstance(instruction, str)
@@ -102,8 +102,7 @@ def test_worker_uses_exact_native_script_free_skill_surface(tmp_path: Path) -> N
                     "agent template",
                 )
             )
-        assert model.requests[-1]["toolNames"] == []
-        assert model.requests[-1]["hasResponseSchema"] is True
+        assert all(not request["hasResponseSchema"] for request in model.requests)
         assert state.metrics.counters["tool_calls"] == 3
         assert [call.tool for call in state.metrics.tool_calls] == list(EXACT_SKILL_TOOL_NAMES)
         assert all(
@@ -219,7 +218,6 @@ def test_worker_loads_binary_skill_asset_through_text_gateway(tmp_path: Path) ->
                 ]
             },
             {"content": "Used the selected skill"},
-            {"content": '{"subtaskId":"0","result":"Used the selected skill"}'},
         ]
 
         async def gateway(request: httpx.Request) -> httpx.Response:
@@ -262,7 +260,7 @@ def test_worker_loads_binary_skill_asset_through_text_gateway(tmp_path: Path) ->
             assert completion.failure is None
             assert completion.result is not None
             assert completion.result.result == "Used the selected skill"
-            assert len(requests) == 4
+            assert len(requests) == 3
             resource_reply = json.dumps(requests[2], sort_keys=True)
             assert BINARY_ASSET_STATUS in resource_reply
             assert "/wD+" not in json.dumps(requests)
@@ -685,10 +683,9 @@ def test_all_32_skills_use_lazy_native_dispatch_and_are_erased(tmp_path: Path) -
         result = await runtime.invoke(stage_request())
         assert result.failure is None and result.result is not None
         assert len(client.reads) == MAXIMUM_PACKAGES
-        assert len(model.requests) == MAXIMUM_PACKAGES + 3
+        assert len(model.requests) == MAXIMUM_PACKAGES + 2
         assert all(
-            request["toolNames"] == sorted(EXACT_SKILL_TOOL_NAMES)
-            for request in model.requests[:-1]
+            request["toolNames"] == sorted(EXACT_SKILL_TOOL_NAMES) for request in model.requests
         )
         session_id = runtime._session_lifecycle.shared_session_id
         session = await runtime._session_service.get_session(

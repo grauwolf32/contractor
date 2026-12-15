@@ -20,7 +20,6 @@ import (
 const (
 	streamlineGlobalMarker = "STREAMLINE_E2E_GLOBAL"
 	streamlineWorkerMarker = "STREAMLINE_WORKER_TASK"
-	resultFinalizerMarker  = "Contractor Worker result finalization input (JSON):\n"
 	dependencyReport       = `# External-Service Dependency Inventory
 
 | Dependency | Constraint | Ecosystem | Role | Evidence |
@@ -82,11 +81,6 @@ type gatewayStep struct {
 type artifactBinding struct {
 	namespace string
 	name      string
-}
-
-type resultFinalizerInput struct {
-	SubtaskID  string `json:"subtaskId"`
-	ResultText string `json:"resultText"`
 }
 
 func TestModelGatewayFindsNamedInputAfterParameterBlock(t *testing.T) {
@@ -155,21 +149,7 @@ func (g *modelGateway) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	var message map[string]any
 	var finishReason, model string
 	var err error
-	finalizerInput, isFinalizer, decodeErr := decodeResultFinalizerRequest(request)
-	if decodeErr != nil {
-		g.writeFailure(w, http.StatusBadRequest, decodeErr.Error())
-		return
-	}
-	if isFinalizer {
-		if !requestHasNoModelTools(request) || !(expectedResultFinalizerCandidate(finalizerInput.ResultText) ||
-			g.managedEvals && finalizerInput.ResultText == managedEvalWorkerSummary) {
-			g.writeFailure(w, http.StatusBadRequest, "invalid Worker result-finalizer request")
-			return
-		}
-		message, err = resultFinalizerMessage(finalizerInput)
-		finishReason = "stop"
-		model, _ = request["model"].(string)
-	} else if g.managedEvals {
+	if g.managedEvals {
 		message, finishReason, model, err = managedEvalGatewayMessage(request)
 	} else if strings.Contains(string(encoded), streamlineGlobalMarker) ||
 		strings.Contains(string(encoded), streamlineWorkerMarker) {
@@ -581,102 +561,6 @@ func toolCallMessage(id, name string, arguments map[string]any) map[string]any {
 			"function": map[string]any{"name": name, "arguments": string(encoded)},
 		}},
 	}
-}
-
-func decodeResultFinalizerRequest(request map[string]any) (resultFinalizerInput, bool, error) {
-	var result resultFinalizerInput
-	found := false
-	var decodeErr error
-	var visit func(any)
-	visit = func(value any) {
-		if decodeErr != nil {
-			return
-		}
-		switch typed := value.(type) {
-		case map[string]any:
-			for _, child := range typed {
-				visit(child)
-			}
-		case []any:
-			for _, child := range typed {
-				visit(child)
-			}
-		case string:
-			index := strings.Index(typed, resultFinalizerMarker)
-			if index < 0 {
-				return
-			}
-			var candidate resultFinalizerInput
-			if err := json.Unmarshal(
-				[]byte(typed[index+len(resultFinalizerMarker):]), &candidate,
-			); err != nil {
-				decodeErr = fmt.Errorf("decode Worker result-finalizer input: %w", err)
-				return
-			}
-			if !validWorkerSubtaskID(candidate.SubtaskID) || candidate.ResultText == "" {
-				decodeErr = errors.New("Worker result-finalizer input is invalid")
-				return
-			}
-			if found && candidate != result {
-				decodeErr = errors.New("Worker result-finalizer input is conflicting")
-				return
-			}
-			result, found = candidate, true
-		}
-	}
-	visit(request)
-	return result, found, decodeErr
-}
-
-func requestHasNoModelTools(request map[string]any) bool {
-	raw, exists := request["tools"]
-	if !exists || raw == nil {
-		return true
-	}
-	tools, ok := raw.([]any)
-	return ok && len(tools) == 0
-}
-
-func expectedResultFinalizerCandidate(result string) bool {
-	switch result {
-	case "streamline Worker authored the report",
-		"Dependency inventory published",
-		"Project inventory published",
-		"OpenAPI candidate built and validated",
-		"OpenAPI candidate is clean",
-		"Source observation recorded", "Finding check recorded":
-		return true
-	default:
-		return false
-	}
-}
-
-func resultFinalizerMessage(input resultFinalizerInput) (map[string]any, error) {
-	encoded, err := json.Marshal(map[string]any{
-		"subtaskId": input.SubtaskID,
-		"result":    input.ResultText,
-	})
-	if err != nil {
-		return nil, fmt.Errorf("encode Worker result-finalizer response: %w", err)
-	}
-	return map[string]any{"role": "assistant", "content": string(encoded)}, nil
-}
-
-func validWorkerSubtaskID(value string) bool {
-	if len(value) == 0 || len(value) > 128 {
-		return false
-	}
-	for index := 0; index < len(value); index++ {
-		character := value[index]
-		if character >= 'A' && character <= 'Z' || character >= 'a' && character <= 'z' ||
-			character >= '0' && character <= '9' {
-			continue
-		}
-		if index == 0 || !strings.ContainsRune("._:-", rune(character)) {
-			return false
-		}
-	}
-	return true
 }
 
 func requestToolNames(request map[string]any) ([]string, error) {

@@ -116,7 +116,7 @@ func testResearchUpdatePaid(t *testing.T) {
 				Available int
 			}
 		}
-		if json.Unmarshal(out, &d) != nil || d.Kind != "stop" || d.Outcome != "abstain" || d.Turn != turns || d.Reason != reason || d.Balance.Spent != strconv.Itoa(48*turns) || d.Balance.Available != 768-48*turns {
+		if json.Unmarshal(out, &d) != nil || d.Kind != "stop" || d.Outcome != "abstain" || d.Turn != turns || d.Reason != reason || d.Balance.Spent != strconv.Itoa(32*turns) || d.Balance.Available != 768-32*turns {
 			t.Fatalf("incorrect terminal decision %s", out)
 		}
 		for i := turns; i >= 1; i-- {
@@ -138,7 +138,7 @@ func testResearchUpdatePaid(t *testing.T) {
 			}
 			entry := s.History[i-1]
 			joined, _ := download(t, h.client, fmt.Sprintf("%s/artifacts/r%d_selected/copied", url, i))
-			if entry.Productive != (turns > 1) || entry.Trace.Result.Digest != contentdigest.Bytes(joined) || entry.Trace.Balance.Spent != strconv.Itoa(48*i) {
+			if entry.Productive != (turns > 1) || entry.Trace.Result.Digest != contentdigest.Bytes(joined) || entry.Trace.Balance.Spent != strconv.Itoa(32*i) {
 				t.Fatalf("incorrect trace at %d", i)
 			}
 			if turns > 1 && (len(s.Candidates) != 2 || s.Candidates[1].Reserve != (i < 3) || len(s.Observations) != i-1-min(1, max(i-2, 0))) {
@@ -149,7 +149,7 @@ func testResearchUpdatePaid(t *testing.T) {
 	}
 	check(run("short-cycle", `[{"action":"first","target":"alternative@1"}]`), 1, "insufficient_evidence")
 	check(run("long-cycle", `[{"action":"third","target":"v1_1@1"},{"action":"first","target":"alternative@1"},{"action":"second","target":"boundary@1"}]`), 16, "finish")
-	if h.gateway.Calls() != 51 || h.gateway.CompletedStages() != 17 {
+	if h.gateway.Calls() != 34 || h.gateway.CompletedStages() != 17 {
 		t.Fatalf("calls=%d stages=%d", h.gateway.Calls(), h.gateway.CompletedStages())
 	}
 }

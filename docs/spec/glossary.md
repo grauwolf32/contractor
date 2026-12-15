@@ -102,7 +102,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Audit workspace snapshot** — The owner-scoped SQL snapshot returned by GET /v1/audits/{auditId}/workspace, carrying auditRevision and asOf with current-round and whole-Audit counts. Owner: [Web UI](ui/ui.md).
 
-**Audit-check completion contract** — `audit-check-results@1`, the opt-in completion strategy a trusted Audit check binding pins to one logical Worker, replacing the ordinary LLM serializer with Runtime-side result collection, a completeness gate, deterministic publication and a Runtime-authored WorkerResult. Owner: [Audit Worker completion](audits/worker-completion.md).
+**Audit-check completion contract** — `audit-check-results@1`, the opt-in completion strategy a trusted Audit check binding pins to one logical Worker. It adds Runtime-side result collection, a completeness gate, deterministic publication and a Runtime-authored WorkerResult. Owner: [Audit Worker completion](audits/worker-completion.md).
 
 **`audit-managed` publication mode** — The trusted-only `publication_mode` of Audit child Runs that suppresses ordinary `outputs/<slot>` publication and is not accepted from the public Run-create API. Owner: [Projects](artifacts/projects.md).
 
@@ -870,7 +870,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Result collector** — The bounded, invocation-local collection of accepted check results that submit_result builds. Owner: [Audit Worker completion](audits/worker-completion.md).
 
-**Result finalizer** — The ephemeral, tool-free ADK agent that copies the subtask ID and terminal Worker text exactly into a WorkerModelResult in one provider call. Owner: [Worker](execution/worker.md).
+**Result assembly** — Runtime validates the exact Worker text and request identity, then projects observed artifacts and observations. Owner: [Worker](execution/worker.md).
 
 **Retention** — How long an entity, or a version of it, stays stored or readable, for example for a fixed period, without ever being purged, while something refers to it, or for the lifetime of another entity. Owner: [Entity lifecycle](platform/lifecycle.md).
 
@@ -1177,7 +1177,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **WorkerInstrumentationPlugin** — The one ADK plugin of a Worker that observes run, model and tool callbacks and feeds independent typed metrics and observation reducers. Owner: [Worker](execution/worker.md).
 
-**WorkerModelResult** — The internal two-field (subtask_id, result) structure produced by the result finalizer or terminal summarizer, which never crosses A2A. Owner: [Worker](execution/worker.md).
+**WorkerModelResult** — The internal two-field (subtask_id, result) structure validated by Runtime from ordinary fields or a decoded terminal summary, which never crosses A2A. Owner: [Worker](execution/worker.md).
 
 **WorkerResult** — The trusted Worker result Runtime assembles from the validated semantic result, Runtime-owned observations, exact trusted artifact refs and the Runtime-owned summarized flag. Owner: [Worker](execution/worker.md).
 

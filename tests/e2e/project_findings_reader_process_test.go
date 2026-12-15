@@ -156,7 +156,7 @@ func projectFindingsReview(t *testing.T, responseFailure string) {
 		if len(status.Attempts) != 1 || status.Attempts[0].Metrics == nil {
 			t.Fatalf("recovery changed the Stage attempt: %+v", status.Attempts)
 		}
-		wantCalls := int64(len(reader.steps) + 1)
+		wantCalls := int64(len(reader.steps))
 		metrics := status.Attempts[0].Metrics
 		if !metrics.ReportsComplete || metrics.ModelCalls != wantCalls || metrics.TotalTokens != 16*wantCalls {
 			t.Fatalf("recovery usage=%+v, want %d calls", metrics, wantCalls)

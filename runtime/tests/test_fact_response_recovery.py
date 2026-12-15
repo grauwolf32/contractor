@@ -82,8 +82,7 @@ def test_fact_recovery_preserves_publication_and_quota(tmp_path, reason, outcome
             assert len({r["submissionId"] for r in client.requests}) == len(client.requests)
             assert len({str(r["evidenceRefs"]) for r in client.requests}) == 1
             metrics = (await state.snapshot())["lastCompletedInvocation"]["metrics"]
-            # A cancelled request has no received reply; rejected replies and
-            # finalizer replies count normally. The quota error has no intake.
+            # Count received replies including rejections. Cancellation has no reply.
             received = len(model.requests) - int(outcome == "cancelled")
             assert metrics["modelCalls"] == len(model.requests)
             assert metrics["totalTokens"] == 10 * received

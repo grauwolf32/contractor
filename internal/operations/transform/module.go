@@ -242,7 +242,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			}
 			limit := int64(contracts.MaxArtifactPayloadBytes)
 			switch m.ref {
-			case contracts.SelectCheck, contracts.RecordObservation, contracts.RankCandidates, contracts.ResolveObservations, contracts.RegistrySnapshot, contracts.EvaluateRules, contracts.ComparePredictions, contracts.SelectAction, contracts.ApplyActionResult:
+			case contracts.SelectQuestion, contracts.SelectCheck, contracts.RecordObservation, contracts.RankCandidates, contracts.ResolveObservations, contracts.RegistrySnapshot, contracts.EvaluateRules, contracts.ComparePredictions, contracts.SelectAction, contracts.ApplyActionResult:
 				limit = artifactops.MaxResearchBytes
 				if names[i] == "state" {
 					limit = artifactops.MaxResearchStateBytes
@@ -327,6 +327,10 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			data, err = artifactops.UpdateResearch(inputs, witness)
 		}
 		outputs = map[string][]byte{"state": data}
+	} else if m.ref == contracts.SelectQuestion {
+		var decision []byte
+		decision, err = artifactops.SelectQuestion(inputs["menu"].Data)
+		outputs = map[string][]byte{"decision": decision}
 	} else if m.ref == contracts.SelectCheck {
 		strategy, _ := c.Arguments["strategy"].(string)
 		var decision []byte
