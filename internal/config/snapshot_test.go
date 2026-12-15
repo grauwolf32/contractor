@@ -94,7 +94,7 @@ func TestSnapshotAccessorResultsShareNoMemoryWithSnapshot(t *testing.T) {
 		// The index keeps its sorted bindings unexported; callers read them
 		// only through Page, which must return a detached page.
 		bindings, err := snapshot.AgentTemplateWorkflowBindings(selector)
-		record("AgentTemplateWorkflowBindings", selector, bindings.Page(nil, math.MaxInt), err)
+		record("AgentTemplateWorkflowBindings", selector, bindings.Page(0, math.MaxInt), err)
 	}
 	for _, selector := range selectors[ConfigurationModelPolicies] {
 		policy, err := snapshot.ModelPolicy(selector)

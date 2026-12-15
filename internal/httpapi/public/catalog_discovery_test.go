@@ -227,3 +227,54 @@ func catalogDiscoveryConfigRoot(t *testing.T) string {
 	}
 	return root
 }
+
+// TPL-R109, TPL-R110, API-R67. The copied fixture contains two versions of one Workflow.
+func TestAgentTemplateWorkflowBindingsMaxNamesFitCursor(t *testing.T) {
+	root := catalogDiscoveryConfigRoot(t)
+	for _, file := range []string{"artifact_copy.yaml", "artifact_copy_v2.yaml"} {
+		p := filepath.Join(root, "workflows", file)
+		raw, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		newtext := strings.NewReplacer(
+			"name: artifact-copy", "name: "+strings.Repeat("a", 128),
+			"entryStage: copy", "entryStage: "+strings.Repeat("s", 128),
+			"    copy:", "    "+strings.Repeat("s", 128)+":",
+			"        builder:", "        "+strings.Repeat("w", 128)+":",
+			"namespace: builder", "namespace: "+strings.Repeat("w", 128),
+		).Replace(string(raw))
+		if err := os.WriteFile(p, []byte(newtext), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	before := newHandlerFixtureWithConfig(t, catalogDiscoveryConfigRoot(t))
+	f := newHandlerFixtureWithConfig(t, root)
+	base := "/v1/configurations/agent-templates/artifact_builder/versions/1/workflow-bindings?limit="
+	read := func(suffix string) agentTemplateWorkflowBindingPageResponse {
+		t.Helper()
+		w := serveQuery(t, f.handler, base+suffix)
+		if w.Code != http.StatusOK {
+			t.Fatalf("limit=%s got HTTP %d %s", suffix, w.Code, w.Body.String())
+		}
+		var page agentTemplateWorkflowBindingPageResponse
+		decodeQueryResponse(t, w, &page)
+		return page
+	}
+	both := read("2")
+	if len(both.Items) != 2 || both.Page.HasMore {
+		t.Fatal("expected 2 bindings")
+	}
+	first := read("1")
+	if len(first.Items) != 1 || first.Items[0] != both.Items[0] || first.Page.NextCursor == nil || !first.Page.HasMore {
+		t.Fatal("invalid first page")
+	}
+	second := read("1&cursor=" + url.QueryEscape(*first.Page.NextCursor))
+	if len(second.Items) != 1 || second.Items[0] != both.Items[1] || second.Page.HasMore {
+		t.Fatal("invalid second page")
+	}
+
+	if changed := serveQuery(t, before.handler, base+"1&cursor="+url.QueryEscape(*first.Page.NextCursor)); changed.Code != http.StatusBadRequest {
+		t.Errorf("changed snapshot accepted continuation: %d", changed.Code)
+	}
+}

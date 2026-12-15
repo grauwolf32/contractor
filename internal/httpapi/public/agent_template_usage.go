@@ -3,6 +3,7 @@ package public
 import (
 	"fmt"
 	"net/http"
+	"strconv"
 
 	"github.com/grauwolf32/contractor/internal/config"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
@@ -11,11 +12,9 @@ import (
 
 const agentTemplateWorkflowBindingsCursorKind = "agent-template-workflow-bindings"
 
-type agentTemplateWorkflowBindingResponse = config.AgentTemplateWorkflowBinding
-
 type agentTemplateWorkflowBindingPageResponse struct {
-	Items []agentTemplateWorkflowBindingResponse `json:"items"`
-	Page  pageInfoResponse                       `json:"page"`
+	Items []config.AgentTemplateWorkflowBinding `json:"items"`
+	Page  pageInfoResponse                      `json:"page"`
 }
 
 func (h *catalogHandlers) listAgentTemplateWorkflowBindings(w http.ResponseWriter, r *http.Request) error {
@@ -35,33 +34,26 @@ func (h *catalogHandlers) listAgentTemplateWorkflowBindings(w http.ResponseWrite
 		agentTemplateWorkflowBindingsCursorKind+":"+selector,
 		catalogQuery{}, index.SourceFingerprint,
 	)
-	cursor, err := h.cursors.decodePageCursor(encodedCursor, cursorKind, 3)
+	cursor, err := h.cursors.decodePageCursor(encodedCursor, cursorKind, 1)
 	if err != nil {
 		return err
 	}
 
-	after := agentTemplateWorkflowBindingResponse{}
-	if len(cursor) != 0 {
-		name, version, ok := splitWorkflowSelector(cursor[0])
-		if !ok {
-			return fmt.Errorf("%w: invalid cursor", errInvalidRequest)
-		}
-		after = agentTemplateWorkflowBindingResponse{
-			Workflow: resolved.WorkflowRef{Name: name, Version: version},
-			Stage:    cursor[1], LogicalWorker: cursor[2],
+	after := 0
+	if len(cursor) > 0 {
+		after, err = strconv.Atoi(cursor[0])
+		if err != nil || after <= 0 || strconv.Itoa(after) != cursor[0] {
+			return errInvalidRequest
 		}
 	}
-	var afterBinding *agentTemplateWorkflowBindingResponse
-	if len(cursor) != 0 {
-		afterBinding = &after
+	pageItems := index.Page(after, pagelimit.FetchRows(limit))
+	if pageItems == nil {
+		return errInvalidRequest
 	}
-	pageItems := index.Page(afterBinding, pagelimit.FetchRows(limit))
-	pageItems, page, err := paginate(h.cursors, pageItems, limit, cursorKind, func(last config.AgentTemplateWorkflowBinding) []string {
-		return []string{
-			last.Workflow.Name + "@" + last.Workflow.Version,
-			last.Stage,
-			last.LogicalWorker,
-		}
+	pageItems, page, err := paginate(h.cursors, pageItems, limit, cursorKind, func(config.AgentTemplateWorkflowBinding) []string {
+		// The sealed key belongs to this selector and snapshot. Even the
+		// longest allowed names therefore fit the shared cursor bound.
+		return []string{strconv.Itoa(after + limit)}
 	})
 	if err != nil {
 		return err
@@ -70,12 +62,4 @@ func (h *catalogHandlers) listAgentTemplateWorkflowBindings(w http.ResponseWrite
 		Items: pageItems, Page: page,
 	})
 	return nil
-}
-
-func splitWorkflowSelector(selector string) (string, string, bool) {
-	parsed, err := resolved.ParseSelector(selector)
-	if err != nil {
-		return "", "", false
-	}
-	return parsed.ID, parsed.Version, true
 }
