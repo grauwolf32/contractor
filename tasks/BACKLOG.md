@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-139 open tasks: 31 in progress, 86 pending, 4 partial, 18 deferred. 2352 finished: 2327 completed, 25 archived.
+138 open tasks: 30 in progress, 86 pending, 4 partial, 18 deferred. 2353 finished: 2328 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V577-301](v577-301-http-content.yml) | http-tools | defect | P1 | Preserve complete HTTP bodies across content codings |
 | [V577-302](v577-302-probe-process.yml) | execution-core | defect | P2 | Join external validator process groups during discovery |
 | [V577-303](v577-303-control-validation.yml) | execution-core | defect | P2 | Validate private control messages once with symmetric bounds |
 | [V577-304](v577-304-rpc-ownership.yml) | execution-core | defect | P3 | Share native RPC helpers and close each channel pool once |
@@ -264,7 +263,7 @@ tasks in `introduced_by`.
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
 | Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 8 | 33 |
 | Code analysis and taint annotations (`code-analysis`) | 3 | 15 | 19 | 4 | 26 |
-| HTTP and Caido tools (`http-tools`) | 4 | 28 | 42 | 19 | 43 |
+| HTTP and Caido tools (`http-tools`) | 3 | 28 | 42 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
 | Workflow catalog and document workflows (`workflows`) | 9 | 79 | 46 | 36 | 68 |

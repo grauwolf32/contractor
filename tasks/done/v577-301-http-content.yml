@@ -6,7 +6,7 @@ epic: http-tools
 kind: defect
 introduced_by: V506-002
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -37,3 +37,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: c479946e29d325db0905ab843566f9cfdd93373c
+verification: 13 regressions failed before the fix. All 223 focused tests pass including the four HTTP consumers
+  and the network backend. Ruff passes.
