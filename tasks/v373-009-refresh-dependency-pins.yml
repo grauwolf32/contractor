@@ -1,0 +1,108 @@
+schema_version: "1.0"
+id: V373-009
+title: Refresh Contractor dependency pins from outstanding Dependabot updates
+milestone: hub-audit-defects-2026-10
+epic: quality
+kind: chore
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, typescript, yaml, make]
+goal: Install the updated UI, Runtime and LikeC4 packages reproducibly while preserving routing, previews and Runtime startup.
+context:
+  authority: User request on 2026-12-15 to update old Contractor dependencies with reported security issues.
+  review: >-
+    grauwolf32/contractor Dependabot pull requests 553, 555, 556, 559, 560,
+    564, 566, 567 and 570 were closed with older pins still present in local
+    main at 9578d3074386e1fdb7de55cd88adf02ab132dd4f.
+  finding: >-
+    ui/package.json and ui/pnpm-lock.yaml select react-router 8.3.1, Vite 8.2.2,
+    cross-spawn 7.0.6 (ESLint), undici 8.10.0 (jsdom), source-map-js 1.2.1
+    and Zod 4.5.4. Runtime's Google ADK uses Authlib with joserfc 1.7.4 and
+    google-auth with pyasn1 0.6.4, also used through ldap3. The Ansible
+    LikeC4 CLI 1.56.0 pins esbuild 0.27.4 exactly.
+  decision: >-
+    PR 556 proposed LikeC4 1.60.0 with esbuild 0.28.2. The CLI at 1.61.1
+    removes esbuild entirely and retains Playwright 1.64.1. The 1.60.0 CLI
+    would downgrade Playwright to 1.64.0. Keep the independent browser
+    renderer at 1.56.0. A trial of its 1.60.0 packages introduced a second
+    React version and esbuild 0.25.12 through Panda CSS. Revisit the browser
+    pins when those dependencies change or the shared preview fixture fails.
+  lock_sha256:
+    ui/pnpm-lock.yaml:
+      before: bc46b8e5ccbedbc0d5b34f7afce781241648e06798df5ae2e495caf55590ba3e
+      after: e363bb8df568ca3ccf8c1dd2d604192b59bfdbfdfc62020e18fb9c6c22f3ad2f
+    runtime/uv.lock:
+      before: a688be7b9bc178dd3603243050ba91260b64e8483a71d739cc25e4810b38c06f
+      after: 3f7b691eedd03637c3c96418c9a5c5f95dfa80f5f19859edb270c92347d9a94f
+    deploy/ansible/roles/contractor_runtime/files/likec4/package-lock.json:
+      before: bf3e01d0574ab5b1166780feb8210920577574cef65e0a9d01972ecaad0f1ac8
+      after: 11b2b47e2a015126f36264c2a635a68e36d644d755de7746325ec0ef494abe3b
+scope:
+  in:
+    - Refresh the affected direct pins and resolve indirect packages using the project package managers.
+    - Align LikeC4 CLI selection in the Ansible bundle and architecture check. Check the browser preview against the same model format.
+    - Keep existing dependency ranges where the lock alone selects the updated versions.
+  out:
+    - Deployment, release publication, unrelated upgrades and changes to application behavior.
+    - Adding unused Go dependencies. The former otel/trace pin is absent and go mod why reports no consumer.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      The frozen UI install resolves react-router >=8.5.1, Vite >=8.2.4,
+      cross-spawn >=7.1.2, undici >=8.12.3, source-map-js >=1.2.2 and
+      Zod >=4.6.7. Existing routing, preview, lint, type and build checks pass.
+  - id: A2
+    text: >-
+      The locked Python 3.13 environment selects pyasn1 >=0.6.5 and joserfc
+      >=1.7.6. Its dependency consistency, CLI and ADK checks pass.
+  - id: A3
+    text: >-
+      LikeC4 installs from the deployment lock with esbuild removed or at 0.28.2 or newer.
+      The pinned CLI validates the architecture and the Runtime validator tests pass.
+tests:
+  - command: cd ui && corepack pnpm install --frozen-lockfile && corepack pnpm typecheck && corepack pnpm build
+    covers: [A1]
+  - command: cd ui && corepack pnpm exec eslint src/app src/widgets/artifact-preview && corepack pnpm generate:check
+    covers: [A1]
+  - command: cd ui && corepack pnpm test --run src/app/router.test.tsx src/app/context-navigation.test.tsx src/widgets/artifact-preview/plan.test.ts src/app/application.test.tsx src/app/shell.test.tsx
+    covers: [A1]
+  - command: >-
+      cd ui && node --input-type=module -e 'import { runBrowserGate } from "./server/browser-gate.mjs";
+      await runBrowserGate("deps-smoke","Dependency update",["e2e/artifact-preview.spec.ts","e2e/runs-navigation.spec.ts"])'
+    covers: [A1]
+  - command: cd runtime && uv sync --locked && uv pip check && uv run --locked pytest tests/test_adk_gateway_conformance.py tests/test_cli.py tests/test_likec4_toolset.py -o addopts= -q
+    covers: [A2, A3]
+  - command: cd runtime && uv lock --check && uv run --locked ruff check && uv run --locked lint-imports
+    covers: [A2]
+  - command: cd deploy/ansible/roles/contractor_runtime/files/likec4 && npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+    covers: [A3]
+  - command: make verify-architecture
+    covers: [A3]
+  - command: >-
+      cd deploy/ansible && export ANSIBLE_CONFIG="$PWD/ansible.cfg" &&
+      uvx --python 3.13 --from ansible-core==2.21.5 ansible-playbook --syntax-check -i inventory.example.yml runtime.yml &&
+      uvx --python 3.13 --from ansible-core==2.21.5 ansible-playbook -i tests/inventory.yml tests/resolve.yml
+    covers: [A3]
+verification:
+  date: "2026-12-15"
+  environment: Disposable copy on macOS arm64 with Node 24.20.0, Corepack 0.36.0, pnpm 11.24.0, npm 11.19.0 and Python 3.13.
+  results:
+    - >-
+      The UI resolves a single copy each of react-router 8.5.4, Vite 8.2.6,
+      cross-spawn 7.1.2, undici 8.14.1, source-map-js 1.3.0 and Zod 4.6.7.
+      Frozen installation also passed offline. Type checks, production build,
+      generated client check, focused ESLint, 83 unit tests and 31 Chromium cases passed.
+    - >-
+      Only pyasn1 (0.6.5) and joserfc (1.8.0) changed in the Runtime lock.
+      The production export includes both. Dependency checks, DER and JWT
+      round trips, 104 tests, Ruff and all four import contracts passed.
+    - >-
+      The CLI lock uses Vite 8.4.2 and source-map-js 1.3.0 and contains no
+      esbuild payload. npm ls --omit=dev --all, both Ansible checks and
+      architecture validation passed. The Runtime probe advertised validation.
+      The locked CLI validated and exported the Runtime and UI example models
+      through the Runtime adapter and reported diagnostics for invalid input.
+  limits: >-
+    This verifies the listed dependency updates locally. It does not measure
+    all current advisories, close provider alerts or change deployed instances.
