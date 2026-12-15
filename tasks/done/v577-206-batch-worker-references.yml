@@ -6,7 +6,7 @@ epic: planner-worker
 kind: chore
 introduced_by: V407-008
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -41,3 +41,7 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 83e147a53240bd708901ee1934f1bad5c7582ae2
+verification: 2026-12-15. 13 targeted Go tests passed with no skips. Real PostgreSQL measured 128 single metadata
+  calls before and four batches of 32 after, including the request path. Eight additional consumer and artifact
+  checks passed using a canonical temporary directory.
