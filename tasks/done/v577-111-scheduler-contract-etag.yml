@@ -6,7 +6,8 @@ epic: execution-core
 kind: defect
 introduced_by: V577-002
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 902de810245e0e15c99521d08aedd840e2eb6ef1
 depends_on: []
 languages:
 - go
@@ -33,3 +34,5 @@ tests:
   covers:
   - A1
   - A2
+verification: Reproduced the GET mismatch on 66fc75943. All four selected tests passed against the updated assertion,
+  including the PostgreSQL settings and Run flow.
