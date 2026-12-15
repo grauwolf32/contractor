@@ -5,7 +5,7 @@ milestone: worker-conversation-branches-2026-12
 epic: planner-worker
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V581-006]
 languages: [python, go, markdown]
 goal: >-
@@ -113,3 +113,24 @@ tests:
     covers: [A1, A2]
   - command: "go test -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^TestCompactedWorkerResume'"
     covers: [A1, A2]
+
+implementation_commit: cdb3e2f186df349c1e14aae49fe31d8b3d0816bd
+verification: >-
+  Completed on 2026-12-16 on isolated PostgreSQL 17.11. All listed tests
+  passed without skips. The process selection was also run as
+  '^(TestCompactedWorkerResume|TestWorkerAskHumanAcrossProductionProcesses|TestWorkerCompactionContinuesIsolatedWorker)$/^default$'.
+  Explicitly verified one compaction before the question and two in total
+  under a three-tool window. Server and Runtime were replaced. The new
+  author read prior groups, compacted again and read the archived reply.
+  The first fixture used a stale policy literal and was corrected to require
+  the intended window. Expanded pytest with -o addopts='' and files for
+  worker checkpoint, history, operation sources, state, instrumentation,
+  ADK history and call limits passed 326 tests. Compared the live in-memory
+  coordinator to the restored one, including selected event IDs, projection,
+  plan, pages, an outstanding fragment and cumulative budgets. Rejected
+  invalid markers, private, missing, oversized or inconsistent contents
+  before inference. Archive tracemalloc peaks and boundaries are recorded
+  in proposal 0073. Focused Go integration selections for config, contracts,
+  reporting, Control Plane, runstore and Scheduler passed, as did Ruff,
+  import-linter, release graph, spec and task checks. Only compact@1 without
+  reasoning is eligible. No live model, deployment or full-suite claim.
