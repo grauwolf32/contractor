@@ -301,7 +301,7 @@ See [RUN-R112–115](../spec/execution/runs.md#RUN-R112) and the
 
 ## Incremental document generation
 
-Use **OpenAPI from workspace 10** or **LikeC4 from workspace 9** for new
+Use **OpenAPI from workspace 11** or **LikeC4 from workspace 10** for new
 documentation. Select one source ZIP revision and optionally a seed. Use
 [Project discovery](#reusing-explicit-analysis-reports) once per source revision
 when an overview helps orient both builders. Neither cycle starts that Audit.
@@ -309,8 +309,20 @@ The overview is optional and cannot certify coverage.
 
 | Workflow | Seed | Stable output | Limit reached |
 |---|---|---|---|
-| `openapi-from-workspace@10` | `existing_openapi` | `openapi` | `draft_openapi` |
-| `likec4-from-workspace@9` | `existing_likec4` | `likec4` | `draft_likec4` |
+| `openapi-from-workspace@11` | `existing_openapi` | `openapi` | `draft_openapi` |
+| `likec4-from-workspace@10` | `existing_likec4` | `likec4` | `draft_likec4` |
+
+**Choose the document you want to update.** In an ordinary Project Run,
+each accepted pass adds a version to that same Project material, starting
+with the first pass. For a new document, leave the seed empty. The first
+pass creates `outputs/openapi` or `outputs/likec4`. If that name already exists,
+select its exact current version as the seed. A concurrent change stops
+the Run with a conflict. Review the Run copy before reconciling changes.
+
+A saved version may still be incomplete. If a later pass fails or the Run
+is cancelled, open the Project material history and use its last checked
+version to start again. The stable and draft outputs below describe the
+Run result. They do not create a second Project material.
 
 1. The first Worker prepares a valid batch. Each of up to eight further Workers
    gets the last checked document and the same pinned source in a fresh session.
@@ -339,9 +351,9 @@ exit as the primary versions.
 
 | Handoff | OpenAPI | LikeC4 |
 |---|---|---|
-| Document | `openapi-from-workspace@10` | `likec4-from-workspace@9` |
-| Document and last review | `openapi-with-reminder@1` | `likec4-with-reminder@1` |
-| Document, last review and unfinished groups | `openapi-with-groups@1` | `likec4-with-groups@1` |
+| Document | `openapi-from-workspace@11` | `likec4-from-workspace@10` |
+| Document and last review | `openapi-with-reminder@2` | `likec4-with-reminder@2` |
+| Document, last review and unfinished groups | `openapi-with-groups@2` | `likec4-with-groups@2` |
 
 The reminder can forget earlier omissions. Groups stay open until the Worker
 checks them or explicitly excludes them with a reason. Check the final

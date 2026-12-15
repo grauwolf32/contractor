@@ -335,6 +335,10 @@ func inlineCall(parent *resolved.ResolvedWorkflow, child resolved.ResolvedWorkfl
 		}
 		// Freeze the caller's choice on private stages only. The child and
 		// join retain their own ordinary publication semantics.
+		for i := range s.Context.Documents {
+			// A private callee cannot publish into the caller's Project.
+			s.Context.Documents[i].ProjectOutput = ""
+		}
 		s.CheckBeforeNext = checkResults
 		parent.Stages[prefix+cursor] = s
 		if next.Kind == resolved.TransitionSucceed {
