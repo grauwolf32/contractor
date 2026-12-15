@@ -5,7 +5,8 @@ milestone: project-workflows-quality
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: a19fcc7ef9a2c319dc73256cd53c6c6eca0f4580
 depends_on: [V563-113]
 languages: [python, markdown]
 goal: >-
@@ -21,6 +22,18 @@ context:
     diagnostic changes for both tools while preserving their argument shapes.
   specification: docs/spec/tools/toolsets.md#TLS-R49
   design: docs/research/document-scope-20261215/finish.md
+  delivery: >-
+    After including f023d2f79, 20 boundary, schema and group tests, 10
+    prepared and incremental consumer cases and 7 related input-error
+    cases passed. Ruff, four import contracts, 52 specification checks and
+    the research map check passed. No live calls or deployment.
+  replay: >-
+    Checked text and group arguments in 113 saved D02 calls in their
+    original pass scopes. All 42 saved reports remain admissible. All
+    68 prior rejections have the offending field and length. Three calls
+    that previously returned document diagnostics also exceeded the text
+    limits, so the new order requires correcting arguments before seeing
+    the document checks. This offline replay cannot measure future retries.
   decision: >-
     Use shared argument definitions and Runtime checks. A text hint alone left
     68 rejected calls on D02. Keep the 512 character bound and do not silently
@@ -71,3 +84,5 @@ tests:
     covers: [A1, A2, A3]
   - command: cd runtime && .venv/bin/python -m pytest -o addopts='' -q tests/test_openapi_toolset.py tests/test_likec4_toolset.py -k 'incremental or prepared'
     covers: [A2, A3]
+  - command: cd runtime && .venv/bin/python -m pytest -o addopts='' -q tests/test_tool_input_errors.py -k 'openapi or likec4'
+    covers: [A2]
