@@ -13052,7 +13052,7 @@ export interface operations {
                 order?: "spend" | "count" | "average" | "change" | "latest";
                 /** @description Only for group run. Supply a matching value. */
                 facet?: "project" | "workflow" | "model" | "state" | "coverage" | "source" | "day";
-                /** @description Group key, terminal state, coverage, reported or estimated source, or UTC date. */
+                /** @description Group key, terminal state, coverage, reported or estimated source, or UTC date. For facet model, use other, unattributed, or model: followed by a nonempty model name of at most 256 UTF-8 bytes with no control characters or leading or trailing whitespace. Invalid keys return 400 invalid_request. */
                 value?: string;
             };
             header?: never;
