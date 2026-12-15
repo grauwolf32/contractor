@@ -3,9 +3,11 @@
 import asyncio
 import json
 from collections import Counter
+from unittest.mock import AsyncMock
 
 import pytest
 from fakes.worker_state import WorkerState
+from google.genai import types
 from test_likec4_toolset import BASE_DOCUMENT, LikeC4ToolsetFactory, likec4_module
 from test_openapi_toolset import (
     MemoryArtifactClient,
@@ -19,6 +21,7 @@ from test_openapi_toolset import (
 from contractor_runtime.contracts.allocation import PreparedDocument
 from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
+from contractor_runtime.llm.request import _tools
 from contractor_runtime.worker.function_tools import ContractorFunctionTool
 from contractor_runtime.worker.instrumentation import _safe_tool_response
 from contractor_runtime.workspace import AllocationWorkspace
@@ -36,8 +39,11 @@ async def checked_graph(*_args, **_kwargs):
 @pytest.mark.parametrize("scope", ["reminder", "groups"])
 @pytest.mark.parametrize("field", ["reviewed", "remaining"])
 def test_finish_text_boundary_preserves_progress(tmp_path, monkeypatch, kind, scope, field):
-    monkeypatch.setattr(openapi_module, "_run_vacuum", clean_vacuum)
-    monkeypatch.setattr(likec4_module, "_run_likec4", checked_graph)
+    check = AsyncMock(side_effect=clean_vacuum if kind == "openapi" else checked_graph)
+    if kind == "openapi":
+        monkeypatch.setattr(openapi_module, "_run_vacuum", check)
+    else:
+        monkeypatch.setattr(likec4_module, "_run_likec4", check)
     client = MemoryArtifactClient()
     if kind == "openapi":
         factory = OpenAPIToolsetFactory(lambda *_: client)
@@ -105,6 +111,7 @@ paths:
         try:
             assert (await tools[read]())["previousPass"]["reviewed"] == "books"
             wrapper = ContractorFunctionTool(finish, logical_invocation_id=lambda _: "test-call")
+            verify_model_schema(wrapper, name, bool(groups))
             args = {"reviewed": "books", "remaining": "orders"}
             if groups:
                 args.update(opened=[], resolved=[])
@@ -116,6 +123,8 @@ paths:
                 assert saved["openGroups"] == groups
             binding = client.bindings["builder", "progress"]
             before = (binding.revision, binding.data, client.write_count)
+            assert check.await_count > 0
+            check.reset_mock()
             args[field] += "x"
             if groups:
                 args["resolved"] = [{"group": "orders", "outcome": "checked", "reason": "checked"}]
@@ -123,7 +132,11 @@ paths:
                 await wrapper.run_async(args=args.copy(), tool_context=None)
             reply = _safe_tool_response(name, caught.value)
             assert reply["error"]["code"] == "tool_input_invalid"
-            assert "512" in reply["error"]["message"]
+            assert f"{field} has 513 characters (max 512)" in reply["error"]["message"]
+            assert "before document checks" in reply["error"]["message"]
+            assert "я" not in reply["error"]["message"]
+            assert not reply["error"]["retryable"]
+            check.assert_not_awaited()
             assert not finish.document_ready()
             after = client.bindings["builder", "progress"]
             assert (after.revision, after.data, client.write_count) == before
@@ -132,10 +145,49 @@ paths:
             retry = {"reviewed": "books", "remaining": ""}
             if groups:
                 retry.update(opened=[], resolved=[])
+                wrong = [{"group": "orders", "outcome": "invalid-value", "reason": "checked"}]
+                with pytest.raises(ToolInputError) as err:
+                    await wrapper.run_async(args=dict(retry, resolved=wrong), tool_context=None)
+                assert "resolved[0].outcome" in str(err.value)
+                assert "invalid-value" not in str(err.value)
+                check.assert_not_awaited()
             result = await wrapper.run_async(args=retry, tool_context=None)
             assert result["openGroups"] == groups
             assert result["decision"] == ("continue" if groups else "stop")
+            if groups:
+                retry["resolved"] = [
+                    {"group": "orders", "outcome": "excluded", "reason": "Outside scope"}
+                ]
+                closed = await wrapper.run_async(args=retry, tool_context=None)
+                assert closed["decision"] == "stop" and closed["openGroups"] == []
+                assert closed["resolutions"] == retry["resolved"]
         finally:
             await finish.close()
 
     asyncio.run(scenario())
+
+
+def verify_model_schema(wrapper, name, grouped):
+    # Exercise ADK plus the actual request adapter, including nested record closure.
+    tool = types.Tool(function_declarations=[wrapper._get_declaration()])
+    declaration = _tools([tool])[0]["function"]
+    assert declaration["name"] == name
+    assert "512" in declaration["description"]
+    schema = declaration["parameters"]
+    fields = schema["properties"]
+    expected = {"reviewed", "remaining"} | ({"opened", "resolved"} if grouped else set())
+    assert set(fields) == set(schema["required"]) == expected
+    assert schema["additionalProperties"] is False
+    assert fields["reviewed"]["minLength"] == 1
+    assert "short phrase" in fields["reviewed"]["description"]
+    assert fields["reviewed"]["maxLength"] == fields["remaining"]["maxLength"] == 512
+    if not grouped:
+        return
+    assert fields["opened"]["maxItems"] == fields["resolved"]["maxItems"] == 32
+    assert fields["opened"]["items"]["maxLength"] == 96
+    entry = fields["resolved"]["items"]
+    assert entry["additionalProperties"] is False
+    assert set(entry["required"]) == {"group", "outcome", "reason"}
+    assert entry["properties"]["outcome"]["enum"] == ["checked", "excluded"]
+    assert entry["properties"]["reason"]["maxLength"] == 160
+    assert entry["properties"]["group"]["maxLength"] == 96

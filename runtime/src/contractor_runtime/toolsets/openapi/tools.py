@@ -44,7 +44,15 @@ from contractor_runtime.toolsets.common.artifacts import (
     _unconfigured_client,
 )
 from contractor_runtime.toolsets.common.document_page import DocumentPage
-from contractor_runtime.toolsets.common.document_scope import GroupArgs
+from contractor_runtime.toolsets.common.document_scope import (
+    GROUP_GUIDANCE,
+    PASS_GUIDANCE,
+    GroupArgs,
+    Opened,
+    Remaining,
+    Resolved,
+    Reviewed,
+)
 from contractor_runtime.toolsets.common.document_session import (
     DocumentSession,
 )
@@ -547,7 +555,7 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         self, reviewed: str, remaining: str, update: GroupArgs | None = None
     ) -> dict[str, Any]:
         async with self._lock:
-            self._pass_document = None
+            scope_fields = self._begin_pass(reviewed, remaining, update)
             baseline = await self._baseline()
             result = await self._validating(self._coverage_current(batch=True))
             if not result["ready"]:
@@ -568,7 +576,7 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
                     changed=changed,
                     gaps=gaps,
                     metrics=metrics,
-                    update=update,
+                    scope_fields=scope_fields,
                 )
             )
             return result
@@ -1249,21 +1257,15 @@ def _contract_delta(
 
 class FinishOpenAPIPassTool(_BaseOpenAPITool):
     name = "finish_openapi_pass"
-    description = """Validate this batch and record progress on the prepared contract.
-    Call after edits. ready means this batch is saved. The Workflow decides whether to repeat.
-
-    Args:
-        reviewed: Source scope reviewed this pass, 1 to 512 characters.
-        remaining: Unfinished scope or uncertainties, up to 512 characters. Empty only after review.
-
-    Returns:
-        Batch readiness, coverage, validation and the recorded decision when ready.
-    """
+    description = (
+        "Check the prepared OpenAPI contract and record this pass. Track only OpenAPI work. "
+        + PASS_GUIDANCE
+    )
 
     def document_ready(self) -> bool:
         return self._session.pass_ready(DEFAULT_TARGET_NAME)
 
-    async def __call__(self, reviewed: str, remaining: str) -> dict[str, Any]:
+    async def __call__(self, reviewed: Reviewed, remaining: Remaining) -> dict[str, Any]:
         return await self._call(
             {"reviewed": reviewed, "remaining": remaining},
             self._session.finish_pass(reviewed, remaining),
@@ -1273,21 +1275,13 @@ class FinishOpenAPIPassTool(_BaseOpenAPITool):
 
 class GroupedOpenAPIPassTool(_BaseOpenAPITool):
     name = "finish_openapi_pass"
-    description = """Validate and record one batch. Unmentioned groups remain open.
-
-    Args:
-        reviewed: What was verified against source in this pass, 1 to 512 characters.
-        remaining: Additional unfinished work only, up to 512 characters. Empty if none.
-        opened: New unfinished groups, up to 32 names of 1 to 96 characters. Use [] if none.
-        resolved: Up to 32 objects. Supply group (exact prior name), outcome (checked or
-            excluded), and reason (1 to 160 characters). Use [] if none.
-    """
+    description = FinishOpenAPIPassTool.description + GROUP_GUIDANCE
 
     def document_ready(self) -> bool:
         return self._session.pass_ready(DEFAULT_TARGET_NAME)
 
     async def __call__(
-        self, reviewed: str, remaining: str, opened: list[str], resolved: list[dict[str, Any]]
+        self, reviewed: Reviewed, remaining: Remaining, opened: Opened, resolved: Resolved
     ) -> dict[str, Any]:
         return await self._call(
             {"reviewed": reviewed, "remaining": remaining, "opened": opened, "resolved": resolved},

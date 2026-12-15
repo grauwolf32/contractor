@@ -684,6 +684,18 @@ so the Worker must still review semantics. See
 to one incremental batch. The caller supplies a nonblank `reviewed` scope and
 a possibly empty `remaining` scope, each at most 512 characters. Reserve
 `progress` in the Worker namespace alongside the document under WFL-R101.
+Expose the text bounds in the function parameter schema. Ask for a short
+phrase naming the group and check in `reviewed`. Keep `remaining` specific to
+the selected document. A change log is unnecessary. For group mode expose
+both array bounds and the closed resolution object with the outcome enum.
+Runtime still validates submitted arguments independently of model support.
+Under the session lock invalidate previous readiness and check the text
+and group update before reading the baseline, running validation or compiling
+a diagram. Report bad fields using `tool_input_invalid`, including actual
+and maximum lengths for oversized pass text. Use declared field names and
+array positions for group errors. Never echo submitted values. An invalid
+call cannot write progress, close a group or trigger automatic truncation.
+A corrected call checks the document again.
 Under the document session lock, validate the revision, observe the exact
 current document even when unchanged (WRK-R54), reject a moved revision and
 publish one bounded JSON progress record through ordinary conditional Artifact

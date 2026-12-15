@@ -19,7 +19,12 @@ from contractor_runtime.threads import to_thread_until_done
 from contractor_runtime.toolsets.common.artifact_visibility import require_model_visible_binding
 from contractor_runtime.toolsets.common.artifact_write import validate_model_binding
 from contractor_runtime.toolsets.common.document_page import DocumentCursors
-from contractor_runtime.toolsets.common.document_scope import MAX_PROGRESS, DocumentScope, GroupArgs
+from contractor_runtime.toolsets.common.document_scope import (
+    MAX_PROGRESS,
+    DocumentScope,
+    GroupArgs,
+    validate_pass_notes,
+)
 from contractor_runtime.toolsets.common.document_write import (
     DocumentWriteUnconfirmed,
     write_document_exact,
@@ -118,6 +123,16 @@ class DocumentSession[D]:
         seed = await self._read_seed(self._pass_seed.require_exact())
         return await self._prepare(self._decode_seed, seed.data, seed.media_type)
 
+    def _begin_pass(
+        self, reviewed: str, remaining: str, update: GroupArgs | None
+    ) -> dict[str, Any]:
+        """Under the document lock, reject bad arguments before any reads or compilation."""
+        self._pass_document = None
+        validate_pass_notes(reviewed, remaining)
+        if self._scope and self._scope.prior and not self._scope_read:
+            raise ToolInputError("Read the prepared document and its previousPass before finishing")
+        return self._scope.reconcile(update) if self._scope else {}
+
     async def _record_pass(
         self,
         *,
@@ -126,21 +141,12 @@ class DocumentSession[D]:
         changed: bool,
         gaps: bool,
         metrics: dict[str, int],
-        update: GroupArgs | None = None,
+        scope_fields: dict[str, Any],
     ) -> dict[str, Any]:
         """Bind the gate to the validated revision while holding the session lock."""
         _, document = self._require_document()
         if not self._current(document.name, document):
             raise ToolInputError("Check the current revision before recording progress")
-        if (
-            not isinstance(reviewed, str)
-            or not reviewed.strip()
-            or not isinstance(remaining, str)
-            or max(len(reviewed), len(remaining)) > 512
-        ):
-            raise ToolInputError(
-                "Describe reviewed work and remaining work in at most 512 characters each"
-            )
         # A prepared draft may have had no edits in this invocation. Observe
         # its bytes through the tool under WRK-R54, and reject a moved head
         # instead of projecting a stale check or forcing a cosmetic write.
@@ -149,9 +155,6 @@ class DocumentSession[D]:
             raise ToolInputError(
                 "Reload the changed draft before finishing this pass", code="document_changed"
             )
-        if self._scope and self._scope.prior and not self._scope_read:
-            raise ToolInputError("Read the prepared document and its previousPass before finishing")
-        extra = self._scope.reconcile(update) if self._scope else {}
         blockers = [
             key
             for key, active in (
@@ -159,7 +162,7 @@ class DocumentSession[D]:
                 ("changed", changed),
                 ("coverage", gaps),
                 ("remaining", bool(remaining.strip())),
-                ("groups", bool(extra.get("openGroups"))),
+                ("groups", bool(scope_fields.get("openGroups"))),
             )
             if active
         ]
@@ -171,7 +174,7 @@ class DocumentSession[D]:
             "reviewed": reviewed.strip(),
             "remaining": remaining.strip(),
             "metrics": metrics,
-            **extra,
+            **scope_fields,
         }
         data = json.dumps(report, ensure_ascii=False, sort_keys=True).encode()
         if len(data) > MAX_PROGRESS:

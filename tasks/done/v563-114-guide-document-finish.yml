@@ -1,0 +1,88 @@
+schema_version: "1.0"
+id: V563-114
+title: Guide OpenAPI and LikeC4 Workers through short, checked pass reports
+milestone: project-workflows-quality
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+implementation_commit: a19fcc7ef9a2c319dc73256cd53c6c6eca0f4580
+depends_on: [V563-113]
+languages: [python, markdown]
+goal: >-
+  Show the actual constraints of both finish tools to the model and let it
+  correct only invalid fields without losing prior work.
+demonstration: >-
+  In either prepared builder the Worker sees the two bounded text fields
+  and, in group mode, named resolutions. A long note fails before document
+  validation. A corrected call preserves omitted pending groups.
+context:
+  authority: >-
+    On 2026-12-15 the user selected local schema, guidance and precise
+    diagnostic changes for both tools while preserving their argument shapes.
+  specification: docs/spec/tools/toolsets.md#TLS-R49
+  design: docs/research/document-scope-20261215/finish.md
+  delivery: >-
+    After including f023d2f79, 20 boundary, schema and group tests, 10
+    prepared and incremental consumer cases and 7 related input-error
+    cases passed. Ruff, four import contracts, 52 specification checks and
+    the research map check passed. No live calls or deployment.
+  replay: >-
+    Checked text and group arguments in 113 saved D02 calls in their
+    original pass scopes. All 42 saved reports remain admissible. All
+    68 prior rejections have the offending field and length. Three calls
+    that previously returned document diagnostics also exceeded the text
+    limits, so the new order requires correcting arguments before seeing
+    the document checks. This offline replay cannot measure future retries.
+  decision: >-
+    Use shared argument definitions and Runtime checks. A text hint alone left
+    68 rejected calls on D02. Keep the 512 character bound and do not silently
+    clip notes or make stopping decisions on the model's behalf. Reassess
+    guidance after a separately authorized paired live comparison.
+scope:
+  in:
+    - Both finish tools and their grouped declarations, typed projection, local diagnostics and focused tests.
+  out:
+    - Paid Runs, deployment, edits to shipped Workflows, limit changes, budget policy and finalization.
+requirements:
+  - id: R1
+    text: Keep names, required fields and storage format. Share the effective limits across declarations and checks.
+  - id: R2
+    text: Reject invalid text before expensive validation. Return only safe field locations, counts and repair guidance.
+failure_outcomes:
+  - operation: Finish a checked document pass
+    permanent: Reject invalid arguments as tool_input_invalid. Keep prior progress and clear readiness on a failed finish attempt.
+    retryable: No automatic retries. A corrected call must run the same revision checks.
+    ambiguous: Preserve the existing conditional Artifact write and reconciliation.
+    cancelled: Existing session lock and validation ownership still apply.
+    timeout: No new external calls or deadlines.
+cardinality:
+  - collection: Pass arguments
+    expected: Two text fields and optionally two lists
+    maximum: Each text at most 512 characters, each list at most 32 entries
+    bound: Existing group and resolution limits, 32 KiB progress record and bounded errors without submitted content.
+lifecycle:
+  - entity: Existing progress artifact
+    delete: Existing Run ownership
+    cascade: No new storage or separate state
+    retention: Unchanged
+acceptance_criteria:
+  - id: A1
+    given: Both toolsets with and without group lists
+    when: ADK produces a model declaration
+    then: The actual request carries both length limits, concise hints and a closed resolution schema in group mode.
+  - id: A2
+    given: Empty, oversized or malformed fields
+    when: A Worker tries to finish
+    then: Report offending fields without copying values, avoid expensive text-error validation and retain exact progress until a valid call.
+  - id: A3
+    given: A quiet valid pass with pending groups
+    when: The modeled Worker corrects arguments or closes a group explicitly
+    then: Keep the stop gate, prior bindings, reasons and accepted resolution shape intact.
+tests:
+  - command: cd runtime && .venv/bin/python -m pytest -o addopts='' -q tests/test_document_finish.py tests/test_document_scope.py
+    covers: [A1, A2, A3]
+  - command: cd runtime && .venv/bin/python -m pytest -o addopts='' -q tests/test_openapi_toolset.py tests/test_likec4_toolset.py -k 'incremental or prepared'
+    covers: [A2, A3]
+  - command: cd runtime && .venv/bin/python -m pytest -o addopts='' -q tests/test_tool_input_errors.py -k 'openapi or likec4'
+    covers: [A2]
