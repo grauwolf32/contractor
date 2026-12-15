@@ -68,6 +68,12 @@ context:
     35576 tokens). The single-write failure also has no delivered output.
     See docs/research/glm-hierarchy-diversity-20261214.md and the G25
     certificate in the linked measurements, main, project 7, tree.
+  live_g40: >-
+    On 2026-12-15 both run_1544c7817e11b6a9a87a869023025075 and
+    run_3b61d08b4e287f3b18dc30a44598b38a acknowledged a review before
+    worker_result_finalizer_mismatch. The first loss affected two paths
+    sharing the same state. Keep missing delivery separate from abstention.
+    See docs/research/question-design-20261215/DETAILS.md.
 scope:
   in:
     - "Record the release and actual completion path by runtime using version evidence and traces where available. Mark any unverifiable runtime as unknown. Compare the research fix to the release without inferring ancestry from a label."
