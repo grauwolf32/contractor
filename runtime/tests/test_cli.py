@@ -17,11 +17,12 @@ from typing import Any
 import grpc
 import pytest
 from fakes.allocation import allocation_context
+from fakes.control import ScriptedControl, control_response
 from test_grpc_interop import go_client as go_client
 
 import contractor_runtime.cli as runtime_cli
 from contractor_runtime._grpc_client import ControlRPCError
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.contracts import HeartbeatResponse, RuntimeSettings, SharedConfig
 from contractor_runtime.control_client import RegistrationRejectedError
 from contractor_runtime.core.target_policy import (
     TargetDenied,
@@ -51,12 +52,15 @@ def test_shutdown_cancels_inflight_heartbeat_and_stops_listener(
                     raise ControlRPCError(
                         grpc.StatusCode.INVALID_ARGUMENT, "invalid_request", False, "request_1"
                     )
-                return {
-                    "apiVersion": "contractor/v1alpha1",
-                    "ackSeq": payload["heartbeatSeq"],
-                    "action": "continue",
-                    "allocationActions": [],
-                }
+                return control_response(
+                    HeartbeatResponse,
+                    {
+                        "apiVersion": "contractor/v1alpha1",
+                        "ackSeq": payload["heartbeatSeq"],
+                        "action": "continue",
+                        "allocationActions": [],
+                    },
+                )
 
             monkeypatch.setattr(transport, "heartbeat", heartbeat)
         fake_server = FakeServer()
@@ -107,15 +111,11 @@ def test_shutdown_cancels_inflight_heartbeat_and_stops_listener(
     asyncio.run(scenario())
 
 
-class ConfigTransport:
-    async def register(self, payload):
-        return await self.exchange("register", payload)
-
-    async def heartbeat(self, payload):
-        return await self.exchange("heartbeat", payload)
-
-    async def bootstrap(self) -> bytes:
-        return (Path(__file__).parent / "testdata/shared-config.json").read_bytes()
+class ConfigTransport(ScriptedControl):
+    async def bootstrap(self) -> SharedConfig:
+        return control_response(
+            SharedConfig, (Path(__file__).parent / "testdata/shared-config.json").read_bytes()
+        )
 
 
 class RejectingTransport(ConfigTransport):

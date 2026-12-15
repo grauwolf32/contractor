@@ -13,6 +13,7 @@ from pydantic import (
 from contractor_runtime.contracts.base import (
     MAX_RUNTIME_CAPABILITY_REFS,
     MAX_TOOLSET_CAPABILITY_TOOLS,
+    MAX_UINT64,
     NAME_PATTERN,
     VERSION_PATTERN,
     AgentObservedState,
@@ -97,7 +98,7 @@ class AgentRegistrationResponse(VersionedWireModel):
 
 
 class HeartbeatResponse(VersionedWireModel):
-    ack_seq: int = Field(gt=0)
+    ack_seq: int = Field(gt=0, le=MAX_UINT64)
     action: Literal[ReconciliationAction.CONTINUE, ReconciliationAction.REREGISTER]
     allocation_actions: list[AllocationAction] = Field(max_length=2 * MAX_ALLOCATION_SLOTS)
 
@@ -135,8 +136,8 @@ def _validate_capability_refs(
 
 class AgentHeartbeat(VersionedWireModel):
     instance_id: str
-    heartbeat_seq: int = Field(gt=0)
-    echoed_ack_seq: int = Field(ge=0)
+    heartbeat_seq: int = Field(gt=0, le=MAX_UINT64)
+    echoed_ack_seq: int = Field(ge=0, le=MAX_UINT64)
     observed_state: AgentObservedState
     allocations: list[ObservedAllocation] = Field(max_length=MAX_ALLOCATION_SLOTS)
 

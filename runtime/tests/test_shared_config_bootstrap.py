@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, Mock
 
 import grpc
 import pytest
+from fakes.control import control_response
 from pydantic import ValidationError
 from test_cli import ConfigTransport, make_settings
 
@@ -88,7 +89,7 @@ def test_invalid_config_never_prepares_or_registers(tmp_path, monkeypatch, chang
         invalid = document()
         change(invalid)
         transport = AsyncMock()
-        transport.bootstrap.return_value = invalid
+        transport.bootstrap.side_effect = lambda: control_response(SharedConfig, invalid)
         prepare = AsyncMock()
         monkeypatch.setattr(cli, "_serve_configured", prepare)
         monkeypatch.setattr(shared_config, "_snapshot", None)
@@ -111,7 +112,7 @@ def test_startup_fetch_precedes_preparation(tmp_path, monkeypatch):
         class Transport(ConfigTransport):
             async def bootstrap(self):
                 order.append("config")
-                return document()
+                return control_response(SharedConfig, document())
 
         async def prepare(*args, **kwargs):
             assert shared_config.artifact_payload_max_bytes() == 17
@@ -135,7 +136,7 @@ def test_retryable_fetch_uses_existing_backoff_and_permanent_rejection_stops(tmp
             TimeoutError(),
             ControlClientError("truncated response"),
             ControlRPCError(grpc.StatusCode.UNAVAILABLE, "internal_error", True, "request_1"),
-            document(),
+            control_response(SharedConfig, document()),
         ]
         sleep = AsyncMock()
         client = ControlClient(

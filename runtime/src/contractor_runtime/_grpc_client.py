@@ -23,6 +23,7 @@ from contractor_runtime.contracts import (
     PrivateProtocolDecodeError,
     SharedConfig,
 )
+from contractor_runtime.contracts.base import json_byte_size
 from contractor_runtime.contracts.codec import PrivateProjectionTooLarge, decode_private_projection
 from contractor_runtime.contracts.grpc_wire import codec, runtime_pb2, runtime_pb2_grpc
 from contractor_runtime.contracts.grpc_wire.limits import (
@@ -69,15 +70,15 @@ class ControlRPC:
         self._last_used = 0.0
         self._closed = False
 
-    async def register(self, value):
+    async def register(self, value) -> AgentRegistrationResponse:
         return await self._call(
             "Register", value, runtime_pb2.AgentRegistration, AgentRegistrationResponse
         )
 
-    async def bootstrap(self):
+    async def bootstrap(self) -> SharedConfig:
         return await self._call("Bootstrap", {}, runtime_pb2.BootstrapRequest, SharedConfig)
 
-    async def heartbeat(self, value):
+    async def heartbeat(self, value) -> HeartbeatResponse:
         return await self._call("Heartbeat", value, runtime_pb2.AgentHeartbeat, HeartbeatResponse)
 
     async def _call(self, operation, value, request_type, response_model):
@@ -107,7 +108,7 @@ class ControlRPC:
                     result = await to_thread_until_done(
                         _decode_response, response, response_model, name="control-protobuf-decode"
                     )
-                    if operation == "Heartbeat" and result["ackSeq"] != value["heartbeatSeq"]:
+                    if operation == "Heartbeat" and result.ack_seq != value["heartbeatSeq"]:
                         raise codec.InvalidWireValue
                     return result
                 except (codec.InvalidWireValue, PrivateProtocolDecodeError, ValueError):
@@ -183,6 +184,12 @@ class ControlRPC:
 
 
 def _encode_request(value, request_type):
+    try:
+        size = json_byte_size(value)
+    except (TypeError, ValueError, RecursionError, OverflowError):
+        raise codec.InvalidWireValue from None
+    if size > MAX_CONTROL_BYTES:
+        raise codec.InvalidWireValue
     request = codec.encode(value, request_type())
     if request.ByteSize() > MAX_CONTROL_BYTES:
         raise codec.InvalidWireValue
@@ -196,7 +203,7 @@ def _decode_response(response, model):
         )
     except PrivateProjectionTooLarge:
         raise codec.InvalidWireValue from None
-    return value.model_dump(mode="json", by_alias=True, exclude_none=True)
+    return value
 
 
 def _error(error, correlation, *, allow_retry_info=False):

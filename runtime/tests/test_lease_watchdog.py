@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 from fakes.allocation import allocation_snapshot
+from fakes.control import ScriptedControl
 from fakes.spec import allocation_spec
 from fakes.worker_runtime import StubADKWorkerRuntimeFactory, StubWorkerRuntime
 
@@ -491,13 +492,7 @@ class GatedRuntimeFactory:
         return StubWorkerRuntime(context)
 
 
-class ScriptedTransport:
-    async def register(self, payload):
-        return await self.exchange("register", payload)
-
-    async def heartbeat(self, payload):
-        return await self.exchange("heartbeat", payload)
-
+class ScriptedTransport(ScriptedControl):
     def __init__(self, responses: list[Mapping[str, Any] | BaseException]) -> None:
         self.responses = list(responses)
 

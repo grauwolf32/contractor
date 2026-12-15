@@ -1,4 +1,10 @@
 {
+  "registration": {
+    "sets": 128,
+    "tools": 256,
+    "nameWidth": 28,
+    "extraCharacters": 28702
+  },
   "cases": [
     {
       "name": "cyrillic",
