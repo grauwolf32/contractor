@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V580-010]
 languages: [python, go]
 goal: Let a Worker fix rejected handoff arguments without choosing another action or repeating a write.
@@ -44,3 +44,7 @@ tests:
   - {command: "go test -count=1 -tags=e2e ./tests/e2e -run '^TestWorkflowActionAcrossProductionProcesses$'", covers: [A1]}
   - {command: "cd runtime && uv run pytest tests/test_action_completion.py tests/test_allocation_contracts.py", covers: [A1, A2, A3]}
   - {command: python3 scripts/check_spec.py, covers: [A1, A2, A3]}
+
+implementation_commit: 462be61288b25bfc78336976f017b12588b8f52e
+verification: >-
+  433 focused Runtime tests passed across action completion, allocation, ADK, compaction, budgets, text artifacts and Gateway. TestWorkflowActionAcrossProductionProcesses passed with disposable PostgreSQL and a corrected argument delivered through the selected operation. Ruff, spec and task checks passed.
