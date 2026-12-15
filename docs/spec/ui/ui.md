@@ -808,7 +808,10 @@ visibly, including an explicit empty string.
 
 **UI-R80.** The drawer leaves required input review, repeat review,
 ambiguous-response recovery and exact-request idempotency unchanged
-(FAIL-UI-4).
+(FAIL-UI-4). A transient failure while replaying an unconfirmed Run keeps
+the original request, including the reviewed model digest and key, across
+navigation. An explicit stale preview rejection ends that replay and requires
+review of the refreshed selection (UI-R261).
 
 **UI-R81.** Close and Escape cannot dismiss setup while its submission is
 pending.

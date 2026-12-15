@@ -625,6 +625,14 @@ describe("Workflow routes", () => {
           },
           "POST /v1/projects/{projectId}/runs": ({ request }) => {
             submissions.push(request);
+            if (submissions.length === 2 || submissions.length === 3)
+              return failure(
+                503,
+                "storage_transaction_conflict",
+                "Storage temporarily unavailable",
+              );
+            if (submissions.length === 4)
+              return failure(412, "precondition_failed");
             return responseLost();
           },
         }),
@@ -682,6 +690,48 @@ describe("Workflow routes", () => {
       const original = await submissions[0]!.clone().json();
       expect(original.expectedModelSelectionDigest).toBe(digest);
       expect(await submissions[1]!.clone().json()).toEqual(original);
+
+      // A storage error on a replay says nothing about the first POST.
+      for (const n of [3, 4]) {
+        await screen.findByText(/Storage temporarily unavailable/i);
+        expect(screen.getByText("The Run may already exist.")).toBeVisible();
+        if (n === 4) {
+          await act(async () => {
+            await router.navigate("/away");
+          });
+          await act(async () => {
+            await router.navigate("/setup");
+          });
+        }
+        const retry = await screen.findByRole("button", {
+          name: "Retry same request",
+        });
+        await waitFor(() => expect(retry).toBeEnabled());
+        await user.click(retry);
+        await waitFor(() => expect(submissions).toHaveLength(n));
+        expect(submissions[n - 1]!.headers.get("Idempotency-Key")).toBe(key);
+        expect(await submissions[n - 1]!.clone().json()).toEqual(original);
+      }
+      const start = await screen.findByRole("button", {
+        name: "Start Project Workflow Run",
+      });
+      expect(start).toBeDisabled();
+      expect(screen.queryByText("The Run may already exist.")).toBeNull();
+      if (!available) {
+        await screen.findByText(/project model is unavailable/i);
+        expect(start).toBeDisabled();
+        return;
+      }
+      await user.click(
+        await screen.findByRole("button", { name: "Confirm updated models" }),
+      );
+      await user.click(start);
+      await waitFor(() => expect(submissions).toHaveLength(5));
+      expect(submissions[4]!.headers.get("Idempotency-Key")).not.toBe(key);
+      expect(await submissions[4]!.clone().json()).toEqual({
+        ...original,
+        expectedModelSelectionDigest: secondDigest,
+      });
     },
   );
 
