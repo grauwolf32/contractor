@@ -357,7 +357,7 @@ function WorkflowRunFormBody({
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    if (mutation.isPending || preview.blocked) return;
+    if (mutation.isPending || previewBlocked) return;
     if (unresolvedStoredRef.current.size > 0) {
       setErrors((current) => ({
         ...current,
@@ -379,7 +379,7 @@ function WorkflowRunFormBody({
       }));
       return;
     }
-    const validation = validate();
+    const validation = currentValidation;
     setErrors(validation.errors);
     if (validation.request === undefined) {
       // Open the disclosures that hold an invalid value.
@@ -403,7 +403,10 @@ function WorkflowRunFormBody({
       }
       return;
     }
-    const request = { ...validation.request, ...preview.precondition };
+    const request = retryRequest ?? {
+      ...validation.request,
+      ...preview.precondition,
+    };
     const idempotencyKey = keyring.keyFor(request, keyScope);
     draftStore.markSubmitted(draftEntry);
     draftStore.setAmbiguousSubmission(draftEntry, false);
@@ -414,12 +417,11 @@ function WorkflowRunFormBody({
   const responseLost =
     ambiguousSubmission ||
     (mutation.error instanceof PublicAPIError && mutation.error.status === 0);
-  const exactRetry =
-    currentValidation.request !== undefined &&
-    keyring.matches(
-      { ...currentValidation.request, ...preview.precondition },
-      keyScope,
-    );
+  const retryRequest =
+    responseLost && currentValidation.request
+      ? keyring.retryRequest(currentValidation.request, keyScope)
+      : undefined;
+  const previewBlocked = !retryRequest && preview.blocked;
   const readiness = runDraftReadiness({
     workflow,
     draft,
@@ -598,7 +600,7 @@ function WorkflowRunFormBody({
         onOpenChange={setMetadataOptionsOpen}
       />
 
-      <ModelPreview preview={preview} />
+      {!retryRequest && <ModelPreview preview={preview} />}
       {mutation.error === null ||
       (mutation.error instanceof PublicAPIError &&
         mutation.error.status === 412) ? null : (
@@ -607,7 +609,7 @@ function WorkflowRunFormBody({
       {responseLost ? (
         <div className="run-draft-notice" role="alert">
           <strong>The Run may already exist.</strong>
-          {exactRetry ? (
+          {retryRequest ? (
             <p>
               The draft is unchanged. “Retry same request” reuses the same
               idempotency key and cannot create a second Run for this request.
@@ -644,13 +646,13 @@ function WorkflowRunFormBody({
               projectId === undefined ? "Submitting…" : "Starting Project Run…"
             }
             disabled={
-              preview.blocked ||
+              previewBlocked ||
               unresolvedStored.size > 0 ||
               readiness.repeatReviewPending ||
               (Object.keys(workflow.inputs).length > 0 && artifactsPending)
             }
           >
-            {responseLost && exactRetry
+            {retryRequest
               ? "Retry same request"
               : responseLost
                 ? "Start changed draft with a new key"

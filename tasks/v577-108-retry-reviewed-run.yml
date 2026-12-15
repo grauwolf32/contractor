@@ -1,0 +1,42 @@
+schema_version: '1.0'
+id: V577-108
+title: Replay the original reviewed Project Run after a lost response
+milestone: model-settings-2026-12
+epic: projects-artifacts
+kind: defect
+introduced_by: V577-005
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- typescript
+goal: Replay the original reviewed Project Run after a lost response.
+context:
+  authority: User follow-up to the local main review on 2026-12-15.
+  finding: ui/src/routes/workflows/run-form.tsx:417 compares an ambiguous submission with a refreshed model digest
+    after navigation, offering only a new key.
+  siblings: Standalone and Project Runs share one draft keyring. Check creation has a separate launch lifetime.
+    The Server already replays before resolving models.
+scope:
+  in:
+  - Recover the same body and key after reopening an unchanged draft with changed or unavailable model choices.
+  - Preserve normal preview and 412 confirmation for new submissions, rotate keys on edits and retain endpoint
+    isolation.
+  out:
+  - No persistence outside the session or changes to the creation API.
+acceptance_criteria:
+- id: A1
+  text: Recover the same body and key after reopening an unchanged draft with changed or unavailable model choices.
+- id: A2
+  text: Preserve normal preview and 412 confirmation for new submissions, rotate keys on edits and retain endpoint
+    isolation.
+tests:
+- command: cd ui && corepack pnpm exec vitest run src/routes/workflows/workflows.test.tsx src/routes/projects/model-preview.test.tsx
+    src/run-drafts/{memory,idempotency}.test.ts
+  covers:
+  - A1
+  - A2
+- command: go test -tags=integration -count=1 -v ./internal/runservice -run '^TestProjectModel(Preview|CommitFence)$'
+  covers:
+  - A1
+  - A2

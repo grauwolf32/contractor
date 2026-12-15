@@ -9,6 +9,7 @@ import {
  * key is never reused across the standalone and Project endpoints.
  */
 export class RunDraftKeyring {
+  #modelDigest: string | undefined;
   readonly #keyring: MutationDraftKeyring<{
     endpoint: string;
     request: CreateRunRequest;
@@ -21,7 +22,19 @@ export class RunDraftKeyring {
   }
 
   keyFor(request: CreateRunRequest, endpointIdentity = "standalone"): string {
-    return this.#keyring.keyFor({ endpoint: endpointIdentity, request });
+    const key = this.#keyring.keyFor({ endpoint: endpointIdentity, request });
+    this.#modelDigest = request.expectedModelSelectionDigest;
+    return key;
+  }
+
+  // A reopened form can have a different preview. Restore only the original
+  // precondition, then verify every user-controlled field and the endpoint.
+  retryRequest(draft: CreateRunRequest, endpointIdentity: string) {
+    const request =
+      this.#modelDigest === undefined
+        ? draft
+        : { ...draft, expectedModelSelectionDigest: this.#modelDigest };
+    return this.matches(request, endpointIdentity) ? request : undefined;
   }
 
   matches(request: CreateRunRequest, endpointIdentity = "standalone"): boolean {
