@@ -1,6 +1,7 @@
 import type { PerformanceFilters } from "./run-performance";
 import type { SpendFilters } from "./run-spend";
 import type { FailureFilters } from "./run-failures";
+import type { RunPageRequest } from "./runs";
 import type { ArtifactArchiveScope } from "./artifact-archive";
 import type { CostScope } from "./llm-cost";
 
@@ -319,20 +320,7 @@ export const queryKeys = {
         cursor ?? null,
         limit,
       ] as const,
-    list: (
-      state: string | undefined,
-      cursor: string | undefined,
-      labelSelectors: readonly string[] = [],
-      lifecycle?: string,
-    ) =>
-      [
-        "runs",
-        "list",
-        state ?? null,
-        lifecycle ?? null,
-        [...labelSelectors],
-        cursor ?? null,
-      ] as const,
+    list: (options: RunPageRequest) => ["runs", "list", options] as const,
     detail: (runId: string) => ["runs", "detail", runId] as const,
     artifactsAll: (runId: string) => ["runs", "artifacts", runId] as const,
     artifacts: (

@@ -8,7 +8,12 @@ import {
   QUEUE_STATES,
   type listRunQueue,
 } from "../../api/queue";
-import { RUN_STATES, TERMINAL_RUN_STATES, type listRuns } from "../../api/runs";
+import {
+  RUN_STATES,
+  TERMINAL_RUN_STATES,
+  type RunPageRequest,
+} from "../../api/runs";
+import { isRunScope } from "./analytics-params";
 import { catalogReturnState } from "../../app/navigation";
 
 type Polling = {
@@ -28,7 +33,7 @@ type RunListSource = Polling &
     | {
         kind: "completed";
         label: "Completed";
-        options: NonNullable<Parameters<typeof listRuns>[1]>;
+        options: RunPageRequest;
       }
     | {
         kind: "project";
@@ -125,9 +130,7 @@ export function readRunListOrigin(value: unknown) {
         "cursor",
         "limit",
       ]) ||
-      (options.scope !== "project" &&
-        options.scope !== "eval" &&
-        options.scope !== "all") ||
+      !isRunScope(options.scope) ||
       (options.days !== 7 && options.days !== 30) ||
       options.limit !== 25 ||
       options.group !== "run" ||
@@ -169,9 +172,7 @@ export function readRunListOrigin(value: unknown) {
         "cursor",
         "limit",
       ]) ||
-      (options.scope !== "project" &&
-        options.scope !== "eval" &&
-        options.scope !== "all") ||
+      !isRunScope(options.scope) ||
       (options.days !== 7 && options.days !== 30) ||
       options.limit !== 25 ||
       (options.projectId !== undefined &&
@@ -187,7 +188,14 @@ export function readRunListOrigin(value: unknown) {
       pathname !== "/runs" ||
       source.label !== "Completed" ||
       options.lifecycle !== "terminal" ||
-      !only(options, ["state", "lifecycle", "cursor", "labelSelectors"])
+      !isRunScope(options.scope) ||
+      !only(options, [
+        "scope",
+        "state",
+        "lifecycle",
+        "cursor",
+        "labelSelectors",
+      ])
     )
       return undefined;
     if (

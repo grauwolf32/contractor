@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 
-export async function expectRunScope(
+export async function expectScopeButtons(
   panel: Locator,
   selected: "All" | "Projects" | "Evals",
 ) {
@@ -10,15 +10,14 @@ export async function expectRunScope(
   await expect(group.getByRole("button", { pressed: true })).toHaveText(
     selected,
   );
-  const width = panel.page().viewportSize()?.width;
-  await panel
-    .locator("h2")
-    .first()
-    .locator("..")
-    .screenshot({
-      animations: "disabled",
-      path: test.info().outputPath(`scope-${selected}-${width}.png`),
-    });
+  // aria-pressed changes before the selection colors finish transitioning.
+  await group.evaluate(async (node) => {
+    await Promise.allSettled(
+      node
+        .getAnimations({ subtree: true })
+        .map((animation) => animation.finished),
+    );
+  });
   const options = await buttons.evaluateAll((nodes) =>
     nodes.map((node) => {
       const css = getComputedStyle(node);
@@ -42,7 +41,23 @@ export async function expectRunScope(
   expect(
     await group.evaluate((node) => node.scrollWidth - node.clientWidth),
   ).toBeLessThanOrEqual(1);
-  const scope = (await group.boundingBox())!;
+  return (await group.boundingBox())!;
+}
+
+export async function expectRunScope(
+  panel: Locator,
+  selected: "All" | "Projects" | "Evals",
+) {
+  const scope = await expectScopeButtons(panel, selected);
+  const width = panel.page().viewportSize()?.width;
+  await panel
+    .locator("h2")
+    .first()
+    .locator("..")
+    .screenshot({
+      animations: "disabled",
+      path: test.info().outputPath(`scope-${selected}-${width}.png`),
+    });
   for (const name of ["Project", "Period"]) {
     const select = (await panel
       .getByRole("combobox", { name, exact: true })

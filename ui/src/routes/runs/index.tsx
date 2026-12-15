@@ -20,10 +20,10 @@ export function RunsRoute() {
   const titleId = useId();
   const requestedView = searchParams.get("view");
   const scope = searchParams.get("scope");
-  function analyticsLink(view: string) {
+  function runsViewLink(view: string) {
     const next = new URLSearchParams({ view });
     if (scope === "eval" || scope === "all") next.set("scope", scope);
-    if (performance || spend || failures) {
+    if (view !== "completed" && (performance || spend || failures)) {
       const projectId = searchParams.get("projectId");
       if (projectId) next.set("projectId", projectId);
       if (searchParams.get("days") === "30") next.set("days", "30");
@@ -81,28 +81,28 @@ export function RunsRoute() {
             Queue
           </Link>
           <Link
-            to="/runs?view=completed"
+            to={runsViewLink("completed")}
             className="runs-view-link"
             aria-current={completed ? "page" : undefined}
           >
             Completed
           </Link>
           <Link
-            to={analyticsLink("failures")}
+            to={runsViewLink("failures")}
             className="runs-view-link"
             aria-current={failures ? "page" : undefined}
           >
             Failures
           </Link>
           <Link
-            to={analyticsLink("spend")}
+            to={runsViewLink("spend")}
             className="runs-view-link"
             aria-current={spend ? "page" : undefined}
           >
             Spend
           </Link>
           <Link
-            to={analyticsLink("performance")}
+            to={runsViewLink("performance")}
             className="runs-view-link"
             aria-current={performance ? "page" : undefined}
           >
