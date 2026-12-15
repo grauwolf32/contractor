@@ -20,7 +20,6 @@ import (
 // by synthetic name or rebuilds the Stage bindings.
 type reservedStage struct {
 	reservations []controlplane.Reservation
-	fresh        bool
 	executor     *controlplane.Reservation
 }
 
@@ -116,7 +115,7 @@ func (s *Scheduler) liveOrNewReservations(
 	if err := verifyReservations(run, workflow, execution, requirements, recorded, reservations); err != nil {
 		return reservedStage{}, err
 	}
-	placed := reservedStage{reservations: reservations, fresh: len(recorded) == 0}
+	placed := reservedStage{reservations: reservations}
 	for i := range reservations {
 		r := &reservations[i]
 		if r.Grant.Lost {

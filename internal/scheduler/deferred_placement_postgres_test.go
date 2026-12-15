@@ -520,12 +520,18 @@ WHERE run_id = 'run-1'`); err != nil {
 
 type failOnceAdmitPersistence struct {
 	AtomicPersistence
-	failed bool
+	afterCommit bool
+	failed      bool
 }
 
 func (p *failOnceAdmitPersistence) AdmitStage(ctx context.Context, runID, stageID string) (runstore.StageExecution, error) {
 	if !p.failed {
 		p.failed = true
+		if p.afterCommit {
+			if _, err := p.AtomicPersistence.AdmitStage(ctx, runID, stageID); err != nil {
+				return runstore.StageExecution{}, err
+			}
+		}
 		return runstore.StageExecution{}, errors.New("transient admission failure")
 	}
 	return p.AtomicPersistence.AdmitStage(ctx, runID, stageID)
@@ -534,30 +540,48 @@ func (p *failOnceAdmitPersistence) AdmitStage(ctx context.Context, runID, stageI
 // A deferral after durable placement keeps the committed reservation live, so
 // the next claim reuses it instead of aborting with control_plane_state_lost.
 func TestPostgresAdmitStageFailureReusesDurablePlacement(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
-	defer cancel()
-	failing := &failOnceAdmitPersistence{}
-	h := newDeferredPlacementHarness(t, ctx, func(persistence AtomicPersistence) AtomicPersistence {
-		failing.AtomicPersistence = persistence
-		return failing
-	})
-	if worked, err := h.scheduler.RunOnce(ctx); err == nil || !worked || !failing.failed {
-		t.Fatalf("failed admission RunOnce = (%v, %v)", worked, err)
+	for _, when := range []string{"beforeCommit", "afterCommit"} {
+		t.Run(when, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+			defer cancel()
+			failing := &failOnceAdmitPersistence{afterCommit: when == "afterCommit"}
+			h := newDeferredPlacementHarness(t, ctx, func(persistence AtomicPersistence) AtomicPersistence {
+				failing.AtomicPersistence = persistence
+				return failing
+			})
+			if worked, err := h.scheduler.RunOnce(ctx); err == nil || !worked || !failing.failed {
+				t.Fatalf("failed admission RunOnce = (%v, %v)", worked, err)
+			}
+			stage, err := h.store.GetActiveStageExecution(ctx, "run-1")
+			if err != nil || stage.State != runstore.StagePreparing || (stage.AdmittedAt != nil) != failing.afterCommit {
+				t.Fatalf("unexpected admission state: %s admitted=%v error=%v", stage.State, stage.AdmittedAt != nil, err)
+			}
+			placed := h.workers.allocator.cached
+			if len(placed) != 1 {
+				t.Fatalf("expected one live reservation, got %d", len(placed))
+			}
+			id := placed[0].Grant.AllocationID
+			request := gatewayrecovery.Request{Model: placed[0].ResolvedRuntimeConfig.ModelPolicy.Model, RequestID: "first", Action: "acquire"}
+			recovery := h.scheduler.options.GatewayRecovery
+			acquired := false
+			h.invoker.before = func(ctx context.Context, handle contracts.WorkerHandle) error {
+				decision, err := recovery.Update(ctx, handle.AllocationID, request)
+				acquired = decision.Allowed && handle.AllocationID == id
+				if err != nil || !acquired {
+					t.Errorf("original allocation could not acquire after retry: allowed=%v err=%v", decision.Allowed, err)
+				}
+				return err
+			}
+			if worked, err := h.scheduler.RunOnce(ctx); err != nil || !worked || !acquired {
+				t.Fatalf("retried RunOnce = (%v, %v), acquired=%v", worked, err, acquired)
+			}
+			h.requireSingleSucceededStage(t, ctx)
+			request.RequestID = "late"
+			if _, err := recovery.Update(ctx, id, request); !gatewayrecovery.IsUnavailable(err) {
+				t.Fatalf("ended allocation: %v", err)
+			}
+		})
 	}
-	executions, err := h.store.ListStageExecutions(ctx, "run-1")
-	if err != nil || len(executions) != 1 || executions[0].State != runstore.StagePreparing {
-		t.Fatalf("StageExecutions after failed admission = (%+v, %v)", executions, err)
-	}
-	if worked, err := h.scheduler.RunOnce(ctx); err != nil || !worked {
-		t.Fatalf("retried RunOnce = (%v, %v)", worked, err)
-	}
-	h.requireSingleSucceededStage(t, ctx)
-	// Completed invocation bindings are removed, including on reused placement.
-	if _, err := h.scheduler.options.GatewayRecovery.Update(ctx, "ended-allocation",
-		gatewayrecovery.Request{Model: "model", RequestID: "late", Action: "acquire"}); !gatewayrecovery.IsUnavailable(err) {
-		t.Fatalf("ended allocation: %v", err)
-	}
-
 }
 
 // Failing a Run the Scheduler cannot progress must also end its active Stage,

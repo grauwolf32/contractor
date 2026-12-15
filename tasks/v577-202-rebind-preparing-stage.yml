@@ -1,0 +1,45 @@
+schema_version: '1.0'
+id: V577-202
+title: Restore Gateway bindings after a lost Stage admission reply
+milestone: run-admission-gateway-recovery
+epic: execution-core
+kind: defect
+introduced_by: V65-002
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- go
+goal: For a preparing Stage with committed placement, bind idempotently before preparation after admission errors
+  before or after COMMIT. Verify the actual allocation against PostgreSQL and Gateway recovery.
+context:
+  authority: On 2026-12-15 the user requested all reviewed Server corrections and simplifications in one integration
+    into local main.
+  finding: internal/scheduler/stage_preparation.go:277 skipped Bind when PostgreSQL committed AdmitStage and its
+    reply was lost. The first Worker acquire failed on the next claim.
+  siblings: Fresh and reused placements use the same binding rule. Replay of a completed invocation cannot reopen
+    ended routes. Cleanup removes the actual registration.
+  specification:
+  - docs/spec/execution/scheduler.md#SCH-R192
+  - docs/spec/execution/scheduler.md#SCH-R107
+  - docs/spec/platform/persistence.md#PER-R13
+scope:
+  in:
+  - For a preparing Stage with committed placement, bind idempotently before preparation after admission errors
+    before or after COMMIT. Verify the actual allocation against PostgreSQL and Gateway recovery.
+  - Add focused Go coverage of the affected production path.
+  out:
+  - Changes to public contracts, stored identities, Runtime protocols or configured models.
+acceptance_criteria:
+- id: A1
+  text: For a preparing Stage with committed placement, bind idempotently before preparation after admission errors
+    before or after COMMIT. Verify the actual allocation against PostgreSQL and Gateway recovery.
+- id: A2
+  text: Fresh and reused placements use the same binding rule. Replay of a completed invocation cannot reopen ended
+    routes. Cleanup removes the actual registration.
+tests:
+- command: go test -count=1 -json -run '^Test(PostgresAdmitStageFailureReusesDurablePlacement|PostgresPausedAdmissionPlacesStageAgainAfterResume|PostgresGatewayDeferralDoesNotLoseControlPlaneState|PostgresDeferredAdmissionRefreshesPrepareLease|PlannerAdmissionMatchesBinding|PostgresTerminalProgressionReplyLoss|MemoryRecoveryBindingsUseWorkerLeaseAndFenceStage|MemoryRecoveryRestartForgetsStateAndRejectsOldAllocation)$'
+    ./internal/scheduler ./internal/gatewayrecovery
+  covers:
+  - A1
+  - A2
