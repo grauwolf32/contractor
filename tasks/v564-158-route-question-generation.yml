@@ -1,0 +1,42 @@
+schema_version: "1.0"
+id: V564-158
+title: "Test generating a measurement only when the available menu leaves ambiguity"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V564-156, V564-157]
+languages: [python]
+goal: >-
+  Decide when a new input is worth a paid generation call after ranking
+  available measurements with identical code and model objectives.
+context:
+  authority: >-
+    Agent proposal on 2026-12-15 under the user's request to track research
+    improvements. This task does not authorize dispatch or a product change.
+  review: docs/research/question-design-20261215/README.md
+  proposal: docs/proposals/0067-research-cycle.md
+  finding: >-
+    In G40 ranking by singles then separated pairs matched the model on
+    23 of 24 fixed menus. The model also generated new separating inputs.
+    The two effects overlapped. A uniform reservation for an unused role
+    suppressed three otherwise reachable answers in a diagnostic replay.
+scope:
+  in:
+    - "Use new neutral transfer families. Include partial predictions, ties, wrong and absent candidates, shared sources and noise. Freeze costs, routing signal and limits on separate calibration cases. Do not select by hidden truth."
+    - "Compare the first split, stronger deterministic ranking, unconditional generation, generation on residual ambiguity and generation at matched random frequency. Match by family and noise. Apply the same ranking after generation and use matched tie handling."
+    - "Freeze predictions and selected inputs before each observation. Reuse an answer only on an identical state. Charge all calls, including failures and review. Reserve only the necessary downstream roles. Keep total allowance and action prices fixed."
+    - "Record the opportunity cost across goals. Separate old errors, new recoveries, newly introduced errors, displaced correct answers and absent truth. Report incremental precision and the precision ceiling if old errors are preserved."
+  out:
+    - "No live dispatch, default strategy change or automated judgement of sufficiency. V564-155 covers calibration and allocation of a second reading."
+acceptance_criteria:
+  - id: A1
+    text: "Reproduce both G40 series and test matched random frequency, no leakage, no double credit for repeated evidence and a hand-checked weak menu. Show a case already separable by code."
+  - id: A2
+    text: "Report paired differences per family and with each family omitted. Require recall >80 percent and precision >93 percent plus stable gains against both strong ranking and the matched control before proposing qualification. Retain the simpler baseline if uncertain."
+tests:
+  - command: "runtime/.venv/bin/python -B docs/research/question-design-20261215/replay.py --server && runtime/.venv/bin/python -B docs/research/question-design-20261215/replay.py --high --server"
+    covers: [A1]
+  - command: "Record the new frozen replay, paired budget and leakage checks, and update the research map."
+    covers: [A1, A2]
