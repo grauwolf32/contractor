@@ -862,6 +862,22 @@ request uses that same identity (FAIL-UI-4).
 **UI-R89.** A configured Scheduler retry is shown as an attempt within the
 existing Run, while a terminal failure has no implied retry.
 
+**UI-R263.** Use the owner input projection of [API-R115](../api/public-api.md)
+in Run lists, Queue and detail. While `awaiting_input` is set, show a distinct
+waiting label and put the owner question before other detail sections. Show
+the absolute deadline and all choices. Require one explicit selection and a
+separate submission. Support keyboard use, narrow screens and all themes.
+Do not infer expiry, acceptance or completion from the local clock or a
+button press. Display the Server-confirmed acceptance time on subsequent
+reads, independently of continuation and output publication.
+
+Use existing event invalidation and bounded failed-read backoff. On uncertain
+delivery refetch the Run. Offer an explicit retry of the unchanged reply with
+its original key only while the same question remains open. On conflict,
+denial or closure suppress replacement. On owner, Run or request change
+discard the transient form and abort its local work. No answer or question
+content belongs in persistent browser storage, URLs or telemetry.
+
 **UI-R216.** Run detail leads with a Workflow-name heading, copyable exact
 Run/Workflow identity, Created and available Finished timestamps and duration.
 Started and Updated timestamps and a Timestamps disclosure do not appear in

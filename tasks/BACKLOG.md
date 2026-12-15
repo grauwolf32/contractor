@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-148 open tasks: 24 in progress, 102 pending, 4 partial, 18 deferred. 2394 finished: 2369 completed, 25 archived.
+148 open tasks: 25 in progress, 101 pending, 4 partial, 18 deferred. 2394 finished: 2369 completed, 25 archived.
 
 ## In progress
 
@@ -35,6 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V581-003](v581-003-run-question-ui.yml) | ui | feature | P1 | Answer the active question from Run detail and recover after a lost response |
 
 ## Pending
 
@@ -184,7 +185,6 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V411-018](v411-018-pentest-ui-journey.yml) | feature | P1 | V411-017 | Build the ordinary HTTP Audit setup and evidence UI journey |
-| [V581-003](v581-003-run-question-ui.yml) | feature | P1 | — | Answer the active question from Run detail and recover after a lost response |
 
 ### Operations, authentication, CLI and deployment (`operations`)
 

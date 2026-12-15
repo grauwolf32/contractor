@@ -135,12 +135,14 @@ function issueEvent(finding: ProjectFindingSummary): TimelineEvent {
 }
 
 function runEvent(run: RunSummary, projectId: string): TimelineEvent {
-  const phrase = runStatePhrase(run.state);
+  const phrase = run.awaiting_input
+    ? "is waiting for your answer"
+    : runStatePhrase(run.state);
   return {
     id: `run:${run.runId}`,
     kind: "runs",
     time: run.finishedAt ?? run.updatedAt,
-    tone: runStateLabel(run.state).tone,
+    tone: runStateLabel(run.state, run.awaiting_input).tone,
     title: (
       <ContextLink
         returnLabel="Project Overview"

@@ -428,7 +428,10 @@ existing administrative authorization but does not write an audit record.
 **API-R115.** Run lists, Queue and detail include `awaiting_input: true`
 only for a pending question ([RUN-R119](../execution/runs.md)). Only
 owner detail includes `humanInput` with request ID, question, options and
-absolute expiry in the same snapshot as the event cursor. Opening and
+absolute expiry in the same snapshot as the event cursor. After a successful
+reply, `inputAcceptance` replaces `humanInput` on detail until another question
+or deletion. It reports only request ID and acceptance time, including while
+the Queue is paused. Opening and
 answering append ordinary lifecycle invalidations without private content.
 The owner submits `requestId` and `choice` to `POST /v1/runs/{runId}/input`
 with an API-R69 key. Return the original request ID and acceptance timestamp

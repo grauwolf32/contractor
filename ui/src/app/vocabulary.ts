@@ -198,7 +198,12 @@ export const RUN_STATE_LABELS: Readonly<
 };
 
 /** Run state: "Running", "Waiting", "Succeeded", … */
-export function runStateLabel(state: WorkflowRunState): VocabularyLabel {
+export function runStateLabel(
+  state: WorkflowRunState,
+  awaitingInput = false,
+): VocabularyLabel {
+  if (state === "running" && awaitingInput)
+    return { label: "Waiting for your answer", tone: "review" };
   return labelOf(RUN_STATE_LABELS, state);
 }
 

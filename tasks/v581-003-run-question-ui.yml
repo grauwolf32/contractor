@@ -5,9 +5,9 @@ milestone: worker-human-input-2026-12
 epic: ui
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V581-002]
-languages: [typescript, go, markdown]
+languages: [typescript, go, yaml, markdown]
 goal: >-
   Let the Run owner recognize a pending question, answer it and see the authoritative outcome after
   a reload or competing submission.
@@ -20,6 +20,9 @@ context:
     and resume, fork and ask_human, with evidence kept separate. The user asked to plan the work and
     maximize reuse. The agent proposes the existing Run detail view and generated client. This task
     adds no independent inbox or new approval service.
+    The owner detail needs the existing non-content receipt projection for confirmation
+    after a reload while Queue Pause still prevents generation. Reuse HumanInputAcceptance
+    from the generated contract and the existing Run row without another query or table.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
     - docs/spec/ui/ui.md#UI-R2

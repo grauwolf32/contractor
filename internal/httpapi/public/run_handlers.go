@@ -450,8 +450,13 @@ func (h *runHandlers) getRun(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	run := detail.Run
+	var acceptance *runstore.InputAcceptance
+	if run.InputAnsweredAt != nil && run.InputStageID != nil {
+		acceptance = &runstore.InputAcceptance{RequestID: *run.InputStageID, AcceptedAt: *run.InputAnsweredAt}
+	}
 	writeJSON(w, http.StatusOK, runStatusResponse{
-		AwaitingInput: run.AwaitingInput, HumanInput: detail.HumanInput, Recovery: detail.Recovery,
+		InputAcceptance: acceptance,
+		AwaitingInput:   run.AwaitingInput, HumanInput: detail.HumanInput, Recovery: detail.Recovery,
 		ResumeStageExecutionID: detail.ResumeStageExecutionID,
 		RunID:                  run.RunID, ProjectID: run.ProjectID,
 		Workflow: run.WorkflowName + "@" + run.WorkflowVersion,

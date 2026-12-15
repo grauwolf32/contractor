@@ -13,6 +13,7 @@ const RECOVERY_POLL_MIN_MS = 2_000;
 const whileWaiting = pollInterval<RunStatus>({
   interval: WAITING_POLL_MS,
   settled: (run) =>
+    !run.awaiting_input &&
     run.state !== "waiting" &&
     (run.recovery === undefined || isTerminalRunState(run.state)),
 });
@@ -36,7 +37,7 @@ const whileActive = pollInterval<RunStatus>({
 });
 
 /** Shared Run cache and failed-read backoff. Run/Inbox pages receive lifecycle
- * events and poll only during model recovery. Finding views without that stream
+ * events and poll during owner input and model recovery. Finding views without that stream
  * opt into active polling, which stops on terminal state or permanent refusal. */
 export function runStatusQuery(
   api: PublicAPI,

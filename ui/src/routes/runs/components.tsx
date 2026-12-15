@@ -75,12 +75,14 @@ export function RunSection({
 /** WorkflowRun state as a V3B status chip: glyph and word. */
 export function RunStateChip({
   state,
+  awaitingInput,
   size = "sm",
 }: {
   state: WorkflowRunState;
+  awaitingInput?: boolean | undefined;
   size?: "sm" | "md";
 }) {
-  const { label, tone } = runStateLabel(state);
+  const { label, tone } = runStateLabel(state, awaitingInput);
   return (
     <StatusChip tone={tone} size={size}>
       {label}

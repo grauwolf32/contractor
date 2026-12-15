@@ -18785,6 +18785,7 @@ components:
           type: boolean
           description: Present and true while this running check awaits its owner.
         humanInput: {$ref: '#/components/schemas/HumanInput'}
+        inputAcceptance: {$ref: '#/components/schemas/HumanInputAcceptance'}
         requiredPlacementLabels: {$ref: '#/components/schemas/PlacementLabels'}
         recovery: {$ref: '#/components/schemas/RunRecovery'}
         resumeStageExecutionId:

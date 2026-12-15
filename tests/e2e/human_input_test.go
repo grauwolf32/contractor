@@ -64,20 +64,13 @@ func TestHumanInputOperation(t *testing.T) {
 	wait := func(id string) *runstore.HumanInput {
 		t.Helper()
 		for {
-			var d struct {
-				State      string
-				Waiting    bool `json:"awaiting_input"`
-				HumanInput *runstore.HumanInput
-				Outputs    map[string]any
-			}
-			if err := json.Unmarshal(op.request("GET", "/v1/runs/"+id, nil, 200, nil), &d); err != nil {
-				t.Fatal(err)
-			}
+			var d runStatus
+			h.decode(t, op.request("GET", "/v1/runs/"+id, nil, 200, nil), &d)
 			if d.State == "failed" || len(d.Outputs) != 0 {
 				t.Fatal("unexpected output before answer", d.State)
 			}
-			if d.Waiting {
-				if d.State != "running" || d.HumanInput == nil || d.HumanInput.Question != "Which report format?" {
+			if d.AwaitingInput {
+				if d.State != "running" || d.InputAcceptance != nil || d.HumanInput == nil || d.HumanInput.Question != "Which report format?" {
 					t.Fatal("invalid projection")
 				}
 				return d.HumanInput
@@ -108,6 +101,13 @@ func TestHumanInputOperation(t *testing.T) {
 	op.request("POST", path, runstore.InputReply{RequestID: after.RequestID, Choice: "invalid"}, 400, headers("answer"))
 	accepted := op.request("POST", path, reply, http.StatusOK, headers("answer"))
 	status := h.terminal(t, first, "succeeded")
+	var receipt runstore.InputAcceptance
+	h.decode(t, accepted, &receipt)
+	if status.AwaitingInput || status.HumanInput != nil || status.InputAcceptance == nil ||
+		receipt.RequestID != question.RequestID || status.InputAcceptance.RequestID != receipt.RequestID ||
+		receipt.AcceptedAt.IsZero() || !status.InputAcceptance.AcceptedAt.Equal(receipt.AcceptedAt) {
+		t.Fatal("missing or stale confirmation")
+	}
 	if len(status.Attempts) != 2 {
 		t.Fatal("unexpected attempt count", len(status.Attempts))
 	}

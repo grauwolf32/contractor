@@ -460,7 +460,7 @@ function CompletedRunRow({
           returnLabel="Completed"
         />
         <td className="run-list-state-cell">
-          <RunStateChip state={run.state} />
+          <RunStateChip state={run.state} awaitingInput={run.awaiting_input} />
         </td>
         <td className="run-list-labels-cell">
           <button

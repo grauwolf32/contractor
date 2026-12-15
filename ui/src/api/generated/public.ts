@@ -6294,6 +6294,7 @@ export interface components {
             /** @description Present and true while this running check awaits its owner. */
             awaiting_input?: boolean;
             humanInput?: components["schemas"]["HumanInput"];
+            inputAcceptance?: components["schemas"]["HumanInputAcceptance"];
             requiredPlacementLabels?: components["schemas"]["PlacementLabels"];
             recovery?: components["schemas"]["RunRecovery"];
             /** @description Present only when this failed attempt can be manually continued after cleanup. */

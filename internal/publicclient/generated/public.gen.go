@@ -13021,11 +13021,12 @@ type RunStatus struct {
 	CreatedAt     *time.Time    `json:"createdAt,omitempty"`
 
 	// Deletable True only when terminal release and every applicable retention receipt are durable.
-	Deletable   bool                         `json:"deletable"`
-	EventCursor *EventCursor                 `json:"eventCursor,omitempty"`
-	FinishedAt  *time.Time                   `json:"finishedAt,omitempty"`
-	HumanInput  *HumanInput                  `json:"humanInput,omitempty"`
-	Inputs      *map[string]ExactArtifactRef `json:"inputs,omitempty"`
+	Deletable       bool                         `json:"deletable"`
+	EventCursor     *EventCursor                 `json:"eventCursor,omitempty"`
+	FinishedAt      *time.Time                   `json:"finishedAt,omitempty"`
+	HumanInput      *HumanInput                  `json:"humanInput,omitempty"`
+	InputAcceptance *HumanInputAcceptance        `json:"inputAcceptance,omitempty"`
+	Inputs          *map[string]ExactArtifactRef `json:"inputs,omitempty"`
 
 	// Labels Immutable ordinary key/value labels. cloud and local derive Runtime placement; an empty value selects the namespace and a non-empty value selects its provider/site child path. Other keys are descriptive.
 	Labels             RunMetadataLabels           `json:"labels"`

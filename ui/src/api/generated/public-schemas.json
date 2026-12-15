@@ -11342,6 +11342,9 @@
         "humanInput": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/HumanInput"
         },
+        "inputAcceptance": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/HumanInputAcceptance"
+        },
         "requiredPlacementLabels": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PlacementLabels"
         },

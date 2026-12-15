@@ -102,6 +102,8 @@ func TestBrowserOperationsStack(t *testing.T) {
 	runBrowserStack(t, "")
 }
 
+func TestBrowserHumanInput(t *testing.T) { runBrowserStack(t, "human-input") }
+
 func TestBrowserProjectModelSelection(t *testing.T) { runBrowserStack(t, "project-model") }
 
 func TestBrowserModelSettings(t *testing.T) { runBrowserStack(t, "models") }
@@ -160,6 +162,15 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		t, repositoryRoot, filepath.Join(temporaryRoot, "configs"),
 		modelGateway.URL(), credentialManager.URL(),
 	)
+	if evalMode == "human-input" {
+		fixture, err := os.ReadFile(filepath.Join(repositoryRoot, "api/testdata/human-input/workflow.yaml"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = os.WriteFile(filepath.Join(configRoot, "workflows", "question.yaml"), fixture, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if materials {
 		profile, err := os.ReadFile(filepath.Join(repositoryRoot, "tests", "ui-stack", "testdata", "document_review.yaml"))
 		if err != nil {
@@ -351,7 +362,9 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		"e2e/performance.spec.ts",
 		"e2e/studio-catalog.spec.ts",
 	}
-	if evalMode == "project-model" {
+	if evalMode == "human-input" {
+		requiredBrowserSpecs = []string{"e2e/human-input-stack.spec.ts"}
+	} else if evalMode == "project-model" {
 		requiredBrowserSpecs = []string{"e2e/project-model-stack.spec.ts"}
 	} else if evalMode == "models" {
 		requiredBrowserSpecs = []string{"e2e/model-settings-stack.spec.ts"}
@@ -416,7 +429,7 @@ func runBrowserStack(t *testing.T, evalMode string) {
 			t.Fatalf("Project bindings = %v, want %v", bindings, want)
 		}
 	}
-	if widgets || materials || evalMode == "models" || evalMode == "project-model" {
+	if widgets || materials || evalMode == "human-input" || evalMode == "models" || evalMode == "project-model" {
 		calls, completedStages, failures := modelGateway.snapshot()
 		if calls != 0 || completedStages != 0 || len(failures) != 0 {
 			t.Fatalf("model-free %s called the model: calls=%d completed=%d failures=%v", evalMode, calls, completedStages, failures)

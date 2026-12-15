@@ -96,6 +96,7 @@ type WorkflowRun struct {
 	AwaitingInput             bool
 	InputStageID              *string
 	InputActiveUntil          *time.Time
+	InputAnsweredAt           *time.Time
 	RequiredPlacementLabels   []string
 	RunID                     string
 	OwnerID                   string

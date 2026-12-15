@@ -417,7 +417,7 @@ export function RecentRuns({
           {(data) => (
             <ul role="list" className="projects-recent-run-list">
               {data.items.map((run) => {
-                const state = runStateLabel(run.state);
+                const state = runStateLabel(run.state, run.awaiting_input);
                 return (
                   <li className="projects-recent-run" key={run.runId}>
                     <div className="projects-recent-run-top">

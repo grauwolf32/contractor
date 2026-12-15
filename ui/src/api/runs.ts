@@ -69,6 +69,28 @@ interface RunArtifactDetailRequest extends ArtifactDetailRequest {
   runId: string;
 }
 
+export async function answerHumanInput(
+  api: PublicAPI,
+  runId: string,
+  reply: components["schemas"]["HumanInputReply"],
+  key: string,
+  signal: AbortSignal,
+) {
+  requireRunID(runId);
+  requireRunID(reply.requestId);
+  const result = await api.request((client) =>
+    client.POST("/v1/runs/{runId}/input", {
+      params: { path: { runId }, header: { "Idempotency-Key": key } },
+      signal,
+      body: reply,
+    }),
+  );
+  const accepted = requireData(result);
+  if (accepted.requestId !== reply.requestId)
+    throw invalidRunResponse(result.response.status);
+  return accepted;
+}
+
 export async function resumeRun(
   api: PublicAPI,
   runId: string,
@@ -199,6 +221,11 @@ export async function getRun(
   if (
     // The Server answers for the requested Run.
     run.runId !== runId ||
+    (run.awaiting_input === true) !== (run.humanInput !== undefined) ||
+    (run.humanInput !== undefined &&
+      (run.state !== "running" ||
+        run.inputAcceptance !== undefined ||
+        run.activeStageExecutionId !== run.humanInput.requestId)) ||
     // Runtime labels and pins are in the Server's canonical order.
     !canonicalOrder(run.runtimeLabels) ||
     !canonicalRunRuntimeConfiguration(run.runtimeConfiguration) ||

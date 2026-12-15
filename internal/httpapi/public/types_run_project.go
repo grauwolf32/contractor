@@ -225,6 +225,7 @@ type artifactLineagePageResponse struct {
 }
 
 type runStatusResponse struct {
+	InputAcceptance         *runstore.InputAcceptance            `json:"inputAcceptance,omitempty"`
 	AwaitingInput           bool                                 `json:"awaiting_input,omitempty"`
 	HumanInput              *runstore.HumanInput                 `json:"humanInput,omitempty"`
 	RequiredPlacementLabels []string                             `json:"requiredPlacementLabels"`

@@ -49,6 +49,7 @@ import {
 } from "./components";
 import { parseWorkflowIdentity } from "./output-model";
 import { RunOutputGallery, RunOutputPublications } from "./outputs";
+import { HumanInput } from "./human-input";
 import { runStatusQuery } from "./status";
 import { useRuntimeDiagnosticRefresh } from "./runtime-diagnostics-refresh";
 import {
@@ -246,7 +247,13 @@ function LoadedRunHeader({
         terminal={terminal}
         title={<RunTitle workflow={run.workflow} />}
         titleRef={heading}
-        status={<RunStateChip state={run.state} size="md" />}
+        status={
+          <RunStateChip
+            state={run.state}
+            awaitingInput={run.awaiting_input}
+            size="md"
+          />
+        }
         actions={
           <>
             {actions.controls}
@@ -414,7 +421,13 @@ function RunBody({
           <p>Use Refresh to reload the Run.</p>
         </div>
       )}
-      <RunTriageSummary run={run} triage={triage} onOpenAttempt={openAttempt} />
+      {!run.awaiting_input && (
+        <RunTriageSummary
+          run={run}
+          triage={triage}
+          onOpenAttempt={openAttempt}
+        />
+      )}
       {run.state === "succeeded" && <RunOutputGallery run={run} />}
       <LLMCostPanelView query={cost} />
       {run.state !== "succeeded" && <RunOutputGallery run={run} />}
@@ -541,12 +554,19 @@ function RunPage({ runId }: { runId: string }) {
             }
           >
             {(loaded) => (
-              <RunBody
-                run={loaded}
-                snapshotVersion={query.dataUpdatedAt}
-                liveError={live.error}
-                onLiveStatus={reportLive}
-              />
+              <>
+                <HumanInput
+                  run={loaded}
+                  readError={query.error}
+                  heading={heading}
+                />
+                <RunBody
+                  run={loaded}
+                  snapshotVersion={query.dataUpdatedAt}
+                  liveError={live.error}
+                  onLiveStatus={reportLive}
+                />
+              </>
             )}
           </QueryView>
         </div>
