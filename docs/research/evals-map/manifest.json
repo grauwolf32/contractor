@@ -980,16 +980,20 @@
     },
     "d02report": {
       "path": "docs/research/document-scope-20261215/README.md",
-      "sha256": "f80263768cce1d69ae5d3971c8c023ff56a19db739bfb6c8097937b8dea63ea3"
+      "sha256": "27760dca4165f830064948e957a287975299b6e021ef1b960c6161b469604c5b"
     },
     "d02runs": {
       "path": "docs/research/document-scope-20261215/runs.json",
       "sha256": "d7556204537241472902e5f91c2595e52277ef3e8cfe7a0820559716b6ead59c"
+    },
+    "d02finish": {
+      "path": "docs/research/document-scope-20261215/finish.md",
+      "sha256": "3307aa4594c403ce634f5dc5a895412ddfe231a0eadae56b61d93c490c3a8a1a"
     }
   },
   "inputs": {
-    "data.json": "5e35eb658c33dcf3993834bcd4371a8fe8f3cb57bc3d14f0c9b56e4320a0e0d1",
+    "data.json": "03deb0082b0d46c68d9953e06eb0df75fb1e980ee77ad1276824737167eaf8b5",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "dca6da1072ab33a3aaca6842374810f767ee0932f5b80e2ea02267296df83a98"
+  "htmlSHA256": "7532cac4935d7e0a2ba7715178e5d11dd5023a42c35de16e0ef2b5feb5baa9f9"
 }

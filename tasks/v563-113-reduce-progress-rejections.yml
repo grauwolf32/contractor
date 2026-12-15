@@ -5,7 +5,7 @@ milestone: project-workflows-quality
 epic: workflows
 kind: chore
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V563-111]
 languages: [python, markdown]
 goal: >-
