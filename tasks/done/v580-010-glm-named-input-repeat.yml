@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V580-009]
 languages: [yaml, python]
 goal: Measure whether GLM reads the assigned input reliably and transfers work after a text recommendation.
@@ -40,3 +40,7 @@ tests:
   - {command: Verify pilot and managed Eval on demo, covers: [A1, A2]}
   - {command: python3 docs/research/reading-handoff-p6-20261216/verify.py, covers: [A2]}
   - {command: python3 docs/research/evals-map/build.py --check, covers: [A2]}
+
+implementation_commit: 66e83ddac2860ecb3ac2ddffdbd95914808f3712
+verification: >-
+  Completed 48 members at peak eight and verified model traces, exact reads, handoffs, costs, pairs and the P4 through P6 Leaderboard. Preserved two pre-registration pilot interruptions and two successful pilots. Offline replay, evidence recount, map build and check, browser suite and P6 links passed.
