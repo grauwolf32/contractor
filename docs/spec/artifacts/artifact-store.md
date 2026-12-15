@@ -1992,7 +1992,18 @@ measurements, authorizing reads from references or changing the registry.
   view over 64 KiB of compact UTF-8 JSON without truncation. Do not fetch
   a reading by reference or infer independence from the table digest.
   The bundled `research-review@5` and `research-review@6` use the same
-  Reviewer, objective and token grant. Only version 6 supplies comparison.
+  Reviewer, objective and token grant. Of these two, only version 6 supplies comparison.
+- For `state` and `typed_comparison` (`research-review@7`), use the same
+  Server output, exact validation, size checks and publication criteria as
+  version 6. Only the Workflow selects this binding. Keep goal, turn,
+  candidates and provenance. Render checks as ordered `rows`. Keep check
+  fields except predictions. Attach `readingRef`, `measured`, and, only
+  if measured, a `reading` with its original zero-based observation index,
+  schema, treeDigest and observed value. Use the scalar kind as the key
+  of each observed or predicted value (boolean, integer or string).
+  Key `forecasts` by version, with status and either this tagged value or
+  the original unknown/outside explanation. Reject a rendered view above
+  64 KiB on both reads and writes. No change to sufficiency or citation rules.
 - Two separately selected readers accept only this same final state.
   `read_research_answers()` changes only the answer field `observed` to
   `measuredValue`. `read_research_rows()` also joins by exact check ID,

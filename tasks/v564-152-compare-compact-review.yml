@@ -1,0 +1,50 @@
+schema_version: "1.0"
+id: V564-152
+title: "Offer a compact typed comparison and measure the Reviewer on paired inputs"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: in_progress
+depends_on: [V564-151]
+languages: [python]
+goal: >-
+  The Reviewer sees the prediction, typed outcome, status and exact candidate
+  on the same row. The model still owns sufficiency and the measured result.
+demonstration: >-
+  On the shared false/0/string fixture, show a conflict and refuse a
+  false citation. On demo pin one state for versions six and seven.
+context:
+  authority: >-
+    On 2026-12-15 the user requested continuation after G36 and authorized
+    the demo update for the live comparison following offline calibration.
+    The separate version, paired panel and evaluation plan are agent proposals.
+  review: docs/research/review-typed-20261215/README.md
+  boundary: >-
+    Server already compares the exact state. Add a named input binding
+    selected by Workflow, reusing the existing comparison and publication
+    validator. Do not copy model predictions or add another selector tool.
+scope:
+  in:
+    - "Add research-review@7 with only the binding name and version changed. Keep the same Reviewer objective, grant, model, tools and output."
+    - "Runtime limits and validates the whole join on both paths. Preserve the active and unavailable versions, origin and reading reference. No extra reads."
+    - "Compare delivery and choices on demo on paired calibration and transfer cases. Keep traces, costs, missing publications, overrun and transfer limits separate."
+  out:
+    - "No sufficiency policy, new public contract, automatic repeat, model setting or changes to published identities."
+requirements:
+  - "Limit state and returned view to 64 KiB, comparison to 32 KiB. At most 24 questions and 16 versions. Keep ordinary artifact retention."
+  - "Reject forged or mixed inputs before exposure or writing. Preserve existing tool failures, cancellation, publication and reconciliation."
+acceptance_criteria:
+  - id: A1
+    text: "Given matching evidence, the tool exposes explicit typed pairs by ID and revision. False, zero and string zero stay distinct, missing or out-of-scope readings never support a decision."
+  - id: A2
+    text: "Given malformed inputs, mixed roles or oversized output, reads and writes fail without publication. Existing projections remain unchanged."
+  - id: A3
+    text: "Validate the locked catalog and document the paired demo outcome with a verified pilot before transfer, including limitations and cost."
+tests:
+  - command: "cd runtime && uv run pytest tests/test_research_turn.py -k 'shared_review_evidence or compact_review'"
+    covers: [A1, A2]
+  - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
+    covers: [A3]
+  - command: "Run G38 paired protocol and verify the research map"
+    covers: [A3]
