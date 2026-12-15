@@ -1015,7 +1015,7 @@ model {
         #contractor
       }
 
-      resultFinalizer = component 'Ordinary Result Finalizer — isolated tool-free exact text serialization' {
+      resultAssembly = component 'Ordinary Result Assembly — validate text and request identity' {
         #contractor
       }
 
@@ -1234,7 +1234,7 @@ model {
     workerExecution.workerRuntime -> workerExecution.workerSessionLifecycle 'Acquire shared or fresh isolated session only after admission'
     workerExecution.workerSessionLifecycle -> workerExecution.workerState 'Rehydrate Contractor State; snapshot bounded eligible ADK State; carry no isolated events'
     workerExecution.workerRuntime -> workerExecution.completionGate 'Evaluate semantic completion before terminal State and WorkerCompletion'
-    workerExecution.completionGate -> workerExecution.resultFinalizer 'Ordinary terminal text: one isolated exact-copy serializer'
+    workerExecution.completionGate -> workerExecution.resultAssembly 'Ordinary terminal text: local validation and projection'
     workerExecution.workerRuntime -> workerExecution.terminalSummarizer 'At a configured boundary, run one independent terminal summary instead'
     workerExecution.workerRuntime -> workerExecution.workerInstrumentation 'Emit ADK run / model / tool callback boundaries'
     workerExecution.workerInstrumentation -> workerExecution.workerState 'Reduce bounded invocation observations and allocation metrics'
@@ -1254,7 +1254,6 @@ model {
     workerExecution.workerRuntime -> allocationCapabilities.skillToolset 'Construct from AgentTemplate-selected exact Run package artifacts'
     workerExecution.workerRuntime -> allocationCapabilities.artifactClient 'Prepare-time exact read of reserved skills/* packages; no write or owner/catalog authority'
     workerExecution.workerRuntime -> allocationCapabilities.modelClient 'Semantic Worker model calls when required'
-    workerExecution.resultFinalizer -> allocationCapabilities.modelClient 'Exactly one same-budget structured-output call'
     workerExecution.terminalSummarizer -> allocationCapabilities.modelClient 'Exactly one independently budgeted summary call'
 
     allocationCapabilities.namespaceTools -> allocationCapabilities.artifactClient 'Logical reads / immutable writes / CAS'
@@ -1364,7 +1363,7 @@ model {
   runtimeAgent.allocationCapabilities.adapterHost -> workerHttpProxy 'Selected Worker LLM/tool HTTP only; private Contractor traffic bypasses'
 
 
-  runtimeAgent.allocationCapabilities.modelClient -> llmGateway 'Worker/finalizer/summarizer and Planner/compactor calls with pinned URL/token'
+  runtimeAgent.allocationCapabilities.modelClient -> llmGateway 'Worker/summarizer and Planner/compactor calls with pinned URL/token'
   server.identityConfiguration.executionConfigService -> llmGateway 'Create/delete LiteLLM virtual keys; Gateway enforces submitted key policy'
   llmGateway -> llmProvider 'Provider requests'
 
@@ -3663,8 +3662,8 @@ views '04 Runtime' {
       title 'Trusted Completion Boundary'
       navigateTo auditWorkerCompletion
     }
-    include runtimeAgent.workerExecution.resultFinalizer with {
-      title 'Result Finalizer'
+    include runtimeAgent.workerExecution.resultAssembly with {
+      title 'Result Assembly'
     }
     include runtimeAgent.workerExecution.terminalSummarizer with {
       title 'Terminal summary'
@@ -3703,7 +3702,7 @@ views '04 Runtime' {
     include runtimeAgent.workerExecution.workerRuntime -> runtimeAgent.workerExecution.completionGate with {
       title 'Evaluate completion before terminal State'
     }
-    include runtimeAgent.workerExecution.completionGate -> runtimeAgent.workerExecution.resultFinalizer with {
+    include runtimeAgent.workerExecution.completionGate -> runtimeAgent.workerExecution.resultAssembly with {
       title 'Check ordinary terminal text'
     }
     include runtimeAgent.workerExecution.workerRuntime -> runtimeAgent.workerExecution.terminalSummarizer with {
@@ -3711,9 +3710,6 @@ views '04 Runtime' {
     }
     include runtimeAgent.workerExecution.workerRuntime -> runtimeAgent.allocationCapabilities.modelClient with {
       title 'Semantic turns'
-    }
-    include runtimeAgent.workerExecution.resultFinalizer -> runtimeAgent.allocationCapabilities.modelClient with {
-      title 'One call / remaining budget'
     }
     include runtimeAgent.workerExecution.terminalSummarizer -> runtimeAgent.allocationCapabilities.modelClient with {
       title 'One call / separate budget'

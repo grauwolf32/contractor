@@ -2,7 +2,7 @@ apiVersion: contractor/v1alpha1
 kind: Workflow
 metadata: {name: order-verify, version: "1"}
 spec:
-  tokenBudget: {maxTotalTokens: 96, verificationReserve: 48}
+  tokenBudget: {maxTotalTokens: 64, verificationReserve: 32}
   parameters: {}
   inputs:
     source: {required: true, mediaTypes: [application/json]}
@@ -19,7 +19,7 @@ spec:
       objective: Return the order amount and proposed next action.
       instructions: {ref: instructions/research-fixture.md}
       planner: passthrough@1
-      tokenGrant: {planner: 0, agents: {producer: 48}, verification: true}
+      tokenGrant: {planner: 0, agents: {producer: 32}, verification: true}
       agents:
         producer: {template: research_producer@1}
       context:

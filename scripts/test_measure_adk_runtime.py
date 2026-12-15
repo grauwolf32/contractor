@@ -51,7 +51,6 @@ class MeasurementEvidenceTest(unittest.TestCase):
                 "created_session_ids": ["private-session"],
                 "session_ids": ["private-session"] * 2,
                 "model_calls": 6,
-                "finalizer_calls": 2,
                 "callback_calls": callbacks,
                 "callback_seconds": {key: 0.01 for key in callbacks},
                 "request_bytes": 80,

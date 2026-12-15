@@ -1,4 +1,4 @@
-"""Worker completion, finalization, summarization and result assembly."""
+"""Worker completion, summarization and result assembly."""
 
 from __future__ import annotations
 
@@ -36,7 +36,6 @@ from contractor_runtime.core.worker_completion import (
 from contractor_runtime.llm.cost import model_cost_phase
 from contractor_runtime.llm.factory import ModelFactory
 from contractor_runtime.llm.openai import (
-    GatewayModelError,
     OpenAICompatibleGatewayLlm,
 )
 from contractor_runtime.projectfs import (
@@ -46,17 +45,10 @@ from contractor_runtime.projectfs import (
 from contractor_runtime.shared_config import get_shared_config
 from contractor_runtime.strict_json import strict_json_loads
 from contractor_runtime.toolsets.common.resources import ToolResources
-from contractor_runtime.worker.budget import WorkerBudgetExceeded
 from contractor_runtime.worker.failures import (
-    _chained_error,
     _failure,
-    _gateway_worker_failure,
     _summarizer_failure,
     _summarizer_result_failure_code,
-)
-from contractor_runtime.worker.finalizer import (
-    ResultFinalizerFailure,
-    WorkerResultFinalizer,
 )
 from contractor_runtime.worker.instrumentation import (
     WorkerInstrumentationPlugin,
@@ -113,20 +105,15 @@ class WorkerCompletionPipeline:
         self._check_active = check_active
         self._admit_semantic_work = admit
         self.refs: list[ArtifactRef] = []
-        self.finalizer = (
-            None
-            if completion
-            else WorkerResultFinalizer(model=model, policy=context.model_policy, observer=plugin)
-        )
 
     def release(self) -> None:
-        self.finalizer = None
         self._model = None
         self._context = None
         self.refs.clear()
 
-    async def finish(self, *, request, candidate, invocation_id, deadline):
+    async def finish(self, *, request, candidate, deadline):
         """One semantic dispatch before terminal State or session cleanup."""
+        verified_refs: tuple[ArtifactRef, ...] = ()
         if self._completion is not None:
             try:
                 decision = await self._completion.finish(
@@ -141,77 +128,27 @@ class WorkerCompletionPipeline:
                 return decision, False
             if isinstance(decision, FailCompletion):
                 return decision.failure, False
-            # Completion owns the published text/receipts, while Runtime owns
-            # identity, artifact slots and observations. Validate fresh fields:
-            # the completion's mutable WorkerResult is not the final projection.
-            fields = _validate_result_fields(
-                {"subtaskId": request.subtask_id, "result": decision.result.result},
-                expected_subtask_id=request.subtask_id,
-            )
-            if isinstance(fields, WorkerFailure):
-                return fields, False
-            return self.assemble_result(
-                request,
-                fields,
-                tuple(self.refs),
-                verified_finalizer_refs=tuple(decision.result.artifacts.values()),
-            )
-        return await self._complete_ordinary_finish(request, candidate, invocation_id)
-
-    async def _complete_ordinary_finish(self, request, candidate, invocation_id):
-        self._resources.execution.check()
-        if candidate is None:
-            return self.build_result(request, candidate, tuple(self.refs))
-        try:
-            return await self._run_result_finalizer(
-                request=request,
-                candidate=candidate,
-                invocation_id=invocation_id,
-                observed_refs=tuple(self.refs),
-            )
-        except Exception as error:
-            # ADK wraps callback exceptions. The absolute invocation deadline
-            # still owns a refusal in the finalizer's actual model callback.
-            if self._invocation.deadline is not None:
-                self._invocation.deadline.check()
-            budget_error = _chained_error(error, WorkerBudgetExceeded)
-            if budget_error is not None:
-                self._metrics.record_worker_budget_exhausted(budget_error.dimension)
-                return (
-                    _failure(
-                        "worker_budget_exhausted",
-                        f"Worker invocation budget exhausted ({budget_error.dimension})",
-                        True,
-                    ),
-                    False,
-                )
-            gateway_error = _chained_error(error, GatewayModelError)
-            if gateway_error is not None:
-                return _gateway_worker_failure(gateway_error), False
-            finalizer_error = _chained_error(error, ResultFinalizerFailure)
-            if finalizer_error is not None:
-                if finalizer_error.code == "output_limit_exceeded":
-                    return _failure(
-                        "worker_output_limit_exceeded",
-                        "Worker result finalizer reached its output token limit",
-                        True,
-                    ), False
-                if finalizer_error.code == "input_too_large":
-                    return _failure(
-                        "worker_result_too_large",
-                        "Worker result finalization input exceeds its limit",
-                        False,
-                    ), False
+            candidate = decision.result.result
+            verified_refs = tuple(decision.result.artifacts.values())
+        else:
+            self._resources.execution.check()
+            if candidate is None:
                 return _failure(
-                    "worker_result_finalizer_failed",
-                    f"Worker result finalizer failed ({finalizer_error.code})",
-                    True,
+                    "worker_result_missing", "Worker returned no terminal result", True
                 ), False
-            return _failure(
-                "worker_result_finalizer_failed",
-                "Worker result finalizer failed (runtime_failed)",
-                True,
-            ), False
+            failure = self.terminal_text_failure(candidate)
+            if failure is not None:
+                return failure, False
+
+        # The terminal text is opaque, even when it looks like a JSON envelope.
+        # Only the request supplies identity. Validate fresh fields before projection.
+        fields = _validate_result_fields(
+            {"subtaskId": request.subtask_id, "result": candidate},
+            expected_subtask_id=request.subtask_id,
+        )
+        if isinstance(fields, WorkerFailure):
+            return fields, False
+        return self.assemble_result(request, fields, (*self.refs, *verified_refs))
 
     def terminal_text_failure(self, candidate: str) -> WorkerFailure | None:
         candidate_bytes = len(candidate.encode("utf-8"))
@@ -228,41 +165,6 @@ class WorkerCompletionPipeline:
                 "unsafe_worker_result", "Worker returned content blocked by Runtime policy", False
             )
         return None
-
-    async def _run_result_finalizer(
-        self,
-        *,
-        request: StageContentRequest,
-        candidate: str,
-        invocation_id: str,
-        observed_refs: tuple[ArtifactRef, ...],
-    ) -> tuple[WorkerResult | WorkerFailure, bool]:
-        failure = self.terminal_text_failure(candidate)
-        if failure is not None:
-            return failure, False
-        finalizer = self.finalizer
-        if finalizer is None:
-            return _failure(
-                "worker_draining", "Worker is no longer accepting A2A work", True
-            ), False
-        with model_cost_phase("finalization"):
-            structured_candidate = await finalizer.run(
-                subtask_id=request.subtask_id,
-                result_text=candidate,
-                invocation_id=invocation_id,
-            )
-        result, exportable = self.build_result(
-            request,
-            structured_candidate,
-            observed_refs,
-        )
-        if isinstance(result, WorkerResult) and result.result != candidate:
-            return _failure(
-                "worker_result_finalizer_mismatch",
-                "Worker result finalizer changed the terminal result",
-                True,
-            ), False
-        return result, exportable
 
     async def summarize(
         self,
@@ -417,24 +319,18 @@ class WorkerCompletionPipeline:
         request: StageContentRequest,
         candidate: str | None,
         observed_refs: tuple[ArtifactRef, ...],
-        *,
-        verified_finalizer_refs: tuple[ArtifactRef, ...] = (),
     ) -> tuple[WorkerResult | WorkerFailure, bool]:
-        """Model-authored JSON boundary shared by finalizer and summarizer."""
+        """Decode the structured response from the isolated summarizer."""
         fields = _decode_model_result(candidate, expected_subtask_id=request.subtask_id)
         if isinstance(fields, WorkerFailure):
             return fields, False
-        return self.assemble_result(
-            request, fields, observed_refs, verified_finalizer_refs=verified_finalizer_refs
-        )
+        return self.assemble_result(request, fields, observed_refs)
 
     def assemble_result(
         self,
         request: StageContentRequest,
         validated_fields: WorkerModelResult,
         observed_refs: tuple[ArtifactRef, ...],
-        *,
-        verified_finalizer_refs: tuple[ArtifactRef, ...] = (),
     ) -> tuple[WorkerResult | WorkerFailure, bool]:
         """Project freshly validated fields through Runtime-owned result policy.
 
@@ -445,7 +341,7 @@ class WorkerCompletionPipeline:
             return _failure(
                 "unsafe_worker_result", "Worker returned content blocked by Runtime policy", False
             ), False
-        artifacts = self.project_artifacts(request, (*observed_refs, *verified_finalizer_refs))
+        artifacts = self.project_artifacts(request, observed_refs)
         if isinstance(artifacts, WorkerFailure):
             return artifacts, False
         if len(artifacts) > MAX_RESULT_ARTIFACTS - len(self._reserved_slots):

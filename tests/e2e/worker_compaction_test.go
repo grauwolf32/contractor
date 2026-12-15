@@ -329,12 +329,12 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
 	if string(body) != "artifact produced after compaction" || mediaType != "text/plain" {
 		t.Fatalf("compaction output = (%q, %q)", body, mediaType)
 	}
-	main, compactor, finalizer := gateway.Counts()
-	if main != 6 || compactor != 2 || finalizer != 1 {
-		t.Fatalf("Gateway calls main/compactor/finalizer = %d/%d/%d, want 6/2/1", main, compactor, finalizer)
+	main, compactor := gateway.Counts()
+	if main != 6 || compactor != 2 {
+		t.Fatalf("Gateway calls main/compactor = %d/%d, want 6/2", main, compactor)
 	}
-	// Planner calls are charged separately from the same nine Worker calls.
-	expectedModelCalls := int64(9)
+	// Planner calls are charged separately from the same eight Worker calls.
+	expectedModelCalls := int64(8)
 	if layer == "router" || layer == "streamline" {
 		expectedModelCalls += 3
 	}
@@ -362,7 +362,7 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
 		}
 	}
 	budget := report.Report.Worker.Metrics.WorkerBudget
-	if !report.Report.Worker.Complete || budget == nil || budget.ObservedModelCalls != 9 ||
+	if !report.Report.Worker.Complete || budget == nil || budget.ObservedModelCalls != 8 ||
 		budget.MaxModelCalls != 3 || budget.MaxToolCalls != 2 || budget.Exhausted != nil ||
 		budget.ObservedToolCalls != 5 || report.Report.Worker.Metrics.Summarizer != nil {
 		t.Fatalf("trusted compaction Worker report = %+v", report.Report.Worker)
@@ -388,7 +388,7 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
 	if progress == nil || progress.Generation != 2 || progress.Attempts != 2 || progress.Failures != 0 || progress.Phase != "applied" ||
 		progress.BeforePrompt == nil || progress.BeforePrompt.Generation != 1 ||
 		progress.AfterPrompt == nil || progress.AfterPrompt.Generation != 2 || progress.AfterPrompt.PromptTokens == nil ||
-		phases == nil || phases.Main.ModelCalls != 6 || phases.Compaction.ModelCalls != 2 || phases.Finalization.ModelCalls != 1 || phases.Summarization.ModelCalls != 0 {
+		phases == nil || phases.Main.ModelCalls != 6 || phases.Compaction.ModelCalls != 2 || phases.Finalization.ModelCalls != 0 || phases.Summarization.ModelCalls != 0 {
 		t.Fatalf("public compaction observation: progress=%+v phases=%+v", progress, phases)
 	}
 	if phases.Main.TotalTokens+phases.Compaction.TotalTokens+phases.Finalization.TotalTokens != uint64(*report.Report.Worker.Metrics.TotalTokens) {
@@ -470,7 +470,7 @@ func assertCompactorRetryProcess(
 	allocations := map[string]bool{}
 	for index, attempt := range status.Attempts {
 		failed := index == 0 || exhausted
-		wantCalls, wantTokens := int64(9), int64(16110)
+		wantCalls, wantTokens := int64(8), int64(16100)
 		if failed {
 			wantCalls, wantTokens = 3, 6440
 		}
@@ -513,10 +513,10 @@ func assertCompactorRetryProcess(
 			t.Fatalf("failed compactor renewed or continued the invocation: %+v, %+v", progress, phases)
 		}
 	}
-	main, compactor, finalizer := gateway.Counts()
-	wantMain, wantCompactor, wantFinalizer := 8, 3, 1
+	main, compactor := gateway.Counts()
+	wantMain, wantCompactor := 8, 3
 	if exhausted {
-		wantMain, wantCompactor, wantFinalizer = 4, 2, 0
+		wantMain, wantCompactor = 4, 2
 		if status.State != "failed" || len(status.Outputs) != 0 || len(status.OutputPublications) != 0 {
 			t.Fatalf("exhausted retry falsely published output: %+v", status)
 		}
@@ -537,9 +537,9 @@ func assertCompactorRetryProcess(
 			t.Fatalf("recovered retry output = %q (%s)", body, mediaType)
 		}
 	}
-	if main != wantMain || compactor != wantCompactor || finalizer != wantFinalizer ||
-		calls != int64(main+compactor+finalizer) || tokens != gateway.TotalTokens() {
-		t.Fatalf("retry lost/duplicated charges: main/compactor/finalizer%d/%d/%d, reported%d calls/%d tokens, Gateway%d tokens", main, compactor, finalizer, calls, tokens, gateway.TotalTokens())
+	if main != wantMain || compactor != wantCompactor ||
+		calls != int64(main+compactor) || tokens != gateway.TotalTokens() {
+		t.Fatalf("retry lost/duplicated charges: main/compactor%d/%d, reported%d calls/%d tokens, Gateway%d tokens", main, compactor, calls, tokens, gateway.TotalTokens())
 	}
 }
 
@@ -598,15 +598,13 @@ type compactionGateway struct {
 	streamline      bool
 	main            int
 	compactor       int
-	finalizer       int
 	planner         int
 	totalTokens     int64
-	pending         map[string]string
 	failures        []string
 }
 
 func newCompactionGateway(token string) *compactionGateway {
-	gateway := &compactionGateway{token: token, pending: map[string]string{}}
+	gateway := &compactionGateway{token: token}
 	gateway.server = httptest.NewServer(http.HandlerFunc(gateway.serveHTTP))
 	return gateway
 }
@@ -621,10 +619,10 @@ func (g *compactionGateway) Failures() []string {
 	return append([]string(nil), g.failures...)
 }
 
-func (g *compactionGateway) Counts() (main, compactor, finalizer int) {
+func (g *compactionGateway) Counts() (main, compactor int) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	return g.main, g.compactor, g.finalizer
+	return g.main, g.compactor
 }
 
 func (g *compactionGateway) TotalTokens() int64 {
@@ -685,14 +683,7 @@ func (g *compactionGateway) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		g.fail(w, "a model request carried the Gateway credential")
 		return
 	}
-	finalizerInput, isFinalizer, err := decodeWorkerResultFinalizerRequest(request)
-	if err != nil {
-		g.fail(w, err.Error())
-		return
-	}
 	switch {
-	case isFinalizer:
-		g.serveFinalizer(w, request, model, finalizerInput)
 	case model == "worker-compactor-model" || model == "worker-model" && strings.Contains(text, "Contractor Worker context compaction input"):
 		g.serveCompactor(w, request, model, text)
 	case model == "planner-model":
@@ -855,41 +846,14 @@ func (g *compactionGateway) serveMain(w http.ResponseWriter, request map[string]
 		g.complete(w, model, write("compaction-write-result", "result", "artifact produced after compaction"),
 			"tool_calls", 1300, 10)
 	case 6:
-		subtaskID, err := workerRequestSubtaskID(request)
+		_, err := workerRequestSubtaskID(request)
 		if err != nil {
 			g.fail(w, err.Error())
 			return
 		}
 		result := "Compacted Worker result"
-		g.mu.Lock()
-		g.pending[subtaskID] = result
-		g.mu.Unlock()
 		g.complete(w, model, map[string]any{"role": "assistant", "content": result}, "stop", 1400, 10)
 	default:
 		g.fail(w, "unexpected additional main Worker call")
 	}
-}
-
-func (g *compactionGateway) serveFinalizer(
-	w http.ResponseWriter, request map[string]any, model string, input workerResultFinalizerInput,
-) {
-	if model != "worker-model" || !requestHasNoModelTools(request) || request["response_format"] == nil {
-		g.fail(w, "invalid Worker result-finalizer surface")
-		return
-	}
-	g.mu.Lock()
-	expected, ok := g.pending[input.SubtaskID]
-	delete(g.pending, input.SubtaskID)
-	g.finalizer++
-	g.mu.Unlock()
-	if !ok || expected != input.ResultText {
-		g.fail(w, "Worker result finalizer changed or invented a candidate")
-		return
-	}
-	message, err := workerResultFinalizerMessage(input)
-	if err != nil {
-		g.fail(w, err.Error())
-		return
-	}
-	g.complete(w, model, message, "stop", 7, 3)
 }

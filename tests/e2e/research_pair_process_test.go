@@ -154,7 +154,7 @@ func testResearchPair(t *testing.T) {
 				}
 			}
 		}
-		spent := 64 * (turns + 1)
+		spent := 48 * (turns + 1)
 		if tc.key == "pair-checked" {
 			spent += 16 * (turns + 1)
 		}

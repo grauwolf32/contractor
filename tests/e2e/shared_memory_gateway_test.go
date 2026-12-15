@@ -160,41 +160,6 @@ func (g *sharedMemoryGateway) next(
 	if marshalErr != nil {
 		return nil, "", "", "", 0, "", marshalErr
 	}
-	finalizerInput, isFinalizer, finalizerErr := decodeWorkerResultFinalizerRequest(request)
-	if finalizerErr != nil {
-		return nil, "", "", "", 0, "", finalizerErr
-	}
-	if isFinalizer {
-		if modelName != g.workerModel {
-			return nil, "", "", "", 0, "", fmt.Errorf(
-				"unexpected shared-memory result-finalizer model %q", modelName,
-			)
-		}
-		if !requestHasNoModelTools(request) {
-			return nil, "", "", "", 0, "", errors.New(
-				"shared-memory result finalizer exposed model-visible tools",
-			)
-		}
-		scenario, scenarioErr := sharedMemoryFinalizerScenario(finalizerInput.ResultText)
-		if scenarioErr != nil {
-			return nil, "", "", "", 0, "", scenarioErr
-		}
-		message, encodeErr := workerResultFinalizerMessage(finalizerInput)
-		if encodeErr != nil {
-			return nil, "", "", "", 0, "", encodeErr
-		}
-		g.mu.Lock()
-		if g.transcriptBytes+len(encoded) > 16<<20 {
-			g.mu.Unlock()
-			return nil, "", "", "", 0, "", errors.New(
-				"shared-memory Gateway transcript exceeded 16 MiB",
-			)
-		}
-		g.transcriptBytes += len(encoded)
-		g.transcripts = append(g.transcripts, string(encoded))
-		g.mu.Unlock()
-		return message, "stop", modelName, scenario, 1, "<result-finalizer>", nil
-	}
 	scenario, worker, detectErr := g.sharedMemoryScenario(modelName, string(encoded))
 	if detectErr != nil {
 		return nil, "", "", "", 0, "", detectErr
@@ -227,21 +192,6 @@ func (g *sharedMemoryGateway) next(
 		message, finishReason, toolName, err = g.sharedMemoryPlannerResponse(scenario, step, request, priorCalls)
 	}
 	return message, finishReason, modelName, scenario, step, toolName, err
-}
-
-func sharedMemoryFinalizerScenario(result string) (string, error) {
-	if result == "production-copy-worker updated isolated note" {
-		return "production-copy-worker-result-finalizer", nil
-	}
-	for _, scenario := range []string{
-		"streamline-first-worker", "streamline-retry-worker", "streamline-confirm-worker",
-		"router-builder-worker", "router-reviewer-worker",
-	} {
-		if result == scenario+" updated isolated note" || result == scenario+" read isolated note" {
-			return scenario + "-result-finalizer", nil
-		}
-	}
-	return "", errors.New("unexpected shared-memory result-finalizer candidate")
 }
 
 func (g *sharedMemoryGateway) sharedMemoryScenario(modelName, payload string) (string, bool, error) {

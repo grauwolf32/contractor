@@ -47,8 +47,7 @@ func TestCodeAnalysisE2EConfigurationLoads(t *testing.T) {
 			if !slices.Equal(tools, fixture.scenario.tools) {
 				t.Fatalf("generated tool surface = %v, want %v", tools, fixture.scenario.tools)
 			}
-			// Each scripted candidate also requires one mandatory result finalizer.
-			calls, toolCalls := len(fixture.scenario.steps)+1, 0
+			calls, toolCalls := len(fixture.scenario.steps), 0
 			for _, step := range fixture.scenario.steps {
 				if !step.final {
 					toolCalls++
@@ -57,7 +56,7 @@ func TestCodeAnalysisE2EConfigurationLoads(t *testing.T) {
 			if policy.MaxModelCalls < calls || policy.MaxToolCalls < toolCalls {
 				t.Fatalf("policy cannot execute the unchanged script: need %d model and %d tool calls", calls, toolCalls)
 			}
-			t.Logf("resolved %s@%s model=%s total_model_calls_including_finalizer=%d script_tool_calls=%d", policy.Ref.PolicyID, policy.Ref.Version, policy.Model, calls, toolCalls)
+			t.Logf("resolved %s@%s model=%s total_model_calls=%d script_tool_calls=%d", policy.Ref.PolicyID, policy.Ref.Version, policy.Model, calls, toolCalls)
 		})
 	}
 }

@@ -357,22 +357,17 @@ func runWorkerSessionADKProbes(t *testing.T, h workerSessionProbeHarness) {
 	seenAllocations := map[string]bool{}
 	for _, session := range []string{"isolated", "shared"} {
 		cases := []workerSessionProbeExpectation{
-			{kind: "artifact-pair", tool: "write_text_artifact", modelCalls: 3, spentResponses: 3},
-			{kind: "unknown", tool: "unknown_tool", toolFailed: true, modelCalls: 3, spentResponses: 3},
-			{kind: "raw-arguments", tool: "read_artifact", toolFailed: true, modelCalls: 5, spentResponses: 5},
+			{kind: "artifact-pair", tool: "write_text_artifact", modelCalls: 2, spentResponses: 2},
+			{kind: "unknown", tool: "unknown_tool", toolFailed: true, modelCalls: 2, spentResponses: 2},
+			{kind: "raw-arguments", tool: "read_artifact", toolFailed: true, modelCalls: 4, spentResponses: 4},
 		}
 		if session == "isolated" {
 			cases = append(cases,
 				workerSessionProbeExpectation{kind: "main-empty", failure: "worker_result_missing", modelCalls: 2, spentResponses: 2},
 				workerSessionProbeExpectation{kind: "main-thought", failure: "worker_result_missing", modelCalls: 2, spentResponses: 2},
 				workerSessionProbeExpectation{kind: "main-limit", failure: "worker_output_limit_exceeded", modelCalls: 2, spentResponses: 2},
-				workerSessionProbeExpectation{kind: "finalizer-empty", failure: "worker_gateway_unavailable", modelCalls: 2, spentResponses: 2},
-				workerSessionProbeExpectation{kind: "finalizer-thought", failure: "worker_result_missing", modelCalls: 2, spentResponses: 2},
-				workerSessionProbeExpectation{kind: "finalizer-limit", failure: "worker_output_limit_exceeded", modelCalls: 2, spentResponses: 2},
 				workerSessionProbeExpectation{kind: "main-cancel", cancel: true, modelCalls: 1},
-				workerSessionProbeExpectation{kind: "reuse-after-main-cancel", modelCalls: 2, spentResponses: 2},
-				workerSessionProbeExpectation{kind: "finalizer-cancel", cancel: true, modelCalls: 2, spentResponses: 1},
-				workerSessionProbeExpectation{kind: "reuse-after-finalizer-cancel", modelCalls: 2, spentResponses: 2},
+				workerSessionProbeExpectation{kind: "reuse-after-main-cancel", modelCalls: 1, spentResponses: 1},
 			)
 		}
 		for _, want := range cases {
@@ -481,9 +476,9 @@ func runWorkerSessionADKProbes(t *testing.T, h workerSessionProbeHarness) {
 				if err != nil || len(allocations) != 1 || allocations[0].ReleaseCompletedAt == nil {
 					t.Fatalf("release is not durably acknowledged: (%+v,%v)", allocations, err)
 				}
-				normal, finalizer, responses := h.gateway.adkProbeCounts(mode)
-				if int64(normal+finalizer) != want.modelCalls || (want.tool != "" && int64(responses) != wantTools) {
-					t.Fatalf("provider/receipt counts = %d/%d/%d", normal, finalizer, responses)
+				normal, responses := h.gateway.adkProbeCounts(mode)
+				if int64(normal) != want.modelCalls || (want.tool != "" && int64(responses) != wantTools) {
+					t.Fatalf("provider/receipt counts = %d/%d", normal, responses)
 				}
 				if want.kind == "artifact-pair" {
 					ref, ok := h.gateway.adkProbeReceipt(mode)

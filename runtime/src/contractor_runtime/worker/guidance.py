@@ -22,7 +22,7 @@ def capacity_content(budget: Any, mode: str) -> types.Content:
             0, budget.max_tool_calls - (budget.tool_calls - budget.checkpoint_tool_calls)
         ),
         "completionCapacity": (
-            "Ordinary finalization shares model-call capacity. "
+            "Ordinary result assembly uses no model call. "
             "Context management uses its existing "
             "policy; no additional capacity is promised."
         ),

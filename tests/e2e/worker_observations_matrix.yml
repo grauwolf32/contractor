@@ -27,18 +27,18 @@ cases:
     faults: [F01]
     expected: Protocol-shaped main text remains opaque while secret-bearing terminal text is rejected before finalization.
     test: {source: runtime/tests/test_adk_runtime.py, symbol: test_adk_worker_treats_terminal_text_as_opaque_and_blocks_secrets}
-  - id: result_size_and_subtask_boundaries
+  - id: bounded_result_assembly
     category: result
     acceptance: [A2]
     faults: [F02]
-    expected: Empty oversized wrong-subtask and semantic-changing finalizer results map to closed typed failures.
-    test: {source: runtime/tests/test_adk_runtime.py, symbol: test_adk_worker_rejects_invalid_result_finalizer_boundaries}
-  - id: one_result_finalizer_call
+    expected: Oversized serialized Worker results fail closed after escaping and artifact projection.
+    test: {source: runtime/tests/test_adk_runtime.py, symbol: test_adk_worker_bounds_escaped_result_after_assembly}
+  - id: deterministic_result_assembly
     category: result
     acceptance: [A2]
     faults: [F03]
-    expected: Ordinary terminal text succeeds only after exactly one separately budgeted structured serializer call.
-    test: {source: runtime/tests/test_adk_runtime.py, symbol: test_adk_worker_finalizes_plain_terminal_text_once}
+    expected: An exact terminal response at the last allowed call retains its text and trusted identity with no serializer call.
+    test: {source: runtime/tests/test_adk_runtime.py, symbol: test_adk_worker_preserves_opaque_text_on_last_model_call}
   - id: a2a_subtask_correlation
     category: correlation
     acceptance: [A2]

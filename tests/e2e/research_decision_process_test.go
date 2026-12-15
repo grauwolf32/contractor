@@ -108,7 +108,7 @@ func testResearchDecisionEditor(t *testing.T) {
 		last, _ := download(t, h.client, fmt.Sprintf("%sr%d_update/state", url, tc.turns))
 		if json.Unmarshal(out, &d) != nil || d.Policy.Strategy != tc.policy || d.State.Digest != contentdigest.Bytes(last) || d.Kind != "stop" ||
 			d.Turn != tc.turns || d.Reason != tc.reason || d.Outcome != tc.outcome || d.Evidence.Verdict != tc.verdict ||
-			d.Balance.Spent != fmt.Sprint(48*tc.turns) || d.Balance.Available != 384-48*tc.turns || len(d.Evidence.Checks) != 8 {
+			d.Balance.Spent != fmt.Sprint(32*tc.turns) || d.Balance.Available != 384-32*tc.turns || len(d.Evidence.Checks) != 8 {
 			t.Fatalf("%s terminal decision %s", tc.name, out)
 		}
 		if tc.outcome == "accept" {
@@ -125,7 +125,7 @@ func testResearchDecisionEditor(t *testing.T) {
 			t.Fatal("published insufficient leader")
 		}
 	}
-	if h.gateway.Calls() != 3*len(scripts) || h.gateway.CompletedStages() != len(scripts) {
+	if h.gateway.Calls() != 2*len(scripts) || h.gateway.CompletedStages() != len(scripts) {
 		t.Fatalf("calls=%d stages=%d", h.gateway.Calls(), h.gateway.CompletedStages())
 	}
 }

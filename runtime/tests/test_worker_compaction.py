@@ -253,7 +253,7 @@ def test_result_feedback_survives_checkpoint_once(tmp_path: Path) -> None:
             assert len(delivered) == 1
             assert "Context checkpoint 1" in delivered[0]["contentText"]
             assert delivered[0]["toolNames"] == [HISTORY_TOOL_NAME]
-            assert model.requests[-1]["hasResponseSchema"]
+            assert not model.requests[-1]["hasResponseSchema"]
         finally:
             await finish(runtime)
 
@@ -335,9 +335,7 @@ def test_early_checkpoint_preserves_the_entire_recent_window(tmp_path: Path, gro
                 usage(text_result("done"), 100),
             ],
         )
-        compactor = scripted_model(
-            [summary("Earlier steps recorded")], model=COMPACTOR_MODEL, auto_result_finalizer=False
-        )
+        compactor = scripted_model([summary("Earlier steps recorded")], model=COMPACTOR_MODEL)
         runtime = await compact_runtime(
             tmp_path, WorkerState(), {"step": recording_step(effects)}, model, compactor, keep=4
         )
@@ -409,7 +407,6 @@ def test_tool_windows_compact_after_parallel_settlement(
         compactor = scripted_model(
             [summary("a recorded"), summary("a, b and c recorded; overflow not executed")],
             model=COMPACTOR_MODEL,
-            auto_result_finalizer=False,
         )
         runtime = await compact_runtime(
             tmp_path, state, {"step": recording_step(effects)}, model, compactor, max_tool_calls=2
@@ -422,7 +419,7 @@ def test_tool_windows_compact_after_parallel_settlement(
             assert effects == ["a", "b", "c", "d"]
             assert len(compactor.requests) == 2
             assert "tool_call_not_executed" in compactor.requests[1]["contentText"]
-            for payload in model.payloads[:-1]:
+            for payload in model.payloads:
                 assert_balanced_tool_calls(payload)
             assert tool_ids(model.payloads[2]) == ["call-b", "call-overflow"]
             report = state.metrics.build_report(
@@ -431,7 +428,7 @@ def test_tool_windows_compact_after_parallel_settlement(
             budget = report.metrics.worker_budget
             assert budget.max_tool_calls == 2
             assert budget.observed_tool_calls == 4
-            assert budget.observed_model_calls == 8
+            assert budget.observed_model_calls == 7
             progress = report.compaction
             assert progress is not None and progress.phase == "applied"
             assert progress.after_prompt.prompt_tokens == prompt
@@ -442,7 +439,7 @@ def test_tool_windows_compact_after_parallel_settlement(
             )
             assert budget.exhausted is None
             # Each new SDK turn owns a fresh LLM counter; the logical budget above
-            # still charges all main, compactor and finalizer calls cumulatively.
+            # still charges all main and compactor calls cumulatively.
             assert [count for _, count, _ in sdk_calls] == [1, 2, 1, 2, 1]
             assert len({identifier for identifier, _, _ in sdk_calls}) == 3
             assert {limit for _, _, limit in sdk_calls} == {32}
@@ -453,7 +450,7 @@ def test_tool_windows_compact_after_parallel_settlement(
 
 
 def test_isolated_worker_continues_through_two_checkpoints(tmp_path: Path) -> None:
-    """A2: one logical invocation, side effects once, finalizer only at the end."""
+    """A2: one logical invocation, side effects once, one terminal result."""
 
     async def scenario() -> None:
         effects: list[str] = []
@@ -472,7 +469,6 @@ def test_isolated_worker_continues_through_two_checkpoints(tmp_path: Path) -> No
         compactor = scripted_model(
             [summary("S1: a and b recorded"), summary("S2: a to d recorded")],
             model=COMPACTOR_MODEL,
-            auto_result_finalizer=False,
         )
         runtime = await compact_runtime(
             tmp_path, state, {"step": recording_step(effects)}, model, compactor
@@ -504,11 +500,11 @@ def test_isolated_worker_continues_through_two_checkpoints(tmp_path: Path) -> No
             assert '"tag":"c"' in second_input and '"tag":"d"' in second_input
             assert '"tag":"a"' not in second_input
 
-            # Main requests: 6 normal + 1 finalizer; the projection replaces
+            # Main requests: 6 normal; the projection replaces
             # compacted groups by the checkpoint and keeps calls balanced.
             payloads = model.payloads
-            assert len(payloads) == 7
-            for payload in payloads[:6]:
+            assert len(payloads) == 6
+            for payload in payloads:
                 assert_balanced_tool_calls(payload)
             assert tool_ids(payloads[3]) == ["call-c"]
             assert tool_ids(payloads[4]) == ["call-c", "call-d"]
@@ -527,14 +523,14 @@ def test_isolated_worker_continues_through_two_checkpoints(tmp_path: Path) -> No
                 report_id="worker-report", duration_ms=1, compaction=state.compaction_progress()
             )
             assert report.metrics.worker_budget is not None
-            # 6 main + 2 compactor + 1 finalizer, each counted once.
+            # 6 main + 2 compactor, each counted once.
             phases = report.metrics.model_phases
             assert phases is not None
             assert (
                 phases.main.model_calls,
                 phases.compaction.model_calls,
                 phases.finalization.model_calls,
-            ) == (6, 2, 1)
+            ) == (6, 2, 0)
             assert (
                 sum(v.total_tokens for v in (phases.main, phases.compaction, phases.finalization))
                 == report.metrics.total_tokens
@@ -558,7 +554,7 @@ def test_isolated_worker_continues_through_two_checkpoints(tmp_path: Path) -> No
             )
             assert "S2: a to d recorded" not in json.dumps(exported)
             assert "S1: a and b recorded" not in report.model_dump_json()
-            assert report.metrics.worker_budget.observed_model_calls == 9
+            assert report.metrics.worker_budget.observed_model_calls == 8
             assert report.metrics.worker_budget.observed_tool_calls == 5
             assert runtime._compaction is not None and not runtime._compaction.active
         finally:
@@ -574,9 +570,7 @@ def test_checkpoint_markers_commit_once_per_cycle(tmp_path: Path) -> None:
             [step("a", 100), step("b", 600), step("c", 100), usage(text_result("ok"), 90)],
             model="worker-model",
         )
-        compactor = scripted_model(
-            [summary("S1")], model=COMPACTOR_MODEL, auto_result_finalizer=False
-        )
+        compactor = scripted_model([summary("S1")], model=COMPACTOR_MODEL)
         runtime = await compact_runtime(
             tmp_path, WorkerState(), {"step": recording_step(effects)}, model, compactor
         )
@@ -590,17 +584,14 @@ def test_checkpoint_markers_commit_once_per_cycle(tmp_path: Path) -> None:
         try:
             events_before_end: list[Event] = []
 
-            async def snapshot_on_finalizer(*_args: Any, **_kwargs: Any) -> None:
-                events_before_end.extend(await session_events(runtime))
-
             runtime._compaction.end = capture_end  # type: ignore[method-assign,union-attr]
-            hook = runtime._plugin.before_result_finalizer_call
+            complete = runtime._pipeline.finish
 
-            async def before_finalizer(*, invocation_id: str) -> None:
-                await snapshot_on_finalizer()
-                await hook(invocation_id=invocation_id)
+            async def capture_before_completion(**kwargs: Any):
+                events_before_end.extend(await session_events(runtime))
+                return await complete(**kwargs)
 
-            runtime._plugin.before_result_finalizer_call = before_finalizer  # type: ignore[method-assign]
+            runtime._pipeline.finish = capture_before_completion  # type: ignore[method-assign]
             result = await runtime.invoke(stage_request())
             assert result.result is not None, result.failure
             committed = markers(events_before_end)
@@ -622,7 +613,7 @@ def test_missing_usage_never_triggers_an_estimated_compaction(tmp_path: Path) ->
             [step("a", None), step("b", None), usage(text_result("ok"), None)],
             model="worker-model",
         )
-        compactor = scripted_model([], model=COMPACTOR_MODEL, auto_result_finalizer=False)
+        compactor = scripted_model([], model=COMPACTOR_MODEL)
         runtime = await compact_runtime(
             tmp_path, WorkerState(), {"step": recording_step(effects)}, model, compactor
         )
@@ -644,7 +635,7 @@ def test_high_usage_without_eligible_prefix_fails_explicitly(
     async def scenario() -> None:
         effects: list[str] = []
         model = scripted_model([step("a", 100 if tool_boundary else 900)], model="worker-model")
-        compactor = scripted_model([], model=COMPACTOR_MODEL, auto_result_finalizer=False)
+        compactor = scripted_model([], model=COMPACTOR_MODEL)
         runtime = await compact_runtime(
             tmp_path,
             WorkerState(),
@@ -673,9 +664,7 @@ def test_ineffective_checkpoint_keeps_marker_and_stops_before_dispatch(tmp_path:
         model = scripted_model(
             [step("a", 100), step("b", 600), step("c", 700)], model="worker-model"
         )
-        compactor = scripted_model(
-            [summary("S1")], model=COMPACTOR_MODEL, auto_result_finalizer=False
-        )
+        compactor = scripted_model([summary("S1")], model=COMPACTOR_MODEL)
         state = WorkerState()
         runtime = await compact_runtime(
             tmp_path, state, {"step": recording_step(effects)}, model, compactor
@@ -737,7 +726,7 @@ def test_rejected_compactor_output_adds_no_marker_and_no_later_calls(
     async def scenario() -> None:
         effects: list[str] = []
         model = scripted_model([step("a", 100), step("b", 600)], model="worker-model")
-        compactor = scripted_model([response], model=COMPACTOR_MODEL, auto_result_finalizer=False)
+        compactor = scripted_model([response], model=COMPACTOR_MODEL)
         runtime = await compact_runtime(
             tmp_path, WorkerState(), {"step": recording_step(effects)}, model, compactor
         )
@@ -796,9 +785,7 @@ def test_cycle_ceiling_is_a_non_retryable_context_limit(
             ],
             model="worker-model",
         )
-        compactor = scripted_model(
-            [summary("S1")], model=COMPACTOR_MODEL, auto_result_finalizer=False
-        )
+        compactor = scripted_model([summary("S1")], model=COMPACTOR_MODEL)
         runtime = await compact_runtime(
             tmp_path,
             WorkerState(),
@@ -829,9 +816,7 @@ def test_compactor_call_exhausting_the_worker_budget_keeps_budget_code(
         model = scripted_model(
             [step("a", 100), step("b", 100 if tool_boundary else 600)], model="worker-model"
         )
-        compactor = scripted_model(
-            [summary("S1")], model=COMPACTOR_MODEL, auto_result_finalizer=False
-        )
+        compactor = scripted_model([summary("S1")], model=COMPACTOR_MODEL)
         runtime = await compact_runtime(
             tmp_path,
             WorkerState(),
@@ -869,9 +854,7 @@ def test_history_tool_reads_compacted_groups_with_tool_budget(tmp_path: Path) ->
                 usage(text_result("ok"), 100),
             ],
         )
-        compactor = scripted_model(
-            [summary("S1")], model=COMPACTOR_MODEL, auto_result_finalizer=False
-        )
+        compactor = scripted_model([summary("S1")], model=COMPACTOR_MODEL)
         state = WorkerState()
         runtime = await compact_runtime(tmp_path, state, {"step": secret_step}, model, compactor)
         try:
@@ -915,9 +898,7 @@ def test_lost_marker_acknowledgement_reconciles_or_fails_before_continuation(
             [step("a", 100), step("b", 600), step("c", 100), usage(text_result("ok"), 90)],
             model="worker-model",
         )
-        compactor = scripted_model(
-            [summary("S1")], model=COMPACTOR_MODEL, auto_result_finalizer=False
-        )
+        compactor = scripted_model([summary("S1")], model=COMPACTOR_MODEL)
         runtime = await compact_runtime(
             tmp_path,
             WorkerState(),
@@ -964,9 +945,7 @@ def test_lost_marker_acknowledgement_reconciles_or_fails_before_continuation(
 def test_conflicting_marker_identity_fences_the_session(tmp_path: Path) -> None:
     async def scenario() -> None:
         model = scripted_model([step("a", 100), step("b", 600)], model="worker-model")
-        compactor = scripted_model(
-            [summary("S1")], model=COMPACTOR_MODEL, auto_result_finalizer=False
-        )
+        compactor = scripted_model([summary("S1")], model=COMPACTOR_MODEL)
         runtime = await compact_runtime(
             tmp_path, WorkerState(), {"step": recording_step([])}, model, compactor
         )
@@ -1002,9 +981,7 @@ def test_cancellation_during_compactor_call_adds_no_marker(
         model = scripted_model(
             [step("a", 100), step("b", 100 if tool_boundary else 600)], model="worker-model"
         )
-        compactor = scripted_model(
-            [summary("S1")], model=COMPACTOR_MODEL, auto_result_finalizer=False, block=True
-        )
+        compactor = scripted_model([summary("S1")], model=COMPACTOR_MODEL, block=True)
         runtime = await compact_runtime(
             tmp_path,
             WorkerState(),
@@ -1560,9 +1537,7 @@ def test_cancel_after_checkpoint_joins_numeric_state_publication(tmp_path: Path)
         state = WorkerState()
         effects: list[str] = []
         model = scripted_model([step("a", 100), step("b", 600)], model="worker-model")
-        compactor = scripted_model(
-            [summary("S1")], model=COMPACTOR_MODEL, auto_result_finalizer=False
-        )
+        compactor = scripted_model([summary("S1")], model=COMPACTOR_MODEL)
         runtime = await compact_runtime(
             tmp_path, state, {"step": recording_step(effects)}, model, compactor
         )
@@ -1746,7 +1721,6 @@ def test_both_call_windows_renew_only_once_at_confirmed_generation(tmp_path, mon
         compactor = scripted_model(
             [summary("a recorded"), summary("a, b and c recorded")],
             model=COMPACTOR_MODEL,
-            auto_result_finalizer=False,
         )
         runtime = await compact_runtime(
             tmp_path,
@@ -1766,7 +1740,7 @@ def test_both_call_windows_renew_only_once_at_confirmed_generation(tmp_path, mon
             snapshot = await runtime.agent_state_snapshot()
             report = state.metrics.build_report(report_id="windows", duration_ms=0)
             for budget in (snapshot.state.metrics.worker_budget, report.metrics.worker_budget):
-                assert budget.observed_model_calls == 8
+                assert budget.observed_model_calls == 7
                 assert budget.observed_tool_calls == 4
                 assert budget.exhausted is None
             phases = report.metrics.model_phases
@@ -1774,7 +1748,7 @@ def test_both_call_windows_renew_only_once_at_confirmed_generation(tmp_path, mon
                 phases.main.model_calls,
                 phases.compaction.model_calls,
                 phases.finalization.model_calls,
-            ) == (5, 2, 1)
+            ) == (5, 2, 0)
             assert phases.main.token_usage_unavailable == (5 if prompt is None else 0)
         finally:
             await finish(runtime)
@@ -1782,24 +1756,22 @@ def test_both_call_windows_renew_only_once_at_confirmed_generation(tmp_path, mon
     asyncio.run(scenario())
 
 
-def test_finalizer_does_not_inherit_compactor_call_capacity_exception(tmp_path):
+def test_ordinary_result_needs_no_capacity_after_compaction(tmp_path):
     async def scenario():
         state = WorkerState()
         model = scripted_model(
             [step("a", 100), step("b", 100), step("c", 100), usage(text_result("done"), 100)],
             model="worker-model",
         )
-        compactor = scripted_model(
-            [summary("a recorded")], model=COMPACTOR_MODEL, auto_result_finalizer=False
-        )
+        compactor = scripted_model([summary("a recorded")], model=COMPACTOR_MODEL)
         runtime = await compact_runtime(
             tmp_path, state, {"step": recording_step([])}, model, compactor, max_model_calls=2
         )
         try:
             outcome = await runtime.invoke(stage_request())
-            assert outcome.failure.code == "worker_budget_exhausted"
-            report = state.metrics.build_report(report_id="finalizer-window", duration_ms=0)
-            assert report.metrics.worker_budget.exhausted == "model_calls"
+            assert outcome.failure is None and outcome.result.result == "done"
+            report = state.metrics.build_report(report_id="terminal-window", duration_ms=0)
+            assert report.metrics.worker_budget.exhausted is None
             assert report.metrics.worker_budget.observed_model_calls == 5
             assert report.metrics.model_phases.finalization.model_calls == 0
             assert len(compactor.requests) == 1
@@ -1833,7 +1805,6 @@ def test_renewed_windows_keep_cumulative_limits_and_original_deadline(tmp_path, 
         compactor = scripted_model(
             [summary("a recorded"), summary("a, b and c recorded")],
             model=COMPACTOR_MODEL,
-            auto_result_finalizer=False,
         )
         runtime = await compact_runtime(
             tmp_path,
@@ -1880,7 +1851,6 @@ def test_reused_isolated_worker_starts_fresh_call_windows(tmp_path):
         compactor = scripted_model(
             [summary("a recorded"), summary("a recorded")],
             model=COMPACTOR_MODEL,
-            auto_result_finalizer=False,
         )
         runtime = await compact_runtime(
             tmp_path,
@@ -1899,7 +1869,7 @@ def test_reused_isolated_worker_starts_fresh_call_windows(tmp_path):
                 assert result.result is not None, result.failure
                 snapshot = await runtime.agent_state_snapshot()
                 assert snapshot.state.last_completed_invocation.compaction.generation == 1
-                assert snapshot.state.metrics.worker_budget.observed_model_calls == 5
+                assert snapshot.state.metrics.worker_budget.observed_model_calls == 4
                 assert runtime._invocation.budget is None
             assert effects == ["a", "b", "a", "b"]
         finally:
@@ -1994,7 +1964,6 @@ def test_oversized_summary_repairs_once_from_same_history_and_commits_once(tmp_p
         compactor = scripted_model(
             [usage(oversized_summary(), 100), usage(summary("recovered"), 200)],
             model=COMPACTOR_MODEL,
-            auto_result_finalizer=False,
         )
         runtime = await compact_runtime(
             tmp_path, state, {"step": recording_step(effects)}, model, compactor, compactor_calls=2
@@ -2052,7 +2021,6 @@ def test_failed_size_repair_never_calls_third_time_or_commits(tmp_path, second, 
         compactor = scripted_model(
             [oversized_summary(), second, summary("forbidden third")],
             model=COMPACTOR_MODEL,
-            auto_result_finalizer=False,
         )
         runtime = await compact_runtime(
             tmp_path,
@@ -2091,7 +2059,6 @@ def test_policy_two_does_not_repair_non_size_or_private_failures(tmp_path, respo
         compactor = scripted_model(
             [response, summary("forbidden repair")],
             model=COMPACTOR_MODEL,
-            auto_result_finalizer=False,
         )
         runtime = await compact_runtime(
             tmp_path,
@@ -2120,7 +2087,6 @@ def test_size_repair_compactor_token_limit_is_cumulative(tmp_path, limit, expect
         compactor = scripted_model(
             [usage(oversized_summary(), 10000), usage(summary("short"), 20000)],
             model=COMPACTOR_MODEL,
-            auto_result_finalizer=False,
         )
         runtime = await compact_runtime(
             tmp_path,
@@ -2149,7 +2115,6 @@ def test_cancellation_during_size_repair_leaves_no_checkpoint(tmp_path):
         compactor = scripted_model(
             [oversized_summary(), summary("never committed")],
             model=COMPACTOR_MODEL,
-            auto_result_finalizer=False,
         )
         second_entered = asyncio.Event()
         original = compactor.generate_content_async
@@ -2214,7 +2179,6 @@ def test_two_repaired_checkpoints_keep_tool_effects_and_account_all_calls(tmp_pa
         compactor = scripted_model(
             [oversized_summary(), summary("S1"), oversized_summary(), summary("S2")],
             model=COMPACTOR_MODEL,
-            auto_result_finalizer=False,
         )
         runtime = await compact_runtime(
             tmp_path, state, {"step": recording_step(effects)}, model, compactor, compactor_calls=2
@@ -2249,7 +2213,6 @@ def test_size_repair_rechecks_original_deadline_and_invocation_budget(tmp_path, 
         compactor = scripted_model(
             [usage(oversized_summary(), 1000), summary("forbidden repair")],
             model=COMPACTOR_MODEL,
-            auto_result_finalizer=False,
         )
         state = WorkerState()
         runtime = await compact_runtime(
@@ -2286,16 +2249,15 @@ def test_size_repair_rechecks_original_deadline_and_invocation_budget(tmp_path, 
     run_with_advanceable_clock(scenario())
 
 
-def test_finalizer_rejects_duplicate_result_even_if_last_value_matches(tmp_path):
+def test_ordinary_terminal_json_with_duplicate_keys_is_opaque(tmp_path):
     async def scenario():
         req = stage_request()
         final = (
             '{"subtaskId":' + json.dumps(req.subtask_id) + ',"result":"First.","result":"Ready."}'
         )
         model = scripted_model(
-            [usage(text_result("Ready."), 100), text_result(final)],
+            [usage(text_result(final), 100)],
             model="worker-model",
-            auto_result_finalizer=False,
         )
         compactor = scripted_model([], model=COMPACTOR_MODEL)
         runtime = await compact_runtime(
@@ -2307,8 +2269,9 @@ def test_finalizer_rejects_duplicate_result_even_if_last_value_matches(tmp_path)
         )
         try:
             result = await runtime.invoke(req)
-            assert result.failure is not None
-            assert result.failure.code == "worker_result_invalid"
+            assert result.failure is None
+            assert result.result.result == final
+            assert len(model.requests) == 1
         finally:
             await finish(runtime)
 
@@ -2324,9 +2287,7 @@ def test_history_before_first_checkpoint_explains_empty_archive(tmp_path: Path) 
                 usage(text_result("ok"), 100),
             ],
         )
-        compact = scripted_model(
-            [summary("S1")], model=COMPACTOR_MODEL, auto_result_finalizer=False
-        )
+        compact = scripted_model([summary("S1")], model=COMPACTOR_MODEL)
         runtime = await compact_runtime(tmp_path, WorkerState(), {}, model, compact)
         try:
             assert (await runtime.invoke(stage_request())).result is not None

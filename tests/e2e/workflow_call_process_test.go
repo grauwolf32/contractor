@@ -168,9 +168,8 @@ func holdWorkflowCallAdmission(t *testing.T, h *placementProcessHarness) func(st
 	}
 }
 
-// Each paid turn makes two scripted calls and one result finalization,
-// 16 provider tokens each. The
-// terminal copy has to publish at exactly zero remaining tokens.
+// Each paid turn makes two scripted calls of 16 provider tokens each.
+// The terminal copy has to publish at exactly zero remaining tokens.
 func testPaidWorkflowCall(t *testing.T) {
 	const payload = `{"kind":"go","action":"first","amount":42}`
 	var scripts []domainGatewayStage
@@ -200,20 +199,20 @@ func testPaidWorkflowCall(t *testing.T) {
 		write("workflows/order-verify.yaml", read(fixture+"paid-order.yaml"))
 		write("workflows/order-copy.yaml", read(calls+"order-copy.yaml"))
 		parent := strings.Replace(read(calls+"caller.yaml"), "order-read@1", "order-verify@1", 1)
-		parent = strings.Replace(parent, "maxTotalTokens: 0, verificationReserve: 0", "maxTotalTokens: 96, verificationReserve: 48", 1)
-		// A second immutable pair intentionally omits the finalizer cost
+		parent = strings.Replace(parent, "maxTotalTokens: 0, verificationReserve: 0", "maxTotalTokens: 64, verificationReserve: 32", 1)
+		// A second immutable pair intentionally omits the second call
 		// from its grant. Accounting must retain the overrun and prevent turn two.
 		under := strings.Replace(parent, "name: bounded-call", "name: under-call", 1)
 		under = strings.Replace(under, "order-verify@1", "order-verify@2", 1)
 		write("workflows/under-call.yaml", under)
 		short := strings.Replace(read(fixture+"paid-order.yaml"), `version: "1"`, `version: "2"`, 1)
-		write("workflows/under-verify.yaml", strings.Replace(short, "producer: 48", "producer: 32", 1))
+		write("workflows/under-verify.yaml", strings.Replace(short, "producer: 32", "producer: 16", 1))
 		write("workflows/caller.yaml", parent)
 	})
 	src := uploadProjectArtifact(t, h.client, h.baseURL, "order", "application/json", []byte(payload))
 	run := createWorkflowRun(t, h.client, h.baseURL, "bounded-call@1", "paid-order", src)
 	status := waitForFindingsRun(t, h, run, "succeeded")
-	if len(status.Attempts) != 9 || h.gateway.Calls() != 6 || h.gateway.CompletedStages() != 2 {
+	if len(status.Attempts) != 9 || h.gateway.Calls() != 4 || h.gateway.CompletedStages() != 2 {
 		t.Fatalf("attempts=%d calls=%d stages=%d", len(status.Attempts), h.gateway.Calls(), h.gateway.CompletedStages())
 	}
 	var cost struct {
@@ -226,7 +225,7 @@ func testPaidWorkflowCall(t *testing.T) {
 	if err := auditProgramTryGET(h.ctx, h.client, h.baseURL+"/v1/runs/"+run+"/llm-cost", &cost); err != nil {
 		t.Fatal(err)
 	}
-	if b := cost.Budget; b == nil || b.Spent != "96" || b.Held != 0 || b.Available != 0 || b.Uncertain || b.Overrun {
+	if b := cost.Budget; b == nil || b.Spent != "64" || b.Held != 0 || b.Available != 0 || b.Uncertain || b.Overrun {
 		t.Fatalf("wrong paid balance: %+v", b)
 	}
 	out, kind := download(t, h.client, h.baseURL+"/v1/runs/"+run+"/artifacts/outputs/result")
@@ -235,14 +234,14 @@ func testPaidWorkflowCall(t *testing.T) {
 	}
 	short := createWorkflowRun(t, h.client, h.baseURL, "under-call@1", "short-order", src)
 	status = waitForFindingsRun(t, h, short, "failed")
-	if h.gateway.Calls() != 9 || len(status.Attempts) != 6 || !bytes.Contains(status.Attempts[5].Termination, []byte("run_token_limit")) {
+	if h.gateway.Calls() != 6 || len(status.Attempts) != 6 || !bytes.Contains(status.Attempts[5].Termination, []byte("run_token_limit")) {
 		t.Fatalf("unfenced overrun, calls=%d steps=%d", h.gateway.Calls(), len(status.Attempts))
 	}
 	cost.Budget = nil
 	if err := auditProgramTryGET(h.ctx, h.client, h.baseURL+"/v1/runs/"+short+"/llm-cost", &cost); err != nil {
 		t.Fatal(err)
 	}
-	if b := cost.Budget; b == nil || b.Spent != "48" || b.Held != 0 || b.Available != 0 || !b.Overrun {
+	if b := cost.Budget; b == nil || b.Spent != "32" || b.Held != 0 || b.Available != 0 || !b.Overrun {
 		t.Fatalf("overrun lost: %+v", b)
 	}
 }

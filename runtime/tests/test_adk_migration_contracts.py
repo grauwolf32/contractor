@@ -104,7 +104,7 @@ def test_runner_preserves_raw_integer_list_rejection(tmp_path: Path, values: lis
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("phase", ["ordinary", "finalizer", "summarizer"])
+@pytest.mark.parametrize("phase", ["ordinary", "summarizer"])
 @pytest.mark.parametrize(
     ("kind", "limited"),
     [("absent", False), ("empty", False), ("space", False), ("thought", False), ("absent", True)],
@@ -124,11 +124,9 @@ def test_runner_terminal_empty_response_has_finite_outcome_and_known_usage(
         if phase == "summarizer":
             responses = [tool_call("probe", {}, call_id="before-empty-summary")]
             summary_model = scripted_model([response], model="worker-summary-model")
-        elif phase == "finalizer":
-            responses = [text_result("Completed ordinary work"), response]
         else:
             responses = [response, response.model_copy(deep=True)]
-        model = scripted_model(responses, auto_result_finalizer=False)
+        model = scripted_model(responses)
         runtime = await create_runtime(
             tmp_path,
             state,
@@ -250,7 +248,7 @@ def test_runner_tool_ids_remain_exactly_paired_across_shared_invocations(
                 assert calls[1].id.startswith("contractor-tool-")
             assert effects == ["first", "second"]
             assert first.invocation_id != second.invocation_id
-            assert len(model.requests) == 6
+            assert len(model.requests) == 4
             for payload in model.payloads:
                 assert_balanced_tool_calls(payload)
         finally:
@@ -395,7 +393,7 @@ def test_runner_preserves_production_numeric_sibling_contracts(
             metric = state.metrics.build_report(report_id="numeric-sibling", duration_ms=1).metrics
             assert metric.tools[name].calls == 1
             assert metric.tools[name].failed == (1 if code is not None else 0)
-            assert len(model.requests) == 3
+            assert len(model.requests) == 2
             assert effects == []
             if family == "source":
                 assert client.read_calls == 1  # Fixture preparation; rejected call fetched nothing.

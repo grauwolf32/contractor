@@ -9,22 +9,17 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
-from fakes.clock import advance_clock, run_with_advanceable_clock
 from fakes.model import text_result, tool_call
 from fakes.worker_state import WorkerState
 from test_adk_runtime import (
-    PAST_STAGE_DEADLINE_SECONDS,
     CapturingScriptedLlm,
-    RecordingInstrumentation,
     assert_balanced_tool_calls,
-    assert_slot_released,
     create_runtime,
     stage_request,
 )
 
 import contractor_runtime.worker.runtime as runtime_module
 from contractor_runtime.contracts.base import WorkerSessionMode
-from contractor_runtime.llm.one_shot import OneShotSession
 from contractor_runtime.worker.history import ToolHistory, ToolHistoryError
 
 
@@ -393,55 +388,6 @@ def test_seal_failure_during_cancel_preserves_cancel_and_fences_shared_reuse(
     assert "private-session-transport-canary" not in caplog.text
 
 
-@pytest.mark.parametrize("expired", [False, True])
-def test_finalizer_sdk_admission_respects_owner_deadline_and_nested_timeout_classification(
-    tmp_path, monkeypatch, expired
-):
-    original_run = OneShotSession.run
-    boundaries = []
-
-    async def before_sdk_run(session, *, prompt, invocation_id):
-        if session._session_id.startswith("result-finalizer-"):
-            boundaries.append(invocation_id)
-            if expired:
-                # Cross the absolute deadline after serializer setup but before
-                # ADK actually admits the finalizer's model callback.
-                advance_clock(PAST_STAGE_DEADLINE_SECONDS)
-            else:
-                raise TimeoutError("controlled nested serializer timeout")
-        return await original_run(session, prompt=prompt, invocation_id=invocation_id)
-
-    monkeypatch.setattr(OneShotSession, "run", before_sdk_run)
-
-    async def scenario():
-        model = CapturingScriptedLlm(model="scripted", responses=[text_result("main finished")])
-        state = WorkerState()
-        instrumentation = RecordingInstrumentation()
-        runtime = await create_runtime(tmp_path, state, {}, model, instrumentation=instrumentation)
-        try:
-            completion = await asyncio.wait_for(
-                runtime.invoke(stage_request()), timeout=PAST_STAGE_DEADLINE_SECONDS + 30
-            )
-            assert completion.result is None
-            assert completion.failure.code == (
-                "worker_timeout" if expired else "worker_result_finalizer_failed"
-            )
-            assert len(boundaries) == 1
-            assert len(model.payloads) == 1
-            assert state.metrics.counters["llm_calls"] == 1
-            model_spans = [
-                span for span in instrumentation.spans if span.name == "contractor.worker.model"
-            ]
-            assert len(model_spans) == 1
-            assert model_spans[0].outcome == "succeeded"
-            assert all(span.end_calls == 1 for span in instrumentation.spans)
-            assert_slot_released(runtime)
-        finally:
-            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=10))
-
-    run_with_advanceable_clock(scenario())
-
-
 @pytest.mark.parametrize("mode", list(WorkerSessionMode))
 @pytest.mark.parametrize("parallel", [False, True])
 def test_child_tool_cancellation_cannot_become_missing_result(tmp_path, mode, parallel):
@@ -513,7 +459,7 @@ def test_child_tool_cancellation_cannot_become_missing_result(tmp_path, mode, pa
                 }
         else:
             assert returned == {}
-        assert len(model.requests) == 3
+        assert len(model.requests) == 2
         await runtime.abort(datetime.now(UTC) + timedelta(seconds=2))
 
     asyncio.run(scenario())

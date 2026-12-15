@@ -81,8 +81,6 @@ are owned by [Planners](../execution/planners.md).
 - `worker_output_limit_exceeded`;
 - `worker_result_invalid`;
 - `worker_result_subtask_mismatch`;
-- `worker_result_finalizer_mismatch`;
-- `worker_result_finalizer_failed`;
 - `worker_result_too_large`;
 - `unsafe_worker_result`;
 - `worker_session_lifecycle_failed`;
@@ -804,15 +802,13 @@ Assembled from every document.
 | `worker_execution_config_unavailable` | — | yes only for a transient cause (an ended context or an unavailable database); otherwise no | The execution configuration of a Worker or Planner executor, including a pinned credential or main/auxiliary model authorization, could not be resolved during Stage preparation. This interrupts the Stage. An all-candidate configuration rejection is permanent and can occur before admission. | [SCH-R184](../execution/scheduler.md), [SCH-R187](../execution/scheduler.md) |
 | `worker_execution_failed` | — | yes | An exception escaped the Worker invocation; it is returned as a bounded WorkerCompletion on a failed A2A Task, never as a Task left working or a provider or exception message | [RTA-R82](../execution/runtime-agent.md) |
 | `worker_gateway_invalid_request` | — | no | Local, deterministic adapter failure while constructing a Gateway request from ADK content | [WRK-R21](../execution/worker.md) |
-| `worker_gateway_unavailable` | — | per Gateway classification: yes for connection failures, timeouts and HTTP 408/409/429/5xx; no for other HTTP errors and insufficient_quota, budget_exceeded or context_length_exceeded | LLM Gateway provider failure of the ordinary Worker or its result finalizer, preserving the Gateway retryability flag | [WRK-R19](../execution/worker.md) |
+| `worker_gateway_unavailable` | — | per Gateway classification: yes for connection failures, timeouts and HTTP 408/409/429/5xx; no for other HTTP errors and insufficient_quota, budget_exceeded or context_length_exceeded | LLM Gateway provider failure of the ordinary Worker, preserving the Gateway retryability flag | [WRK-R19](../execution/worker.md) |
 | `worker_input_required` | — | no | The Passthrough Planner's Worker A2A Task entered INPUT_REQUIRED; the invocation ends promptly without a StageResult candidate and Scheduler records an interrupted StageTermination and applies on.interrupted. | [PLN-R67](../execution/planners.md) |
-| `worker_output_limit_exceeded` | — | yes | A MAX_TOKENS finish after Worker recovery is exhausted or from its result finalizer. Truncated text is discarded | [WRK-R58](../execution/worker.md), [ERR-R2](errors.md) |
+| `worker_output_limit_exceeded` | — | yes | A MAX_TOKENS finish after Worker recovery is exhausted. Truncated text is discarded | [WRK-R58](../execution/worker.md), [ERR-R2](errors.md) |
 | `worker_request_invalid` | — | no | A Streamline or Router Worker request is invalid or exceeds its bounds, including a StageContext artifact reference the RunScope rejects; the dispatch fails before the Worker is invoked. | [PLN-R118](../execution/planners.md) |
-| `worker_result_finalizer_failed` | — | yes | Internal result-finalizer boundary failure | [WRK-R57](../execution/worker.md), [ERR-R2](errors.md) |
-| `worker_result_finalizer_mismatch` | — | yes | The finalized result is not byte-for-byte equal to the main Worker's terminal text | [WRK-R51](../execution/worker.md), [ERR-R2](errors.md) |
 | `worker_result_invalid` | — | yes | Malformed or invalid model result output | [WRK-R57](../execution/worker.md), [ERR-R2](errors.md) |
-| `worker_result_missing` | — | yes | The Worker or result finalizer produced no result output | [WRK-R57](../execution/worker.md), [ERR-R2](errors.md) |
-| `worker_result_subtask_mismatch` | — | yes | The result finalizer's subtask ID does not match the request | [WRK-R50](../execution/worker.md), [ERR-R2](errors.md) |
+| `worker_result_missing` | — | yes | The Worker produced no result output | [WRK-R57](../execution/worker.md), [ERR-R2](errors.md) |
+| `worker_result_subtask_mismatch` | — | yes | The structured terminal summary's subtask ID does not match the request | [WRK-R50](../execution/worker.md), [ERR-R2](errors.md) |
 | `worker_result_too_large` | — | no | A Worker result violates a deterministic size bound | [WRK-R59](../execution/worker.md), [ERR-R2](errors.md) |
 | `worker_session_lifecycle_failed` | — | yes only for the tool_history_unavailable cause; no otherwise | Allocation-local session or interrupted-history settlement failed. Deterministic invalid or over-limit history is permanent; unavailable history may succeed only in a fresh StageExecution. Every history cause fences the current allocation. | [WRK-R76](../execution/worker.md), [WRK-R177](../execution/worker.md), [ERR-R2](errors.md) |
 | `worker_state_changed` | — | not specified | A projection collection cursor was invalidated because the bound state revision changed. | [PLN-R59](../execution/planners.md) |

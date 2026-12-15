@@ -101,38 +101,6 @@ func (g *fakeGateway) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	g.bodies = append(g.bodies, append([]byte(nil), body...))
 	nextCall := g.calls + 1
 	g.mu.Unlock()
-	finalizerInput, isFinalizer, err := decodeWorkerResultFinalizerRequest(request)
-	if err != nil {
-		g.fail(w, http.StatusBadRequest, err.Error())
-		return
-	}
-	if isFinalizer {
-		if !requestHasNoModelTools(request) {
-			g.fail(w, http.StatusBadRequest, "Worker result finalizer exposed model-visible tools")
-			return
-		}
-		if finalizerInput.ResultText != "Source inspected and report authored" {
-			g.fail(w, http.StatusBadRequest, "Worker result finalizer changed the copy result")
-			return
-		}
-		message, encodeErr := workerResultFinalizerMessage(finalizerInput)
-		if encodeErr != nil {
-			g.fail(w, http.StatusBadRequest, encodeErr.Error())
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"id": "chatcmpl-e2e-result-finalizer", "object": "chat.completion",
-			"created": time.Now().Unix(), "model": "worker-model",
-			"choices": []any{map[string]any{
-				"index": 0, "message": message, "finish_reason": "stop",
-			}},
-			"usage": map[string]any{
-				"prompt_tokens": 7, "completion_tokens": 3, "total_tokens": 10,
-			},
-		})
-		return
-	}
 	expectedTools := append([]string(nil), g.copyTools...)
 	if nextCall > 3 {
 		expectedTools = []string{"read_artifact"}

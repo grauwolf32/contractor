@@ -158,9 +158,6 @@ func TestFactResponseRecoveryAcrossProcesses(t *testing.T) {
 			}
 			if mode != "cancelled" {
 				wantCalls := int64(len(stage.steps))
-				if mode != "exhausted" {
-					wantCalls++
-				} // existing result finalizer
 				metrics := status.Attempts[0].Metrics
 				if !metrics.ReportsComplete || metrics.ModelCalls != wantCalls || metrics.TotalTokens != 16*wantCalls {
 					t.Fatalf("usage=%+v, want %d calls/%d tokens", metrics, wantCalls, 16*wantCalls)

@@ -173,7 +173,7 @@ class AdkWorkerRuntime:
         self._model_factory = model_factory
         self._metrics = context.state.metrics
         selected = context.model_policy.inference_policy.model
-        self._metrics.phase_models = {"main": selected, "finalization": selected}
+        self._metrics.phase_models = {"main": selected}
         if context.compactor_model_policy is not None:
             self._metrics.phase_models["compaction"] = (
                 context.compactor_model_policy.inference_policy.model
@@ -873,7 +873,7 @@ class AdkWorkerRuntime:
                             True,
                         ), False
                     if completion is None:
-                        # No finalizer call starts once the deadline has passed.
+                        # Reject late terminal text before validation or correction.
                         deadline.check()
                     outcome = None
                     if checks and candidate is not None:
@@ -926,7 +926,6 @@ class AdkWorkerRuntime:
                         outcome, exportable = await self._pipeline.finish(
                             request=request,
                             candidate=candidate,
-                            invocation_id=invocation_id,
                             deadline=deadline.when,
                         )
                     if not isinstance(outcome, ContinueCompletion):

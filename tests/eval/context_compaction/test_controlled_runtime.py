@@ -403,7 +403,6 @@ class ControlledRuntimeTests(unittest.TestCase):
             compactor = scripted_model(
                 [summary("First source page was read.")],
                 model="worker-compactor-model",
-                auto_result_finalizer=False,
             )
             with tempfile.TemporaryDirectory() as directory:
                 context = replace(

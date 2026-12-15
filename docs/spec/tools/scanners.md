@@ -406,7 +406,7 @@ data, under the normal artifact access rules. Metrics and receipts do not
 contain argument values or output.
 
 **SCN-R51.** Worker State revisions and tool counts are updated through
-WorkerStateStore. Model counters remain zero, and no ADK finalizer or
+WorkerStateStore. Model counters remain zero, and no ADK model or
 summarizer is constructed. Report-reference verification plus report publication
 and the terminal receipt update each use their own `requestTimeoutSeconds`
 budget after semantic work settles; the expired invocation deadline does not

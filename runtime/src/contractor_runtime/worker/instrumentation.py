@@ -496,29 +496,10 @@ class WorkerInstrumentationPlugin(BasePlugin):
         if isinstance(error, GatewayModelError) and error.empty_stop:
             raise WorkerResponseRecovery("empty") from None
 
-    async def before_result_finalizer_call(self, *, invocation_id: str) -> None:
-        """Account the isolated ADK finalizer in the normal Worker budget."""
-
-        await self._before_auxiliary_call("finalization", invocation_id)
-
-    async def after_result_finalizer_call(self, *, invocation_id: str, usage: Any | None) -> None:
-        await self._after_auxiliary_call("finalization", invocation_id, usage)
-
-    async def on_result_finalizer_error(self, *, invocation_id: str, error: BaseException) -> None:
-        await self._on_auxiliary_error("finalization", invocation_id, error)
-
     async def before_context_compactor_call(self, *, invocation_id: str) -> None:
         """Account one compactor call in the owning invocation (WRK-R186)."""
 
-        await self._before_auxiliary_call("compaction", invocation_id)
-
-    async def after_context_compactor_call(self, *, invocation_id: str, usage: Any | None) -> None:
-        await self._after_auxiliary_call("compaction", invocation_id, usage)
-
-    async def on_context_compactor_error(self, *, invocation_id: str, error: BaseException) -> None:
-        await self._on_auxiliary_error("compaction", invocation_id, error)
-
-    async def _before_auxiliary_call(self, phase: str, invocation_id: str) -> None:
+        phase = "compaction"
         async with self._lock:
             if not self._is_active(invocation_id):
                 raise RuntimeError("Worker auxiliary model invocation is stale")
@@ -527,7 +508,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 raise RuntimeError("Worker auxiliary phase already has a model call")
             budget = self._budget()
             if budget is not None:
-                if phase == "compaction" and self._compaction is not None:
+                if self._compaction is not None:
                     budget.before_compactor_call()
                 else:
                     budget.before_model_call()
@@ -541,9 +522,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                     "operation.kind": "model",
                     **(
                         {"model.alias": self._compactor_model_alias}
-                        if phase == "compaction" and self._compactor_model_alias is not None
-                        else {"model.alias": self._model_alias}
-                        if phase == "finalization"
+                        if self._compactor_model_alias is not None
                         else {}
                     ),
                     "model.phase": phase,
@@ -552,7 +531,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
             try:
                 await self._publish_locked(None)
             except asyncio.CancelledError:
-                # Before-call has not returned ownership to the finalizer yet.
+                # Before-call has not returned ownership to the compactor yet.
                 # Close its partial registration under this lock, without another
                 # publication/await that cancellation could interrupt again.
                 span = self._pending_auxiliary_models.pop(phase)
@@ -560,9 +539,8 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 end_isolated_span(span, outcome="cancelled", attributes={"model.phase": phase})
                 raise
 
-    async def _after_auxiliary_call(
-        self, phase: str, invocation_id: str, usage: Any | None
-    ) -> None:
+    async def after_context_compactor_call(self, *, invocation_id: str, usage: Any | None) -> None:
+        phase = "compaction"
         async with self._lock:
             if not self._is_active(invocation_id) or phase not in self._pending_auxiliary_models:
                 raise RuntimeError("Worker auxiliary model completion is stale")
@@ -584,22 +562,8 @@ class WorkerInstrumentationPlugin(BasePlugin):
             finally:
                 await self._publish_locked(None)
 
-    async def capture_result_finalizer_content(
-        self, *, invocation_id: str, input: Any = None, output: Any = None
-    ) -> None:
-        async with self._lock:
-            if not self._is_active(invocation_id):
-                return
-            span = self._pending_auxiliary_models.get("finalization")
-            capture_span_content(
-                span,
-                input=(lambda: input) if input is not None else None,
-                output=(lambda: output) if output is not None else None,
-            )
-
-    async def _on_auxiliary_error(
-        self, phase: str, invocation_id: str, error: BaseException
-    ) -> None:
+    async def on_context_compactor_error(self, *, invocation_id: str, error: BaseException) -> None:
+        phase = "compaction"
         async with self._lock:
             if not self._is_active(invocation_id) or phase not in self._pending_auxiliary_models:
                 return

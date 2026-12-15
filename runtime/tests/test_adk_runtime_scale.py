@@ -42,7 +42,6 @@ def test_long_real_gateway_session_preserves_results_and_bounds_work(
     subtasks = WORKLOAD["sequential_subtasks"]
     assert len(set(result["logical_ids"])) == subtasks
     assert result["work"]["model_calls"] == turns * subtasks
-    assert result["work"]["finalizer_calls"] == subtasks
     for index, logical_id in enumerate(result["logical_ids"]):
         effects = result["effects"][result["starts"][index] : result["finishes"][index]]
         assert sorted(value for owner, value, _ in effects if owner == index) == list(

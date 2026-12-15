@@ -75,7 +75,7 @@ func TestCrossLanguageMTLSEngagementMetadataPrepare(t *testing.T) {
 	if !reflect.DeepEqual(before.Created, after.Created) || len(after.Dispatch) != 0 {
 		t.Fatal("metadata prepare replay repeated creation or dispatched target work")
 	}
-	if main, finalizer := h.gateway.counts(); main != 0 || finalizer != 0 {
+	if h.gateway.count() != 0 {
 		t.Fatal("metadata prepare reached model Gateway")
 	}
 	h.finishAndRelease()

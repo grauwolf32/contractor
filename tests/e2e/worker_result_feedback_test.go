@@ -92,7 +92,7 @@ func TestWorkerResultFeedbackProductionBoundary(t *testing.T) {
 	for _, obs := range observations {
 		calls = append(calls, obs.Tool)
 	}
-	if !slices.Equal(calls, []string{"read_artifact", "write_text_artifact", "write_text_artifact", "<final>", "write_text_artifact", "<final>", "<result-finalizer>"}) || len(status.Attempts) != 1 || status.Outputs["report"].Revision == nil {
+	if !slices.Equal(calls, []string{"read_artifact", "write_text_artifact", "write_text_artifact", "<final>", "write_text_artifact", "<final>"}) || len(status.Attempts) != 1 || status.Outputs["report"].Revision == nil {
 		t.Fatalf("calls %v, attempts %d, outputs %v", calls, len(status.Attempts), status.Outputs)
 	}
 	var selected stageresult.StageContentResult
@@ -116,17 +116,17 @@ func TestWorkerResultFeedbackProductionBoundary(t *testing.T) {
 	t.Cleanup(pool.Close)
 	execution := loadSummarizerProcessReport(t, h.ctx, pool, run).Report.Worker
 	metrics := execution.Metrics
-	if !execution.Complete || metrics.ModelCalls == nil || *metrics.ModelCalls != 7 ||
-		metrics.InputTokens == nil || *metrics.InputTokens != 77 || metrics.OutputTokens == nil || *metrics.OutputTokens != 35 ||
-		metrics.TotalTokens == nil || *metrics.TotalTokens != 112 || metrics.ModelPhases == nil ||
-		metrics.ModelPhases.Main.ModelCalls != 6 || metrics.ModelPhases.Finalization.ModelCalls != 1 ||
+	if !execution.Complete || metrics.ModelCalls == nil || *metrics.ModelCalls != 6 ||
+		metrics.InputTokens == nil || *metrics.InputTokens != 66 || metrics.OutputTokens == nil || *metrics.OutputTokens != 30 ||
+		metrics.TotalTokens == nil || *metrics.TotalTokens != 96 || metrics.ModelPhases == nil ||
+		metrics.ModelPhases.Main.ModelCalls != 6 || metrics.ModelPhases.Finalization.ModelCalls != 0 ||
 		metrics.Tools["read_artifact"].Calls == nil || *metrics.Tools["read_artifact"].Calls != 1 ||
 		metrics.Tools["write_text_artifact"].Calls == nil || *metrics.Tools["write_text_artifact"].Calls != 3 {
 		t.Fatalf("Worker execution complete=%v metrics=%+v", execution.Complete, metrics)
 	}
 	validRun := createWorkflowRun(t, h.client, h.baseURL, "feedback-fixture@1", "feedback-already-valid", source)
 	valid := waitForFindingsRun(t, h, validRun, "succeeded")
-	if len(valid.Attempts) != 1 || valid.Attempts[0].Metrics == nil || valid.Attempts[0].Metrics.ModelCalls != 3 {
+	if len(valid.Attempts) != 1 || valid.Attempts[0].Metrics == nil || valid.Attempts[0].Metrics.ModelCalls != 2 {
 		t.Fatalf("valid candidate: %+v", valid.Attempts)
 	}
 	declinedRun := createWorkflowRun(t, h.client, h.baseURL, "feedback-fixture@1", "feedback-declined", source)
@@ -134,8 +134,8 @@ func TestWorkerResultFeedbackProductionBoundary(t *testing.T) {
 	if len(declined.Attempts) != 1 || declined.Attempts[0].State != "interrupted" || !strings.Contains(string(declined.Attempts[0].Termination), "result_contract_violation") || len(declined.OutputPublications) != 0 {
 		t.Fatalf("declined correction result: attempts=%+v publications=%+v", declined.Attempts, declined.OutputPublications)
 	}
-	if got := len(h.gateway.Observations()); got != 13 {
-		t.Fatalf("Gateway model calls across three Runs=%d, want 13", got)
+	if got := len(h.gateway.Observations()); got != 10 {
+		t.Fatalf("Gateway model calls across three Runs=%d, want 10", got)
 	}
 }
 

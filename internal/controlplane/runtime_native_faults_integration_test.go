@@ -74,12 +74,12 @@ func (b *nativeProcessLog) Write(p []byte) (int, error) {
 func (b *nativeProcessLog) text() string { b.mu.Lock(); defer b.mu.Unlock(); return b.buffer.String() }
 
 type nativeGateway struct {
-	mu              sync.Mutex
-	mode            string
-	model           string
-	main, finalizer int
-	requests        []map[string]any
-	problems        []string
+	mu       sync.Mutex
+	mode     string
+	model    string
+	main     int
+	requests []map[string]any
+	problems []string
 }
 
 func (g *nativeGateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -99,37 +99,20 @@ func (g *nativeGateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	message := map[string]any{"role": "assistant", "content": "Completed local native work"}
 	finish := "stop"
-	var finalization map[string]any
-	const preamble = "Contractor Worker result finalization input (JSON):\n"
-	for _, raw := range request["messages"].([]any) {
-		value := raw.(map[string]any)
-		text, _ := value["content"].(string)
-		if index := strings.Index(text, preamble); index >= 0 {
-			if err := json.Unmarshal([]byte(text[index+len(preamble):]), &finalization); err != nil {
-				g.problems = append(g.problems, "Invalid finalizer fixture prompt")
-			}
+	g.main++
+	if g.main == 1 && g.mode != "expired_deadline_no_admission" && g.mode != "native_cleanup_failure_fences_until_release" {
+		message["content"] = nil
+		finish = "tool_calls"
+		call := func(id, name string) map[string]any {
+			return map[string]any{"id": id, "type": "function", "function": map[string]any{
+				"name": name, "arguments": `{"namespace":"inputs","name":"local-boundary"}`,
+			}}
 		}
-	}
-	if finalization != nil {
-		g.finalizer++
-		value, _ := json.Marshal(map[string]any{"subtaskId": finalization["subtaskId"], "result": finalization["resultText"]})
-		message["content"] = string(value)
-	} else {
-		g.main++
-		if g.main == 1 && g.mode != "expired_deadline_no_admission" && g.mode != "native_cleanup_failure_fences_until_release" {
-			message["content"] = nil
-			finish = "tool_calls"
-			call := func(id, name string) map[string]any {
-				return map[string]any{"id": id, "type": "function", "function": map[string]any{
-					"name": name, "arguments": `{"namespace":"inputs","name":"local-boundary"}`,
-				}}
-			}
-			calls := []any{call("native-completed", "read_artifact")}
-			if g.mode == "native_parallel_child_cancel_keeps_completed_sibling" {
-				calls = append(calls, call("native-child-cancel", "write_artifact"))
-			}
-			message["tool_calls"] = calls
+		calls := []any{call("native-completed", "read_artifact")}
+		if g.mode == "native_parallel_child_cancel_keeps_completed_sibling" {
+			calls = append(calls, call("native-child-cancel", "write_artifact"))
 		}
+		message["tool_calls"] = calls
 	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]any{
@@ -139,10 +122,10 @@ func (g *nativeGateway) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (g *nativeGateway) counts() (int, int) {
+func (g *nativeGateway) count() int {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	return g.main, g.finalizer
+	return g.main
 }
 
 type nativeHarness struct {
@@ -301,8 +284,8 @@ func startNativeHarness(t *testing.T, mode string, configure ...func(*nativeHarn
 		if _, err := os.Stat(value.Workspace); !errors.Is(err, os.ErrNotExist) {
 			t.Fatalf("failed prepare retained its workspace: %v", err)
 		}
-		main, finalizer := gateway.counts()
-		if main != 0 || finalizer != 0 {
+		main := gateway.count()
+		if main != 0 {
 			t.Fatal("failed prepare reached the Gateway")
 		}
 		failedHandle := contracts.WorkerHandle{
@@ -433,16 +416,16 @@ func assertNativeToolCounts(t *testing.T, value nativeSnapshot, generations int)
 func (h *nativeHarness) assertSuccessfulReleaseReplay() {
 	h.t.Helper()
 	before := h.snapshot()
-	mainBefore, finalizerBefore := h.gateway.counts()
+	mainBefore := h.gateway.count()
 	if err := h.client.Release(h.ctx, h.reservation); err != nil {
 		h.t.Fatalf("successful Release replay: %v", err)
 	}
 	after := h.snapshot()
-	mainAfter, finalizerAfter := h.gateway.counts()
+	mainAfter := h.gateway.count()
 	if !reflect.DeepEqual(before.Created, after.Created) || !reflect.DeepEqual(before.Closed, after.Closed) ||
 		!reflect.DeepEqual(before.Dispatch, after.Dispatch) || !reflect.DeepEqual(before.CallbackEntries, after.CallbackEntries) ||
 		!reflect.DeepEqual(before.Admitted, after.Admitted) || before.Active != after.Active || before.Workspace != after.Workspace ||
-		mainBefore != mainAfter || finalizerBefore != finalizerAfter {
+		mainBefore != mainAfter {
 		h.t.Fatal("successful Release replay repeated cleanup or semantic work")
 	}
 	if len(after.Events) != len(before.Events)+2 || after.Events[len(before.Events)] != "release_requested" || after.Events[len(before.Events)+1] != "release_finished" {
@@ -485,8 +468,8 @@ func testNativeADKProcessFault(t *testing.T, mode string) {
 		if value.CallbackEntries["model"] != 0 || value.CallbackEntries["tool"] != 0 {
 			t.Fatal("expired request entered ADK model/tool callbacks")
 		}
-		main, finalizer := h.gateway.counts()
-		if main != 0 || finalizer != 0 {
+		main := h.gateway.count()
+		if main != 0 {
 			t.Fatal("expired request reached Gateway")
 		}
 		h.finishAndRelease()
@@ -509,8 +492,8 @@ func testNativeADKProcessFault(t *testing.T, mode string) {
 			t.Fatal("semantic deadline bypassed pending authorized terminal cleanup")
 		default:
 		}
-		main, finalizer := h.gateway.counts()
-		if main != 1 || finalizer != 0 {
+		main := h.gateway.count()
+		if main != 1 {
 			t.Fatal("deadline started another provider request")
 		}
 		if mode == "native_terminal_cleanup_budget_expires" {
@@ -621,9 +604,9 @@ func testNativeADKProcessFault(t *testing.T, mode string) {
 		if cancelledCalls != 1 {
 			t.Fatalf("cancelled child metric count = %d", cancelledCalls)
 		}
-		main, finalizer := h.gateway.counts()
+		main := h.gateway.count()
 		settled := h.snapshot()
-		if main != 1 || finalizer != 0 || settled.CallbackEntries["model"] != 1 || settled.CallbackEntries["tool"] != 2 || settled.Admitted["model"] != 1 || settled.Admitted["tool"] != 2 {
+		if main != 1 || settled.CallbackEntries["model"] != 1 || settled.CallbackEntries["tool"] != 2 || settled.Admitted["model"] != 1 || settled.Admitted["tool"] != 2 {
 			t.Fatal("child cancellation started another semantic attempt")
 		}
 		completion, err := h.invoker.Invoke(h.ctx, "builder", h.handle, nativeStage("1"))

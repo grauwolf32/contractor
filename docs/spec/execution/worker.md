@@ -16,7 +16,7 @@ This document owns four closely related boundaries of a Worker invocation:
 Around those boundaries it also owns the Worker context built from an
 AgentTemplate, the Worker's LLM Gateway client and its failure classification,
 Worker budget enforcement, the one Runtime-owned completion boundary and its
-ordinary result finalizer, ADK session modes and allocation-local State, the
+ordinary result assembly, ADK session modes and allocation-local State, the
 schema and lifecycle of the private agent-state endpoint, and the optional
 terminal summarizer owned by Runtime Agent.
 
@@ -57,7 +57,7 @@ Terms are defined once in the [glossary](../glossary.md).
 | Main Worker model | The tool-using ADK Worker Agent that runs AgentTemplate behavior over one task. |
 | Terminal Worker text | The bounded semantic text the main Worker model ends with: what one exact subtask produced, and nothing about Contractor lifecycle. |
 | Subtask ID | The opaque, mandatory `subtask_id` of a private Worker request, supplied by Planner. |
-| Result finalizer | The ephemeral, tool-free ADK agent that copies the subtask ID and the terminal Worker text exactly into a `WorkerModelResult`. |
+| Ordinary result assembly | Runtime validates the exact terminal text together with the subtask ID from the request and projects trusted observations and artifact refs. |
 | `WorkerModelResult` | The internal two-field model-produced result `(subtask_id, result)`. |
 | `WorkerResult` | The trusted result Runtime assembles from the validated semantic result, Runtime-owned observations, exact trusted artifact refs and the Runtime-owned `summarized` flag. |
 | `WorkerFailure` | A Runtime-authored technical failure `(code, message, retryable)`. |
@@ -85,17 +85,16 @@ contracts:
 
 1. **Terminal Worker text** is authored by the main tool-using model. It says
    what one exact subtask produced, and nothing about Contractor lifecycle.
-2. **`WorkerModelResult`** is emitted by a separate tool-free ADK result
-   finalizer, which must copy that text and the Runtime-supplied subtask ID
-   exactly.
+2. **`WorkerModelResult`** contains the exact text and the subtask ID from the
+   request. Runtime constructs these fields for ordinary completion.
 3. **`WorkerResult`** is assembled by Runtime. It combines the validated
    semantic result with Runtime-owned observations, exact trusted artifact refs
    and a Runtime-owned summarization flag.
 4. **`StageResult`** is authored by Planner and accepted by Scheduler. It
    decides whether the complete Stage succeeded or failed.
 
-The model-produced schema is intentionally small. The result finalizer and the
-terminal summarizer both produce it:
+The internal model for ordinary results and decoded terminal summaries has
+two fields.
 
 ```python
 class WorkerModelResult(BaseModel):
@@ -108,9 +107,9 @@ The ordinary completion path has two phases:
 ```text
 main ADK Worker: AgentTemplate behavior + task + selected tools, no output_schema
   -> bounded terminal semantic text
-tool-free ADK result finalizer: exact subtask ID + exact terminal text
+Runtime: exact request subtask ID + opaque terminal text
   -> WorkerModelResult(subtask_id, result)
-Runtime: exact-copy validation + observations + trusted artifacts
+Runtime: field validation + observations + trusted artifacts
   -> WorkerResult(summarized=false)
 ```
 
@@ -122,8 +121,8 @@ the next side effect (WRK-R23, WRK-R25):
 flowchart TD
     resp["Normal model response completes"] --> tools["Every tool call selected by that response completes or fails"]
     tools --> text{"Ordinary terminal semantic text?"}
-    text -- yes --> fin["Tool-free result finalizer: exact subtask ID + exact terminal text"]
-    fin --> val["Runtime: exact-copy validation, observations, trusted artifacts"]
+    text -- yes --> fin["Runtime binds terminal text to the request ID"]
+    fin --> val["Validate fields, observations and trusted artifacts"]
     val --> res1["WorkerResult, summarized=false"]
     text -- no --> soft{"Summarizer enabled and context, cumulative-token or tool-call boundary reached?"}
     soft -- no --> next["Next normal model call"]
@@ -259,7 +258,7 @@ It also receives the bounded Runtime-authored current call facts of WRK-R203.
 It sees no Contractor result schema or lifecycle envelope.
 
 **WRK-R166.** Every ADK agent that Runtime Agent constructs (the main
-Worker, the result finalizer and the terminal summarizer) receives its
+Worker, the context compactor and the terminal summarizer) receives its
 instruction through an instruction provider that returns the exact text, so
 ADK never applies its session-State or artifact templating to it. A `{name}`
 sequence therefore neither fails the invocation before the first model call
@@ -292,11 +291,11 @@ turn `requestTimeoutSeconds` into a whole-invocation cap.
 
 **WRK-R167.** An ordinary ADK invocation applies the same absolute deadline to
 its whole logical invocation: model and tool execution, model recovery waits,
-the result finalizer and the terminal summarizer. Runtime converts it to a
+ordinary result assembly and the terminal summarizer. Runtime converts it to a
 monotonic deadline once, at invocation start. A request whose deadline has
 already passed starts no model or tool call and adds nothing to the session's
 conversation. When the deadline passes, Runtime cancels the work in flight and joins
-it, starts no further model, tool, finalizer or summarizer call, and returns
+it, starts no further model, tool, compactor or summarizer call, and returns
 the retryable `worker_timeout` failure; it does not depend on the Server's
 best-effort A2A cancellation. Externally requested cancellation is never
 reported as `worker_timeout`, a sandbox failure keeps its own code, and the
@@ -314,7 +313,7 @@ deadline under their own bounded, cancellation-shielded cleanup budget
 it does without a deadline.
 
 **WRK-R170.** Immediately before admitting a main model, tool,
-result-finalizer or terminal-summarizer call, Runtime checks the active
+compactor or terminal-summarizer call, Runtime checks the active
 logical invocation, authorized SDK turn where applicable, absolute deadline,
 cancellation, allocation admission and sandbox state. A rejected admission
 starts no new semantic attempt, budget charge, metric span or provider/tool
@@ -433,7 +432,7 @@ Gateway-specific `failureSignatures`, and the shared fixture that keeps the
 Runtime Planner and Worker behavior identical through their common classifier, are owned by the
 [failure model](../platform/failure-model.md).
 
-**WRK-R19.** The ordinary Worker and the result finalizer preserve
+**WRK-R19.** The ordinary Worker preserves
 that retryable flag under `worker_gateway_unavailable`, including for permanent
 request, authorization and context or quota errors; terminal summarization
 preserves it under `worker_summarization_failed`. Wrapping an error never
@@ -492,8 +491,8 @@ at the safe boundary
 
 **WRK-R26.** Worker model, Runtime, Planner and Scheduler own separate
 result layers ([Result layers](#result-layers)). The main tool-using Worker
-model returns bounded terminal semantic text; Runtime completes it through the
-mandatory one-shot result finalizer, attaches deterministic observations and
+model returns bounded terminal semantic text. Runtime validates that text,
+attaches deterministic observations and
 trusted exact result artifacts, and returns a `WorkerResult` or a separate
 technical `WorkerFailure`. Planner alone turns one or more such completions
 into a `StageResult` candidate.
@@ -510,8 +509,7 @@ or tool calls.
 `PlannerSubtask`; the baseline Passthrough Planner uses the fixed ID `0`. The
 ID is opaque to the Worker and distinct from the A2A Task ID, invocation ID,
 allocation ID and StageExecution ID. Runtime includes it in the semantic task
-input and, after ordinary Worker completion, supplies the exact ID and the
-bounded terminal text to the result finalizer.
+input and uses the exact ID again when assembling the bounded terminal result.
 
 **WRK-R30.** Both `WorkerModelResult` fields are mandatory and
 non-empty, and unknown fields are rejected. `subtask_id` is 1..128 bytes and
@@ -528,8 +526,7 @@ telemetry container.
 never crosses A2A and has no Server-domain counterpart. Only the
 Runtime-authored `WorkerCompletion` is a shared Go/Python wire contract.
 
-**WRK-R33.** Runtime does not ask either model, the main Worker
-model or the result finalizer, to serialize `WorkerResult`,
+**WRK-R33.** Runtime never asks a model to serialize `WorkerResult`,
 `WorkerCompletion` or `StageResult`.
 
 **WRK-R34.** `WorkerCompletion` is a versioned, strict
@@ -637,13 +634,13 @@ Worker select retry or escalation.
 The complete Passthrough path from `StageSpec` to `StageResult` is owned by
 [Planners](planners.md).
 
-### Model boundary and result finalizer
+### Model boundary and ordinary result assembly
 
 **WRK-R41.** The main Worker model authors only the semantic result
 text. Runtime computes observations and matches each declared
 `resultArtifacts` binding against exact refs actually observed through
-allocation-bound tools. Neither the main Worker model nor the result finalizer
-can select the Stage outcome, artifact slot, revision, `summarized`,
+allocation-bound tools. No model can select the Stage outcome, artifact slot,
+revision, `summarized`,
 retryability or lifecycle transition. Runtime, tool, provider and budget
 failures are a separate `WorkerFailure`.
 
@@ -655,69 +652,54 @@ Rationale: a generic LLM Gateway may route the same alias to backends with
 different grammar behavior, and an adapter's advertised capability is not
 proof that the selected downstream model accepts both features in one request.
 
-**WRK-R43.** Every ordinary completion therefore has two phases
-([Result layers](#result-layers)): the main ADK Worker, with AgentTemplate
-behavior, the task and its selected tools but no `output_schema`, produces
-bounded terminal semantic text; a tool-free ADK result finalizer turns the
-exact subtask ID and exact terminal text into
-`WorkerModelResult(subtask_id, result)`; Runtime performs exact-copy
-validation, adds observations and trusted artifacts and returns
-`WorkerResult(summarized=false)`. This is the default ordinary completion
-strategy. The optional terminal summarizer (WRK-R149) and the
-`audit-check-results@1` strategy (WRK-R64) are the exceptions.
+**WRK-R43.** In [ordinary completion](#result-layers) the main ADK Worker
+produces bounded terminal text using the selected tools without an
+`output_schema`. Runtime validates the result and projects trusted observations
+and artifacts into `WorkerResult(summarized=false)`. The optional terminal
+summarizer (WRK-R149) and explicit completion strategies (WRK-R64) retain
+their own entry conditions.
 
-**WRK-R44.** The result finalizer is an ephemeral ADK `LlmAgent`,
-`Runner` and in-memory Session. It uses the same allocation model client,
-pinned ModelPolicy and LLM Gateway as the main Worker, but receives no tools,
-Agent Skills, workspace handles, Artifact client, task objective or
-instructions, parameters, input refs, prior conversation or arbitrary State.
+**WRK-R44.** Ordinary assembly runs locally and synchronously. It creates no
+agent, session or model request. The owning invocation retains its existing
+cancellation, admission and absolute deadline checks.
 
-**WRK-R45.** The result finalizer sees only the exact opaque
-`subtask_id` supplied by Runtime, the exact bounded terminal text emitted by
-the main Worker, and ADK's schema guidance for the two-field
-`WorkerModelResult`. It does not see result bindings, artifact grants, Runtime
-observations, `summarized`, state revision, physical placement,
-RuntimeSettings, lifecycle, retryability or Scheduler policy.
+**WRK-R45.** Runtime supplies exactly the current request's `subtaskId` and
+the accepted terminal text as `result`. Text resembling an envelope, tool
+command, artifact reference or identifier has no structural authority.
 
-**WRK-R46.** The finalizer's deterministic input document contains
-only `subtaskId` and `resultText`, is at most 256 KiB encoded
-(LIM-WRK-10), and is destroyed with the invocation
-(LIFE-WRK-1). Its instruction permits exact serialization only:
-it may not summarize, correct, reinterpret or reformat either value.
+**WRK-R46.** Runtime validates the two in-memory fields directly. There is
+no intermediate JSON prompt (LIM-WRK-10, LIFE-WRK-1). The actual encoded
+completion and result still obey WRK-R37, including escaping overhead.
 
-**WRK-R47.** Missing, blank, over-64 KiB (LIM-WRK-5) or
-known-secret-bearing terminal text is rejected before the finalizer.
+**WRK-R47.** Reject missing, blank, over-64 KiB (LIM-WRK-5) or
+known-secret-bearing terminal text before accepting an ordinary result.
 
-**WRK-R48.** The finalizer makes exactly one provider call
-(LIM-WRK-11). It has no repair or retry loop, and Runtime never
-makes a second finalizer or repair call (FAIL-WRK-3).
+**WRK-R48.** Ordinary assembly uses zero provider calls (LIM-WRK-11).
+It performs no model repair, retry or copy (FAIL-WRK-3). An explicit
+deliverable correction under WRK-R207 precedes assembly.
 
-**WRK-R49.** The finalizer call and its provider-reported usage
-count against the same normal Worker `maxModelCalls` and `maxTotalTokens` as
-main turns, and appear in the same Worker metrics and live State. Workflow
-authors must include this mandatory call in the normal Worker budget; Runtime
-does not grant hidden finalization capacity.
+**WRK-R49.** A valid terminal answer on the last allowed main call can
+complete. Runtime charges actual calls and received usage, including rejected
+responses. Assembly neither consumes nor replenishes model or token capacity.
 
-**WRK-R50.** The finalizer must echo the exact subtask ID. Runtime
-compares the parsed value to the request and rejects a mismatch as
-`worker_result_subtask_mismatch`. The value placed in the trusted result is
-always copied from the request, never trusted from model output.
+**WRK-R50.** Identity always comes from the current request. When a structured
+terminal summary supplies an ID, validate equality with the request before
+projection. The decoder reports `worker_result_subtask_mismatch` on mismatch
+under the summary failure policy.
 
-**WRK-R51.** Runtime requires byte-for-byte equality between the
-finalized `result` and the main Worker's terminal text; a rewrite is
-`worker_result_finalizer_mismatch`.
+**WRK-R51.** Preserve the accepted terminal text byte for byte in UTF-8 after
+JSON decoding, including whitespace, Unicode, Markdown and inline JSON. A model
+that copies an already complete answer can change punctuation and invalidate
+an otherwise successful delivery. Reconsider a model step only if a separate
+decision requires additional information.
 
-Rationale: these checks detect stale, malformed or semantic-changing
-serialization without letting either model redirect or rewrite a result.
+**WRK-R52.** Validation failure yields a bounded Worker failure without
+exporting a result. Runtime neither normalizes invalid text nor accepts
+a substitute result from the model.
 
-**WRK-R52.** An unsupported or invalid provider structured response
-fails closed with a bounded stable Worker error (FAIL-WRK-3). Runtime accepts the main
-final text only after the mandatory finalizer has returned the strict schema
-and exact-copy validation has succeeded.
-
-**WRK-R53.** Ordinary result-finalizer and terminal-summarizer
-outputs pass through the bounded model-JSON decoder before the common Runtime
-result assembly. The decoder rejects duplicate object keys and non-standard
+**WRK-R53.** Ordinary terminal text is an opaque string. The terminal
+summarizer's structured output passes through the bounded model-JSON decoder
+before common Runtime result assembly. The decoder rejects duplicate object keys and non-standard
 numeric constants before field checks, including when the last value matches.
 How the Audit strategy's trusted completion fields enter that assembly is
 owned by [Audit Worker completion](../audits/worker-completion.md).
@@ -748,16 +730,13 @@ ArtifactStore bytes, the ADK `BaseArtifactService` adapter and its use of
 
 ### Result failures
 
-**WRK-R57.** Malformed or missing model output, a subtask
-mismatch, an internal finalizer failure and a finalizer exact-copy mismatch
-are retryable Worker failures, because a fresh StageExecution may succeed. An
-internal finalizer boundary failure uses `worker_result_finalizer_failed`
-(FAIL-WRK-3).
+**WRK-R57.** Malformed or missing output is retryable because a fresh
+StageExecution may succeed. Summary structure and identity errors use the
+summarizer failure policy (WRK-R152).
 
-**WRK-R58.** A `MAX_TOKENS` finish from the Worker or its result
-finalizer uses retryable `worker_output_limit_exceeded`, not
-`worker_result_missing`. Runtime accounts the consumed tokens but does not
-accept the truncated text (even valid-looking JSON), call the finalizer on it,
+**WRK-R58.** A `MAX_TOKENS` finish from the Worker uses retryable
+`worker_output_limit_exceeded`. Runtime accounts the consumed tokens. It
+does not accept truncated text, even valid-looking JSON,
 or start an unbudgeted continuation. WRK-R198 permits
 one budgeted main call for a complete shorter response after a Worker
 main-model output limit. Its allowance is shared with empty-response recovery
@@ -771,8 +750,8 @@ binding violations are non-retryable.
 **WRK-R172.** Empty, whitespace-only or thought-only `STOP` output cannot
 authorize a successful result. The ordinary completion path returns its missing or invalid result failure.
 WRK-R198 permits one additional main call after explicit
-STOP with no usable answer. A missing or blank candidate never reaches the finalizer. An empty result-finalizer response
-fails its existing result validation without repair. After a usable reply the Audit completion
+STOP with no usable answer. A missing or blank candidate fails ordinary
+result validation. After a usable reply the Audit completion
 boundary decides from its trusted submitted results. Two consecutive unusable
 replies stop the invocation without a separate completion reminder (AWC-R71). Known usage is
 accounted even when the SDK reports `MODEL_RETURNED_NO_CONTENT`; output-limit
@@ -1009,11 +988,9 @@ twice.
 reducer to the framework-neutral `ExecutionReport`. Raw ADK State is never a
 Contractor wire or persistence schema.
 
-**WRK-R83.** The result finalizer has a separate ephemeral ADK
-Runner but reports its one model call through typed hooks on the same
-invocation plugin. It therefore updates the same normal budget, metrics and
-Contractor-owned State reducers and does not create a second uncorrelated
-instrumentation State. Its prompt and output are never retained in that State.
+**WRK-R83.** Ordinary result assembly leaves the model counters and pending
+spans unchanged. The context compactor uses the same invocation plugin for
+its own model usage. It creates no independent instrumentation State.
 
 The before-call hook owns its pending span until the hook returns successfully.
 If cancellation interrupts its State publication after registration, it closes
@@ -1024,8 +1001,9 @@ again. Teardown keeps the authoritative terminal invocation phase separate
 from auxiliary model phase names (WRK-R106, WRK-R125); the invocation's
 existing bounded cleanup owns terminal State publication (WRK-R168).
 
-**WRK-R84.** Model spans of the result-finalizer call mark
-`model.phase=finalization`.
+**WRK-R84.** Ordinary result assembly creates no `model.phase=finalization`
+span. The shared `finalization` metrics bucket remains present with zero
+calls, tokens, unavailable usage and duration.
 
 **WRK-R85.** The plugin never generically copies tool arguments or
 results into State. Each selected tool may register a narrow
@@ -1390,7 +1368,7 @@ These trigger rules apply to the ordinary completion strategy; the
    beyond the tool window receive a `tool_call_not_executed` response without
    execution or charge, and do not cancel admitted siblings;
 3. if the main Worker response contains ordinary terminal semantic text,
-   Runtime completes it through the mandatory result finalizer and returns it
+   Runtime validates and assembles it locally and returns it
    with `summarized: false`;
 4. otherwise, before starting another normal model call, reaching the
    derived context boundary, the optional cumulative budget or `maxToolCalls`
@@ -1513,12 +1491,9 @@ validation as for a normal result, then sets `summarized: true`; the model
 cannot set or clear that flag. Deterministic observations are copied from the
 completed normal loop rather than authored by the summarizer.
 
-**WRK-R150.** Because the tool-free terminal summarizer
-already produces the strict `WorkerModelResult`, Runtime projects its valid
-result directly, without invoking the ordinary result finalizer after it and
-without a normal-budget charge for finalization. The summarizer has its own
-soft-limit and accounting semantics and, when used, replaces the ordinary
-result-finalizer phase.
+**WRK-R150.** The terminal summarizer produces a strict `WorkerModelResult`.
+Runtime validates and projects it directly. The summarizer retains its own
+soft-limit and accounting semantics. No model call follows its answer.
 
 **WRK-R151.** Once terminal summarization is requested, Runtime makes
 exactly one logical summarizer call (LIM-WRK-21), subject to the
@@ -1541,7 +1516,7 @@ from making another provider call, including after an empty structured
 response, and known usage is retained. A `MAX_TOKENS` response keeps the
 `output_limit_exceeded` summary cause; provider safety and Gateway failures
 keep their own classification. No summary failure resumes the normal loop or
-invokes the ordinary finalizer.
+falls back to ordinary completion.
 
 #### State, metrics and lifecycle
 
@@ -1629,9 +1604,8 @@ size-repair call of WRK-R189. Each call uses a fresh auxiliary session on the
 same isolated model client. Both calls charge the owning invocation's cumulative
 model-call metrics and token budget exactly once under phase `compaction`.
 They are admitted independently of the exhausted main-model window and consume
-none of the new window. Only this phase has that call-capacity exception: the
-result finalizer retains its one-shot limits and requires model capacity in the
-current window, as well as cumulative token capacity. Cancellation and the
+none of the new window. Only this phase has that call-capacity exception.
+Ordinary assembly needs no model capacity. Cancellation and the
 original deadline fence every call and the commit. Compactor usage never replaces
 the main prompt measurement of WRK-R185. Its `maxTotalTokens` bounds the sum of
 known usage from both calls; exhausted known capacity rejects another call, and
@@ -1871,10 +1845,8 @@ Limits ([registry](../platform/limits.md)):
   (WRK-R36).
 - LIM-WRK-9: `StageContentRequest`, `WorkerCompletion`, Planner-facing
   `WorkerResult` and `StageResult` 256 KiB each (WRK-R37).
-- LIM-WRK-10: result-finalizer input document 256 KiB
-  (WRK-R46).
-- LIM-WRK-11: one result-finalizer provider call per ordinary
-  completion (WRK-R48).
+- LIM-WRK-10: no intermediate serialization prompt (WRK-R46).
+- LIM-WRK-11: zero provider calls for ordinary assembly (WRK-R48).
 - LIM-WRK-12: 16 UTF-8 bytes, the length from which a credential is
   rejected anywhere in a result, and from which a RuntimeSettings credential
   or private endpoint is replaced with `[REDACTED]` in the summarizer input
@@ -1929,7 +1901,6 @@ Errors ([registry](../platform/errors.md)):
 - `worker_timeout` (WRK-R158, WRK-R167);
 - result failures: `worker_result_missing`, `worker_output_limit_exceeded`,
   `worker_result_invalid`, `worker_result_subtask_mismatch`,
-  `worker_result_finalizer_mismatch`, `worker_result_finalizer_failed`,
   `worker_result_too_large` and `unsafe_worker_result`, alongside
   `worker_budget_exhausted` and domain and runtime failures
   (WRK-R57 to WRK-R61);
@@ -1951,7 +1922,7 @@ Failure outcomes ([failure model](../platform/failure-model.md)):
   series (WRK-R11 to WRK-R20).
 - FAIL-WRK-2: request construction from ADK content
   (WRK-R21).
-- FAIL-WRK-3: the result-finalizer call
+- FAIL-WRK-3: local validation of ordinary terminal text
   (WRK-R48, WRK-R52, WRK-R57).
 - FAIL-WRK-4: ADK session creation, snapshot, bounding, carry and
   deletion (WRK-R73, WRK-R76).
@@ -1966,8 +1937,7 @@ Failure outcomes ([failure model](../platform/failure-model.md)):
 
 Lifecycle ([registry](../platform/lifecycle.md)):
 
-- LIFE-WRK-1: the result finalizer's ephemeral Runner, Session and
-  input document (WRK-R46).
+- LIFE-WRK-1: invocation-local ordinary result fields (WRK-R46).
 - LIFE-WRK-2: allocation-local ADK sessions and carried State
   (WRK-R72, WRK-R77).
 - LIFE-WRK-3: the Contractor-owned Worker State
@@ -2004,7 +1974,7 @@ mTLS peer identity itself is owned by [Security](../platform/security.md).
 - Instrumentation plugin, reducers and `ExecutionReport`: WRK-R80,
   WRK-R81, WRK-R82, WRK-R85,
   WRK-R86, WRK-R179.
-- Result-finalizer accounting and the `model.phase=finalization` span:
+- Local result assembly and zero finalization usage under
   WRK-R49, WRK-R83, WRK-R84.
 - Token usage accounting: WRK-R16, WRK-R24,
   WRK-R138.
@@ -2028,13 +1998,13 @@ budget. The sitemap checkpoint runs while allocation writes are still authorized
 
 These properties follow from the cited requirements, which are authoritative.
 
-1. The Worker model authors only the exact subtask ID echo and the semantic
-   result text (WRK-R41, WRK-R50).
+1. The ordinary Worker model supplies semantic result text. Runtime supplies
+   the subtask ID (WRK-R41, WRK-R45).
 2. Runtime authors observations, the `summarized` state, artifact refs and all
    technical failures; Planner authors the Stage outcome (WRK-R26,
    WRK-R27, WRK-R149).
-3. The outbound subtask ID is copied from the trusted request and must match
-   the model's echo (WRK-R50).
+3. The outbound subtask ID comes from the trusted request. A structured
+   terminal summary must echo that ID exactly (WRK-R50).
 4. Observations describe completed model-visible operations, never filesystem
    access inferred from an implementation detail (WRK-R86,
    WRK-R87).
@@ -2194,7 +2164,7 @@ text or executable call. The additional request asks for a complete shorter
 answer at the pinned response ceiling. Empty and output-limit replies consume
 the same LIM-WRK-38 allowance. An accepted, nonpartial main-model reply with
 usable text or a complete tool call renews it. Tool execution, Runner restarts
-and auxiliary compactor, finalizer or summarizer replies do not renew it.
+and auxiliary compactor or summarizer replies do not renew it.
 Two consecutive unusable main replies therefore exhaust recovery, including
 mixed empty/output-limit sequences; the last output-limited reply retains worker_output_limit_exceeded
 after exhaustion. Cancellation, the invocation deadline and hard cumulative
@@ -2260,8 +2230,8 @@ calls after this admission, remaining tool calls, context-management mode and
 committed generation. `compact@1` labels the current call window; other modes
 label the logical invocation. Only committed checkpoints renew windows; no
 token/context estimate, private deadline or stop-early instruction is shown.
-Ordinary finalization shares existing model capacity; the block grants no
-reserve or additional calls. Compactor, finalizer and summarizer requests
+Ordinary assembly needs no additional model call. The block grants no
+extra capacity. Compactor and summarizer requests
 receive no such block. Preparation replaces only its own request object,
 never persists events or modifies authored instructions (LIM-WRK-39). There
 is no independent counter store; existing budget/stop rules remain authoritative.
@@ -2284,7 +2254,7 @@ actual ref/window and image generation. Fresh namespace/name reads remain
 unguarded and interrupt an exact-read series. Revision metadata stays visible
 but is not a model input precondition or a source of recovered authority.
 
-**WRK-R206.** Before the ordinary result finalizer, a Worker executing a
+**WRK-R206.** Before ordinary result assembly, a Worker executing a
 terminal publication or checked private handoff selected by WFL-R99 checks the projected exact
 result references through CTL-R178. Projection uses the same invocation-owned
 observations and reserved-binding exclusions as the final result. A stored
@@ -2293,12 +2263,12 @@ revisions satisfy the pinned artifact requirements. Only the final Planner and
 Scheduler can accept and publish the result.
 
 **WRK-R207.** One deterministic missing-required or incompatible-media response
-may continue the same logical invocation and session before its sole finalizer.
+may continue the same logical invocation and session before result assembly.
 The next ordinary terminal candidate gets one recheck. Another mismatch proceeds
 to normal final validation. A valid first candidate or an unavailable metadata
 read adds no model turn. Cancellation, allocation loss and the original absolute
 deadline retain precedence. The ordinary call, tool and cumulative token budgets
-apply to all work including the finalizer. A context checkpoint can renew only
+apply to all calls, including a corrective turn. A context checkpoint can renew only
 the windows already defined by the compaction contract.
 
 **WRK-R208.** The corrective turn can use only the prepared artifact readers
@@ -2320,6 +2290,6 @@ successful check of the selected output revision. While a check is pending,
 continue the same logical invocation with a tool-specific reminder. On
 exhaustion return `worker_result_missing`. These continuations share the
 existing session, accumulated usage, budget and deadline. They do not request
-a finalizer, extend a deadline, create another Stage or grant tools.
+a serialization call, extend a deadline, create another Stage or grant tools.
 [LIM-WRK-41](../platform/limits.md) bounds premature finishes. Ordinary tool
 turns, explicit Stage retry, summarization and escalation retain their limits.

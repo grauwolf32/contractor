@@ -138,7 +138,7 @@ def test_live_terminal_summarizer_returns_one_strict_worker_result() -> None:
     not GATEWAY_URL or not GATEWAY_TOKEN,
     reason="live LLM Gateway environment is not configured",
 )
-def test_live_worker_result_finalizer_separates_tools_and_schema(tmp_path: Path) -> None:
+def test_live_worker_assembles_terminal_text_with_tools(tmp_path: Path) -> None:
     async def inspect_marker(marker: str) -> dict[str, str]:
         """Return a harmless marker when inspection is useful."""
 
@@ -147,11 +147,11 @@ def test_live_worker_result_finalizer_separates_tools_and_schema(tmp_path: Path)
     async def scenario() -> None:
         assert GATEWAY_URL is not None
         assert GATEWAY_TOKEN is not None
-        workspace_path = tmp_path / "allocation-live-result-finalizer"
+        workspace_path = tmp_path / "allocation-live-result-assembly"
         workspace_path.mkdir()
         policy = ResolvedModelPolicy(
             ref=ModelPolicyRef(
-                policyId="live_worker_result_finalizer",
+                policyId="live_worker_result_assembly",
                 version="1",
                 digest="sha256:" + "2" * 64,
             ),
@@ -164,13 +164,13 @@ def test_live_worker_result_finalizer_separates_tools_and_schema(tmp_path: Path)
         )
         state = WorkerState()
         context = WorkerBuildContext(
-            allocation_id="live-result-finalizer",
+            allocation_id="live-result-assembly",
             run_id="live-run",
             stage_execution_id="live-stage-execution",
             logical_agent_name="live-worker",
             namespace="live-worker",
             worker_session_mode=WorkerSessionMode.ISOLATED,
-            description="Live result-finalizer compatibility probe",
+            description="Live result-assembly compatibility probe",
             instruction=(
                 "Follow the task exactly. The available tool is optional. "
                 "Return a concise terminal answer."
@@ -194,16 +194,15 @@ def test_live_worker_result_finalizer_separates_tools_and_schema(tmp_path: Path)
         assert runtime._agent is not None
         assert runtime._agent.output_schema is None
         assert runtime._agent.tools
-        assert runtime._pipeline.finalizer is not None
         try:
             completion = await runtime.invoke(
                 StageContentRequest(
                     apiVersion=API_VERSION,
                     deadline=datetime.now(UTC) + timedelta(hours=1),
-                    subtaskId="live-finalizer-1",
-                    objective="Confirm the separated result-finalizer path",
+                    subtaskId="live-assembly-1",
+                    objective="Confirm the separated result-assembly path",
                     instructions=(
-                        "Return the phrase LIVE_RESULT_FINALIZER_OK in the terminal answer."
+                        "Return the phrase LIVE_RESULT_ASSEMBLY_OK in the terminal answer."
                     ),
                     parameters={},
                     artifacts={},
@@ -215,8 +214,8 @@ def test_live_worker_result_finalizer_separates_tools_and_schema(tmp_path: Path)
 
         assert completion.failure is None
         assert completion.result is not None
-        assert completion.result.subtask_id == "live-finalizer-1"
-        assert "LIVE_RESULT_FINALIZER_OK" in completion.result.result
+        assert completion.result.subtask_id == "live-assembly-1"
+        assert "LIVE_RESULT_ASSEMBLY_OK" in completion.result.result
         assert completion.result.summarized is False
         assert completion.result.observations.tools.get("inspect_marker") is None or (
             completion.result.observations.tools["inspect_marker"].calls == 1

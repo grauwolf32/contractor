@@ -35,7 +35,7 @@ It leaves to other documents:
 - Runtime-side allocation preparation and the built-in `local-workdir@1`
   SandboxProfile: [Runtime Agent](../execution/runtime-agent.md);
 - Planner implementations: [Planners](../execution/planners.md);
-- Worker budget enforcement, the result finalizer and the Runtime behavior of
+- Worker budget enforcement, result assembly and the Runtime behavior of
   terminal summarization: [Worker](../execution/worker.md);
 - the common Toolset contract and Runtime-side tool construction:
   [Toolsets](../tools/toolsets.md); individual Toolsets:
@@ -442,11 +442,10 @@ inventing zero values or silently treating an omitted safety limit as infinity.
 AgentTemplate exposes any model-visible Contractor tool or Agent Skill. It does
 not use `maxWorkerCalls`.
 
-**TPL-R29.** An `adk@1` Worker's `maxModelCalls` and `maxTotalTokens` include
-the mandatory result-finalizer call owned by [Worker](../execution/worker.md).
-The explicitly pinned Audit-check strategy
-([Audit worker completion](../audits/worker-completion.md)) instead makes no
-finalizer model call.
+**TPL-R29.** An `adk@1` Worker's `maxModelCalls` and `maxTotalTokens` charge
+the calls and received usage defined by [Worker](../execution/worker.md).
+Ordinary result assembly and deterministic [Audit publication](../audits/worker-completion.md)
+require no additional model capacity.
 
 **TPL-R30.** A Worker whose AgentTemplate enables terminal summarization
 additionally requires `contextWindowTokens`, so that Runtime can derive its

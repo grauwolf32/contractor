@@ -25,7 +25,7 @@ It leaves to other documents:
   binding of a prepared completion implementation, including the Audit
   implementation in `toolsets/audit_results`, to its trusted contract and
   required tools under one owner ([WRK-R63](../execution/worker.md)); the
-  ordinary completion strategy, its result finalizer and the optional terminal
+  ordinary completion strategy, its result assembly and the optional terminal
   summarizer ([WRK-R43](../execution/worker.md),
   [WRK-R64](../execution/worker.md)); `StageContentRequest`, `WorkerResult`,
   `WorkerFailure`, `WorkerCompletion` and the trusted artifact projection:
@@ -677,9 +677,9 @@ the fresh text and identity fields, projects artifacts against the request's
 bindings, and retains the actual text, result and `WorkerCompletion` bounds.
 
 **AWC-R104.** The size of an intermediate ASCII-escaped JSON representation is
-not an additional Audit completion limit. Ordinary finalizer and terminal
-summarizer outputs still pass through the bounded model-JSON decoder before the
-same result assembly.
+not an additional Audit completion limit. Ordinary completion validates
+in-memory fields directly. The terminal summarizer decodes its structured
+response before the same result assembly.
 
 **AWC-R105.** The common lifecycle path still applies cancellation and write
 fencing, terminal State, cleanup and `WorkerCompletion` publication.
@@ -968,8 +968,8 @@ workflows:
 
 - A mandatory tool policy for ordinary Workflows, a general callback framework,
   a public completion override, a separate partial-check store, batch
-  decomposition across Workers, automatic acceptance of Audit evidence, global
-  replacement of the ordinary LLM finalizer, and automatic demo rollout.
+  decomposition across Workers, automatic acceptance of Audit evidence or
+  automatic demo rollout.
 - Resuming private execution after process loss, a target summarizer, and a
   multi-Worker completion strategy.
 

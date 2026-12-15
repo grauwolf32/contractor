@@ -1028,13 +1028,13 @@ its owning requirement.
 | `LIM-WRK-2` | 120 seconds (a finite server-requested delay above this stops transport retries) | Server retry delay from retry-after-ms or Retry-After | Python Runtime Gateway client | [WRK-R12](../execution/worker.md) |
 | `LIM-WRK-3` | requestTimeoutSeconds + 60 seconds | Whole Gateway transport attempt series, retry waits included | Python Runtime (outer deadline) | [WRK-R13](../execution/worker.md) |
 | `LIM-WRK-4` | 1..128 bytes, matching [A-Za-z0-9][A-Za-z0-9._:-]{0,127} | WorkerModelResult.subtask_id | Runtime result validation | [WRK-R30](../execution/worker.md) |
-| `LIM-WRK-5` | 64 KiB of UTF-8 | WorkerModelResult.result and the terminal Worker text checked before the result finalizer (WRK-R37, WRK-R47) | Runtime result validation | [WRK-R30](../execution/worker.md) |
+| `LIM-WRK-5` | 64 KiB of UTF-8 | WorkerModelResult.result and the terminal Worker text checked before result assembly (WRK-R37, WRK-R47) | Runtime result validation | [WRK-R30](../execution/worker.md) |
 | `LIM-WRK-6` | 1 to 64 characters matching [a-z][a-z0-9_]{0,63} | WorkerFailure.code | WorkerCompletion validation (Runtime and Server) | [WRK-R36](../execution/worker.md) |
 | `LIM-WRK-7` | 4,096 UTF-8 bytes | WorkerFailure.message (sanitized, non-empty) | WorkerCompletion validation (Runtime and Server) | [WRK-R36](../execution/worker.md) |
 | `LIM-WRK-8` | 1..128 bytes | WorkerCompletion.invocation_id | WorkerCompletion validation (Runtime and Server) | [WRK-R36](../execution/worker.md) |
 | `LIM-WRK-9` | 256 KiB of compact UTF-8 JSON each | Worker StageContentRequest, WorkerCompletion, Planner-facing WorkerResult and the resulting StageResult; a Planner execution envelope uses LIM-PLN-24 | Runtime (Python) and Server (Go) validators; for StageResult one Server validator shared by every Planner, the Workflow Scheduler and RunStore | [WRK-R37](../execution/worker.md) |
-| `LIM-WRK-10` | 256 KiB encoded | Result-finalizer input document (subtaskId, resultText) | Runtime | [WRK-R46](../execution/worker.md) |
-| `LIM-WRK-11` | exactly 1 provider call | Result finalizer per ordinary completion | Runtime | [WRK-R48](../execution/worker.md) |
+| `LIM-WRK-10` | 0 intermediate prompts | Ordinary assembly validates in-memory fields directly | Runtime | [WRK-R46](../execution/worker.md) |
+| `LIM-WRK-11` | 0 provider calls | Ordinary result assembly per completion | Runtime | [WRK-R48](../execution/worker.md) |
 | `LIM-WRK-12` | 16 UTF-8 bytes | Credential length from which a value is rejected anywhere in result text (shorter only as the whole text; the LLM Gateway token at any length), and the length from which a RuntimeSettings credential or private endpoint is replaced with [REDACTED] in the summarizer input (WRK-R146) | Runtime secret-retention scan and summarizer projection | [WRK-R61](../execution/worker.md) |
 | `LIM-WRK-13` | at most 1 ADK session | Allocation in shared session mode | Runtime | [WRK-R71](../execution/worker.md) |
 | `LIM-WRK-14` | 4 MiB of combined JSON | Eligible non-Contractor State carried between isolated-mode invocations | Runtime | [WRK-R73](../execution/worker.md) |
