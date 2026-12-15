@@ -5,7 +5,7 @@ milestone: worker-human-input-2026-12
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V581-002]
 languages: [typescript, go, yaml, markdown]
 goal: >-
@@ -107,3 +107,22 @@ tests:
     covers: [A1, A2]
   - command: "go test -tags=e2e -timeout=15m -count=1 ./tests/ui-stack -run '^TestBrowserHumanInput'"
     covers: [A1, A2]
+
+implementation_commit: ffed0ae7e075abae5bfe6836d19fc311ea42667e
+verification: >-
+  2026-12-16 on disposable PostgreSQL 17.11. All listed commands passed (Go with -v).
+  Seven HumanInput tests covered stable retry keys, a corrected choice, lost delivery,
+  cancellation, denial and conflicts. The real browser case passed with no skips, retries
+  or model requests at 390 and 1440 px in light, dark and black. Keyboard submission
+  produced both results and updated both tabs. Reload retained the confirmation. Dropping
+  a committed HTTP response caused no second write. Sign-out removed the private form.
+  The process case go test -tags=e2e -count=1 -timeout=12m -v ./tests/e2e
+  -run '^TestHumanInputOperation' verified the same request ID and acceptance timestamp
+  after completion. The focused Server and PostgreSQL checks from V581-002 passed again,
+  along with make generate-public-client-check ui-generate-check, spec and task checks.
+  UI typecheck and changed-file ESLint and Prettier passed. Runs API, vocabulary, Queue,
+  Run views, source pane and two Project Run views passed 131 focused cases.
+  The wider Project route selection also reproduced an unrelated failure on an isolated
+  archive of main 0dfa1854f, projects.test.tsx:1150 (launch recommended Workflow).
+  No full suite or deployment. This verifies the direct operation. Browser coverage
+  across a Worker change follows in V581-006.
