@@ -5,7 +5,7 @@ milestone: architecture-layers-2026-10
 epic: execution-core
 kind: chore
 priority: P3
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -41,3 +41,7 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: b45a465353c1828a9638bd09591ece423ff5e069
+verification: 471 contract and helper tests passed within 1477 selected Runtime checks. Four import contracts
+  kept. Verified 206 distinct imports and unchanged non-import syntax across 293 consumers. Collected 4763 cases
+  in the changed test modules. Cold threads import loads only contracts.base.
