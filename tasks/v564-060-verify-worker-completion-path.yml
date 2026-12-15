@@ -68,6 +68,11 @@ context:
     35576 tokens). The single-write failure also has no delivered output.
     See docs/research/glm-hierarchy-diversity-20261214.md and the G25
     certificate in the linked measurements, main, project 7, tree.
+  live_g40b: >-
+    Both run_2eda6b4fef609a4db6863e80c8716b0e and
+    run_44bf8ea96fc9ac89eca22ad880011ce9 ended in
+    worker_result_finalizer_mismatch under the larger G40B budget.
+    See docs/research/question-design-20261215/high/DETAILS.md.
   live_g40: >-
     On 2026-12-15 both run_1544c7817e11b6a9a87a869023025075 and
     run_3b61d08b4e287f3b18dc30a44598b38a acknowledged a review before
