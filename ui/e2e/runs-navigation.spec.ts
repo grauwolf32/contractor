@@ -190,6 +190,80 @@ test("Runs defaults to Queue and keeps terminal history in Completed", async ({
     .toBe(320);
 });
 
+for (const theme of ["light", "dark", "black"]) {
+  test(`Queue keeps its two segmented filters usable in ${theme}`, async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      (value) => localStorage.setItem("contractor.theme", value),
+      theme,
+    );
+    await installRunsAPI(page);
+    await page.goto("/runs");
+    const toolbar = page.locator(".runs-queue .runs-toolbar");
+    const state = toolbar.getByRole("group", { name: "State" });
+    const context = toolbar.getByRole("group", { name: "Context" });
+    await state.getByRole("button", { name: "Running" }).click();
+    await context.getByRole("button", { name: "Standalone" }).click();
+    await expect(page).toHaveURL(
+      /\/runs\?state=running&membership=standalone$/,
+    );
+    await expect(state.getByRole("button", { pressed: true })).toHaveText(
+      "Running",
+    );
+    await expect(context.getByRole("button", { pressed: true })).toHaveText(
+      "Standalone",
+    );
+    await expect(
+      page.getByRole("link", { name: "run-active-browser" }),
+    ).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [1440, 1024, 760, 600, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      const refresh = (await toolbar
+        .getByRole("button", { name: "Refresh" })
+        .boundingBox())!;
+      for (const group of [state, context]) {
+        const layout = await group.evaluate((node) => {
+          const buttons = Array.from(node.querySelectorAll("button"));
+          const box = node.getBoundingClientRect();
+          return {
+            background: getComputedStyle(node).backgroundColor,
+            left: box.left,
+            right: box.right,
+            top: box.top,
+            fits: buttons.every(
+              (button) =>
+                button.scrollWidth <= button.clientWidth + 1 &&
+                button.getBoundingClientRect().right <= box.right + 1,
+            ),
+            rows: new Set(buttons.map((b) => b.offsetTop)).size,
+            colors: new Set(
+              buttons.map((b) => getComputedStyle(b).backgroundColor),
+            ).size,
+          };
+        });
+        expect(layout.background).not.toBe("rgba(0, 0, 0, 0)");
+        expect(layout.fits).toBe(true);
+        expect(layout.colors).toBeGreaterThan(1);
+        expect(
+          layout.right <= refresh.x || layout.top >= refresh.y + refresh.height,
+        ).toBe(true);
+        if (width === 390 || width === 320)
+          expect(layout.rows).toBe(group === state || width === 320 ? 2 : 1);
+        if (width >= 760) expect(layout.rows).toBe(1);
+      }
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
+      await page.screenshot({
+        path: join(tmpdir(), `queue-switches-${theme}-${width}.png`),
+        animations: "disabled",
+      });
+    }
+  });
+}
+
 test("long Workflow identities fit the Run facts on phones", async ({
   page,
 }) => {
