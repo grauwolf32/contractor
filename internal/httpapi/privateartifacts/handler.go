@@ -27,6 +27,7 @@ type AllocationRegistry interface {
 }
 
 type Dependencies struct {
+	Checkpoints       *runstore.PostgresStore
 	PlannerOperations PlannerOperations
 	Transfers         artifacttransfer.Admission
 	GatewayRecovery   *gatewayrecovery.Service

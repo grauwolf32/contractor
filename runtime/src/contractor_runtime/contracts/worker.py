@@ -10,7 +10,11 @@ from pydantic import (
     model_validator,
 )
 
-from contractor_runtime.contracts.artifacts import ArtifactRef, is_reserved_result_binding
+from contractor_runtime.contracts.artifacts import (
+    CHECKPOINT_NAMESPACE,
+    ArtifactRef,
+    is_reserved_result_binding,
+)
 from contractor_runtime.contracts.base import (
     _STATE_METRIC_NAME_PATTERN,
     ID_PATTERN,
@@ -448,6 +452,7 @@ class WorkerCompletion(VersionedWireModel):
     a larger value is rejected here instead of arriving rounded (WRK-R164).
     """
 
+    pause: ArtifactRef | None = None
     result: WorkerResult | None = None
     failure: WorkerFailure | None = None
     invocation_id: str
@@ -455,6 +460,16 @@ class WorkerCompletion(VersionedWireModel):
 
     @model_validator(mode="after")
     def validate_completion(self) -> Self:
+        if self.pause is not None:
+            self.pause.require_exact()
+            if (
+                self.pause.namespace != CHECKPOINT_NAMESPACE
+                or self.result is None
+                or self.result.result != "Owner input requested"
+                or self.result.summarized
+                or self.result.artifacts
+            ):
+                raise ValueError("Invalid Worker pause")
         if (self.result is None) == (self.failure is None):
             raise ValueError("WorkerCompletion requires exactly one result or failure")
         if (

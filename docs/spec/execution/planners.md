@@ -1480,3 +1480,11 @@ accepted canonical media type when established by validation. Provider errors,
 unverified metadata and private binding mappings are not included. Its failure class and
 dispatch authority remain those of the ordinary `finish_rejected` path.
 Partial Worker dispatches perform no full-Stage check.
+
+**PLN-R139.** Only passthrough may accept the private pause in
+[WRK-R211](worker.md). Validate the exact source binding and correlation,
+record the pin and invocation alongside the Planner session completion and
+recover them on replay. The physical result has the fixed summary
+`Owner input requested` and no artifacts. Validate normal success against the
+unchanged required slots. A model-authored summary cannot select this edge.
+The Planner session copy confers no read authority and adds no exact hold.

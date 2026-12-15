@@ -19,7 +19,11 @@ from contractor_runtime.adapters.http_transport import HTTPTransportFactory
 from contractor_runtime.adapters.interactsh import InteractshHTTPAdapterFactory
 from contractor_runtime.adapters.otlp_http import OTLPHTTPAdapterFactory
 from contractor_runtime.artifacts import ArtifactClient
-from contractor_runtime.contracts.allocation import WorkerCompletionContract
+from contractor_runtime.contracts.allocation import (
+    HumanQuestionPolicy,
+    WorkerCheckpoint,
+    WorkerCompletionContract,
+)
 from contractor_runtime.contracts.base import WorkerSessionMode
 from contractor_runtime.contracts.registration import DEFAULT_ALLOCATION_SLOTS
 from contractor_runtime.contracts.settings import (
@@ -129,6 +133,8 @@ class WorkerBuildContext:
     resources: ToolResources
     a2a_base_url: str
     runtime_settings: RuntimeSettings = field(repr=False)
+    ask_human: HumanQuestionPolicy | None = None
+    checkpoint: WorkerCheckpoint | None = None
     gateway_recovery: GatewayRecoveryClient | None = field(default=None, repr=False)
     cost_observer: CostObserver | None = field(default=None, repr=False)
     execution: ToolExecutionConfig | None = None

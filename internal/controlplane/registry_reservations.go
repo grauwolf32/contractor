@@ -199,6 +199,7 @@ func (r *InMemoryRegistry) reserveAll(
 		entry := selected[index]
 		allocationID := allocationIDs[index]
 		grant := AllocationGrant{
+			AskHuman: binding.AskHuman, Checkpoint: binding.Checkpoint,
 			ResultFeedback: binding.ResultFeedback,
 			AllocationID:   allocationID, RuntimeAgentID: entry.principal.RuntimeAgentID,
 			RuntimeInstanceID: entry.registration.InstanceID,

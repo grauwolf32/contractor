@@ -19796,9 +19796,18 @@ components:
     WorkflowActionGate:
       type: object
       additionalProperties: false
-      description: After the optional repeat stop check, select one pinned branch from the same exact JSON result. An unknown alias fails before dispatch.
-      required: [artifact, field, choices]
+      description: A verified JSON decision selects one pinned branch. For an isolated author, only a confirmed private question can select the ask_human branch. Ordinary completion follows on.succeeded.
+      required: [choices]
+      oneOf:
+        - required: [artifact, field]
+          not: {required: [askHuman]}
+        - required: [askHuman]
+          not:
+            anyOf:
+              - required: [artifact]
+              - required: [field]
       properties:
+        askHuman: {type: boolean, enum: [true]}
         artifact: {$ref: '#/components/schemas/ArtifactName'}
         field: {type: string, minLength: 1, maxLength: 64, pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$'}
         choices:

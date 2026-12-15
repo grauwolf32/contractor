@@ -9,6 +9,7 @@ import (
 	"time"
 
 	. "github.com/grauwolf32/contractor/internal/artifacts"
+	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -116,7 +117,9 @@ func TestSharedPostgresRefPagesExcludeModelHiddenBindingsBeforeTheLimit(t *testi
 	var refs []ArtifactRef
 	for _, binding := range cases.Bindings {
 		refs = append(refs, ArtifactRef{Namespace: binding.Namespace, Name: binding.Name})
-		all[binding.Namespace+"/"+binding.Name] = true
+		if binding.Namespace != artifactpolicy.CheckpointNamespace {
+			all[binding.Namespace+"/"+binding.Name] = true
+		}
 		if !binding.Hidden {
 			visible[binding.Namespace+"/"+binding.Name] = true
 		}
@@ -165,7 +168,7 @@ func TestSharedPostgresRefPagesExcludeModelHiddenBindingsBeforeTheLimit(t *testi
 	t.Run("all bindings", func(t *testing.T) {
 		assertExactlyOnce(t, pageAll(t, ctx, run, RefPageQuery{Limit: 50}), all)
 	})
-	for _, namespace := range []string{"builder", "inputs", "outputs", "finding-proposals", "skills", "absent"} {
+	for _, namespace := range []string{"builder", "inputs", "outputs", "finding-proposals", "skills", artifactpolicy.CheckpointNamespace, "absent"} {
 		t.Run("namespace "+namespace, func(t *testing.T) {
 			want := make(map[string]bool)
 			for key := range visible {

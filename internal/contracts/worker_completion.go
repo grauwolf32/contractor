@@ -76,6 +76,7 @@ type WorkerFailure struct {
 // A2A DataPart carries numbers as doubles, so a larger value would arrive
 // rounded (WRK-R164).
 type WorkerCompletion struct {
+	Pause         *ArtifactRef   `json:"pause,omitempty"`
 	APIVersion    string         `json:"apiVersion" strictjson:"required"`
 	Result        *WorkerResult  `json:"result,omitempty"`
 	Failure       *WorkerFailure `json:"failure,omitempty"`
@@ -203,6 +204,9 @@ func (f WorkerFailure) validate() error {
 func (c WorkerCompletion) Validate() error {
 	if err := ValidateAPIVersion(c.APIVersion); err != nil {
 		return err
+	}
+	if c.Pause != nil && (c.Pause.ValidateExact() != nil || c.Pause.Namespace != artifactpolicy.CheckpointNamespace || c.Result == nil || c.Result.Result != PauseSummary || c.Result.Summarized || len(c.Result.Artifacts) != 0) {
+		return Invalidf("invalid Worker pause")
 	}
 	if (c.Result == nil) == (c.Failure == nil) {
 		return Invalidf("WorkerCompletion requires exactly one result or failure")

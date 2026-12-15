@@ -13279,8 +13279,21 @@
     "WorkflowActionGate": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["artifact", "field", "choices"],
+      "required": ["choices"],
+      "oneOf": [
+        {
+          "required": ["artifact", "field"],
+          "not": { "required": ["askHuman"] }
+        },
+        {
+          "required": ["askHuman"],
+          "not": {
+            "anyOf": [{ "required": ["artifact"] }, { "required": ["field"] }]
+          }
+        }
+      ],
       "properties": {
+        "askHuman": { "type": "boolean", "enum": [true] },
         "artifact": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ArtifactName"
         },

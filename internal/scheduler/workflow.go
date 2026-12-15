@@ -16,6 +16,7 @@ import (
 )
 
 type executableWorkflow struct {
+	pause     *contracts.WorkerPause
 	selection resolved.Selection
 	workflow  resolved.ResolvedWorkflow
 	stageName string

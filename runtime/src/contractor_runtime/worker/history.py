@@ -94,6 +94,8 @@ class ToolHistory:
         self._calls: dict[str, _Call] = {}
         self._retained_bytes = 0
         self._snapshot_lock = asyncio.Lock()
+        self._deferred_question: tuple[str, int] | None = None
+        self.question_operation: int | None = None
         self._sealing = False
         self._pending_seals: dict[str, Event] = {}
 
@@ -110,6 +112,35 @@ class ToolHistory:
     @property
     def needs_seal(self) -> bool:
         return bool(self._calls)
+
+    def defer_question(self, tool_context: Any, operation: int) -> None:
+        call = self._for_context(tool_context)
+        if (
+            self._deferred_question is not None
+            or call.name != "ask_human"
+            or not call.admitted
+            or not call.persisted
+        ):
+            self._fail("invalid_tool_history")
+        self._deferred_question = (call.call_id, operation)
+
+    def joined(self) -> None:
+        if self._deferred_question is None:
+            return
+        self.check()
+        key, operation = self._deferred_question
+        call = self._calls.get(key)
+        if (
+            len(self._calls) != 1
+            or call is None
+            or call.cancelled
+            or call.result is not None
+            or self._pending_seals
+        ):
+            self._fail("invalid_tool_history")
+        self.question_operation = operation
+        self._remove(call)
+        self._deferred_question = None
 
     def begin_turn(
         self,
@@ -369,6 +400,8 @@ class ToolHistory:
             self._sealing = False
 
     def clear(self) -> None:
+        self.question_operation = None
+        self._deferred_question = None
         if self._snapshot_lock.locked() or self._sealing:
             self._fail("invalid_tool_history")
         self._failure_code = None

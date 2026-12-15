@@ -11,6 +11,7 @@ import (
 	pb "github.com/grauwolf32/contractor/api/v1alpha1/runtimepb"
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
+	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/httpapi/artifacttransfer"
 	"github.com/grauwolf32/contractor/internal/runtimewire"
@@ -72,6 +73,10 @@ func (h *allocationRPCServer) Read(request *pb.ArtifactReadTarget, stream grpc.S
 	ctx := stream.Context()
 	scope := ctx.Value(allocationRPCContextKey{}).(allocationRPCContext)
 	scope.beginStorage()
+	if request.GetOperation() == "checkpoint" {
+		defer scope.beforeReceipt()
+		return h.readCheckpoint(ctx, scope, request, stream)
+	}
 	err := h.withReadTarget(ctx, request, false, func(ctx context.Context, store artifacts.ScopedStore, ref contracts.ArtifactRef) error {
 		bounded, cancel := artifacttransfer.StorageContext(ctx)
 		result, err := store.Read(bounded, ref)
@@ -155,6 +160,7 @@ func (h *allocationRPCServer) ReadPrefixBatch(request *pb.ArtifactListRequest, s
 }
 
 type payloadWriteHeader struct {
+	Purpose          *string               `json:"purpose,omitempty"`
 	Artifact         contracts.ArtifactRef `json:"artifact" strictjson:"required"`
 	MediaType        string                `json:"mediaType" strictjson:"required"`
 	Size             *uint64               `json:"size" strictjson:"required"`
@@ -181,6 +187,17 @@ func (h *allocationRPCServer) Write(stream grpc.ClientStreamingServer[pb.Artifac
 	if _, err := h.owner.runStoreForGrant(scope.grant.AllocationID, scope.grant, scope.identity, true); err != nil {
 		return allocationDomainError(ctx, err)
 	}
+	if input.Purpose != nil {
+		if err := h.checkCheckpointWriter(ctx, scope, input); err != nil {
+			return allocationDomainError(ctx, err)
+		}
+		if _, loaded := h.checkpoints.LoadOrStore(scope.grant.AllocationID, true); loaded {
+			return allocationDomainError(ctx, errInvalidRequest)
+		}
+		defer h.checkpoints.Delete(scope.grant.AllocationID)
+	} else if input.Artifact.Namespace == artifactpolicy.CheckpointNamespace {
+		return allocationDomainError(ctx, errArtifactAccessDenied)
+	}
 	scope.beginPayload(int64(*input.Size))
 	payload := make([]byte, int(*input.Size))
 	for offset := 0; offset < len(payload); {
@@ -206,7 +223,12 @@ func (h *allocationRPCServer) Write(stream grpc.ClientStreamingServer[pb.Artifac
 	scope.beginStorage()
 	bounded, cancel := artifacttransfer.StorageContext(ctx)
 	defer cancel()
-	result, err := h.owner.writeArtifactPayload(bounded, scope.grant.AllocationID, scope.identity, input.Artifact, input.MediaType, payload, input.ExpectedRevision)
+	var result artifacts.WriteResult
+	if input.Purpose != nil {
+		result, err = h.writeCheckpoint(bounded, scope, payload)
+	} else {
+		result, err = h.owner.writeArtifactPayload(bounded, scope.grant.AllocationID, scope.identity, input.Artifact, input.MediaType, payload, input.ExpectedRevision)
+	}
 	finish()
 	if err != nil {
 		return allocationDomainError(ctx, err)

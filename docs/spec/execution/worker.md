@@ -535,8 +535,8 @@ private A2A union in which exactly one of `result` and `failure` is present.
 correlation and never enter a model-facing Planner tool result.
 
 **WRK-R35.** `WorkerResult` has no outcome or error field:
-receiving it means that the Worker model produced one valid semantic
-completion. Runtime, tool, provider, budget and contract failures use
+ordinary success represents one valid semantic completion. WRK-R211
+defines the private physical success for an owner wait. Runtime, tool, provider, budget and contract failures use
 `WorkerFailure`.
 
 **WRK-R36.** `WorkerFailure.code` matches
@@ -1807,6 +1807,7 @@ class WorkerFailure(BaseModel):
 class WorkerCompletion(BaseModel):
     api_version: Literal["contractor/v1alpha1"]
     result: WorkerResult | None = None
+    pause: ArtifactRef | None = None
     failure: WorkerFailure | None = None
     invocation_id: str
     state_revision: int
@@ -2369,3 +2370,28 @@ rejection by the requested deliverable check fails permanently with
 receipt. Preserve cancellation, the deadline and actual model and tool usage.
 Apply WRK-R43 through WRK-R55 to the fixed receipt even on the last allowed
 call. The ordinary Planner and Scheduler checks still apply.
+
+### One isolated question
+
+**WRK-R211.** With [TLS-R51](../tools/toolsets.md), enable ADK resumability.
+After Runner joins the tools, require exactly one persisted, admitted,
+unanswered long-running call. Leave it open in the Session. Bypass synthetic
+sealing, output correction, finalizers and inference on this branch. Snapshot
+only on this explicit path. WorkerCompletion carries an optional exact
+`pause` ref alongside the physical success described in [PLN-R139](planners.md).
+Do not include it in WorkerResult, Stage results or user-facing history.
+
+Retain only text and approved tool calls and responses, stable event,
+Session, logical and SDK identities, question operation number, source,
+template and model digests and cumulative usage. These tools require no
+portable application State. Rebuild Contractor State locally. Exclude State
+deltas, thoughts, signatures, credentials, private cursors, duplicate tool
+history, observation authority, workspace data and process state.
+
+Before inference, validate the envelope, original task prompt, event pairing,
+one question, identity, answer, operation numbers and unspent model, token
+and tool budgets. Fail closed on any mismatch or missing target. Rebuild the
+isolated Session under the new grant, continue numbering without restoring
+citation authority, append one user FunctionResponse with a stable event ID
+derived from the accepted request and resume with `new_message=None`. Admit
+one logical invocation per such allocation. LIM-WRK-42 applies.

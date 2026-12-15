@@ -2206,3 +2206,20 @@ on both peers, including the permitted read-only selections in TLS-R50.
 Clone the menu with its reservation and compare it on replay.
 Only the pinned template and Stage determine authority. Omit configuration
 selectors, hidden parameters and input mappings from this document.
+
+**CTL-R182.** The private allocation policy `askHuman` pins the source
+StageExecution and choices. Omit `checkpoint` for the producer. Require
+`checkpoint.mode=resume` and an exact `checkpoint.artifact` in the same Run
+on the designated fresh receiver. Include both in reservation identity,
+clones and preparation replay. Reject foreign, versionless, stale and
+unsupported targets. Derive the assigned name as `conversation-` plus the
+lowercase SHA-256 hex of Run ID, one NUL byte and source execution ID.
+
+Reuse admitted allocation Artifact streams, mTLS, existing transfer limits,
+deadlines and CTL-R177 framing. Require `purpose=checkpoint`, create-only
+and no revision on Write. Read after Task admission requires
+`operation=checkpoint`, implicit Run scope and the exact assigned revision.
+Use `application/vnd.contractor.worker-checkpoint+json`. Attach the accepted
+answer and request ID only to the authenticated read. Never include these,
+payloads, storage locators or keys in allocation configuration. Recheck
+the current grant and durable running assignment before storage access.

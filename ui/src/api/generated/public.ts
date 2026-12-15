@@ -7044,10 +7044,12 @@ export interface components {
             /** @constant */
             session?: "isolated";
         });
-        /** @description After the optional repeat stop check, select one pinned branch from the same exact JSON result. An unknown alias fails before dispatch. */
+        /** @description A verified JSON decision selects one pinned branch. For an isolated author, only a confirmed private question can select the ask_human branch. Ordinary completion follows on.succeeded. */
         WorkflowActionGate: {
-            artifact: components["schemas"]["ArtifactName"];
-            field: string;
+            /** @enum {boolean} */
+            askHuman?: true;
+            artifact?: components["schemas"]["ArtifactName"];
+            field?: string;
             choices: {
                 [key: string]: {
                     agent?: components["schemas"]["Selector"];
@@ -7059,7 +7061,7 @@ export interface components {
                     nextStage: components["schemas"]["ConfigId"];
                 } & (unknown | unknown);
             };
-        };
+        } & (unknown | unknown);
         /** @description Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise actionGate applies when present, then the ordinary on.succeeded path for a Stage without actionGate. */
         WorkflowResultGate: {
             artifact: components["schemas"]["ArtifactName"];

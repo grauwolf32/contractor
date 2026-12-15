@@ -31,6 +31,7 @@ from contractor_runtime._allocation_errors import (
 )
 from contractor_runtime._bulk_rpc import PayloadDownload
 from contractor_runtime.contracts.artifacts import (
+    CHECKPOINT_NAMESPACE,
     ArtifactListResult,
     ArtifactMetadataResult,
     ArtifactRef,
@@ -309,12 +310,19 @@ class ArtifactClient:
         *,
         max_bytes: int | None = None,
         target: ArtifactReadTarget | None = None,
+        checkpoint: bool = False,
     ) -> ArtifactValue:
+        if checkpoint != (ref.namespace == CHECKPOINT_NAMESPACE) or (
+            checkpoint and (target is not None or ref.revision is None)
+        ):
+            raise ValueError("Invalid checkpoint read")
         if max_bytes is None:
             max_bytes = artifact_payload_max_bytes()
         if type(max_bytes) is not int or not 0 < max_bytes <= artifact_payload_max_bytes():
             raise ValueError("artifact read byte limit is invalid")
         value = self._target_value(ref, target=target)
+        if checkpoint:
+            value["operation"] = "checkpoint"
         response = await self._transport.read_artifact(
             self.allocation_id, value, max_response_bytes=max_bytes
         )
@@ -325,7 +333,7 @@ class ArtifactClient:
             or (ref.revision is not None and metadata.artifact.revision != ref.revision)
         ):
             raise ArtifactTransportError("Artifact RPC payload does not match the request")
-        if target is None:
+        if target is None and not checkpoint:
             self._remember(metadata.artifact)
         return self._download_value(metadata, response.data)
 
@@ -419,7 +427,12 @@ class ArtifactClient:
         data: bytes,
         media_type: str,
         expected_revision: str | None,
+        checkpoint: bool = False,
     ) -> ArtifactWriteValue:
+        if checkpoint != (target.namespace == CHECKPOINT_NAMESPACE) or (
+            checkpoint and expected_revision is not None
+        ):
+            raise ValueError("Invalid checkpoint write")
         if target.revision is not None:
             raise ValueError("artifact write target must be versionless")
         if not isinstance(data, bytes):
@@ -434,6 +447,8 @@ class ArtifactClient:
             if not isinstance(expected_revision, str) or is_blank(expected_revision):
                 raise ValueError("expected revision is invalid")
             value["expectedRevision"] = expected_revision
+        if checkpoint:
+            value["purpose"] = "checkpoint"
         response = await self._transport.write_artifact(self.allocation_id, value, data)
         # No await between a validated write receipt and recording the exact ref.
         metadata = self._payload_metadata(response)
@@ -444,7 +459,8 @@ class ArtifactClient:
             or metadata.size != len(data)
         ):
             raise ArtifactTransportError("Artifact RPC write response does not match the request")
-        self._remember(metadata.artifact)
+        if not checkpoint:
+            self._remember(metadata.artifact)
         return ArtifactWriteValue(
             apiVersion="contractor/v1alpha1",
             artifact=metadata.artifact,

@@ -14,6 +14,12 @@ func ValidateWorkerCompletion(
 	completion contracts.WorkerCompletion,
 	expectedSubtaskID string,
 ) *Error {
+	if completion.Pause != nil {
+		return NewError("invalid_worker_result", "Worker pause is unavailable", false, nil)
+	}
+	return ValidateInvokedWorker(completion, expectedSubtaskID)
+}
+func ValidateInvokedWorker(completion contracts.WorkerCompletion, expectedSubtaskID string) *Error {
 	if err := completion.Validate(); err != nil {
 		return NewError(
 			"invalid_worker_result", "Worker returned an invalid WorkerCompletion", false, err,

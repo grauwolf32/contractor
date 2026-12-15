@@ -2075,3 +2075,17 @@ Run state. Passing the join restores caller parameters and hands the next
 reader the accepted copy revision. Keep ordinary cancellation, cost,
 deadline, deletion and retention rules. Never allocate a child Run or wait
 inside a Server operation for a Worker.
+
+**SCH-R196.** For [WFL-R114](../configuration/workflows.md) accept a pause
+only with a matching admitted upload, invocation and remaining active time.
+Fence the producer. Commit acceptance with the physical candidate and
+transfer the single private pin with each ordinary `next` decision. The
+first edge has no Workflow output mapping. Release the slot before opening
+the owner request. A successful upload alone cannot open a question.
+
+Apply SCH-R195 using the earlier of the author and waiting operation
+deadlines. Bound placement and execution of the fresh receiver by the
+resumed deadline even when its own admission would allow more time. Keep
+the original StageContext pins. Never resolve a newer binding or transfer
+a workspace. The receiver can use a different Runtime. Neither transition
+consumes a failure retry. Only the finishing author publishes its report.

@@ -10,7 +10,7 @@ import (
 )
 
 func TestHumanInputWorkflow(t *testing.T) {
-	raw, err := os.ReadFile("../../api/testdata/human-input/workflow.yaml")
+	raw, err := os.ReadFile("../../testdata/human-input/workflow.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}

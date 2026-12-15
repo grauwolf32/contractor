@@ -16,12 +16,13 @@ import (
 )
 
 type TokenCipher struct {
-	aead          cipher.AEAD
-	inputAEAD     cipher.AEAD
-	inputMAC      [sha256.Size]byte
-	keyID         string
-	runtimeMACKey [sha256.Size]byte
-	random        io.Reader
+	aead           cipher.AEAD
+	inputAEAD      cipher.AEAD
+	checkpointAEAD cipher.AEAD
+	inputMAC       [sha256.Size]byte
+	keyID          string
+	runtimeMACKey  [sha256.Size]byte
+	random         io.Reader
 }
 
 func NewTokenCipher(key []byte) (*TokenCipher, error) {
@@ -50,7 +51,19 @@ func newTokenCipher(key []byte, random io.Reader) (*TokenCipher, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &TokenCipher{inputAEAD: inputAEAD, inputMAC: inputMAC,
+	checkpointKey := hmac.New(sha256.New, key)
+	checkpointKey.Write([]byte("contractor/worker-checkpoint/body/v1"))
+	keyBytes := checkpointKey.Sum(nil)
+	defer clear(keyBytes)
+	checkpointBlock, err := aes.NewCipher(keyBytes)
+	if err != nil {
+		return nil, ErrCrypto
+	}
+	checkpointAEAD, err := cipher.NewGCM(checkpointBlock)
+	if err != nil {
+		return nil, ErrCrypto
+	}
+	return &TokenCipher{checkpointAEAD: checkpointAEAD, inputAEAD: inputAEAD, inputMAC: inputMAC,
 		aead: aead, keyID: contentdigest.Bytes(key),
 		runtimeMACKey: runtimeMACKey, random: random,
 	}, nil

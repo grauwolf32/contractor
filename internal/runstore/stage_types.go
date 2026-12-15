@@ -261,6 +261,8 @@ type RecordStageTransitionDecisionParams struct {
 }
 
 type EnterFinalizingParams struct {
+	Pause               *contracts.WorkerPause
+	ActiveDeadline      time.Time
 	StageExecutionID    string
 	ResultSchemaVersion string
 	Candidate           stageresult.StageContentResult

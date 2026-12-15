@@ -295,15 +295,19 @@ func (s ResolvedStage) SelectDecision(data []byte, producer string, parent map[s
 	if d.Kind != "execute" || d.Action == nil || d.Arguments == nil {
 		return Selection{}, fmt.Errorf("invalid action variant")
 	}
-	t, ok := g.Choices[*d.Action]
+	return g.selectAction(*d.Action, parent, d.Arguments)
+}
+
+func (g ActionGate) selectAction(alias string, parent, arguments map[string]string) (Selection, error) {
+	t, ok := g.Choices[alias]
 	if !ok {
 		return Selection{}, fmt.Errorf("unknown action")
 	}
-	args, err := t.Bind(parent, d.Arguments)
+	args, err := t.Bind(parent, arguments)
 	if err != nil {
 		return Selection{}, err
 	}
-	return Selection{Next: t.NextStage, Alias: *d.Action, Parameters: args}, nil
+	return Selection{Next: t.NextStage, Alias: alias, Parameters: args}, nil
 }
 
 // ActionStages returns the private stages and copy join owned by a choice.

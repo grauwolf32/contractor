@@ -194,6 +194,12 @@ class OperationSources:
         self._entries: OrderedDict[int, tuple[Observation, int]] = OrderedDict()
         self._size = 0
 
+    def resume_after(self, last: int) -> None:
+        """Continue numbering without transferring citation authority."""
+        if self._next != 1 or self._entries or not 1 <= last <= 10000:
+            raise ValueError("Invalid operation high water mark")
+        self._next = last + 1
+
     def admit(self) -> int:
         number = self._next
         self._next += 1

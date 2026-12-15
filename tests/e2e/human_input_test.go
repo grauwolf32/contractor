@@ -32,7 +32,7 @@ func TestHumanInputOperation(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := startConfiguredPlacementStack(t, func(target string) {
-		raw, err := os.ReadFile(filepath.Join(root, "api/testdata/human-input/workflow.yaml"))
+		raw, err := os.ReadFile(filepath.Join(root, "testdata/human-input/workflow.yaml"))
 		if err != nil {
 			t.Fatal(err)
 		}

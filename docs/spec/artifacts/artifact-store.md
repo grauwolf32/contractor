@@ -2152,3 +2152,16 @@ ART-R158. Its prepared `finish_inquiry` declares the current Stage's
 The receipt confirms storage. The saved Artifact carries the decision, reason
 and evidence for both sufficient and insufficient outcomes. The original
 `text-artifacts@1` writer continues to allow a subsequent model response.
+
+**ART-R160.** Reserve the Run namespace `checkpoints` for
+[CTL-R182](../execution/control-plane.md). Exclude its entries before
+pagination even for ordinary owner listings. Hide exact and current
+reads, metadata, history, lineage, prefix access, forks, previews and
+exports. Ordinary tools, bindings, results and writes cannot name it.
+A sibling allocation cannot redeem a reference.
+
+Store the encrypted snapshot as a frozen Run artifact and its private
+identity on the Run in one transaction. Reconcile a lost write receipt
+against the source, allocation, invocation and keyed digest of the bytes.
+Return the same exact pin on a match despite randomized encryption.
+Reject any conflict without producing a second revision.

@@ -13,6 +13,9 @@ import (
 // It reads only metadata, never substitutes the current revision, and bounds
 // the selection by MaxExactReadBatchSize in the caller's repository/transaction.
 func (s ScopedStore) DescribeForkRevisions(ctx context.Context, namespace string, names []string, kind string) ([]contracts.ExactArtifact, error) {
+	if s.hidden(namespace) {
+		return nil, ErrArtifactNotFound
+	}
 	if err := ValidateForkRevisionSelection(s.scope, namespace, names, kind); err != nil {
 		return nil, err
 	}
@@ -27,6 +30,9 @@ func (s ScopedStore) DescribeForkRevisions(ctx context.Context, namespace string
 // existing binding without exactly one matching fork is ErrArtifactIntegrity.
 // The request has the same metadata-only batch bound as DescribeForkRevisions.
 func (s ScopedStore) DescribeForkSources(ctx context.Context, namespace string, names []string, kind string) ([]LineageEdge, error) {
+	if s.hidden(namespace) {
+		return nil, ErrArtifactNotFound
+	}
 	if err := ValidateForkRevisionSelection(s.scope, namespace, names, kind); err != nil {
 		return nil, err
 	}

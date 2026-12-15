@@ -3,6 +3,7 @@
   "memoryPrefix": "memory.",
   "purposeReservedNamespaces": [
     "audit-context",
+    "checkpoints",
     "finding-proposals",
     "http-exchanges",
     "inputs",
@@ -10,6 +11,7 @@
     "skills"
   ],
   "bindings": [
+    {"namespace": "checkpoints", "name": "conversation", "memoryReserved": false, "resultReserved": true},
     {"namespace": "http-exchanges", "name": "exchange-test", "memoryReserved": false, "resultReserved": true},
     {"namespace": "analysis", "name": "memory.note", "memoryReserved": true, "resultReserved": true},
     {"namespace": "analysis", "name": "memory.", "memoryReserved": true, "resultReserved": true},

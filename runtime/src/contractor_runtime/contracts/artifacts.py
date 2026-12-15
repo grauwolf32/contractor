@@ -35,11 +35,13 @@ from contractor_runtime.shared_config import artifact_payload_max_bytes
 FINDING_PROPOSAL_NAMESPACE = "finding-proposals"
 HTTP_EXCHANGE_NAMESPACE = "http-exchanges"
 AUDIT_CONTEXT_NAMESPACE = "audit-context"
+CHECKPOINT_NAMESPACE = "checkpoints"
 PURPOSE_RESERVED_NAMESPACES = frozenset(
     {
         FINDING_PROPOSAL_NAMESPACE,
         HTTP_EXCHANGE_NAMESPACE,
         AUDIT_CONTEXT_NAMESPACE,
+        CHECKPOINT_NAMESPACE,
         "inputs",
         "outputs",
         "skills",
@@ -51,7 +53,7 @@ HTTP_BODY_ARTIFACT_PREFIX = "http.body."
 # Server's artifactpolicy.IsModelHiddenBinding, which also excludes these
 # bindings from the private paged listing; both are checked against
 # api/testdata/v1alpha1/artifact-list-cases.json.
-MODEL_HIDDEN_NAMESPACES = frozenset({"skills"})
+MODEL_HIDDEN_NAMESPACES = frozenset({"skills", CHECKPOINT_NAMESPACE})
 MODEL_HIDDEN_NAME_PREFIXES = (MEMORY_ARTIFACT_PREFIX, HTTP_BODY_ARTIFACT_PREFIX)
 MODEL_NAME_PREFIX_EXEMPT_NAMESPACES = frozenset({"inputs", "outputs"})
 

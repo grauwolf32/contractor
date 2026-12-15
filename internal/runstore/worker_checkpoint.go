@@ -1,0 +1,367 @@
+package runstore
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"regexp"
+	"time"
+
+	"github.com/grauwolf32/contractor/internal/artifacts"
+	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
+	pg "github.com/grauwolf32/contractor/internal/persistence/postgres"
+	"github.com/jackc/pgx/v5"
+)
+
+const MaxCheckpointBytes = 4 << 20
+const CheckpointMediaType = "application/vnd.contractor.worker-checkpoint+json"
+
+// WorkerCheckpointHold is private Run metadata. The encrypted events are only
+// in ArtifactStore. An assignment never creates a second hold.
+type WorkerCheckpointHold struct {
+	Source     string                `json:"source"`
+	Holder     string                `json:"holder"`
+	Phase      string                `json:"phase"`
+	Allocation string                `json:"allocation"`
+	Invocation string                `json:"invocation"`
+	Artifact   contracts.ArtifactRef `json:"artifact"`
+	KeyID      string                `json:"keyId"`
+	Digest     string                `json:"digest"`
+	Deadline   time.Time             `json:"deadline,omitzero"`
+}
+
+func (h WorkerCheckpointHold) valid(run string) bool {
+	ref := contracts.CheckpointBinding(run, h.Source)
+	return h.Artifact.ValidateExact() == nil && h.Artifact.Namespace == ref.Namespace && h.Artifact.Name == ref.Name &&
+		contracts.ValidResourceID(h.Source) && contracts.ValidResourceID(h.Holder) && contracts.ValidResourceID(h.Allocation) && contracts.ValidBoundedOpaqueWorkerID(h.Invocation) &&
+		len(h.KeyID) == 71 && len(h.Digest) == 71 && (h.Phase == "uploaded" && h.Holder == h.Source && h.Deadline.IsZero() ||
+		!h.Deadline.IsZero() && (h.Phase == "accepted" && h.Holder == h.Source || (h.Phase == "waiting" || h.Phase == "resume") && h.Holder != h.Source))
+}
+
+func (h WorkerCheckpointHold) aad(run string) []byte {
+	data, _ := json.Marshal([]string{"worker-checkpoint-v1", run, h.Source, h.Allocation, h.Invocation, h.KeyID, h.Digest})
+	return data
+}
+
+// CheckpointAssignment is built from the current allocation grant by the RPC
+// owner. Every database effect independently checks durable allocation identity.
+type CheckpointAssignment struct {
+	Run, Stage, Allocation, Agent, Namespace string
+}
+
+type checkpointEnvelope struct {
+	Version     int               `json:"version"`
+	Run         string            `json:"runId"`
+	Source      string            `json:"source"`
+	Template    string            `json:"templateDigest"`
+	Model       string            `json:"modelDigest"`
+	Invocation  string            `json:"invocationId"`
+	SDK         string            `json:"sdkInvocationId"`
+	Session     string            `json:"sessionId"`
+	Question    string            `json:"question"`
+	Operation   int               `json:"operationId"`
+	ModelCalls  int               `json:"modelCalls"`
+	ToolCalls   int               `json:"toolCalls"`
+	TotalTokens int               `json:"totalTokens"`
+	Events      []json.RawMessage `json:"events"`
+}
+
+var checkpointSessionID = regexp.MustCompile("^adk-session-[0-9a-f]{32}$")
+
+func decodeCheckpoint(data []byte, run, source string) (checkpointEnvelope, error) {
+	var envelope checkpointEnvelope
+	if len(data) > MaxCheckpointBytes || strictjson.DecodeNonNull(data, &envelope) != nil ||
+		envelope.Version != 1 || envelope.Run != run || envelope.Source != source || !contracts.ValidBoundedOpaqueWorkerID(envelope.Invocation) ||
+		envelope.SDK != envelope.Invocation || !checkpointSessionID.MatchString(envelope.Session) ||
+		len(envelope.Events) < 2 || len(envelope.Events) > 512 || envelope.Operation < 1 || envelope.Operation > envelope.ToolCalls ||
+		envelope.ModelCalls < 1 || envelope.TotalTokens < 0 || len(envelope.Question) > 2048 || envelope.Question == "" {
+		return checkpointEnvelope{}, ErrInvalid
+	}
+	// ADK owns message semantics. The service accepts only a bounded event
+	// projection from this invocation, without State, credentials or side tables.
+	ids := make(map[string]bool, len(envelope.Events))
+	for _, raw := range envelope.Events {
+		var event struct {
+			ID         string  `json:"id"`
+			Invocation string  `json:"invocation_id"`
+			Author     string  `json:"author"`
+			Timestamp  float64 `json:"timestamp"`
+			Content    struct {
+				Role  string            `json:"role"`
+				Parts []json.RawMessage `json:"parts"`
+			} `json:"content"`
+			LongRunning []string `json:"long_running_tool_ids"`
+		}
+		if strictjson.DecodeNonNull(raw, &event) != nil || ids[event.ID] || !contracts.ValidBoundedOpaqueWorkerID(event.ID) || event.Invocation != envelope.SDK ||
+			(event.Author != "user" && event.Author != "contractor_worker") || len(event.Content.Parts) == 0 || len(event.LongRunning) > 1 {
+			return checkpointEnvelope{}, ErrInvalid
+		}
+		ids[event.ID] = true
+	}
+	return envelope, nil
+}
+
+func (s *PostgresStore) checkpointStage(ctx context.Context, a CheckpointAssignment) (resolved.ResolvedStage, error) {
+	var raw []byte
+	err := s.db.QueryRow(ctx, checkpointAssignmentSQL, a.Run, a.Stage, a.Allocation, a.Agent, a.Namespace).Scan(&raw)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return resolved.ResolvedStage{}, ErrInvalid
+	}
+	if err != nil {
+		return resolved.ResolvedStage{}, err
+	}
+	return resolved.DecodeResolvedStageSnapshot(raw)
+}
+
+func (s *PostgresStore) CheckCheckpointWriter(ctx context.Context, a CheckpointAssignment) error {
+	if s == nil || s.inputCipher == nil || s.inputCipher.KeyID() == "" {
+		return ErrInputUnavailable
+	}
+	spec, err := s.checkpointStage(ctx, a)
+	if err != nil {
+		return err
+	}
+	if !spec.CanAskHuman() {
+		return ErrInvalid
+	}
+	return nil
+}
+
+func (s *PostgresStore) WriteWorkerCheckpoint(ctx context.Context, a CheckpointAssignment, data []byte) (artifacts.WriteResult, error) {
+	var result artifacts.WriteResult
+	envelope, err := decodeCheckpoint(data, a.Run, a.Stage)
+	if err != nil {
+		return result, err
+	}
+	cipher := s.inputCipher
+	if cipher == nil || cipher.KeyID() == "" {
+		return result, ErrInputUnavailable
+	}
+	h := WorkerCheckpointHold{Phase: "uploaded", Source: a.Stage, Holder: a.Stage, Allocation: a.Allocation, Invocation: envelope.Invocation, KeyID: cipher.KeyID(), Digest: cipher.InputDigest(data)}
+	sealed, err := cipher.SealCheckpoint(data, h.aad(a.Run))
+	if err != nil {
+		return result, ErrInputUnavailable
+	}
+	scope, err := artifacts.RunScope(a.Run)
+	if err != nil {
+		return result, err
+	}
+	err = pg.Within(ctx, s.db, pgx.TxOptions{}, func(tx pgx.Tx) error {
+		store := NewPostgresTxStore(tx, s.storage)
+		if _, err := store.LockRunState(ctx, a.Run, RunRunning); err != nil {
+			return err
+		}
+		if _, err := store.LockStageState(ctx, a.Run, a.Stage, StageRunning); err != nil {
+			return err
+		}
+		spec, err := store.checkpointStage(ctx, a)
+		if err != nil {
+			return err
+		}
+		agent := spec.Agents[a.Agent]
+		model := spec.ExecutionConfig.Agents[a.Agent].ModelPolicy
+		if !spec.CanAskHuman() || agent.Namespace != a.Namespace || envelope.Model != model.Ref.Digest || envelope.Template != agent.Template.Ref.Digest ||
+			envelope.ModelCalls >= model.MaxModelCalls || envelope.ToolCalls >= model.MaxToolCalls || envelope.TotalTokens >= model.MaxTotalTokens {
+			return ErrInvalid
+		}
+		run, err := store.GetRun(ctx, a.Run)
+		if err != nil {
+			return err
+		}
+		workflow, err := resolved.DecodeResolvedWorkflowSnapshot(run.WorkflowSnapshot)
+		if err != nil {
+			return ErrInvalid
+		}
+		selection, err := spec.SelectQuestion()
+		if err != nil {
+			return ErrInvalid
+		}
+		wait := workflow.Stages[selection.Next]
+		if wait.Operation == nil {
+			return ErrInvalid
+		}
+		form, err := resolved.InputForm(wait.Operation.Arguments)
+		form.Question = envelope.Question
+		if err != nil || form.Validate() != nil {
+			return ErrInvalid
+		}
+		repo := s.storage.Repository(tx)
+		if old := run.WorkerCheckpoint; old != nil {
+			if old.Phase != "uploaded" || string(old.aad(a.Run)) != string(h.aad(a.Run)) {
+				return ErrConflict
+			}
+			existing, err := repo.Metadata(ctx, scope, old.Artifact)
+			if err != nil {
+				return err
+			}
+			if !existing.Current || !existing.Frozen || !existing.Ref.SameExact(old.Artifact) {
+				return ErrInvalid
+			}
+			result = artifacts.WriteResult{Ref: old.Artifact, BindingCreatedAt: existing.BindingCreatedAt, RevisionCreatedAt: existing.CreatedAt}
+			return nil
+		}
+		ref := contracts.CheckpointBinding(a.Run, a.Stage)
+		result, err = artifacts.NewService(repo).CreateFrozen(ctx, scope, ref, artifacts.Payload{MediaType: "application/octet-stream", Data: sealed})
+		if err != nil {
+			return err
+		}
+		h.Artifact = result.Ref.Clone()
+		return store.saveCheckpointHold(ctx, a.Run, h)
+	})
+	if err != nil {
+		return artifacts.WriteResult{}, err
+	}
+	result.MediaType = CheckpointMediaType
+	result.Size = int64(len(data))
+	return result, nil
+}
+
+func (s *PostgresTxStore) saveCheckpointHold(ctx context.Context, run string, h WorkerCheckpointHold) error {
+	if !h.valid(run) {
+		return ErrInvalid
+	}
+	data, err := json.Marshal(h)
+	if err != nil {
+		return err
+	}
+	tag, err := s.tx.Exec(ctx, `UPDATE workflow_runs SET worker_checkpoint=$2 WHERE run_id=$1 AND state='running' AND scheduler_claim_id IS NOT NULL`, run, data)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() != 1 {
+		return ErrConflict
+	}
+	return nil
+}
+
+func (s *PostgresStore) openCheckpoint(ctx context.Context, run string, h WorkerCheckpointHold) (artifacts.ReadResult, checkpointEnvelope, error) {
+	var empty artifacts.ReadResult
+	var absent checkpointEnvelope
+	if s.inputCipher == nil || h.KeyID != s.inputCipher.KeyID() || !h.valid(run) {
+		return empty, absent, ErrInputUnavailable
+	}
+	scope, err := artifacts.RunScope(run)
+	if err != nil {
+		return empty, absent, err
+	}
+	result, err := s.storage.Repository(s.db).Read(ctx, scope, h.Artifact)
+	if err != nil {
+		return empty, absent, err
+	}
+	if !result.Ref.SameExact(h.Artifact) || result.Payload.MediaType != "application/octet-stream" {
+		return empty, absent, ErrInvalid
+	}
+	data, err := s.inputCipher.OpenCheckpoint(result.Payload.Data, h.aad(run))
+	if err != nil || s.inputCipher.InputDigest(data) != h.Digest {
+		return empty, absent, ErrInputUnavailable
+	}
+	envelope, err := decodeCheckpoint(data, run, h.Source)
+	if err != nil || h.Invocation != envelope.Invocation {
+		return empty, absent, ErrInvalid
+	}
+	result.Payload = artifacts.Payload{MediaType: CheckpointMediaType, Data: data}
+	return result, envelope, nil
+}
+
+// The answer is attached to the authenticated delivery, never to the saved
+// revision, AllocationSpec, prompt or public result.
+func (s *PostgresStore) ReadWorkerCheckpoint(ctx context.Context, a CheckpointAssignment, ref contracts.ArtifactRef) (artifacts.ReadResult, error) {
+	var empty artifacts.ReadResult
+	spec, err := s.checkpointStage(ctx, a)
+	if err != nil {
+		return empty, err
+	}
+	run, err := s.GetRun(ctx, a.Run)
+	if err != nil {
+		return empty, err
+	}
+	h := run.WorkerCheckpoint
+	if h == nil || h.Phase != "resume" || h.Holder != a.Stage || !h.Artifact.SameExact(ref) || run.InputActiveUntil == nil || spec.CanAskHuman() {
+		return empty, ErrInvalid
+	}
+	d, err := s.decision(ctx, a.Run)
+	if err != nil || d.answered == nil || d.body.Choice == "" {
+		return empty, ErrInvalid
+	}
+	result, e, err := s.openCheckpoint(ctx, a.Run, *h)
+	if err != nil {
+		return empty, err
+	}
+	if e.Question != d.body.Form.Question || e.Model != spec.ExecutionConfig.Agents[a.Agent].ModelPolicy.Ref.Digest || e.Template != spec.Agents[a.Agent].Template.Ref.Digest {
+		return empty, ErrInvalid
+	}
+	// Keep the authenticated JSON byte-for-byte, including UTF-8 and HTML.
+	// Re-encoding a large number of '<' bytes can exceed the transfer bound.
+	suffix, err := json.Marshal(struct {
+		Answer    string `json:"answer"`
+		RequestID string `json:"requestId"`
+	}{d.body.Choice, d.id})
+	if err != nil || len(suffix) > 4080 {
+		return empty, ErrInvalid
+	}
+	body := append([]byte(`{"snapshot":`), result.Payload.Data...)
+	body = append(body, ',')
+	body = append(body, suffix[1:]...)
+	if len(body) > MaxCheckpointBytes+4096 {
+		return empty, ErrInvalid
+	}
+	result.Payload.Data = body
+	return result, nil
+}
+
+// AcceptWorkerPause runs under the finalization transaction's parent claim.
+// A completed upload alone cannot open a question.
+func (s *PostgresTxStore) AcceptWorkerPause(ctx context.Context, run string, p EnterFinalizingParams) error {
+	r, err := s.GetRun(ctx, run)
+	if err != nil {
+		return err
+	}
+	h := r.WorkerCheckpoint
+	if h == nil || h.Source != p.StageExecutionID || !p.Pause.Valid() || h.Invocation != p.Pause.InvocationID || !h.Artifact.SameExact(p.Pause.Artifact) || p.Candidate.Summary != contracts.PauseSummary || len(p.Candidate.Artifacts) != 0 {
+		return ErrInvalid
+	}
+	if h.Phase == "accepted" && h.Deadline.Equal(p.ActiveDeadline) {
+		return nil
+	}
+	if h.Phase != "uploaded" || p.ActiveDeadline.IsZero() {
+		return ErrInvalid
+	}
+	var live bool
+	if err := s.tx.QueryRow(ctx, `SELECT clock_timestamp()<$1::timestamptz`, p.ActiveDeadline).Scan(&live); err != nil {
+		return err
+	}
+	if !live {
+		return ErrInvalid
+	}
+	h.Phase = "accepted"
+	h.Deadline = p.ActiveDeadline
+	return s.saveCheckpointHold(ctx, run, *h)
+}
+
+// AdvanceWorkerCheckpoint shares the transaction that creates the selected
+// successor. The owning Run's exact pin survives both changes of holder.
+func (s *PostgresTxStore) AdvanceWorkerCheckpoint(ctx context.Context, run, from, to string) error {
+	r, err := s.GetRun(ctx, run)
+	if err != nil {
+		return err
+	}
+	h := r.WorkerCheckpoint
+	if h == nil || h.Holder != from || from == to {
+		return ErrInvalid
+	}
+	switch h.Phase {
+	case "accepted":
+		h.Phase = "waiting"
+	case "waiting":
+		if r.InputActiveUntil == nil || r.InputAnsweredAt == nil {
+			return ErrInvalid
+		}
+		h.Phase = "resume"
+	default:
+		return ErrInvalid
+	}
+	h.Holder = to
+	return s.saveCheckpointHold(ctx, run, *h)
+}

@@ -77,6 +77,8 @@ class ToolHistory(Protocol):
 
     def admitted(self, tool_context: Any) -> None: ...
 
+    def defer_question(self, tool_context: Any, operation: int) -> None: ...
+
     def reserve_action(self, tool_context: Any, *, recovering: bool) -> bool: ...
 
     async def completed(self, tool_context: Any, result: Any) -> None: ...
@@ -156,6 +158,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         allowed_tool_names: frozenset[str],
         check_admission: Callable[[], None] | None = None,
         history: ToolHistory | None = None,
+        private_conversation: bool = False,
         operation_sources: OperationSources | None = None,
         allocation_id: str = "",
         observation_private: tuple[str, ...] = (),
@@ -183,6 +186,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self.correction_tool_ids: frozenset[int] | None = None
         self._check_admission = check_admission
         self._history = history
+        self._private_conversation = private_conversation
         self._operations = operation_sources or OperationSources()
         self._allocation_id = allocation_id
         self._observation_private = observation_private
@@ -403,7 +407,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
             await self._publish_locked(callback_context)
 
     def capture_model_input(self, content: Callable[[], dict[str, Any]]) -> None:
-        if self._pending_models:
+        if self._pending_models and not self._private_conversation:
             capture_span_content(self._pending_models[0], input=content)
 
     def capture_model_finish_reason(self, reason: str, *, known: bool) -> None:
@@ -435,7 +439,8 @@ class WorkerInstrumentationPlugin(BasePlugin):
             span = self._pending_models.pop(0)
             response_generation = self._finish_main_observation()
             usage = llm_response.usage_metadata
-            capture_span_content(span, output=lambda: llm_response.content)
+            if not self._private_conversation:
+                capture_span_content(span, output=lambda: llm_response.content)
             with diagnostic_phase("usage_recording"):
                 self._metrics.record_model_usage(usage, phase=self.model_phase)
                 self._require_reducer().record_model_usage(usage)
@@ -729,7 +734,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
             self._pending_tools[id(tool_context)] = pending
             if self._history is not None:
                 self._history.admitted(tool_context)
-            if known:
+            if known and not self._private_conversation:
                 capture_span_content(pending.span, input=lambda: tool_args)
             rejection = None
             validators = (owner, tool) if tool is not owner else (owner,)
@@ -826,6 +831,14 @@ class WorkerInstrumentationPlugin(BasePlugin):
             # Large result copies belong to the history owner. Its asynchronous
             # serialization must never hold the plugin's accounting lock.
             if self._history is not None:
+                if (
+                    self._private_conversation
+                    and pending.name == "ask_human"
+                    and result is None
+                    and pending.error is None
+                ):
+                    self._history.defer_question(tool_context, pending.operation_id)
+                    return None
                 await self._history.completed(tool_context, response)
         finally:
             async with self._lock:
@@ -840,7 +853,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                             else "tool_failed",
                             retryable=bool(detail.get("retryable")),
                         )
-                if pending.known:
+                if pending.known and not self._private_conversation:
                     capture_span_content(
                         pending.span, output=lambda: image_result_metadata(result, replay=False)
                     )

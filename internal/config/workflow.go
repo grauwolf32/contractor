@@ -120,6 +120,18 @@ func (l *loader) resolveWorkflow(selector resolved.Selector, spec *workflowSpecS
 	if err := l.expandWorkflowCalls(spec, &workflow); err != nil {
 		return resolved.ResolvedWorkflow{}, workflowField(err, "spec.actions", "Check the pinned workflows, bindings and expanded graph.")
 	}
+	for name, source := range *spec.Stages {
+		if source.AskHuman.Kind == 0 {
+			continue
+		}
+		var form resolved.HumanInputForm
+		if source.AskHuman.Kind != yaml.MappingNode || source.AskHuman.Load(&form, yaml.WithKnownFields(), yaml.WithUniqueKeys()) != nil || form.Validate() != nil {
+			return resolved.ResolvedWorkflow{}, fmt.Errorf("invalid askHuman form on %q", name)
+		}
+		if err := workflow.CompileHumanQuestion(name, form); err != nil {
+			return resolved.ResolvedWorkflow{}, err
+		}
+	}
 	if err := resolved.ValidateWorkflowGraph(workflow); err != nil {
 		return resolved.ResolvedWorkflow{}, workflowField(err, "spec.stages", "Check transitions, required artifacts on every incoming path and output media types.")
 	}

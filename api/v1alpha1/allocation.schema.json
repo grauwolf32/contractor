@@ -568,6 +568,25 @@
         "resolvedRuntimeConfigProvenance": {
           "$ref": "#/$defs/ResolvedRuntimeConfigProvenance"
         },
+        "askHuman": {
+          "type": "object", "additionalProperties": false,
+          "required": ["sourceStageExecutionId", "options"],
+          "properties": {
+            "sourceStageExecutionId": {"type": "string", "minLength": 1, "maxLength": 256, "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"},
+            "options": {"type": "array", "minItems": 2, "maxItems": 8, "uniqueItems": true, "items": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"}}
+          }
+        },
+        "checkpoint": {
+          "type": "object", "additionalProperties": false,
+          "required": ["mode", "artifact"],
+          "properties": {
+            "mode": {"const": "resume"},
+            "artifact": {
+              "$ref": "common.schema.json#/$defs/exactArtifactRef",
+              "properties": {"namespace": {"const": "checkpoints"}, "name": {"pattern": "^conversation-[a-f0-9]{64}$"}}
+            }
+          }
+        },
         "actionMenu": {
           "type": "object",
           "additionalProperties": false,

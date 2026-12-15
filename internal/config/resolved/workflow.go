@@ -7,6 +7,7 @@ import (
 	"sort"
 	"unicode/utf8"
 
+	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	"github.com/grauwolf32/contractor/internal/contracts"
 )
 
@@ -211,6 +212,11 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 		if err := stage.Session.Validate(); err != nil {
 			return fmt.Errorf("Stage %q: %w", name, err)
 		}
+		for _, input := range stage.Context.Artifacts {
+			if input.Namespace == artifactpolicy.CheckpointNamespace {
+				return fmt.Errorf("private binding in Stage context")
+			}
+		}
 		if err := validateStageMaterials(stage); err != nil {
 			return fmt.Errorf("Stage %q: %w", name, err)
 		}
@@ -313,6 +319,9 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 			}
 		}
 	}
+	if err := workflow.validateHumanQuestion(); err != nil {
+		return err
+	}
 	if err := validateInputConsumers(workflow, adjacency); err != nil {
 		return err
 	}
@@ -379,7 +388,11 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 		}
 		if a := stage.ActionGate; a != nil {
 			for _, target := range a.Choices {
-				if err := applyWorkflowTransition(name, TransitionAction{Kind: TransitionNext, NextStage: target.NextStage}, succeeded, workflow.Outputs, flows); err != nil {
+				flow := succeeded
+				if stage.CanAskHuman() {
+					flow = incoming
+				}
+				if err := applyWorkflowTransition(name, TransitionAction{Kind: TransitionNext, NextStage: target.NextStage}, flow, workflow.Outputs, flows); err != nil {
 					return err
 				}
 			}

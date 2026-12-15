@@ -11,6 +11,9 @@ import (
 
 func (r *Repository) ListRefs(ctx context.Context, scope artifacts.Scope, query artifacts.RefPageQuery) (artifacts.RefPage, error) {
 	hiddenNamespaces, exemptNamespaces, hiddenPrefixes := []string{}, []string{}, []string{}
+	if scope.Kind() == artifacts.ScopeRun {
+		hiddenNamespaces = []string{artifactpolicy.CheckpointNamespace}
+	}
 	if query.ModelVisible {
 		hiddenNamespaces = artifactpolicy.ModelHiddenNamespaces()
 		exemptNamespaces = artifactpolicy.ModelNamePrefixExemptNamespaces()

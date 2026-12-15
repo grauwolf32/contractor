@@ -657,6 +657,9 @@ func decodeState(data json.RawMessage) (persistentState, error) {
 }
 
 func validateCompletion(completion planner.Completion) error {
+	if completion.Pause != nil && (!completion.Pause.Valid() || completion.Result == nil || len(completion.Result.Artifacts) != 0 || completion.Result.Summary != contracts.PauseSummary) {
+		return fmt.Errorf("invalid Worker pause")
+	}
 	if (completion.Result == nil) == (completion.Failure == nil) {
 		return fmt.Errorf("Planner completion requires exactly one result or failure")
 	}
@@ -672,6 +675,7 @@ func validateCompletion(completion planner.Completion) error {
 }
 
 func cloneCompletion(completion planner.Completion) planner.Completion {
+	completion.Pause = completion.Pause.Clone()
 	if completion.Result != nil {
 		result := completion.Result.Clone()
 		completion.Result = &result

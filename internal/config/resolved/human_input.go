@@ -3,7 +3,6 @@ package resolved
 import (
 	"encoding/json"
 	"fmt"
-	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -14,20 +13,15 @@ import (
 // HumanInputForm contains the public authoring template. Only the authenticated
 // Run owner receives the instantiated request, its deadline and identity.
 type HumanInputForm struct {
-	Question       string   `json:"question"`
-	Options        []string `json:"options"`
-	TimeoutSeconds int      `json:"timeoutSeconds"`
+	Question       string   `json:"question" yaml:"question"`
+	Options        []string `json:"options" yaml:"options"`
+	TimeoutSeconds int      `json:"timeoutSeconds" yaml:"timeoutSeconds"`
 }
 
 func (f HumanInputForm) Validate() error {
 	invalid := fmt.Errorf("invalid bounded human input form")
-	if len(f.Question) > 2048 || !utf8.ValidString(f.Question) || strings.TrimSpace(f.Question) == "" || f.TimeoutSeconds < 1 || f.TimeoutSeconds > 86400 || len(f.Options) < 2 || len(f.Options) > 8 {
+	if len(f.Question) > 2048 || !utf8.ValidString(f.Question) || strings.TrimSpace(f.Question) == "" || f.TimeoutSeconds < 1 || f.TimeoutSeconds > 86400 || !contracts.ValidHumanOptions(f.Options) {
 		return invalid
-	}
-	for i, s := range f.Options {
-		if len(s) > 64 || !contracts.ValidName(s) || slices.Contains(f.Options[:i], s) {
-			return invalid
-		}
 	}
 	if b, err := json.Marshal(f); err != nil || len(b) > 4096 {
 		return invalid
@@ -68,6 +62,9 @@ func validateInputConsumers(w ResolvedWorkflow, edges map[string]map[string]stru
 			continue
 		}
 		if s.Operation.Ref == contracts.HumanInputOperation {
+			if source := w.Stages[w.EntryStage]; source.CanAskHuman() && name == source.ActionGate.Choices[AskHumanAction].NextStage {
+				continue
+			}
 			reader := w.Stages[s.On.Succeeded.NextStage].Operation
 			if reader == nil || reader.Ref != contracts.OpenAPIDiff || reader.Arguments["format_from"].Value != name {
 				return fmt.Errorf("human input requires a declared format consumer")

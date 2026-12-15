@@ -71,7 +71,9 @@ class WorkerSessionLifecycle:
         """Prevent reuse after the owner cannot establish complete tool history."""
         self._failed = True
 
-    async def begin_invocation(self, contractor_state: dict[str, Any]) -> str:
+    async def begin_invocation(
+        self, contractor_state: dict[str, Any], *, restored_id: str | None = None
+    ) -> str:
         if self._closed:
             raise WorkerSessionLifecycleError("closed")
         if self._failed:
@@ -85,7 +87,7 @@ class WorkerSessionLifecycle:
             self._active_session_id = session.id
             return session.id
 
-        session_id = f"adk-session-{uuid.uuid4().hex}"
+        session_id = restored_id or f"adk-session-{uuid.uuid4().hex}"
         initial_state = self._initial_state(contractor_state)
         # Creation is allowed to fail after committing in a remote/custom
         # SessionService. Remember the requested identity before the call so

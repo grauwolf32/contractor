@@ -3405,6 +3405,7 @@ func (a *memoryAllocator) reservationForRequest(request controlplane.Reservation
 	}
 	reservation := controlplane.Reservation{
 		Grant: controlplane.AllocationGrant{
+			AskHuman: binding.AskHuman.Clone(), Checkpoint: binding.Checkpoint.Clone(),
 			AllocationID:   fmt.Sprintf("allocation-%d", a.allocationSequence),
 			RuntimeAgentID: strings.Repeat("1", 64), RuntimeInstanceID: "runtime-1",
 			RunID: request.RunID, StageExecutionID: request.StageExecutionID,

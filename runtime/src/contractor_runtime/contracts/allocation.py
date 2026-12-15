@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from typing import Any, Literal, Self
 
 from pydantic import (
@@ -11,7 +12,11 @@ from pydantic import (
 )
 
 from contractor_runtime.contracts.actions import ACTION_READERS, ActionMenu
-from contractor_runtime.contracts.artifacts import ArtifactRef, is_model_hidden_binding
+from contractor_runtime.contracts.artifacts import (
+    CHECKPOINT_NAMESPACE,
+    ArtifactRef,
+    is_model_hidden_binding,
+)
 from contractor_runtime.contracts.base import (
     ARTIFACT_NAME_PATTERN,
     NAME_PATTERN,
@@ -140,6 +145,38 @@ class PreparedDocument(WireModel):
         return self
 
 
+class HumanQuestionPolicy(WireModel):
+    source_stage_execution_id: str
+    options: list[str] = Field(min_length=2, max_length=8)
+
+    @model_validator(mode="after")
+    def check_form(self) -> Self:
+        _require_resource_id("sourceStageExecutionId", self.source_stage_execution_id)
+        if len(set(self.options)) != len(self.options) or any(
+            len(option) > 64 or NAME_PATTERN.fullmatch(option) is None for option in self.options
+        ):
+            raise ValueError("Invalid owner choices")
+        return self
+
+    def binding(self, run_id: str) -> ArtifactRef:
+        digest = hashlib.sha256(
+            (run_id + chr(0) + self.source_stage_execution_id).encode()
+        ).hexdigest()
+        return ArtifactRef(namespace=CHECKPOINT_NAMESPACE, name="conversation-" + digest)
+
+
+class WorkerCheckpoint(WireModel):
+    mode: Literal["resume"]
+    artifact: ArtifactRef
+
+    @model_validator(mode="after")
+    def check_ref(self) -> Self:
+        self.artifact.require_exact()
+        if self.artifact.namespace != CHECKPOINT_NAMESPACE:
+            raise ValueError("Expected checkpoint namespace")
+        return self
+
+
 class AllocationSpec(VersionedWireModel):
     nullable_fields = frozenset({"workspace", "performance_metrics"})
 
@@ -168,6 +205,12 @@ class AllocationSpec(VersionedWireModel):
     )
     runtime_settings: RuntimeSettings
     resolved_runtime_config_provenance: ResolvedRuntimeConfigProvenance
+    ask_human: HumanQuestionPolicy | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    checkpoint: WorkerCheckpoint | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     action_menu: ActionMenu | None = Field(default=None, exclude_if=lambda value: value is None)
     prepared_document: PreparedDocument | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -214,7 +257,7 @@ class AllocationSpec(VersionedWireModel):
                 continue
             if ref == "workspace-changes@1":
                 continue
-            if ref == "text-artifacts@1" and set(selection.tools) == {"write_report"}:
+            if ref == "text-artifacts@1" and set(selection.tools) == {"write_text_artifact"}:
                 seen.add((self.namespace, "report"))
                 continue
             if document is not None and ref == document.toolset:
@@ -256,8 +299,47 @@ class AllocationSpec(VersionedWireModel):
                 raise ValueError("workspace materials require distinct permitted bindings")
             seen.add((ref.namespace, ref.name))
 
+    def _validate_checkpoint(self) -> None:
+        if self.ask_human is None and self.checkpoint is None:
+            return
+        _require_resource_id("stageExecutionId", self.stage_execution_id)
+        _require_resource_id("runId", self.run_id)
+        t = self.agent_template
+        allowed = {
+            "run-artifacts": {"read_artifact", "list_artifacts", "write_artifact"},
+            "text-artifacts": {"write_text_artifact"},
+        }
+        if (
+            self.ask_human is None
+            or self.worker_session_mode != "isolated"
+            or self.context_management.strategy != "none"
+            or self.workspace is not None
+            or self.action_menu is not None
+            or self.engagement is not None
+            or self.prepared_document is not None
+            or self.completion_contract is not None
+            or (t.runtime.runtime_id, t.runtime.version) != ("adk", "1")
+            or t.summarizer is not None
+            or t.skills
+            or any(
+                s.ref.version != "1" or not set(s.tools) <= allowed.get(s.ref.toolset_id, set())
+                for s in t.toolsets
+            )
+        ):
+            raise ValueError("Invalid isolated author question policy")
+        if (self.stage_execution_id == self.ask_human.source_stage_execution_id) != (
+            self.checkpoint is None
+        ):
+            raise ValueError("Mismatched checkpoint generation")
+        if (
+            self.checkpoint is not None
+            and self.checkpoint.artifact.name != self.ask_human.binding(self.run_id).name
+        ):
+            raise ValueError("Mismatched checkpoint binding")
+
     @model_validator(mode="after")
     def validate_spec(self) -> Self:
+        self._validate_checkpoint()
         template = self.agent_template
         selectors = [
             s

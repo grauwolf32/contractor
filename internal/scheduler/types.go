@@ -137,6 +137,7 @@ type StageProgression struct {
 }
 
 type ResultProgression struct {
+	workerTransfer   bool
 	checkpoint       *documentCheckpoint
 	RunID            string
 	StageExecutionID string

@@ -128,6 +128,12 @@
   "required": ["apiVersion", "invocationId", "stateRevision"],
   "properties": {
     "apiVersion": {"$ref": "common.schema.json#/$defs/apiVersion"},
+    "pause": {
+      "allOf": [
+        {"$ref": "common.schema.json#/$defs/exactArtifactRef"},
+        {"properties": {"namespace": {"const": "checkpoints"}}}
+      ]
+    },
     "result": {"$ref": "#/$defs/workerResult"},
     "failure": {"$ref": "#/$defs/workerFailure"},
     "invocationId": {
@@ -144,6 +150,20 @@
     }
   },
   "x-maxBytes": 262144,
+  "dependentSchemas": {
+    "pause": {
+      "required": ["result"],
+      "properties": {
+        "result": {
+          "properties": {
+            "result": {"const": "Owner input requested"},
+            "summarized": {"const": false},
+            "artifacts": {"maxProperties": 0}
+          }
+        }
+      }
+    }
+  },
   "oneOf": [
     {
       "required": ["result"],

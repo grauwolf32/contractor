@@ -1518,3 +1518,21 @@ requires both sets of media constraints and treats either required flag as
 required. Final publication still applies WFL-R75 independently. Generic
 artifact writes retain their existing semantics, including intermediate
 revisions with different media types.
+
+### Optional owner question
+
+**WFL-R114.** A single terminal passthrough author can declare an
+`askHuman` form with `question`, `options` and `timeoutSeconds` under the
+owner input limits. The declared question describes the intended decision.
+The Worker supplies the actual question to display. The choices and timeout
+are immutable. Require one isolated ADK author with context strategy `none`,
+one required report and output, required input pins only, no workspace,
+documents, Skills, summary, nested action menu, Audit or Run token grant.
+Only ordinary Run creation with the encryption key configured is eligible.
+
+Compile a pinned `ask_human` action into an ordinary `human-input@1` Stage
+followed by a copy of the exact author with the question capability removed.
+Validate equality on snapshot read. The direct branch and the continuation
+share the same final output contract. Only the private pause selects this
+action. No decision artifact, open arguments or handoff finalizer is needed.
+Expose `actionGate.askHuman` and the selected target in Workflow inspection.

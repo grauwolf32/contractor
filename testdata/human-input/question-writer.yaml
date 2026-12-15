@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: question_writer, version: "1"}
+spec:
+  description: Author a short report based on the source.
+  runtime: adk@1
+  instructions: {ref: instructions/question-writer.md}
+  toolsets:
+    - {ref: run-artifacts@1, tools: [read_artifact]}
+    - {ref: text-artifacts@1, tools: [write_text_artifact]}
+  sandboxProfile: local-workdir@1

@@ -54,6 +54,8 @@ func cloneReservation(source Reservation) Reservation {
 
 func cloneAllocationGrant(source AllocationGrant) AllocationGrant {
 	result := source
+	result.AskHuman = source.AskHuman.Clone()
+	result.Checkpoint = source.Checkpoint.Clone()
 	result.SitemapPolicy = source.SitemapPolicy.Clone()
 	result.FindingTools = append([]string(nil), source.FindingTools...)
 	result.SitemapTools = append([]string(nil), source.SitemapTools...)

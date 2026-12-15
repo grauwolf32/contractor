@@ -792,3 +792,12 @@ StageExecution ID, and `kind` equal to `execute` with `action` and `arguments`,
 or `stop` without either member. Never dispatch from the tool. Apply
 [WRK-R210](../execution/worker.md) across the entire group of functions,
 including duplicate calls in one response.
+
+**TLS-R51.** Runtime supplies the ADK long-running `ask_human(question)`
+only to the first author under [WFL-R114](../configuration/workflows.md).
+Document the pinned choices in its declaration. Limit template tools to
+`run-artifacts@1` listing, reading and writing and
+`text-artifacts@1.write_text_artifact`. A question may accompany completed
+reads. Reject a checkpoint after a write, a second question or an unsettled
+sibling. The answer is a single tool response with `choice` and the original
+`operationId`. A receiving author has no question tool.

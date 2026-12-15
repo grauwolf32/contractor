@@ -17,6 +17,8 @@ import (
 )
 
 type InputCipher interface {
+	SealCheckpoint(body, aad []byte) ([]byte, error)
+	OpenCheckpoint(sealed, aad []byte) ([]byte, error)
 	KeyID() string
 	SealInput(body, aad []byte) ([]byte, error)
 	OpenInput(sealed, aad []byte) ([]byte, error)
@@ -43,7 +45,8 @@ func (s *PostgresStore) VerifyInputKey(ctx context.Context) error {
 		key = s.inputCipher.KeyID()
 	}
 	var mismatch bool
-	if err := s.db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM workflow_runs WHERE input_key_id IS NOT NULL AND input_key_id<>$1)`, key).Scan(&mismatch); err != nil {
+	if err := s.db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM workflow_runs WHERE input_key_id IS NOT NULL AND input_key_id<>$1)
+ OR EXISTS(SELECT 1 FROM workflow_runs WHERE worker_checkpoint IS NOT NULL AND worker_checkpoint->>'keyId'<>$1)`, key).Scan(&mismatch); err != nil {
 		return err
 	}
 	if mismatch {
@@ -152,6 +155,31 @@ func (s *PostgresTxStore) WaitForInput(ctx context.Context, run, id, claim strin
 	}
 	if c == nil || c.KeyID() == "" {
 		return false, ErrInputUnavailable
+	}
+	parent, err := s.GetRun(ctx, run)
+	if err != nil {
+		return false, err
+	}
+	if h := parent.WorkerCheckpoint; h != nil {
+		if h.Phase != "waiting" || h.Holder != id {
+			return false, ErrInvalid
+		}
+		_, snapshot, err := s.WithInputCipher(c).openCheckpoint(ctx, run, *h)
+		if err != nil {
+			return false, err
+		}
+		form.Question = snapshot.Question
+		if form.Validate() != nil {
+			return false, ErrInvalid
+		}
+		if h.Deadline.Before(deadline) {
+			deadline = h.Deadline
+		}
+	} else {
+		workflow, err := resolved.DecodeResolvedWorkflowSnapshot(parent.WorkflowSnapshot)
+		if err != nil || workflow.Stages[workflow.EntryStage].CanAskHuman() {
+			return false, ErrInvalid
+		}
 	}
 	var previous *string
 	d := decision{run: run, id: id, key: c.KeyID(), body: inputBody{Form: form}}

@@ -73,6 +73,20 @@ func (s *Scheduler) buildStageCreation(
 		Parameters: clone.Map(workflow.stageParameters(run.Parameters)),
 		Artifacts:  make(map[string]runstore.PinnedContextArtifact, len(workflow.stage.Context.Artifacts)),
 	}
+	if workflow.resumedAuthor() {
+		h := run.WorkerCheckpoint
+		if h == nil || h.Phase != "waiting" || configuration.previous == nil || h.Holder != configuration.previous.StageExecutionID || run.InputActiveUntil == nil {
+			return NextStageCreation{}, errInvalidRunState
+		}
+		original, err := s.store.GetStageExecution(ctx, h.Source)
+		if err != nil {
+			return NextStageCreation{}, err
+		}
+		if original.RunID != run.RunID || original.StageName != workflow.workflow.EntryStage {
+			return NextStageCreation{}, errInvalidRunState
+		}
+		configuration.context = &original.StageContext
+	}
 	if configuration.context != nil {
 		contextSnapshot = configuration.context.Clone()
 	} else if err := s.pinActionContext(ctx, run, workflow, configuration, &contextSnapshot); err != nil {
@@ -193,7 +207,7 @@ func missingRequiredContext(execution runstore.StageExecution) string {
 
 // prepareAndPlan retains one Stage deadline across allocation and Planner phases.
 func (s *Scheduler) prepareAndPlan(ctx context.Context, run runstore.WorkflowRun, workflow executableWorkflow, execution runstore.StageExecution) error {
-	deadline := s.stageDeadline(execution, workflow.stage)
+	deadline := workflow.activeDeadline(run, s.stageDeadline(execution, workflow.stage))
 	if workflow.stage.Operation != nil {
 		return s.executeServerOperation(ctx, run, workflow, execution, deadline)
 	}
@@ -297,7 +311,7 @@ func (s *Scheduler) prepareStageWorkers(ctx context.Context, run runstore.Workfl
 			return nil, err
 		}
 		execution = admitted
-		stageDeadline = s.stageDeadline(execution, workflow.stage)
+		stageDeadline = workflow.activeDeadline(run, s.stageDeadline(execution, workflow.stage))
 	}
 
 	modelAccess, err := plannerModelAccess(workflow.stage, placed.executor)

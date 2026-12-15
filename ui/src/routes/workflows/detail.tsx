@@ -252,7 +252,9 @@ function StageContract({
               ...(stage.actionGate
                 ? Object.entries(stage.actionGate.choices).map(
                     ([choice, target]) => ({
-                      term: `${stage.actionGate?.artifact}.${stage.actionGate?.field} = ${choice}`,
+                      term: stage.actionGate?.askHuman
+                        ? "Ask the Run owner"
+                        : `${stage.actionGate?.artifact}.${stage.actionGate?.field} = ${choice}`,
                       value: (
                         <span>
                           <code>{target.agent ?? target.workflow}</code> →{" "}

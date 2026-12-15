@@ -6286,6 +6286,21 @@ func (e WorkerCompletionDiagnosticsPhase) Valid() bool {
 	}
 }
 
+// Defines values for WorkflowActionGateAskHuman.
+const (
+	WorkflowActionGateAskHumanTrue WorkflowActionGateAskHuman = true
+)
+
+// Valid indicates whether the value is a known member of the WorkflowActionGateAskHuman enum.
+func (e WorkflowActionGateAskHuman) Valid() bool {
+	switch e {
+	case WorkflowActionGateAskHumanTrue:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WorkflowActionGateChoicesKind.
 const (
 	Discriminate WorkflowActionGateChoicesKind = "discriminate"
@@ -14268,12 +14283,17 @@ type WorkerTelemetryRetryConfig struct {
 	MaxBackoffMilliseconds *int `json:"maxBackoffMilliseconds,omitempty"`
 }
 
-// WorkflowActionGate After the optional repeat stop check, select one pinned branch from the same exact JSON result. An unknown alias fails before dispatch.
+// WorkflowActionGate A verified JSON decision selects one pinned branch. For an isolated author, only a confirmed private question can select the ask_human branch. Ordinary completion follows on.succeeded.
 type WorkflowActionGate struct {
-	Artifact ArtifactName                                               `json:"artifact"`
+	Artifact *ArtifactName                                              `json:"artifact,omitempty"`
+	AskHuman *WorkflowActionGateAskHuman                                `json:"askHuman,omitempty"`
 	Choices  map[string]WorkflowActionGate_Choices_AdditionalProperties `json:"choices"`
-	Field    string                                                     `json:"field"`
+	Field    *string                                                    `json:"field,omitempty"`
+	union    json.RawMessage
 }
+
+// WorkflowActionGateAskHuman defines model for WorkflowActionGate.AskHuman.
+type WorkflowActionGateAskHuman bool
 
 // WorkflowActionGateChoicesKind defines model for WorkflowActionGate.Choices.Kind.
 type WorkflowActionGateChoicesKind string
@@ -14294,6 +14314,12 @@ type WorkflowActionGate_Choices_AdditionalProperties struct {
 	Workflow  *Selector                      `json:"workflow,omitempty"`
 	union     json.RawMessage
 }
+
+// WorkflowActionGate0 defines model for WorkflowActionGate.0.
+type WorkflowActionGate0 = interface{}
+
+// WorkflowActionGate1 defines model for WorkflowActionGate.1.
+type WorkflowActionGate1 = interface{}
 
 // WorkflowAgentBinding defines model for WorkflowAgentBinding.
 type WorkflowAgentBinding struct {
@@ -14479,7 +14505,7 @@ type WorkflowRunState string
 
 // WorkflowStageContract defines model for WorkflowStageContract.
 type WorkflowStageContract struct {
-	// ActionGate After the optional repeat stop check, select one pinned branch from the same exact JSON result. An unknown alias fails before dispatch.
+	// ActionGate A verified JSON decision selects one pinned branch. For an isolated author, only a confirmed private question can select the ask_human branch. Ordinary completion follows on.succeeded.
 	ActionGate *WorkflowActionGate             `json:"actionGate,omitempty"`
 	Agents     map[string]WorkflowAgentBinding `json:"agents"`
 
@@ -20103,6 +20129,144 @@ func (t *StageContentResult) UnmarshalJSON(b []byte) error {
 		err = json.Unmarshal(raw, &t.SummaryArtifact)
 		if err != nil {
 			return fmt.Errorf("error reading 'summaryArtifact': %w", err)
+		}
+	}
+
+	return err
+}
+
+// AsWorkflowActionGate0 returns the union data inside the WorkflowActionGate as a WorkflowActionGate0
+func (t WorkflowActionGate) AsWorkflowActionGate0() (WorkflowActionGate0, error) {
+	var body WorkflowActionGate0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWorkflowActionGate0 overwrites any union data inside the WorkflowActionGate as the provided WorkflowActionGate0
+func (t *WorkflowActionGate) FromWorkflowActionGate0(v WorkflowActionGate0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWorkflowActionGate0 performs a merge with any union data inside the WorkflowActionGate, using the provided WorkflowActionGate0
+func (t *WorkflowActionGate) MergeWorkflowActionGate0(v WorkflowActionGate0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsWorkflowActionGate1 returns the union data inside the WorkflowActionGate as a WorkflowActionGate1
+func (t WorkflowActionGate) AsWorkflowActionGate1() (WorkflowActionGate1, error) {
+	var body WorkflowActionGate1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWorkflowActionGate1 overwrites any union data inside the WorkflowActionGate as the provided WorkflowActionGate1
+func (t *WorkflowActionGate) FromWorkflowActionGate1(v WorkflowActionGate1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWorkflowActionGate1 performs a merge with any union data inside the WorkflowActionGate, using the provided WorkflowActionGate1
+func (t *WorkflowActionGate) MergeWorkflowActionGate1(v WorkflowActionGate1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WorkflowActionGate) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	object := make(map[string]json.RawMessage)
+	if t.union != nil {
+		err = json.Unmarshal(b, &object)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	if t.Artifact != nil {
+		object["artifact"], err = json.Marshal(t.Artifact)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'artifact': %w", err)
+		}
+	}
+
+	if t.AskHuman != nil {
+		object["askHuman"], err = json.Marshal(t.AskHuman)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'askHuman': %w", err)
+		}
+	}
+
+	if t.Choices != nil {
+		object["choices"], err = json.Marshal(t.Choices)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'choices': %w", err)
+		}
+	}
+
+	if t.Field != nil {
+		object["field"], err = json.Marshal(t.Field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'field': %w", err)
+		}
+	}
+	b, err = json.Marshal(object)
+	return b, err
+}
+
+func (t *WorkflowActionGate) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	if err != nil {
+		return err
+	}
+	object := make(map[string]json.RawMessage)
+	err = json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["artifact"]; found {
+		err = json.Unmarshal(raw, &t.Artifact)
+		if err != nil {
+			return fmt.Errorf("error reading 'artifact': %w", err)
+		}
+	}
+
+	if raw, found := object["askHuman"]; found {
+		err = json.Unmarshal(raw, &t.AskHuman)
+		if err != nil {
+			return fmt.Errorf("error reading 'askHuman': %w", err)
+		}
+	}
+
+	if raw, found := object["choices"]; found {
+		err = json.Unmarshal(raw, &t.Choices)
+		if err != nil {
+			return fmt.Errorf("error reading 'choices': %w", err)
+		}
+	}
+
+	if raw, found := object["field"]; found {
+		err = json.Unmarshal(raw, &t.Field)
+		if err != nil {
+			return fmt.Errorf("error reading 'field': %w", err)
 		}
 	}
 

@@ -14,6 +14,9 @@ const MaxBindingListLimit = contracts.MaxArtifactListItems
 // ListPrefix returns at most limit versionless refs in name order. Callers
 // checking a quota must request one extra result to detect overflow.
 func (s ScopedStore) ListPrefix(ctx context.Context, namespace, prefix string, limit int) ([]ArtifactRef, error) {
+	if s.hidden(namespace) {
+		return nil, ErrArtifactNotFound
+	}
 	if err := validatePrefixList(namespace, prefix, limit); err != nil {
 		return nil, err
 	}

@@ -668,3 +668,10 @@ identity is historical provenance; strict source validation applies at creation,
 and a later read of deleted source bytes reports unavailable. The target edge
 leaves when its own destination is purged. Independent Project publication and
 Run input bytes survive until their owning lifecycles release them.
+
+**DEL-R69.** The Run holds one exact private snapshot through upload,
+acceptance, wait and continuation. Its PostgreSQL trigger applies acquired
+and released keys under DEL-R63 and DEL-R65 in the owning transaction,
+verifying the held revision even when the change nets to zero. Do not
+count Planner copies, allocation specs or grants. Cancel or terminate
+the Run to release the hold. Ordinary Run purge owns retained storage.

@@ -69,6 +69,9 @@ func (s *Scheduler) invokeStagePlanner(ctx context.Context, run runstore.Workflo
 	}
 	stopWaits := s.monitorModelWaits(ctx, run, execution.StageExecutionID)
 	candidate, err := instance.Run(ctx)
+	if source, ok := instance.(interface{ WorkerPause() *contracts.WorkerPause }); ok && err == nil {
+		workflow.pause = source.WorkerPause()
+	}
 	s.endModelRoutes(run.RunID, execution.StageExecutionID)
 	stopWaits()
 	if err == nil {

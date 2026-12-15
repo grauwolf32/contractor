@@ -1627,6 +1627,7 @@ func loadSchedulerWorkflow(t *testing.T) resolved.ResolvedWorkflow {
 }
 
 type postgresTestWorkerInvoker struct {
+	pause     *contracts.ArtifactRef
 	deadlines []time.Time
 	result    stageresult.StageContentResult
 	calls     int
@@ -1659,7 +1660,7 @@ func (i *postgresTestWorkerInvoker) Invoke(
 			},
 			Artifacts: result.Artifacts, Summarized: result.Summarized,
 		},
-		InvocationID: "worker-postgres-test", StateRevision: 2,
+		Pause: i.pause, InvocationID: "worker-postgres-test", StateRevision: 2,
 	}, nil
 }
 

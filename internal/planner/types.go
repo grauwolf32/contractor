@@ -93,6 +93,7 @@ type SessionIdentity struct {
 }
 
 type Completion struct {
+	Pause   *contracts.WorkerPause          `json:"pause,omitempty"`
 	Result  *stageresult.StageContentResult `json:"result,omitempty"`
 	Failure *Failure                        `json:"failure,omitempty"`
 }

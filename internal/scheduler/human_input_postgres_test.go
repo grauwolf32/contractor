@@ -20,7 +20,7 @@ func TestHumanInputProgression(t *testing.T) {
 	for _, mode := range []string{"both", "json", "markdown", "cancel", "expired", "missing-key", "race"} {
 		t.Run(mode, func(t *testing.T) {
 			ctx := t.Context()
-			h := newSelectionHarness(t, `{"openapi":"3.1.0","paths":{"/sample":{"get":{}}}}`, "choose-format@1", []string{"../../../api/testdata/human-input/workflow.yaml"})
+			h := newSelectionHarness(t, `{"openapi":"3.1.0","paths":{"/sample":{"get":{}}}}`, "choose-format@1", []string{"../../../testdata/human-input/workflow.yaml"})
 			cipher, err := credentials.NewTokenCipher(bytes.Repeat([]byte{1}, 32))
 			if err != nil {
 				t.Fatal(err)

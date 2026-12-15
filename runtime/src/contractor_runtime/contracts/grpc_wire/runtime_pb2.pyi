@@ -418,7 +418,7 @@ class TerminationError(_message.Message):
     def __init__(self, code: _Optional[str] = ..., message: _Optional[str] = ..., retryable: _Optional[bool] = ...) -> None: ...
 
 class AllocationSpec(_message.Message):
-    __slots__ = ("api_version", "allocation_id", "run_id", "stage_execution_id", "logical_agent_name", "namespace", "worker_session_mode", "context_management", "run_metadata_labels", "project_id", "lease_expires_at", "agent_template", "resolved_skills", "model_policy", "summarizer_model_policy", "compactor_model_policy", "runtime_settings", "resolved_runtime_config_provenance", "workspace", "performance_metrics", "completion_contract", "engagement", "prepared_document", "action_menu")
+    __slots__ = ("api_version", "allocation_id", "run_id", "stage_execution_id", "logical_agent_name", "namespace", "worker_session_mode", "context_management", "run_metadata_labels", "project_id", "lease_expires_at", "agent_template", "resolved_skills", "model_policy", "summarizer_model_policy", "compactor_model_policy", "runtime_settings", "resolved_runtime_config_provenance", "workspace", "performance_metrics", "completion_contract", "engagement", "prepared_document", "action_menu", "ask_human", "checkpoint")
     API_VERSION_FIELD_NUMBER: _ClassVar[int]
     ALLOCATION_ID_FIELD_NUMBER: _ClassVar[int]
     RUN_ID_FIELD_NUMBER: _ClassVar[int]
@@ -443,6 +443,8 @@ class AllocationSpec(_message.Message):
     ENGAGEMENT_FIELD_NUMBER: _ClassVar[int]
     PREPARED_DOCUMENT_FIELD_NUMBER: _ClassVar[int]
     ACTION_MENU_FIELD_NUMBER: _ClassVar[int]
+    ASK_HUMAN_FIELD_NUMBER: _ClassVar[int]
+    CHECKPOINT_FIELD_NUMBER: _ClassVar[int]
     api_version: str
     allocation_id: str
     run_id: str
@@ -467,7 +469,25 @@ class AllocationSpec(_message.Message):
     engagement: EngagementAllocation
     prepared_document: PreparedDocumentSpec
     action_menu: ActionMenuDocument
-    def __init__(self, api_version: _Optional[str] = ..., allocation_id: _Optional[str] = ..., run_id: _Optional[str] = ..., stage_execution_id: _Optional[str] = ..., logical_agent_name: _Optional[str] = ..., namespace: _Optional[str] = ..., worker_session_mode: _Optional[str] = ..., context_management: _Optional[_Union[WorkerContextManagement, _Mapping]] = ..., run_metadata_labels: _Optional[_Union[MapOfString, _Mapping]] = ..., project_id: _Optional[str] = ..., lease_expires_at: _Optional[str] = ..., agent_template: _Optional[_Union[AgentTemplateDocument, _Mapping]] = ..., resolved_skills: _Optional[_Union[ListOfResolvedSkill, _Mapping]] = ..., model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., summarizer_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., compactor_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., runtime_settings: _Optional[_Union[RuntimeSettingsDocument, _Mapping]] = ..., resolved_runtime_config_provenance: _Optional[_Union[RuntimeConfigProvenanceDocument, _Mapping]] = ..., workspace: _Optional[_Union[NullableAllocationWorkspace, _Mapping]] = ..., performance_metrics: _Optional[_Union[NullablePerformanceMetricsRequest, _Mapping]] = ..., completion_contract: _Optional[_Union[WorkerCompletionContract, _Mapping]] = ..., engagement: _Optional[_Union[EngagementAllocation, _Mapping]] = ..., prepared_document: _Optional[_Union[PreparedDocumentSpec, _Mapping]] = ..., action_menu: _Optional[_Union[ActionMenuDocument, _Mapping]] = ...) -> None: ...
+    ask_human: HumanQuestionPolicy
+    checkpoint: WorkerCheckpoint
+    def __init__(self, api_version: _Optional[str] = ..., allocation_id: _Optional[str] = ..., run_id: _Optional[str] = ..., stage_execution_id: _Optional[str] = ..., logical_agent_name: _Optional[str] = ..., namespace: _Optional[str] = ..., worker_session_mode: _Optional[str] = ..., context_management: _Optional[_Union[WorkerContextManagement, _Mapping]] = ..., run_metadata_labels: _Optional[_Union[MapOfString, _Mapping]] = ..., project_id: _Optional[str] = ..., lease_expires_at: _Optional[str] = ..., agent_template: _Optional[_Union[AgentTemplateDocument, _Mapping]] = ..., resolved_skills: _Optional[_Union[ListOfResolvedSkill, _Mapping]] = ..., model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., summarizer_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., compactor_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., runtime_settings: _Optional[_Union[RuntimeSettingsDocument, _Mapping]] = ..., resolved_runtime_config_provenance: _Optional[_Union[RuntimeConfigProvenanceDocument, _Mapping]] = ..., workspace: _Optional[_Union[NullableAllocationWorkspace, _Mapping]] = ..., performance_metrics: _Optional[_Union[NullablePerformanceMetricsRequest, _Mapping]] = ..., completion_contract: _Optional[_Union[WorkerCompletionContract, _Mapping]] = ..., engagement: _Optional[_Union[EngagementAllocation, _Mapping]] = ..., prepared_document: _Optional[_Union[PreparedDocumentSpec, _Mapping]] = ..., action_menu: _Optional[_Union[ActionMenuDocument, _Mapping]] = ..., ask_human: _Optional[_Union[HumanQuestionPolicy, _Mapping]] = ..., checkpoint: _Optional[_Union[WorkerCheckpoint, _Mapping]] = ...) -> None: ...
+
+class HumanQuestionPolicy(_message.Message):
+    __slots__ = ("source_stage_execution_id", "options")
+    SOURCE_STAGE_EXECUTION_ID_FIELD_NUMBER: _ClassVar[int]
+    OPTIONS_FIELD_NUMBER: _ClassVar[int]
+    source_stage_execution_id: str
+    options: ListOfString
+    def __init__(self, source_stage_execution_id: _Optional[str] = ..., options: _Optional[_Union[ListOfString, _Mapping]] = ...) -> None: ...
+
+class WorkerCheckpoint(_message.Message):
+    __slots__ = ("mode", "artifact")
+    MODE_FIELD_NUMBER: _ClassVar[int]
+    ARTIFACT_FIELD_NUMBER: _ClassVar[int]
+    mode: str
+    artifact: ArtifactRef
+    def __init__(self, mode: _Optional[str] = ..., artifact: _Optional[_Union[ArtifactRef, _Mapping]] = ...) -> None: ...
 
 class PreparedDocumentSpec(_message.Message):
     __slots__ = ("seed", "toolset", "scope", "progress")
@@ -1481,18 +1501,20 @@ class ArtifactReadFrame(_message.Message):
     def __init__(self, header: _Optional[_Union[ArtifactPayloadMetadata, _Mapping]] = ..., chunk: _Optional[bytes] = ..., batch_count: _Optional[int] = ...) -> None: ...
 
 class ArtifactWriteHeader(_message.Message):
-    __slots__ = ("artifact", "media_type", "size", "create_only", "expected_revision")
+    __slots__ = ("artifact", "media_type", "size", "create_only", "expected_revision", "purpose")
     ARTIFACT_FIELD_NUMBER: _ClassVar[int]
     MEDIA_TYPE_FIELD_NUMBER: _ClassVar[int]
     SIZE_FIELD_NUMBER: _ClassVar[int]
     CREATE_ONLY_FIELD_NUMBER: _ClassVar[int]
     EXPECTED_REVISION_FIELD_NUMBER: _ClassVar[int]
+    PURPOSE_FIELD_NUMBER: _ClassVar[int]
     artifact: ArtifactRef
     media_type: str
     size: int
     create_only: bool
     expected_revision: str
-    def __init__(self, artifact: _Optional[_Union[ArtifactRef, _Mapping]] = ..., media_type: _Optional[str] = ..., size: _Optional[int] = ..., create_only: _Optional[bool] = ..., expected_revision: _Optional[str] = ...) -> None: ...
+    purpose: str
+    def __init__(self, artifact: _Optional[_Union[ArtifactRef, _Mapping]] = ..., media_type: _Optional[str] = ..., size: _Optional[int] = ..., create_only: _Optional[bool] = ..., expected_revision: _Optional[str] = ..., purpose: _Optional[str] = ...) -> None: ...
 
 class ArtifactWriteFrame(_message.Message):
     __slots__ = ("header", "chunk")

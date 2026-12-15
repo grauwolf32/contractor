@@ -706,7 +706,9 @@ owner's Queue pause and the normal Scheduler capacity limits
 eligibility; a client must take eligibility from it, not infer it from `state`
 alone. A new continuation requires a valid executable pinned Workflow
 ([CAT-R78](../configuration/catalog.md)). Check this before offering the
-action and under the existing continuation locks. An already committed
+action and under the existing continuation locks. Failed
+[WFL-R114](../configuration/workflows.md) Runs release their conversation
+and cannot be manually continued. An already committed
 continuation still replays its receipt.
 
 **RUN-R56.** `POST /v1/runs/{runId}/resume` takes the expected

@@ -93,6 +93,7 @@ type SchedulerClaim struct {
 }
 
 type WorkflowRun struct {
+	WorkerCheckpoint          *WorkerCheckpointHold `json:"-"`
 	AwaitingInput             bool
 	InputStageID              *string
 	InputActiveUntil          *time.Time

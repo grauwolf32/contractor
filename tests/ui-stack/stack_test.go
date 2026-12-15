@@ -163,7 +163,7 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		modelGateway.URL(), credentialManager.URL(),
 	)
 	if evalMode == "human-input" {
-		fixture, err := os.ReadFile(filepath.Join(repositoryRoot, "api/testdata/human-input/workflow.yaml"))
+		fixture, err := os.ReadFile(filepath.Join(repositoryRoot, "testdata/human-input/workflow.yaml"))
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -272,6 +272,16 @@ message AllocationSpec {
   EngagementAllocation engagement = 22;
   PreparedDocumentSpec prepared_document = 23;
   ActionMenuDocument action_menu = 24;
+  HumanQuestionPolicy ask_human = 25;
+  WorkerCheckpoint checkpoint = 26;
+}
+message HumanQuestionPolicy {
+  optional string source_stage_execution_id = 1;
+  ListOfString options = 2;
+}
+message WorkerCheckpoint {
+  optional string mode = 1;
+  ArtifactRef artifact = 2;
 }
 // Presence selects builder preparation. Absence of seed means a new document
 // if there is no current output.
@@ -741,6 +751,7 @@ message ArtifactWriteHeader {
     bool create_only = 4;
     string expected_revision = 5;
   }
+  optional string purpose = 6;
 }
 message ArtifactWriteFrame {
   oneof frame {

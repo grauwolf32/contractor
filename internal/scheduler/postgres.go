@@ -98,6 +98,11 @@ func (p *PostgresPersistence) EnterFinalizingWithResult(
 		if _, err := p.storage.TxRepository(tx).RequireRevisions(ctx, scope, refs); err != nil {
 			return fmt.Errorf("require StageResult artifacts: %w", err)
 		}
+		if params.Pause != nil {
+			if err := store.AcceptWorkerPause(ctx, execution.RunID, params); err != nil {
+				return err
+			}
+		}
 		return store.EnterFinalizing(ctx, params)
 	})
 }
@@ -209,6 +214,14 @@ func (p *PostgresPersistence) CommitResultProgression(
 
 		if err := commitNextStage(ctx, tx, store, value.Progression, p.storage); err != nil {
 			return err
+		}
+		if value.workerTransfer {
+			if value.Progression.NextStage == nil {
+				return errInvalidRunState
+			}
+			if err := txStore.AdvanceWorkerCheckpoint(ctx, value.RunID, value.StageExecutionID, value.Progression.NextStage.Params.StageExecutionID); err != nil {
+				return err
+			}
 		}
 		if _, err := store.RecordStageTransitionDecision(ctx, value.Progression.Decision); err != nil {
 			return err
