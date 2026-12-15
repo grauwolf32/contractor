@@ -360,7 +360,7 @@ func (g *domainGateway) awaitInitialRelease(ctx context.Context) bool {
 func (g *domainGateway) next(request map[string]any) (map[string]any, string, int, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	if strings.TrimPrefix(fmt.Sprint(request["model"]), "openai/") == "worker-compactor-model" && g.compactSummary != "" {
+	if g.compactSummary != "" && requestHasNoModelTools(request) && request["response_format"] != nil {
 		g.compactions++
 		encoded, err := json.Marshal(map[string]string{"summary": g.compactSummary})
 		return map[string]any{"role": "assistant", "content": string(encoded)}, "stop", g.calls, err

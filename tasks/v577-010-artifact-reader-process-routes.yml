@@ -1,0 +1,34 @@
+schema_version: '1.0'
+id: V577-010
+title: Use deployed test routes in artifact reader process fixtures
+milestone: model-settings-2026-12
+epic: planner-worker
+kind: defect
+introduced_by: V577-001
+priority: P1
+status: in_progress
+depends_on: [V577-001]
+languages: [go]
+goal: Exercise current and pinned reads, native images and compaction through Server and Runtime on the private test Gateway.
+context:
+  severity: medium
+  finding: >-
+    tests/e2e/artifact_images_process_test.go:161 hardcodes an undeployed worker-model
+    in the staged catalog. Server now rejects that policy at startup in
+    internal/config/model_selection.go:167. Both the image and material version
+    regressions failed before dispatch on disposable PostgreSQL.
+  siblings: >-
+    tests/e2e/runtime_versions_test.go:265 uses the same policy.
+    tests/e2e/runtime_guidance_test.go:153 uses it with a checkpoint and
+    a second undeployed compactor alias. The ordinary cursor fixture already
+    selects the standard worker policy. Isolated catalogs without profile selection
+    retain their own routes.
+scope:
+  in: [Bind the fixture policies to staged routes, identify compaction on the private Gateway, run affected process regressions]
+  out: [Changing Server admission, deployed catalogs or model choice, adding model routes]
+acceptance_criteria:
+  - {id: A1, text: Both previously failing process tests start Server and verify exact selections and image delivery on disposable PostgreSQL.}
+  - {id: A2, text: The checkpoint scenario still proves repeat accounting and exact image delivery across compaction.}
+tests:
+  - {command: "go test -count=1 -tags=e2e ./tests/e2e -run '^Test(ArtifactImagesAcrossProcesses|RuntimeManagedMaterialVersionsAcrossProcesses)$'", covers: [A1]}
+  - {command: "go test -count=1 -tags=e2e ./tests/e2e -run '^TestRuntimeGuidanceAcrossProductionProcesses$/^exact-reads-and-checkpoint-images$'", covers: [A2]}

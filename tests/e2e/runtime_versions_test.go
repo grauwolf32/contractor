@@ -262,7 +262,7 @@ func TestRuntimeManagedMaterialVersionsAcrossProcesses(t *testing.T) {
 	stage := domainGatewayStage{name: "current-and-pinned-material", tools: []string{"read_artifact"}, steps: []domainGatewayStep{first, toolGatewayStep("read_artifact", stageReadArguments("source", nil)), next, toolGatewayStep("read_artifact", fixedArguments(map[string]any{"namespace": "inputs", "name": "source"})), final}}
 	h = startConfiguredFindingsHarness(t, []domainGatewayStage{stage}, func(root string) {
 		workflow := strings.ReplaceAll(imageFixtureWorkflow, "image/png", "text/plain")
-		files := map[string]string{"agent-templates/artifact-image-fixture.yaml": imageFixtureTemplate, "workflows/artifact-image-fixture.yaml": workflow, "model-policies/image-fixture.yaml": imageFixturePolicy, "instructions/artifact-image-fixture.md": "Read current by namespace/name; use task readCursor and nextCursor for exact sources.", "instructions/artifact-image-planner-fixture.md": "Inspect selected input."}
+		files := map[string]string{"agent-templates/artifact-image-fixture.yaml": imageFixtureTemplate, "workflows/artifact-image-fixture.yaml": workflow, "model-policies/image-fixture.yaml": imageFixturePolicy(t, root, 16), "instructions/artifact-image-fixture.md": "Read current by namespace/name; use task readCursor and nextCursor for exact sources.", "instructions/artifact-image-planner-fixture.md": "Inspect selected input."}
 		for name, data := range files {
 			if err := os.WriteFile(filepath.Join(root, name), []byte(data), 0600); err != nil {
 				t.Fatal(err)
