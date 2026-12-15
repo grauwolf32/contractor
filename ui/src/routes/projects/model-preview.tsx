@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { usePublicAPI } from "../../api/context";
 import { PublicAPIError } from "../../api/error";
 import { getProjectModelSelection } from "../../api/model-selection";
@@ -12,13 +12,14 @@ export function useModelPreview(
   projectId: string | undefined,
   kind: "workflow" | "auditProfile",
   selector: string | undefined,
+  confirmReview?: () => void,
 ) {
   const api = usePublicAPI();
   const form = useId();
   const enabled = !!projectId && !!selector;
   const identity = JSON.stringify([projectId, kind, selector]);
   const [conflict, setConflict] = useState<string>();
-  const stale = conflict === identity;
+  const stale = confirmReview !== undefined || conflict === identity;
   const query = useQuery({
     queryKey: ["project-model-preview", form, identity],
     enabled,
@@ -35,13 +36,17 @@ export function useModelPreview(
           : { auditProfile: selector! },
       ),
   });
+  // Refresh from the mounted form, even when a prior form received the 412.
+  const { refetch } = query;
+  useEffect(() => {
+    if (stale) void refetch();
+  }, [stale, refetch]);
   const value = query.data;
   const ready =
     !!value?.available && !query.isError && !query.isFetching && !stale;
   function rejected(error: unknown) {
     if (error instanceof PublicAPIError && error.status === 412) {
       setConflict(identity);
-      void query.refetch();
     }
   }
   return {
@@ -49,7 +54,7 @@ export function useModelPreview(
     query,
     stale,
     rejected,
-    confirm: () => setConflict(undefined),
+    confirm: confirmReview ?? (() => setConflict(undefined)),
     blocked: enabled && !ready,
     precondition:
       enabled && ready && value?.digest
