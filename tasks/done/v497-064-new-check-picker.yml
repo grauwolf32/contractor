@@ -1,0 +1,88 @@
+schema_version: "1.0"
+id: V497-064
+title: Make the New check catalog easy to scan by task
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P2
+status: completed
+implementation_commit: 9d5a8f6d1ee9b07d91c0e1881a56e3b0781c2415
+depends_on: [V497-063]
+languages: [typescript]
+goal: >-
+  Help a user distinguish similar check types in a long list and see requirements
+  for just the selected type without repeated links or premature missing claims.
+demonstration: >-
+  Open New check with 67 types. Browse a group, search by a result, select a row,
+  then read the next materials page without leaving setup.
+context:
+  authority: User selected the grouped New check design on 2026-12-15.
+  specification: docs/spec/ui/ui.md#UI-R227
+  decision: >-
+    The chooser owns grouping and keyboard order. Use the existing presentation
+    and published metadata. The preview's invented output samples cannot be
+    treated as actual results. Keep the existing paged material reader and
+    distinguish partial matches from a complete inventory.
+scope:
+  in: [New check picker, selected type summary, partial material messaging, responsive layout]
+  out: [Server, published definitions, input matching rules, execution and launch behavior]
+requirements:
+  - id: R1
+    text: Keep ready formats first, use compact collapsible sections with counts and one shared setup action.
+  - id: R2
+    text: Match search and keyboard order to visible rows and preserve URLs, suggestions and phone selection.
+  - id: R3
+    text: Expose declared outputs where available and avoid definitive missing claims for partial inventories.
+failure_outcomes:
+  - operation: Existing paged catalog and material reads
+    permanent: Preserve the error, previously loaded rows and explicit retry.
+    retryable: Keep the current query retry and continuation controls.
+    ambiguous: Presentation adds no mutations.
+    cancelled: Existing query signals and project-bound keys apply.
+    timeout: Existing public API request deadline.
+cardinality:
+  - collection: Loaded families, published output roles and project materials
+    expected: 67 families and 200 initially loaded materials in a large project
+    maximum: Existing catalog and material page limits, four automatic material pages
+    bound: Group loaded families once, use existing detail reads and request further pages explicitly.
+lifecycle:
+  - entity: Search and section disclosure
+    delete: Clear search or reopen the chooser.
+    cascade: A new project resets the form.
+    retention: Local view state only. The selected family remains URL-addressable.
+acceptance_criteria:
+  - id: A1
+    given: A mix of ready and other published types
+    when: Browsing groups, searching or using keyboard navigation
+    then: Counts and selection agree with the visible names and the setup shows the selected requirements.
+  - id: A2
+    given: More material pages or a failed continuation
+    when: Loading more or retrying
+    then: Loaded matches stay usable, missing claims wait for completeness and the ready group updates.
+  - id: A3
+    given: A large catalog on desktop and phone layouts in all themes
+    when: Selecting a type
+    then: The chooser stays within the page, the phone chooser folds and no write occurs.
+tests:
+  - command: >-
+      cd ui && corepack pnpm exec vitest run src/routes/checks/start/{start,material-picker,assertion-material-editor}.test.tsx
+      src/routes/checks/start/check-types.test.ts src/ui/shortcuts.test.tsx src/routes/catalog/audit-presets.test.tsx
+    covers: [A1, A2]
+  - command: >-
+      node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs";
+      await runBrowserGate("check-picker","New check",["e2e/new-check-design.spec.ts","e2e/materials-workspace.spec.ts","e2e/audit-presets.spec.ts"]);'
+    covers: [A1, A2, A3]
+  - command: cd ui && corepack pnpm run typecheck && node scripts/check-css.mjs
+    covers: [A1, A3]
+verification:
+  result: >-
+    A1 through A3 passed. The six focused Vitest files passed 74 tests covering
+    the chooser, search, keyboard navigation, version families, partial inventory,
+    retry and setup. The three production Chromium specs passed 24 cases with
+    mocked API data. The 67-type fixture checks 320, 390, 821, 1024, 1101 and
+    1440 px in light, dark and black, with the first matching material on page
+    five. Selection and paging issue no writes.
+  related_checks:
+    - TypeScript app and e2e projects, scoped ESLint and Prettier, check-css and git diff --check passed.
+    - The existing repeated-check mock now serves the same model preview response as the unit fixture.
+    - Neither live execution nor the full test suite was used.

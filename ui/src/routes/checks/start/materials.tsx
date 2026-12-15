@@ -11,7 +11,7 @@ import { MaterialKindMark } from "../../artifacts/icons";
 import { materialKindOf } from "../../artifacts/kinds";
 import { MaterialSummary } from "../../artifacts/material-chooser";
 import { MaterialPicker } from "./material-picker";
-import { inSentence, joinWords } from "./check-types";
+import { inSentence, joinWords, missingLabel } from "./check-types";
 import { projectPaths } from "./paths";
 import type { InputSlot, StartCheck } from "./use-start-check";
 
@@ -56,9 +56,11 @@ function MaterialSlot({
       <div className="check-material-attachment">
         {selected === undefined ? (
           <span className="ui-caption">
-            {complete && slot.candidates.length === 0
-              ? "No material in this format yet."
-              : "Choose a material"}
+            {slot.candidates.length > 0
+              ? "Choose a material"
+              : complete
+                ? "No material in this format yet."
+                : "No match in the materials loaded so far."}
           </span>
         ) : (
           <>
@@ -236,11 +238,10 @@ export function MaterialsCard({ model }: { model: StartCheck }) {
         <h3 id={headingId}>Materials</h3>
         <Button
           size="sm"
-          variant="ghost"
           icon={<Icon name="plus" />}
           onClick={() => setAdding(true)}
         >
-          Add
+          Add materials
         </Button>
       </div>
       {materials.loading ? (
@@ -261,7 +262,7 @@ export function MaterialsCard({ model }: { model: StartCheck }) {
             }
           />
           {/* Without any page, the list pane offers the retry. */}
-          {materials.items === undefined ? null : (
+          {materials.items === undefined && !model.repeat ? null : (
             <Button
               size="sm"
               pending={materials.retrying}
@@ -318,6 +319,19 @@ export function MaterialsCard({ model }: { model: StartCheck }) {
           {optional.length})
         </Button>
       )}
+      {materials.complete &&
+        model.readiness?.state === "missing" &&
+        model.readiness.missing.map(
+          (need) =>
+            need.kind === "shared" &&
+            slots.some(
+              (slot) => need.names.includes(slot.name) && !slot.selected,
+            ) && (
+              <p key={need.names.join(",")} className="ui-caption">
+                Missing: {missingLabel(need)}
+              </p>
+            ),
+        )}
       {shared.map((labels) => (
         <p
           key={labels.join("\n")}
@@ -327,25 +341,10 @@ export function MaterialsCard({ model }: { model: StartCheck }) {
           Its format fits each of them; check that it is right for all of them.
         </p>
       ))}
-      {materials.hasMore ? (
-        <div className="start-stack">
-          <p className="ui-caption">
-            Showing the first {materials.items?.length ?? 0} materials. Load
-            more to choose from the rest.
-          </p>
-          <Button
-            size="sm"
-            pending={materials.loadingMore}
-            pendingLabel="Loading…"
-            onClick={materials.loadMore}
-          >
-            Load more materials
-          </Button>
-        </div>
-      ) : null}
       <p className="ui-caption">
-        Choose the saved version to use for this check. You can preview each
-        material before attaching it.
+        {slots.some((slot) => slot.automatic)
+          ? "Materials were matched by format. Review the selected versions before starting."
+          : "Choose the saved version to use for this check. You can preview each material before attaching it."}
       </p>
       {activeSlot === undefined || picker === undefined ? null : (
         <MaterialPicker

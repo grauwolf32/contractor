@@ -9,7 +9,12 @@ import { failure, json, page } from "../../../test/responses";
 import { renderWithAPI } from "../../../test/render";
 import { StartCheckRoute } from "../start";
 import { inSentence } from "./check-types";
-import { draftAudit, projectFixture, startResponse } from "./test-fixtures";
+import {
+  draftAudit,
+  projectFixture,
+  startResponse,
+  modelPreviewFixture,
+} from "./test-fixtures";
 import { artifactMetadata, artifactWrite } from "../../../test/builders";
 
 type Answer = (request: Request, url: URL) => Response | Promise<Response>;
@@ -55,14 +60,7 @@ export function renderStart(path: string, server: FakeStartServer = {}) {
 
   const fake = fakeServer({
     "GET /v1/projects/{projectId}/model-selection": answer(server.preview, () =>
-      json({
-        projectRevision: "1",
-        available: true,
-        source: "workflow",
-        modelLimits: {},
-        profiles: {},
-        digest: "sha256:" + "a".repeat(64),
-      }),
+      json(modelPreviewFixture()),
     ),
     "PUT /v1/projects/{projectId}/artifacts/{namespace}/{name}": async ({
       request,

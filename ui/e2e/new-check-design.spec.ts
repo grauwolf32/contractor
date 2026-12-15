@@ -5,6 +5,8 @@ import {
   assertionProfileFixture,
   draftAudit,
   profileFixture,
+  modelPreviewFixture,
+  materialFixture,
   projectFixture,
   sourceZip,
   openapiYaml,
@@ -39,6 +41,8 @@ for (const theme of ["light", "dark", "black"])
       const mutations: string[] = [];
       await mockAPI(page, async (route, request, url) => {
         if (request.method() !== "GET") mutations.push(url.pathname);
+        if (url.pathname === "/v1/projects/project_shop/model-selection")
+          return fulfillJSON(route, modelPreviewFixture());
         if (url.pathname === "/v1/projects/project_shop")
           return fulfillJSON(route, projectFixture(), 200, {
             ETag: `"${projectFixture().revision}"`,
@@ -166,6 +170,8 @@ for (const theme of ["light", "dark", "black"]) {
     await mockAPI(page, async (route, request, url) => {
       if (request.method() !== "GET") writes.push(url.pathname);
       switch (url.pathname) {
+        case "/v1/projects/project_shop/model-selection":
+          return fulfillJSON(route, modelPreviewFixture());
         case "/v1/projects/project_shop":
           return fulfillJSON(route, projectFixture(), 200, {
             ETag: `"${projectFixture().revision}"`,
@@ -212,5 +218,136 @@ for (const theme of ["light", "dark", "black"]) {
       ).toBeLessThanOrEqual(width);
     }
     expect(writes).toEqual([]);
+  });
+}
+
+for (const theme of ["dark", "light", "black"]) {
+  test(`New check groups 67 types and searches closed sections in ${theme}`, async ({
+    page,
+  }) => {
+    const profiles = [
+      profileFixture("research-documents", {
+        inputs: { documents: { required: false, media_types: ["text/plain"] } },
+      }),
+      profileFixture("project-discovery"),
+      assertionProfileFixture(),
+      ...["reference", "glossary", "examples", "changelog", "overview"].map(
+        (suffix) =>
+          profileFixture("catalog-" + suffix, {
+            inputs: {
+              openapi: { required: true, media_types: ["application/yaml"] },
+            },
+          }),
+      ),
+      ...Array.from({ length: 59 }, (_, i) =>
+        profileFixture("project-notes-" + (i + 1)),
+      ),
+    ];
+    const mutations: string[] = [];
+    await mockAPI(page, async (route, request, url) => {
+      if (request.method() !== "GET") mutations.push(url.pathname);
+      if (url.pathname === "/v1/projects/project_shop/model-selection")
+        return fulfillJSON(route, modelPreviewFixture());
+      if (url.pathname === "/v1/projects/project_shop")
+        return fulfillJSON(route, projectFixture(), 200, {
+          ETag: `"${projectFixture().revision}"`,
+        });
+      if (url.pathname === "/v1/audit-profiles")
+        return fulfillJSON(route, {
+          items: profiles,
+          page: { hasMore: false },
+        });
+      if (url.pathname === "/v1/projects/project_shop/artifacts") {
+        const cursor = Number(url.searchParams.get("cursor") ?? 0);
+        if (cursor === 4)
+          return fulfillJSON(route, {
+            items: [sourceZip],
+            page: { hasMore: false },
+          });
+        return fulfillJSON(route, {
+          items: Array.from({ length: 50 }, (_, i) =>
+            materialFixture(`notes-${cursor * 50 + i}`, "text/plain"),
+          ),
+          page: { hasMore: true, nextCursor: String(cursor + 1) },
+        });
+      }
+      const profile = profiles.find(
+        (p) => url.pathname === `/v1/audit-profiles/${p.ref.name}/versions/1`,
+      );
+      if (profile)
+        return fulfillJSON(route, profile, 200, {
+          ETag: `"${profile.ref.digest}"`,
+        });
+      return fulfillEmptyPageOrNotFound(route);
+    });
+    const picker = page.locator(".start-type-picker");
+    const rows = picker.locator(".ui-row-control");
+    await page.addInitScript(
+      (t) => localStorage.setItem("contractor.theme", t),
+      theme,
+    );
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/checks/new?project=project_shop&type=project-discovery");
+    await expect(
+      page.getByRole("region", { name: "Model preview" }),
+    ).toBeVisible();
+    await expect(picker.locator(".start-type-count")).toHaveText("67");
+    await expect(rows.filter({ hasText: "Project overview" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await expect(
+      picker.getByRole("button", { name: /^Source code/ }),
+    ).toHaveAttribute("aria-expanded", "false");
+    await expect(picker.getByText("Add materials")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Add materials", exact: true }),
+    ).toHaveCount(1);
+    const loadMore = page.getByRole("button", { name: "Load more materials" });
+    await expect(picker.getByText("200 materials loaded")).toBeVisible();
+    const topic = picker.getByRole("button", { name: /^API / });
+    if ((await topic.getAttribute("aria-expanded")) === "false")
+      await topic.click();
+    await expect(rows).toHaveCount(8);
+    for (const width of [1440, 1101, 1024, 821, 390, 320]) {
+      await page.setViewportSize({ width, height: 1000 });
+      if (width === 390) {
+        await expect(loadMore).toBeVisible();
+        await picker.locator("summary").click();
+      }
+      await expect(loadMore).toBeVisible();
+      await expect(rows.first()).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      expect(
+        await picker.evaluate((el) => el.scrollWidth - el.clientWidth),
+      ).toBeLessThanOrEqual(1);
+      if (
+        process.env.CONTRACTOR_UI_POLISH_CAPTURE_DIR &&
+        (width === 1440 || width === 390)
+      ) {
+        const folder = process.env.CONTRACTOR_UI_POLISH_CAPTURE_DIR;
+        await mkdir(folder, { recursive: true });
+        await (
+          width === 1440 ? page.locator(".start-workbench") : picker
+        ).screenshot({ path: join(folder, `picker-${theme}-${width}.png`) });
+      }
+    }
+    const search = picker.getByRole("searchbox");
+    await search.fill("notes 59");
+    await expect(rows).toHaveCount(1);
+    await rows.first().click();
+    await expect(picker).toHaveJSProperty("open", false);
+    await expect(
+      page.getByRole("heading", { name: "Project notes 59", exact: true }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/type=project-notes-59/);
+    await loadMore.click();
+    await expect(loadMore).toHaveCount(0);
+    await expect(
+      page.getByText("shop-source-r1", { exact: true }).first(),
+    ).toBeVisible();
+    expect(mutations).toEqual([]);
   });
 }
