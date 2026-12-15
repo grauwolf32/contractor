@@ -1,0 +1,69 @@
+schema_version: '1.0'
+id: V563-110
+title: Restore progress write revisions and keep full document checks independent
+milestone: project-workflows-quality
+epic: workflows
+kind: defect
+introduced_by: V563-109
+priority: P1
+status: completed
+implementation_commit: 63768ce36d3d5b59567c841e35eb31e4b108c910
+depends_on: []
+languages:
+- python
+- go
+- markdown
+goal: Restore progress write revisions and keep full document checks independent.
+context:
+  authority: User requested all four follow-up fixes on 2026-12-15.
+  finding: runtime/src/contractor_runtime/toolsets/common/document_session.py:151 issues a create on an existing
+    progress binding after resume. worker/runtime.py:490 only restores the document. toolsets/openapi/tools.py:589
+    marks full coverage ready after a batch with known gaps.
+  siblings: OpenAPI and LikeC4 share document preparation, conditional writes and model response version selection.
+    Preserve the existing strict checks and ordinary nonincremental sessions.
+scope:
+  in:
+  - After progress is stored and the Worker fails, resume the same attempt context and write against the exact
+    retained revision. Neither old progress nor a failed write may certify the new invocation.
+  - A partial batch never satisfies an independent full coverage check. Preserve invalidation on document changes
+    and failed checks, and reject concurrent changes without overwriting them.
+  - Reproduce both failures with Runtime checks and exercise both real processes through a PostgreSQL-backed manual
+    resume and checked publication.
+  out:
+  - No new API, storage mechanism, migrations, catalog versions or model changes.
+acceptance_criteria:
+- id: A1
+  text: After progress is stored and the Worker fails, resume the same attempt context and write against the exact
+    retained revision. Neither old progress nor a failed write may certify the new invocation.
+- id: A2
+  text: A partial batch never satisfies an independent full coverage check. Preserve invalidation on document
+    changes and failed checks, and reject concurrent changes without overwriting them.
+- id: A3
+  text: Reproduce both failures with Runtime checks and exercise both real processes through a PostgreSQL-backed
+    manual resume and checked publication.
+tests:
+- command: cd runtime && .venv/bin/python -m pytest -o addopts='' -q tests/test_openapi_toolset.py tests/test_likec4_toolset.py
+    tests/test_capabilities.py tests/test_contracts.py -k 'shared_material_wire or ambiguous_mutation or cancelled_mutation
+    or ambiguous_append or cancelled_edit or never_treats_missing_vacuum or rejects_ambiguous_validator_reports
+    or shared_likec4_workspace_bindings or builtin_discovery_keeps_editing_tools or shared_toolset_descriptor_parity
+    or incremental or document_batch or checked_architecture or prepared or factory_rejects_unknown or compiled_views
+    or builder_first_response or preparation_fails'
+  covers:
+  - A1
+  - A2
+  - A3
+- command: go test -tags=e2e -json -count=1 -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$/^incremental-documents$'
+    ./tests/e2e
+  covers:
+  - A1
+  - A2
+  - A3
+- command: cd runtime && .venv/bin/ruff check src/contractor_runtime/{toolsets/common/{document_session,resources},toolsets/{likec4,openapi}/tools,worker/runtime}.py
+    tests/test_{openapi,likec4}_toolset.py
+  covers:
+  - A1
+  - A2
+  - A3
+verification: 40 selected Runtime checks, 4 allocation and Worker checks, Ruff lint and format passed. The PostgreSQL
+  process test passed for resumed OpenAPI, resumed LikeC4 and the nine-pass OpenAPI draft. A changed progress
+  revision prevented overwrite.

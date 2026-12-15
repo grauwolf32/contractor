@@ -1,7 +1,13 @@
 import { ModelPreview, useModelPreview } from "../projects/model-preview";
 import { useSharedConfig } from "../../config/shared-config";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import {
+  type FormEvent,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Link } from "react-router";
 
 import type { ArtifactMetadata } from "../../api/artifacts";
@@ -263,9 +269,11 @@ function WorkflowRunFormBody({
     else unresolvedStoredRef.current.delete(slot);
     setUnresolvedStored(new Set(unresolvedStoredRef.current));
   }
-  const [ambiguousSubmission, setAmbiguousSubmission] = useState(
-    draftEntry.ambiguousSubmission,
+  const submission = useSyncExternalStore(
+    draftStore.subscribe,
+    () => draftEntry.submission,
   );
+  const pending = submission === "pending";
   const [optionalParametersOpen, setOptionalParametersOpen] = useState(() =>
     Object.entries(workflow.parameters).some(
       ([name, slot]) => !slot.required && draft.parameters[name] !== undefined,
@@ -292,6 +300,9 @@ function WorkflowRunFormBody({
     projectId,
     "workflow",
     workflow.ref.name + "@" + workflow.ref.version,
+    submission === "review"
+      ? () => draftStore.setSubmission(draftEntry, "idle")
+      : undefined,
   );
   const keyring = draftEntry.keyring;
   const keyScope =
@@ -320,6 +331,7 @@ function WorkflowRunFormBody({
     }: {
       request: CreateRunRequest;
       idempotencyKey: string;
+      replay: boolean;
     }) =>
       projectId === undefined
         ? createRun(api, request, idempotencyKey)
@@ -342,31 +354,40 @@ function WorkflowRunFormBody({
       draftStore.discard(draftEntry);
       await navigate(`/runs/${encodeURIComponent(result.runId)}`);
     },
-    onError: (error) => {
-      preview.rejected(error);
-      // A failed replay cannot rule out an earlier commit. The Server
-      // checks the key before it can reject a stale preview with 412.
-      const ambiguous =
+    onError: (error, { replay }) => {
+      // Only a definitive stale preview ends an unresolved replay.
+      if (
+        projectId !== undefined &&
         error instanceof PublicAPIError &&
-        error.status !== 412 &&
-        (draftEntry.ambiguousSubmission ||
-          error.status === 0 ||
-          error.status >= 500 ||
-          error.retryable ||
-          error instanceof InvalidResponseError);
-      if (draftStore.setAmbiguousSubmission(draftEntry, ambiguous)) {
-        setAmbiguousSubmission(ambiguous);
+        error.status === 412
+      ) {
+        draftStore.setSubmission(draftEntry, "review");
+        return;
       }
+      const ambiguous =
+        replay ||
+        (error instanceof PublicAPIError &&
+          (error.status === 0 ||
+            error.status >= 500 ||
+            error.retryable ||
+            error instanceof InvalidResponseError));
+      draftStore.setSubmission(draftEntry, ambiguous ? "ambiguous" : "idle");
     },
   });
 
   useEffect(() => {
-    onSubmittingChange?.(mutation.isPending);
-  }, [mutation.isPending, onSubmittingChange]);
+    onSubmittingChange?.(pending);
+  }, [pending, onSubmittingChange]);
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    if (mutation.isPending || previewBlocked) return;
+    if (
+      !draftStore.isCurrent(draftEntry) ||
+      draftEntry.submission === "pending" ||
+      draftEntry.submission === "review" ||
+      previewBlocked
+    )
+      return;
     if (unresolvedStoredRef.current.size > 0) {
       setErrors((current) => ({
         ...current,
@@ -417,17 +438,15 @@ function WorkflowRunFormBody({
       ...preview.precondition,
     };
     const idempotencyKey = keyring.keyFor(request, keyScope);
-    draftStore.markSubmitted(draftEntry);
-    if (!retryRequest) {
-      draftStore.setAmbiguousSubmission(draftEntry, false);
-      setAmbiguousSubmission(false);
-    }
-    mutation.mutate({ request, idempotencyKey });
+    draftStore.setSubmission(draftEntry, "pending");
+    mutation.mutate({
+      request,
+      idempotencyKey,
+      replay: retryRequest !== undefined,
+    });
   }
 
-  const responseLost =
-    ambiguousSubmission ||
-    (mutation.error instanceof PublicAPIError && mutation.error.status === 0);
+  const responseLost = submission === "ambiguous";
   const retryRequest =
     responseLost && currentValidation.request
       ? keyring.retryRequest(currentValidation.request, keyScope)
@@ -525,7 +544,7 @@ function WorkflowRunFormBody({
               <p>This draft uses a different selection for {name}.</p>
               <Button
                 size="sm"
-                disabled={mutation.isPending || unresolvedStored.has(name)}
+                disabled={pending || unresolvedStored.has(name)}
                 onClick={() =>
                   state.selectArtifact(name, value, launchMaterial, false)
                 }
@@ -652,7 +671,7 @@ function WorkflowRunFormBody({
           <Button
             type="submit"
             variant="primary"
-            pending={mutation.isPending}
+            pending={pending}
             pendingLabel={
               projectId === undefined ? "Submitting…" : "Starting Project Run…"
             }

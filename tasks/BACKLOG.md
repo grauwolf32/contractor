@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-131 open tasks: 24 in progress, 85 pending, 4 partial, 18 deferred. 2348 finished: 2323 completed, 25 archived.
+133 open tasks: 24 in progress, 87 pending, 4 partial, 18 deferred. 2351 finished: 2326 completed, 25 archived.
 
 ## In progress
 
@@ -60,6 +60,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-001](v469-001-opencode-audit-prototype.yml) | chore | P1 | — | Prove two ordinary Runs can reuse one OpenCode Audit container |
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
 | [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | — | Enforce the remaining cycle allowance before every paid model attempt |
+| [V564-150](v564-150-qualify-reviewer-evidence-scope.yml) | feature | P2 | — | Test a bounded comparison of observations and origins for the research Reviewer |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
 
 ### Runtime labels, configuration and credentials (`runtime-config`)
@@ -102,6 +103,7 @@ the epics are in [epics.yml](epics.yml).
 | [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
+| [V563-111](v563-111-preserve-document-scope.yml) | feature | P1 | — | Keep unfinished source groups visible across incremental documentation passes |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -250,7 +252,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 10 | 72 | 105 | 72 | 147 |
-| Planners and the Worker model boundary (`planner-worker`) | 13 | 66 | 85 | 68 | 141 |
+| Planners and the Worker model boundary (`planner-worker`) | 14 | 67 | 85 | 68 | 141 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
@@ -259,8 +261,8 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 8 | 78 | 45 | 36 | 67 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 55 | 29 | 98 |
+| Workflow catalog and document workflows (`workflows`) | 9 | 79 | 46 | 36 | 68 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 56 | 30 | 100 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 29 | 61 | 74 | 113 | 100 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |

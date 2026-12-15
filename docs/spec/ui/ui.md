@@ -810,8 +810,12 @@ visibly, including an explicit empty string.
 ambiguous-response recovery and exact-request idempotency unchanged
 (FAIL-UI-4). A transient failure while replaying an unconfirmed Run keeps
 the original request, including the reviewed model digest and key, across
-navigation. An explicit stale preview rejection ends that replay and requires
-review of the refreshed selection (UI-R261).
+navigation. A reopened form cannot submit while its draft has a pending
+request. The current form observes the outcome even if an earlier form
+sent the request. An explicit stale preview rejection ends that replay and
+requires review of the refreshed selection (UI-R261). Reopening the same
+draft does not count as confirmation. A late outcome must never modify a
+replacement draft.
 
 **UI-R81.** Close and Escape cannot dismiss setup while its submission is
 pending.

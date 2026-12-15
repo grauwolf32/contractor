@@ -1,0 +1,65 @@
+schema_version: '1.0'
+id: V577-112
+title: Keep submission and review state with the retained Run draft
+milestone: model-settings-2026-12
+epic: projects-artifacts
+kind: defect
+introduced_by: V577-005
+priority: P1
+status: completed
+implementation_commit: f3ff4337c6b395b8a1ed1991be7872b24bdb8306
+depends_on: []
+languages:
+- typescript
+- markdown
+goal: Keep submission and review state with the retained Run draft.
+context:
+  authority: User requested all four follow-up fixes on 2026-12-15.
+  finding: ui/src/routes/workflows/run-form.tsx:266 snapshots ambiguity before a late lost response. Reopening
+    while pending and refreshing models can issue a new key. ui/src/routes/projects/model-preview.tsx:20 loses
+    a required 412 confirmation when the form unmounts.
+  siblings: Project and standalone launch and repeat share one draft. Audit setup has its own lifecycle. Keep
+    the existing keyring, exact body comparison, and late callback protection for discarded draft generations.
+scope:
+  in:
+  - Reopen while the first POST is pending, block parallel submission, receive its late lost response and replay
+    the unchanged Project request with the original digest and key.
+  - Keep the confirmation required after 412 across navigation. Confirm the refreshed available selection before
+    resubmitting. Preserve behavior on edits, unavailable previews and replacement drafts.
+  - Cover both previously failing cases in the rendered form with deferred responses and exercise the shared preview
+    consumers.
+  out:
+  - No browser persistence, changes to Audit lifetime, automatic Run creation or API changes.
+acceptance_criteria:
+- id: A1
+  text: Reopen while the first POST is pending, block parallel submission, receive its late lost response and
+    replay the unchanged Project request with the original digest and key.
+- id: A2
+  text: Keep the confirmation required after 412 across navigation. Confirm the refreshed available selection
+    before resubmitting. Preserve behavior on edits, unavailable previews and replacement drafts.
+- id: A3
+  text: Cover both previously failing cases in the rendered form with deferred responses and exercise the shared
+    preview consumers.
+tests:
+- command: cd ui && corepack pnpm exec vitest run src/api/runs.test.ts src/routes/runs/runs.test.tsx src/routes/runs/source-pane.test.tsx
+    src/routes/inbox/inbox.test.tsx src/routes/evals/activity.test.tsx src/routes/workflows/workflows.test.tsx
+    src/routes/projects/model-preview.test.tsx src/run-drafts/{memory,idempotency}.test.ts src/routes/checks/start/start.test.tsx
+  covers:
+  - A1
+  - A2
+  - A3
+- command: cd ui && corepack pnpm exec tsc --noEmit
+  covers:
+  - A1
+  - A2
+  - A3
+- command: cd ui && corepack pnpm exec eslint src/run-drafts/{memory,memory.test}.ts src/routes/{workflows/{run-form,workflows.test},projects/model-preview}.tsx
+    && corepack pnpm exec prettier --check src/run-drafts/{memory,memory.test}.ts src/routes/{workflows/{run-form,workflows.test},projects/model-preview}.tsx
+    package.json
+  covers:
+  - A1
+  - A2
+  - A3
+verification: 215 Vitest checks across 10 files passed, including delayed response loss and 412 after navigating
+  away, unavailable preview and repeated transient failures. TypeScript and Prettier passed. ESLint reported only
+  the existing Fast Refresh warning for useModelPreview.

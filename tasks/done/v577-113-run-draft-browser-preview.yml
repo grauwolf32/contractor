@@ -1,0 +1,42 @@
+schema_version: '1.0'
+id: V577-113
+title: Supply the reviewed Project model in Run draft browser checks
+milestone: model-settings-2026-12
+epic: projects-artifacts
+kind: chore
+introduced_by: V577-005
+priority: P2
+status: completed
+implementation_commit: 83a1c06e22ea2a234489a79fe86240838108e5e4
+depends_on: []
+languages:
+- typescript
+goal: Exercise the required and optional replacement metadata gates with a valid model preview.
+context:
+  review: V577-112 browser verification on 2026-12-15
+  finding: ui/e2e/run-drafts.spec.ts:257 waits for an enabled launch without a response for the mandatory model-selection
+    request. Both replacement cases stop before the upload.
+scope:
+  in:
+  - Supply a contract-checked preview in the Run draft fixture and match its digest in the actual Project submission.
+  out:
+  - Production code, model settings and other browser fixtures.
+acceptance_criteria:
+- id: A1
+  text: Both inputs allow an initial selection and block submission until the new metadata arrives. The single
+    POST carries the exact new revision and reviewed digest.
+- id: A2
+  text: The selected draft, repeat and Runs navigation browser specs pass without skips or retries.
+tests:
+- command: node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs";await runBrowserGate("run-draft-final","Run
+    drafts and navigation",["e2e/run-drafts.spec.ts","e2e/run-repeat.spec.ts","e2e/runs-navigation.spec.ts"]);'
+  covers:
+  - A1
+  - A2
+- command: cd ui && corepack pnpm exec eslint e2e/run-drafts.spec.ts && corepack pnpm exec prettier --check e2e/run-drafts.spec.ts
+  covers:
+  - A1
+  - A2
+verification: 35/35 Chromium tests passed across Run draft, repeat and navigation specs with no skips or retries.
+  Both replacement tests reached the blocked state, then submitted exactly once with the selected revision and
+  reviewed digest. ESLint and Prettier passed.
