@@ -6,6 +6,8 @@
 
 [Целевой исследовательский цикл и задачи](../proposals/0067-research-cycle.md) · [Реализованный выбор проверки](../spec/execution/server-operations.md#sop-r29)
 
+[G36 · Таблица свидетельств для Reviewer](glm-review-table-20261215/README.md) · [Решения и затраты](glm-review-table-20261215/evidence.json) · [Протокол](glm-review-table-20261215/PLAN.md)
+
 [G35 и G35B · Проверка исключений и замены](glm-exceptions-20261215/README.md) · [Run](glm-exceptions-20261215/evidence.json) · [Расчёты](glm-exceptions-20261215/analysis.json)
 
 [G34, G34B и G34C · Полный цикл и проверка инструкции Reviewer](glm-evidence-20261215/README.md) · [G34](glm-evidence-20261215/cycle.json) · [G34B](glm-evidence-20261215/review.json) · [G34C](glm-evidence-20261215/exact.json)

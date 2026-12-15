@@ -22,6 +22,16 @@ context:
     the reference replay. The research integration into main carries the
     measurements only. If the reference is unavailable, report the gap and
     leave the comparison open. A Runtime change requires separate integration.
+  live_reviewer: >-
+    A separate occurrence of a missing terminal result after a successful
+    artifact write is recorded in G36, 2026-12-15. Run
+    run_2791667305615adb001592bafa58bd0f used research-review@6 on
+    32f4510ee6a7761df012b10d3b4bbfb5d5c929bb. read_research_context and
+    record_research_review succeeded. last/review retained the exact input
+    digest, all six observed IDs and an insufficient decision. The review
+    Stage ended with worker_result_missing, retryable, and no workflow
+    result. Preserve the native failure. This does not establish a mismatch
+    or a specific provider cause. See docs/research/glm-review-table-20261215/README.md.
   finding: >-
     In experiment-1cf75b307c66b4cee7d3dfd56f4505cc mixed case4 second
     wrote beta/report then failed with worker_result_finalizer_mismatch.
