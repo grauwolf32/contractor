@@ -294,10 +294,12 @@ func TestSharedMarkdownSelectionBindings(t *testing.T) {
 	if err := strictjson.Decode(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &docs); err != nil {
 		t.Fatal(err)
 	}
-	source := docs[contracts.DocumentComposeMaterials]
+	source := docs[contracts.DocumentCompose]
 	for name, change := range map[string][2]string{
 		"valid":          {},
 		"ordinary":       {"      materialSet: true\n", ""},
+		"mixed":          {"          materials: {namespace: inputs", "          other: {namespace: inputs, name: materials, required: true}\n          materials: {namespace: inputs"},
+		"set alias":      {"          materials: {namespace: inputs", "          other: {namespace: inputs"},
 		"other-stage":    {"namespace: inputs, name: materials", "namespace: scratch, name: materials"},
 		"wrong-argument": {"arguments: {}", "arguments: {filter: {source: literal, value: any}}"},
 		"optional":       {"name: materials, required: true", "name: materials, required: false"},

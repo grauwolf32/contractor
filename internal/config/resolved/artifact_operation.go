@@ -10,6 +10,11 @@ import (
 
 func validateTransform(stage ResolvedStage, shape contracts.TransformShape) error {
 	inputs, outputs := stage.Context.Artifacts, stage.Result.Artifacts
+	if stage.Operation.Ref == contracts.DocumentCompose {
+		if selection, ok := inputs["materials"]; ok && (len(inputs) != 1 || selection.Namespace != "inputs" || !selection.Required) {
+			return fmt.Errorf("compose requires either named sections or a single required materials input set")
+		}
+	}
 	manifestCheck := stage.Operation.Ref == contracts.ManifestCheck
 	if manifestCheck {
 		binding := stage.Operation.Arguments["mode"]
@@ -82,7 +87,7 @@ func validateTransform(stage ResolvedStage, shape contracts.TransformShape) erro
 		if shape.Inputs != nil && !known || artifactpolicy.IsModelHiddenBinding(input.Namespace, input.Name) {
 			return fmt.Errorf("invalid artifact operation input %q", name)
 		}
-		if (stage.Operation.Ref == contracts.MaterialSetMerge || stage.Operation.Ref == contracts.DocumentComposeMaterials) && input.Namespace != "inputs" {
+		if stage.Operation.Ref == contracts.MaterialSetMerge && input.Namespace != "inputs" {
 			return fmt.Errorf("material operation requires declared Workflow input sets")
 		}
 		required = required || input.Required

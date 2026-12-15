@@ -2,7 +2,7 @@ apiVersion: contractor/v1alpha1
 kind: Workflow
 metadata:
   name: document-compose
-  version: '2'
+  version: '3'
 spec:
   parameters: {}
   inputs:
@@ -26,7 +26,7 @@ spec:
     transform:
       objective: Combine the selected Markdown sections in slot order
       operation:
-        ref: document-compose@1
+        ref: document-compose@3
         arguments: {}
       context:
         artifacts:

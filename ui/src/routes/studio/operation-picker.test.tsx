@@ -101,13 +101,26 @@ describe("Server operation catalog", () => {
     }
   });
   it("composes one required material set into Markdown", () => {
-    const shared = parse(transforms["document-compose@2"]);
-    const op = operationFor("document-compose@2")!;
+    const shared = parse(transforms["document-compose@3"]);
+    const op = operationFor("document-compose@3")!;
     const start = { ...shared, spec: { ...shared.spec, stages: {} } };
     const { draft, path } = addOperation(readDraft(stringify(start)), op, 0);
     const stage = record(at(readDraft(draft.source).value, path));
     expect(stage.operation).toEqual(shared.spec.stages.transform.operation);
     expect(stage.context).toEqual(shared.spec.stages.transform.context);
+    const set = record(record(stage.context).artifacts);
+    expect(
+      operationIssues({
+        ...stage,
+        context: { artifacts: { ...set, extra: { required: true } } },
+      }),
+    ).not.toEqual([]);
+    const named = addOperation(readDraft(stringify(start)), op, 1);
+    const other = record(at(named.draft.value, named.path));
+    expect(record(record(other.context).artifacts)).not.toHaveProperty(
+      "materials",
+    );
+    expect(operationIssues(other)).toEqual([]);
     expect(operationIssues(stage)).toEqual([]);
     expect(
       operationIssues({ ...stage, context: { artifacts: {} } }),

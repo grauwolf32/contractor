@@ -966,8 +966,8 @@ ordinary Run creation.
 | [`document-merge@3`](../docs/guides/project-workflows.md#merge-independent-document-edits) | `document-merge@2`, then `artifact-text-diff@1` | Exact common `base`, current `left` and proposed `right` | `merged_document` with the input media type and `merge_patch` against `left`, with a Run-local JSON review report, or a conflict |
 | `document-rebase@2` | `document-rebase@1`, then `artifact-text-diff@1` | `current` Project document and an exact contribution from another Run | Rebased document and review patch. Success and conflict reports stay with the Run |
 | `document-apply@1` | `document-apply@1` | `current` Project document and the reviewed exact Run output | Conditional replacement with lineage and a Run-local application report |
-| [`document-compose-materials@1`](../docs/guides/project-workflows.md#assemble-markdown-from-a-mixed-selection) | `document-compose@2` | One mixed `materials` set with at least one `text/markdown` member | Markdown ordered by source namespace, name and revision with exact citations |
-| `document-compose@2` | `document-compose@1` | Markdown `first`, `second`, optional `third` | One Markdown document with contents and sources |
+| [`document-compose-materials@2`](../docs/guides/project-workflows.md#assemble-markdown-from-a-mixed-selection) | `document-compose@3` | One mixed `materials` set with at least one `text/markdown` member | Markdown ordered by source namespace, name and revision with exact citations |
+| `document-compose@3` | `document-compose@3` | Markdown `first`, `second`, optional `third` | One Markdown document with contents and sources |
 | `material-set-merge@1` | `material-set-merge@1` | Exact material sets `left` and `right` | Run-local selection with duplicates collapsed |
 | `artifact-archive@2` | `artifact-archive@1` | `source`, optionally `document`, `report`, `changes` | ZIP with a manifest and files named by slot |
 | `workspace-overlay-merge@1` | `workspace-overlay-merge@1` | Exact managed text ZIP `source` and two cumulative states `left`, `right` | Canonical merged state, or failure on conflict |

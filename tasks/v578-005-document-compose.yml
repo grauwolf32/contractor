@@ -21,7 +21,9 @@ demonstration: document-compose and document-compose-materials consume named sec
 context:
   authority: User decision 2026-12-15. Keep scenario strategy in Workflows, interpretation in Workers and deterministic
     capabilities in Server operations. Implement the review in three passes. Names and consolidation choices are
-    proposals subject to demonstrated equivalence.
+    proposals subject to demonstrated equivalence. User 2026-12-15 requires migrating active consumers to new
+    versions and retiring the former public references even when previously pinned selections become unavailable.
+    Stored history must remain unchanged.
   specification:
   - docs/spec/execution/server-operations.md#SOP-R44
   - docs/spec/configuration/catalog.md#CAT-R78
@@ -35,6 +37,8 @@ scope:
     selection.
   - Trace current callers, exact identities and stored references. Update the owning spec and affected contracts,
     fixtures, clients, Studio and versioned Workflows together where public behavior changes.
+  - Replace both Markdown operations with document-compose@3. Migrate the named and selected Workflows to versions
+    3 and 2. Require exclusive modes and verified set authority.
   out:
   - No live deployment, changes to retained snapshots or managed identities, legacy readers or speculative operations.
 requirements:
@@ -75,6 +79,11 @@ acceptance_criteria:
   when: Validation or publication fails
   then: Reject mixed input modes, forged or stale member descriptors and empty selections. Never publish the private
     selection.
+- id: A3
+  given: The shipped catalog and operation inventory
+  when: Resolving current consumers on a clean installation
+  then: Replace both Markdown operations with document-compose@3. Migrate the named and selected Workflows to
+    versions 3 and 2. Require exclusive modes and verified set authority.
 tests:
 - command: go test ./internal/artifactops -run '^TestMarkdownSections' -count=1
   covers:
@@ -87,3 +96,6 @@ tests:
 - command: go run ./cmd/contractor server config validate --root ./configs
   covers:
   - A1
+- command: go run ./cmd/contractor server config validate --root ./configs
+  covers:
+  - A3

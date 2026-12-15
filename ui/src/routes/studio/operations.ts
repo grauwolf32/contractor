@@ -42,7 +42,11 @@ export function addOperation(draft: Draft, op: Operation, alternative: number) {
     const key =
       slot.name === "*"
         ? (Object.keys(inputs).find(
-            (name) => !group.some((other) => other.name === name),
+            (name) =>
+              !group.some((other) => other.name === name) &&
+              (op.ref !== "document-compose@3" ||
+                (name !== "materials" &&
+                  record(inputs[name]).materialSet !== true)),
           ) ?? "source")
         : slot.name;
     if (slot.required || Object.hasOwn(inputs, key))
@@ -145,7 +149,13 @@ export function operationIssues(stage: Record<string, unknown>): string[] {
           manifest: { ...record(incoming.manifest), required: true },
         }
       : incoming;
-  if (!op.inputs.some((group) => matches(group, wires)))
+  const selected =
+    op.ref === "document-compose@3" && Object.hasOwn(incoming, "materials");
+  if (
+    !(selected
+      ? matches(op.inputs[0]!, incoming)
+      : op.inputs.some((group) => matches(group, wires)))
+  )
     issues.push(
       "Check incoming file names and required flags against the selected inputs.",
     );

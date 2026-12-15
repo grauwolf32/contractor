@@ -2,7 +2,7 @@ apiVersion: contractor/v1alpha1
 kind: Workflow
 metadata:
   name: document-compose-materials
-  version: '1'
+  version: '2'
 spec:
   parameters: {}
   inputs:
@@ -21,7 +21,7 @@ spec:
     transform:
       objective: Assemble Markdown from a mixed selection in source name and revision order
       operation:
-        ref: document-compose@2
+        ref: document-compose@3
         arguments: {}
       context:
         artifacts:

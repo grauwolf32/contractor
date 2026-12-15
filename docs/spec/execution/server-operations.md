@@ -229,8 +229,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `artifact-text-diff@1` | `before` (optional), `after` UTF-8 documents | Unified text `patch` |
 | `json-merge@1` | `base`, `left`, `right` JSON objects | Merged JSON `document` |
 | `document-merge@2` | `base`, `left`, `right` documents of one type | `document` and JSON `report` on success, Run-local `report` only on conflict |
-| `document-compose@2` | Required `materials` input set with at least one Markdown member | Markdown `document` |
-| `document-compose@1` | Named Markdown sections | Markdown `document` |
+| `document-compose@3` | Named Markdown sections or a verified `materials` input set | Markdown `document` |
 | `material-set-merge@1` | `left`, `right` from distinct declared material-set inputs | JSON `materials` |
 | `artifact-archive@1` | Named artifacts | ZIP `archive` |
 | `workspace-overlay-merge@1` | `source` managed text ZIP, `left`, `right` overlay states | Canonical workspace overlay `state` |
@@ -1116,7 +1115,10 @@ creates no Audit conclusion or admission under
 
 ## Composing Markdown from a selection
 
-**SOP-R44.** `document-compose@2` takes one required `materials` binding to
+**SOP-R44.** `document-compose@3` takes no arguments. Use named Markdown
+sections in slot order under SOP-R18 or a single material set. The slot
+`materials` is reserved for set mode. Reject mixed inputs and sets bound
+under any other slot. Set mode requires one mandatory `materials` binding to
 a declared Workflow material set in `inputs`. Revalidate the whole selection,
 including excluded members, through the same original-source and local-fork
 checks as SOP-R19. The descriptor grants no read authority. Keep only the
@@ -1137,4 +1139,4 @@ The selection remains private. Only the composed Markdown can be a Project
 material. The consuming operation reads the already prepared forks directly.
 A separate intermediate set would need a new trusted input boundary.
 Revisit that choice only if another consumer needs the filtered set itself.
-Use `document-compose@1` for explicitly named sections in slot order.
+Both modes use the same size checks and output format.

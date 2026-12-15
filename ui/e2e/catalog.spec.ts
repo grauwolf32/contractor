@@ -286,17 +286,19 @@ for (const theme of ["light", "dark", "black"]) {
       await page.screenshot({
         path: join(tmpdir(), `library-index-${theme}.png`),
       });
-      await search.fill("document-compose");
-      await expect(rows.getByRole("link")).toHaveCount(2);
-      await rows.getByRole("link").first().focus();
+      await search.fill("document-");
+      const links = rows.getByRole("link");
+      await links.first().focus();
       await page.keyboard.press("ArrowDown");
-      await expect(
-        page.getByRole("article", { name: "document-compose@1" }),
-      ).toBeVisible();
-      await page.getByRole("link", { name: "v2", exact: true }).click();
-      await expect(
-        page.getByRole("article", { name: "document-compose@2" }),
-      ).toBeVisible();
+      await expect(links.nth(1)).toBeFocused();
+      await search.fill("document-compose");
+      await expect(links).toHaveCount(1);
+      await links.first().click();
+      const composer = page.getByRole("article", {
+        name: "document-compose@3",
+      });
+      await expect(composer).toContainText("2 alternatives");
+      await expect(composer).toContainText("materials");
       await expect(search).toHaveValue("document-compose");
       await page.goto("/catalog/operations/document-apply/1?group=Documents");
       await page.evaluate(() => document.fonts.ready);

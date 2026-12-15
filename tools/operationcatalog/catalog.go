@@ -94,8 +94,8 @@ func catalog() ([]operation, error) {
 		op.Arguments = slots(true, "source_run", "source_output", "source_revision", "base_input")
 	}
 	add(c.DocumentValidate, docs, "Validate document", "Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.")
-	add(c.DocumentComposeMaterials, docs, "Compose Markdown from a selection", "Combine only text/markdown members of one verified material set in source name and revision order. Require at least one match.")
-	add(c.DocumentCompose, docs, "Compose", "Combine named Markdown sections in slot order with a contents list and sources.")
+	op = add(c.DocumentCompose, docs, "Compose Markdown", "Combine named Markdown sections in slot order or use one verified materials set. Filter the set by text/markdown and cite the original revisions.")
+	op.Inputs = [][]slot{slots(true, "materials"), slots(true, "*")}
 	op = add(c.ArtifactCopyOperation, files, "Copy", "Fork one visible artifact in this Run. The copy keeps its source media type.")
 	op.Inputs = [][]slot{slots(true, "source")}
 	op.Outputs = slots(true, "copied")

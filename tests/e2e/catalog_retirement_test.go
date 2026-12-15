@@ -61,6 +61,7 @@ func TestRetiredCatalogVersionsAreFixtureOnly(t *testing.T) {
 		}
 	}
 	for _, ref := range []string{"audit-report-diff@1", "audit-report-diff@2", "document-merge@1",
+		"document-compose@1", "document-compose@2", "document-compose-materials@1",
 		"artifact-archive@3", "analysis-provenance-check@1", "likec4-from-analysis@3", "likec4-from-analysis@4", "openapi-from-analysis@3", "openapi-from-analysis@4",
 	} {
 		if _, err := current.Workflow(ref); err == nil {
@@ -87,14 +88,14 @@ func TestCatalogProjectMaterials(t *testing.T) {
 		materials []string
 	}{
 		"artifact-archive@4":                   {"", []string{"archive"}},
-		"document-compose-materials@1":         {"", []string{"document"}},
+		"document-compose-materials@2":         {"", []string{"document"}},
 		"document-merge-json@1":                {"", []string{"merged_document", "merge_patch"}},
 		"document-merge@4":                     {"", []string{"merged_document", "merge_patch"}},
 		"document-rebase@3":                    {"", []string{"rebased_document", "rebase_patch"}},
 		"artifact-archive@2":                   {"artifact-archive@1", []string{"archive"}},
 		"artifact-copy@2":                      {"artifact-copy@1", []string{"result"}},
 		"artifact-text-diff@2":                 {"artifact-text-diff@1", []string{"patch"}},
-		"document-compose@2":                   {"document-compose@1", []string{"document"}},
+		"document-compose@3":                   {"", []string{"document"}},
 		"document-merge@3":                     {"document-merge@2", []string{"merged_document", "merge_patch"}},
 		"document-rebase@2":                    {"document-rebase@1", []string{"rebased_document", "rebase_patch"}},
 		"findings-review@8":                    {"findings-review@7", []string{"report"}},

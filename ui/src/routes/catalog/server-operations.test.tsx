@@ -43,25 +43,22 @@ describe("Library Operations", () => {
     expect(router.state.location.search).toBe("");
     expect(count()).toBe(operations.length);
   });
-  it("keeps the incoming search and origin while moving between exact versions", async () => {
+  it("keeps the search and origin for both Markdown input alternatives", async () => {
     const source = {
       returnTo: "/operations/performance?range=7d",
       returnLabel: "Operations performance",
     };
-    const { user, router } = renderApplication({
-      pathname: base + "/document-compose/2",
+    renderApplication({
+      pathname: base + "/document-compose/3",
       search: "?q=compose",
       state: source,
     });
     const detail = await screen.findByRole("article", {
-      name: "document-compose@2",
+      name: "document-compose@3",
     });
-    expect(detail).toHaveTextContent("Compose Markdown from a selection");
-    await user.click(within(detail).getByRole("link", { name: "v1" }));
-    expect(router.state.location.pathname).toBe(base + "/document-compose/1");
-    expect(
-      screen.getByRole("article", { name: "document-compose@1" }),
-    ).toHaveTextContent("Combine named Markdown sections");
+    expect(detail).toHaveTextContent("2 alternatives");
+    expect(detail).toHaveTextContent("materials");
+    expect(within(detail).queryByRole("link", { name: /^v[12]$/ })).toBeNull();
     expect(
       screen.getByRole("link", { name: /Operations performance/ }),
     ).toHaveAttribute("href", source.returnTo);

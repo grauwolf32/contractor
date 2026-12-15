@@ -207,12 +207,13 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			}
 			return selected.read(ctx, inputs)
 		}
-		if m.ref == contracts.MaterialSetMerge || m.ref == contracts.DocumentComposeMaterials {
+		_, set := t.spec.Context.Artifacts["materials"]
+		if m.ref == contracts.MaterialSetMerge || m.ref == contracts.DocumentCompose && set {
 			checked, err := checkedSets(ctx, service, runs, c)
 			if err != nil {
 				return err
 			}
-			if m.ref == contracts.DocumentComposeMaterials {
+			if m.ref == contracts.DocumentCompose {
 				return readMarkdown(ctx, service, c.RunID, checked[c.Inputs["materials"].Name], inputs)
 			}
 			members, err = mergeInputs(checked)
@@ -516,7 +517,7 @@ func (m *module) compute(ctx context.Context, id string, in map[string]artifacto
 		out["patch"], err = artifactops.TextDiff(in)
 	case contracts.JSONMerge:
 		out["document"], err = artifactops.MergeJSON(ctx, in["base"], in["left"], in["right"])
-	case contracts.DocumentCompose, contracts.DocumentComposeMaterials:
+	case contracts.DocumentCompose:
 		out["document"], err = artifactops.Compose(in)
 	case contracts.DocumentValidate:
 		out["report"], err = artifactops.ValidateStructuredDocument(ctx, in["document"])

@@ -32,8 +32,8 @@ Run и Stage. Если они ссылаются на удалённые опе�
 
 ## Сколько раз операция объявлена в поставке
 
-Срез от 15 декабря 2026 года, граф `877221c32a5d`. В столбце
-«Все» учтены все 133 версии Workflow, в «Последние» — максимальная
+Срез от 15 декабря 2026 года, граф `b44e76e75124`. В столбце
+«Все» учтены все 132 версии Workflow, в «Последние» — максимальная
 числовая версия каждого из 77 имён. Единица подсчёта — один этап с явным
 `operation.ref`. В последнем столбце приведён один пример такого этапа.
 У строк с нулём там указаны проверки или примеры вне поставляемого каталога.
@@ -48,8 +48,7 @@ Run и Stage. Если они ссылаются на удалённые опе�
 | `document-rebase@1` | Переносит правки из результата Run на выбранную версию документа проекта. Сохраняет отчёт о конфликте. | 3 | 1 | [`document-rebase@2` · rebase](../../configs/workflows/document_rebase_v2.yaml) |
 | `document-apply@1` | **Запись в Project.** Принимает проверенный результат, если текущая версия совпадает с выбранной. При конфликте нет замены и отчёта. | 1 | 1 | [`document-apply@1` · apply](../../configs/workflows/document_apply.yaml) |
 | `document-validate@1` | Проверяет синтаксис одного JSON или YAML. Отчёт указывает точную версию файла. | 2 | 2 | [`document-merge@4` · validate](../../configs/workflows/document_merge_v4.yaml) |
-| `document-compose@2` | Собирает Markdown из смешанной выборки. Включает только `text/markdown` и указывает точные источники. | 1 | 1 | [`document-compose-materials@1` · transform](../../configs/workflows/document_compose_materials.yaml) |
-| `document-compose@1` | Собирает Markdown-разделы в порядке имён входов, добавляет оглавление и источники. | 2 | 1 | [`document-compose@2` · transform](../../configs/workflows/document_compose_v2.yaml) |
+| `document-compose@3` | Собирает именованные разделы Markdown в порядке имён или выбирает Markdown из одной проверенной выборки. Включает оглавление и ссылки на ревизии. | 2 | 2 | [`document-compose-materials@2` · transform](../../configs/workflows/document_compose_materials_v2.yaml) |
 | `artifact-copy@1` | Создаёт в Run копию точной версии файла с сохранением типа и содержимого. | 6 | 5 | [`artifact-copy@2` · copy](../../configs/workflows/artifact_copy_v2.yaml) |
 | `memory-snapshot@1` | Экспортирует выбранные заметки Memory в обычный JSON-файл текущего Run. | 0 | 0 | [пример Memory](../../api/testdata/server-operation-memory-snapshot.json) |
 | `artifact-manifest@1` | Перечисляет точные версии, размеры, типы и хеши выбранных файлов. | 13 | 5 | [`artifact-manifest@1` · transform](../../configs/workflows/artifact_manifest.yaml) |
@@ -73,17 +72,17 @@ Run и Stage. Если они ссылаются на удалённые опе�
 | `research-next@1` | Выбирает разрешённое действие или останавливает цикл. Проверяет достаточность доказательств, если автор явно включил правило. | 8 | 4 | [`research-cycle@1` · check и exhausted](../../configs/workflows/research_cycle.yaml) |
 | `research-update@1` | Применяет результат выбранного действия или загружает наблюдения из сравнения проекта. Сохраняет точную ревизию состояния в Run. | 7 | 3 | [`research-cycle@1` · update](../../configs/workflows/research_cycle.yaml) |
 
-Из **32** операций в поставке используются **25**. На них ссылаются
-**113 этапов** в 67 версиях Workflow. В последних версиях используются
-**25 операций** на 66 этапах в 38 Workflow.
+Из **31** операций в поставке используются **24**. На них ссылаются
+**112 этапов** в 66 версиях Workflow. В последних версиях используются
+**24 операций** на 66 этапах в 38 Workflow.
 
 ### Как выбрать проверку
 
 - Для сборки разделов из одной смешанной выборки выберите
-  [`document-compose-materials@1`](project-workflows.md#assemble-markdown-from-a-mixed-selection).
+  [`document-compose-materials@2`](project-workflows.md#assemble-markdown-from-a-mixed-selection).
   Передайте `materials`. Сервер проверит всю выборку и включит только
   `text/markdown`. Если нужны два или три раздела в заданном вручную порядке,
-  используйте Workflow `document-compose@2` с именованными входами.
+  используйте Workflow `document-compose@3` с именованными входами.
 
 - [`artifact-archive@4`](../../configs/workflows/artifact_archive_v4.yaml)
   принимает `source`, `document` и независимый `manifest` ровно для этих двух
