@@ -5,9 +5,10 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 3f555f9a2e577b48e44f03521044334004f3e49d
 depends_on: [V564-150]
-languages: [python]
+languages: [python, go]
 goal: >-
   Determine whether showing a forecast and its observation with explicit
   types on the same row helps a Reviewer distinguish a conflict from a
@@ -53,3 +54,12 @@ tests:
     covers: [A1, A2]
   - command: "cd runtime && uv run pytest tests/test_research_turn.py -k shared_review_evidence"
     covers: [A1]
+verification:
+  evidence: docs/research/review-typed-20261215/README.md
+  checks:
+    - "runtime/.venv/bin/python -B docs/research/review-typed-20261215/test_replay.py (4 tests)"
+    - "replay.py --check and history.py with the archive (108 pins, 53 delivered tables)"
+    - "extension/matrices.py and extension/verify.py (103 classes and 635376 sets)"
+    - "cd runtime && uv run --offline pytest -q tests/test_research_turn.py -k shared_review_evidence (3 tests)"
+    - "go test ./internal/artifactops -run '^Test(SharedResearchReviewEvidence|ResearchReviewReadingRevision|ResearchReviewMaximumTable)$' -count=1 -v (3 tests)"
+    - "ruff check, map build and --check, 21 browser checks"
