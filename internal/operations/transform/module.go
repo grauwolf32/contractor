@@ -238,7 +238,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 				if item.MediaType != "application/json" {
 					return invalid()
 				}
-			case contracts.DocumentMerge, contracts.DocumentMergeReview, contracts.JSONMerge:
+			case contracts.DocumentMergeReview, contracts.JSONMerge:
 				limit = artifactops.MaxDocumentBytes
 				if item.MediaType != exact[0].MediaType || !slices.Contains(slots["document"].MediaTypes, item.MediaType) {
 					return invalid()
@@ -356,10 +356,6 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	if err != nil {
 		if ctx.Err() != nil {
 			return empty, ctx.Err()
-		}
-		var conflict *artifactops.DocumentConflict
-		if errors.As(err, &conflict) {
-			return empty, &operations.Failure{Code: apierror.Conflict.Code(), Message: conflict.Error()}
 		}
 		if errors.Is(err, artifactops.ErrJSONMergeConflict) {
 			return empty, &operations.Failure{Code: apierror.Conflict.Code(), Message: artifactops.ErrJSONMergeConflict.Error()}
@@ -507,8 +503,6 @@ func (m *module) compute(ctx context.Context, id string, in map[string]artifacto
 		out["patch"], err = artifactops.TextDiff(in)
 	case contracts.JSONMerge:
 		out["document"], err = artifactops.MergeJSON(ctx, in["base"], in["left"], in["right"])
-	case contracts.DocumentMerge:
-		out["document"], err = artifactops.MergeDocument(ctx, in["base"], in["left"], in["right"])
 	case contracts.DocumentCompose, contracts.DocumentComposeMaterials:
 		out["document"], err = artifactops.Compose(in)
 	case contracts.ArtifactManifestCheck:

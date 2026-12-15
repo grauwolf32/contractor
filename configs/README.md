@@ -614,7 +614,7 @@ available contracts.
 - The combined builders `openapi-from-workspace@8` and
   `likec4-from-workspace@7` also publish two discovery reports and their
   analysis manifest. The direct builders accept reports independently.
-- `document-merge@1` and `document-merge@2` have different merge contracts.
+- `document-merge@2` returns the merged document, patch and review report.
   `document-merge@3` retains the second contract and also marks the merged
   document and review patch as Project materials.
   Existing source review and retest callers also use `source-findings-review@1`.

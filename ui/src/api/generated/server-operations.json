@@ -115,37 +115,6 @@
     "conflict": ""
   },
   {
-    "ref": "document-merge@1",
-    "group": "Documents",
-    "title": "Merge without review",
-    "purpose": "Merge edits to one document type. Conflicting edits fail without a document or report.",
-    "inputs": [
-      [
-        { "name": "base", "required": true },
-        { "name": "left", "required": true },
-        { "name": "right", "required": true }
-      ]
-    ],
-    "binding": "string",
-    "arguments": [],
-    "outputs": [
-      {
-        "name": "document",
-        "required": true,
-        "types": [
-          "text/markdown",
-          "text/plain",
-          "text/vnd.likec4",
-          "application/yaml",
-          "application/json"
-        ]
-      }
-    ],
-    "project": false,
-    "write": "",
-    "conflict": ""
-  },
-  {
     "ref": "document-rebase@1",
     "group": "Documents",
     "title": "Rebase",

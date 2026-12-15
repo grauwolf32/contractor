@@ -16,7 +16,6 @@ const (
 	DocumentComposeMaterials     = "document-compose@2"
 	DocumentCompose              = "document-compose@1"
 	JSONMerge                    = "json-merge@1"
-	DocumentMerge                = "document-merge@1"
 	DocumentMergeReview          = "document-merge@2"
 	DocumentRebase               = "document-rebase@1"
 	DocumentApply                = "document-apply@1"
@@ -75,10 +74,6 @@ func ArtifactTransforms() map[string]TransformShape {
 		JSONMerge: {
 			Inputs:  merge,
 			Outputs: map[string][]string{"document": {"application/json"}},
-		},
-		DocumentMerge: {
-			Inputs:  merge,
-			Outputs: map[string][]string{"document": DocumentMergeMediaTypes()},
 		},
 		DocumentMergeReview: {
 			Inputs:  merge,

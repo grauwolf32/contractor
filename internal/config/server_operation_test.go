@@ -123,7 +123,7 @@ func TestSharedDocumentTransitions(t *testing.T) {
 		{"retry", "document-rebase@1", "conflict: {fail: {}}", "conflict: {retry: {maxAttempts: 2, then: {fail: {}}}}", false},
 		{"null", "document-merge@2", "conflict: {fail: {}}", "conflict: null", false},
 		{"cycle", "document-merge@2", "conflict: {fail: {}}", "conflict: {next: merge}", false},
-		{"unsupported", "document-merge@1", "        interrupted:", "        conflict: {fail: {}}\n        interrupted:", false},
+		{"unsupported", "json-merge@1", "        interrupted:", "        conflict: {fail: {}}\n        interrupted:", false},
 		{"literal", "document-apply@1", "{source: parameter, name: source_run}", "{source: literal, value: id}", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

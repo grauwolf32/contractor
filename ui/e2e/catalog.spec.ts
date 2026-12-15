@@ -286,18 +286,18 @@ for (const theme of ["light", "dark", "black"]) {
       await page.screenshot({
         path: join(tmpdir(), `library-index-${theme}.png`),
       });
-      await search.fill("document-merge");
+      await search.fill("document-compose");
       await expect(rows.getByRole("link")).toHaveCount(2);
       await rows.getByRole("link").first().focus();
       await page.keyboard.press("ArrowDown");
       await expect(
-        page.getByRole("article", { name: "document-merge@1" }),
+        page.getByRole("article", { name: "document-compose@1" }),
       ).toBeVisible();
       await page.getByRole("link", { name: "v2", exact: true }).click();
       await expect(
-        page.getByRole("article", { name: "document-merge@2" }),
+        page.getByRole("article", { name: "document-compose@2" }),
       ).toBeVisible();
-      await expect(search).toHaveValue("document-merge");
+      await expect(search).toHaveValue("document-compose");
       await page.goto("/catalog/operations/document-apply/1?group=Documents");
       await page.evaluate(() => document.fonts.ready);
       for (const width of [1440, 1100, 900, 821, 760, 390]) {

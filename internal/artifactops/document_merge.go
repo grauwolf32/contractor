@@ -29,12 +29,6 @@ func (e *DocumentConflict) Error() string {
 	return fmt.Sprintf("Document changes conflict near base line %d", e.Line)
 }
 
-// MergeDocument uses the caller-selected common ancestor. It merges text only:
-// neither the MIME label nor a clean merge certifies a schema or provenance.
-func MergeDocument(ctx context.Context, base, left, right Input) ([]byte, error) {
-	return mergeDocument(ctx, base, left, right, nil)
-}
-
 // ValidateDocument enforces the same byte, text and line rules before direct
 // adoption of an existing document as before a three-way merge.
 func ValidateDocument(in Input) error {

@@ -54,13 +54,13 @@ func TestRetiredCatalogVersionsAreFixtureOnly(t *testing.T) {
 		"audit-hypothesis-generation@1", "audit-openapi-nuclei-scan@1",
 		"audit-hypothesis-source-generation@2", "audit-hypothesis-source-generation@3",
 		"audit-source-check@4", "audit-source-check@5", "audit-source-check@9", "source-openapi-prepare-work@2",
-		"source-findings-review@1", "document-merge@1", "likec4-from-workspace@5", "openapi-from-workspace@5",
+		"source-findings-review@1", "document-merge@2", "likec4-from-workspace@5", "openapi-from-workspace@5",
 	} {
 		if _, err := current.Workflow(ref); err != nil {
 			t.Errorf("missing required Workflow %s: %v", ref, err)
 		}
 	}
-	for _, ref := range []string{"audit-report-diff@1", "audit-report-diff@2"} {
+	for _, ref := range []string{"audit-report-diff@1", "audit-report-diff@2", "document-merge@1"} {
 		if _, err := current.Workflow(ref); err == nil {
 			t.Errorf("retired Workflow %s still selectable", ref)
 		}

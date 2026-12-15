@@ -23,7 +23,7 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 	}
 	root := repoRoot(t)
 	h := startPlacementStackWithConfiguration(t, func(target string) {
-		for _, name := range []string{"document_merge.yaml", "document_merge_v3.yaml", "document_apply.yaml", "document_rebase_v2.yaml"} {
+		for _, name := range []string{"document_merge_v2.yaml", "document_merge_v3.yaml", "document_apply.yaml", "document_rebase_v2.yaml"} {
 			data, err := os.ReadFile(filepath.Join(root, "configs", "workflows", name))
 			if err != nil {
 				t.Fatal(err)
@@ -85,7 +85,7 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 	start := func(key string, current, proposal artifactRef) string {
 		t.Helper()
 		body, err := json.Marshal(map[string]any{
-			"workflow": "document-merge@1", "parameters": map[string]string{},
+			"workflow": "document-merge@2", "parameters": map[string]string{},
 			"artifacts": map[string]artifactRef{"base": base, "left": current, "right": proposal},
 		})
 		if err != nil {
@@ -101,7 +101,7 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 		t.Helper()
 		status := h.terminal(t, id, "succeeded")
 		if len(status.OutputPublications) != 0 {
-			t.Fatal("old unmarked version auto-published")
+			t.Fatal("private review Workflow auto-published")
 		}
 		if len(status.Attempts) != 2 {
 			t.Fatalf("got %d attempts, expected merge and review", len(status.Attempts))
@@ -110,6 +110,9 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 			if attempt.PlannerStartedAt != nil || len(attempt.Resources) != 0 {
 				t.Fatal("unexpected Planner or resources")
 			}
+		}
+		if !strings.Contains(output(id, "merge_report"), `"status":"clean"`) {
+			t.Fatal("missing clean review")
 		}
 		got := output(id, "merged_document")
 		if got != want {
@@ -179,6 +182,10 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 		t.Fatalf("wrong conflict outcome: %+v", failure)
 	}
 	h.operations.request(http.MethodGet, "/v1/runs/"+conflict+"/artifacts/merge/document", nil, http.StatusNotFound, nil)
+	diagnostic := h.operations.request(http.MethodGet, "/v1/runs/"+conflict+"/artifacts/merge/report", nil, http.StatusOK, nil)
+	if !bytes.Contains(diagnostic, []byte(`"status":"conflict"`)) {
+		t.Fatal("missing Run conflict report")
+	}
 	if got := h.operations.request(http.MethodGet, path, nil, http.StatusOK, nil); string(got) != both {
 		t.Fatal("conflict changed the shared document")
 	}

@@ -6,7 +6,7 @@ epic: workflows
 kind: chore
 introduced_by: V553-004
 priority: P1
-status: pending
+status: in_progress
 depends_on:
 - V578-001
 languages:
@@ -17,7 +17,8 @@ goal: Retire the first Workflow and move the Project merge scenario to a reviewe
 context:
   authority: User decision 2026-12-15. Keep scenario strategy in Workflows, interpretation in Workers and deterministic
     capabilities in Server operations. Implement the review in three passes. Names and consolidation choices are
-    proposals subject to demonstrated equivalence.
+    proposals subject to demonstrated equivalence. User 2026-12-15 selected complete removal in the local branch
+    after reviewing CAT-R78. Do not delete historical data or update dependent installations.
   specification:
   - docs/spec/execution/server-operations.md#SOP-R21
   - docs/spec/configuration/catalog.md#CAT-R78
@@ -31,6 +32,8 @@ scope:
   - Retire the first Workflow and move the Project merge scenario to a reviewed version using document-merge@2.
   - Verify exact merged bytes, patch, conflict report and absence of partial results. Preserve lock identities
     and resolve pinned dependencies before removing code.
+  - Remove the executable registration and all public projections. Document dependency checks before an upgrade.
+    Retain historical digests.
   out:
   - No live deployment, changes to retained snapshots or managed identities, legacy readers or speculative operations.
 acceptance_criteria:
@@ -40,12 +43,12 @@ acceptance_criteria:
   text: Verify exact merged bytes, patch, conflict report and absence of partial results. Preserve lock identities
     and resolve pinned dependencies before removing code.
 tests:
-- command: go test ./tests/e2e -run '^(TestRetiredCatalogVersionsAreFixtureOnly|TestCatalogProjectMaterials)$'
+- command: go test -tags=e2e ./tests/e2e -run '^(TestRetiredCatalogVersionsAreFixtureOnly|TestCatalogProjectMaterials)$'
     -count=1
   covers:
   - A1
   - A2
-- command: go test ./tests/e2e -run '^TestDocumentMergeAcrossProjectRuns$' -count=1
+- command: go test -tags=e2e ./tests/e2e -run '^TestDocumentMergeAcrossProjectRuns$' -count=1
   covers:
   - A1
   - A2

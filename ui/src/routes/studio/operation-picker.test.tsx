@@ -140,7 +140,7 @@ describe("Server operation catalog", () => {
   });
   it("keeps the original merge and untouched YAML on cancel, then edits only the exact ref", async () => {
     const { user } = mount();
-    const source = "# Keep this comment\n" + transforms["document-merge@1"];
+    const source = "# Keep this comment\n" + transforms["document-merge@2"];
     const path = ["spec", "stages", "merge"];
     const input = patchDraft(readDraft(source), [...path, "future"], {
       key: "kept",
@@ -148,11 +148,11 @@ describe("Server operation catalog", () => {
     apply(input.source);
     const node = Array.from(
       document.querySelectorAll(".studio-node-select"),
-    ).find((n) => n.textContent?.includes("document-merge@1"))!;
+    ).find((n) => n.textContent?.includes("document-merge@2"))!;
     fireEvent.click(node);
     click("Change operation");
     const dialog = within(screen.getByRole("dialog"));
-    expect(dialog.getByLabelText("Operation")).toHaveValue("document-merge@1");
+    expect(dialog.getByLabelText("Operation")).toHaveValue("document-merge@2");
     await user.type(dialog.getByLabelText("Find an operation"), "merge@2");
     await user.keyboard("{Escape}");
     expect(yaml()).toBe(input.source);
@@ -230,9 +230,8 @@ describe("Server operation catalog", () => {
         conformsTo("ServerOperationConfig", { ref: op.ref, arguments: {} }),
       ).toBe(true);
     const refs = operations.map((op) => op.ref);
-    expect(refs.indexOf("document-merge@2")).toBeLessThan(
-      refs.indexOf("document-merge@1"),
-    );
+    expect(refs).not.toContain("document-merge@1");
+    expect(refs).not.toContain("audit-report-diff@1");
     expect(
       operations.filter((op) => op.group === "Compare").map((op) => op.title),
     ).toEqual(["Text", "Source", "OpenAPI"]);

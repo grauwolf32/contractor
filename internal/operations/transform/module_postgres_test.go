@@ -351,7 +351,7 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 		contracts.ArtifactTextDiff:         {"before": md, "after": payload("text/plain", "replacement")},
 		contracts.DocumentCompose:          {"first": md, "second": md},
 		contracts.JSONMerge:                {"base": jsonDoc(`{"a":1,"b":2}`), "left": jsonDoc(`{"a":3,"b":2}`), "right": jsonDoc(`{"a":1,"b":4}`)},
-		contracts.DocumentMerge:            {"base": md, "left": payload("text/markdown", "Header\nA document.\n"), "right": payload("text/markdown", "A document.\nEnd\n")},
+		contracts.DocumentMergeReview:      {"base": md, "left": payload("text/markdown", "Header\nA document.\n"), "right": payload("text/markdown", "A document.\nEnd\n")},
 		contracts.ArtifactArchive:          {"source": src, "report": md},
 		contracts.MaterialSetMerge:         {},
 		contracts.WorkspaceOverlayMerge:    {"source": src, "left": payload(contracts.OverlayMediaType, fixture.Left), "right": payload(contracts.OverlayMediaType, fixture.Right)},
@@ -359,7 +359,6 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 		contracts.ArtifactManifestCheck:    materials,
 		contracts.DocumentValidate:         {"document": jsonDoc(`{"ok":true}`)},
 	}
-	cases[contracts.DocumentMergeReview] = cases[contracts.DocumentMerge]
 	cases[contracts.DocumentRebase] = nil
 	cases[contracts.DocumentApply] = nil
 	cases[contracts.ResearchRegistry] = map[string]artifacts.Payload{"selection": jsonDoc(`{"schema":"contractor.research.registry-selection.v1","auditId":"absent","auditRevision":1,"fields":{"amount":"total"}}`)}
@@ -429,7 +428,7 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 			if ref == contracts.JSONMerge && string(raw.Payload.Data) != "{\"a\":3,\"b\":4}\n" {
 				t.Fatal("unexpected JSON merge bytes")
 			}
-			if ref == contracts.DocumentMerge && (raw.Payload.MediaType != "text/markdown" || string(raw.Payload.Data) != "Header\nA document.\nEnd\n") {
+			if ref == contracts.DocumentMergeReview && slot == "document" && (raw.Payload.MediaType != "text/markdown" || string(raw.Payload.Data) != "Header\nA document.\nEnd\n") {
 				t.Fatal("wrong merged document")
 			}
 			if ref == contracts.WorkspaceOverlayMerge && string(raw.Payload.Data) != fixture.Merged {
@@ -572,7 +571,7 @@ func TestSharedPostgresDocumentMerge(t *testing.T) {
 	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &definitions); err != nil {
 		t.Fatal(err)
 	}
-	const ref = contracts.DocumentMerge
+	const ref = contracts.DocumentMergeReview
 	like := func(s string) artifacts.Payload { return payload("text/vnd.likec4", s) }
 	for _, tc := range []struct {
 		name  string
@@ -605,6 +604,14 @@ func TestSharedPostgresDocumentMerge(t *testing.T) {
 			}
 			if _, err := store.Metadata(t.Context(), call.Outputs["document"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
 				t.Fatalf("partial merge: %v", err)
+			}
+			report, err := store.Read(t.Context(), call.Outputs["report"])
+			if tc.code == "conflict" {
+				if err != nil || !bytes.Contains(report.Payload.Data, []byte(`"status":"conflict"`)) {
+					t.Fatalf("missing conflict report: %v", err)
+				}
+			} else if !errors.Is(err, artifacts.ErrArtifactNotFound) {
+				t.Fatalf("invalid input published a report: %v", err)
 			}
 		})
 	}

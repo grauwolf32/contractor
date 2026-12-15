@@ -49,25 +49,25 @@ describe("Library Operations", () => {
       returnLabel: "Operations performance",
     };
     const { user, router } = renderApplication({
-      pathname: base + "/document-merge/2",
-      search: "?q=merge",
+      pathname: base + "/document-compose/2",
+      search: "?q=compose",
       state: source,
     });
     const detail = await screen.findByRole("article", {
-      name: "document-merge@2",
+      name: "document-compose@2",
     });
-    expect(detail).toHaveTextContent("A report is produced.");
+    expect(detail).toHaveTextContent("Compose Markdown from a selection");
     await user.click(within(detail).getByRole("link", { name: "v1" }));
-    expect(router.state.location.pathname).toBe(base + "/document-merge/1");
+    expect(router.state.location.pathname).toBe(base + "/document-compose/1");
     expect(
-      screen.getByRole("article", { name: "document-merge@1" }),
-    ).toHaveTextContent("Merge without review");
+      screen.getByRole("article", { name: "document-compose@1" }),
+    ).toHaveTextContent("Combine named Markdown sections");
     expect(
       screen.getByRole("link", { name: /Operations performance/ }),
     ).toHaveAttribute("href", source.returnTo);
     expect(
       screen.getByRole("link", { name: "All operations" }),
-    ).toHaveAttribute("href", base + "?q=merge");
+    ).toHaveAttribute("href", base + "?q=compose");
   });
   it("keeps a pinned detail outside a search and shows alternative inputs and writes", async () => {
     renderApplication(base + "/publish-findings/1?q=rebase");

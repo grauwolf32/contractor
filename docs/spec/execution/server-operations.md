@@ -228,8 +228,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `research-observe@1` | JSON `proposals`, `decision`, `measurement` | JSON `proposals` |
 | `artifact-text-diff@1` | `before` (optional), `after` UTF-8 documents | Unified text `patch` |
 | `json-merge@1` | `base`, `left`, `right` JSON objects | Merged JSON `document` |
-| `document-merge@1` | `base`, `left`, `right` documents of one type | Merged `document` of that type |
-| `document-merge@2` | `base`, `left`, `right` as in v1 | `document` and JSON `report` on success, Run-local `report` only on conflict |
+| `document-merge@2` | `base`, `left`, `right` documents of one type | `document` and JSON `report` on success, Run-local `report` only on conflict |
 | `document-compose@2` | Required `materials` input set with at least one Markdown member | Markdown `document` |
 | `document-compose@1` | Named Markdown sections | Markdown `document` |
 | `material-set-merge@1` | `left`, `right` from distinct declared material-set inputs | JSON `materials` |
@@ -282,7 +281,7 @@ Reject contradictory edits to a path and file/directory or parent conflicts
 without publishing a partial merge. The merged cumulative state must import
 through the ordinary Runtime workspace decoder under its configured bounds.
 
-**SOP-R21.** For `document-merge@1` the caller identifies the common ancestor
+**SOP-R21.** For `document-merge@2` the caller identifies the common ancestor
 `base` and two full versions `left` and `right`. The Server uses those exact
 selections without inferring ancestry from names or history. All three must
 be UTF-8 without NUL and share a media type declared for the result. The
@@ -303,8 +302,8 @@ under SOP-R25 may include excerpts. Emit no partial document or conflict
 markers.
 Malformed inputs and budget exhaustion fail with `invalid_request`.
 
-**SOP-R23.** The shipped `document-merge@1` Workflow compares `left` with the merged document using
-`artifact-text-diff@1`. Its outputs are `merged_document` and `merge_patch`.
+**SOP-R23.** The shipped `document-merge@2` Workflow compares `left` with the merged document using
+`artifact-text-diff@1`. Its outputs are `merged_document`, `merge_report` and `merge_patch`.
 A clean textual merge gives no schema or domain-validity guarantee. For
 Project Runs the caller selects exact revisions under [PRJ-R23](../artifacts/projects.md).
 Automatic publication remains create-only under [PRJ-R53](../artifacts/projects.md).
