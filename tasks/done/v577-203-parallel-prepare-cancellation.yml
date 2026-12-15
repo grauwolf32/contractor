@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V517-002
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -42,3 +42,7 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 444612765ca0ce2651bbd8333de36aa84980c2ff
+verification: 2026-12-15. 13 targeted Go tests passed with no skips. Both orderings and caller cancellation failed
+  in targeted checks before correction where applicable. Repeated the gRPC, cancellation and diagnostics selection
+  five times with -race.
