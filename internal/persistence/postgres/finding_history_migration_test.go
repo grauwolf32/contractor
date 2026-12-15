@@ -21,7 +21,6 @@ import (
 	"github.com/grauwolf32/contractor/internal/findinghistory"
 	"github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/persistence/postgrestest"
-	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -36,7 +35,7 @@ func TestPostgresFindingHistoryMigration(t *testing.T) {
 			postgres.ApplyMigrationsBefore(t, pool, "finding_history")
 			const project = "history-project"
 			const receipt = "history-0001"
-			_, _, err := projectstore.NewPostgresStore(pool).Create(ctx, projectstore.CreateParams{ProjectID: project, OwnerID: "purge-owner", Kind: projectstore.KindProject, Name: project, IdempotencyKey: project, RequestDigest: auditdomain.DigestBytes([]byte(project))})
+			_, err := pool.Exec(ctx, migrationProjectSQL, project, auditdomain.DigestBytes([]byte(project)))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -149,9 +148,7 @@ func TestPostgresFindingHistoryMigrationRejectsRetiredReference(t *testing.T) {
 			ctx := t.Context()
 			pool := postgrestest.NewPool(t, ctx, "", postgrestest.Options{})
 			postgres.ApplyMigrationsBefore(t, pool, "finding_history")
-			_, _, err := projectstore.NewPostgresStore(pool).Create(ctx, projectstore.CreateParams{
-				ProjectID: project, OwnerID: "purge-owner", Kind: projectstore.KindProject, Name: project, IdempotencyKey: project, RequestDigest: auditdomain.DigestBytes([]byte(project)),
-			})
+			_, err := pool.Exec(ctx, migrationProjectSQL, project, auditdomain.DigestBytes([]byte(project)))
 			if err != nil {
 				t.Fatal(err)
 			}

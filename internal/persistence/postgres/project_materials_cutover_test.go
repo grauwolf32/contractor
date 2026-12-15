@@ -23,7 +23,6 @@ import (
 	"github.com/grauwolf32/contractor/internal/findinghistory"
 	"github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/persistence/postgrestest"
-	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/runstore/runstoretest"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig/runtimeconfigtest"
@@ -98,10 +97,7 @@ func seedCutover(t *testing.T, backend blob.Backend) cutoverFixture {
 	}
 	f.storage = cutoverStorage(t, f.path)
 	projectID := "project"
-	_, _, err := projectstore.NewPostgresStore(pool).Create(ctx, projectstore.CreateParams{
-		ProjectID: projectID, OwnerID: "purge-owner", Kind: projectstore.KindProject,
-		Name: "Materials", IdempotencyKey: "create", RequestDigest: auditdomain.DigestBytes([]byte(projectID)),
-	})
+	_, err := pool.Exec(ctx, migrationProjectSQL, projectID, auditdomain.DigestBytes([]byte(projectID)))
 	if err != nil {
 		t.Fatal(err)
 	}

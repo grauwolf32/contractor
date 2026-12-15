@@ -1,5 +1,9 @@
 package postgres_test
 
+// These fixtures run before the Project store's model_id column exists.
+const migrationProjectSQL = `INSERT INTO projects(project_id, owner_id, kind, name, request_idempotency_key, request_digest)
+VALUES ($1, 'purge-owner', 'project', $1, 'create', $2)`
+
 // Seed pre-migration sources for both the Finding history and Project recovery tests.
 const migrationReceiptSQL = `INSERT INTO finding_proposal_receipts (
     receipt_id, proposal_id, allocation_id, runtime_agent_id,
