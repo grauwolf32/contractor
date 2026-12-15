@@ -5,7 +5,8 @@ milestone: project-workflows-quality
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: cbdb62ac2e5f7da6134548459698bb7b78214f28
 depends_on: [V563-109, V563-110]
 languages: [go, yaml, markdown]
 goal: Keep a usable Project document if a later incremental pass fails or is cancelled.
@@ -75,3 +76,15 @@ tests:
     covers: [A1, A2]
   - command: go test -count=1 -run '^TestDocumentPublicationRoles$' ./internal/config/resolved
     covers: [A3]
+
+verification:
+  outcome: >-
+    The Server and Runtime process checks passed for both unseeded builders,
+    interruption after the first acceptance, resume and a seeded OpenAPI
+    groups build with a custom Project name. PostgreSQL coverage includes
+    rollback, the nine-pass bound, a stale first write, an intervening
+    manual edit and retention of the unmerged Run artifact.
+  additional_checks:
+    - Project publication and conditional document adoption, fork replay and revision history
+    - Workflow calls, repeat expansion, public material roles and selected private input rejection
+    - Catalog lock, dependencies, SQL placement, specification and task consistency
