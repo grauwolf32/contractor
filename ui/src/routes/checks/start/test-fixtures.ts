@@ -133,6 +133,17 @@ export function materialFixture(
 export const sourceZip = materialFixture("shop-source", "application/zip");
 export const openapiYaml = materialFixture("shop-openapi", "application/yaml");
 
+export function modelPreviewFixture() {
+  return {
+    projectRevision: "1",
+    available: true,
+    source: "workflow",
+    modelLimits: {},
+    profiles: {},
+    digest: "sha256:" + "a".repeat(64),
+  };
+}
+
 export function projectFixture(overrides: Partial<Project> = {}): Project {
   return build.project("project_shop", {
     name: "Shop service",

@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
 
 import { ContextLink } from "../../../app/context-navigation";
 import { ErrorNotice } from "../../../app/error-notice";
@@ -7,114 +7,112 @@ import { Icon } from "../../../app/icon";
 import {
   Button,
   EmptyState,
-  Field,
   Kbd,
   ListPane,
   ListRow,
   ListSection,
-  modKeyLabel,
-  type ListNavigationContainerProps,
+  useListNavigation,
 } from "../../../ui";
 import {
-  checkTypeIcon,
-  inSentence,
-  joinWords,
-  missingLabel,
-} from "./check-types";
-import { projectPaths } from "./paths";
-import type { ReadinessGroup, RowView, StartCheck } from "./use-start-check";
+  COMPACT_GROUP_SIZE,
+  GROUP_TITLES,
+  groupTypes,
+  searchTypes,
+} from "./type-groups";
+import type { RowView, StartCheck } from "./use-start-check";
 
-const GROUP_TITLES: Readonly<Record<ReadinessGroup, string>> = {
-  ready: "Ready with your materials",
-  missing: "Needs more materials",
-  unavailable: "Can't run on this server",
-  unknown: "All check types",
-};
-
-/** The second meta part: what the check type uses or still needs. */
-function rowNeeds(row: RowView): ReactNode {
-  const { readiness } = row;
-  if (readiness?.state === "missing")
-    return (
-      <>
-        <strong className="start-row-missing">Missing:</strong>{" "}
-        {readiness.missing.map(missingLabel).join(", ")}
-      </>
-    );
-  if (readiness?.state === "unavailable") return "Not supported by this server";
-  return row.uses.length === 0
-    ? undefined
-    : `Uses ${joinWords(row.uses.map(inSentence))}`;
-}
-
-function RowLinks({ row, projectId }: { row: RowView; projectId: string }) {
-  if (row.readiness?.state !== "missing") return null;
-  const paths = projectPaths(projectId);
-  const needsInput = row.readiness.missing.some(
-    (need) => need.kind !== "live-target",
-  );
-  const needsTarget = row.readiness.missing.some(
-    (need) => need.kind === "live-target",
-  );
+/** One continuation control, also available when the type list is folded. */
+export function MaterialProgress({
+  materials,
+}: {
+  materials: StartCheck["materials"];
+}) {
+  if (!materials.hasMore) return null;
   return (
-    <span className="start-row-links">
-      {needsInput ? <Link to={paths.addMaterial}>Add materials</Link> : null}
-      {needsTarget ? (
-        <Link to={paths.settings}>Set the live target</Link>
-      ) : null}
-    </span>
+    <div className="start-type-inventory ui-caption">
+      <span role="status">{materials.items?.length ?? 0} materials loaded</span>
+      <Button
+        variant="link"
+        size="xs"
+        pending={materials.loadingMore}
+        pendingLabel="Loading…"
+        onClick={materials.loadMore}
+        aria-label="Load more materials"
+      >
+        Load more
+      </Button>
+    </div>
   );
 }
 
-function TypeRow({ row, projectId }: { row: RowView; projectId: string }) {
+function TypeRow({ row }: { row: RowView }) {
   return (
     <ListRow
       to={row.href}
       selected={row.selected}
-      glyph={<Icon name={checkTypeIcon(row.family.preferred)} size={16} />}
       title={row.presentation.label}
-      meta={
-        <span className="start-row-meta">
-          <span>{rowNeeds(row)}</span>
-        </span>
-      }
+      clamp={false}
       trailing={
         row.suggested ? (
           <span className="start-badge">Suggested</span>
+        ) : row.selected ? (
+          <Icon name="chevron-right" size={15} />
         ) : undefined
       }
-    >
-      {row.readiness?.state === "missing" ? (
-        <RowLinks row={row} projectId={projectId} />
-      ) : undefined}
-    </ListRow>
+    />
   );
 }
 
-/** The list pane: check types grouped by readiness, J / K to move. */
+/** Rendering and keyboard navigation both use the same visible rows. */
 export function TypeList({
   model,
-  containerProps,
-  rows,
-  search,
-  onSearch,
+  enabled,
 }: {
   model: StartCheck;
-  containerProps: ListNavigationContainerProps;
-  rows: readonly RowView[];
-  search: string;
-  onSearch: (value: string) => void;
+  enabled: boolean;
 }) {
-  const { catalog, materials, project, projectId } = model;
+  const { catalog, materials, project } = model;
   const { query } = catalog;
-  const paths = projectPaths(projectId);
-  const groups = (
-    ["ready", "missing", "unavailable", "unknown"] as const
-  ).flatMap((group) => {
-    const members = rows.filter((row) => row.group === group);
-    return members.length === 0 ? [] : [{ group, members }];
-  });
+  const navigate = useNavigate();
+  const [search, setSearch] = useState("");
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const term = search.trim();
+  const rows = term ? searchTypes(model.rows, term) : model.rows;
   const count = rows.length;
+  const sections = groupTypes(rows).map(({ state, groups, splitReady }) => ({
+    state,
+    splitReady,
+    heading:
+      state === "missing" && !materials.complete
+        ? "No format match yet"
+        : GROUP_TITLES[state],
+    size: groups.reduce((sum, group) => sum + group.members.length, 0),
+    groups: groups.map((group, index) => {
+      const selected = group.members.some((row) => row.selected);
+      // Large sections start folded so the next topics stay in reach.
+      const leading =
+        index === 0 || (index === 1 && groups[0]?.members.length === 1);
+      const open =
+        expanded[group.key] ??
+        (term !== "" ||
+          selected ||
+          count <= 10 ||
+          (leading && group.members.length <= COMPACT_GROUP_SIZE));
+      return { ...group, open };
+    }),
+  }));
+  const visible = sections.flatMap((section) =>
+    section.groups.flatMap((group) => (group.open ? group.members : [])),
+  );
+  const { containerProps } = useListNavigation({
+    enabled,
+    count: model.listReady ? visible.length : 0,
+    index: visible.findIndex((row) => row.selected),
+    onMove: (index) => {
+      const row = visible[index];
+      if (row !== undefined) void navigate(row.href, { replace: true });
+    },
+  });
   // Changing the project keeps what the user typed and the chosen type.
   const changeProject = model.href({
     project: undefined,
@@ -154,60 +152,120 @@ export function TypeList({
       >
         {model.rows.length === 0
           ? "An operator publishes check types on the server. None are listed yet."
-          : "Try another name or description."}
+          : "Try another name, material or result."}
       </EmptyState>
     );
   else
     body = (
-      <div {...containerProps} className="start-type-groups">
-        {groups.map(({ group, members }) => (
-          <ListSection
-            key={group}
-            title={GROUP_TITLES[group]}
-            count={members.length}
-            aside={group === "ready" ? "by file format" : undefined}
+      <div {...containerProps}>
+        {sections.map(({ state, groups, splitReady, size, heading }) => (
+          <section
+            key={state}
+            className="start-type-section"
+            aria-label={heading}
           >
-            {members.map((row) => (
-              <TypeRow key={row.key} row={row} projectId={projectId} />
+            {(splitReady ||
+              (state === "missing" &&
+                sections.some((section) => section.splitReady))) && (
+              <h3 className="start-ready-heading">
+                {splitReady && <Icon name="goal" size={16} />}
+                {heading} <span className="start-group-count">{size}</span>
+              </h3>
+            )}
+            {groups.map(({ key, topic, title, icon, members, open }) => (
+              <div key={key} className="start-type-group" data-topic={topic}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="start-group-toggle"
+                  aria-expanded={open}
+                  onClick={() =>
+                    setExpanded((current) => ({ ...current, [key]: !open }))
+                  }
+                >
+                  <Icon name={icon} size={16} />
+                  <span>{title}</span>{" "}
+                  <span className="start-group-count">{members.length}</span>
+                  <Icon
+                    name={open ? "chevron-down" : "chevron-right"}
+                    size={14}
+                  />
+                </Button>
+                {open && (
+                  <ListSection aria-label={title}>
+                    {members.map((row) => (
+                      <TypeRow key={row.key} row={row} />
+                    ))}
+                  </ListSection>
+                )}
+              </div>
             ))}
-          </ListSection>
+          </section>
         ))}
       </div>
     );
 
   return (
     <ListPane
-      title="Choose a check type"
-      titleAs="h2"
-      toolbar={
-        <Field label="Find a check type">
-          {(control) => (
-            <input
-              {...control}
-              type="search"
-              value={search}
-              onChange={(event) => onSearch(event.target.value)}
-              placeholder="Search check types"
-            />
-          )}
-        </Field>
-      }
-      subtitle={
+      title={
         <>
-          {model.listReady && count > 0
-            ? `${count} check ${count === 1 ? "type" : "types"} · `
-            : null}
-          <Link to={changeProject}>Change project</Link>
+          Choose a check type{" "}
+          {model.listReady && (
+            <span className="start-type-count" aria-live="polite">
+              {count}
+            </span>
+          )}
         </>
       }
+      titleAs="h2"
+      toolbar={
+        <>
+          <label className="start-type-search">
+            <Icon name="search" size={16} />
+            <input
+              className="ui-control"
+              type="search"
+              aria-label="Find a check type"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setExpanded({});
+              }}
+              onKeyDown={(event) => {
+                if (
+                  event.nativeEvent.isComposing ||
+                  event.altKey ||
+                  event.ctrlKey ||
+                  event.metaKey ||
+                  event.shiftKey
+                )
+                  return;
+                if (event.key !== "ArrowDown" && event.key !== "Enter") return;
+                const first = event.currentTarget
+                  .closest(".ui-list-pane")
+                  ?.querySelector<HTMLAnchorElement>("a.ui-row-control");
+                if (!first) return;
+                event.preventDefault();
+                if (event.key === "Enter") first.click();
+                else first.focus();
+              }}
+              placeholder="Search by name or result"
+            />
+          </label>
+          {enabled && model.listReady && (
+            <MaterialProgress materials={materials} />
+          )}
+        </>
+      }
+      actions={<Link to={changeProject}>Change project</Link>}
       footer={
         <>
           <span>
             <Kbd>J</Kbd> <Kbd>K</Kbd> move
           </span>
-          <span>
-            <Kbd>{modKeyLabel()}</Kbd> <Kbd>Enter</Kbd> starts the check
-          </span>
+          <ContextLink to="/catalog/audit-presets" returnLabel="Start a check">
+            See all check types
+          </ContextLink>
         </>
       }
     >
@@ -248,12 +306,6 @@ export function TypeList({
           </Button>
         </div>
       ) : null}
-      {model.listReady && materials.hasMore ? (
-        <p className="start-pane-block ui-caption">
-          Readiness uses the first {materials.items?.length ?? 0} materials of
-          this project. Load more from a check type&apos;s Materials.
-        </p>
-      ) : null}
       {/* A failed refresh or "Load more" keeps the check types read before. */}
       {query.error !== null && query.data !== undefined ? (
         <div className="start-pane-block">
@@ -285,21 +337,6 @@ export function TypeList({
             Load more check types
           </Button>
         </div>
-      ) : null}
-      {model.listReady && rows.some((row) => row.group === "missing") ? (
-        <p className="start-pane-block ui-caption start-list-note">
-          Add materials or a live target to unlock more check types.{" "}
-          <Link to={paths.addMaterial}>Add materials</Link> ·{" "}
-          <Link to={paths.settings}>Project settings</Link>
-        </p>
-      ) : null}
-      {model.listReady && count > 0 ? (
-        <p className="start-pane-block ui-caption">
-          <ContextLink to="/catalog/audit-presets" returnLabel="Start a check">
-            See all check types
-          </ContextLink>{" "}
-          in the Library, with what each one covers.
-        </p>
       ) : null}
     </ListPane>
   );

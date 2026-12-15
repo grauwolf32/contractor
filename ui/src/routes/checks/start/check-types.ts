@@ -79,6 +79,8 @@ export function groupRows(
 // ---------- Plain-language presentation ----------
 
 export interface CheckTypePresentation {
+  /** Editorial grouping only. Custom profiles use declared input roles. */
+  readonly topic?: "project" | "api" | "research" | "standards" | "checklist";
   readonly label: string;
   readonly icon: IconName;
   /** One sentence: what the check type does. */
@@ -94,12 +96,14 @@ export interface CheckTypePresentation {
  */
 const KNOWN: Readonly<Record<string, CheckTypePresentation>> = {
   "project-discovery": {
+    topic: "project",
     label: "Project overview",
     description: "Summarizes the project and its structure in a report.",
     icon: "docs",
     order: 5,
   },
   "hypothesis-source-cycle": {
+    topic: "research",
     label: "Iterative source review",
     description:
       "Reviews source materials in successive rounds and records the results.",
@@ -107,6 +111,7 @@ const KNOWN: Readonly<Record<string, CheckTypePresentation>> = {
     order: 46,
   },
   "source-checklist-graph": {
+    topic: "checklist",
     label: "Source checklist with graph context",
     description:
       "Reviews a custom checklist with additional context from the project graph.",
@@ -114,6 +119,7 @@ const KNOWN: Readonly<Record<string, CheckTypePresentation>> = {
     order: 41,
   },
   "source-checklist": {
+    topic: "checklist",
     label: "Custom source checklist",
     icon: "checklist",
     description:
@@ -121,6 +127,7 @@ const KNOWN: Readonly<Record<string, CheckTypePresentation>> = {
     order: 40,
   },
   "hypothesis-research": {
+    topic: "research",
     label: "Hypothesis research",
     icon: "bulb",
     description:
@@ -128,12 +135,14 @@ const KNOWN: Readonly<Record<string, CheckTypePresentation>> = {
     order: 45,
   },
   "owasp-top10-2025-source-risk": {
+    topic: "standards",
     label: "OWASP Top 10 \u00b7 2025",
     icon: "checks",
     description: "Reviews source code for the risks in OWASP Top 10 (2025).",
     order: 30,
   },
   "owasp-asvs-5-0-l1-source-review": {
+    topic: "standards",
     label: "ASVS 5.0 \u00b7 Level 1",
     icon: "checklist",
     description:
@@ -141,24 +150,28 @@ const KNOWN: Readonly<Record<string, CheckTypePresentation>> = {
     order: 31,
   },
   "owasp-asvs-5-0-l1-source-pilot": {
+    topic: "standards",
     label: "ASVS 5.0 \u00b7 Pilot",
     icon: "checklist",
     description: "Starts with a small selection of ASVS Level 1 requirements.",
     order: 32,
   },
   "owasp-wstg-4-2-source-review": {
+    topic: "standards",
     label: "WSTG 4.2 \u00b7 Source review",
     icon: "source",
     description: "Reviews the selected source against WSTG scenarios.",
     order: 33,
   },
   "owasp-wstg-4-2-fast-source-review": {
+    topic: "standards",
     label: "WSTG 4.2 \u00b7 Source quick pass",
     icon: "source",
     description: "Reviews a smaller selection of WSTG source scenarios.",
     order: 34,
   },
   "owasp-wstg-4-2-active-http": {
+    topic: "standards",
     label: "WSTG 4.2 \u00b7 HTTP checks",
     icon: "target",
     description:
@@ -166,6 +179,7 @@ const KNOWN: Readonly<Record<string, CheckTypePresentation>> = {
     order: 35,
   },
   "owasp-wstg-4-2-fast-active-http": {
+    topic: "standards",
     label: "WSTG 4.2 \u00b7 HTTP quick pass",
     icon: "target",
     description:
@@ -180,6 +194,7 @@ const KNOWN: Readonly<Record<string, CheckTypePresentation>> = {
     order: 65,
   },
   "openapi-operation-trace": {
+    topic: "api",
     icon: "source",
     label: "API endpoint trace",
     description:
@@ -187,6 +202,7 @@ const KNOWN: Readonly<Record<string, CheckTypePresentation>> = {
     order: 10,
   },
   "openapi-operation-observe": {
+    topic: "api",
     icon: "api",
     label: "API endpoint map",
     description: "The same trace, as a map only. Proposes no issues.",
@@ -236,6 +252,14 @@ export function presentCheckType(profile: AuditProfile): CheckTypePresentation {
       order: 1000,
     }
   );
+}
+
+/** Output roles describe the published contract, not results from an execution. */
+export function declaredOutputs(profile: AuditProfile): string[] {
+  const roles = Object.values(profile.program?.workflows ?? {}).flatMap(
+    (binding) => Object.keys(binding.outputs),
+  );
+  return [...new Set(roles.map(humanize))];
 }
 
 // ---------- Materials ----------

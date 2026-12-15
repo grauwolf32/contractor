@@ -41,6 +41,11 @@ The [material picker](material-picker.tsx) opens the shared
   an exact selectable choice; the UI does not reconstruct retired inventory variants.
 - Known shipped names have concise labels and distinct shared glyphs. Unknown
   programs keep a neutral presentation and their published input contract.
+- The [chooser](type-list.tsx) lists each family once. Ready formats come first.
+  [Groups](type-groups.ts) use editorial topics or published input roles for
+  custom types. Search spans names, descriptions, topics, input labels and
+  declared outputs. The selected version's published output roles appear in
+  setup when available.
 - Readiness compares required input formats with current materials, using a maximum
   matching so one JSON is not counted as two inputs. A format match does not
   establish content validity. Web scan additionally requires its ordinary target.
@@ -63,8 +68,9 @@ automatically, unless that material is also the only match of another
 input (then both wait for a choice); several matches need a choice;
 explicit choices (including "Don't use" on an optional input) last while
 the input contract stays the same. The page reads at most four pages of
-materials on its own and offers "Load more materials"; a partial inventory
-is never treated as unique. Completeness comes from the pages read, so a
+materials on its own. A partial read shows the loaded count and one Load more
+action in the chooser, or in setup when the chooser is folded or absent. A
+partial inventory never proves that a format is missing or unique. Completeness comes from the pages read, so a
 failed refresh keeps a complete inventory and its attachments ("Retry
 loading materials" reads every page again; after a failed further page it
 reads that page). A material chosen for several inputs gets a warning.
@@ -104,7 +110,8 @@ reads that page). A material chosen for several inputs gets a warning.
 
 ## Keyboard
 
-J / K move through check types. Ctrl+Enter / ⌘+Enter (`useShortcuts`
+J / K move through visible check types, skipping folded groups. In search,
+Down focuses the first visible result and Enter selects it. Ctrl+Enter / ⌘+Enter (`useShortcuts`
 "mod+enter", declared on the Start check button) starts the check from any
 field of the setup, or with focus anywhere else but on a link, when nothing
 keeps it from starting. The type chooser excludes this shortcut so search does

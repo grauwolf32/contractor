@@ -4,9 +4,9 @@ import { useState, useSyncExternalStore } from "react";
 import type { RepeatSetup } from "./reuse";
 import type { ArtifactMetadata } from "../../../api/artifacts";
 import { startCheckPath } from "../../projects/project-sections";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 
-import { Button, EmptyState, useListNavigation } from "../../../ui";
+import { Button, EmptyState } from "../../../ui";
 import {
   ObjectiveField,
   SetupBody,
@@ -16,7 +16,7 @@ import {
 } from "./setup";
 import { checkPath } from "../../../modules/checks/links";
 import { RecordedTime } from "../../../app/recorded-time";
-import { TypeList } from "./type-list";
+import { MaterialProgress, TypeList } from "./type-list";
 import { useStartCheck } from "./use-start-check";
 import { WebScanSetup } from "./web-scan-setup";
 
@@ -38,35 +38,16 @@ export function StartCheckPage({
   projectId: string;
   initialObjective: string;
 }) {
-  const navigate = useNavigate();
   const model = useStartCheck(projectId, initialObjective, repeat, material);
   const narrow = useSyncExternalStore(subscribeWidth, narrowWidth);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  const ordered = model.ordered.filter((row) =>
-    `${row.family.name} ${row.presentation.label} ${row.presentation.description}`
-      .toLowerCase()
-      .includes(search.trim().toLowerCase()),
-  );
   const { selection } = model;
   const needsChoice =
     model.unknownType !== undefined ||
     (model.listReady && selection === undefined) ||
+    (model.materials.items === undefined && model.materials.error !== null) ||
     model.catalog.query.isError;
   const showPicker = !narrow || needsChoice || pickerOpen;
-  const { containerProps } = useListNavigation({
-    enabled: !repeat && showPicker,
-    count: model.listReady ? ordered.length : 0,
-    index: ordered.findIndex((row) => row.selected),
-    onMove: (index) => {
-      const row = ordered[index];
-      if (row !== undefined) void navigate(row.href, { replace: true });
-    },
-    onOpen: (index) => {
-      const row = ordered[index];
-      if (row !== undefined) void navigate(row.href);
-    },
-  });
   return (
     <div className="start-workspace">
       <SetupHeader model={model} />
@@ -85,9 +66,7 @@ export function StartCheckPage({
               Using {material.artifact.name} · {material.artifact.revision}.{" "}
               <Link to={startCheckPath(projectId)}>Clear material</Link>
             </p>
-          ) : (
-            <p>Choose what to review. Set up the materials and scope.</p>
-          )}
+          ) : null}
         </div>
         <span className="start-project-badge">
           {model.project?.name ?? "Project"}
@@ -146,11 +125,9 @@ export function StartCheckPage({
                 setPickerOpen(event.currentTarget.open);
             }}
           >
-            <summary>
-              Change check type{" "}
-              <span>
-                {selection?.presentation.label ?? "Choose a check type"}
-              </span>
+            <summary hidden={needsChoice}>
+              {showPicker ? "Close picker" : "Change check type"}
+              {selection && <span>{selection.presentation.label}</span>}
             </summary>
             <section
               aria-label="Check types"
@@ -173,13 +150,7 @@ export function StartCheckPage({
                 }
               }}
             >
-              <TypeList
-                model={model}
-                rows={ordered}
-                search={search}
-                onSearch={setSearch}
-                containerProps={containerProps}
-              />
+              <TypeList model={model} enabled={showPicker} />
             </section>
           </details>
         )}
@@ -208,6 +179,9 @@ export function StartCheckPage({
               className="start-setup-fields"
               disabled={model.launch.pending !== undefined}
             >
+              {(repeat || !showPicker) && (
+                <MaterialProgress materials={model.materials} />
+              )}
               {model.webScan !== undefined ? (
                 <>
                   <MaterialsCard model={model} />

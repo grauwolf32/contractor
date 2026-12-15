@@ -9,7 +9,12 @@ import { checkStateLabel } from "../../../app/vocabulary";
 import { Button, ButtonLink, Field, useShortcuts } from "../../../ui";
 import { AdvancedOptions } from "./advanced";
 import { ScopeCard } from "./scope";
-import { presentCheckType, checkTypeIcon, scopeSummary } from "./check-types";
+import {
+  declaredOutputs,
+  presentCheckType,
+  checkTypeIcon,
+  scopeSummary,
+} from "./check-types";
 import { TextAreaField, TextField } from "./fields";
 import { isLostResponse, type StartFailure } from "./launch";
 import { MaterialsCard } from "./materials";
@@ -118,6 +123,7 @@ function TypeSection({ model }: { model: StartCheck }) {
   const { selection, exact, detail } = model;
   if (selection === undefined) return null;
   const profile = exact ?? selection.profile;
+  const outputs = declaredOutputs(profile);
   return (
     <section className="start-type" aria-labelledby={headingId}>
       <div className="start-selection-head">
@@ -131,6 +137,17 @@ function TypeSection({ model }: { model: StartCheck }) {
           </p>
         </div>
       </div>
+      {outputs.length > 0 && (
+        <div className="start-type-outputs">
+          <Icon name="reports" size={16} />
+          <span>Declared outputs</span>
+          <ul role="list">
+            {outputs.map((label) => (
+              <li key={label}>{label}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       {detail.error !== null && exact === undefined ? (
         <ErrorNotice
           error={detail.error}

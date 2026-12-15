@@ -30,6 +30,7 @@ import type {
 import type { Project } from "../../../api/projects";
 import {
   candidatesFor,
+  declaredOutputs,
   formatList,
   inputLabel,
   inSentence,
@@ -75,8 +76,8 @@ export interface RowView {
   /** The variant the row opens: the chosen one when selected. */
   readonly family: CheckTypeFamily;
   readonly presentation: CheckTypePresentation;
-  /** Undefined while the project's materials could not be read. */
-  readonly readiness: Readiness | undefined;
+  /** Human-readable output roles from published metadata. */
+  readonly outputs: readonly string[];
   readonly group: ReadinessGroup;
   /** What it takes: required inputs and a live target. */
   readonly uses: readonly string[];
@@ -175,8 +176,6 @@ export interface StartCheck {
    */
   readonly listReady: boolean;
   readonly rows: readonly RowView[];
-  /** Rows in list order (ready, then missing, unavailable or unknown). */
-  readonly ordered: readonly RowView[];
   /**
    * The `type` parameter names no check type read so far; `partial` while
    * more pages of check types can be loaded.
@@ -371,7 +370,7 @@ export function useStartCheck(
         return {
           row,
           family,
-          readiness,
+          outputs: declaredOutputs(detail ?? family.preferred),
           group: groupOf(readiness),
           uses: usesOf(
             family.preferred,
@@ -413,7 +412,7 @@ export function useStartCheck(
         row: base.row,
         family,
         presentation: presentCheckType(base.row.primary.preferred),
-        readiness: base.readiness,
+        outputs: base.outputs,
         group: base.group,
         uses: base.uses,
         href: hrefWith(params, { type: family.name }),
@@ -633,9 +632,11 @@ export function useStartCheck(
     draftBlocker = "Replace or remove unavailable materials.";
   else if (missingSlot !== undefined)
     draftBlocker =
-      missingSlot.candidates.length === 0
-        ? `Add ${inSentence(missingSlot.label)} (${missingSlot.formats}) to the project first.`
-        : `Choose the ${inSentence(missingSlot.label)} material.`;
+      missingSlot.candidates.length > 0
+        ? `Choose the ${inSentence(missingSlot.label)} material.`
+        : materials.complete
+          ? `Add ${inSentence(missingSlot.label)} (${missingSlot.formats}) to the project first.`
+          : `No match for ${inSentence(missingSlot.label)} in the materials loaded so far.`;
   else if (missingParameter !== undefined)
     draftBlocker = `Enter ${missingParameter.name.replaceAll("_", " ")}.`;
   else if (invalidParameter !== undefined)
@@ -789,7 +790,6 @@ export function useStartCheck(
         ? !materials.loading
         : materials.error !== null),
     rows,
-    ordered: rows,
     unknownType:
       typeParam !== undefined &&
       catalog.query.data !== undefined &&

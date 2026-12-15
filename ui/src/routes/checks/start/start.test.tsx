@@ -13,6 +13,7 @@ import { deferred } from "../../../test/deferred";
 import { CSRF_TOKEN } from "../../../test/render";
 import { failure, gatewayFailure, json, page } from "../../../test/responses";
 import {
+  assertionProfileFixture,
   checklist,
   withExecutionParameters,
   draftAudit,
@@ -43,7 +44,7 @@ function setup() {
 /** Waits until the check types are grouped by readiness. */
 async function waitForTypes() {
   const groups = await screen.findAllByRole("region", {
-    name: /^(Ready with your materials|Needs more materials|Can't run on this server|All check types)$/,
+    name: /^(Ready with your materials|Needs more materials|No format match yet|Can't run on this server|All check types)$/,
   });
   return groups[0]!;
 }
@@ -117,7 +118,7 @@ describe("Start a check: check types", () => {
   const catalog: AuditProfile[] = [trace, top10, checklist, wstgLive];
 
   it("groups published common types by exact input readiness", async () => {
-    renderStart(START, {
+    const { user } = renderStart(START, {
       profiles: catalog,
       materials: [
         sourceZip,
@@ -135,16 +136,121 @@ describe("Start a check: check types", () => {
     ).toBeVisible();
     const needs = screen.getByRole("region", { name: "Needs more materials" });
     expect(
-      within(needs).getByRole("link", { name: "Http observe" }).closest("li"),
-    ).toHaveTextContent("Context brief");
+      within(needs).getByRole("link", { name: "Http observe" }),
+    ).toBeVisible();
+    expect(within(list()).queryByText(/Missing:|Add materials/)).toBeNull();
+    await user.click(
+      within(needs).getByRole("link", { name: "Selected materials" }),
+    );
+    expect(await within(setup()).findByText("Checklist")).toBeVisible();
     expect(
-      within(needs)
-        .getByRole("link", { name: "Selected materials" })
-        .closest("li"),
-    ).toHaveTextContent("Checklist");
+      within(setup()).getByRole("button", { name: "Add materials" }),
+    ).toBeVisible();
     expect(
       screen.queryByRole("region", { name: "Can't run on this server" }),
     ).toBeNull();
+  });
+
+  it("keeps a large matching catalog grouped and counts each family once", async () => {
+    const profiles = Array.from({ length: 10 }, (_, i) =>
+      profileFixture(`notes-${i}`),
+    );
+    const { user } = renderStart(START, {
+      profiles: [
+        profileFixture("project-discovery"),
+        ...profiles,
+        profileFixture("notes-1", { version: "2" }),
+        trace,
+      ],
+      materials: [sourceZip],
+    });
+    const ready = within(
+      await screen.findByRole("region", { name: "Ready with your materials" }),
+    );
+    expect(
+      ready.getByRole("heading", { name: "Ready with your materials 11" }),
+    ).toBeVisible();
+    expect(ready.getByRole("link", { name: "Project overview" })).toBeVisible();
+    const source = ready.getByRole("button", { name: /Source code 10/ });
+    expect(source).toHaveAttribute("aria-expanded", "false");
+    await user.click(source);
+    expect(ready.getAllByRole("link")).toHaveLength(11);
+    const needs = within(
+      screen.getByRole("region", { name: "Needs more materials" }),
+    );
+    expect(needs.getAllByRole("link")).toHaveLength(1);
+    expect(
+      needs.getByRole("link", { name: "API endpoint trace" }),
+    ).toBeVisible();
+  });
+
+  it("searches declared outputs and uses only expanded rows for keyboard navigation", async () => {
+    const report = assertionProfileFixture();
+    const { user, router } = renderStart(START, {
+      profiles: [trace, report, top10],
+      materials: [],
+    });
+    await waitForTypes();
+    const picker = within(list());
+    const group = picker.getByRole("button", { name: /Checklists/ });
+    await user.click(group);
+    expect(group).toHaveAttribute("aria-expanded", "false");
+    expect(
+      picker.queryByRole("link", { name: "Custom source checklist" }),
+    ).toBeNull();
+    await user.keyboard("j");
+    await waitFor(() =>
+      expect(router.state.location.search).toContain("type=source-review"),
+    );
+    const search = picker.getByRole("searchbox");
+    await user.type(search, "result checklist");
+    expect(
+      picker.getByRole("link", { name: "Custom source checklist" }),
+    ).toBeVisible();
+    expect(picker.queryByRole("link", { name: "Source review" })).toBeNull();
+    await user.keyboard("{Enter}");
+    expect(await within(setup()).findByText("Declared outputs")).toBeVisible();
+    expect(within(setup()).getByText("Result")).toBeVisible();
+    await user.clear(search);
+    expect(
+      picker.getByRole("link", { name: "Custom source checklist" }),
+    ).toHaveAttribute("aria-current", "true");
+  });
+
+  it("treats a match beyond the first 200 materials as unknown until loaded", async () => {
+    const pages: number[] = [];
+    const { user } = renderStart(START, {
+      profiles: [top10],
+      materials: (_req, url) => {
+        const index = Number(url.searchParams.get("cursor") ?? "0");
+        pages.push(index);
+        if (index === 4) return json(page([sourceZip]));
+        return json({
+          items: Array.from({ length: 50 }, (_, n) =>
+            materialFixture(`notes-${index * 50 + n}`, "text/plain"),
+          ),
+          page: { hasMore: true, nextCursor: String(index + 1) },
+        });
+      },
+    });
+    const picker = within(list());
+    expect(await picker.findByText("200 materials loaded")).toBeVisible();
+    expect(pages).toEqual([0, 1, 2, 3]);
+    expect(
+      picker.getByRole("region", { name: "No format match yet" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByText(/Add source code .* to the project first/),
+    ).toBeNull();
+    expect(startButton()).toBeDisabled();
+    await user.click(
+      picker.getByRole("button", { name: "Load more materials" }),
+    );
+    expect(
+      await picker.findByRole("region", { name: "Ready with your materials" }),
+    ).toBeVisible();
+    expect(pages).toEqual([0, 1, 2, 3, 4]);
+    expect(within(setup()).getByText("shop-source-r1")).toBeVisible();
   });
 
   it("suggests a shipped common check type from the objective", async () => {
@@ -368,12 +474,11 @@ describe("Start a check: materials", () => {
       materials: [spec],
     });
     await waitForTypes();
-    const needs = screen.getByRole("region", { name: "Needs more materials" });
     expect(
-      within(needs).getByRole("link", { name: "Nuclei scan" }).closest("li"),
-    ).toHaveTextContent(
-      "Missing: Another material for API spec or request values",
-    );
+      within(setup()).getByText(
+        "Missing: Another material for API spec or request values",
+      ),
+    ).toBeVisible();
     const materials = within(setup()).getByRole("region", {
       name: "Materials",
     });
@@ -390,6 +495,9 @@ describe("Start a check: materials", () => {
     expect(startButton()).toBeDisabled();
     await chooseMaterial(user, "API spec", spec);
     await chooseMaterial(user, "Request values", spec);
+    expect(
+      within(materials).queryByText(/Missing: Another material/),
+    ).toBeNull();
     expect(
       within(materials).getByText(
         /The same material is attached to API spec and request values\./,
@@ -462,16 +570,14 @@ describe("Start a check: materials", () => {
       name: "Materials",
     });
     expect(reads).toBe(4);
-    expect(
-      within(materials).getByText(/Showing the first 4 materials/),
-    ).toBeVisible();
+    expect(within(list()).getByText("4 materials loaded")).toBeVisible();
     expect(
       within(materials).getByRole("button", {
         name: "Choose source code material",
       }),
     ).toBeVisible();
     await user.click(
-      within(materials).getByRole("button", { name: "Load more materials" }),
+      within(list()).getByRole("button", { name: "Load more materials" }),
     );
     await waitFor(() => expect(reads).toBe(5));
     // Every page is read now, so the only ZIP is attached.
@@ -504,7 +610,7 @@ describe("Start a check: materials", () => {
       name: "Materials",
     });
     await user.click(
-      within(materials).getByRole("button", { name: "Load more materials" }),
+      within(list()).getByRole("button", { name: "Load more materials" }),
     );
     expect(
       await within(materials).findByText(

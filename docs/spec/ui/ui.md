@@ -2138,6 +2138,14 @@ Existing generic, preparation and Web scan controls, catalog/material pagination
 read failures and keyboard navigation remain available. Ctrl/Command+Enter starts
 from setup, but not from a link or the type chooser. Exact published profiles remain selectable without presenting task limits as source Scope.
 
+The chooser puts format matches first and groups longer lists by task or
+declared input. Each family appears once. Search includes declared output labels
+and reveals matches in folded groups. Keyboard navigation follows visible rows.
+When the project inventory has more pages, show the loaded count and a way to
+continue. An unmatched format at this point is only unmatched among the materials
+read so far. Setup shows required formats and any declared output roles for the
+selected version.
+
 **UI-R228.** A common program whose `seed_source.input` selects a JSON-capable
 assertion input permits inline checklist authoring using
 `contractor.audit.assertions.v1`. The composer starts with one empty check;
