@@ -22,6 +22,16 @@ context:
     the reference replay. The research integration into main carries the
     measurements only. If the reference is unavailable, report the gap and
     leave the comparison open. A Runtime change requires separate integration.
+  live_documentation: >-
+    D02, 2026-12-15 on 7ce391c203b5570f10ffd9483ef695e92430c01b.
+    run_2cc641c3a04d24f302feff0ab5d505d3 persisted valid LikeC4 progress
+    with decision continue at r3_extend. The Stage result then failed with
+    worker_result_finalizer_mismatch, retryable. No Workflow document
+    was published. The last Stage cost 301815 of the Run's 1605248 tokens.
+    Include the Stage result error as well as interruption codes when
+    distinguishing completed writes from delivery. The draft's 11/11
+    reference edges are not a successful output. See
+    docs/research/document-scope-20261215/README.md.
   live_reviewer: >-
     A separate occurrence of a missing terminal result after a successful
     artifact write is recorded in G36, 2026-12-15. Run
