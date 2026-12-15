@@ -5,7 +5,8 @@ milestone: llm-cost-reporting-2026-11
 epic: operations
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 7e7eecd6b420df0348b32f8a13de200ec37c7a7f
 depends_on: [V458-023]
 languages: [python, go, sql, typescript, json, yaml, markdown]
 goal: >-
@@ -73,3 +74,11 @@ tests:
     covers: [A1, A2]
   - command: "cd ui && corepack pnpm run typecheck"
     covers: [A2]
+verification:
+  date: '2026-12-15'
+  result: >-
+    Passed the targeted reporting, ledger, spend, comparison and contract
+    checks with disposable PostgreSQL, 796 Runtime tests, 71 UI unit tests
+    and 26 browser cases. Checked cache panels at 390, 760 and 1440 pixels
+    and Run panels in light, dark and black themes. Verified generated
+    clients and wire contracts. No live execution or historical backfill.
