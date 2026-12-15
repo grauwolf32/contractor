@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: b1b95c92939f2b23ace9d1ff8c27301b2ac2a6a3
 depends_on: []
 languages: [typescript]
 goal: Choose All, Projects or Evals directly in Completed without opening the metadata drawer.
@@ -66,3 +67,14 @@ tests:
     covers: [A1, A2, A3]
   - command: cd runtime && uv run python ../scripts/check_spec.py
     covers: [A1, A2]
+verification:
+  result: >-
+    All 114 Vitest cases in the five selected files and 19 Chromium tests in both
+    browser specs passed. Covered server request parameters, source retention,
+    state, labels, summary, reset and navigation. Checked the production build
+    with contract-checked mock responses at 320, 390, 760 and 1440 px in light,
+    dark and black themes. TypeScript, scoped ESLint and Prettier, check-css.mjs
+    and check_spec.py passed. No live execution, full suite or deployment.
+  independent_check: >-
+    node scripts/check-exports.mjs in ui reported one unrelated unused SchedulerLimits
+    export in src/api/operations.ts. Reproduced identically on clean main at 56ebb4783.
