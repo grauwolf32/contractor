@@ -6,7 +6,8 @@ epic: projects-artifacts
 kind: chore
 introduced_by: V576-007
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: e51fa7d64d49400baa6b3bd71b5ef5dc04628e65
 depends_on: []
 languages:
 - go
@@ -36,3 +37,6 @@ tests:
   covers:
   - A1
   - A2
+verification: The selected transform, size preflight, research and exact-read tests passed on a disposable PostgreSQL
+  17 database. The full 32-section case preserved every original citation and body in order. The exact-read test
+  passed on PostgreSQL and filesystem backends using a physical TMPDIR on macOS, where /var is a symlink.
