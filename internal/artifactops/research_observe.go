@@ -4,9 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"slices"
-	"unicode/utf8"
-
-	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
 
 type researchMeasurement struct {
@@ -18,15 +15,10 @@ type researchMeasurement struct {
 // ObserveResearch appends the measured value with the originally offered vector.
 // Domain interpretation and execution belong to the measurement's producer.
 func ObserveResearch(proposals, decision, measurement []byte) ([]byte, error) {
-	for _, data := range [][]byte{proposals, decision, measurement} {
-		if len(data) > MaxResearchBytes || !utf8.Valid(data) {
-			return nil, errResearch
-		}
-	}
 	var p proposalSet
 	var d probeDecision
 	var m researchMeasurement
-	if strictjson.DecodeNonNull(proposals, &p) != nil || strictjson.DecodeNonNull(decision, &d) != nil || strictjson.DecodeNonNull(measurement, &m) != nil {
+	if !decodeResearch(proposals, &p) || !decodeResearch(decision, &d) || !decodeResearch(measurement, &m) {
 		return nil, errResearch
 	}
 	expected, err := p.selectCheck(d.Strategy)
@@ -34,23 +26,27 @@ func ObserveResearch(proposals, decision, measurement []byte) ([]byte, error) {
 		return nil, err
 	}
 	actual, err := json.Marshal(d)
-	if err != nil || !bytes.Equal(actual, expected) || d.Kind != "observe" || len(p.Observations) >= 8 ||
-		m.Schema != "contractor.research.measurement.v1" || m.ID != d.Choice || m.Observed < 0 || m.Observed > 1_000_000 {
+	if err != nil || !bytes.Equal(actual, expected) || d.Kind != "observe" || m.Schema != "contractor.research.measurement.v1" || m.ID != d.Choice {
 		return nil, errResearch
 	}
-	index := slices.IndexFunc(p.Checks, func(q forecast) bool { return q.ID == m.ID })
+	return p.recordObservation(d.Choice, m.Observed)
+}
+
+// Keep the vector from the verified proposal. The caller supplies only
+// the measured value for the exact check selected by the policy.
+func (p proposalSet) recordObservation(id string, value int) ([]byte, error) {
+	if len(p.Observations) >= maxObservations || !validMeasurement(value) {
+		return nil, errResearch
+	}
+	index := slices.IndexFunc(p.Checks, func(q forecast) bool { return q.ID == id })
 	if index < 0 {
 		return nil, errResearch
 	}
 	selected := p.Checks[index]
-	p.Observations = append(p.Observations, observation{ID: selected.ID, Predictions: selected.Predictions, Observed: m.Observed})
+	p.Observations = append(p.Observations, observation{ID: selected.ID, Predictions: selected.Predictions, Observed: value})
 	p.Checks = slices.Delete(p.Checks, index, index+1)
-	if _, err = p.rank(); err != nil {
+	if _, err := p.rank(); err != nil {
 		return nil, err
 	}
-	out, err := json.Marshal(p)
-	if err != nil || len(out) > MaxResearchBytes {
-		return nil, errResearch
-	}
-	return out, nil
+	return researchJSON(p)
 }

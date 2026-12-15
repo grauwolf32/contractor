@@ -15,6 +15,10 @@ const MaxResearchBytes = 32 << 10
 var researchID = regexp.MustCompile(contracts.ResearchIDPattern)
 var errResearch = errors.New("invalid research proposal or selection policy")
 
+const maxObservations = 8
+
+func validMeasurement(value int) bool { return value >= 0 && value <= 1_000_000 }
+
 type proposalSet struct {
 	Schema       string        `json:"schema" strictjson:"required"`
 	Hypotheses   []string      `json:"hypotheses" strictjson:"required"`
@@ -50,7 +54,7 @@ type probeDecision struct {
 
 func (p proposalSet) rank() ([]hypothesisRank, error) {
 	n := len(p.Hypotheses)
-	if p.Schema != "contractor.research.proposals.v1" || n < 2 || n > 4 || len(p.Observations) > 8 || len(p.Checks) > 16 {
+	if p.Schema != "contractor.research.proposals.v1" || n < 2 || n > 4 || len(p.Observations) > maxObservations || len(p.Checks) > 16 {
 		return nil, errResearch
 	}
 	rank := make([]hypothesisRank, n)
@@ -61,11 +65,11 @@ func (p proposalSet) rank() ([]hypothesisRank, error) {
 		rank[i] = hypothesisRank{ID: id, column: i}
 	}
 	valid := func(id string, values []int) bool {
-		return researchID.MatchString(id) && len(values) == n && !slices.ContainsFunc(values, func(v int) bool { return v < 0 || v > 1_000_000 })
+		return researchID.MatchString(id) && len(values) == n && !slices.ContainsFunc(values, func(v int) bool { return !validMeasurement(v) })
 	}
 	seen := map[string]observation{}
 	for _, o := range p.Observations {
-		if !valid(o.ID, o.Predictions) || o.Observed < 0 || o.Observed > 1_000_000 {
+		if !valid(o.ID, o.Predictions) || !validMeasurement(o.Observed) {
 			return nil, errResearch
 		}
 		if prev, ok := seen[o.ID]; ok {
