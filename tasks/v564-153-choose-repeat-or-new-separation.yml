@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V564-152]
 languages: [python]
 goal: >-
@@ -13,6 +13,7 @@ goal: >-
   observation without accepting a nearby wrong rule or a copied report.
 context:
   authority: >-
+    User 2026-12-15 requested continuing after merging G37 and G38.
     Agent follow-up on 2026-12-15 under the user's request to track
     experimental problems and improvement proposals. No rollout assigned.
   review: docs/research/review-typed-20261215/README.md
