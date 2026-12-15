@@ -1,0 +1,40 @@
+schema_version: '1.0'
+id: V579-007
+title: Cover Project model selection in the catalog deep-copy check
+milestone: model-settings-2026-12
+epic: projects-artifacts
+kind: chore
+introduced_by: V577-004
+priority: P3
+status: completed
+depends_on: []
+languages:
+- go
+goal: Check every exported Snapshot accessor for aliases to published configuration during catalog verification.
+context:
+  authority: Targeted catalog verification for the user-requested server fixes on 2026-12-15 requires the Snapshot
+    ownership check.
+  finding: internal/config/snapshot_test.go:151 fails on the unchanged catalog from 4fd9e3426. The Project accessors
+    introduced by V577-004 and ModelInventory introduced by V577-005 lack coverage.
+  siblings: Check both returned values from Project Run and Audit resolution and the inventory. Snapshot has no
+    deployed selection, so request catalog defaults.
+scope:
+  in:
+  - Exercise all three missing accessors in the existing reflection test.
+  out:
+  - Production model selection or catalog changes.
+acceptance_criteria:
+- id: A1
+  text: The unchanged baseline test fails on all three accessors.
+- id: A2
+  text: The existing no-alias assertions pass including the returned selection pins. No methods are exempted.
+tests:
+- command: go test -count=1 -run '^TestSnapshotAccessor' ./internal/config
+  covers:
+  - A1
+  - A2
+implementation_commit: f6059a4d229242a544fe834b781393af80b66830
+verification:
+  date: '2026-12-15'
+  result: The baseline catalog sources from 4fd9e3426 reproduced all three missing accessor errors with a Go overlay.
+    Both Snapshot accessor tests passed after exercising the methods and both pins. Production selection is unchanged.

@@ -98,11 +98,6 @@ func projectRunFixture(t *testing.T, checked bool) {
 			Inputs:     map[string]contracts.ArtifactRef{}, IdempotencyKey: runID,
 			NewRunID: func() (string, error) { return runID, nil },
 		}
-		digest, digestErr := PublicRequestDigest(params)
-		if digestErr != nil {
-			t.Fatal(digestErr)
-		}
-		params.RequestDigest = digest
 		return service.CreatePublic(ctx, params)
 	}
 	requireNoRun := func(t *testing.T, runID string) {
@@ -131,11 +126,6 @@ SELECT (SELECT count(*) FROM workflow_runs WHERE run_id = $1)
 		}
 		submit := func(review string) (CreateResult, error) {
 			params := PublicCreateParams{OwnerID: owner, ProjectID: &present.ProjectID, Workflow: "nuclei-target@1", ExpectedModelSelectionDigest: review, Parameters: map[string]string{"target": "https://fixture.invalid/"}, Inputs: map[string]contracts.ArtifactRef{}, IdempotencyKey: "run-reviewed", NewRunID: func() (string, error) { return "run-reviewed", nil }}
-			var err error
-			params.RequestDigest, err = PublicRequestDigest(params)
-			if err != nil {
-				t.Fatal(err)
-			}
 			return service.CreatePublic(ctx, params)
 		}
 		if _, err := submit(testDigest("2")); !errors.Is(err, settingsstore.ErrPrecondition) {

@@ -5,10 +5,9 @@ import (
 	"net/http"
 	"strings"
 	"time"
-	"unicode"
-	"unicode/utf8"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/helpers/pagelimit"
 	"github.com/grauwolf32/contractor/internal/runstore"
 )
@@ -21,7 +20,7 @@ func validSpendFacet(facet, value string) bool {
 		return contracts.ValidName(value)
 	case "model":
 		m, ok := strings.CutPrefix(value, "model:")
-		return value == "other" || value == "unattributed" || ok && len(m) > 0 && utf8.RuneCountInString(m) <= 256 && utf8.ValidString(m) && strings.TrimSpace(m) == m && strings.IndexFunc(m, unicode.IsControl) < 0
+		return value == "other" || value == "unattributed" || ok && reporting.ValidModelName(m)
 	case "day":
 		_, err := time.Parse(time.DateOnly, value)
 		return err == nil

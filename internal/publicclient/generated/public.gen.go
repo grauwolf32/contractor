@@ -15905,7 +15905,7 @@ type GetRunSpendParams struct {
 	// Facet Only for group run. Supply a matching value.
 	Facet *GetRunSpendParamsFacet `form:"facet,omitempty" json:"facet,omitempty"`
 
-	// Value Group key, terminal state, coverage, reported or estimated source, or UTC date.
+	// Value Group key, terminal state, coverage, reported or estimated source, or UTC date. For facet model, use other, unattributed, or model: followed by a nonempty model name of at most 256 UTF-8 bytes with no control characters or leading or trailing whitespace. Invalid keys return 400 invalid_request.
 	Value *string `form:"value,omitempty" json:"value,omitempty"`
 }
 

@@ -214,29 +214,40 @@ func marshalServerFrame(frame any) ([]byte, error) {
 	return encoded, nil
 }
 
-func runEventServerFrame(
-	subscriptionID string,
-	stream Stream,
-	generation string,
-	event runstore.WorkflowRunEvent,
-) ([]byte, error) {
-	kind := ""
+// A page shares one validated public payload per event. Keep conversion
+// errors in sequence so a subscriber already past the event can continue.
+type preparedRunEvent struct {
+	runID    string
+	sequence int64
+	frame    eventFrame
+	err      error
+}
+
+func prepareRunEvent(event runstore.WorkflowRunEvent) preparedRunEvent {
 	data, err := runstore.EncodePublicRunEventData(event)
-	if err != nil {
-		return nil, err
-	}
-	switch event.Kind {
-	case runstore.RunEventLifecycleChanged:
+	kind := "planner.event"
+	if event.Kind == runstore.RunEventLifecycleChanged {
 		kind = "lifecycle.changed"
-	default:
-		kind = "planner.event"
 	}
-	return marshalServerFrame(eventFrame{
-		Version: ProtocolVersion, Type: "event", SubscriptionID: subscriptionID,
-		Stream: stream,
-		Cursor: Cursor{Generation: generation, Sequence: strconv.FormatInt(event.SequenceNumber, 10)},
-		Kind:   kind, OccurredAt: event.OccurredAt.UTC().Round(0), Data: data,
-	})
+	return preparedRunEvent{
+		runID: event.RunID, sequence: event.SequenceNumber, err: err,
+		frame: eventFrame{
+			Version: ProtocolVersion, Type: "event", Kind: kind, Data: data,
+			Cursor:     Cursor{Sequence: strconv.FormatInt(event.SequenceNumber, 10)},
+			OccurredAt: event.OccurredAt.UTC().Round(0),
+		},
+	}
+}
+
+// Fill in the subscription-specific fields on a copy before checking frame size.
+func (event preparedRunEvent) encode(subscriptionID string, stream Stream, generation string) ([]byte, error) {
+	if event.err != nil {
+		return nil, event.err
+	}
+	event.frame.SubscriptionID = subscriptionID
+	event.frame.Stream = stream
+	event.frame.Cursor.Generation = generation
+	return marshalServerFrame(event.frame)
 }
 
 func operationsEventServerFrame(

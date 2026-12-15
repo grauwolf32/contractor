@@ -60,3 +60,24 @@ func TestSharedProjectSitemapAccess(t *testing.T) {
 		}
 	}
 }
+
+// These types are also decoded through encoding/json when nested in a snapshot.
+func TestStrictPolicyReaders(t *testing.T) {
+	for _, tc := range []struct {
+		dst          any
+		prefix, flag string
+	}{
+		{&contracts.WorkerSummarizerConfig{}, `{"contextWindowRatio":0.5`, `"includeReasoning"`},
+		{&contracts.ProjectSitemapPolicy{}, `{"version":"sitemap-access@1"`, `"collectObservations"`},
+	} {
+		valid := tc.prefix + "," + tc.flag + ":false"
+		if err := json.Unmarshal([]byte(valid+"}"), tc.dst); err != nil {
+			t.Fatalf("%T: %v", tc.dst, err)
+		}
+		for _, raw := range []string{"null", tc.prefix + "}", tc.prefix + "," + tc.flag + ":null}", valid + "," + tc.flag + ":true}", valid + `,"extra":false}`} {
+			if err := json.Unmarshal([]byte(raw), tc.dst); err == nil {
+				t.Errorf("%T accepted %s", tc.dst, raw)
+			}
+		}
+	}
+}

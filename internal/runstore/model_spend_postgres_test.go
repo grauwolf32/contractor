@@ -20,36 +20,51 @@ func TestPostgresRunSpendPartialPhasesKeepMeasuredZero(t *testing.T) {
 		ModelPhases: &reporting.WorkerModelPhases{Main: phase, Finalization: phase},
 		PhaseModels: map[string]string{"main": "primary", "finalization": "primary"},
 	}
-	if err := m.Validate(); err != nil {
-		t.Fatal(err)
-	}
-	c := reporting.CostContribution{Complete: true, ReportID: "two-phases", ReceivedAt: at,
-		ModelCalls: calls, Usage: m.TokenContribution(),
-		Cost: &reporting.LLMCost{Calls: calls, Currency: "USD", Groups: []reporting.LLMCostGroup{}},
-	}
-	ledger, err := reporting.UpdateRunLLMCostTotals([]byte("{}"), reporting.CostDelta{Role: "worker", Next: &c}, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := pool.Exec(ctx, "UPDATE workflow_runs SET llm_cost=$1::jsonb WHERE run_id='run-1'", ledger.JSON()); err != nil {
-		t.Fatal(err)
-	}
-	for group, key := range map[string]string{"run": "run-1", "model": "model:primary"} {
-		q := SpendQuery{OwnerID: "owner", End: at.Add(time.Second), Days: 7, Group: group, Order: "spend", Limit: 100}
-		rows, err := store.RunSpend(ctx, q)
-		if err != nil {
-			t.Fatal(err)
-		}
-		var usage *SpendUsage
-		for _, row := range rows.Items {
-			if row.Key == key {
-				usage = row.Usage
+	for _, tc := range []struct {
+		model, input string
+		same         bool
+	}{{"primary", "16", true}, {"secondary", "8", false}} {
+		t.Run(tc.model, func(t *testing.T) {
+			m.PhaseModels["finalization"] = tc.model
+			if err := m.Validate(); err != nil {
+				t.Fatal(err)
 			}
-		}
-		if usage == nil || usage.Coverage != "partial" || usage.Input == nil || *usage.Input != "16" ||
-			usage.Output == nil || *usage.Output != "0" || usage.Total != nil {
-			t.Errorf("%s lost partial usage: %+v", key, usage)
-		}
+			c := reporting.CostContribution{Complete: true, ReportID: "two-phases", ReceivedAt: at,
+				ModelCalls: calls, Usage: m.TokenContribution(),
+				Cost: &reporting.LLMCost{Calls: calls, Currency: "USD", Groups: []reporting.LLMCostGroup{}},
+			}
+			ledger, err := reporting.UpdateRunLLMCostTotals([]byte("{}"), reporting.CostDelta{Role: "worker", Next: &c}, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := pool.Exec(ctx, "UPDATE workflow_runs SET llm_cost=$1::jsonb WHERE run_id='run-1'", ledger.JSON()); err != nil {
+				t.Fatal(err)
+			}
+			for _, check := range []struct {
+				group, key, input string
+				wantZero          bool
+			}{
+				{"run", "run-1", "16", true},
+				{"model", "model:primary", tc.input, tc.same},
+			} {
+				group, key := check.group, check.key
+				q := SpendQuery{OwnerID: "owner", End: at.Add(time.Second), Days: 7, Group: group, Order: "spend", Limit: 100}
+				rows, err := store.RunSpend(ctx, q)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var usage *SpendUsage
+				for _, row := range rows.Items {
+					if row.Key == key {
+						usage = row.Usage
+					}
+				}
+				if usage == nil || usage.Coverage != "partial" || usage.Input == nil || *usage.Input != check.input ||
+					(usage.Output != nil) != check.wantZero || usage.Output != nil && *usage.Output != "0" || usage.Total != nil {
+					t.Errorf("%s lost partial usage: %+v", key, usage)
+				}
+			}
+		})
 	}
 }
 

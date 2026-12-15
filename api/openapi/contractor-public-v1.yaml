@@ -5850,7 +5850,11 @@ paths:
           schema: {type: string, enum: [project, workflow, model, state, coverage, source, day]}
         - name: value
           in: query
-          description: Group key, terminal state, coverage, reported or estimated source, or UTC date.
+          description: >-
+            Group key, terminal state, coverage, reported or estimated source, or UTC date.
+            For facet model, use other, unattributed, or model: followed by a nonempty
+            model name of at most 256 UTF-8 bytes with no control characters or leading
+            or trailing whitespace. Invalid keys return 400 invalid_request.
           schema: {type: string, minLength: 1, maxLength: 262}
       responses:
         '200':

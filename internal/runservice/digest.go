@@ -3,21 +3,15 @@ package runservice
 import (
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
-	"github.com/grauwolf32/contractor/internal/runstore"
-	"github.com/grauwolf32/contractor/internal/runtimeconfig"
 )
 
-// PublicRequestDigest is the canonical digest of a public Run creation
+// publicRequestDigest is the canonical digest of a public Run creation
 // request that its Idempotency-Key binds (RUN-R18): the Workflow selector,
 // parameters and input refs, with the sorted Runtime labels
 // and the normalized metadata labels, each omitted when empty. A Project Run
 // also binds its Project, so one body sent to two Projects, or to a Project
 // and to /v1/runs, is two different requests.
-func PublicRequestDigest(params PublicCreateParams) (string, error) {
-	labels, err := runtimeconfig.NormalizeLabels(params.RuntimeLabels)
-	if err != nil {
-		return "", err
-	}
+func publicRequestDigest(params PublicCreateParams) (string, error) {
 	parameters := params.Parameters
 	if parameters == nil {
 		parameters = map[string]string{}
@@ -35,18 +29,11 @@ func PublicRequestDigest(params PublicCreateParams) (string, error) {
 	if params.FindingCheck != nil {
 		canonical["findingCheck"] = params.FindingCheck
 	}
-	if len(labels) != 0 {
-		canonical["runtimeLabels"] = labels
+	if len(params.RuntimeLabels) != 0 {
+		canonical["runtimeLabels"] = params.RuntimeLabels
 	}
-	metadata, err := runstore.NormalizeRunMetadataLabels(params.MetadataLabels)
-	if err != nil {
-		return "", err
-	}
-	if _, err := metadata.PlacementRequirements(); err != nil {
-		return "", err
-	}
-	if len(metadata) != 0 {
-		canonical["labels"] = metadata
+	if len(params.MetadataLabels) != 0 {
+		canonical["labels"] = params.MetadataLabels
 	}
 	digest, err := contentdigest.JSON(canonical)
 	if err != nil || params.ProjectID == nil {

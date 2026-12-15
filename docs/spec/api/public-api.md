@@ -573,7 +573,11 @@ and charges. A price source drill still shows whole-Run tokens. Retained
 legacy Stage counters contribute partial unattributed direct usage only
 when durable usage is absent. Group the 64 highest-spend named models for
 the current scope, breaking ties by identifier, and put the rest in `other`.
-The separate `unattributed` key never identifies a model. A signed cursor
+The separate `unattributed` key never identifies a model. With `facet=model`,
+`value` is `other`, `unattributed` or `model:` followed by a nonempty observed
+model name (OBS-R121). The 256 UTF-8 byte limit excludes the prefix.
+Control characters, surrounding whitespace and invalid model keys return
+`400 invalid_request`. A signed cursor
 binds the owner, exact UTC cutoff, filters and sort. Both spend and performance
 continuations require an RFC 3339 timestamp. A date alone returns
 `400 invalid_request`. The limit applies only to the breakdown, with at

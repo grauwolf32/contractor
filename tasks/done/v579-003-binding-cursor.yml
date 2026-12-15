@@ -1,0 +1,49 @@
+schema_version: '1.0'
+id: V579-003
+title: Bound catalog binding cursors independently of identifier length
+milestone: httpapi-review-cleanup-2026-11
+epic: api-contracts
+kind: defect
+introduced_by: V37-006
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+goal: Bound catalog binding cursors independently of identifier length.
+context:
+  authority: User requested the contracts and httpapi review corrections in one pass and a local main merge on 2026-12-15.
+  finding: internal/httpapi/public/agent_template_usage.go:59 exceeds pagination.go:109 with three 128-character
+    names on a nonterminal page.
+  siblings: TPL-R109, TPL-R110 and API-R67 require stable pages. Use a short key in the immutable sorted index under
+    the existing selector and source fingerprint. Retain the global cursor cap.
+scope:
+  in:
+  - TPL-R109, TPL-R110 and API-R67 require stable pages. Use a short key in the immutable sorted index under the
+    existing selector and source fingerprint. Retain the global cursor cap.
+  - Exercise the affected production paths with focused regression checks.
+  out:
+  - Deployment, changes to other API operations, and unrelated ongoing work.
+acceptance_criteria:
+- id: A1
+  text: The same two valid rows are served as one or two pages without HTTP 500, duplicates or omissions.
+- id: A2
+  text: Reject malformed or stale continuations. Keep reads detached and bounded for the largest index.
+tests:
+- command: go test -count=1 -run '^Test(AgentTemplateWorkflowBindings|WorkflowBinding|WorkflowCatalogSearch|ConfigurationCatalogSearch|PageCursor|SnapshotAccessor|PublicOpenAPICursor|PostgresPublicPagedListsAcceptTheLargestPage)'
+    ./internal/config ./internal/httpapi/public
+  covers:
+  - A1
+  - A2
+- command: node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs";await runBrowserGate("server-review-v579","catalog
+    and Spend",["e2e/catalog.spec.ts","e2e/runs-navigation.spec.ts"])'
+  covers:
+  - A1
+  - A2
+implementation_commit: ba88048027fd2e3a1d5a8a0591d2501be27883d5
+verification:
+  date: '2026-12-15'
+  result: Before the change the long-name regression produced 500 with limit 1 and 200 with limit 2. Ten targeted
+    Go tests passed, including the 10000-row index, immutable copies, maximum HTTP page, stale snapshot rejection
+    and long names. Catalog and Runs browser checks passed. The one-based key is valid only for the same immutable
+    sorted snapshot. Revisit this choice if bindings become mutable within one fingerprint.

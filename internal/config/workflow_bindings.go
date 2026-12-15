@@ -37,14 +37,16 @@ type AgentTemplateWorkflowBindings struct {
 	err               error
 }
 
-func (index AgentTemplateWorkflowBindings) Page(after *AgentTemplateWorkflowBinding, limit int) []AgentTemplateWorkflowBinding {
-	start := 0
-	if after != nil {
-		start = sort.Search(len(index.items), func(i int) bool { return after.Less(index.items[i]) })
+// Within one immutable SourceFingerprint, the one-based rank is a stable
+// key for a binding. Zero starts a traversal. Invalid keys return nil,
+// distinct from the empty first page of a template with no consumers.
+func (index AgentTemplateWorkflowBindings) Page(after, limit int) []AgentTemplateWorkflowBinding {
+	if after < 0 || after > len(index.items) {
+		return nil
 	}
-	count := min(max(limit, 0), len(index.items)-start)
+	count := min(max(limit, 0), len(index.items)-after)
 	result := make([]AgentTemplateWorkflowBinding, count)
-	copy(result, index.items[start:start+count])
+	copy(result, index.items[after:after+count])
 	return result
 }
 

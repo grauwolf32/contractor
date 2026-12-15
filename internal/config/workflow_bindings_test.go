@@ -32,16 +32,16 @@ func TestWorkflowBindingIndexMatchesCatalogFingerprintAndDetachesPages(t *testin
 	if index.SourceFingerprint != hex.EncodeToString(digest[:]) {
 		t.Fatal("cursor fingerprint changed")
 	}
-	pages := index.Page(nil, 100)
+	pages := index.Page(0, 100)
 	if len(pages) == 0 {
 		t.Fatal("missing template uses")
 	}
 	first := pages[0]
 	pages[0].Stage = "modified"
-	if index.Page(nil, 1)[0] != first {
+	if index.Page(0, 1)[0] != first {
 		t.Fatal("page mutated immutable index")
 	}
-	if got := index.Page(&first, 100); !reflect.DeepEqual(got, index.Page(nil, 100)[1:]) {
+	if got := index.Page(1, 100); !reflect.DeepEqual(got, index.Page(0, 100)[1:]) {
 		t.Fatal("cursor page skipped or repeated a use")
 	}
 	// A rebuilt snapshot with the same selector and a new exact revision must
@@ -58,10 +58,10 @@ func TestWorkflowBindingIndexMatchesCatalogFingerprintAndDetachesPages(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(updated.Page(nil, 100)) != 0 || updated.SourceFingerprint == index.SourceFingerprint {
+	if len(updated.Page(0, 100)) != 0 || updated.SourceFingerprint == index.SourceFingerprint {
 		t.Fatal("index mixed exact template revisions")
 	}
-	if index.Page(nil, 1)[0] != first {
+	if index.Page(0, 1)[0] != first {
 		t.Fatal("new snapshot mutated old index")
 	}
 }
@@ -71,8 +71,15 @@ func TestWorkflowBindingPageAllocationsAreBounded(t *testing.T) {
 	for i := range index.items {
 		index.items[i].Workflow.Name = "workflow"
 	}
+	index.items[9999].Stage = "last"
+	if page := index.Page(9999, 201); len(page) != 1 || page[0].Stage != "last" {
+		t.Fatal("last key skipped")
+	}
+	if index.Page(-1, 1) != nil || index.Page(10001, 1) != nil {
+		t.Fatal("out-of-range key accepted")
+	}
 	allocations := testing.AllocsPerRun(10, func() {
-		if len(index.Page(nil, 2)) != 2 {
+		if len(index.Page(0, 2)) != 2 {
 			t.Fatal("unbounded page")
 		}
 	})

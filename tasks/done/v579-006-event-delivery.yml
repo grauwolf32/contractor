@@ -1,0 +1,49 @@
+schema_version: '1.0'
+id: V579-006
+title: Share public Run event conversion across subscriptions
+milestone: httpapi-review-cleanup-2026-11
+epic: api-contracts
+kind: chore
+introduced_by: V370-021
+priority: P3
+status: completed
+depends_on: []
+languages:
+- go
+goal: Share public Run event conversion across subscriptions.
+context:
+  authority: User requested the contracts and httpapi review corrections in one pass and a local main merge on 2026-12-15.
+  finding: internal/httpapi/public/events/run_poller.go:177 repeats protocol.go:217 conversion under the subscriber
+    lock for each listener.
+  siblings: Measure a shared Run with 256 subscribers. Prepare each public payload at most once per bounded page
+    if beneficial. Keep per-subscriber framing and error ordering under the delivery lock.
+scope:
+  in:
+  - Measure a shared Run with 256 subscribers. Prepare each public payload at most once per bounded page if beneficial.
+    Keep per-subscriber framing and error ordering under the delivery lock.
+  - Exercise the affected production paths with focused regression checks.
+  out:
+  - Deployment, changes to other API operations, and unrelated ongoing work.
+acceptance_criteria:
+- id: A1
+  text: Benchmark the same delivery path before and after the change. Reduce repeated conversion work without retaining
+    a cache across pages.
+- id: A2
+  text: API-R46 and API-R72 ordering, cursors, resync, queue limits and disconnection remain per subscriber under
+    race testing.
+tests:
+- command: go test -count=1 -race -run '^Test(IdleRunSubscriptions|RunCatchUp|RunSubscription|RunPoller|FailedRunRead|ProtocolAndQueue)'
+    ./internal/httpapi/public/events
+  covers:
+  - A1
+  - A2
+- command: go test -run '^$' -bench '^BenchmarkRunDelivery$' -benchmem -count=3 ./internal/httpapi/public/events
+  covers:
+  - A1
+implementation_commit: 5ed29253dd3d1c86eaecae3c3c66498d215796a6
+verification:
+  date: '2026-12-15'
+  result: All 14 selected Go tests passed with the race detector. On Apple M5 Max the median of three single-event
+    deliveries to 256 subscriptions changed from 480849 ns and 5634 allocations to 155536 ns and 1042 allocations.
+    One subscriber changed from 1972 to 2032 ns with unchanged 22 allocations. The measurement covers frame creation
+    and queue copies, excluding socket I/O. Only one bounded page is prepared at a time.
