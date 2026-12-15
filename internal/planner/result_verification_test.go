@@ -472,3 +472,36 @@ func TestBatchVerificationKeepsOrderedRejectionsAndCancellation(t *testing.T) {
 		})
 	}
 }
+
+func TestWorkerArtifactBatchPreservesFirstFailure(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		first, second error
+		want          error
+	}{
+		{"missing before outage", artifacts.ErrArtifactNotFound, context.DeadlineExceeded, artifacts.ErrArtifactNotFound},
+		{"outage before missing", context.DeadlineExceeded, artifacts.ErrArtifactNotFound, context.DeadlineExceeded},
+		{"malformed after outage", context.DeadlineExceeded, nil, context.DeadlineExceeded},
+		{"malformed after success", nil, nil, contracts.ErrValidation},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			refs := map[string]contracts.ArtifactRef{"alpha": verificationRef("alpha", "r1"), "beta": verificationRef("beta", "r2")}
+			if tc.second == nil {
+				refs["beta"] = contracts.ArtifactRef{Namespace: "worker", Name: "beta"}
+			}
+			repo := &scriptedMetadataRepository{answer: func(ref contracts.ArtifactRef) (artifacts.Metadata, error) {
+				if ref.Name == "alpha" {
+					return artifacts.Metadata{Ref: ref, MediaType: "text/plain"}, tc.first
+				}
+				if ref.Revision == nil {
+					t.Fatal("looked up a versionless reference")
+				}
+				return artifacts.Metadata{}, tc.second
+			}}
+			err := VerifyWorkerArtifacts(t.Context(), "run-1", verificationInspector(t, repo), refs)
+			if !errors.Is(err, tc.want) {
+				t.Fatalf("first failure = %v, want %v", err, tc.want)
+			}
+		})
+	}
+}

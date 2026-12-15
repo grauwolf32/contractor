@@ -65,7 +65,14 @@ func buildCapabilityCandidates(available []*agentEntry, bindings []BindingRequir
 	}
 	candidates := make([][]int, len(bindings))
 	for bindingIndex, binding := range bindings {
-		for agentIndex, entry := range available {
+		// Both placement and model holds group an instance's slots together.
+		// Compatibility is per instance, but matching needs every slot index.
+		for next := 0; next < len(available); {
+			first, entry := next, available[next]
+			next++
+			for next < len(available) && available[next] == entry {
+				next++
+			}
 			if !isBindingCompatibleWithTools(entry.registration, binding, entry.toolCapabilities) {
 				continue
 			}
@@ -77,7 +84,9 @@ func buildCapabilityCandidates(available []*agentEntry, bindings []BindingRequir
 					continue
 				}
 			}
-			candidates[bindingIndex] = append(candidates[bindingIndex], agentIndex)
+			for slot := first; slot < next; slot++ {
+				candidates[bindingIndex] = append(candidates[bindingIndex], slot)
+			}
 		}
 		if len(candidates[bindingIndex]) == 0 {
 			return nil, false

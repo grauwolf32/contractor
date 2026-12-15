@@ -112,23 +112,66 @@ func BenchmarkCapabilityMatching(b *testing.B) {
 			}
 		})
 	}
-	registration := testRegistration("benchmark-agent")
-	agents := make([]*agentEntry, 256)
-	for index := range agents {
-		agents[index] = &agentEntry{registration: registration, toolCapabilities: indexToolCapabilities(registration.SupportedToolsets)}
-	}
 	bindings := make([]BindingRequirement, 32)
-	for index := range bindings {
-		bindings[index] = binding
+	for i := range bindings {
+		bindings[i] = binding
 	}
-	b.Run("graph32x256", func(b *testing.B) {
-		b.ReportAllocs()
-		for b.Loop() {
-			if _, ok := completeCapabilityAssignmentWithEdges(agents, bindings, nil); !ok {
-				b.Fatal("incomplete assignment")
-			}
+	for _, slots := range []int{1, 8} {
+		name := "graph32x256"
+		if slots > 1 {
+			name += "-eight-slots"
 		}
-	})
+		b.Run(name, func(b *testing.B) {
+			agents := make([]*agentEntry, 0, 256)
+			for i := range 256 / slots {
+				registration := testRegistration(fmt.Sprintf("benchmark-agent-%d", i))
+				registration.AllocationSlots = slots
+				entry := &agentEntry{registration: registration, toolCapabilities: indexToolCapabilities(registration.SupportedToolsets)}
+				for range slots {
+					agents = append(agents, entry)
+				}
+			}
+			b.ReportAllocs()
+			for b.Loop() {
+				if _, ok := completeCapabilityAssignmentWithEdges(agents, bindings, nil); !ok {
+					b.Fatal("incomplete assignment")
+				}
+			}
+		})
+	}
+}
+
+func TestCapabilityMatchingSharedSlots(t *testing.T) {
+	agent := func(id string, slots int) *agentEntry {
+		registration := testRegistration(id)
+		registration.AllocationSlots = slots
+		return &agentEntry{registration: registration, principal: testPrincipal("1"), toolCapabilities: indexToolCapabilities(registration.SupportedToolsets)}
+	}
+	first, stale, last := agent("first", 8), agent("stale", 2), agent("last", 1)
+	// Placement has only three free slots on the first instance. The middle
+	// instance is live but its candidate edge has a stale revision.
+	available := []*agentEntry{first, first, first, stale, stale, last}
+	bindings := slotRequest(t, "shared", 4).Bindings
+	var edges []CandidateEdge
+	for i, binding := range bindings {
+		for _, entry := range []*agentEntry{first, stale, last} {
+			if i > 0 && entry == last {
+				continue
+			}
+			edges = append(edges, CandidateEdge{LogicalAgentName: binding.LogicalAgentName, RuntimeAgentID: entry.principal.RuntimeAgentID,
+				RuntimeAgentInstanceID: entry.registration.InstanceID, RuntimeAgentLabelRevision: entry.principal.LabelRevision})
+		}
+	}
+	stale.principal.LabelRevision++
+	got, ok := buildCapabilityCandidates(available, bindings, edges)
+	want := [][]int{{0, 1, 2, 5}, {0, 1, 2}, {0, 1, 2}, {0, 1, 2}}
+	if !ok || !reflect.DeepEqual(got, want) {
+		t.Fatalf("candidates %v, want %v", got, want)
+	}
+	selected, ok := completeCapabilityAssignmentWithEdges(available, bindings, edges)
+	if !ok || !reflect.DeepEqual(selected, []*agentEntry{last, first, first, first}) {
+		t.Fatal("failed to reassign the flexible binding to the last slot")
+	}
 }
 
 func TestCapabilityMatchingPlacesThirtyTwoBindingsAcrossFleet(t *testing.T) {

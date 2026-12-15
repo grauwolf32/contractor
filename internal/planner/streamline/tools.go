@@ -3,9 +3,9 @@ package streamline
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
-	"slices"
 	"time"
 
 	"github.com/google/jsonschema-go/jsonschema"
@@ -325,24 +325,19 @@ func (p *streamlinePlanner) workerRequest(
 	request.SubtaskID = subtask.ID
 	request.Objective = subtask.Objective
 	request.Instructions = subtask.Instructions
-	for _, name := range slices.Sorted(maps.Keys(request.Artifacts)) {
-		ref := request.Artifacts[name]
-		if err := ref.ValidateExact(); err != nil {
+	if err := planner.VerifyWorkerArtifacts(ctx, p.invocation.RunID, p.inspector, request.Artifacts); err != nil {
+		if errors.Is(err, contracts.ErrValidation) {
+			return contracts.StageContentRequest{}, safeToolFailure("worker_request_invalid", "Worker request contains an invalid exact artifact reference", false)
+		}
+		if artifacts.IsExactReferenceRejection(err) {
 			return contracts.StageContentRequest{}, safeToolFailure(
-				"worker_request_invalid", "Worker request contains an invalid exact artifact reference", false,
+				"worker_request_invalid",
+				"Worker request artifact does not identify an exact revision in the RunScope", false,
 			)
 		}
-		if _, err := p.inspector.Inspect(ctx, p.invocation.RunID, ref.Clone()); err != nil {
-			if artifacts.IsExactReferenceRejection(err) {
-				return contracts.StageContentRequest{}, safeToolFailure(
-					"worker_request_invalid",
-					"Worker request artifact does not identify an exact revision in the RunScope", false,
-				)
-			}
-			return contracts.StageContentRequest{}, safeToolFailure(
-				"worker_artifact_unavailable", "Worker request artifact could not be verified", true,
-			)
-		}
+		return contracts.StageContentRequest{}, safeToolFailure(
+			"worker_artifact_unavailable", "Worker request artifact could not be verified", true,
+		)
 	}
 	if err := request.Validate(); err != nil {
 		return contracts.StageContentRequest{}, safeToolFailure(
@@ -363,18 +358,16 @@ func (p *streamlinePlanner) validateWorkerResult(
 			"invalid_worker_result", "Worker returned an oversized WorkerResult", false, err,
 		)
 	}
-	for _, name := range slices.Sorted(maps.Keys(result.Artifacts)) {
-		if _, err := p.inspector.Inspect(ctx, p.invocation.RunID, result.Artifacts[name].Clone()); err != nil {
-			if artifacts.IsExactReferenceRejection(err) {
-				return planner.NewError(
-					"invalid_worker_result",
-					"Worker result artifact does not identify an exact revision in the RunScope", false, err,
-				)
-			}
+	if err := planner.VerifyWorkerArtifacts(ctx, p.invocation.RunID, p.inspector, result.Artifacts); err != nil {
+		if artifacts.IsExactReferenceRejection(err) {
 			return planner.NewError(
-				"result_artifact_unavailable", "Worker result artifact could not be verified", true, err,
+				"invalid_worker_result",
+				"Worker result artifact does not identify an exact revision in the RunScope", false, err,
 			)
 		}
+		return planner.NewError(
+			"result_artifact_unavailable", "Worker result artifact could not be verified", true, err,
+		)
 	}
 	return nil
 }

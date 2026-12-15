@@ -13,6 +13,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
 	"github.com/grauwolf32/contractor/internal/helpers/randomid"
+	"google.golang.org/grpc/codes"
 )
 
 type RuntimeLifecycle interface {
@@ -149,6 +150,14 @@ func (c *RuntimeBatchController) PrepareAll(
 				reservations[index] = refreshed
 				if err = prepareContext.Err(); err == nil {
 					results[index].value, err = c.runtime.Prepare(prepareContext, refreshed, settings[logicalName])
+					// gRPC reports local cancellation as a status. Restore the
+					// context identity before fail-fast cancellation can affect
+					// this call. Preserve independent remote and domain failures.
+					if err != nil && prepareContext.Err() != nil {
+						if api, ok := errors.AsType[*RuntimeAPIError](err); ok && api.RPCStatus == codes.Canceled && api.Code == "transport_unavailable" {
+							err = prepareContext.Err()
+						}
+					}
 				} else {
 					c.beforeRPCFailure(prepareContext, refreshed.Grant, "prepare", "admission", err)
 				}

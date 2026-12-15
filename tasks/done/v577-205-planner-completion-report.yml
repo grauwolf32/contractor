@@ -1,0 +1,49 @@
+schema_version: '1.0'
+id: V577-205
+title: Keep observed Planner usage when recovering completed sessions
+milestone: runtime-planner-p3-2026-11
+epic: planner-worker
+kind: defect
+introduced_by: V414-006
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+goal: When a PostgreSQL session returns a stored completion, recover it without re-dispatching or reporting a new
+  measured execution. Preserve observed usage for actual calls.
+context:
+  authority: On 2026-12-15 the user requested all reviewed Server corrections and simplifications in one integration
+    into local main.
+  finding: internal/planner/streamline/planner.go:61-87 built a complete report from empty state on session replay.
+    Three calls and 30 tokens became measured zeros if the original had not reached storage.
+  siblings: Verify both Streamline and Router. Use the existing incomplete report when usage is unknown. A stored
+    complete report must win over that placeholder.
+  specification:
+  - docs/spec/platform/observability.md#OBS-R37
+  - docs/spec/platform/observability.md#OBS-R123
+  - docs/spec/execution/planners.md#PLN-R118
+scope:
+  in:
+  - When a PostgreSQL session returns a stored completion, recover it without re-dispatching or reporting a new
+    measured execution. Preserve observed usage for actual calls.
+  - Add focused Go coverage of the affected production path.
+  out:
+  - Changes to public contracts, stored identities, Runtime protocols or configured models.
+acceptance_criteria:
+- id: A1
+  text: When a PostgreSQL session returns a stored completion, recover it without re-dispatching or reporting a
+    new measured execution. Preserve observed usage for actual calls.
+- id: A2
+  text: Verify both Streamline and Router. Use the existing incomplete report when usage is unknown. A stored complete
+    report must win over that placeholder.
+tests:
+- command: go test -count=1 -json -run '^Test(PostgresRuntimePlannerOrderedReplayAndRequiredEvent|PostgresRuntimeRouterDispatchHistoryAndReplay|PostgresRuntimePlannerTerminalPrecedence|PostgresRuntimePlannerClassifiedFailures|PostgresRuntimePlannerCompactorOutcomeAccounting|PostgresModeledPlannerCompletionReport|PostgresSessionPersistsCompletionForRecovery|PlannerReportPlaceholderStatesZeroModelUsageOnlyForModelFreePlanners|PostgresCostReceiptOrderMatchesDiagnostics|PostgresCostFieldsKeepExactProjectSpendThroughReplayRetentionAndDeletion)$'
+    ./internal/planner/streamline ./internal/planner/session ./internal/scheduler ./internal/telemetry
+  covers:
+  - A1
+  - A2
+implementation_commit: 42459c6b40a58cc35fb665bd2b61beb1f7425632
+verification: 2026-12-15. 10 targeted Go tests passed with no skips. Both modeled Planners emitted an empty complete
+  report before the change. PostgreSQL coverage also confirms that ensuring a placeholder preserves the original
+  report and spend.

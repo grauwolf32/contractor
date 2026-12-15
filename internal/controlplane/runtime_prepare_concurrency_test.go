@@ -9,6 +9,8 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type gatedPrepareRuntime struct {
@@ -203,5 +205,64 @@ func TestPrepareAllPreservesActualCallerCancellation(t *testing.T) {
 	}
 	if len(registry.fenced) != 2 || len(registry.released) != 2 {
 		t.Fatal("cancelled batch not cleaned")
+	}
+}
+
+// Exercise the same status conversion as a cancelled lifecycle RPC.
+type grpcPrepareRuntime struct{ *gatedPrepareRuntime }
+
+func (r grpcPrepareRuntime) Prepare(ctx context.Context, reservation Reservation, settings runtimesettings.WorkerExecutionSettings) (contracts.WorkerHandle, error) {
+	handle, err := r.gatedPrepareRuntime.Prepare(ctx, reservation, settings)
+	if err == nil {
+		return handle, nil
+	}
+	if errors.Is(err, context.Canceled) {
+		err = status.FromContextError(err).Err()
+	}
+	attempt := newLifecycleAttempt(ctx, "prepare")
+	return handle, attempt.invokeError(err)
+}
+
+func TestPrepareAllGRPCCancellationKeepsCause(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		failure int
+		code    codes.Code
+	}{{"first", 0, codes.Unavailable}, {"second", 1, codes.Unavailable}, {"remoteCancel", 1, codes.Canceled}, {"callerCancel", -1, codes.Canceled}} {
+		t.Run(tc.name, func(t *testing.T) {
+			reservations, settings := prepareFixture(t, 2)
+			runtime := grpcPrepareRuntime{&gatedPrepareRuntime{started: make(chan string, 2), replies: map[string]chan error{"allocation_0": make(chan error, 1), "allocation_1": make(chan error, 1)}}}
+			registry := &recordingAllocationRegistry{}
+			controller, err := NewRuntimeBatchController(runtime, registry, RuntimeBatchOptions{PrepareTimeout: time.Minute, CleanupTimeout: time.Minute})
+			if err != nil {
+				t.Fatal(err)
+			}
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			done := make(chan error, 1)
+			go func() { _, err := controller.PrepareAll(ctx, reservations, settings); done <- err }()
+			<-runtime.started
+			<-runtime.started
+			if tc.failure < 0 {
+				cancel()
+			} else {
+				id := reservations[tc.failure].Grant.AllocationID
+				runtime.replies[id] <- status.Error(tc.code, "remote failure")
+			}
+			err = <-done
+			if tc.failure < 0 {
+				if !errors.Is(err, context.Canceled) {
+					t.Fatalf("caller cancellation lost: %v", err)
+				}
+			} else {
+				api, ok := errors.AsType[*RuntimeAPIError](err)
+				if !ok || api.RPCStatus != tc.code || api.Retryable != (tc.code == codes.Unavailable) || errors.Is(err, context.Canceled) {
+					t.Fatalf("expected only the initiating %s failure, got %v", tc.code, err)
+				}
+			}
+			if len(registry.fenced) != 2 || len(registry.released) != 2 {
+				t.Fatal("failed batch was not cleaned up")
+			}
+		})
 	}
 }
