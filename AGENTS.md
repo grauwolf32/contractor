@@ -395,6 +395,21 @@ for the architecture. Review responsibilities and existing mechanisms before
 building and testing an additional one; do not preserve an unnecessary mechanism
 merely because it is already implemented and covered by tests.
 
+### 3.12 Keep Server operations reusable
+
+Before adding or extending an operation, name the Workflow and downstream
+reader that need it. State the bounded input, output, authority and failure
+contract independently of the scenario. Reuse an existing mechanism if the
+difference is only a binding, a policy choice or a sequence of steps.
+
+Workflow authors select strategy, order and transitions. Workers interpret
+ambiguous material and propose rules. Server operations apply explicit rules,
+validate identities and revisions, and transform or publish exact inputs.
+Keep domain invariants and receipts with their existing owners. A single
+caller can justify a capability, but its task name, prompt or experiment
+must not control the implementation. Check standalone and nested callers
+and retained exact references before retiring an operation (SOP-R45).
+
 ## 4. Tasks
 
 ### 4.1 Shaping work

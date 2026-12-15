@@ -41,6 +41,21 @@ modules and their contracts in both directions. It grants no execution
 authority. Studio can use this fixed set offline. Revisit discovery if
 installations can load different operation sets independently of the build.
 
+**SOP-R45.** A Server operation exposes a bounded deterministic capability
+over declared inputs. Its contract defines input authority, validation,
+output bindings, failure outcomes and permitted writes independently of a
+particular task, prompt or experiment. The Workflow selects strategy, order
+and transitions. Workers interpret ambiguous material or formulate rules.
+Server code validates and applies explicit rules, owns structural identities
+and revisions, and enforces domain invariants through the owning module.
+
+Require an actual Workflow and a reader for its result. Reuse an existing
+operation when bindings or composition suffice. A second consumer is not
+required. Preserve equivalent validation in standalone and expanded calls.
+Before removing a reference check installed Workflows and retained snapshots
+under [CAT-R78](../configuration/catalog.md). A retained lock digest reserves
+an identity and does not provide an executor.
+
 **SOP-R5.** A call finishes synchronously under Stage cancellation/deadline; no
 operation work survives its return. Domain writes verify the current Run claim,
 Stage execution and lifecycle in the same transaction. Cancellation, claim loss
