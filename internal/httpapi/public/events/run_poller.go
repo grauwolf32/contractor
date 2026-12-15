@@ -175,11 +175,22 @@ func (p *runPoller) lowestDelivered() (int64, bool) {
 // read may need earlier events; its attach woke the poller, so the next round
 // reads from its sequence.
 func (p *runPoller) deliver(from int64, events []runstore.WorkflowRunEvent) {
+	if len(events) == 0 {
+		return
+	}
+	// A live notification usually delivers just one event.
+	page := make([]preparedRunEvent, 0, 1)
+	if len(events) > 1 {
+		page = make([]preparedRunEvent, 0, len(events))
+	}
+	for _, event := range events {
+		page = append(page, prepareRunEvent(event))
+	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	for subscriber := range p.subscribers {
 		if subscriber.last >= from && subscriber.ctx.Err() == nil {
-			p.deliverLocked(subscriber, events)
+			p.deliverLocked(subscriber, page)
 		}
 	}
 }
@@ -187,21 +198,21 @@ func (p *runPoller) deliver(from int64, events []runstore.WorkflowRunEvent) {
 // deliverLocked enqueues the events after the subscription's last delivered
 // sequence in order. Any other sequence than the next one is a gap that
 // requires a resync, as does an event that cannot be published.
-func (p *runPoller) deliverLocked(subscriber *runSubscriber, events []runstore.WorkflowRunEvent) {
+func (p *runPoller) deliverLocked(subscriber *runSubscriber, events []preparedRunEvent) {
 	current := subscriber.subscription
 	for _, event := range events {
-		if event.RunID != p.runID {
+		if event.runID != p.runID {
 			p.endLocked(subscriber, p.resync(subscriber, "sequence_gap"))
 			return
 		}
-		if event.SequenceNumber <= subscriber.last {
+		if event.sequence <= subscriber.last {
 			continue
 		}
-		if event.SequenceNumber != subscriber.last+1 {
+		if event.sequence != subscriber.last+1 {
 			p.endLocked(subscriber, p.resync(subscriber, "sequence_gap"))
 			return
 		}
-		encoded, err := runEventServerFrame(current.id, current.stream, subscriber.generation, event)
+		encoded, err := event.encode(current.id, current.stream, subscriber.generation)
 		if err != nil {
 			p.endLocked(subscriber, p.resync(subscriber, "cursor_unavailable"))
 			return
@@ -210,7 +221,7 @@ func (p *runPoller) deliverLocked(subscriber *runSubscriber, events []runstore.W
 			p.endLocked(subscriber, nil)
 			return
 		}
-		subscriber.last = event.SequenceNumber
+		subscriber.last = event.sequence
 	}
 }
 

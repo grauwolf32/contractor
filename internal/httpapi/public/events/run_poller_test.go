@@ -553,7 +553,7 @@ func runPollerState(hub *Hub, runID string) (pollers, refs, served int) {
 
 // newBareRunSubscriber builds a Run subscription on a socket without a
 // connection or writer, so its queue keeps every frame the poller enqueues.
-func newBareRunSubscriber(t *testing.T, hub *Hub, id, runID string) (*socket, *runSubscriber) {
+func newBareRunSubscriber(t testing.TB, hub *Hub, id, runID string) (*socket, *runSubscriber) {
 	t.Helper()
 	ctx, cancel := context.WithCancel(hub.ctx)
 	t.Cleanup(cancel)
@@ -696,5 +696,60 @@ func (l *fakeRunListener) next(t *testing.T) *fakeListen {
 	case <-time.After(5 * time.Second):
 		t.Fatal("the Hub did not start the Run notification listener")
 		return nil
+	}
+}
+
+// BenchmarkRunDelivery includes per-subscriber framing and bounded queue copies.
+func BenchmarkRunDelivery(b *testing.B) {
+	for _, n := range []int{1, 256} {
+		b.Run(strconv.Itoa(n), func(b *testing.B) {
+			p := newRunPoller(&Hub{ctx: b.Context()}, "run-1")
+			defer p.cancel()
+			for i := range n {
+				_, sub := newBareRunSubscriber(b, p.hub, strconv.Itoa(i), p.runID)
+				p.add(sub)
+			}
+			events := []runstore.WorkflowRunEvent{testLifecycleEvent(p.runID, 1)}
+			b.ReportAllocs()
+			for b.Loop() {
+				p.deliver(0, events)
+				if len(p.subscribers) != n {
+					b.Fatal("subscription ended")
+				}
+				for sub := range p.subscribers {
+					if sub.last != 1 {
+						b.Fatal("missing event")
+					}
+					q := sub.socket.queue
+					q.consumed(<-q.channel())
+					sub.last = 0
+				}
+			}
+		})
+	}
+}
+
+func TestRunPollerConversionFailureOnlyResyncsSubscribersNeedingTheEvent(t *testing.T) {
+	p := newRunPoller(&Hub{ctx: t.Context()}, "run-1")
+	defer p.cancel()
+	early, first := newBareRunSubscriber(t, p.hub, "first", p.runID)
+	late, second := newBareRunSubscriber(t, p.hub, "second", p.runID)
+	second.last = 2
+	p.add(first)
+	p.add(second)
+	bad := testLifecycleEvent(p.runID, 2)
+	bad.Data = json.RawMessage(`{"invalid":true}`)
+	p.deliver(0, []runstore.WorkflowRunEvent{testLifecycleEvent(p.runID, 1), bad, testLifecycleEvent(p.runID, 3)})
+	if first.last != 1 || second.last != 3 || len(early.queue.frames) != 2 || len(late.queue.frames) != 1 {
+		t.Fatalf("delivered through %d, %d with queue lengths %d, %d", first.last, second.last, len(early.queue.frames), len(late.queue.frames))
+	}
+	<-early.queue.channel()
+	var resync resyncRequiredFrame
+	if err := json.Unmarshal(<-early.queue.channel(), &resync); err != nil || resync.SubscriptionID != "first" || resync.Reason != "cursor_unavailable" {
+		t.Fatalf("unexpected resync: %+v %v", resync, err)
+	}
+	var frame eventFrame
+	if err := json.Unmarshal(<-late.queue.channel(), &frame); err != nil || frame.SubscriptionID != "second" || frame.Cursor.Generation != second.generation || frame.Cursor.Sequence != "3" {
+		t.Fatalf("unexpected resumed cursor: %+v %v", frame.Cursor, err)
 	}
 }

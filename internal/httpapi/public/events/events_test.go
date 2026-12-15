@@ -483,7 +483,7 @@ func TestProtocolAndQueueBoundsRejectUnknownOrUnsafeData(t *testing.T) {
 		Data:       json.RawMessage(`{"stageExecutionId":"stage-1","sessionId":"session-1","invocationId":"invocation-1","activity":{"kind":"adk_event","author":"router_planner","functionCalls":null,"functionResults":null}}`),
 		OccurredAt: time.Now().UTC(),
 	}
-	encoded, err := runEventServerFrame("sub", Stream{Kind: StreamRun, ID: "run-1"}, "generation-1", activity)
+	encoded, err := prepareRunEvent(activity).encode("sub", Stream{Kind: StreamRun, ID: "run-1"}, "generation-1")
 	if err != nil || strings.Contains(string(encoded), `"functionCalls":null`) ||
 		!strings.Contains(string(encoded), `"eventKind":"planner.activity"`) {
 		t.Fatalf("typed Planner event frame = %s, %v", encoded, err)
@@ -491,7 +491,7 @@ func TestProtocolAndQueueBoundsRejectUnknownOrUnsafeData(t *testing.T) {
 	unsafe := activity
 	unsafe.EventID = "event-unsafe"
 	unsafe.Data = json.RawMessage(`{"stageExecutionId":"stage-1","sessionId":"session-1","invocationId":"invocation-1","rawToolPayload":{"token":"secret"}}`)
-	if _, err := runEventServerFrame("sub", Stream{Kind: StreamRun, ID: "run-1"}, "generation-1", unsafe); err == nil {
+	if _, err := prepareRunEvent(unsafe).encode("sub", Stream{Kind: StreamRun, ID: "run-1"}, "generation-1"); err == nil {
 		t.Fatal("unsafe persisted Planner payload entered a public frame")
 	}
 
