@@ -64,7 +64,13 @@ class AllocationRPC:
                     grpc.StatusCode.INTERNAL, "invalid_response", False, correlation
                 ) from None
 
-        return await self._owner.execute(self._origin, operation, limit + ENVELOPE_BYTES, timeout)
+        return await self._owner.execute(
+            self._origin,
+            operation,
+            limit + ENVELOPE_BYTES,
+            timeout,
+            planner=method == "PlannerOperation",
+        )
 
     async def check_result_artifacts(self, allocation_id, value):
         return await self._call(

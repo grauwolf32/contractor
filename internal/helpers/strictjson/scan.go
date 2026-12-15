@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"regexp"
 	"strings"
 	"unicode/utf8"
 )
@@ -20,6 +21,10 @@ const smallKeySet = 16
 // errSyntax marks input the scanner cannot read as JSON. Decode then lets
 // encoding/json describe the error.
 var errSyntax = errors.New("strictjson: invalid JSON syntax")
+
+// time.Time.UnmarshalJSON checks the calendar but accepts several non-wire
+// spellings, including a comma separator and offsets such as +24:00.
+var timestampPattern = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$`)
 
 // scanner reads one JSON value once, checking duplicate keys everywhere and
 // the member names and required members of every struct it decodes into. It
@@ -88,7 +93,10 @@ func (s *scanner) value(info *typeInfo) error {
 		}
 		return s.array(elem)
 	case '"':
-		_, _, err := s.str()
+		text, _, err := s.str()
+		if err == nil && info.kind == kindTimestamp && (!timestampPattern.Match(text) || bytes.HasPrefix(text, []byte("0000"))) {
+			s.memberError(fmt.Errorf("%w: invalid timestamp", ErrInvalid))
+		}
 		return err
 	case 't':
 		return s.literal("true")

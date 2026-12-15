@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import re
-from datetime import datetime
 from typing import Any, Literal, Self
 
 from pydantic import (
@@ -22,6 +20,7 @@ from contractor_runtime.contracts.base import (
     WORKER_SUBTASK_ID_PATTERN,
     VersionedWireModel,
     WireModel,
+    WireTimestamp,
     _bounded_completion,
     _require_state_workspace_path,
     _require_text,
@@ -38,11 +37,6 @@ from contractor_runtime.contracts.reports import ToolCallOutcome, WorkerCompleti
 from contractor_runtime.contracts.workspace import WorkspaceObservationSummary
 from contractor_runtime.shared_config import get_shared_config
 
-_WIRE_DEADLINE = re.compile(
-    r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
-    r"(?:\.[0-9]{1,9})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
-)
-
 
 class StageContentRequest(VersionedWireModel):
     check_result_artifacts: bool = Field(default=False, exclude_if=lambda value: not value)
@@ -55,19 +49,7 @@ class StageContentRequest(VersionedWireModel):
     result_artifacts: dict[str, ArtifactRef] = Field(
         default_factory=dict, exclude_if=lambda value: not value
     )
-    deadline: datetime
-
-    @field_validator("deadline", mode="before")
-    @classmethod
-    def parse_wire_deadline(cls, value: object) -> object:
-        if isinstance(value, str):
-            if _WIRE_DEADLINE.fullmatch(value) is None:
-                raise ValueError("deadline must be an RFC 3339 timestamp with an offset")
-            try:
-                return datetime.fromisoformat(value.replace("Z", "+00:00"))
-            except ValueError as error:
-                raise ValueError("deadline must be a valid timestamp") from error
-        return value
+    deadline: WireTimestamp
 
     @model_validator(mode="after")
     def validate_content(self) -> Self:
@@ -80,8 +62,6 @@ class StageContentRequest(VersionedWireModel):
         _require_worker_subtask_id(self.subtask_id)
         _require_text("objective", self.objective)
         _require_text("instructions", self.instructions)
-        if self.deadline.tzinfo is None or self.deadline.utcoffset() is None:
-            raise ValueError("deadline must be timezone-aware")
         for key in self.parameters:
             _require_text("parameter name", key)
         for key, artifact in self.artifacts.items():

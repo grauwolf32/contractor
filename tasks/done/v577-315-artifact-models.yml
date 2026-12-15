@@ -1,0 +1,46 @@
+schema_version: '1.0'
+id: V577-315
+title: Carry validated Artifact metadata through to its consumers
+milestone: server-runtime-grpc-2026-11
+epic: projects-artifacts
+kind: chore
+introduced_by: V490-004
+priority: P3
+status: completed
+depends_on: []
+languages:
+- python
+goal: Carry validated Artifact metadata through to its consumers.
+context:
+  authority: User approved the second Runtime review plan on 2026-12-15 including five scoped changes, targeted
+    regressions and local main integration.
+  finding: artifacts.py:264,286 serializes and scans protobuf projections again. _bulk_rpc.py:100 and artifacts.py:396
+    validate payload metadata twice.
+  siblings: Retain strict test transports, response to request checks, byte budgets, order, provenance and synchronous
+    receipt recording. No extra cancellation point.
+scope:
+  in:
+  - Lists and metadata use the existing private projection validator. Payload metadata is typed once per read,
+    batch item or write receipt.
+  - Retain strict test transports, response to request checks, byte budgets, order, provenance and synchronous
+    receipt recording. No extra cancellation point.
+  out:
+  - Deployment, model settings, new wire schemas, new channel pools and receipt or replay changes.
+acceptance_criteria:
+- id: A1
+  text: Lists and metadata use the existing private projection validator. Payload metadata is typed once per read,
+    batch item or write receipt.
+- id: A2
+  text: Retain strict test transports, response to request checks, byte budgets, order, provenance and synchronous
+    receipt recording. No extra cancellation point.
+tests:
+- command: runtime/.venv/bin/python -m pytest -p no:cacheprovider runtime/tests/test_artifacts.py runtime/tests/test_bulk_rpc.py
+    runtime/tests/test_allocation_rpc.py runtime/tests/test_shared_config_bootstrap.py runtime/tests/test_run_artifacts_toolset.py
+    runtime/tests/test_artifact_images.py runtime/tests/test_artifact_cursors.py runtime/tests/test_unconfigured_artifact_clients.py
+  covers:
+  - A1
+  - A2
+implementation_commit: 6807027e653cdba51beb8d2bb535a4bb30d209bd
+verification: 162 focused tests and 173 Memory, archive cache, workspace export and publication checks passed.
+  Native gRPC list and metadata extra scans went from 2 to 0. Four payloads required 4 validations instead of
+  8, all off the event loop.

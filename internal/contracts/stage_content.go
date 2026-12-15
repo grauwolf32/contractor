@@ -19,7 +19,7 @@ type StageContentRequest struct {
 	ResultArtifacts      map[string]ArtifactRef `json:"resultArtifacts,omitempty"`
 	// Deadline is the Planner's effective Worker-call deadline (WRK-R6):
 	// Runtime control data that never enters the model prompt.
-	Deadline time.Time `json:"deadline" strictjson:"required"`
+	Deadline time.Time `json:"deadline" strictjson:"required" format:"date-time"`
 }
 
 // Clone returns a copy that shares no map or revision with r.

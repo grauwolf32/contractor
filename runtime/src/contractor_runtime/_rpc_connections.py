@@ -8,6 +8,7 @@ import ssl
 import tempfile
 import time
 import uuid
+from contextlib import nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -26,6 +27,7 @@ from contractor_runtime.contracts.grpc_wire.limits import (
 from contractor_runtime.core.async_tasks import join_owned_task
 
 MAX_CHANNELS = 4
+MAX_PLANNER_CHANNELS = MAX_CHANNELS - 1
 MAX_PENDING_CALLS = 32
 
 
@@ -69,12 +71,13 @@ class RPCConnections:
         self._clock = clock
         self._bulk = bulk
         self._permits = asyncio.Semaphore(MAX_CHANNELS)
+        self._planner_permits = asyncio.Semaphore(MAX_PLANNER_CHANNELS)
         self._opening = 0
         self._connections: list[_Connection] = []
         self._tasks: set[asyncio.Task] = set()
         self._close_task: asyncio.Task[None] | None = None
 
-    async def execute(self, origin, operation, limit, timeout):
+    async def execute(self, origin, operation, limit, timeout, *, planner=False):
         if self._close_task is not None:
             raise ArtifactTransportError("allocation RPC connections are closed")
         if len(self._tasks) >= MAX_PENDING_CALLS:
@@ -85,7 +88,7 @@ class RPCConnections:
             raise ValueError("allocation RPC timeout must be finite and positive")
         parse_private_rpc_origin("allocation RPC origin", origin)
         task = asyncio.create_task(
-            self._execute(origin, operation, limit, timeout), name="private-allocation-rpc"
+            self._execute(origin, operation, limit, timeout, planner), name="private-allocation-rpc"
         )
         self._tasks.add(task)
         try:
@@ -98,7 +101,7 @@ class RPCConnections:
             if interrupted:
                 raise asyncio.CancelledError
 
-    async def _execute(self, origin, operation, limit, timeout):
+    async def _execute(self, origin, operation, limit, timeout, planner):
         correlation = "request_" + uuid.uuid4().hex
         start = self._clock()
 
@@ -109,7 +112,10 @@ class RPCConnections:
             return value
 
         try:
-            async with asyncio.timeout(timeout), self._permits:
+            # A Planner can wait for a Worker on this same pool. Queue it
+            # before leasing a channel, under the same call and deadline bounds.
+            admission = self._planner_permits if planner else nullcontext()
+            async with asyncio.timeout(timeout), admission, self._permits:
                 connection = await self._borrow(origin, limit)
                 healthy = False
                 try:

@@ -22,7 +22,7 @@ type AgentRegistration struct {
 
 	InstanceID                          string                               `json:"instanceId" strictjson:"required"`
 	SoftwareVersion                     string                               `json:"softwareVersion" strictjson:"required"`
-	StartedAt                           time.Time                            `json:"startedAt" strictjson:"required"`
+	StartedAt                           time.Time                            `json:"startedAt" strictjson:"required" format:"date-time"`
 	ControlURL                          string                               `json:"controlUrl" strictjson:"required"`
 	A2AURL                              string                               `json:"a2aUrl" strictjson:"required"`
 	PlacementLabels                     []string                             `json:"placementLabels,omitempty"`
