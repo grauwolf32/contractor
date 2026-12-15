@@ -6,7 +6,7 @@ epic: workflows
 kind: defect
 introduced_by: V578-002
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - typescript
@@ -39,3 +39,8 @@ tests:
 - command: cd ui && corepack pnpm exec vitest run src/routes/studio/operation-picker.test.tsx
   covers:
   - A2
+implementation_commit: 05bef23827f9d66656f448c89de71992ef434381
+verification:
+- The production compiler rejected the orphan with TS2769 before the fix. Both TypeScript projects and ESLint
+  passed after removing it. The selected chooser test passed (37 other tests outside the filter), as did all 12
+  operation picker cases.
