@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: planner-worker
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: d2419b4296195dbb7f9f9e4eb1d90b646d030dc9
 depends_on: [V564-163, V564-166]
 languages: [python, go]
 goal: >-
@@ -23,6 +24,22 @@ context:
   specification:
     - docs/spec/execution/worker.md#WRK-R210
     - docs/spec/artifacts/artifact-store.md#ART-R159
+  verification: >-
+    On 2026-12-16 d9424830fc6e8dd0769c494520e5731893a66760 shipped on the
+    demo based on c7956102f. No schema change. Verified dump, isolated
+    restoration, nine migrations, business counts, model settings, leaderboard,
+    UI and four reconnected Runtimes with 13 available slots. Both gw-home
+    processes were already offline. No settings change. G41D two ordinary
+    DeepSeek Runs reached the Reviewer, six single decisions, zero further
+    designer calls, 75/75 priced and traced, 178947 tokens, no overrun. Both
+    abstained. One-character question fields also occurred before V564-175.
+    See docs/research/open-inquiry-20261215/designer/README.md for the two
+    Run IDs, limitations and the ordinary siblings still allowing continuation.
+    The initial four-case process test hit a five-minute timeout with default
+    heartbeats. Doubled the previous two-case fixture budget. Both successful
+    targeted runs used the V564-166 test-only registry heartbeat overlay
+    (one second instead of ten). No production override, no full suite.
+    The new test timeout alone was not verified at the default cadence.
   evidence: >-
     G41C run_445502e64aec0d7f3a6f54e469d11e80 r1_ask had 106 successful
     propose_questions calls and 1352565 tokens after the first success.
@@ -77,7 +94,11 @@ acceptance_criteria:
     when: "Running through the production tool path"
     then: "Existing validation and accounting hold. A repeated call cannot overwrite a confirmed decision. Legacy published identities remain immutable."
 tests:
-  - command: "Targeted Runtime tool and ADK completion tests with a recording gateway."
+  - command: "cd runtime && PYTHONPATH=src .venv/bin/python -B -m pytest -o addopts= -q tests/test_inquiry_completion.py tests/test_action_completion.py tests/test_inquiry.py tests/test_capabilities.py::test_shared_toolset_descriptor_parity (89 passed). Ruff check and format on affected Runtime files."
     covers: [A1, A2]
-  - command: "Targeted Server and Runtime integration with disposable PostgreSQL, exact revisions and both exits. Validate the catalog lock."
+  - command: "Disposable PostgreSQL, go test -count=1 -run '^(TestSharedQuestionHandoffUsesAcceptedRevisions|TestSharedToolsetDescriptorParity|TestQuestionHandoffValidatesBothReaders)$' ./internal/config/resolved ./internal/scheduler. Both writer versions exercised."
+    covers: [A1, A2]
+  - command: "Disposable PostgreSQL with one-second heartbeat test overlay, go test -tags=e2e -count=1 -run '^TestOpenMenuAcrossProductionProcesses$' ./tests/e2e. Four scripted Runs, menu and voluntary review in both strategies. contractor server config validate --root ./configs --require-catalog-lock."
+    covers: [A1, A2]
+  - command: "python3 -B docs/research/open-inquiry-20261215/designer/check.py. Eval map build, --check and 21 browser checks. scripts/check_spec.py and scripts/check_tasks.py."
     covers: [A1, A2]
