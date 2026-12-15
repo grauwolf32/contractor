@@ -1,0 +1,115 @@
+schema_version: "1.0"
+id: V581-008
+title: "Restore compacted Worker context and preserve accessible history across a pause"
+milestone: worker-conversation-branches-2026-12
+epic: planner-worker
+kind: feature
+priority: P2
+status: pending
+depends_on: [V581-006]
+languages: [python, go, markdown]
+goal: >-
+  A Worker using compact@1 can ask a question and continue with the same accessible pages,
+  unresolved call and input context as an uninterrupted session.
+demonstration: >-
+  Compact two complete tool groups, ask after the next read, answer on a fresh Worker, use
+  read_context_history and compact again. Compare visible inputs, counters and history pages with
+  the continuous run.
+context:
+  authority: >-
+    On 2026-12-15 and 2026-12-16 the user requested on-demand ADK checkpoints, encryption, suspend
+    and resume, fork and ask_human, with evidence kept separate. The user asked to plan the work and
+    maximize reuse. The user asked about behavior after compaction. The agent proposes equivalence
+    to a continuous Worker as the test for removing redundant representations.
+    On 2026-12-16 the user requested a separate general temporary artifact lifecycle.
+    Apply V581-011 to the owning snapshot including its archived groups.
+  proposal: docs/proposals/0073-worker-conversation-checkpoints.md
+  specification:
+    - docs/spec/execution/worker.md#WRK-R192
+    - docs/spec/execution/worker.md#WRK-R174
+    - docs/spec/execution/worker.md#WRK-R66
+    - docs/spec/tools/toolsets.md#TLS-R44
+    - docs/spec/platform/limits.md
+  verification: >-
+    Add the named focused regressions with this task where missing. Verify nonempty selections. Use
+    real PostgreSQL in a disposable database. Missing database or process coverage is a gap. Record
+    actual commands, results and remaining gaps. No live deployment or full suite is requested.
+scope:
+  in:
+    - >-
+      Handle external FunctionResponse events authored by user in ContextArchive, history
+      settlement and projection. Preserve the original prompt, markers, summary, group boundaries
+      and archive access without expanding the evidence registry.
+    - >-
+      Reuse existing compaction owners and on-demand export. Prove a single archived
+      representation is sufficient before removing any older ADK data. Keep the active invocation
+      and call identities needed by the SDK.
+  out:
+    - >-
+      Planner compaction, unbounded history, new mandatory compactor calls, hidden reasoning
+      export, evidence reconstruction and mutable workspaces.
+requirements:
+  - id: R1
+    text: >-
+      A completed response belongs to its original group exactly once even after a later compaction.
+      Never split the open question when cutting the history prefix.
+  - id: R2
+    text: >-
+      Keep the same access restrictions, exclusions, source identity checks and cumulative budgets.
+      Reject combinations that cannot be exported faithfully before work starts.
+failure_outcomes:
+  - operation: "Export and rehydrate a compacted dialogue"
+    permanent: >-
+      Fail closed for inconsistent markers, missing groups, prohibited content, unsupported State or
+      invalid response identity.
+    retryable: >-
+      Retry the existing bounded transfer only for transport failures. No extra inference to
+      regenerate missing history.
+    ambiguous: >-
+      Read the accepted generation and marker. Reapplying them cannot grant more calls.
+    cancelled: >-
+      Join the compactor before checkpointing or discarding state.
+    timeout: >-
+      An interrupted compaction cannot become the new durable boundary. Keep the recorded budget.
+cardinality:
+  - collection: "Context archive and active tail"
+    expected: >-
+      Two compacted groups, one recent group and one question.
+    maximum: >-
+      Enforce LIM-WRK-34 through LIM-WRK-36 plus the total checkpoint bounds, whichever constrains
+      each representation.
+    bound: >-
+      Use bounded pages for history and measure peak memory at group and byte ceilings.
+lifecycle:
+  - entity: "Archived groups in a snapshot"
+    delete: >-
+      Use the checkpoint lifetime and existing archive access checks.
+    cascade: >-
+      Let V581-011 reclaim the archive with its closed snapshot while the Run is retained.
+      Keep independent proof artifacts under their own retention policy.
+    retention: >-
+      No persistent archive for an ordinary compaction without an explicit request.
+acceptance_criteria:
+  - id: A1
+    given: >-
+      A compacted invocation and an approved reply
+    when: >-
+      restore, page through history and compact again
+    then: >-
+      the relevant model contents, history fragments, budgets and selected event order match the
+      control. No tool or answer is repeated.
+  - id: A2
+    given: >-
+      A missing boundary, forbidden material or oversize archive
+    when: >-
+      a checkpoint is requested or loaded
+    then: >-
+      there is an explicit refusal without truncation, extra model work or regenerated evidence
+      rights.
+tests:
+  - command: "cd runtime && uv run python -m pytest -q tests/test_checkpoint_compaction.py tests/test_worker_compaction.py tests/test_adk_compaction_contracts.py"
+    covers: [A1, A2]
+  - command: "make require-database"
+    covers: [A1, A2]
+  - command: "go test -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^TestCompactedWorkerResume'"
+    covers: [A1, A2]

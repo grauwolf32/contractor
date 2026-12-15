@@ -4035,11 +4035,38 @@
         }
       ]
     },
+    "EvalPromptCacheUsage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage",
+        "calls",
+        "hits",
+        "inputTokens",
+        "cachedInputTokens"
+      ],
+      "properties": {
+        "coverage": { "type": "string", "enum": ["complete", "partial"] },
+        "calls": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,37})$" },
+        "hits": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,37})$" },
+        "inputTokens": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,37})$"
+        },
+        "cachedInputTokens": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,37})$"
+        }
+      }
+    },
     "EvalEfficiencyArm": {
       "type": "object",
       "additionalProperties": false,
       "required": ["variantId", "passed", "amount", "medianMs"],
       "properties": {
+        "promptCache": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalPromptCacheUsage"
+        },
         "variantId": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalId"
         },
@@ -9260,6 +9287,9 @@
         "overrun": { "type": "boolean" }
       }
     },
+    "PromptCacheUsage": {
+      "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalPromptCacheUsage"
+    },
     "LLMCostSummary": {
       "type": "object",
       "additionalProperties": false,
@@ -9285,6 +9315,9 @@
         "executions"
       ],
       "properties": {
+        "promptCache": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PromptCacheUsage"
+        },
         "tokenBudget": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunTokenBalance"
         },
@@ -11958,6 +11991,9 @@
       "additionalProperties": false,
       "required": ["coverage"],
       "properties": {
+        "promptCache": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PromptCacheUsage"
+        },
         "coverage": {
           "type": "string",
           "enum": ["complete", "partial", "unavailable"]
@@ -12011,6 +12047,9 @@
         "page"
       ],
       "properties": {
+        "promptCache": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PromptCacheUsage"
+        },
         "asOf": { "type": "string", "format": "date-time" },
         "byScope": {
           "type": "object",

@@ -12,6 +12,7 @@ import { CursorControls } from "../../app/cursor-controls";
 import { ErrorNotice } from "../../app/error-notice";
 import { useURLCursorStack } from "../../app/pagination";
 import { RefreshButton } from "../../app/refresh-button";
+import { PromptCachePanel } from "../../widgets/llm-cost/prompt-cache";
 import { SpendCharts } from "./spend-chart";
 import { type Drill, nf } from "./spend-format";
 import { Icon } from "../../app/icon";
@@ -153,6 +154,15 @@ export function RunSpendPanel() {
               data={data}
               drill={drill}
               selectedDay={view.facet === "day" ? view.value : undefined}
+            />
+          )}
+          {!blank && (
+            <PromptCachePanel
+              value={data.promptCache}
+              onModels={() => {
+                if (query.group !== "model") change("model", "spend");
+                jump();
+              }}
             />
           )}
           {!blank && (

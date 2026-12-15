@@ -41,6 +41,7 @@ type RunTokenBalance struct {
 }
 
 type LLMCostSummary struct {
+	PromptCache      *PromptCacheUsage  `json:"promptCache,omitempty"`
 	TokenBudget      *RunTokenBalance   `json:"tokenBudget,omitempty"`
 	Scope            string             `json:"scope"`
 	ScopeID          string             `json:"scopeId"`
@@ -66,6 +67,7 @@ type LLMCostSummary struct {
 func BuildLLMCostSummary(scope, id string, t LLMCostTotals, pending, hasWork bool, asOf time.Time) LLMCostSummary {
 	value := LLMCostSummary{Scope: scope, ScopeID: id, Currency: t.Currency, Amount: t.KnownAmount(), Calls: t.Calls, PricedCalls: t.PricedCalls, Reports: t.Reports, UnknownReports: t.UnknownReports, Basis: "none", Coverage: "complete", Pending: pending, HistoricalGap: t.HistoricalGap, AsOf: asOf, UpdatedAt: t.UpdatedAt, Activity: []CostBreakdownRow{}, Models: []CostBreakdownRow{}}
 	value.Executions = []LLMCostExecution{}
+	value.PromptCache = t.PromptCache.summary(t.Reports, t.HistoricalGap || pending)
 	if !hasWork && t.Reports == "0" && !t.HistoricalGap {
 		zero := "0"
 		value.Amount = &zero

@@ -5,6 +5,7 @@ import { Button, FilterChips, StatusChip } from "../../ui";
 import { Icon } from "../../app/icon";
 import { RecordedTime } from "../../app/recorded-time";
 import { RefreshButton } from "../../app/refresh-button";
+import { PromptCacheLine } from "./prompt-cache";
 import "./cost.css";
 
 import { costBasis } from "./basis";
@@ -108,6 +109,7 @@ export function LLMCostCard({
             <Icon name={open ? "chevron-up" : "chevron-down"} size={14} />
           </Button>
         </div>
+        {project && <PromptCacheLine value={value.promptCache} />}
         {project &&
         (value.checksAmount !== null || value.standaloneAmount !== null) ? (
           <dl className="llm-cost-split">

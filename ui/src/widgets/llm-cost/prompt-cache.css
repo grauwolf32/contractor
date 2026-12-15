@@ -1,0 +1,116 @@
+.pc-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  color: var(--text);
+  padding: var(--space-4) var(--space-5);
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.pc-head,
+.pc-footer,
+.pc-legend,
+.pc-row,
+.pc-inline,
+.pc-stat {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+}
+.pc-head,
+.pc-footer,
+.pc-legend {
+  justify-content: space-between;
+}
+.pc-head h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-base);
+}
+.pc-head svg,
+.pc-inline b {
+  color: var(--chart-turquoise);
+}
+.pc-stat,
+.pc-footer,
+.pc-legend,
+.pc-inline,
+.pc-row {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+.pc-stat {
+  gap: var(--space-1);
+  align-items: flex-start;
+  flex-direction: column;
+  flex: 0 0 9rem;
+}
+.pc-stat strong {
+  font-size: 1.75rem;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+.pc-label {
+  min-width: 6.25rem;
+  color: var(--text);
+  font-weight: 600;
+}
+.pc-breakdown {
+  min-width: 0;
+  flex: 1 1 16rem;
+  display: grid;
+  gap: var(--space-2);
+}
+.pc-track {
+  display: block;
+  height: 0.5rem;
+  background: var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.pc-track > span {
+  display: block;
+  height: 100%;
+  background: var(--chart-turquoise);
+}
+.pc-legend span:first-child {
+  color: var(--text);
+}
+.pc-footer small {
+  font-size: inherit;
+}
+.pc-inline {
+  gap: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+.pc-inline .pc-track {
+  width: 3rem;
+  height: 0.3rem;
+}
+.pc-row + .pc-row {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-3);
+}
+@container (max-width: 33rem) {
+  .pc-stat {
+    flex-basis: 100%;
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+  .pc-breakdown {
+    flex-basis: 100%;
+  }
+  .pc-label {
+    flex-basis: 100%;
+  }
+}

@@ -504,7 +504,9 @@ median comparable duration, known LLM spend and cost per end-to-end pass
 for the experiment and individual suites. Outcome filters open the matching
 pairs and link to their selected evidence. Labels distinguish unresolved
 results, incomplete prices, estimates and stale projections. No savings are
-inferred from incomplete prices.
+inferred from incomplete prices. Compare prompt cache reuse for the two
+arms using the same token and call ratios as Spend. The Leaderboard shows
+input reuse alongside spend for each measured variant.
 
 Evals links to `/evals/findings`, with adjacent Projects, Runs and Checks
 pages for evaluation activity. The Findings list supports experiment ID,
@@ -1039,6 +1041,13 @@ a price. Expanded Runs show the same counters for the selected model when
 drilling into one, otherwise for the Run. Label partial and missing usage
 independently of price coverage, preserving known zero. Other models
 collects overflow. Unattributed means no reliable model match.
+
+Spend and Run execution metrics show prompt reuse by input tokens or by
+logical calls. Divide summed cached input by summed input, or hits by
+calls, and show both parts of the split. Show no rate with a zero
+denominator. Explain the missing-counter rule in OBS-R133. Label partial
+coverage. Model rows show their own reuse, and Project cost shows the
+lifetime input share. Do not estimate savings from reuse.
 
 Performance at `/runs?view=performance` uses the Spend time windows and scopes.
 It shows mean elapsed time split at first start, P90, daily bars, timing

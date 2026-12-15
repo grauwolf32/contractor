@@ -44,6 +44,15 @@ func TestPostgresCostFieldsKeepExactProjectSpendThroughReplayRetentionAndDeletio
 	reports := runservice.NewCostReports(pool)
 	when := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
 	e := allocationEnvelope(stage, "allocation-cost", when, true)
+	setUsage := func(m *reporting.ExecutionMetrics, n, cached int64) {
+		zero := int64(0)
+		m.InputTokens, m.OutputTokens, m.TotalTokens = &n, &zero, &n
+		m.ModelPhases = &reporting.WorkerModelPhases{Main: reporting.WorkerModelUsage{ModelCalls: uint64(*m.ModelCalls), InputTokens: uint64(n), TotalTokens: uint64(n)}}
+		if cached > 0 {
+			m.PromptCache = map[string]reporting.PromptCacheHits{"main": {Hits: 1, CachedInputTokens: uint64(cached)}}
+		}
+	}
+	setUsage(&e.Report.Worker.Metrics, 100, 80)
 	e.Report.Worker.Metrics.LLMCost = &reporting.LLMCost{Currency: "USD", Calls: 3, Groups: []reporting.LLMCostGroup{{Model: "worker-model", Phase: "main", Source: "provider", Calls: 3, Amount: "0.1"}}}
 	// A parent write failure must roll back the diagnostic receipt, participant
 	// snapshot and Run subtotal together, so retry remains safe.
@@ -61,6 +70,7 @@ func TestPostgresCostFieldsKeepExactProjectSpendThroughReplayRetentionAndDeletio
 	partial.Report.ReportID = "allocation-partial-cost"
 	partial.Report.Worker.ReportID = "worker-partial-cost"
 	*partial.Report.Worker.Metrics.ModelCalls = 1
+	setUsage(&partial.Report.Worker.Metrics, 50, 40)
 	partial.Report.Worker.Metrics.LLMCost = &reporting.LLMCost{Currency: "USD", Calls: 1, Groups: []reporting.LLMCostGroup{{Model: "worker-model", Phase: "main", Source: "provider", Calls: 1, Amount: "0.05"}}}
 	if err := reports.RecordAllocationReport(ctx, partial); err != nil {
 		t.Fatal(err)
@@ -81,6 +91,7 @@ func TestPostgresCostFieldsKeepExactProjectSpendThroughReplayRetentionAndDeletio
 		}
 	}
 	p := plannerEnvelope(stage, "session-cost", when)
+	setUsage(&p.Report.Metrics, 10, 0)
 	p.Report.Metrics.LLMCost = &reporting.LLMCost{Currency: "USD", Calls: 2, Groups: []reporting.LLMCostGroup{{Model: "planner-model", Phase: "main", Source: "gateway", Calls: 2, Amount: "0.2"}}}
 	if err := reports.RecordPlannerReport(ctx, p); err != nil {
 		t.Fatal(err)
@@ -98,6 +109,9 @@ func TestPostgresCostFieldsKeepExactProjectSpendThroughReplayRetentionAndDeletio
 	require := func(scope, id string) {
 		t.Helper()
 		v, err := reports.GetLLMCost(ctx, "user", scope, id)
+		if c := v.PromptCache; c == nil || c.Calls != "5" || c.Hits != "1" || c.CachedInputTokens != "80" || c.InputTokens != "110" {
+			t.Fatalf("%s after replay or deletion: %+v %v", scope, c, err)
+		}
 		if err != nil || v.Amount == nil || *v.Amount != "0.3" || v.Calls != "5" || v.Reports != "2" || v.Basis != "mixed" || v.HistoricalGap {
 			t.Fatalf("%s cost=%+v: %v", scope, v, err)
 		}

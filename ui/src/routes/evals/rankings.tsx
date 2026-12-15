@@ -10,6 +10,7 @@ import {
   type Measure,
 } from "./efficiency-data";
 import { measure, rank, type Ranked } from "./ranking";
+import { PromptCacheLine } from "../../widgets/llm-cost/prompt-cache";
 import { RankingPlot, VariantMark } from "./ranking-plot";
 
 const metrics = {
@@ -235,6 +236,9 @@ export function Rankings({
                     ? "≥ "
                     : ""}
                   {display(t, k, arm)}
+                  {k === "spend" && (
+                    <PromptCacheLine value={t[arm].promptCache} />
+                  )}
                 </span>
               ))}
               <span>

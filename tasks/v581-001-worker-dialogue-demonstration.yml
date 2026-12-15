@@ -1,0 +1,88 @@
+schema_version: "1.0"
+id: V581-001
+title: "Prove one question across two Worker processes and check ordinary Stage transitions"
+milestone: worker-human-input-2026-12
+epic: planner-worker
+kind: chore
+priority: P1
+status: pending
+depends_on: []
+languages: [python, go, markdown]
+goal: >-
+  Demonstrate the smallest useful conversation transfer and identify which existing execution
+  boundaries actually need to change.
+demonstration: >-
+  One real ADK Worker reads a fixed document and asks for a format. End the process. A fresh process
+  with a fresh Runner receives the accepted answer and produces the document from the same history.
+  Compare the next model input with a continuous control.
+context:
+  authority: >-
+    On 2026-12-15 and 2026-12-16 the user requested on-demand ADK checkpoints, encryption, suspend
+    and resume, fork and ask_human, with evidence kept separate. The user asked to plan the work and
+    maximize reuse. The two-process demonstration and the compiled three-step path are agent
+    proposals. The experiment decides whether the cheaper path is viable before changing public
+    state.
+  proposal: docs/proposals/0073-worker-conversation-checkpoints.md
+  specification:
+    - docs/spec/execution/worker.md#WRK-R66
+    - docs/spec/execution/worker.md#WRK-R174
+    - docs/spec/tools/toolsets.md#TLS-R44
+    - docs/spec/execution/scheduler.md#SCH-R78
+    - docs/spec/execution/scheduler.md#SCH-R114
+    - docs/spec/execution/server-operations.md#SOP-R3
+  review: >-
+    Proposal 0073 reports isolated ADK probes without Contractor lifecycle, persistent progression
+    or a real Worker history ledger.
+  finding: >-
+    WorkerSessionLifecycle clears isolated sessions, ToolHistory seals unanswered calls and
+    AdkTurnRunner always accepts a text prompt. A naive resume can manufacture an error or append
+    the answer twice.
+  verification: >-
+    Add the named focused regressions with this task where missing. Verify nonempty selections. Use
+    real PostgreSQL in a disposable database. Missing database or process coverage is a gap. Record
+    actual commands, results and remaining gaps. No live deployment or full suite is requested.
+scope:
+  in:
+    - >-
+      Use test-only fixtures, the real Contractor Worker path, a scripted model and two separate
+      Python processes. Observe the boundary before cleanup, preserve the original question ID and
+      compare the normalized next request and effects. Record any missing production hook
+      explicitly.
+    - >-
+      Exercise current compiled next transitions, one-slot handoff, output mapping and exact
+      StageContext on a disposable store with a synthetic three-step graph. Compare the direct
+      completion path. Identify the smallest required changes to compiler, operation readiness,
+      budgets, plugins and cleanup.
+    - >-
+      Record a decision in proposal 0073 with byte and event counts. Compare internal stages and
+      an explicit suspended outcome against identical stop, output, budget, cancellation and
+      restart criteria. Identify the exact prerequisites available on main, including action
+      support.
+  out:
+    - >-
+      No production flags, new state, public API, durable session database, raw conversation
+      fixtures or deployment. V581-002 and V581-004 own implementation. Never depend on an
+      unmerged worktree.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Run both processes against real ADK and Contractor session, tool history and invocation code.
+      Verify one completed read, one open question, one matching answer and no new model call during
+      the wait. Distinguish a test adapter from shipped support.
+  - id: A2
+    text: >-
+      Cover a normal tool beside the question, a second question, cancellation and a duplicate
+      answer. Record any incompatible production behavior with an explicit failing case that
+      downstream tasks must address.
+  - id: A3
+    text: >-
+      With real PostgreSQL, demonstrate which existing transition, release and pinning guarantees
+      survive the synthetic graph. Record a scoped choice and proposed limits before dependent work.
+      If the approach requires widening the Scheduler state machine, return that choice for review.
+tests:
+  - command: "cd runtime && uv run python -m pytest -q tests/test_worker_checkpoint_probe.py tests/test_adk_runtime_history.py"
+    covers: [A1, A2]
+  - command: "make require-database"
+    covers: [A3]
+  - command: "go test -tags=integration -count=1 ./internal/scheduler -run '^TestCheckpointStageReuse'"
+    covers: [A3]

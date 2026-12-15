@@ -75,6 +75,7 @@ class SummarizerUsage:
     output_tokens: int = 0
     total_tokens: int = 0
     token_usage_unavailable: int = 0
+    cached_input_tokens: int = 0
 
 
 class SummarizerFailure(RuntimeError):
@@ -726,6 +727,7 @@ def _usage_projection(usage: Any | None) -> SummarizerUsage:
     return SummarizerUsage(
         model_calls=1,
         input_tokens=projected.prompt_tokens or 0,
+        cached_input_tokens=(projected.cached_input_tokens or 0) if projected.prompt_tokens else 0,
         output_tokens=projected.output_tokens or 0,
         total_tokens=projected.total_tokens or 0,
         token_usage_unavailable=int(projected.token_bundle_unavailable),

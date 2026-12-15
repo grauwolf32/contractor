@@ -29,6 +29,9 @@ from checkpoint recovery, with proposed boundaries, diagrams and open decisions.
 The [agent delegation proposal](proposals/0072-agent-delegation-and-resume.md)
 explains when a helper can share a Worker allocation and what it would take
 to resume a conversation after the Scheduler releases that allocation.
+The [Worker conversation checkpoint proposal](proposals/0073-worker-conversation-checkpoints.md)
+describes on-demand encrypted snapshots, waiting for human input, resuming
+on a new allocation and sharing context across independent agent branches.
 The [Finding validation and retest proposal](proposals/0059-finding-validation-and-retest.md)
 plans source findings checked against a live target and retested after a fix,
 with independent evidence and ordinary Run execution.

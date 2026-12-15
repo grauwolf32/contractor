@@ -2860,6 +2860,24 @@ func (e EvalPairPageFreshness) Valid() bool {
 	}
 }
 
+// Defines values for EvalPromptCacheUsageCoverage.
+const (
+	EvalPromptCacheUsagePropertiesCoverageComplete EvalPromptCacheUsageCoverage = "complete"
+	EvalPromptCacheUsagePropertiesCoveragePartial  EvalPromptCacheUsageCoverage = "partial"
+)
+
+// Valid indicates whether the value is a known member of the EvalPromptCacheUsageCoverage enum.
+func (e EvalPromptCacheUsageCoverage) Valid() bool {
+	switch e {
+	case EvalPromptCacheUsagePropertiesCoverageComplete:
+		return true
+	case EvalPromptCacheUsagePropertiesCoveragePartial:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for EvalPublicPlanMembersEligibility.
 const (
 	EvalPublicPlanPropertiesMembersItemsPropertiesEligibilityBlocked     EvalPublicPlanMembersEligibility = "blocked"
@@ -9996,10 +10014,13 @@ type EvalEfficiencyFreshness string
 
 // EvalEfficiencyArm defines model for EvalEfficiencyArm.
 type EvalEfficiencyArm struct {
-	Amount    nullable.Nullable[string]  `json:"amount"`
-	MedianMs  nullable.Nullable[float32] `json:"medianMs"`
-	Passed    int                        `json:"passed"`
-	VariantId EvalId                     `json:"variantId"`
+	Amount   nullable.Nullable[string]  `json:"amount"`
+	MedianMs nullable.Nullable[float32] `json:"medianMs"`
+	Passed   int                        `json:"passed"`
+
+	// PromptCache Logical calls and input tokens independent of pricing. Positive cached input counts as a hit. Missing cached tokens count as a miss. Omitted when no logical calls were tracked.
+	PromptCache *EvalPromptCacheUsage `json:"promptCache,omitempty"`
+	VariantId   EvalId                `json:"variantId"`
 }
 
 // EvalEfficiencyItem defines model for EvalEfficiencyItem.
@@ -10450,6 +10471,18 @@ type EvalProgressPoint struct {
 	GapBefore  bool                   `json:"gapBefore"`
 	ObservedAt EvalTimestamp          `json:"observedAt"`
 }
+
+// EvalPromptCacheUsage Logical calls and input tokens independent of pricing. Positive cached input counts as a hit. Missing cached tokens count as a miss. Omitted when no logical calls were tracked.
+type EvalPromptCacheUsage struct {
+	CachedInputTokens string                       `json:"cachedInputTokens"`
+	Calls             string                       `json:"calls"`
+	Coverage          EvalPromptCacheUsageCoverage `json:"coverage"`
+	Hits              string                       `json:"hits"`
+	InputTokens       string                       `json:"inputTokens"`
+}
+
+// EvalPromptCacheUsageCoverage defines model for EvalPromptCacheUsage.Coverage.
+type EvalPromptCacheUsageCoverage string
 
 // EvalPublicPlan defines model for EvalPublicPlan.
 type EvalPublicPlan struct {
@@ -11493,6 +11526,9 @@ type LLMCostSummary struct {
 	// PricedCalls Exact nonnegative aggregate call/report count.
 	PricedCalls CostCounter `json:"pricedCalls"`
 
+	// PromptCache Logical calls and input tokens independent of pricing. Positive cached input counts as a hit. Missing cached tokens count as a miss. Omitted when no logical calls were tracked.
+	PromptCache *PromptCacheUsage `json:"promptCache,omitempty"`
+
 	// Reports Expected Worker and Planner report slots, including unreceived reports and retained slots from deleted children.
 	Reports          CostCounter                          `json:"reports"`
 	Scope            LLMCostSummaryScope                  `json:"scope"`
@@ -12442,6 +12478,9 @@ type ProjectPage struct {
 	Page  PageInfo  `json:"page"`
 }
 
+// PromptCacheUsage Logical calls and input tokens independent of pricing. Positive cached input counts as a hit. Missing cached tokens count as a miss. Omitted when no logical calls were tracked.
+type PromptCacheUsage = EvalPromptCacheUsage
+
 // PublishConfigurationRequest defines model for PublishConfigurationRequest.
 type PublishConfigurationRequest struct {
 	union json.RawMessage
@@ -12853,8 +12892,11 @@ type RunSpend struct {
 	Page         PageInfo                             `json:"page"`
 	Previous     RunSpendTotals                       `json:"previous"`
 	Projects     RunFailureProjects                   `json:"projects"`
-	Reported     nullable.Nullable[NullableUSDAmount] `json:"reported"`
-	Selection    RunSpendTotals                       `json:"selection"`
+
+	// PromptCache Logical calls and input tokens independent of pricing. Positive cached input counts as a hit. Missing cached tokens count as a miss. Omitted when no logical calls were tracked.
+	PromptCache *PromptCacheUsage                    `json:"promptCache,omitempty"`
+	Reported    nullable.Nullable[NullableUSDAmount] `json:"reported"`
+	Selection   RunSpendTotals                       `json:"selection"`
 }
 
 // RunSpendDay defines model for RunSpendDay.
@@ -12928,6 +12970,9 @@ type RunSpendUsage struct {
 
 	// OutputTokens Exact nonnegative aggregate call/report count.
 	OutputTokens *CostCounter `json:"outputTokens,omitempty"`
+
+	// PromptCache Logical calls and input tokens independent of pricing. Positive cached input counts as a hit. Missing cached tokens count as a miss. Omitted when no logical calls were tracked.
+	PromptCache *PromptCacheUsage `json:"promptCache,omitempty"`
 
 	// TotalTokens Exact nonnegative aggregate call/report count.
 	TotalTokens *CostCounter `json:"totalTokens,omitempty"`

@@ -1,0 +1,88 @@
+schema_version: "1.0"
+id: V581-006
+title: "Verify the single-question Workflow from the browser through a Runtime change"
+milestone: worker-human-input-2026-12
+epic: quality
+kind: chore
+priority: P1
+status: pending
+depends_on: [V581-003, V581-005, V581-011]
+languages: [go, python, typescript, markdown]
+goal: >-
+  Prove that a person can answer and finish a document after the original Worker has gone away,
+  including adverse exits, before calling the first slice ready.
+demonstration: >-
+  Use an isolated database, a deterministic Gateway and a real browser. Open one question, run
+  unrelated work on the released slot, restart Server, answer, restore on a fresh allocation and
+  compare the final document to a continuous control.
+context:
+  authority: >-
+    On 2026-12-15 and 2026-12-16 the user requested on-demand ADK checkpoints, encryption, suspend
+    and resume, fork and ask_human, with evidence kept separate. The user asked to plan the work and
+    maximize reuse. The agent proposes an independent release decision for one question without
+    requiring the later optimization and branching tasks.
+    On 2026-12-16 the user chose ArtifactStore, its existing exact revision holds and an exact
+    ArtifactRef in AllocationSpec. The user also requested a separate general temporary artifact
+    task on 2026-12-16. Verify V581-005 recovery together with V581-011 storage reclamation.
+  proposal: docs/proposals/0073-worker-conversation-checkpoints.md
+  specification:
+    - docs/spec/execution/worker.md#WRK-R66
+    - docs/spec/tools/toolsets.md#TLS-R44
+    - docs/spec/execution/scheduler.md#SCH-R78
+    - docs/spec/execution/scheduler.md#SCH-R114
+    - docs/spec/ui/ui.md#UI-R2
+    - docs/spec/platform/security.md#SEC-R15
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R65
+  review: >-
+    Cross-component acceptance for V581-001 through V581-005 and V581-011.
+  finding: >-
+    SDK probes alone cannot establish Run, UI, persistence, encryption, delivery and cleanup
+    behavior together.
+  verification: >-
+    Add the named focused regressions with this task where missing. Verify nonempty selections. Use
+    real PostgreSQL in a disposable database. Missing database or process coverage is a gap. Record
+    actual commands, results and remaining gaps. No live deployment or full suite is requested.
+scope:
+  in:
+    - >-
+      Run a real process test using disposable fixtures and the one-slot scenario. Record the
+      source and target identities, model admissions, usage, answer count, result revisions and
+      release facts without recording conversation content.
+    - >-
+      Exercise ordinary direct operation, no-question completion, cancellation, expiry, duplicate
+      response, restart, wrong key and stale sender. Verify unchanged existing handoff and
+      recoverable backups. Record focused checks and gaps.
+  out:
+    - >-
+      No live Eval, demo rollout, completion of unrelated handoff work, parallel execution,
+      repeated questions, fork, or general crash recovery.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Browser to Worker flow yields exactly one accepted answer and final result, no repeated closed
+      tool and no entire transcript in the UI. Other work progresses during the wait.
+  - id: A2
+    text: >-
+      Cover owner permissions, two tabs, missing notifications, cancellation, expiry and recovery
+      with real PostgreSQL and processes. Verify all releases and protected cleanup. Confirm no
+      checkpoint on ordinary completion. Verify that the receiving AllocationSpec pins exactly
+      the accepted ArtifactStore revision, contains no transcript and grants no ordinary access.
+      Verify ArtifactStore hold_count stays at one for the sole consumer across answer, replay
+      and reallocation. After final release or abandoned upload expiry verify immediate denial,
+      restart before maintenance and observe reclamation under Queue Pause without another write
+      or Run deletion. Ordinary results and independent evidence survive.
+  - id: A3
+    text: >-
+      Record first-slice limits and a ready or blocked verdict. Missing fixtures, skipped required
+      tests, zero selections and unverified failure outcomes block acceptance.
+tests:
+  - command: "make require-database"
+    covers: [A1, A2, A3]
+  - command: "go test -tags=e2e -count=1 -timeout=20m ./tests/ui-stack -run '^TestBrowserAskHumanResume'"
+    covers: [A1, A2, A3]
+  - command: "go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^(TestHumanInputOperation|TestWorkerAskHuman|TestCheckpointFaults|TestTemporaryArtifactMaintenance)'"
+    covers: [A1, A2, A3]
+  - command: "cd runtime && uv run python -m pytest -q tests/test_worker_checkpoint.py tests/test_operation_sources.py"
+    covers: [A1, A3]
+  - command: "make generate-public-client-check ui-generate-check"
+    covers: [A3]

@@ -3,15 +3,17 @@ package evalstore
 import (
 	"context"
 
+	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/evaldomain"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
 
 type EfficiencyArm struct {
-	VariantID string   `json:"variantId"`
-	Passed    int      `json:"passed"`
-	Amount    *string  `json:"amount"`
-	Median    *float64 `json:"medianMs"`
+	PromptCache *reporting.PromptCacheUsage `json:"promptCache,omitempty"`
+	VariantID   string                      `json:"variantId"`
+	Passed      int                         `json:"passed"`
+	Amount      *string                     `json:"amount"`
+	Median      *float64                    `json:"medianMs"`
 }
 type EfficiencyTotals struct {
 	SuiteID    string        `json:"suiteId"`

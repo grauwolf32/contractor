@@ -3837,6 +3837,43 @@
         }
       ]
     },
+    "PromptCacheUsage": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Logical calls and input tokens independent of pricing. Positive cached input counts as a hit. Missing cached tokens count as a miss. Omitted when no logical calls were tracked.",
+      "required": [
+        "coverage",
+        "calls",
+        "hits",
+        "inputTokens",
+        "cachedInputTokens"
+      ],
+      "properties": {
+        "coverage": {
+          "type": "string",
+          "enum": [
+            "complete",
+            "partial"
+          ]
+        },
+        "calls": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,37})$"
+        },
+        "hits": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,37})$"
+        },
+        "inputTokens": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,37})$"
+        },
+        "cachedInputTokens": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,37})$"
+        }
+      }
+    },
     "EfficiencyArm": {
       "type": "object",
       "additionalProperties": false,
@@ -3847,6 +3884,9 @@
         "medianMs"
       ],
       "properties": {
+        "promptCache": {
+          "$ref": "#/$defs/PromptCacheUsage"
+        },
         "variantId": {
           "$ref": "#/$defs/Id"
         },
