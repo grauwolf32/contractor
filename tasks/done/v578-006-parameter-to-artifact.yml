@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on:
 - V578-001
 languages:
@@ -83,3 +83,11 @@ tests:
 - command: go run ./cmd/contractor server config validate --root ./configs
   covers:
   - A1
+implementation_commit: 22faeea0253d1c392c6a004b0c21835821bed0ab
+verification:
+- Shared Go and Studio fixtures cover the default and custom names, missing bindings and optional values. The
+  named source is removed only from later Stage contexts. The scheduler, resolved validator, PostgreSQL binding,
+  replay, claim and generation tests passed with no skips.
+- TestResearchCollectionAcrossProductionProcesses/serial passed with the existing collection driver. The existing
+  public handoff identity and destination still have an installed consumer. No additional operation was required.
+  83 UI tests passed, including 4 shared cases. Verified clients, graph, specification and shipped config.
