@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: inquiry_observe, version: "1"}
+spec:
+  description: Inspect the material for the assigned question.
+  runtime: adk@1
+  instructions: {ref: instructions/inquiry-observe-v1.md}
+  toolsets:
+    - ref: text-artifacts@1
+      tools: [read_inquiry, record_observation]
+  sandboxProfile: local-workdir@1

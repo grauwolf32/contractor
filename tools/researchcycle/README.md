@@ -1,5 +1,22 @@
 # Contractor research cycles
 
+## Open questions
+
+Start [research-open@1](../../configs/workflows/research_open.yaml) as an ordinary
+Run. Bind two existing artifacts, a plain text `goal` (up to 4096 UTF-8 bytes)
+and a `material` (UTF-8 plain text, Markdown or JSON, up to 32 KiB). Leave
+parameters empty. JSON is treated as source text. No script in this directory,
+precomputed questions or task-specific vocabulary is required.
+
+The [role and tool guide](../../docs/proposals/0067-research-cycle.md#открытый-цикл-с-вопросами-worker)
+describes the request flow. The Run returns `result`, with a sufficient
+conclusion or an explicit insufficient judgement and a reason. The history
+retains every provisional choice and the quoted source revision. Project
+metadata is optional context. This Workflow does not publish Project claims,
+read other Audits or allocate new Audit hypothesis IDs.
+
+The other comparisons below use historical, closed inputs.
+
 ## Checking translations against known facts (G32)
 
 [Study design and outcomes](../../docs/research/glm-translation-check-20261215.md).
