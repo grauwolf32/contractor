@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-138 open tasks: 25 in progress, 91 pending, 4 partial, 18 deferred. 2395 finished: 2370 completed, 25 archived.
+139 open tasks: 24 in progress, 93 pending, 4 partial, 18 deferred. 2396 finished: 2371 completed, 25 archived.
 
 ## In progress
 
@@ -28,7 +28,6 @@ the epics are in [epics.yml](epics.yml).
 | [V563-108](v563-108-retire-catalog-versions.yml) | workflows | chore | P2 | Retire superseded AuditProfile and Workflow versions from the shipped catalog |
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
-| [V564-174](v564-174-repeat-g41-shared-review.yml) | planner-worker | feature | P1 | Run G41 with the same verified Reviewer on all three open strategies |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
@@ -61,6 +60,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-001](v469-001-opencode-audit-prototype.yml) | chore | P1 | — | Prove two ordinary Runs can reuse one OpenCode Audit container |
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
 | [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | — | Enforce the remaining cycle allowance before every paid model attempt |
+| [V564-175](v564-175-end-inquiry-design-on-write.yml) | feature | P1 | — | End open question design after the first verified decision |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
 
 ### Runtime labels, configuration and credentials (`runtime-config`)
@@ -163,6 +163,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-158](v564-158-route-question-generation.yml) | chore | P2 | — | Compare a model-generated agenda with questions composed during an open inquiry |
 | [V564-159](v564-159-compare-correcting-early-decisions.yml) | chore | P2 | — | Test preventing early errors against selective correction and recovery of abstentions |
 | [V564-162](v564-162-connect-open-inquiry-to-audit-evidence.yml) | feature | P2 | — | Carry open research across Runs through exact Audit hypotheses and evidence |
+| [V564-176](v564-176-test-open-evidence-coverage.yml) | chore | P1 | — | Isolate missing evidence from answer and abstention errors in open inquiry |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
 
 ### Podman sandbox (`sandbox`)
@@ -257,7 +258,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 10 | 72 | 110 | 73 | 152 |
-| Planners and the Worker model boundary (`planner-worker`) | 14 | 69 | 87 | 69 | 145 |
+| Planners and the Worker model boundary (`planner-worker`) | 14 | 70 | 87 | 69 | 145 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
@@ -269,7 +270,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 9 | 84 | 46 | 39 | 69 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
-| Evaluations (`evals`) | 34 | 65 | 74 | 123 | 100 |
+| Evaluations (`evals`) | 35 | 65 | 74 | 124 | 100 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 90 | 105 | 57 | 113 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 27 | 74 | 25 | 57 |

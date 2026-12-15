@@ -1,0 +1,81 @@
+schema_version: "1.0"
+id: V564-175
+title: "End open question design after the first verified decision"
+milestone: research-context-2026-12
+epic: planner-worker
+kind: feature
+priority: P1
+status: pending
+depends_on: [V564-163, V564-166]
+languages: [python, go]
+goal: >-
+  Deliver a validated question menu or a request for review once, even when
+  the model would repeat the successful tool call indefinitely.
+demonstration: >-
+  Exercise both Hybrid and Full LLM in an isolated scripted workflow. Reject
+  every additional model request by the same designer after its successful
+  single decision. Verify the exact saved revision at the next stage.
+context:
+  authority: >-
+    Agent proposal after the user requested separate DeepSeek checks on
+    2026-12-15. It changes no current role, model or deployment until accepted.
+  specification:
+    - docs/spec/execution/worker.md#WRK-R210
+    - docs/spec/artifacts/artifact-store.md#ART-R159
+  evidence: >-
+    G41C run_445502e64aec0d7f3a6f54e469d11e80 r1_ask had 106 successful
+    propose_questions calls and 1352565 tokens after the first success.
+    run_926328320612722481c4ea5db741c68e r2_ask had 15 and 107208.
+    Operators cancelled both. Neither reached the final Reviewer.
+    In runtime/src/contractor_runtime/toolsets/text_artifacts/tools.py:220
+    ProposeQuestions returns a decision binding. Only _TerminalReview
+    currently declares a terminal write. The proposing role also exposes
+    request_review and WRK-R210 currently excludes multiple writers.
+  decision_needed: >-
+    Approve a versioned opt-in designer. Prefer a single trusted owner for
+    mutually exclusive propose_questions and request_review actions with
+    the same decision slot. Alternative one tool with a discriminated input
+    and a single writer, at the cost of changing the model interface.
+    Compare with a prompt reminder locally before selecting the default.
+scope:
+  in:
+    - "Version the opt-in role and both consumers, preserving ordinary control identities and existing model and token choices."
+    - "Inspect ask_question, choose_question, record_observation and assess_evidence for the same risk. Keep changes scoped to the menu designer."
+  out:
+    - "No general stop on artifact writes, extra retry, changes to question ranking, deployment or new live series. V564-124 owns per-attempt admission."
+requirements:
+  - id: R1
+    text: "Require one unambiguous decision from the prepared owner with the exact current revision, bound output and trusted observation. Retain all other WRK-R210 checks. Never infer completion from an action name or a historical artifact."
+  - id: R2
+    text: "Block the next model call after a confirmed write. Preserve separate discover and request-review eligibility, ordinary validation, cancellation, accounting and final-call success."
+failure_outcomes:
+  - operation: "Publish a single designer decision"
+    permanent: "Reject incompatible writers at preparation and duplicate or mixed writes before mutation. Reject a receipt or binding mismatch."
+    retryable: "Correct invalid inputs before publication inside the original limits."
+    ambiguous: "Reconcile the existing receipt. Do not write another menu."
+    cancelled: "Join the invocation, preserve measured usage and do not synthesize a decision."
+    timeout: "Use the existing absolute deadline. An unconfirmed write grants no continuation."
+cardinality:
+  - collection: "Open designer outputs"
+    expected: "One menu or request for review per invocation"
+    maximum: "One decision, up to three questions per menu, three iterations per existing open Workflow"
+    bound: "No further model request after success. No reload of unrelated artifacts."
+lifecycle:
+  - entity: "Designer output"
+    delete: "Existing Run artifact lifecycle."
+    cascade: "No new store or entity."
+    retention: "Keep revision, charge and trace even if a later stage fails."
+acceptance_criteria:
+  - id: A1
+    given: "First-turn discovery, later menu, voluntary review and a model scripted to repeat"
+    when: "A designer produces one valid decision"
+    then: "A single approved write ends this invocation, selector or review sees that revision and no later model call occurs in it."
+  - id: A2
+    given: "Invalid input, mixed calls, forged or stale receipt, lost reply, cancellation or last-call success"
+    when: "Running through the production tool path"
+    then: "Existing validation and accounting hold. A repeated call cannot overwrite a confirmed decision. Legacy published identities remain immutable."
+tests:
+  - command: "Targeted Runtime tool and ADK completion tests with a recording gateway."
+    covers: [A1, A2]
+  - command: "Targeted Server and Runtime integration with disposable PostgreSQL, exact revisions and both exits. Validate the catalog lock."
+    covers: [A1, A2]

@@ -1,0 +1,51 @@
+schema_version: "1.0"
+id: V564-176
+title: "Isolate missing evidence from answer and abstention errors in open inquiry"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: pending
+depends_on: [V564-174]
+languages: [python]
+goal: >-
+  Determine whether a follow-up question aimed at a missing premise improves
+  supported answers, and how often the Reviewer confuses proving insufficient
+  information with resolving the original question.
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-15 under the user's instruction to record
+    issues and improvement experiments. No model switch or live dispatch
+    is authorized by this task alone.
+  design: docs/research/open-inquiry-20261215/repeat/README.md
+  finding: >-
+    All six weak G41B publications cited every available nonempty quote.
+    Five of six unanswerable assignments published sufficient while the
+    prose left the target unknown. Two refusals with a known answer lacked
+    a prediction and a quote together. In 29 delivered first menus all
+    questions tied on the Server criterion. G41B is development data now.
+scope:
+  in:
+    - "Audit the stage where each missing premise disappeared. Separate extraction, choice, delivery, eligibility, citation and status."
+    - "Propose a matched follow-up at an existing decision point with a fixed remaining grant. Compare asking for the missing support with another discrimination question. Evaluate status guidance separately on frozen histories."
+  out:
+    - "No domain-specific prompts, automatic sufficiency decision, production catalog edits or unapproved paid requests."
+requirements:
+  - id: R1
+    text: "On the frozen material verify the six citation gaps, the two structural refusals and five status mismatches. Distinguish a false specific answer from an explicit statement of uncertainty."
+  - id: R2
+    text: "Freeze the rubric and a held-out set of new structures before scoring. Include answerable and unresolved tasks, separately score the first question without forecasts, preserve failed assignments and report paired differences and cost coverage."
+  - id: R3
+    text: "Evaluate one change at a time on the same initial artifacts. Do not treat a re-ranked question as an observed outcome. Do not infer a hard per-request ceiling from an end-of-stage charge."
+acceptance_criteria:
+  - id: A1
+    given: "G41B retained histories and keyed results"
+    when: "Replaying evidence coverage without another model call"
+    then: "A per-project table explains where the premise or eligible forecast was lost and distinguishes native from semantic abstention."
+  - id: A2
+    given: "A proposed neutral comparison"
+    when: "Checking its calibration examples, assignments and stop rules"
+    then: "Independent answerable, unanswerable and discovery examples can discriminate the mechanisms. A plan alone makes no live performance claim."
+tests:
+  - command: "Run the targeted offline ledger verification on the archived study and the new rubric fixtures."
+    covers: [A1, A2]
