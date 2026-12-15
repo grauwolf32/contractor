@@ -23,7 +23,8 @@ context:
     one continuation, reusing normal progression and the V581-002 operation. Recheck the V581-001
     decision before touching lifecycle states.
     On 2026-12-16 the user chose ArtifactStore for private checkpoints and an exact ArtifactRef
-    in the receiving AllocationSpec. Reuse Artifact.Write and Artifact.Read for the payload.
+    in the receiving AllocationSpec and required reuse of ArtifactStore's existing exact revision
+    holds. Reuse Artifact.Write and Artifact.Read for the payload.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
     - docs/spec/execution/worker.md#WRK-R66
@@ -41,6 +42,7 @@ context:
     - docs/spec/artifacts/artifact-store.md#ART-R40
     - docs/spec/artifacts/artifact-store.md#ART-R45
     - docs/spec/artifacts/artifact-store.md#ART-R46
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R63
     - docs/spec/artifacts/retention-and-deletion.md#DEL-R65
     - docs/spec/platform/security.md#SEC-R15
     - docs/spec/platform/limits.md
@@ -129,6 +131,13 @@ requirements:
       revision. Block generic reads, writes, metadata, history, exports, prefix reads, previews,
       model tools, ordinary Workflow bindings and list results before pagination. A ref alone
       confers no authority, including for a sibling allocation in the same Run.
+  - id: R8
+    text: >-
+      Register the upload, wait and continuation as short-lived holders under DEL-R63 and DEL-R65.
+      Use PostgreSQL triggers on the owning records to pass acquired and released exact keys to
+      contractor_artifact_hold_apply with strict=true in the same transaction. Reuse
+      artifact_binding_revisions.hold_count. No separate checkpoint reference counter, direct
+      Scheduler counter updates or additional holds for AllocationSpec copies or grants.
 failure_outcomes:
   - operation: "Upload the approved snapshot and accept the question"
     permanent: >-
@@ -217,7 +226,9 @@ acceptance_criteria:
     then: >-
       the same exact revision is recovered once through ArtifactStore. Only the assigned receiver
       can restore it. No current-version substitution, ordinary visibility, leaked metadata,
-      duplicate revision or payload in AllocationSpec occurs.
+      duplicate revision or payload in AllocationSpec occurs. PostgreSQL hold_count stays at one
+      across upload, wait, continuation and replay for the sole consumer. A missing
+      exact revision in a live scope aborts acquisition without committing the transition.
 tests:
   - command: "cd runtime && uv run python -m pytest -q tests/test_worker_checkpoint.py -k artifact_ref"
     covers: [A4]

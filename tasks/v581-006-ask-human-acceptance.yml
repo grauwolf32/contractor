@@ -21,7 +21,8 @@ context:
     and resume, fork and ask_human, with evidence kept separate. The user asked to plan the work and
     maximize reuse. The agent proposes an independent release decision for one question without
     requiring the later optimization and branching tasks.
-    On 2026-12-16 the user chose ArtifactStore and an exact ArtifactRef in AllocationSpec.
+    On 2026-12-16 the user chose ArtifactStore, its existing exact revision holds and an exact
+    ArtifactRef in AllocationSpec.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
     - docs/spec/execution/worker.md#WRK-R66
@@ -30,6 +31,7 @@ context:
     - docs/spec/execution/scheduler.md#SCH-R114
     - docs/spec/ui/ui.md#UI-R2
     - docs/spec/platform/security.md#SEC-R15
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R65
   review: >-
     Cross-component acceptance for V581-001 through V581-005.
   finding: >-
@@ -64,7 +66,8 @@ acceptance_criteria:
       with real PostgreSQL and processes. Verify all releases and protected cleanup. Confirm no
       checkpoint on ordinary completion. Verify that the receiving AllocationSpec pins exactly
       the accepted ArtifactStore revision, contains no transcript and grants no ordinary access.
-      Check reclamation after final use without another publication or Run deletion.
+      Verify ArtifactStore hold_count stays at one for the sole consumer across answer, replay
+      and reallocation. Check reclamation after final use without another publication or Run deletion.
   - id: A3
     text: >-
       Record first-slice limits and a ready or blocked verdict. Missing fixtures, skipped required

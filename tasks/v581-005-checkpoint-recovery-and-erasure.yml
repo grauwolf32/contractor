@@ -23,7 +23,8 @@ context:
     maximize reuse. The agent proposes fault qualification and bounded cleanup on the accepted
     one-question path. Existing interruption policy remains authoritative outside a committed wait.
     On 2026-12-16 the user chose ArtifactStore and an exact ArtifactRef in AllocationSpec and asked
-    who should manage deletion. The agent proposes Scheduler-owned consumer lifetimes and private
+    who should manage deletion. The user required reuse of ArtifactStore's existing exact revision
+    holds. The agent proposes Scheduler-owned consumer lifetimes and private
     binding retirement by ArtifactStore so unused snapshots can be reclaimed before Run purge.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
@@ -63,7 +64,7 @@ scope:
       restart key checks, backup and purge.
     - >-
       Extend ArtifactStore lifecycle and database guards for retiring private service bindings.
-      Update ART and DEL contracts and the hold inventory in the same change. Reuse bounded
+      Update ART and DEL retirement rules for the holders registered by V581-004. Reuse bounded
       Server maintenance and existing reclamation of unreferenced versions and blobs.
     - >-
       Test suspension around cancellation and Queue Pause, including confirmation loss and arrival
@@ -88,15 +89,17 @@ requirements:
   - id: R3
     text: >-
       Protect a committed upload until acceptance or bounded abandonment. Serialize expiry with
-      acceptance. Scheduler transfers strict exact holds from upload to wait to continuation
-      with each corresponding Run transition. Revoke allocation grants separately. Answer
+      acceptance. Scheduler changes the owning references in each Run transition. Reuse the
+      V581-004 triggers and contractor_artifact_hold_apply for release and replacement, including
+      abandonment and expiry. Revoke allocation grants separately. Answer
       submission, a read or a release alone cannot invalidate a recoverable continuation.
       Keep its AllocationSpec pinned to the same revision across reallocation.
   - id: R4
     text: >-
       On final consumer release or upload abandonment, atomically close the private binding to new
       grants, reads and holds. Only ArtifactStore may retire its current pointer after rechecking
-      that no independent hold survives. Require a Server-assigned temporary purpose and a closed
+      artifact_binding_revisions.hold_count = 0 under lock. Current pointers are independently
+      protected even at zero. Require a Server-assigned temporary purpose and a closed
       identity that cannot be reused. Never authorize retirement from a name alone. Do not write
       a replacement revision, refund lifetime inserts or require a later publication. Reconcile
       durable pending cleanup after restart and during Queue Pause without a Workflow lane.
@@ -171,7 +174,9 @@ acceptance_criteria:
     then: >-
       the committed continuation remains readable until released. Closing blocks stale and new
       grants. Cleanup converges over bounded passes without a new revision or a Run purge.
-      Ordinary current revisions and shared bytes survive. Repeated cleanup is harmless.
+      Check hold_count in PostgreSQL after rollback, restart and release. A surviving holder
+      blocks retirement. Ordinary current revisions at zero and shared bytes survive. Repeated
+      cleanup is harmless.
 tests:
   - command: "make require-database"
     covers: [A1, A2, A3, A4]

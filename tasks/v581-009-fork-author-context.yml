@@ -22,7 +22,8 @@ context:
     maximize reuse. The user requested forking one dialogue to different agents. The agent proposes
     two named sequential reviewers using authorized context on one slot. Parallel scheduling and
     full cloning are separate choices.
-    On 2026-12-16 the user chose ArtifactStore and an exact ArtifactRef in AllocationSpec.
+    On 2026-12-16 the user chose ArtifactStore, its existing exact revision holds and an exact
+    ArtifactRef in AllocationSpec.
     The agent proposes a shared revision only for identical approved views.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
@@ -76,6 +77,8 @@ requirements:
       ArtifactStore revision. Identical authorized views share one reference with distinct holds
       for both planned readers and separate allocation grants. Different views require their own
       approved revision or refusal before transfer. Keep the author's resume hold independent.
+      Register each planned branch as a DEL-R65 holder using the V581-004 strict
+      contractor_artifact_hold_apply path. Record each holder once even if its allocation changes.
 failure_outcomes:
   - operation: "Authorize, run and join the two reviewers"
     permanent: >-
@@ -119,7 +122,9 @@ acceptance_criteria:
       neither waits on the parent allocation. The parent sees both results in plan order exactly
       once. Both fork allocations receive the same exact reference for an identical view. After
       the first grant expires, the second reader still succeeds and the author's resume remains
-      valid. ArtifactStore reclaims the shared data only after the final hold ends.
+      valid. For a common part held only by the author and two reviewers, verify PostgreSQL
+      hold_count goes from three to two to one as reviewers finish. ArtifactStore reclaims the
+      shared data only after the final hold ends.
   - id: A2
     given: >-
       A different destination, reused number, missing result, duplicate task or cancellation

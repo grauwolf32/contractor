@@ -21,7 +21,8 @@ context:
     maximize reuse. The user asked about transferring only the third group when groups one and two
     are already stored. The agent proposes a bounded flat list of immutable parts for workflows that
     actually ask twice.
-    On 2026-12-16 the user chose ArtifactStore and an exact ArtifactRef in AllocationSpec.
+    On 2026-12-16 the user chose ArtifactStore, its existing exact revision holds and an exact
+    ArtifactRef in AllocationSpec.
     The agent proposes keeping one root reference when a snapshot spans several parts.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
@@ -66,9 +67,10 @@ requirements:
   - id: R3
     text: >-
       AllocationSpec.checkpoint.artifact pins a single private ArtifactStore manifest revision.
-      Its ordered parts have exact ArtifactRefs. Validate and hold the manifest and all parts
-      explicitly in the transition transaction. References in the encrypted body alone do not
-      protect parts. Limit reads to the receiver's approved set through Artifact.Read.
+      Its ordered parts have exact ArtifactRefs. Extend the V581-004 holder's exact keys to cover
+      the manifest and each distinct part revision once per holder. Use the same strict
+      contractor_artifact_hold_apply triggers on replacement. References in the encrypted body
+      alone do not protect parts. Limit reads to the receiver's approved set through Artifact.Read.
 failure_outcomes:
   - operation: "Commit or restore a later generation"
     permanent: >-
@@ -118,7 +120,8 @@ acceptance_criteria:
     then: >-
       the prior valid base survives until replacement, malformed references fail closed and unused
       parts disappear in bounded passes. A shared part remains readable through the new manifest
-      after the old manifest is reclaimed.
+      after the old manifest is reclaimed. Verify its ArtifactStore hold_count stays unchanged
+      across replacement by the same holder, rollback and replay.
 tests:
   - command: "cd runtime && uv run python -m pytest -q tests/test_checkpoint_parts.py"
     covers: [A1, A2]
