@@ -44,6 +44,7 @@ from contractor_runtime.toolsets.common.artifacts import (
     _unconfigured_client,
 )
 from contractor_runtime.toolsets.common.document_page import DocumentPage
+from contractor_runtime.toolsets.common.document_scope import GroupArgs
 from contractor_runtime.toolsets.common.document_session import (
     DocumentSession,
 )
@@ -170,6 +171,7 @@ class OpenAPIToolsetFactory:
         adapter_handles: AdapterHandles = EMPTY_ADAPTER_HANDLES,
         project_workspace: WorkspaceReader | None = None,
         prepared_document: PreparedDocument | None = None,
+        scope_source: ArtifactRef | None = None,
     ) -> Mapping[str, Any]:
         del run_id, workspace, adapter_handles
         require_selected_tools(selected, self.exported_tools)
@@ -191,12 +193,17 @@ class OpenAPIToolsetFactory:
                 prepared_document.seed,
                 _blank_document,
                 incremental="finish_openapi_pass" in selected,
+                scope=prepared_document.scope,
+                scope_source=scope_source,
+                progress=prepared_document.progress,
             )
             resources.prepared_bindings = session.prepared_bindings
         secrets = runtime_secrets(runtime_settings)
         constructors = {
             "check_openapi_coverage": CheckOpenAPICoverageTool,
-            "finish_openapi_pass": FinishOpenAPIPassTool,
+            "finish_openapi_pass": GroupedOpenAPIPassTool
+            if prepared_document and prepared_document.scope == "groups"
+            else FinishOpenAPIPassTool,
             "load_openapi": LoadOpenAPITool,
             "get_openapi_info": GetOpenAPIInfoTool,
             "set_openapi_info": SetOpenAPIInfoTool,
@@ -267,7 +274,11 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             document, artifact = self._require_document()
             return await self._prepare(
                 _targeted_copy,
-                {"artifact": artifact.model_dump(by_alias=True), "info": document["info"]},
+                {
+                    "artifact": artifact.model_dump(by_alias=True),
+                    "info": document["info"],
+                    **self._previous_pass(),
+                },
             )
 
     async def set_info(
@@ -532,7 +543,9 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
                 self._pass_document = None
             return result
 
-    async def finish_pass(self, reviewed: str, remaining: str) -> dict[str, Any]:
+    async def finish_pass(
+        self, reviewed: str, remaining: str, update: GroupArgs | None = None
+    ) -> dict[str, Any]:
         async with self._lock:
             self._pass_document = None
             baseline = await self._baseline()
@@ -555,6 +568,7 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
                     changed=changed,
                     gaps=gaps,
                     metrics=metrics,
+                    update=update,
                 )
             )
             return result
@@ -1253,6 +1267,31 @@ class FinishOpenAPIPassTool(_BaseOpenAPITool):
         return await self._call(
             {"reviewed": reviewed, "remaining": remaining},
             self._session.finish_pass(reviewed, remaining),
+            _artifact_metric,
+        )
+
+
+class GroupedOpenAPIPassTool(_BaseOpenAPITool):
+    name = "finish_openapi_pass"
+    description = """Validate and record one batch. Unmentioned groups remain open.
+
+    Args:
+        reviewed: What was verified against source in this pass, 1 to 512 characters.
+        remaining: Additional unfinished work only, up to 512 characters. Empty if none.
+        opened: New unfinished groups, up to 32 names of 1 to 96 characters. Use [] if none.
+        resolved: Up to 32 objects. Supply group (exact prior name), outcome (checked or
+            excluded), and reason (1 to 160 characters). Use [] if none.
+    """
+
+    def document_ready(self) -> bool:
+        return self._session.pass_ready(DEFAULT_TARGET_NAME)
+
+    async def __call__(
+        self, reviewed: str, remaining: str, opened: list[str], resolved: list[dict[str, Any]]
+    ) -> dict[str, Any]:
+        return await self._call(
+            {"reviewed": reviewed, "remaining": remaining, "opened": opened, "resolved": resolved},
+            self._session.finish_pass(reviewed, remaining, (opened, resolved)),
             _artifact_metric,
         )
 

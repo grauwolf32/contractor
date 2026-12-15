@@ -112,7 +112,17 @@ func validateStageMaterials(stage ResolvedStage) error {
 			return fmt.Errorf("context.documents requires one document")
 		}
 		d := c.Documents[0]
-		document = &contracts.PreparedDocument{Toolset: d.Toolset}
+		document = &contracts.PreparedDocument{Toolset: d.Toolset, Scope: d.Scope}
+		if d.Scope != "" && len(c.Workspace.Sources) != 1 {
+			return fmt.Errorf("document scope requires exactly one source")
+		}
+		if d.Progress != "" {
+			progress, ok := c.Artifacts[d.Progress]
+			if d.Scope == "" || !ok || !progress.Required || progress.Namespace == "inputs" || !c.Artifacts[d.Artifact].Required {
+				return fmt.Errorf("document progress requires a scoped document and required prior results")
+			}
+			aliases = append(aliases, d.Progress)
+		}
 		if document.Target() == "" || d.Target != document.Target() {
 			return fmt.Errorf("invalid prepared document role or target")
 		}

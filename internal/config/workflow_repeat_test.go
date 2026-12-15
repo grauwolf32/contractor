@@ -288,3 +288,44 @@ func TestWorkflowRepeatRejectsPreludeSummary(t *testing.T) {
 		t.Fatalf("prelude with summary escalation: %v", err)
 	}
 }
+
+func TestWorkflowRepeatCompanion(t *testing.T) {
+	fixture := string(readFile(t, "testdata/workflow-repeat/workflow.yaml"))
+	fixture = strings.Replace(fixture, "  inputs:\n", "  inputs:\n    notes: {required: true, mediaTypes: [application/json]}\n", 1)
+	fixture = strings.Replace(fixture, "    until:", `    companion:
+      name: notes
+      initial: {namespace: inputs, name: notes}
+      next: {namespace: check, name: copied}
+    until:`, 1)
+	fixture = strings.ReplaceAll(fixture, "repeat: state", "repeat: notes")
+	for _, tc := range []struct{ name, from, to string }{
+		{"paired", "", ""}, {"name", "name: notes\n", "name: state\n"},
+		{"unknown", "namespace: inputs, name: notes", "namespace: inputs, name: missing"},
+		{"late", "namespace: check, name: copied", "namespace: update, name: other"},
+		{"duplicate", "namespace: inputs, name: notes", "namespace: inputs, name: source"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := copyCoreFixture(t)
+			writeFile(t, filepath.Join(root, "workflows/repeat.yaml"), []byte(strings.Replace(fixture, tc.from, tc.to, 1)))
+			catalog, err := LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+			if tc.name != "paired" {
+				if err == nil {
+					t.Fatal("invalid companion accepted")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			wf, err := catalog.Workflow("bounded-repeat@1")
+			if err != nil {
+				t.Fatal(err)
+			}
+			for stage, ns := range map[string]string{"r1_check": "inputs", "r2_check": "r1_check", "r2_stopped": "r1_check", "r3_exhausted": "r3_check"} {
+				if got := wf.Stages[stage].Context.Artifacts["source"].Namespace; got != ns {
+					t.Errorf("%s: got %q want %q", stage, got, ns)
+				}
+			}
+		})
+	}
+}

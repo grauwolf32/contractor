@@ -31,6 +31,7 @@ from contractor_runtime.toolsets.common.artifacts import (
     _unconfigured_client,
 )
 from contractor_runtime.toolsets.common.document_page import DocumentPage
+from contractor_runtime.toolsets.common.document_scope import GroupArgs
 from contractor_runtime.toolsets.common.document_session import (
     DocumentSession,
 )
@@ -103,6 +104,7 @@ class LikeC4ToolsetFactory:
         adapter_handles: AdapterHandles = EMPTY_ADAPTER_HANDLES,
         project_workspace: Any = None,
         prepared_document: PreparedDocument | None = None,
+        scope_source: ArtifactRef | None = None,
     ) -> Mapping[str, Any]:
         del run_id
         require_selected_tools(selected, self.exported_tools)
@@ -120,12 +122,17 @@ class LikeC4ToolsetFactory:
                 prepared_document.seed,
                 lambda: ("", b""),
                 incremental="finish_likec4_pass" in selected,
+                scope=prepared_document.scope,
+                scope_source=scope_source,
+                progress=prepared_document.progress,
             )
             resources.prepared_bindings = session.prepared_bindings
         secrets = runtime_secrets(runtime_settings)
         constructors = {
             "check_likec4_views": CheckLikeC4ViewsTool,
-            "finish_likec4_pass": FinishLikeC4PassTool,
+            "finish_likec4_pass": GroupedLikeC4PassTool
+            if prepared_document and prepared_document.scope == "groups"
+            else FinishLikeC4PassTool,
             "load_likec4": LoadLikeC4Tool,
             "write_likec4": WriteLikeC4Tool,
             "read_likec4": ReadLikeC4Tool,
@@ -208,6 +215,7 @@ class _LikeC4Session(DocumentSession[str]):
                 "artifact": artifact.model_dump(by_alias=True),
                 "mediaType": TARGET_MEDIA_TYPE,
                 **window,
+                **self._previous_pass(),
             }
 
     async def append(self, content: str) -> dict[str, Any]:
@@ -251,12 +259,16 @@ class _LikeC4Session(DocumentSession[str]):
             )
             return result
 
-    async def finish_pass(self, reviewed: str, remaining: str) -> dict[str, Any]:
+    async def finish_pass(
+        self, reviewed: str, remaining: str, update: GroupArgs | None = None
+    ) -> dict[str, Any]:
         async with self._lock:
             self._pass_document = None
-            return await self._validating(self._finish_pass(reviewed, remaining))
+            return await self._validating(self._finish_pass(reviewed, remaining, update))
 
-    async def _finish_pass(self, reviewed: str, remaining: str) -> dict[str, Any]:
+    async def _finish_pass(
+        self, reviewed: str, remaining: str, update: GroupArgs | None
+    ) -> dict[str, Any]:
         content, _ = self._require_document()
         baseline = await self._baseline()
 
@@ -281,7 +293,12 @@ class _LikeC4Session(DocumentSession[str]):
             previous = {}
         changed, metrics = await self._prepare(_graph_delta, previous, graph)
         return await self._record_pass(
-            reviewed=reviewed, remaining=remaining, changed=changed, gaps=False, metrics=metrics
+            reviewed=reviewed,
+            remaining=remaining,
+            changed=changed,
+            gaps=False,
+            metrics=metrics,
+            update=update,
         )
 
     async def validate(self, *, views: bool = False) -> dict[str, Any]:
@@ -568,6 +585,31 @@ class FinishLikeC4PassTool(_BaseLikeC4Tool):
         return await self._call(
             {"reviewed": reviewed, "remaining": remaining},
             self._session.finish_pass(reviewed, remaining),
+            _artifact_metric,
+        )
+
+
+class GroupedLikeC4PassTool(_BaseLikeC4Tool):
+    name = "finish_likec4_pass"
+    description = """Validate and record one batch. Unmentioned groups remain open.
+
+    Args:
+        reviewed: What was verified against source in this pass, 1 to 512 characters.
+        remaining: Additional unfinished work only, up to 512 characters. Empty if none.
+        opened: New unfinished groups, up to 32 names of 1 to 96 characters. Use [] if none.
+        resolved: Up to 32 objects. Supply group (exact prior name), outcome (checked or
+            excluded), and reason (1 to 160 characters). Use [] if none.
+    """
+
+    def document_ready(self) -> bool:
+        return self._session.pass_ready(DEFAULT_TARGET_NAME)
+
+    async def __call__(
+        self, reviewed: str, remaining: str, opened: list[str], resolved: list[dict[str, Any]]
+    ) -> dict[str, Any]:
+        return await self._call(
+            {"reviewed": reviewed, "remaining": remaining, "opened": opened, "resolved": resolved},
+            self._session.finish_pass(reviewed, remaining, (opened, resolved)),
             _artifact_metric,
         )
 

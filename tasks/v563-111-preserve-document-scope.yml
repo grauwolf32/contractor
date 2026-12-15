@@ -5,7 +5,7 @@ milestone: project-workflows-quality
 epic: workflows
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V563-109]
 languages: [go, python, yaml, markdown]
 goal: >-
@@ -25,12 +25,14 @@ context:
     accepted revision still missed those groups.
   specification: docs/spec/tools/toolsets.md#TLS-R49
   design: docs/research/document-growth-20261215/README.md
-  decision_needed: >-
-    Product owner to choose the next experiment. Recommend comparing an explicit
-    bounded list of open groups with a simpler reminder containing the last
-    progress record. The reminder costs less but can forget earlier omissions.
-    Reconsider the stronger contract if it blocks valid scope reductions or
-    raises token cost without recovering verified coverage on new projects.
+    User 2026-12-15 selected all three variants on new projects, equal budgets,
+    independent paired follow-ups and a source-based coverage check on live GLM.
+  decision: >-
+    Keep the default builders unchanged while measuring the two opt-in variants.
+    The repeat compiler pins the companion result. The prepared document receives
+    the exact prior progress privately. Passing raw progress as a workspace file
+    would expose private bindings. Compare the simpler reminder with a bounded
+    reconciled list before promoting either.
 scope:
   in:
     - Both incremental builders and their repeat transitions under new immutable identities.

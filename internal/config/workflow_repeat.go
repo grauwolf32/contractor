@@ -11,17 +11,20 @@ import (
 	"go.yaml.in/yaml/v4"
 )
 
+type repeatBinding struct {
+	Name    string                `yaml:"name"`
+	Initial artifactBindingSource `yaml:"initial"`
+	Next    artifactBindingSource `yaml:"next"`
+}
+
 // A repeat is a bounded authoring construct. Only ordinary, distinct Stage
 // executions survive compilation; Scheduler never interprets a loop counter.
 type workflowRepeatSource struct {
-	MaxIterations int      `yaml:"maxIterations"`
-	Stages        []string `yaml:"stages"`
-	State         struct {
-		Name    string                `yaml:"name"`
-		Initial artifactBindingSource `yaml:"initial"`
-		Next    artifactBindingSource `yaml:"next"`
-	} `yaml:"state"`
-	Until struct {
+	MaxIterations int            `yaml:"maxIterations"`
+	Stages        []string       `yaml:"stages"`
+	State         repeatBinding  `yaml:"state"`
+	Companion     *repeatBinding `yaml:"companion,omitempty"`
+	Until         struct {
 		Artifact string    `yaml:"artifact"`
 		Field    string    `yaml:"field"`
 		Equals   yaml.Node `yaml:"equals"`
@@ -160,7 +163,20 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 	if !hasRequiredResult(last, repeat.State.Next) {
 		return fmt.Errorf("repeat next state must be a required result of its last Stage")
 	}
-	for _, binding := range []artifactBindingSource{repeat.State.Initial, repeat.State.Next} {
+	bindings := []artifactBindingSource{repeat.State.Initial, repeat.State.Next}
+	if c := repeat.Companion; c != nil {
+		if err := resolved.ValidateWorkflowName("repeat companion name", c.Name); err != nil {
+			return err
+		}
+		if c.Name == repeat.State.Name || c.Initial == repeat.State.Initial || c.Next == repeat.State.Next {
+			return fmt.Errorf("repeat companion must be distinct from state")
+		}
+		if _, inside := owners[c.Initial.Namespace]; inside || !hasRequiredResult(original[repeat.Stages[0]], c.Next) {
+			return fmt.Errorf("repeat companion requires an external initial binding and a required first Stage result")
+		}
+		bindings = append(bindings, c.Initial, c.Next)
+	}
+	for _, binding := range bindings {
 		if err := resolved.ValidateArtifactComponent("repeat state namespace", binding.Namespace); err != nil {
 			return err
 		}
@@ -188,7 +204,7 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 		}
 		for alias, a := range *ctx.Artifacts {
 			if a.Repeat.Kind != 0 {
-				if a.Repeat.Kind != yaml.ScalarNode || a.Repeat.Tag != "!!str" || a.Repeat.Value != repeat.State.Name || a.Namespace != "" || a.Name != "" || a.Required == nil || !*a.Required {
+				if a.Repeat.Kind != yaml.ScalarNode || a.Repeat.Tag != "!!str" || (a.Repeat.Value != repeat.State.Name && (repeat.Companion == nil || a.Repeat.Value != repeat.Companion.Name)) || a.Namespace != "" || a.Name != "" || a.Required == nil || !*a.Required {
 					return fmt.Errorf("repeat context must select the declared state alone and be required")
 				}
 				continue
@@ -234,6 +250,9 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 			return err
 		}
 		cursor = *stage.On.Succeeded.Next
+	}
+	if c := repeat.Companion; c != nil && !guaranteed[c.Initial] {
+		return fmt.Errorf("repeat companion initial binding is not guaranteed")
 	}
 	if !guaranteed[repeat.State.Initial] {
 		return fmt.Errorf("repeat initial state is not guaranteed by a required input or prelude result")
@@ -333,7 +352,20 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 			stage.Context.Artifacts = &bindings
 			for local, binding := range bindings {
 				if binding.Repeat.Kind != 0 {
-					binding.Namespace, binding.Name, binding.Repeat = state.Namespace, state.Name, yaml.Node{}
+					ref := state
+					if c := repeat.Companion; c != nil && binding.Repeat.Value == c.Name {
+						// Both state bindings advance together on exhaustion. The stop
+						// branch sees the pair that entered the current iteration.
+						previous := iteration - 1
+						if name == repeat.OnExhausted {
+							previous = iteration
+						}
+						ref = c.Initial
+						if previous > 0 {
+							ref = artifactBindingSource{Namespace: repeatName(previous, c.Next.Namespace), Name: c.Next.Name}
+						}
+					}
+					binding.Namespace, binding.Name, binding.Repeat = ref.Namespace, ref.Name, yaml.Node{}
 				} else if mapped := namespaces[binding.Namespace]; mapped != "" {
 					binding.Namespace = mapped
 				}

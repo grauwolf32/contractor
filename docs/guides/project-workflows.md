@@ -333,6 +333,23 @@ The overview is optional and cannot certify coverage.
    On failed runs, inspect the last successful batch and its progress. A newer
    unverified edit may also exist. Do not select it automatically.
 
+To pass scope across Workers, choose one of two opt-in variants for each
+format. They use the same builder, stop rule for document changes and draft
+exit as the primary versions.
+
+| Handoff | OpenAPI | LikeC4 |
+|---|---|---|
+| Document | `openapi-from-workspace@10` | `likec4-from-workspace@9` |
+| Document and last review | `openapi-with-reminder@1` | `likec4-with-reminder@1` |
+| Document, last review and unfinished groups | `openapi-with-groups@1` | `likec4-with-groups@1` |
+
+The reminder can forget earlier omissions. Groups stay open until the Worker
+checks them or explicitly excludes them with a reason. Check the final
+builder's `progress.openGroups`, `resolutions` and `remaining` when reviewing
+a draft. The list records only groups the Worker has identified. Starting
+a new Run from a document starts a fresh review without the old scope.
+Use a separate source inventory to measure coverage.
+
 The incremental versions publish one document per successful Run. For a separate
 manifest, validation report and comparison in the single-session path, select
 `openapi-from-workspace@9` or `likec4-from-workspace@8`. Existing Runs retain

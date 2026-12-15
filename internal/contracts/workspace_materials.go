@@ -74,6 +74,9 @@ func (t ResolvedAgentTemplate) ValidateMaterials(namespace string, document *Pre
 	}
 	seen := map[[2]string]bool{}
 	if document != nil {
+		if document.Scope != "" && (!progress || (document.Scope != "reminder" && document.Scope != "groups")) {
+			return Invalidf("invalid document scope or missing incremental check")
+		}
 		seen[[2]string{namespace, document.Target()}] = true
 	}
 	if progress {

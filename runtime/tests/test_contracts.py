@@ -1409,3 +1409,35 @@ def test_shared_likec4_workspace_bindings():
     data["agentTemplate"]["toolsets"][0]["tools"] = ["read_file"]
     with pytest.raises(ValueError):
         AllocationSpec.model_validate_json(json.dumps(data))
+
+
+def test_shared_document_scope():
+    for case in json.loads((FIXTURES / "document-scope-cases.json").read_bytes()):
+        data = json.loads((FIXTURES / "valid" / "allocation-spec-likec4.json").read_bytes())
+        doc = data["preparedDocument"]
+        doc["scope"] = case["scope"]
+        doc["progress"] = {"namespace": "previous", "name": "progress", "revision": "p1"}
+        if not case.get("missingSeed"):
+            doc["seed"] = {"namespace": "previous", "name": "architecture", "revision": "d1"}
+        if case.get("inputProgress"):
+            doc["progress"]["namespace"] = "inputs"
+        if case.get("missingRevision"):
+            del doc["progress"]["revision"]
+        if not case.get("missingSource"):
+            data["workspace"]["sources"] = [
+                {
+                    "target": "",
+                    "artifact": {"namespace": "inputs", "name": "source", "revision": "s1"},
+                }
+            ]
+        if not case.get("missingFinish"):
+            data["agentTemplate"]["toolsets"][1]["tools"] = [
+                "append_likec4",
+                "read_likec4",
+                "finish_likec4_pass",
+            ]
+        if case["valid"]:
+            AllocationSpec.model_validate_json(json.dumps(data))
+        else:
+            with pytest.raises(ValueError):
+                AllocationSpec.model_validate_json(json.dumps(data))

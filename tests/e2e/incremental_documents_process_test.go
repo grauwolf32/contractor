@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"fmt"
 	"net/http"
+	"strings"
 	"testing"
 )
 
@@ -19,12 +20,23 @@ func testIncrementalDocuments(t *testing.T) {
 		{"openapi", "openapi-from-workspace@10", false},
 		{"likec4", "likec4-from-workspace@9", false},
 		{"openapi", "openapi-from-workspace@10", true},
+		{"openapi", "openapi-with-groups@1", false},
+		{"likec4", "likec4-with-groups@1", false},
+		{"openapi", "openapi-with-reminder@1", false},
+		{"likec4", "likec4-with-groups@1", true},
 	} {
+		groups := strings.Contains(tc.workflow, "-groups")
+		scoped := groups || strings.Contains(tc.workflow, "-reminder")
+		resume := !tc.draft && !scoped
 		slot := tc.kind
 		if tc.draft {
 			slot = "draft_" + slot
 		}
-		t.Run(slot, func(t *testing.T) {
+		name := slot
+		if scoped {
+			name = tc.workflow + "-" + slot
+		}
+		t.Run(name, func(t *testing.T) {
 			tools := []string{"ls", "glob", "read_file", "grep", "read_context_history"}
 			var first, second []domainGatewayStep
 			var want string
@@ -53,10 +65,22 @@ func testIncrementalDocuments(t *testing.T) {
 			if tc.draft {
 				count = 9
 			}
+			read := map[string]string{"openapi": "get_openapi_info", "likec4": "read_likec4"}[tc.kind]
+			if groups {
+				second = nil // An unchanged first extension must still carry both open groups.
+				if tc.kind == "openapi" {
+					want = "Widget Service"
+				} else {
+					want = "model"
+				}
+			}
 			var scripts []domainGatewayStage
 			for i := range count {
 				var steps []domainGatewayStep
 				steps = append(steps, toolGatewayStep("read_file", fixedArguments(map[string]any{"path": "app.py"})))
+				if scoped && i > 0 {
+					steps = append(steps, toolGatewayStep(read, fixedArguments(map[string]any{})))
+				}
 				switch i {
 				case 0:
 					steps = append(steps, first...)
@@ -64,11 +88,43 @@ func testIncrementalDocuments(t *testing.T) {
 					steps = append(steps, second...)
 				}
 				remaining := ""
-				if tc.draft {
+				if tc.draft && !groups {
 					remaining = "manual review pending"
+				}
+				if scoped && !groups && i == 0 {
+					remaining = "inspect billing"
+				}
+				args := map[string]any{"reviewed": "app.py", "remaining": remaining}
+				if groups {
+					args["opened"], args["resolved"] = []any{}, []any{}
+					if i == 0 {
+						args["opened"] = []any{"billing", "shipping"}
+					}
+					if i == 2 && !tc.draft {
+						args["resolved"] = []any{
+							map[string]any{"group": "billing", "outcome": "checked", "reason": "billing.py only defines a value object"},
+							map[string]any{"group": "shipping", "outcome": "excluded", "reason": "shipping.py is a test helper"},
+						}
+					}
 				}
 				end := finalGatewayStep("Checked this batch.", nil)
 				end.validate = func(req map[string]any) error {
+					if scoped && i > 0 {
+						reads := findingsToolResponses(req, read)
+						if len(reads) != 1 {
+							return fmt.Errorf("missing document read %s", read)
+						}
+						view, ok := reads[0]["previousPass"].(map[string]any)
+						if !ok || view["reviewed"] != "app.py" || len(view) != map[bool]int{true: 3, false: 2}[groups] {
+							return fmt.Errorf("unexpected scope projection %v", view)
+						}
+						if groups && fmt.Sprint(view["openGroups"]) != "[billing shipping]" {
+							return fmt.Errorf("lost unfinished groups %v", view)
+						}
+						if !groups && i == 1 && view["remaining"] != "inspect billing" {
+							return fmt.Errorf("missing reminder")
+						}
+					}
 					responses := findingsToolResponses(req, finish)
 					decision := "continue"
 					if i == 2 && !tc.draft {
@@ -79,8 +135,8 @@ func testIncrementalDocuments(t *testing.T) {
 					}
 					return nil
 				}
-				steps = append(steps, toolGatewayStep(finish, fixedArguments(map[string]any{"reviewed": "app.py", "remaining": remaining})), end)
-				if i == 1 && !tc.draft {
+				steps = append(steps, toolGatewayStep(finish, fixedArguments(args)), end)
+				if i == 1 && resume {
 					// Fail after both the edit and progress have committed. Resume
 					// must compare to the original seed and update progress by CAS.
 					steps[len(steps)-1].modelFail = true
@@ -91,9 +147,13 @@ func testIncrementalDocuments(t *testing.T) {
 			}
 			h := startConfiguredFindingsHarness(t, scripts, nil)
 			project := createProjectResource(t, h.client, h.baseURL)
-			source := uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", "source", "application/zip", projectSourceArchive(t))
+			archive := projectSourceArchive(t)
+			if scoped {
+				archive = workerObservationArchive(t, map[string]string{"app.py": projectSource, "billing.py": "class Bill: pass", "shipping.py": "# test helper"})
+			}
+			source := uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", "source", "application/zip", archive)
 			rid := postProjectRun(t, h.client, h.baseURL, project.ProjectID, "incremental-"+slot, projectRunRequest(tc.workflow, map[string]artifactRef{"source": source}), false)
-			if !tc.draft {
+			if resume {
 				failed := waitForFindingsRun(t, h, rid, "failed")
 				if failed.ResumeStageExecutionID == nil || h.gateway.CompletedStages() != 2 {
 					t.Fatal("missing continuation after saved progress")

@@ -359,7 +359,14 @@ class AllocationPreparation:
                     else {}
                 ),
                 **(
-                    {"prepared_document": spec.prepared_document}
+                    {
+                        "prepared_document": spec.prepared_document,
+                        **(
+                            {"scope_source": spec.workspace.sources[0].artifact}
+                            if spec.workspace is not None and spec.prepared_document.scope
+                            else {}
+                        ),
+                    }
                     if spec.prepared_document is not None and ref == spec.prepared_document.toolset
                     else {}
                 ),

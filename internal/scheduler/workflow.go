@@ -263,7 +263,19 @@ func bindingRequirements(
 			if !ok || (input.Required && pinned.Artifact == nil) {
 				return nil, fmt.Errorf("%s has no StageContext pin", alias)
 			}
-			document = (&contracts.PreparedDocument{Toolset: toolset, Seed: pinned.Artifact}).Clone()
+			doc := contracts.PreparedDocument{Toolset: toolset, Seed: pinned.Artifact}
+			if len(stage.Context.Documents) > 0 {
+				cfg := stage.Context.Documents[0]
+				doc.Scope = cfg.Scope
+				if cfg.Progress != "" {
+					previous, ok := context.Artifacts[cfg.Progress]
+					if !ok || previous.Artifact == nil {
+						return nil, fmt.Errorf("document progress has no StageContext pin")
+					}
+					doc.Progress = previous.Artifact
+				}
+			}
+			document = doc.Clone()
 			if err := document.Validate(binding.Template, workspace, binding.Namespace); err != nil {
 				return nil, err
 			}
