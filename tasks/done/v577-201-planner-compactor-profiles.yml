@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V577-002
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -43,3 +43,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: b80f7cd5cd2f61f017af6bab28105df75b42a246
+verification: 2026-12-15. 13 targeted Go tests passed with no skips. Both distinct-profile variants failed before
+  the fix. Covered shared aliases, inherited Worker inference and a mismatched batch.
