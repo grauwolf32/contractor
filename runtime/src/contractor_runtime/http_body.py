@@ -61,7 +61,14 @@ class _ZlibStage:
             self._prefix = b""
             self._detect_deflate = False
         if not self._gzip:
-            return self._inflate(data, limit)
+            # One deflate stream must account for the whole representation.
+            # The first trailing byte can arrive with EOF or on a later read.
+            if data and self._decompressor.eof:
+                raise httpx.DecodingError("unexpected data after deflate stream")
+            output = self._inflate(data, limit)
+            if self._decompressor.unused_data:
+                raise httpx.DecodingError("unexpected data after deflate stream")
+            return output
 
         # zlib copies the input after the current member into unused_data.
         # Limit the size of that tail even for many tiny members in one read.
