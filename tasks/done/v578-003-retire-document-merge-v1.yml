@@ -6,7 +6,7 @@ epic: workflows
 kind: chore
 introduced_by: V553-004
 priority: P1
-status: in_progress
+status: completed
 depends_on:
 - V578-001
 languages:
@@ -55,3 +55,11 @@ tests:
 - command: go run ./cmd/contractor server config validate --root ./configs
   covers:
   - A1
+implementation_commit: b33c317a845344ce04dac853899ca98434f04763
+verification:
+- TestDocumentMergeAcrossProjectRuns passed with a real Server and disposable PostgreSQL. Checked exact bytes,
+  independent and overlapping edits, private review, manual adoption and stale writes. Catalog, Stage, transform
+  registry, 5 algorithm tests and transactional checks passed with no skips.
+- 19 focused UI tests and 5 catalog browser checks passed, including three themes at 390 to 1440 px. Shipped config,
+  specification, dependency graph and client generation checks passed. Existing installations with dependent references
+  remain outside this change.
