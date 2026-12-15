@@ -22,11 +22,13 @@ from contractor_runtime.toolsets.text_artifacts.rules import scalar_kind
 _RESEARCH = {"state", "decision", "source"}
 _OBSERVE = {"state", "decision", "measurements"}
 _REVIEW = {"state"}
+_EVIDENCE = {"state", "comparison"}
 _ROLES = {
     "author": _RESEARCH,
     "interpreter": _RESEARCH | {"draft"},
     "observer": _OBSERVE,
     "review": _REVIEW,
+    "evidence": _EVIDENCE,
 }
 _MAX_OBSERVATIONS = 24
 MAX_REASON = 1024
@@ -94,9 +96,76 @@ def _review_view(view: dict, layout: _ReviewLayout) -> dict:
     return view
 
 
-def _project(raw: dict[str, bytes], layout: _ReviewLayout = "original") -> dict:
+def _bind_evidence(doc: dict, view: dict, raw: bytes, pin: dict) -> dict:
+    """Check the Server's comparison against the same immutable input, including on writes."""
+    table = strict_json_loads(raw.decode())
+    versions = [c["key"] for c in view["candidates"]]
+    columns = [key.split("@", 1)[0] for key in versions]
+    if (
+        table.keys() != {"schema", "state", "versions", "rows"}
+        or table["schema"] != "contractor.research.evidence-table.v1"
+        or table["state"] != pin
+        or table["versions"] != versions
+        or len(set(columns)) != len(versions)
+        or not isinstance(table["rows"], list)
+    ):
+        raise ValueError
+    readings = {a["id"]: a["observed"] for a in view["observations"]}
+    sources = {}
+    for entry in doc["history"]:
+        trace = entry.get("trace")
+        if trace and trace.get("readingRevision"):
+            sources[trace["target"]] = trace["result"]
+    for row, check in zip(table["rows"], view["checks"], strict=True):
+        key = check["id"]
+        measured = key in readings
+        if (
+            row.keys() != {"id", "originGroup", "measured", "readingRef", "cells"}
+            or row["id"] != key
+            or row["originGroup"] != check["group"]
+            or row["measured"] is not measured
+            or row["readingRef"] != sources.get(key + "@1")
+            or not isinstance(row["cells"], list)
+            or check["predictions"].keys() != set(columns)
+        ):
+            raise ValueError
+        for column, status in zip(columns, row["cells"], strict=True):
+            forecast = check["predictions"][column]
+            if "value" not in forecast:
+                if status not in ("unknown", "outside") or forecast.keys() != {status}:
+                    raise ValueError
+            elif not measured:
+                if status != "unmeasured":
+                    raise ValueError
+            else:
+                matches = _same_value(forecast["value"], readings[key])
+                if status != ("match" if matches else "conflict"):
+                    raise ValueError
+    # The original typed answers and forecasts remain visible exactly once.
+    # A null reference says that no per-reading artifact was supplied.
+    view["evidenceTable"] = {
+        "versions": versions,
+        "rows": table["rows"],
+        "provenance": (
+            "originGroup is declared. Independence is unknown. "
+            "A null readingRef means unknown source artifact."
+        ),
+    }
+    if len(json.dumps(view, ensure_ascii=False, separators=(",", ":")).encode()) > _STATE_BYTES:
+        raise ToolInputError("Research view exceeds 64 KiB")
+    return view
+
+
+def _same_value(left: Any, right: Any) -> bool:
+    return type(left) is type(right) and left == right
+
+
+def _project(raw: dict[str, bytes], layout: _ReviewLayout, pin: dict) -> dict:
     """The selected Workflow defines the role. The model cannot select another view."""
-    state = _state(strict_json_loads(raw["state"].decode()))
+    doc = strict_json_loads(raw["state"].decode())
+    state = _state(doc)
+    if raw.keys() == _EVIDENCE:
+        return _bind_evidence(doc, _review_view(state, "original"), raw["comparison"], pin)
     if raw.keys() == _REVIEW:
         return _review_view(state, layout)
     decision = strict_json_loads(raw["decision"].decode())
@@ -152,6 +221,8 @@ class ResearchInputs:
         self, *, role: str | None = None, layout: _ReviewLayout = "original"
     ) -> tuple[dict, dict]:
         refs = self.resources.invocation_artifacts
+        if role == "review" and layout == "original" and refs.keys() == _EVIDENCE:
+            role = "evidence"
         if refs.keys() not in _ROLES.values() or (role is not None and refs.keys() != _ROLES[role]):
             raise ToolInputError("Expected the assigned research inputs")
         raw = {}
@@ -165,18 +236,19 @@ class ResearchInputs:
             if value.artifact != ref or value.media_type != media or len(value.data) > limit:
                 raise ToolInputError("Research input mismatch")
             raw[name] = value.data
+        pin = {
+            "ref": refs["state"].model_dump(by_alias=True),
+            "digest": _digest(raw["state"]),
+        }
         try:
             view = await threads.to_thread_until_done(
-                lambda: _project(raw, layout), name="research-view"
+                lambda: _project(raw, layout, pin), name="research-view"
             )
         except ToolInputError:
             raise
         except (KeyError, TypeError, ValueError, AttributeError, RecursionError):
             raise ToolInputError("Invalid research inputs for this turn") from None
-        return view, {
-            "ref": refs["state"].model_dump(by_alias=True),
-            "digest": _digest(raw["state"]),
-        }
+        return view, pin
 
 
 class _ResearchReader(ArtifactTool):
@@ -271,7 +343,7 @@ def review_text(
                 if "value" not in cell:
                     continue
                 expected, observed = cell["value"], measured[key]
-                if type(expected) is type(observed) and expected == observed:
+                if _same_value(expected, observed):
                     supported |= key in observations
                 elif row["channel"] == "fact":
                     raise ToolInputError("This version contradicts a fact")
