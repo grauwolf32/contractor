@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V65-002
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -43,3 +43,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 695a2232818ca69124b391ffb7e87526f6fc67a2
+verification: 2026-12-15. 8 targeted Go tests passed with no skips. The lost reply failed the review reproduction.
+  Both transaction boundaries now reuse one allocation and remove its binding on completion in PostgreSQL.
