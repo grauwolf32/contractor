@@ -1,0 +1,41 @@
+schema_version: '1.0'
+id: V577-311
+title: Reserve allocation RPC progress for dependent Workers
+milestone: server-runtime-grpc-2026-11
+epic: execution-core
+kind: defect
+introduced_by: V490-004
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- python
+goal: Reserve allocation RPC progress for dependent Workers.
+context:
+  authority: User approved the second Runtime review plan on 2026-12-15 including five scoped changes, targeted
+    regressions and local main integration.
+  finding: _rpc_connections.py:112 allows four pending Planner callbacks to occupy all channels while waiting
+    for co-located Worker lists.
+  siblings: Admit within the same 32 calls and original deadline. Queue cancellation, close, channel retirement,
+    ordinary calls and bulk transfers retain existing bounds.
+scope:
+  in:
+  - Three Planner leases leave one of four for Worker requests. A real gRPC callback with four pairs must finish
+    without cancellation.
+  - Admit within the same 32 calls and original deadline. Queue cancellation, close, channel retirement, ordinary
+    calls and bulk transfers retain existing bounds.
+  out:
+  - Deployment, model settings, new wire schemas, new channel pools and receipt or replay changes.
+acceptance_criteria:
+- id: A1
+  text: Three Planner leases leave one of four for Worker requests. A real gRPC callback with four pairs must
+    finish without cancellation.
+- id: A2
+  text: Admit within the same 32 calls and original deadline. Queue cancellation, close, channel retirement, ordinary
+    calls and bulk transfers retain existing bounds.
+tests:
+- command: runtime/.venv/bin/python -m pytest -p no:cacheprovider runtime/tests/test_allocation_rpc.py runtime/tests/test_planner_host.py
+    runtime/tests/test_bulk_rpc.py
+  covers:
+  - A1
+  - A2

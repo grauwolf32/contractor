@@ -1,0 +1,40 @@
+schema_version: '1.0'
+id: V577-313
+title: Reject bytes following the end of one deflate stream
+milestone: http-boundary-review-2026-12
+epic: http-tools
+kind: defect
+introduced_by: V506-003
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- python
+goal: Reject bytes following the end of one deflate stream.
+context:
+  authority: User approved the second Runtime review plan on 2026-12-15 including five scoped changes, targeted
+    regressions and local main integration.
+  finding: http_body.py:63 returns a completed deflate prefix while ignoring unused_data. The HTTP tool reports
+    a complete body for a damaged response.
+  siblings: Incomplete HTTP responses stay incomplete, and Gateway, Caido and OTLP retain classified failures
+    and bounds.
+scope:
+  in:
+  - Reject trailing data in the same or subsequent blocks for raw and wrapped deflate, including nested streams.
+    Preserve valid gzip members.
+  - Incomplete HTTP responses stay incomplete, and Gateway, Caido and OTLP retain classified failures and bounds.
+  out:
+  - Deployment, model settings, new wire schemas, new channel pools and receipt or replay changes.
+acceptance_criteria:
+- id: A1
+  text: Reject trailing data in the same or subsequent blocks for raw and wrapped deflate, including nested streams.
+    Preserve valid gzip members.
+- id: A2
+  text: Incomplete HTTP responses stay incomplete, and Gateway, Caido and OTLP retain classified failures and
+    bounds.
+tests:
+- command: runtime/.venv/bin/python -m pytest -p no:cacheprovider runtime/tests/test_http_body.py runtime/tests/test_gateway_response_bounds.py
+    runtime/tests/test_otlp_retries.py runtime/tests/test_http_target_policy.py
+  covers:
+  - A1
+  - A2

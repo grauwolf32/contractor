@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-133 open tasks: 24 in progress, 87 pending, 4 partial, 18 deferred. 2363 finished: 2338 completed, 25 archived.
+138 open tasks: 29 in progress, 87 pending, 4 partial, 18 deferred. 2363 finished: 2338 completed, 25 archived.
 
 ## In progress
 
@@ -35,6 +35,11 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V577-311](v577-311-planner-channels.yml) | execution-core | defect | P1 | Reserve allocation RPC progress for dependent Workers |
+| [V577-312](v577-312-grpc-malformed.yml) | execution-core | defect | P2 | Classify malformed native RPC messages at the codec boundary |
+| [V577-313](v577-313-deflate-end.yml) | http-tools | defect | P2 | Reject bytes following the end of one deflate stream |
+| [V577-314](v577-314-private-timestamps.yml) | api-contracts | defect | P3 | Check timestamp syntax before private model conversion |
+| [V577-315](v577-315-artifact-models.yml) | projects-artifacts | chore | P3 | Carry validated Artifact metadata through to its consumers |
 
 ## Pending
 
@@ -251,23 +256,23 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 10 | 72 | 108 | 73 | 150 |
-| Planners and the Worker model boundary (`planner-worker`) | 13 | 67 | 85 | 68 | 142 |
+| Run execution core (`execution-core`) | 12 | 72 | 110 | 73 | 151 |
+| Planners and the Worker model boundary (`planner-worker`) | 13 | 67 | 85 | 68 | 143 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
 | Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 8 | 33 |
 | Code analysis and taint annotations (`code-analysis`) | 2 | 15 | 19 | 4 | 26 |
-| HTTP and Caido tools (`http-tools`) | 3 | 28 | 42 | 19 | 43 |
+| HTTP and Caido tools (`http-tools`) | 4 | 28 | 43 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
 | Workflow catalog and document workflows (`workflows`) | 9 | 81 | 46 | 38 | 68 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 56 | 30 | 100 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 6 | 54 | 56 | 31 | 100 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 30 | 61 | 74 | 114 | 100 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 88 | 105 | 57 | 112 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 27 | 73 | 25 | 55 |
-| Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
+| Public API and wire contracts (`api-contracts`) | 2 | 3 | 45 | 31 | 24 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
 | Quality, CI and process (`quality`) | 15 | 2 | 42 | 185 | 35 |
