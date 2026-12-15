@@ -1,0 +1,38 @@
+schema_version: '1.0'
+id: V577-305
+title: Build compact line offsets directly from UTF-8 bytes
+milestone: runtime-resource-bounds-2026-11
+epic: code-analysis
+kind: chore
+introduced_by: V397-002
+priority: P3
+status: in_progress
+depends_on: []
+languages:
+- python
+goal: Keep line lookup exact while storing fixed-width offsets and avoiding a list of strings.
+context:
+  authority: On 2026-12-15 the user requested all Runtime kernel review corrections and one integration into local
+    main.
+  finding: core/lines.py:68-75 materializes a string per line and boxed offsets. One MiB of LF data incurred 48
+    MiB of temporary and retained allocations.
+  siblings: Use the existing byte line-break grammar, strict UTF-8 and a final end offset. Check both annotation
+    targets and structural anchors.
+scope:
+  in:
+  - Use the existing byte line-break grammar, strict UTF-8 and a final end offset. Check both annotation targets
+    and structural anchors.
+  - Run regressions through the affected Runtime paths.
+  out:
+  - Parser semantics and source size limits.
+acceptance_criteria:
+- id: A1
+  text: Empty, Unicode, CRLF, LF, CR and unterminated inputs match prior positions and invalid UTF-8 is rejected.
+- id: A2
+  text: A dense 1 MiB sample retains compact offsets and both consumers still resolve source coordinates.
+tests:
+- command: runtime/.venv/bin/python -m pytest -p no:cacheprovider runtime/tests/test_common_line_window.py runtime/tests/test_finding_anchors.py
+    runtime/tests/test_taint_annotations.py runtime/tests/test_taint_annotations_regressions.py runtime/tests/test_taint_annotations_hardening.py
+  covers:
+  - A1
+  - A2
