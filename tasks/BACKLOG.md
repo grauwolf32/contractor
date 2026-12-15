@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-132 open tasks: 25 in progress, 85 pending, 4 partial, 18 deferred. 2330 finished: 2305 completed, 25 archived.
+131 open tasks: 24 in progress, 85 pending, 4 partial, 18 deferred. 2331 finished: 2306 completed, 25 archived.
 
 ## In progress
 
@@ -28,7 +28,6 @@ the epics are in [epics.yml](epics.yml).
 | [V563-108](v563-108-retire-catalog-versions.yml) | workflows | chore | P2 | Retire superseded AuditProfile and Workflow versions from the shipped catalog |
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
-| [V564-148](v564-148-studio-evidence.yml) | evals | chore | P2 | Keep calibration and origin policy validation on the Server |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
@@ -263,7 +262,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 8 | 77 | 44 | 36 | 66 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 54 | 28 | 96 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
-| Evaluations (`evals`) | 30 | 61 | 74 | 113 | 100 |
+| Evaluations (`evals`) | 29 | 61 | 74 | 113 | 100 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 85 | 105 | 56 | 111 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 27 | 73 | 24 | 54 |

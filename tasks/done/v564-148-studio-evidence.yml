@@ -6,7 +6,8 @@ epic: evals
 kind: chore
 introduced_by: V564-106
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 7d25a67667373e2cf650393c28235856470ef8e2
 depends_on: []
 languages:
 - go
@@ -40,3 +41,5 @@ tests:
   covers:
   - A1
   - A2
+verification: 73 Studio checks passed. Server catalog preparation rejected six invalid matching pairs and retained
+  the checks for mismatched exits.
