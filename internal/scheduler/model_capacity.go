@@ -4,13 +4,14 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"slices"
 	"strconv"
 	"sync"
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/controlplane"
-	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/settingsstore"
 )
 
@@ -119,12 +120,37 @@ func (c *modelCapacity) release(g *capacityGrant) {
 	}
 }
 
-func (s *Scheduler) confirmCapacity(ctx context.Context, run runstore.WorkflowRun, stage string, batch []controlplane.Reservation) bool {
-	ids := profileSet{}
-	for _, route := range admissionModelRoutes(run.OwnerID, batch) {
-		ids[s.options.Inventory.Profile(route.Model)] = true
+// allocationModels lists the inference aliases executed through an allocation.
+// Capacity and Gateway recovery both include Worker auxiliaries.
+func allocationModels(r controlplane.Reservation) []string {
+	cfg := r.ResolvedRuntimeConfig
+	if cfg == nil || cfg.ModelFree {
+		return nil
 	}
-	claim, err := claimIDForRun(ctx, run.RunID)
+	models := []string{cfg.ModelPolicy.Model}
+	for _, policy := range []*contracts.ResolvedModelPolicy{cfg.SummarizerModelPolicy, cfg.CompactorModelPolicy} {
+		if policy != nil {
+			if model := policy.InferencePolicy().Model; !slices.Contains(models, model) {
+				models = append(models, model)
+			}
+		}
+	}
+	return models
+}
+
+func (s *Scheduler) confirmCapacity(ctx context.Context, runID, stage string, planner *resolved.ResolvedConsumerExecutionConfig, batch []controlplane.Reservation) bool {
+	ids := profileSet{}
+	for _, r := range batch {
+		for _, model := range allocationModels(r) {
+			ids[s.options.Inventory.Profile(model)] = true
+		}
+		// Planner compaction consumes a profile but runs outside the executor's
+		// Gateway recovery routes (PLN-R135). Its policy stays on the Stage.
+		if r.AgentTemplate.Runtime.IsPlanner() && planner != nil && planner.CompactorModelPolicy != nil {
+			ids[s.options.Inventory.Profile(planner.CompactorModelPolicy.InferencePolicy().Model)] = true
+		}
+	}
+	claim, err := claimIDForRun(ctx, runID)
 	s.capacity.mu.Lock()
 	defer s.capacity.mu.Unlock()
 	g := s.capacity.grants[stage]

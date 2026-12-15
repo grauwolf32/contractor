@@ -1,0 +1,45 @@
+schema_version: '1.0'
+id: V577-201
+title: Confirm the profile of the Planner compactor during placement
+milestone: model-settings-2026-12
+epic: execution-core
+kind: defect
+introduced_by: V577-002
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- go
+goal: When the compactor alone needs a second profile, confirm both profiles from the candidate models and pinned
+  Planner compactor. Keep mismatched allocations rejected.
+context:
+  authority: On 2026-12-15 the user requested all reviewed Server corrections and simplifications in one integration
+    into local main.
+  finding: internal/scheduler/model_capacity.go:124 used Gateway recovery routes to confirm all consumers. An independent
+    compactor profile caused permanent worker_execution_config_unavailable before dispatch.
+  siblings: Streamline and Router accept distinct or shared profiles. Worker auxiliary models use their inference
+    source. Planner compaction stays outside Gateway recovery.
+  specification:
+  - docs/spec/execution/scheduler.md#SCH-R189
+  - docs/spec/execution/scheduler.md#SCH-R190
+  - docs/spec/execution/planners.md#PLN-R135
+scope:
+  in:
+  - When the compactor alone needs a second profile, confirm both profiles from the candidate models and pinned
+    Planner compactor. Keep mismatched allocations rejected.
+  - Add focused Go coverage of the affected production path.
+  out:
+  - Changes to public contracts, stored identities, Runtime protocols or configured models.
+acceptance_criteria:
+- id: A1
+  text: When the compactor alone needs a second profile, confirm both profiles from the candidate models and pinned
+    Planner compactor. Keep mismatched allocations rejected.
+- id: A2
+  text: Streamline and Router accept distinct or shared profiles. Worker auxiliary models use their inference source.
+    Planner compaction stays outside Gateway recovery.
+tests:
+- command: go test -count=1 -json -run '^Test(ModelCapacity.*|PlannerAdmissionMatchesBinding|RouteProjectionSeparatesOwnerCredentialAndWorkerTransport|StagePlacementRoles|PostgresRejectedPlacementEndsUnadmittedRun)$'
+    ./internal/scheduler
+  covers:
+  - A1
+  - A2

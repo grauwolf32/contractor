@@ -9,18 +9,18 @@ import (
 	"slices"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/gatewayrecovery"
 	"github.com/grauwolf32/contractor/internal/runstore"
 )
 
 func reservationModelRoutes(ownerID string, reservation controlplane.Reservation) []gatewayrecovery.Route {
-	runtimeConfig := reservation.ResolvedRuntimeConfig
-	if runtimeConfig == nil || runtimeConfig.ModelFree {
+	models := allocationModels(reservation)
+	if len(models) == 0 {
 		return nil
 	}
-	route := gatewayrecovery.Route{OwnerID: ownerID, GatewayDigest: runtimeConfig.LLMGateway.Ref.Digest, Model: runtimeConfig.ModelPolicy.Model}
+	runtimeConfig := reservation.ResolvedRuntimeConfig
+	route := gatewayrecovery.Route{OwnerID: ownerID, GatewayDigest: runtimeConfig.LLMGateway.Ref.Digest}
 	if runtimeConfig.LLMCredential != nil {
 		route.CredentialID = runtimeConfig.LLMCredential.CredentialID
 	}
@@ -29,17 +29,10 @@ func reservationModelRoutes(ownerID string, reservation controlplane.Reservation
 		digest := sha256.Sum256(encoded)
 		route.TransportDigest = hex.EncodeToString(digest[:])
 	}
-	routes := []gatewayrecovery.Route{route}
-	// Auxiliary consumers share the Worker route except for their model alias.
-	for _, auxiliary := range []*contracts.ResolvedModelPolicy{runtimeConfig.SummarizerModelPolicy, runtimeConfig.CompactorModelPolicy} {
-		if auxiliary == nil || slices.ContainsFunc(routes, func(existing gatewayrecovery.Route) bool {
-			return existing.Model == auxiliary.InferencePolicy().Model
-		}) {
-			continue
-		}
-		next := route
-		next.Model = auxiliary.InferencePolicy().Model
-		routes = append(routes, next)
+	routes := make([]gatewayrecovery.Route, len(models))
+	for i, model := range models {
+		routes[i] = route
+		routes[i].Model = model
 	}
 	return routes
 }

@@ -11,6 +11,7 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/settingsstore"
 )
 
@@ -271,5 +272,92 @@ func TestModelCapacityObservation(t *testing.T) {
 	c.stop()
 	if c.observe(now) != nil {
 		t.Fatal("stale sample")
+	}
+}
+
+// Only the alias-to-profile mapping changes between these two valid selections.
+func TestModelCapacityPlannerCompactor(t *testing.T) {
+	for _, strategy := range []string{"streamline", "router"} {
+		for _, mode := range []string{"shared", "distinct"} {
+			t.Run(strategy+"/"+mode, func(t *testing.T) {
+				h := newSchedulerHarness(t)
+				ctx := memoryFixtureClaim(t.Context(), h)
+				configureSummaryWorkflow(t, &h.workflow)
+				stage := h.workflow.Stages[h.workflow.EntryStage]
+				stage.Planner = resolved.PlannerRef{PlannerID: strategy, Version: "1"}
+				stage.ExecutionConfig = stage.On.Summarized.Escalate.ExecutionConfig.Effective
+				stage.On.Summarized = nil
+				if strategy == "router" {
+					worker := stage.Agents["builder"]
+					worker.Namespace = "second"
+					stage.Agents["second"] = worker
+					stage.ExecutionConfig.Agents["second"] = stage.ExecutionConfig.Agents["builder"]
+				}
+				stage.PlannerContextManagement = &resolved.PlannerContextManagement{
+					Strategy:           resolved.PlannerContextCompact,
+					Instructions:       contracts.ResolvedInstructions{Ref: "instructions/compact.md", Digest: "sha256:" + strings.Repeat("a", 64), Text: "Preserve decisions and evidence."},
+					ContextWindowRatio: 0.75, KeepRecentGroups: 4, MaxCompactions: 8,
+				}
+				p := stage.ExecutionConfig.Planner
+				p.ModelPolicy.ContextWindowTokens = 131072
+				compactor := p.ModelPolicy.Clone()
+				compactor.Ref.PolicyID = "custom-compact"
+				compactor.Model = "custom-compact"
+				compactor.MaxModelCalls, compactor.MaxWorkerCalls, compactor.MaxToolCalls = 1, 0, 0
+				compactor.MaxTotalTokens = 140000
+				p.CompactorModelPolicy = &compactor
+				p.Origins.CompactorModelPolicy = "workflow.executionConfig.planner"
+				if err := resolved.ValidateStageExecutionConfig(h.workflow.EntryStage, stage); err != nil {
+					t.Fatalf("fixture config invalid: %v", err)
+				}
+				h.workflow.Stages[h.workflow.EntryStage] = stage
+				workflow := executableWorkflow{workflow: h.workflow, stage: stage, stageName: h.workflow.EntryStage}
+				execution := h.persistedExecution(t, runstore.StagePreparing)
+				h.store.stages = []runstore.StageExecution{execution}
+				aliases := map[string]string{}
+				stage.ExecutionConfig.VisitModelRoutes(func(alias, _ string) { aliases[alias] = "a" })
+				if mode == "distinct" {
+					aliases[compactor.Model] = "b"
+				}
+				limits := settingsstore.ModelLimits{"a": 1, "b": 1}
+				h.scheduler.options.Inventory = settingsstore.ModelInventory{Digest: "sha256:" + strings.Repeat("a", 64), Defaults: limits, Aliases: aliases}
+				applyProfileLimits(t, &h.scheduler.capacity, 1, limits)
+				if err := h.scheduler.prepareAndPlan(ctx, h.store.run, workflow, execution); err != nil {
+					t.Fatal(err)
+				}
+				if h.planners.runCalls != 1 {
+					t.Errorf("valid Stage refused before Planner, termination=%+v", h.store.stages[0].Termination)
+				}
+			})
+		}
+	}
+}
+
+func TestModelCapacityConfirmsActualWorkerProfiles(t *testing.T) {
+	h := newSchedulerHarness(t)
+	ctx := memoryFixtureClaim(t.Context(), h)
+	runID := h.store.run.RunID
+	claim, err := claimIDForRun(ctx, runID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	batch := schedulerTestReservations(t, h.workflow.Stages[h.workflow.EntryStage])
+	cfg := batch[0].ResolvedRuntimeConfig
+	source := contracts.ResolvedModelPolicy{Model: "inherited"}
+	cfg.CompactorModelPolicy = &contracts.ResolvedModelPolicy{Model: "budget", ModelSource: &source}
+	limits := settingsstore.ModelLimits{"a": 1, "b": 1}
+	h.scheduler.options.Inventory = settingsstore.ModelInventory{Aliases: map[string]string{cfg.ModelPolicy.Model: "a", source.Model: "b"}}
+	applyProfileLimits(t, &h.scheduler.capacity, 1, limits)
+	grant, ok := h.scheduler.capacity.reserve("stage", claim, profileSet{"a": true, "b": true}, capacityWait{})
+	if !ok {
+		t.Fatal("expected mixed grant")
+	}
+	defer h.scheduler.capacity.release(grant)
+	if !h.scheduler.confirmCapacity(ctx, runID, "stage", nil, batch) {
+		t.Fatal("inherited inference profile rejected")
+	}
+	cfg.CompactorModelPolicy = nil
+	if h.scheduler.confirmCapacity(ctx, runID, "stage", nil, batch) {
+		t.Fatal("accepted a different candidate profile set")
 	}
 }

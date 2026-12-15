@@ -100,7 +100,7 @@ func (s *Scheduler) liveOrNewReservations(
 	// Gateway admission runs before placement is durable: a denial must not
 	// leave pinned allocation rows without live grants behind.
 	request.Admit = func(ctx context.Context, candidates []controlplane.Reservation) error {
-		if !request.ModelFree && !s.confirmCapacity(ctx, run, execution.StageExecutionID, candidates) {
+		if !request.ModelFree && !s.confirmCapacity(ctx, run.RunID, execution.StageExecutionID, workflow.stage.ExecutionConfig.Planner, candidates) {
 			return controlplane.ErrConfigurationRejected
 		}
 		allowed, err := s.admitModelRoutes(ctx, run, execution.StageExecutionID, candidates)
