@@ -57,6 +57,13 @@ context:
     a qualifying route exists. No current live route is qualified.
   boundary: >-
     The Run owner admits sublimits. Planner and Runtime enforce their own remaining grant immediately before each request. Require a supported conservative route-specific bound and an enforceable provider output limit. Revisit support per route only with a reproducible bound and conformance fixtures.
+  live_g40: >-
+    On 2026-12-15 run_14ac29c1e3c2fca650e91306f387de32 reached two
+    32768-token output ceilings and used 73278 tokens including input.
+    G40 charged both calls. The nominal Stage reserve is insufficient as
+    an attempt cap. Separately, reserving a paid selection even on a free
+    Server branch cost three reachable decisions in the diagnostic replay.
+    See docs/research/question-design-20261215/README.md and RESERVE.md.
 scope:
   in:
     - "Define and pin strict-mode support at Workflow validation, Run creation and Eval Prepare. Carry exact bounded grants through existing Go and Python wire contracts. Update public capability reporting, specs, generated clients and shared cross-language fixtures."

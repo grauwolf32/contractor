@@ -21,6 +21,7 @@ import (
 // The gateway never chooses a target. A reply for the wrong one must fail update.
 func TestResearchPairAcrossProductionProcesses(t *testing.T) {
 	t.Run("paired", testResearchPair)
+	t.Run("open", testOpenResearch)
 	t.Run("typed", testResearchChoices)
 	t.Run("views", testResearchReviewViews)
 	t.Run("evidence", testResearchEvidence)

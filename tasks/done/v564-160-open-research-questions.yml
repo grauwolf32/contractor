@@ -1,0 +1,92 @@
+schema_version: "1.0"
+id: V564-160
+title: "Let the Worker originate research questions from the goal and prior observations"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P1
+status: completed
+implementation_commit: 5500f0a0017b55563d15c99e3afc359ea2f4dfe9
+depends_on: []
+languages: [python, go]
+goal: >-
+  Start an ordinary research Run with a goal and material in natural language.
+  Let the model generate the next question during the investigation and
+  separately review evidence without any task-specific schema or simulator.
+demonstration: >-
+  Execute the same bounded Workflow on unrelated materials through Server
+  and Runtime. The second question can refer to an unexpected first observation.
+  Show both early review and abstention after the last observation.
+context:
+  authority: >-
+    On 2026-12-15 the user requested model-generated initial or ongoing
+    questions, no numeric adapter or task-specific formats, parameters or
+    prompts, and model judgement of sufficiency. Use ongoing generation.
+    The user also asked how the leader is selected and requested alignment
+    with the reference cycle. Use a separate provisional assessment after each
+    observation. Reconsider combining it with question design if the extra
+    call displaces coverage without preventing premature closure.
+  specification: docs/spec/configuration/workflows.md#WFL-R102
+  design: docs/proposals/0067-research-cycle.md
+    Also on 2026-12-15 the user requested role-appropriate access to
+    hypotheses and facts and a detailed account of role inputs and tools.
+  boundary: >-
+    Use a new Workflow on the ordinary repeat and exact Artifact bindings.
+    Workers choose the question, inspect evidence and judge sufficiency.
+    Runtime assembles structured outputs and verifies citations. Server
+    owns transitions. A stop requests review only. Revisit the single
+    material reader for a caller requiring multiple source connectors.
+    No publication of incidental Project Findings for interim observations.
+scope:
+  in:
+    - "New open Workflow and typed tools, descriptor parity, focused tests and instructions for usage."
+    - "Make this the general entry point. Preserve immutable historical identities as closed experiments."
+  out:
+    - "No simulation, hard-coded hypotheses, menu adapter, new store, external actions, demo deployment or model change."
+requirements:
+  - id: R1
+    text: "Require only free text goal and material. Commit one question with competing expectations before inspection. Carry the original goal, ordered questions, observations and exact evidence to the next step."
+  - id: R2
+    text: "Make lack of support explicit. Only the Reviewer can publish a conclusion, citing acquired evidence. Keep the final observation even at exhaustion."
+  - id: R3
+    text: "Allow discovery before hypotheses. Keep the observer blind to forecasts and the final Reviewer blind to provisional leaders. Record a provisional evidence-backed leader or an explicit open decision after each answer."
+  - id: R4
+    text: "Use existing Project metadata readers for design and review. Use only acquired material for support. Ordinary Runs cannot impersonate an Audit context. Document each role, request, tool and transfer."
+failure_outcomes:
+  - operation: "Read assigned artifacts or write one typed result"
+    permanent: "Reject missing pins, malformed state, invalid citations and invented evidence before publication. Preserve normal Worker correction and terminal failure semantics."
+    retryable: "Use ordinary bounded Artifact client policy only."
+    ambiguous: "Use existing exact write reconciliation."
+    cancelled: "Await bounded processing and client cleanup in the current allocation."
+    timeout: "Use the existing Stage and client deadlines."
+cardinality:
+  - collection: "Run history"
+    expected: "One to three questions"
+    maximum: "Three questions and one final review"
+    bound: "One bounded source, one carried history, one decision per iteration. No enumerated task domain."
+lifecycle:
+  - entity: "Question, history and final review"
+    delete: "Ordinary Run ownership"
+    cascade: "Run Artifact cleanup"
+    retention: "Ordinary exact revisions"
+acceptance_criteria:
+  - id: A1
+    given: "An ordinary goal and material with no answer list"
+    when: "Workers adapt their questions on two unrelated tasks"
+    then: "A real process test demonstrates the same Workflow, evidence provenance and both review paths."
+  - id: A2
+    given: "Invalid evidence, stale input, missing support or invalid stop"
+    when: "The typed tool is called"
+    then: "Reject invalid writes, distinguish missing observations and allow abstention. Check tools, spec and shipped catalog."
+tests:
+  - command: "go test -tags=e2e ./tests/e2e -run ^TestResearchPairAcrossProductionProcesses$/^open$ -count=1 -timeout 9m"
+    covers: [A1]
+  - command: "Focused Runtime tool tests, descriptor parity and shipped catalog validation"
+    covers: [A2]
+verification:
+  evidence: docs/proposals/0067-research-cycle.md
+  checks:
+    - "The targeted process test passed with real Server, Runtime and disposable PostgreSQL and scripted gateway responses. Early review and exhaustion both passed. The first attempt timed out after 3 minutes between scenarios. Seven minutes covered the existing process scheduling intervals. Test database removed."
+    - "27 Runtime tests passed across test_inquiry.py, test_research_turn.py and selected shared descriptor and factory tests. Final evidence projection with decision revision and predictions was checked in the focused Runtime test after the process test started."
+    - "go test ./internal/config/resolved -run ^TestSharedToolsetDescriptorParity$ -count=1, config lock and validate --require-catalog-lock, Runtime Ruff and python3 scripts/check_spec.py."
+  limits: "One material per Run. No Audit write authority, live model qualification or deployment."

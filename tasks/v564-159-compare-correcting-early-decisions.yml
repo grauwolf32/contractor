@@ -1,0 +1,43 @@
+schema_version: "1.0"
+id: V564-159
+title: "Test preventing early errors against selective correction and recovery of abstentions"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V564-160]
+languages: [python]
+goal: >-
+  Learn how to preserve coverage when the initial decisions already contain
+  more errors than an abstention-only second pass could offset.
+context:
+  authority: >-
+    Agent proposal on 2026-12-15 after user discussion of the six X13
+    through X15B series. The user subsequently chose the open cycle on
+    2026-12-15. Use the mathematical result solely to motivate this study.
+    No live dispatch or product policy is assigned.
+  review: docs/proposals/0067-research-cycle.md
+  finding: >-
+    A conservative upper bound with N answerable goals and W irrevocable
+    wrong publications is N/(N+W). At N=12288 a precision above 93 percent
+    permits at most 924 such errors. In X15B Short on precedence rules,
+    W=1191 under moderate noise and W=1174 under severe noise. The barrier
+    affects all 12 precedence settings of six simulation panels. This is
+    an aggregate diagnostic, never an input available to the policy.
+scope:
+  in:
+    - "Use real, unrelated documents in the open cycle with separate calibration and transfer families, hidden reference judgements and no numerical adapter. Include controls where the ceiling does not bind. Vary missing truth, independent noise and repeated observations from shared origins."
+    - "At equal total cost compare preserving first decisions and recovering abstentions, deferring doubtful first decisions, and reopening a bounded subset with independent evidence. Match random control frequencies and starting states. Keep an unmodified previous decision unless the precommitted correction test passes."
+    - "Freeze risk signals, decision rules, next inputs and predictions before seeing the corresponding answers. Charge all work including review and reconcile per-goal and project spending."
+    - "Report per-family and per-project recall and precision, coverage of both targets, retained and changed answers, erroneous reversals, correct repairs, confidence intervals clustered by project and the precision of newly accepted answers. Report outside-pool errors separately."
+  out:
+    - "No retrospective label access by any agent, change to publication semantics, automatic Server threshold, demo deployment or product defaults."
+acceptance_criteria:
+  - id: A1
+    text: "Verify the ceiling and strict threshold at W=924 and W=925 for N=12288. Reject leakage or revising a decision using only a copy of the original evidence. Check equal budgets with costs of failed tests."
+  - id: A2
+    text: "Report the joint targets by family and project and sensitivity to leaving out a family. State which policies prevent early errors, which repair them and where their extra cost loses correct answers. Propose no adoption on mixed results."
+tests:
+  - command: "Record the frozen design, deterministic bound and control tests, verification of accounting and paired held-out replay with the report."
+    covers: [A1, A2]

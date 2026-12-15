@@ -2094,3 +2094,60 @@ Each output is at most 32 KiB. Server retains final validation under
   join uses the internal copy slot. No arbitrary artifact is promoted to
   satisfy a missing output. These guarantees also apply to intermediate
   Stages where final Workflow output feedback is unavailable.
+
+### Open research turns
+
+**ART-R156.** A standalone open inquiry starts from a pinned plain-text goal
+and one UTF-8 material (plain text, Markdown or JSON treated as text).
+No parameter, candidate list, measurement table or task vocabulary is
+required. The Workflow uses ordinary [bounded repeat](../configuration/workflows.md)
+and exact Artifact bindings. The initial state is the goal. The next state
+is the ordered history from the assessment Stage. Names below are semantic
+Stage input slots. The Runtime rejects an unpinned reference, unexpected input
+set, stale binding, invalid shape or over-limit data. It preserves ordinary
+Artifact transport errors and exact write reconciliation. These records
+are owned by their Run and follow its retention and deletion rules.
+
+**ART-R157.** The opt-in open tools on text-artifacts@1 assemble all JSON records.
+The model supplies only the named judgements. read_inquiry() projects the
+input for the assigned role under LIM-ART-17.
+
+- Design receives state, sees the goal and earlier turns with provisional
+  assessments. ask_question(question, predictions) records an ask decision
+  bound to that exact state. Each prediction contains a hypothesis and its
+  expected observation. Discovery permits an empty list. Distinct hypothesis
+  texts after trimming receive consecutive Run-local H labels in first
+  appearance order. The same text reuses a label. Repetition within one
+  question is invalid. No semantic equivalence is inferred. After at least
+  one turn request_review(reason) may instead produce a stop decision.
+- Inspection receives state, decision and material. It checks the decision
+  against state and shows only the question and original material.
+  record_observation(interpretation, quote?) saves an observation bound to
+  the decision revision and material revision. A quote must be a nonblank
+  verbatim substring. An omitted quote records a gap. A match checks the
+  excerpt, never the truth of an interpretation.
+- Assessment receives state, decision and observation. It validates both
+  links and the source identity across turns. It sees the questions,
+  predictions, excerpts and interpretations through this turn, with previous
+  provisional assessments withheld. assess_evidence(reason, gap, citations,
+  leader?) appends this turn and its provisional judgement. Omitted leader
+  keeps the question open. Earlier judgements remain in history.
+- Review receives history and the same original material at either exit.
+  The Runtime rechecks all quotes and withholds provisional assessments.
+  finish_inquiry(reason, citations, winner?) writes the review. An omitted
+  winner means insufficient evidence. Otherwise the conclusion comes from
+  that hypothesis text. The result pins the exact history. Each citation
+  identifies the turn, original material, decision revision, question,
+  predictions, excerpt and interpretation. Exhaustion includes the last
+  completed assessment. A stop only requests review.
+
+**ART-R158.** For both decisions, citations are distinct one-based turn
+numbers with nonempty verified excerpts. A leader or winner requires a
+cited turn that recorded a forecast for that exact label before inspection.
+A discovery observation may be cited as context but cannot satisfy that
+condition alone. Coverage, independence and sufficiency are model judgements.
+Repeated excerpts of one material share one source. Project metadata from
+[FND-R224](../findings/findings.md) may inform an inquiry but cannot substitute
+for a cited turn. These roles confer no Project publication or Audit authority.
+Run-local labels are never resolved as Audit hypotheses. An Audit check uses
+its own assignment under [AWC-R133](../audits/worker-completion.md).

@@ -1,0 +1,41 @@
+schema_version: "1.0"
+id: V564-158
+title: "Compare a model-generated agenda with questions composed during an open inquiry"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V564-157, V564-160]
+languages: [python]
+goal: >-
+  Learn when an initial agenda written by the model is useful and
+  when to create a question from the most recent observation instead.
+context:
+  authority: >-
+    On 2026-12-15 the user directed future research to the general open
+    cycle without a numerical adapter, task-specific formats or predefined
+    questions. This replaces the earlier proposal for fixed numerical menus.
+    This proposal is for planning and does not authorize dispatch.
+  review: docs/research/question-design-20261215/high/README.md
+  proposal: docs/proposals/0067-research-cycle.md
+  finding: >-
+    G40B showed that content and selection overlap on closed lists.
+    The two generation paths abstained on all six open cases there.
+    Scope and transfer require a fresh experiment with real materials.
+scope:
+  in:
+    - "Compare a model-generated agenda, a fresh question each turn, and selective re-planning when new evidence challenges the previous expectation. Match random re-planning frequency by family."
+    - "Keep the same roles, allowed source access, token budget and common reviewer. Include a separate ablation that combines assessment with the next question. Freeze predictions before inspection."
+    - "Freeze settings on calibration materials. Test held-out families with incomplete records, shared sources, misleading leads and missing answers. Use no task-specific schema or numerical adapter."
+    - "Report paired differences per family in valid answer coverage, precision, abstention, leader corrections and damage, missing delivery and actual costs. Distinguish the quality of recovered answers."
+  out:
+    - "No predefined question list, fabricated evidence, direct Project writes, deployment or new live runs as part of planning."
+acceptance_criteria:
+  - id: A1
+    text: "Verify on two disjoint subjects that only the model can introduce questions, that meaningful choices differ and the observer has no prediction or leader hints. Demonstrate charged retries and no double credit for repeated evidence."
+  - id: A2
+    text: "Report family-level transfer, leave-one-family-out comparisons and the joint targets above 80 percent recall and 93 percent precision. Keep the simpler policy on uncertainty."
+tests:
+  - command: "Record the frozen design, controls, disclosure checks and paired replay with the study."
+    covers: [A1, A2]

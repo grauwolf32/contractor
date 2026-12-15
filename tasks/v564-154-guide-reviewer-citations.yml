@@ -21,6 +21,12 @@ context:
     48 formal Runs. Ten calls supplied descriptions instead of IDs and
     eight exceeded the 1024-character reason bound. One of the ten also
     omitted decision. All Runs eventually published.
+  live_g40b: >-
+    The repeated question comparison on 2026-12-15 added 26 rejected
+    record_research_review calls in 26 of 74 formal review Runs.
+    Twenty-three used descriptions in place of exact IDs, three exceeded
+    the reason bound. Preserve the two native delivery failures separately.
+    See docs/research/question-design-20261215/high/README.md.
   boundary: >-
     Keep validation and publication in the existing tool. Expanding
     the schema, using exact observed IDs or giving a minimal call example

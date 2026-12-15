@@ -39,6 +39,13 @@ from contractor_runtime.toolsets.common.finding_analysis import (
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.common.tool_base import ArtifactTool
 from contractor_runtime.toolsets.common.versions import ModelArtifacts
+from contractor_runtime.toolsets.text_artifacts.inquiry import (
+    MAX_PREDICTIONS,
+    MAX_TEXT,
+    Inquiry,
+    Prediction,
+    ReadInquiry,
+)
 from contractor_runtime.toolsets.text_artifacts.research import (
     MAX_REASON,
     ReadResearchAnswers,
@@ -186,6 +193,78 @@ class WriteReportTool(WriteTextArtifactTool):
         return await super().__call__(name="report", text=text, media_type="text/markdown")
 
 
+class _InquiryWriter(WriteTextArtifactTool):
+    def __init__(self, inquiry: Inquiry, metrics, secrets, namespace: str):
+        super().__init__(inquiry.client, metrics, secrets, namespace)
+        self.inquiry = inquiry
+
+    async def publish(self, binding: str, text: str) -> dict:
+        return await super().__call__(name=binding, text=text, media_type="application/json")
+
+
+class AskQuestion(_InquiryWriter):
+    name = "ask_question"
+    description = f"""Save one new question. Supply up to {MAX_PREDICTIONS} predictions as
+    hypothesis and expected observation in plain language. Copy a previous
+    hypothesis verbatim to reuse its identity. Use [] for discovery.
+    Each text is 1-{MAX_TEXT} characters. Returns the saved decision."""
+
+    async def __call__(self, question: str, predictions: list[Prediction]) -> dict:
+        text = await self.inquiry.question(question=question, predictions=predictions)
+        return await self.publish("decision", text)
+
+
+class RequestReview(_InquiryWriter):
+    name = "request_review"
+    description = f"""After at least one observation, stop asking and request independent
+    review. Explain why in 1-{MAX_TEXT} characters. Returns the saved decision."""
+
+    async def __call__(self, reason: str) -> dict:
+        return await self.publish("decision", await self.inquiry.question(reason=reason))
+
+
+class RecordObservation(_InquiryWriter):
+    name = "record_observation"
+    description = f"""Explain the result of the pending question in interpretation.
+    Copy a verbatim, contiguous quote from material. If unsupported, omit quote
+    and explain the gap. Up to {MAX_TEXT} characters per field. Returns the saved observation."""
+
+    async def __call__(self, interpretation: str, quote: str | None = None) -> dict:
+        return await self.publish("observation", await self.inquiry.observe(interpretation, quote))
+
+
+class AssessEvidence(_InquiryWriter):
+    name = "assess_evidence"
+    description = f"""Explain the evidence in reason and what could change the decision
+    in gap. For a provisional leader give its hypothesis ID and cite turn numbers
+    containing quotes, including a test of that ID. Otherwise omit leader and use
+    [] for citations if needed. Limit texts to {MAX_TEXT} characters. Returns saved state."""
+
+    async def __call__(
+        self, reason: str, gap: str, citations: list[int], leader: str | None = None
+    ) -> dict:
+        text = await self.inquiry.assess(reason=reason, gap=gap, citations=citations, leader=leader)
+        return await self.publish("state", text)
+
+
+class FinishInquiry(_InquiryWriter):
+    name = "finish_inquiry"
+    description = f"""Judge sufficiency. Explain why in reason (1-{MAX_TEXT} characters).
+    For a conclusion supply winner as a hypothesis ID and cite distinct turn
+    numbers containing quotes, including a test of that ID. Otherwise omit
+    winner and cite relevant quoted turns or use []. Returns the saved review."""
+
+    async def __call__(self, reason: str, citations: list[int], winner: str | None = None) -> dict:
+        return await self.publish("review", await self.inquiry.review(reason, citations, winner))
+
+
+_INQUIRY_WRITERS = {
+    cls.name: cls
+    for cls in (AskQuestion, RequestReview, RecordObservation, AssessEvidence, FinishInquiry)
+}
+_INQUIRY_TOOLS = {*_INQUIRY_WRITERS, ReadInquiry.name}
+
+
 class _ResearchWriter(WriteTextArtifactTool):
     def __init__(self, inputs: ResearchInputs, metrics, secrets, namespace: str):
         super().__init__(inputs.client, metrics, secrets, namespace)
@@ -300,6 +379,7 @@ class TextArtifactsToolsetFactory:
         {
             "write_text_artifact",
             "write_report",
+            *_INQUIRY_TOOLS,
             *_RESEARCH_READERS,
             *_RESEARCH_WRITERS,
             *RULE_TOOLS,
@@ -346,6 +426,15 @@ class TextArtifactsToolsetFactory:
                 {
                     name: partial(cls, inputs, namespace=namespace)
                     for name, cls in _RESEARCH_WRITERS.items()
+                }
+            )
+        if _INQUIRY_TOOLS.intersection(selected):
+            inquiry = Inquiry(client, resources)
+            constructors[ReadInquiry.name] = partial(ReadInquiry, inquiry)
+            constructors.update(
+                {
+                    name: partial(cls, inquiry, namespace=namespace)
+                    for name, cls in _INQUIRY_WRITERS.items()
                 }
             )
         if RULE_TOOLS.keys() & set(selected):

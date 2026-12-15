@@ -52,6 +52,10 @@ class _FindingFacade:
 class GeneralFindingTool(_FindingFacade):
     description = """Record one finding with optional source/web locations.
 
+    Use this to report a problem in the Project. Saving a Finding does not
+    decide a hypothesis. Use the separate fact tool for an informational
+    observation or evidence for an assigned check, when available.
+
     A proposal records an observation, not a confirmed vulnerability. Describe
     the impact and supporting observations. Locations may combine code and HTTP.
     Each location is either file with optional line/range, or url with optional
@@ -118,6 +122,10 @@ class FactTool(_FindingFacade):
     name = "fact"
     description = """Save one informational Project observation with exact evidence.
 
+    This creates a Project Finding. Use it for a reusable observation with
+    its scope and uncertainty. To retain material for an assigned check
+    without creating a Project claim, use evidence when available.
+
     Supply memory_name or sources: at least one exact source is required.
     For an assigned memory named technology, call
     fact(title="Reported technology", description="Reported, not independently verified",
@@ -177,6 +185,10 @@ class FactTool(_FindingFacade):
 
 class CodeFindingTool(_FindingFacade):
     description = """Record one code finding at an explicit source file.
+
+    Use this to report a problem in the Project. Saving a Finding does not
+    decide a hypothesis. Use the separate fact tool for an informational
+    observation or evidence for an assigned check, when available.
 
     Explain the observation, impact and prerequisites. This records a proposal;
     it does not confirm exploitability. Use line or range, never both. Coordinates
@@ -250,6 +262,10 @@ class CodeFindingTool(_FindingFacade):
 
 class HTTPFindingTool(_FindingFacade):
     description = """Record one HTTP finding at an explicit URL and method.
+
+    Use this to report a problem in the Project. Saving a Finding does not
+    decide a hypothesis. Use the separate fact tool for an informational
+    observation or evidence for an assigned check, when available.
 
     Describe the observed behavior, impact and authorization context. An optional
     HTTP source selector attaches the captured outgoing request and response

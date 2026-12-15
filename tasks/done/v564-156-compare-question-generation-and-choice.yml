@@ -1,0 +1,46 @@
+schema_version: "1.0"
+id: V564-156
+title: "Compare GLM question generation and selection on a paired demo panel"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+implementation_commit: e2fb2dd60ae528e6aced57c1a34198eb4d869cfb
+depends_on: [V564-153]
+languages: [python]
+goal: >-
+  Learn whether to spend the next model call on designing alternative
+  measurements or choosing among available measurements.
+context:
+  authority: >-
+    User 2026-12-15 requested all four combinations on new tasks with live
+    GLM on the demo under an equal token budget. This is a new factorial
+    comparison, separate from the proposed calibration study V564-155.
+  review: docs/research/repeat-or-split-20261215/README.md
+  finding: >-
+    Adaptive selects the first eligible split but cannot ask a question
+    missing from the menu. G39 varied acquisition on simulated menus only.
+scope:
+  in:
+    - "Use the existing demo, immutable study workflows, ordinary Run receipts, model and usage traces and a separate neutral pilot. Keep hidden answers outside model inputs."
+    - "Cross a fixed and a GLM menu with deterministic and GLM choice. Share menus, visible hypotheses and computed predictions. Freeze decisions before a fresh observation, then use the same live Reviewer and budget."
+    - "Report design quality, selection regret, final recall and precision, failures, actual token use, paired effects, transfer sensitivity and whether to change the cycle."
+  out:
+    - "No global settings changes, service rollout, user project edits or automatic adoption."
+acceptance_criteria:
+  - id: A1
+    text: "Verify trace delivery, the chosen model, distinct menu quality and observable selector differences on pilot or deterministic fixtures. Pin the protocol and transfer assignment before transfer."
+  - id: A2
+    text: "Retain every assigned path with exact run IDs or a reason for a missing node. Replay decisions, evidence and costs independently. Update the report and research map."
+tests:
+  - command: "Record the pilot, eligibility checks and offline protocol checks in the study report."
+    covers: [A1]
+  - command: "Replay G40 native outputs, verify accounting and run the map build, link and browser checks."
+    covers: [A2]
+verification:
+  evidence: docs/research/question-design-20261215/README.md
+  checks:
+    - "Pilot and GLM demo receipts, 142 of 142 traced and metered, three native failures retained."
+    - "runtime/.venv/bin/python -B docs/research/question-design-20261215/replay.py --server checked 120 paths, 10368 forecasts and 43 native Server choices."
+    - "Runtime Ruff on the study directory, map build and --check, 21 browser checks."

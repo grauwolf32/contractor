@@ -1187,3 +1187,12 @@ owner nor Finding/Task identity. Private receipt generations identify exactly
 one Task or Finding. Runtime validates returned material scope and member
 identity against that exact prepared context, including during lost-reply
 reconciliation and corrections.
+
+**AWC-R140.** Model-facing descriptions distinguish retaining evidence for
+the assigned Audit item from publishing a Project claim. The Server derives
+the optional hypothesis revision from that assignment under AWC-R133.
+Only an available, separately selected Project facade can publish a problem
+or informational observation under [FND-R210](../findings/findings.md).
+Neither the presence of evidence nor the checking verdict automatically
+publishes a Project observation. A role without a publisher must be able to
+finish its evidence work without a direction to call an unavailable tool.

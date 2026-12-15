@@ -1,0 +1,6296 @@
+{
+  "menus": [
+    {
+      "answers": [
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "case": "u101",
+      "family": "stock",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 2.5,
+      "source": "F",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 2.5,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u101",
+      "family": "stock",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 4,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 4,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u102",
+      "family": "stock",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 2.5,
+      "source": "F",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 2.5,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u102",
+      "family": "stock",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 4,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 4,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "case": "u103",
+      "family": "clock",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": false,
+      "randomSplit": 1.25,
+      "source": "F",
+      "top": [
+        2,
+        5
+      ],
+      "uniform": 1.25,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u103",
+      "family": "clock",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 3.5,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 3.5,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "case": "u104",
+      "family": "stock",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 2.5,
+      "source": "F",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 2.5,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u104",
+      "family": "stock",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 4,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 4,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "case": "u105",
+      "family": "merge",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 1.75,
+      "source": "F",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 1.75,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u105",
+      "family": "merge",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 4,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 4,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "case": "u106",
+      "family": "average",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": false,
+      "randomSplit": 0.75,
+      "source": "F",
+      "top": [
+        2,
+        5
+      ],
+      "uniform": 0.75,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "case": "u106",
+      "family": "average",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 2.5,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 2.5,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u107",
+      "family": "tariff",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 2.5,
+      "source": "F",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 2.5,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u107",
+      "family": "tariff",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 4,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 4,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "case": "u108",
+      "family": "average",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": false,
+      "randomSplit": 1,
+      "source": "F",
+      "top": [
+        2,
+        5
+      ],
+      "uniform": 0.75,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "case": "u108",
+      "family": "average",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 2.5,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 2.5,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "case": "u109",
+      "family": "average",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": false,
+      "randomSplit": 1.5,
+      "source": "F",
+      "top": [
+        2,
+        5
+      ],
+      "uniform": 0.75,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "case": "u109",
+      "family": "average",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 3,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 3,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "case": "u110",
+      "family": "stock",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 2.5,
+      "source": "F",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 2.5,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u110",
+      "family": "stock",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 4,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 4,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          2,
+          5
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "case": "u111",
+      "family": "distance",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": false,
+      "randomSplit": 1.25,
+      "source": "F",
+      "top": [
+        2,
+        5
+      ],
+      "uniform": 1.25,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u111",
+      "family": "distance",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 4,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 4,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u112",
+      "family": "distance",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 3,
+      "source": "F",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 3,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u112",
+      "family": "distance",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 4,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 4,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u113",
+      "family": "average",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 2.6666666666666665,
+      "source": "F",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 2,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u113",
+      "family": "average",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 4,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 4,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u114",
+      "family": "merge",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 3,
+      "source": "F",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 3,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u114",
+      "family": "merge",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 4,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 4,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          2,
+          5
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u115",
+      "family": "distance",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 2.25,
+      "source": "F",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 2.25,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u115",
+      "family": "distance",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 4,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 4,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          2,
+          5
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "case": "u116",
+      "family": "tariff",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": false,
+      "randomSplit": 1.75,
+      "source": "F",
+      "top": [
+        2,
+        5
+      ],
+      "uniform": 1.75,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u116",
+      "family": "tariff",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 4,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 4,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "case": "u117",
+      "family": "clock",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": false,
+      "randomSplit": 1.75,
+      "source": "F",
+      "top": [
+        2,
+        5
+      ],
+      "uniform": 1.75,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u117",
+      "family": "clock",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 4,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 4,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u118",
+      "family": "tariff",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 3.5,
+      "source": "F",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 3.5,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u118",
+      "family": "tariff",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 4,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 4,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          2,
+          5
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "case": "u119",
+      "family": "tariff",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": false,
+      "randomSplit": 1,
+      "source": "F",
+      "top": [
+        2,
+        5
+      ],
+      "uniform": 1,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "case": "u119",
+      "family": "tariff",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 2.5,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 2.5,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "case": "u120",
+      "family": "clock",
+      "grid": [
+        2,
+        5
+      ],
+      "hasFull": false,
+      "randomSplit": 2,
+      "source": "F",
+      "top": [
+        2,
+        5
+      ],
+      "uniform": 2,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "case": "u120",
+      "family": "clock",
+      "grid": [
+        2,
+        5
+      ],
+      "hasFull": false,
+      "randomSplit": 2,
+      "source": "G",
+      "top": [
+        2,
+        5
+      ],
+      "uniform": 2,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          0,
+          4
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u121",
+      "family": "clock",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 2,
+      "source": "F",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 2,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u121",
+      "family": "clock",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 1.5,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 1.5,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          1,
+          3
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u122",
+      "family": "merge",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 3.25,
+      "source": "F",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 3.25,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u122",
+      "family": "merge",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 4,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 4,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "case": "u123",
+      "family": "distance",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 1.75,
+      "source": "F",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 1.75,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "case": "u123",
+      "family": "distance",
+      "grid": [
+        4,
+        6
+      ],
+      "hasFull": true,
+      "randomSplit": 4,
+      "source": "G",
+      "top": [
+        4,
+        6
+      ],
+      "uniform": 4,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "case": "u124",
+      "family": "merge",
+      "grid": [
+        2,
+        5
+      ],
+      "hasFull": false,
+      "randomSplit": 1.3333333333333333,
+      "source": "F",
+      "top": [
+        2,
+        5
+      ],
+      "uniform": 1,
+      "valid": true
+    },
+    {
+      "answers": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "case": "u124",
+      "family": "merge",
+      "grid": [
+        2,
+        5
+      ],
+      "hasFull": false,
+      "randomSplit": 2,
+      "source": "G",
+      "top": [
+        2,
+        5
+      ],
+      "uniform": 2,
+      "valid": true
+    }
+  ],
+  "paths": [
+    {
+      "arm": "FC",
+      "best": false,
+      "case": "u101",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        0,
+        5,
+        1
+      ],
+      "nodes": [
+        "u101-r1"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 100,
+      "review": "u101-r1",
+      "singles": 2,
+      "status": "right",
+      "tokens": 8992,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u101",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "stock",
+      "index": 1,
+      "input": [
+        3,
+        0,
+        4
+      ],
+      "nodes": [
+        "u101-f",
+        "u101-r2"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u101-r2",
+      "singles": 4,
+      "status": "right",
+      "tokens": 21726,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u101",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        5,
+        1,
+        2
+      ],
+      "nodes": [
+        "u101-make",
+        "u101-r3"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u101-r3",
+      "singles": 4,
+      "status": "right",
+      "tokens": 40376,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u101",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        5,
+        1,
+        2
+      ],
+      "nodes": [
+        "u101-make",
+        "u101-g",
+        "u101-r3"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u101-r3",
+      "singles": 4,
+      "status": "right",
+      "tokens": 62497,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": false,
+      "case": "u102",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        3,
+        4,
+        2
+      ],
+      "nodes": [
+        "u102-r4"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 0,
+      "review": "u102-r4",
+      "singles": 2,
+      "status": "abstain",
+      "tokens": 10841,
+      "truth": "jade@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": false,
+      "case": "u102",
+      "choice": "",
+      "condition": "open",
+      "correct": false,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        3,
+        4,
+        2
+      ],
+      "nodes": [
+        "u102-r5"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 0,
+      "review": "u102-r5",
+      "singles": 2,
+      "status": "abstain",
+      "tokens": 12901,
+      "truth": "jade@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": false,
+      "case": "u102",
+      "choice": "",
+      "condition": "missing",
+      "correct": false,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        3,
+        4,
+        2
+      ],
+      "nodes": [
+        "u102-r6"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 0,
+      "review": "u102-r6",
+      "singles": 2,
+      "status": "abstain",
+      "tokens": 14260,
+      "truth": null,
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u102",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "stock",
+      "index": 3,
+      "input": [
+        3,
+        0,
+        1
+      ],
+      "nodes": [
+        "u102-f",
+        "u102-r7"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u102-r7",
+      "singles": 4,
+      "status": "right",
+      "tokens": 20136,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u102",
+      "choice": "",
+      "condition": "open",
+      "correct": false,
+      "family": "stock",
+      "index": 3,
+      "input": [
+        3,
+        0,
+        1
+      ],
+      "nodes": [
+        "u102-f",
+        "u102-r8"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u102-r8",
+      "singles": 4,
+      "status": "abstain",
+      "tokens": 22747,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u102",
+      "choice": "",
+      "condition": "missing",
+      "correct": false,
+      "family": "stock",
+      "index": 3,
+      "input": [
+        3,
+        0,
+        1
+      ],
+      "nodes": [
+        "u102-f",
+        "u102-r9"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u102-r9",
+      "singles": 4,
+      "status": "abstain",
+      "tokens": 21934,
+      "truth": null,
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u102",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        5,
+        0,
+        3
+      ],
+      "nodes": [
+        "u102-make",
+        "u102-r10"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u102-r10",
+      "singles": 4,
+      "status": "right",
+      "tokens": 33146,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u102",
+      "choice": "",
+      "condition": "open",
+      "correct": false,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        5,
+        0,
+        3
+      ],
+      "nodes": [
+        "u102-make",
+        "u102-r11"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u102-r11",
+      "singles": 4,
+      "status": "abstain",
+      "tokens": 35632,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u102",
+      "choice": "",
+      "condition": "missing",
+      "correct": false,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        5,
+        0,
+        3
+      ],
+      "nodes": [
+        "u102-make",
+        "u102-r12"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u102-r12",
+      "singles": 4,
+      "status": "abstain",
+      "tokens": 32242,
+      "truth": null,
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u102",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        5,
+        0,
+        3
+      ],
+      "nodes": [
+        "u102-make",
+        "u102-g",
+        "u102-r10"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u102-r10",
+      "singles": 4,
+      "status": "right",
+      "tokens": 43994,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u102",
+      "choice": "",
+      "condition": "open",
+      "correct": false,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        5,
+        0,
+        3
+      ],
+      "nodes": [
+        "u102-make",
+        "u102-g",
+        "u102-r11"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u102-r11",
+      "singles": 4,
+      "status": "abstain",
+      "tokens": 46480,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u102",
+      "choice": "",
+      "condition": "missing",
+      "correct": false,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        5,
+        0,
+        3
+      ],
+      "nodes": [
+        "u102-make",
+        "u102-g",
+        "u102-r12"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u102-r12",
+      "singles": 4,
+      "status": "abstain",
+      "tokens": 43090,
+      "truth": null,
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": false,
+      "case": "u103",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "clock",
+      "index": 0,
+      "input": [
+        2,
+        0,
+        3
+      ],
+      "nodes": [
+        "u103-r13"
+      ],
+      "pairs": 3,
+      "rate": 25,
+      "recall": 0,
+      "review": "u103-r13",
+      "singles": 1,
+      "status": "abstain",
+      "tokens": 10403,
+      "truth": "ruby@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u103",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "clock",
+      "index": 3,
+      "input": [
+        3,
+        2,
+        4
+      ],
+      "nodes": [
+        "u103-f",
+        "u103-r14"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 100,
+      "review": "u103-r14",
+      "singles": 2,
+      "status": "right",
+      "tokens": 21717,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u103",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "clock",
+      "index": 0,
+      "input": [
+        1,
+        0,
+        0
+      ],
+      "nodes": [
+        "u103-make",
+        "u103-r15"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u103-r15",
+      "singles": 4,
+      "status": "right",
+      "tokens": 21265,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u103",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "clock",
+      "index": 0,
+      "input": [
+        1,
+        0,
+        0
+      ],
+      "nodes": [
+        "u103-make",
+        "u103-g",
+        "u103-r15"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u103-r15",
+      "singles": 4,
+      "status": "right",
+      "tokens": 36810,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": true,
+      "case": "u104",
+      "choice": "amber@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        4,
+        4,
+        2
+      ],
+      "nodes": [
+        "u104-r16"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u104-r16",
+      "singles": 4,
+      "status": "right",
+      "tokens": 11089,
+      "truth": "amber@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u104",
+      "choice": "amber@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        4,
+        4,
+        2
+      ],
+      "nodes": [
+        "u104-f",
+        "u104-r16"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u104-r16",
+      "singles": 4,
+      "status": "right",
+      "tokens": 20583,
+      "truth": "amber@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u104",
+      "choice": "amber@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        1,
+        0,
+        2
+      ],
+      "nodes": [
+        "u104-make",
+        "u104-r17"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u104-r17",
+      "singles": 4,
+      "status": "right",
+      "tokens": 30457,
+      "truth": "amber@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u104",
+      "choice": "amber@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        1,
+        0,
+        2
+      ],
+      "nodes": [
+        "u104-make",
+        "u104-g",
+        "u104-r17"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u104-r17",
+      "singles": 4,
+      "status": "right",
+      "tokens": 47228,
+      "truth": "amber@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": true,
+      "case": "u105",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        5,
+        3,
+        1
+      ],
+      "nodes": [
+        "u105-r18"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u105-r18",
+      "singles": 4,
+      "status": "right",
+      "tokens": 9384,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u105",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        5,
+        3,
+        1
+      ],
+      "nodes": [
+        "u105-f",
+        "u105-r18"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u105-r18",
+      "singles": 4,
+      "status": "right",
+      "tokens": 19979,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u105",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        1,
+        0,
+        2
+      ],
+      "nodes": [
+        "u105-make",
+        "u105-r19"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u105-r19",
+      "singles": 4,
+      "status": "right",
+      "tokens": 28515,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u105",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        1,
+        0,
+        2
+      ],
+      "nodes": [
+        "u105-make",
+        "u105-g",
+        "u105-r19"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u105-r19",
+      "singles": 4,
+      "status": "right",
+      "tokens": 47450,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": false,
+      "case": "u106",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "average",
+      "index": 0,
+      "input": [
+        0,
+        2,
+        3
+      ],
+      "nodes": [
+        "u106-r20"
+      ],
+      "pairs": 3,
+      "rate": 25,
+      "recall": 0,
+      "review": "u106-r20",
+      "singles": 1,
+      "status": "abstain",
+      "tokens": 13518,
+      "truth": "jade@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u106",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "average",
+      "index": 2,
+      "input": [
+        0,
+        4,
+        5
+      ],
+      "nodes": [
+        "u106-f",
+        "u106-r21"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 100,
+      "review": "u106-r21",
+      "singles": 2,
+      "status": "right",
+      "tokens": 19821,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u106",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "average",
+      "index": 0,
+      "input": [
+        0,
+        5,
+        5
+      ],
+      "nodes": [
+        "u106-make",
+        "u106-r22"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u106-r22",
+      "singles": 4,
+      "status": "right",
+      "tokens": 66536,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u106",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "average",
+      "index": 0,
+      "input": [
+        0,
+        5,
+        5
+      ],
+      "nodes": [
+        "u106-make",
+        "u106-g",
+        "u106-r22"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u106-r22",
+      "singles": 4,
+      "status": "right",
+      "tokens": 78975,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": false,
+      "case": "u107",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "tariff",
+      "index": 0,
+      "input": [
+        5,
+        0,
+        1
+      ],
+      "nodes": [
+        "u107-r23"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 0,
+      "review": "u107-r23",
+      "singles": 2,
+      "status": "abstain",
+      "tokens": 10347,
+      "truth": "amber@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u107",
+      "choice": null,
+      "condition": "closed",
+      "correct": false,
+      "family": "tariff",
+      "index": 3,
+      "input": [
+        5,
+        5,
+        0
+      ],
+      "nodes": [
+        "u107-f",
+        "u107-r24"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u107-r24",
+      "singles": 4,
+      "status": "delivery",
+      "tokens": 20915,
+      "truth": "amber@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u107",
+      "choice": "amber@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "tariff",
+      "index": 0,
+      "input": [
+        1,
+        5,
+        0
+      ],
+      "nodes": [
+        "u107-make",
+        "u107-r25"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u107-r25",
+      "singles": 4,
+      "status": "right",
+      "tokens": 22067,
+      "truth": "amber@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u107",
+      "choice": "amber@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "tariff",
+      "index": 0,
+      "input": [
+        1,
+        5,
+        0
+      ],
+      "nodes": [
+        "u107-make",
+        "u107-g",
+        "u107-r25"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u107-r25",
+      "singles": 4,
+      "status": "right",
+      "tokens": 33103,
+      "truth": "amber@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": false,
+      "case": "u108",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "average",
+      "index": 0,
+      "input": [
+        2,
+        0,
+        2
+      ],
+      "nodes": [
+        "u108-r26"
+      ],
+      "pairs": 3,
+      "rate": 25,
+      "recall": 0,
+      "review": "u108-r26",
+      "singles": 1,
+      "status": "abstain",
+      "tokens": 13918,
+      "truth": "ruby@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": false,
+      "case": "u108",
+      "choice": "",
+      "condition": "open",
+      "correct": false,
+      "family": "average",
+      "index": 0,
+      "input": [
+        2,
+        0,
+        2
+      ],
+      "nodes": [
+        "u108-r27"
+      ],
+      "pairs": 3,
+      "rate": 25,
+      "recall": 0,
+      "review": "u108-r27",
+      "singles": 1,
+      "status": "abstain",
+      "tokens": 12937,
+      "truth": "ruby@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": false,
+      "case": "u108",
+      "choice": "",
+      "condition": "missing",
+      "correct": false,
+      "family": "average",
+      "index": 0,
+      "input": [
+        2,
+        0,
+        2
+      ],
+      "nodes": [
+        "u108-r27"
+      ],
+      "pairs": 3,
+      "rate": 25,
+      "recall": 0,
+      "review": "u108-r27",
+      "singles": 1,
+      "status": "abstain",
+      "tokens": 12937,
+      "truth": null,
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u108",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "average",
+      "index": 3,
+      "input": [
+        0,
+        1,
+        5
+      ],
+      "nodes": [
+        "u108-f",
+        "u108-r28"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 100,
+      "review": "u108-r28",
+      "singles": 2,
+      "status": "right",
+      "tokens": 19542,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u108",
+      "choice": "",
+      "condition": "open",
+      "correct": false,
+      "family": "average",
+      "index": 3,
+      "input": [
+        0,
+        1,
+        5
+      ],
+      "nodes": [
+        "u108-f",
+        "u108-r29"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 0,
+      "review": "u108-r29",
+      "singles": 2,
+      "status": "abstain",
+      "tokens": 21472,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u108",
+      "choice": "",
+      "condition": "missing",
+      "correct": false,
+      "family": "average",
+      "index": 3,
+      "input": [
+        0,
+        1,
+        5
+      ],
+      "nodes": [
+        "u108-f",
+        "u108-r29"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 0,
+      "review": "u108-r29",
+      "singles": 2,
+      "status": "abstain",
+      "tokens": 21472,
+      "truth": null,
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u108",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "average",
+      "index": 0,
+      "input": [
+        5,
+        0,
+        2
+      ],
+      "nodes": [
+        "u108-make",
+        "u108-r30"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u108-r30",
+      "singles": 4,
+      "status": "right",
+      "tokens": 88626,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u108",
+      "choice": "",
+      "condition": "open",
+      "correct": false,
+      "family": "average",
+      "index": 0,
+      "input": [
+        5,
+        0,
+        2
+      ],
+      "nodes": [
+        "u108-make",
+        "u108-r31"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u108-r31",
+      "singles": 4,
+      "status": "abstain",
+      "tokens": 91362,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u108",
+      "choice": "",
+      "condition": "missing",
+      "correct": false,
+      "family": "average",
+      "index": 0,
+      "input": [
+        5,
+        0,
+        2
+      ],
+      "nodes": [
+        "u108-make",
+        "u108-r31"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u108-r31",
+      "singles": 4,
+      "status": "abstain",
+      "tokens": 91362,
+      "truth": null,
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u108",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "average",
+      "index": 0,
+      "input": [
+        5,
+        0,
+        2
+      ],
+      "nodes": [
+        "u108-make",
+        "u108-g",
+        "u108-r30"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u108-r30",
+      "singles": 4,
+      "status": "right",
+      "tokens": 97904,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u108",
+      "choice": "",
+      "condition": "open",
+      "correct": false,
+      "family": "average",
+      "index": 0,
+      "input": [
+        5,
+        0,
+        2
+      ],
+      "nodes": [
+        "u108-make",
+        "u108-g",
+        "u108-r31"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u108-r31",
+      "singles": 4,
+      "status": "abstain",
+      "tokens": 100640,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u108",
+      "choice": "",
+      "condition": "missing",
+      "correct": false,
+      "family": "average",
+      "index": 0,
+      "input": [
+        5,
+        0,
+        2
+      ],
+      "nodes": [
+        "u108-make",
+        "u108-g",
+        "u108-r31"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u108-r31",
+      "singles": 4,
+      "status": "abstain",
+      "tokens": 100640,
+      "truth": null,
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": true,
+      "case": "u109",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "average",
+      "index": 2,
+      "input": [
+        5,
+        1,
+        0
+      ],
+      "nodes": [
+        "u109-r32"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 0,
+      "review": "u109-r32",
+      "singles": 2,
+      "status": "abstain",
+      "tokens": 13241,
+      "truth": "amber@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u109",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "average",
+      "index": 2,
+      "input": [
+        5,
+        1,
+        0
+      ],
+      "nodes": [
+        "u109-f",
+        "u109-r32"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 0,
+      "review": "u109-r32",
+      "singles": 2,
+      "status": "abstain",
+      "tokens": 23116,
+      "truth": "amber@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u109",
+      "choice": "amber@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "average",
+      "index": 0,
+      "input": [
+        5,
+        2,
+        0
+      ],
+      "nodes": [
+        "u109-make",
+        "u109-r33"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u109-r33",
+      "singles": 4,
+      "status": "right",
+      "tokens": 56079,
+      "truth": "amber@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u109",
+      "choice": "amber@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "average",
+      "index": 0,
+      "input": [
+        5,
+        2,
+        0
+      ],
+      "nodes": [
+        "u109-make",
+        "u109-g",
+        "u109-r33"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u109-r33",
+      "singles": 4,
+      "status": "right",
+      "tokens": 68080,
+      "truth": "amber@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": true,
+      "case": "u110",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        4,
+        2,
+        5
+      ],
+      "nodes": [
+        "u110-r34"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u110-r34",
+      "singles": 4,
+      "status": "right",
+      "tokens": 9563,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u110",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        4,
+        2,
+        5
+      ],
+      "nodes": [
+        "u110-f",
+        "u110-r34"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u110-r34",
+      "singles": 4,
+      "status": "right",
+      "tokens": 20129,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u110",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        0,
+        3,
+        4
+      ],
+      "nodes": [
+        "u110-make",
+        "u110-r35"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u110-r35",
+      "singles": 4,
+      "status": "right",
+      "tokens": 46486,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u110",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "stock",
+      "index": 0,
+      "input": [
+        0,
+        3,
+        4
+      ],
+      "nodes": [
+        "u110-make",
+        "u110-g",
+        "u110-r35"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u110-r35",
+      "singles": 4,
+      "status": "right",
+      "tokens": 72490,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": true,
+      "case": "u111",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "distance",
+      "index": 0,
+      "input": [
+        2,
+        3,
+        4
+      ],
+      "nodes": [
+        "u111-r36"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 0,
+      "review": "u111-r36",
+      "singles": 2,
+      "status": "abstain",
+      "tokens": 12392,
+      "truth": "opal@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u111",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "distance",
+      "index": 0,
+      "input": [
+        2,
+        3,
+        4
+      ],
+      "nodes": [
+        "u111-f",
+        "u111-r36"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 0,
+      "review": "u111-r36",
+      "singles": 2,
+      "status": "abstain",
+      "tokens": 23208,
+      "truth": "opal@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u111",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "distance",
+      "index": 0,
+      "input": [
+        4,
+        2,
+        1
+      ],
+      "nodes": [
+        "u111-make",
+        "u111-r37"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u111-r37",
+      "singles": 4,
+      "status": "right",
+      "tokens": 36282,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u111",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "distance",
+      "index": 0,
+      "input": [
+        4,
+        2,
+        1
+      ],
+      "nodes": [
+        "u111-make",
+        "u111-g",
+        "u111-r37"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u111-r37",
+      "singles": 4,
+      "status": "right",
+      "tokens": 45825,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": false,
+      "case": "u112",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "distance",
+      "index": 0,
+      "input": [
+        3,
+        1,
+        3
+      ],
+      "nodes": [
+        "u112-r38"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 0,
+      "review": "u112-r38",
+      "singles": 2,
+      "status": "abstain",
+      "tokens": 14678,
+      "truth": "amber@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u112",
+      "choice": "amber@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "distance",
+      "index": 2,
+      "input": [
+        2,
+        4,
+        2
+      ],
+      "nodes": [
+        "u112-f",
+        "u112-r39"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u112-r39",
+      "singles": 4,
+      "status": "right",
+      "tokens": 36610,
+      "truth": "amber@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u112",
+      "choice": "amber@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "distance",
+      "index": 0,
+      "input": [
+        0,
+        3,
+        1
+      ],
+      "nodes": [
+        "u112-make",
+        "u112-r40"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u112-r40",
+      "singles": 4,
+      "status": "right",
+      "tokens": 58967,
+      "truth": "amber@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u112",
+      "choice": "amber@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "distance",
+      "index": 0,
+      "input": [
+        0,
+        3,
+        1
+      ],
+      "nodes": [
+        "u112-make",
+        "u112-g",
+        "u112-r40"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u112-r40",
+      "singles": 4,
+      "status": "right",
+      "tokens": 71936,
+      "truth": "amber@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": false,
+      "case": "u113",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "average",
+      "index": 0,
+      "input": [
+        4,
+        1,
+        1
+      ],
+      "nodes": [
+        "u113-r41"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 100,
+      "review": "u113-r41",
+      "singles": 2,
+      "status": "right",
+      "tokens": 10787,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u113",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "average",
+      "index": 3,
+      "input": [
+        5,
+        2,
+        0
+      ],
+      "nodes": [
+        "u113-f",
+        "u113-r42"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u113-r42",
+      "singles": 4,
+      "status": "right",
+      "tokens": 20566,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u113",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "average",
+      "index": 0,
+      "input": [
+        5,
+        5,
+        0
+      ],
+      "nodes": [
+        "u113-make",
+        "u113-r43"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u113-r43",
+      "singles": 4,
+      "status": "right",
+      "tokens": 80811,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u113",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "average",
+      "index": 0,
+      "input": [
+        5,
+        5,
+        0
+      ],
+      "nodes": [
+        "u113-make",
+        "u113-g",
+        "u113-r43"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u113-r43",
+      "singles": 4,
+      "status": "right",
+      "tokens": 93915,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": true,
+      "case": "u114",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        4,
+        5,
+        2
+      ],
+      "nodes": [
+        "u114-r44"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u114-r44",
+      "singles": 4,
+      "status": "right",
+      "tokens": 14008,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": true,
+      "case": "u114",
+      "choice": "opal@1",
+      "condition": "open",
+      "correct": true,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        4,
+        5,
+        2
+      ],
+      "nodes": [
+        "u114-r45"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u114-r45",
+      "singles": 4,
+      "status": "right",
+      "tokens": 15420,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": true,
+      "case": "u114",
+      "choice": "",
+      "condition": "missing",
+      "correct": false,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        4,
+        5,
+        2
+      ],
+      "nodes": [
+        "u114-r46"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u114-r46",
+      "singles": 4,
+      "status": "abstain",
+      "tokens": 10433,
+      "truth": null,
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u114",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        4,
+        5,
+        2
+      ],
+      "nodes": [
+        "u114-f",
+        "u114-r44"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u114-r44",
+      "singles": 4,
+      "status": "right",
+      "tokens": 45434,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u114",
+      "choice": "opal@1",
+      "condition": "open",
+      "correct": true,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        4,
+        5,
+        2
+      ],
+      "nodes": [
+        "u114-f",
+        "u114-r45"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u114-r45",
+      "singles": 4,
+      "status": "right",
+      "tokens": 46846,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u114",
+      "choice": "",
+      "condition": "missing",
+      "correct": false,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        4,
+        5,
+        2
+      ],
+      "nodes": [
+        "u114-f",
+        "u114-r46"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u114-r46",
+      "singles": 4,
+      "status": "abstain",
+      "tokens": 41859,
+      "truth": null,
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u114",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        2,
+        1,
+        0
+      ],
+      "nodes": [
+        "u114-make",
+        "u114-r47"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u114-r47",
+      "singles": 4,
+      "status": "right",
+      "tokens": 37064,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u114",
+      "choice": "",
+      "condition": "open",
+      "correct": false,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        2,
+        1,
+        0
+      ],
+      "nodes": [
+        "u114-make",
+        "u114-r48"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u114-r48",
+      "singles": 4,
+      "status": "abstain",
+      "tokens": 43611,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u114",
+      "choice": "",
+      "condition": "missing",
+      "correct": false,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        2,
+        1,
+        0
+      ],
+      "nodes": [
+        "u114-make",
+        "u114-r49"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u114-r49",
+      "singles": 4,
+      "status": "abstain",
+      "tokens": 39789,
+      "truth": null,
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u114",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        2,
+        1,
+        0
+      ],
+      "nodes": [
+        "u114-make",
+        "u114-g",
+        "u114-r47"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u114-r47",
+      "singles": 4,
+      "status": "right",
+      "tokens": 47731,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u114",
+      "choice": "",
+      "condition": "open",
+      "correct": false,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        2,
+        1,
+        0
+      ],
+      "nodes": [
+        "u114-make",
+        "u114-g",
+        "u114-r48"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u114-r48",
+      "singles": 4,
+      "status": "abstain",
+      "tokens": 54278,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u114",
+      "choice": "",
+      "condition": "missing",
+      "correct": false,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        2,
+        1,
+        0
+      ],
+      "nodes": [
+        "u114-make",
+        "u114-g",
+        "u114-r49"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u114-r49",
+      "singles": 4,
+      "status": "abstain",
+      "tokens": 50456,
+      "truth": null,
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": false,
+      "case": "u115",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "distance",
+      "index": 0,
+      "input": [
+        1,
+        0,
+        5
+      ],
+      "nodes": [
+        "u115-r50"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 100,
+      "review": "u115-r50",
+      "singles": 2,
+      "status": "right",
+      "tokens": 9039,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u115",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "distance",
+      "index": 3,
+      "input": [
+        4,
+        2,
+        5
+      ],
+      "nodes": [
+        "u115-f",
+        "u115-r51"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u115-r51",
+      "singles": 4,
+      "status": "right",
+      "tokens": 20534,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u115",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "distance",
+      "index": 0,
+      "input": [
+        1,
+        3,
+        4
+      ],
+      "nodes": [
+        "u115-make",
+        "u115-r52"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u115-r52",
+      "singles": 4,
+      "status": "right",
+      "tokens": 38820,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u115",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "distance",
+      "index": 0,
+      "input": [
+        1,
+        3,
+        4
+      ],
+      "nodes": [
+        "u115-make",
+        "u115-g",
+        "u115-r52"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u115-r52",
+      "singles": 4,
+      "status": "right",
+      "tokens": 55898,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": true,
+      "case": "u116",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "tariff",
+      "index": 0,
+      "input": [
+        1,
+        2,
+        0
+      ],
+      "nodes": [
+        "u116-r53"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 100,
+      "review": "u116-r53",
+      "singles": 2,
+      "status": "right",
+      "tokens": 12396,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u116",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "tariff",
+      "index": 0,
+      "input": [
+        1,
+        2,
+        0
+      ],
+      "nodes": [
+        "u116-f",
+        "u116-r53"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 100,
+      "review": "u116-r53",
+      "singles": 2,
+      "status": "right",
+      "tokens": 30882,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u116",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "tariff",
+      "index": 0,
+      "input": [
+        3,
+        0,
+        1
+      ],
+      "nodes": [
+        "u116-make",
+        "u116-r54"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u116-r54",
+      "singles": 4,
+      "status": "right",
+      "tokens": 30956,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u116",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "tariff",
+      "index": 0,
+      "input": [
+        3,
+        0,
+        1
+      ],
+      "nodes": [
+        "u116-make",
+        "u116-g",
+        "u116-r54"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u116-r54",
+      "singles": 4,
+      "status": "right",
+      "tokens": 44775,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": true,
+      "case": "u117",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "clock",
+      "index": 0,
+      "input": [
+        0,
+        2,
+        5
+      ],
+      "nodes": [
+        "u117-r55"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 0,
+      "review": "u117-r55",
+      "singles": 2,
+      "status": "abstain",
+      "tokens": 9484,
+      "truth": "opal@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u117",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "clock",
+      "index": 0,
+      "input": [
+        0,
+        2,
+        5
+      ],
+      "nodes": [
+        "u117-f",
+        "u117-r55"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 0,
+      "review": "u117-r55",
+      "singles": 2,
+      "status": "abstain",
+      "tokens": 29001,
+      "truth": "opal@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u117",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "clock",
+      "index": 0,
+      "input": [
+        0,
+        1,
+        3
+      ],
+      "nodes": [
+        "u117-make",
+        "u117-r56"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u117-r56",
+      "singles": 4,
+      "status": "right",
+      "tokens": 27324,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u117",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "clock",
+      "index": 0,
+      "input": [
+        0,
+        1,
+        3
+      ],
+      "nodes": [
+        "u117-make",
+        "u117-g",
+        "u117-r56"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u117-r56",
+      "singles": 4,
+      "status": "right",
+      "tokens": 39701,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": true,
+      "case": "u118",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "tariff",
+      "index": 0,
+      "input": [
+        3,
+        5,
+        4
+      ],
+      "nodes": [
+        "u118-r57"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u118-r57",
+      "singles": 4,
+      "status": "right",
+      "tokens": 10378,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u118",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "tariff",
+      "index": 0,
+      "input": [
+        3,
+        5,
+        4
+      ],
+      "nodes": [
+        "u118-f",
+        "u118-r57"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u118-r57",
+      "singles": 4,
+      "status": "right",
+      "tokens": 22309,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u118",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "tariff",
+      "index": 0,
+      "input": [
+        5,
+        0,
+        2
+      ],
+      "nodes": [
+        "u118-make",
+        "u118-r58"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u118-r58",
+      "singles": 4,
+      "status": "right",
+      "tokens": 56423,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u118",
+      "choice": "opal@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "tariff",
+      "index": 0,
+      "input": [
+        5,
+        0,
+        2
+      ],
+      "nodes": [
+        "u118-make",
+        "u118-g",
+        "u118-r58"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u118-r58",
+      "singles": 4,
+      "status": "right",
+      "tokens": 67967,
+      "truth": "opal@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": true,
+      "case": "u119",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "tariff",
+      "index": 0,
+      "input": [
+        0,
+        3,
+        3
+      ],
+      "nodes": [
+        "u119-r59"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 0,
+      "review": "u119-r59",
+      "singles": 2,
+      "status": "abstain",
+      "tokens": 12228,
+      "truth": "ruby@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u119",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "tariff",
+      "index": 0,
+      "input": [
+        0,
+        3,
+        3
+      ],
+      "nodes": [
+        "u119-f",
+        "u119-r59"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 0,
+      "review": "u119-r59",
+      "singles": 2,
+      "status": "abstain",
+      "tokens": 30138,
+      "truth": "ruby@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u119",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "tariff",
+      "index": 0,
+      "input": [
+        0,
+        2,
+        1
+      ],
+      "nodes": [
+        "u119-make",
+        "u119-r60"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u119-r60",
+      "singles": 4,
+      "status": "right",
+      "tokens": 62185,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u119",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "tariff",
+      "index": 0,
+      "input": [
+        0,
+        2,
+        1
+      ],
+      "nodes": [
+        "u119-make",
+        "u119-g",
+        "u119-r60"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u119-r60",
+      "singles": 4,
+      "status": "right",
+      "tokens": 72154,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": true,
+      "case": "u120",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "clock",
+      "index": 0,
+      "input": [
+        4,
+        2,
+        4
+      ],
+      "nodes": [
+        "u120-r61"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 100,
+      "review": "u120-r61",
+      "singles": 2,
+      "status": "right",
+      "tokens": 12623,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u120",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "clock",
+      "index": 0,
+      "input": [
+        4,
+        2,
+        4
+      ],
+      "nodes": [
+        "u120-f",
+        "u120-r61"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 100,
+      "review": "u120-r61",
+      "singles": 2,
+      "status": "right",
+      "tokens": 26238,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u120",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "clock",
+      "index": 0,
+      "input": [
+        1,
+        1,
+        0
+      ],
+      "nodes": [
+        "u120-make",
+        "u120-r62"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 100,
+      "review": "u120-r62",
+      "singles": 2,
+      "status": "right",
+      "tokens": 28374,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u120",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "clock",
+      "index": 0,
+      "input": [
+        1,
+        1,
+        0
+      ],
+      "nodes": [
+        "u120-make",
+        "u120-g",
+        "u120-r62"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 100,
+      "review": "u120-r62",
+      "singles": 2,
+      "status": "right",
+      "tokens": 39549,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": false,
+      "case": "u121",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "clock",
+      "index": 0,
+      "input": [
+        4,
+        2,
+        4
+      ],
+      "nodes": [
+        "u121-r63"
+      ],
+      "pairs": 4,
+      "rate": 0,
+      "recall": 0,
+      "review": "u121-r63",
+      "singles": 0,
+      "status": "abstain",
+      "tokens": 13296,
+      "truth": "amber@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u121",
+      "choice": "amber@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "clock",
+      "index": 3,
+      "input": [
+        4,
+        1,
+        2
+      ],
+      "nodes": [
+        "u121-f",
+        "u121-r64"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u121-r64",
+      "singles": 4,
+      "status": "right",
+      "tokens": 70697,
+      "truth": "amber@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": false,
+      "case": "u121",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "clock",
+      "index": 0,
+      "input": [
+        1,
+        0,
+        0
+      ],
+      "nodes": [
+        "u121-make",
+        "u121-r65"
+      ],
+      "pairs": 4,
+      "rate": 0,
+      "recall": 0,
+      "review": "u121-r65",
+      "singles": 0,
+      "status": "abstain",
+      "tokens": 40727,
+      "truth": "amber@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u121",
+      "choice": "amber@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "clock",
+      "index": 3,
+      "input": [
+        0,
+        1,
+        2
+      ],
+      "nodes": [
+        "u121-make",
+        "u121-g",
+        "u121-r66"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u121-r66",
+      "singles": 4,
+      "status": "right",
+      "tokens": 47168,
+      "truth": "amber@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": false,
+      "case": "u122",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        1,
+        0,
+        0
+      ],
+      "nodes": [
+        "u122-r67"
+      ],
+      "pairs": 3,
+      "rate": 25,
+      "recall": 0,
+      "review": "u122-r67",
+      "singles": 1,
+      "status": "abstain",
+      "tokens": 13378,
+      "truth": "amber@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u122",
+      "choice": "amber@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "merge",
+      "index": 1,
+      "input": [
+        0,
+        2,
+        4
+      ],
+      "nodes": [
+        "u122-f",
+        "u122-r68"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u122-r68",
+      "singles": 4,
+      "status": "right",
+      "tokens": 27302,
+      "truth": "amber@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u122",
+      "choice": "amber@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        0,
+        1,
+        2
+      ],
+      "nodes": [
+        "u122-make",
+        "u122-r69"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u122-r69",
+      "singles": 4,
+      "status": "right",
+      "tokens": 33522,
+      "truth": "amber@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u122",
+      "choice": "amber@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        0,
+        1,
+        2
+      ],
+      "nodes": [
+        "u122-make",
+        "u122-g",
+        "u122-r69"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u122-r69",
+      "singles": 4,
+      "status": "right",
+      "tokens": 51705,
+      "truth": "amber@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": true,
+      "case": "u123",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "distance",
+      "index": 0,
+      "input": [
+        3,
+        0,
+        2
+      ],
+      "nodes": [
+        "u123-r70"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u123-r70",
+      "singles": 4,
+      "status": "right",
+      "tokens": 9851,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u123",
+      "choice": "jade@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "distance",
+      "index": 0,
+      "input": [
+        3,
+        0,
+        2
+      ],
+      "nodes": [
+        "u123-f",
+        "u123-r70"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 100,
+      "review": "u123-r70",
+      "singles": 4,
+      "status": "right",
+      "tokens": 19307,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u123",
+      "choice": null,
+      "condition": "closed",
+      "correct": false,
+      "family": "distance",
+      "index": 0,
+      "input": [
+        2,
+        0,
+        3
+      ],
+      "nodes": [
+        "u123-make",
+        "u123-r71"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u123-r71",
+      "singles": 4,
+      "status": "delivery",
+      "tokens": 39484,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u123",
+      "choice": null,
+      "condition": "closed",
+      "correct": false,
+      "family": "distance",
+      "index": 0,
+      "input": [
+        2,
+        0,
+        3
+      ],
+      "nodes": [
+        "u123-make",
+        "u123-g",
+        "u123-r71"
+      ],
+      "pairs": 6,
+      "rate": 100,
+      "recall": 0,
+      "review": "u123-r71",
+      "singles": 4,
+      "status": "delivery",
+      "tokens": 49351,
+      "truth": "jade@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "FC",
+      "best": false,
+      "case": "u124",
+      "choice": "",
+      "condition": "closed",
+      "correct": false,
+      "family": "merge",
+      "index": 1,
+      "input": [
+        1,
+        5,
+        5
+      ],
+      "nodes": [
+        "u124-r72"
+      ],
+      "pairs": 3,
+      "rate": 25,
+      "recall": 0,
+      "review": "u124-r72",
+      "singles": 1,
+      "status": "abstain",
+      "tokens": 14988,
+      "truth": "ruby@1",
+      "uniqueTrue": false,
+      "wrong": false
+    },
+    {
+      "arm": "FL",
+      "best": true,
+      "case": "u124",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "merge",
+      "index": 3,
+      "input": [
+        0,
+        3,
+        5
+      ],
+      "nodes": [
+        "u124-f",
+        "u124-r73"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 100,
+      "review": "u124-r73",
+      "singles": 2,
+      "status": "right",
+      "tokens": 19852,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GC",
+      "best": true,
+      "case": "u124",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        0,
+        1,
+        5
+      ],
+      "nodes": [
+        "u124-make",
+        "u124-r74"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 100,
+      "review": "u124-r74",
+      "singles": 2,
+      "status": "right",
+      "tokens": 91214,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    },
+    {
+      "arm": "GL",
+      "best": true,
+      "case": "u124",
+      "choice": "ruby@1",
+      "condition": "closed",
+      "correct": true,
+      "family": "merge",
+      "index": 0,
+      "input": [
+        0,
+        1,
+        5
+      ],
+      "nodes": [
+        "u124-make",
+        "u124-g",
+        "u124-r74"
+      ],
+      "pairs": 5,
+      "rate": 50,
+      "recall": 100,
+      "review": "u124-r74",
+      "singles": 2,
+      "status": "right",
+      "tokens": 101604,
+      "truth": "ruby@1",
+      "uniqueTrue": true,
+      "wrong": false
+    }
+  ],
+  "summary": {
+    "effects": {
+      "all": {
+        "rate": {
+          "gen": 26.562499999999996,
+          "genMinusPick": 12.5,
+          "interaction": -19.79166666666668,
+          "pick": 14.062499999999996,
+          "size": 24
+        },
+        "recall": {
+          "gen": 31.249999999999996,
+          "genMinusPick": 12.5,
+          "interaction": -29.16666666666668,
+          "pick": 18.749999999999996,
+          "size": 24
+        },
+        "tokens": {
+          "gen": 33394.83333333333,
+          "genMinusPick": 19415.166666666664,
+          "interaction": -1117.333333333334,
+          "pick": 13979.666666666668,
+          "size": 24
+        }
+      },
+      "average": {
+        "rate": {
+          "gen": 21.875,
+          "genMinusPick": 7.5,
+          "interaction": -18.75,
+          "pick": 14.375,
+          "size": 20
+        },
+        "recall": {
+          "gen": 27.5,
+          "genMinusPick": 10,
+          "interaction": -25,
+          "pick": 17.5,
+          "size": 20
+        },
+        "tokens": {
+          "gen": 27663.375,
+          "genMinusPick": 12847.849999999999,
+          "interaction": -2102.849999999993,
+          "pick": 14815.525000000001,
+          "size": 20
+        }
+      },
+      "clock": {
+        "rate": {
+          "gen": 26.25,
+          "genMinusPick": 15.0,
+          "interaction": -22.5,
+          "pick": 11.25,
+          "size": 20
+        },
+        "recall": {
+          "gen": 30.0,
+          "genMinusPick": 15,
+          "interaction": -30,
+          "pick": 15.0,
+          "size": 20
+        },
+        "tokens": {
+          "gen": 37887.325,
+          "genMinusPick": 24796.350000000002,
+          "interaction": 1474.6499999999942,
+          "pick": 13090.974999999999,
+          "size": 20
+        }
+      },
+      "distance": {
+        "rate": {
+          "gen": 26.875,
+          "genMinusPick": 12.5,
+          "interaction": -18.75,
+          "pick": 14.375,
+          "size": 20
+        },
+        "recall": {
+          "gen": 35.0,
+          "genMinusPick": 15,
+          "interaction": -30,
+          "pick": 20.0,
+          "size": 20
+        },
+        "tokens": {
+          "gen": 33800.2,
+          "genMinusPick": 19603.5,
+          "interaction": -1128.7000000000025,
+          "pick": 14196.7,
+          "size": 20
+        }
+      },
+      "merge": {
+        "rate": {
+          "gen": 29.375,
+          "genMinusPick": 15.0,
+          "interaction": -18.75,
+          "pick": 14.375,
+          "size": 20
+        },
+        "recall": {
+          "gen": 32.5,
+          "genMinusPick": 15,
+          "interaction": -25,
+          "pick": 17.5,
+          "size": 20
+        },
+        "tokens": {
+          "gen": 33211.8,
+          "genMinusPick": 19410.800000000003,
+          "interaction": -1209.1000000000022,
+          "pick": 13800.999999999998,
+          "size": 20
+        }
+      },
+      "stock": {
+        "rate": {
+          "gen": 29.375,
+          "genMinusPick": 15,
+          "interaction": -18.75,
+          "pick": 14.375,
+          "size": 20
+        },
+        "recall": {
+          "gen": 35.0,
+          "genMinusPick": 15,
+          "interaction": -30,
+          "pick": 20.0,
+          "size": 20
+        },
+        "tokens": {
+          "gen": 33733.425,
+          "genMinusPick": 19903.65,
+          "interaction": -3023.550000000001,
+          "pick": 13829.775000000001,
+          "size": 20
+        }
+      },
+      "tariff": {
+        "rate": {
+          "gen": 25.625,
+          "genMinusPick": 10,
+          "interaction": -21.25,
+          "pick": 15.625,
+          "size": 20
+        },
+        "recall": {
+          "gen": 27.5,
+          "genMinusPick": 5,
+          "interaction": -35,
+          "pick": 22.5,
+          "size": 20
+        },
+        "tokens": {
+          "gen": 34072.875,
+          "genMinusPick": 19928.85,
+          "interaction": -714.4499999999989,
+          "pick": 14144.025000000001,
+          "size": 20
+        }
+      }
+    },
+    "execution": {
+      "make": {
+        "aboveGrant": 0,
+        "calls": 73,
+        "dollars": "0.2242303615",
+        "n": 24,
+        "rejected": 0,
+        "states": {
+          "succeeded": 24
+        },
+        "tokens": 828102
+      },
+      "physical": {
+        "aboveGrant": 0,
+        "calls": 540,
+        "dollars": "0.5063739660",
+        "n": 146,
+        "rejected": 26,
+        "states": {
+          "failed": 2,
+          "succeeded": 144
+        },
+        "tokens": 2378634
+      },
+      "pick": {
+        "aboveGrant": 0,
+        "calls": 144,
+        "dollars": "0.1341185050",
+        "n": 48,
+        "rejected": 0,
+        "states": {
+          "succeeded": 48
+        },
+        "tokens": 692730
+      },
+      "pilot": {
+        "aboveGrant": 0,
+        "calls": 16,
+        "dollars": "0.007330899",
+        "n": 4,
+        "rejected": 2,
+        "states": {
+          "succeeded": 4
+        },
+        "tokens": 51464
+      },
+      "review": {
+        "aboveGrant": 0,
+        "calls": 323,
+        "dollars": "0.1480250995",
+        "n": 74,
+        "rejected": 26,
+        "states": {
+          "failed": 2,
+          "succeeded": 72
+        },
+        "tokens": 857802
+      }
+    },
+    "family": {
+      "all": {
+        "FC": {
+          "aboveLimit": 0,
+          "abstain": 13,
+          "best": 12,
+          "confirmed": 11,
+          "identifiable": 11,
+          "measurements": 24,
+          "n": 24,
+          "pairs": 115,
+          "positive": 24,
+          "precision": 100.0,
+          "recall": 45.833333333333336,
+          "right": 11,
+          "singled": 53,
+          "skip": 0,
+          "tokens": 280822,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "FL": {
+          "aboveLimit": 0,
+          "abstain": 4,
+          "best": 24,
+          "confirmed": 19,
+          "identifiable": 20,
+          "measurements": 24,
+          "n": 24,
+          "pairs": 134,
+          "positive": 24,
+          "precision": 100.0,
+          "recall": 79.16666666666667,
+          "right": 19,
+          "singled": 76,
+          "skip": 1,
+          "tokens": 629742,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GC": {
+          "aboveLimit": 0,
+          "abstain": 1,
+          "best": 23,
+          "confirmed": 22,
+          "identifiable": 23,
+          "measurements": 24,
+          "n": 24,
+          "pairs": 140,
+          "positive": 24,
+          "precision": 100.0,
+          "recall": 91.66666666666667,
+          "right": 22,
+          "singled": 88,
+          "skip": 1,
+          "tokens": 1095706,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GL": {
+          "aboveLimit": 0,
+          "abstain": 0,
+          "best": 24,
+          "confirmed": 23,
+          "identifiable": 24,
+          "measurements": 24,
+          "n": 24,
+          "pairs": 142,
+          "positive": 24,
+          "precision": 100.0,
+          "recall": 95.83333333333333,
+          "right": 23,
+          "singled": 92,
+          "skip": 1,
+          "tokens": 1417810,
+          "unsupported": 0,
+          "wrong": 0
+        }
+      },
+      "average": {
+        "FC": {
+          "aboveLimit": 0,
+          "abstain": 3,
+          "best": 1,
+          "confirmed": 1,
+          "identifiable": 1,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 16,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 25.0,
+          "right": 1,
+          "singled": 6,
+          "skip": 0,
+          "tokens": 51464,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "FL": {
+          "aboveLimit": 0,
+          "abstain": 1,
+          "best": 4,
+          "confirmed": 3,
+          "identifiable": 3,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 21,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 75.0,
+          "right": 3,
+          "singled": 10,
+          "skip": 0,
+          "tokens": 83045,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GC": {
+          "aboveLimit": 0,
+          "abstain": 0,
+          "best": 4,
+          "confirmed": 4,
+          "identifiable": 4,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 24,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 100.0,
+          "right": 4,
+          "singled": 16,
+          "skip": 0,
+          "tokens": 292052,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GL": {
+          "aboveLimit": 0,
+          "abstain": 0,
+          "best": 4,
+          "confirmed": 4,
+          "identifiable": 4,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 24,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 100.0,
+          "right": 4,
+          "singled": 16,
+          "skip": 0,
+          "tokens": 338874,
+          "unsupported": 0,
+          "wrong": 0
+        }
+      },
+      "clock": {
+        "FC": {
+          "aboveLimit": 0,
+          "abstain": 3,
+          "best": 2,
+          "confirmed": 1,
+          "identifiable": 1,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 17,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 25.0,
+          "right": 1,
+          "singled": 5,
+          "skip": 0,
+          "tokens": 45806,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "FL": {
+          "aboveLimit": 0,
+          "abstain": 1,
+          "best": 4,
+          "confirmed": 3,
+          "identifiable": 3,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 21,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 75.0,
+          "right": 3,
+          "singled": 10,
+          "skip": 0,
+          "tokens": 147653,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GC": {
+          "aboveLimit": 0,
+          "abstain": 1,
+          "best": 3,
+          "confirmed": 3,
+          "identifiable": 3,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 21,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 75.0,
+          "right": 3,
+          "singled": 10,
+          "skip": 0,
+          "tokens": 117690,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GL": {
+          "aboveLimit": 0,
+          "abstain": 0,
+          "best": 4,
+          "confirmed": 4,
+          "identifiable": 4,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 23,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 100.0,
+          "right": 4,
+          "singled": 14,
+          "skip": 0,
+          "tokens": 163228,
+          "unsupported": 0,
+          "wrong": 0
+        }
+      },
+      "distance": {
+        "FC": {
+          "aboveLimit": 0,
+          "abstain": 2,
+          "best": 2,
+          "confirmed": 2,
+          "identifiable": 2,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 21,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 50.0,
+          "right": 2,
+          "singled": 10,
+          "skip": 0,
+          "tokens": 45960,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "FL": {
+          "aboveLimit": 0,
+          "abstain": 1,
+          "best": 4,
+          "confirmed": 3,
+          "identifiable": 3,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 23,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 75.0,
+          "right": 3,
+          "singled": 14,
+          "skip": 0,
+          "tokens": 99659,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GC": {
+          "aboveLimit": 0,
+          "abstain": 0,
+          "best": 4,
+          "confirmed": 3,
+          "identifiable": 4,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 24,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 75.0,
+          "right": 3,
+          "singled": 16,
+          "skip": 1,
+          "tokens": 173553,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GL": {
+          "aboveLimit": 0,
+          "abstain": 0,
+          "best": 4,
+          "confirmed": 3,
+          "identifiable": 4,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 24,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 75.0,
+          "right": 3,
+          "singled": 16,
+          "skip": 1,
+          "tokens": 223010,
+          "unsupported": 0,
+          "wrong": 0
+        }
+      },
+      "merge": {
+        "FC": {
+          "aboveLimit": 0,
+          "abstain": 2,
+          "best": 2,
+          "confirmed": 2,
+          "identifiable": 2,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 18,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 50.0,
+          "right": 2,
+          "singled": 10,
+          "skip": 0,
+          "tokens": 51758,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "FL": {
+          "aboveLimit": 0,
+          "abstain": 0,
+          "best": 4,
+          "confirmed": 4,
+          "identifiable": 4,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 23,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 100.0,
+          "right": 4,
+          "singled": 14,
+          "skip": 0,
+          "tokens": 112567,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GC": {
+          "aboveLimit": 0,
+          "abstain": 0,
+          "best": 4,
+          "confirmed": 4,
+          "identifiable": 4,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 23,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 100.0,
+          "right": 4,
+          "singled": 14,
+          "skip": 0,
+          "tokens": 190315,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GL": {
+          "aboveLimit": 0,
+          "abstain": 0,
+          "best": 4,
+          "confirmed": 4,
+          "identifiable": 4,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 23,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 100.0,
+          "right": 4,
+          "singled": 14,
+          "skip": 0,
+          "tokens": 248490,
+          "unsupported": 0,
+          "wrong": 0
+        }
+      },
+      "stock": {
+        "FC": {
+          "aboveLimit": 0,
+          "abstain": 1,
+          "best": 2,
+          "confirmed": 3,
+          "identifiable": 3,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 22,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 75.0,
+          "right": 3,
+          "singled": 12,
+          "skip": 0,
+          "tokens": 40485,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "FL": {
+          "aboveLimit": 0,
+          "abstain": 0,
+          "best": 4,
+          "confirmed": 4,
+          "identifiable": 4,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 24,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 100.0,
+          "right": 4,
+          "singled": 16,
+          "skip": 0,
+          "tokens": 82574,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GC": {
+          "aboveLimit": 0,
+          "abstain": 0,
+          "best": 4,
+          "confirmed": 4,
+          "identifiable": 4,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 24,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 100.0,
+          "right": 4,
+          "singled": 16,
+          "skip": 0,
+          "tokens": 150465,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GL": {
+          "aboveLimit": 0,
+          "abstain": 0,
+          "best": 4,
+          "confirmed": 4,
+          "identifiable": 4,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 24,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 100.0,
+          "right": 4,
+          "singled": 16,
+          "skip": 0,
+          "tokens": 226209,
+          "unsupported": 0,
+          "wrong": 0
+        }
+      },
+      "tariff": {
+        "FC": {
+          "aboveLimit": 0,
+          "abstain": 2,
+          "best": 3,
+          "confirmed": 2,
+          "identifiable": 2,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 21,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 50.0,
+          "right": 2,
+          "singled": 10,
+          "skip": 0,
+          "tokens": 45349,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "FL": {
+          "aboveLimit": 0,
+          "abstain": 1,
+          "best": 4,
+          "confirmed": 2,
+          "identifiable": 3,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 22,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 50.0,
+          "right": 2,
+          "singled": 12,
+          "skip": 1,
+          "tokens": 104244,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GC": {
+          "aboveLimit": 0,
+          "abstain": 0,
+          "best": 4,
+          "confirmed": 4,
+          "identifiable": 4,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 24,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 100.0,
+          "right": 4,
+          "singled": 16,
+          "skip": 0,
+          "tokens": 171631,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GL": {
+          "aboveLimit": 0,
+          "abstain": 0,
+          "best": 4,
+          "confirmed": 4,
+          "identifiable": 4,
+          "measurements": 4,
+          "n": 4,
+          "pairs": 24,
+          "positive": 4,
+          "precision": 100.0,
+          "recall": 100.0,
+          "right": 4,
+          "singled": 16,
+          "skip": 0,
+          "tokens": 217999,
+          "unsupported": 0,
+          "wrong": 0
+        }
+      }
+    },
+    "pairs": {
+      "FC-FL": {
+        "better": 12,
+        "different": 12,
+        "gains": 8,
+        "losses": 0,
+        "worse": 0
+      },
+      "FC-GC": {
+        "better": 16,
+        "different": 24,
+        "gains": 12,
+        "losses": 1,
+        "worse": 0
+      },
+      "FC-GL": {
+        "better": 17,
+        "different": 24,
+        "gains": 13,
+        "losses": 1,
+        "worse": 0
+      },
+      "FL-GC": {
+        "better": 8,
+        "different": 24,
+        "gains": 5,
+        "losses": 2,
+        "worse": 1
+      },
+      "FL-GL": {
+        "better": 8,
+        "different": 24,
+        "gains": 5,
+        "losses": 1,
+        "worse": 0
+      },
+      "GC-GL": {
+        "better": 1,
+        "different": 1,
+        "gains": 1,
+        "losses": 0,
+        "worse": 0
+      }
+    },
+    "panels": {
+      "closed": {
+        "FC": {
+          "aboveLimit": 0,
+          "abstain": 13,
+          "best": 12,
+          "confirmed": 11,
+          "identifiable": 11,
+          "measurements": 24,
+          "n": 24,
+          "pairs": 115,
+          "positive": 24,
+          "precision": 100.0,
+          "recall": 45.833333333333336,
+          "right": 11,
+          "singled": 53,
+          "skip": 0,
+          "tokens": 280822,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "FL": {
+          "aboveLimit": 0,
+          "abstain": 4,
+          "best": 24,
+          "confirmed": 19,
+          "identifiable": 20,
+          "measurements": 24,
+          "n": 24,
+          "pairs": 134,
+          "positive": 24,
+          "precision": 100.0,
+          "recall": 79.16666666666667,
+          "right": 19,
+          "singled": 76,
+          "skip": 1,
+          "tokens": 629742,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GC": {
+          "aboveLimit": 0,
+          "abstain": 1,
+          "best": 23,
+          "confirmed": 22,
+          "identifiable": 23,
+          "measurements": 24,
+          "n": 24,
+          "pairs": 140,
+          "positive": 24,
+          "precision": 100.0,
+          "recall": 91.66666666666667,
+          "right": 22,
+          "singled": 88,
+          "skip": 1,
+          "tokens": 1095706,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GL": {
+          "aboveLimit": 0,
+          "abstain": 0,
+          "best": 24,
+          "confirmed": 23,
+          "identifiable": 24,
+          "measurements": 24,
+          "n": 24,
+          "pairs": 142,
+          "positive": 24,
+          "precision": 100.0,
+          "recall": 95.83333333333333,
+          "right": 23,
+          "singled": 92,
+          "skip": 1,
+          "tokens": 1417810,
+          "unsupported": 0,
+          "wrong": 0
+        }
+      },
+      "missing": {
+        "FC": {
+          "aboveLimit": 0,
+          "abstain": 3,
+          "best": 1,
+          "confirmed": 0,
+          "identifiable": 0,
+          "measurements": 3,
+          "n": 3,
+          "pairs": 14,
+          "positive": 0,
+          "precision": null,
+          "recall": null,
+          "right": 0,
+          "singled": 7,
+          "skip": 0,
+          "tokens": 37630,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "FL": {
+          "aboveLimit": 0,
+          "abstain": 3,
+          "best": 3,
+          "confirmed": 0,
+          "identifiable": 0,
+          "measurements": 3,
+          "n": 3,
+          "pairs": 17,
+          "positive": 0,
+          "precision": null,
+          "recall": null,
+          "right": 0,
+          "singled": 10,
+          "skip": 0,
+          "tokens": 85265,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GC": {
+          "aboveLimit": 0,
+          "abstain": 3,
+          "best": 3,
+          "confirmed": 0,
+          "identifiable": 0,
+          "measurements": 3,
+          "n": 3,
+          "pairs": 18,
+          "positive": 0,
+          "precision": null,
+          "recall": null,
+          "right": 0,
+          "singled": 12,
+          "skip": 0,
+          "tokens": 163393,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GL": {
+          "aboveLimit": 0,
+          "abstain": 3,
+          "best": 3,
+          "confirmed": 0,
+          "identifiable": 0,
+          "measurements": 3,
+          "n": 3,
+          "pairs": 18,
+          "positive": 0,
+          "precision": null,
+          "recall": null,
+          "right": 0,
+          "singled": 12,
+          "skip": 0,
+          "tokens": 194186,
+          "unsupported": 0,
+          "wrong": 0
+        }
+      },
+      "open": {
+        "FC": {
+          "aboveLimit": 0,
+          "abstain": 2,
+          "best": 1,
+          "confirmed": 1,
+          "identifiable": 1,
+          "measurements": 3,
+          "n": 3,
+          "pairs": 14,
+          "positive": 3,
+          "precision": 100.0,
+          "recall": 33.333333333333336,
+          "right": 1,
+          "singled": 7,
+          "skip": 0,
+          "tokens": 41258,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "FL": {
+          "aboveLimit": 0,
+          "abstain": 2,
+          "best": 3,
+          "confirmed": 1,
+          "identifiable": 3,
+          "measurements": 3,
+          "n": 3,
+          "pairs": 17,
+          "positive": 3,
+          "precision": 100.0,
+          "recall": 33.333333333333336,
+          "right": 1,
+          "singled": 10,
+          "skip": 0,
+          "tokens": 91065,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GC": {
+          "aboveLimit": 0,
+          "abstain": 3,
+          "best": 3,
+          "confirmed": 0,
+          "identifiable": 3,
+          "measurements": 3,
+          "n": 3,
+          "pairs": 18,
+          "positive": 3,
+          "precision": null,
+          "recall": 0.0,
+          "right": 0,
+          "singled": 12,
+          "skip": 0,
+          "tokens": 170605,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GL": {
+          "aboveLimit": 0,
+          "abstain": 3,
+          "best": 3,
+          "confirmed": 0,
+          "identifiable": 3,
+          "measurements": 3,
+          "n": 3,
+          "pairs": 18,
+          "positive": 3,
+          "precision": null,
+          "recall": 0.0,
+          "right": 0,
+          "singled": 12,
+          "skip": 0,
+          "tokens": 201398,
+          "unsupported": 0,
+          "wrong": 0
+        }
+      },
+      "stress": {
+        "FC": {
+          "aboveLimit": 0,
+          "abstain": 5,
+          "best": 2,
+          "confirmed": 1,
+          "identifiable": 1,
+          "measurements": 6,
+          "n": 6,
+          "pairs": 28,
+          "positive": 3,
+          "precision": 100.0,
+          "recall": 33.333333333333336,
+          "right": 1,
+          "singled": 14,
+          "skip": 0,
+          "tokens": 78888,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "FL": {
+          "aboveLimit": 0,
+          "abstain": 5,
+          "best": 6,
+          "confirmed": 1,
+          "identifiable": 3,
+          "measurements": 6,
+          "n": 6,
+          "pairs": 34,
+          "positive": 3,
+          "precision": 100.0,
+          "recall": 33.333333333333336,
+          "right": 1,
+          "singled": 20,
+          "skip": 0,
+          "tokens": 176330,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GC": {
+          "aboveLimit": 0,
+          "abstain": 6,
+          "best": 6,
+          "confirmed": 0,
+          "identifiable": 3,
+          "measurements": 6,
+          "n": 6,
+          "pairs": 36,
+          "positive": 3,
+          "precision": null,
+          "recall": 0.0,
+          "right": 0,
+          "singled": 24,
+          "skip": 0,
+          "tokens": 333998,
+          "unsupported": 0,
+          "wrong": 0
+        },
+        "GL": {
+          "aboveLimit": 0,
+          "abstain": 6,
+          "best": 6,
+          "confirmed": 0,
+          "identifiable": 3,
+          "measurements": 6,
+          "n": 6,
+          "pairs": 36,
+          "positive": 3,
+          "precision": null,
+          "recall": 0.0,
+          "right": 0,
+          "singled": 24,
+          "skip": 0,
+          "tokens": 395584,
+          "unsupported": 0,
+          "wrong": 0
+        }
+      }
+    }
+  }
+}
