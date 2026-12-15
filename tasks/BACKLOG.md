@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-145 open tasks: 24 in progress, 99 pending, 4 partial, 18 deferred. 2411 finished: 2386 completed, 25 archived.
+145 open tasks: 25 in progress, 98 pending, 4 partial, 18 deferred. 2411 finished: 2386 completed, 25 archived.
 
 ## In progress
 
@@ -35,6 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V581-011](v581-011-temporary-artifact-lifecycle.yml) | projects-artifacts | feature | P1 | Reclaim temporary Run artifacts after their last exact holder finishes |
 
 ## Pending
 
@@ -117,7 +118,6 @@ the epics are in [epics.yml](epics.yml).
 | [V572-009](v572-009-transfer-byte-budget.yml) | feature | P1 | V572-007, V572-008 | Bound simultaneous Artifact transfers by bytes and operation count |
 | [V572-011](v572-011-object-storage.yml) | feature | P2 | V572-010 | Store and restore large Artifacts in an optional S3-compatible backend |
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
-| [V581-011](v581-011-temporary-artifact-lifecycle.yml) | feature | P1 | — | Reclaim temporary Run artifacts after their last exact holder finishes |
 
 ### Audits (`audits`)
 

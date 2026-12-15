@@ -23,14 +23,19 @@ import (
 )
 
 func TestWorkerAskHumanAcrossProductionProcesses(t *testing.T) {
-	workerQuestionProcess(t, false)
+	workerQuestionProcess(t, "ordinary")
 }
 
 func TestCheckpointFaults(t *testing.T) {
-	workerQuestionProcess(t, true)
+	workerQuestionProcess(t, "faults")
 }
 
-func workerQuestionProcess(t *testing.T, faults bool) {
+func TestTemporaryArtifactMaintenance(t *testing.T) {
+	workerQuestionProcess(t, "maintenance")
+}
+
+func workerQuestionProcess(t *testing.T, mode string) {
+	faults := mode == "faults"
 	master := filepath.Join(t.TempDir(), "master")
 	key := make([]byte, 32)
 	if _, err := rand.Read(key); err != nil {
@@ -132,6 +137,25 @@ func workerQuestionProcess(t *testing.T, faults bool) {
 		checkQuestionBackup(t, h.ctx, pool, key, waiting)
 	}
 	h.restartRuntime()
+	var releaseCollection func()
+	if mode == "maintenance" {
+		// Lock only the current binding. The last holder can close the revision,
+		// while online collection must skip it until the replacement Server runs.
+		tx, err := pool.Begin(h.ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = tx.Rollback(context.Background()) }()
+		var name string
+		if err = tx.QueryRow(h.ctx, `SELECT name FROM artifact_bindings WHERE scope_kind='run' AND scope_id=$1 AND namespace='checkpoints' FOR UPDATE`, id).Scan(&name); err != nil {
+			t.Fatal(err)
+		}
+		releaseCollection = func() {
+			if err := tx.Rollback(h.ctx); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
 	op := runtimeOperations{t: t, client: h.client, baseURL: h.baseURL}
 	reply := runstore.InputReply{RequestID: state.HumanInput.RequestID, Choice: "both"}
 	for attempt := range 2 {
@@ -151,7 +175,37 @@ func workerQuestionProcess(t *testing.T, faults bool) {
 		}
 	}
 	status := waitForFindingsRun(t, h, id, "succeeded")
-	check(id, 1, 0)
+	// A maintenance pass can run immediately after the terminal commit.
+	var holds int
+	if err := pool.QueryRow(h.ctx, `SELECT coalesce(sum(hold_count),0) FROM artifact_binding_revisions WHERE scope_id=$1 AND namespace='checkpoints'`, id).Scan(&holds); err != nil || holds != 0 {
+		t.Fatal("terminal hold", err)
+	}
+	if releaseCollection != nil {
+		var closed bool
+		if err := pool.QueryRow(h.ctx, `SELECT temporary AND closed_at IS NOT NULL FROM artifact_binding_revisions WHERE scope_id=$1 AND namespace='checkpoints'`, id).Scan(&closed); err != nil || !closed {
+			t.Fatal("snapshot not closed", err)
+		}
+		if _, err = runs.UpdateOwnerQueueControl(h.ctx, runstore.UpdateOwnerQueueControlParams{OwnerID: waiting.OwnerID, Paused: true}); err != nil {
+			t.Fatal(err)
+		}
+		h.restartServer()
+		releaseCollection()
+		for {
+			var retired bool
+			if err := pool.QueryRow(h.ctx, `SELECT EXISTS(SELECT 1 FROM artifact_retired_bindings WHERE scope_id=$1 AND namespace='checkpoints')`, id).Scan(&retired); err != nil {
+				t.Fatal(err)
+			}
+			if retired {
+				break
+			}
+			select {
+			case <-h.ctx.Done():
+				t.Fatal(h.ctx.Err())
+			case <-time.After(100 * time.Millisecond):
+			}
+		}
+		check(id, 0, 0)
+	}
 	result, _ := download(t, h.client, h.baseURL+"/v1/runs/"+id+"/artifacts/outputs/result")
 	if string(result) != expectedReport || h.gateway.Calls() != 7 || len(status.Outputs) != 1 || len(status.Attempts) != 3 {
 		t.Fatal("unexpected author outcome")

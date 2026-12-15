@@ -42,7 +42,7 @@ const fullMetadataSQL = `revision.revision, version.media_type, blob.size_bytes,
 FROM artifact_bindings AS binding
 JOIN artifact_scopes AS scope ON scope.scope_kind = binding.scope_kind AND scope.scope_id = binding.scope_id
 JOIN artifact_binding_revisions AS revision
-  ON revision.scope_kind = binding.scope_kind
+  ON revision.closed_at IS NULL AND revision.scope_kind = binding.scope_kind
  AND revision.scope_id = binding.scope_id
  AND revision.namespace = binding.namespace
  AND revision.name = binding.name
@@ -84,7 +84,7 @@ func metadataPageColumnsSQL(current string) string {
 const currentMetadataJoinsSQL = `
 JOIN artifact_scopes AS scope ON scope.scope_kind = binding.scope_kind AND scope.scope_id = binding.scope_id
 JOIN artifact_binding_revisions AS revision
-  ON revision.scope_kind = binding.scope_kind
+  ON revision.closed_at IS NULL AND revision.scope_kind = binding.scope_kind
  AND revision.scope_id = binding.scope_id
  AND revision.namespace = binding.namespace
  AND revision.name = binding.name
@@ -180,7 +180,7 @@ JOIN artifact_bindings AS binding
 JOIN artifact_scopes AS scope ON scope.scope_kind = binding.scope_kind AND scope.scope_id = binding.scope_id
 JOIN artifact_versions AS version ON version.version_id = revision.version_id
 JOIN artifact_blobs AS blob ON blob.sha256 = version.blob_sha256
-WHERE revision.scope_kind = $1 AND revision.scope_id = $2
+WHERE revision.closed_at IS NULL AND revision.scope_kind = $1 AND revision.scope_id = $2
   AND revision.namespace = $3 AND revision.name = $4
   AND ($5::timestamptz IS NULL OR (revision.created_at, revision.revision) < ($5, $6))
 ORDER BY revision.created_at DESC, revision.revision DESC

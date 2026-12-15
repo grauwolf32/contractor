@@ -267,7 +267,8 @@ trusted Server operations create a binding in them, and a Worker can at most
 advance an existing `inputs` binding (ART-R37).
 
 **ART-R114.** The purpose-reserved RunScope Namespaces are `inputs`,
-`outputs`, `skills`, `finding-proposals` and `audit-context`. A trusted
+`outputs`, `skills`, `finding-proposals`, `audit-context`, `http-exchanges` and
+`checkpoints`. A trusted
 purpose-specific flow owns each one: none can be a Stage Agent Namespace or a
 MemoryTools Namespace, and no Stage result slot or Worker result binds into
 one. The Server and the Runtime apply one list and one reserved Memory binding
@@ -2160,8 +2161,24 @@ reads, metadata, history, lineage, prefix access, forks, previews and
 exports. Ordinary tools, bindings, results and writes cannot name it.
 A sibling allocation cannot redeem a reference.
 
-Store the encrypted snapshot as a frozen Run artifact and its private
+Store the encrypted snapshot as a temporary frozen Run artifact and its private
 identity on the Run in one transaction. Reconcile a lost write receipt
 against the source, allocation, invocation and keyed digest of the bytes.
 Return the same exact pin on a match despite randomized encryption.
 Reject any conflict without producing a second revision.
+
+**ART-R161.** The default binding policy is persistent. Only a trusted
+transactional writer may request temporary retention at creation in a
+private Run namespace. Never select retention from a name, media type,
+producer or age. Validate the private boundary for admission. Expose no
+policy parameter through the public, Worker or Workflow contracts.
+
+A temporary binding is frozen at its only revision. Store the immutable
+policy on that revision alongside its existing exact hold count. Commit
+creation with the initial strict exact holder or roll back both. A net
+transfer of holders keeps the binding open. The final release closes it
+under the same revision lock. Refuse further access, replacement, replay
+and acquisition even before collection. Apply the lifetime insert charge
+of ART-R118 and [DEL-R70](retention-and-deletion.md). Retain the identity
+until Run purge to prevent reuse. Keep ordinary persistent history,
+including frozen zero-hold bindings, under ART-R122 through ART-R127.

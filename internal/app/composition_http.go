@@ -187,6 +187,7 @@ func configureHTTP(
 	)
 	runners := backgroundRunnerGroup{
 		workflows.scheduler, workflows.telemetryRetention, audits.controller, workflows.projectDeletion,
+		storage.TemporaryMaintenance(pool, logger),
 	}
 	if performanceCollector != nil {
 		runners = append(runners, performanceCollector)

@@ -12,7 +12,7 @@ package postgres
 // encoded size $10 and credited the $18 revisions and $19 bytes that the
 // same transaction removes; an advance whose result would retain more than
 // $16 revisions or $17 bytes stores nothing and returns no row, so history
-// admission decides it. Used by writeStatement.exec.
+// admission decides it. $21 selects the immutable temporary policy. Used by writeStatement.exec.
 var writeSQL = `
 WITH scope_ready AS (
     SELECT 1 FROM artifact_scopes WHERE scope_kind = $1 AND scope_id = $2 FOR KEY SHARE
@@ -65,9 +65,9 @@ WITH scope_ready AS (
     RETURNING version_id
 ), inserted_revision AS (
     INSERT INTO artifact_binding_revisions (
-        scope_kind, scope_id, namespace, name, revision, version_id
+        scope_kind, scope_id, namespace, name, revision, version_id, temporary
     )
-    SELECT $1, $2, $3, $4, $5, version_id FROM inserted_version
+    SELECT $1, $2, $3, $4, $5, version_id, $21::boolean FROM inserted_version
     RETURNING revision, created_at
 )
 SELECT inserted_revision.revision, $11::text, $10::bigint,

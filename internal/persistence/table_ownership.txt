@@ -40,6 +40,7 @@ artifact_binding_revisions           internal/artifacts/postgres               a
 artifact_bindings                    internal/artifacts/postgres               artifacts
 artifact_blobs                       internal/artifacts/postgres               artifacts
 artifact_lineage                     internal/artifacts/postgres               artifacts
+artifact_retired_bindings            internal/artifacts/postgres               artifacts
 artifact_scopes                      internal/artifacts/postgres               artifacts
 artifact_versions                    internal/artifacts/postgres               artifacts
 workflow_run_output_publications     internal/runstore                artifacts

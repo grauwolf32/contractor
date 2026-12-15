@@ -223,7 +223,7 @@ func (s *PostgresStore) WriteWorkerCheckpoint(ctx context.Context, a CheckpointA
 			return err
 		}
 		ref := contracts.CheckpointBinding(a.Run, a.Stage)
-		result, err = artifacts.NewService(repo).CreateFrozen(ctx, scope, ref, artifacts.Payload{MediaType: "application/octet-stream", Data: sealed})
+		result, err = s.storage.TxRepository(tx).CreateTemporary(ctx, scope, ref, artifacts.Payload{MediaType: "application/octet-stream", Data: sealed})
 		if err != nil {
 			return err
 		}

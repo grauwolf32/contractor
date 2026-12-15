@@ -28,4 +28,5 @@ LEFT JOIN artifact_binding_revisions AS revision
  AND revision.revision = binding.current_revision
 LEFT JOIN artifact_versions AS version ON version.version_id = revision.version_id
 LEFT JOIN artifact_blobs AS blob ON blob.sha256 = version.blob_sha256
+WHERE revision.closed_at IS NULL
 ORDER BY binding.name`

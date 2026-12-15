@@ -111,7 +111,7 @@ func genericWriteReserved(scope Scope, namespace string, advancing bool) bool {
 // Only the private handoff may resolve these Run-local bindings. Treat an
 // explicit request exactly like a missing artifact, including metadata probes.
 func (s ScopedStore) hidden(namespace string) bool {
-	return s.scope.kind == ScopeRun && namespace == artifactpolicy.CheckpointNamespace
+	return s.scope.kind == ScopeRun && artifactpolicy.IsPrivateRunNamespace(namespace)
 }
 
 func (s ScopedStore) Read(ctx context.Context, ref ArtifactRef) (ReadResult, error) {

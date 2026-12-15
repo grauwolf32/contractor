@@ -14,7 +14,7 @@ var replaceForkSourceSQL = `
      AND binding.name = revision.name
     JOIN artifact_versions AS version ON version.version_id = revision.version_id
     JOIN artifact_blobs AS blob ON blob.sha256 = version.blob_sha256
-    WHERE revision.scope_kind = $1 AND revision.scope_id = $2
+    WHERE NOT revision.temporary AND revision.scope_kind = $1 AND revision.scope_id = $2
       AND revision.namespace = $3 AND revision.name = $4
       AND revision.revision = COALESCE($5::text, binding.current_revision)
       AND ($1::text <> 'run' OR EXISTS (

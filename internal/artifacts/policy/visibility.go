@@ -66,6 +66,10 @@ func IsReservedMemoryBinding(namespace, name string) bool {
 	return strings.HasPrefix(name, MemoryArtifactPrefix)
 }
 
+// IsPrivateRunNamespace identifies bindings excluded from ordinary Run
+// artifact access. Retention is always chosen explicitly by the writer.
+func IsPrivateRunNamespace(namespace string) bool { return namespace == CheckpointNamespace }
+
 // Model visibility (ART-R19, ART-R24, ART-R109): the generic
 // model-visible Artifact tools (run-artifacts@1) never disclose these
 // bindings. The private paged listing excludes them in storage before its

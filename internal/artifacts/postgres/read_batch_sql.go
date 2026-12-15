@@ -16,7 +16,7 @@ SELECT input.ordinality, revision.revision, version.media_type,
   FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::text[])
        WITH ORDINALITY AS input(scope_kind, scope_id, namespace, name, revision, ordinality)
   JOIN artifact_binding_revisions AS revision
-    ON revision.scope_kind = input.scope_kind AND revision.scope_id = input.scope_id
+    ON revision.closed_at IS NULL AND revision.scope_kind = input.scope_kind AND revision.scope_id = input.scope_id
    AND revision.namespace = input.namespace AND revision.name = input.name
    AND revision.revision = input.revision
   JOIN artifact_bindings AS binding
@@ -40,7 +40,7 @@ SELECT input.ordinality, revision.revision, version.media_type, blob.size_bytes,
     ON binding.scope_kind = $1 AND binding.scope_id = $2
    AND binding.namespace = input.namespace AND binding.name = input.name
   JOIN artifact_binding_revisions AS revision
-    ON revision.scope_kind = binding.scope_kind AND revision.scope_id = binding.scope_id
+    ON revision.closed_at IS NULL AND revision.scope_kind = binding.scope_kind AND revision.scope_id = binding.scope_id
    AND revision.namespace = binding.namespace AND revision.name = binding.name
    AND revision.revision = COALESCE(input.revision, binding.current_revision)
   JOIN artifact_versions AS version ON version.version_id = revision.version_id
@@ -54,7 +54,7 @@ SELECT input.ordinality
 FROM unnest($3::text[], $4::text[], $5::text[])
     WITH ORDINALITY AS input(namespace, name, revision, ordinality)
 JOIN artifact_binding_revisions AS revision
-  ON revision.scope_kind = $1 AND revision.scope_id = $2
+  ON revision.closed_at IS NULL AND revision.scope_kind = $1 AND revision.scope_id = $2
  AND revision.namespace = input.namespace AND revision.name = input.name
  AND revision.revision = input.revision
 ORDER BY input.ordinality
