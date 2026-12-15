@@ -5,7 +5,8 @@ milestone: project-workflows-quality
 epic: workflows
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 133ac5a82861618d7c9bf2b678c60c163a8c7331
 depends_on: [V563-111]
 languages: [python, markdown]
 goal: >-
@@ -17,6 +18,12 @@ context:
     track live research problems and possible improvements. This task covers
     an offline comparison design. It does not change the default protocol.
   review: docs/research/document-scope-20261215/README.md
+  delivery: >-
+    See docs/research/document-scope-20261215/finish.md, including the
+    frozen three-arm comparison and the targeted boundary replay. All eight
+    combinations preserved progress and open work after rejection. In 32
+    of 42 measured Stages the first finish call was rejected. The 66 direct
+    repeats cost 2531704 tokens in total. No new model calls were made.
   finding: >-
     During 12 primary D02 Runs, 68 of 113 finish calls failed, 24 OpenAPI and
     44 LikeC4. Every rejected call had reviewed longer than 512 characters.
@@ -41,5 +48,5 @@ acceptance_criteria:
       acceptance, total calls and tokens, coverage losses and false stops.
       A shorter report must not erase unresolved scope.
 tests:
-  - command: Record the targeted validation replay command and measured boundaries in the study report.
+  - command: cd runtime && .venv/bin/python -m pytest -o addopts='' -q tests/test_document_finish.py
     covers: [A1, A2]
