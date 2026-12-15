@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V578-001
 languages:
@@ -90,3 +90,9 @@ tests:
 - command: go run ./cmd/contractor server config validate --root ./configs
   covers:
   - A3
+implementation_commit: 174a3aea508e624e9f0e421be7f66fc648139781
+verification:
+- Publication stays fenced inside the existing receipt. Verified concurrent updates and stale intent, production
+  preview and publish, plus TypeScript and browser checks. Focused tests passed for OpenAPIJoin, invalid bindings,
+  stage configuration, catalog, planner identities, Project materials, PostgreSQL Scheduler operations and the
+  versioned Workflow paths. Specs, lock, graph, clients and Studio validated.
