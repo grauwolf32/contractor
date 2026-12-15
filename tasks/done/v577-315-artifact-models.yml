@@ -6,7 +6,7 @@ epic: projects-artifacts
 kind: chore
 introduced_by: V490-004
 priority: P3
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -40,3 +40,7 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 6807027e653cdba51beb8d2bb535a4bb30d209bd
+verification: 162 focused tests and 173 Memory, archive cache, workspace export and publication checks passed.
+  Native gRPC list and metadata extra scans went from 2 to 0. Four payloads required 4 validations instead of
+  8, all off the event loop.
