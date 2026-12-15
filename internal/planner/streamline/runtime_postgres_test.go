@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -401,5 +402,50 @@ func TestPostgresRuntimePlannerCheckpointRequiresAcknowledgedMarker(t *testing.T
 				}
 			})
 		}
+	}
+}
+
+// Rebuild the Planner over the same durable session without new Worker activity.
+func TestPostgresModeledPlannerCompletionReport(t *testing.T) {
+	for _, profile := range []plannerProfile{streamlineProfile, routerProfile} {
+		t.Run(profile.ref, func(t *testing.T) {
+			ctx := t.Context()
+			pool := isolatedStreamlinePool(t, ctx)
+			store := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
+			createPreparingStreamlineStage(t, ctx, store)
+			workers := appendProbeWorkers()
+			args := map[string]any{"subtask_id": "0"}
+			if profile.routesWorkers {
+				args["worker_name"] = "builder"
+			}
+			script := &operationScript{steps: []operationStep{
+				addSubtaskStep("Inspect", "Read source"),
+				functionStep(executeCurrentSubtaskToolName, args),
+				functionStep(finishToolName, map[string]any{"outcome": "succeeded", "summary": "Complete", "artifacts": map[string]any{}}),
+			}}
+
+			for i := range 2 {
+				f, err := runtimeScriptFactory(profile, migrationBoundarySession(t, store), workers, &fakeInspector{}, unavailableWorkerStateReader{}, script, Limits{})
+				if err != nil {
+					t.Fatal(err)
+				}
+				instance, err := f.Create(appendProbeInvocation(strings.TrimSuffix(profile.ref, "@1")))
+				if err != nil {
+					t.Fatal(err)
+				}
+				result, err := instance.Run(ctx)
+				if err != nil || result.Summary != "Complete" || len(workers.bindingCalls()) != 1 {
+					t.Fatal(err, result.Summary, len(workers.bindingCalls()))
+				}
+				report, ok := instance.(planner.ReportProvider).ExecutionReport()
+				if i == 0 {
+					if !ok || !report.Complete || report.Metrics.ModelCalls == nil || report.Metrics.TotalTokens == nil || *report.Metrics.ModelCalls != 3 || *report.Metrics.TotalTokens != 30 {
+						t.Fatal("original execution did not report measured usage")
+					}
+				} else if ok {
+					t.Fatal("completion replay reported a new execution")
+				}
+			}
+		})
 	}
 }
