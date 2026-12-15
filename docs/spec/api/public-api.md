@@ -583,6 +583,13 @@ continuations require an RFC 3339 timestamp. A date alone returns
 `400 invalid_request`. The limit applies only to the breakdown, with at
 most 200 project choices returned independently.
 
+Optional `promptCache` on Spend covers the entire current window before
+pagination or drill filters. Model and Run rows expose it within `usage`
+at the same scope as their token counts. Run, Audit and Project cost reads
+use the respective retained totals. Counters are exact decimal strings
+under OBS-R133. Coverage is independent of pricing. Missing cache counts
+are misses for observed calls. Absent totals are not a measured zero.
+
 `GET /v1/review-analytics` and `GET /v1/check-efficiency` cover 7 or 30
 UTC calendar days. Both use active owner Projects and omit evaluations.
 Signed pages bind the owner, time, selection
@@ -631,6 +638,9 @@ charges. Cost per pass uses total spend divided by passed cases only when
 prices and outcomes are complete and passes are positive. Report totals over
 all suites, return up to 100 suite summaries (including the selected suite)
 and apply filters and pagination only to the ordinal-ordered case list.
+Each arm also sums the parent `promptCache` counters once per member for
+the experiment and per suite, including calls with no price. The same arm
+totals appear in the Leaderboard without changing eligibility or rank.
 
 ### Live event WebSocket
 

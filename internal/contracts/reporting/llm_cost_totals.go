@@ -37,6 +37,7 @@ type CostTotalGroup struct {
 // LLMCostTotals is compact operational state in an existing Run, Audit or
 // Project row. Counters and amounts remain exact through every JSON consumer.
 type LLMCostTotals struct {
+	PromptCache      *CacheTotals      `json:"promptCache,omitempty"`
 	Usage            *ModelTokenTotals `json:"usage,omitempty"`
 	Currency         string            `json:"currency" strictjson:"required"`
 	Reports          string            `json:"reports" strictjson:"required"`
@@ -132,6 +133,9 @@ func (t LLMCostTotals) Validate() error {
 		new(big.Int).Add(costUnits(t.ChecksAmount), costUnits(t.StandaloneAmount)).Cmp(amount) != 0 {
 		return contracts.Invalidf("cost total breakdown is inconsistent")
 	}
+	if err := t.PromptCache.validate(t.Reports); err != nil {
+		return err
+	}
 	return t.Usage.validate(t.Reports)
 }
 
@@ -153,6 +157,17 @@ func (c CostContribution) Validate() error {
 	}
 	if err := c.Usage.validate(); err != nil {
 		return err
+	}
+	if c.Usage != nil && c.Usage.CacheTracked {
+		var calls uint64
+		for _, g := range c.Usage.Groups {
+			if g.Cache != nil {
+				calls += g.Cache.Calls
+			}
+		}
+		if min(calls, contracts.MaxExactInteger) != uint64(c.ModelCalls) {
+			return contracts.Invalidf("cache calls differ from logical calls")
+		}
 	}
 	if c.Cost != nil {
 		return c.Cost.validateCoverage(c.ModelCalls)
@@ -259,6 +274,11 @@ func (t *LLMCostTotals) ReplaceCostContribution(old, next *CostContribution, rol
 			return err
 		}
 		sign := part.sign
+		if c.Usage != nil && c.Usage.CacheTracked {
+			if err := applyCache(&t.PromptCache, c.Usage.Groups, c.Complete, sign); err != nil {
+				return err
+			}
+		}
 		if t.Usage != nil {
 			if err := t.Usage.apply(c, sign); err != nil {
 				return err

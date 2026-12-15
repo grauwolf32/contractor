@@ -1,0 +1,75 @@
+schema_version: "1.0"
+id: V458-024
+title: Show measured LLM prompt reuse alongside spend and efficiency
+milestone: llm-cost-reporting-2026-11
+epic: operations
+kind: feature
+priority: P2
+status: in_progress
+depends_on: [V458-023]
+languages: [python, go, sql, typescript, json, yaml, markdown]
+goal: >-
+  See what fraction of measured input tokens came from cache and how many
+  calls reused input, independently of prices and missing measurements.
+demonstration: >-
+  Record positive, zero and absent measurements through the participant
+  ledger on PostgreSQL. Read Spend, individual Run, Project and experiment
+  comparisons. Verify weighted proportions retain gaps after replay.
+context:
+  authority: >-
+    User decision 2026-12-15 to deliver all four surfaces together without
+    new tables and count missing cache values on reported calls as misses.
+    Use logical model responses to avoid counting transport attempts or traces.
+  specification: docs/spec/platform/observability.md#OBS-R133
+  design: docs/design/ui/README.md
+scope:
+  in:
+    - Runtime and Planner phase counters, retained costs, public reads and UI.
+  out:
+    - Estimated savings, backfill, model changes and deployment.
+requirements:
+  - id: R1
+    text: Count calls with positive cached input as hits. Missing cached counts as a miss per user decision 2026-12-15. Share examples under api/testdata.
+  - id: R2
+    text: Reuse participant replacements and parent totals. Never change token budgets or prices. Show partial coverage.
+failure_outcomes:
+  - operation: Existing execution report and cost read
+    permanent: Reject impossible counters as invalid reports. A lost report leaves a gap in coverage.
+    retryable: Existing bounded report retry and read backoff.
+    ambiguous: Reconcile by existing participant receipt.
+    cancelled: Existing request context owns cancellation.
+    timeout: Existing delivery and read deadlines apply.
+cardinality:
+  - collection: Phases and selected models per Run
+    expected: One or two phases per participant.
+    maximum: Four phases per participant and 64 named model groups per Run plus two remainder groups.
+    bound: Fixed counters in existing JSON and bounded read pages, no per-call rows.
+lifecycle:
+  - entity: Cache counters
+    delete: Follow existing participant and parent retention.
+    cascade: No new references or tables.
+    retention: Project lifetime totals survive Run deletion. No dependency on traces.
+acceptance_criteria:
+  - id: A1
+    given: Positive, zero and absent cache readings
+    when: Planner and Worker account for logical calls
+    then: Missing cached counts as a miss. Missing input and lost reports do not manufacture a token ratio.
+  - id: A2
+    given: Replayed or replaced reports and missing prices
+    when: Reading Spend, Run, Project and Eval efficiency
+    then: Weighted totals and coverage are accurate, independent of price, paging and diagnostic retention.
+tests:
+  - command: "go test -count=1 -tags integration -v ./internal/contracts/reporting ./internal/planner/streamline ./internal/runstore ./internal/telemetry ./internal/httpapi/public ./internal/evalservice -run 'Test(PromptCache|SharedModelToken|ModelToken|PostgresRunSpend|PostgresRunTokenBudget|PostgresCost|SharedEvalPostgres(Efficiency|Leaderboard)|.*RunSpend|.*LLMCost|.*CostReport|MetricsPolicyClonesCost|PostgresRuntimePlannerLostUsage|.*AttemptMetrics)'"
+    covers: [A1, A2]
+  - command: "go test -count=1 -tags integration -v ./internal/archtest ./internal/persistence ./internal/httpapi/public ./internal/evaldomain ./internal/contracts/reporting -run 'Test(LayerDependencies|SQLPlacement|PublicOpenAPIContractIsValidAndPolicySafe|PublicEvalCostContract|PublicLLMCostContracts|.*EvalSchema|.*ManagedSchema|SharedEvalConformanceFixtures|SharedCallWindowUsage|ExecutionReportValidatesWorkerSummarizerMetrics|ExpectedCostReport|StoredCostUpdate|CountedContribution|.*LifecycleStates)'"
+    covers: [A1, A2]
+  - command: "cd runtime && uv run pytest -q -o addopts=\"\"  tests/{test_metrics,test_token_usage,test_worker_summarizer,test_instrumentation,test_llm_cost,test_planner_gateway,test_openai_gateway_llm}.py tests/test_contracts.py"
+    covers: [A1]
+  - command: "cd ui && corepack pnpm exec vitest run src/widgets/llm-cost/prompt-cache.test.tsx src/app/llm-cost.test.tsx src/routes/runs/{runs,spend-tokens}.test.tsx src/routes/runs/spend-format.test.ts src/routes/evals/{ranking.test.ts,cost.test.tsx}"
+    covers: [A2]
+  - command: "node --input-type=module -e 'import {runBrowserGate} from \"./ui/server/browser-gate.mjs\";await runBrowserGate(\"prompt-cache\",\"Prompt cache\",[\"e2e/llm-cost.spec.ts\",\"e2e/runs-navigation.spec.ts\",\"e2e/evals-comparison.spec.ts\"]);'"
+    covers: [A2]
+  - command: "make ui-generate-check generate-public-client-check runtime-wire-check"
+    covers: [A1, A2]
+  - command: "cd ui && corepack pnpm run typecheck"
+    covers: [A2]

@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { Link } from "react-router";
 
+import { PromptCachePanel } from "../../widgets/llm-cost/prompt-cache";
+import type { LLMCost } from "../../api/llm-cost";
 import type { RunStatus } from "../../api/runs";
 import { runtimeConfigVersionPath } from "../../app/navigation";
 import {
@@ -38,8 +40,13 @@ export type LiveStatus = Pick<
 export function RunExecutionMetrics({
   run,
   triage,
+  promptCache,
   ...disclosure
-}: { run: RunStatus; triage: RunTriage } & RunDisclosureProps) {
+}: {
+  run: RunStatus;
+  triage: RunTriage;
+  promptCache: LLMCost["promptCache"];
+} & RunDisclosureProps) {
   return (
     <RunSection
       id="run-metrics"
@@ -96,6 +103,7 @@ export function RunExecutionMetrics({
           <small>ready to inspect</small>
         </div>
       </dl>
+      <PromptCachePanel value={promptCache} />
     </RunSection>
   );
 }

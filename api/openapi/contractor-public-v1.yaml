@@ -14049,6 +14049,47 @@ components:
         }
       ]
     }
+    EvalPromptCacheUsage: {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Logical calls and input tokens independent of pricing. Positive cached input counts as a hit. Missing cached tokens count as a miss. Omitted when no logical calls were tracked.",
+      "required": [
+        "coverage",
+        "calls",
+        "hits",
+        "inputTokens",
+        "cachedInputTokens"
+      ],
+      "properties": {
+        "coverage": {
+          "type": "string",
+          "enum": [
+            "complete",
+            "partial"
+          ],
+          "x-enum-varnames": [
+            "EvalPromptCacheUsagePropertiesCoverageComplete",
+            "EvalPromptCacheUsagePropertiesCoveragePartial"
+          ]
+        },
+        "calls": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,37})$"
+        },
+        "hits": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,37})$"
+        },
+        "inputTokens": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,37})$"
+        },
+        "cachedInputTokens": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,37})$"
+        }
+      }
+    }
     EvalEfficiencyArm: {
       "type": "object",
       "additionalProperties": false,
@@ -14059,6 +14100,9 @@ components:
         "medianMs"
       ],
       "properties": {
+        "promptCache": {
+          "$ref": "#/components/schemas/EvalPromptCacheUsage"
+        },
         "variantId": {
           "$ref": "#/components/schemas/EvalId"
         },
@@ -17455,11 +17499,14 @@ components:
         availableForGeneration: {$ref: '#/components/schemas/RunTokenCount'}
         uncertain: {type: boolean}
         overrun: {type: boolean}
+    PromptCacheUsage:
+      $ref: '#/components/schemas/EvalPromptCacheUsage'
     LLMCostSummary:
       type: object
       additionalProperties: false
       required: [scope, scopeId, currency, amount, calls, pricedCalls, reports, unknownReports, basis, coverage, pending, historicalGap, asOf, updatedAt, checksAmount, standaloneAmount, activity, models, executions]
       properties:
+        promptCache: {$ref: '#/components/schemas/PromptCacheUsage'}
         tokenBudget: {$ref: '#/components/schemas/RunTokenBalance'}
         scope: {type: string, enum: [run, audit, project]}
         scopeId: {$ref: '#/components/schemas/ResourceId'}
@@ -19023,6 +19070,7 @@ components:
       required: [coverage]
       description: Known logical token subtotals for the selected model or Run, independent of price coverage.
       properties:
+        promptCache: {$ref: '#/components/schemas/PromptCacheUsage'}
         coverage: {type: string, enum: [complete, partial, unavailable]}
         inputTokens: {$ref: '#/components/schemas/CostCounter'}
         outputTokens: {$ref: '#/components/schemas/CostCounter'}
@@ -19043,6 +19091,7 @@ components:
       additionalProperties: false
       required: [current, previous, failed, selection, reported, estimated, daily, projects, moreProjects, items, page]
       properties:
+        promptCache: {$ref: '#/components/schemas/PromptCacheUsage'}
         asOf:
           type: string
           format: date-time

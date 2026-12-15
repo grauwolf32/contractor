@@ -855,3 +855,41 @@ def test_shared_summary_logical_cost_floor_preserves_unobserved_call() -> None:
     assert metrics.model_calls == 1
     assert metrics.llm_cost.calls == 2
     assert sum(group.calls for group in metrics.llm_cost.groups) == 1
+
+
+def test_shared_prompt_cache_reports_hits_across_phases_and_absence_as_miss():
+    state = MetricsState()
+    for phase, cached in [("main", 80), ("main", None), ("compaction", 0), ("finalization", 4)]:
+        state.record_model_call(phase=phase)
+        state.record_model_usage(
+            SimpleNamespace(
+                prompt_token_count=100,
+                candidates_token_count=5,
+                total_token_count=105,
+                cached_content_token_count=cached,
+            ),
+            phase=phase,
+        )
+    state.record_summarizer_attempt(
+        succeeded=True,
+        model_calls=1,
+        input_tokens=8,
+        output_tokens=1,
+        total_tokens=9,
+        token_usage_unavailable=0,
+        cached_input_tokens=5,
+    )
+    metrics = state.build_report(report_id="cache", duration_ms=10).metrics
+    assert metrics.input_tokens == 400
+    assert metrics.model_dump(by_alias=True)["promptCache"] == {
+        "main": {"hits": 1, "cachedInputTokens": 80},
+        "finalization": {"hits": 1, "cachedInputTokens": 4},
+        "summarization": {"hits": 1, "cachedInputTokens": 5},
+    }
+    with pytest.raises(ValidationError):
+        type(metrics).model_validate(
+            {
+                **metrics.model_dump(by_alias=True, exclude_none=True),
+                "promptCache": {"main": {"hits": 3, "cachedInputTokens": 80}},
+            }
+        )

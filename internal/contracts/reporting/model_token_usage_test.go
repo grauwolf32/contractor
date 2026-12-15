@@ -43,6 +43,9 @@ func TestSharedModelTokenUsage(t *testing.T) {
 		m := received
 		report := &CostContribution{ReportID: "one", Complete: true, ReceivedAt: time.Now(), ModelCalls: 2, Cost: m.LLMCost, Usage: received.TokenContribution()}
 		total := replaceTokenReport(t, nil, nil, report)
+		if c := total.PromptCache; c == nil || c.Hits != "1" || c.Calls != "2" || c.CachedInputTokens != "720" || c.InputTokens != "1000" || c.Covered != "1" {
+			t.Fatalf("prompt cache: %+v", c)
+		}
 		if total.Amount != "0.2" || total.PricedCalls != "1" || total.Usage.Missing != "0" ||
 			total.Usage.Groups["model:A"].Total.Value != "1000" || total.Usage.Groups["model:B"].Total.Value != "120" || total.Usage.Groups["model:B"].Partial != "0" {
 			t.Fatalf("pricing leaked into token coverage: %+v", total)
@@ -208,5 +211,48 @@ func TestModelTokenFallbackDoesNotInventValues(t *testing.T) {
 	v = m.TokenContribution()
 	if v.Groups[0].Total == nil || *v.Groups[0].Total != 0 || v.Groups[0].Partial {
 		t.Fatal("explicit zero lost")
+	}
+}
+
+func TestPromptCacheLedgerCoverage(t *testing.T) {
+	one, input, zero := int64(1), int64(100), int64(0)
+	m := ExecutionMetrics{
+		ModelCalls: &one, InputTokens: &input, OutputTokens: &zero, TotalTokens: &input, Tools: map[string]ToolMetrics{},
+		ModelPhases: &WorkerModelPhases{Main: WorkerModelUsage{ModelCalls: 1, InputTokens: 100, TotalTokens: 100}},
+	}
+	for _, bad := range []PromptCacheHits{{Hits: 2, CachedInputTokens: 3}, {Hits: 1, CachedInputTokens: 101}, {Hits: 1}, {}} {
+		m.PromptCache = map[string]PromptCacheHits{"main": bad}
+		if m.Validate() == nil {
+			t.Fatalf("impossible cache accepted: %+v", bad)
+		}
+	}
+	now := time.Now()
+	m.PromptCache = nil
+	miss := &CostContribution{ReportID: "miss", ReceivedAt: now, Complete: true, ModelCalls: 1, Usage: m.TokenContribution()}
+	totals := replaceTokenReport(t, nil, nil, miss)
+	summary := func() *PromptCacheUsage { return BuildLLMCostSummary("run", "r", totals, false, true, now).PromptCache }
+	if c := summary(); c == nil || c.Hits != "0" || c.Calls != "1" || c.Coverage != "complete" || c.InputTokens != "100" {
+		t.Fatalf("call without cache count: %+v", c)
+	}
+	gap := &CostContribution{ReceivedAt: now}
+	totals = replaceTokenReport(t, &totals, nil, gap)
+	if c := summary(); c.Coverage != "partial" || c.Calls != "1" {
+		t.Fatalf("lost report: %+v", c)
+	}
+	m.PromptCache = map[string]PromptCacheHits{"main": {Hits: 1, CachedInputTokens: 50}}
+	hit := &CostContribution{ReportID: "hit", ReceivedAt: now, Complete: true, ModelCalls: 1, Usage: m.TokenContribution()}
+	totals = replaceTokenReport(t, &totals, gap, hit)
+	if c := summary(); c.Coverage != "complete" || c.Calls != "2" || c.Hits != "1" || c.InputTokens != "200" || c.CachedInputTokens != "50" {
+		t.Fatalf("late report: %+v", c)
+	}
+	hit.Usage.Groups[0].Cache.Calls++
+	if hit.Validate() == nil {
+		t.Fatal("cache call count drift accepted")
+	}
+	// An input subtotal alone cannot establish call coverage or erase token usage.
+	subtotal := ExecutionMetrics{InputTokens: &input}
+	totals = replaceTokenReport(t, &totals, nil, &CostContribution{ReportID: "subtotal", ReceivedAt: now, Complete: true, Usage: subtotal.TokenContribution()})
+	if c := summary(); c.Coverage != "partial" || c.InputTokens != "200" || totals.Usage.Groups["unattributed"].Input.Value != "300" {
+		t.Fatalf("missing calls: %+v", c)
 	}
 }

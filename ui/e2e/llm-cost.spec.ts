@@ -71,6 +71,7 @@ for (const theme of ["light", "dark", "black"])
       await expect(card.getByText("$48.76", { exact: true })).toBeVisible();
       await expect(card.getByText("$37.70", { exact: true })).toBeVisible();
       await expect(card.getByText("$11.06", { exact: true })).toBeVisible();
+      await expect(card).toContainText("64.0% cached");
       await page.goto("/runs/run_1");
       card = page.getByRole("region", { name: "Run LLM cost", exact: true });
       await expect(card.getByText("<$0.01", { exact: true })).toBeVisible();
@@ -81,6 +82,23 @@ for (const theme of ["light", "dark", "black"])
           ),
         )
         .toBe(true);
+      const details = page.locator("#run-metrics");
+      if (!(await details.evaluate((el) => el.hasAttribute("open"))))
+        await details.locator("summary").click();
+      const cache = details.getByRole("region", { name: "Prompt cache" });
+      await expect(cache).toContainText("640,000 cached");
+      await expect(cache).toContainText("360,000 uncached");
+      await cache.getByRole("button", { name: "Calls", exact: true }).click();
+      await expect(cache).toContainText("43 hits");
+      await expect(cache).toContainText("37 misses");
+      expect(
+        await cache.evaluate((el) => el.scrollWidth <= el.clientWidth),
+      ).toBe(true);
+      await cache.screenshot({
+        path: test
+          .info()
+          .outputPath("run-cache-" + width + "-" + theme + ".png"),
+      });
       expect(errors).toEqual([]);
     });
   }

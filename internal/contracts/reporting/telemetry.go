@@ -49,18 +49,25 @@ type WorkerSummarizerMetrics struct {
 	FailureCodes          map[string]uint64 `json:"failureCodes" strictjson:"required"`
 }
 
+// PromptCacheHits is sparse. Only logical calls with positive reuse contribute.
+type PromptCacheHits struct {
+	Hits              uint64 `json:"hits" strictjson:"required"`
+	CachedInputTokens uint64 `json:"cachedInputTokens" strictjson:"required"`
+}
+
 type ExecutionMetrics struct {
-	PhaseModels  map[string]string        `json:"phaseModels,omitempty"`
-	ModelPhases  *WorkerModelPhases       `json:"modelPhases,omitempty"`
-	LLMCost      *LLMCost                 `json:"llmCost,omitempty"`
-	DurationMS   *int64                   `json:"durationMs,omitempty"`
-	ModelCalls   *int64                   `json:"modelCalls,omitempty"`
-	InputTokens  *int64                   `json:"inputTokens,omitempty"`
-	OutputTokens *int64                   `json:"outputTokens,omitempty"`
-	TotalTokens  *int64                   `json:"totalTokens,omitempty"`
-	Tools        map[string]ToolMetrics   `json:"tools" strictjson:"required"`
-	WorkerBudget *WorkerBudgetMetrics     `json:"workerBudget,omitempty"`
-	Summarizer   *WorkerSummarizerMetrics `json:"summarizer,omitempty"`
+	PromptCache  map[string]PromptCacheHits `json:"promptCache,omitempty"`
+	PhaseModels  map[string]string          `json:"phaseModels,omitempty"`
+	ModelPhases  *WorkerModelPhases         `json:"modelPhases,omitempty"`
+	LLMCost      *LLMCost                   `json:"llmCost,omitempty"`
+	DurationMS   *int64                     `json:"durationMs,omitempty"`
+	ModelCalls   *int64                     `json:"modelCalls,omitempty"`
+	InputTokens  *int64                     `json:"inputTokens,omitempty"`
+	OutputTokens *int64                     `json:"outputTokens,omitempty"`
+	TotalTokens  *int64                     `json:"totalTokens,omitempty"`
+	Tools        map[string]ToolMetrics     `json:"tools" strictjson:"required"`
+	WorkerBudget *WorkerBudgetMetrics       `json:"workerBudget,omitempty"`
+	Summarizer   *WorkerSummarizerMetrics   `json:"summarizer,omitempty"`
 }
 
 type ToolCallOutcome string
@@ -426,6 +433,17 @@ func (r ExecutionReport) validate(received bool) error {
 // between 0 and 2^53-1 (OBS-R111), and the Worker budget and the summarizer
 // aggregate are consistent.
 func (m ExecutionMetrics) Validate() error {
+	if m.PromptCache != nil {
+		if len(m.PromptCache) == 0 || m.ModelPhases == nil {
+			return contracts.Invalidf("missing prompt cache phases")
+		}
+		for phase, cache := range m.PromptCache {
+			u := m.ModelPhases.usage(phase)
+			if cache.Hits == 0 || cache.Hits > u.ModelCalls || cache.Hits > cache.CachedInputTokens || cache.CachedInputTokens > u.InputTokens {
+				return contracts.Invalidf("invalid prompt cache measurement")
+			}
+		}
+	}
 	if m.PhaseModels != nil {
 		if len(m.PhaseModels) == 0 || m.ModelPhases == nil {
 			return contracts.Invalidf("missing model phases")

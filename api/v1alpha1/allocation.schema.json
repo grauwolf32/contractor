@@ -185,6 +185,21 @@
             "$ref": "#/$defs/toolMetrics"
           }
         },
+        "promptCache": {
+          "description": "Positive prompt reuse by logical phase. Missing cached tokens count as no reuse.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"enum": ["main", "compaction", "finalization", "summarization"]},
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["hits", "cachedInputTokens"],
+            "properties": {
+              "hits": {"$ref": "performance.schema.json#/$defs/resourceInteger", "minimum": 1},
+              "cachedInputTokens": {"$ref": "performance.schema.json#/$defs/resourceInteger", "minimum": 1}
+            }
+          }
+        },
         "phaseModels": {
           "description": "Selected model for each observed phase. Report validators enforce nonzero phase calls and the 256 UTF-8 byte name bound.",
           "type": "object",

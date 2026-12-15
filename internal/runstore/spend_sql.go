@@ -1,5 +1,7 @@
 package runstore
 
+import "github.com/grauwolf32/contractor/internal/persistence/postgres"
+
 // Empty sets are known zero. Nonempty sets without prices stay null.
 // Keep the full-price subtotal separate for per-Run averages.
 const spendTotalsSQL = `jsonb_build_object(
@@ -101,6 +103,8 @@ const spendSQL = runAnalyticsPeriodsSQL + `, by_source AS (
  GROUP BY run_id
 ), ` + spendPageTokensSQL + `
 SELECT jsonb_build_object(
+ 'promptCache',(SELECT ` + postgres.PromptCacheAggregateSQL + `
+ FROM (SELECT cost->'promptCache' AS cache_data, ` + postgres.PromptCacheGapSQL + ` AS cache_gap FROM base WHERE cur) c),
  'current',now_total,'previous',old_total,
  'failed',(SELECT ` + spendTotalsSQL + ` FROM base WHERE cur AND state='failed'),
  'selection',(SELECT ` + spendTotalsSQL + ` FROM selected),
@@ -126,7 +130,7 @@ SELECT jsonb_build_object(
  WHEN 'model' THEN CASE WHEN a.key='other' THEN 'Other models' WHEN a.key='unattributed' THEN 'Unattributed' ELSE substr(a.key,7) END
  WHEN 'run' THEN r.workflow_name ELSE a.key END,
  'usage',CASE WHEN a.kind IN ('model','run') THEN jsonb_build_object('coverage',coalesce(t.coverage,'unavailable'),
- 'inputTokens',t.inputs,'outputTokens',t.outputs,'totalTokens',t.tokens) END,
+ 'inputTokens',t.inputs,'outputTokens',t.outputs,'totalTokens',t.tokens,'promptCache',t.cache_data) END,
  'run',CASE WHEN a.kind='run' THEN jsonb_build_object('workflow',r.workflow_name||'@'||r.workflow_version,
  'state',r.state,'finishedAt',r.finished_at,'projectName',coalesce(p.name,'Standalone'),
  'model',coalesce(m.model,'Unknown'),'inputTokens',t.inputs,'outputTokens',t.outputs,

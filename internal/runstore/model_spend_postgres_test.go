@@ -94,6 +94,9 @@ func TestPostgresRunSpendModelTokens(t *testing.T) {
 			calls := int64(1)
 			phase := reporting.WorkerModelUsage{ModelCalls: 1, InputTokens: uint64(in), OutputTokens: uint64(out), TotalTokens: uint64(total)}
 			m := reporting.ExecutionMetrics{ModelCalls: &calls, InputTokens: &in, OutputTokens: &out, TotalTokens: &total, ModelPhases: &reporting.WorkerModelPhases{Main: phase}, PhaseModels: map[string]string{"main": name}}
+			if i == 0 {
+				m.PromptCache = map[string]reporting.PromptCacheHits{"main": {Hits: 1, CachedInputTokens: 720}}
+			}
 			if name == "" {
 				m.PhaseModels = nil
 			}
@@ -114,6 +117,9 @@ func TestPostgresRunSpendModelTokens(t *testing.T) {
 	seed("run-1", []string{"A", "B"})
 	seed("run-10", []string{"foreign"})
 	rows := read()
+	if c := rows.PromptCache; c == nil || c.Hits != "1" || c.Calls != "2" || c.InputTokens != "1000" || c.CachedInputTokens != "720" || c.Coverage != "partial" {
+		t.Fatalf("owner and period cache totals: %+v", c)
+	}
 	if len(rows.Items) != 3 {
 		t.Fatalf("expected legacy and two selected models: %+v", rows.Items)
 	}
@@ -121,10 +127,16 @@ func TestPostgresRunSpendModelTokens(t *testing.T) {
 		u := item.Usage
 		switch item.Key {
 		case "model:A":
+			if c := u.PromptCache; c == nil || c.Hits != "1" || c.InputTokens != "900" || c.CachedInputTokens != "720" || c.Coverage != "complete" {
+				t.Fatalf("priced cache: %+v", c)
+			}
 			if u == nil || u.Coverage != "complete" || *u.Total != "1000" || *item.Current.Amount != "0.2" {
 				t.Fatalf("priced: %+v", item)
 			}
 		case "model:B":
+			if c := u.PromptCache; c == nil || c.Hits != "0" || c.InputTokens != "100" || c.CachedInputTokens != "0" || c.Coverage != "complete" {
+				t.Fatalf("unpriced cache miss: %+v", c)
+			}
 			if u == nil || u.Coverage != "complete" || *u.Total != "120" || item.Current.Amount != nil || item.Current.Unavailable != 1 {
 				t.Fatalf("unpriced: %+v", item)
 			}
@@ -140,6 +152,9 @@ func TestPostgresRunSpendModelTokens(t *testing.T) {
 	selected := read()
 	if len(selected.Items) != 1 || selected.Items[0].Key != "run-1" || selected.Selection.Amount != nil || *selected.Items[0].Usage.Input != "100" || *selected.Items[0].Usage.Output != "20" || selected.Items[0].Run.Basis != "none" {
 		t.Fatalf("usage-only model drill: %+v", selected)
+	}
+	if c := selected.Items[0].Usage.PromptCache; c == nil || c.Calls != "1" || c.Hits != "0" {
+		t.Fatalf("model drill cache: %+v", c)
 	}
 	q.Facet, q.Value = "", ""
 	found := false
@@ -181,6 +196,9 @@ func TestPostgresRunSpendModelTokens(t *testing.T) {
 	}
 	for _, item := range rows.Items {
 		if item.Key == "other" {
+			if c := item.Usage.PromptCache; c == nil || c.InputTokens != "400" || c.Calls != "4" {
+				t.Fatalf("remainder cache: %+v", c)
+			}
 			if *item.Usage.Total != "480" || item.Current.Count != 1 {
 				t.Fatalf("overflow lost: %+v", item)
 			}

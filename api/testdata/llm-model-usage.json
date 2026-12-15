@@ -1,6 +1,7 @@
 {
   "metrics": {
     "tools": {},
+    "promptCache": {"main": {"hits": 1, "cachedInputTokens": 720}},
     "modelCalls": 2,
     "inputTokens": 1000,
     "outputTokens": 120,

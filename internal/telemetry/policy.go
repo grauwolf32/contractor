@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/url"
 	"regexp"
 	"strings"
@@ -116,6 +117,7 @@ func (p Policy) NormalizeExecutionReport(
 	}
 	result := source
 	result.Metrics.Tools = cloneToolMetrics(source.Metrics.Tools)
+	result.Metrics.PromptCache = maps.Clone(source.Metrics.PromptCache)
 	if source.Metrics.LLMCost != nil {
 		if err := source.Metrics.LLMCost.Validate(); err != nil {
 			return reporting.ExecutionReport{}, err

@@ -305,6 +305,7 @@ class WorkerCompletionPipeline:
             failure_code=failure_code,
         )
         self._metrics.record_summarizer_attempt(
+            cached_input_tokens=usage.cached_input_tokens,
             succeeded=succeeded,
             model_calls=usage.model_calls,
             input_tokens=usage.input_tokens,

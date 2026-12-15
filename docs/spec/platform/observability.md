@@ -462,6 +462,21 @@ separate overflow and unattributed groups. Per-field known counts distinguish
 missing data after reversals. Parent monetary rollups remain unchanged.
 Older records need no backfill. This attribution never changes budgets.
 
+Optional execution metric `promptCache` records only phases with reuse.
+Each entry contains positive `hits` and `cachedInputTokens`, bounded by
+phase calls and input respectively, with at least one cached token per hit.
+Count each logical call once, including independent summarization. A positive
+cached input count is a hit. Zero or an absent cache counter counts as a
+miss. Calls without input cannot add to the token denominator. Incomplete
+token bundles or participants mark the subtotal partial. A missing participant
+is not itself a call. Keep the four counters (calls, hits, input and cached
+input) alongside the existing report receipt, Run model groups and Run,
+Audit and Project totals. Replacements reverse the prior contribution.
+Use the participant's logical counters even when billing covers retries.
+Omit the cache projection without tracked calls. Do not infer prior hits
+from prices or retained traces. Cache reuse never discounts the token budget
+or changes the recorded price.
+
 **OBS-R120.** Execution metrics may contain `llmCost`: USD monetary
 observations from the existing Gateway transport, separate from token and
 logical model-call counters. Its `calls` covers observed transport attempts,

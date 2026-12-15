@@ -48,7 +48,7 @@ choices AS (
  selected.project_id,selected.size,selected.last_update,
  convert_from(e.plan_setup,'UTF8')::jsonb->'dataset'` + leaderboardFromSQL + leaderboardOrderSQL
 
-const leaderboardEntriesSQL = leaderboardSourceSQL + `,
+var leaderboardEntriesSQL = leaderboardSourceSQL + `,
 members AS (
  SELECT * FROM eligible WHERE series_id=(SELECT series_id FROM eligible WHERE experiment_id=$5)
 ), choices AS (SELECT * FROM members)` + leaderboardPageSQL + `

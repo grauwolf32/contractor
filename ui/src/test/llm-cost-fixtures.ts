@@ -75,6 +75,14 @@ export function costResearchFixture(state = "normal") {
         if (state === "failed-refresh" && costReads > 1)
           return failure(503, "storage_transaction_conflict");
         let value = costFixture(unknown.scope, unknown.scopeId);
+        if (state === "normal")
+          value.promptCache = {
+            coverage: "complete",
+            calls: "80",
+            hits: "43",
+            inputTokens: "1000000",
+            cachedInputTokens: "640000",
+          };
         if (state === "unavailable") value = unknown;
         if (state === "partial")
           Object.assign(value, {

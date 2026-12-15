@@ -33,6 +33,7 @@ type executionState struct {
 	modelCalls   int64
 	modelPhases  reporting.WorkerModelPhases
 	phaseModels  map[string]string
+	promptCache  map[string]reporting.PromptCacheHits
 	activeUsage  *reporting.WorkerModelUsage
 	inputTokens  int64
 	outputTokens int64
@@ -194,6 +195,19 @@ func (s *executionState) recordUsageLocked(usage *modelUsage) {
 		phase.OutputTokens += uint64(usage.CandidatesTokenCount)
 		phase.TotalTokens += uint64(usage.TotalTokenCount)
 		phase.TokenUsageUnavailable--
+		if usage.CachedContentTokenCount > 0 {
+			key := "main"
+			if phase == &s.modelPhases.Compaction {
+				key = "compaction"
+			}
+			if s.promptCache == nil {
+				s.promptCache = make(map[string]reporting.PromptCacheHits)
+			}
+			c := s.promptCache[key]
+			c.Hits++
+			c.CachedInputTokens += uint64(usage.CachedContentTokenCount)
+			s.promptCache[key] = c
+		}
 		s.activeUsage = nil
 	}
 }
@@ -329,6 +343,7 @@ func (s *executionState) report(
 			LLMCost:     cost,
 			ModelPhases: &phases,
 			PhaseModels: selected,
+			PromptCache: maps.Clone(s.promptCache),
 			DurationMS:  &durationMS, ModelCalls: &modelCalls, Tools: tools,
 		},
 		ToolCalls: append([]reporting.ToolCallRecord(nil), s.toolCalls...),

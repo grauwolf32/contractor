@@ -22,7 +22,8 @@ import {
 } from "../../api/runs";
 import { useDocumentTitle } from "../../app/document-title";
 import { ErrorNotice } from "../../app/error-notice";
-import { LLMCostPanel } from "../../app/llm-cost";
+import { LLMCostPanelView } from "../../app/llm-cost";
+import { useLLMCost } from "../../app/llm-cost-query";
 import {
   compactId,
   formatElapsed,
@@ -307,6 +308,10 @@ function RunBody({
   ]);
   const liveKey = `${run.eventCursor?.generation ?? "none"}:${run.eventCursor?.sequence ?? "none"}`;
   const triage = deriveRunTriage(run);
+  const cost = useLLMCost("run", run.runId, {
+    active: !isTerminalRunState(run.state),
+    refreshKey: `${run.state}:${run.updatedAt}`,
+  });
   const { hash } = useLocation();
   const [linkedAttempt] = useState(
     () =>
@@ -411,12 +416,7 @@ function RunBody({
       )}
       <RunTriageSummary run={run} triage={triage} onOpenAttempt={openAttempt} />
       {run.state === "succeeded" && <RunOutputGallery run={run} />}
-      <LLMCostPanel
-        scope="run"
-        id={run.runId}
-        active={!isTerminalRunState(run.state)}
-        refreshKey={`${run.state}:${run.updatedAt}`}
-      />
+      <LLMCostPanelView query={cost} />
       {run.state !== "succeeded" && <RunOutputGallery run={run} />}
       <RunOutputPublications run={run} />
       <section
@@ -436,6 +436,7 @@ function RunBody({
         </div>
         <div className="runs-sections">
           <RunExecutionMetrics
+            promptCache={cost.data?.promptCache}
             run={run}
             triage={triage}
             {...disclosure("metrics")}
