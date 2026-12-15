@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V490-004
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -39,3 +39,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 22abd77aac9df6e9b156d488d463914fc2c4422e
+verification: The four-pair callback test failed with transport timeout before the fix. All 55 allocation, Planner
+  host and bulk tests passed, including rotation, queue cancellation and shutdown.
