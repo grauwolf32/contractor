@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V580-012]
 languages: [yaml, python]
 goal: Measure initial validation failures and decisions salvaged at each correction depth, plus report correctness and cost.
@@ -40,3 +40,7 @@ tests:
   - {command: Verify pilot and managed Eval on demo, covers: [A1, A2]}
   - {command: python3 docs/research/reading-handoff-p7-20261216/verify.py, covers: [A2]}
   - {command: python3 docs/research/evals-map/build.py --check, covers: [A2]}
+
+implementation_commit: 51211f702e592b2c8aa62196860283a1636d2d83
+verification: >-
+  P7 repeated the exact P6 setup after two pilots. Verified 48 of 48 publications, 10 of 10 first corrections accepted, no second or third calls required, 22 direct and 19 handoff reports fully correct. Complete costs. Verified production decoder replay, pair recount, both Leaderboard views, 21 browser tests, P7 links, map build and check, Ruff and task checks.
