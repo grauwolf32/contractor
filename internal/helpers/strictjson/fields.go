@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"time"
 	"unicode"
 )
 
@@ -23,6 +24,7 @@ const (
 	kindStruct
 	kindMap
 	kindSequence
+	kindTimestamp
 )
 
 // typeInfo is the scanner's view of one Go type. Infos form a graph that may
@@ -127,6 +129,9 @@ func buildStruct(t reflect.Type, building map[reflect.Type]*typeInfo) *structInf
 			name: field.name, info: buildInfo(field.typ, building),
 			required: field.required, nullable: field.nullable,
 		}
+		if field.timestamp {
+			result.members[index].info = &typeInfo{kind: kindTimestamp}
+		}
 		result.byName[field.name] = index
 		if field.required {
 			result.required = append(result.required, index)
@@ -140,10 +145,11 @@ func buildStruct(t reflect.Type, building map[reflect.Type]*typeInfo) *structInf
 
 // structField is one member encoding/json decodes into a struct.
 type structField struct {
-	name   string
-	typ    reflect.Type
-	tagged bool
-	index  []int
+	name      string
+	typ       reflect.Type
+	tagged    bool
+	timestamp bool
+	index     []int
 	// required and nullable come from the field's strictjson tag.
 	required bool
 	nullable bool
@@ -220,6 +226,7 @@ func structFields(t reflect.Type) []structField {
 					if field.name == "" {
 						field.name = sf.Name
 					}
+					field.timestamp = sf.Type == reflect.TypeFor[time.Time]() && sf.Tag.Get("format") == "date-time"
 					field.required, field.nullable, field.tagErr = parseStrictTag(field.name, sf.Tag.Get("strictjson"))
 					fields = append(fields, field)
 					if count[outer.typ] > 1 {

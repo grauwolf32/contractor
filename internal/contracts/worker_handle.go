@@ -14,7 +14,7 @@ type WorkerHandle struct {
 	AgentTemplateRef AgentTemplateRef `json:"agentTemplateRef"`
 	WorkerRuntimeRef WorkerRuntimeRef `json:"workerRuntimeRef"`
 	AgentCard        map[string]any   `json:"agentCard"`
-	LeaseExpiresAt   time.Time        `json:"leaseExpiresAt"`
+	LeaseExpiresAt   time.Time        `json:"leaseExpiresAt" format:"date-time"`
 }
 
 // Clone detaches the Agent Card before a handle crosses a Planner adapter

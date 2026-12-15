@@ -3,24 +3,19 @@
 from __future__ import annotations
 
 import ipaddress
-import json
-from datetime import datetime
 from typing import Literal, Self
 from urllib.parse import urlsplit
 
 from pydantic import (
     ConfigDict,
     Field,
-    TypeAdapter,
-    ValidationInfo,
-    field_validator,
     model_validator,
 )
 
 from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.base import (
     StrictWireModel,
-    _require_aware_datetime,
+    WireTimestamp,
     _require_text,
 )
 from contractor_runtime.contracts.engagement import (
@@ -88,21 +83,11 @@ class EngagementAllocationProjection(StrictWireModel):
     engagement: ArtifactRef
     engagement_digest: str = Field(pattern=r"^sha256:[0-9a-f]{64}$")
     authorized_by: str
-    authorized_at: datetime
+    authorized_at: WireTimestamp
     http: HTTPAssignment | None = None
-
-    @field_validator("authorized_at", mode="before")
-    @classmethod
-    def decode_authorized_at(cls, value: object, info: ValidationInfo) -> object:
-        # Pydantic's before-model member guard materializes JSON objects. Keep
-        # the strict JSON timestamp decoder, which otherwise sees a Python str.
-        if info.mode == "json" and isinstance(value, str):
-            return TypeAdapter(datetime).validate_json(json.dumps(value), strict=True)
-        return value
 
     @model_validator(mode="after")
     def validate_authority(self) -> Self:
         _require_text("authorizedBy", self.authorized_by)
-        _require_aware_datetime("authorizedAt", self.authorized_at)
         self.engagement.require_exact()
         return self

@@ -1972,7 +1972,15 @@ without reparsing its generated JSON for duplicate keys. The protobuf decoder
 has already rejected unknown wire fields and strictly decoded embedded JSON
 Documents; raw JSON still uses the duplicate-key scanner. Exact field/version
 checks and strict JSON-mode typed validation remain shared, including timestamp
-semantics. Projection encoding and validation run in joined threads.
+semantics. Registration, allocation leases, lifecycle and Stage deadlines,
+engagement authorization and final reports require a nonzero instant.
+The wire spelling uses years 0001–9999, a calendar date, uppercase `T`,
+`HH:MM:SS`, optionally a dot and 1–9 fractional digits, and `Z` or
+`±HH:MM` (00–23 hours, 00–59 minutes). Check the spelling before conversion
+so numeric epoch strings and implicit seconds cannot pass. An offset does
+not make the zero instant valid. Runtime stores microseconds. The separate
+UTC requirement for Artifact payload metadata still applies.
+Projection encoding and validation run in joined threads.
 Runtime checks both control request sizes before connecting. The transport
 returns validated Bootstrap, Register and Heartbeat models directly to the
 client after checking any heartbeat acknowledgement against its request.

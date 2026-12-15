@@ -7,7 +7,7 @@ import json
 import math
 import re
 import unicodedata
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Annotated, ClassVar, Literal, Self
 from urllib.parse import urlsplit
@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 from pydantic import (
     AfterValidator,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     ValidationInfo,
     field_validator,
@@ -238,10 +239,27 @@ def _require_url(field: str, value: str) -> str:
     return value
 
 
-def _require_aware_datetime(field: str, value: datetime) -> datetime:
-    if value.tzinfo is None or value.utcoffset() is None:
-        raise ValueError(f"{field} must include an offset")
+# Validate the original spelling before Pydantic can interpret a numeric
+# string as a Unix timestamp. Calendar validation belongs to datetime.
+_WIRE_TIMESTAMP = re.compile(
+    r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]"
+    r"(\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$"
+)
+
+
+def _parse_wire_timestamp(value: object) -> datetime:
+    if isinstance(value, str):
+        if _WIRE_TIMESTAMP.fullmatch(value) is None:
+            raise ValueError("expected an RFC 3339 timestamp with an offset")
+        value = datetime.fromisoformat(value)
+    if not isinstance(value, datetime) or value.utcoffset() is None:
+        raise ValueError("timestamp must include an offset")
+    if value == datetime.min.replace(tzinfo=UTC):
+        raise ValueError("timestamp must not be the zero instant")
     return value
+
+
+WireTimestamp = Annotated[datetime, BeforeValidator(_parse_wire_timestamp)]
 
 
 class AgentObservedState(StrEnum):

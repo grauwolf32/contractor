@@ -4,14 +4,14 @@ import json
 import re
 import ssl
 from copy import deepcopy
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import pytest
 from fakes.private_codec import encode_private
 from jsonschema import Draft202012Validator
-from private_schemas import private_validator
+from private_schemas import private_schemas, private_validator
 from pydantic import BaseModel, ValidationError
 from referencing import Registry, Resource
 
@@ -1441,3 +1441,65 @@ def test_shared_document_scope():
         else:
             with pytest.raises(ValueError):
                 AllocationSpec.model_validate_json(json.dumps(data))
+
+
+_PRIVATE_DATES = json.loads((FIXTURES / "private-timestamps.json").read_bytes())
+
+
+@pytest.mark.parametrize(
+    ("filename", "fields"),
+    [
+        ("agent-registration.json", ["startedAt"]),
+        ("finalize-allocation.json", ["deadline"]),
+        ("abort-allocation.json", ["deadline"]),
+        ("allocation-spec.json", ["leaseExpiresAt"]),
+        ("stage-content-request.json", ["deadline"]),
+        ("allocation-final-response.json", ["report.startedAt", "report.finishedAt"]),
+        ("allocation-spec-engagement-metadata.json", ["engagement.authorizedAt"]),
+    ],
+)
+@pytest.mark.parametrize(
+    ("valid", "stamp"),
+    [(kind == "valid", stamp) for kind, values in _PRIVATE_DATES.items() for stamp in values],
+)
+def test_shared_private_timestamps(filename, fields, valid, stamp):
+    model = VALID_MODELS[filename]
+    value = json.loads((FIXTURES / "valid" / filename).read_bytes())
+    for path in fields:
+        obj = value
+        *parents, key = path.split(".")
+        for parent in parents:
+            obj = obj[parent]
+        assert key in obj
+        obj[key] = stamp
+    raw = json.dumps(value)
+    if valid:
+        assert decode_private(model, raw)
+    else:
+        with pytest.raises(PrivateProtocolDecodeError):
+            decode_private(model, raw)
+
+
+def test_shared_private_deadline_accepts_only_aware_nonzero_datetimes():
+    value = json.loads((FIXTURES / "valid" / "finalize-allocation.json").read_bytes())
+    value["deadline"] = datetime.fromisoformat("2026-04-03T11:03:00+02:00")
+    assert FinalizeAllocationRequest.model_validate(value).deadline == value["deadline"]
+    for invalid in (datetime(2026, 4, 3), datetime.min.replace(tzinfo=UTC), 1893456000):
+        value["deadline"] = invalid
+        with pytest.raises(ValueError):
+            FinalizeAllocationRequest.model_validate(value)
+
+
+def test_shared_private_timestamp_schema_matches_wire_grammar():
+    from contractor_runtime.contracts.base import _WIRE_TIMESTAMP
+
+    schema = private_schemas()["common.schema.json"]["$defs"]["privateTimestamp"]
+    assert schema["pattern"] == _WIRE_TIMESTAMP.pattern
+    validator = private_validator("common.schema.json#/$defs/privateTimestamp")
+    for value in _PRIVATE_DATES["valid"]:
+        validator.validate(value)
+    for value in _PRIVATE_DATES["invalid"]:
+        # Calendar dates and zero instants are domain checks.
+        if value.startswith(("0001-", "2026-02-29")):
+            continue
+        assert not validator.is_valid(value)

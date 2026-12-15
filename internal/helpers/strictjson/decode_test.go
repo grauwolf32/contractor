@@ -6,6 +6,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
 
 type decodeInner struct {
@@ -274,4 +275,20 @@ func FuzzScannerMatchesEncodingJSONSyntax(f *testing.F) {
 			t.Fatalf("scanner found trailing data in one value %q", data)
 		}
 	})
+}
+
+func TestDecodeTimestampFormatOptIn(t *testing.T) {
+	var value struct {
+		At    time.Time `json:"at" format:"date-time"`
+		Other time.Time `json:"other"`
+	}
+	if err := Decode([]byte(`{"at":"2026-01-02T03:04:05.1+02:00","other":"2026-01-02T03:04:05,1Z"}`), &value); err != nil {
+		t.Fatal(err)
+	}
+	if err := Decode([]byte(`{"at":"2026-01-02T03:04:05,1Z"}`), &value); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("expected invalid timestamp, got %v", err)
+	}
+	if err := Decode([]byte(`{"at":"bad","at":"bad"}`), &value); !errors.Is(err, ErrDuplicateKey) {
+		t.Fatalf("expected duplicate key, got %v", err)
+	}
 }
