@@ -6,7 +6,7 @@ epic: api-contracts
 kind: chore
 introduced_by: V370-021
 priority: P3
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -40,3 +40,10 @@ tests:
 - command: go test -run '^$' -bench '^BenchmarkRunDelivery$' -benchmem -count=3 ./internal/httpapi/public/events
   covers:
   - A1
+implementation_commit: 5ed29253dd3d1c86eaecae3c3c66498d215796a6
+verification:
+  date: '2026-12-15'
+  result: All 14 selected Go tests passed with the race detector. On Apple M5 Max the median of three single-event
+    deliveries to 256 subscriptions changed from 480849 ns and 5634 allocations to 155536 ns and 1042 allocations.
+    One subscriber changed from 1972 to 2032 ns with unchanged 22 allocations. The measurement covers frame creation
+    and queue copies, excluding socket I/O. Only one bounded page is prepared at a time.
