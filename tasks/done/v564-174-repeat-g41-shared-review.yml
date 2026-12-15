@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: planner-worker
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 79333992c6a7c54fe0575ec1df909fe7f1f0f2af
 depends_on: [V564-164, V564-166]
 languages: [python, go]
 goal: >-
@@ -18,6 +19,12 @@ context:
   authority: >-
     On 2026-12-15 the user requested a local main merge, demo update and
     live GLM repeat of G41 with the new Reviewer for all three policies.
+    Later that day the user retired Direct after four panel assignments,
+    requested retaining GLM by default and finishing the live Runs, routing
+    further GLM to Wafer and trying DeepSeek 4.1 Flash 1214 on Relace through
+    LiteLLM and Contractor separately for Hybrid and Full LLM. Keep the GLM
+    compaction settings for the matching context. Route validation uses the
+    same calibration only and is outside the primary GLM denominator.
   specification:
     - docs/spec/execution/worker.md#WRK-R210
     - docs/spec/artifacts/artifact-store.md#ART-R159
@@ -26,7 +33,7 @@ scope:
   in:
     - "Add immutable Hybrid and Full LLM version 2. Repeat ordinary Runs with Direct version 2 and publish evidence."
   out:
-    - "No selector changes, no change to earlier catalog identities, no new model or Pair Adaptive."
+    - "No selector changes, no change to earlier catalog identities, no change of the primary model, no Pair Adaptive."
 requirements:
   - id: R1
     text: "Each strategy uses inquiry_review@2 on both exits with the prior grant and matching role inputs."
@@ -41,7 +48,7 @@ failure_outcomes:
     timeout: "Reconcile dispatched Runs before considering further work."
 cardinality:
   - collection: "Ordinary G41 Runs"
-    expected: "Three calibration and 45 held-out assignments"
+    expected: "3 initial calibration, 4 route checks, 4 retired observations and up to 30 paired Run assignments"
     maximum: "48 Runs at concurrency eight"
     bound: "Three turns and 983040 tokens per Run. At most six permutations per menu."
 lifecycle:
@@ -63,3 +70,15 @@ tests:
     covers: [A1]
   - command: "Check ledger and replay against archived assignments and rebuild the research map."
     covers: [A2]
+
+verification:
+  - "Compared Workflow pairs and both Reviewer exits, validated catalog lock and checked unchanged live bindings."
+  - "python3 docs/research/open-inquiry-20261215/repeat/verify.py checked 488 G41B menu orders and 44 on the G41C calibration."
+  - "python3 docs/research/open-inquiry-20261215/repeat/compare.py reconciled timing, spend and menu metrics."
+  - "Research map build, --check and 21 targeted Chromium checks passed."
+outcome: >-
+  docs/research/open-inquiry-20261215/repeat/README.md. 29/30 primary Runs
+  succeeded. Both strategies missed the strict targets. Four Direct assignments
+  retained separately and 11 removed at user request. G41C included two
+  correct GLM repeats and two operator cancellations with incomplete
+  coverage on DeepSeek. V564-175 and V564-124 track subsequent work.

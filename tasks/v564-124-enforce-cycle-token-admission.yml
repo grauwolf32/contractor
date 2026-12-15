@@ -28,6 +28,16 @@ context:
     The mechanisms, names, limits and tests below are proposals. No live dispatch or rollout is assigned.
     On 2026-12-14 the user kept strict admission separate from V564-126.
     Updating an existing result requires no model call or strict provider.
+  open_inquiry_observation: >-
+    On 2026-12-15 G41C DeepSeek 4.1 Flash 1214 on Relace FP4 continued
+    submitting menus inside the same paid participant. At operator cancellation,
+    run_445502e64aec0d7f3a6f54e469d11e80 reported 1362532 known tokens for
+    r1_ask against 65536 held and 983040 total. In run_926328320612722481c4ea5db741c68e
+    r2_ask reported 130832 against 65536 held. Both overrun and uncertain
+    flags were true. Last calls have incomplete cost coverage. Add a scripted
+    repeated successful tool response in the per-attempt admission tests.
+    Separate V564-175 concerns preventing redundant model calls after success.
+    A terminal writer does not enforce the budget before a valid write.
   live_documentation: >-
     D02, 2026-12-15. In run_cb783d1e39924d44f28a8aafd4540e0b the document-only
     builder exceeded its grant at 2620423 tokens. In the matched reminder
