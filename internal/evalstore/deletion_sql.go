@@ -58,7 +58,7 @@ var purgeRowColumns = map[string][]string{
 		"revision", "draft", "dataset_id", "dataset_revision", "expected_count", "outstanding_count", "max_in_flight",
 		"wall_ms", "token_limit", "observed_tokens", "started_at", "deadline_at", "last_producer_activity_at",
 		"deletion_requested_at", "diagnostic", "view_generation", "created_at", "updated_at",
-		"plan_kind", "plan_document", "plan_document_sha256", "plan_sha256", "plan_setup", "plan_created_at", "plan_readiness"},
+		"plan_kind", "plan_document", "plan_document_sha256", "plan_sha256", "plan_setup", "plan_created_at", "plan_readiness", "series_id"},
 	"eval_member_projections": {"experiment_id", "member_id", "revision", "projected_revision", "document",
 		"collection_complete", "observed_document", "checked_at"},
 	"eval_members": {"experiment_id", "member_id", "pair_id", "ordinal", "suite_id", "case_id", "sample", "variant_id",

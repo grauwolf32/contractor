@@ -1,0 +1,56 @@
+schema_version: '1.0'
+id: V497-060
+title: Compute Leaderboard series identity once per frozen experiment
+milestone: ui-journey-usability
+epic: ui
+kind: chore
+introduced_by: V497-056
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- go
+- sql
+- markdown
+goal: Compute Leaderboard series identity once per frozen experiment.
+context:
+  authority: User follow-up to the local main review on 2026-12-15.
+  finding: internal/evalstore/leaderboard_sql.go:15 parses all setups and sorts all case sets per page. Ten pages
+    across 1000 distinct series process the same 50000 cases ten times.
+  siblings: Series and entry pages share membership constraints. A stored generated column beside the plan digest
+    backfills existing frozen setups and follows ordinary purge. Keep cursor membership live.
+scope:
+  in:
+  - Keep the original EVM-R252 fingerprint for pinned plans and singleton cases and backfill existing plans at
+    migration.
+  - Read stored keys on both paths and fetch setup details only for the selected page. Verify grouping, cursor
+    invalidation and a 1000-series scan on PostgreSQL.
+  - Account for the stored key in the purge budget and verify plan observations and deletion coverage.
+  out:
+  - No new tables, refresh jobs, caches, UI or scoring changes.
+acceptance_criteria:
+- id: A1
+  text: Keep the original EVM-R252 fingerprint for pinned plans and singleton cases and backfill existing plans
+    at migration.
+- id: A2
+  text: Read stored keys on both paths and fetch setup details only for the selected page. Verify grouping, cursor
+    invalidation and a 1000-series scan on PostgreSQL.
+- id: A3
+  text: Account for the stored key in the purge budget and verify plan observations and deletion coverage.
+tests:
+- command: go test -tags=integration -count=1 -v ./internal/persistence/postgres ./internal/evalstore ./internal/httpapi/public
+    -run '^Test(PostgresEvalSeriesMigration|SharedPostgresEval(ObservationsDoNotRehashFrozenPlan|PurgeCoversCascadesAndTriggers|BoundedPagesPinnedPurgeAndReceiptRetention|PurgeFitsLargestLegalRowInFreshPass)|SharedEvalPostgresLeaderboard.*)$'
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make docs-erd
+  covers:
+  - A1
+  - A2
+  - A3
+- command: python3 scripts/check_database_erd.py
+  covers:
+  - A1
+  - A2
+  - A3

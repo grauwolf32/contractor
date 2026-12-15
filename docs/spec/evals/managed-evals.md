@@ -1402,6 +1402,11 @@ The frozen setup determines compatibility. Variant selectors and display
 names can change within a series. A portable source or missing pins put an
 experiment in a series of its own.
 
+Compute the series key when freezing the plan and store it with the
+experiment. Drafts have no key. Reuse it across progress updates and
+page reads. Evaluate visibility, publication freshness and cursor membership
+on each request. Only the returned page needs plan setup bytes.
+
 The series list returns the newest member as the link target, the number
 of experiments and the latest update or publication time. A linked
 experiment selects its whole series. An unknown or foreign ID is 404.
