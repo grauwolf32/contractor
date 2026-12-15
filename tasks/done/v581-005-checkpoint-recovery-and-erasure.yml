@@ -5,7 +5,7 @@ milestone: worker-human-input-2026-12
 epic: execution-core
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V581-004]
 languages: [go, python, sql, markdown]
 goal: >-
@@ -173,3 +173,26 @@ tests:
     covers: [A1, A2, A3, A4]
   - command: "python3 scripts/check_spec.py"
     covers: [A2, A3, A4]
+
+implementation_commit: 0a836e28e1becaf74097aaa4cbea51e7031041e9
+verification: >-
+  2026-12-16 on isolated PostgreSQL 17.11. All listed commands passed, including
+  go test -race -tags=integration -count=1 ./internal/runstore ./internal/scheduler
+  -run '^TestCheckpointRecovery' and the e2e selection expanded to
+  '^Test(CheckpointFaults|WorkerAskHuman)'. The latter ran actual processes with
+  scripted inference. Restarted Server twice, changed Runtime and working roots,
+  restored pg_dump into another disposable database, rejected a different key,
+  replayed the accepted reply through Queue Pause and after terminal erasure,
+  deleted the Run and verified its neighbor. PostgreSQL Scheduler faults injected
+  lost acknowledgements around the Planner, candidate, transition and release
+  commits, cancellation, rollback, tampering and expired upload cleanup. A recovered
+  lane now waits for the source release marker. Counted two physical releases and
+  one logical target, without guaranteeing exactly-once physical model calls.
+  A 1,024-holder fixture exercised global and owner refusal and three separate
+  expiry passes. The four-MiB generation limit bounds encoded plaintext capacity
+  at 128 MiB per owner and 4 GiB globally. Existing transfer admission is unchanged.
+  Focused Go regressions for Scheduler pools, terminal releases, summaries, direct
+  input, wire, startup, private grants, storage, schema and SQL ownership passed.
+  make docs-erd, runtime-wire-check, scripts/check_database_erd.py,
+  scripts/check_spec.py and scripts/check_release_verify_graph.py passed.
+  This releases references. Physical reclamation follows in V581-011.
