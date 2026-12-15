@@ -1,0 +1,71 @@
+schema_version: "1.0"
+id: V497-062
+title: Group Queue state and context options into compact switches
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P2
+status: completed
+implementation_commit: 6226be2d4b2043780bfb797a52bdd2a2188f4e05
+depends_on: []
+languages: [typescript]
+goal: Make the two independent Queue filters easy to scan and use alongside Completed.
+demonstration: >-
+  Open Runs, select Running and Standalone and resize the page. Both selections
+  stay distinct, every alternative remains readable and Refresh stays accessible.
+context:
+  authority: User requested restyling of State and Context in the Queue screenshot on 2026-12-15.
+  specification: docs/spec/ui/ui.md#UI-R103
+  decision: >-
+    Reuse the Runs segmented appearance and existing pressed-button semantics.
+    Wrap each group into a balanced grid on small screens instead of scrolling or hiding options.
+scope:
+  in: [Queue state and context, shared Runs filter styling, narrow toolbar layout]
+  out: [Changes to filter semantics, Queue behavior, new API calls, global chip changes]
+requirements:
+  - id: R1
+    text: Keep all six states and four contexts grouped with a named selection in each group.
+  - id: R2
+    text: Preserve independent URL choices and refresh access without overflow or overlap.
+failure_outcomes:
+  - operation: Existing Queue reads
+    permanent: Preserve the Queue error and empty states.
+    retryable: Keep the existing retry and manual refresh controls.
+    ambiguous: No additional mutations.
+    cancelled: No new requests.
+    timeout: Keep the existing timeout.
+cardinality:
+  - collection: Queue filter options
+    expected: Six state and four context options
+    maximum: The two enum lists and one All option per group
+    bound: Independent of page size, without new reads.
+lifecycle:
+  - entity: Selection
+    delete: Selecting All clears its own dimension.
+    cascade: Existing cursor reset on changes.
+    retention: URL and source list state.
+acceptance_criteria:
+  - id: A1
+    given: A Queue page
+    when: Filtering by state and context
+    then: Both pressed choices stay visible with the correct filter URL and accessible names.
+  - id: A2
+    given: Light, dark and black themes from phone to desktop
+    when: Viewing Queue or Completed
+    then: Controls fit their groups, selections are distinct, and the page has no horizontal overflow.
+tests:
+  - command: >-
+      cd ui && corepack pnpm exec vitest run src/routes/queue.test.tsx src/routes/runs/runs.test.tsx src/routes/runs/source-pane.test.tsx
+    covers: [A1]
+  - command: >-
+      node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs"; await runBrowserGate("queue-switches", "Runs filter styling", ["e2e/runs-navigation.spec.ts"]);'
+    covers: [A1, A2]
+  - command: cd ui && node scripts/check-css.mjs
+    covers: [A2]
+verification:
+  result: >-
+    The three focused Vitest files passed all 69 tests and the production browser build
+    passed all 16 Chromium scenarios with a contract-checked mock API. Checked Queue
+    at 320, 390, 600, 760, 1024 and 1440 px in light, dark and black, including active
+    controls, group geometry, Refresh and URL selection. Completed was covered by the same
+    browser spec. CSS, scoped Prettier, ESLint and e2e TypeScript checks passed.
