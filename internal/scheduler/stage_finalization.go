@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/grauwolf32/contractor/internal/artifactops"
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
@@ -25,7 +26,7 @@ func (s *Scheduler) enterFinalizing(ctx context.Context, run runstore.WorkflowRu
 	var gateTarget resolved.Selection
 	err := s.validateCandidate(ctx, run.RunID, workflow, candidate)
 	if err == nil {
-		gateTarget, err = s.resultGateTarget(ctx, run, execution.StageExecutionID, workflow.stage, candidate)
+		gateTarget, err = s.resultGateTarget(ctx, run, execution, workflow.stage, candidate)
 	}
 	if err != nil {
 		failure := planner.Failure{
@@ -207,7 +208,7 @@ func (s *Scheduler) validateCandidate(
 	return nil
 }
 
-func (s *Scheduler) resultGateTarget(ctx context.Context, run runstore.WorkflowRun, producer string, stage resolved.ResolvedStage, result stageresult.StageContentResult) (resolved.Selection, error) {
+func (s *Scheduler) resultGateTarget(ctx context.Context, run runstore.WorkflowRun, producer runstore.StageExecution, stage resolved.ResolvedStage, result stageresult.StageContentResult) (resolved.Selection, error) {
 	if (stage.ResultGate == nil && stage.ActionGate == nil) || result.Outcome != stageresult.StageSucceeded || result.Summarized {
 		return resolved.Selection{}, nil
 	}
@@ -225,7 +226,21 @@ func (s *Scheduler) resultGateTarget(ctx context.Context, run runstore.WorkflowR
 	if err != nil {
 		return resolved.Selection{}, verificationFailure(err)
 	}
-	return stage.SelectDecision(data, producer, run.Parameters)
+	if stage.ProposesQuestions() {
+		state := producer.StageContext.Artifacts["state"].Artifact
+		if state == nil {
+			return resolved.Selection{}, fmt.Errorf("proposal has no pinned state")
+		}
+		stop, err := artifactops.QuestionProposal(data, *state)
+		if err != nil {
+			return resolved.Selection{}, err
+		}
+		if stop {
+			return resolved.Selection{Next: stage.ResultGate.NextStage}, nil
+		}
+		return resolved.Selection{Next: stage.On.Succeeded.NextStage}, nil
+	}
+	return stage.SelectDecision(data, producer.StageExecutionID, run.Parameters)
 }
 
 func (s *Scheduler) resumeFinalizing(
@@ -273,7 +288,7 @@ func (s *Scheduler) resumeFinalizing(
 	// from its pinned revision after checking cancellation, within the saved deadline.
 	var gateErr error
 	if gateTarget.Next == "" {
-		gateTarget, gateErr = s.resultGateTarget(commitContext, run, execution.StageExecutionID, workflow.stage, *execution.CandidateResult)
+		gateTarget, gateErr = s.resultGateTarget(commitContext, run, execution, workflow.stage, *execution.CandidateResult)
 	}
 	if gateErr != nil {
 		cancelCommit()

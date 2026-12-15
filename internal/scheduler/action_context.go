@@ -210,7 +210,7 @@ func (s *Scheduler) verifyActionSource(ctx context.Context, run runstore.Workflo
 		if prev.StageName != a.ProducerStage || prev.StageExecutionID != a.ProducerID {
 			return invalid
 		}
-		selection, err := s.resultGateTarget(read, run, prev.StageExecutionID, producer, *prev.AcceptedResult)
+		selection, err := s.resultGateTarget(read, run, prev, producer, *prev.AcceptedResult)
 		var transient *candidateVerificationError
 		if errors.As(err, &transient) {
 			return err

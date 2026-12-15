@@ -271,6 +271,9 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 		if err := validateResultGate(stage); err != nil {
 			return fmt.Errorf("Stage %q: %w", name, err)
 		}
+		if err := workflow.validateQuestionHandoff(stage); err != nil {
+			return fmt.Errorf("Stage %q: %w", name, err)
+		}
 		if err := workflow.validateActionGate(stage); err != nil {
 			return fmt.Errorf("Stage %q: %w", name, err)
 		}

@@ -80,6 +80,9 @@ func (s *Scheduler) buildStageCreation(
 	} else if declarations := workflow.stage.Context.Artifacts; len(declarations) != 0 {
 		names := slices.Sorted(maps.Keys(declarations))
 		refs := make([]contracts.ArtifactRef, len(names))
+		prev := configuration.previous
+		fromAction := prev != nil && prev.StageContext.Action != nil
+		fromProposal := prev != nil && workflow.workflow.Stages[prev.StageName].ProposesQuestions()
 		for i, name := range names {
 			declaration := declarations[name]
 			refs[i] = auditPinnedContextRef(run, contracts.ArtifactRef{Namespace: declaration.Namespace, Name: declaration.Name})
@@ -89,7 +92,14 @@ func (s *Scheduler) buildStageCreation(
 				} else if a.Alias != "" {
 					return NextStageCreation{}, fmt.Errorf("%w: missing exact action input", errInvalidRunState)
 				}
-			} else if prev := configuration.previous; prev != nil && prev.StageContext.Action != nil && prev.CandidateResult != nil {
+			} else if (fromAction || fromProposal) && prev.CandidateResult != nil {
+				// A named input on this edge points to the accepted result or the
+				// exact state already read by the proposing Worker.
+				if fromProposal {
+					if state := prev.StageContext.Artifacts["state"].Artifact; state != nil && state.Namespace == declaration.Namespace && state.Name == declaration.Name {
+						refs[i] = state.Clone()
+					}
+				}
 				for _, ref := range prev.CandidateResult.Artifacts {
 					if ref.Namespace == declaration.Namespace && ref.Name == declaration.Name {
 						refs[i] = ref.Clone()
