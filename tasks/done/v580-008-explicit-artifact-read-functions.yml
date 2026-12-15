@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V580-007]
 languages: [python, go, markdown]
 goal: Let the model select a current artifact or an exact cursor without guessing which inputs are required.
@@ -64,3 +64,7 @@ tests:
       -timeout=12m
     covers: [A1, A2]
   - {command: python3 scripts/check_spec.py, covers: [A1, A2]}
+
+implementation_commit: a99e3978c72c86d3de0881c57356cc8dc1c24403
+verification: >-
+  610 focused pytest cases passed. Eight selected Go roots passed across three invocations, including six process scenarios on disposable PostgreSQL and the exact read checkpoint subtest. Two initial startup failures were fixed under V577-010 and rerun. Ruff, spec, task checks and git diff --check passed. No live rerun, release or change to finalization.
