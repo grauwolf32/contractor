@@ -6,7 +6,8 @@ epic: operations
 kind: chore
 introduced_by: V577-008
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 9f48ff3ae2e5a6bbdc6d1addfcec4c9ede6e29fd
 depends_on: []
 languages:
 - markdown
@@ -33,3 +34,5 @@ tests:
   covers:
   - A1
   - A2
+verification: The original ownership check listed six missing reads. All six ownership, SQL placement and ERD
+  checks passed after documenting those reads.
