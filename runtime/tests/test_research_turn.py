@@ -662,7 +662,10 @@ def test_shared_review_evidence_on_exact_shared_state(tmp_path):
     asyncio.run(scenario())
 
 
-def test_shared_review_evidence_rejects_stale_or_forged_join_before_read_or_write(tmp_path):
+@pytest.mark.parametrize("binding", ["comparison", "typed_comparison"])
+def test_shared_review_evidence_rejects_stale_or_forged_join_before_read_or_write(
+    tmp_path, binding
+):
     async def scenario():
         for mutate in (
             lambda x: x["state"]["ref"].update(revision="revision-2"),
@@ -679,7 +682,7 @@ def test_shared_review_evidence_rejects_stale_or_forged_join_before_read_or_writ
             state, table = evidence_pair()
             mutate(table)
             read, record, client, _ = await assigned(
-                tmp_path, state, compact=True, comparison=table
+                tmp_path, state, compact=True, **{binding: table}
             )
             with pytest.raises(ToolInputError):
                 await read()
@@ -690,7 +693,10 @@ def test_shared_review_evidence_rejects_stale_or_forged_join_before_read_or_writ
     asyncio.run(scenario())
 
 
-def test_shared_review_evidence_preserves_reading_ref_and_rejects_projection_overflow(tmp_path):
+@pytest.mark.parametrize("binding", ["comparison", "typed_comparison"])
+def test_shared_review_evidence_preserves_reading_ref_and_rejects_projection_overflow(
+    tmp_path, binding
+):
     async def scenario():
         state, table = evidence_pair()
         reading = {
@@ -707,12 +713,100 @@ def test_shared_review_evidence_preserves_reading_ref_and_rejects_projection_ove
                     table["rows"].append({**table["rows"][-1], "id": key})
                 state["goal"] = "x" * (65500 - len(json.dumps(state, separators=(",", ":"))))
             table["state"]["digest"] = digest(json.dumps(state, separators=(",", ":")).encode())
-            read, _, client, _ = await assigned(tmp_path, state, compact=True, comparison=table)
+            read, _, client, _ = await assigned(tmp_path, state, compact=True, **{binding: table})
             if oversized:
                 with pytest.raises(ToolInputError, match="64 KiB"):
                     await read()
             else:
-                row = (await read())["evidenceTable"]["rows"][0]
+                view = await read()
+                row = view.get("evidenceTable", view)["rows"][0]
                 assert row["readingRef"] == reading and client.read_calls == 2
+
+    asyncio.run(scenario())
+
+
+def test_shared_compact_review_typed_rows_and_unchanged_publication(tmp_path):
+    async def scenario():
+        state, table = evidence_pair()
+        state["observations"].reverse()
+        table["state"]["digest"] = digest(json.dumps(state, separators=(",", ":")).encode())
+        read, record, client, _ = await assigned(
+            tmp_path, state, compact=True, typed_comparison=table
+        )
+        view = await read()
+        assert set(view) == {"goal", "turn", "candidates", "rows", "provenance"}
+        rows = view["rows"]
+        assert rows[0]["reading"]["observed"] == {"boolean": False}
+        assert rows[0]["reading"]["index"] == 3
+        assert rows[0]["forecasts"]["b@2"] == {"integer": 0, "status": "conflict"}
+        assert rows[1]["reading"]["observed"] == {"integer": 0}
+        assert rows[2]["reading"]["observed"] == {"string": "0"}
+        assert rows[2]["forecasts"]["b@2"] == {"unknown": "not specified", "status": "unknown"}
+        assert rows[3]["forecasts"]["b@2"] == {"outside": "different mode", "status": "outside"}
+        assert "reading" not in rows[4] and not rows[4]["measured"]
+        assert rows[4]["forecasts"]["a@2"]["status"] == "unmeasured"
+        assert client.read_calls == 2
+        for candidate, ids in (
+            ("b@2", ["q0"]),
+            ("a@2", ["q4"]),
+            ("b@2", ["q2", "q3"]),
+            ("a@1", ["q1"]),
+        ):
+            with pytest.raises(ToolInputError):
+                await record("sufficient", candidate, ids, "wrong")
+        assert client.write_calls == 0
+        await record("sufficient", "a@2", ["q0", "q1"], "Both match")
+        saved = json.loads(client.bindings["judge", "review"].data)
+        assert saved["state"] == table["state"] and saved["candidate"] == "a@2"
+        read, record, client, _ = await assigned(
+            tmp_path, state, compact=True, typed_comparison=table, comparison=table
+        )
+        with pytest.raises(ToolInputError):
+            await read()
+        with pytest.raises(ToolInputError):
+            await record("insufficient", "", [], "mixed")
+        assert client.write_calls == client.read_calls == 0
+
+    asyncio.run(scenario())
+
+
+def test_shared_compact_review_rejects_oversize_on_direct_write(tmp_path):
+    async def scenario():
+        state, table = evidence_pair()
+        # With enough versions the tagged row is larger than the normal table.
+        # Size the original just below the cap so only the typed projection exceeds it.
+        for i in range(2, 16):
+            key = f"alternative{i}"
+            state["candidates"].append({**state["candidates"][0], "key": key + "@2"})
+            state["table"]["versions"].append(
+                {"key": key, "revision": 2, "id": "hypothesis_" + key}
+            )
+            table["versions"].append(key + "@2")
+            for check, row in zip(state["table"]["checks"], table["rows"], strict=True):
+                check["predictions"][key] = check["predictions"]["a"]
+                row["cells"].append(row["cells"][0])
+        for i in range(5, 24):
+            key = f"q{i}"
+            state["table"]["checks"].append({**state["table"]["checks"][-1], "id": key})
+            table["rows"].append({**table["rows"][-1], "id": key})
+
+        def pin():
+            table["state"]["digest"] = digest(json.dumps(state, separators=(",", ":")).encode())
+
+        pin()
+        read, _, _, _ = await assigned(tmp_path, state, compact=True, comparison=table)
+        size = len(json.dumps(await read(), separators=(",", ":")))
+        state["goal"] += "x" * (65535 - size)
+        pin()
+        read, _, _, _ = await assigned(tmp_path, state, compact=True, comparison=table)
+        assert len(json.dumps(await read(), separators=(",", ":"))) == 65535
+        read, record, client, _ = await assigned(
+            tmp_path, state, compact=True, typed_comparison=table
+        )
+        with pytest.raises(ToolInputError, match="64 KiB"):
+            await read()
+        with pytest.raises(ToolInputError, match="64 KiB"):
+            await record("insufficient", "", [], "missing")
+        assert client.write_calls == 0
 
     asyncio.run(scenario())

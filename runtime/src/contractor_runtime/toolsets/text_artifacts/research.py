@@ -23,12 +23,14 @@ _RESEARCH = {"state", "decision", "source"}
 _OBSERVE = {"state", "decision", "measurements"}
 _REVIEW = {"state"}
 _EVIDENCE = {"state", "comparison"}
+_TYPED = {"state", "typed_comparison"}
 _ROLES = {
     "author": _RESEARCH,
     "interpreter": _RESEARCH | {"draft"},
     "observer": _OBSERVE,
     "review": _REVIEW,
     "evidence": _EVIDENCE,
+    "typed": _TYPED,
 }
 _MAX_OBSERVATIONS = 24
 MAX_REASON = 1024
@@ -91,8 +93,7 @@ def _review_view(view: dict, layout: _ReviewLayout) -> dict:
                 q["measurement"] = {"available": True, **reading}
             else:
                 q["measurement"] = {"available": False}
-    if len(json.dumps(view, ensure_ascii=False, separators=(",", ":")).encode()) > _STATE_BYTES:
-        raise ToolInputError("Research view exceeds 64 KiB")
+    _check_size(view)
     return view
 
 
@@ -151,19 +152,71 @@ def _bind_evidence(doc: dict, view: dict, raw: bytes, pin: dict) -> dict:
             "A null readingRef means unknown source artifact."
         ),
     }
+    _check_size(view)
+    return view
+
+
+def _check_size(view: dict) -> None:
     if len(json.dumps(view, ensure_ascii=False, separators=(",", ":")).encode()) > _STATE_BYTES:
         raise ToolInputError("Research view exceeds 64 KiB")
-    return view
+
+
+def _tag(value: Any) -> dict:
+    kind = scalar_kind(value)
+    if not kind:
+        raise ValueError
+    return {kind: value}
+
+
+def _typed_rows(view: dict) -> dict:
+    """Render the already verified comparison. Keep one copy of each measurement."""
+    table = view["evidenceTable"]
+    answers = {a["id"]: (i, a) for i, a in enumerate(view["observations"])}
+    rows = []
+    for q, comparison in zip(view["checks"], table["rows"], strict=True):
+        row = {k: v for k, v in q.items() if k != "predictions"}
+        row.update(readingRef=comparison["readingRef"], measured=comparison["measured"])
+        if row["measured"]:
+            index, answer = answers[q["id"]]
+            row["reading"] = {
+                "observed": _tag(answer["observed"]),
+                "index": index,
+                "schema": answer["schema"],
+                "treeDigest": answer["treeDigest"],
+            }
+        forecasts = {}
+        for version, status in zip(table["versions"], comparison["cells"], strict=True):
+            pred = q["predictions"][version.split("@", 1)[0]]
+            prediction = _tag(pred["value"]) if "value" in pred else pred
+            forecasts[version] = {**prediction, "status": status}
+        row["forecasts"] = forecasts
+        rows.append(row)
+    result = {k: view[k] for k in ("goal", "turn", "candidates")} | {
+        "provenance": table["provenance"],
+        "rows": rows,
+    }
+    _check_size(result)
+    return result
 
 
 def _same_value(left: Any, right: Any) -> bool:
     return type(left) is type(right) and left == right
 
 
-def _project(raw: dict[str, bytes], layout: _ReviewLayout, pin: dict) -> dict:
+def _project(
+    raw: dict[str, bytes], layout: _ReviewLayout, pin: dict, *, for_review_write: bool = False
+) -> dict:
     """The selected Workflow defines the role. The model cannot select another view."""
     doc = strict_json_loads(raw["state"].decode())
     state = _state(doc)
+    if raw.keys() == _TYPED:
+        verified = _bind_evidence(
+            doc, _review_view(state, "original"), raw["typed_comparison"], pin
+        )
+        rendered = _typed_rows(verified)
+        # Revalidate even on a direct write. The publisher needs the original
+        # projections and keeps the same citation and fact rules in both arms.
+        return verified if for_review_write else rendered
     if raw.keys() == _EVIDENCE:
         return _bind_evidence(doc, _review_view(state, "original"), raw["comparison"], pin)
     if raw.keys() == _REVIEW:
@@ -221,8 +274,12 @@ class ResearchInputs:
         self, *, role: str | None = None, layout: _ReviewLayout = "original"
     ) -> tuple[dict, dict]:
         refs = self.resources.invocation_artifacts
-        if role == "review" and layout == "original" and refs.keys() == _EVIDENCE:
-            role = "evidence"
+        review_write = role == "review" and layout == "original"
+        if review_write:
+            if refs.keys() == _EVIDENCE:
+                role = "evidence"
+            elif refs.keys() == _TYPED:
+                role = "typed"
         if refs.keys() not in _ROLES.values() or (role is not None and refs.keys() != _ROLES[role]):
             raise ToolInputError("Expected the assigned research inputs")
         raw = {}
@@ -242,7 +299,8 @@ class ResearchInputs:
         }
         try:
             view = await threads.to_thread_until_done(
-                lambda: _project(raw, layout, pin), name="research-view"
+                lambda: _project(raw, layout, pin, for_review_write=review_write),
+                name="research-view",
             )
         except ToolInputError:
             raise
