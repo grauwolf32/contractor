@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-149 open tasks: 24 in progress, 103 pending, 4 partial, 18 deferred. 2392 finished: 2367 completed, 25 archived.
+149 open tasks: 25 in progress, 102 pending, 4 partial, 18 deferred. 2392 finished: 2367 completed, 25 archived.
 
 ## In progress
 
@@ -35,6 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V581-001](v581-001-worker-dialogue-demonstration.yml) | planner-worker | chore | P1 | Prove one question across two Worker processes and check ordinary Stage transitions |
 
 ## Pending
 
@@ -64,7 +65,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | — | Enforce the remaining cycle allowance before every paid model attempt |
 | [V564-175](v564-175-end-inquiry-design-on-write.yml) | feature | P1 | — | End open question design after the first verified decision |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
-| [V581-001](v581-001-worker-dialogue-demonstration.yml) | chore | P1 | — | Prove one question across two Worker processes and check ordinary Stage transitions |
 | [V581-004](v581-004-one-question-worker-resume.yml) | feature | P1 | V581-001, V581-002 | Resume one isolated author on a fresh allocation after ask_human |
 | [V581-007](v581-007-checkpoint-prefix-reuse.yml) | feature | P2 | V581-006 | Resume a second question by transferring only new conversation events |
 | [V581-008](v581-008-compacted-conversation-resume.yml) | feature | P2 | V581-006 | Restore compacted Worker context and preserve accessible history across a pause |
