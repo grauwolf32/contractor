@@ -48,11 +48,23 @@ func compareClasses(a, b behaviorClass) int {
 }
 
 func (t researchTable) compare(pin string, answers map[string]any) comparison {
-	return t.project(pin, answers, nil)
+	c := t.project(pin, answers, nil)
+	// An open family organizes its refinements. A structural root alone
+	// must not force another round after the leaves have exhausted the menu.
+	parents := map[string]bool{}
+	for _, v := range t.Versions {
+		if v.Parent != nil {
+			parents[*v.Parent] = true
+		}
+	}
+	unresolved := slices.ContainsFunc(c.Open, func(key string) bool { return !parents[key] })
+	c.choose(t.Checks, answers, unresolved)
+	return c
 }
 
-// Cycles retain formulations and scope. The stand-alone comparison has
-// no scope metadata and keeps its original SOP-R36 projection.
+// Group and score the frozen cells independently of any action policy.
+// Cycles keep their own choice and stopping rules. Only the standalone
+// comparison computes the recommendation for its report.
 func (t researchTable) project(pin string, answers map[string]any, scopes map[string]string) comparison {
 	c := comparison{Schema: "contractor.research.comparison.v1", TreeDigest: pin, Observations: len(answers), Classes: []behaviorClass{}, Open: []string{}, Excluded: []string{}}
 	type signature struct {
@@ -114,16 +126,6 @@ func (t researchTable) project(pin string, answers map[string]any, scopes map[st
 	// The ordering is for inspection and targeted verification only. No
 	// confidence estimates or independence claims follow from these counts.
 	slices.SortStableFunc(c.Classes, compareClasses)
-	// An open family organizes its refinements. A structural root alone
-	// must not force another round after the leaves have exhausted the menu.
-	parents := map[string]bool{}
-	for _, v := range t.Versions {
-		if v.Parent != nil {
-			parents[*v.Parent] = true
-		}
-	}
-	unresolved := slices.ContainsFunc(c.Open, func(key string) bool { return !parents[key] })
-	c.choose(t.Checks, answers, unresolved)
 	return c
 }
 
