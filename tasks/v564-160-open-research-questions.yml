@@ -21,6 +21,10 @@ context:
     On 2026-12-15 the user requested model-generated initial or ongoing
     questions, no numeric adapter or task-specific formats, parameters or
     prompts, and model judgement of sufficiency. Use ongoing generation.
+    The user also asked how the leader is selected and requested alignment
+    with the reference cycle. Use a separate provisional assessment after each
+    observation. Reconsider combining it with question design if the extra
+    call displaces coverage without preventing premature closure.
   specification: docs/spec/configuration/workflows.md#WFL-R102
   design: docs/proposals/0067-research-cycle.md
   boundary: >-
@@ -41,6 +45,8 @@ requirements:
     text: "Require only free text goal and material. Commit one question with competing expectations before inspection. Carry the original goal, ordered questions, observations and exact evidence to the next step."
   - id: R2
     text: "Make lack of support explicit. Only the Reviewer can publish a conclusion, citing acquired evidence. Keep the final observation even at exhaustion."
+  - id: R3
+    text: "Allow discovery before hypotheses. Keep the observer blind to forecasts and the final Reviewer blind to provisional leaders. Record a provisional evidence-backed leader or an explicit open decision after each answer."
 failure_outcomes:
   - operation: "Read assigned artifacts or write one typed result"
     permanent: "Reject missing pins, malformed state, invalid citations and invented evidence before publication. Preserve normal Worker correction and terminal failure semantics."
