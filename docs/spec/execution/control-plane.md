@@ -2012,8 +2012,10 @@ The existing Planner cache derives its ETag locally from that revision. The
 State document keeps LIM-WRK-17 independently of the protobuf envelope.
 Heartbeat sequences, acknowledgements and echoed acknowledgements remain exact
 `uint64` values; channel connectivity and HTTP/2 PING never renew their lease.
-Malformed control replies (including oversized untyped receive failures) are
-permanent. Server and Runtime admission exhaustion carries typed
+Malformed control replies (including an OK status with an undecodable
+protobuf payload and oversized untyped receive failures) are permanent.
+After admission, an undecodable lifecycle or State request returns typed
+`InvalidArgument` / `invalid_request` before domain dispatch. Server and Runtime admission exhaustion carries typed
 `control_rpc_capacity` with `retryable=true`; an untyped `ResourceExhausted`
 is a permanent `invalid_response`, since it can be a local receive-limit
 failure. Runtime pre-decode admission owns each SDK RPC task through completion
@@ -2075,8 +2077,9 @@ frozen mutation identity within its original attempt/deadline bound; it never
 issues a new semantic mutation or repeats target traffic to repair a receipt.
 An untyped stream-loss status (`Internal`, `Unknown`, `DataLoss` or remote
 `Cancelled`) proves no domain rejection or non-commit. The allocation transport
-reports that ambiguity to the existing receipt/sequence owner. Valid typed
-errors preserve their explicit retryability; the transport never replays a call.
+reports that ambiguity to the existing receipt/sequence owner. A unary OK reply with an undecodable protobuf
+payload is a permanent `invalid_response`. This does not prove a mutation
+did not commit. Valid typed errors preserve their explicit retryability; the transport never replays a call.
 
 Boundary decision (2026-11-27): preserve domain ownership and receipts while
 replacing adaptation only. A generic HTTP-over-gRPC tunnel and internal A2A
