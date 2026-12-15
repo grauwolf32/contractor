@@ -13,7 +13,7 @@ from test_projectfs_zip import archive, settings, workspace_inputs
 from test_taint_annotations import MemoryWriter, make_tools
 
 import contractor_runtime.toolsets.taint_annotations.tools as taint_annotations
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.projectfs import MemoryWorkspaceProvider, hydrate_workspace
 from contractor_runtime.projectfs.storage import WorkspaceStorageError
 from contractor_runtime.toolsets.common.annotation_syntax import MAX_LIST_ENTRIES, MAX_TOKEN_CHARS

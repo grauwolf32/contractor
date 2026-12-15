@@ -14,7 +14,8 @@ from test_scan_toolset import executable
 
 import contractor_runtime.toolsets.scan.tools as scan
 from contractor_runtime.artifacts import ArtifactAPIError
-from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.toolsets.scan.katana import (
     MAX_TARGET_BYTES,

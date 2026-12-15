@@ -18,7 +18,7 @@ import contractor_runtime.toolsets.http.tools as http_tools
 from contractor_runtime import shared_config
 from contractor_runtime.adapters.caido_graphql import CaidoClientError, CaidoGraphQLClient
 from contractor_runtime.adapters.host import RuntimeAdapterMetricsState
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.toolsets.http.tools import HTTPToolError
 
 

@@ -97,7 +97,18 @@ class Payloads(rpc.ArtifactServicer):
 
 
 @pytest.mark.parametrize("size", [0, 1, BULK_CHUNK_BYTES, 3 * BULK_CHUNK_BYTES + 13])
-def test_native_bulk_roundtrip_has_exact_chunks_and_typed_precondition(pki, size):
+def test_native_bulk_roundtrip_has_exact_chunks_and_typed_precondition(pki, size, monkeypatch):
+    from contractor_runtime import _bulk_rpc
+
+    jobs = []
+    submit = _bulk_rpc.to_thread_until_done
+
+    async def counted(*args, name, **kwargs):
+        jobs.append(name)
+        return await submit(*args, name=name, **kwargs)
+
+    monkeypatch.setattr(_bulk_rpc, "to_thread_until_done", counted)
+
     async def scenario():
         payload = bytes(range(256)) * (size // 256) + bytes(range(size % 256))
         service = Payloads(payload)
@@ -108,6 +119,11 @@ def test_native_bulk_roundtrip_has_exact_chunks_and_typed_precondition(pki, size
             reply = await client.write_artifact("allocation-1", header(size), payload)
             result = await client.read_artifact("allocation-1", TARGET, max_response_bytes=size)
             assert result.data == payload and reply == result.metadata
+            if size > BULK_CHUNK_BYTES:
+                start = jobs.index("bulk-read-buffer")
+                end = jobs.index("bulk-read-result")
+                chunks = (size + BULK_CHUNK_BYTES - 1) // BULK_CHUNK_BYTES
+                assert len(jobs[start : end + 1]) == chunks + 2
             assert service.writes[0][1] == payload
             assert service.writes[0][0].WhichOneof("precondition") == "create_only"
             assert not owner._tasks

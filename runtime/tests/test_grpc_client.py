@@ -4,22 +4,28 @@ from __future__ import annotations
 
 import asyncio
 import json
+import threading
 from pathlib import Path
 
 import grpc
 import pytest
 from google.protobuf.any_pb2 import Any
 from google.rpc.status_pb2 import Status
+from test_control_client import make_settings
 from test_grpc_interop import go_client as go_client
 from test_grpc_interop import pki as pki
 from test_grpc_interop import runtime_context
 
-from contractor_runtime._grpc_client import ControlRPC, ControlRPCError, _error
+from contractor_runtime._grpc_client import ControlRPC
+from contractor_runtime._grpc_metadata import ControlRPCError, decode_rpc_error
+from contractor_runtime.contracts import codec as private_codec
 from contractor_runtime.contracts.grpc_wire import runtime_pb2 as pb
+from contractor_runtime.control_client import ControlClient
+from contractor_runtime.state import RuntimeState
 
 
 @pytest.mark.parametrize("mode", ["success", "wrong_role", "invalid_request"])
-def test_shared_registration_uses_production_go_handler(pki, go_client, mode):
+def test_shared_registration_uses_production_go_handler(pki, go_client, mode, monkeypatch):
     async def scenario():
         config = {
             "CA": str(pki.ca),
@@ -57,27 +63,31 @@ def test_shared_registration_uses_production_go_handler(pki, go_client, mode):
                 del payload["supportedRuntimeAdapters"]
             if mode == "success":
                 bootstrap = await owner.bootstrap()
-                assert bootstrap["digest"].startswith("sha256:")
+                assert bootstrap.digest.startswith("sha256:")
                 first = owner._channel
                 result = await owner.register(payload)
                 assert owner._channel is first
-                assert result == {
+                assert result.model_dump(mode="json", by_alias=True) == {
                     "apiVersion": "contractor/v1alpha1",
                     "heartbeatIntervalSeconds": 10,
                     "confirmedLeaseSeconds": 60,
                 }
+                state = RuntimeState(instance_id=payload["instanceId"])
+                await state.mark_registered()
+                client = ControlClient(make_settings(), state, owner)
+                validations = []
+                validate = private_codec._validate_private_value
+
+                def traced_validation(*args, **kwargs):
+                    validations.append(threading.get_ident())
+                    return validate(*args, **kwargs)
+
+                monkeypatch.setattr(private_codec, "_validate_private_value", traced_validation)
                 for sequence in range(1, 10):
-                    heartbeat = await owner.heartbeat(
-                        {
-                            "apiVersion": "contractor/v1alpha1",
-                            "instanceId": payload["instanceId"],
-                            "heartbeatSeq": sequence,
-                            "echoedAckSeq": sequence - 1,
-                            "observedState": "idle",
-                            "allocations": [],
-                        }
-                    )
-                    assert heartbeat["ackSeq"] == sequence
+                    heartbeat = await client.heartbeat_once()
+                    assert heartbeat.ack_seq == client.echoed_ack == sequence
+                    assert len(validations) == sequence
+                    assert validations[-1] != threading.get_ident()
                     assert owner._channel is first
                 assert await owner.register(payload) == result
                 assert owner._channel is first
@@ -122,7 +132,7 @@ def test_malformed_status_details_fail_closed(raw):
         "must-not-escape",
         "secret-debug",
     )
-    result = _error(error, "request_test")
+    result = decode_rpc_error(error, "request_test")
     assert result.code == "invalid_error_response" and result.permanent
     assert "must-not-escape" not in str(result) and "secret" not in str(result)
 
@@ -136,7 +146,7 @@ def test_status_details_preserve_domain_retry_verdict():
     error = grpc.aio.AioRpcError(
         grpc.StatusCode.FAILED_PRECONDITION, (), (("grpc-status-details-bin", raw),)
     )
-    result = _error(error, "request_test")
+    result = decode_rpc_error(error, "request_test")
     assert result.retryable and result.code == "conflict" and result.request_id == "request_1"
 
 
@@ -167,5 +177,5 @@ def test_shared_private_rpc_error_classification():
         error = grpc.aio.AioRpcError(
             statuses[case["status"]], (), trailers, "untrusted diagnostics"
         )
-        failure = _error(error, "request_fallback")
+        failure = decode_rpc_error(error, "request_fallback")
         assert (failure.code, failure.retryable) == (case["code"], case["retryable"]), case["name"]

@@ -27,13 +27,13 @@ from contractor_runtime.artifacts import (
     ArtifactResponseLimitError,
     ArtifactValue,
 )
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.artifacts import (
     ArtifactMetadataResult,
     ArtifactRef,
     ArtifactWriteResult,
-    RuntimeSettings,
 )
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.lines import split_lines
 from contractor_runtime.factories import built_in_factories

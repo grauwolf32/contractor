@@ -8,7 +8,7 @@ import pytest
 from fakes.spec import allocation_spec
 from pydantic import ValidationError
 
-from contractor_runtime.contracts import AllocationSpec
+from contractor_runtime.contracts.allocation import AllocationSpec
 from contractor_runtime.digests import (
     TemplateDigestMismatch,
     verify_model_policy_digest,

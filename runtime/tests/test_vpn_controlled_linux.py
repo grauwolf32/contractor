@@ -21,7 +21,7 @@ from test_vpn_linux import lab as network_fixture
 
 from contractor_runtime.adapters.http_transport import HTTPTransportFactory
 from contractor_runtime.artifacts import ArtifactClient
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.engagement_allocation import EngagementAllocationProjection
 from contractor_runtime.toolsets.scan import tools as scan
 from contractor_runtime.vpn.client import VPNEgressFactory

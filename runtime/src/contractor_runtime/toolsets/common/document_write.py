@@ -8,7 +8,7 @@ from contractor_runtime.artifacts import (
     ArtifactClient,
     ArtifactValue,
 )
-from contractor_runtime.contracts import ArtifactRef, ArtifactWriteResult
+from contractor_runtime.contracts.artifacts import ArtifactRef, ArtifactWriteResult
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.toolsets.common.artifact_write import (
     AUTHORITY_DENIALS,

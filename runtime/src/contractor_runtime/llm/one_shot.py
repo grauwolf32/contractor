@@ -20,7 +20,7 @@ from google.adk.sessions import InMemorySessionService
 from google.genai import types
 from pydantic import PrivateAttr
 
-from contractor_runtime.contracts import ResolvedModelPolicy
+from contractor_runtime.contracts.settings import ResolvedModelPolicy
 from contractor_runtime.llm.response import output_limit_reached
 
 _USER_ID = "contractor_runtime"

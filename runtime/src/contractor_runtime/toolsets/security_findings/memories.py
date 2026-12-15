@@ -10,8 +10,7 @@ from contractor_runtime.artifacts import (
     ArtifactClient,
     ArtifactResponseLimitError,
 )
-from contractor_runtime.contracts import ArtifactRef
-from contractor_runtime.contracts.artifacts import PURPOSE_RESERVED_NAMESPACES
+from contractor_runtime.contracts.artifacts import PURPOSE_RESERVED_NAMESPACES, ArtifactRef
 from contractor_runtime.contracts.base import NAME_PATTERN
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.strict_json import strict_json_loads

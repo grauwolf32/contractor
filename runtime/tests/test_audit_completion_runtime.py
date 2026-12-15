@@ -18,7 +18,8 @@ from test_audit_completion_continuation import CountedState
 from test_audit_result_publication import assigned as exact_assignment
 
 from contractor_runtime.artifacts import ArtifactAPIError, ArtifactValue
-from contractor_runtime.contracts import ArtifactRef, ArtifactWriteResult, WorkerCompletionContract
+from contractor_runtime.contracts.allocation import WorkerCompletionContract
+from contractor_runtime.contracts.artifacts import ArtifactRef, ArtifactWriteResult
 from contractor_runtime.toolsets.audit_results.collector import AuditCollectionError
 from contractor_runtime.toolsets.audit_results.v2 import AuditResultsToolsetFactory
 from contractor_runtime.worker import completion as worker_runtime
@@ -610,7 +611,7 @@ def test_allocation_preparation_and_registration_require_positive_completion_sup
 
         from contractor_runtime.allocation import AllocationError, AllocationService
         from contractor_runtime.capabilities import CapabilitySnapshot, discover_capabilities
-        from contractor_runtime.contracts import ToolsetRef, ToolsetSelection
+        from contractor_runtime.contracts.settings import ToolsetRef, ToolsetSelection
         from contractor_runtime.digests import _agent_template_digest
         from contractor_runtime.factories import built_in_factories
         from contractor_runtime.state import RuntimeState

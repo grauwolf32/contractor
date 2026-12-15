@@ -10,12 +10,9 @@ from google.adk.events import Event
 from google.genai import types
 
 import contractor_runtime.worker.summarizer as summarizer_module
-from contractor_runtime.contracts import (
-    API_VERSION,
-    ArtifactRef,
-    StageContentRequest,
-    WorkerObservations,
-)
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.worker import StageContentRequest, WorkerObservations
 from contractor_runtime.reasoning import (
     MAX_REASONING_PART_BYTES,
     MAX_REASONING_TOTAL_BYTES,

@@ -10,17 +10,14 @@ from enum import StrEnum
 
 from contractor_runtime import __version__
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import (
-    API_VERSION,
-    AgentHeartbeat,
-    AgentObservedState,
-    AgentRegistration,
-    RuntimeCompletionCapabilities,
-)
+from contractor_runtime.contracts.base import API_VERSION, AgentObservedState
 from contractor_runtime.contracts.registration import (
     DEFAULT_ALLOCATION_SLOTS,
     MAX_ALLOCATION_SLOTS,
+    AgentHeartbeat,
+    AgentRegistration,
     ObservedAllocation,
+    RuntimeCompletionCapabilities,
 )
 from contractor_runtime.settings import Settings
 

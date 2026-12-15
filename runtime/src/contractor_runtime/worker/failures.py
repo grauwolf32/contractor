@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-from contractor_runtime.contracts import (
-    WorkerFailure,
-)
+from contractor_runtime.contracts.worker import WorkerFailure
 from contractor_runtime.llm.openai import (
     GatewayModelError,
 )

@@ -20,7 +20,7 @@ import contractor_runtime.toolsets.code_analysis.languages as language_support
 import contractor_runtime.toolsets.common.source_languages as source_support
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.tool_errors import ToolResultDiagnostic
 from contractor_runtime.core.tool_metrics import (
     RecordedToolCall,

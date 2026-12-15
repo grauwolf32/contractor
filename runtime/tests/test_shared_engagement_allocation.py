@@ -15,15 +15,14 @@ from fakes.worker_runtime import StubADKWorkerRuntimeFactory
 
 from contractor_runtime.allocation import AllocationError, AllocationService
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import (
     AllocationSpec,
     FinalizeAllocationRequest,
     ReleaseAllocationRequest,
-    ToolsetRef,
-    ToolsetSelection,
-    decode_private,
 )
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.codec import decode_private
+from contractor_runtime.contracts.settings import ToolsetRef, ToolsetSelection
 from contractor_runtime.digests import _agent_template_digest
 from contractor_runtime.factories import built_in_factories
 from contractor_runtime.state import RuntimeState

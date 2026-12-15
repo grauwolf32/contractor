@@ -21,7 +21,8 @@ from contractor_runtime.adapters.interactsh import (
     PollBatch,
 )
 from contractor_runtime.artifacts import ArtifactClient
-from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.tool_metrics import RecordedToolCall, ToolMetrics
 from contractor_runtime.redaction import contains_private_value, runtime_secrets
 from contractor_runtime.strict_json import strict_json_loads

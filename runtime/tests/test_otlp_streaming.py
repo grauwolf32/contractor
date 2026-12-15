@@ -25,13 +25,12 @@ from contractor_runtime.adapters.otlp_http import (
     OTLPHTTPAdapterFactory,
     OTLPInstrumentation,
 )
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import (
     FinalizeAllocationRequest,
     ReleaseAllocationRequest,
-    TelemetryExportSettings,
-    TelemetrySettings,
 )
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.settings import TelemetryExportSettings, TelemetrySettings
 from contractor_runtime.state import ProcessState
 
 

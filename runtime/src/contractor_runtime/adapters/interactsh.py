@@ -30,7 +30,7 @@ from contractor_runtime.adapters.host import (
     RuntimeAdapterBuildContext,
     RuntimeAdapterMetricsState,
 )
-from contractor_runtime.contracts import InteractshSettings
+from contractor_runtime.contracts.settings import InteractshSettings
 from contractor_runtime.http_body import HTTP_TRANSPORT_ERRORS
 from contractor_runtime.strict_json import strict_json_loads as loads
 

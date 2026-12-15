@@ -21,15 +21,15 @@ from contractor_runtime.artifacts import (
     ArtifactTransportError,
     ArtifactValue,
 )
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.artifacts import (
     ArtifactListResult,
     ArtifactMetadataResult,
     ArtifactRef,
     ArtifactWriteResult,
-    RuntimeSettings,
+    is_reserved_memory_binding,
 )
-from contractor_runtime.contracts.artifacts import is_reserved_memory_binding
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.telemetry.metrics import MAX_METRIC_TOOL_CALLS
 from contractor_runtime.toolsets.common.artifact_visibility import is_model_hidden_binding

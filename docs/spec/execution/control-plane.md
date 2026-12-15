@@ -1968,6 +1968,9 @@ has already rejected unknown wire fields and strictly decoded embedded JSON
 Documents; raw JSON still uses the duplicate-key scanner. Exact field/version
 checks and strict JSON-mode typed validation remain shared, including timestamp
 semantics. Projection encoding and validation run in joined threads.
+Runtime checks both control request sizes before connecting. The transport
+returns validated Bootstrap, Register and Heartbeat models directly to the
+client after checking any heartbeat acknowledgement against its request.
 Domain projections count compact UTF-8 JSON bytes without ASCII,
 HTML or JavaScript-only escaping; this accounting is not a canonical digest
 encoding and does not alter document identities. The independent protobuf byte

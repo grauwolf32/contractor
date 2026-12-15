@@ -9,7 +9,8 @@ from fakes.sitemap import SitemapTransport, document, identity
 from fakes.worker_state import WorkerState
 
 from contractor_runtime.artifacts import ArtifactClient, ArtifactTransportError
-from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.toolsets.sitemap.session import manual_source_id
 from contractor_runtime.toolsets.sitemap.tools import SitemapToolsetFactory

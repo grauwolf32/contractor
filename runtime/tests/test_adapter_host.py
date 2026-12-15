@@ -25,14 +25,15 @@ from contractor_runtime.adapters import (
 from contractor_runtime.allocation import AllocationError, AllocationService
 from contractor_runtime.allocation.redaction import _trusted_agent_card_values
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import (
     AllocationSpec,
-    CaidoSettings,
     FinalizeAllocationRequest,
-    HTTPProxySettings,
     ReleaseAllocationRequest,
-    RuntimeAdapterRef,
+)
+from contractor_runtime.contracts.base import API_VERSION, RuntimeAdapterRef
+from contractor_runtime.contracts.settings import (
+    CaidoSettings,
+    HTTPProxySettings,
     TelemetrySettings,
 )
 from contractor_runtime.factories import (

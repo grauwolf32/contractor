@@ -21,7 +21,8 @@ from test_adk_runtime import FakeArtifactClient
 from contractor_runtime.adapters.http_transport import HTTPTransportFactory
 from contractor_runtime.allocation import AllocationError, AllocationService
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import API_VERSION, ReleaseAllocationRequest
+from contractor_runtime.contracts.allocation import ReleaseAllocationRequest
+from contractor_runtime.contracts.base import API_VERSION
 from contractor_runtime.factories import FactoryRegistry
 from contractor_runtime.state import ProcessState, RuntimeState
 from contractor_runtime.toolsets.run_artifacts.tools import RunArtifactsToolsetFactory
@@ -393,11 +394,11 @@ def test_peer_reset_preserves_worker_report_and_next_allocation(tmp_path, stop):
     from fakes.bridge_reset import EarlyDenial
     from fakes.engagement_socket import SocketTarget, socket_spec
 
-    from contractor_runtime.contracts import (
+    from contractor_runtime.contracts.allocation import (
         AbortAllocationRequest,
         FinalizeAllocationRequest,
-        TerminationError,
     )
+    from contractor_runtime.contracts.base import TerminationError
 
     async def scenario():
         async with EarlyDenial() as target:

@@ -9,7 +9,7 @@ from typing import Any
 import jcs
 from pydantic import BaseModel, ConfigDict
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.digests import sha256_digest
 from contractor_runtime.telemetry.redaction import TelemetryRedactor
 from contractor_runtime.toolsets.common.arguments import (

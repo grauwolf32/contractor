@@ -19,23 +19,24 @@ from contractor_runtime.artifacts import (
     ArtifactResponseLimitError,
     ArtifactTransportError,
 )
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.base import API_VERSION, WorkerSessionMode
+from contractor_runtime.contracts.settings import (
     AgentTemplateRef,
-    AllocationWorkspaceExport,
-    ArtifactRef,
     ModelPolicyRef,
     ResolvedAgentTemplate,
     ResolvedInstructions,
     ResolvedModelPolicy,
     RuntimeSettings,
     SandboxProfileRef,
+    WorkerRuntimeRef,
+)
+from contractor_runtime.contracts.worker import (
     StageContentRequest,
     WorkerObservations,
     WorkerResult,
-    WorkerRuntimeRef,
-    WorkerSessionMode,
 )
+from contractor_runtime.contracts.workspace import AllocationWorkspaceExport
 from contractor_runtime.factories import WorkerBuildContext
 from contractor_runtime.projectfs import (
     WORKSPACE_DIFF_MEDIA_TYPE,

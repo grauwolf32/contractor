@@ -13,9 +13,9 @@ from pydantic import ValidationError
 from shared_config_defaults import MAX_WORKER_RESULT_BYTES
 from test_adk_runtime import build_context, stage_request
 
-from contractor_runtime.contracts import (
-    ArtifactRef,
-    WorkerCompletionContract,
+from contractor_runtime.contracts.allocation import WorkerCompletionContract
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.worker import (
     WorkerFailure,
     WorkerModelResult,
     WorkerObservations,

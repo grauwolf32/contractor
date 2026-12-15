@@ -13,7 +13,8 @@ from google.adk.tools import FunctionTool
 from google.genai import types
 
 from contractor_runtime.artifacts import ArtifactValue
-from contractor_runtime.contracts import ArtifactRef, WorkerCompletionContract
+from contractor_runtime.contracts.allocation import WorkerCompletionContract
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.digests import sha256_digest
 from contractor_runtime.llm.request import _tools
 from contractor_runtime.toolsets.audit_results.completion import PreparedAuditCompletion

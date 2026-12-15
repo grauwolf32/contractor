@@ -10,7 +10,7 @@ from typing import Any
 
 from google.adk.tools.tool_context import ToolContext
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.tool_metrics import ToolCallCancelled, ToolMetrics, elapsed_ms
 from contractor_runtime.threads import to_thread_until_done
 from contractor_runtime.toolsets.audit_results.arguments import (

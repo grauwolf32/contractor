@@ -5,10 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from contractor_runtime.contracts import (
-    ResolvedAgentTemplate,
-    ResolvedModelPolicy,
-)
+from contractor_runtime.contracts.settings import ResolvedAgentTemplate, ResolvedModelPolicy
 from contractor_runtime.digests import (
     verify_model_policy_digest,
     verify_template_digests,

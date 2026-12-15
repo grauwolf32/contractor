@@ -10,11 +10,9 @@ from contractor_runtime.adapters import (
     AllocationAdapterHost,
 )
 from contractor_runtime.adapters.http_transport import HTTPTransport
-from contractor_runtime.contracts import (
-    AllocationFinalResponse,
-    PrepareAllocationResponse,
-    RuntimeSettings,
-)
+from contractor_runtime.contracts.allocation import PrepareAllocationResponse
+from contractor_runtime.contracts.reports import AllocationFinalResponse
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.factories import (
     SandboxFactory,
     ToolInstance,

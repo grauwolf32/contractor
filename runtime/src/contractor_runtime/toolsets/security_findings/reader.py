@@ -15,7 +15,7 @@ from contractor_runtime.artifacts import (
     ArtifactTransportError,
     ArtifactValue,
 )
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.tool_metrics import RecordedToolCall, ToolMetrics
 from contractor_runtime.digests import sha256_digest
 from contractor_runtime.threads import to_thread_until_done

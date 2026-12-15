@@ -12,7 +12,7 @@ import pytest
 from fakes.worker_state import WorkerState
 
 from contractor_runtime.artifacts import ArtifactValue
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.toolsets.audit_results.proposal_context import ReadHypothesisResultsTool
 from contractor_runtime.toolsets.audit_results.proposals import (

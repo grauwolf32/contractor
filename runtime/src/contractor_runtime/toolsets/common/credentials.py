@@ -6,7 +6,7 @@ request carrying one retains a marker in its place.
 
 from __future__ import annotations
 
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.http_session import basic_authorization
 
 # Retained in place of the project target credential that Runtime injects.

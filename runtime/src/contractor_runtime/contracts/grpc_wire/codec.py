@@ -15,12 +15,40 @@ from typing import Any
 from google.protobuf.descriptor import FieldDescriptor
 from google.protobuf.message import Message
 
+from contractor_runtime.contracts.base import json_byte_size
+from contractor_runtime.contracts.grpc_wire.limits import ENVELOPE_BYTES
 from contractor_runtime.strict_json import strict_json_loads
 
 
 class InvalidWireValue(ValueError):
     def __init__(self) -> None:
         super().__init__("private protobuf value violates its contract")
+
+
+def _check_domain_size(value, limit):
+    try:
+        size = json_byte_size(value)
+    except (ValueError, TypeError, OverflowError, RecursionError):
+        raise InvalidWireValue from None
+    if size > limit:
+        raise InvalidWireValue
+
+
+def encode_bounded(value, request_type, limit, *, domain_value=None, envelope_bytes=ENVELOPE_BYTES):
+    """Count the domain projection and the complete protobuf independently."""
+    _check_domain_size(value if domain_value is None else domain_value, limit)
+    request = encode(value, request_type())
+    if request.ByteSize() > limit + envelope_bytes:
+        raise InvalidWireValue
+    return request
+
+
+def decode_envelope(response, limit):
+    if response.ByteSize() > limit + ENVELOPE_BYTES:
+        raise InvalidWireValue
+    value = decode(response)
+    _check_domain_size(value, limit)
+    return value
 
 
 def encode(value: Mapping[str, Any], message: Message) -> Message:

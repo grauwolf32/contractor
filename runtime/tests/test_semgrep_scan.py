@@ -17,7 +17,8 @@ from types import SimpleNamespace
 import pytest
 from fakes.worker_state import WorkerState
 
-from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.toolsets.scan import semgrep
 from contractor_runtime.toolsets.scan.nuclei_package import PackageError
 from contractor_runtime.toolsets.scan.process import ProcessResult
@@ -325,7 +326,7 @@ def test_real_tool_worker_retains_semgrep_report(tmp_path, publish):
     from contractor_runtime.contracts.tool_execution import ToolArgumentBinding
 
     async def scenario():
-        from contractor_runtime.contracts import AllocationSpec
+        from contractor_runtime.contracts.allocation import AllocationSpec
 
         store = ArtifactStore()
         spec = AllocationSpec.model_validate_json(

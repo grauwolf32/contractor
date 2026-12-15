@@ -10,8 +10,13 @@ from contractor_runtime.artifacts import (
     ArtifactResponseLimitError,
     ArtifactTransportError,
 )
-from contractor_runtime.contracts import DIGEST_PATTERN, MEDIA_TYPE_PATTERN, ArtifactRef
-from contractor_runtime.contracts.base import MAX_EXACT_INTEGER, RESOURCE_ID_PATTERN
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.base import (
+    DIGEST_PATTERN,
+    MAX_EXACT_INTEGER,
+    MEDIA_TYPE_PATTERN,
+    RESOURCE_ID_PATTERN,
+)
 from contractor_runtime.core.tool_metrics import RecordedToolCall, ToolMetrics
 from contractor_runtime.strict_json import strict_json_loads
 from contractor_runtime.threads import to_thread_until_done

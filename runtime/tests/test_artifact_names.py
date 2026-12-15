@@ -8,7 +8,8 @@ from fakes.spec import allocation_spec
 from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 
-from contractor_runtime.contracts import AllocationSpec, ArtifactRef
+from contractor_runtime.contracts.allocation import AllocationSpec
+from contractor_runtime.contracts.artifacts import ArtifactRef
 
 ROOT = Path(__file__).parents[2]
 CASES = json.loads((ROOT / "api/testdata/v1alpha1/artifact-name-cases.json").read_text())

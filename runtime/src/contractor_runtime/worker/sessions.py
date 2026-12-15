@@ -13,7 +13,7 @@ from google.adk.sessions.base_session_service import GetSessionConfig
 from google.adk.sessions.session import Session
 from google.adk.sessions.state import State
 
-from contractor_runtime.contracts import WorkerSessionMode
+from contractor_runtime.contracts.base import WorkerSessionMode
 from contractor_runtime.llm.image_parts import discard_event_image_parts
 
 MAX_CARRIED_STATE_BYTES = 4 * 1024 * 1024

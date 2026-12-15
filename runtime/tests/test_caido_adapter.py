@@ -17,7 +17,7 @@ from contractor_runtime.adapters.caido_graphql import (
     CaidoGraphQLClient,
 )
 from contractor_runtime.adapters.host import RuntimeAdapterBuildContext
-from contractor_runtime.contracts import CaidoSettings
+from contractor_runtime.contracts.settings import CaidoSettings
 
 CAIDO_TOKEN = "recognizable-caido-bearer-secret"
 CAIDO_ENDPOINT = "https://caido.internal/prefix"

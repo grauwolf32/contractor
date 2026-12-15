@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 from fakes.worker_state import WorkerState
 
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.factories import built_in_factories
 from contractor_runtime.projectfs import (
     ManagedWorkspaceTree,

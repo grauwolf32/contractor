@@ -1,0 +1,47 @@
+schema_version: '1.0'
+id: V577-306
+title: Enforce infrastructure direction and narrow Runtime contract imports
+milestone: architecture-layers-2026-10
+epic: execution-core
+kind: chore
+priority: P3
+status: completed
+depends_on: []
+languages:
+- python
+goal: Prevent base modules from depending on transport implementations and avoid loading all wire models on helper
+  imports.
+context:
+  authority: On 2026-12-15 the user requested all Runtime kernel review corrections and one integration into local
+    main.
+  finding: runtime/pyproject.toml:108-112 mixes ten transport modules with the kernel. contracts/__init__.py:3-209
+    eagerly imports model families even for a thread join. The facade predates task tracking (a224c0c72).
+  siblings: Declare the new layer, use defining modules at Python call sites including tests and scripts, and
+    keep the contracts initializer minimal.
+scope:
+  in:
+  - Declare the new layer, use defining modules at Python call sites including tests and scripts, and keep the
+    contracts initializer minimal.
+  - Run regressions through the affected Runtime paths.
+  out:
+  - Changing the wire format, generated bindings or standalone VPN owner.
+acceptance_criteria:
+- id: A1
+  text: Import-linter enforces a lower kernel and an intermediate infrastructure layer without exemptions.
+- id: A2
+  text: Importing threads does not load allocation or Worker model families. Direct consumers import successfully
+    and wire fixtures still pass.
+tests:
+- command: runtime/.venv/bin/python -m pytest -p no:cacheprovider runtime/tests/test_contracts.py runtime/tests/test_threads.py
+    runtime/tests/test_log.py runtime/tests/test_reasoning.py runtime/tests/test_reasoning_bounds.py runtime/tests/test_digest_cases.py
+  covers:
+  - A1
+  - A2
+- command: (cd runtime && .venv/bin/lint-imports --no-cache)
+  covers:
+  - A1
+  - A2
+implementation_commit: b45a465353c1828a9638bd09591ece423ff5e069
+verification: 471 contract and helper tests passed within 1477 selected Runtime checks. Four import contracts
+  kept. Verified 206 distinct imports and unchanged non-import syntax across 293 consumers. Collected 4763 cases
+  in the changed test modules. Cold threads import loads only contracts.base.

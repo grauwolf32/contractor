@@ -15,15 +15,14 @@ from test_otlp_adapter import allocation_service, configured_allocation
 
 from contractor_runtime import shared_config
 from contractor_runtime.adapters.otlp_http import OTLPHTTPAdapterFactory
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import (
     AbortAllocationRequest,
     FinalizeAllocationRequest,
     ReleaseAllocationRequest,
-    SharedConfig,
-    TerminationError,
-    decode_private,
 )
+from contractor_runtime.contracts.base import API_VERSION, TerminationError
+from contractor_runtime.contracts.codec import decode_private
+from contractor_runtime.contracts.shared_config import SharedConfig
 from contractor_runtime.digests import _model_policy_digest
 from contractor_runtime.log import configure_logging
 from contractor_runtime.toolsets.run_artifacts.tools import RunArtifactsToolsetFactory

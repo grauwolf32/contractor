@@ -13,9 +13,8 @@ from contractor_runtime.artifacts import (
     ArtifactAPIError,
     ArtifactTransportError,
 )
-from contractor_runtime.contracts import API_VERSION
 from contractor_runtime.contracts.audit_documents import validate_audit_material
-from contractor_runtime.contracts.base import MAX_EXACT_INTEGER, RESOURCE_ID_PATTERN
+from contractor_runtime.contracts.base import API_VERSION, MAX_EXACT_INTEGER, RESOURCE_ID_PATTERN
 from contractor_runtime.core.tool_errors import ToolResultDiagnostic
 from contractor_runtime.strict_json import strict_json_loads
 

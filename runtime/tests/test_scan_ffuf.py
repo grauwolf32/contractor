@@ -18,7 +18,8 @@ import contractor_runtime.toolsets.scan.ffuf as ffuf_module
 import contractor_runtime.toolsets.scan.process as process_module
 import contractor_runtime.toolsets.scan.tools as scan
 from contractor_runtime.artifacts import ArtifactClient
-from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.toolsets.scan.wordlist import (
     MAX_WORDLIST_ARTIFACT_BYTES,

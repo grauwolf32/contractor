@@ -6,7 +6,7 @@ import json
 import pytest
 from test_tool_worker import ArtifactStore, FixtureTool, request, tool_spec, worker
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.toolsets.common.report_publications import notify_report_publication
 
 

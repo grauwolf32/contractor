@@ -2,7 +2,7 @@
 
 import secrets
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.toolsets.common.cursors import decode_cursor, encode_cursor
 

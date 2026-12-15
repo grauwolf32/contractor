@@ -16,7 +16,7 @@ from test_security_findings_toolset import FakeFindingClient
 from test_text_artifacts_toolset import MemoryArtifactClient
 
 from contractor_runtime.artifacts import ArtifactAPIError, ArtifactTransportError
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.toolsets.common.sources import SourcePreparer
 from contractor_runtime.toolsets.security_findings.facades import FactTool

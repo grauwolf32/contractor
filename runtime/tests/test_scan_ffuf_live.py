@@ -11,7 +11,8 @@ import pytest
 from fakes.worker_state import WorkerState
 from target_policy_fixtures import SCAN_TEST_POLICY
 
-from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.toolsets.scan.tools import FFUFTool, ScanToolsetFactory
 from contractor_runtime.workspace import AllocationWorkspace
 

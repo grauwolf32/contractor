@@ -239,7 +239,7 @@ def test_shared_code_publisher_uses_hidden_exact_anchor_metadata():
     from test_security_findings_toolset import FakeFindingClient
 
     from contractor_runtime.artifacts import ArtifactTransportError
-    from contractor_runtime.contracts import ArtifactRef
+    from contractor_runtime.contracts.artifacts import ArtifactRef
     from contractor_runtime.toolsets.security_findings.facades import CodeFindingsToolsetFactory
 
     cases = json.loads(
@@ -464,7 +464,7 @@ async def code_finding_tool(api):
 async def submit_code_finding(tool, revision, call):
     from test_finding_facades import context
 
-    from contractor_runtime.contracts import ArtifactRef
+    from contractor_runtime.contracts.artifacts import ArtifactRef
 
     tool._publisher.resources.selected_versions.observe(
         ArtifactRef.model_validate({**REF, "revision": revision})
@@ -480,7 +480,7 @@ async def submit_code_finding(tool, revision, call):
 
 
 def test_thirty_findings_reuse_one_exact_source_download_and_parse_each(monkeypatch):
-    from contractor_runtime.contracts import ArtifactRef
+    from contractor_runtime.contracts.artifacts import ArtifactRef
 
     parses = []
     real_parser = anchors.get_parser
@@ -595,7 +595,7 @@ def test_source_reuse_preserves_missing_mismatch_and_transport_outcomes():
 
 def test_cancelled_or_expired_source_download_retains_nothing():
     from contractor_runtime.artifacts import ArtifactClient
-    from contractor_runtime.contracts import ArtifactRef
+    from contractor_runtime.contracts.artifacts import ArtifactRef
     from contractor_runtime.toolsets.security_findings.anchors import ExactSourceCache
 
     async def scenario():

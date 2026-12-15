@@ -20,15 +20,17 @@ from contractor_runtime.artifacts import (
     ArtifactTransportError,
     ArtifactValue,
 )
-from contractor_runtime.contracts import (
-    API_VERSION,
-    ARTIFACT_LIST_CURSOR_PATTERN,
-    ARTIFACT_NAME_PATTERN,
+from contractor_runtime.contracts.artifacts import (
     ArtifactReadResult,
     ArtifactRef,
     ArtifactWriteResult,
-    RuntimeSettings,
 )
+from contractor_runtime.contracts.base import (
+    API_VERSION,
+    ARTIFACT_LIST_CURSOR_PATTERN,
+    ARTIFACT_NAME_PATTERN,
+)
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.images import (
     IMAGE_MEDIA_TYPES,
     MAX_IMAGE_BYTES,

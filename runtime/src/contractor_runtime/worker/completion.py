@@ -13,8 +13,13 @@ from google.adk.models.base_llm import BaseLlm
 from pydantic import ValidationError
 
 from contractor_runtime.adapters import RuntimeInstrumentation
-from contractor_runtime.contracts import (
+from contractor_runtime.contracts.artifacts import (
     ArtifactRef,
+    is_reserved_memory_binding,
+    is_reserved_result_binding,
+)
+from contractor_runtime.contracts.base import is_blank
+from contractor_runtime.contracts.worker import (
     StageContentRequest,
     ToolObservationCount,
     WorkerFailure,
@@ -22,11 +27,6 @@ from contractor_runtime.contracts import (
     WorkerObservations,
     WorkerResult,
 )
-from contractor_runtime.contracts.artifacts import (
-    is_reserved_memory_binding,
-    is_reserved_result_binding,
-)
-from contractor_runtime.contracts.base import is_blank
 from contractor_runtime.core.async_tasks import join_owned_task
 from contractor_runtime.core.worker_completion import (
     ContinueCompletion,

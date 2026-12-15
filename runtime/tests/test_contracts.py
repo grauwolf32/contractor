@@ -15,47 +15,54 @@ from private_schemas import private_validator
 from pydantic import BaseModel, ValidationError
 from referencing import Registry, Resource
 
-from contractor_runtime.contracts import (
-    ID_PATTERN,
-    VERSION_PATTERN,
+from contractor_runtime.contracts.allocation import (
     AbortAllocationRequest,
-    AgentHeartbeat,
-    AgentRegistration,
-    AgentRegistrationResponse,
-    AgentStateSnapshot,
-    AllocationFinalResponse,
     AllocationSpec,
-    AllocationWorkspaceSpec,
+    FinalizeAllocationRequest,
+    ReleaseAllocationRequest,
+)
+from contractor_runtime.contracts.artifacts import (
     ArtifactListResult,
     ArtifactMetadataResult,
     ArtifactReadResult,
-    FinalizeAllocationRequest,
-    GatewayFailureSignature,
-    GatewayFailureSignatures,
-    HeartbeatResponse,
-    ModelPolicyRef,
-    PrivateProtocolDecodeError,
-    ReleaseAllocationRequest,
-    ResolvedAgentTemplate,
-    ResolvedRuntimeConfigProvenance,
-    RuntimeReport,
-    RuntimeSettings,
-    SharedConfig,
-    StageContentRequest,
-    WorkerCompletion,
-    WorkerModelResult,
-    WorkerSessionMode,
-    WorkspaceCapabilities,
-    decode_private,
 )
-from contractor_runtime.contracts.base import json_byte_size
+from contractor_runtime.contracts.base import (
+    ID_PATTERN,
+    VERSION_PATTERN,
+    WorkerSessionMode,
+    json_byte_size,
+)
+from contractor_runtime.contracts.codec import PrivateProtocolDecodeError, decode_private
 from contractor_runtime.contracts.planner import PlannerOperation, PlannerOperationResult
+from contractor_runtime.contracts.registration import (
+    AgentHeartbeat,
+    AgentRegistration,
+    AgentRegistrationResponse,
+    HeartbeatResponse,
+)
+from contractor_runtime.contracts.reports import AllocationFinalResponse, RuntimeReport
 from contractor_runtime.contracts.result_feedback import (
     MAX_CHECK_BYTES,
     MAX_FEEDBACK_BYTES,
     ResultArtifactCheck,
     ResultArtifactFeedback,
 )
+from contractor_runtime.contracts.settings import (
+    GatewayFailureSignature,
+    GatewayFailureSignatures,
+    ModelPolicyRef,
+    ResolvedAgentTemplate,
+    ResolvedRuntimeConfigProvenance,
+    RuntimeSettings,
+)
+from contractor_runtime.contracts.shared_config import SharedConfig
+from contractor_runtime.contracts.worker import (
+    AgentStateSnapshot,
+    StageContentRequest,
+    WorkerCompletion,
+    WorkerModelResult,
+)
+from contractor_runtime.contracts.workspace import AllocationWorkspaceSpec, WorkspaceCapabilities
 from contractor_runtime.digests import (
     _agent_template_digest,
 )
@@ -227,7 +234,7 @@ def test_shared_execution_metric_integer_bounds() -> None:
 
 
 def test_shared_model_token_usage() -> None:
-    from contractor_runtime.contracts import ExecutionMetrics
+    from contractor_runtime.contracts.reports import ExecutionMetrics
 
     fixture = json.loads((FIXTURES.parent / "llm-model-usage.json").read_text())
     for case in fixture["cases"]:

@@ -13,17 +13,14 @@ from contractor_runtime.artifacts import (
     ArtifactTransport,
     ArtifactTransportError,
 )
-from contractor_runtime.contracts import (
-    DIGEST_PATTERN,
-    ArtifactRef,
-    validate_media_type,
-)
 from contractor_runtime.contracts.artifacts import (
     FINDING_PROPOSAL_NAMESPACE,
     HTTP_EXCHANGE_NAMESPACE,
+    ArtifactRef,
     http_exchange_artifact_name,
+    validate_media_type,
 )
-from contractor_runtime.contracts.base import RESOURCE_ID_PATTERN
+from contractor_runtime.contracts.base import DIGEST_PATTERN, RESOURCE_ID_PATTERN
 from contractor_runtime.shared_config import artifact_payload_max_bytes
 
 # findingintake.MaxRequestBytes / auditdomain.MaximumDocumentBytes.

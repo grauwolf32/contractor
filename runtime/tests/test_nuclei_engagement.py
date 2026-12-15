@@ -18,7 +18,7 @@ from test_engagement_identity import identity_spec
 from test_tool_worker import ArtifactStore
 
 from contractor_runtime.artifacts import ArtifactClient
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.engagement import HTTPLimits
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.toolsets.scan.tools import ScanToolsetFactory

@@ -21,11 +21,8 @@ from test_projectfs_zip import (
 )
 
 from contractor_runtime.artifacts import ArtifactValue
-from contractor_runtime.contracts import (
-    API_VERSION,
-    ArtifactMetadataResult,
-    ArtifactRef,
-)
+from contractor_runtime.contracts.artifacts import ArtifactMetadataResult, ArtifactRef
+from contractor_runtime.contracts.base import API_VERSION
 from contractor_runtime.contracts.workspace import AllocationWorkspaceFile, AllocationWorkspaceState
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.llm.image_parts import ARTIFACT_IMAGE_PART, image_result_metadata

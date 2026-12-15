@@ -19,7 +19,7 @@ from typing import Any
 from private_schemas import private_validator
 from test_contracts import GO_ONLY_TYPES, INDEX, MODELS
 
-from contractor_runtime.contracts import PrivateProtocolDecodeError, decode_private
+from contractor_runtime.contracts.codec import PrivateProtocolDecodeError, decode_private
 
 FIXTURES = Path(__file__).parents[2] / "api" / "testdata" / "v1alpha1"
 CASES = json.loads((FIXTURES / "mutation-cases.json").read_text(encoding="utf-8"))

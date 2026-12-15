@@ -25,14 +25,12 @@ import contractor_runtime.worker.state as worker_state_module
 from contractor_runtime.agent_skills import probe_native_agent_skills
 from contractor_runtime.allocation import AllocationError, AllocationService
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import (
     AbortAllocationRequest,
     FinalizeAllocationRequest,
     ReleaseAllocationRequest,
-    TerminationError,
-    WorkerSessionMode,
 )
+from contractor_runtime.contracts.base import API_VERSION, TerminationError, WorkerSessionMode
 from contractor_runtime.factories import built_in_factories
 from contractor_runtime.state import ProcessState, RuntimeState
 from contractor_runtime.worker.factory import AdkWorkerRuntimeFactory

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.toolsets.scan.findings import (
     CANDIDATE_MEDIA_TYPE,
     CANDIDATE_SCHEMA,

@@ -8,10 +8,7 @@ from collections.abc import AsyncGenerator, Callable
 from datetime import UTC, datetime
 from typing import Any, Literal
 
-from contractor_runtime.contracts import (
-    ResolvedModelPolicy,
-    WorkerSummarizerConfig,
-)
+from contractor_runtime.contracts.settings import ResolvedModelPolicy, WorkerSummarizerConfig
 from contractor_runtime.core.async_tasks import join_owned_task
 from contractor_runtime.core.worker_completion import PreparedWorkerCompletion
 from contractor_runtime.worker.budget import _InvocationBudget

@@ -8,12 +8,11 @@ from functools import partial
 from contractor_runtime import threads
 from contractor_runtime.artifacts import ArtifactValue
 from contractor_runtime.audit_judgments import AuditJudgmentClient
-from contractor_runtime.contracts import (
-    AUDIT_COMPLETION_TOOLS,
-    ArtifactRef,
+from contractor_runtime.contracts.allocation import AUDIT_COMPLETION_TOOLS, WorkerCompletionContract
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.reports import WorkerCompletionDiagnostics
+from contractor_runtime.contracts.worker import (
     StageContentRequest,
-    WorkerCompletionContract,
-    WorkerCompletionDiagnostics,
     WorkerFailure,
     WorkerObservations,
     WorkerResult,

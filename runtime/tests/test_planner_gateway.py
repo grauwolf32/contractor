@@ -11,7 +11,7 @@ import pytest
 from fakes.model import scripted_model, tool_call
 from test_planner_loop import compaction_input, planner_input, planner_policy
 
-from contractor_runtime.contracts import API_VERSION
+from contractor_runtime.contracts.base import API_VERSION
 from contractor_runtime.contracts.planner import PlannerOperationResult
 from contractor_runtime.llm.client import new_gateway_client
 from contractor_runtime.llm.openai import OpenAICompatibleGatewayLlm

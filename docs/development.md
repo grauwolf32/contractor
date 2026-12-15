@@ -165,10 +165,12 @@ module may import its own layer or a lower one. Both run in CI.
 | Go Server | `layers` and `knownViolations` in [internal/archtest/layers_test.go](../internal/archtest/layers_test.go) | `go test ./internal/archtest` (part of `make test-go`) |
 | Python Runtime | `[tool.importlinter]` contracts in [runtime/pyproject.toml](../runtime/pyproject.toml) | `cd runtime && uv run lint-imports` (part of `make lint`) |
 
-The Runtime's layers run, top to bottom: entry points, orchestration,
-composition (the factory registry), the Worker, toolsets, platform, and the
-kernel (wire contracts and the dependency-free `core` helpers). It has no
-known violations. The Runtime also keeps its toolsets independent: a toolset
+The Runtime layers start with entry points, orchestration, composition
+(the factory registry), the Worker, toolsets and platform. Infrastructure
+(RPC clients, HTTP bodies, TLS and VPN) sits between platform and the kernel.
+Import wire models from their defining modules so that importing a kernel
+helper does not load every contract family. The Runtime has no known layer
+violations. The Runtime also keeps its toolsets independent. A toolset
 may share code with another only through `toolsets.common`, except for one
 declared chain, `taint_annotations` on `code_analysis`. A protected contract per
 chain base names its only importers. The Worker may not import any concrete toolset; it learns

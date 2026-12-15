@@ -12,16 +12,15 @@ import statistics
 import time
 from pathlib import Path
 
-from contractor_runtime.contracts import (
+from contractor_runtime.contracts.allocation import (
     PrepareAllocationRequest,
     ReleaseAllocationRequest,
-    SharedConfig,
-    decode_private,
 )
-from contractor_runtime.contracts.codec import decode_private_projection
+from contractor_runtime.contracts.codec import decode_private, decode_private_projection
 from contractor_runtime.contracts.grpc_wire import codec
 from contractor_runtime.contracts.grpc_wire import runtime_pb2 as pb
 from contractor_runtime.contracts.planner import PlannerOperationResult
+from contractor_runtime.contracts.shared_config import SharedConfig
 from contractor_runtime.grpc_server import _decode_request
 from contractor_runtime.shared_config import install_shared_config
 

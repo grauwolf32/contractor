@@ -33,7 +33,8 @@ async def serve(args: argparse.Namespace) -> None:
         allocation_slots=1,
     )
     # Component probes bypass the production CLI bootstrap deliberately.
-    from contractor_runtime.contracts import SharedConfig, decode_private
+    from contractor_runtime.contracts.codec import decode_private
+    from contractor_runtime.contracts.shared_config import SharedConfig
     from contractor_runtime.shared_config import install_shared_config
 
     install_shared_config(

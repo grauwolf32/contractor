@@ -2,6 +2,7 @@ package runtimewire
 
 import (
 	"encoding/json"
+	"fmt"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"reflect"
 	"strings"
@@ -199,5 +200,49 @@ func TestSharedLifecycleCompactUTF8Size(t *testing.T) {
 				t.Fatal("accepted oversized protobuf")
 			}
 		})
+	}
+}
+
+func TestSharedRegistrationProjectionLimit(t *testing.T) {
+	var fixture struct {
+		Registration struct{ Sets, Tools, NameWidth, ExtraCharacters int }
+	}
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "v1alpha1", "grpc-json-size-cases.json"), &fixture); err != nil {
+		t.Fatal(err)
+	}
+	cfg := fixture.Registration
+	var value map[string]any
+	if err := json.Unmarshal(contractstest.ReadFixture(t, "valid", "agent-registration.json"), &value); err != nil {
+		t.Fatal(err)
+	}
+	for _, extra := range []int{0, 1} {
+		sets := make([]map[string]any, cfg.Sets)
+		for i := range sets {
+			tools := make([]string, cfg.Tools)
+			for j := range tools {
+				name := fmt.Sprintf("t%d", j)
+				width := cfg.NameWidth
+				if i*cfg.Tools+j < cfg.ExtraCharacters+extra {
+					width++
+				}
+				tools[j] = name + strings.Repeat("a", width-len(name))
+			}
+			sets[i] = map[string]any{"ref": fmt.Sprintf("set%d@1", i), "tools": tools}
+		}
+		value["supportedToolsets"] = sets
+		raw, err := json.Marshal(value)
+		if err != nil || len(raw) != MaxControlBytes+extra {
+			t.Fatalf("registration size %d: %v", len(raw), err)
+		}
+		msg := &pb.AgentRegistration{}
+		if err := encodeMessage(raw, msg.ProtoReflect()); err != nil {
+			t.Fatal(err)
+		}
+		if proto.Size(msg) >= MaxControlBytes {
+			t.Fatal("expected a smaller binary envelope")
+		}
+		if _, err := Registration(msg); (err == nil) != (extra == 0) {
+			t.Fatalf("extra %d: %v", extra, err)
+		}
 	}
 }

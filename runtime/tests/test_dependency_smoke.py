@@ -14,7 +14,11 @@ from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
 from contractor_runtime.a2a_server import build_agent_card, build_worker_a2a_application
-from contractor_runtime.contracts import StageContentRequest, WorkerCompletion, WorkerModelResult
+from contractor_runtime.contracts.worker import (
+    StageContentRequest,
+    WorkerCompletion,
+    WorkerModelResult,
+)
 from contractor_runtime.llm.client import new_gateway_client
 from contractor_runtime.llm.openai import OpenAICompatibleGatewayLlm
 

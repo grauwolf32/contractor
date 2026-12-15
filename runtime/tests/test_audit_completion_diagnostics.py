@@ -20,11 +20,8 @@ from test_allocation import make_service, make_spec
 from test_audit_completion_runtime import assigned, runtime_for, submit
 
 from contractor_runtime.artifacts import ArtifactAPIError, ArtifactTransportError, ArtifactValue
-from contractor_runtime.contracts import (
-    ExecutionReport,
-    WorkerAllocationMetricsState,
-    WorkerCompletionDiagnostics,
-)
+from contractor_runtime.contracts.reports import ExecutionReport, WorkerCompletionDiagnostics
+from contractor_runtime.contracts.worker import WorkerAllocationMetricsState
 from contractor_runtime.telemetry.metrics import MetricsState
 from contractor_runtime.worker.sessions import WorkerSessionLifecycleError
 

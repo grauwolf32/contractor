@@ -20,21 +20,22 @@ import pytest
 import yaml
 
 from contractor_runtime.artifacts import ArtifactAPIError, ArtifactValue
-from contractor_runtime.contracts import (
-    API_VERSION,
-    AllocationWorkspaceSpec,
-    ArtifactRef,
-    ArtifactWriteResult,
+from contractor_runtime.contracts.allocation import (
     FinalizeAllocationRequest,
-    ModelPolicyRef,
     ReleaseAllocationRequest,
+)
+from contractor_runtime.contracts.artifacts import ArtifactRef, ArtifactWriteResult
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.settings import (
+    ModelPolicyRef,
     ResolvedInstructions,
     ResolvedModelPolicy,
     SandboxProfileRef,
-    StageContentRequest,
     ToolsetRef,
     ToolsetSelection,
 )
+from contractor_runtime.contracts.worker import StageContentRequest
+from contractor_runtime.contracts.workspace import AllocationWorkspaceSpec
 from contractor_runtime.digests import _agent_template_digest, _model_policy_digest, sha256_digest
 from contractor_runtime.state import ProcessState
 from fakes.allocation import allocation_context

@@ -5,9 +5,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 
-from contractor_runtime.contracts import (
-    AllocationSpec,
-)
+from contractor_runtime.contracts.allocation import AllocationSpec
 
 
 def _spec_fingerprint(spec: AllocationSpec, key: bytes) -> str:

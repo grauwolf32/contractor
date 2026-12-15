@@ -6,7 +6,7 @@ import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from contractor_runtime.contracts import WorkspaceStorage
+from contractor_runtime.contracts.base import WorkspaceStorage
 
 DEFAULT_WORKSPACE_OPERATION_TIMEOUT_SECONDS = 30.0
 

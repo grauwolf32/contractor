@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from contractor_runtime.contracts import TelemetryExportSettings
+from contractor_runtime.contracts.settings import TelemetryExportSettings
 
 _CASES = (
     Path(__file__).resolve().parents[3]

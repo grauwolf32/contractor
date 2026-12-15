@@ -19,20 +19,20 @@ from contractor_runtime.adapters.http_transport import HTTPTransportFactory
 from contractor_runtime.adapters.interactsh import InteractshHTTPAdapterFactory
 from contractor_runtime.adapters.otlp_http import OTLPHTTPAdapterFactory
 from contractor_runtime.artifacts import ArtifactClient
-from contractor_runtime.contracts import (
-    AgentStateSnapshot,
-    AllocationWorkspaceExport,
+from contractor_runtime.contracts.allocation import WorkerCompletionContract
+from contractor_runtime.contracts.base import WorkerSessionMode
+from contractor_runtime.contracts.registration import DEFAULT_ALLOCATION_SLOTS
+from contractor_runtime.contracts.settings import (
+    AgentTemplateRef,
     CompactWorkerContextManagement,
     ResolvedModelPolicy,
     ResolvedSkill,
     RuntimeSettings,
-    WorkerCompletionContract,
-    WorkerSessionMode,
     WorkerSummarizerConfig,
 )
-from contractor_runtime.contracts.registration import DEFAULT_ALLOCATION_SLOTS
-from contractor_runtime.contracts.settings import AgentTemplateRef
 from contractor_runtime.contracts.tool_execution import ToolExecutionConfig
+from contractor_runtime.contracts.worker import AgentStateSnapshot
+from contractor_runtime.contracts.workspace import AllocationWorkspaceExport
 from contractor_runtime.core.target_policy import TargetPolicyConfig
 from contractor_runtime.llm.cost import CostObserver
 from contractor_runtime.llm.factory import ModelFactory

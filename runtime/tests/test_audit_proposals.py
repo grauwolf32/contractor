@@ -48,7 +48,7 @@ def test_shared_tool_resolves_configured_roles_cas_and_cumulative_selections():
     from fakes.worker_state import WorkerState
 
     from contractor_runtime.artifacts import ArtifactAPIError, ArtifactValue
-    from contractor_runtime.contracts import (
+    from contractor_runtime.contracts.artifacts import (
         ArtifactMetadataResult,
         ArtifactRef,
         ArtifactWriteResult,

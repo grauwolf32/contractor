@@ -11,7 +11,7 @@ from typing import Any, Literal
 
 import jcs
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.lines import split_patch_lines
 from contractor_runtime.digests import jcs_digest
 from contractor_runtime.projectfs.config import WorkspaceLimits

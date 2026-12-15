@@ -1,0 +1,42 @@
+schema_version: '1.0'
+id: V577-301
+title: Preserve complete HTTP bodies across content codings
+milestone: http-boundary-review-2026-12
+epic: http-tools
+kind: defect
+introduced_by: V506-002
+priority: P1
+status: completed
+depends_on: []
+languages:
+- python
+goal: Decode all gzip members under one cumulative budget per layer and retain unsupported coding chains verbatim.
+context:
+  authority: On 2026-12-15 the user requested all Runtime kernel review corrections and one integration into local
+    main.
+  finding: http_body.py:48-128 drops gzip members, requires compressed EOF on bodyless responses and skips unknown
+    layers inside a chain. A split One/Two response reads as One.
+  siblings: Handle HEAD, informational, 204 and 304 responses without relaxing ordinary compressed GET truncation
+    errors. Cover the HTTP tool, Caido, Gateway and OTLP. Remove the unused stream wrapper hook.
+scope:
+  in:
+  - Handle HEAD, informational, 204 and 304 responses without relaxing ordinary compressed GET truncation errors.
+    Cover the HTTP tool, Caido, Gateway and OTLP. Remove the unused stream wrapper hook.
+  - Run regressions through the affected Runtime paths.
+  out:
+  - Transport retries, credentials and request routing.
+acceptance_criteria:
+- id: A1
+  text: Complete and corrupt later members, nested streams, partitions, bodyless replies and aggregate overflow
+    have distinct truthful outcomes.
+- id: A2
+  text: Shared clients keep existing terminal error classification and read limits.
+tests:
+- command: runtime/.venv/bin/python -m pytest -p no:cacheprovider runtime/tests/test_http_body.py runtime/tests/test_gateway_response_bounds.py
+    runtime/tests/test_otlp_retries.py runtime/tests/test_http_target_policy.py
+  covers:
+  - A1
+  - A2
+implementation_commit: c479946e29d325db0905ab843566f9cfdd93373c
+verification: 13 regressions failed before the fix. All 223 focused tests pass including the four HTTP consumers
+  and the network backend. Ruff passes.

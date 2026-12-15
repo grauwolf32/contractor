@@ -13,14 +13,15 @@ from fakes.worker_state import WorkerState
 
 import contractor_runtime
 from contractor_runtime.artifacts import ArtifactClient, ArtifactTransportError
-from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
 from contractor_runtime.contracts.artifacts import (
     AUDIT_CONTEXT_NAMESPACE,
     FINDING_PROPOSAL_NAMESPACE,
     HTTP_EXCHANGE_NAMESPACE,
     PURPOSE_RESERVED_NAMESPACES,
+    ArtifactRef,
     http_exchange_artifact_name,
 )
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.finding_proposals import FindingProposalClient
 from contractor_runtime.toolsets.common.cwe import (

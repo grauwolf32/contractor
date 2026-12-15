@@ -16,7 +16,7 @@ from contractor_runtime.adapters.bridge.errors import BridgeInfrastructureError
 from contractor_runtime.adapters.http_policy import HTTPRoutePolicy
 from contractor_runtime.adapters.http_session import IdentitySession
 from contractor_runtime.adapters.http_stream import RequestBoundary
-from contractor_runtime.contracts import AllocationSpec
+from contractor_runtime.contracts.allocation import AllocationSpec
 from contractor_runtime.contracts.engagement import MAX_URL_BYTES, HTTPLimits, resolve_redirect_url
 from contractor_runtime.core.async_tasks import join_owned_task
 from contractor_runtime.core.http_limits import MAX_CONTROLLED_HEADER_BYTES, MAX_HEADERS

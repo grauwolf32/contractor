@@ -39,20 +39,19 @@ from contractor_runtime.agent_skills.runtime import (
     PreparedAgentSkills,
 )
 from contractor_runtime.artifacts import ArtifactClient
-from contractor_runtime.contracts import (
-    API_VERSION,
-    AgentStateSnapshot,
-    ArtifactRef,
-    StageContentRequest,
-    WorkerCompletion,
-    WorkerFailure,
-    WorkerResult,
-    WorkerSessionMode,
-)
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.base import API_VERSION, WorkerSessionMode
 from contractor_runtime.contracts.result_feedback import (
     NamedResultArtifact,
     ResultArtifactCheck,
     ResultArtifactFeedback,
+)
+from contractor_runtime.contracts.worker import (
+    AgentStateSnapshot,
+    StageContentRequest,
+    WorkerCompletion,
+    WorkerFailure,
+    WorkerResult,
 )
 from contractor_runtime.core.async_tasks import join_owned_task
 from contractor_runtime.core.diagnostics import (

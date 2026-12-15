@@ -11,7 +11,8 @@ from http_cookie_store import CookieArtifactStore, HTTPToolsetFactory
 
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.http_proxy import ProxyHTTPClient
-from contractor_runtime.contracts import ArtifactRef, HTTPProxySettings, RuntimeSettings
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.settings import HTTPProxySettings, RuntimeSettings
 from contractor_runtime.toolsets.http.tools import HTTPToolError
 from contractor_runtime.workspace import AllocationWorkspace
 

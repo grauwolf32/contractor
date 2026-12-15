@@ -11,7 +11,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from contractor_runtime.artifacts import ArtifactClient, ArtifactValue
-from contractor_runtime.contracts import API_VERSION, ArtifactReadResult, ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactReadResult, ArtifactRef
+from contractor_runtime.contracts.base import API_VERSION
 from contractor_runtime.core.lines import LINE_BREAK_BYTES
 from contractor_runtime.shared_config import artifact_payload_max_bytes
 from contractor_runtime.threads import to_thread_until_done

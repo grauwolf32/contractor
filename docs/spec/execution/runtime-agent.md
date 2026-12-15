@@ -352,7 +352,10 @@ reporting success (LIFE-RTA-7).
 
 **RTA-R18.** Probes invoke external programs directly without a
 shell, with closed stdin, bounded output and the same effective executable
-search and configuration that the real tool will use.
+search and configuration that the real tool will use. External validator
+version probes discard output and retire their process group on completion
+or cancellation, including cancellation during spawn. The factory coordinator
+owns the timeout.
 
 **RTA-R19.** Runtime workspace-provider initialization
 ([Workspace](../tools/workspace.md)) is shared preparation inside the same

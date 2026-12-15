@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from array import array
 from collections.abc import Iterator
 
 _LINE_BREAK_PATTERN = r"\r\n|\r|\n"
@@ -65,11 +66,14 @@ def newline_style(text: str) -> str:
     return "\n"
 
 
-def line_byte_starts(source: bytes) -> list[int]:
-    """Byte offsets for the shared CRLF, CR and LF source coordinate scheme."""
-    starts = [0]
-    offset = 0
-    for line in split_lines(source.decode("utf-8", errors="strict"), keepends=True):
-        offset += len(line.encode("utf-8"))
-        starts.append(offset)
+def line_byte_starts(source: bytes) -> array[int]:
+    """Line starts and the final byte offset, with no trailing empty line."""
+    source.decode("utf-8", errors="strict")
+    # Keep four-byte offsets for bounded sources and widen before overflow.
+    starts = array("I", [0])
+    if len(source).bit_length() > starts.itemsize * 8:
+        starts = array("Q", [0])
+    starts.extend(match.end() for match in LINE_BREAK_BYTES.finditer(source))
+    if starts[-1] != len(source):
+        starts.append(len(source))
     return starts

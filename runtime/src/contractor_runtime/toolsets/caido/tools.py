@@ -35,7 +35,8 @@ from contractor_runtime.artifacts import (
     ArtifactClientError,
     ArtifactTransportError,
 )
-from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.target_policy import (
     TargetDenied,
     TargetPolicy,

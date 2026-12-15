@@ -18,24 +18,23 @@ from pydantic import TypeAdapter, ValidationError
 from shared_config_defaults import MAX_STATE_WORKSPACE_PATH_BYTES
 
 from contractor_runtime.agent_skills.package import _parse_manifest
-from contractor_runtime.contracts import (
-    AgentStateSnapshot,
-    StageContentRequest,
-    TerminationError,
-    WorkspaceObservationSummary,
-)
 from contractor_runtime.contracts.base import (
     MAX_WORKER_STATE_PATH_BYTES,
     MAX_WORKER_STATE_PATH_COMPONENTS,
     MAX_WORKSPACE_TARGET_BYTES,
     MAX_WORKSPACE_TARGET_COMPONENTS,
     WHITESPACE,
+    TerminationError,
     _require_state_workspace_path,
     _require_workspace_target,
     is_blank,
     json_byte_size,
 )
-from contractor_runtime.contracts.workspace import AllocationWorkspaceSpec
+from contractor_runtime.contracts.worker import AgentStateSnapshot, StageContentRequest
+from contractor_runtime.contracts.workspace import (
+    AllocationWorkspaceSpec,
+    WorkspaceObservationSummary,
+)
 from contractor_runtime.observations import exact_observation_path
 from contractor_runtime.toolsets.audit_results import contracts as audit_contracts
 from contractor_runtime.toolsets.security_findings import submission as finding_submission

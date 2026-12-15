@@ -36,19 +36,18 @@ from contractor_runtime.adapters.http_proxy import ProxySubprocessLauncher
 from contractor_runtime.allocation import AllocationService
 from contractor_runtime.allocation.errors import AllocationError
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import (
     AbortAllocationRequest,
+    PreparedDocument,
+    ReleaseAllocationRequest,
+)
+from contractor_runtime.contracts.base import API_VERSION, TerminationError
+from contractor_runtime.contracts.settings import RuntimeSettings, ToolsetRef, ToolsetSelection
+from contractor_runtime.contracts.worker import StageContentRequest
+from contractor_runtime.contracts.workspace import (
     AllocationWorkspaceSource,
     AllocationWorkspaceSpec,
-    ReleaseAllocationRequest,
-    RuntimeSettings,
-    StageContentRequest,
-    TerminationError,
-    ToolsetRef,
-    ToolsetSelection,
 )
-from contractor_runtime.contracts.allocation import PreparedDocument
 from contractor_runtime.digests import _agent_template_digest
 from contractor_runtime.factories import FactoryRegistry
 from contractor_runtime.projectfs import MemoryWorkspaceProvider

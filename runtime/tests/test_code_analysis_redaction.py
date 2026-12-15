@@ -7,7 +7,7 @@ from urllib.parse import quote
 
 import pytest
 
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.projectfs.storage import ManagedWorkspaceTree, WorkspaceSnapshot
 from contractor_runtime.telemetry.metrics import MetricsState
 from contractor_runtime.toolsets.code_analysis.tools import (

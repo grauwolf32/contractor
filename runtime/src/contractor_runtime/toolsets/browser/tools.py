@@ -9,7 +9,7 @@ from google.adk.tools.tool_context import ToolContext
 from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import async_playwright
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.tool_metrics import RecordedToolCall
 from contractor_runtime.redaction import runtime_secrets

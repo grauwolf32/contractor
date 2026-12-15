@@ -1,0 +1,42 @@
+schema_version: '1.0'
+id: V577-304
+title: Share native RPC helpers and close each channel pool once
+milestone: server-runtime-grpc-2026-11
+epic: execution-core
+kind: defect
+introduced_by: V565-003
+priority: P3
+status: completed
+depends_on: []
+languages:
+- python
+goal: Make concurrent callers wait for a single close and reduce per-frame work.
+context:
+  authority: On 2026-12-15 the user requested all Runtime kernel review corrections and one integration into local
+    main.
+  finding: _rpc_connections.py:237-257 allows the second close to return while the first still owns channels.
+    _bulk_rpc.py:189-193 submits two jobs per chunk.
+  siblings: Both pools retain independent admission. Share encoding and status helpers outside sibling clients.
+    Combine checking and copying in one owned thread job per chunk.
+scope:
+  in:
+  - Both pools retain independent admission. Share encoding and status helpers outside sibling clients. Combine
+    checking and copying in one owned thread job per chunk.
+  - Run regressions through the affected Runtime paths.
+  out:
+  - Changing envelope, status, receipt, cancellation precedence or replay rules.
+acceptance_criteria:
+- id: A1
+  text: Concurrent close and cancelled waiters join outstanding retirement and observe its outcome.
+- id: A2
+  text: Each multi-frame read uses one thread job per chunk plus buffer setup and result, with the same frame
+    and size checks.
+tests:
+- command: runtime/.venv/bin/python -m pytest -p no:cacheprovider runtime/tests/test_allocation_rpc.py runtime/tests/test_bulk_rpc.py
+    runtime/tests/test_grpc_client.py runtime/tests/test_grpc_wire.py
+  covers:
+  - A1
+  - A2
+implementation_commit: e6aa8084a467ef0e8de4696b6c570bccffa9666b
+verification: 101 focused RPC tests and 259 affected server, control and CLI tests passed. Three regression cases
+  failed before the change. A synthetic 64 MiB payload took 258 joined jobs with matching output.

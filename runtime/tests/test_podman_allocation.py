@@ -17,14 +17,13 @@ from test_projectfs_zip import archive, workspace_inputs
 
 from contractor_runtime.allocation import AllocationError, AllocationService
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import (
     AbortAllocationRequest,
     FinalizeAllocationRequest,
     ReleaseAllocationRequest,
-    SandboxProfileRef,
-    TerminationError,
 )
+from contractor_runtime.contracts.base import API_VERSION, TerminationError
+from contractor_runtime.contracts.settings import SandboxProfileRef
 from contractor_runtime.control_client import ControlClient
 from contractor_runtime.digests import _agent_template_digest
 from contractor_runtime.factories import (

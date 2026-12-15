@@ -8,8 +8,10 @@ import httpx
 import pytest
 from google.adk.models.llm_request import LlmRequest
 
-from contractor_runtime.contracts import GatewayFailureSignatures
-from contractor_runtime.contracts.settings import default_gateway_failure_signatures
+from contractor_runtime.contracts.settings import (
+    GatewayFailureSignatures,
+    default_gateway_failure_signatures,
+)
 from contractor_runtime.llm.client import new_gateway_client
 from contractor_runtime.llm.errors import classify_response
 from contractor_runtime.llm.openai import GatewayModelError, OpenAICompatibleGatewayLlm

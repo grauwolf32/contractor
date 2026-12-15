@@ -17,7 +17,7 @@ from contractor_runtime.artifacts import (
     ArtifactClient,
     ArtifactResponseLimitError,
 )
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.base import (
     DIGEST_PATTERN,
     MAX_EXACT_INTEGER,

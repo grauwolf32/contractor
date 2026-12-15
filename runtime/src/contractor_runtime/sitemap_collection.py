@@ -15,7 +15,7 @@ from uuid import uuid4
 import grpc
 
 from contractor_runtime.artifacts import ArtifactAPIError, ArtifactTransportError
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.base import MAX_EXACT_INTEGER
 from contractor_runtime.sitemap import SitemapClient
 
