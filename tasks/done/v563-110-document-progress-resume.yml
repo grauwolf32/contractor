@@ -6,7 +6,8 @@ epic: workflows
 kind: defect
 introduced_by: V563-109
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 63768ce36d3d5b59567c841e35eb31e4b108c910
 depends_on: []
 languages:
 - python
@@ -63,3 +64,6 @@ tests:
   - A1
   - A2
   - A3
+verification: 40 selected Runtime checks, 4 allocation and Worker checks, Ruff lint and format passed. The PostgreSQL
+  process test passed for resumed OpenAPI, resumed LikeC4 and the nine-pass OpenAPI draft. A changed progress
+  revision prevented overwrite.
