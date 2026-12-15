@@ -1,0 +1,38 @@
+schema_version: '1.0'
+id: V576-014
+title: Batch the exact local Markdown reads for document composition
+milestone: server-operations-2026-12
+epic: projects-artifacts
+kind: chore
+introduced_by: V576-007
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- go
+goal: Batch the exact local Markdown reads for document composition.
+context:
+  authority: User follow-up to the local main review on 2026-12-15.
+  finding: internal/operations/transform/compose.go:34 reads one section at a time after the mapping already verified
+    every local revision. The named input path in module.go:276 does the same.
+  siblings: document-compose@3 accepts named and selected sections. Both fit the existing exact read batch size
+    and payload budgets.
+scope:
+  in:
+  - Read up to 32 Markdown sections in one ordered Run-scoped metadata batch after checking rendered size.
+  - Verify exact local descriptors, preserve source citations and order, reject invalid inputs without publication,
+    and cover maximum size through PostgreSQL.
+  out:
+  - No authority, rendered format or named slot changes. Other transforms have different aggregate payload limits.
+acceptance_criteria:
+- id: A1
+  text: Read up to 32 Markdown sections in one ordered Run-scoped metadata batch after checking rendered size.
+- id: A2
+  text: Verify exact local descriptors, preserve source citations and order, reject invalid inputs without publication,
+    and cover maximum size through PostgreSQL.
+tests:
+- command: go test -tags=integration -count=1 -v ./internal/operations/transform ./internal/artifactops ./internal/artifacts/postgres
+    -run '^Test(SharedPostgres(MaterialSelectionOperations|ArtifactTransforms|Research(Frontier|PrepareRefusesInvalidSelection|Update))|Markdown(Sections|SizeBeforeReads)|ReadExactBatchPreservesScopeRevisionAndBlobIntegrity)$'
+  covers:
+  - A1
+  - A2

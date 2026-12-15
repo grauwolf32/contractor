@@ -1280,6 +1280,31 @@ func TestSharedPostgresMaterialSelectionOperations(t *testing.T) {
 		t.Fatal(err)
 	}
 	const ref = contracts.DocumentCompose
+	t.Run("full batch keeps original citations and order", func(t *testing.T) {
+		files := map[string]artifacts.Payload{}
+		for i := range contracts.MaxSelectedMaterials {
+			files[fmt.Sprintf("section-%02d", i)] = payload("text/markdown", fmt.Sprintf("Body %02d", i))
+		}
+		registry, call, _, store := owned(t, ref, docs[ref], files, true)
+		result, err := registry.Run(t.Context(), ref, call)
+		if err != nil {
+			t.Fatal(err)
+		}
+		raw, err := store.Read(t.Context(), result.Artifacts["document"])
+		if err != nil {
+			t.Fatal(err)
+		}
+		text := string(raw.Payload.Data)
+		for i := range contracts.MaxSelectedMaterials {
+			citation := fmt.Sprintf("docs/section-%02d", i)
+			body := fmt.Sprintf("Body %02d", i)
+			if !strings.Contains(text, citation) || strings.Count(text, body) != 1 ||
+				strings.Index(text, body) < strings.Index(text, citation) {
+				t.Fatalf("missing or misplaced pair %s %s", citation, body)
+			}
+			_, text, _ = strings.Cut(text, body)
+		}
+	})
 	for name, data := range map[string]map[string]artifacts.Payload{
 		"zero-match": {"readme.md": {MediaType: "text/plain", Data: []byte("not-markdown")}},
 		"invalid":    {"good": {MediaType: "text/markdown", Data: []byte("first")}, "bad": {MediaType: "text/markdown", Data: []byte{0xff}}},
