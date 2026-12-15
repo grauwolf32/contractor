@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V565-003
 priority: P3
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -37,3 +37,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: e6aa8084a467ef0e8de4696b6c570bccffa9666b
+verification: 101 focused RPC tests and 259 affected server, control and CLI tests passed. Three regression cases
+  failed before the change. A synthetic 64 MiB payload took 258 joined jobs with matching output.
