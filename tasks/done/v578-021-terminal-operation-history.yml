@@ -6,7 +6,8 @@ epic: workflows
 kind: defect
 introduced_by: V578-019
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 9940f5f1a8f8ac84a3177b45dc44de3bc5c082e0
 depends_on: []
 languages:
 - go
@@ -72,3 +73,8 @@ tests:
   - A1
   - A2
   - A3
+verification: The PostgreSQL regression returned 500 on the old reader. All 31 selected Go tests passed with no
+  skips including owner checks, OpenAPI validation, generated Go client decoding, eligibility, atomic replay and
+  summary continuation. The 44 Run UI tests, both client generation checks, tsc, ESLint, Prettier and spec checks
+  passed. An independent stale Scheduler ETag assertion in the wider handler check was reproduced on the unchanged
+  main and verified with a two-line test overlay.
