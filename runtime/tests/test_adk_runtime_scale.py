@@ -71,7 +71,7 @@ def test_long_real_gateway_session_preserves_results_and_bounds_work(
     else:
         assert work["max_read_events"] <= max_events
     assert work["max_event_scan"] <= max_events
-    # ADK 2.15 visits the metered list five times per main request: auth,
+    # ADK 2.16.1 visits the metered list five times per main request: auth,
     # confirmation, two content/rewind passes and resume selection. Routing,
     # scope and user-event setup add seven per logical invocation. These are
     # SDK reads, not a per-tool allowance; the width comparison below guards
