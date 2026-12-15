@@ -139,6 +139,7 @@ class OpenAPIToolsetFactory:
             "read_openapi_document",
             "validate_openapi",
             "check_openapi_coverage",
+            "finish_openapi_pass",
         }
     )
     # Vacuum is local-only: no remote references, ambient config, or update checks.
@@ -152,6 +153,7 @@ class OpenAPIToolsetFactory:
         if not await executable_responds("vacuum", ("version",)):
             available.discard("validate_openapi")
             available.discard("check_openapi_coverage")
+            available.discard("finish_openapi_pass")
         return frozenset(available)
 
     async def create_selected(
@@ -188,6 +190,7 @@ class OpenAPIToolsetFactory:
         secrets = runtime_secrets(runtime_settings)
         constructors = {
             "check_openapi_coverage": CheckOpenAPICoverageTool,
+            "finish_openapi_pass": FinishOpenAPIPassTool,
             "load_openapi": LoadOpenAPITool,
             "get_openapi_info": GetOpenAPIInfoTool,
             "set_openapi_info": SetOpenAPIInfoTool,
@@ -520,7 +523,35 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             self._checked = None
             return await self._validating(self._coverage_current())
 
-    async def _coverage_current(self) -> dict[str, Any]:
+    async def finish_pass(self, reviewed: str, remaining: str) -> dict[str, Any]:
+        async with self._lock:
+            self._checked = None
+            self._pass_ref = None
+            baseline = await self._baseline()
+            result = await self._validating(self._coverage_current(batch=True))
+            if not result["ready"]:
+                return result
+            document, _ = self._require_document()
+            changed, metrics = await self._prepare(_contract_delta, baseline, document)
+            review = result["coverage"]
+            gaps = bool(review["gapCount"] or review["truncated"] or review["unresolved"])
+            metrics.update(
+                gaps=review["gapCount"],
+                unresolved=review["unresolved"],
+                truncated=int(review["truncated"]),
+            )
+            result.update(
+                await self._record_pass(
+                    reviewed=reviewed,
+                    remaining=remaining,
+                    changed=changed,
+                    gaps=gaps,
+                    metrics=metrics,
+                )
+            )
+            return result
+
+    async def _coverage_current(self, *, batch: bool = False) -> dict[str, Any]:
         document, artifact = self._require_document()
         if self._target_name != DEFAULT_TARGET_NAME:
             raise ToolInputError("Select the openapi output before checking coverage")
@@ -536,7 +567,10 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             "coverage": review,
             "ready": False,
         }
-        if review["gapCount"] or review["truncated"] or not review["operations"]:
+        if batch:
+            if not await self._prepare(coverage.operation_keys, document):
+                return result
+        elif review["gapCount"] or review["truncated"] or not review["operations"]:
             return result
         # Avoid executing Vacuum once per unfinished batch. Do not mask errors
         # or CLI failures. Example-only lint is reported separately from validity.
@@ -1164,6 +1198,53 @@ class ReadOpenAPIDocumentTool(_BaseOpenAPITool):
                 "mediaType": result["mediaType"],
                 "utf8Bytes": len(result["document"].encode("utf-8")),
             },
+        )
+
+
+def _contract_delta(
+    before: dict[str, Any] | None, after: dict[str, Any]
+) -> tuple[bool, dict[str, int]]:
+    previous = coverage.operation_keys(before) if before else set()
+    current = coverage.operation_keys(after)
+    if previous - current:
+        raise ToolInputError("Restore removed method/path pairs before finishing this pass")
+
+    # JSON serialization preserves type distinctions such as false vs 0.
+    # Ignore YAML formatting, key order and document-level presentation edits.
+    def contract(document: dict[str, Any]) -> str:
+        return json.dumps(
+            {k: v for k, v in document.items() if k not in {"info", "tags", "externalDocs"}},
+            sort_keys=True,
+            ensure_ascii=False,
+        )
+
+    return before is None or contract(before) != contract(after), {
+        "operations": len(current),
+        "addedOperations": len(current - previous),
+    }
+
+
+class FinishOpenAPIPassTool(_BaseOpenAPITool):
+    name = "finish_openapi_pass"
+    description = """Validate this batch and record progress on the prepared contract.
+    Call after edits. ready means this batch is saved. The Workflow decides whether to repeat.
+
+    Args:
+        reviewed: Source scope reviewed this pass, 1 to 512 characters.
+        remaining: Unfinished scope or uncertainties, up to 512 characters. Empty only after review.
+
+    Returns:
+        Batch readiness, coverage, validation and the recorded decision when ready.
+    """
+
+    def document_ready(self) -> bool:
+        return self._session.pass_ready(DEFAULT_TARGET_NAME)
+
+    async def __call__(self, reviewed: str, remaining: str) -> dict[str, Any]:
+        return await self._call(
+            {"reviewed": reviewed, "remaining": remaining},
+            self._session.finish_pass(reviewed, remaining),
+            _artifact_metric,
         )
 
 

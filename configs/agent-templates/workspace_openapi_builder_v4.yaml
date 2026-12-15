@@ -1,0 +1,32 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata:
+  name: workspace_openapi_builder
+  version: '4'
+spec:
+  description: Extends one prepared OpenAPI contract and records the checked structural delta
+  runtime: adk@1
+  instructions:
+    ref: instructions/openapi-increment-worker.md
+  toolsets:
+    - ref: filesystem@1
+      tools: [ls, glob, read_file, grep]
+    - ref: openapi@1
+      tools:
+        - load_openapi
+        - get_openapi_info
+        - set_openapi_info
+        - list_openapi_servers
+        - set_openapi_servers
+        - list_openapi_tags
+        - set_openapi_tags
+        - list_openapi_paths
+        - get_openapi_path
+        - upsert_openapi_path
+        - list_openapi_components
+        - get_openapi_component
+        - upsert_openapi_component
+        - upsert_openapi_paths
+        - finish_openapi_pass
+        - validate_openapi
+  sandboxProfile: local-workdir@1

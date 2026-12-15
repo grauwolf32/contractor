@@ -1,0 +1,90 @@
+schema_version: "1.0"
+id: V563-109
+title: Accumulate checked OpenAPI and LikeC4 revisions with explicit convergence and draft exits
+milestone: project-workflows-quality
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V563-104, V563-105]
+languages: [go, python, yaml, markdown]
+goal: Let a project author build documentation across independent bounded passes and distinguish saturation from a limited draft.
+demonstration: >-
+  Use the pinned workspace and optional existing document. Extend a small contract or
+  architecture, confirm it on a fresh pass, and preserve the latest draft on exhaustion.
+context:
+  authority: >-
+    User 2026-12-15 requested incremental OpenAPI and LikeC4 cycles with a stop when growth
+    ends. User selected the cycles as the primary builders while retaining all unrelated
+    Audits. Keep project-discovery@2 separate and optionally reuse its overview for both.
+    A first pass and up to eight further passes, with a quiet checked pass and explicit
+    scope review, are the proposed defaults. Existing immutable selections keep their meaning.
+  boundary: >-
+    Reuse Workflow repeat, workspace preparation, current validators, exact artifact revisions
+    and artifact-copy. The domain tool computes structural progress on the pinned input and
+    validated output. The Worker identifies remaining work. No model-authored result JSON.
+  verification: >-
+    The process test caught an unchanged prepared revision missing from observed outputs.
+    The tool now reads and compares the stored revision before recording the gate. The
+    OpenAPI fixture also needed info.description for Vacuum. The repeat passed with the
+    production processes, local validators, disposable PostgreSQL and scripted Gateway.
+    OpenAPI and LikeC4 converged after three passes. An outstanding scope used all nine
+    passes and returned draft_openapi. Runtime selection passed 39 tests. Live-model
+    coverage of complex projects is unmeasured. The current carry contains only the
+    draft. Inspect per-pass progress in the Run when deciding whether to resume.
+scope:
+  in:
+    - Two documentation Workflows with isolated passes and separate converged and draft outputs.
+    - Explicitly selected Runtime tools, descriptor parity, focused tests and author guidance.
+  out:
+    - Service access, new source parsers, new Scheduler state, model changes and changes to pinned Audit or Eval history.
+requirements:
+  - id: R1
+    text: Keep validated edits across passes and block silent loss of prior document identities.
+  - id: R2
+    text: Stop only with a validated quiet pass, no reported remaining work and no known coverage gaps. Preserve the reason for continuing.
+failure_outcomes:
+  - operation: Finish a pass
+    permanent: Reject invalid inputs, stale checks or broken documents. No successful output on failed validation.
+    retryable: Standard bounded tool retries and Stage deadline. No automatic new pass on failure.
+    ambiguous: Reconcile with the existing exact Artifact write protocol and revision fences.
+    cancelled: Existing Worker and document validation cancellation joins pending work.
+    timeout: Existing validator and Stage deadlines, no implicit continuation.
+cardinality:
+  - collection: Drafts per Run
+    expected: Two to four
+    maximum: Nine model passes
+    bound: Existing document sizes and one gate result below 32 KiB per pass.
+lifecycle:
+  - entity: Draft and progress
+    delete: Ordinary Run retention and explicit Project material publication.
+    cascade: Existing ArtifactStore lifecycle.
+    retention: Exact Stage revisions through the owning Run.
+acceptance_criteria:
+  - id: A1
+    given: Pinned workspace and optional document
+    when: A pass changes operations, schemas or compiled architecture
+    then: A fresh pass sees the new revision. Unchanged reviewed coverage can stop.
+  - id: A2
+    given: Missing work, removed identities, unsupported validation, stale check or exhausted passes
+    when: A pass attempts completion
+    then: An invalid check never reports saturation. Exhaustion only publishes a draft.
+tests:
+  - command: >-
+      cd runtime && .venv/bin/python -m pytest -o addopts='' -q tests/test_openapi_toolset.py tests/test_likec4_toolset.py tests/test_capabilities.py tests/test_contracts.py -k 'shared_material_wire or ambiguous_mutation or cancelled_mutation or ambiguous_append or cancelled_edit or never_treats_missing_vacuum or rejects_ambiguous_validator_reports or shared_likec4_workspace_bindings or builtin_discovery_keeps_editing_tools or shared_toolset_descriptor_parity or incremental or document_batch or checked_architecture or prepared or factory_rejects_unknown or compiled_views or builder_first_response or preparation_fails'
+    covers: [A1, A2]
+  - command: >-
+      go test -count=1 -run '^(TestSharedLikeC4WorkspaceBindings|TestSharedWorkflowRepeat.*|TestWorkflowRepeat.*|TestSharedToolsetDescriptorParity|TestRequiredRuntimeAdaptersFollowToolChannels|TestToolsetDescriptorRejectsInvalidInfrastructureChannels)$' ./internal/contracts ./internal/config ./internal/config/resolved
+    covers: [A1, A2]
+  - command: >-
+      go test -tags=e2e -count=1 -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$/^incremental-documents$' ./tests/e2e
+    covers: [A1, A2]
+  - command: >-
+      contractor server config validate --root ./configs --require-catalog-lock
+    covers: [A1, A2]
+  - command: >-
+      make docs-dependencies-check
+    covers: [A1, A2]
+  - command: >-
+      python3 scripts/check_spec.py
+    covers: [A1, A2]

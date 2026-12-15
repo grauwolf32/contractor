@@ -68,12 +68,13 @@ class LikeC4ToolsetFactory:
             "replace_likec4",
             "validate_likec4",
             "check_likec4_views",
+            "finish_likec4_pass",
         }
     )
     infrastructure_channels = MappingProxyType(
         {
             name: frozenset({"runtime-subprocess-launcher"})
-            for name in ("validate_likec4", "check_likec4_views")
+            for name in ("validate_likec4", "check_likec4_views", "finish_likec4_pass")
         }
     )
 
@@ -85,6 +86,7 @@ class LikeC4ToolsetFactory:
         if not await executable_responds("likec4", ("version",)):
             available.discard("validate_likec4")
             available.discard("check_likec4_views")
+            available.discard("finish_likec4_pass")
         return frozenset(available)
 
     async def create_selected(
@@ -117,6 +119,7 @@ class LikeC4ToolsetFactory:
         secrets = runtime_secrets(runtime_settings)
         constructors = {
             "check_likec4_views": CheckLikeC4ViewsTool,
+            "finish_likec4_pass": FinishLikeC4PassTool,
             "load_likec4": LoadLikeC4Tool,
             "write_likec4": WriteLikeC4Tool,
             "read_likec4": ReadLikeC4Tool,
@@ -241,6 +244,41 @@ class _LikeC4Session(DocumentSession[str]):
                 }
             )
             return result
+
+    async def finish_pass(self, reviewed: str, remaining: str) -> dict[str, Any]:
+        async with self._lock:
+            self._checked = None
+            self._pass_ref = None
+            return await self._validating(self._finish_pass(reviewed, remaining))
+
+    async def _finish_pass(self, reviewed: str, remaining: str) -> dict[str, Any]:
+        content, artifact = self._require_document()
+        baseline = await self._baseline()
+
+        async def compile_graph(text: str) -> dict[str, Any]:
+            return await _run_likec4(
+                text, self._workspace, self._launcher, views=True, structure=True
+            )
+
+        validation = await compile_graph(content)
+        review = validation.get("review")
+        graph = review.pop("structure") if review is not None else None
+        if not validation["valid"] or graph is None or review["gapCount"]:
+            return {"ready": False, "validation": validation}
+        if baseline == content:
+            previous = graph
+        elif baseline is not None:
+            original = await compile_graph(baseline)
+            if not original["valid"] or "review" not in original:
+                raise ToolInputError("The pinned LikeC4 baseline could not be compiled")
+            previous = original["review"]["structure"]
+        else:
+            previous = {}
+        changed, metrics = await self._prepare(_graph_delta, previous, graph)
+        self._checked = artifact
+        return await self._record_pass(
+            reviewed=reviewed, remaining=remaining, changed=changed, gaps=False, metrics=metrics
+        )
 
     async def validate(self, *, views: bool = False) -> dict[str, Any]:
         async with self._lock:
@@ -493,6 +531,41 @@ class ValidateLikeC4Tool(_BaseLikeC4Tool):
         )
 
 
+def _graph_delta(previous: dict[str, Any], graph: dict[str, Any]) -> tuple[bool, dict[str, int]]:
+    metrics = {}
+    for kind, members in graph.items():
+        before = previous.get(kind)
+        if before and not before <= members:
+            raise ToolInputError(f"Restore removed {kind} before finishing this pass")
+        metrics[kind] = members.total()
+        metrics["added" + kind.title()] = members.total() - (before.total() if before else 0)
+    return previous != graph, metrics
+
+
+class FinishLikeC4PassTool(_BaseLikeC4Tool):
+    name = "finish_likec4_pass"
+    description = """Compile and check the prepared architecture, then record progress.
+    Call after edits. ready means this batch is saved. The Workflow decides whether to repeat.
+
+    Args:
+        reviewed: Source scope reviewed this pass, 1 to 512 characters.
+        remaining: Unfinished scope or uncertainties, up to 512 characters. Empty only after review.
+
+    Returns:
+        Batch readiness, validation diagnostics on failure or the recorded decision.
+    """
+
+    def document_ready(self) -> bool:
+        return self._session.pass_ready(DEFAULT_TARGET_NAME)
+
+    async def __call__(self, reviewed: str, remaining: str) -> dict[str, Any]:
+        return await self._call(
+            {"reviewed": reviewed, "remaining": remaining},
+            self._session.finish_pass(reviewed, remaining),
+            _artifact_metric,
+        )
+
+
 class CheckLikeC4ViewsTool(_BaseLikeC4Tool):
     name = "check_likec4_views"
     description = """Validate architecture and inspect the compiled views for this revision.
@@ -516,6 +589,7 @@ async def _run_likec4(
     launcher: ProxySubprocessLauncher | None = None,
     *,
     views: bool = False,
+    structure: bool = False,
 ) -> dict[str, Any]:
     executable = shutil.which("likec4")
     if executable is None:
@@ -583,7 +657,7 @@ async def _run_likec4(
                     return _validation_failure(True, "LikeC4 view export failed")
                 try:
                     result["review"] = await to_thread_until_done(
-                        read_views, output, name="likec4-view-review"
+                        lambda: read_views(output, structure=structure), name="likec4-view-review"
                     )
                 except (KeyError, TypeError, ValueError, RecursionError, AttributeError):
                     return _validation_failure(True, "LikeC4 view export was invalid or oversized")

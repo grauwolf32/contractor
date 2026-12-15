@@ -39,7 +39,7 @@ func TestSharedLikeC4WorkspaceBindings(t *testing.T) {
 	if _, err := codec.roundTrip(raw); err != nil {
 		t.Fatal(err)
 	}
-	for _, test := range []string{"empty", "collision", "missing", "set output", "set namespace", "overlap", "no author", "reset", "no save", "no materials"} {
+	for _, test := range []string{"empty", "collision", "progress collision", "missing", "set output", "set namespace", "overlap", "no author", "reset", "no save", "no materials"} {
 		t.Run(test, func(t *testing.T) {
 			v := decodeNumbers(t, raw).(map[string]any)
 			w := v["workspace"].(map[string]any)
@@ -51,6 +51,9 @@ func TestSharedLikeC4WorkspaceBindings(t *testing.T) {
 				file["output"] = ""
 			case "collision":
 				file["output"] = "architecture"
+			case "progress collision":
+				tools[1].(map[string]any)["tools"] = []string{"append_likec4", "finish_likec4_pass"}
+				file["output"] = "progress"
 			case "missing":
 				delete(file, "artifact")
 			case "set output":

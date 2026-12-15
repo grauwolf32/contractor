@@ -1071,6 +1071,16 @@ catalog ([CAN-R90](../tools/code-analysis.md)) are:
 and shallow workspace definitions are outside the default catalog. Their
 former identities remain reserved where locked (CAT-R74).
 
+**WFL-R111.** The primary incremental document Workflows
+`openapi-from-workspace@10` and `likec4-from-workspace@9` start with one
+prepared pass and repeat at most eight times under WFL-R102 through WFL-R105.
+They carry only the checked document. Each Worker records its own progress
+under TLS-R49. A stop exit copies the just-reviewed revision to `openapi`
+or `likec4`. Exhaustion copies the last carried revision to `draft_openapi`
+or `draft_likec4` only. Failure or interruption publishes neither Workflow
+output. The optional overview comes from an explicitly selected input.
+Project discovery remains a separate Audit.
+
 **WFL-R79.** The portable `search_def` and `list_symbols` operations
 remain available to operator-authored AgentTemplates, but the built-in project
 Workflows never silently downgrade to them. There is no analyzer-aware

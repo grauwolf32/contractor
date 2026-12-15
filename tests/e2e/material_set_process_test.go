@@ -40,6 +40,7 @@ func TestWorkflowMaterialSetsAcrossProductionProcesses(t *testing.T) {
 	run("source-standard-documents", testSourceStandardDocuments)
 	run("workspace-documents", testWorkspaceDocuments)
 	run("workspace-materials", testWorkspaceMaterials)
+	run("incremental-documents", testIncrementalDocuments)
 	run("investigation-documents", testInvestigationDocuments)
 	run("analysis-documents", testAnalysisDocuments)
 	run("skill-documents", testSkillDocuments)

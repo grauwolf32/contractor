@@ -55,15 +55,14 @@ The following selections cover common uses.
   Only image-capable routes receive the picture. The builder reads reports
   by path and edits a private working copy through targeted OpenAPI tools.
   The only Workflow output is `openapi`.
-- Select `openapi-from-workspace@9` or `likec4-from-workspace@8` to build one
-  document from a source ZIP. Both accept an optional seed and optional
-  Markdown `project_report` and `dependency_report` independently. Neither
-  generates a project overview. The isolated builder checks each revision
-  and can compact history within its token budget and deadline. OpenAPI
-  starts at one eighth of the context window with up to 16 checkpoints.
-  LikeC4 starts at one half with up to eight checkpoints. Each returns a
-  validation report, document manifest and comparison. Review limitations
-  on unsupported source constructs and effective mount paths.
+- Use [incremental document generation](../docs/guides/project-workflows.md#incremental-document-generation)
+  with `openapi-from-workspace@10` or `likec4-from-workspace@9`. Both start
+  from a source ZIP and optionally an existing document. Each carries a
+  checked document through up to eight further passes. A stable reviewed
+  revision yields `openapi` or `likec4`. Reaching the iteration limit with
+  work outstanding yields only `draft_openapi` or `draft_likec4`.
+  Earlier single-session versions `openapi-from-workspace@9` and
+  `likec4-from-workspace@8` also produce a manifest, report and comparison.
 - For a reusable overview, choose the separate `project-discovery@2`
   AuditProfile. Its single supporting Task creates one `project_report`.
   [Publish and select the report explicitly](../docs/guides/project-workflows.md#reusing-explicit-analysis-reports)
@@ -665,6 +664,11 @@ Fixed check counts describe the selected standard packages. They do not
 establish complete live coverage or a measured gain in model quality.
 
 ## Supporting documents for workspace modeling
+
+The incremental builders mount optional `project_report`, `dependency_report`,
+`material` and `materials` under `.materials/`. They use a private prepared
+document, selected source files and local validation. Only the exact document
+crosses the repeat boundary. Each Worker keeps its own progress record.
 
 `openapi-from-workspace@9` and `likec4-from-workspace@8`, their combined
 `@8` and `@7` variants and the two `@5` Streamline variants accept optional `material`

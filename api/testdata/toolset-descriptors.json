@@ -254,6 +254,7 @@
       "tools": [
         "append_likec4",
         "check_likec4_views",
+        "finish_likec4_pass",
         "load_likec4",
         "read_likec4",
         "replace_likec4",
@@ -261,6 +262,9 @@
         "write_likec4"
       ],
       "infrastructureChannels": {
+        "finish_likec4_pass": [
+          "runtime-subprocess-launcher"
+        ],
         "check_likec4_views": [
           "runtime-subprocess-launcher"
         ],
@@ -297,6 +301,7 @@
     "openapi@1": {
       "tools": [
         "check_openapi_coverage",
+        "finish_openapi_pass",
         "get_openapi_component",
         "get_openapi_info",
         "get_openapi_path",

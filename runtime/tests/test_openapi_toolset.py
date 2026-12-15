@@ -1673,6 +1673,7 @@ def test_factory_rejects_unknown_tools_and_builtin_registry_matches(tmp_path: Pa
         "read_openapi_document",
         "validate_openapi",
         "check_openapi_coverage",
+        "finish_openapi_pass",
         "upsert_openapi_paths",
     }
 
@@ -2257,7 +2258,7 @@ async def make_tools(
         selected=sorted(
             factory.exported_tools
             if checked
-            else factory.exported_tools - {"check_openapi_coverage"}
+            else factory.exported_tools - {"check_openapi_coverage", "finish_openapi_pass"}
         ),
         allocation_id="allocation-1",
         run_id="run-1",
@@ -3318,3 +3319,149 @@ def test_batch_merges_each_paths_sources_and_rejects_late_overflow(tmp_path: Pat
         await batch.close()
 
     asyncio.run(scenario())
+
+
+def test_incremental_contract_validated_partial_growth_and_quiet_revision(tmp_path, monkeypatch):
+    async def scenario():
+        client = MemoryArtifactClient()
+        monkeypatch.setattr(openapi_module, "_run_vacuum", clean_vacuum)
+        source = """from fastapi import FastAPI
+app = FastAPI()
+@app.get("/one")
+def one(): return []
+@app.get("/two")
+def two(): return []
+"""
+        workspace = StaticWorkspaceReader({"app.py": source})
+
+        async def batch(namespace, seed=None):
+            return await make_tools(
+                tmp_path,
+                client,
+                WorkerState(),
+                namespace=namespace,
+                builder=True,
+                checked=True,
+                project_workspace=workspace,
+                seed=seed,
+            )
+
+        first = await batch("initial")
+        finish = first["finish_openapi_pass"]
+        assert not (await finish("app.py", ""))["ready"]
+        assert ("initial", "progress") not in client.bindings
+        item = {"get": {"responses": {"200": {"description": "OK"}}}}
+        await first["upsert_openapi_path"]("/one", item, ["app.py"])
+        result = await finish("app.py", "")
+        assert result["ready"] and result["decision"] == "continue"
+        assert result["metrics"]["gaps"] == 1 and finish.document_ready()
+        assert not (await first["check_openapi_coverage"]())["ready"]
+        assert not finish.document_ready()
+        ref = ArtifactRef.model_validate(result["document"])
+        second = await batch("second", ref)
+        finish = second["finish_openapi_pass"]
+        assert (await finish("app.py", ""))["reasons"] == ["coverage"]
+        await second["upsert_openapi_path"]("/two", item, ["app.py"])
+        assert not finish.document_ready()
+        changed = await finish("app.py", "")
+        assert changed["decision"] == "continue" and changed["metrics"]["addedOperations"] == 1
+        ref = ArtifactRef.model_validate(changed["document"])
+        third = await batch("third", ref)
+        finish = third["finish_openapi_pass"]
+        assert (await finish("all", "other module"))["reasons"] == ["remaining"]
+        stopped = await finish("all", "")
+        assert stopped["decision"] == "stop" and finish.document_ready()
+        assert "baseline" not in stopped
+        saved = json.loads(client.bindings[("third", "progress")].data)
+        assert saved["decision"] == "stop" and saved["baseline"] == changed["document"]
+        assert saved["document"] == stopped["document"]
+        await third["upsert_openapi_component"](
+            "schemas", "Number", {"type": "integer"}, ["app.py"]
+        )
+        assert not finish.document_ready()
+        delta = await finish("app.py", "")
+        assert delta["reasons"] == ["changed"] and delta["metrics"]["addedOperations"] == 0
+        with pytest.raises(ToolInputError, match="512"):
+            await finish("x" * 513, "")
+        assert not finish.document_ready()
+        stale = await batch("stale", ref)
+        old = client.bindings[("stale", "openapi")]
+        client.seed("stale", "openapi", old.media_type, old.data + b"\n")
+        with pytest.raises(ToolInputError, match="Reload"):
+            await stale["finish_openapi_pass"]("all", "")
+        assert ("stale", "progress") not in client.bindings
+        await third["remove_openapi_path"]("/one")
+        with pytest.raises(ToolInputError, match="Restore"):
+            await finish("all", "")
+        assert not finish.document_ready()
+
+    asyncio.run(scenario())
+
+
+def test_incremental_contract_compares_resolved_operations_and_types():
+    original = {
+        "paths": {"/items": {"$ref": "#/components/pathItems/P"}},
+        "components": {"pathItems": {"P": {"post": {"deprecated": False}}}},
+    }
+    copy_doc = copy.deepcopy(original)
+    copy_doc["info"] = {"title": "New label"}
+    changed, counts = openapi_module._contract_delta(original, copy_doc)
+    assert not changed and counts["operations"] == 1
+    copy_doc["components"]["pathItems"]["P"]["post"]["deprecated"] = 0
+    assert openapi_module._contract_delta(original, copy_doc)[0]
+    copy_doc["components"]["pathItems"]["P"] = {"get": {}}
+    with pytest.raises(ToolInputError, match="Restore"):
+        openapi_module._contract_delta(original, copy_doc)
+
+
+def test_incremental_progress_reconciles_lost_reply_and_rejects_bad_validation(
+    tmp_path, monkeypatch
+):
+    async def scenario():
+        client = FaultInjectingArtifactClient(MemoryArtifactClient())
+        tools = await make_tools(
+            tmp_path,
+            client,
+            WorkerState(),
+            namespace="api",
+            builder=True,
+            checked=True,
+            project_workspace=StaticWorkspaceReader({"app.py": "pass"}),
+        )
+        await tools["upsert_openapi_path"](
+            "/one", {"get": {"responses": {"200": {"description": "OK"}}}}, ["app.py"]
+        )
+        finish = tools["finish_openapi_pass"]
+        monkeypatch.setattr(openapi_module, "_run_vacuum", clean_vacuum)
+        client.failure = "lost_transport"
+        writes = client.inner.write_count
+        result = await finish("app.py", "")
+        assert result["decision"] == "continue" and finish.document_ready()
+        assert client.inner.write_count == writes + 1
+        assert client.attempts[-1] == client.attempts[-2]
+
+        async def unavailable(*args, **kwargs):
+            return {
+                "available": False,
+                "executionError": "unavailable",
+                "issues": [],
+                "truncated": False,
+            }
+
+        monkeypatch.setattr(openapi_module, "_run_vacuum", unavailable)
+        invalid = await finish("app.py", "")
+        assert not invalid["ready"] and "decision" not in invalid
+        assert not finish.document_ready() and client.inner.write_count == writes + 1
+
+    asyncio.run(scenario())
+
+
+def test_incremental_contract_counts_full_bounded_batch_and_catches_replacement():
+    paths = {f"/item/{i}": {"get": {}} for i in range(4096)}
+    initial = {"paths": paths}
+    changed, metrics = openapi_module._contract_delta(None, initial)
+    assert changed and metrics == {"operations": 4096, "addedOperations": 4096}
+    replacement = dict(paths)
+    replacement["/item/4095"] = {"post": {}}
+    with pytest.raises(ToolInputError, match="Restore"):
+        openapi_module._contract_delta(initial, {"paths": replacement})

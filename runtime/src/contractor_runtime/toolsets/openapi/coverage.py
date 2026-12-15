@@ -269,6 +269,16 @@ def _resolve(document: dict[str, Any], item: Any) -> dict[str, Any]:
     return {}
 
 
+def operation_keys(document: dict[str, Any]) -> set[tuple[str, str]]:
+    """Use the same bounded local path item resolution as source reconciliation."""
+    return {
+        (path, method)
+        for path, item in document["paths"].items()
+        for method in METHODS
+        if method in _resolve(document, item)
+    }
+
+
 def _gap(
     document: dict[str, Any], decl: Declaration, mounted: set[tuple[str, str, str]]
 ) -> str | None:

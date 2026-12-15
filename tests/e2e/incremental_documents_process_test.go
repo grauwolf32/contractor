@@ -1,0 +1,95 @@
+//go:build e2e
+
+package e2e
+
+import (
+	"bytes"
+	"fmt"
+	"testing"
+)
+
+// Exercise the actual prepared bindings, Worker checks, repeat rewrite and
+// terminal publication with a scripted model. No application is executed.
+func testIncrementalDocuments(t *testing.T) {
+	for _, tc := range []struct {
+		kind, workflow string
+		draft          bool
+	}{
+		{"openapi", "openapi-from-workspace@10", false},
+		{"likec4", "likec4-from-workspace@9", false},
+		{"openapi", "openapi-from-workspace@10", true},
+	} {
+		slot := tc.kind
+		if tc.draft {
+			slot = "draft_" + slot
+		}
+		t.Run(slot, func(t *testing.T) {
+			tools := []string{"ls", "glob", "read_file", "grep", "read_context_history"}
+			var first, second []domainGatewayStep
+			var want string
+			finish := "finish_" + tc.kind + "_pass"
+			if tc.kind == "openapi" {
+				tools = append(tools, "load_openapi", "get_openapi_info", "set_openapi_info", "list_openapi_servers", "set_openapi_servers", "list_openapi_tags", "set_openapi_tags", "list_openapi_paths", "get_openapi_path", "upsert_openapi_path", "list_openapi_components", "get_openapi_component", "upsert_openapi_component", "upsert_openapi_paths", "validate_openapi", finish)
+				first = append(first, toolGatewayStep("set_openapi_info", fixedArguments(map[string]any{
+					"title": "Widget Service", "description": "Widget availability by ID.",
+				})))
+				for _, step := range openAPIBuildGatewayStage(nil).steps {
+					if step.tool == "upsert_openapi_component" || step.tool == "upsert_openapi_path" {
+						first = append(first, step)
+					}
+				}
+				second = []domainGatewayStep{toolGatewayStep("upsert_openapi_component", fixedArguments(map[string]any{
+					"section": "schemas", "name": "WidgetStatus", "component": map[string]any{"type": "string"}, "evidence_files": []any{"app.py"},
+				}))}
+				want = "WidgetStatus"
+			} else {
+				tools = append(tools, "load_likec4", "read_likec4", "append_likec4", "replace_likec4", "validate_likec4", finish)
+				first = []domainGatewayStep{toolGatewayStep("append_likec4", fixedArguments(map[string]any{"content": likeC4Seed + likeC4ModelBlock + likeC4ViewsBlock}))}
+				second = []domainGatewayStep{toolGatewayStep("append_likec4", fixedArguments(map[string]any{"content": "\nviews { view services { include * } }\n"}))}
+				want = "view services"
+			}
+			count := 3
+			if tc.draft {
+				count = 9
+			}
+			var scripts []domainGatewayStage
+			for i := range count {
+				var steps []domainGatewayStep
+				steps = append(steps, toolGatewayStep("read_file", fixedArguments(map[string]any{"path": "app.py"})))
+				switch i {
+				case 0:
+					steps = append(steps, first...)
+				case 1:
+					steps = append(steps, second...)
+				}
+				remaining := ""
+				if tc.draft {
+					remaining = "manual review pending"
+				}
+				end := finalGatewayStep("Checked this batch.", nil)
+				end.validate = func(req map[string]any) error {
+					responses := findingsToolResponses(req, finish)
+					decision := "continue"
+					if i == 2 && !tc.draft {
+						decision = "stop"
+					}
+					if len(responses) != 1 || responses[0]["ready"] != true || responses[0]["decision"] != decision {
+						return fmt.Errorf("pass %d expected %s, got %.400v", i, decision, responses)
+					}
+					return nil
+				}
+				steps = append(steps, toolGatewayStep(finish, fixedArguments(map[string]any{"reviewed": "app.py", "remaining": remaining})), end)
+				scripts = append(scripts, domainGatewayStage{name: fmt.Sprintf("%s-pass-%d", slot, i), tools: tools, steps: steps})
+			}
+			h := startConfiguredFindingsHarness(t, scripts, nil)
+			project := createProjectResource(t, h.client, h.baseURL)
+			source := uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", "source", "application/zip", projectSourceArchive(t))
+			rid := postProjectRun(t, h.client, h.baseURL, project.ProjectID, "incremental-"+slot, projectRunRequest(tc.workflow, map[string]artifactRef{"source": source}), false)
+			waitForFindingsRun(t, h, rid, "succeeded")
+			data, _ := download(t, h.client, h.baseURL+"/v1/runs/"+rid+"/outputs/"+slot)
+			if !bytes.Contains(data, []byte(want)) || h.gateway.CompletedStages() != count || len(h.gateway.Failures()) > 0 {
+				t.Fatal("missing cumulative output or wrong iteration count", h.gateway.Failures())
+			}
+		})
+	}
+}
