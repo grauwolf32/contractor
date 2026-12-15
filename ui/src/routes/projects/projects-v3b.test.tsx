@@ -31,7 +31,7 @@ import {
 import { auditFixture, projectFixture } from "../../test/shell-harness";
 import { makeFinding } from "../decisions/test-support";
 import { OVERVIEW_POLL_MS, usePossibleIssuesToReview } from "./overview-data";
-import { groupMaterialsByKind } from "../artifacts/kinds";
+import { MATERIAL_KIND_ORDER, materialKindOf } from "../artifacts/kinds";
 
 const DIGEST = `sha256:${"a".repeat(64)}`;
 const RECENT = new Date(Date.now() - 5 * 60_000).toISOString();
@@ -332,11 +332,15 @@ function serve(server: FakeServer) {
       if (match !== null) {
         const namespace = query.get("namespace");
         const limit = Number(query.get("limit") ?? "50");
-        let items = (server.artifacts ?? []).filter(
+        const items = (server.artifacts ?? []).filter(
           (item) => namespace === null || item.artifact.namespace === namespace,
         );
         if (query.get("order") === "material")
-          items = groupMaterialsByKind(items).flatMap((group) => group.items);
+          items.sort(
+            (a, b) =>
+              MATERIAL_KIND_ORDER.indexOf(materialKindOf(a)) -
+              MATERIAL_KIND_ORDER.indexOf(materialKindOf(b)),
+          );
         return json(
           page(
             items.slice(0, limit),

@@ -97,7 +97,7 @@ export function MaterialChooser({
   const [search, setSearch] = useState("");
   const [selection, setSelection] = useState(initialSelection);
   const [preview, setPreview] = useState(previewInitially);
-  const matches = matchingMaterials(items, "all", search);
+  const matches = matchingMaterials(items, search);
   const selected = matches.find((item) => materialKey(item) === selection);
   const download = useMutation({
     mutationFn: (material: ArtifactMetadata) => reader.download(material),
