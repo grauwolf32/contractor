@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -52,9 +54,42 @@ def review_views(compiled: dict[str, Any]) -> dict[str, Any]:
     return {"viewCount": len(views), "gapCount": total, "gaps": gaps}
 
 
-def read_views(path: Path) -> dict[str, Any]:
+def _structure(compiled: dict[str, Any]) -> dict[str, Counter]:
+    # Compiler-generated edge IDs, presentation, labels and source positions
+    # are not stable identities. Preserve multiplicity for parallel relations.
+    def endpoint(ref: dict[str, Any]) -> str:
+        if not isinstance(ref, dict) or not ref:
+            raise ValueError("invalid relation endpoint")
+        return json.dumps(ref, sort_keys=True)
+
+    def key(value: str) -> str:
+        if not isinstance(value, str) or not value:
+            raise ValueError("invalid compiled graph identity")
+        return value
+
+    graph = {
+        "elements": Counter((key(k), key(v["kind"])) for k, v in compiled["elements"].items()),
+        "relations": Counter(
+            (endpoint(e["source"]), endpoint(e["target"]), e.get("kind"))
+            for e in compiled["relations"].values()
+        ),
+        "views": Counter((key(k), key(v["_type"])) for k, v in compiled["views"].items()),
+        "nodes": Counter(),
+        "edges": Counter(),
+    }
+    for name, view in compiled["views"].items():
+        graph["nodes"].update((name, key(n["id"])) for n in view["nodes"])
+        graph["edges"].update((name, key(e["source"]), key(e["target"])) for e in view["edges"])
+    return graph
+
+
+def read_views(path: Path, *, structure: bool = False) -> dict[str, Any]:
     with path.open("rb") as stream:
         raw = stream.read(MAX_COMPILED_BYTES + 1)
     if len(raw) > MAX_COMPILED_BYTES:
         raise ValueError("compiled model exceeds the output bound")
-    return review_views(strict_json_loads(raw))
+    compiled = strict_json_loads(raw)
+    result = review_views(compiled)
+    if structure:
+        result["structure"] = _structure(compiled)
+    return result

@@ -211,6 +211,8 @@ class AllocationSpec(VersionedWireModel):
                 seen.add((self.namespace, "report"))
                 continue
             if document is not None and ref == document.toolset:
+                if {"finish_openapi_pass", "finish_likec4_pass"}.intersection(selection.tools):
+                    seen.add((self.namespace, "progress"))
                 if ref == "openapi@1" and "read_openapi_document" not in selection.tools:
                     continue
                 if ref == "likec4@1" and "write_likec4" not in selection.tools:

@@ -650,6 +650,7 @@ def test_factory_rejects_unknown_tools_and_builtin_registry_matches(tmp_path: Pa
         "replace_likec4",
         "validate_likec4",
         "check_likec4_views",
+        "finish_likec4_pass",
     }
 
 
@@ -846,7 +847,7 @@ async def make_tools(
 ) -> dict[str, Any]:
     factory = LikeC4ToolsetFactory(lambda _allocation, _settings: client)
     selected = await factory.create_selected(
-        selected=sorted(factory.exported_tools),
+        selected=sorted(factory.exported_tools - {"finish_likec4_pass"}),
         allocation_id="allocation-1",
         run_id="run-1",
         namespace=namespace,
@@ -1116,3 +1117,39 @@ def test_prepared_likec4_resumes_current_and_restricts_load(tmp_path, seeded):
         assert client.write_count == 2
 
     asyncio.run(scenario())
+
+
+def test_incremental_compiled_graph_ignores_layout_and_preserves_links(tmp_path):
+    from contractor_runtime.toolsets.likec4.views import read_views
+
+    data = {
+        "elements": {"a": {"kind": "app"}, "b": {"kind": "app"}},
+        "relations": {"x": {"source": {"model": "a"}, "target": {"model": "b"}}},
+        "views": {
+            "one": {
+                "_type": "element",
+                "nodes": [{"id": "a"}, {"id": "b"}],
+                "edges": [{"source": "a", "target": "b"}],
+            }
+        },
+    }
+
+    def graph():
+        path = tmp_path / "model.json"
+        path.write_text(json.dumps(data))
+        return read_views(path, structure=True)["structure"]
+
+    original = graph()
+    data["views"]["one"]["nodes"].reverse()
+    data["views"]["one"]["title"] = "A new title"
+    data["relations"]["other_id"] = data["relations"].pop("x")
+    assert likec4_module._graph_delta(original, graph())[0] is False
+    data["relations"]["y"] = {"source": {"model": "b"}, "target": {"model": "a"}}
+    added = graph()
+    changed, metrics = likec4_module._graph_delta(original, added)
+    assert changed and metrics["addedRelations"] == 1 and metrics["addedElements"] == 0
+    with pytest.raises(ToolInputError, match="relations"):
+        likec4_module._graph_delta(added, original)
+    del data["views"]["one"]
+    with pytest.raises(ToolInputError, match="views"):
+        likec4_module._graph_delta(added, graph())

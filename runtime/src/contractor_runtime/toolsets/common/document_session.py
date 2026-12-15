@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from collections.abc import Awaitable, Callable
 from typing import Any
 
@@ -64,6 +65,8 @@ class DocumentSession[D]:
         self._target_name: str | None = None
         self._revision: str | None = None
         self._checked: ArtifactRef | None = None
+        self._pass_ref: ArtifactRef | None = None
+        self._pass_seed: ArtifactRef | None = None
 
     def checked_current(self, target: str) -> bool:
         """Only a successful check of the selected output revision permits finish."""
@@ -73,6 +76,95 @@ class DocumentSession[D]:
             and self._checked.revision == self._revision
             and self._client.versions.current(self._namespace, target) == self._checked
         )
+
+    def pass_ready(self, target: str) -> bool:
+        return (
+            self.checked_current(target)
+            and self._pass_ref is not None
+            and self._client.versions.current(self._namespace, "progress") == self._pass_ref
+        )
+
+    async def _baseline(self) -> D | None:
+        # A retry may resume an edited draft. Compare against the immutable
+        # input, never against the bytes found on allocation.
+        if self._prepared_target is None:
+            raise ToolInputError("An incremental pass requires a prepared document")
+        if self._pass_seed is None:
+            return None
+        seed = await self._read_seed(self._pass_seed.require_exact())
+        return await self._prepare(self._decode_seed, seed.data, seed.media_type)
+
+    async def _record_pass(
+        self,
+        *,
+        reviewed: str,
+        remaining: str,
+        changed: bool,
+        gaps: bool,
+        metrics: dict[str, int],
+    ) -> dict[str, Any]:
+        """Bind the gate to the validated revision while holding the session lock."""
+        _, document = self._require_document()
+        if not self.checked_current(document.name):
+            raise ToolInputError("Check the current revision before recording progress")
+        if (
+            not isinstance(reviewed, str)
+            or not reviewed.strip()
+            or not isinstance(remaining, str)
+            or max(len(reviewed), len(remaining)) > 512
+        ):
+            raise ToolInputError(
+                "Describe reviewed work and remaining work in at most 512 characters each"
+            )
+        # A prepared draft may have had no edits in this invocation. Observe
+        # its bytes through the tool under WRK-R54, and reject a moved head
+        # instead of projecting a stale check or forcing a cosmetic write.
+        head = await self._read_seed(ArtifactRef(namespace=document.namespace, name=document.name))
+        if head.artifact != document:
+            raise ToolInputError(
+                "Reload the changed draft before finishing this pass", code="document_changed"
+            )
+        blockers = [
+            key
+            for key, active in (
+                ("initial", self._pass_seed is None),
+                ("changed", changed),
+                ("coverage", gaps),
+                ("remaining", bool(remaining.strip())),
+            )
+            if active
+        ]
+        report = {
+            "decision": "continue" if blockers else "stop",
+            "reasons": blockers,
+            "document": document.model_dump(by_alias=True),
+            "baseline": self._pass_seed.model_dump(by_alias=True) if self._pass_seed else None,
+            "reviewed": reviewed.strip(),
+            "remaining": remaining.strip(),
+            "metrics": metrics,
+        }
+        data = json.dumps(report, ensure_ascii=False, sort_keys=True).encode()
+        if len(data) > 32768:
+            raise ToolInputError("Progress exceeds the Workflow gate limit")
+        versions = self._client.versions
+        target = ArtifactRef(namespace=self._namespace, name="progress")
+        expected = versions.base(self._namespace, target.name)
+        versions.admit_write(target)
+        written = await write_document_exact(
+            self._client.client,
+            target,
+            data=data,
+            media_type="application/json",
+            expected_revision=expected,
+            max_bytes=32768,
+            reload_tool=self.reload_tool,
+            read_tool=self.read_tool,
+        )
+        versions.observe(written.artifact)
+        self._pass_ref = written.artifact.require_exact()
+        # The source of a prepared copy is construction metadata, not model input.
+        del report["baseline"]
+        return {"ready": True, "progress": self._pass_ref.model_dump(by_alias=True), **report}
 
     def _decode_seed(self, data: bytes, media_type: str) -> D:
         """Decode and completely validate seed bytes; runs in a worker thread."""
@@ -121,6 +213,7 @@ class DocumentSession[D]:
                 else:
                     await self._load_value(value, name, None)
                 self._prepared_target = name
+                self._pass_seed = seed
         except DocumentWriteUnconfirmed as error:
             raise DocumentPreparationError(retryable=True) from error
         except ArtifactAPIError as error:
@@ -241,6 +334,7 @@ class DocumentSession[D]:
 
     def _remember(self, document: D, target_name: str, artifact: ArtifactRef) -> None:
         self._checked = None
+        self._pass_ref = None
         self._document = document
         self._target_name = target_name
         self._revision = artifact.require_exact().revision

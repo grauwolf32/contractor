@@ -42,7 +42,7 @@ func (t ResolvedAgentTemplate) ValidateMaterials(namespace string, document *Pre
 		t.SandboxProfile != (SandboxProfileRef{SandboxProfileID: "local-workdir", Version: "1"}) {
 		return Invalidf("workspace materials require a local-workdir ADK Worker")
 	}
-	var saves, diagram, report bool
+	var saves, diagram, report, progress bool
 	for _, selection := range t.Toolsets {
 		role := selection.Ref.ToolsetID + "@" + selection.Ref.Version
 		switch role {
@@ -50,10 +50,12 @@ func (t ResolvedAgentTemplate) ValidateMaterials(namespace string, document *Pre
 			saves = slices.Contains(selection.Tools, "save_file")
 		case "workspace-changes@1":
 		case "openapi@1":
+			progress = slices.Contains(selection.Tools, "finish_openapi_pass")
 			if document == nil || document.Toolset != role || slices.Contains(selection.Tools, "read_openapi_document") {
 				return Invalidf("incompatible OpenAPI material tools")
 			}
 		case "likec4@1":
+			progress = slices.Contains(selection.Tools, "finish_likec4_pass")
 			if document == nil || document.Toolset != role || slices.Contains(selection.Tools, "write_likec4") {
 				return Invalidf("incompatible LikeC4 material tools")
 			}
@@ -73,6 +75,9 @@ func (t ResolvedAgentTemplate) ValidateMaterials(namespace string, document *Pre
 	seen := map[[2]string]bool{}
 	if document != nil {
 		seen[[2]string{namespace, document.Target()}] = true
+	}
+	if progress {
+		seen[[2]string{namespace, "progress"}] = true
 	}
 	if report {
 		seen[[2]string{namespace, "report"}] = true

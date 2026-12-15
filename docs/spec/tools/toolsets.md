@@ -678,3 +678,40 @@ recognized replies repeating the direction of an earlier request with no
 reverse request. Use the compiled source and target. Labels are a heuristic,
 so the Worker must still review semantics. See
 [LIM-TLS-11](../platform/limits.md) for all document check bounds.
+
+**TLS-R49.** The opt-in prepared document tools `finish_openapi_pass` and
+`finish_likec4_pass` apply the current-revision completion check of WRK-R209
+to one incremental batch. The caller supplies a nonblank `reviewed` scope and
+a possibly empty `remaining` scope, each at most 512 characters. Reserve
+`progress` in the Worker namespace alongside the document under WFL-R101.
+Under the document session lock, validate the revision, observe the exact
+current document even when unchanged (WRK-R54), reject a moved revision and
+publish one bounded JSON progress record through ordinary conditional Artifact
+writes. Reuse normal reconciliation. A failed validation, write, stale check
+or subsequent edit cannot authorize completion. The baseline is the exact
+prepared input even on reallocation. Keep its identity in the saved record
+and out of the model projection.
+
+A successful batch sets `ready` for that batch. The record carries exact
+baseline and document references, reviewed and remaining scope, metrics,
+reasons and the WFL-R104 string decision. Return `continue` for an absent
+baseline, structural change, known coverage blocker or remaining work.
+Otherwise return `stop`. The two independent direct checks of TLS-R47 retain
+their original meaning.
+
+- OpenAPI requires a nonempty contract and complete local validation under
+  TLS-R45. Unlike final coverage, a valid intermediate batch may retain
+  gaps. Missing declarations or fields, truncation and unresolved constructs
+  prevent convergence. Compare resolved method/path identities and reject
+  removals. Compare the parsed contract ignoring mapping order and top-level
+  info, tags and externalDocs. Changes within paths and components count
+  even at constant operation count.
+- LikeC4 applies TLS-R46 and compares the compiled element identities and
+  kinds, directed relation endpoints and kinds, views, displayed nodes and
+  directed edges with multiplicity. Ignore layout and display labels. Reject
+  loss of prior structural entries. A supplied baseline must compile.
+
+The tools compute local document semantics. The Worker judges outstanding
+source scope. The authored Workflow owns the iteration count and exits.
+Revisit the stop condition if checked quiet passes miss material additions
+on independent manual review.

@@ -2315,7 +2315,7 @@ budget stop before delivery keeps its ordinary outcome.
 ### Current document completion
 
 **WRK-R209.** For ordinary Workers explicitly selecting document checks
-([TLS-R47](../tools/toolsets.md)), before accepting terminal text require a
+([TLS-R47](../tools/toolsets.md), [TLS-R49](../tools/toolsets.md)), before accepting terminal text require a
 successful check of the selected output revision. While a check is pending,
 continue the same logical invocation with a tool-specific reminder. On
 exhaustion return `worker_result_missing`. These continuations share the

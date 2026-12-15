@@ -1371,6 +1371,11 @@ def test_shared_likec4_workspace_bindings():
         return json.loads((FIXTURES / "valid" / "allocation-spec-likec4.json").read_text())
 
     AllocationSpec.model_validate_json(json.dumps(fixture()))
+    collision = fixture()
+    collision["agentTemplate"]["toolsets"][1]["tools"].append("finish_likec4_pass")
+    collision["workspace"]["files"][0]["output"] = "progress"
+    with pytest.raises(ValueError, match="distinct permitted bindings"):
+        AllocationSpec.model_validate_json(json.dumps(collision))
     for group, patch in [
         ("files", {"output": ""}),
         ("files", {"output": "architecture"}),

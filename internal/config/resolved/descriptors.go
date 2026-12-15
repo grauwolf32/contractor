@@ -251,18 +251,19 @@ func builtInDescriptors() descriptorTable {
 			},
 			"likec4@1": {
 				Tools: []string{
-					"append_likec4", "check_likec4_views", "load_likec4", "read_likec4", "replace_likec4",
+					"append_likec4", "check_likec4_views", "finish_likec4_pass", "load_likec4", "read_likec4", "replace_likec4",
 					"validate_likec4", "write_likec4",
 				},
 				InfrastructureChannels: map[string][]infrastructureChannel{
 					"check_likec4_views": {channelRuntimeSubprocessLauncher},
+					"finish_likec4_pass": {channelRuntimeSubprocessLauncher},
 					"validate_likec4":    {channelRuntimeSubprocessLauncher},
 				},
 			},
 			"openapi@1": {
 				RequiresWorkspace: true,
 				Tools: []string{
-					"check_openapi_coverage", "get_openapi_component", "get_openapi_info", "get_openapi_path",
+					"check_openapi_coverage", "finish_openapi_pass", "get_openapi_component", "get_openapi_info", "get_openapi_path",
 					"list_openapi_components", "list_openapi_paths",
 					"list_openapi_servers", "list_openapi_tags", "load_openapi", "read_openapi_document",
 					"remove_openapi_component", "remove_openapi_path", "set_openapi_info",

@@ -1,0 +1,16 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata:
+  name: workspace_likec4_builder
+  version: '4'
+spec:
+  description: Extends one prepared LikeC4 graph and records the checked structural delta
+  runtime: adk@1
+  instructions:
+    ref: instructions/likec4-increment-worker.md
+  toolsets:
+    - ref: filesystem@1
+      tools: [ls, glob, read_file, grep]
+    - ref: likec4@1
+      tools: [load_likec4, read_likec4, append_likec4, replace_likec4, validate_likec4, finish_likec4_pass]
+  sandboxProfile: local-workdir@1
