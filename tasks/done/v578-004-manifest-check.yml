@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on:
 - V578-001
 languages:
@@ -99,3 +99,12 @@ tests:
 - command: go run ./cmd/contractor server config validate --root ./configs
   covers:
   - A3
+implementation_commit: c1d05abd037eedc5d3375af6efb9fac0a66e19d9
+verification:
+- Three focused algorithm checks and three transform PostgreSQL tests passed. The previous subset path accepted
+  an omitted size as zero before the fix. Tested required and optional subset checks, invalid modes, missing sizes
+  and no report after rejection.
+- Catalog tests, TestCheckedDocumentWorkflows and real process cases for openapi-from-analysis@5, likec4-from-analysis@5
+  and workspace-documents/project-materials passed without skips. 82 UI cases passed. Clients, specification,
+  config and graph checked. The four replacement versions add four digests. Workflow versions using withdrawn
+  refs including likec4-from-analysis@3 are not repeatable with this build.
