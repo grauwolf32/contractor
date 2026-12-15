@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V451-002
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -43,3 +43,7 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: a0ee7e1200387aa7c468fae66e255ef0fa494ec6
+verification: 2026-12-15. 9 targeted Go tests passed with no skips. Real PostgreSQL verified revision drift, uncertain
+  pin and lost live response. The two discarded batches blocked the competitor before the fix. Live placement survived
+  for the next claim.
