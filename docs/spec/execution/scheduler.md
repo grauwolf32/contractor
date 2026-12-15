@@ -2001,7 +2001,7 @@ Worker pool expansion and concurrent Tasks inside one allocation, are listed in
 **SCH-R186.** Every ordinary Stage attempt uses the Workflow's pinned
 `stageTimeoutSeconds` (WFL-R98), or the Server `PlannerTimeout` when omitted,
 from its own admission. Recovery keeps that admission and absolute deadline
-except for an explicit durable wait under SCH-R194. Retries and explicit
+except for an explicit durable wait under SCH-R195. Retries and explicit
 new attempts receive their own allowance at admission.
 The same bound reaches model-free Planners, modeled Planners, Server operations
 and Runtime invocations through the existing absolute deadline. A modeled
@@ -2009,7 +2009,7 @@ Planner must not reapply a smaller process-default wall allowance to an explicit
 Workflow selection. Summary continuation also applies SCH-R172. Physical model
 request, finalization, abort and joined cleanup budgets stay separate.
 
-**SCH-R194.** A parked operation commits its owner question and returns
+**SCH-R195.** A parked operation commits its owner question and returns
 without a result. Release the claim and lane. Exclude dormant Runs from
 both ordinary claim indexes. Probe cancellations first, then expired
 questions by lane and expiry, then ordinary and deferred work. Each probe

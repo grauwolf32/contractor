@@ -251,7 +251,7 @@ The public Workflow template supplies `question`, comma-separated distinct
 on publication and read ([LIM-RUN-12](../platform/limits.md)).
 It has no input files or results, fails on failure or interruption and
 names a single success edge. Its first call parks the admitted execution
-under its claim ([SCH-R194](scheduler.md)). An already committed request
+under its claim ([SCH-R195](scheduler.md)). An already committed request
 for the same execution keeps its identity and expiry. It can return success
 only after a valid owner decision. No default, answer Artifact or dynamic
 choice of reader is allowed.
