@@ -279,7 +279,7 @@ contractor_runtime_tools_default:
   likec4:
     # Installed with npm ci from likec4_lock_dir, which must hold the
     # package.json and package-lock.json of this exact version.
-    version: 1.56.0
+    version: 1.61.1
     probe: [version]
 contractor_runtime_tools: {}
 contractor_runtime_likec4_lock_dir: "{{ role_path }}/files/likec4"
