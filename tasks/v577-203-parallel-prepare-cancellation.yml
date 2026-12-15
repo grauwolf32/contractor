@@ -1,0 +1,44 @@
+schema_version: '1.0'
+id: V577-203
+title: Preserve the cause of concurrent Runtime preparation failure
+milestone: runtime-allocation-slots-2026-11
+epic: execution-core
+kind: defect
+introduced_by: V517-002
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- go
+goal: When a temporary failure stops a parallel prepare batch, both reservation orders expose the original retryable
+  error after all calls join.
+context:
+  authority: On 2026-12-15 the user requested all reviewed Server corrections and simplifications in one integration
+    into local main.
+  finding: internal/controlplane/runtime_batch.go:170 filtered context.Canceled but retained a decoded gRPC cancellation.
+    internal/scheduler/run_execution.go:322 could then suppress a retry for an Unavailable response.
+  siblings: Keep caller cancellation, independent Runtime errors, permanent credential failures and complete cleanup.
+    Exercise the gRPC decoder and coordinator.
+  specification:
+  - docs/spec/execution/control-plane.md#CTL-R143
+  - docs/spec/execution/scheduler.md#SCH-R184
+scope:
+  in:
+  - When a temporary failure stops a parallel prepare batch, both reservation orders expose the original retryable
+    error after all calls join.
+  - Add focused Go coverage of the affected production path.
+  out:
+  - Changes to public contracts, stored identities, Runtime protocols or configured models.
+acceptance_criteria:
+- id: A1
+  text: When a temporary failure stops a parallel prepare batch, both reservation orders expose the original retryable
+    error after all calls join.
+- id: A2
+  text: Keep caller cancellation, independent Runtime errors, permanent credential failures and complete cleanup.
+    Exercise the gRPC decoder and coordinator.
+tests:
+- command: go test -count=1 -json -run '^Test(PrepareAll.*|FailedPrepareCleanup.*|EngagementPreparationFailureRetainsSafeRetryClass|SchedulerMissingEngagementCredentialDoesNotConsumeRetries|CredentialFailuresClassifyRetryabilityAndLogSafeCause)$'
+    ./internal/controlplane ./internal/scheduler
+  covers:
+  - A1
+  - A2
