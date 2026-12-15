@@ -493,8 +493,10 @@
       "tools": [
         "leave_open",
         "next_hypothesis",
+        "read_research_answers",
         "read_research_context",
         "read_research_options",
+        "read_research_rows",
         "record_expectations",
         "record_research_candidates",
         "record_research_choice",

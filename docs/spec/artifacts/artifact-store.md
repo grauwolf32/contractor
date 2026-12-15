@@ -1970,7 +1970,19 @@ measurements, authorizing reads from references or changing the registry.
 - `state` alone yields goal, turn, candidates, checks and observations to
   the Reviewer. Keep the 16 versions and 24 checks and observations bounds
   of [LIM-SOP-10](../platform/limits.md). Omit the history, planner ranking
-  and unqueried materials.
+  and unqueried materials. On review reads and writes reject duplicate
+  check or observation IDs, orphan observations and readings outside their
+  exact typed domain.
+- Two separately selected readers accept only this same final state.
+  `read_research_answers()` changes only the answer field `observed` to
+  `measuredValue`. `read_research_rows()` also joins by exact check ID,
+  replacing the observations list with a `measurement` on each check.
+  A measured row carries `available: true`, the typed `measuredValue`
+  and answer provenance. An unmeasured row has only `available: false`.
+  Preserve source groups, scope, revision, row order and forecast cells,
+  including unknown and outside. Do not rank, infer independence or judge
+  sufficiency. Reject a projection above 64 KiB of compact UTF-8 JSON
+  without truncation. All three readers use the same ART-R153 writer.
 - `state`, `decision`, `source` supply the same view plus selected action,
   target and supplied public material to the author. Adding `draft` passes
   the proposed explanations to the interpreter. These roles have no

@@ -2,7 +2,7 @@
 
 import hashlib
 import json
-from typing import Any
+from typing import Any, Literal
 
 from google.adk.tools.tool_context import ToolContext
 
@@ -13,7 +13,10 @@ from contractor_runtime.toolsets.common.artifact_visibility import require_model
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.common.tool_base import ArtifactTool
 from contractor_runtime.toolsets.common.versions import ModelArtifacts
-from contractor_runtime.toolsets.text_artifacts.research_actions import observation_options
+from contractor_runtime.toolsets.text_artifacts.research_actions import (
+    observation_options,
+    outcome_domain,
+)
 from contractor_runtime.toolsets.text_artifacts.rules import scalar_kind
 
 _RESEARCH = {"state", "decision", "source"}
@@ -27,6 +30,8 @@ _ROLES = {
 }
 _MAX_OBSERVATIONS = 24
 MAX_REASON = 1024
+_STATE_BYTES = 65536
+_ReviewLayout = Literal["original", "answers", "rows"]
 
 
 def _state(doc: dict) -> dict:
@@ -53,11 +58,47 @@ def _state(doc: dict) -> dict:
     }
 
 
-def _project(raw: dict[str, bytes]) -> dict:
+def _review_view(view: dict, layout: _ReviewLayout) -> dict:
+    # Validate the join even on direct writes. Presence is keyed by check ID,
+    # never by truthiness of the reading or by the presence of a prediction.
+    checks = view["checks"]
+    answers = view["observations"]
+    domains = {q["id"]: outcome_domain(q["outcomes"]) for q in checks}
+    if len(domains) != len(checks) or not all(isinstance(k, str) and k for k in domains):
+        raise ValueError
+    readings = {}
+    for answer in answers:
+        key, value = answer["id"], answer["observed"]
+        if (
+            answer.keys() - {"schema", "treeDigest", "id", "observed"}
+            or key in readings
+            or (type(value), value) not in domains[key]
+        ):
+            raise ValueError
+        readings[key] = answer
+    if layout == "original":
+        return view
+    for answer in answers:
+        answer["measuredValue"] = answer.pop("observed")
+    if layout == "rows":
+        del view["observations"]
+        for q in checks:
+            if q["id"] in readings:
+                reading = readings[q["id"]]
+                del reading["id"]
+                q["measurement"] = {"available": True, **reading}
+            else:
+                q["measurement"] = {"available": False}
+    if len(json.dumps(view, ensure_ascii=False, separators=(",", ":")).encode()) > _STATE_BYTES:
+        raise ToolInputError("Research view exceeds 64 KiB")
+    return view
+
+
+def _project(raw: dict[str, bytes], layout: _ReviewLayout = "original") -> dict:
     """The selected Workflow defines the role. The model cannot select another view."""
     state = _state(strict_json_loads(raw["state"].decode()))
     if raw.keys() == _REVIEW:
-        return state
+        return _review_view(state, layout)
     decision = strict_json_loads(raw["decision"].decode())
     if (
         decision["schema"] != "contractor.research.next.v1"
@@ -105,14 +146,16 @@ class ResearchInputs:
         self.client = client
         self.resources = resources
 
-    async def load(self, *, role: str | None = None) -> tuple[dict, dict]:
+    async def load(
+        self, *, role: str | None = None, layout: _ReviewLayout = "original"
+    ) -> tuple[dict, dict]:
         refs = self.resources.invocation_artifacts
         if refs.keys() not in _ROLES.values() or (role is not None and refs.keys() != _ROLES[role]):
             raise ToolInputError("Expected the assigned research inputs")
         raw = {}
         for name, ref in refs.items():
             require_model_visible_binding(ref.namespace, ref.name)
-            limit = 65536 if name == "state" else 32768
+            limit = _STATE_BYTES if name == "state" else 32768
             media = "text/plain" if name == "draft" else "application/json"
             if ref.revision is None:
                 raise ToolInputError("Expected an exact research input")
@@ -121,7 +164,11 @@ class ResearchInputs:
                 raise ToolInputError("Research input mismatch")
             raw[name] = value.data
         try:
-            view = await threads.to_thread_until_done(lambda: _project(raw), name="research-view")
+            view = await threads.to_thread_until_done(
+                lambda: _project(raw, layout), name="research-view"
+            )
+        except ToolInputError:
+            raise
         except (KeyError, TypeError, ValueError, AttributeError, RecursionError):
             raise ToolInputError("Invalid research inputs for this turn") from None
         return view, {
@@ -147,6 +194,23 @@ class ReadResearchContext(_ResearchReader):
             view, _ = await self.inputs.load()
             call.succeed({"turn": view["turn"]})
             return view
+
+
+class ReadResearchAnswers(_ResearchReader):
+    name = "read_research_answers"
+    description = ReadResearchContext.description
+    layout: _ReviewLayout = "answers"
+
+    async def __call__(self) -> dict[str, Any]:
+        with self._recorded({}) as call:
+            view, _ = await self.inputs.load(role="review", layout=self.layout)
+            call.succeed({"turn": view["turn"]})
+            return view
+
+
+class ReadResearchRows(ReadResearchAnswers):
+    name = "read_research_rows"
+    layout: _ReviewLayout = "rows"
 
 
 class ReadResearchOptions(_ResearchReader):

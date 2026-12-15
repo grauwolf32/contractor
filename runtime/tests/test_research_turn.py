@@ -49,13 +49,23 @@ def measured():
 
 
 async def assigned(
-    tmp_path, state, *, writer="record_research_review", reader="read_research_context", **other
+    tmp_path,
+    state,
+    *,
+    writer="record_research_review",
+    reader="read_research_context",
+    compact=False,
+    **other,
 ):
     runtime = WorkerState()
     client = MemoryArtifactClient()
     refs = {}
     for key, value in {"state": state, **other}.items():
-        raw = value.encode() if key == "draft" else json.dumps(value).encode()
+        raw = (
+            value.encode()
+            if key == "draft"
+            else json.dumps(value, separators=(",", ":") if compact else None).encode()
+        )
         media = "text/plain" if key == "draft" else "application/json"
         refs[key] = client.seed("inputs", key, media, raw)
         client.seed("inputs", key, "application/json", b"{}")
@@ -455,5 +465,126 @@ def test_observation_raw_repair_explains_json_types_before_write(tmp_path):
         assert client.write_calls == 0
         await record("meter", False)
         assert json.loads(client.bindings["judge", "observation"].data)["observed"] is False
+
+    asyncio.run(scenario())
+
+
+def review_fixture():
+    state = measured()
+    state["candidates"] = [
+        {"key": "days@1", "reserve": False, "scope": "meters"},
+        {"key": "week@2", "reserve": False, "scope": "meters"},
+    ]
+    state["observations"] = []
+    state["table"]["checks"] = []
+    values = [False, 0, "0", "false"]
+    for i, v in enumerate([*values, None]):
+        key = f"q{i}"
+        state["table"]["checks"].append(
+            dict(
+                id=key,
+                question=f"Meter {i}?",
+                group="shared",
+                channel="evidence",
+                outcomes=values,
+                predictions={
+                    "days": {"unknown": "pending"} if i == 4 else {"value": v},
+                    "week": {"outside": "scope"},
+                },
+            )
+        )
+        if v is not None:
+            state["observations"].insert(
+                0, {"id": key, "observed": v, "treeDigest": "sha256:" + "d" * 64}
+            )
+    state["history"] = [{"hidden": "never include this"}]
+    return state
+
+
+@pytest.mark.parametrize("reader", ["read_research_answers", "read_research_rows"])
+def test_review_views_keep_identity_exact_types_and_absence(tmp_path, reader):
+    async def scenario():
+        state = review_fixture()
+        read, record, client, refs = await assigned(tmp_path, state, reader=reader)
+        result = await read()
+        assert "history" not in result and result["candidates"] == state["candidates"]
+        for i, row in enumerate(result["checks"]):
+            original = state["table"]["checks"][i]
+            assert {k: row[k] for k in original} == original
+            if reader == "read_research_answers":
+                assert result["checks"] == state["table"]["checks"]
+                assert result["observations"] == [
+                    {"id": a["id"], "measuredValue": a["observed"], "treeDigest": a["treeDigest"]}
+                    for a in state["observations"]
+                ]
+                if i == 4:
+                    continue
+                answer = result["observations"][3 - i]
+            else:
+                assert "observations" not in result
+                answer = row["measurement"]
+                if i == 4:
+                    assert answer == {"available": False}
+                    continue
+                assert answer["available"] is True
+            value = state["observations"][3 - i]["observed"]
+            assert answer["measuredValue"] == value and type(answer["measuredValue"]) is type(value)
+            assert "observed" not in answer and answer["treeDigest"] == "sha256:" + "d" * 64
+        with pytest.raises(ToolInputError):
+            await record("sufficient", "days@1", ["q4"], "unmeasured")
+        assert client.write_calls == 0
+        await record("sufficient", "days@1", ["q0", "q1"], "authors agree")
+        saved = json.loads(client.bindings["judge", "review"].data)
+        assert saved["state"] == {
+            "ref": refs["state"].model_dump(),
+            "digest": digest(json.dumps(state).encode()),
+        }
+        assert saved["observations"] == ["q0", "q1"]
+        assert await read() == result
+
+    asyncio.run(scenario())
+
+
+def test_review_views_reject_invalid_joins_and_oversized_projection(tmp_path):
+    async def scenario():
+        for fault in ("duplicate", "dangling", "collision", "domain", "shadow"):
+            state = review_fixture()
+            if fault == "duplicate":
+                state["observations"].append(state["observations"][0])
+            if fault == "dangling":
+                state["observations"][0]["id"] = "absent"
+            if fault == "collision":
+                state["table"]["checks"][1]["id"] = "q0"
+            if fault == "domain":
+                state["observations"][0]["observed"] = True
+            if fault == "shadow":
+                state["observations"][0]["available"] = False
+            read, record, client, _ = await assigned(tmp_path, state, reader="read_research_rows")
+            with pytest.raises(ToolInputError):
+                await read()
+            with pytest.raises(ToolInputError):
+                await record("insufficient", "", [], "ambiguous")
+            assert client.write_calls == 0
+        state = measured()
+        state["observations"] = []
+        state["candidates"] = [{"key": f"v{i}@1", "reserve": False} for i in range(16)]
+        state["table"]["checks"] = [
+            dict(
+                id=f"x{i}",
+                question="?",
+                group="one",
+                outcomes=[0, 1],
+                predictions={f"v{j}": {"value": 0} for j in range(16)},
+            )
+            for i in range(24)
+        ]
+        read, _, _, _ = await assigned(tmp_path, state, reader="read_research_rows")
+        assert len((await read())["checks"]) == 24
+        # Compact input just under the byte limit. Adding explicit gaps must fail intact.
+        state["goal"] = ""
+        state["goal"] = "x" * (65536 - len(json.dumps(state, separators=(",", ":"))))
+        read, _, _, _ = await assigned(tmp_path, state, reader="read_research_rows", compact=True)
+        with pytest.raises(ToolInputError, match="64 KiB"):
+            await read()
 
     asyncio.run(scenario())

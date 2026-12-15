@@ -41,8 +41,10 @@ from contractor_runtime.toolsets.common.tool_base import ArtifactTool
 from contractor_runtime.toolsets.common.versions import ModelArtifacts
 from contractor_runtime.toolsets.text_artifacts.research import (
     MAX_REASON,
+    ReadResearchAnswers,
     ReadResearchContext,
     ReadResearchOptions,
+    ReadResearchRows,
     ResearchInputs,
     review_text,
 )
@@ -284,7 +286,10 @@ _RESEARCH_WRITERS = {
 }
 
 
-_RESEARCH_READERS = {cls.name: cls for cls in (ReadResearchContext, ReadResearchOptions)}
+_RESEARCH_READERS = {
+    cls.name: cls
+    for cls in (ReadResearchContext, ReadResearchOptions, ReadResearchAnswers, ReadResearchRows)
+}
 
 
 class TextArtifactsToolsetFactory:
