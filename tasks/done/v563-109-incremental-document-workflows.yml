@@ -5,7 +5,8 @@ milestone: project-workflows-quality
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 553571afda18e57b69ec5cbda868c03c446f6a63
 depends_on: [V563-104, V563-105]
 languages: [go, python, yaml, markdown]
 goal: Let a project author build documentation across independent bounded passes and distinguish saturation from a limited draft.
