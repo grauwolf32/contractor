@@ -1,7 +1,6 @@
 package artifactops
 
 import (
-	"encoding/json"
 	"slices"
 
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
@@ -59,11 +58,21 @@ func PrepareResearch(tree []byte, facts, evidence [][]byte) (map[string][]byte, 
 	}
 	out := make(map[string][]byte, 2)
 	for slot, doc := range map[string]treeReadings{"facts": hard, "evidence": soft} {
-		data, err := json.Marshal(doc)
-		if err != nil || len(data) > MaxResearchBytes {
+		data, err := researchJSON(doc)
+		if err != nil {
 			return nil, errResearch
 		}
 		out[slot] = data
 	}
 	return out, nil
+}
+
+// Repeated readings of the same value are one observation. Missing,
+// false and zero remain distinct in both the binary and typed projections.
+func recordReading[T comparable](values map[string]T, id string, value T) bool {
+	if previous, seen := values[id]; seen {
+		return previous == value
+	}
+	values[id] = value
+	return true
 }

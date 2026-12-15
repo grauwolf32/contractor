@@ -202,10 +202,9 @@ func (p researchTree) bind(hard, soft treeReadings) (map[string]int, bool) {
 			if fact, known := kinds[r.ID]; !known || fact != (i == 0) || r.Observed < 0 || r.Observed > 1 {
 				return nil, false
 			}
-			if previous, ok := values[r.ID]; ok && previous != r.Observed {
+			if !recordReading(values, r.ID, r.Observed) {
 				return nil, false
 			}
-			values[r.ID] = r.Observed
 		}
 	}
 	return values, true
