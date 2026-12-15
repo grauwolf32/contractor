@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 6226be2d4b2043780bfb797a52bdd2a2188f4e05
 depends_on: []
 languages: [typescript]
 goal: Make the two independent Queue filters easy to scan and use alongside Completed.
@@ -61,3 +62,10 @@ tests:
     covers: [A1, A2]
   - command: cd ui && node scripts/check-css.mjs
     covers: [A2]
+verification:
+  result: >-
+    The three focused Vitest files passed all 69 tests and the production browser build
+    passed all 16 Chromium scenarios with a contract-checked mock API. Checked Queue
+    at 320, 390, 600, 760, 1024 and 1440 px in light, dark and black, including active
+    controls, group geometry, Refresh and URL selection. Completed was covered by the same
+    browser spec. CSS, scoped Prettier, ESLint and e2e TypeScript checks passed.
