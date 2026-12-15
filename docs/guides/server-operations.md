@@ -37,7 +37,23 @@ Run и Stage. Если они ссылаются на удалённые опе�
 В Workflow `research-predict@3` операция `evaluate-rules@1` требует словарь.
 Чтобы получить бинарный результат, выберите вторую группу входов без
 `vocabulary`. Если словарь объявлен, его отсутствие приводит к ошибке.
-Перенесите зависимые Workflow на новые версии до обновления Server.
+Для собственных Workflow замените ссылки на операции в новой версии
+манифеста. В таблице слева указаны прежние имена без префикса `research-`.
+
+| Прежнее имя | Операция для новой версии Workflow |
+| --- | --- |
+| `input` | `parameter-to-artifact@1` |
+| `registry` | `registry-snapshot@1` |
+| `predict` и `forecast` | `evaluate-rules@1` со словарём и без него соответственно |
+| `compare` | `compare-predictions@1` |
+| `select` и `observe` | `select-check@1` и `record-observation@1` |
+| `prepare` и `frontier` | `resolve-observations@1` и `rank-candidates@1` |
+| `next` и `update` | `select-action@1` и `apply-action-result@1` |
+
+Для сверки карты выберите Workflow `sitemap-openapi-reconcile@3`.
+Запись в проект выполняет только `sitemap-openapi-apply@2`. Передайте ему
+те же исходные материалы. Если изменилась выбранная версия источника или
+пользователь отредактировал карту, заново проверьте результат сверки.
 
 ## Сколько раз операция объявлена в поставке
 
@@ -81,7 +97,7 @@ Run и Stage. Если они ссылаются на удалённые опе�
 | `apply-action-result@1` | Применяет результат выбранного действия или загружает наблюдения из сравнения проекта. Сохраняет точную ревизию состояния в Run. | 5 | 3 | [`research-cycle@2` · update](../../configs/workflows/research_cycle_v2.yaml) |
 
 Из **30** операций в поставке используются **24**. На них ссылаются
-**104 этапов** в 61 версиях Workflow. В последних версиях используются
+**104 этапа** в 61 версии Workflow. В последних версиях используются
 **24 операции** на 66 этапах в 38 Workflow.
 
 ### Как выбрать проверку
@@ -174,7 +190,14 @@ Run и Stage. Если они ссылаются на удалённые опе�
 происхождения наблюдений.
 
 **Передача коллекции и выбор в пределах бюджета** — `parameter-to-artifact`, `select-action` и `apply-action-result`.
-Первая операция передаёт точные байты коллекции следующему этапу без
+В [research-simple@5](../../configs/workflows/research_simple_v5.yaml)
+и [research-adaptive@5](../../configs/workflows/research_adaptive_v5.yaml)
+решение определяет следующую ветвь. Обе версии используют измеритель
+`research-measure@3`. Для `research-measure@2` доступны
+[research-simple@4](../../configs/workflows/research_simple_v4.yaml)
+и [research-adaptive@4](../../configs/workflows/research_adaptive_v4.yaml).
+
+`parameter-to-artifact@1` передаёт точные байты коллекции следующему этапу без
 публикации в проект. Получателем может быть и
 [фиксированный селектор](../../tests/e2e/testdata/research-collection/selector.yaml).
 Для [выбора действия](../../tools/researchcycle/seed_state.py) нужны отдельные

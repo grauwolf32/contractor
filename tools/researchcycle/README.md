@@ -73,9 +73,11 @@ ID if the material is missing or ambiguous. IDs belong to one invocation.
 value, binds the output and constructs the action document. For example,
 the string `"false"` and the Boolean `false` have separate options.
 
-The @2 callers still use [research-measure@2](../../configs/workflows/research_measure_v2.yaml)
+[research-simple@4](../../configs/workflows/research_simple_v4.yaml) and
+[research-adaptive@4](../../configs/workflows/research_adaptive_v4.yaml)
+use [research-measure@2](../../configs/workflows/research_measure_v2.yaml)
 and explicit scalar arguments. The [paired comparisons](../../docs/research/typed-readings-20261215/observe.md)
-support choosing @3 when exact types matter. The reviewer and decision
+support choosing the @5 callers with `research-measure@3` when exact types matter. The reviewer and decision
 policy are unchanged.
 
 New questions have

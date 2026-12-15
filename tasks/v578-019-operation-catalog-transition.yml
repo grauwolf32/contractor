@@ -35,6 +35,10 @@ context:
   - docs/spec/execution/server-operations.md#SOP-R45
   - docs/spec/configuration/catalog.md#CAT-R74
   - docs/spec/execution/server-operations.md#SOP-R35
+  verification_limit: TestResearchTwoTurnAcrossProductionProcesses needs local Linux Podman. On the macOS host
+    the digest-pinned VM image did not let the Runtime start. No sandbox substitution. Validate both Worker manifests
+    with the real catalog and exercise the Server selection, measurement, replay validation and next choice with
+    pinned JSON in a separate process test. Worker meter execution still needs the Linux test runner.
 scope:
   in:
   - Publish both rule input alternatives and update real Workflow versions, driver checks, fixtures, clients and
@@ -86,6 +90,10 @@ tests:
   - A1
   - A2
 - command: go run ./cmd/contractor server config validate --root ./configs
+  covers:
+  - A1
+  - A2
+- command: go test -tags=e2e ./tests/e2e -run '^TestObservedPool' -count=1
   covers:
   - A1
   - A2

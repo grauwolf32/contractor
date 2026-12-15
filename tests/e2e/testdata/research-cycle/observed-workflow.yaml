@@ -1,0 +1,55 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: observed-pool, version: '1'}
+spec:
+  parameters: {}
+  inputs:
+    proposals: {required: true, mediaTypes: [application/json]}
+    measurement: {required: true, mediaTypes: [application/json]}
+  outputs:
+    next: {required: true, mediaTypes: [application/json]}
+  entryStage: choose
+  stages:
+    choose:
+      operation:
+        ref: select-check@1
+        arguments: {strategy: {source: literal, value: adaptive}}
+      context:
+        artifacts:
+          proposals: {namespace: inputs, name: proposals, required: true}
+      result:
+        artifacts:
+          decision: {required: true, mediaTypes: [application/json], from: {namespace: choose, name: decision}}
+      on:
+        succeeded: {next: record}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    record:
+      operation: {ref: record-observation@1, arguments: {}}
+      context:
+        artifacts:
+          proposals: {namespace: inputs, name: proposals, required: true}
+          decision: {namespace: choose, name: decision, required: true}
+          measurement: {namespace: inputs, name: measurement, required: true}
+      result:
+        artifacts:
+          proposals: {required: true, mediaTypes: [application/json], from: {namespace: record, name: proposals}}
+      on:
+        succeeded: {next: reselect}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    reselect:
+      operation:
+        ref: select-check@1
+        arguments: {strategy: {source: literal, value: adaptive}}
+      context:
+        artifacts:
+          proposals: {namespace: record, name: proposals, required: true}
+      result:
+        artifacts:
+          decision: {required: true, mediaTypes: [application/json], from: {namespace: reselect, name: decision}}
+      workflowOutputs: {next: decision}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
