@@ -45,18 +45,18 @@ import (
 )
 
 func TestResearchInputParametersStayInEntryStage(t *testing.T) {
-	original := map[string]string{"collected": "[1.000, 2]", "other": "worker"}
+	original := map[string]string{"payload": "[1.000, 2]", "collected": "worker"}
 	w := executableWorkflow{stageName: "handoff", workflow: resolved.ResolvedWorkflow{
 		EntryStage: "handoff",
 		Stages: map[string]resolved.ResolvedStage{
-			"handoff": {Operation: &resolved.ServerOperationConfig{Ref: contracts.ResearchInput}},
+			"handoff": {Operation: &resolved.ServerOperationConfig{Ref: contracts.ParameterToArtifact, Arguments: map[string]contracts.ToolArgumentBinding{"collected": {Source: "parameter", Name: "payload"}}}},
 		},
 	}}
 	if !maps.Equal(w.stageParameters(original), original) {
 		t.Fatal("prelude lost its input")
 	}
 	w.stageName = "interpret"
-	if got := w.stageParameters(original); len(got) != 1 || got["other"] != "worker" {
+	if got := w.stageParameters(original); len(got) != 1 || got["collected"] != "worker" {
 		t.Fatal("later stage did not isolate the collected input")
 	}
 	delete(w.workflow.Stages, "handoff")

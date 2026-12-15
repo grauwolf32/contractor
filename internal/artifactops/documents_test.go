@@ -177,15 +177,15 @@ func TestManifestAndPackaging(t *testing.T) {
 	if _, err := Archive(ctx, "run", in); err == nil {
 		t.Fatal("ignored cancel")
 	}
-	if result, err := Check(in); err != nil || !bytes.Contains(result, []byte("unverified")) {
+	if result, err := CheckManifest(in, ManifestPolicy{Subset: true, Optional: true}); err != nil || !bytes.Contains(result, []byte("unverified")) {
 		t.Fatal("absent manifest")
 	}
 	in["manifest"] = doc("application/json", string(manifest))
-	if _, err := Check(in); err != nil {
+	if _, err := CheckManifest(in, ManifestPolicy{Subset: true, Optional: true}); err != nil {
 		t.Fatal(err)
 	}
 	in["b"] = doc("text/markdown", "modified")
-	if _, err := Check(in); err == nil {
+	if _, err := CheckManifest(in, ManifestPolicy{Subset: true, Optional: true}); err == nil {
 		t.Fatal("accepted stale reports")
 	}
 }
@@ -207,5 +207,48 @@ func TestMarkdownSections(t *testing.T) {
 	members[0].MediaType = "text/plain"
 	if selected, err = MarkdownSections(members); err != nil || len(selected) != len(members)-1 {
 		t.Fatal("excluded bytes counted", err)
+	}
+}
+
+func TestMarkdownSizeBeforeReads(t *testing.T) {
+	for _, prefix := range []string{"part-", "section-"} {
+		t.Run(prefix, func(t *testing.T) {
+			inputs := map[string]Input{}
+			for i := 1; i <= contracts.MaxSelectedMaterials; i++ {
+				inputs[fmt.Sprintf("%s%02d", prefix, i)] = doc("text/markdown", "Bücher\n")
+			}
+			size, err := MarkdownSize(inputs)
+			result, composeErr := Compose(inputs)
+			if err != nil || composeErr != nil || size != len(result) {
+				t.Fatalf("size=%d actual=%d errors=%v, %v", size, len(result), err, composeErr)
+			}
+			key := prefix + "01"
+			first := inputs[key]
+			first.Data = nil
+			first.Exact.SizeBytes += int64(contracts.MaxArtifactPayloadBytes - size)
+			inputs[key] = first
+			if got, err := MarkdownSize(inputs); err != nil || got != contracts.MaxArtifactPayloadBytes {
+				t.Fatalf("limit: %d %v", got, err)
+			}
+			first.Exact.SizeBytes++
+			inputs[key] = first
+			if _, err := MarkdownSize(inputs); err == nil {
+				t.Fatal("ignored citation overhead")
+			}
+			first = doc("text/plain", "wrong type")
+			inputs[key] = first
+			if _, err := MarkdownSize(inputs); err == nil {
+				t.Fatal("accepted non-Markdown")
+			}
+			first = doc("text/markdown", "missing revision")
+			first.Exact.Ref.Revision = nil
+			inputs[key] = first
+			if _, err := MarkdownSize(inputs); err == nil {
+				t.Fatal("accepted unpinned citation")
+			}
+		})
+	}
+	if _, err := Compose(nil); err == nil {
+		t.Fatal("no sections")
 	}
 }

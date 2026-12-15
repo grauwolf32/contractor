@@ -61,9 +61,6 @@ func ReviewDocument(ctx context.Context, base, left, right Input, sourceRun stri
 // Intervals refer to the original base. The reversed pass must not exchange
 // the two branches or reverse the text presented to reviewers.
 func (r *documentReview) record(reason string, a, b edit, lines []string, n int, reverse bool) {
-	if r == nil {
-		return
-	}
 	r.ConflictCount++
 	if len(r.Conflicts) >= maxConflicts {
 		return

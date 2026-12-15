@@ -53,14 +53,15 @@ func TestProjectMaterialSourceRoles(t *testing.T) {
 		{"document", contracts.DocumentMergeReview, ordinary, false},
 		{"receipt", contracts.DocumentApply, ordinary, true},
 		{"manifest", contracts.ArtifactManifest, ordinary, true},
-		{"manifest check", contracts.ArtifactManifestCheck, ordinary, true},
+		{"manifest check", contracts.ManifestCheck, ordinary, true},
 		{"syntax check", contracts.DocumentValidate, ordinary, true},
-		{"registry", contracts.ResearchRegistry, ordinary, true},
+		{"registry", contracts.RegistrySnapshot, ordinary, true},
 		{"action selector", "", ordinary, true},
-		{"research decision", contracts.ResearchNext, ordinary, true},
-		{"updated research state", contracts.ResearchUpdate, ordinary, true},
-		{"research handoff", contracts.ResearchInput, ArtifactBinding{"handoff", "collected"}, true},
-		{"forecast", contracts.ResearchForecast, ordinary, true},
+		{"research decision", contracts.SelectAction, ordinary, true},
+		{"updated research state", contracts.ApplyActionResult, ordinary, true},
+		{"research handoff", contracts.ParameterToArtifact, ArtifactBinding{"handoff", "collected"}, true},
+		{"forecast", contracts.EvaluateRules, ordinary, true},
+		{"typed table", contracts.EvaluateRules, ordinary, false},
 		{"state", contracts.WorkspaceOverlayMerge, ordinary, true},
 		{"state alias", "", ArtifactBinding{"agent", "renamed"}, true},
 		{"invocation", "", ArtifactBinding{"worker", "tool-invocation.abc"}, true},
@@ -72,6 +73,9 @@ func TestProjectMaterialSourceRoles(t *testing.T) {
 			src := ResolvedStage{Result: StageResultContract{Artifacts: map[string]ArtifactSlot{"first": {From: &tc.from}}}, WorkflowOutputs: map[string]string{}}
 			if tc.operation != "" {
 				src.Operation = &ServerOperationConfig{Ref: tc.operation}
+			}
+			if tc.name == "typed table" {
+				src.Context.Artifacts = map[string]ContextArtifact{"vocabulary": {Required: true}}
 			}
 			if tc.name == "action selector" {
 				src.ActionGate = &ActionGate{Artifact: "first"}

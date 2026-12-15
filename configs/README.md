@@ -175,22 +175,24 @@ instruction-evaluation inputs retain their own exact catalog under `tests/eval`.
 For general research use [research-cycle@2](audit-profiles/research_cycle.yaml)
 with `material` and `vocabulary`. Two [research-branch@1](workflows/research_branch.yaml)
 Runs investigate patterns and alternative explanations. Continue from
-accepted versions with [research-predict@2](workflows/research_predict_v2.yaml),
-then [research-compare@2](workflows/research_compare_v2.yaml) for each complete
+accepted versions with [research-predict@3](workflows/research_predict_v3.yaml),
+then [research-compare@3](workflows/research_compare_v3.yaml) for each complete
 selection of observations. The new versions publish `tree` and `comparison`
 when their Project destinations are free. The branch proposals, registry and
 interpretation rules stay with their producers.
 The [walkthrough](../tools/researchcycle/README.md#common-research-cycle)
 describes the explicit Project handoffs. The order-specific profile, its
 producer, separate integer-only translation and binary frontier Workflows
-have left the shipped catalog. To use the example Workflows
-`research-forecast@1` or `research-frontier@2` supply them separately.
-Their Server operations remain registered. Existing snapshots and lock entries retain
-their identities. There is no Repeat redirect.
+have left the shipped catalog. For a binary forecast use
+`evaluate-rules@1` without a vocabulary binding. Its output stays in the Run.
+The typed form requires the vocabulary. The former operation names are
+withdrawn. Reissue dependent Workflows before upgrading. Existing lock entries
+and snapshots keep their exact identities. Repeating an old Run does not
+redirect it to a new version.
 
-For a single bounded Run, [Workflow research-cycle@1](workflows/research_cycle.yaml)
+For a single bounded Run, [Workflow research-cycle@2](workflows/research_cycle_v2.yaml)
 uses `source` and `state`. It calls a pinned branch, applies its result through
-`research-update@1` and returns the last decision with an explicit abstention.
+`apply-action-result@1` and returns the last decision with an explicit abstention.
 The [Run example](../tools/researchcycle/README.md#one-bounded-run) explains
 the accounting allowance. Scoped acceptance requires a separately authored
 Workflow under [SOP-R43](../docs/spec/execution/server-operations.md#SOP-R43).
@@ -614,7 +616,7 @@ available contracts.
 - The combined builders `openapi-from-workspace@8` and
   `likec4-from-workspace@7` also publish two discovery reports and their
   analysis manifest. The direct builders accept reports independently.
-- `document-merge@1` and `document-merge@2` have different merge contracts.
+- `document-merge@2` returns the merged document, patch and review report.
   `document-merge@3` retains the second contract and also marks the merged
   document and review patch as Project materials.
   Existing source review and retest callers also use `source-findings-review@1`.
@@ -690,7 +692,7 @@ definitions at those identities have a separate history.
 
 ## Supporting documents for analysis-based modeling and preparation
 
-`openapi-from-analysis@4` and `likec4-from-analysis@4` accept optional
+`openapi-from-analysis@5` and `likec4-from-analysis@5` accept optional
 `material` and `materials` alongside the exact source archive, selected analysis
 reports and optional domain seed. Both build and validation read the selection
 through their existing artifact tools. LikeC4 keeps its archive readers; OpenAPI
@@ -799,9 +801,9 @@ provide capabilities; live quality is measured separately.
 
 ## Saved sitemap and OpenAPI documents
 
-Use [sitemap-openapi-reconcile@2](workflows/sitemap_openapi_reconcile_v2.yaml)
+Use [sitemap-openapi-reconcile@3](workflows/sitemap_openapi_reconcile_v3.yaml)
 to compare a full saved Project map and OpenAPI contract. Use
-[sitemap-openapi-apply@1](workflows/sitemap_openapi_apply.yaml) for an explicit
+[sitemap-openapi-apply@2](workflows/sitemap_openapi_apply_v2.yaml) for an explicit
 guarded update. Both run entirely on Server. The comparison and candidate map are
 Project materials. The apply confirmation stays with its Run. See the
 [Project Run example](../docs/guides/project-workflows.md#compare-and-apply-a-saved-openapi-contract).
@@ -957,22 +959,21 @@ ordinary Run creation.
 | --- | --- | --- | --- |
 | `openapi-diff@2` | `openapi-diff@1` | `before` and `after` YAML or JSON | JSON operation changes and a Markdown report |
 | `source-diff@2` | `source-diff@1` | `before` and `after` source ZIPs | File status and digests, with a unified patch for text files |
-| `audit-report-diff@2` | `audit-report-diff@1` | Two exported same-Project `report.json` documents as `before` and `after` | Technical progress comparison in JSON and Markdown |
 | `artifact-manifest@1` | `artifact-manifest@1` | `source`, optionally `dependency_report`, `project_report`, `document` | Run-local content manifest |
 | `artifact-text-diff@2` | `artifact-text-diff@1` | `before` and `after` text | Unified patch |
 | [`document-merge-json@1`](../docs/guides/project-workflows.md#merge-json-objects) | `json-merge@1` → `artifact-text-diff@1` → `artifact-copy@1` | JSON objects `base`, `left`, `right` | Field merge and patch against `left`. Conflicts stop before release. |
 | `document-merge@4` | `document-merge@2` → `document-validate@1` → `artifact-text-diff@1` → `artifact-copy@1` | JSON or YAML base, left and right with matching types | Checked document, review patch and merge report |
 | `document-rebase@3` | `document-rebase@1` → `document-validate@1` → `artifact-text-diff@1` → `artifact-copy@1` | Current JSON or YAML and an exact contribution | Checked document, review patch and rebase report |
-| `artifact-archive@3` | `artifact-manifest-check@1` → `artifact-archive@1` | Required `source`, `document` and independent JSON `manifest` for exactly those slots | ZIP with both files and its own manifest |
+| `artifact-archive@4` | `manifest-check@1` (`exact`) → `artifact-archive@1` | Required `source`, `document` and independent JSON `manifest` for exactly those slots | ZIP with both files and its own manifest |
 | [`document-merge@3`](../docs/guides/project-workflows.md#merge-independent-document-edits) | `document-merge@2`, then `artifact-text-diff@1` | Exact common `base`, current `left` and proposed `right` | `merged_document` with the input media type and `merge_patch` against `left`, with a Run-local JSON review report, or a conflict |
 | `document-rebase@2` | `document-rebase@1`, then `artifact-text-diff@1` | `current` Project document and an exact contribution from another Run | Rebased document and review patch. Success and conflict reports stay with the Run |
 | `document-apply@1` | `document-apply@1` | `current` Project document and the reviewed exact Run output | Conditional replacement with lineage and a Run-local application report |
-| [`document-compose-materials@1`](../docs/guides/project-workflows.md#assemble-markdown-from-a-mixed-selection) | `document-compose@2` | One mixed `materials` set with at least one `text/markdown` member | Markdown ordered by source namespace, name and revision with exact citations |
-| `document-compose@2` | `document-compose@1` | Markdown `first`, `second`, optional `third` | One Markdown document with contents and sources |
+| [`document-compose-materials@2`](../docs/guides/project-workflows.md#assemble-markdown-from-a-mixed-selection) | `document-compose@3` | One mixed `materials` set with at least one `text/markdown` member | Markdown ordered by source namespace, name and revision with exact citations |
+| `document-compose@3` | `document-compose@3` | Markdown `first`, `second`, optional `third` | One Markdown document with contents and sources |
 | `material-set-merge@1` | `material-set-merge@1` | Exact material sets `left` and `right` | Run-local selection with duplicates collapsed |
 | `artifact-archive@2` | `artifact-archive@1` | `source`, optionally `document`, `report`, `changes` | ZIP with a manifest and files named by slot |
 | `workspace-overlay-merge@1` | `workspace-overlay-merge@1` | Exact managed text ZIP `source` and two cumulative states `left`, `right` | Canonical merged state, or failure on conflict |
-| `analysis-provenance-check@1` | `analysis-provenance-check@1` | `source`, `dependency_report`, `project_report`, `manifest` | Confirmation that all three selected contents match the supplied manifest |
+| `analysis-provenance-check@2` | `manifest-check@1` (`subset`) | `source`, `dependency_report`, `project_report`, `manifest` | Confirmation that all three selected contents match the supplied manifest |
 
 Combined builders and their Streamline variants publish the portable
 `analysis_manifest` alongside both discovery reports. Supply all three and

@@ -235,3 +235,27 @@ func TestComparisonBoundsWideStructuralSelections(t *testing.T) {
 		t.Fatalf("comparison size %d, kept %d, omitted %d: %v", len(jsonBytes(report)), kept, report.OmittedDifferences, err)
 	}
 }
+
+func TestOpenAPIJoinSnapshotBindsOnlySelectedPredecessor(t *testing.T) {
+	previous := joinContract(t, Empty(), `{"openapi":"3.1.0","paths":{"/first":{"get":{}}}}`)
+	data := []byte(`{"openapi":"3.1.0","paths":{"/second":{"get":{}}}}`)
+	revision := "second-revision"
+	input := contracts.ExactContent(contracts.ArtifactRef{Namespace: "inputs", Name: "openapi", Revision: &revision}, "application/json", data)
+	snapshot, err := decodeOpenAPIContract(t.Context(), data, "application/json", input, JoinOptions{Origin: "https://example.test", Contract: "public-api"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	with, err := snapshot.reconcile(t.Context(), previous.document)
+	if err != nil {
+		t.Fatal(err)
+	}
+	without, err := snapshot.reconcile(t.Context(), Empty())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if with.mutation.Source.Expected == nil || !reflect.DeepEqual(*with.mutation.Source.Expected, previous.document.Sources[0]) ||
+		without.mutation.Source.Expected != nil || !reflect.DeepEqual(*without.mutation.Source.Artifact, input) ||
+		!reflect.DeepEqual(*with.mutation.Source.Artifact, input) {
+		t.Fatal("snapshot carried a different map's predecessor or lost its own exact source")
+	}
+}

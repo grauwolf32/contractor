@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import publication from "../../../../api/testdata/server-operation-publication.json";
 import decision from "../../../../api/testdata/research-decision.json";
 import caller from "../../../../api/testdata/workflow-call.json";
+import parameterCases from "../../../../api/testdata/parameter-json-bindings.json";
 import transforms from "../../../../api/testdata/server-operation-transforms.json";
 import cases from "../../../../api/testdata/server-operation-stage-cases.json";
 import snapshot from "../../../../api/testdata/server-operation-memory-snapshot.json";
@@ -72,7 +73,7 @@ describe("shared server operation stage contract", () => {
     ).toBe(true);
   });
   it("requires a complete update or retained comparison", () => {
-    const draft = readDraft(transforms["research-update@1"]);
+    const draft = readDraft(transforms["apply-action-result@1"]);
     for (const path of [
       ["spec", "tokenBudget"],
       ["spec", "stages", "seed", "context", "artifacts", "selection"],
@@ -141,8 +142,8 @@ describe("shared server operation stage contract", () => {
       validateDraft(missing).some((p) => p.message.includes("evidence rule")),
     ).toBe(true);
   });
-  it("requires a pinned research-next strategy", () => {
-    const draft = readDraft(transforms["research-next@1"]);
+  it("requires a pinned select-action strategy", () => {
+    const draft = readDraft(transforms["select-action@1"]);
     const path = [
       "spec",
       "stages",
@@ -212,12 +213,12 @@ describe("shared server operation stage contract", () => {
     const stage = buildGraph(readDraft(source)).nodes.find(
       (node) => node.type === "stage",
     );
-    expect(stage?.subtitle).toContain("sitemap-openapi-join@1");
+    expect(stage?.subtitle).toContain("sitemap-reconcile@1");
   });
 });
 
 describe("private research input", () => {
-  const draft = readDraft(transforms["research-input@1"]);
+  const draft = readDraft(transforms["parameter-to-artifact@1"]);
   const handoff = ["spec", "stages", "handoff"];
   const args = [...handoff, "operation", "arguments"];
   const result = [...handoff, "result", "artifacts"];
@@ -244,6 +245,51 @@ describe("private research input", () => {
     expect(
       validateDraft(changed).filter((p) => p.severity === "error"),
     ).toEqual([]);
+  });
+
+  it.each(parameterCases)(
+    "matches the Server for $name",
+    ({ parameter, binding, required, valid }) => {
+      const changed = patchDraft(
+        patchDraft(draft, ["spec", "parameters"], {
+          [parameter]: { required },
+        }),
+        [...args, "collected", "name"],
+        binding,
+      );
+      expect(validateDraft(changed).every((p) => p.severity !== "error")).toBe(
+        valid,
+      );
+    },
+  );
+  it("isolates the configured parameter independently of the result slot", () => {
+    const input = patchDraft(
+      patchDraft(draft, ["spec", "parameters"], {
+        payload: { required: true },
+      }),
+      [...args, "collected", "name"],
+      "payload",
+    );
+    expect(validateDraft(input).filter((p) => p.severity === "error")).toEqual(
+      [],
+    );
+    const reused = [
+      "spec",
+      "stages",
+      "select",
+      "operation",
+      "arguments",
+      "strategy",
+    ];
+    const changed = patchDraft(input, reused, {
+      source: "parameter",
+      name: "payload",
+    });
+    expect(
+      validateDraft(changed)
+        .filter((p) => p.severity === "error")
+        .map((p) => p.path),
+    ).toContainEqual(reused);
   });
 
   it("requires the declared entry stage and one mandatory string parameter", () => {

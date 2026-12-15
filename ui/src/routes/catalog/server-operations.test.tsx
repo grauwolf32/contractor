@@ -43,31 +43,28 @@ describe("Library Operations", () => {
     expect(router.state.location.search).toBe("");
     expect(count()).toBe(operations.length);
   });
-  it("keeps the incoming search and origin while moving between exact versions", async () => {
+  it("keeps the search and origin for both Markdown input alternatives", async () => {
     const source = {
       returnTo: "/operations/performance?range=7d",
       returnLabel: "Operations performance",
     };
-    const { user, router } = renderApplication({
-      pathname: base + "/document-merge/2",
-      search: "?q=merge",
+    renderApplication({
+      pathname: base + "/document-compose/3",
+      search: "?q=compose",
       state: source,
     });
     const detail = await screen.findByRole("article", {
-      name: "document-merge@2",
+      name: "document-compose@3",
     });
-    expect(detail).toHaveTextContent("A report is produced.");
-    await user.click(within(detail).getByRole("link", { name: "v1" }));
-    expect(router.state.location.pathname).toBe(base + "/document-merge/1");
-    expect(
-      screen.getByRole("article", { name: "document-merge@1" }),
-    ).toHaveTextContent("Merge without review");
+    expect(detail).toHaveTextContent("2 alternatives");
+    expect(detail).toHaveTextContent("materials");
+    expect(within(detail).queryByRole("link", { name: /^v[12]$/ })).toBeNull();
     expect(
       screen.getByRole("link", { name: /Operations performance/ }),
     ).toHaveAttribute("href", source.returnTo);
     expect(
       screen.getByRole("link", { name: "All operations" }),
-    ).toHaveAttribute("href", base + "?q=merge");
+    ).toHaveAttribute("href", base + "?q=compose");
   });
   it("keeps a pinned detail outside a search and shows alternative inputs and writes", async () => {
     renderApplication(base + "/publish-findings/1?q=rebase");
@@ -83,9 +80,9 @@ describe("Library Operations", () => {
     );
   });
   it("describes variable files without presenting a wildcard as a file name", async () => {
-    renderApplication(base + "/artifact-manifest-check/1");
+    renderApplication(base + "/manifest-check/1");
     const detail = await screen.findByRole("article", {
-      name: "artifact-manifest-check@1",
+      name: "manifest-check@1",
     });
     expect(detail).toHaveTextContent("One or more named files (all required)");
   });

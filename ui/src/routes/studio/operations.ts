@@ -13,6 +13,8 @@ import {
 } from "../../api/operation-catalog";
 
 export function argumentFor(op: Operation, name: string) {
+  if (op.ref === "manifest-check@1" && name === "mode")
+    return { source: "literal", value: "exact" };
   return op.binding === "literal"
     ? { source: "literal", value: "" }
     : { source: "parameter", name };
@@ -30,7 +32,7 @@ export function resultFor(slot: Slot, stage: string) {
 export function addOperation(draft: Draft, op: Operation, alternative: number) {
   const spec = record(draft.value.spec);
   const stages = record(spec.stages);
-  const base = op.ref === "research-input@1" ? "handoff" : "transform";
+  const base = op.ref === "parameter-to-artifact@1" ? "handoff" : "transform";
   const name = Object.hasOwn(stages, base) ? uniqueName(stages, base) : base;
   const path: Path = ["spec", "stages", name];
   const inputs = record(spec.inputs);
@@ -40,7 +42,11 @@ export function addOperation(draft: Draft, op: Operation, alternative: number) {
     const key =
       slot.name === "*"
         ? (Object.keys(inputs).find(
-            (name) => !group.some((other) => other.name === name),
+            (name) =>
+              !group.some((other) => other.name === name) &&
+              (op.ref !== "document-compose@3" ||
+                (name !== "materials" &&
+                  record(inputs[name]).materialSet !== true)),
           ) ?? "source")
         : slot.name;
     if (slot.required || Object.hasOwn(inputs, key))
@@ -134,12 +140,28 @@ export function operationIssues(stage: Record<string, unknown>): string[] {
   if (!op.conflict && record(stage.on).conflict !== undefined)
     issues.push("This operation does not accept a conflict transition.");
   const incoming = record(record(stage.context).artifacts);
-  if (!op.inputs.some((group) => matches(group, incoming)))
+  const mode = record(record(selection.arguments).mode).value;
+  const manifest = op.ref === "manifest-check@1";
+  const wires =
+    manifest && mode === "subset" && Object.hasOwn(incoming, "manifest")
+      ? {
+          ...incoming,
+          manifest: { ...record(incoming.manifest), required: true },
+        }
+      : incoming;
+  const selected =
+    op.ref === "document-compose@3" && Object.hasOwn(incoming, "materials");
+  if (
+    !(selected
+      ? matches(op.inputs[0]!, incoming)
+      : op.inputs.some((group) => matches(group, wires)))
+  )
     issues.push(
       "Check incoming file names and required flags against the selected inputs.",
     );
   const args = record(selection.arguments);
   if (
+    (manifest && mode !== "exact" && mode !== "subset") ||
     selection.arguments == null ||
     Object.keys(args).some(
       (key) => !op.arguments.some((s) => s.name === key),

@@ -153,7 +153,7 @@ func (t researchTable) bindAnswers(pin string, facts, evidence [][]byte) (map[st
 			}
 			q, ok := rows[a.ID]
 			y := scalar(a.Observed)
-			if !ok || y == nil || (channel == 1 && q.Channel == "fact") || (seen[a.ID] != nil && seen[a.ID] != y) {
+			if !ok || y == nil || (channel == 1 && q.Channel == "fact") {
 				return nil, false
 			}
 			allowed := false
@@ -163,10 +163,9 @@ func (t researchTable) bindAnswers(pin string, facts, evidence [][]byte) (map[st
 					break
 				}
 			}
-			if !allowed {
+			if !allowed || !recordReading(seen, a.ID, y) {
 				return nil, false
 			}
-			seen[a.ID] = y
 		}
 	}
 	return seen, true

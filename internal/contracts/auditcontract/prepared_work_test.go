@@ -1,6 +1,7 @@
 package auditcontract_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -35,12 +36,19 @@ func TestSharedPreparedWorkDocumentBounds(t *testing.T) {
 		}
 		data, _ := json.Marshal(list)
 		result, err := auditcontract.Decode(data, []byte(fixture.Cases[0].Context))
+		encoded, encodeErr := auditcontract.EncodePreparedWork(list.Work, list.Gaps)
+		if (encodeErr == nil) != (err == nil) || !bytes.Equal(encoded, result) {
+			t.Fatalf("encoder diverged on %d ordered items: %v", count, encodeErr)
+		}
 		if count == auditcontract.MaxPreparedWork && err != nil {
 			t.Fatal(err)
 		}
 		if count > auditcontract.MaxPreparedWork && (err == nil || len(result) != 0) {
 			t.Fatal("over-bound list returned partial output")
 		}
+	}
+	if result, err := auditcontract.EncodePreparedWork([]auditcontract.PreparedSelection{item, item}, list.Gaps); err == nil || len(result) != 0 {
+		t.Fatal("duplicate key returned output")
 	}
 	list.Work = []auditcontract.PreparedSelection{item}
 	list.Gaps = []string{}
@@ -59,7 +67,13 @@ func TestSharedPreparedWorkDocumentBounds(t *testing.T) {
 	if err != nil || len(canonical) != auditcontract.MaxPreparedWorkBytes {
 		t.Fatalf("canonical ceiling: %d %v", len(canonical), err)
 	}
+	if data, err := auditcontract.EncodePreparedWork(list.Work, list.Gaps); err != nil || !bytes.Equal(data, canonical) {
+		t.Fatalf("encoder ceiling: %d %v", len(data), err)
+	}
 	list.Gaps[len(list.Gaps)-1] += "x"
+	if result, err := auditcontract.EncodePreparedWork(list.Work, list.Gaps); err == nil || len(result) != 0 {
+		t.Fatal("encoder metadata overflow returned output")
+	}
 	data, _ = json.Marshal(list)
 	if result, err := auditcontract.Decode(data, nil); err == nil || len(result) != 0 {
 		t.Fatal("metadata overflow returned output")

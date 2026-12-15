@@ -3,42 +3,37 @@ package contracts
 // Registered Server operation identities are shared by configuration and
 // operation composition. Their implementations live outside this contract.
 const (
-	ArtifactCopyOperation        = "artifact-copy@1"
-	MemorySnapshotOperation      = "memory-snapshot@1"
-	PublishFindingsOperation     = "publish-findings@1"
-	SitemapOpenAPIJoinOperation  = "sitemap-openapi-join@1"
-	SitemapApplyOpenAPIOperation = "sitemap-apply-openapi@1"
-	OpenAPIPrepareWorkOperation  = "openapi-prepare-work@1"
-	OpenAPIDiff                  = "openapi-diff@1"
-	SourceDiff                   = "source-diff@1"
-	AuditReportDiff              = "audit-report-diff@1"
-	ArtifactManifest             = "artifact-manifest@1"
-	ArtifactTextDiff             = "artifact-text-diff@1"
-	DocumentComposeMaterials     = "document-compose@2"
-	DocumentCompose              = "document-compose@1"
-	JSONMerge                    = "json-merge@1"
-	DocumentMerge                = "document-merge@1"
-	DocumentMergeReview          = "document-merge@2"
-	DocumentRebase               = "document-rebase@1"
-	DocumentApply                = "document-apply@1"
-	MaterialSetMerge             = "material-set-merge@1"
-	ArtifactManifestCheck        = "artifact-manifest-check@1"
-	DocumentValidate             = "document-validate@1"
-	ArtifactArchive              = "artifact-archive@1"
-	WorkspaceOverlayMerge        = "workspace-overlay-merge@1"
-	ResearchInput                = "research-input@1"
-	ResearchInputParameter       = "collected"
-	ResearchNext                 = "research-next@1"
-	ResearchUpdate               = "research-update@1"
-	ResearchSelect               = "research-select@1"
-	ResearchObserve              = "research-observe@1"
-	ResearchRegistry             = "research-registry@1"
-	ResearchPredict              = "research-predict@1"
-	ResearchCompare              = "research-compare@1"
-	ResearchForecast             = "research-forecast@1"
-	ResearchPrepare              = "research-prepare@1"
-	ResearchFrontier             = "research-frontier@1"
-	AnalysisProvenanceCheck      = "analysis-provenance-check@1"
+	ArtifactCopyOperation       = "artifact-copy@1"
+	MemorySnapshotOperation     = "memory-snapshot@1"
+	PublishFindingsOperation    = "publish-findings@1"
+	SitemapReconcileOperation   = "sitemap-reconcile@1"
+	SitemapApplyOperation       = "sitemap-apply@1"
+	OpenAPIPrepareWorkOperation = "openapi-prepare-work@1"
+	OpenAPIDiff                 = "openapi-diff@1"
+	SourceDiff                  = "source-diff@1"
+	ArtifactManifest            = "artifact-manifest@1"
+	ArtifactTextDiff            = "artifact-text-diff@1"
+	DocumentCompose             = "document-compose@3"
+	JSONMerge                   = "json-merge@1"
+	DocumentMergeReview         = "document-merge@2"
+	DocumentRebase              = "document-rebase@1"
+	DocumentApply               = "document-apply@1"
+	MaterialSetMerge            = "material-set-merge@1"
+	ManifestCheck               = "manifest-check@1"
+	DocumentValidate            = "document-validate@1"
+	ArtifactArchive             = "artifact-archive@1"
+	WorkspaceOverlayMerge       = "workspace-overlay-merge@1"
+	ParameterToArtifact         = "parameter-to-artifact@1"
+	ParameterArtifactArgument   = "collected"
+	SelectAction                = "select-action@1"
+	ApplyActionResult           = "apply-action-result@1"
+	SelectCheck                 = "select-check@1"
+	RecordObservation           = "record-observation@1"
+	RegistrySnapshot            = "registry-snapshot@1"
+	EvaluateRules               = "evaluate-rules@1"
+	ComparePredictions          = "compare-predictions@1"
+	ResolveObservations         = "resolve-observations@1"
+	RankCandidates              = "rank-candidates@1"
 )
 
 // ValidResearchStrategy lists deterministic selectors over a fixed pool.
@@ -77,10 +72,6 @@ func ArtifactTransforms() map[string]TransformShape {
 			Inputs:  merge,
 			Outputs: map[string][]string{"document": {"application/json"}},
 		},
-		DocumentMerge: {
-			Inputs:  merge,
-			Outputs: map[string][]string{"document": DocumentMergeMediaTypes()},
-		},
 		DocumentMergeReview: {
 			Inputs:  merge,
 			Outputs: map[string][]string{"document": DocumentMergeMediaTypes(), "report": {"application/json"}},
@@ -93,29 +84,25 @@ func ArtifactTransforms() map[string]TransformShape {
 			Inputs:  map[string]bool{"current": true},
 			Outputs: map[string][]string{"report": {"application/json"}},
 		},
-		DocumentComposeMaterials: {map[string]bool{"materials": true}, map[string][]string{"document": {"text/markdown"}}},
-		OpenAPIDiff:              {baseline, comparison},
-		SourceDiff:               {pair, map[string][]string{"diff": {"application/json"}, "patch": {"text/x-diff"}}},
-		AuditReportDiff:          {pair, comparison},
-		ArtifactManifest:         {nil, map[string][]string{"manifest": {"application/json"}}},
-		ArtifactTextDiff:         {baseline, map[string][]string{"patch": {"text/x-diff"}}},
-		DocumentCompose:          {nil, map[string][]string{"document": {"text/markdown"}}},
-		MaterialSetMerge:         {map[string]bool{"left": true, "right": true}, map[string][]string{"materials": {"application/json"}}},
-		ArtifactManifestCheck:    {nil, map[string][]string{"report": {"application/json"}}},
-		DocumentValidate:         {map[string]bool{"document": true}, map[string][]string{"report": {"application/json"}}},
-		ArtifactArchive:          {nil, map[string][]string{"archive": {"application/zip"}}},
-		WorkspaceOverlayMerge:    {map[string]bool{"source": true, "left": true, "right": true}, map[string][]string{"state": {OverlayMediaType}}},
-		ResearchRegistry:         {map[string]bool{"selection": true}, map[string][]string{"registry": {"application/json"}}},
-		ResearchPredict:          {map[string]bool{"registry": true, "vocabulary": true, "rules": true, "menu": true}, map[string][]string{"tree": {"application/json"}}},
-		ResearchCompare:          {map[string]bool{"tree": true, "selection": true}, map[string][]string{"comparison": {"application/json"}}},
-		ResearchForecast:         {map[string]bool{"registry": true, "rules": true, "menu": true}, map[string][]string{"tree": {"application/json"}}},
-		ResearchPrepare:          {map[string]bool{"tree": true, "selection": true}, map[string][]string{"facts": {"application/json"}, "evidence": {"application/json"}}},
-		ResearchFrontier:         {map[string]bool{"tree": true, "facts": true, "evidence": true}, map[string][]string{"frontier": {"application/json"}}},
-		ResearchInput:            {map[string]bool{}, map[string][]string{ResearchInputParameter: {"application/json"}}},
-		ResearchUpdate:           {map[string]bool{"state": true, "source": true, "decision": false, "result": false, "tree": false, "selection": false, "comparison": false}, map[string][]string{"state": {"application/json"}}},
-		ResearchNext:             {map[string]bool{"state": true, "source": true}, map[string][]string{"decision": {"application/json"}}},
-		ResearchSelect:           {map[string]bool{"proposals": true}, map[string][]string{"decision": {"application/json"}}},
-		ResearchObserve:          {map[string]bool{"proposals": true, "decision": true, "measurement": true}, map[string][]string{"proposals": {"application/json"}}},
-		AnalysisProvenanceCheck:  {map[string]bool{"source": true, "dependency_report": true, "project_report": true, "manifest": false}, map[string][]string{"provenance": {"application/json"}}},
+		OpenAPIDiff:           {baseline, comparison},
+		SourceDiff:            {pair, map[string][]string{"diff": {"application/json"}, "patch": {"text/x-diff"}}},
+		ArtifactManifest:      {nil, map[string][]string{"manifest": {"application/json"}}},
+		ArtifactTextDiff:      {baseline, map[string][]string{"patch": {"text/x-diff"}}},
+		DocumentCompose:       {nil, map[string][]string{"document": {"text/markdown"}}},
+		MaterialSetMerge:      {map[string]bool{"left": true, "right": true}, map[string][]string{"materials": {"application/json"}}},
+		ManifestCheck:         {nil, map[string][]string{"report": {"application/json"}}},
+		DocumentValidate:      {map[string]bool{"document": true}, map[string][]string{"report": {"application/json"}}},
+		ArtifactArchive:       {nil, map[string][]string{"archive": {"application/zip"}}},
+		WorkspaceOverlayMerge: {map[string]bool{"source": true, "left": true, "right": true}, map[string][]string{"state": {OverlayMediaType}}},
+		RegistrySnapshot:      {map[string]bool{"selection": true}, map[string][]string{"registry": {"application/json"}}},
+		EvaluateRules:         {map[string]bool{"registry": true, "vocabulary": false, "rules": true, "menu": true}, map[string][]string{"tree": {"application/json"}}},
+		ComparePredictions:    {map[string]bool{"tree": true, "selection": true}, map[string][]string{"comparison": {"application/json"}}},
+		ResolveObservations:   {map[string]bool{"tree": true, "selection": true}, map[string][]string{"facts": {"application/json"}, "evidence": {"application/json"}}},
+		RankCandidates:        {map[string]bool{"tree": true, "facts": true, "evidence": true}, map[string][]string{"frontier": {"application/json"}}},
+		ParameterToArtifact:   {map[string]bool{}, map[string][]string{ParameterArtifactArgument: {"application/json"}}},
+		ApplyActionResult:     {map[string]bool{"state": true, "source": true, "decision": false, "result": false, "tree": false, "selection": false, "comparison": false}, map[string][]string{"state": {"application/json"}}},
+		SelectAction:          {map[string]bool{"state": true, "source": true}, map[string][]string{"decision": {"application/json"}}},
+		SelectCheck:           {map[string]bool{"proposals": true}, map[string][]string{"decision": {"application/json"}}},
+		RecordObservation:     {map[string]bool{"proposals": true, "decision": true, "measurement": true}, map[string][]string{"proposals": {"application/json"}}},
 	}
 }

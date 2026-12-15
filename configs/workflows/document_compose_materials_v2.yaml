@@ -1,0 +1,40 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: document-compose-materials
+  version: '2'
+spec:
+  parameters: {}
+  inputs:
+    materials:
+      required: true
+      mediaTypes: ['*/*']
+      materialSet: true
+  outputs:
+    document:
+      projectMaterial: true
+      required: true
+      mediaTypes: [text/markdown]
+      primary: true
+  entryStage: transform
+  stages:
+    transform:
+      objective: Assemble Markdown from a mixed selection in source name and revision order
+      operation:
+        ref: document-compose@3
+        arguments: {}
+      context:
+        artifacts:
+          materials: {namespace: inputs, name: materials, required: true}
+      result:
+        artifacts:
+          document:
+            required: true
+            mediaTypes: [text/markdown]
+            from: {namespace: transform, name: document}
+      workflowOutputs:
+        document: document
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

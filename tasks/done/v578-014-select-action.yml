@@ -1,0 +1,88 @@
+schema_version: '1.0'
+id: V578-014
+title: Separate action selection and transition policy
+milestone: server-operations-2026-12
+epic: workflows
+kind: feature
+priority: P2
+status: completed
+depends_on:
+- V578-001
+languages:
+- go
+- yaml
+- markdown
+- typescript
+- json
+goal: Let the Workflow declare the available actions and policy. Validate deterministic selection against the
+  exact state.
+demonstration: research-cycle, research-simple and research-adaptive select a permitted action. Verify the result
+  and rejection paths through the actual consumer before retiring any prior reference.
+context:
+  authority: User decision 2026-12-15. Keep scenario strategy in Workflows, interpretation in Workers and deterministic
+    capabilities in Server operations. Implement the review in three passes. Names and consolidation choices are
+    proposals subject to demonstrated equivalence. User 2026-12-15 selected versioned migration even if old references
+    cease to resolve. V578-019 owns the coordinated public contract and Workflow cutover.
+  specification:
+  - docs/spec/execution/server-operations.md#SOP-R37
+  - docs/spec/configuration/catalog.md#CAT-R78
+  consumer: research-cycle, research-simple and research-adaptive select a permitted action.
+  pass_number: 3
+scope:
+  in:
+  - Let the Workflow declare the available actions and policy. Validate deterministic selection against the exact
+    state.
+  - Reject unbound branches and stale state. Preserve stopping rules and budget limits.
+  - Trace current callers, exact identities and stored references. Update the owning spec and affected contracts,
+    fixtures, clients, Studio and versioned Workflows together where public behavior changes.
+  out:
+  - No live deployment, changes to retained snapshots or managed identities, legacy readers or speculative operations.
+requirements:
+- id: R1
+  text: Let the Workflow declare the available actions and policy. Validate deterministic selection against the
+    exact state.
+- id: R2
+  text: Reject unbound branches and stale state. Preserve stopping rules and budget limits.
+- id: R3
+  text: Keep a single implementation of each rule. Require a real consumer and equivalent authority and bounds
+    for consolidation. Record evidence if distinct public contracts remain necessary.
+failure_outcomes:
+- operation: Separate action selection and transition policy
+  permanent: Reject malformed or unauthorized bindings before publication under SOP-R8. No partial output.
+  retryable: Only classified storage failures within current Stage budget.
+  ambiguous: Reconcile the same exact bindings or domain receipt under SOP-R7. Never select newer input.
+  cancelled: Join outstanding work and recheck fences before commit.
+  timeout: Current Stage deadline. No background job.
+cardinality:
+- collection: LIM-SOP-10
+  expected: One invocation over the declared exact inputs.
+  maximum: LIM-SOP-10
+  bound: Validate individual and aggregate limits before materialization. No cross-project scans.
+lifecycle:
+- entity: Stage result
+  delete: Existing Run deletion and domain authority apply.
+  cascade: No implicit publication, ownership transfer or new retention root.
+  retention: Existing exact revisions, claims and receipts retain their original lifetime.
+acceptance_criteria:
+- id: A1
+  given: research-cycle, research-simple and research-adaptive select a permitted action.
+  when: The declared inputs are processed
+  then: Let the Workflow declare the available actions and policy. Validate deterministic selection against the
+    exact state.
+- id: A2
+  given: A conflicting, invalid or oversized input
+  when: Validation or publication fails
+  then: Reject unbound branches and stale state. Preserve stopping rules and budget limits.
+tests:
+- command: go test ./internal/artifactops -run '^TestResearchNext' -count=1
+  covers:
+  - A1
+  - A2
+- command: go run ./cmd/contractor server config validate --root ./configs
+  covers:
+  - A1
+implementation_commit: 1e7e396d26279df45d0910b12669c484455a7dd4
+verification:
+- Ranking receives frozen Workflow policy and budget separately from exit criteria, with common exact input validation.
+  Focused Go checks passed without skips for ^Test(ResearchNext|SharedResearchNext|ResearchCoverage) and ^TestSharedPostgresResearch(Next|Coverage)$
+  against disposable PostgreSQL. The shipped root validated.

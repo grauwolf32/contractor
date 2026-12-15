@@ -64,10 +64,6 @@ const actions = new Map<string, [string, string]>([
     ],
   ],
   [
-    "audit-report-diff",
-    ["Compare check reports", "Review differences between two check reports."],
-  ],
-  [
     "artifact-text-diff",
     ["Compare text files", "Show line changes between two text materials."],
   ],

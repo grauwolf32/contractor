@@ -226,13 +226,21 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 			return fmt.Errorf("Stage %q: %w", name, err)
 		}
 		if stage.Operation != nil {
-			if stage.Operation.Ref == contracts.MaterialSetMerge || stage.Operation.Ref == contracts.DocumentComposeMaterials {
+			if stage.Operation.Ref == contracts.DocumentCompose {
+				for slot, input := range stage.Context.Artifacts {
+					isSet := input.Namespace == "inputs" && workflow.Inputs[input.Name].MaterialSet
+					if isSet != (slot == "materials") {
+						return fmt.Errorf("document composition requires a material set only for the materials slot")
+					}
+				}
+			}
+			if stage.Operation.Ref == contracts.MaterialSetMerge {
 				for _, input := range stage.Context.Artifacts {
 					if !workflow.Inputs[input.Name].MaterialSet {
 						return fmt.Errorf("material operation requires declared material sets")
 					}
 				}
-				if stage.Operation.Ref == contracts.MaterialSetMerge && stage.Context.Artifacts["left"].Name == stage.Context.Artifacts["right"].Name {
+				if stage.Context.Artifacts["left"].Name == stage.Context.Artifacts["right"].Name {
 					return fmt.Errorf("material merge requires distinct input slots")
 				}
 			}

@@ -10,27 +10,9 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
-	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
 
 const MaxResearchStateBytes = 64 << 10
-
-// ResearchInput checks the envelope only. Consumers validate their own schema,
-// and their digests cover the original whitespace, escapes and number spelling.
-func ResearchInput(raw string) ([]byte, error) {
-	if len(raw) > MaxResearchStateBytes || !utf8.ValidString(raw) {
-		return nil, errResearch
-	}
-	body := strings.TrimLeft(raw, " \t\n\r")
-	if len(body) == 0 || (body[0] != '[' && body[0] != '{') {
-		return nil, errResearch
-	}
-	data := []byte(raw)
-	if !strictjson.ValidUnicodeEscapes(data) || strictjson.RejectDuplicateKeys(data) != nil {
-		return nil, errResearch
-	}
-	return data, nil
-}
 
 type cycleState struct {
 	Schema       string           `json:"schema" strictjson:"required"`
@@ -161,7 +143,7 @@ func (s cycleState) view() (poolView, error) {
 		raw = append(raw, b)
 	}
 	// Only normalized observations from the visible state enter this projection.
-	// Retained Project material is resolved separately by research-compare.
+	// Retained Project material is resolved separately by compare-predictions.
 	pin := contentdigest.Bytes(s.Table)
 	answers, ok := table.bindAnswers(pin, raw, nil)
 	if !ok {

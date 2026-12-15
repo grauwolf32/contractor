@@ -1,0 +1,97 @@
+schema_version: '1.0'
+id: V578-017
+title: Keep comparison over normalized map artifacts pure
+milestone: server-operations-2026-12
+epic: workflows
+kind: feature
+priority: P2
+status: completed
+depends_on:
+- V578-001
+languages:
+- go
+- yaml
+- markdown
+- typescript
+- json
+goal: Separate source decoding and deterministic comparison. Keep the comparison read-only with explicit provenance.
+demonstration: sitemap-openapi-reconcile compares existing pinned artifacts. Verify the result and rejection paths
+  through the actual consumer before retiring any prior reference.
+context:
+  authority: User decision 2026-12-15. Keep scenario strategy in Workflows, interpretation in Workers and deterministic
+    capabilities in Server operations. Implement the review in three passes. Names and consolidation choices are
+    proposals subject to demonstrated equivalence. User 2026-12-15 requires migrating active consumers to new
+    versions and retiring the former public references even when previously pinned selections become unavailable.
+    Stored history must remain unchanged.
+  specification:
+  - docs/spec/execution/server-operations.md#SOP-R4
+  - docs/spec/configuration/catalog.md#CAT-R78
+  - docs/spec/artifacts/project-sitemap.md#SMT-R26
+  consumer: sitemap-openapi-reconcile compares existing pinned artifacts.
+  pass_number: 3
+scope:
+  in:
+  - Separate source decoding and deterministic comparison. Keep the comparison read-only with explicit provenance.
+  - Reject stale or ambiguous input. Preserve manual edits and unrelated sources.
+  - Trace current callers, exact identities and stored references. Update the owning spec and affected contracts,
+    fixtures, clients, Studio and versioned Workflows together where public behavior changes.
+  - Reissue sitemap-openapi-reconcile@3 with sitemap-reconcile@1 and retire dependent old versions in the shipped
+    catalog. Retain the OpenAPI adapter as the only supported source format.
+  out:
+  - No live deployment, changes to retained snapshots or managed identities, legacy readers or speculative operations.
+requirements:
+- id: R1
+  text: Separate source decoding and deterministic comparison. Keep the comparison read-only with explicit provenance.
+- id: R2
+  text: Reject stale or ambiguous input. Preserve manual edits and unrelated sources.
+- id: R3
+  text: Keep a single implementation of each rule. Require a real consumer and equivalent authority and bounds
+    for consolidation. Record evidence if distinct public contracts remain necessary.
+failure_outcomes:
+- operation: Keep comparison over normalized map artifacts pure
+  permanent: Reject malformed or unauthorized bindings before publication under SOP-R8. No partial output.
+  retryable: Only classified storage failures within current Stage budget.
+  ambiguous: Reconcile the same exact bindings or domain receipt under SOP-R7. Never select newer input.
+  cancelled: Join outstanding work and recheck fences before commit.
+  timeout: Current Stage deadline. No background job.
+cardinality:
+- collection: SMT-R26 through SMT-R30, one pair of exact artifacts
+  expected: One invocation over the declared exact inputs.
+  maximum: SMT-R26 through SMT-R30, one pair of exact artifacts
+  bound: Validate individual and aggregate limits before materialization. No cross-project scans.
+lifecycle:
+- entity: Stage result
+  delete: Existing Run deletion and domain authority apply.
+  cascade: No implicit publication, ownership transfer or new retention root.
+  retention: Existing exact revisions, claims and receipts retain their original lifetime.
+acceptance_criteria:
+- id: A1
+  given: sitemap-openapi-reconcile compares existing pinned artifacts.
+  when: The declared inputs are processed
+  then: Separate source decoding and deterministic comparison. Keep the comparison read-only with explicit provenance.
+- id: A2
+  given: A conflicting, invalid or oversized input
+  when: Validation or publication fails
+  then: Reject stale or ambiguous input. Preserve manual edits and unrelated sources.
+- id: A3
+  given: The shipped catalog and operation inventory
+  when: Resolving current consumers on a clean installation
+  then: Reissue sitemap-openapi-reconcile@3 with sitemap-reconcile@1 and retire dependent old versions in the
+    shipped catalog. Retain the OpenAPI adapter as the only supported source format.
+tests:
+- command: go test ./internal/projectsitemap -run '^TestOpenAPIJoin' -count=1
+  covers:
+  - A1
+  - A2
+- command: go run ./cmd/contractor server config validate --root ./configs
+  covers:
+  - A1
+- command: go run ./cmd/contractor server config validate --root ./configs
+  covers:
+  - A3
+implementation_commit: f8fdb2716353929706a460030088a965b50df3ff
+verification:
+- Reused the same normalized source against two predecessors without carrying state across comparisons. Verified
+  Workflow display and preview via Studio and the production process test. Focused tests passed for OpenAPIJoin,
+  invalid bindings, stage configuration, catalog, planner identities, Project materials, PostgreSQL Scheduler
+  operations and the versioned Workflow paths. Specs, lock, graph, clients and Studio validated.

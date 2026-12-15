@@ -1,0 +1,84 @@
+schema_version: '1.0'
+id: V578-010
+title: Separate observation recording from interpretation
+milestone: server-operations-2026-12
+epic: workflows
+kind: feature
+priority: P2
+status: completed
+depends_on:
+- V578-001
+languages:
+- go
+- yaml
+- markdown
+- typescript
+- json
+goal: Validate the exact selected identifier and type before appending the observation deterministically.
+demonstration: The supplied research-observe consumer appends one measured value to a selected proposal. Verify
+  the result and rejection paths through the actual consumer before retiring any prior reference.
+context:
+  authority: User decision 2026-12-15. Keep scenario strategy in Workflows, interpretation in Workers and deterministic
+    capabilities in Server operations. Implement the review in three passes. Names and consolidation choices are
+    proposals subject to demonstrated equivalence. User 2026-12-15 selected versioned migration even if old references
+    cease to resolve. V578-019 owns the coordinated public contract and Workflow cutover.
+  specification:
+  - docs/spec/execution/server-operations.md#SOP-R30
+  - docs/spec/configuration/catalog.md#CAT-R78
+  consumer: The supplied research-observe consumer appends one measured value to a selected proposal.
+  pass_number: 2
+scope:
+  in:
+  - Validate the exact selected identifier and type before appending the observation deterministically.
+  - Reject stale decisions, accidental type coercion and duplicate observations before publication.
+  - Trace current callers, exact identities and stored references. Update the owning spec and affected contracts,
+    fixtures, clients, Studio and versioned Workflows together where public behavior changes.
+  out:
+  - No live deployment, changes to retained snapshots or managed identities, legacy readers or speculative operations.
+requirements:
+- id: R1
+  text: Validate the exact selected identifier and type before appending the observation deterministically.
+- id: R2
+  text: Reject stale decisions, accidental type coercion and duplicate observations before publication.
+- id: R3
+  text: Keep a single implementation of each rule. Require a real consumer and equivalent authority and bounds
+    for consolidation. Record evidence if distinct public contracts remain necessary.
+failure_outcomes:
+- operation: Separate observation recording from interpretation
+  permanent: Reject malformed or unauthorized bindings before publication under SOP-R8. No partial output.
+  retryable: Only classified storage failures within current Stage budget.
+  ambiguous: Reconcile the same exact bindings or domain receipt under SOP-R7. Never select newer input.
+  cancelled: Join outstanding work and recheck fences before commit.
+  timeout: Current Stage deadline. No background job.
+cardinality:
+- collection: LIM-SOP-5
+  expected: One invocation over the declared exact inputs.
+  maximum: LIM-SOP-5
+  bound: Validate individual and aggregate limits before materialization. No cross-project scans.
+lifecycle:
+- entity: Stage result
+  delete: Existing Run deletion and domain authority apply.
+  cascade: No implicit publication, ownership transfer or new retention root.
+  retention: Existing exact revisions, claims and receipts retain their original lifetime.
+acceptance_criteria:
+- id: A1
+  given: The supplied research-observe consumer appends one measured value to a selected proposal.
+  when: The declared inputs are processed
+  then: Validate the exact selected identifier and type before appending the observation deterministically.
+- id: A2
+  given: A conflicting, invalid or oversized input
+  when: Validation or publication fails
+  then: Reject stale decisions, accidental type coercion and duplicate observations before publication.
+tests:
+- command: go test ./internal/artifactops -run '^Test(SharedResearchObservation|ResearchObservation)' -count=1
+  covers:
+  - A1
+  - A2
+- command: go run ./cmd/contractor server config validate --root ./configs
+  covers:
+  - A1
+implementation_commit: b7d2c6e8eec0eff33e310ff98899723fcdaa4784
+verification:
+- Scalar measurement bounds and exact selected identity are checked once before projecting the pinned vector into
+  the next pool. Focused Go checks passed without skips for ^Test(SharedResearchObservation|ResearchObservation|SharedResearchSelection|ResearchProposal)
+  and ^TestSharedPostgresArtifactTransforms$ against disposable PostgreSQL. The shipped root validated.

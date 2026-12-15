@@ -15,65 +15,100 @@ Studio покажет обязательные и необязательные �
 `document-apply@1`. Публикация выходных материалов Workflow настраивается
 отдельно.
 
+## Перед обновлением существующей установки
+
+Удалены операции `audit-report-diff@1` и `document-merge@1`, одноимённые
+Workflow и Workflow `audit-report-diff@2`. Экспорт отчётов сохранён.
+Для слияния с отчётом выберите Workflow `document-merge@2` или `@3`.
+Версия `@3` также публикует документ и патч в проекте. Перед обновлением
+проверьте установленные Workflow, закреплённые версии Audit и Eval, снимки
+Run и Stage. Если они ссылаются на удалённые операции, остановите обновление.
+[CAT-R78](../spec/configuration/catalog.md#cat-r78) требует строгой проверки
+снимков. Сохранённая контрольная сумма не заменяет обработчик.
+
+Для проверки манифеста используйте `manifest-check@1`. На него перешли
+`artifact-archive@4`, `analysis-provenance-check@2`, `openapi-from-analysis@5`
+и `likec4-from-analysis@5`. Обе прежние операции сняты с поставки.
+
+Сборки Markdown используют `document-compose@3`. Для передачи отдельных
+файлов укажите именованные входы. Для выборки задайте один вход `materials`.
+
+Прежние ссылки на операции с префиксом `research-` сняты с регистрации.
+В Workflow `research-predict@3` операция `evaluate-rules@1` требует словарь.
+Чтобы получить бинарный результат, выберите вторую группу входов без
+`vocabulary`. Если словарь объявлен, его отсутствие приводит к ошибке.
+Для собственных Workflow замените ссылки на операции в новой версии
+манифеста. В таблице слева указаны прежние имена без префикса `research-`.
+
+| Прежнее имя | Операция для новой версии Workflow |
+| --- | --- |
+| `input` | `parameter-to-artifact@1` |
+| `registry` | `registry-snapshot@1` |
+| `predict` и `forecast` | `evaluate-rules@1` со словарём и без него соответственно |
+| `compare` | `compare-predictions@1` |
+| `select` и `observe` | `select-check@1` и `record-observation@1` |
+| `prepare` и `frontier` | `resolve-observations@1` и `rank-candidates@1` |
+| `next` и `update` | `select-action@1` и `apply-action-result@1` |
+
+Для сверки карты выберите Workflow `sitemap-openapi-reconcile@3`.
+Запись в проект выполняет только `sitemap-openapi-apply@2`. Передайте ему
+те же исходные материалы. Если изменилась выбранная версия источника или
+пользователь отредактировал карту, заново проверьте результат сверки.
+
 ## Сколько раз операция объявлена в поставке
 
-Срез от 15 декабря 2026 года, граф `6f3ec56d7236`. В столбце
-«Все» учтены все 123 версии Workflow, в «Последние» — максимальная
-числовая версия каждого из 73 имён. Единица подсчёта — один этап с явным
+Срез от 15 декабря 2026 года, граф `7623ff0a8f53`. В столбце
+«Все» учтены все 127 версий Workflow, в «Последние» — максимальная
+числовая версия каждого из 77 имён. Единица подсчёта — один этап с явным
 `operation.ref`. В последнем столбце приведён один пример такого этапа.
 У строк с нулём там указаны проверки или примеры вне поставляемого каталога.
 
 | Операция | Назначение | Все | Последние | Пример или проверка |
 | --- | --- | ---: | ---: | --- |
-| `artifact-text-diff@1` | Сравнивает два текста UTF-8 и выдаёт патч. Без `before` объясняет, почему сравнение пропущено. | 18 | 7 | [`artifact-text-diff@2` · transform](../../configs/workflows/artifact_text_diff_v2.yaml) |
+| `artifact-text-diff@1` | Сравнивает два текста UTF-8 и выдаёт патч. Без `before` объясняет, почему сравнение пропущено. | 16 | 7 | [`artifact-text-diff@2` · transform](../../configs/workflows/artifact_text_diff_v2.yaml) |
 | `source-diff@1` | Сравнивает ZIP с исходниками по путям и хешам. Для изменённых текстов строит патч. | 2 | 1 | [`source-diff@2` · transform](../../configs/workflows/source_diff_v2.yaml) |
-| `openapi-diff@1` | Сравнивает контракты по HTTP-методу и пути. Без `before` возвращает пустые списки изменений и пояснение. | 10 | 4 | [`openapi-diff@2` · transform](../../configs/workflows/openapi_diff_v2.yaml) |
-| `audit-report-diff@1` | Сопоставляет два JSON-отчёта одного проекта. Показывает изменения технических показателей. | 2 | 1 | [`audit-report-diff@2` · transform](../../configs/workflows/audit_report_diff_v2.yaml) |
+| `openapi-diff@1` | Сравнивает контракты по HTTP-методу и пути. Без `before` возвращает пустые списки изменений и пояснение. | 9 | 4 | [`openapi-diff@2` · transform](../../configs/workflows/openapi_diff_v2.yaml) |
 | `document-merge@2` | Объединяет построчные правки к общей основе. При конфликте сохраняет только отчёт в Run. | 3 | 1 | [`document-merge@3` · merge](../../configs/workflows/document_merge_v3.yaml) |
 | `json-merge@1` | Объединяет независимые изменения полей JSON, даже если они на одной строке. Массив сравнивает целиком. | 1 | 1 | [`document-merge-json@1` · merge](../../configs/workflows/document_merge_json.yaml) |
-| `document-merge@1` | Объединяет правки без отчёта. При конфликте не создаёт документа. | 1 | 0 | [`document-merge@1` · merge](../../configs/workflows/document_merge.yaml) |
 | `document-rebase@1` | Переносит правки из результата Run на выбранную версию документа проекта. Сохраняет отчёт о конфликте. | 3 | 1 | [`document-rebase@2` · rebase](../../configs/workflows/document_rebase_v2.yaml) |
 | `document-apply@1` | **Запись в Project.** Принимает проверенный результат, если текущая версия совпадает с выбранной. При конфликте нет замены и отчёта. | 1 | 1 | [`document-apply@1` · apply](../../configs/workflows/document_apply.yaml) |
 | `document-validate@1` | Проверяет синтаксис одного JSON или YAML. Отчёт указывает точную версию файла. | 2 | 2 | [`document-merge@4` · validate](../../configs/workflows/document_merge_v4.yaml) |
-| `document-compose@2` | Собирает Markdown из смешанной выборки. Включает только `text/markdown` и указывает точные источники. | 1 | 1 | [`document-compose-materials@1` · transform](../../configs/workflows/document_compose_materials.yaml) |
-| `document-compose@1` | Собирает Markdown-разделы в порядке имён входов, добавляет оглавление и источники. | 2 | 1 | [`document-compose@2` · transform](../../configs/workflows/document_compose_v2.yaml) |
+| `document-compose@3` | Собирает именованные разделы Markdown в порядке имён или выбирает Markdown из одной проверенной выборки. Включает оглавление и ссылки на ревизии. | 2 | 2 | [`document-compose-materials@2` · transform](../../configs/workflows/document_compose_materials_v2.yaml) |
 | `artifact-copy@1` | Создаёт в Run копию точной версии файла с сохранением типа и содержимого. | 6 | 5 | [`artifact-copy@2` · copy](../../configs/workflows/artifact_copy_v2.yaml) |
 | `memory-snapshot@1` | Экспортирует выбранные заметки Memory в обычный JSON-файл текущего Run. | 0 | 0 | [пример Memory](../../api/testdata/server-operation-memory-snapshot.json) |
 | `artifact-manifest@1` | Перечисляет точные версии, размеры, типы и хеши выбранных файлов. | 13 | 5 | [`artifact-manifest@1` · transform](../../configs/workflows/artifact_manifest.yaml) |
-| `artifact-manifest-check@1` | Сверяет полный набор имён, хеши, размеры и типы файлов с отдельным манифестом. | 1 | 1 | [`artifact-archive@3` · verify](../../configs/workflows/artifact_archive_v3.yaml) |
+| `manifest-check@1` | Режим `exact` сверяет весь набор. Режим `subset` допускает дополнительные записи. Только при необязательном манифесте его отсутствие даёт `unverified`. | 4 | 4 | [`artifact-archive@4` · verify](../../configs/workflows/artifact_archive_v4.yaml) |
 | `artifact-archive@1` | Упаковывает именованные файлы и манифест в ZIP. | 3 | 1 | [`artifact-archive@2` · transform](../../configs/workflows/artifact_archive_v2.yaml) |
 | `material-set-merge@1` | Объединяет две выборки материалов без дубликатов, сохраняя исходные ссылки. | 1 | 1 | [`material-set-merge@1` · transform](../../configs/workflows/material_set_merge.yaml) |
 | `workspace-overlay-merge@1` | Сводит два состояния рабочего пространства с общей ZIP-основой. Отклоняет конфликтующие изменения. | 1 | 1 | [`workspace-overlay-merge@1` · transform](../../configs/workflows/workspace_overlay_merge.yaml) |
-| `analysis-provenance-check@1` | Сверяет исходники и два отчёта с манифестом. Без манифеста возвращает `unverified`. | 5 | 3 | [`analysis-provenance-check@1` · transform](../../configs/workflows/analysis_provenance_check.yaml) |
-| `sitemap-openapi-join@1` | Показывает изменения карты по OpenAPI без записи в общую карту. Копии карты и отчёта необязательны. | 2 | 1 | [`sitemap-openapi-reconcile@2` · reconcile](../../configs/workflows/sitemap_openapi_reconcile_v2.yaml) |
-| `sitemap-apply-openapi@1` | **Запись в Project.** Обновляет общую карту при совпадении условий. Запись возможна и без выходных файлов. | 1 | 1 | [`sitemap-openapi-apply@1` · apply](../../configs/workflows/sitemap_openapi_apply.yaml) |
+| `sitemap-reconcile@1` | Показывает изменения карты по OpenAPI без записи в общую карту. Копии карты и отчёта необязательны. | 1 | 1 | [`sitemap-openapi-reconcile@3` · reconcile](../../configs/workflows/sitemap_openapi_reconcile_v3.yaml) |
+| `sitemap-apply@1` | **Запись в Project.** Обновляет общую карту при совпадении условий. Запись возможна и без выходных файлов. | 1 | 1 | [`sitemap-openapi-apply@2` · apply](../../configs/workflows/sitemap_openapi_apply_v2.yaml) |
 | `openapi-prepare-work@1` | Формирует список работ по контракту. Использует строковые параметры и при выборе запросов принимает необязательный JSON `request_values`. | 4 | 2 | [`openapi-prepare-work@1` · prepare](../../configs/workflows/openapi_prepare_work.yaml) |
 | `publish-findings@1` | **Запись в Project.** Принимает пару `candidates` и `evidence` либо набор `materials`. Выдаёт сводку без файлов. При остановке уже записанные элементы сохраняются. | 17 | 15 | [`audit-openapi-nuclei-scan@2` · publish](../../configs/workflows/audit_openapi_nuclei_scan_v2.yaml) |
-| `research-registry@1` | Фиксирует выбранные версии гипотез из проекта в реестре `registry`. | 2 | 1 | [`research-predict@2` · snapshot](../../configs/workflows/research_predict_v2.yaml) |
-| `research-predict@1` | По реестру, словарю, правилам и меню строит общую таблицу прогнозов `tree`. | 2 | 1 | [`research-predict@2` · compute](../../configs/workflows/research_predict_v2.yaml) |
-| `research-compare@1` | Сопоставляет таблицу с выбранными наблюдениями проекта, выдаёт `comparison` и рекомендует следующий шаг. | 2 | 1 | [`research-compare@2` · compare](../../configs/workflows/research_compare_v2.yaml) |
-| `research-select@1` | Для фиксированного набора `proposals` и стратегии выдаёт решение `decision` о выборе измерения или остановке. | 0 | 0 | [проверка выбора](../../tools/researchcycle/assignment.py) |
-| `research-observe@1` | Перепроверяет решение и добавляет измерение `measurement` в обновлённый набор `proposals`. | 0 | 0 | [пример повтора](../../tests/e2e/testdata/research-cycle/repeat-workflow.yaml) |
-| `research-forecast@1` | Из реестра, целочисленных правил и меню строит бинарные прогнозы либо явно оставляет вопрос открытым. | 0 | 0 | [пример прогноза](../../api/testdata/research-forecast) |
-| `research-prepare@1` | Для бинарного дерева проверяет источники выбранных наблюдений в проекте и разделяет их на `facts` и `evidence`. | 0 | 0 | [проверка отбора](../../internal/artifactops/research_prepare_test.go) |
-| `research-frontier@1` | По дереву, фактам и наблюдениям ранжирует варианты с учётом общего шума источника. Результат — `frontier`. | 0 | 0 | [проверка шума](../../internal/artifactops/research_frontier_test.go) |
-| `research-input@1` | Сохраняет JSON из строкового параметра `collected` как `handoff/collected` только внутри Run. | 0 | 0 | [передача коллекции](../../tools/researchcycle/assignment.py) |
-| `research-next@1` | Выбирает разрешённое действие или останавливает цикл. Проверяет достаточность доказательств, если автор явно включил правило. | 2 | 2 | [`research-cycle@1` · check и exhausted](../../configs/workflows/research_cycle.yaml) |
-| `research-update@1` | Применяет результат выбранного действия или загружает наблюдения из сравнения проекта. Сохраняет точную ревизию состояния в Run. | 1 | 1 | [`research-cycle@1` · update](../../configs/workflows/research_cycle.yaml) |
+| `registry-snapshot@1` | Фиксирует выбранные версии гипотез из проекта в реестре `registry`. | 1 | 1 | [`research-predict@3` · snapshot](../../configs/workflows/research_predict_v3.yaml) |
+| `evaluate-rules@1` | Со словарём строит типизированную таблицу. Без привязки словаря выдаёт бинарный прогноз или открытый результат только внутри Run. | 1 | 1 | [`research-predict@3` · compute](../../configs/workflows/research_predict_v3.yaml) |
+| `compare-predictions@1` | Сопоставляет таблицу с выбранными наблюдениями проекта, выдаёт `comparison` и рекомендует следующий шаг. | 1 | 1 | [`research-compare@3` · compare](../../configs/workflows/research_compare_v3.yaml) |
+| `select-check@1` | Для фиксированного набора `proposals` и стратегии выдаёт решение `decision` о выборе измерения или остановке. | 0 | 0 | [проверка выбора](../../tools/researchcycle/assignment.py) |
+| `record-observation@1` | Перепроверяет решение и добавляет измерение `measurement` в обновлённый набор `proposals`. | 0 | 0 | [пример повтора](../../tests/e2e/testdata/research-cycle/repeat-workflow.yaml) |
+| `resolve-observations@1` | Для бинарного дерева проверяет источники выбранных наблюдений в проекте и разделяет их на `facts` и `evidence`. | 0 | 0 | [проверка отбора](../../internal/artifactops/research_prepare_test.go) |
+| `rank-candidates@1` | По дереву, фактам и наблюдениям ранжирует варианты с учётом общего шума источника. Результат — `frontier`. | 0 | 0 | [проверка шума](../../internal/artifactops/research_frontier_test.go) |
+| `parameter-to-artifact@1` | Сохраняет JSON из выбранного обязательного строкового параметра как `handoff/collected` только внутри Run. | 0 | 0 | [передача коллекции](../../tools/researchcycle/assignment.py) |
+| `select-action@1` | Выбирает разрешённое действие или останавливает цикл. Проверяет достаточность доказательств, если автор явно включил правило. | 6 | 4 | [`research-cycle@2` · check и exhausted](../../configs/workflows/research_cycle_v2.yaml) |
+| `apply-action-result@1` | Применяет результат выбранного действия или загружает наблюдения из сравнения проекта. Сохраняет точную ревизию состояния в Run. | 5 | 3 | [`research-cycle@2` · update](../../configs/workflows/research_cycle_v2.yaml) |
 
-В поставке **28 из 35** точных ссылок встречаются на **109 этапах**
-в 66 версиях Workflow. В последних версиях используются **27 ссылок на 63 этапах**
-в 37 Workflow. Только первая версия `document-merge` вызывает `document-merge@1`.
+Из **30** операций в поставке используются **24**. На них ссылаются
+**104 этапа** в 61 версии Workflow. В последних версиях используются
+**24 операции** на 66 этапах в 38 Workflow.
 
 ### Как выбрать проверку
 
 - Для сборки разделов из одной смешанной выборки выберите
-  [`document-compose-materials@1`](project-workflows.md#assemble-markdown-from-a-mixed-selection).
+  [`document-compose-materials@2`](project-workflows.md#assemble-markdown-from-a-mixed-selection).
   Передайте `materials`. Сервер проверит всю выборку и включит только
   `text/markdown`. Если нужны два или три раздела в заданном вручную порядке,
-  используйте Workflow `document-compose@2` с именованными входами.
+  используйте Workflow `document-compose@3` с именованными входами.
 
-- [`artifact-archive@3`](../../configs/workflows/artifact_archive_v3.yaml)
+- [`artifact-archive@4`](../../configs/workflows/artifact_archive_v4.yaml)
   принимает `source`, `document` и независимый `manifest` ровно для этих двух
   файлов. При несовпадении ZIP не создаётся. Совпадение подтверждает состав и
   содержимое. Происхождение манифеста нужно проверять отдельно.
@@ -118,12 +153,12 @@ Studio покажет обязательные и необязательные �
 тестовые примеры и каталоги конкретных установок в таблицу не входят.
 По этим числам нельзя судить о частоте выполнения или стоимости.
 
-## Почему сохранены разные операции Research
+## Как выбирать операции для работы с наблюдениями
 
-**Общий путь для новых задач** — `registry → predict → compare`.
-В [research-predict@2](../../configs/workflows/research_predict_v2.yaml)
+**Общий путь для новых задач** — `registry-snapshot → evaluate-rules → compare-predictions`.
+В [research-predict@3](../../configs/workflows/research_predict_v3.yaml)
 первый шаг фиксирует отбор из проекта, а второй строит таблицу.
-[research-compare@2](../../configs/workflows/research_compare_v2.yaml)
+[research-compare@3](../../configs/workflows/research_compare_v3.yaml)
 принимает эту таблицу и полный отбор наблюдений. В
 [примере со статусом документа](../../internal/artifactops/research_table_test.go)
 значения `0`, `false` и `"0"` различны. Неизвестный ответ и выход за
@@ -133,17 +168,17 @@ Studio покажет обязательные и необязательные �
 пересчитывает весь отбор. Сохраняем три операции, пока версии реестра,
 прогноза и отбора наблюдений можно выбирать независимо.
 
-**Фиксированный набор** — `select → observe`. Первая операция выбирает
+**Фиксированный набор** — `select-check → record-observation`. Первая операция выбирает
 из уже предложенных проверок. Вторая заново вычисляет решение, проверяет
 соответствие измерения выбранной проверке и обновляет набор. При `stop`
 добавить наблюдение нельзя. [Сборщик](../../tools/researchcycle/assignment.py)
 проверяет точный селектор, а связку показывает
 [тестовый Workflow](../../tests/e2e/testdata/research-cycle/repeat-workflow.yaml).
-Для `observe` подтверждён тестовый сценарий, использование на установках
+Для `record-observation` подтверждён тестовый сценарий, использование на установках
 неизвестно. Пересматривать пару стоит после проверки, что замена сохраняет
 порядок выбора, перепроверку решения и защиту от повторного измерения.
 
-**Бинарные прогнозы** — `forecast → prepare → frontier`. Формат дерева
+**Бинарные прогнозы** — `evaluate-rules → resolve-observations → rank-candidates`. Формат дерева
 отличается от общей таблицы, хотя обе используют имя выхода `tree`.
 Здесь отдельно моделируются случайная ошибка одного ответа и общая
 ошибка источника. Коррелированные ответы нельзя считать независимыми.
@@ -154,17 +189,24 @@ Studio покажет обязательные и необязательные �
 потребителей и решение владельца о судьбе численной модели и проверки
 происхождения наблюдений.
 
-**Передача коллекции и выбор в пределах бюджета** — `input`, `next` и `update`.
-Первая операция передаёт точные байты коллекции следующему этапу без
+**Передача коллекции и выбор в пределах бюджета** — `parameter-to-artifact`, `select-action` и `apply-action-result`.
+В [research-simple@5](../../configs/workflows/research_simple_v5.yaml)
+и [research-adaptive@5](../../configs/workflows/research_adaptive_v5.yaml)
+решение определяет следующую ветвь. Обе версии используют измеритель
+`research-measure@3`. Для `research-measure@2` доступны
+[research-simple@4](../../configs/workflows/research_simple_v4.yaml)
+и [research-adaptive@4](../../configs/workflows/research_adaptive_v4.yaml).
+
+`parameter-to-artifact@1` передаёт точные байты коллекции следующему этапу без
 публикации в проект. Получателем может быть и
 [фиксированный селектор](../../tests/e2e/testdata/research-collection/selector.yaml).
 Для [выбора действия](../../tools/researchcycle/seed_state.py) нужны отдельные
 источник, состояние, разрешённые действия и остаток бюджета.
-[Workflow research-cycle@1](../../configs/workflows/research_cycle.yaml)
-после выбора вызывает одну из двух закреплённых ветвей. `research-update@1`
+[Workflow research-cycle@2](../../configs/workflows/research_cycle_v2.yaml)
+после выбора вызывает одну из двух закреплённых ветвей. `apply-action-result@1`
 сверяет ответ с решением и переносит обновлённое состояние в следующий шаг.
 Другой допустимый вход использует непосредственно предшествующий результат
-`research-compare@1` и те же материалы проекта для начального состояния.
+`compare-predictions@1` и те же материалы проекта для начального состояния.
 
 Поставляемый Workflow ограничен четырьмя итерациями и завершает цикл
 с `abstain`. Для [отдельного режима допуска](../../internal/config/testdata/workflow-call/research-decision.yaml)
@@ -175,18 +217,13 @@ Studio покажет обязательные и необязательные �
 принимает импортированные наблюдения как подтверждения. Сама по себе
 остановка по бюджету ничего не доказывает.
 
-### Ещё две операции с редкими ссылками
+### Экспорт заметок
 
 - `memory-snapshot@1` экспортирует конкретные заметки, тогда как копирование
   работает с уже доступным файлом. [Проверка с PostgreSQL](../../internal/operations/memorysnapshot/operation_postgres_test.go)
   подтверждает повторное получение исходного снимка после изменения памяти.
   Для удаления нужен учёт отдельно установленных потребителей и решение о
   том, нужен ли явный экспорт.
-- `document-merge@1` имеет поставляемого потребителя. Подмена на `@2`
-  изменила бы состав обязательных результатов и поведение при конфликте.
-  Оставляем точную версию вплоть до отдельного решения по первому Workflow
-  и сохранённым ссылкам. [Проверка с PostgreSQL](../../internal/operations/transform/module_postgres_test.go)
-  охватывает исходный контракт слияния.
 
 [Справка по выбору](../../configs/README.md#choose-a-server-operation-in-node-studio)
 · [Контракты операций](../spec/execution/server-operations.md)

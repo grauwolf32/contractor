@@ -90,7 +90,7 @@ func newOperationHarness(t *testing.T, apply bool, customize ...func(*resolved.R
 		t.Fatal(err)
 	}
 	if apply {
-		data = []byte(strings.Replace(string(data), contracts.SitemapOpenAPIJoinOperation, contracts.SitemapApplyOpenAPIOperation, 1))
+		data = []byte(strings.Replace(string(data), contracts.SitemapReconcileOperation, contracts.SitemapApplyOperation, 1))
 	}
 	if err := os.WriteFile(filepath.Join(root, "workflows", "sitemap_join.yaml"), data, 0600); err != nil {
 		t.Fatal(err)
@@ -278,7 +278,7 @@ func TestPostgresServerOperationRecoveryReplaysReceipt(t *testing.T) {
 	usage := performance.NewReadService(true, metrics, nil, nil, time.Now).Snapshot().OperationUsage
 	var observed uint64
 	for _, row := range usage.Rows {
-		if row.Ref == contracts.SitemapApplyOpenAPIOperation {
+		if row.Ref == contracts.SitemapApplyOperation {
 			observed = row.Succeeded
 		}
 	}

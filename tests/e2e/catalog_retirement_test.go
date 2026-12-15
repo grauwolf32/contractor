@@ -54,10 +54,24 @@ func TestRetiredCatalogVersionsAreFixtureOnly(t *testing.T) {
 		"audit-hypothesis-generation@1", "audit-openapi-nuclei-scan@1",
 		"audit-hypothesis-source-generation@2", "audit-hypothesis-source-generation@3",
 		"audit-source-check@4", "audit-source-check@5", "audit-source-check@9", "source-openapi-prepare-work@2",
-		"source-findings-review@1", "document-merge@1", "likec4-from-workspace@5", "openapi-from-workspace@5",
+		"sitemap-openapi-apply@2",
+		"research-simple@4", "research-simple@5", "research-adaptive@4", "research-adaptive@5", "research-cycle@2",
+		"source-findings-review@1", "document-merge@2", "likec4-from-workspace@5", "openapi-from-workspace@5",
 	} {
 		if _, err := current.Workflow(ref); err != nil {
 			t.Errorf("missing required Workflow %s: %v", ref, err)
+		}
+	}
+	for _, ref := range []string{"audit-report-diff@1", "audit-report-diff@2", "document-merge@1",
+		"research-predict@1", "research-predict@2", "research-compare@1", "research-compare@2", "research-cycle@1",
+		"research-simple@1", "research-simple@2", "research-simple@3", "research-adaptive@1", "research-adaptive@2", "research-adaptive@3",
+		"sitemap-openapi-reconcile@1", "sitemap-openapi-reconcile@2",
+		"sitemap-openapi-apply@1",
+		"document-compose@1", "document-compose@2", "document-compose-materials@1",
+		"artifact-archive@3", "analysis-provenance-check@1", "likec4-from-analysis@3", "likec4-from-analysis@4", "openapi-from-analysis@3", "openapi-from-analysis@4",
+	} {
+		if _, err := current.Workflow(ref); err == nil {
+			t.Errorf("retired Workflow %s still selectable", ref)
 		}
 	}
 	if _, err := current.Workflow("openapi-from-workspace@1"); err == nil {
@@ -79,27 +93,26 @@ func TestCatalogProjectMaterials(t *testing.T) {
 		base      string
 		materials []string
 	}{
-		"artifact-archive@3":                   {"", []string{"archive"}},
-		"document-compose-materials@1":         {"", []string{"document"}},
+		"artifact-archive@4":                   {"", []string{"archive"}},
+		"document-compose-materials@2":         {"", []string{"document"}},
 		"document-merge-json@1":                {"", []string{"merged_document", "merge_patch"}},
 		"document-merge@4":                     {"", []string{"merged_document", "merge_patch"}},
 		"document-rebase@3":                    {"", []string{"rebased_document", "rebase_patch"}},
 		"artifact-archive@2":                   {"artifact-archive@1", []string{"archive"}},
 		"artifact-copy@2":                      {"artifact-copy@1", []string{"result"}},
 		"artifact-text-diff@2":                 {"artifact-text-diff@1", []string{"patch"}},
-		"audit-report-diff@2":                  {"audit-report-diff@1", []string{"diff", "report"}},
-		"document-compose@2":                   {"document-compose@1", []string{"document"}},
+		"document-compose@3":                   {"", []string{"document"}},
 		"document-merge@3":                     {"document-merge@2", []string{"merged_document", "merge_patch"}},
 		"document-rebase@2":                    {"document-rebase@1", []string{"rebased_document", "rebase_patch"}},
 		"findings-review@8":                    {"findings-review@7", []string{"report"}},
 		"frontend-route-map@2":                 {"frontend-route-map@1", []string{"route-map"}},
-		"likec4-from-analysis@4":               {"likec4-from-analysis@3", []string{"likec4", "likec4_change_patch", "likec4_validation_report"}},
+		"likec4-from-analysis@5":               {"", []string{"likec4", "likec4_change_patch", "likec4_validation_report"}},
 		"likec4-from-materials@2":              {"likec4-from-materials@1", []string{"architecture", "revised"}},
 		"likec4-from-workspace-streamline@5":   {"likec4-from-workspace-streamline@4", []string{"analysis_manifest", "dependency_report", "project_report", "likec4", "likec4_change_patch", "likec4_validation_report"}},
 		"likec4-from-workspace@7":              {"likec4-from-workspace@5", []string{"analysis_manifest", "dependency_report", "project_report", "likec4", "likec4_change_patch", "likec4_validation_report"}},
 		"likec4-from-workspace@8":              {"likec4-from-workspace@6", []string{"likec4", "likec4_change_patch", "likec4_validation_report"}},
 		"openapi-diff@2":                       {"openapi-diff@1", []string{"diff", "report"}},
-		"openapi-from-analysis@4":              {"openapi-from-analysis@3", []string{"openapi", "openapi_change_diff", "openapi_change_report", "openapi_validation_report"}},
+		"openapi-from-analysis@5":              {"", []string{"openapi", "openapi_change_diff", "openapi_change_report", "openapi_validation_report"}},
 		"openapi-from-materials@2":             {"openapi-from-materials@1", []string{"openapi"}},
 		"openapi-from-workspace-streamline@5":  {"openapi-from-workspace-streamline@4", []string{"analysis_manifest", "dependency_report", "project_report", "openapi", "openapi_change_diff", "openapi_change_report", "openapi_validation_report"}},
 		"openapi-from-workspace@8":             {"openapi-from-workspace@5", []string{"analysis_manifest", "dependency_report", "project_report", "openapi", "openapi_change_diff", "openapi_change_report", "openapi_validation_report"}},
@@ -108,11 +121,11 @@ func TestCatalogProjectMaterials(t *testing.T) {
 		"project-discovery@2":                  {"project-discovery@1", []string{"project_report"}},
 		"project-facts-extract@6":              {"project-facts-extract@5", []string{"report"}},
 		"project-findings-review@6":            {"project-findings-review@5", []string{"report"}},
-		"research-compare@2":                   {"research-compare@1", []string{"comparison"}},
-		"research-predict@2":                   {"research-predict@1", []string{"tree"}},
+		"research-compare@3":                   {"", []string{"comparison"}},
+		"research-predict@3":                   {"", []string{"tree"}},
 		"security-analysis@7":                  {"security-analysis@6", []string{"security_report"}},
 		"semgrep-source-review@2":              {"semgrep-source-review@1", []string{"report"}},
-		"sitemap-openapi-reconcile@2":          {"sitemap-openapi-reconcile@1", []string{"sitemap_comparison", "sitemap"}},
+		"sitemap-openapi-reconcile@3":          {"", []string{"sitemap_comparison", "sitemap"}},
 		"source-diff@2":                        {"source-diff@1", []string{"diff", "patch"}},
 		"source-findings-review@4":             {"source-findings-review@3", []string{"report"}},
 		"source-openapi-prepare-work@4":        {"source-openapi-prepare-work@3", []string{"openapi", "openapi_validation_report"}},

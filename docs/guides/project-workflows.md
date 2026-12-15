@@ -59,7 +59,7 @@ query state.
 
 ## Assemble Markdown from a mixed selection
 
-Choose [`document-compose-materials@1`](../../configs/workflows/document_compose_materials.yaml)
+Choose [`document-compose-materials@2`](../../configs/workflows/document_compose_materials_v2.yaml)
 when you have an exact selection containing both Markdown and other files.
 Bind `materials` to an `application/json` revision of
 [`contractor.material-set.v1`](../spec/configuration/workflows.md). Include
@@ -75,7 +75,7 @@ and digest. Exact duplicates appear once. Distinct revisions stay separate.
 The entire selection must be valid, including the files that will be skipped.
 If no Markdown matches, choose a different selection. The Run produces no
 empty document. For a custom order, bind two or three Markdown inputs directly
-in the [`document-compose@2` Workflow](../../configs/workflows/document_compose_v2.yaml).
+in the [`document-compose@3` Workflow](../../configs/workflows/document_compose_v3.yaml).
 
 ## Merge independent document edits
 
@@ -225,7 +225,7 @@ the Run. The validation stage stops before release. On success the Run keeps
 and adopt the result separately. These checks cover syntax only.
 
 For a checked ZIP, pass `source`, `document` and an independent JSON manifest
-with exactly those two entry names to `artifact-archive@3`. A match covers
+with exactly those two entry names to `artifact-archive@4`. A match covers
 the bytes, length and media type. Anyone can supply a manifest, so establish
 its origin independently. The ZIP carries a fresh manifest for this Run.
 
@@ -452,8 +452,8 @@ no Runtime, model, proxy or connection to the API.
 
 | Workflow | Run outputs | Effect on `sitemap/map` |
 | --- | --- | --- |
-| `sitemap-openapi-reconcile@2` | `outputs/sitemap_comparison` and `outputs/sitemap` | Leaves the Project map unchanged |
-| `sitemap-openapi-apply@1` | `outputs/sitemap_publication` with the exact `publication` reference | Updates the selected contract in the Project map |
+| `sitemap-openapi-reconcile@3` | `outputs/sitemap_comparison` and `outputs/sitemap` | Leaves the Project map unchanged |
+| `sitemap-openapi-apply@2` | `outputs/sitemap_publication` with the exact `publication` reference | Updates the selected contract in the Project map |
 
 First run the comparison. Select the full **sitemap/map** revision as
 `sitemap` and the saved JSON or YAML contract as `openapi`. A context snapshot
@@ -470,7 +470,7 @@ actual saved revision IDs.
 
 ```json
 {
-  "workflow": "sitemap-openapi-reconcile@2",
+  "workflow": "sitemap-openapi-reconcile@3",
   "parameters": {
     "origin": "https://example.test/api",
     "contract": "inventory",
@@ -492,7 +492,7 @@ and 128 KiB. Both Workflows build a complete candidate map. A contract exceeding
 group can prevent the comparison and publication.
 
 To apply the reviewed contract, start a new Run with
-`sitemap-openapi-apply@1`, a new idempotency key and the **same original
+`sitemap-openapi-apply@2`, a new idempotency key and the **same original
 inputs and parameters**. Keep the original `sitemap/map` revision selected,
 even if `outputs/sitemap` appears as another compatible input. Independent
 observations can arrive during the review. The report compares the selected
@@ -596,8 +596,8 @@ report and `likec4_change_patch`. Inspect `document_manifest` on the Run.
 For a reusable analysis bundle, run `openapi-from-workspace@8`,
 `likec4-from-workspace@7` or their Streamline variants at `@5` in the Project.
 Select the exact `dependency_report`, `project_report` and `analysis_manifest`
-from this build together with the original source for `openapi-from-analysis@4`
-or `likec4-from-analysis@4`. The check compares the actual contents, sizes and
+from this build together with the original source for `openapi-from-analysis@5`
+or `likec4-from-analysis@5`. The check compares the actual contents, sizes and
 types of all three inputs, even after the builder Run has been deleted.
 Mixing reports from different builds can fail the check. The verification
 itself remains Run-local.

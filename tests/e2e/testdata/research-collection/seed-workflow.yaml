@@ -26,7 +26,7 @@ spec:
   stages:
     handoff:
       operation:
-        ref: research-input@1
+        ref: parameter-to-artifact@1
         arguments: {collected: {source: parameter, name: collected}}
       result:
         artifacts:
@@ -37,7 +37,7 @@ spec:
         interrupted: {fail: {}}
     check:
       operation:
-        ref: research-next@1
+        ref: select-action@1
         arguments:
           strategy: {source: literal, value: adaptive@1}
       context:

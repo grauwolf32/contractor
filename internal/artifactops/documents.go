@@ -29,7 +29,7 @@ type manifest struct {
 	Entries map[string]contracts.ExactArtifact `json:"entries" strictjson:"required"`
 }
 
-var ErrManifestMismatch = errors.New("analysis manifest mismatch")
+var errManifestMismatch = errors.New("manifest mismatch")
 
 const manifestSchema = "contractor.artifact-manifest.v1"
 
@@ -41,85 +41,76 @@ func Manifest(runID string, inputs map[string]Input) ([]byte, error) {
 	return json.Marshal(m)
 }
 
-// Check compares selected bytes against a supplied manifest. An owner may
-// upload any manifest, so even a match is not producer authentication.
-func Check(inputs map[string]Input) ([]byte, error) {
-	return check(inputs, false)
+// ManifestPolicy selects the files to compare. Only a subset check may
+// accept an absent manifest. A supplied manifest must always be valid.
+type ManifestPolicy struct {
+	Subset   bool
+	Optional bool
 }
 
-// CheckManifest compares an independent manifest with the entire named set.
-// Only the descriptors of the current selection are authoritative.
-func CheckManifest(inputs map[string]Input) ([]byte, error) {
-	if _, ok := inputs["manifest"]; !ok || len(inputs) < 2 || len(inputs) > contracts.MaxSelectedMaterials {
+// CheckManifest verifies the selected content without following supplied
+// references. A match with an owner-supplied manifest cannot prove authorship.
+func CheckManifest(inputs map[string]Input, policy ManifestPolicy) ([]byte, error) {
+	in, supplied := inputs["manifest"]
+	if len(inputs) > contracts.MaxSelectedMaterials || policy.Optional && !policy.Subset || !supplied && !policy.Optional {
 		return nil, contracts.Invalidf("invalid manifest selection")
 	}
-	return check(inputs, true)
-}
-
-func check(inputs map[string]Input, complete bool) ([]byte, error) {
 	result := struct {
 		Status   string                             `json:"status"`
 		RunID    string                             `json:"manifestRunId,omitempty"`
 		Manifest *contracts.ExactArtifact           `json:"manifest,omitempty"`
 		Compared map[string]contracts.ExactArtifact `json:"compared"`
 	}{Status: "unverified", Compared: map[string]contracts.ExactArtifact{}}
-	for k, in := range inputs {
-		if complete && (!contracts.ValidName(k) || !in.Exact.HasMetadata() || in.Exact.Validate() != nil) {
+	for k, item := range inputs {
+		if !contracts.ValidName(k) || !item.Exact.HasMetadata() || item.Exact.Validate() != nil {
 			return nil, contracts.Invalidf("invalid selected descriptor")
 		}
 		if k != "manifest" {
-			result.Compared[k] = in.Exact
+			result.Compared[k] = item.Exact
 		}
 	}
-	if in, ok := inputs["manifest"]; ok {
-		var m manifest
-		if in.Exact.MediaType != "application/json" || len(in.Data) > contracts.MaxMaterialDescriptorBytes {
-			return nil, contracts.Invalidf("invalid manifest payload")
+	if len(result.Compared) == 0 {
+		return nil, contracts.Invalidf("no files to verify")
+	}
+	if !supplied {
+		return json.Marshal(result)
+	}
+	if in.Exact.MediaType != "application/json" || len(in.Data) > contracts.MaxMaterialDescriptorBytes {
+		return nil, contracts.Invalidf("invalid manifest payload")
+	}
+	var m manifest
+	if strictjson.DecodeNonNull(in.Data, &m) != nil || m.Schema != manifestSchema || !contracts.ValidResourceID(m.RunID) || len(m.Entries) > contracts.MaxSelectedMaterials {
+		return nil, contracts.Invalidf("invalid manifest")
+	}
+	if !policy.Subset && len(m.Entries) != len(result.Compared) {
+		return nil, errManifestMismatch
+	}
+	// ExactArtifact permits digest-only records elsewhere. Even for a
+	// subset, an absent size must never match an empty file.
+	var sizes struct {
+		Entries map[string]struct {
+			Size *int64 `json:"sizeBytes"`
+		} `json:"entries"`
+	}
+	if json.Unmarshal(in.Data, &sizes) != nil {
+		return nil, errManifestMismatch
+	}
+	for k, v := range m.Entries {
+		if !contracts.ValidName(k) || sizes.Entries[k].Size == nil || !v.HasMetadata() || v.Validate() != nil {
+			return nil, contracts.Invalidf("invalid manifest entry")
 		}
-		decode := strictjson.Decode
-		if complete {
-			decode = strictjson.DecodeNonNull
+	}
+	for k, v := range result.Compared {
+		old, ok := m.Entries[k]
+		if !ok || old.Digest != v.Digest || old.MediaType != v.MediaType || old.SizeBytes != v.SizeBytes {
+			return nil, errManifestMismatch
 		}
-		if decode(in.Data, &m) != nil || m.Schema != manifestSchema || !contracts.ValidResourceID(m.RunID) || len(m.Entries) > contracts.MaxSelectedMaterials {
-			return nil, contracts.Invalidf("invalid analysis manifest")
-		}
-		if complete && len(m.Entries) != len(result.Compared) {
-			return nil, ErrManifestMismatch
-		}
-		// ExactArtifact also supports digest-only records. For a complete
-		// comparison a missing byte count cannot stand in for an empty file.
-		if complete {
-			var sizes struct {
-				Entries map[string]struct {
-					Size *int64 `json:"sizeBytes"`
-				} `json:"entries"`
-			}
-			if json.Unmarshal(in.Data, &sizes) != nil {
-				return nil, ErrManifestMismatch
-			}
-			for k := range m.Entries {
-				if sizes.Entries[k].Size == nil {
-					return nil, ErrManifestMismatch
-				}
-			}
-		}
-		for k, v := range m.Entries {
-			if !contracts.ValidName(k) || !v.HasMetadata() || v.Validate() != nil {
-				return nil, contracts.Invalidf("invalid manifest entry")
-			}
-		}
-		for k, v := range result.Compared {
-			old, ok := m.Entries[k]
-			if !ok || old.Digest != v.Digest || old.MediaType != v.MediaType || old.SizeBytes != v.SizeBytes {
-				return nil, ErrManifestMismatch
-			}
-		}
-		result.Status = "matched"
-		if complete {
-			result.Manifest = &in.Exact
-		} else {
-			result.RunID = m.RunID
-		}
+	}
+	result.Status = "matched"
+	if policy.Subset {
+		result.RunID = m.RunID
+	} else {
+		result.Manifest = &in.Exact
 	}
 	return json.Marshal(result)
 }
@@ -170,27 +161,59 @@ func text(in Input) bool {
 	return (strings.HasPrefix(mt, "text/") || mt == "application/json" || mt == "application/yaml") && utf8.Valid(in.Data) && !bytes.Contains(in.Data, []byte{0})
 }
 
-func Compose(inputs map[string]Input) ([]byte, error) {
-	var out bytes.Buffer
-	names := slices.Sorted(maps.Keys(inputs))
-	out.WriteString("# Contents\n\n")
-	for i, name := range names {
-		if !contracts.ValidName(name) {
-			return nil, contracts.Invalidf("invalid document slot")
-		}
-		fmt.Fprintf(&out, "- [%s](#section-%d)\n", name, i+1)
+const contentsHeading = "# Contents\n\n"
+
+func markdownHeadings(index int, name string, source contracts.ExactArtifact) (string, string) {
+	link := fmt.Sprintf("- [%s](#section-%d)\n", name, index)
+	header := fmt.Sprintf("\n<a id=\"section-%d\"></a>\n\n## %s\n\nSource `%s/%s` · revision `%s` · `%s`\n\n", index, name, source.Ref.Namespace, source.Ref.Name, *source.Ref.Revision, source.Digest)
+	return link, header
+}
+
+// MarkdownSize checks both kinds of section source before any body read.
+// Citations, anchors and the contents list count toward the output limit.
+func MarkdownSize(inputs map[string]Input) (int, error) {
+	if len(inputs) == 0 || len(inputs) > contracts.MaxSelectedMaterials {
+		return 0, contracts.Invalidf("invalid Markdown section count")
 	}
+	total := int64(len(contentsHeading))
+	for i, name := range slices.Sorted(maps.Keys(inputs)) {
+		source := inputs[name].Exact
+		if !contracts.ValidName(name) || source.MediaType != "text/markdown" || source.Validate() != nil {
+			return 0, contracts.Invalidf("invalid Markdown section")
+		}
+		link, header := markdownHeadings(i+1, name, source)
+		total += int64(len(link) + len(header) + 1)
+		if source.SizeBytes > contracts.MaxArtifactPayloadBytes-total {
+			return 0, contracts.Invalidf("document exceeds artifact budget")
+		}
+		total += source.SizeBytes
+	}
+	return int(total), nil
+}
+
+func Compose(inputs map[string]Input) ([]byte, error) {
+	size, err := MarkdownSize(inputs)
+	if err != nil {
+		return nil, err
+	}
+	names := slices.Sorted(maps.Keys(inputs))
+	headers := make([]string, len(names))
+	var out bytes.Buffer
+	out.Grow(size)
+	out.WriteString(contentsHeading)
 	for i, name := range names {
 		in := inputs[name]
-		if in.Exact.MediaType != "text/markdown" || !text(in) || len(in.Data) > contracts.MaxArtifactPayloadBytes-out.Len() {
+		if int64(len(in.Data)) != in.Exact.SizeBytes || !text(in) {
 			return nil, contracts.Invalidf("invalid Markdown input or size")
 		}
-		fmt.Fprintf(&out, "\n<a id=\"section-%d\"></a>\n\n## %s\n\nSource `%s/%s` · revision `%s` · `%s`\n\n", i+1, name, in.Exact.Ref.Namespace, in.Exact.Ref.Name, *in.Exact.Ref.Revision, in.Exact.Digest)
-		out.Write(in.Data)
-		out.WriteString("\n")
+		link, header := markdownHeadings(i+1, name, in.Exact)
+		out.WriteString(link)
+		headers[i] = header
 	}
-	if out.Len() > contracts.MaxArtifactPayloadBytes {
-		return nil, contracts.Invalidf("document exceeds artifact budget")
+	for i, name := range names {
+		out.WriteString(headers[i])
+		out.Write(inputs[name].Data)
+		out.WriteByte('\n')
 	}
 	return out.Bytes(), nil
 }

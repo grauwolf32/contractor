@@ -11,7 +11,7 @@ spec:
   stages:
     handoff:
       operation:
-        ref: research-input@1
+        ref: parameter-to-artifact@1
         arguments: {collected: {source: parameter, name: collected}}
       result:
         artifacts:
@@ -22,7 +22,7 @@ spec:
         interrupted: {fail: {}}
     select:
       operation:
-        ref: research-select@1
+        ref: select-check@1
         arguments: {strategy: {source: literal, value: explore_verify}}
       context:
         artifacts:

@@ -20,19 +20,20 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 					stage.Operation.Arguments[name] = contracts.ToolArgumentBinding{Source: "parameter", Name: name}
 				}
 			}
-			if ref == contracts.ResearchNext {
+			if ref == contracts.SelectAction {
 				stage.Operation.Arguments["strategy"] = contracts.ToolArgumentBinding{Source: "literal", Value: "adaptive@1"}
 			}
-			if ref == contracts.ResearchSelect {
+			if ref == contracts.SelectCheck {
 				stage.Operation.Arguments["strategy"] = contracts.ToolArgumentBinding{Source: "literal", Value: "adaptive"}
 			}
 			for key := range shape.Inputs {
-				if ref == contracts.ResearchUpdate && (key == "tree" || key == "selection" || key == "comparison") {
+				if ref == contracts.ApplyActionResult && (key == "tree" || key == "selection" || key == "comparison") {
 					continue
 				}
 				stage.Context.Artifacts[key] = ContextArtifact{Namespace: "inputs", Name: key, Required: true}
 			}
-			if ref == contracts.ArtifactManifestCheck {
+			if ref == contracts.ManifestCheck {
+				stage.Operation.Arguments["mode"] = contracts.ToolArgumentBinding{Source: "literal", Value: "exact"}
 				stage.Context.Artifacts["manifest"] = ContextArtifact{Namespace: "inputs", Name: "manifest", Required: true}
 			}
 			if shape.Inputs == nil {
@@ -41,7 +42,7 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 			for key, media := range shape.Outputs {
 				stage.Result.Artifacts[key] = ArtifactSlot{From: &ArtifactBinding{Namespace: "transformed", Name: key}, MediaTypes: media, Required: true}
 			}
-			if ref == contracts.ResearchInput {
+			if ref == contracts.ParameterToArtifact {
 				stage.Operation.Arguments["collected"] = contracts.ToolArgumentBinding{Source: "parameter", Name: "collected"}
 				stage.Result.Artifacts["collected"].From.Namespace = "handoff"
 				stage.On.Succeeded = TransitionAction{Kind: TransitionNext, NextStage: "select"}
@@ -49,7 +50,7 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 			if err := ValidateStageExecutor(stage); err != nil {
 				t.Fatal(err)
 			}
-			if ref == contracts.ResearchSelect {
+			if ref == contracts.SelectCheck {
 				good := stage.Operation.Arguments["strategy"]
 				delete(stage.Operation.Arguments, "strategy")
 				if ValidateStageExecutor(stage) == nil {
@@ -89,7 +90,7 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 				}
 				stage.Result.Artifacts[key] = slot
 			}
-			if ref == contracts.ResearchPrepare || ref == contracts.ResearchCompare || ref == contracts.ResearchRegistry {
+			if ref == contracts.ResolveObservations || ref == contracts.ComparePredictions || ref == contracts.RegistrySnapshot {
 				pin := stage.Context.Artifacts["selection"]
 				changed := pin
 				changed.Namespace = "writer"
@@ -103,7 +104,7 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 				if shape.Inputs != nil && !shape.Inputs[key] {
 					continue
 				}
-				if ref == contracts.ArtifactManifestCheck {
+				if ref == contracts.ManifestCheck {
 					optional := input
 					optional.Required = false
 					stage.Context.Artifacts[key] = optional
@@ -127,9 +128,9 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 
 func TestTransformStageRejectsWrongBindingsAfterResearchInput(t *testing.T) {
 	w := ResolvedWorkflow{EntryStage: "handoff", Stages: map[string]ResolvedStage{
-		"handoff": {Operation: &ServerOperationConfig{Ref: contracts.ResearchInput}},
+		"handoff": {Operation: &ServerOperationConfig{Ref: contracts.ParameterToArtifact, Arguments: map[string]contracts.ToolArgumentBinding{"collected": {Source: "parameter", Name: "payload"}}}},
 	}}
-	args := map[string]contracts.ToolArgumentBinding{"alias": {Source: "parameter", Name: "collected"}}
+	args := map[string]contracts.ToolArgumentBinding{"alias": {Source: "parameter", Name: "payload"}}
 	operation := ResolvedStage{Operation: &ServerOperationConfig{Ref: contracts.DocumentApply, Arguments: args}}
 	worker := ResolvedStage{Agents: map[string]ResolvedAgentBinding{
 		"tool": {Template: contracts.ResolvedAgentTemplate{Execution: &contracts.ToolExecutionConfig{Arguments: args}}},
@@ -142,9 +143,35 @@ func TestTransformStageRejectsWrongBindingsAfterResearchInput(t *testing.T) {
 		if err := validateResearchHandoff(w, "later", stage); err != nil {
 			t.Fatal(err)
 		}
-		args["alias"] = contracts.ToolArgumentBinding{Source: "parameter", Name: "collected"}
+		args["alias"] = contracts.ToolArgumentBinding{Source: "parameter", Name: "payload"}
 		if err := validateResearchHandoff(ResolvedWorkflow{}, "ordinary", stage); err != nil {
 			t.Fatal("changed the parameter contract outside research-input", err)
+		}
+	}
+}
+
+func TestManifestCheckPolicies(t *testing.T) {
+	for _, tc := range []struct {
+		mode            string
+		optional, valid bool
+	}{
+		{"subset", false, true}, {"subset", true, true}, {"exact", false, true}, {"exact", true, false}, {"other", false, false},
+	} {
+		stage := ResolvedStage{
+			Session: contracts.WorkerSessionIsolated, Objective: "Verify",
+			Operation: &ServerOperationConfig{Ref: contracts.ManifestCheck, Arguments: map[string]contracts.ToolArgumentBinding{"mode": {Source: "literal", Value: tc.mode}}},
+			Context: StageContext{Artifacts: map[string]ContextArtifact{
+				"manifest": {Required: !tc.optional, Namespace: "inputs", Name: "manifest"},
+				"chapter":  {Required: true, Namespace: "inputs", Name: "chapter"},
+			}},
+			Result: StageResultContract{Artifacts: map[string]ArtifactSlot{"report": {Required: true, MediaTypes: []string{"application/json"}, From: &ArtifactBinding{"verify", "report"}}}},
+		}
+		if err := ValidateStageExecutor(stage); (err == nil) != tc.valid {
+			t.Fatalf("%+v: %v", tc, err)
+		}
+		stage.Operation.Arguments["mode"] = contracts.ToolArgumentBinding{Source: "parameter", Name: "mode"}
+		if ValidateStageExecutor(stage) == nil {
+			t.Fatal("untrusted mode")
 		}
 	}
 }

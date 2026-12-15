@@ -1,0 +1,110 @@
+schema_version: '1.0'
+id: V578-004
+title: Share exact and subset manifest verification
+milestone: server-operations-2026-12
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+depends_on:
+- V578-001
+languages:
+- go
+- yaml
+- markdown
+- typescript
+- json
+goal: Express exact and subset checking as explicit policies in one verifier. Consolidate public entry points
+  only with equivalent slot, report and authority checks.
+demonstration: artifact-archive verifies a complete manifest. Analysis consumers verify a subset and can report
+  unverified. Verify the result and rejection paths through the actual consumer before retiring any prior reference.
+context:
+  authority: User decision 2026-12-15. Keep scenario strategy in Workflows, interpretation in Workers and deterministic
+    capabilities in Server operations. Implement the review in three passes. Names and consolidation choices are
+    proposals subject to demonstrated equivalence. User 2026-12-15 requires migrating active consumers to new
+    versions and retiring the former public references even when previously pinned selections become unavailable.
+    Stored history must remain unchanged.
+  specification:
+  - docs/spec/execution/server-operations.md#SOP-R39
+  - docs/spec/configuration/catalog.md#CAT-R78
+  consumer: artifact-archive verifies a complete manifest. Analysis consumers verify a subset and can report unverified.
+  pass_number: 1
+scope:
+  in:
+  - Express exact and subset checking as explicit policies in one verifier. Consolidate public entry points only
+    with equivalent slot, report and authority checks.
+  - A missing required manifest or unexpected exact entry fails. Optional absence remains unverified. Check content
+    type, size, digest and source restrictions.
+  - Trace current callers, exact identities and stored references. Update the owning spec and affected contracts,
+    fixtures, clients, Studio and versioned Workflows together where public behavior changes.
+  - Replace both manifest operations with manifest-check@1. Publish new archive, analysis provenance and two analysis
+    builder versions. Retire the superseded manifests without changing lock digests.
+  out:
+  - No live deployment, changes to retained snapshots or managed identities, legacy readers or speculative operations.
+requirements:
+- id: R1
+  text: Express exact and subset checking as explicit policies in one verifier. Consolidate public entry points
+    only with equivalent slot, report and authority checks.
+- id: R2
+  text: A missing required manifest or unexpected exact entry fails. Optional absence remains unverified. Check
+    content type, size, digest and source restrictions.
+- id: R3
+  text: Keep a single implementation of each rule. Require a real consumer and equivalent authority and bounds
+    for consolidation. Record evidence if distinct public contracts remain necessary.
+failure_outcomes:
+- operation: Share exact and subset manifest verification
+  permanent: Reject malformed or unauthorized bindings before publication under SOP-R8. No partial output.
+  retryable: Only classified storage failures within current Stage budget.
+  ambiguous: Reconcile the same exact bindings or domain receipt under SOP-R7. Never select newer input.
+  cancelled: Join outstanding work and recheck fences before commit.
+  timeout: Current Stage deadline. No background job.
+cardinality:
+- collection: LIM-SOP-1 and LIM-SOP-11, up to 31 files plus one manifest
+  expected: One invocation over the declared exact inputs.
+  maximum: LIM-SOP-1 and LIM-SOP-11, up to 31 files plus one manifest
+  bound: Validate individual and aggregate limits before materialization. No cross-project scans.
+lifecycle:
+- entity: Stage result
+  delete: Existing Run deletion and domain authority apply.
+  cascade: No implicit publication, ownership transfer or new retention root.
+  retention: Existing exact revisions, claims and receipts retain their original lifetime.
+acceptance_criteria:
+- id: A1
+  given: artifact-archive verifies a complete manifest. Analysis consumers verify a subset and can report unverified.
+  when: The declared inputs are processed
+  then: Express exact and subset checking as explicit policies in one verifier. Consolidate public entry points
+    only with equivalent slot, report and authority checks.
+- id: A2
+  given: A conflicting, invalid or oversized input
+  when: Validation or publication fails
+  then: A missing required manifest or unexpected exact entry fails. Optional absence remains unverified. Check
+    content type, size, digest and source restrictions.
+- id: A3
+  given: The shipped catalog and operation inventory
+  when: Resolving current consumers on a clean installation
+  then: Replace both manifest operations with manifest-check@1. Publish new archive, analysis provenance and two
+    analysis builder versions. Retire the superseded manifests without changing lock digests.
+tests:
+- command: go test ./internal/artifactops -run '^TestManifestAndPackaging' -count=1
+  covers:
+  - A1
+  - A2
+- command: go test ./internal/operations/transform -run '^TestSharedPostgresCheckedDocumentOutputs$' -count=1
+  covers:
+  - A1
+  - A2
+- command: go run ./cmd/contractor server config validate --root ./configs
+  covers:
+  - A1
+- command: go run ./cmd/contractor server config validate --root ./configs
+  covers:
+  - A3
+implementation_commit: c1d05abd037eedc5d3375af6efb9fac0a66e19d9
+verification:
+- Three focused algorithm checks and three transform PostgreSQL tests passed. The previous subset path accepted
+  an omitted size as zero before the fix. Tested required and optional subset checks, invalid modes, missing sizes
+  and no report after rejection.
+- Catalog tests, TestCheckedDocumentWorkflows and real process cases for openapi-from-analysis@5, likec4-from-analysis@5
+  and workspace-documents/project-materials passed without skips. 82 UI cases passed. Clients, specification,
+  config and graph checked. The four replacement versions add four digests. Workflow versions using withdrawn
+  refs including likec4-from-analysis@3 are not repeatable with this build.

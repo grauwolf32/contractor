@@ -202,10 +202,9 @@ func (p researchTree) bind(hard, soft treeReadings) (map[string]int, bool) {
 			if fact, known := kinds[r.ID]; !known || fact != (i == 0) || r.Observed < 0 || r.Observed > 1 {
 				return nil, false
 			}
-			if previous, ok := values[r.ID]; ok && previous != r.Observed {
+			if !recordReading(values, r.ID, r.Observed) {
 				return nil, false
 			}
-			values[r.ID] = r.Observed
 		}
 	}
 	return values, true
@@ -232,6 +231,19 @@ func (s forecastSource) likelihood(column int, values map[string]int) *big.Int {
 
 func (p researchTree) frontier(digest string, branches map[string]string, values map[string]int) frontierResult {
 	out := frontierResult{Schema: "contractor.research.frontier.v1", TreeDigest: digest, Kind: "expand", Active: []string{}, Rank: []branchRank{}, Excluded: []string{}}
+	var weights []*big.Int
+	out.Rank, out.Excluded, weights = p.candidateClasses(branches, values)
+	if len(weights) > 0 {
+		out.choose(weights, p.Width, p.TargetPPM)
+	}
+	return out
+}
+
+// Score equivalence classes before applying the caller's width and coverage
+// target. Candidates with identical forecasts contribute mass only once.
+func (p researchTree) candidateClasses(branches map[string]string, values map[string]int) ([]branchRank, []string, []*big.Int) {
+	rank := []branchRank{}
+	excluded := []string{}
 	questions := slices.Clone(p.Constraints)
 	for _, s := range p.Sources {
 		questions = append(questions, s.Checks...)
@@ -241,7 +253,7 @@ func (p researchTree) frontier(digest string, branches map[string]string, values
 	var weights []*big.Int
 	for column, id := range p.Hypotheses {
 		if slices.ContainsFunc(p.Constraints, func(q forecast) bool { y, ok := values[q.ID]; return ok && y != q.Predictions[column] }) {
-			out.Excluded = append(out.Excluded, id)
+			excluded = append(excluded, id)
 			continue
 		}
 		// Equivalence includes future forecasts, never their hidden results.
@@ -262,19 +274,16 @@ func (p researchTree) frontier(digest string, branches map[string]string, values
 		branch := branches[id]
 		j, ok := byBranch[branch]
 		if !ok {
-			j = len(out.Rank)
+			j = len(rank)
 			byBranch[branch] = j
-			out.Rank = append(out.Rank, branchRank{ID: branch})
+			rank = append(rank, branchRank{ID: branch})
 		}
-		b := &out.Rank[j]
+		b := &rank[j]
 		b.Hypotheses = append(b.Hypotheses, id)
 		b.classes |= bit
 	}
-	slices.Sort(out.Excluded)
-	if len(weights) > 0 {
-		out.choose(weights, p.Width, p.TargetPPM)
-	}
-	return out
+	slices.Sort(excluded)
+	return rank, excluded, weights
 }
 
 func (r *frontierResult) choose(weights []*big.Int, width, target int) {

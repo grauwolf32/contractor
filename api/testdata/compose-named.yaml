@@ -1,0 +1,46 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: document-compose
+  version: '3'
+spec:
+  parameters: {}
+  inputs:
+    first:
+      required: true
+      mediaTypes: [text/markdown]
+    second:
+      required: true
+      mediaTypes: [text/markdown]
+    third:
+      required: false
+      mediaTypes: [text/markdown]
+  outputs:
+    document:
+      required: true
+      mediaTypes: [text/markdown]
+      primary: true
+  entryStage: transform
+  stages:
+    transform:
+      objective: Combine the selected Markdown sections in slot order
+      operation:
+        ref: document-compose@3
+        arguments: {}
+      context:
+        artifacts:
+          first: {namespace: inputs, name: first, required: true}
+          second: {namespace: inputs, name: second, required: true}
+          third: {namespace: inputs, name: third, required: false}
+      result:
+        artifacts:
+          document:
+            required: true
+            mediaTypes: [text/markdown]
+            from: {namespace: transform, name: document}
+      workflowOutputs:
+        document: document
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

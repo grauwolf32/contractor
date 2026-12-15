@@ -42,7 +42,7 @@ spec:
     transform:
       objective: Select a distinguishing observation from Worker forecasts
       operation:
-        ref: research-select@1
+        ref: select-check@1
         arguments:
           strategy: {source: literal, value: adaptive}
       context:

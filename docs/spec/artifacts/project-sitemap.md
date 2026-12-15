@@ -458,7 +458,7 @@ trust and transport contract.
 ## OpenAPI contract operations
 
 **SMT-R26.** OpenAPI is an API contract artifact, not a provider observation.
-`sitemap-openapi-join@1` is a Server operation that joins exact current-Run
+`sitemap-reconcile@1` is a Server operation that joins exact current-Run
 `sitemap` and `openapi` Stage context inputs in a Project Run. It requires string
 arguments `origin` (explicit absolute deployment base URL) and `contract` (stable
 contract name), with optional `deployment` identity. Source identity derives
@@ -500,7 +500,7 @@ are always explicit. A declaration with only ambiguous matches is counted separa
 as unresolved, never as declared-only.
 
 **SMT-R29.** Pure join creates ordinary Run artifacts without changing the
-live Project map. `sitemap-apply-openapi@1` is a separate explicit operation with
+live Project map. `sitemap-apply@1` is a separate explicit operation with
 the same bindings, applying only the computed source change to the current map.
 It preserves concurrent observations but compares the selected predecessor's
 source generation/exact descriptor/policy and manual rules, annotations and
@@ -511,11 +511,12 @@ contains the map actually published. Comparison uses the pinned input map. An op
 actual Project publication ref. No report or patch copy is mandatory for the
 underlying operations.
 
-The catalog Workflows `sitemap-openapi-reconcile@1` and
-`sitemap-openapi-reconcile@2` require the full map and OpenAPI inputs and
-export `sitemap_comparison` and a separate `sitemap`. Only the second version
-marks both outputs as Project materials (PRJ-R49/R53).
-`sitemap-openapi-apply@1` takes the same inputs and exports only
+The catalog Workflow `sitemap-openapi-reconcile@3` requires the full map
+and OpenAPI inputs. Both `sitemap_comparison` and `sitemap` are Project
+materials (PRJ-R49/R53). The OpenAPI adapter supplies validated declarations,
+origin, stable source identity and the exact source artifact. Reconciliation
+binds the predecessor from the selected map and has no publication authority.
+`sitemap-openapi-apply@2` takes the same inputs and exports only
 `sitemap_publication` with the actual publication ref. This Run-local
 confirmation has no Project output destination. Its eligibility does not
 control the guarded map update. A selected context snapshot (SMT-R16)

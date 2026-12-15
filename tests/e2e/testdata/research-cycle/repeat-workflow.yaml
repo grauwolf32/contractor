@@ -48,7 +48,7 @@ spec:
           fail: {}
     select:
       operation:
-        ref: research-select@1
+        ref: select-check@1
         arguments:
           strategy:
             source: literal
@@ -148,7 +148,7 @@ spec:
           fail: {}
     update:
       operation:
-        ref: research-observe@1
+        ref: record-observation@1
         arguments: {}
       context:
         artifacts:

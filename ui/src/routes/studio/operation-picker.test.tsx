@@ -38,7 +38,7 @@ function yaml() {
 
 describe("Server operation catalog", () => {
   it("offers exactly the action and retained comparison paths for a research update", () => {
-    const op = operationFor("research-update@1")!;
+    const op = operationFor("apply-action-result@1")!;
     expect(op.inputs).toHaveLength(2);
     for (const [index, names] of [
       ["decision", "result", "source", "state"],
@@ -59,13 +59,34 @@ describe("Server operation catalog", () => {
     }
   });
   it("keeps the manifest separate from required named files", () => {
-    const source = parse(transforms["artifact-manifest-check@1"]);
+    const source = parse(transforms["manifest-check@1"]);
     source.spec.stages = {};
-    const op = operationFor("artifact-manifest-check@1")!;
+    const op = operationFor("manifest-check@1")!;
     const { draft, path } = addOperation(readDraft(stringify(source)), op, 0);
     const stage = record(at(draft.value, path));
     const files = record(record(stage.context).artifacts);
     expect(Object.keys(files)).toEqual(["manifest", "source"]);
+    const subset = {
+      ...stage,
+      operation: {
+        ref: op.ref,
+        arguments: { mode: { source: "literal", value: "subset" } },
+      },
+      context: { artifacts: { ...files, manifest: { required: false } } },
+    };
+    expect(operationIssues(subset)).toEqual([]);
+    expect(operationIssues({ ...stage, context: subset.context })).not.toEqual(
+      [],
+    );
+    expect(
+      operationIssues({
+        ...subset,
+        operation: {
+          ref: op.ref,
+          arguments: { mode: { source: "literal", value: "unknown" } },
+        },
+      }),
+    ).not.toEqual([]);
     expect(operationIssues(stage)).toEqual([]);
     for (const bad of [
       { manifest: files.manifest },
@@ -80,13 +101,26 @@ describe("Server operation catalog", () => {
     }
   });
   it("composes one required material set into Markdown", () => {
-    const shared = parse(transforms["document-compose@2"]);
-    const op = operationFor("document-compose@2")!;
+    const shared = parse(transforms["document-compose@3"]);
+    const op = operationFor("document-compose@3")!;
     const start = { ...shared, spec: { ...shared.spec, stages: {} } };
     const { draft, path } = addOperation(readDraft(stringify(start)), op, 0);
     const stage = record(at(readDraft(draft.source).value, path));
     expect(stage.operation).toEqual(shared.spec.stages.transform.operation);
     expect(stage.context).toEqual(shared.spec.stages.transform.context);
+    const set = record(record(stage.context).artifacts);
+    expect(
+      operationIssues({
+        ...stage,
+        context: { artifacts: { ...set, extra: { required: true } } },
+      }),
+    ).not.toEqual([]);
+    const named = addOperation(readDraft(stringify(start)), op, 1);
+    const other = record(at(named.draft.value, named.path));
+    expect(record(record(other.context).artifacts)).not.toHaveProperty(
+      "materials",
+    );
+    expect(operationIssues(other)).toEqual([]);
     expect(operationIssues(stage)).toEqual([]);
     expect(
       operationIssues({ ...stage, context: { artifacts: {} } }),
@@ -140,7 +174,7 @@ describe("Server operation catalog", () => {
   });
   it("keeps the original merge and untouched YAML on cancel, then edits only the exact ref", async () => {
     const { user } = mount();
-    const source = "# Keep this comment\n" + transforms["document-merge@1"];
+    const source = "# Keep this comment\n" + transforms["document-merge@2"];
     const path = ["spec", "stages", "merge"];
     const input = patchDraft(readDraft(source), [...path, "future"], {
       key: "kept",
@@ -148,11 +182,11 @@ describe("Server operation catalog", () => {
     apply(input.source);
     const node = Array.from(
       document.querySelectorAll(".studio-node-select"),
-    ).find((n) => n.textContent?.includes("document-merge@1"))!;
+    ).find((n) => n.textContent?.includes("document-merge@2"))!;
     fireEvent.click(node);
     click("Change operation");
     const dialog = within(screen.getByRole("dialog"));
-    expect(dialog.getByLabelText("Operation")).toHaveValue("document-merge@1");
+    expect(dialog.getByLabelText("Operation")).toHaveValue("document-merge@2");
     await user.type(dialog.getByLabelText("Find an operation"), "merge@2");
     await user.keyboard("{Escape}");
     expect(yaml()).toBe(input.source);
@@ -173,19 +207,19 @@ describe("Server operation catalog", () => {
     apply(join);
     const node = Array.from(
       document.querySelectorAll(".studio-node-select"),
-    ).find((n) => n.textContent?.includes("sitemap-openapi-join@1"))!;
+    ).find((n) => n.textContent?.includes("sitemap-reconcile@1"))!;
     fireEvent.click(node);
     expect(screen.getByText(/live map stays unchanged/)).toBeVisible();
     click("Change operation");
     fireEvent.change(screen.getByLabelText("Operation"), {
-      target: { value: "sitemap-apply-openapi@1" },
+      target: { value: "sitemap-apply@1" },
     });
     expect(screen.getByText(/Updates the Project map/)).toBeVisible();
     click("Cancel");
     expect(yaml()).toBe(join);
     click("Add result report");
     const stage = parse(yaml()).spec.stages["join-api"];
-    expect(stage.operation.ref).toBe("sitemap-openapi-join@1");
+    expect(stage.operation.ref).toBe("sitemap-reconcile@1");
     expect(stage.result.artifacts.report.from).toEqual({
       namespace: "join-api",
       name: "report",
@@ -207,17 +241,13 @@ describe("Server operation catalog", () => {
       at(draft.value, [...p, "operation", "arguments"]),
     );
     expect(operationIssues(stage).join(" ")).toMatch(/argument names/);
-    expect(operationFor("sitemap-openapi-join@1")!.write).toBe("");
+    expect(operationFor("sitemap-reconcile@1")!.write).toBe("");
     expect(
       operations
         .filter((o) => o.write)
         .map((o) => o.ref)
         .sort(),
-    ).toEqual([
-      "document-apply@1",
-      "publish-findings@1",
-      "sitemap-apply-openapi@1",
-    ]);
+    ).toEqual(["document-apply@1", "publish-findings@1", "sitemap-apply@1"]);
   });
   it("offers every exact selector, preserves both merges and separates comparison and research choices", async () => {
     const user = userEvent.setup(),
@@ -230,19 +260,20 @@ describe("Server operation catalog", () => {
         conformsTo("ServerOperationConfig", { ref: op.ref, arguments: {} }),
       ).toBe(true);
     const refs = operations.map((op) => op.ref);
-    expect(refs.indexOf("document-merge@2")).toBeLessThan(
-      refs.indexOf("document-merge@1"),
-    );
+    expect(refs).not.toContain("document-merge@1");
+    expect(refs).not.toContain("audit-report-diff@1");
     expect(
       operations.filter((op) => op.group === "Compare").map((op) => op.title),
-    ).toEqual(["Text", "Source", "OpenAPI", "Audit report"]);
+    ).toEqual(["Text", "Source", "OpenAPI"]);
+    expect(refs.some((ref) => ref.startsWith("research-"))).toBe(false);
     expect(
-      new Set(
-        operations
-          .filter((op) => op.ref.startsWith("research-"))
-          .map((op) => op.group),
-      ).size,
-    ).toBe(4);
+      operationFor("evaluate-rules@1")!.inputs.map((group) =>
+        group.map((slot) => slot.name),
+      ),
+    ).toEqual([
+      ["menu", "registry", "rules", "vocabulary"],
+      ["menu", "registry", "rules"],
+    ]);
     await user.type(
       screen.getByLabelText("Find an operation"),
       "publish-findings",
@@ -252,13 +283,29 @@ describe("Server operation catalog", () => {
     click("Add operation");
     expect(choose).toHaveBeenCalledWith(operationFor("publish-findings@1"), 1);
   });
+  it("uses a mandatory vocabulary only for typed rules", () => {
+    const op = operationFor("evaluate-rules@1")!;
+    for (const index of [0, 1]) {
+      const next = addOperation(starter("Workflow"), op, index);
+      const stage = record(at(next.draft.value, next.path));
+      const inputs = record(record(stage.context).artifacts);
+      expect(operationIssues(stage)).toEqual([]);
+      if (index === 0) {
+        expect(record(inputs.vocabulary).required).toBe(true);
+        record(inputs.vocabulary).required = false;
+        expect(operationIssues(stage).length).toBeGreaterThan(0);
+      } else {
+        expect(inputs).not.toHaveProperty("vocabulary");
+      }
+    }
+  });
   it("round-trips both publication alternatives and zero-output map stages", () => {
     const source = starter("Workflow");
     for (const [ref, index] of [
       ["publish-findings@1", 0],
       ["publish-findings@1", 1],
-      ["sitemap-openapi-join@1", 0],
-      ["sitemap-apply-openapi@1", 0],
+      ["sitemap-reconcile@1", 0],
+      ["sitemap-apply@1", 0],
     ] as const) {
       const next = addOperation(source, operationFor(ref)!, index);
       const stage = record(at(next.draft.value, next.path));
@@ -276,7 +323,7 @@ describe("Server operation catalog", () => {
       const stage = record(at(added.draft.value, added.path));
       expect(
         Object.hasOwn(record(record(stage.context).artifacts), "before"),
-      ).toBe(["source-diff@1", "audit-report-diff@1"].includes(op.ref));
+      ).toBe(op.ref === "source-diff@1");
       const invalid = patchDraft(
         added.draft,
         [

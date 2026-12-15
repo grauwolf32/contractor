@@ -1,0 +1,66 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: artifact-archive
+  version: '4'
+spec:
+  parameters: {}
+  inputs:
+    source:
+      required: true
+      mediaTypes: ['*/*']
+    document:
+      required: true
+      mediaTypes: ['*/*']
+    manifest:
+      required: true
+      mediaTypes: [application/json]
+  outputs:
+    archive:
+      projectMaterial: true
+      required: true
+      mediaTypes: [application/zip]
+      primary: true
+  entryStage: verify
+  stages:
+    verify:
+      objective: Compare the two selected files with an independent manifest
+      operation:
+        ref: manifest-check@1
+        arguments: {mode: {source: literal, value: exact}}
+      context:
+        artifacts:
+          manifest: {namespace: inputs, name: manifest, required: true}
+          source: {namespace: inputs, name: source, required: true}
+          document: {namespace: inputs, name: document, required: true}
+      result:
+        artifacts:
+          report:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: verify, name: report}
+      on:
+        succeeded: {next: transform}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    transform:
+      objective: Package selected artifacts with a reproducible manifest
+      operation:
+        ref: artifact-archive@1
+        arguments: {}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+          document: {namespace: inputs, name: document, required: true}
+      result:
+        artifacts:
+          archive:
+            required: true
+            mediaTypes: [application/zip]
+            from: {namespace: transform, name: archive}
+      workflowOutputs:
+        archive: archive
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

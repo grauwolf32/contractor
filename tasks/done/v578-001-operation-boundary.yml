@@ -1,0 +1,47 @@
+schema_version: '1.0'
+id: V578-001
+title: Define reusable Server operation boundaries
+milestone: server-operations-2026-12
+epic: workflows
+kind: chore
+priority: P1
+status: completed
+depends_on: []
+languages:
+- markdown
+goal: Document the production caller, input authority, bounded deterministic result and ownership test for a new
+  operation in agent guidance and SOP.
+context:
+  authority: User decision 2026-12-15. Keep scenario strategy in Workflows, interpretation in Workers and deterministic
+    capabilities in Server operations. Implement the review in three passes. Names and consolidation choices are
+    proposals subject to demonstrated equivalence.
+  specification:
+  - docs/spec/execution/server-operations.md#SOP-R4
+  - docs/spec/configuration/catalog.md#CAT-R78
+  consumer: The current catalog mixes reusable transformations with decisions tailored to one scenario.
+  pass_number: 1
+  finding: The current catalog mixes reusable transformations with decisions tailored to one scenario.
+scope:
+  in:
+  - Document the production caller, input authority, bounded deterministic result and ownership test for a new
+    operation in agent guidance and SOP.
+  - Keep sequencing and strategy in the Workflow, judgement in the Worker and validation, identity and receipts
+    with their existing owners.
+  out:
+  - No live deployment, changes to retained snapshots or managed identities, legacy readers or speculative operations.
+acceptance_criteria:
+- id: A1
+  text: Document the production caller, input authority, bounded deterministic result and ownership test for a
+    new operation in agent guidance and SOP.
+- id: A2
+  text: Keep sequencing and strategy in the Workflow, judgement in the Worker and validation, identity and receipts
+    with their existing owners.
+tests:
+- command: python3 scripts/check_spec.py
+  covers:
+  - A1
+  - A2
+implementation_commit: fc0462f18ab37d54be0caa47c0301ebdf2d1fb29
+verification:
+- python3 scripts/check_spec.py validated 52 specifications. Reviewed both guidance and SOP-R45 for consumer and
+  authority ownership.

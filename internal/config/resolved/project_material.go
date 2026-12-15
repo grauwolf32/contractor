@@ -82,14 +82,19 @@ func validateProjectMaterials(w ResolvedWorkflow) error {
 					link(ArtifactBinding{source.Namespace, source.Name}, *result.From)
 				case contracts.ArtifactManifest:
 					manifests = append(manifests, manifestSource{*result.From, stage.Context.Artifacts})
-				case contracts.MemorySnapshotOperation, contracts.SitemapApplyOpenAPIOperation,
+				case contracts.MemorySnapshotOperation, contracts.SitemapApplyOperation,
 					contracts.OpenAPIPrepareWorkOperation, contracts.DocumentApply, contracts.WorkspaceOverlayMerge,
-					contracts.MaterialSetMerge, contracts.AnalysisProvenanceCheck,
-					contracts.ArtifactManifestCheck, contracts.DocumentValidate,
-					contracts.ResearchInput, contracts.ResearchUpdate, contracts.ResearchNext, contracts.ResearchSelect,
-					contracts.ResearchObserve, contracts.ResearchPrepare, contracts.ResearchFrontier,
-					contracts.ResearchRegistry, contracts.ResearchForecast:
+					contracts.MaterialSetMerge,
+					contracts.ManifestCheck, contracts.DocumentValidate,
+					contracts.ParameterToArtifact, contracts.ApplyActionResult, contracts.SelectAction, contracts.SelectCheck,
+					contracts.RecordObservation, contracts.ResolveObservations, contracts.RankCandidates,
+					contracts.RegistrySnapshot:
 					restrict(*result.From)
+				case contracts.EvaluateRules:
+					// Only the typed table is a Project material.
+					if !stage.Context.Artifacts["vocabulary"].Required {
+						restrict(*result.From)
+					}
 				}
 			}
 			if (stage.ResultGate != nil && stage.ResultGate.Artifact == name) ||

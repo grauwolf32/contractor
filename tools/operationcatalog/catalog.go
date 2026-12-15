@@ -46,10 +46,10 @@ func catalog() ([]operation, error) {
 		docs     = "Documents"
 		files    = "Files and memory"
 		api      = "Maps and API contracts"
-		common   = "Research · Common tables"
-		fixed    = "Research · Fixed pool"
-		binary   = "Research · Binary forecasts"
-		budget   = "Research · Collection and budget"
+		common   = "Prediction tables"
+		fixed    = "Fixed pool"
+		binary   = "Binary forecasts"
+		budget   = "Action selection"
 		sitemap  = "application/vnd.contractor.project-sitemap+json"
 		jsonType = "application/json"
 	)
@@ -77,11 +77,9 @@ func catalog() ([]operation, error) {
 	add(c.ArtifactTextDiff, compare, "Text", "Compare two UTF-8 documents. Without a baseline the patch explains why comparison was skipped.")
 	add(c.SourceDiff, compare, "Source", "Compare two source ZIPs by path and digest. Only text changes produce patch lines.")
 	add(c.OpenAPIDiff, compare, "OpenAPI", "Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.")
-	add(c.AuditReportDiff, compare, "Audit report", "Compare technical progress in two exported JSON reports from the same Project.")
 	op := add(c.DocumentMergeReview, docs, "Merge with review", "Merge edits to one document type. A conflict leaves only the Run report.")
 	op.Conflict = "report"
 	add(c.JSONMerge, docs, "Merge JSON by field", "Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.")
-	add(c.DocumentMerge, docs, "Merge without review", "Merge edits to one document type. Conflicting edits fail without a document or report.")
 	for _, ref := range []string{c.DocumentRebase, c.DocumentApply} {
 		if ref == c.DocumentRebase {
 			op = add(ref, docs, "Rebase", "Rebase a Run output on the current Project document. A conflict leaves only the Run report.")
@@ -96,8 +94,8 @@ func catalog() ([]operation, error) {
 		op.Arguments = slots(true, "source_run", "source_output", "source_revision", "base_input")
 	}
 	add(c.DocumentValidate, docs, "Validate document", "Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.")
-	add(c.DocumentComposeMaterials, docs, "Compose Markdown from a selection", "Combine only text/markdown members of one verified material set in source name and revision order. Require at least one match.")
-	add(c.DocumentCompose, docs, "Compose", "Combine named Markdown sections in slot order with a contents list and sources.")
+	op = add(c.DocumentCompose, docs, "Compose Markdown", "Combine named Markdown sections in slot order or use one verified materials set. Filter the set by text/markdown and cite the original revisions.")
+	op.Inputs = [][]slot{slots(true, "materials"), slots(true, "*")}
 	op = add(c.ArtifactCopyOperation, files, "Copy", "Fork one visible artifact in this Run. The copy keeps its source media type.")
 	op.Inputs = [][]slot{slots(true, "source")}
 	op.Outputs = slots(true, "copied")
@@ -106,14 +104,15 @@ func catalog() ([]operation, error) {
 	op.Arguments = slots(true, "namespace", "notes")
 	op.Outputs = []slot{{"snapshot", true, []string{jsonType}}}
 	add(c.ArtifactManifest, files, "Manifest", "List exact revisions, sizes, media types and digests for named files.")
-	op = add(c.ArtifactManifestCheck, files, "Check manifest", "Compare all required named files with a separate JSON manifest by size, media type and digest.")
+	op = add(c.ManifestCheck, files, "Check manifest", "Compare required named files by size, media type and digest. Use exact for a complete match, or subset to permit extra entries. Only subset allows an optional manifest.")
 	op.Inputs = [][]slot{slots(true, "manifest", "*")}
+	op.Arguments = slots(true, "mode")
+	op.Binding = "literal"
 	add(c.ArtifactArchive, files, "Archive", "Package named files and a manifest in a ZIP.")
 	add(c.MaterialSetMerge, files, "Merge material sets", "Combine two distinct material-set inputs into one flat JSON selection without duplicates.")
 	add(c.WorkspaceOverlayMerge, files, "Merge workspace changes", "Merge two overlay states against the same source ZIP. Conflicting edits fail.")
-	add(c.AnalysisProvenanceCheck, files, "Verify analysis files", "Check the source ZIP and two Markdown reports against a JSON manifest. Without it the result is unverified.")
-	for _, ref := range []string{c.SitemapOpenAPIJoinOperation, c.SitemapApplyOpenAPIOperation} {
-		if ref == c.SitemapOpenAPIJoinOperation {
+	for _, ref := range []string{c.SitemapReconcileOperation, c.SitemapApplyOperation} {
+		if ref == c.SitemapReconcileOperation {
 			op = add(ref, api, "Preview map changes", "Compare the selected map and OpenAPI contract. The live map stays unchanged.")
 		} else {
 			op = add(ref, api, "Apply map changes", "Apply one contract to the live map. A stale selection fails without refreshing it.")
@@ -133,23 +132,23 @@ func catalog() ([]operation, error) {
 	op.Inputs = [][]slot{slots(true, "candidates", "evidence"), slots(true, "materials")}
 	op.Project = true
 	op.Write = "Writes Project findings. Items already committed remain if a later item fails."
-	add(c.ResearchRegistry, common, "Registry", "Freeze selected Project hypotheses in a JSON registry.").Project = true
-	add(c.ResearchPredict, common, "Predict", "Build a common prediction table from JSON inputs, including unknown and outside-scope answers.")
-	add(c.ResearchCompare, common, "Compare observations", "Compare selected Project observations with a frozen JSON table by origin group.").Project = true
-	op = add(c.ResearchSelect, fixed, "Select", "Choose from a fixed JSON proposal pool with a literal strategy.")
+	add(c.RegistrySnapshot, common, "Registry snapshot", "Freeze selected Project hypotheses in a JSON registry.").Project = true
+	op = add(c.EvaluateRules, common, "Evaluate rules", "Use a required vocabulary for a typed prediction table. Omit the slot for Run-local binary forecasts with integer rules.")
+	op.Inputs = [][]slot{slots(true, "menu", "registry", "rules", "vocabulary"), slots(true, "menu", "registry", "rules")}
+	add(c.ComparePredictions, common, "Compare predictions", "Compare selected Project observations with a frozen JSON table by origin group.").Project = true
+	op = add(c.SelectCheck, fixed, "Select check", "Choose from a fixed JSON proposal pool with a literal strategy.")
 	op.Binding = "literal"
 	op.Arguments = slots(true, "strategy")
-	add(c.ResearchObserve, fixed, "Observe", "Check the JSON decision and measurement and update the proposal pool.")
-	add(c.ResearchForecast, binary, "Forecast", "Translate a JSON registry with integer rules and a binary menu into a tree or an open result.")
-	add(c.ResearchPrepare, binary, "Prepare observations", "Resolve a Project selection against the frozen JSON tree into facts and evidence.").Project = true
-	add(c.ResearchFrontier, binary, "Frontier", "Rank binary forecasts using JSON facts and evidence, accounting for shared noise.")
-	op = add(c.ResearchInput, budget, "Collect", "Bind the collected string parameter at entry stage handoff. Pass JSON to the next stage only.")
+	add(c.RecordObservation, fixed, "Record observation", "Check the JSON decision and measurement and update the proposal pool.")
+	add(c.ResolveObservations, binary, "Resolve observations", "Resolve a Project selection against the frozen JSON tree into facts and evidence.").Project = true
+	add(c.RankCandidates, binary, "Rank candidates", "Rank binary forecasts using JSON facts and evidence, accounting for shared noise.")
+	op = add(c.ParameterToArtifact, budget, "JSON from a parameter", "Bind collected to one required string parameter at entry stage handoff. Keep the exact JSON object or array private to this Run.")
 	op.Binding = "parameter"
-	op.Arguments = slots(true, c.ResearchInputParameter)
-	op = add(c.ResearchNext, budget, "Next action", "Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.")
+	op.Arguments = slots(true, c.ParameterArtifactArgument)
+	op = add(c.SelectAction, budget, "Select action", "Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.")
 	op.Binding = "literal"
 	op.Arguments = append(slots(true, "strategy"), slots(false, "mode", "cutoff", "epsilonPpm", "seed", "evidence", "calibration", "origins")...)
-	op = add(c.ResearchUpdate, budget, "Update research state", "Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.")
+	op = add(c.ApplyActionResult, budget, "Apply action result", "Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.")
 	op.Inputs = [][]slot{slots(true, "decision", "result", "source", "state"), slots(true, "comparison", "selection", "source", "state", "tree")}
 	if len(source) > 0 {
 		return nil, fmt.Errorf("missing descriptions for %v", slices.Sorted(maps.Keys(source)))

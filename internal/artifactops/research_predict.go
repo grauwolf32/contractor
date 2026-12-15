@@ -53,18 +53,6 @@ type condition struct {
 	Value json.RawMessage `json:"value" strictjson:"required"`
 }
 
-func valueType(v any) string {
-	switch v.(type) {
-	case string:
-		return "string"
-	case bool:
-		return "boolean"
-	case int32:
-		return "integer"
-	}
-	return ""
-}
-
 func (v vocabulary) valid(fields map[string]string) bool {
 	if v.Schema != "contractor.research.vocabulary.v1" || strings.TrimSpace(v.Goal) == "" || len(v.Goal) > 1024 || len(v.Types) != len(fields) || len(v.Outcomes) < 2 || len(v.Outcomes) > 16 {
 		return false
@@ -93,16 +81,7 @@ func (v vocabulary) conditions(cs []condition) bool {
 	}
 	for _, c := range cs {
 		kind := v.Types[c.Field]
-		if kind == "" || valueType(scalar(c.Value)) != kind {
-			return false
-		}
-		switch c.Op {
-		case "eq", "ne":
-		case "gt", "ge", "lt", "le":
-			if kind != "integer" {
-				return false
-			}
-		default:
+		if valueType(scalar(c.Value)) != kind || !validComparison(kind, c.Op) {
 			return false
 		}
 	}
@@ -126,20 +105,8 @@ func (r expectation) valid(v vocabulary) bool {
 
 func matchesAll(cs []condition, fields map[string]any) bool {
 	for _, c := range cs {
-		x, y := fields[c.Field], scalar(c.Value)
-		switch c.Op {
-		case "eq":
-			if x != y {
-				return false
-			}
-		case "ne":
-			if x == y {
-				return false
-			}
-		default:
-			if !integerMatch(x.(int32), c.Op, y.(int32)) {
-				return false
-			}
+		if !matchesValue(fields[c.Field], c.Op, scalar(c.Value)) {
+			return false
 		}
 	}
 	return true

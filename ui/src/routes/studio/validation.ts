@@ -241,7 +241,7 @@ export function validateDraft(draft: Draft): Problem[] {
     }
     const decisions = names
       .map((name) => record(record(stages[name]).operation))
-      .filter((op) => op.ref === "research-next@1")
+      .filter((op) => op.ref === "select-action@1")
       .map((op) => record(op.arguments));
     const coverageKeys = ["evidence", "calibration", "origins"];
     if (decisions.some((a) => coverageKeys.some((k) => k in a))) {
@@ -323,7 +323,7 @@ export function validateDraft(draft: Draft): Problem[] {
         if (typeof record(stage.operation).ref === "string")
           for (const issue of operationIssues(stage))
             error([...p, "operation"], issue);
-        if (record(stage.operation).ref === "research-update@1") {
+        if (record(stage.operation).ref === "apply-action-result@1") {
           const inputs = record(record(stage.context).artifacts);
           if (
             record(inputs.source).namespace !== "inputs" ||
@@ -340,7 +340,7 @@ export function validateDraft(draft: Draft): Problem[] {
               "Set the token budget for this run.",
             );
         }
-        if (record(stage.operation).ref === "research-next@1") {
+        if (record(stage.operation).ref === "select-action@1") {
           const args = record(record(stage.operation).arguments);
           const binding = record(args.strategy);
           if (

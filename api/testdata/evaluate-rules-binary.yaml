@@ -1,0 +1,28 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: evaluate-rules, version: '1'}
+spec:
+  parameters: {}
+  inputs:
+    registry: {required: true, mediaTypes: [application/json]}
+    rules: {required: true, mediaTypes: [application/json]}
+    menu: {required: true, mediaTypes: [application/json]}
+  outputs:
+    tree: {required: true, mediaTypes: [application/json], primary: true}
+  entryStage: compute
+  stages:
+    compute:
+      operation: {ref: evaluate-rules@1, arguments: {}}
+      context:
+        artifacts:
+          registry: {namespace: inputs, name: registry, required: true}
+          rules: {namespace: inputs, name: rules, required: true}
+          menu: {namespace: inputs, name: menu, required: true}
+      result:
+        artifacts:
+          tree: {required: true, mediaTypes: [application/json], from: {namespace: result, name: tree}}
+      workflowOutputs: {tree: tree}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

@@ -2,14 +2,11 @@ package artifactops
 
 import (
 	"cmp"
-	"encoding/json"
 	"errors"
 	"regexp"
 	"slices"
-	"unicode/utf8"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
-	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
 
 // MaxResearchBytes also bounds the descriptor before any payload read.
@@ -17,6 +14,10 @@ const MaxResearchBytes = 32 << 10
 
 var researchID = regexp.MustCompile(contracts.ResearchIDPattern)
 var errResearch = errors.New("invalid research proposal or selection policy")
+
+const maxObservations = 8
+
+func validMeasurement(value int) bool { return value >= 0 && value <= 1_000_000 }
 
 type proposalSet struct {
 	Schema       string        `json:"schema" strictjson:"required"`
@@ -53,7 +54,7 @@ type probeDecision struct {
 
 func (p proposalSet) rank() ([]hypothesisRank, error) {
 	n := len(p.Hypotheses)
-	if p.Schema != "contractor.research.proposals.v1" || n < 2 || n > 4 || len(p.Observations) > 8 || len(p.Checks) > 16 {
+	if p.Schema != "contractor.research.proposals.v1" || n < 2 || n > 4 || len(p.Observations) > maxObservations || len(p.Checks) > 16 {
 		return nil, errResearch
 	}
 	rank := make([]hypothesisRank, n)
@@ -64,11 +65,11 @@ func (p proposalSet) rank() ([]hypothesisRank, error) {
 		rank[i] = hypothesisRank{ID: id, column: i}
 	}
 	valid := func(id string, values []int) bool {
-		return researchID.MatchString(id) && len(values) == n && !slices.ContainsFunc(values, func(v int) bool { return v < 0 || v > 1_000_000 })
+		return researchID.MatchString(id) && len(values) == n && !slices.ContainsFunc(values, func(v int) bool { return !validMeasurement(v) })
 	}
 	seen := map[string]observation{}
 	for _, o := range p.Observations {
-		if !valid(o.ID, o.Predictions) || o.Observed < 0 || o.Observed > 1_000_000 {
+		if !valid(o.ID, o.Predictions) || !validMeasurement(o.Observed) {
 			return nil, errResearch
 		}
 		if prev, ok := seen[o.ID]; ok {
@@ -133,7 +134,15 @@ func scoreForecast(reason string, rank []hypothesisRank, v []int) (primary, seco
 // SelectResearch selects a single proposed observation without executing it.
 func SelectResearch(data []byte, strategy string) ([]byte, error) {
 	var p proposalSet
-	if !contracts.ValidResearchStrategy(strategy) || len(data) > MaxResearchBytes || !utf8.Valid(data) || strictjson.DecodeNonNull(data, &p) != nil {
+	if !decodeResearch(data, &p) {
+		return nil, errResearch
+	}
+	return p.selectCheck(strategy)
+}
+
+// Selection and observation replay use the same validated fixed pool.
+func (p proposalSet) selectCheck(strategy string) ([]byte, error) {
+	if !contracts.ValidResearchStrategy(strategy) {
 		return nil, errResearch
 	}
 	rank, err := p.rank()
@@ -162,5 +171,5 @@ func SelectResearch(data []byte, strategy string) ([]byte, error) {
 			best, other = a, b
 		}
 	}
-	return json.Marshal(d)
+	return researchJSON(d)
 }

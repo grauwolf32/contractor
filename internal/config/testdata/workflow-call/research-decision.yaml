@@ -26,7 +26,7 @@ spec:
   stages:
     check:
       operation:
-        ref: research-next@1
+        ref: select-action@1
         arguments:
           evidence: {source: literal, value: coverage@1}
           calibration: {source: literal, value: "sha256:1618ed54f1a170bee19c5f0224b7ed36f3abd3a6fee9ebff502592d87c34d730"}
@@ -65,7 +65,7 @@ spec:
         failed: {fail: {}}
         interrupted: {fail: {}}
     update:
-      operation: {ref: research-update@1, arguments: {}}
+      operation: {ref: apply-action-result@1, arguments: {}}
       context:
         artifacts:
           source: {namespace: inputs, name: source, required: true}
@@ -94,7 +94,7 @@ spec:
         interrupted: {fail: {}}
     exhausted:
       operation:
-        ref: research-next@1
+        ref: select-action@1
         arguments:
           evidence: {source: literal, value: coverage@1}
           calibration: {source: literal, value: "sha256:1618ed54f1a170bee19c5f0224b7ed36f3abd3a6fee9ebff502592d87c34d730"}

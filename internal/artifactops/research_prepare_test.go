@@ -65,3 +65,14 @@ func TestResearchPrepare(t *testing.T) {
 		t.Fatal("invalid tree accepted")
 	}
 }
+
+func TestResearchPrepareRepeatedZero(t *testing.T) {
+	values := map[string]any{}
+	if !recordReading[any](values, "key", false) || !recordReading[any](values, "key", false) || recordReading[any](values, "key", int32(0)) || values["key"] != false {
+		t.Fatal("changed the type or value of a frozen answer")
+	}
+	binary := map[string]int{}
+	if !recordReading(binary, "key", 0) || recordReading(binary, "key", 1) || len(binary) != 1 || binary["key"] != 0 {
+		t.Fatal("negative reading lost")
+	}
+}

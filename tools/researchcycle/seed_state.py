@@ -90,7 +90,7 @@ def verify_consumer(wf, actions, stage):
     if (
         not 1 <= len(stages) <= 16
         or wf["tokenBudget"]["maxTotalTokens"] != 0
-        or stage["operation"]["ref"] != "research-next@1"
+        or stage["operation"]["ref"] != "select-action@1"
         or stage["contextArtifacts"]
         != {
             "state": {"namespace": "handoff", "name": "collected", "required": True},
@@ -99,8 +99,8 @@ def verify_consumer(wf, actions, stage):
     ):
         raise ValueError("seed consumer contract")
     operations = [x.get("operation", {}).get("ref") for x in stages]
-    if operations.count("research-next@1") != 1 or not set(operations) <= {
-        "research-next@1",
+    if operations.count("select-action@1") != 1 or not set(operations) <= {
+        "select-action@1",
         "artifact-copy@1",
     }:
         raise ValueError("seed consumer must select and copy only")

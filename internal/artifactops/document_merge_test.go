@@ -37,10 +37,10 @@ func TestDocumentMerge(t *testing.T) {
 		{"cannot concatenate last line", "a\n", "a", "a\nnew\n", "", 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			for _, media := range contracts.ArtifactTransforms()[contracts.DocumentMerge].Outputs["document"] {
+			for _, media := range contracts.DocumentMergeMediaTypes() {
 				base, l, r := doc(media, tc.base), doc(media, tc.left), doc(media, tc.right)
 				for range 2 {
-					got, err := MergeDocument(t.Context(), base, l, r)
+					got, _, err := ReviewDocument(t.Context(), base, l, r, "")
 					if tc.conflict != 0 {
 						var conflict *DocumentConflict
 						if !errors.As(err, &conflict) || conflict.Line != tc.conflict || got != nil {
@@ -62,7 +62,7 @@ func TestDocumentMergeAmbiguousPosition(t *testing.T) {
 	md := func(s string) Input { return doc("text/markdown", s) }
 	left, right := md("x\n"), md("x\nnew\nx\n")
 	for range 2 {
-		got, err := MergeDocument(t.Context(), md("x\nx\n"), left, right)
+		got, _, err := ReviewDocument(t.Context(), md("x\nx\n"), left, right, "")
 		var conflict *DocumentConflict
 		if got != nil || !errors.As(err, &conflict) || conflict.Line != 0 || !strings.Contains(err.Error(), "ambiguous") {
 			t.Fatalf("expected ambiguity without a guessed base position, got %q, %v", got, err)
@@ -75,32 +75,32 @@ func TestDocumentMergeLimits(t *testing.T) {
 	md := func(s string) Input { return doc("text/markdown", s) }
 	base := md("body\n")
 	for _, bad := range []Input{doc("text/plain", "body"), md("a\x00b"), md("\xff"), md(strings.Repeat("x", MaxDocumentBytes+1)), md(strings.Repeat("\n", maxDocumentLines+1))} {
-		if _, err := MergeDocument(t.Context(), base, base, bad); !errors.Is(err, contracts.ErrValidation) {
+		if _, _, err := ReviewDocument(t.Context(), base, base, bad, ""); !errors.Is(err, contracts.ErrValidation) {
 			t.Fatal("fast path accepted invalid input", err)
 		}
 	}
 	unsupported := doc("text/x-diff", "body")
-	if _, err := MergeDocument(t.Context(), unsupported, unsupported, unsupported); !errors.Is(err, contracts.ErrValidation) {
+	if _, _, err := ReviewDocument(t.Context(), unsupported, unsupported, unsupported, ""); !errors.Is(err, contracts.ErrValidation) {
 		t.Fatal("unsupported media", err)
 	}
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	if _, err := MergeDocument(ctx, base, base, base); !errors.Is(err, context.Canceled) {
+	if _, _, err := ReviewDocument(ctx, base, base, base, ""); !errors.Is(err, context.Canceled) {
 		t.Fatal(err)
 	}
 	largest := strings.Repeat("x\n", maxDocumentLines)
-	if got, err := MergeDocument(t.Context(), md(largest), md("y"+largest[1:]), md(largest[:len(largest)-2]+"z\n")); err != nil || len(got) != len(largest) || got[0] != 'y' || got[len(got)-2] != 'z' {
+	if got, _, err := ReviewDocument(t.Context(), md(largest), md("y"+largest[1:]), md(largest[:len(largest)-2]+"z\n"), ""); err != nil || len(got) != len(largest) || got[0] != 'y' || got[len(got)-2] != 'z' {
 		t.Fatal("line limit", err)
 	}
 	body := strings.Repeat("x\n", maxDocumentLines-1)
-	if _, err := MergeDocument(t.Context(), md(body), md("top\n"+body), md(body+"end\n")); !errors.Is(err, contracts.ErrValidation) {
+	if _, _, err := ReviewDocument(t.Context(), md(body), md("top\n"+body), md(body+"end\n"), ""); !errors.Is(err, contracts.ErrValidation) {
 		t.Fatal("merged lines", err)
 	}
 	almost := strings.Repeat("x", MaxDocumentBytes-3) + "\n"
-	if _, err := MergeDocument(t.Context(), md(almost), md("a\n"+almost), md(almost+"b\n")); !errors.Is(err, contracts.ErrValidation) {
+	if _, _, err := ReviewDocument(t.Context(), md(almost), md("a\n"+almost), md(almost+"b\n"), ""); !errors.Is(err, contracts.ErrValidation) {
 		t.Fatal("oversized merge", err)
 	}
-	if _, err := MergeDocument(t.Context(), base, md(strings.Repeat("a\n", maxEditDistance+1)), md("other")); !errors.Is(err, contracts.ErrValidation) {
+	if _, _, err := ReviewDocument(t.Context(), base, md(strings.Repeat("a\n", maxEditDistance+1)), md("other"), ""); !errors.Is(err, contracts.ErrValidation) {
 		t.Fatal("edit budget", err)
 	}
 }

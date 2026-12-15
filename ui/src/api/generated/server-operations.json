@@ -62,27 +62,6 @@
     "conflict": ""
   },
   {
-    "ref": "audit-report-diff@1",
-    "group": "Compare",
-    "title": "Audit report",
-    "purpose": "Compare technical progress in two exported JSON reports from the same Project.",
-    "inputs": [
-      [
-        { "name": "after", "required": true },
-        { "name": "before", "required": true }
-      ]
-    ],
-    "binding": "string",
-    "arguments": [],
-    "outputs": [
-      { "name": "diff", "required": true, "types": ["application/json"] },
-      { "name": "report", "required": true, "types": ["text/markdown"] }
-    ],
-    "project": false,
-    "write": "",
-    "conflict": ""
-  },
-  {
     "ref": "document-merge@2",
     "group": "Documents",
     "title": "Merge with review",
@@ -130,37 +109,6 @@
     "arguments": [],
     "outputs": [
       { "name": "document", "required": true, "types": ["application/json"] }
-    ],
-    "project": false,
-    "write": "",
-    "conflict": ""
-  },
-  {
-    "ref": "document-merge@1",
-    "group": "Documents",
-    "title": "Merge without review",
-    "purpose": "Merge edits to one document type. Conflicting edits fail without a document or report.",
-    "inputs": [
-      [
-        { "name": "base", "required": true },
-        { "name": "left", "required": true },
-        { "name": "right", "required": true }
-      ]
-    ],
-    "binding": "string",
-    "arguments": [],
-    "outputs": [
-      {
-        "name": "document",
-        "required": true,
-        "types": [
-          "text/markdown",
-          "text/plain",
-          "text/vnd.likec4",
-          "application/yaml",
-          "application/json"
-        ]
-      }
     ],
     "project": false,
     "write": "",
@@ -233,26 +181,14 @@
     "conflict": ""
   },
   {
-    "ref": "document-compose@2",
+    "ref": "document-compose@3",
     "group": "Documents",
-    "title": "Compose Markdown from a selection",
-    "purpose": "Combine only text/markdown members of one verified material set in source name and revision order. Require at least one match.",
-    "inputs": [[{ "name": "materials", "required": true }]],
-    "binding": "string",
-    "arguments": [],
-    "outputs": [
-      { "name": "document", "required": true, "types": ["text/markdown"] }
+    "title": "Compose Markdown",
+    "purpose": "Combine named Markdown sections in slot order or use one verified materials set. Filter the set by text/markdown and cite the original revisions.",
+    "inputs": [
+      [{ "name": "materials", "required": true }],
+      [{ "name": "*", "required": true }]
     ],
-    "project": false,
-    "write": "",
-    "conflict": ""
-  },
-  {
-    "ref": "document-compose@1",
-    "group": "Documents",
-    "title": "Compose",
-    "purpose": "Combine named Markdown sections in slot order with a contents list and sources.",
-    "inputs": [[{ "name": "*", "required": true }]],
     "binding": "string",
     "arguments": [],
     "outputs": [
@@ -309,18 +245,18 @@
     "conflict": ""
   },
   {
-    "ref": "artifact-manifest-check@1",
+    "ref": "manifest-check@1",
     "group": "Files and memory",
     "title": "Check manifest",
-    "purpose": "Compare all required named files with a separate JSON manifest by size, media type and digest.",
+    "purpose": "Compare required named files by size, media type and digest. Use exact for a complete match, or subset to permit extra entries. Only subset allows an optional manifest.",
     "inputs": [
       [
         { "name": "manifest", "required": true },
         { "name": "*", "required": true }
       ]
     ],
-    "binding": "string",
-    "arguments": [],
+    "binding": "literal",
+    "arguments": [{ "name": "mode", "required": true }],
     "outputs": [
       { "name": "report", "required": true, "types": ["application/json"] }
     ],
@@ -389,29 +325,7 @@
     "conflict": ""
   },
   {
-    "ref": "analysis-provenance-check@1",
-    "group": "Files and memory",
-    "title": "Verify analysis files",
-    "purpose": "Check the source ZIP and two Markdown reports against a JSON manifest. Without it the result is unverified.",
-    "inputs": [
-      [
-        { "name": "dependency_report", "required": true },
-        { "name": "manifest", "required": false },
-        { "name": "project_report", "required": true },
-        { "name": "source", "required": true }
-      ]
-    ],
-    "binding": "string",
-    "arguments": [],
-    "outputs": [
-      { "name": "provenance", "required": true, "types": ["application/json"] }
-    ],
-    "project": false,
-    "write": "",
-    "conflict": ""
-  },
-  {
-    "ref": "sitemap-openapi-join@1",
+    "ref": "sitemap-reconcile@1",
     "group": "Maps and API contracts",
     "title": "Preview map changes",
     "purpose": "Compare the selected map and OpenAPI contract. The live map stays unchanged.",
@@ -440,7 +354,7 @@
     "conflict": ""
   },
   {
-    "ref": "sitemap-apply-openapi@1",
+    "ref": "sitemap-apply@1",
     "group": "Maps and API contracts",
     "title": "Apply map changes",
     "purpose": "Apply one contract to the live map. A stale selection fails without refreshing it.",
@@ -517,9 +431,9 @@
     "conflict": ""
   },
   {
-    "ref": "research-registry@1",
-    "group": "Research · Common tables",
-    "title": "Registry",
+    "ref": "registry-snapshot@1",
+    "group": "Prediction tables",
+    "title": "Registry snapshot",
     "purpose": "Freeze selected Project hypotheses in a JSON registry.",
     "inputs": [[{ "name": "selection", "required": true }]],
     "binding": "string",
@@ -532,16 +446,21 @@
     "conflict": ""
   },
   {
-    "ref": "research-predict@1",
-    "group": "Research · Common tables",
-    "title": "Predict",
-    "purpose": "Build a common prediction table from JSON inputs, including unknown and outside-scope answers.",
+    "ref": "evaluate-rules@1",
+    "group": "Prediction tables",
+    "title": "Evaluate rules",
+    "purpose": "Use a required vocabulary for a typed prediction table. Omit the slot for Run-local binary forecasts with integer rules.",
     "inputs": [
       [
         { "name": "menu", "required": true },
         { "name": "registry", "required": true },
         { "name": "rules", "required": true },
         { "name": "vocabulary", "required": true }
+      ],
+      [
+        { "name": "menu", "required": true },
+        { "name": "registry", "required": true },
+        { "name": "rules", "required": true }
       ]
     ],
     "binding": "string",
@@ -554,9 +473,9 @@
     "conflict": ""
   },
   {
-    "ref": "research-compare@1",
-    "group": "Research · Common tables",
-    "title": "Compare observations",
+    "ref": "compare-predictions@1",
+    "group": "Prediction tables",
+    "title": "Compare predictions",
     "purpose": "Compare selected Project observations with a frozen JSON table by origin group.",
     "inputs": [
       [
@@ -574,9 +493,9 @@
     "conflict": ""
   },
   {
-    "ref": "research-select@1",
-    "group": "Research · Fixed pool",
-    "title": "Select",
+    "ref": "select-check@1",
+    "group": "Fixed pool",
+    "title": "Select check",
     "purpose": "Choose from a fixed JSON proposal pool with a literal strategy.",
     "inputs": [[{ "name": "proposals", "required": true }]],
     "binding": "literal",
@@ -589,9 +508,9 @@
     "conflict": ""
   },
   {
-    "ref": "research-observe@1",
-    "group": "Research · Fixed pool",
-    "title": "Observe",
+    "ref": "record-observation@1",
+    "group": "Fixed pool",
+    "title": "Record observation",
     "purpose": "Check the JSON decision and measurement and update the proposal pool.",
     "inputs": [
       [
@@ -610,30 +529,9 @@
     "conflict": ""
   },
   {
-    "ref": "research-forecast@1",
-    "group": "Research · Binary forecasts",
-    "title": "Forecast",
-    "purpose": "Translate a JSON registry with integer rules and a binary menu into a tree or an open result.",
-    "inputs": [
-      [
-        { "name": "menu", "required": true },
-        { "name": "registry", "required": true },
-        { "name": "rules", "required": true }
-      ]
-    ],
-    "binding": "string",
-    "arguments": [],
-    "outputs": [
-      { "name": "tree", "required": true, "types": ["application/json"] }
-    ],
-    "project": false,
-    "write": "",
-    "conflict": ""
-  },
-  {
-    "ref": "research-prepare@1",
-    "group": "Research · Binary forecasts",
-    "title": "Prepare observations",
+    "ref": "resolve-observations@1",
+    "group": "Binary forecasts",
+    "title": "Resolve observations",
     "purpose": "Resolve a Project selection against the frozen JSON tree into facts and evidence.",
     "inputs": [
       [
@@ -652,9 +550,9 @@
     "conflict": ""
   },
   {
-    "ref": "research-frontier@1",
-    "group": "Research · Binary forecasts",
-    "title": "Frontier",
+    "ref": "rank-candidates@1",
+    "group": "Binary forecasts",
+    "title": "Rank candidates",
     "purpose": "Rank binary forecasts using JSON facts and evidence, accounting for shared noise.",
     "inputs": [
       [
@@ -673,10 +571,10 @@
     "conflict": ""
   },
   {
-    "ref": "research-input@1",
-    "group": "Research · Collection and budget",
-    "title": "Collect",
-    "purpose": "Bind the collected string parameter at entry stage handoff. Pass JSON to the next stage only.",
+    "ref": "parameter-to-artifact@1",
+    "group": "Action selection",
+    "title": "JSON from a parameter",
+    "purpose": "Bind collected to one required string parameter at entry stage handoff. Keep the exact JSON object or array private to this Run.",
     "inputs": [[]],
     "binding": "parameter",
     "arguments": [{ "name": "collected", "required": true }],
@@ -688,9 +586,9 @@
     "conflict": ""
   },
   {
-    "ref": "research-next@1",
-    "group": "Research · Collection and budget",
-    "title": "Next action",
+    "ref": "select-action@1",
+    "group": "Action selection",
+    "title": "Select action",
     "purpose": "Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.",
     "inputs": [
       [
@@ -717,9 +615,9 @@
     "conflict": ""
   },
   {
-    "ref": "research-update@1",
-    "group": "Research · Collection and budget",
-    "title": "Update research state",
+    "ref": "apply-action-result@1",
+    "group": "Action selection",
+    "title": "Apply action result",
     "purpose": "Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.",
     "inputs": [
       [

@@ -43,7 +43,7 @@ func checkedDocumentStack(t *testing.T, files ...string) (*placementProcessHarne
 }
 
 func TestCheckedDocumentWorkflows(t *testing.T) {
-	h, projectID := checkedDocumentStack(t, "artifact_archive_v3.yaml", "document_merge_v4.yaml", "document_rebase_v3.yaml")
+	h, projectID := checkedDocumentStack(t, "artifact_archive_v4.yaml", "document_merge_v4.yaml", "document_rebase_v3.yaml")
 	upload := func(name, media, body string) artifactRef {
 		t.Helper()
 		return uploadProjectScopeArtifact(t, h.operations.client, h.operations.baseURL, projectID, "docs", name, media, []byte(body))
@@ -146,7 +146,7 @@ func TestCheckedDocumentWorkflows(t *testing.T) {
 		t.Fatal(err)
 	}
 	inputs["manifest"] = upload("manifest", js, string(manifest))
-	archive := func(key string) string { return submit(key, "artifact-archive@3", map[string]string{}, inputs) }
+	archive := func(key string) string { return submit(key, "artifact-archive@4", map[string]string{}, inputs) }
 	id := archive("archive")
 	status := h.terminal(t, id, "succeeded")
 	if len(status.OutputPublications) != 1 || len(status.Outputs) != 1 || len(status.Attempts) != 2 || !bytes.Contains(read(id, "verify/report", 200), []byte(`"status":"matched"`)) {
@@ -283,10 +283,10 @@ func TestStructuredDocumentConsumer(t *testing.T) {
 }
 
 func TestMaterialSelectionConsumer(t *testing.T) {
-	h, project := checkedDocumentStack(t, "document_compose_materials.yaml")
+	h, project := checkedDocumentStack(t, "document_compose_materials_v2.yaml")
 	var definition publicapi.WorkflowResource
-	h.decode(t, h.operations.request(http.MethodGet, "/v1/workflows/document-compose-materials/versions/1", nil, http.StatusOK, nil), &definition)
-	if op := definition.Stages["transform"].Operation; op == nil || !op.Ref.Valid() || string(op.Ref) != contracts.DocumentComposeMaterials {
+	h.decode(t, h.operations.request(http.MethodGet, "/v1/workflows/document-compose-materials/versions/2", nil, http.StatusOK, nil), &definition)
+	if op := definition.Stages["transform"].Operation; op == nil || !op.Ref.Valid() || string(op.Ref) != contracts.DocumentCompose {
 		t.Fatal("missing selection composer")
 	}
 	upload := func(name, media, body string) contracts.MaterialDescriptor {
@@ -303,7 +303,7 @@ func TestMaterialSelectionConsumer(t *testing.T) {
 		t.Helper()
 		raw := mustBasicJSON(t, contracts.MaterialSet{Schema: contracts.MaterialSetSchema, Materials: members})
 		selection := uploadProjectScopeArtifact(t, h.operations.client, h.operations.baseURL, project, "selections", key, "application/json", raw)
-		return mustBasicJSON(t, map[string]any{"workflow": "document-compose-materials@1", "artifacts": map[string]artifactRef{"materials": selection}})
+		return mustBasicJSON(t, map[string]any{"workflow": "document-compose-materials@2", "artifacts": map[string]artifactRef{"materials": selection}})
 	}
 	run := func(key string, members ...contracts.MaterialDescriptor) string {
 		t.Helper()

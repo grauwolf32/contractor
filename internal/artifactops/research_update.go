@@ -134,21 +134,33 @@ func UpdateResearch(in map[string]Input, w ResearchExecution) ([]byte, error) {
 	trace := &cycleTrace{State: state.Exact, Decision: decision.Exact.Ref, Result: result.Exact, Selection: w.Selection,
 		Execution: w.Execution, Action: r.Action, Target: r.Target, Kind: r.Kind, Reason: r.Reason, Balance: w.After}
 	record := cycleRecord{Decision: decision.Exact.Digest, Attempt: d.Attempt, Trace: trace}
-	a := w.Actions[r.Action]
+	if err := s.applyResult(&t, d, r, w.Actions, &record); err != nil {
+		return nil, err
+	}
+	s.History = append(s.History, record)
+	s.Turn++
+	return s.encode(t)
+}
+
+// The caller has replayed the decision and checked the exact result.
+// Only the action's declared result kind may change the pool.
+func (s *cycleState) applyResult(t *researchTable, d nextDecision, r cycleDelta, actions map[string]contracts.ResearchAction, record *cycleRecord) error {
+	var err error
+	a := actions[r.Action]
 	if r.Kind != "candidates" && (r.Candidates != nil || r.Checks != nil) || r.Kind != "reading" && r.Observed != nil {
-		return nil, errResearch
+		return errResearch
 	}
 	switch r.Kind {
 	case "inconclusive":
 		// Preserve the attempt, without a vote or a fresh identity.
 	case "reading":
 		if !a.Verification() || scalar(r.Observed) == nil {
-			return nil, errResearch
+			return errResearch
 		}
-		record.Productive, err = s.measure(t, d, r, a.Kind, trace)
+		record.Productive, err = s.measure(*t, d, r, a.Kind, record.Trace)
 	case "activate":
 		if a.Kind != "expand" {
-			return nil, errResearch
+			return errResearch
 		}
 		for i, c := range s.Candidates {
 			if c.Key == d.Target && c.Reserve {
@@ -157,25 +169,20 @@ func UpdateResearch(in map[string]Input, w ResearchExecution) ([]byte, error) {
 			}
 		}
 		if !record.Productive {
-			return nil, errResearch
+			return errResearch
 		}
 	case "candidates":
 		if a.Kind != "explore" && a.Kind != "refine" {
-			return nil, errResearch
+			return errResearch
 		}
 		if len(r.Candidates)+len(r.Checks) > 0 {
-			err = s.extend(&t, r, w.Actions)
+			err = s.extend(t, r, actions)
 			record.Productive = true
 		}
 	default:
-		return nil, errResearch
+		return errResearch
 	}
-	if err != nil {
-		return nil, err
-	}
-	s.History = append(s.History, record)
-	s.Turn++
-	return s.encode(t)
+	return err
 }
 
 func (s *cycleState) measure(t researchTable, d nextDecision, r cycleDelta, kind string, tr *cycleTrace) (bool, error) {

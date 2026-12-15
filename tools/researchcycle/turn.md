@@ -5,14 +5,14 @@ is a test example with nine explicit Stages:
 
 `produce → select1 → archive1 → measure1 → update1 → select2 → archive2 → measure2 → update2`
 
-A Worker publishes the initial F01 predictions. Each `research-select@1`
+A Worker publishes the initial F01 predictions. Each `select-check@1`
 Stage consumes an exact proposal and chooses a check without a model call.
 The ordinary `artifact-archive@1` operation packages the proposal and decision
 with their exact descriptors. Runtime prepares that archive at `handoff/`
 and the pinned trusted measurement program at `driver/` before the meter starts.
 The Worker invokes `python3 -B driver/measure.py` and publishes only the
 `contractor.research.measurement.v1` result. The F01 adapter and editor live in
-test data. `research-observe@1` on Server validates the exact proposal, decision
+test data. `record-observation@1` on Server validates the exact proposal, decision
 and integer measurement, appends the original vector and publishes the next
 proposal. Neither the model nor an external Python lifecycle owner assembles
 that evidence package. A stop is handled before measuring; the update operation

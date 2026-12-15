@@ -195,3 +195,17 @@ func TestSharedResearchTableBoundsAndFlatPool(t *testing.T) {
 		t.Fatal("bytes")
 	}
 }
+
+func TestSharedResearchTableProjectionDoesNotChoose(t *testing.T) {
+	table, data := tableExample(t)
+	pin := contentdigest.Bytes(data)
+	scores := table.project(pin, nil, nil)
+	report := table.compare(pin, nil)
+	if scores.Kind != "" || scores.Choice != "" || scores.Reason != "" || scores.Pairs != 0 || report.Choice == "" {
+		t.Fatal("action leaked into score projection")
+	}
+	report.Kind, report.Choice, report.Reason, report.Pairs = "", "", "", 0
+	if !bytes.Equal(tableJSON(t, scores), tableJSON(t, report)) {
+		t.Fatal("choice changed comparison")
+	}
+}

@@ -1,0 +1,59 @@
+schema_version: '1.0'
+id: V578-002
+title: Retire the unused Audit report comparison
+milestone: server-operations-2026-12
+epic: workflows
+kind: chore
+introduced_by: V553-001
+priority: P1
+status: completed
+depends_on:
+- V578-001
+languages:
+- go
+- yaml
+- markdown
+goal: Remove both shipped comparison Workflows and their discovery entries without adding metrics-diff.
+context:
+  authority: User decision 2026-12-15. Keep scenario strategy in Workflows, interpretation in Workers and deterministic
+    capabilities in Server operations. Implement the review in three passes. Names and consolidation choices are
+    proposals subject to demonstrated equivalence. User 2026-12-15 selected complete removal in the local branch
+    after reviewing CAT-R78. Do not delete historical data or update dependent installations.
+  specification:
+  - docs/spec/execution/server-operations.md#SOP-R17
+  - docs/spec/configuration/catalog.md#CAT-R78
+  consumer: The only shipped callers are audit-report-diff@1 and @2. All 15 observed Runs are checks or fixtures.
+  pass_number: 1
+  finding: The only shipped callers are audit-report-diff@1 and @2. All 15 observed Runs are checks or fixtures.
+scope:
+  in:
+  - Remove both shipped comparison Workflows and their discovery entries without adding metrics-diff.
+  - Preserve report export, historical evidence and catalog lock digests. Resolve pinned snapshot dependencies
+    before unregistering the handler.
+  - Remove the executable registration and all public projections. Document dependency checks before an upgrade.
+    Retain historical digests.
+  out:
+  - No live deployment, changes to retained snapshots or managed identities, legacy readers or speculative operations.
+acceptance_criteria:
+- id: A1
+  text: Remove both shipped comparison Workflows and their discovery entries without adding metrics-diff.
+- id: A2
+  text: Preserve report export, historical evidence and catalog lock digests. Resolve pinned snapshot dependencies
+    before unregistering the handler.
+tests:
+- command: go test -tags=e2e ./tests/e2e -run '^(TestRetiredCatalogVersionsAreFixtureOnly|TestCatalogProjectMaterials)$'
+    -count=1
+  covers:
+  - A1
+  - A2
+- command: go run ./cmd/contractor server config validate --root ./configs
+  covers:
+  - A1
+implementation_commit: 3cf055633a88a28daa4262d329527de43f9d1ebd
+verification:
+- Passed the two e2e catalog tests with -tags=e2e, transform inventory, TestCatalogBindings, PostgreSQL TestSharedPostgresArtifactTransforms
+  and TestSharedPostgresAuditReportUsesFirstReceiptProjection with no skips. Both targeted UI files passed 19
+  tests. Checked generated clients, dependency graph, specification and shipped config. The first UI run found
+  a stale comparison label, removed before the rerun.
+- No upgrade authorized. Installed manifests and snapshots naming the retired operation block a safe upgrade under
+  CAT-R78. All 15 observed uses were validation or measurement. No stored data was modified.

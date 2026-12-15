@@ -1,0 +1,65 @@
+schema_version: '1.0'
+id: V578-003
+title: Use reviewed document merges for shipped callers
+milestone: server-operations-2026-12
+epic: workflows
+kind: chore
+introduced_by: V553-004
+priority: P1
+status: completed
+depends_on:
+- V578-001
+languages:
+- go
+- yaml
+- markdown
+goal: Retire the first Workflow and move the Project merge scenario to a reviewed version using document-merge@2.
+context:
+  authority: User decision 2026-12-15. Keep scenario strategy in Workflows, interpretation in Workers and deterministic
+    capabilities in Server operations. Implement the review in three passes. Names and consolidation choices are
+    proposals subject to demonstrated equivalence. User 2026-12-15 selected complete removal in the local branch
+    after reviewing CAT-R78. Do not delete historical data or update dependent installations.
+  specification:
+  - docs/spec/execution/server-operations.md#SOP-R21
+  - docs/spec/configuration/catalog.md#CAT-R78
+  consumer: document-merge@1 is the sole shipped caller of the unchecked operation. Later Workflows use the reviewed
+    result.
+  pass_number: 1
+  finding: document-merge@1 is the sole shipped caller of the unchecked operation. Later Workflows use the reviewed
+    result.
+scope:
+  in:
+  - Retire the first Workflow and move the Project merge scenario to a reviewed version using document-merge@2.
+  - Verify exact merged bytes, patch, conflict report and absence of partial results. Preserve lock identities
+    and resolve pinned dependencies before removing code.
+  - Remove the executable registration and all public projections. Document dependency checks before an upgrade.
+    Retain historical digests.
+  out:
+  - No live deployment, changes to retained snapshots or managed identities, legacy readers or speculative operations.
+acceptance_criteria:
+- id: A1
+  text: Retire the first Workflow and move the Project merge scenario to a reviewed version using document-merge@2.
+- id: A2
+  text: Verify exact merged bytes, patch, conflict report and absence of partial results. Preserve lock identities
+    and resolve pinned dependencies before removing code.
+tests:
+- command: go test -tags=e2e ./tests/e2e -run '^(TestRetiredCatalogVersionsAreFixtureOnly|TestCatalogProjectMaterials)$'
+    -count=1
+  covers:
+  - A1
+  - A2
+- command: go test -tags=e2e ./tests/e2e -run '^TestDocumentMergeAcrossProjectRuns$' -count=1
+  covers:
+  - A1
+  - A2
+- command: go run ./cmd/contractor server config validate --root ./configs
+  covers:
+  - A1
+implementation_commit: b33c317a845344ce04dac853899ca98434f04763
+verification:
+- TestDocumentMergeAcrossProjectRuns passed with a real Server and disposable PostgreSQL. Checked exact bytes,
+  independent and overlapping edits, private review, manual adoption and stale writes. Catalog, Stage, transform
+  registry, 5 algorithm tests and transactional checks passed with no skips.
+- 19 focused UI tests and 5 catalog browser checks passed, including three themes at 390 to 1440 px. Shipped config,
+  specification, dependency graph and client generation checks passed. Existing installations with dependent references
+  remain outside this change.

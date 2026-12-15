@@ -1,0 +1,6 @@
+[
+  {"name":"same as result","parameter":"collected","required":true,"binding":"collected","valid":true},
+  {"name":"chosen independently","parameter":"payload","required":true,"binding":"payload","valid":true},
+  {"name":"wrong parameter","parameter":"payload","required":true,"binding":"collected","valid":false},
+  {"name":"optional","parameter":"payload","required":false,"binding":"payload","valid":false}
+]
