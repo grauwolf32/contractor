@@ -40,12 +40,6 @@ class ArtifactReadCursors:
         )
 
     def decode(self, value: str) -> dict:
-        if value == "":
-            raise ToolInputError(
-                "Empty artifact cursor. For a fresh read, omit cursor or pass JSON null "
-                "and supply namespace/name. For an exact read, copy the returned "
-                "readCursor/nextCursor or task input readCursor unchanged."
-            )
         try:
             result = decode_cursor(self._key, value, _FIELDS)
             ArtifactRef(
@@ -54,6 +48,6 @@ class ArtifactReadCursors:
             return result
         except (ValueError, TypeError):
             raise ToolInputError(
-                "Invalid or expired artifact cursor; start a fresh read "
-                "or use the current task input cursor"
+                "Invalid or expired artifact cursor. Copy readCursor from this task "
+                "or nextCursor from a read result in this invocation."
             ) from None

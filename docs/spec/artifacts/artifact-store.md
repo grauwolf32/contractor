@@ -1838,18 +1838,22 @@ holds at most 4,096 selections and 4 MiB of encoded reference metadata
 (LIM-TLS-7), without payload copies or additional retention holds. Admission
 checks a new write before its effect, reserving up to 1 KiB for its returned ref.
 
-**ART-R148.** Model read arguments contain no `revision`. A fresh
-`read_artifact(namespace, name, ...)` selects current at that call; cursor mode
-accepts a Runtime-issued `cursor` and optional matching selector/window
-assertions. Each supplied non-null namespace, name, start_line, max_lines or
-line_offset must exactly match its decoded cursor field, including type.
-Omitted/null window fields inherit the cursor; without cursor they use fresh
-read defaults (1, 200, 0). Malformed values are never coerced. Matching fields
-do not resolve the current binding. The same effective selection drives repeat
-admission, independent of redundant argument spelling. The declaration puts
-fresh-read and continuation examples before advanced delivery details.
-Conflicting fields return bounded field-specific correction guidance before
-any Artifact I/O; invalid cursors never fall forward to current. A result
+**ART-R148.** Selecting `run-artifacts@1/read_artifact` exposes two closed
+model functions backed by one reader. Neither accepts `revision`. Both retain
+the same visibility, observation, correction and allocation boundaries.
+
+- `read_artifact(namespace, name, ...)` requires both fields and selects the
+  current version at that call. Omitted or null `start_line`, `max_lines` and
+  `line_offset` default to 1, 200 and 0 respectively. A `cursor` field is invalid.
+- `read_artifact_by_cursor(cursor)` requires a nonempty Runtime-issued cursor.
+  The cursor fixes the exact version and window. Any supplied non-null
+  namespace, name, start_line, max_lines or line_offset must match the decoded
+  value and type. Omitted or null assertions inherit the cursor. The effective
+  window drives repeat admission independently of redundant arguments.
+
+The declaration of each function gives an example. Reject missing selectors,
+conflicts and malformed values before Artifact I/O with bounded correction
+guidance. Invalid cursors never select current. A result
 retains its exact `artifact.revision`, a `readCursor` for its selected window,
 and `nextCursor` (null at end). Continuation fixes version, line, byte offset
 and page size, including partial UTF-8 lines. It never mixes a later binding

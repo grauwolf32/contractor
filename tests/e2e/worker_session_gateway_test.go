@@ -425,7 +425,7 @@ func (g *workerSessionGateway) serveADKProbe(w http.ResponseWriter, r *http.Requ
 		return true
 	}
 	names, err := optionalRequestToolNames(request)
-	if err != nil || strings.Join(names, ",") != "read_artifact,write_text_artifact" {
+	if err != nil || strings.Join(names, ",") != "read_artifact,read_artifact_by_cursor,write_text_artifact" {
 		g.writeFailure(w, http.StatusBadRequest, "ADK main tool schema changed")
 		return true
 	}

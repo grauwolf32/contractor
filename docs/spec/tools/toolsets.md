@@ -416,9 +416,10 @@ possibly-sent semantics retain their owners. Instrumentation transports diagnost
 without interpreting argument semantics or adding synthetic calls.
 The Audit proposal assembler explains recognized material-handle, workflow,
 hypothesis and system-input binding rejections with fixed field placeholders.
-The artifact cursor owner explicitly rejects an empty string and explains
-omitted/null fresh reads and unchanged exact cursors; it never falls back to
-the current revision on an invalid cursor.
+The two artifact read functions identify the required fields in their
+declarations and diagnostics (ART-R148). An absent, null, empty or invalid
+cursor cannot select the current version. A cursor sent to the named reader
+receives guidance to call `read_artifact_by_cursor` instead.
 Audit result tools identify invalid verdicts by their declared field, expected
 string type and allowed values; booleans are never converted to conclusions.
 Finding check suggestions identify the invalid objective or method by bounded
@@ -577,9 +578,11 @@ payload cannot create a descriptor. These selections are supported.
   range using inclusive absolute file coordinates. Runtime verifies the
   workspace source mapping and whole-file digest against the read before
   preparing its ordinary code proof.
-- `read_artifact` selects the exact revision actually read, even after another
-  read of the same name. A metadata-only response cannot be selected.
-  Citation never grants a write base or rolls one back.
+- Both `read_artifact` and `read_artifact_by_cursor` record the selected
+  `read_artifact` operation with the exact revision actually read, even after
+  another read of the same name. A metadata-only response cannot be selected.
+  Citation never grants a write base or rolls one back. Allocation and invocation
+  metrics count the single selected operation. Spans identify the model function.
 - `http_request` selects its original retained exchange, subject to capture
   ownership and availability. Selection never sends another request.
 - `ls`, `glob` and `list_artifacts` select the returned page as an observation.
@@ -769,7 +772,8 @@ capability. An isolated ADK Agent may combine this selector with explicitly
 declared read-only tools from `run-artifacts@1` (`list_artifacts`,
 `read_artifact`) and `memory-tools@1` (`list_memories`, `list_memory_tags`,
 `read_memory`, `search_memory`). Each reader keeps its ordinary authority
-and visibility. Reject other toolsets, writes, Skills and additional
+and visibility. The `read_artifact` grant supplies both ART-R148 functions.
+Reject other toolsets, writes, Skills and additional
 completion owners. Allow independent reads in parallel. Reject every
 call in a response mixing an action with any other call before execution. One prepared terminal writer exposes
 a separate `call_<alias>` function per [CTL-R181](../execution/control-plane.md)

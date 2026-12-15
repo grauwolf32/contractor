@@ -215,7 +215,7 @@ class ReadHypothesisResultsTool(ArtifactTool):
     Each item preserves its Task and exact hypothesis revision, technical gap,
     and accepted conclusion when available. A gap does not refute an assertion
     or erase an accepted conclusion. Summaries are excerpts: truncated_fields
-    identifies omitted text; use read_artifact(cursor=readCursor) for exact full
+    identifies omitted text; use read_artifact_by_cursor(cursor=readCursor) for exact full
     details in this invocation. Copy the cursor unchanged and omit other arguments.
     Matching grounds identify direct references to the same exact input here.
     earlier_revision means another selected reference has a later revision.

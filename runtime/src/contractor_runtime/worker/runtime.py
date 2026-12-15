@@ -235,7 +235,8 @@ class AdkWorkerRuntime:
             ContractorFunctionTool(
                 tool, logical_invocation_id=self._logical_tool_invocation, action=action
             )
-            for tool in context.tools.values()
+            for selected in context.tools.values()
+            for tool in (selected, *getattr(selected, "additional_model_tools", ()))
             for action in getattr(tool, "action_declarations", (None,))
         ]
         self._correction_tools = [

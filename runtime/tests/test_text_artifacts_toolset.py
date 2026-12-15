@@ -65,7 +65,7 @@ def test_text_tools_page_utf8_and_enforce_namespace_cas(tmp_path: Path) -> None:
         state = WorkerState()
         tools = await make_tools(tmp_path, client, state)
 
-        read = await tools["read_artifact"](
+        read = await tools["read_artifact"].by_cursor(
             cursor=tools["read_artifact"]._cursors.issue(
                 ArtifactRef(namespace="inputs", name="report", revision=source.revision),
                 start_line=2,
@@ -136,7 +136,7 @@ def test_read_artifact_pages_through_an_oversized_line(tmp_path: Path) -> None:
         tools = await make_tools(tmp_path, client, WorkerState())
         read = tools["read_artifact"]
 
-        first = await read(
+        first = await read.by_cursor(
             cursor=read._cursors.issue(
                 ArtifactRef(namespace="inputs", name="log", revision=source.revision),
                 start_line=1,
@@ -152,7 +152,7 @@ def test_read_artifact_pages_through_an_oversized_line(tmp_path: Path) -> None:
         parts: list[str] = []
         start, offset = 2, 0
         while True:
-            page = await read(
+            page = await read.by_cursor(
                 cursor=read._cursors.issue(
                     ArtifactRef(namespace="inputs", name="log", revision=source.revision),
                     start_line=start,
@@ -169,7 +169,7 @@ def test_read_artifact_pages_through_an_oversized_line(tmp_path: Path) -> None:
                 cursor_position(page, "line_offset"),
             )
         assert "".join(parts) == long_line
-        last = await read(
+        last = await read.by_cursor(
             cursor=read._cursors.issue(
                 ArtifactRef(namespace="inputs", name="log", revision=source.revision), start_line=3
             )
@@ -183,7 +183,7 @@ def test_read_artifact_pages_through_an_oversized_line(tmp_path: Path) -> None:
         assert client.read_calls == 1
 
         with pytest.raises(ValueError, match="line_offset"):
-            await read(
+            await read.by_cursor(
                 cursor=read._cursors.issue(
                     ArtifactRef(namespace="inputs", name="log", revision=source.revision),
                     start_line=1,
@@ -193,7 +193,7 @@ def test_read_artifact_pages_through_an_oversized_line(tmp_path: Path) -> None:
         with pytest.raises(ValueError, match="line_offset"):
             await read("inputs", "log", start_line=1, line_offset=-1)
         with pytest.raises(ValueError, match="UTF-8 character"):
-            await read(
+            await read.by_cursor(
                 cursor=read._cursors.issue(
                     ArtifactRef(namespace="inputs", name="log", revision=source.revision),
                     start_line=2,
@@ -228,7 +228,7 @@ def test_exact_artifact_cache_is_shared_bounded_and_cleared_on_close(
         read_text = text_tools["read_artifact"]
         cache = state.resources.artifact_read_cache
         try:
-            first = await read_bytes(
+            first = await read_bytes.by_cursor(
                 cursor=read_bytes._cursors.issue(
                     ArtifactRef(namespace="inputs", name="report", revision=source.revision),
                     max_lines=1,
@@ -237,7 +237,7 @@ def test_exact_artifact_cache_is_shared_bounded_and_cleared_on_close(
             assert first["size"] == 8 and cursor_position(first, "start_line") == 2
             cursor = text_client.observation_cursor
             assert (
-                await read_text(
+                await read_text.by_cursor(
                     cursor=read_text._cursors.issue(
                         ArtifactRef(namespace="inputs", name="report", revision=source.revision),
                         start_line=2,
@@ -258,7 +258,7 @@ def test_exact_artifact_cache_is_shared_bounded_and_cleared_on_close(
             await read_bytes.close()
             assert cache._entry is None
             assert (
-                await read_text(
+                await read_text.by_cursor(
                     cursor=read_text._cursors.issue(
                         ArtifactRef(namespace="inputs", name="report", revision=updated.revision)
                     )
@@ -266,13 +266,13 @@ def test_exact_artifact_cache_is_shared_bounded_and_cleared_on_close(
             )["text"] == "new\n"
             assert text_client.read_calls == 2
             monkeypatch.setattr(read_cache, "artifact_read_cache_max_bytes", lambda: 3)
-            await read_text(
+            await read_text.by_cursor(
                 cursor=read_text._cursors.issue(
                     ArtifactRef(namespace="inputs", name="report", revision=source.revision)
                 )
             )
             assert cache._entry is None
-            await read_text(
+            await read_text.by_cursor(
                 cursor=read_text._cursors.issue(
                     ArtifactRef(namespace="inputs", name="report", revision=source.revision)
                 )
@@ -312,7 +312,7 @@ def test_ten_pages_of_a_32_mib_artifact_prepare_once_and_decode_only_their_windo
         pages = []
         start, offset = 1, 0
         for _ in range(8):
-            page = await read(
+            page = await read.by_cursor(
                 cursor=read._cursors.issue(
                     ArtifactRef(namespace="inputs", name="log", revision=source.revision),
                     start,
@@ -326,7 +326,7 @@ def test_ten_pages_of_a_32_mib_artifact_prepare_once_and_decode_only_their_windo
                 cursor_position(page, "line_offset"),
             )
         pages.append(
-            await read(
+            await read.by_cursor(
                 cursor=read._cursors.issue(
                     ArtifactRef(namespace="inputs", name="log", revision=source.revision),
                     start_line=total // 2,
@@ -334,7 +334,7 @@ def test_ten_pages_of_a_32_mib_artifact_prepare_once_and_decode_only_their_windo
             )
         )
         pages.append(
-            await read(
+            await read.by_cursor(
                 cursor=read._cursors.issue(
                     ArtifactRef(namespace="inputs", name="log", revision=source.revision),
                     start_line=total,
@@ -383,7 +383,7 @@ def test_cache_budget_holds_for_worst_case_inputs_of_the_largest_artifact(
 
         tracemalloc.start()
         try:
-            first = await read(
+            first = await read.by_cursor(
                 cursor=read._cursors.issue(
                     ArtifactRef(namespace="inputs", name="large", revision=source.revision),
                     max_lines=400,
@@ -391,7 +391,7 @@ def test_cache_budget_holds_for_worst_case_inputs_of_the_largest_artifact(
             )
             if fixture == "short-lines":
                 assert (first["totalLines"], first["text"]) == (MAX_ARTIFACT_BYTES, "\n" * 400)
-                last = await read(
+                last = await read.by_cursor(
                     cursor=read._cursors.issue(
                         ArtifactRef(namespace="inputs", name="large", revision=source.revision),
                         MAX_ARTIFACT_BYTES - 1,
@@ -407,7 +407,7 @@ def test_cache_budget_holds_for_worst_case_inputs_of_the_largest_artifact(
                 assert len(first["text"].encode()) <= MAX_VISIBLE_TEXT_BYTES
                 assert cursor_position(first, "line_offset") == len(first["text"].encode())
                 tail = MAX_ARTIFACT_BYTES - 2 * len(emoji)
-                last = await read(
+                last = await read.by_cursor(
                     cursor=read._cursors.issue(
                         ArtifactRef(namespace="inputs", name="large", revision=source.revision),
                         1,
@@ -456,7 +456,7 @@ def test_concurrent_first_reads_share_one_preparation(
         cursor = client.observation_cursor
 
         first = asyncio.create_task(
-            read(
+            read.by_cursor(
                 cursor=read._cursors.issue(
                     ArtifactRef(namespace="inputs", name="log", revision=source.revision)
                 )
@@ -466,7 +466,7 @@ def test_concurrent_first_reads_share_one_preparation(
         # A read of another revision waits too: it cannot evict the entry
         # while its preparation runs.
         replacing = asyncio.create_task(
-            read(
+            read.by_cursor(
                 cursor=read._cursors.issue(
                     ArtifactRef(namespace="inputs", name="other", revision=other.revision)
                 )
@@ -502,7 +502,7 @@ def test_cancelled_preparation_is_joined_discarded_and_blocks_close(
         cache = state.resources.artifact_read_cache
 
         reading = asyncio.create_task(
-            read(
+            read.by_cursor(
                 cursor=read._cursors.issue(
                     ArtifactRef(namespace="inputs", name="log", revision=source.revision)
                 )
@@ -521,7 +521,7 @@ def test_cancelled_preparation_is_joined_discarded_and_blocks_close(
         entry = cache._entry
         assert entry is not None and (entry.utf8, entry.lines) == (None, None)
         assert (
-            await read(
+            await read.by_cursor(
                 cursor=read._cursors.issue(
                     ArtifactRef(namespace="inputs", name="log", revision=source.revision)
                 )
@@ -533,7 +533,7 @@ def test_cancelled_preparation_is_joined_discarded_and_blocks_close(
         held.started.clear()
         held.release.clear()
         reading = asyncio.create_task(
-            read(
+            read.by_cursor(
                 cursor=read._cursors.issue(
                     ArtifactRef(namespace="inputs", name="log", revision=source.revision)
                 )
@@ -566,7 +566,7 @@ def test_replaced_revision_takes_no_derived_state_from_its_predecessor(
         read = (await make_tools(tmp_path, client, WorkerState()))["read_artifact"]
 
         assert (
-            await read(
+            await read.by_cursor(
                 cursor=read._cursors.issue(
                     ArtifactRef(namespace="inputs", name="log", revision=old.revision), start_line=3
                 )
@@ -579,7 +579,7 @@ def test_replaced_revision_takes_no_derived_state_from_its_predecessor(
         assert (client.read_calls, counted.indexes) == (2, 2)
 
         cursor = client.observation_cursor
-        cached = await read(
+        cached = await read.by_cursor(
             cursor=read._cursors.issue(
                 ArtifactRef(namespace="inputs", name="log", revision=new.revision)
             )
@@ -588,14 +588,14 @@ def test_replaced_revision_takes_no_derived_state_from_its_predecessor(
         assert client.observed_exact_refs_since(cursor) == (new,)
         assert (client.read_calls, counted.indexes) == (2, 2)
 
-        again = await read(
+        again = await read.by_cursor(
             cursor=read._cursors.issue(
                 ArtifactRef(namespace="inputs", name="log", revision=old.revision), start_line=3
             )
         )
         assert (again["text"], again["totalLines"]) == ("c\n", 3)
         with pytest.raises(ToolInputError, match="start_line exceeds"):
-            await read(
+            await read.by_cursor(
                 cursor=read._cursors.issue(
                     ArtifactRef(namespace="inputs", name="log", revision=new.revision), start_line=2
                 )
@@ -628,7 +628,7 @@ def test_run_and_text_readers_share_one_utf8_validation(
         )
         read_bytes = run_tools["read_artifact"]
         assert (
-            await read_bytes(
+            await read_bytes.by_cursor(
                 cursor=read_bytes._cursors.issue(
                     ArtifactRef(namespace="inputs", name="log", revision=source.revision)
                 )
@@ -636,14 +636,14 @@ def test_run_and_text_readers_share_one_utf8_validation(
         )["size"] == 11
         assert (counted.validations, counted.indexes) == (1, 1)
         assert (
-            await text_read(
+            await text_read.by_cursor(
                 cursor=text_read._cursors.issue(
                     ArtifactRef(namespace="inputs", name="log", revision=source.revision)
                 )
             )
         )["totalLines"] == 2
         assert (
-            await read_bytes(
+            await read_bytes.by_cursor(
                 cursor=read_bytes._cursors.issue(
                     ArtifactRef(namespace="inputs", name="log", revision=source.revision)
                 )
@@ -666,14 +666,14 @@ def test_utf8_validation_spans_chunks_and_rejects_like_strict_decoding(
         valid = client.seed("inputs", "valid", "text/plain", straddling)
         tools = await make_tools(tmp_path, client, WorkerState())
         read = tools["read_artifact"]
-        page = await read(
+        page = await read.by_cursor(
             cursor=read._cursors.issue(
                 ArtifactRef(namespace="inputs", name="valid", revision=valid.revision)
             )
         )
         assert (page["text"], page["partialLine"]) == ("a" * MAX_VISIBLE_TEXT_BYTES, True)
         assert (
-            await read(
+            await read.by_cursor(
                 cursor=read._cursors.issue(
                     ArtifactRef(namespace="inputs", name="valid", revision=valid.revision),
                     1,
@@ -691,7 +691,7 @@ def test_utf8_validation_spans_chunks_and_rejects_like_strict_decoding(
             invalid = client.seed("inputs", name, "application/octet-stream", data)
             for _ in range(2):
                 with pytest.raises(ToolInputError) as caught:
-                    await read(
+                    await read.by_cursor(
                         cursor=read._cursors.issue(
                             ArtifactRef(namespace="inputs", name=name, revision=invalid.revision)
                         )
@@ -784,7 +784,7 @@ def test_indexed_pages_match_whole_text_pages(
                     for line_offset in offsets:
                         case = (document, start_line, max_lines, line_offset)
                         expected = reference_text_page(*case, visible)
-                        call = read(
+                        call = read.by_cursor(
                             cursor=read._cursors.issue(
                                 ArtifactRef(
                                     namespace="inputs", name=name, revision=source.revision
@@ -810,17 +810,26 @@ def test_indexed_pages_match_whole_text_pages(
 def test_reader_schema_exposes_supported_arguments(tmp_path: Path) -> None:
     async def scenario() -> None:
         tools = await make_tools(tmp_path, MemoryArtifactClient(), WorkerState())
-        declaration = FunctionTool(tools["read_artifact"])._get_declaration()
-        schema = _tools([types.Tool(function_declarations=[declaration])])[0]["function"][
-            "parameters"
+        reader = tools["read_artifact"]
+        declarations = [
+            FunctionTool(tool)._get_declaration() for tool in (reader, reader.by_cursor)
         ]
-        assert set(schema["properties"]) == {
+        fresh, exact = [
+            f["function"] for f in _tools([types.Tool(function_declarations=declarations)])
+        ]
+        assert fresh["name"] == "read_artifact"
+        assert set(fresh["parameters"]["required"]) == {"namespace", "name"}
+        assert set(fresh["parameters"]["properties"]) == {
             "name",
-            "cursor",
-            "max_lines",
             "namespace",
+            "max_lines",
             "line_offset",
             "start_line",
+        }
+        assert exact["name"] == "read_artifact_by_cursor"
+        assert exact["parameters"]["required"] == ["cursor"]
+        assert set(exact["parameters"]["properties"]) == set(fresh["parameters"]["properties"]) | {
+            "cursor"
         }
 
     asyncio.run(scenario())
@@ -834,13 +843,13 @@ def test_read_artifact_numbers_lines_like_read_file(tmp_path: Path) -> None:
         source = client.seed("inputs", "log", "text/plain", document.encode())
         tools = await make_tools(tmp_path, client, WorkerState())
         read = tools["read_artifact"]
-        whole = await read(
+        whole = await read.by_cursor(
             cursor=read._cursors.issue(
                 ArtifactRef(namespace="inputs", name="log", revision=source.revision)
             )
         )
         assert whole["totalLines"] == 3 and whole["text"] == document
-        second = await read(
+        second = await read.by_cursor(
             cursor=read._cursors.issue(
                 ArtifactRef(namespace="inputs", name="log", revision=source.revision),
                 start_line=2,
@@ -861,13 +870,13 @@ def test_text_tools_reject_invalid_windows_utf8_and_oversize(tmp_path: Path) -> 
         tools = await make_tools(tmp_path, client, state)
 
         with pytest.raises(ValueError, match="positive integer"):
-            await tools["read_artifact"](
+            await tools["read_artifact"].by_cursor(
                 cursor=tools["read_artifact"]._cursors.issue(
                     ArtifactRef(namespace="inputs", name="binary", revision=invalid.revision), 0, 1
                 )
             )
         with pytest.raises(ValueError, match="valid UTF-8"):
-            await tools["read_artifact"](
+            await tools["read_artifact"].by_cursor(
                 cursor=tools["read_artifact"]._cursors.issue(
                     ArtifactRef(namespace="inputs", name="binary", revision=invalid.revision)
                 )
@@ -896,7 +905,8 @@ def test_read_artifact_rejects_binary_media_types_before_download(tmp_path: Path
                     if revision is None
                     else {"cursor": tools["read_artifact"]._cursors.issue(archive)}
                 )
-                await tools["read_artifact"](**arguments)
+                reader = tools["read_artifact"]
+                await (reader if revision is None else reader.by_cursor)(**arguments)
         assert client.metadata_calls == 2 and client.read_calls == 0
 
     asyncio.run(scenario())
@@ -935,7 +945,7 @@ def test_text_tools_enforce_shared_memory_binding_visibility(tmp_path: Path) -> 
 
         calls_before = (client.read_calls, client.write_calls)
         with pytest.raises(ValueError, match="purpose-specific"):
-            await tools["read_artifact"](
+            await tools["read_artifact"].by_cursor(
                 cursor=tools["read_artifact"]._cursors.issue(
                     ArtifactRef(
                         namespace=hidden.namespace, name=hidden.name, revision=hidden.revision
@@ -951,7 +961,7 @@ def test_text_tools_enforce_shared_memory_binding_visibility(tmp_path: Path) -> 
         assert (client.read_calls, client.write_calls) == calls_before
         assert client.bindings[(hidden.namespace, hidden.name)].data == b"hidden"
 
-        visible = await tools["read_artifact"](
+        visible = await tools["read_artifact"].by_cursor(
             cursor=tools["read_artifact"]._cursors.issue(
                 ArtifactRef(
                     namespace=allowed.namespace, name=allowed.name, revision=allowed.revision
@@ -1227,10 +1237,12 @@ def test_worker_gateway_transcript_continues_an_exact_multibyte_line(tmp_path: P
             model="fixture",
             responses=[
                 tool_call(
-                    "read_artifact", {"cursor": reader._cursors.issue(exact)}, call_id="page-one"
+                    "read_artifact_by_cursor",
+                    {"cursor": reader._cursors.issue(exact)},
+                    call_id="page-one",
                 ),
                 tool_call(
-                    "read_artifact",
+                    "read_artifact_by_cursor",
                     {"cursor": reader._cursors.issue(exact, line_offset=cut)},
                     call_id="page-two",
                 ),
@@ -1258,7 +1270,7 @@ def test_worker_gateway_transcript_continues_an_exact_multibyte_line(tmp_path: P
             assert "".join(page["text"] for page in pages).encode() == content
             assert all("dataBase64" not in page for page in pages)
             names = [tool["function"]["name"] for tool in transcripts[0]["tools"]]
-            assert names == ["read_artifact"]
+            assert names == ["read_artifact", "read_artifact_by_cursor"]
         finally:
             await runtime.finalize(datetime.now(UTC) + timedelta(seconds=2))
 

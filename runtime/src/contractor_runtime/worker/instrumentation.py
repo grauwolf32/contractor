@@ -702,10 +702,13 @@ class WorkerInstrumentationPlugin(BasePlugin):
             correlation_id = f"{invocation_id}:tool:{ordinal}"
             metric_token = bind_tool_metric_correlation(correlation_id)
             cursor = getattr(owner, "artifact_observation_cursor", None) if known else None
+            # Allocation and invocation metrics use the same selected operation.
+            # Traces retain the specific function called by the model.
+            operation = getattr(owner, "operation_tool_name", name) if known else name
             pending = _PendingTool(
                 correlation_id=correlation_id,
                 invocation_id=invocation_id,
-                name=name,
+                name=operation if operation in self._allowed_tool_names else name,
                 started_ns=time.perf_counter_ns(),
                 started_at=datetime.now(UTC).isoformat(),
                 span=start_isolated_span(

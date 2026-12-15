@@ -167,7 +167,7 @@ def test_exact_image_bytes_replay_after_head_change_and_context_reset(fmt, mime)
         client.head = "image-r2"
         client.values[client.head] = picture(fmt, (3, 1))
         budget.reconcile([])
-        replay = await tool(
+        replay = await tool.by_cursor(
             cursor=tool._cursors.issue(
                 ArtifactRef(namespace="inputs", name="source", revision="image-r1")
             )
@@ -241,7 +241,7 @@ def test_parallel_image_admission_is_bounded_and_context_can_release_it():
         ]
         budget.reconcile(contents)
         with pytest.raises(ToolInputError) as error:
-            await tool(
+            await tool.by_cursor(
                 cursor=tool._cursors.issue(
                     ArtifactRef(namespace="inputs", name="source", revision="image-r1")
                 )
@@ -249,7 +249,7 @@ def test_parallel_image_admission_is_bounded_and_context_can_release_it():
         assert error.value.code == "image_context_limit" and client.calls == ["read_artifact"]
         budget.reconcile([])
         assert (
-            await tool(
+            await tool.by_cursor(
                 cursor=tool._cursors.issue(
                     ArtifactRef(namespace="inputs", name="source", revision="image-r1")
                 )
@@ -363,7 +363,7 @@ def test_actual_worker_delivers_native_image_through_http_gateway(tmp_path):
                             "id": "read-1",
                             "type": "function",
                             "function": {
-                                "name": "read_artifact",
+                                "name": "read_artifact_by_cursor",
                                 "arguments": json.dumps(
                                     {
                                         "cursor": tool._cursors.issue(
@@ -594,7 +594,7 @@ def test_actual_compaction_releases_images_and_rereads_exact_ref(tmp_path):
                     if ordinal == 4:
                         assert "reread_required" in json.dumps(payload)
                     name, args = (
-                        "read_artifact",
+                        "read_artifact_by_cursor",
                         {
                             "cursor": tool._cursors.issue(
                                 ArtifactRef(namespace="inputs", name="source", revision="image-r1")

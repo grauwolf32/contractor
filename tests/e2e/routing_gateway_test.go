@@ -192,7 +192,7 @@ func (g *routingGateway) next(
 		"add_subtask", "execute_current_subtask", "finish", "get_worker_tool_usage", "list_subtasks",
 	}
 	if worker {
-		wantTools = []string{"read_artifact", "write_text_artifact"}
+		wantTools = []string{"read_artifact", "read_artifact_by_cursor", "write_text_artifact"}
 	}
 	if strings.HasPrefix(scenario, "observation-") {
 		wantTools = []string{

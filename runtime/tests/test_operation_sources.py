@@ -49,7 +49,8 @@ from contractor_runtime.toolsets.http.tools import HTTPRequestTool
 from contractor_runtime.toolsets.security_findings.facades import GeneralFindingsToolsetFactory
 
 
-def test_adk_reads_then_cites_exact_revision_from_fact_and_finding(tmp_path):
+@pytest.mark.parametrize("by_cursor", [False, True])
+def test_adk_reads_then_cites_exact_revision_from_fact_and_finding(tmp_path, by_cursor):
     async def scenario():
         state = WorkerState()
         tools = await selected_tools(tmp_path, FakeArtifactClient(), state)
@@ -80,7 +81,15 @@ def test_adk_reads_then_cites_exact_revision_from_fact_and_finding(tmp_path):
             model="deterministic-fake",
             responses=[
                 tool_call(
-                    "read_artifact", {"namespace": "inputs", "name": "source"}, call_id="abc"
+                    "read_artifact_by_cursor" if by_cursor else "read_artifact",
+                    {
+                        "cursor": state.resources.artifact_cursors.issue(
+                            ArtifactRef(namespace="inputs", name="source", revision="read-r1")
+                        )
+                    }
+                    if by_cursor
+                    else {"namespace": "inputs", "name": "source"},
+                    call_id="abc",
                 ),
                 tool_call("fact", {**claim, "sources": [{"operationId": 1}]}, call_id="report-a"),
                 tool_call(

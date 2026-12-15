@@ -45,7 +45,7 @@ def test_exact_reads_are_refused_and_work_continues(tmp_path):
             model="worker-model",
             responses=[
                 *(
-                    tool_call("read_artifact", arg, call_id=f"read-{i}")
+                    tool_call("read_artifact_by_cursor", arg, call_id=f"read-{i}")
                     for i, arg in enumerate(sequence)
                 ),
                 text_result("done"),
@@ -82,7 +82,7 @@ def test_reservations_failure_interruption_and_checkpoint():
             state.metrics,
             (),
         )
-        tool = SimpleNamespace(func=read)
+        tool = SimpleNamespace(func=read.by_cursor)
         args = {
             "cursor": read._cursors.issue(
                 ArtifactRef(namespace="inputs", name="source", revision="exact")
@@ -112,7 +112,7 @@ def test_reservations_failure_interruption_and_checkpoint():
         assert await call(0, {"namespace": "inputs", "name": "source"}) is None
         assert plugin._series is None
         for invalid in ({"start_line": True}, {"max_lines": 401}, {"line_offset": -1}):
-            assert read.contractor_repeat_rule({**args, **invalid}) is None
+            assert read.by_cursor.contractor_repeat_rule({**args, **invalid}) is None
 
     asyncio.run(scenario())
 
@@ -135,7 +135,7 @@ def test_raw_rejection_breaks_series_without_bypassing_validation(tmp_path):
             model="worker-model",
             responses=[
                 *(
-                    tool_call("read_artifact", arg, call_id=f"read-{i}")
+                    tool_call("read_artifact_by_cursor", arg, call_id=f"read-{i}")
                     for i, arg in enumerate(calls)
                 ),
                 text_result("done"),

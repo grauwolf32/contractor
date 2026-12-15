@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -385,7 +386,7 @@ func (g *domainGateway) next(request map[string]any) (map[string]any, string, in
 		if err != nil {
 			return nil, "", 0, fmt.Errorf("%s: %w", stage.name, err)
 		}
-		wantTools := append([]string(nil), stage.tools...)
+		wantTools := expectedModelTools(stage.tools)
 		sort.Strings(wantTools)
 		if !equalStringSlices(tools, wantTools) {
 			return nil, "", 0, fmt.Errorf("%s exposed tools %v, want %v", stage.name, tools, wantTools)
@@ -396,6 +397,7 @@ func (g *domainGateway) next(request map[string]any) (map[string]any, string, in
 			return nil, "", 0, fmt.Errorf("%s step %d: %w", stage.name, stepNumber, validateErr)
 		}
 	}
+	tool := step.tool
 	var message map[string]any
 	finishReason := "tool_calls"
 	var responseErr error
@@ -410,8 +412,12 @@ func (g *domainGateway) next(request map[string]any) (map[string]any, string, in
 		if buildErr != nil {
 			return nil, "", 0, fmt.Errorf("%s step %d: %w", stage.name, stepNumber, buildErr)
 		}
+		// Scripted reads of pinned stage inputs use the exact reader.
+		if _, exact := arguments["cursor"]; tool == "read_artifact" && exact {
+			tool = "read_artifact_by_cursor"
+		}
 		message = toolCallMessage(
-			fmt.Sprintf("domain-%d-%d", g.stageIndex+1, stepNumber), step.tool, arguments,
+			fmt.Sprintf("domain-%d-%d", g.stageIndex+1, stepNumber), tool, arguments,
 		)
 	} else {
 		for _, binding := range step.artifacts {
@@ -431,7 +437,6 @@ func (g *domainGateway) next(request map[string]any) (map[string]any, string, in
 	}
 	g.calls++
 	call := g.calls
-	tool := step.tool
 	if step.modelFail {
 		tool = "<model-error>"
 	} else if tool == "" {
@@ -794,6 +799,15 @@ func walkDomainJSON(value any, visit func(map[string]any)) {
 			}
 		}
 	}
+}
+
+// Steps select capabilities. A single Run reader grant declares both functions.
+func expectedModelTools(grants []string) []string {
+	names := slices.Clone(grants)
+	if slices.Contains(grants, "read_artifact") {
+		names = append(names, "read_artifact_by_cursor")
+	}
+	return names
 }
 
 func requestToolNames(request map[string]any) ([]string, error) {

@@ -49,7 +49,9 @@ def test_current_capacity_and_checkpoint_reread(tmp_path, mode):
                 ArtifactRef(namespace="inputs", name="source", revision="revision-read")
             )
         }
-        responses = [tool_call("read_artifact", args, call_id=f"read-{i}") for i in range(4)]
+        responses = [
+            tool_call("read_artifact_by_cursor", args, call_id=f"read-{i}") for i in range(4)
+        ]
         # After the two successful reads and refusal, checkpoint before the fourth read.
         responses[2] = usage(responses[2], 600 if compact else 10)
         responses.append(usage(text_result("done"), None))

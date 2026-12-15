@@ -311,7 +311,9 @@ def test_shared_go_python_fixture_and_exact_consumer_reads():
                 assert ref["revision"].startswith("consumer-revision-")
                 assert document["source"]["ref"]["revision"] == "rev-1"
                 assert document["source"]["scope"]["kind"] == "run"
-                read = await reader(cursor=reader._cursors.issue(ArtifactRef.model_validate(ref)))
+                read = await reader.by_cursor(
+                    cursor=reader._cursors.issue(ArtifactRef.model_validate(ref))
+                )
                 assert read["text"].encode() == contents[ref["name"]]
         first, second = result["items"]
         assert first["evidence"][0]["digest"] == second["evidence"][0]["digest"]
