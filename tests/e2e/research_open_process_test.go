@@ -10,18 +10,18 @@ import (
 	"time"
 )
 
-// Both subjects run the same Workflow. Only the assigned text and scripted
-// model judgements change. Verify the actual tool list and information flow.
-func testOpenResearch(t *testing.T) {
+func inquiryStageBuilder(scripts *[]domainGatewayStage) func(string, string, string, map[string]any, string, string) {
 	type fields = map[string]any
-	var scripts []domainGatewayStage
-	add := func(namespace, role, tool string, args fields, want, hidden string) {
+	return func(namespace, role, tool string, args fields, want, hidden string) {
 		names := []string{"read_inquiry", tool}
-		result := map[string]string{"ask": "decision", "observe": "observation", "assess": "state", "review": "review"}[role]
+		result := map[string]string{"ask": "decision", "propose": "decision", "select": "decision", "observe": "observation", "assess": "state", "review": "review"}[role]
 		if role == "ask" {
 			names = []string{"read_inquiry", "ask_question", "request_review"}
 		}
-		if role == "ask" || role == "review" {
+		if role == "propose" {
+			names = []string{"read_inquiry", "propose_questions", "request_review"}
+		}
+		if role == "ask" || role == "review" || role == "propose" {
 			names = append(names, "list_project_findings", "read_project_finding")
 		}
 		answer := toolGatewayStep(tool, fixedArguments(args))
@@ -32,11 +32,19 @@ func testOpenResearch(t *testing.T) {
 			}
 			return nil
 		}
-		scripts = append(scripts, domainGatewayStage{name: namespace, tools: names, steps: []domainGatewayStep{
+		*scripts = append(*scripts, domainGatewayStage{name: namespace, tools: names, steps: []domainGatewayStep{
 			toolGatewayStep("read_inquiry", fixedArguments(fields{})), answer,
 			finalGatewayStep("Saved "+result, map[string]domainArtifactBinding{result: {namespace: namespace, name: result}}),
 		}})
 	}
+}
+
+// Both subjects run the same Workflow. Only the assigned text and scripted
+// model judgements change. Verify the actual tool list and information flow.
+func testOpenResearch(t *testing.T) {
+	type fields = map[string]any
+	var scripts []domainGatewayStage
+	add := inquiryStageBuilder(&scripts)
 	const first = "What changed?"
 	const second = "Was the replacement approved?"
 	const clue = "Change of venue"
@@ -97,6 +105,72 @@ func testOpenResearch(t *testing.T) {
 		}
 		if i == 1 && (got.History.Namespace != "r3_assess" || got.Winner != "" || len(got.Evidence) != 0) {
 			t.Fatalf("lost final turn %s", out)
+		}
+	}
+	if h.gateway.CompletedStages() != len(scripts) || len(h.gateway.Failures()) > 0 {
+		t.Fatal("missing or duplicate worker", h.gateway.Failures())
+	}
+}
+
+// These are scripted judgements on one menu. Only the select stage differs.
+// Check the actual observer projection and the exact question cited at review.
+func TestOpenMenuAcrossProductionProcesses(t *testing.T) {
+	type fields = map[string]any
+	const first = "What did the secretary record?"
+	const second = "What did the board decide?"
+	const claim = "The change was approved"
+	const quote = "Board agreed"
+	const mark = "working assessment"
+	menu := fields{
+		"hypotheses": []string{claim, "The change was deferred"},
+		"questions": []fields{
+			{"question": first, "groups": []fields{{"members": []int{1}, "expected": "Approval in the minutes"}}},
+			{"question": second, "groups": []fields{{"members": []int{1}, "expected": "Approval"}, {"members": []int{2}, "expected": "Postponement"}}},
+		},
+	}
+	cases := []struct {
+		workflow, question, forecast string
+		predictions                  int
+	}{
+		{"research-open-hybrid@1", second, "Approval", 2},
+		{"research-open-llm@1", first, "Approval in the minutes", 1},
+	}
+	var scripts []domainGatewayStage
+	add := inquiryStageBuilder(&scripts)
+	for _, tc := range cases {
+		add("r1_ask", "propose", "propose_questions", menu, "venue decision", quote)
+		if tc.question == first {
+			add("r1_select", "select", "choose_question", fields{"number": 1}, second, quote)
+		}
+		add("r1_observe", "observe", "record_observation", fields{"interpretation": "Approved.", "quote": quote}, tc.question, claim)
+		add("r1_assess", "assess", "assess_evidence", fields{"reason": mark, "leader": "H1", "gap": "Look for a correction.", "citations": []int{1}}, claim, mark)
+		add("r2_ask", "propose", "request_review", fields{"reason": "No open question."}, mark, "original minutes")
+		add("r2_early", "review", "finish_inquiry", fields{"reason": "Approval confirmed.", "winner": "H1", "citations": []int{1}}, claim, mark)
+	}
+	h := startFindingsHarnessWithBudget(t, scripts, false, 5*time.Minute, nil)
+	inputs := map[string]artifactRef{}
+	for name, data := range map[string]string{"goal": "Explain the venue decision", "material": "Secretary's original minutes. Board agreed."} {
+		inputs[name] = uploadProjectArtifact(t, h.client, h.baseURL, "menu-"+name, "text/plain", []byte(data))
+	}
+	for i, tc := range cases {
+		url := researchRun(t, h, tc.workflow, fmt.Sprintf("menu-%d", i), inputs)
+		data, _ := download(t, h.client, url+"outputs/result")
+		var got struct {
+			Decision, Conclusion, Winner string
+			Evidence                     []struct {
+				Question, Quote string
+				Predictions     []struct{ Hypothesis, Expected string }
+				Source          struct{ Revision string }
+			}
+		}
+		if err := json.Unmarshal(data, &got); err != nil || got.Decision != "sufficient" || got.Conclusion != claim || got.Winner != "H1" || len(got.Evidence) != 1 {
+			t.Fatalf("%s wrong review %s", tc.workflow, data)
+		}
+		evidence := got.Evidence[0]
+		if evidence.Question != tc.question || evidence.Quote != quote || evidence.Source.Revision == "" ||
+			len(evidence.Predictions) != tc.predictions || evidence.Predictions[0].Hypothesis != claim ||
+			evidence.Predictions[0].Expected != tc.forecast {
+			t.Fatalf("%s wrong evidence %+v", tc.workflow, evidence)
 		}
 	}
 	if h.gateway.CompletedStages() != len(scripts) || len(h.gateway.Failures()) > 0 {
