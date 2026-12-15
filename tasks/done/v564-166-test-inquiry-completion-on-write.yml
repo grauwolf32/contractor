@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: planner-worker
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 05a02f22ca116bde0ec060a628db1c19da1de223
 depends_on: [V564-163, V564-164, V564-165]
 languages: [python, go]
 goal: >-
@@ -17,6 +18,23 @@ demonstration: >-
   Both deliver the same pinned verdict. For the opt-in case, have the fake
   Gateway reject every model request after a confirmed finish_inquiry.
 context:
+  verification: >-
+    The targeted Runtime selection passed 220 cases, including 24 cases in
+    tests/test_inquiry_completion.py, plus inquiry, text artifacts, completion,
+    instrumentation, Audit continuation, document recovery, four ADK consumers
+    and shared toolset parity. Ruff check and format, lint-imports --contract
+    worker-no-concrete-toolsets, four descriptor tests in internal/config/resolved,
+    server config validate --root ./configs and the specification checks passed.
+    The local command go test -tags=e2e -count=1 -run
+    '^TestInquiryReviewReceiptAcrossProductionProcesses$' ./tests/e2e used
+    disposable PostgreSQL and a test-only Go overlay changing only the registry
+    heartbeat from ten seconds to one. Four scripted Runs covered both early
+    acceptance and last-turn abstention on Direct versions 1 and 2. Reviewer
+    calls dropped from three to two for each. The fixture charges sixteen
+    tokens per call. This does not measure live model cost or correctness.
+    Runtime compared exact bytes at fixed revisions. Each process case matched
+    its own output to its saved review. Eval map build --check and all 21 map
+    browser checks passed. No demo changes, live Runs or new Eval.
   authority: >-
     On 2026-12-15 the user agreed to start with the Reviewer after the
     G41 investigation. Implement the proposed opt-in path with a short
