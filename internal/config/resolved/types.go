@@ -74,11 +74,13 @@ type ContextArtifact struct {
 }
 
 type WorkspaceDocument struct {
-	Scope    string `json:"scope,omitempty" yaml:"scope,omitempty"`
-	Progress string `json:"progress,omitempty" yaml:"progress,omitempty"`
-	Artifact string `json:"artifact" yaml:"artifact"`
-	Toolset  string `json:"toolset" yaml:"toolset"`
-	Target   string `json:"target" yaml:"target"`
+	// ProjectOutput opts the checked result into conditional Project writes.
+	ProjectOutput string `json:"projectOutput,omitempty" yaml:"projectOutput,omitempty"`
+	Scope         string `json:"scope,omitempty" yaml:"scope,omitempty"`
+	Progress      string `json:"progress,omitempty" yaml:"progress,omitempty"`
+	Artifact      string `json:"artifact" yaml:"artifact"`
+	Toolset       string `json:"toolset" yaml:"toolset"`
+	Target        string `json:"target" yaml:"target"`
 }
 
 type StageContext struct {

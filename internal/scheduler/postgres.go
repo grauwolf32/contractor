@@ -160,6 +160,25 @@ func (p *PostgresPersistence) CommitResultProgression(
 
 		if value.Result.Outcome == stageresult.StageSucceeded {
 			artifactService := artifacts.NewService(p.storage.Repository(tx))
+			if value.checkpoint != nil {
+				failures, err := store.StageOutputPublicationFailures(ctx, value.RunID, value.StageExecutionID)
+				if err != nil {
+					return err
+				}
+				if failures >= maxOutputPublicationFailures {
+					return fmt.Errorf("%w: document publication retry limit", errInvalidRunState)
+				}
+				err = value.checkpoint.save(ctx, p.storage.Repository(tx), value.RunID, value.Result.Artifacts["document"])
+				if err != nil {
+					if transientPublicationFailure(ctx, err) {
+						return errors.Join(errTransientOutputPublication, err)
+					}
+					if errors.Is(err, artifacts.ErrArtifactConflict) || errors.Is(err, artifacts.ErrArtifactFrozen) {
+						return errors.Join(errDocumentConflict, err)
+					}
+					return fmt.Errorf("%w: checkpoint Project document: %w", errInvalidRunState, err)
+				}
+			}
 			outputNames := make([]string, 0, len(value.WorkflowOutputs))
 			for outputName := range value.WorkflowOutputs {
 				outputNames = append(outputNames, outputName)

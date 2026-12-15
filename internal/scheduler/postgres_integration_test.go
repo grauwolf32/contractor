@@ -88,7 +88,7 @@ type cancelPublicationTrace struct{ attempts int }
 
 func (trace *cancelPublicationTrace) TraceQueryStart(ctx context.Context, _ *pgx.Conn, data pgx.TraceQueryStartData) context.Context {
 	cancel, ok := ctx.Value(publicationCancelKey{}).(context.CancelFunc)
-	if ok && len(data.Args) == 15 && data.Args[10] == artifacts.LineageProjectOutputPublish {
+	if ok && len(data.Args) > 10 && data.Args[10] == artifacts.LineageProjectOutputPublish {
 		trace.attempts++
 		cancel()
 	}

@@ -1110,6 +1110,15 @@ resumes its recorded idempotent abort, and a terminal or unknown allocation is
 drained and released. Reconnection never adopts a Worker for continued Planner
 execution.
 
+**SCH-R193.** Commit a [checked document pass](../artifacts/projects.md#PRJ-R111)
+in the same transaction as accepting its successful result and deciding
+the next Stage. A lost commit response reuses the durable Stage transition.
+Rollback leaves no version. Transient errors use the finalization attempt
+counter and LIM-PRJ-4. Exhaustion or an invalid source fails progression,
+as a required checkpoint cannot be skipped. A stale or frozen destination
+fails the Run with `conflict`. Cancellation that wins before progression
+cannot write a checkpoint. Recovery cannot publish a failed candidate.
+
 **SCH-R99.** A `finalizing` execution with a durable candidate and pinned
 versions reissues the same idempotent finalization, then accepts the candidate
 even if reports remain incomplete (FAIL-SCH-8).

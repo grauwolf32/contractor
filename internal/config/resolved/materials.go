@@ -7,6 +7,20 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts"
 )
 
+func (d *WorkspaceDocument) UnmarshalJSON(data []byte) error {
+	type plain WorkspaceDocument
+	var value plain
+	fields, err := contracts.DecodeStrictObject(data, &value)
+	if err != nil {
+		return err
+	}
+	if fields["projectOutput"] != nil && value.ProjectOutput == "" {
+		return fmt.Errorf("projectOutput requires a nonempty output name")
+	}
+	*d = WorkspaceDocument(value)
+	return nil
+}
+
 func (f *WorkspaceFile) UnmarshalJSON(data []byte) error {
 	type plain WorkspaceFile
 	var value plain

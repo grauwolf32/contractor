@@ -41,7 +41,7 @@ func (r *Repository) Fork(ctx context.Context, fork artifacts.Fork) (artifacts.F
 	err = r.db.QueryRow(ctx, forkSQL,
 		fork.Source.Kind(), fork.Source.ID(), fork.SourceRef.Namespace, fork.SourceRef.Name, fork.SourceRef.Revision,
 		fork.Target.Kind(), fork.Target.ID(), target.Namespace, target.Name, targetRevision,
-		fork.Kind, fork.SourceFrozen, memberRun, memberProject, fork.Frozen,
+		fork.Kind, fork.SourceFrozen, memberRun, memberProject, fork.Frozen, fork.ProjectCheckpoint,
 	).Scan(&sourceExists, &targetCreated, &sourceRevision, &mediaType, &size)
 	if err != nil {
 		return artifacts.ForkResult{}, storeError(fmt.Sprintf("fork artifact %s/%s", target.Namespace, target.Name), err,

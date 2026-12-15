@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	publicapi "github.com/grauwolf32/contractor/internal/publicclient/generated"
 )
 
 // Exercise the actual prepared bindings, Worker checks, repeat rewrite and
@@ -24,6 +26,9 @@ func testIncrementalDocuments(t *testing.T) {
 		{"likec4", "likec4-with-groups@1", false},
 		{"openapi", "openapi-with-reminder@1", false},
 		{"likec4", "likec4-with-groups@1", true},
+		{"openapi", "openapi-from-workspace@11", false},
+		{"likec4", "likec4-from-workspace@10", false},
+		{"openapi", "openapi-with-groups@2", false},
 	} {
 		groups := strings.Contains(tc.workflow, "-groups")
 		scoped := groups || strings.Contains(tc.workflow, "-reminder")
@@ -33,7 +38,8 @@ func testIncrementalDocuments(t *testing.T) {
 			slot = "draft_" + slot
 		}
 		name := slot
-		if scoped {
+		checkpoint := tc.workflow == "openapi-from-workspace@11" || tc.workflow == "likec4-from-workspace@10" || tc.workflow == "openapi-with-groups@2"
+		if scoped || checkpoint {
 			name = tc.workflow + "-" + slot
 		}
 		t.Run(name, func(t *testing.T) {
@@ -152,9 +158,36 @@ func testIncrementalDocuments(t *testing.T) {
 				archive = workerObservationArchive(t, map[string]string{"app.py": projectSource, "billing.py": "class Bill: pass", "shipping.py": "# test helper"})
 			}
 			source := uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", "source", "application/zip", archive)
-			rid := postProjectRun(t, h.client, h.baseURL, project.ProjectID, "incremental-"+slot, projectRunRequest(tc.workflow, map[string]artifactRef{"source": source}), false)
+			inputs := map[string]artifactRef{"source": source}
+			path := "outputs/" + tc.kind
+			versions := count
+			if checkpoint && groups {
+				path = "design/pet-api"
+				inputs["existing_openapi"] = uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "design", "pet-api", "application/yaml", []byte("openapi: 3.1.0\ninfo: {title: Example, version: 1.0.0}\npaths: {}\n"))
+				versions++
+			}
+			endpoint := h.baseURL + "/v1/projects/" + project.ProjectID + "/artifacts/" + path
+			checkVersions := func(expected int) {
+				t.Helper()
+				var history publicapi.ArtifactPage
+				getAuthenticatedJSON(t, h.client, endpoint+"/versions?limit=20", &history)
+				if len(history.Items) != expected {
+					t.Fatalf("Project document revisions = %d, want %d", len(history.Items), expected)
+				}
+				seen := map[publicapi.Revision]bool{}
+				for i, item := range history.Items {
+					if item.Artifact.Revision == "" || seen[item.Artifact.Revision] || item.Current != (i == 0) {
+						t.Fatal("missing or duplicate Project revision")
+					}
+					seen[item.Artifact.Revision] = true
+				}
+			}
+			rid := postProjectRun(t, h.client, h.baseURL, project.ProjectID, "incremental-"+slot, projectRunRequest(tc.workflow, inputs), false)
 			if resume {
 				failed := waitForFindingsRun(t, h, rid, "failed")
+				if checkpoint {
+					checkVersions(1)
+				}
 				if failed.ResumeStageExecutionID == nil || h.gateway.CompletedStages() != 2 {
 					t.Fatal("missing continuation after saved progress")
 				}
@@ -162,6 +195,13 @@ func testIncrementalDocuments(t *testing.T) {
 			}
 			waitForFindingsRun(t, h, rid, "succeeded")
 			data, _ := download(t, h.client, h.baseURL+"/v1/runs/"+rid+"/outputs/"+slot)
+			if checkpoint {
+				checkVersions(versions)
+				current, _ := download(t, h.client, endpoint)
+				if !bytes.Equal(current, data) {
+					t.Fatal("Project document differs from final checked revision")
+				}
+			}
 			if !bytes.Contains(data, []byte(want)) || h.gateway.CompletedStages() != len(scripts) || len(h.gateway.Failures()) > 0 {
 				t.Fatal("missing cumulative output or wrong iteration count", h.gateway.Failures())
 			}

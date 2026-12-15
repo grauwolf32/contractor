@@ -1,0 +1,90 @@
+schema_version: '1.0'
+id: V563-201
+title: Save each checked document pass into the original Project artifact
+milestone: project-workflows-quality
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+implementation_commit: cbdb62ac2e5f7da6134548459698bb7b78214f28
+depends_on: [V563-109, V563-110]
+languages: [go, yaml, markdown]
+goal: Keep a usable Project document if a later incremental pass fails or is cancelled.
+demonstration: >-
+  Start from a selected Project document, accept two passes and interrupt the
+  next one. Read both new revisions on the same binding and reuse the last
+  checked document in a fresh Run.
+context:
+  authority: >-
+    User 2026-12-15 requested a version on the original Project artifact after
+    every cycle to avoid losing work. The proposed binding for a new document
+    is outputs/<target>. Protect concurrent edits with exact revision checks.
+  specification: docs/spec/artifacts/projects.md#PRJ-R60
+  decision: >-
+    Use the accepted Stage result and the existing ArtifactStore fork, lineage
+    and revision history in the Scheduler transaction. A separate apply Run
+    requires a successful frozen output and cannot protect a failed build.
+    Revisit if builders can accept independent parallel changes.
+scope:
+  in:
+    - New immutable versions of both incremental builders and their reminder and group variants.
+    - Ordinary Project Runs, exact seed selection, create-only first pass without a seed, and subsequent conditional replacements.
+    - Standalone, nested and Audit-managed isolation and recovery after interruption.
+  out:
+    - No migration, automatic merge, re-execution, change to pinned Workflows or separate Project draft.
+requirements:
+  - id: R1
+    text: Commit only the checked document with its accepted pass, including the first pass. Do not copy artifact bytes.
+  - id: R2
+    text: Resolve the target from the original Project fork. Never advance over an unrelated revision.
+failure_outcomes:
+  - operation: Save a checked revision
+    permanent: Preserve a concurrent edit and the exact Run-local result on a conflict. Reject invalid authority.
+    retryable: Use existing bounded finalization recovery for transactional errors.
+    ambiguous: Reconcile through the atomic Stage completion and lineage. Never append twice.
+    cancelled: Committed versions survive. Do not publish unaccepted work.
+    timeout: Keep the Scheduler commit budget.
+cardinality:
+  - collection: Document versions per incremental Run
+    expected: One per accepted pass
+    maximum: First pass plus eight extensions
+    bound: One metadata fork per acceptance and a bounded lookup of the target head under ordinary retention.
+lifecycle:
+  - entity: Updated Project artifact
+    delete: Ordinary Project rules
+    cascade: Independent of Run deletion
+    retention: Existing binding revision and blob retention
+acceptance_criteria:
+  - id: A1
+    given: A seeded or unseeded ordinary Project Run
+    when: Checked passes succeed before interruption
+    then: The same Project document exposes the checked revisions in order.
+  - id: A2
+    given: An outside edit, repeated commit or unaccepted pass
+    when: The Scheduler attempts progression
+    then: No lost update or duplicate revision. A stale writer cannot supersede the edit.
+  - id: A3
+    given: A Workflow without the explicit binding or a non-ordinary Run
+    when: A Stage ends
+    then: No intermediate Project write occurs.
+tests:
+  - command: go test -count=1 -run TestPostgresProjectDocumentCheckpoint ./internal/scheduler
+    covers: [A1, A2, A3]
+  - command: go run ./cmd/contractor server config validate --root ./configs --require-catalog-lock
+    covers: [A1, A3]
+  - command: go test -count=1 -tags=e2e -timeout 18m -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$/^incremental-documents$/^(openapi-from-workspace@11-openapi|likec4-from-workspace@10-likec4|openapi-with-groups@2-openapi)$' ./tests/e2e
+    covers: [A1, A2]
+  - command: go test -count=1 -run '^TestDocumentPublicationRoles$' ./internal/config/resolved
+    covers: [A3]
+
+verification:
+  outcome: >-
+    The Server and Runtime process checks passed for both unseeded builders,
+    interruption after the first acceptance, resume and a seeded OpenAPI
+    groups build with a custom Project name. PostgreSQL coverage includes
+    rollback, the nine-pass bound, a stale first write, an intervening
+    manual edit and retention of the unmerged Run artifact.
+  additional_checks:
+    - Project publication and conditional document adoption, fork replay and revision history
+    - Workflow calls, repeat expansion, public material roles and selected private input rejection
+    - Catalog lock, dependencies, SQL placement, specification and task consistency

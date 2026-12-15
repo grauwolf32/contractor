@@ -186,3 +186,43 @@ func TestProjectMaterialPortableAnalysis(t *testing.T) {
 		})
 	}
 }
+
+func TestDocumentPublicationRoles(t *testing.T) {
+	doc := WorkspaceDocument{Artifact: "seed", Target: "openapi", Toolset: "openapi@1", ProjectOutput: "openapi"}
+	author := ResolvedStage{
+		Context: StageContext{Documents: []WorkspaceDocument{doc}, Artifacts: map[string]ContextArtifact{"seed": {Namespace: "inputs", Name: "existing"}}},
+		Agents:  map[string]ResolvedAgentBinding{"builder": {Namespace: "builder"}},
+		Result: StageResultContract{Artifacts: map[string]ArtifactSlot{
+			"document": {Required: true, From: &ArtifactBinding{"builder", "openapi"}, MediaTypes: []string{"application/yaml"}},
+			"progress": {Required: true, From: &ArtifactBinding{"builder", "progress"}, MediaTypes: []string{"application/json"}},
+		}},
+	}
+	workflow := ResolvedWorkflow{EntryStage: "start", Inputs: map[string]ArtifactSlot{"existing": {}}, Outputs: map[string]ArtifactSlot{"openapi": {Primary: true, ProjectMaterial: new(true), MediaTypes: []string{"application/yaml"}}}, Stages: map[string]ResolvedStage{"start": author}}
+	if err := validateProjectMaterials(workflow); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name   string
+		change func(ResolvedWorkflow)
+	}{
+		{"private", func(w ResolvedWorkflow) { w.Outputs["openapi"] = ArtifactSlot{Primary: true} }},
+		{"user input", func(w ResolvedWorkflow) { w.Inputs["existing"] = ArtifactSlot{SourceScope: "user"} }},
+		{"prior required", func(w ResolvedWorkflow) { w.Stages["again"] = author }},
+		{"different producer", func(w ResolvedWorkflow) { w.Stages["start"].Result.Artifacts["progress"].From.Namespace = "other" }},
+		{"missing document", func(w ResolvedWorkflow) { delete(w.Stages["start"].Result.Artifacts, "document") }},
+		{"redirect", func(w ResolvedWorkflow) { w.Stages["start"].Context.Documents[0].ProjectOutput = "unrelated" }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := workflow.Clone()
+			tc.change(w)
+			if validateProjectMaterials(w) == nil {
+				t.Fatal("unexpected Project write authority")
+			}
+		})
+	}
+	for _, invalid := range []string{`{"projectOutput":null}`, `{"projectOutput":""}`, `{"projectOutput":true}`} {
+		if json.Unmarshal([]byte(invalid), &WorkspaceDocument{}) == nil {
+			t.Fatalf("accepted %s", invalid)
+		}
+	}
+}

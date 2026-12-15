@@ -37,6 +37,7 @@ WITH source_selection AS MATERIALIZED (
       AND ($13::text IS NULL OR EXISTS (
           SELECT 1 FROM workflow_runs AS run
           WHERE run.run_id = $13 AND run.project_id = $14::text
+            AND (NOT $16::boolean OR (run.state IN ('running','waiting') AND run.publication_mode='ordinary'))
       ))
 ` + auditForkMembershipSQL + `
     FOR KEY SHARE OF source_scope

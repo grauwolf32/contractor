@@ -503,13 +503,36 @@ remains available through **All workflows**.
 Rationale: suppression is only a convenience heuristic. Stale content, changed
 inputs or changed Workflow versions may still make **Run again** useful.
 
+### Checked document passes
+
+**PRJ-R111.** For an ordinary Project Run that explicitly selects
+[WFL-R112](../configuration/workflows.md#WFL-R112), save one revision of
+the original Project document on each successful pass, including the first
+and an unchanged final review. When seeded, verify the pinned Stage input
+against its original Project fork. Compare against that exact Project
+revision on the first write. Without a seed, only create a missing
+`outputs/<projectOutput>` binding. For later writes require the current
+revision to come from a checked pass of the same Run and compare against
+that revision. A stale selection or concurrent edit stops progression with
+`conflict`. Keep the competing Project head and the Run-local candidate.
+Never automatically merge. A failed or cancelled later pass cannot remove
+a committed version. Ordinary Project history, deletion and retention apply.
+
+The document slot and its `draft_<projectOutput>` alternative retain their
+frozen Run outputs but skip terminal automatic publication and its receipt.
+This prevents a second Project copy. Other outputs follow PRJ-R51–PRJ-R60.
+Standalone Runs and Audit-managed Runs never write these checkpoints.
+Terminal document adoption requires a finished Run and would leave no
+Project revision after interruption. Revisit this rule if independent
+parallel document authors ever share a pass sequence.
+
 ### Output publication
 
 **PRJ-R51.** Every successful Project Run retains its exact
 frozen outputs in RunScope (LIFE-PRJ-2).
 
 **PRJ-R52.** For successful ordinary Project Runs the Server attempts a
-controlled metadata fork of each present eligible output from its exact Run
+controlled metadata fork of each present eligible output outside PRJ-R111 from its exact Run
 revision to the Project output binding.
 
 ```text
@@ -530,7 +553,7 @@ exactly one creates it and the other records a publication conflict, while
 both Runs remain `succeeded` (FAIL-PRJ-4).
 
 **PRJ-R55.** A Run that was cancelled or failed does not
-auto-publish.
+auto-publish terminal outputs. Previously accepted PRJ-R111 writes remain.
 
 **PRJ-R56.** The terminal Run transaction records one bounded
 publication result per present eligible output (LIM-PRJ-2) — `published`,
