@@ -1,0 +1,42 @@
+schema_version: '1.0'
+id: V580-006
+title: Measure structured handoff frequency on the GLM reading panel
+milestone: server-operations-2026-12
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V580-005]
+languages: [yaml, python]
+goal: Measure how often GLM needs the additional structured decision on real tasks and check delivery of the chosen work.
+demonstration: The GLM Worker inspects an existing reconciliation task and dispatches a typed action to solve it. Compare with the direct solver and reconcile trace evidence against Stage metrics.
+context:
+  authority: >-
+    On 2026-12-15 the user requested a high-concurrency GLM measurement on a real Workflow,
+    synchronization with main and deployment of the experimental branch before a possible merge.
+    The agent selected the reading panel and proposed eight concurrent members.
+  specification: docs/spec/execution/worker.md#WRK-R210
+  boundary: Use existing P3 inputs, control and scoring. Different concurrency and repetition count form a separate comparison group. Keep diagnostics outside the measured sample.
+scope:
+  in: [Existing demo, immutable configuration, trace delivery check, native managed Eval, published evidence and Eval map.]
+  out: [Shared model changes, adoption as default, changes to other finalizers.]
+requirements:
+  - {id: R1, text: Count eligible decisions, direct calls, finalizations, failures and missing evidence separately.}
+  - {id: R2, text: Match assignment, model, observed tool use and result to each member and record actual concurrency.}
+failure_outcomes:
+  - operation: Run and collect the panel
+    permanent: Preserve failed members and exclude unobservable decisions from the observed denominator.
+    retryable: Use existing bounded retries and command receipts.
+    ambiguous: Recover by the original key or saved receipt.
+    cancelled: Preserve the original matrix and incomplete results.
+    timeout: Keep the frozen deadline and account for settlement.
+cardinality:
+  - {collection: Measured panel, expected: 48 members, maximum: 48, bound: Three cases and eight repeats on two arms with eight members in flight.}
+lifecycle:
+  - {entity: Experiment, delete: Existing owner policy, retention: Keep plans, results and Run links on demo.}
+acceptance_criteria:
+  - {id: A1, given: An updated idle demo, when: A pilot runs, then: Confirm delivery of the worker traces before Start.}
+  - {id: A2, given: The frozen GLM panel, when: It settles, then: Reconcile dispatches, finalizer rate, quality, cost coverage and leaderboard status.}
+tests:
+  - {command: Verify live Run traces and compare native member and Stage data, covers: [A1, A2]}
+  - {command: python3 docs/research/evals-map/build.py --check, covers: [A2]}
