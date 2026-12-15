@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V580-005]
 languages: [yaml, python]
 goal: Measure how often GLM needs the additional structured decision on real tasks and check delivery of the chosen work.
@@ -40,3 +40,7 @@ acceptance_criteria:
 tests:
   - {command: Verify live Run traces and compare native member and Stage data, covers: [A1, A2]}
   - {command: python3 docs/research/evals-map/build.py --check, covers: [A2]}
+
+implementation_commit: 9baa7838556ad58c803cf040694f902c27af2a9b
+verification: >-
+  Deployed efd200697e62 with verified restore and two traced pilots. Live P4 reached 8 in flight, 48 terminal members, 24 pairs, native inconclusive. Confirmed 0/22 structured decisions and no further router calls, two unobserved, 23/24 vs 20/24 published and 23/24 vs 15/24 exact. Four timeouts and one missing report retained, cost partial on both arms. Verified separate P3 and P4 Leaderboards via API and browser. Network returned after settlement with 13 idle slots in seven checks. Evidence recount, Ruff, map build and check, 21 browser checks, P4 links, task validation and diff check passed. No merge to main.
