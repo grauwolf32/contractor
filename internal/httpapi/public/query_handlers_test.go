@@ -18,6 +18,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 	"github.com/grauwolf32/contractor/internal/planner"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runstore"
@@ -874,6 +875,46 @@ func TestRunFailuresCursorAndScope(t *testing.T) {
 	if r := serveQuery(t, fixture.handler, path+"scope=all"); r.Code != 200 || reads[len(reads)-1].Scope != "all" {
 		t.Fatal("combined scope unavailable")
 	}
+}
+
+func TestSharedRunSpendModelFilterMatchesObservedNames(t *testing.T) {
+	var fixture struct {
+		Cases []struct {
+			Models map[string]string
+			Valid  bool
+		}
+	}
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "llm-model-usage.json"), &fixture); err != nil {
+		t.Fatal(err)
+	}
+	f := newHandlerFixture(t)
+	reads := 0
+	f.runs.spendRead = func(q runstore.SpendQuery) (runstore.SpendOverview, error) {
+		reads++
+		return runstore.SpendOverview{}, nil
+	}
+	check := func(key string, valid bool) {
+		t.Helper()
+		before := reads
+		r := serveQuery(t, f.handler, "/v1/run-spend?group=run&facet=model&value="+url.QueryEscape(key))
+		if valid {
+			if r.Code != http.StatusOK || reads != before+1 {
+				t.Errorf("valid %d-byte key: HTTP %d, reads %d", len(key), r.Code, reads-before)
+			}
+		} else if r.Code != http.StatusBadRequest || reads != before {
+			t.Errorf("invalid %d-byte key: HTTP %d, reads %d", len(key), r.Code, reads-before)
+		} else {
+			assertErrorCode(t, r, "invalid_request")
+		}
+	}
+	for _, c := range fixture.Cases {
+		if model, ok := c.Models["main"]; ok {
+			check("model:"+model, c.Valid)
+		}
+	}
+	check("other", true)
+	check("unattributed", true)
+	check("model:", false)
 }
 
 func TestRunSpendScopeAndKeyset(t *testing.T) {

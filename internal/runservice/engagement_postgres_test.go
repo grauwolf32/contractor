@@ -160,10 +160,6 @@ func (f *runEngagementFixture) params(t *testing.T, id string, document engageme
 	}
 	exact := writeExact(t, f.ctx, f.source, "policies", id, engagementcontract.MediaType, body)
 	params := PublicCreateParams{OwnerID: "policy-owner", ProjectID: f.projectID, Workflow: "nuclei-target@1", Parameters: map[string]string{"target": "https://target.example/api"}, Inputs: map[string]contracts.ArtifactRef{"network_policy": exact.Ref}, IdempotencyKey: id, NewRunID: func() (string, error) { return id, nil }}
-	params.RequestDigest, err = PublicRequestDigest(params)
-	if err != nil {
-		t.Fatal(err)
-	}
 	return params
 }
 func (f *runEngagementFixture) stage(t *testing.T, run runstore.WorkflowRun) string {
@@ -224,7 +220,6 @@ func TestPostgresRunEngagementPinsOriginalInputAndCredentials(t *testing.T) {
 			versionless := source
 			versionless.Revision = nil
 			params.Inputs["network_policy"] = versionless
-			params.RequestDigest, _ = PublicRequestDigest(params)
 			created, err := f.service.CreatePublic(f.ctx, params)
 			if err != nil || !created.Created {
 				t.Fatalf("create: %v", err)
@@ -308,7 +303,6 @@ func TestPostgresRunEngagementRejectsInvalidAdmissionAtomically(t *testing.T) {
 			if name == "oversized" {
 				large := writeExact(t, f.ctx, f.source, "policies", "large", engagementcontract.MediaType, []byte(strings.Repeat(" ", engagementcontract.MaxDocumentBytes+1)))
 				params.Inputs["network_policy"] = large.Ref
-				params.RequestDigest, _ = PublicRequestDigest(params)
 			}
 			_, err := f.service.CreatePublic(f.ctx, params)
 			want := ErrInvalid
@@ -348,10 +342,6 @@ func TestPostgresRunEngagementWithFullMaterialSet(t *testing.T) {
 			}
 			set := writeExact(t, f.ctx, f.source, "selections", "full-set", "application/json", body)
 			params.Inputs["materials"] = set.Ref
-			params.RequestDigest, err = PublicRequestDigest(params)
-			if err != nil {
-				t.Fatal(err)
-			}
 			created, err := f.service.CreatePublic(f.ctx, params)
 			if err != nil || !created.Created {
 				t.Fatalf("combined creation: %v", err)

@@ -1,7 +1,6 @@
 package public
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -28,7 +27,7 @@ type createRunRequest struct {
 	Workflow                     string                           `json:"workflow"`
 	RuntimeLabels                runRuntimeLabels                 `json:"runtimeLabels,omitempty"`
 	Labels                       runMetadataLabels                `json:"labels,omitempty"`
-	Parameters                   map[string]string                `json:"parameters"`
+	Parameters                   runParameters                    `json:"parameters"`
 	Artifacts                    map[string]contracts.ArtifactRef `json:"artifacts"`
 }
 
@@ -49,33 +48,27 @@ func (r *createRunRequest) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// The map itself is nullable. Inside the map, null must never become "".
+type runParameters map[string]string
+
+func (p *runParameters) UnmarshalJSON(data []byte) error {
+	if isJSONNull(data) {
+		*p = nil
+		return nil
+	}
+	return strictjson.DecodeNonNull(data, (*map[string]string)(p))
+}
+
 type runRuntimeLabels []string
 
 func (l *runRuntimeLabels) UnmarshalJSON(data []byte) error {
-	if isJSONNull(data) {
-		return errors.New("runtimeLabels must be an array")
-	}
-	var value []string
-	if err := json.Unmarshal(data, &value); err != nil || value == nil {
-		return errors.New("runtimeLabels must be an array")
-	}
-	*l = value
-	return nil
+	return strictjson.DecodeNonNull(data, (*[]string)(l))
 }
 
 type runMetadataLabels map[string]string
 
 func (l *runMetadataLabels) UnmarshalJSON(data []byte) error {
-	var value map[string]string
-	if err := strictjson.DecodeNonNull(data, &value); err != nil {
-		return err
-	}
-	normalized, err := runstore.NormalizeRunMetadataLabels(value)
-	if err != nil {
-		return err
-	}
-	*l = runMetadataLabels(normalized)
-	return nil
+	return strictjson.DecodeNonNull(data, (*map[string]string)(l))
 }
 
 type createRunResponse struct {

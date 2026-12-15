@@ -1,0 +1,42 @@
+schema_version: '1.0'
+id: V579-005
+title: Remove unused second JSON passes from policy readers
+milestone: httpapi-review-cleanup-2026-11
+epic: api-contracts
+kind: chore
+introduced_by: V410-002
+priority: P3
+status: completed
+depends_on: []
+languages:
+- go
+goal: Remove unused second JSON passes from policy readers.
+context:
+  authority: User requested the contracts and httpapi review corrections in one pass and a local main merge on 2026-12-15.
+  finding: internal/contracts/sitemap.go:66 and agent_template.go:180 discard raw maps created by DecodeStrictObject.
+  siblings: Use strictjson.DecodeNonNull directly for ProjectSitemapPolicy and WorkerSummarizerConfig only. Retain
+    presence-aware callers and YAML validation.
+scope:
+  in:
+  - Use strictjson.DecodeNonNull directly for ProjectSitemapPolicy and WorkerSummarizerConfig only. Retain presence-aware
+    callers and YAML validation.
+  - Exercise the affected production paths with focused regression checks.
+  out:
+  - Deployment, changes to other API operations, and unrelated ongoing work.
+acceptance_criteria:
+- id: A1
+  text: Neither reader builds an unused raw field map.
+- id: A2
+  text: Shared wire fixtures and strict required boolean, duplicate key, unknown field and null rejection checks
+    pass.
+tests:
+- command: go test -count=1 -run '^Test(SharedProjectSitemap|SharedSitemap|SitemapPolicy|SharedWorkerSummarizer|WorkerSummarizer|SharedAllocationSpecRequiresValidWorkerSummarizer|SharedAllocationSpecIncludeReasoningIsExplicit|SharedPrivateValidCanonicalFixtures|SharedPrivateInvalidFixturesHaveSafeReasonClasses|StrictPolicy)'
+    ./internal/contracts ./internal/contracts/control ./internal/config
+  covers:
+  - A1
+  - A2
+implementation_commit: 54bc089ccdadcac68e7daa6e16dac9058f99e7d1
+verification:
+  date: '2026-12-15'
+  result: All 19 selected Go tests passed, including direct encoding/json decoding, private allocation fixtures,
+    required flags and sitemap authoring. Readers that need presence information still use DecodeStrictObject.

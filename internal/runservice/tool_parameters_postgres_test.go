@@ -74,10 +74,6 @@ func TestPostgresToolParameterProjectionValidatesBeforeCreationAndPreservesStrin
 			}
 			params := PublicCreateParams{OwnerID: "tool-parameter-owner", Workflow: "nuclei-target@1", Parameters: parameters,
 				Inputs: map[string]contracts.ArtifactRef{}, IdempotencyKey: id, NewRunID: func() (string, error) { return id, nil }}
-			params.RequestDigest, err = PublicRequestDigest(params)
-			if err != nil {
-				t.Fatal(err)
-			}
 			result, err := service.CreatePublic(ctx, params)
 			valid := rate == "7" || rate == "omit"
 			if !valid {

@@ -67,6 +67,7 @@ func TestSnapshotAccessorResultsShareNoMemoryWithSnapshot(t *testing.T) {
 	}
 
 	record("Counts", "", snapshot.Counts(), nil)
+	record("ModelInventory", "", snapshot.ModelInventory(), nil)
 	issue, err := snapshot.ValidateWorkflowDraft("kind: [")
 	record("ValidateWorkflowDraft", "malformed YAML", issue, err)
 	selectors := make(map[ConfigurationKind][]string)
@@ -94,7 +95,7 @@ func TestSnapshotAccessorResultsShareNoMemoryWithSnapshot(t *testing.T) {
 		// The index keeps its sorted bindings unexported; callers read them
 		// only through Page, which must return a detached page.
 		bindings, err := snapshot.AgentTemplateWorkflowBindings(selector)
-		record("AgentTemplateWorkflowBindings", selector, bindings.Page(nil, math.MaxInt), err)
+		record("AgentTemplateWorkflowBindings", selector, bindings.Page(0, math.MaxInt), err)
 	}
 	for _, selector := range selectors[ConfigurationModelPolicies] {
 		policy, err := snapshot.ModelPolicy(selector)
@@ -118,6 +119,9 @@ func TestSnapshotAccessorResultsShareNoMemoryWithSnapshot(t *testing.T) {
 		record("Workflow", selector, workflow, err)
 		runWorkflow, err := snapshot.ResolveRunWorkflow(t.Context(), selector, credentials)
 		record("ResolveRunWorkflow", selector, runWorkflow, err)
+		projectWorkflow, pin, err := snapshot.ResolveProjectRunWorkflow(t.Context(), selector, credentials, nil)
+		record("ResolveProjectRunWorkflow", selector, projectWorkflow, err)
+		record("ResolveProjectRunWorkflow", selector+", pin", pin, nil)
 		pinnedWorkflow, err := snapshot.ResolvePinnedRunWorkflow(t.Context(), runWorkflow, credentials)
 		record("ResolvePinnedRunWorkflow", selector, pinnedWorkflow, err)
 		for _, stage := range workflow.Stages {
@@ -138,6 +142,9 @@ func TestSnapshotAccessorResultsShareNoMemoryWithSnapshot(t *testing.T) {
 		record("AuditProfile", selector, profile, err)
 		profile, err = snapshot.ResolveAuditProfile(t.Context(), selector)
 		record("ResolveAuditProfile", selector, profile, err)
+		projectProfile, pin, err := snapshot.ResolveProjectAuditProfile(t.Context(), selector, nil)
+		record("ResolveProjectAuditProfile", selector, projectProfile, err)
+		record("ResolveProjectAuditProfile", selector+", pin", pin, nil)
 		profile, err = snapshot.ResolvePinnedAuditProfile(t.Context(), profile)
 		record("ResolvePinnedAuditProfile", selector, profile, err)
 	}

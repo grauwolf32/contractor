@@ -93,7 +93,7 @@ func TestPostgresPublicRunCreationRecoversFreshPinsAndRolledBackResults(t *testi
 			}
 			generated := 0
 			params := runservice.PublicCreateParams{
-				OwnerID: "owner-retry", Workflow: "artifact-copy@1", IdempotencyKey: "create-retry", RequestDigest: "sha256:" + strings.Repeat("a", 64),
+				OwnerID: "owner-retry", Workflow: "artifact-copy@1", IdempotencyKey: "create-retry",
 				Inputs:   map[string]contracts.ArtifactRef{"source": source.Ref},
 				NewRunID: func() (string, error) { generated++; return "run-retry", nil },
 			}

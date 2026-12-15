@@ -1,0 +1,46 @@
+schema_version: '1.0'
+id: V579-001
+title: Keep Run budgets independent of model attribution and preserve measured zeros
+milestone: llm-cost-reporting-2026-11
+epic: operations
+kind: defect
+introduced_by: V458-021
+priority: P1
+status: completed
+depends_on: []
+languages:
+- go
+goal: Keep Run budgets independent of model attribution and preserve measured zeros.
+context:
+  authority: User requested the contracts and httpapi review corrections in one pass and a local main merge on 2026-12-15.
+  finding: internal/contracts/reporting/model_token_usage.go:76 and :81 freeze a fully measured budget without phaseModels
+    and discard direct zeros for partial phases on different models.
+  siblings: OBS-R133 and RUN-R118 keep usage gaps distinct from model gaps. Cover main, compaction, finalization
+    and the independent summarizer. Keep the existing receipt and bounded totals.
+scope:
+  in:
+  - OBS-R133 and RUN-R118 keep usage gaps distinct from model gaps. Cover main, compaction, finalization and the
+    independent summarizer. Keep the existing receipt and bounded totals.
+  - Exercise the affected production paths with focused regression checks.
+  out:
+  - Deployment, changes to other API operations, and unrelated ongoing work.
+acceptance_criteria:
+- id: A1
+  text: The same full 1100-token report leaves 20900 of 22000 with and without a name. Unknown usage still suspends
+    admission.
+- id: A2
+  text: PostgreSQL Run Spend preserves explicit zero, unknown totals and partial coverage across models without
+    guessing any named model. Replacement removes the old measurement.
+tests:
+- command: go test -count=1 -tags integration -run '^Test(SharedModelToken|ModelToken|PostgresRunSpend|PostgresRunTokenBudget|RunTokenBudget|PostgresCost|MetricsPolicyClonesCost)'
+    ./internal/contracts/reporting ./internal/runstore ./internal/telemetry
+  covers:
+  - A1
+  - A2
+implementation_commit: c7f08aa713f92fea154ad38f206cf13d59767c18
+verification:
+  date: '2026-12-15'
+  result: Both PostgreSQL regressions failed before the change. All 18 selected Go tests passed, including settlement,
+    receipt replay, reversal, partial usage and the summarizer. Both named and unnamed full reports left 20900 available
+    and no hold. A zero-only unattributed observation may accompany the four phases. The number of chargeable phases
+    remains four.

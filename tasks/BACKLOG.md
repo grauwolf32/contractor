@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-133 open tasks: 24 in progress, 87 pending, 4 partial, 18 deferred. 2368 finished: 2343 completed, 25 archived.
+133 open tasks: 24 in progress, 87 pending, 4 partial, 18 deferred. 2375 finished: 2350 completed, 25 archived.
 
 ## In progress
 
@@ -251,7 +251,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 10 | 72 | 110 | 73 | 151 |
+| Run execution core (`execution-core`) | 10 | 72 | 110 | 73 | 152 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 67 | 85 | 68 | 143 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
@@ -262,12 +262,12 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
 | Workflow catalog and document workflows (`workflows`) | 9 | 81 | 46 | 38 | 68 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 56 | 31 | 100 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 30 | 61 | 74 | 114 | 100 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
-| Web UI (`ui`) | 2 | 88 | 105 | 57 | 112 |
-| Operations, authentication, CLI and deployment (`operations`) | 6 | 27 | 73 | 25 | 55 |
-| Public API and wire contracts (`api-contracts`) | 1 | 3 | 45 | 31 | 24 |
+| Web UI (`ui`) | 2 | 88 | 105 | 57 | 113 |
+| Operations, authentication, CLI and deployment (`operations`) | 6 | 27 | 74 | 25 | 57 |
+| Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
 | Quality, CI and process (`quality`) | 15 | 2 | 42 | 185 | 35 |

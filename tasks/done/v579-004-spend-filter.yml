@@ -1,0 +1,62 @@
+schema_version: '1.0'
+id: V579-004
+title: Validate model filters against the observed UTF-8 byte limit
+milestone: llm-cost-reporting-2026-11
+epic: api-contracts
+kind: defect
+introduced_by: V458-021
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+- yaml
+- typescript
+- markdown
+- json
+goal: Validate model filters against the observed UTF-8 byte limit.
+context:
+  authority: User requested the contracts and httpapi review corrections in one pass and a local main merge on 2026-12-15.
+  finding: internal/httpapi/public/spend.go:24 accepts a 258-byte model value that reporting.ValidModelName rejects.
+  siblings: Apply OBS-R121 to model facets, document the HTTP 400 response and regenerate both public clients. Keep
+    the existing special keys and other facets.
+scope:
+  in:
+  - Apply OBS-R121 to model facets, document the HTTP 400 response and regenerate both public clients. Keep the
+    existing special keys and other facets.
+  - Exercise the affected production paths with focused regression checks.
+  out:
+  - Deployment, changes to other API operations, and unrelated ongoing work.
+acceptance_criteria:
+- id: A1
+  text: 128 two-byte characters pass and 129 fail before storage. Accepted values match the shared model validator.
+- id: A2
+  text: The OpenAPI contract and both generated clients agree on model keys.
+tests:
+- command: go test -count=1 -run '^Test(RunSpend|SharedRunSpend|PublicLLMCostContracts|PublicOpenAPIContractIsValidAndPolicySafe|SharedModelToken|SharedUTF8ByteBoundsAreDeclared|ImplementedPublicHandlersConformToOpenAPI)'
+    ./internal/contracts/reporting ./internal/httpapi/public
+  covers:
+  - A1
+  - A2
+- command: make generate-public-client-check ui-generate-check
+  covers:
+  - A2
+- command: python3 scripts/check_spec.py
+  covers:
+  - A1
+  - A2
+- command: cd runtime && uv run pytest -q -o addopts="" tests/test_contracts.py::test_shared_model_token_usage
+  covers:
+  - A1
+  - A2
+- command: node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs";await runBrowserGate("server-review-v579","catalog
+    and Spend",["e2e/catalog.spec.ts","e2e/runs-navigation.spec.ts"])'
+  covers:
+  - A1
+  - A2
+implementation_commit: e19bb68694f81b20f849a6f622cd90f9cb410a61
+verification:
+  date: '2026-12-15'
+  result: Before the change a 258-byte name reached storage and received HTTP 200. All eight selected Go tests passed,
+    including the 256-byte and 258-byte shared cases. The Python measurement fixture, generated client checks, specification
+    check and browser Spend drill-down passed. HTTP 400 for unrepresentable names implements the reviewed proposal.

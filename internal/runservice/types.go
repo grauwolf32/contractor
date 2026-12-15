@@ -131,8 +131,9 @@ type PublicCreateParams struct {
 	Parameters             map[string]string
 	Inputs                 map[string]contracts.ArtifactRef
 	IdempotencyKey         string
-	RequestDigest          string
-	NewRunID               func() (string, error)
+	// Only pinned submissions supply the digest of their owning operation.
+	RequestDigest string
+	NewRunID      func() (string, error)
 
 	// OperationsPrincipal reports that the requesting principal holds the
 	// Operations capability and may pin any Runtime credential. Otherwise a

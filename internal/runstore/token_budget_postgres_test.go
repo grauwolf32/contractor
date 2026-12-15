@@ -298,3 +298,21 @@ func TestPostgresRunTokenBudgetRefusedWorkerReports(t *testing.T) {
 		t.Fatalf("unexpected pre-admission usage: %+v %v", totals.TokenBudget, err)
 	}
 }
+
+func TestPostgresRunTokenBudgetIgnoresModelAttribution(t *testing.T) {
+	for _, models := range []map[string]string{nil, {"main": "x"}} {
+		pool := budgetFixture(t, 22000, 0, 0, 8000, false)
+		requireBudgetAdmission(t, pool, nil)
+		calls, input, output, total := int64(1), int64(900), int64(100), int64(1100)
+		m := reporting.ExecutionMetrics{Tools: map[string]reporting.ToolMetrics{}, ModelCalls: &calls, InputTokens: &input, OutputTokens: &output, TotalTokens: &total,
+			ModelPhases: &reporting.WorkerModelPhases{Main: reporting.WorkerModelUsage{ModelCalls: 1, InputTokens: 900, OutputTokens: 100, TotalTokens: 1100}}, PhaseModels: models}
+		if err := m.Validate(); err != nil {
+			t.Fatal(err)
+		}
+		report := tokenSettlement("worker", "full", total, true)
+		report.Contribution.Usage = m.TokenContribution()
+		requireTokenPost(t, pool, report, true, nil)
+		requireTokenPost(t, pool, report, false, nil)
+		requireRunBalance(t, pool, 0, 20900, 20900)
+	}
+}

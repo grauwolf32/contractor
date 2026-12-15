@@ -7,6 +7,8 @@ import (
 	"math"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
 
 type AgentTemplateRef struct {
@@ -180,7 +182,7 @@ type WorkerSummarizerConfig struct {
 func (c *WorkerSummarizerConfig) UnmarshalJSON(data []byte) error {
 	type wire WorkerSummarizerConfig
 	var value wire
-	if _, err := DecodeStrictObject(data, &value); err != nil {
+	if err := strictjson.DecodeNonNull(data, &value); err != nil {
 		return err
 	}
 	*c = WorkerSummarizerConfig(value)

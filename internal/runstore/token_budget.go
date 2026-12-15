@@ -96,7 +96,7 @@ func (r participantReservation) exposure(c *reporting.CostContribution) (held, u
 		uncertain = 1
 	}
 	if c.Usage != nil {
-		// At most four validated exact-integer groups fit in int64.
+		// At most four phases contribute nonzero exact integers, well within int64.
 		for _, g := range c.Usage.Groups {
 			if g.Partial || g.Total == nil {
 				uncertain = 1
