@@ -1,0 +1,45 @@
+schema_version: "1.0"
+id: V564-153
+title: "Choose an independent remeasurement or a new separating question on close alternatives"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V564-152]
+languages: [python]
+goal: >-
+  Learn when the Reviewer can recover a missed conclusion from one new
+  observation without accepting a nearby wrong rule or a copied report.
+context:
+  authority: >-
+    Agent follow-up on 2026-12-15 under the user's request to track
+    experimental problems and improvement proposals. No rollout assigned.
+  review: docs/research/review-typed-20261215/README.md
+  finding: >-
+    At 10 percent independent noise G37 passed both thresholds on nine
+    of 103 binary prediction classes. Two nominal transfer domains were
+    equivalent to calibration, and some G38 explanations infer independence
+    from different group labels. No new observation was delivered in G38.
+  boundary: >-
+    G18/V564-063 recalculates a forecast. This experiment acquires a
+    measurement from a new origin. Preserve both the old reading and
+    its origin. A source label alone cannot certify independence.
+scope:
+  in:
+    - "Use fresh pools, including minimum distances one, two and three or more, missing truth and ties. Separate calibration and transfer by prediction structure, varying scope, outcome alphabet and number of checks."
+    - "On the same state and request budget compare stopping, copying, a fresh observation of the contested input, a new input separating nearest candidates, and a frequency-matched random question. Separate the action from the acceptance rule."
+    - "Precommit all forecasts. Test local separation among survivors versus global distance and a model-free baseline. Include correlated repeats and partially observed lineage. Keep unknown forecasts separate from mismatches."
+    - "Report per-family recall and precision, corrections, spoiled decisions, false publications outside the pool, abstentions, source reuse, cost and transfer. Keep the final sufficiency decision with the Reviewer in a live protocol."
+  out:
+    - "No threshold in Server, inferred independence from a digest, automatic promotion or new paid series under this task."
+acceptance_criteria:
+  - id: A1
+    text: "On the archived G37 census reproduce nine successful classes and verify one counterexample where a second input is required to resolve a tie."
+  - id: A2
+    text: "Before transfer freeze the selection rule, an action-blind control, an equal-cost decision rule and non-isomorphic test structures. Report limits even if no strategy passes both strict thresholds."
+tests:
+  - command: "runtime/.venv/bin/python -B docs/research/review-typed-20261215/extension/verify.py"
+    covers: [A1]
+  - command: "Record the offline comparison, held-out structure checks and independent score replay in the new report."
+    covers: [A2]
