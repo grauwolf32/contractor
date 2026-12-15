@@ -6,7 +6,8 @@ epic: projects-artifacts
 kind: defect
 introduced_by: V577-005
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: f3ff4337c6b395b8a1ed1991be7872b24bdb8306
 depends_on: []
 languages:
 - typescript
@@ -59,3 +60,6 @@ tests:
   - A1
   - A2
   - A3
+verification: 215 Vitest checks across 10 files passed, including delayed response loss and 412 after navigating
+  away, unavailable preview and repeated transient failures. TypeScript and Prettier passed. ESLint reported only
+  the existing Fast Refresh warning for useModelPreview.
