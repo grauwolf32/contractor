@@ -1,42 +1,41 @@
 schema_version: "1.0"
 id: V564-158
-title: "Test generating a measurement only when the available menu leaves ambiguity"
+title: "Compare a model-generated agenda with questions composed during an open inquiry"
 milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P2
 status: pending
-depends_on: [V564-156, V564-157]
+depends_on: [V564-157, V564-160]
 languages: [python]
 goal: >-
-  Decide when a new input is worth a paid generation call after ranking
-  available measurements with identical code and model objectives.
+  Learn when an initial agenda written by the model is useful and
+  when to create a question from the most recent observation instead.
 context:
   authority: >-
-    Agent proposal on 2026-12-15 under the user's request to track research
-    improvements. This task does not authorize dispatch or a product change.
-  review: docs/research/question-design-20261215/README.md
+    On 2026-12-15 the user directed future research to the general open
+    cycle without a numerical adapter, task-specific formats or predefined
+    questions. This replaces the earlier proposal for fixed numerical menus.
+    This proposal is for planning and does not authorize dispatch.
+  review: docs/research/question-design-20261215/high/README.md
   proposal: docs/proposals/0067-research-cycle.md
   finding: >-
-    In G40 ranking by singles then separated pairs matched the model on
-    23 of 24 fixed menus. The model also generated new separating inputs.
-    The two effects overlapped. A uniform reservation for an unused role
-    suppressed three otherwise reachable answers in a diagnostic replay.
+    G40B showed that content and selection overlap on closed lists.
+    The two generation paths abstained on all six open cases there.
+    Scope and transfer require a fresh experiment with real materials.
 scope:
   in:
-    - "Use new neutral transfer families. Include partial predictions, ties, wrong and absent candidates, shared sources and noise. Freeze costs, routing signal and limits on separate calibration cases. Do not select by hidden truth."
-    - "Compare the first split, stronger deterministic ranking, unconditional generation, generation on residual ambiguity and generation at matched random frequency. Match by family and noise. Apply the same ranking after generation and use matched tie handling."
-    - "Freeze predictions and selected inputs before each observation. Reuse an answer only on an identical state. Charge all calls, including failures and review. Reserve only the necessary downstream roles. Keep total allowance and action prices fixed."
-    - "Record the opportunity cost across goals. Separate old errors, new recoveries, newly introduced errors, displaced correct answers and absent truth. Report incremental precision and the precision ceiling if old errors are preserved."
+    - "Compare a model-generated agenda, a fresh question each turn, and selective re-planning when new evidence challenges the previous expectation. Match random re-planning frequency by family."
+    - "Keep the same roles, allowed source access, token budget and common reviewer. Include a separate ablation that combines assessment with the next question. Freeze predictions before inspection."
+    - "Freeze settings on calibration materials. Test held-out families with incomplete records, shared sources, misleading leads and missing answers. Use no task-specific schema or numerical adapter."
+    - "Report paired differences per family in valid answer coverage, precision, abstention, leader corrections and damage, missing delivery and actual costs. Distinguish the quality of recovered answers."
   out:
-    - "No live dispatch, default strategy change or automated judgement of sufficiency. V564-155 covers calibration and allocation of a second reading."
+    - "No predefined question list, fabricated evidence, direct Project writes, deployment or new live runs as part of planning."
 acceptance_criteria:
   - id: A1
-    text: "Reproduce both G40 series and test matched random frequency, no leakage, no double credit for repeated evidence and a hand-checked weak menu. Show a case already separable by code."
+    text: "Verify on two disjoint subjects that only the model can introduce questions, that meaningful choices differ and the observer has no prediction or leader hints. Demonstrate charged retries and no double credit for repeated evidence."
   - id: A2
-    text: "Report paired differences per family and with each family omitted. Require recall >80 percent and precision >93 percent plus stable gains against both strong ranking and the matched control before proposing qualification. Retain the simpler baseline if uncertain."
+    text: "Report family-level transfer, leave-one-family-out comparisons and the joint targets above 80 percent recall and 93 percent precision. Keep the simpler policy on uncertainty."
 tests:
-  - command: "runtime/.venv/bin/python -B docs/research/question-design-20261215/replay.py --server && runtime/.venv/bin/python -B docs/research/question-design-20261215/replay.py --high --server"
-    covers: [A1]
-  - command: "Record the new frozen replay, paired budget and leakage checks, and update the research map."
+  - command: "Record the frozen design, controls, disclosure checks and paired replay with the study."
     covers: [A1, A2]

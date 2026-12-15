@@ -159,7 +159,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-132](v564-132-verify-research-history.yml) | feature | P2 | V564-131 | Independently verify retained research decisions and evidence history |
 | [V564-154](v564-154-guide-reviewer-citations.yml) | chore | P2 | — | Qualify guidance for exact observation IDs and bounded Reviewer reasons |
 | [V564-155](v564-155-separate-admission-and-second-check.yml) | chore | P2 | — | Separate evidence calibration from allocating a second measurement |
-| [V564-158](v564-158-route-question-generation.yml) | chore | P2 | — | Test generating a measurement only when the available menu leaves ambiguity |
+| [V564-158](v564-158-route-question-generation.yml) | chore | P2 | — | Compare a model-generated agenda with questions composed during an open inquiry |
 | [V564-159](v564-159-compare-correcting-early-decisions.yml) | chore | P2 | — | Test preventing early errors against selective correction and recovery of abstentions |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
 
