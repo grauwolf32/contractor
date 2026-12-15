@@ -73,9 +73,10 @@ func (m ExecutionMetrics) TokenContribution() *TokenContribution {
 		}
 		return 0
 	}
+	// Attribution and measurement are independent. An empty Model already
+	// marks the Spend row as unattributed without blocking budget settlement.
 	if direct.ModelCalls != value(m.ModelCalls) || direct.InputTokens != value(m.InputTokens) ||
 		direct.OutputTokens != value(m.OutputTokens) || direct.TotalTokens != value(m.TotalTokens) ||
-		(direct.ModelCalls > 0 && len(m.PhaseModels) == 0) ||
 		(direct.ModelCalls > 0 && direct.TokenUsageUnavailable == 0 && (m.InputTokens == nil || m.OutputTokens == nil || m.TotalTokens == nil)) {
 		result.Groups = []TokenObservation{{Input: m.InputTokens, Output: m.OutputTokens, Total: m.TotalTokens, Partial: true}}
 	} else if len(result.Groups) == 1 || direct.TokenUsageUnavailable == direct.ModelCalls && sameDirectModel(result.Groups) {
@@ -85,6 +86,20 @@ func (m ExecutionMetrics) TokenContribution() *TokenContribution {
 			Model: result.Groups[0].Model, Input: m.InputTokens, Output: m.OutputTokens,
 			Total: m.TotalTokens, Partial: direct.TokenUsageUnavailable != 0,
 		}}
+	} else if direct.ModelCalls > 0 && direct.TokenUsageUnavailable == direct.ModelCalls {
+		// With distinct models the direct counters can establish a measured
+		// zero only for the Run. Preserve it once in the unattributed bucket.
+		// Positive subtotals are already partitioned across the phases.
+		zero := func(n *int64) *int64 {
+			if n != nil && *n == 0 {
+				return n
+			}
+			return nil
+		}
+		z := TokenObservation{Input: zero(m.InputTokens), Output: zero(m.OutputTokens), Total: zero(m.TotalTokens), Partial: true}
+		if z.Input != nil || z.Output != nil || z.Total != nil {
+			result.Groups = append(result.Groups, z)
+		}
 	} else if direct.ModelCalls == 0 && m.ModelCalls == nil {
 		if m.InputTokens == nil && m.OutputTokens == nil && m.TotalTokens == nil && m.Summarizer == nil {
 			return nil
@@ -107,7 +122,7 @@ func (m ExecutionMetrics) TokenContribution() *TokenContribution {
 }
 
 func sameDirectModel(groups []TokenObservation) bool {
-	if len(groups) == 0 || groups[0].Model == "" {
+	if len(groups) == 0 {
 		return false
 	}
 	for _, group := range groups[1:] {
@@ -118,11 +133,18 @@ func sameDirectModel(groups []TokenObservation) bool {
 	return true
 }
 
+func (g TokenObservation) unattributedZero() bool {
+	return g.Model == "" && g.Partial && (g.Input != nil || g.Output != nil || g.Total != nil) &&
+		(g.Input == nil || *g.Input == 0) && (g.Output == nil || *g.Output == 0) && (g.Total == nil || *g.Total == 0)
+}
+
 func (c *TokenContribution) validate() error {
 	if c == nil {
 		return nil
 	}
-	if c.Groups == nil || len(c.Groups) > 4 {
+	// Up to three direct phases, an optional direct zero and one summarizer.
+	// Only the extra zero may extend the four-phase bound.
+	if c.Groups == nil || len(c.Groups) > 5 || len(c.Groups) == 5 && !c.Groups[3].unattributedZero() {
 		return contracts.Invalidf("invalid number of token phases")
 	}
 	for _, g := range c.Groups {

@@ -156,14 +156,34 @@ func TestModelTokenPartialPhasesShareOnlyKnownMeasurements(t *testing.T) {
 		if model == "" {
 			delete(m.PhaseModels, "compaction")
 		}
-		groups = m.TokenContribution().Groups
-		if len(groups) != 4 || groups[1].Model != model {
+		usage := m.TokenContribution()
+		groups = usage.Groups
+		if len(groups) != 5 || groups[1].Model != model || usage.validate() != nil {
 			t.Fatalf("lost phase assignment: %+v", groups)
 		}
-		for _, g := range groups {
+		if z := groups[3]; !z.unattributedZero() || z.Input == nil || z.Total == nil || z.Output != nil {
+			t.Fatalf("incorrect direct zero: %+v", z)
+		}
+		for _, g := range []TokenObservation{groups[0], groups[1], groups[2], groups[4]} {
 			if g.Input != nil || g.Total != nil || g.Output != nil || !g.Partial {
 				t.Fatalf("ambiguous zero attributed to a phase: %+v", g)
 			}
+		}
+		report := &CostContribution{ReportID: "partial", ReceivedAt: time.Now(), ModelCalls: 4, Usage: usage}
+		totals := replaceTokenReport(t, nil, nil, report)
+		if totals.Usage.Groups["unattributed"].Total.Known != "1" {
+			t.Fatal("missing Run zero")
+		}
+		m.TotalTokens = nil
+		next := &CostContribution{ReportID: "final", Complete: true, ReceivedAt: report.ReceivedAt, ModelCalls: 4, Usage: m.TokenContribution()}
+		totals = replaceTokenReport(t, &totals, report, next)
+		if totals.Usage.Groups["unattributed"].Total.Known != "0" {
+			t.Fatal("replaced zero still present")
+		}
+		m.TotalTokens = &zero
+		groups[3].Total = &calls
+		if usage.validate() == nil {
+			t.Fatal("accepted a fifth chargeable phase")
 		}
 	}
 }
