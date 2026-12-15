@@ -469,7 +469,12 @@ The Server closes idle channels at LIM-CTL-14 and replaces aged channels before
 another call at LIM-CTL-15. Runtime control serializes calls within their
 original deadlines. Independent allocation-domain and bulk owners each lease
 at most four exclusive channels and admit at most 32 calls including waiters
-(LIM-CTL-28/31). They retire idle/aged channels before borrowing them. Closing
+(LIM-CTL-28/31). Within the allocation pool, at most three channels can serve
+PlannerOperation. A callback can wait for a Worker on the same Runtime to
+list or check artifacts. Planner calls count toward the 32 calls while waiting
+for their sublimit, before taking a shared channel and within the original
+deadline. Other operations can use all four channels. The pools retire
+idle/aged channels before borrowing them. Closing
 or cancelling a call cannot terminate a sibling allocation's leased channel.
 No request starts on an aged channel, so later calls verify a renewed or
 replaced peer certificate. Reuse never extends a call deadline.
@@ -1967,7 +1972,15 @@ without reparsing its generated JSON for duplicate keys. The protobuf decoder
 has already rejected unknown wire fields and strictly decoded embedded JSON
 Documents; raw JSON still uses the duplicate-key scanner. Exact field/version
 checks and strict JSON-mode typed validation remain shared, including timestamp
-semantics. Projection encoding and validation run in joined threads.
+semantics. Registration, allocation leases, lifecycle and Stage deadlines,
+engagement authorization and final reports require a nonzero instant.
+The wire spelling uses years 0001–9999, a calendar date, uppercase `T`,
+`HH:MM:SS`, optionally a dot and 1–9 fractional digits, and `Z` or
+`±HH:MM` (00–23 hours, 00–59 minutes). Check the spelling before conversion
+so numeric epoch strings and implicit seconds cannot pass. An offset does
+not make the zero instant valid. Runtime stores microseconds. The separate
+UTC requirement for Artifact payload metadata still applies.
+Projection encoding and validation run in joined threads.
 Runtime checks both control request sizes before connecting. The transport
 returns validated Bootstrap, Register and Heartbeat models directly to the
 client after checking any heartbeat acknowledgement against its request.
@@ -2007,8 +2020,10 @@ The existing Planner cache derives its ETag locally from that revision. The
 State document keeps LIM-WRK-17 independently of the protobuf envelope.
 Heartbeat sequences, acknowledgements and echoed acknowledgements remain exact
 `uint64` values; channel connectivity and HTTP/2 PING never renew their lease.
-Malformed control replies (including oversized untyped receive failures) are
-permanent. Server and Runtime admission exhaustion carries typed
+Malformed control replies (including an OK status with an undecodable
+protobuf payload and oversized untyped receive failures) are permanent.
+After admission, an undecodable lifecycle or State request returns typed
+`InvalidArgument` / `invalid_request` before domain dispatch. Server and Runtime admission exhaustion carries typed
 `control_rpc_capacity` with `retryable=true`; an untyped `ResourceExhausted`
 is a permanent `invalid_response`, since it can be a local receive-limit
 failure. Runtime pre-decode admission owns each SDK RPC task through completion
@@ -2049,6 +2064,11 @@ Closing the owner cancels and joins calls, retires channels and joins TLS
 forwarders before deleting their private socket directories.
 
 LIM-CTL-28/29 bound the allocation channel owner and message envelopes.
+The Runtime reserves Worker progress under CTL-R165 independently of Server
+admission. Four pending callbacks can otherwise block all their dependent
+Workers. Sharing the existing pool avoids extra connections at the cost of
+queuing a fourth Planner even on a Planner-only process. Revisit the sublimit
+if callbacks cease waiting for Workers or measured concurrency requires it.
 Audit submission still acquires one of the four Artifact transfer permits
 before decoding its up-to-8-MiB document, and releases it before sending the
 small receipt. Socket read/write and storage budgets remain separate. Typed
@@ -2065,8 +2085,9 @@ frozen mutation identity within its original attempt/deadline bound; it never
 issues a new semantic mutation or repeats target traffic to repair a receipt.
 An untyped stream-loss status (`Internal`, `Unknown`, `DataLoss` or remote
 `Cancelled`) proves no domain rejection or non-commit. The allocation transport
-reports that ambiguity to the existing receipt/sequence owner. Valid typed
-errors preserve their explicit retryability; the transport never replays a call.
+reports that ambiguity to the existing receipt/sequence owner. A unary OK reply with an undecodable protobuf
+payload is a permanent `invalid_response`. This does not prove a mutation
+did not commit. Valid typed errors preserve their explicit retryability; the transport never replays a call.
 
 Boundary decision (2026-11-27): preserve domain ownership and receipts while
 replacing adaptation only. A generic HTTP-over-gRPC tunnel and internal A2A
@@ -2088,6 +2109,11 @@ metadata header, then chunks containing exactly `min(256 KiB, remaining)`
 bytes, and ends at its declared size. A prefix batch starts with one
 `batch_count` frame (including for zero) followed by exactly that many
 such reads and clean EOF. The count cannot exceed the requested limit.
+Runtime validates payload metadata once in the transport for each read,
+batch item or write receipt. The client matches it to the request and actual
+payload, checks batch order and records a matching write receipt without
+another suspension. List and metadata RPCs use the validated protobuf
+projection path in CTL-R175.
 A single transfer deadline uses the aggregate payload size. A write starts with exactly one typed
 header, then the same chunk sequence, and must reach clean EOF before payload
 preparation or publication. A zero-byte payload has one header and no chunks.

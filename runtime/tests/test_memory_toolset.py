@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 import grpc
 import pytest
-from fakes.allocation_rpc import AllocationRPCFixture
+from fakes.allocation_rpc import AllocationRPCFixture, payload_metadata
 from fakes.artifact_responses import HTTP_TO_RPC, ArtifactHTTPResponse, recorded_status
 from fakes.model import text_result, tool_call
 from fakes.worker_state import WorkerState
@@ -951,14 +951,16 @@ class FaultingArtifactTransport(AllocationRPCFixture):
         assert sum(len(item.data) for item in items) <= max_total_bytes
         return [
             PayloadDownload(
-                {
-                    "apiVersion": API_VERSION,
-                    "artifact": item.artifact.model_dump(by_alias=True),
-                    "size": len(item.data),
-                    "mediaType": item.media_type,
-                    "bindingCreatedAt": _wire_timestamp(item.binding_created_at),
-                    "revisionCreatedAt": _wire_timestamp(item.revision_created_at),
-                },
+                payload_metadata(
+                    {
+                        "apiVersion": API_VERSION,
+                        "artifact": item.artifact.model_dump(by_alias=True),
+                        "size": len(item.data),
+                        "mediaType": item.media_type,
+                        "bindingCreatedAt": _wire_timestamp(item.binding_created_at),
+                        "revisionCreatedAt": _wire_timestamp(item.revision_created_at),
+                    }
+                ),
                 item.data,
             )
             for item in items

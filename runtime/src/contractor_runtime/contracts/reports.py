@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Any, Literal, Self
 
@@ -23,8 +22,8 @@ from contractor_runtime.contracts.base import (
     RuntimeAdapterRef,
     VersionedWireModel,
     WireModel,
+    WireTimestamp,
     _bounded_completion,
-    _require_aware_datetime,
     _require_text,
     _require_tool_arguments,
 )
@@ -410,8 +409,8 @@ class RuntimeReport(WireModel):
 class AllocationFinalReport(WireModel):
     report_id: str
     allocation_id: str
-    started_at: datetime
-    finished_at: datetime
+    started_at: WireTimestamp
+    finished_at: WireTimestamp
     worker: ExecutionReport
     runtime: RuntimeReport
 
@@ -419,8 +418,6 @@ class AllocationFinalReport(WireModel):
     def validate_report(self) -> Self:
         _require_text("reportId", self.report_id)
         _require_text("allocationId", self.allocation_id)
-        _require_aware_datetime("startedAt", self.started_at)
-        _require_aware_datetime("finishedAt", self.finished_at)
         if self.finished_at < self.started_at:
             raise ValueError("finishedAt must not precede startedAt")
         if (

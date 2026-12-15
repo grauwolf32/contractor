@@ -14,7 +14,7 @@ type AllocationProjection struct {
 	Engagement       contracts.ArtifactRef `json:"engagement" strictjson:"required"`
 	EngagementDigest string                `json:"engagementDigest" strictjson:"required"`
 	AuthorizedBy     string                `json:"authorizedBy" strictjson:"required"`
-	AuthorizedAt     time.Time             `json:"authorizedAt" strictjson:"required"`
+	AuthorizedAt     time.Time             `json:"authorizedAt" strictjson:"required" format:"date-time"`
 	HTTP             *HTTPAssignment       `json:"http,omitempty"`
 }
 

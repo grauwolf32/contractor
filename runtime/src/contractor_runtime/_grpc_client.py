@@ -170,7 +170,7 @@ def _encode_request(value, request_type):
 def _decode_response(response, model):
     try:
         value = decode_private_projection(
-            model, codec.decode(response), max_bytes=MAX_CONTROL_BYTES
+            model, codec.decode(response, max_bytes=MAX_CONTROL_BYTES), max_bytes=MAX_CONTROL_BYTES
         )
     except PrivateProjectionTooLarge:
         raise codec.InvalidWireValue from None

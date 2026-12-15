@@ -24,7 +24,7 @@ from contractor_runtime.state import RuntimeState
 
 
 @asynccontextmanager
-async def lifecycle_client(service):
+async def lifecycle_client(service, *, raw=False):
     state = RuntimeState(instance_id="runtime-test")
     with tempfile.TemporaryDirectory(prefix="ct-grpc-", dir="/tmp") as directory:
         target = f"unix:{directory}/lifecycle.sock"
@@ -38,7 +38,7 @@ async def lifecycle_client(service):
             async with grpc.aio.insecure_channel(
                 target, options=(("grpc.enable_retries", 0),)
             ) as channel:
-                yield runtime_pb2_grpc.RuntimeLifecycleStub(channel), state
+                yield channel if raw else runtime_pb2_grpc.RuntimeLifecycleStub(channel), state
         finally:
             await server.stop(0)
             await server.wait_for_termination()
@@ -356,5 +356,30 @@ def test_runtime_admission_is_typed_before_decode_and_releases_every_outcome():
                     call.cancel()
                 await server.stop(0)
                 await server.wait_for_termination()
+
+    asyncio.run(scenario())
+
+
+def test_truncated_protobuf_requests_are_typed_before_dispatch():
+    from contractor_runtime.contracts.grpc_wire.limits import MAX_CONCURRENT_RPCS
+
+    async def scenario():
+        async with lifecycle_client(None, raw=True) as (channel, state):
+            methods = pb.DESCRIPTOR.services_by_name["RuntimeLifecycle"].methods
+            # Repeated parse failures must return their admission slots.
+            for i in range(MAX_CONCURRENT_RPCS + 1):
+                descriptor = methods[i % len(methods)]
+                method = channel.unary_unary(
+                    f"/{descriptor.containing_service.full_name}/{descriptor.name}"
+                )
+                with pytest.raises(grpc.aio.AioRpcError) as caught:
+                    await method(
+                        b"\x0a\x01", timeout=3, metadata=(("x-request-id", "request_truncated"),)
+                    )
+                error = decode_rpc_error(caught.value, "fallback")
+                assert error.status_code == grpc.StatusCode.INVALID_ARGUMENT
+                assert error.code == "invalid_request" and error.permanent
+                assert error.request_id == "request_truncated"
+            assert (await state.snapshot()).route_dispatches == 0
 
     asyncio.run(scenario())

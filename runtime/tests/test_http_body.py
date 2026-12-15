@@ -153,6 +153,20 @@ def test_deflate_decoding_is_independent_of_transport_splits(coding, encode, bod
         assert read(response, 1024) == body
 
 
+@pytest.mark.parametrize("wbits", [zlib.MAX_WBITS, -zlib.MAX_WBITS])
+@pytest.mark.parametrize("suffix", ["junk", "stream"])
+@pytest.mark.parametrize("partition", ["same", "boundary", "bytes"])
+def test_deflate_rejects_trailing_data(wbits, suffix, partition):
+    first = zlib.compress(b"One", wbits=wbits)
+    tail = b"oops" if suffix == "junk" else zlib.compress(b"Two", wbits=wbits)
+    wire = first + tail
+    size = {"same": len(wire), "boundary": len(first), "bytes": 1}[partition]
+    with pytest.raises(httpx.DecodingError):
+        read(streamed(wire, "deflate", chunk=size), 1024)
+    with pytest.raises(httpx.DecodingError):
+        read(streamed(gzip.compress(wire), "deflate, gzip", chunk=size), 1024)
+
+
 def test_corrupt_wrapped_deflate_is_not_reinterpreted_as_raw() -> None:
     wire = zlib.compress(b"hello from a wrapped stream")
     wire = wire[:-1] + bytes([wire[-1] ^ 1])
@@ -168,15 +182,24 @@ def test_content_already_read_by_httpx_is_only_size_checked() -> None:
 
 
 @pytest.mark.parametrize("consumer", ["http", "caido"])
-@pytest.mark.parametrize("prefix", [b"", gzip.compress(b'{"data":{}}')], ids=["first", "second"])
+@pytest.mark.parametrize(
+    ("coding", "wire"),
+    [
+        pytest.param("gzip", gzip.compress(b'{"data":{}}')[:-4], id="first"),
+        pytest.param(
+            "gzip", gzip.compress(b'{"data":{}}') + gzip.compress(b'{"data":{}}')[:-4], id="second"
+        ),
+        pytest.param("deflate", zlib.compress(b'{"data":{}}') + b"extra", id="trailing-data"),
+    ],
+)
 def test_tools_reject_incomplete_compressed_response(
-    tmp_path: Path, consumer: str, prefix: bytes
+    tmp_path: Path, consumer: str, coding: str, wire: bytes
 ) -> None:
     async def handler(request):
         return httpx.Response(
             200,
-            content=chunks(prefix + gzip.compress(b'{"data":{}}')[:-4], 13),
-            headers={"content-encoding": "gzip", "content-type": "application/json"},
+            content=chunks(wire, 13),
+            headers={"content-encoding": coding, "content-type": "application/json"},
             request=request,
         )
 

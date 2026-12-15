@@ -1,0 +1,51 @@
+schema_version: '1.0'
+id: V577-314
+title: Check timestamp syntax before private model conversion
+milestone: server-runtime-grpc-2026-11
+epic: api-contracts
+kind: defect
+priority: P3
+status: completed
+depends_on: []
+languages:
+- go
+- python
+- json
+goal: Check timestamp syntax before private model conversion.
+context:
+  authority: User approved the second Runtime review plan on 2026-12-15 including five scoped changes, targeted
+    regressions and local main integration.
+  finding: contracts/base.py:241 validates only the converted offset. Python accepts epochs encoded as strings
+    and Go zero times. Original helper a224c0c72 predates task tracking.
+  siblings: Go and Python share timestamp cases. Preserve UTC-only payload metadata and validate lifecycle, registration,
+    reports, leases and Stage deadlines.
+scope:
+  in:
+  - Use one offset-aware wire grammar for private dates and reject zero instants where Go rejects them. Cover
+    dates, offsets, precision, and native datetime inputs.
+  - Go and Python share timestamp cases. Preserve UTC-only payload metadata and validate lifecycle, registration,
+    reports, leases and Stage deadlines.
+  out:
+  - Deployment, model settings, new wire schemas, new channel pools and receipt or replay changes.
+acceptance_criteria:
+- id: A1
+  text: Use one offset-aware wire grammar for private dates and reject zero instants where Go rejects them. Cover
+    dates, offsets, precision, and native datetime inputs.
+- id: A2
+  text: Go and Python share timestamp cases. Preserve UTC-only payload metadata and validate lifecycle, registration,
+    reports, leases and Stage deadlines.
+tests:
+- command: runtime/.venv/bin/python -m pytest -p no:cacheprovider runtime/tests/test_contracts.py runtime/tests/test_grpc_wire.py
+    runtime/tests/test_private_projection.py runtime/tests/test_grpc_server.py runtime/tests/test_grpc_client.py
+    runtime/tests/test_artifacts.py runtime/tests/test_planner_contracts.py
+  covers:
+  - A1
+  - A2
+- command: go test -count=1 ./internal/runtimewire -run 'TestSharedPrivateTimestamps'
+  covers:
+  - A1
+  - A2
+implementation_commit: 0360eeb93067eccf3e91eae7f6ee56bd05d2f09a
+verification: 819 focused Python checks plus 10 engagement projection and native interop checks passed. Go runtimewire,
+  contracts and strictjson selections passed. Shared cases caught 45 Python failures and five permissive Go spellings
+  per path before the fix.
