@@ -63,7 +63,6 @@ const actions = new Map<string, [string, string]>([
       "Show changes between two versions of source code.",
     ],
   ],
-  [["Compare check reports", "Review differences between two check reports."]],
   [
     "artifact-text-diff",
     ["Compare text files", "Show line changes between two text materials."],

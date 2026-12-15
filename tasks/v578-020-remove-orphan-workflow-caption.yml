@@ -1,0 +1,41 @@
+schema_version: '1.0'
+id: V578-020
+title: Remove the orphaned report comparison label from Workflow presentation
+milestone: server-operations-2026-12
+epic: workflows
+kind: defect
+introduced_by: V578-002
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- typescript
+goal: The Workflow chooser typechecks and shows only complete display entries.
+context:
+  severity: medium
+  finding: ui/src/routes/workflows/presentation.ts:66 retains a description tuple after removing its key. pnpm
+    run typecheck reproduces TS2769 in Map construction at line 5.
+  siblings: Studio already checks absence of the operation. The generated registry, catalog and Workflow labels
+    have no other occurrence of this retired description.
+scope:
+  in:
+  - Remove the complete obsolete entry. Recheck the TypeScript compiler and the real Workflow chooser.
+  out:
+  - No fallback for retired selectors or changes to published configurations.
+acceptance_criteria:
+- id: A1
+  text: The production TypeScript compiler accepts the full display map. Its entry type rejects the previously
+    malformed row.
+- id: A2
+  text: The Workflow dialog still renders exact current and older versions, and the picker excludes retired operations.
+tests:
+- command: cd ui && corepack pnpm run typecheck
+  covers:
+  - A1
+- command: cd ui && corepack pnpm exec vitest run src/routes/workflows/workflows.test.tsx -t "shows the contract
+    before setup"
+  covers:
+  - A2
+- command: cd ui && corepack pnpm exec vitest run src/routes/studio/operation-picker.test.tsx
+  covers:
+  - A2
