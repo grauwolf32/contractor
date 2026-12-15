@@ -5,7 +5,7 @@ milestone: worker-human-input-2026-12
 epic: projects-artifacts
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V581-004]
 languages: [go, sql, markdown]
 goal: >-
@@ -169,3 +169,26 @@ tests:
     covers: [A2, A4]
   - command: "python3 scripts/check_spec.py"
     covers: [A1, A2, A3, A4]
+
+implementation_commit: dd3f0c3890a207ed209253c07d689d65db666382
+verification: >-
+  2026-12-16 on isolated PostgreSQL 17.11. make require-database and the listed
+  TestPostgresTemporaryArtifact race and TestTemporaryArtifactMaintenance process
+  commands passed. The one-slot process used real Server and Runtime processes,
+  locked the binding through closure, paused admission, replaced Server, then
+  observed collection and read the output. PostgreSQL tests covered no holder,
+  competing acquisition and release, rollback, closed access, identity replay,
+  preserved lifetime count, concurrent purge, shared versions and blobs, failed
+  filesystem unlink and its offline cleanup. EXPLAIN selected the partial index.
+  Three passes retired 64, 64 and 9 revisions beside 8,000 ordinary bindings.
+  A 96 MiB metadata fixture admitted exactly two 32 MiB victims before purge.
+  The common transaction tests TestCommitEffectsNeverRunAfterRollbackOrAmbiguousFailure
+  and TestCommitCleanup verified ambiguous-commit behavior and cleanup budgets.
+  The listed history/purge selection passed apart from two explicitly opt-in
+  TestPostgresRunRevisionLimit disk fixtures skipped by policy. An additional
+  TestPostgresArtifactSelectiveQueryPlans fixture has the same disabled gate.
+  These skips are not counted as coverage. Re-ran focused history, concurrent purge,
+  filesystem, fork, read, admission, Scheduler, RunStore, SQL ownership and
+  migration tests without those fixtures. All selected tests passed.
+  scripts/check_spec.py, check_release_verify_graph.py, check_database_erd.py,
+  make docs-erd and runtime-wire-check passed. No deployment or full suite.
