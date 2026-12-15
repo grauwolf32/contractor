@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V580-002]
 languages: [go, python]
 goal: Preserve parallel reads and let a Worker that answered in prose still make one typed handoff.
@@ -41,3 +41,7 @@ acceptance_criteria:
 tests:
   - {command: Targeted ADK pytest and Go action and allocation tests, covers: [A1, A2]}
   - {command: TestWorkflowActionAcrossProductionProcesses, covers: [A1]}
+
+implementation_commit: 5a5c823f272237e4cb495a8b88e7d748b4d2d72e
+verification: >-
+  ADK 2.16.1 probe confirmed that terminal prose ends the SDK turn in four modes. Targeted pytest passed 410 cases, including separate SDK turns with a shared logical invocation and session, cancellation, parallel reads, budgets and compacted history. Focused go test passed 52 top-level tests including PostgreSQL. TestWorkflowActionAcrossProductionProcesses passed four single-slot runs on the scripted Gateway at normal heartbeat, including an operation-only handoff. Ruff, lint-imports, spec, task and release graph checks passed. No live model. The extra shared_fixture_gate.py --sources-only check reports four pre-existing direct fixture reads in files unchanged from main e49ee6599.
