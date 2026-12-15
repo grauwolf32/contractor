@@ -66,7 +66,8 @@ func (s *PostgresStore) ListNonTerminalRunIDsByCredential(
 // PostgresTxStore (see internal/rundeletion). Runtime label pinning
 // additionally requires NewRunCreationPostgresStore.
 type PostgresStore struct {
-	storage *artifactpostgres.Storage
+	inputCipher InputCipher
+	storage     *artifactpostgres.Storage
 
 	db persistencepostgres.DBTX
 }
@@ -406,7 +407,7 @@ func (s *PostgresStore) ListRuns(ctx context.Context, params ListRunsParams) ([]
 		var encodedLabels []byte
 		if scanErr := rows.Scan(
 			&run.RunID, &run.ProjectID, &run.WorkflowName, &run.WorkflowVersion, &state,
-			&run.CreatedAt, &run.UpdatedAt, &run.FinishedAt, &encodedLabels,
+			&run.CreatedAt, &run.UpdatedAt, &run.FinishedAt, &encodedLabels, &run.AwaitingInput,
 		); scanErr != nil {
 			return nil, fmt.Errorf("scan WorkflowRun summary page: %w", scanErr)
 		}

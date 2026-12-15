@@ -1470,8 +1470,8 @@ in [PRJ-R90 to PRJ-R92](../artifacts/projects.md).
 order from indexes that lead with the class, and locks the first one it can
 claim; it never sorts the candidates. Its work grows only with the Runs of
 that class it skips ahead of that one: Runs claimed by a lane (at most that
-pool's size), Runs deferred within their window and pending Runs of paused
-owners (SCH-R163). A progression attempt reads the Run's lifecycle
+pool's size), Runs deferred within their window and pending Runs or unstarted owner replies of paused
+owners (SCH-R163, SCH-R194). A progression attempt reads the Run's lifecycle
 state and its one active StageExecution (SCH-R114), not the Run's Stage
 history of up to 1,024 attempts (LIM-RUN-2); it reads the whole Run again only
 when its state changed since the claim. Two decisions consult the history,
@@ -1998,13 +1998,31 @@ Worker pool expansion and concurrent Tasks inside one allocation, are listed in
 
 **SCH-R186.** Every ordinary Stage attempt uses the Workflow's pinned
 `stageTimeoutSeconds` (WFL-R98), or the Server `PlannerTimeout` when omitted,
-from its own admission. Recovery keeps that admission and absolute deadline;
-retries and explicit resumptions receive a fresh allowance at their own admission.
+from its own admission. Recovery keeps that admission and absolute deadline
+except for an explicit durable wait under SCH-R194. Retries and explicit
+new attempts receive their own allowance at admission.
 The same bound reaches model-free Planners, modeled Planners, Server operations
 and Runtime invocations through the existing absolute deadline. A modeled
 Planner must not reapply a smaller process-default wall allowance to an explicit
 Workflow selection. Summary continuation also applies SCH-R172. Physical model
 request, finalization, abort and joined cleanup budgets stay separate.
+
+**SCH-R194.** A parked operation commits its owner question and returns
+without a result. Release the claim and lane. Exclude dormant Runs from
+both ordinary claim indexes. Probe cancellations first, then expired
+questions by lane and expiry, then ordinary and deferred work. Each probe
+locks at most one candidate and skips live claims. Use the existing polling
+loop even if a wakeup is lost. No separate controller is needed.
+
+Record the unspent admitted allowance at opening in microseconds. Waiting
+has its own absolute database deadline. A reply received during Queue Pause
+is durable but cannot start the continuation. The first eligible claim
+sets the resumed deadline once from the remaining allowance. Recovery
+cannot extend either deadline. The existing Audit and Eval deadlines still
+bound their children through cancellation. An expired unanswered request
+terminates with `human_input_expired`. A separate subsequent Stage has
+its own admission under SCH-R186. The same author's continued work must
+retain its remaining allowance across any change of allocation.
 
 ### Exact-result repeat progression
 

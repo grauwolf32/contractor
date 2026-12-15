@@ -40,6 +40,14 @@ func TestCatalogBindings(t *testing.T) {
 						args[arg.Name] = contracts.ToolArgumentBinding{Source: "literal", Value: strategy}
 					}
 				}
+				if op.Ref == contracts.HumanInputOperation {
+					for k, v := range map[string]string{"question": "Format?", "options": "json,markdown,both", "timeout_seconds": "60"} {
+						args[k] = contracts.ToolArgumentBinding{Source: "literal", Value: v}
+					}
+					stage.On.Succeeded = resolved.TransitionAction{Kind: resolved.TransitionNext, NextStage: "compare"}
+					stage.On.Failed.Kind = resolved.TransitionFail
+					stage.On.Interrupted.Kind = resolved.TransitionFail
+				}
 				if op.Ref == contracts.ParameterToArtifact {
 					stage.On.Succeeded = resolved.TransitionAction{Kind: resolved.TransitionNext, NextStage: "select"}
 				}

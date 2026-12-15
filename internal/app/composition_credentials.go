@@ -22,6 +22,7 @@ import (
 
 // credentialServices holds the providers and lifecycle services shared by Server components.
 type credentialServices struct {
+	inputCipher       runstore.InputCipher
 	provider          *credentials.CompositeProvider
 	lifecycle         *credentials.Service
 	runtime           *credentials.RuntimeCredentialService
@@ -63,6 +64,9 @@ func configureCredentials(
 	tokenCipher, err := credentials.RequireTokenCipher(cfg.CredentialMasterKeyFile, activeCredentialCount)
 	if err != nil {
 		return credentialServices{}, fmt.Errorf("configure encrypted LLM credentials: %w", err)
+	}
+	if err := runstore.NewPostgresStore(pool, storage).WithInputCipher(tokenCipher).VerifyInputKey(ctx); err != nil {
+		return credentialServices{}, fmt.Errorf("verify owner input key: %w", err)
 	}
 	if tokenCipher != nil {
 		if err := credentialRepository.VerifyActiveKey(ctx, tokenCipher.KeyID()); err != nil {
@@ -142,7 +146,7 @@ func configureCredentials(
 		return credentialServices{}, fmt.Errorf("configure Runtime credential lifecycle: %w", err)
 	}
 	return credentialServices{
-		provider: credentialProvider, lifecycle: credentialLifecycle,
+		inputCipher: tokenCipher, provider: credentialProvider, lifecycle: credentialLifecycle,
 		runtime: runtimeCredentialLifecycle, transactionLookup: transactionCredentialLookup,
 		gitKeys: gitKeys,
 	}, nil

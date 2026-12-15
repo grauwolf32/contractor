@@ -535,6 +535,17 @@ outcomes (SCH-R107). `waiting` is an active state: leases, cancellation,
 retention, credentials, queue and Audit and eval reconciliation must treat it
 as non-terminal.
 
+**RUN-R119.** An owner question leaves both Run and Stage `running`.
+Only one request can be pending. The Run lock orders opening, answer,
+expiry and cancellation. The source StageExecution ID identifies the immutable
+question. Cancellation closes an unanswered request and prevents admission
+of its successor. A winning reply remains replayable under its original
+key even if cancellation or completion follows. A new attempt has a new
+identity. Apply [LIM-RUN-12](../platform/limits.md),
+[LIFE-RUN-3](../platform/lifecycle.md) and [FAIL-RUN-10](../platform/failure-model.md).
+The separate indication avoids reusing live Gateway recovery or adding a
+new lifecycle state. Revisit if waiting changes Run terminality or ownership.
+
 **RUN-R31.** While the Run is `waiting`, the StageExecution
 retains its existing lifecycle state and invocation identity. Runtime and
 modeled Planner clients retry only the interrupted model request, with the

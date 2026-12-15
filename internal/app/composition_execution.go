@@ -18,6 +18,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/mtls"
 	"github.com/grauwolf32/contractor/internal/operations"
 	"github.com/grauwolf32/contractor/internal/operations/artifactcopy"
+	"github.com/grauwolf32/contractor/internal/operations/humaninput"
 	"github.com/grauwolf32/contractor/internal/operations/memorysnapshot"
 	"github.com/grauwolf32/contractor/internal/operations/openapiwork"
 	"github.com/grauwolf32/contractor/internal/operations/publishfindings"
@@ -65,6 +66,7 @@ func (workflowServices) Format(state fmt.State, _ rune) {
 }
 
 func configureExecutors(
+	inputCipher runstore.InputCipher,
 	pool *pgxpool.Pool,
 	artifactService *artifacts.Service,
 	findings *findingintake.Service,
@@ -111,21 +113,21 @@ func configureExecutors(
 	if err != nil {
 		return executorServices{}, err
 	}
-	operationRegistry, err := operations.NewRegistry(operationModules(pool, storage, plannerMemoryStore, findings)...)
+	operationRegistry, err := operations.NewRegistry(operationModules(pool, storage, plannerMemoryStore, findings, inputCipher)...)
 	if err != nil {
 		return executorServices{}, err
 	}
 	return executorServices{registry: plannerRegistry, operations: operationRegistry, sessions: plannerSessions}, nil
 }
 
-func operationModules(pool *pgxpool.Pool, storage *artifactpostgres.Storage, memory *plannermemory.PostgresStore, findings *findingintake.Service) []operations.Operation {
+func operationModules(pool *pgxpool.Pool, storage *artifactpostgres.Storage, memory *plannermemory.PostgresStore, findings *findingintake.Service, inputCipher runstore.InputCipher) []operations.Operation {
 	maps := projectsitemap.NewService(pool, storage)
 	direct := []operations.Operation{
-		artifactcopy.New(pool, storage), memorysnapshot.New(memory),
+		humaninput.New(pool, storage, inputCipher), artifactcopy.New(pool, storage), memorysnapshot.New(memory),
 		sitemapjoin.NewJoin(maps), sitemapjoin.NewApply(maps),
 		openapiwork.New(pool, storage), publishfindings.New(findings),
 	}
-	return append(direct, transform.Modules(pool, storage)...)
+	return append(direct, transform.Modules(pool, storage, inputCipher)...)
 }
 
 // plannerAdapters are the dependencies of the composed PlannerFactories.
@@ -210,7 +212,7 @@ func configureWorkflows(
 	if err != nil {
 		return workflowServices{}, err
 	}
-	planners, err := configureExecutors(pool, catalogs.artifacts, catalogs.findings, control.runtimeClient, cfg, storage, logger)
+	planners, err := configureExecutors(credentialSet.inputCipher, pool, catalogs.artifacts, catalogs.findings, control.runtimeClient, cfg, storage, logger)
 	if err != nil {
 		return workflowServices{}, err
 	}

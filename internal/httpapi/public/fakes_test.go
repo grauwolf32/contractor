@@ -908,6 +908,7 @@ func fakeLineageLess(left, right artifacts.LineageEdge) bool {
 }
 
 type fakeRunStore struct {
+	inputReply         func(string, string, string, runstore.InputReply) (runstore.InputAcceptance, error)
 	spendRead          func(runstore.SpendQuery) (runstore.SpendOverview, error)
 	failureRead        func(runstore.FailureQuery) (runstore.FailureOverview, error)
 	resumptions        map[string]runstore.ResumeRunResult
@@ -945,6 +946,13 @@ func (f *fakeRunStore) ResumableStage(ctx context.Context, ownerID, runID string
 		return nil, nil
 	}
 	return &last.StageExecutionID, nil
+}
+
+func (f *fakeRunStore) AnswerHumanInput(_ context.Context, owner, run, key string, reply runstore.InputReply) (runstore.InputAcceptance, error) {
+	if f.inputReply != nil {
+		return f.inputReply(owner, run, key, reply)
+	}
+	return runstore.InputAcceptance{}, runstore.ErrConflict
 }
 
 func (f *fakeRunStore) ResumeFailedRun(ctx context.Context, ownerID, runID, sourceID, targetID string) (runstore.ResumeRunResult, error) {

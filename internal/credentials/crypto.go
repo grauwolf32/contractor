@@ -17,6 +17,8 @@ import (
 
 type TokenCipher struct {
 	aead          cipher.AEAD
+	inputAEAD     cipher.AEAD
+	inputMAC      [sha256.Size]byte
 	keyID         string
 	runtimeMACKey [sha256.Size]byte
 	random        io.Reader
@@ -44,7 +46,11 @@ func newTokenCipher(key []byte, random io.Reader) (*TokenCipher, error) {
 	var runtimeMACKey [sha256.Size]byte
 	copy(runtimeMACKey[:], derivedMACKey)
 	clear(derivedMACKey)
-	return &TokenCipher{
+	inputAEAD, inputMAC, err := deriveInputKeys(key)
+	if err != nil {
+		return nil, err
+	}
+	return &TokenCipher{inputAEAD: inputAEAD, inputMAC: inputMAC,
 		aead: aead, keyID: contentdigest.Bytes(key),
 		runtimeMACKey: runtimeMACKey, random: random,
 	}, nil

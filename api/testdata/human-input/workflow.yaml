@@ -1,0 +1,48 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: choose-format, version: "1"}
+spec:
+  parameters: {}
+  inputs:
+    source: {required: true, mediaTypes: [application/json]}
+  outputs:
+    diff: {required: false, mediaTypes: [application/json]}
+    report: {required: false, mediaTypes: [text/markdown]}
+  entryStage: decide
+  stages:
+    decide:
+      operation:
+        ref: human-input@1
+        arguments:
+          question: {source: literal, value: "Which report format?"}
+          options: {source: literal, value: "markdown,json,both"}
+          timeout_seconds: {source: literal, value: "3600"}
+      context: {artifacts: {}}
+      result: {artifacts: {}}
+      on:
+        succeeded: {next: compare}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    compare:
+      operation:
+        ref: openapi-diff@1
+        arguments:
+          format_from: {source: literal, value: decide}
+      context:
+        artifacts:
+          after: {namespace: inputs, name: source, required: true}
+      result:
+        artifacts:
+          diff:
+            required: false
+            mediaTypes: [application/json]
+            from: {namespace: compared, name: diff}
+          report:
+            required: false
+            mediaTypes: [text/markdown]
+            from: {namespace: compared, name: report}
+      workflowOutputs: {diff: diff, report: report}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

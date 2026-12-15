@@ -34,7 +34,7 @@ func TestServerOperationCatalogParity(t *testing.T) {
 		t.Fatalf("Studio catalog differs from public descriptors: %v", err)
 	}
 	var installed []string
-	for _, m := range operationModules(nil, nil, nil, nil) {
+	for _, m := range operationModules(nil, nil, nil, nil, nil) {
 		installed = append(installed, m.Ref())
 		if !public.ServerOperationConfigRef(m.Ref()).Valid() {
 			t.Errorf("Go client rejects %s", m.Ref())

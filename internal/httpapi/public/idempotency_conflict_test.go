@@ -20,6 +20,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/evaldomain"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runservice"
+	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig"
 )
 
@@ -94,7 +95,11 @@ func keyedOperationRequests(t *testing.T) (handlerFixture, *reusedKeyAudits, map
 	}
 	agent := strings.Repeat("b", 64)
 	runBody := `{"workflow":"artifact-copy@1","parameters":{},"artifacts":{"source":{"namespace":"projects","name":"source"}}}`
+	fixture.runs.inputReply = func(string, string, string, runstore.InputReply) (runstore.InputAcceptance, error) {
+		return runstore.InputAcceptance{}, reused
+	}
 	requests := map[string]keyedRequest{
+		"answerHumanInput":         {http.MethodPost, "/v1/runs/run-one/input", `{"requestId":"request-one","choice":"both"}`, nil},
 		"confirmFindingDuplicates": {http.MethodPost, "/v1/projects/project-one/findings/duplicates", `{"target":{"findingId":"finding-one","revision":1},"members":[{"findingId":"finding-two","revision":1}],"rationale":"Same rule"}`, nil},
 		"publishWorkflow":          {http.MethodPost, "/v1/workflows", `{"manifestYaml":"kind: Workflow"}`, nil},
 		"createAuditHypothesis":    {http.MethodPost, "/v1/audits/audit-one/hypotheses", `{"key":"manual","statement":"A scoped claim","scope":{},"grounds":"An observation"}`, map[string]string{"If-Match": `"1"`}},

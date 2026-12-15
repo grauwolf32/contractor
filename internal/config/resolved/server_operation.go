@@ -63,6 +63,15 @@ func ValidateStageExecutor(stage ResolvedStage) error {
 	if shape, ok := contracts.ArtifactTransforms()[operation.Ref]; ok {
 		return validateTransform(stage, shape)
 	}
+	if operation.Ref == contracts.HumanInputOperation {
+		if _, err := InputForm(operation.Arguments); err != nil {
+			return err
+		}
+		if len(stage.Context.Artifacts) != 0 || stage.Result.Artifacts == nil || len(stage.Result.Artifacts) != 0 || len(stage.WorkflowOutputs) != 0 || stage.ResultGate != nil || stage.ActionGate != nil || stage.On.Succeeded.Kind != TransitionNext || stage.On.Failed.Kind != TransitionFail || stage.On.Interrupted.Kind != TransitionFail {
+			return fmt.Errorf("human input requires a direct success edge and no artifacts or recovery branches")
+		}
+		return nil
+	}
 	if operation.Ref == contracts.PublishFindingsOperation {
 		pair := len(stage.Context.Artifacts) == 2 && stage.Context.Artifacts["candidates"].Required && stage.Context.Artifacts["evidence"].Required
 		set := len(stage.Context.Artifacts) == 1 && stage.Context.Artifacts["materials"].Required

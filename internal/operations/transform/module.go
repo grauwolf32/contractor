@@ -28,16 +28,17 @@ import (
 )
 
 type module struct {
-	ref     string
-	shape   contracts.TransformShape
-	pool    *pgxpool.Pool
-	storage *artifactpostgres.Storage
+	inputCipher runstore.InputCipher
+	ref         string
+	shape       contracts.TransformShape
+	pool        *pgxpool.Pool
+	storage     *artifactpostgres.Storage
 }
 
-func Modules(pool *pgxpool.Pool, storage *artifactpostgres.Storage) []operations.Operation {
+func Modules(pool *pgxpool.Pool, storage *artifactpostgres.Storage, inputCipher runstore.InputCipher) []operations.Operation {
 	var modules []operations.Operation
 	for ref, shape := range contracts.ArtifactTransforms() {
-		modules = append(modules, &module{ref, shape, pool, storage})
+		modules = append(modules, &module{inputCipher, ref, shape, pool, storage})
 	}
 	return modules
 }
@@ -97,7 +98,7 @@ func (m *module) fenced(ctx context.Context, c operations.Call, fn func(stageTx)
 			if !ok {
 				return invalid()
 			}
-			if m.ref == contracts.SelectAction || m.ref == contracts.ManifestCheck {
+			if m.ref == contracts.OpenAPIDiff || m.ref == contracts.SelectAction || m.ref == contracts.ManifestCheck {
 				if binding.Source != "literal" || binding.Value != actual {
 					return invalid()
 				}
@@ -177,6 +178,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	inputs := map[string]artifactops.Input{}
 	var members []contracts.MaterialDescriptor
 	var manifestPolicy artifactops.ManifestPolicy
+	var format string
 	var readings preparedReadings
 	var witness artifactops.ResearchExecution
 	var policy contracts.ResearchPolicy
@@ -184,6 +186,20 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	var registry artifactops.ResearchRegistry
 	err = m.fenced(ctx, c, func(t stageTx) error {
 		service, runs, slots := t.service, t.runs, t.slots
+		if m.ref == contracts.OpenAPIDiff && len(c.Arguments) != 0 {
+			source, ok := c.Arguments["format_from"].(string)
+			if !ok {
+				return invalid()
+			}
+			var err error
+			format, err = runs.WithInputCipher(m.inputCipher).InputForConsumer(ctx, c.RunID, c.StageExecutionID, source)
+			if err != nil {
+				return err
+			}
+			if format != "markdown" && format != "json" && format != "both" {
+				return invalid()
+			}
+		}
 		if m.ref == contracts.ManifestCheck {
 			manifestPolicy = artifactops.ManifestPolicy{Subset: c.Arguments["mode"] == "subset", Optional: !t.spec.Context.Artifacts["manifest"].Required}
 		}
@@ -414,6 +430,14 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	}
 	if conflict == nil && len(outputs) != len(m.shape.Outputs) {
 		return empty, invalid()
+	}
+	// Render only after the owner has answered. Publish the selected formats
+	// through the existing atomic, exact-output path, with no answer artifact.
+	switch format {
+	case "markdown":
+		delete(outputs, "diff")
+	case "json":
+		delete(outputs, "report")
 	}
 	result := map[string]contracts.ArtifactRef{}
 	err = m.fenced(ctx, c, func(t stageTx) error {

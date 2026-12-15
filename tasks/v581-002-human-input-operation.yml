@@ -5,7 +5,7 @@ milestone: worker-human-input-2026-12
 epic: execution-core
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V581-001]
 languages: [go, sql, yaml, typescript, markdown]
 goal: >-
@@ -22,6 +22,14 @@ context:
     maximize reuse. The agent proposes one bounded choice, the ordinary Run detail API and a durable
     wait condition on a Server operation. This supplies a real deterministic caller before attaching
     the Worker.
+    On 2026-12-16 the user approved keeping running with an awaiting_input indication in
+    lists and detail, a distinct owner reply deadline and the remaining active allowance
+    capped by any enclosing deadline. Preserve waiting for live model recovery only.
+    On 2026-12-16 the user required creating the result after the answer and excluded
+    transferring workspace files. The agent selected the existing openapi-diff operation
+    as the first reader. Compare the pinned contracts only after the owner chooses
+    markdown, json or both. The selected output types are observable. The question and
+    answer bodies stay private. Reconsider this reader when a Worker can consume the answer.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
     - docs/spec/execution/server-operations.md#SOP-R3
@@ -34,11 +42,6 @@ context:
     - docs/spec/platform/security.md#SEC-R15
     - docs/spec/platform/limits.md
     - docs/spec/platform/lifecycle.md
-  decision_needed: >-
-    Before freezing the public contract, confirm whether Run detail can expose the pending question
-    and deadline while the Run stays running. Prefer that bounded projection to a new Run status if
-    list, cancellation, deadline and queue semantics remain unambiguous. Record the choice with the
-    owner and the measured limits from V581-001.
   verification: >-
     Add the named focused regressions with this task where missing. Verify nonempty selections. Use
     real PostgreSQL in a disposable database. Missing database or process coverage is a gap. Record

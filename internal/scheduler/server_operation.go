@@ -39,6 +39,16 @@ func (s *Scheduler) executeServerOperation(ctx context.Context, run runstore.Wor
 	if !ok || s.options.ServerOperations == nil {
 		return fail("server_operation_unavailable", "Server operation execution is unavailable", false)
 	}
+	if run.InputStageID != nil && *run.InputStageID == execution.StageExecutionID {
+		if run.AwaitingInput {
+			// The indexed expiry probe is the only way to claim a pending question.
+			return fail("human_input_expired", "The owner did not answer before the deadline", false)
+		}
+		if run.InputActiveUntil == nil {
+			return runstore.ErrConflict
+		}
+		deadline = *run.InputActiveUntil
+	}
 	if execution.AdmittedAt == nil {
 		admissionContext, cancelAdmission := context.WithTimeout(ctx, s.options.OperationTimeout)
 		admitted, err := s.persistence.AdmitStage(admissionContext, run.RunID, execution.StageExecutionID)
@@ -69,7 +79,7 @@ func (s *Scheduler) executeServerOperation(ctx context.Context, run runstore.Wor
 			return fail("invalid_request", "The operation has no matching Run balance.", false)
 		}
 	}
-	call := operations.Call{TokenBudget: execution.StageContext.TokenBudget, RunID: run.RunID, StageExecutionID: execution.StageExecutionID, ClaimID: claimID,
+	call := operations.Call{Deadline: deadline, TokenBudget: execution.StageContext.TokenBudget, RunID: run.RunID, StageExecutionID: execution.StageExecutionID, ClaimID: claimID,
 		Arguments: map[string]any{}, Inputs: map[string]contracts.ArtifactRef{}, Outputs: map[string]contracts.ArtifactRef{}}
 	for name, binding := range workflow.stage.Operation.Arguments {
 		switch binding.Source {
@@ -98,6 +108,9 @@ func (s *Scheduler) executeServerOperation(ctx context.Context, run runstore.Wor
 	if err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()
+		}
+		if errors.Is(err, operations.ErrAwaitingInput) {
+			return nil
 		}
 		if errors.Is(err, runstore.ErrConflict) {
 			return err // Cancellation or claim/Stage progression won the fence.

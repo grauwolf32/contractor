@@ -339,6 +339,10 @@ readers reject drift. Published changes need a new Workflow identity.
 
 The Scheduler computes the absolute deadline from that attempt's `admitted_at`;
 queue waiting consumes no execution allowance and recovery does not reset it.
+A durable owner wait freezes the remaining allowance under
+[SCH-R194](../execution/scheduler.md). The closed form and its immediate
+reader are validated together under [SOP-R47](../execution/server-operations.md),
+including after expansion of calls.
 Summary continuation applies the smaller of this allowance and its own explicit
 `deadlineSeconds`. Modeled Planners and Server operation Stages honor the same
 selection. Individual model requests, call/token limits, cleanup, heartbeats,

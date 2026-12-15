@@ -23,7 +23,7 @@ import (
 // cannot fail with a serialization conflict and is never retried. Every
 // durable reader uses the transaction's connection, never a second one from
 // pool. Recovery reads process memory for the snapshot's exact active Stage.
-func PostgresRunDetailTransaction(pool *pgxpool.Pool, storage *artifactpostgres.Storage, recovery *gatewayrecovery.Service) RunDetailTransaction {
+func PostgresRunDetailTransaction(pool *pgxpool.Pool, storage *artifactpostgres.Storage, recovery *gatewayrecovery.Service, cipher runstore.InputCipher) RunDetailTransaction {
 	return func(ctx context.Context, fn func(RunDetailStores) error) error {
 		if pool == nil {
 			return fmt.Errorf("%w: Run detail database is missing", ErrNotConfigured)
@@ -37,7 +37,7 @@ func PostgresRunDetailTransaction(pool *pgxpool.Pool, storage *artifactpostgres.
 				return err
 			}
 			return fn(RunDetailStores{
-				Runs: runs, Deletion: rundeletion.New(tx, storage),
+				PendingInput: runs.WithInputCipher(cipher).PendingInput, Runs: runs, Deletion: rundeletion.New(tx, storage),
 				Artifacts: artifacts.NewService(storage.Repository(tx)),
 				Plans:     plans, Metrics: savepointStageMetrics{tx: tx},
 				Resources: telemetry.NewRepository(tx),

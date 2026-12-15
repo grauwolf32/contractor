@@ -68,6 +68,7 @@ func (c contextHandlers) routes() []route {
 		{"GET", "/v1/runs/{runId}/attempts/{stageExecutionId}/tool-calls", "getRunToolCalls", serve(c.runs.toolCalls)},
 		{"DELETE", "/v1/runs/{runId}", "deleteRun", serve(c.runs.deleteRun)},
 		{"POST", "/v1/runs/{runId}/cancel", "cancelRun", serve(c.runs.cancelRun)},
+		{"POST", "/v1/runs/{runId}/input", "answerHumanInput", serve(c.runs.answerHumanInput)},
 		{"POST", "/v1/runs/{runId}/resume", "resumeRun", serve(c.runs.resumeRun)},
 		{"POST", "/v1/runs/{runId}/retry-gateway", "retryRunGateway", serve(c.runs.retryRunGateway)},
 		{"GET", "/v1/runs/{runId}/repeat-draft", "getRunRepeatDraft", serve(c.runRepeat.getRunRepeatDraft)},

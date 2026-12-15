@@ -44,15 +44,15 @@
     "ref": "openapi-diff@1",
     "group": "Compare",
     "title": "OpenAPI",
-    "purpose": "Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.",
+    "purpose": "Compare YAML or JSON contracts by method and path. Set format_from to the preceding question and make both outputs optional to let the owner choose the formats.",
     "inputs": [
       [
         { "name": "after", "required": true },
         { "name": "before", "required": false }
       ]
     ],
-    "binding": "string",
-    "arguments": [],
+    "binding": "literal",
+    "arguments": [{ "name": "format_from", "required": false }],
     "outputs": [
       { "name": "diff", "required": true, "types": ["application/json"] },
       { "name": "report", "required": true, "types": ["text/markdown"] }
@@ -194,6 +194,23 @@
     "outputs": [
       { "name": "document", "required": true, "types": ["text/markdown"] }
     ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
+    "ref": "human-input@1",
+    "group": "Documents",
+    "title": "Ask the owner",
+    "purpose": "Wait for one choice. Use comma-separated report formats and a reply timeout of 1 to 86400 seconds.",
+    "inputs": [[]],
+    "binding": "literal",
+    "arguments": [
+      { "name": "question", "required": true },
+      { "name": "options", "required": true },
+      { "name": "timeout_seconds", "required": true }
+    ],
+    "outputs": [],
     "project": false,
     "write": "",
     "conflict": ""

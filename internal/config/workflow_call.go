@@ -276,6 +276,18 @@ func inlineCall(parent *resolved.ResolvedWorkflow, child resolved.ResolvedWorkfl
 			return fmt.Errorf("expected a linear isolated callee")
 		}
 		seen[cursor] = true
+		if s.Operation != nil && s.Operation.Ref == contracts.OpenAPIDiff {
+			if binding, present := s.Operation.Arguments["format_from"]; present {
+				name, ok := binding.Value.(string)
+				if !ok {
+					return fmt.Errorf("invalid input source")
+				}
+				operation := *s.Operation
+				binding.Value = prefix + name
+				operation.Arguments = map[string]contracts.ToolArgumentBinding{"format_from": binding}
+				s.Operation = &operation
+			}
+		}
 		for local, b := range s.Context.Artifacts {
 			if b.Namespace == "inputs" {
 				in, ok := ctx.Artifacts[b.Name]

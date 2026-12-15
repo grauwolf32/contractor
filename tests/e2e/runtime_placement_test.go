@@ -162,6 +162,11 @@ func startPlacementStack(t *testing.T) *placementProcessHarness {
 
 func startPlacementStackWithConfiguration(t *testing.T, configure func(string)) *placementProcessHarness {
 	t.Helper()
+	return startConfiguredPlacementStack(t, configure, nil)
+}
+
+func startConfiguredPlacementStack(t *testing.T, configure func(string), environmentOverrides map[string]string) *placementProcessHarness {
+	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	t.Cleanup(cancel)
 	h := &placementProcessHarness{ctx: ctx, root: repoRoot(t), temporary: t.TempDir(), runtimes: map[string]*childProcess{}, identities: map[string]localpki.Paths{}}
@@ -221,6 +226,7 @@ func startPlacementStackWithConfiguration(t *testing.T, configure func(string)) 
 		"CONTRACTOR_LOCAL_AUTH_FILE":     writeE2ELocalAuth(t, h.temporary, "placement-user"),
 		"CONTRACTOR_BROWSER_ORIGINS":     "https://ui.contractor.invalid",
 	}
+	maps.Copy(environment, environmentOverrides)
 	h.startServer = func() {
 		h.server = startProcess(t, "Placement Server", h.root, environment, serverBinary, "serve")
 		waitForHTTP(t, ctx, h.server, h.operations.client, h.operations.baseURL+"/readyz", http.StatusOK)

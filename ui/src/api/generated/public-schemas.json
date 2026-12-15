@@ -11270,6 +11270,57 @@
         "nextRetryAt": { "type": "string", "format": "date-time" }
       }
     },
+    "HumanInputChoice": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+    },
+    "HumanInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestId", "question", "options", "expiresAt"],
+      "properties": {
+        "requestId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"
+        },
+        "question": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/HumanInputChoice"
+          }
+        },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "HumanInputReply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestId", "choice"],
+      "properties": {
+        "requestId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"
+        },
+        "choice": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/HumanInputChoice"
+        }
+      }
+    },
+    "HumanInputAcceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestId", "acceptedAt"],
+      "properties": {
+        "requestId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"
+        },
+        "acceptedAt": { "type": "string", "format": "date-time" }
+      }
+    },
     "RunStatus": {
       "type": "object",
       "additionalProperties": false,
@@ -11287,6 +11338,10 @@
         "outputPublications"
       ],
       "properties": {
+        "awaiting_input": { "type": "boolean" },
+        "humanInput": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/HumanInput"
+        },
         "requiredPlacementLabels": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PlacementLabels"
         },
@@ -12313,6 +12368,7 @@
         "updatedAt"
       ],
       "properties": {
+        "awaiting_input": { "type": "boolean" },
         "runId": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"
         },
@@ -12383,6 +12439,7 @@
         "updatedAt"
       ],
       "properties": {
+        "awaiting_input": { "type": "boolean" },
         "runId": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"
         },
@@ -13292,6 +13349,7 @@
         "document-apply@1",
         "document-validate@1",
         "document-compose@3",
+        "human-input@1",
         "artifact-copy@1",
         "memory-snapshot@1",
         "artifact-manifest@1",
@@ -13319,7 +13377,7 @@
     "PerformanceOperationRows": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 31,
+      "maxItems": 32,
       "items": {
         "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PerformanceOperationTotals"
       }

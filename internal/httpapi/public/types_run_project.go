@@ -225,6 +225,8 @@ type artifactLineagePageResponse struct {
 }
 
 type runStatusResponse struct {
+	AwaitingInput           bool                                 `json:"awaiting_input,omitempty"`
+	HumanInput              *runstore.HumanInput                 `json:"humanInput,omitempty"`
 	RequiredPlacementLabels []string                             `json:"requiredPlacementLabels"`
 	Recovery                *gatewayrecovery.Status              `json:"recovery,omitempty"`
 	RunID                   string                               `json:"runId"`
@@ -348,15 +350,16 @@ type eventCursorResponse struct {
 }
 
 type runSummaryResponse struct {
-	RunID      string                     `json:"runId"`
-	ProjectID  *string                    `json:"projectId,omitempty"`
-	Workflow   string                     `json:"workflow"`
-	State      runstore.WorkflowRunState  `json:"state"`
-	Deletable  bool                       `json:"deletable"`
-	Labels     runstore.RunMetadataLabels `json:"labels"`
-	CreatedAt  time.Time                  `json:"createdAt"`
-	UpdatedAt  time.Time                  `json:"updatedAt"`
-	FinishedAt *time.Time                 `json:"finishedAt,omitempty"`
+	AwaitingInput bool                       `json:"awaiting_input,omitempty"`
+	RunID         string                     `json:"runId"`
+	ProjectID     *string                    `json:"projectId,omitempty"`
+	Workflow      string                     `json:"workflow"`
+	State         runstore.WorkflowRunState  `json:"state"`
+	Deletable     bool                       `json:"deletable"`
+	Labels        runstore.RunMetadataLabels `json:"labels"`
+	CreatedAt     time.Time                  `json:"createdAt"`
+	UpdatedAt     time.Time                  `json:"updatedAt"`
+	FinishedAt    *time.Time                 `json:"finishedAt,omitempty"`
 }
 
 type runPageResponse struct {
@@ -371,14 +374,15 @@ type queueProjectResponse struct {
 }
 
 type queueItemResponse struct {
-	RunID       string                     `json:"runId"`
-	Project     *queueProjectResponse      `json:"project,omitempty"`
-	Workflow    string                     `json:"workflow"`
-	State       runstore.WorkflowRunState  `json:"state"`
-	Labels      runstore.RunMetadataLabels `json:"labels"`
-	EventCursor eventCursorResponse        `json:"eventCursor"`
-	CreatedAt   time.Time                  `json:"createdAt"`
-	UpdatedAt   time.Time                  `json:"updatedAt"`
+	AwaitingInput bool                       `json:"awaiting_input,omitempty"`
+	RunID         string                     `json:"runId"`
+	Project       *queueProjectResponse      `json:"project,omitempty"`
+	Workflow      string                     `json:"workflow"`
+	State         runstore.WorkflowRunState  `json:"state"`
+	Labels        runstore.RunMetadataLabels `json:"labels"`
+	EventCursor   eventCursorResponse        `json:"eventCursor"`
+	CreatedAt     time.Time                  `json:"createdAt"`
+	UpdatedAt     time.Time                  `json:"updatedAt"`
 }
 
 type queuePageResponse struct {

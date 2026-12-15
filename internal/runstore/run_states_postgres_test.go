@@ -219,6 +219,9 @@ func TestPostgresActiveRunReadsUseActiveStateIndexes(t *testing.T) {
 	defer cancel()
 	pool := isolatedRunStorePool(t, ctx)
 	populateRunHistory(t, ctx, pool)
+	// An entire population of parked Runs remains active for the Queue and
+	// credential checks. Keep the owner and credential expectations unchanged.
+	populateDormantRuns(t, pool)
 	store := NewPostgresStore(pool, artifactpgtest.NewStorage())
 
 	const queueOwner, llmCredential, workflowCredential = "owner-1", "llm-20", "workflow-20"
@@ -346,6 +349,10 @@ ORDER BY conname`)
 
 	wantPredicates := map[string][]WorkflowRunState{
 		"workflow_runs_claim_idx":                          nil,
+		"workflow_runs_input_due_idx":                      nil,
+		"workflow_runs_input_key_idx":                      nil,
+		"workflow_runs_input_owner_idx":                    nil,
+		"workflow_runs_model_preflight_idx":                declared["active"],
 		"workflow_runs_deferred_claim_idx":                 nil,
 		"workflow_runs_owner_nonterminal_queue_idx":        declared["active"],
 		"workflow_runs_owner_project_active_idx":           declared["active"],

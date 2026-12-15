@@ -20,7 +20,7 @@ publication_mode, audit_execution_id, audit_submission_key, audit_completion,
 state, state_reason_code, state_reason_message,
 cancellation_schema_version, run_cancellation,
 scheduler_claim_id, scheduler_claimed_at, scheduler_claim_expires_at, scheduler_lane_class,
-created_at, updated_at, started_at, finished_at, metadata_labels, required_placement_labels, engagement_credential_ids`
+created_at, updated_at, started_at, finished_at, metadata_labels, required_placement_labels, engagement_credential_ids, awaiting_input, input_stage_id, input_active_until`
 
 type rowScanner interface {
 	Scan(...any) error
@@ -49,7 +49,7 @@ func scanWorkflowRun(row rowScanner) (WorkflowRun, error) {
 		&result.CancellationSchemaVersion, &cancellation,
 		&claimID, &claimedAt, &claimExpiresAt, &result.SchedulerLaneClass,
 		&result.CreatedAt, &result.UpdatedAt, &result.StartedAt, &result.FinishedAt, &metadataLabels,
-		&result.RequiredPlacementLabels, &result.EngagementCredentialIDs,
+		&result.RequiredPlacementLabels, &result.EngagementCredentialIDs, &result.AwaitingInput, &result.InputStageID, &result.InputActiveUntil,
 	); err != nil {
 		return WorkflowRun{}, err
 	}

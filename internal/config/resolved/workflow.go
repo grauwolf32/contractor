@@ -298,6 +298,9 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 			}
 		}
 	}
+	if err := validateInputConsumers(workflow, adjacency); err != nil {
+		return err
+	}
 	if err := validateCallFeedback(workflow); err != nil {
 		return err
 	}
