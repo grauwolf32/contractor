@@ -190,3 +190,28 @@ func validateMemorySnapshotStage(stage ResolvedStage) error {
 	}
 	return nil
 }
+
+// ResolveArguments is shared by dispatch and independent locked receipt
+// checks. Only the pinned operation supplies keys, parse modes and defaults.
+// Artifact references always travel separately through the input slots.
+func (o ServerOperationConfig) ResolveArguments(parameters map[string]string) (map[string]any, error) {
+	if err := contracts.ValidateArgumentBindings(o.Arguments, false); err != nil {
+		return nil, err
+	}
+	out := make(map[string]any, len(o.Arguments))
+	for name, b := range o.Arguments {
+		switch b.Source {
+		case "literal":
+			out[name] = b.Value
+		case "parameter":
+			value, err := b.ResolveParameter(parameters)
+			if err != nil {
+				return nil, err
+			}
+			out[name] = value
+		default:
+			return nil, fmt.Errorf("unsupported Server operation argument source")
+		}
+	}
+	return out, nil
+}

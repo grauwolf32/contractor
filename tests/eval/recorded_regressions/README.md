@@ -14,7 +14,7 @@ trace envelopes, model reasoning, credentials and opaque cursor values are exclu
 | Incident | Evidence / replay | Owning implementation or next task |
 | --- | --- | --- |
 | `finish.artifacts` supplied as string | Recorded exact argument + existing real-PostgreSQL regression | V520-001 completed |
-| Cursor arguments conflict with selected window | Recorded errors + ADK cursor regression selectors | V520-002 completed |
+| Cursor arguments conflict with selected window | Recorded errors + ADK named input regression selectors | V520-002 completed |
 | Cursor reused in a later invocation | Recorded expiry errors + fresh-invocation regression | V520-002 completed |
 | JSON tail fragment published | Exact5346bytes, strict Runtime JSON parser and existing authoring correction test | V520-003 completed |
 | OpenAPI valid but missing requested operation/dependency | Exact selected output, original input digest, existing OpenAPI/domain scorer | V524-002 pending |
@@ -43,10 +43,10 @@ relaxing hashes or updating selected results.
 
 The suite also checks that every linked production regression still exists.
 It does **not** substitute a string-presence check for executing those tests.
-For current Worker/cursor/JSON mechanics, run the existing owners from `runtime/`:
+For current Worker/input/JSON mechanics, run the existing owners from `runtime/`:
 
 ```sh
-.venv/bin/python -m pytest tests/test_artifact_cursors.py tests/test_text_artifact_json.py tests/test_document_response_recovery.py
+.venv/bin/python -m pytest tests/test_named_artifact_reads.py tests/test_text_artifact_json.py tests/test_document_response_recovery.py
 ```
 
 The existing finish regression is

@@ -118,9 +118,13 @@ def exact_members(reads, rows, sources):
     require(isinstance(reads, dict) and reads.keys() <= rows.keys())
     members = {}
     for task, read in reads.items():
-        row, source = rows[task], sources[task]
+        source = sources[task]
         require(source and read["artifact"] == source["artifact"])
-        require(read["readCursor"] == row["readCursor"] and read["truncated"] is False)
+        require(
+            read["truncated"] is False
+            and read["nextOffset"] is None
+            and read["nextLineOffset"] is None
+        )
         data = read["text"].encode()
         require("sha256:" + hashlib.sha256(data).hexdigest() == source["digest"])
         document = decode(data)
@@ -180,7 +184,8 @@ def arm(view, goals, selection, sources):
                 excerpts(result, field)
         if source is not None:
             require(
-                row["material_handle"] == source["material_handle"] and string(row["readCursor"])
+                row["material_handle"] == source["material_handle"]
+                and row["inputName"] == "material/" + source["material_handle"]
             )
         elif task in sources:
             require(row["result"] is None and "gap" in row)

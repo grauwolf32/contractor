@@ -43,6 +43,9 @@ func caseEligibility(c evaldomain.Case, v evaldomain.Variant, s BindingSnapshot,
 		slots = s.Workflow.Inputs
 		outputs = s.Workflow.Outputs
 		params := MapParameters(c, v)
+		if err := s.Workflow.ValidateParameterValues(params); err != nil {
+			return unavailable("A Workflow parameter violates its declared constraints.")
+		}
 		for name := range params {
 			if _, ok := s.Workflow.Parameters[name]; !ok {
 				return unavailable("The case supplies an unknown Workflow parameter.")

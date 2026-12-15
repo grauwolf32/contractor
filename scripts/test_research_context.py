@@ -1,4 +1,4 @@
-"""Reproduce the closed table example through the actual summary and cursor owners."""
+"""Reproduce the closed table example through the actual summary and named input readers."""
 
 import asyncio
 import copy
@@ -59,13 +59,6 @@ def document():
     return client
 
 
-def redact_cursor(overview):
-    for row in overview["observations"]:
-        if "readCursor" in row:
-            row["readCursor"] = "x" * len(row["readCursor"])
-    return overview
-
-
 async def replay(*, qualified=False):
     config = decode_private(
         SharedConfig, (ROOT / "runtime/tests/testdata/shared-config.json").read_bytes()
@@ -77,11 +70,11 @@ async def replay(*, qualified=False):
         ordinary, restored = await paired_views(client)
         assert len(client.reads) == 3
         assert (
-            ordinary["observations"][0]["readCursor"] == restored["observations"][0]["readCursor"]
+            ordinary["observations"][0]["inputName"] == restored["observations"][0]["inputName"]
         )
-        pair = json.loads((FIXTURES / "cursor.json").read_text())
-        assert pair["baseline"]["overview"] == redact_cursor(ordinary)
-        pair["candidate"] = {"overview": redact_cursor(restored)}
+        pair = json.loads((FIXTURES / "input.json").read_text())
+        assert pair["baseline"]["overview"] == ordinary
+        pair["candidate"] = {"overview": restored}
         return pair
 
 
@@ -91,15 +84,13 @@ async def read_pair():
     overview = await tool()
     row = overview["observations"][0]
     exact = ReadArtifactTool(
-        ModelArtifacts(client, versions), WorkerState().metrics, (), cursors=tool._cursors
+        ModelArtifacts(client, versions), WorkerState().metrics, ()
     )
-    full = await exact(cursor=row["readCursor"])
+    full = await exact.read_input(name=row["inputName"])
     await exact.close()
-    assert full["readCursor"] == row["readCursor"]
+    assert row["inputName"] == "material/" + row["material_handle"]
     assert full["artifact"] == client.context["materials"]["result-1"]["ref"]
     assert len(client.reads) == 4
-    full["readCursor"] = "x" * len(full["readCursor"])
-    redact_cursor(overview)
     material = client.context["materials"][row["material_handle"]]
     return {
         "limits": {"tasks": 1, "tokens": 4096, "reads": 4},
@@ -136,7 +127,7 @@ async def read_pair():
 
 def recorded():
     # Closed accounting control. These are canned responses, not a model trial.
-    pair = json.loads((FIXTURES / "cursor.json").read_text())
+    pair = json.loads((FIXTURES / "input.json").read_text())
     pair["candidate"].pop("reads")
     pair["goals"].append({**pair["goals"][0], "id": "missing", "task_id": "task-2"})
     pair["sources"]["task-2"] = pair["sources"]["task-1"]
@@ -174,7 +165,7 @@ class ResearchContextTest(unittest.TestCase):
 
     def test_exact_replay_exposes_clipped_qualification_without_labels(self):
         pair = asyncio.run(replay())
-        self.assertEqual(pair, json.loads((FIXTURES / "cursor.json").read_text()))
+        self.assertEqual(pair, json.loads((FIXTURES / "input.json").read_text()))
         report = scoring.compare(pair)
         self.assertEqual(report["baseline"]["evidence"]["clipped"], 1)
         self.assertEqual(report["candidate"]["evidence"]["visible"], 2)
@@ -183,7 +174,7 @@ class ResearchContextTest(unittest.TestCase):
         self.assertIsNone(report["token_delta"])
         self.assertNotIn("undated", json.dumps(pair["baseline"]))
         self.assertNotIn("Итого", json.dumps(report, ensure_ascii=False))
-        self.assertEqual(report, scoring.score(FIXTURES / "cursor.json"))
+        self.assertEqual(report, scoring.score(FIXTURES / "input.json"))
 
     def test_paired_quality_counts_goals_only_once_and_reconciles_usage(self):
         pair = recorded()
@@ -246,7 +237,7 @@ class ResearchContextTest(unittest.TestCase):
             lambda p: p["goals"].append(p["goals"][0]),
             lambda p: p["selection"].append("task-1"),
             lambda p: p["candidate"]["overview"]["observations"][0].update(task_id="other"),
-            lambda p: p["candidate"]["overview"]["observations"][0].update(readCursor="changed"),
+            lambda p: p["candidate"]["overview"]["observations"][0].update(inputName="changed"),
             lambda p: p["candidate"]["usage"]["calls"][1].update(id="worker-1"),
             lambda p: p["candidate"]["usage"]["calls"][1].update(total_tokens=99),
             lambda p: p["candidate"]["usage"]["calls"][1].update(cached_input_tokens=10),
@@ -257,10 +248,10 @@ class ResearchContextTest(unittest.TestCase):
             change(pair)
             with self.assertRaises(ValueError):
                 scoring.compare(pair)
-        cursor = json.loads((FIXTURES / "cursor.json").read_text())
-        cursor["candidate"]["reads"]["task-1"]["artifact"]["revision"] = "wrong"
+        changed = json.loads((FIXTURES / "input.json").read_text())
+        changed["candidate"]["reads"]["task-1"]["artifact"]["revision"] = "wrong"
         with self.assertRaises(ValueError):
-            scoring.compare(cursor)
+            scoring.compare(changed)
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "pair"
             for payload in [b'{"private":1,"private":1}', b"x" * (scoring.MAX_BYTES + 1)]:

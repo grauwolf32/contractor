@@ -94,7 +94,7 @@
           "statement": "One total covers the entire sheet",
           "statement_truncated": false,
           "material_handle": "result-1",
-          "readCursor": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          "inputName": "material/result-1"
         }
       ]
     },
@@ -168,7 +168,7 @@
           "statement": "One total covers the entire sheet",
           "statement_truncated": false,
           "material_handle": "result-1",
-          "readCursor": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          "inputName": "material/result-1"
         }
       ]
     },

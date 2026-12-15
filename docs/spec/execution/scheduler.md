@@ -1474,7 +1474,9 @@ pool's size), Runs deferred within their window and pending Runs or unstarted ow
 owners (SCH-R163, SCH-R194). A progression attempt reads the Run's lifecycle
 state and its one active StageExecution (SCH-R114), not the Run's Stage
 history of up to 1,024 attempts (LIM-RUN-2); it reads the whole Run again only
-when its state changed since the claim. Two decisions consult the history,
+when its state changed since the claim. The bounded action provenance check
+in SCH-R194 follows only committed edges of one private branch. Apart from
+dedicated source checks, two decisions consult the history,
 and neither selects a snapshot column (StageSpec, StageContext, candidate or
 accepted result, termination). A Run without an active StageExecution, whose
 first Stage is not yet created or whose state the Scheduler cannot progress,
@@ -2047,3 +2049,29 @@ created. Cancellation takes precedence and suppresses progression. A lost commit
 acknowledgement reconciles the already recorded Stage transition, and a restart
 uses the pinned expanded graph without rerunning accepted iterations. Iteration
 names describe graph positions, not retry attempts or evidence sufficiency.
+
+### Worker-selected calls
+
+**SCH-R194.** For [WFL-R113](../configuration/workflows.md) pin the external
+sources in a private part of the producing StageContext before selection.
+Never pass these pins as extra Planner aliases. Read a successful candidate
+once by exact revision within the result gate limit. Check the closed
+[TLS-R50](../tools/toolsets.md) variant, current producer execution ID,
+declared alias and complete parameter contract before finalization.
+Reject invalid data as a permanent result contract violation. An unavailable
+read uses the existing verification and finalization budgets. A recovered
+completed Planner result goes through the same checks without dispatch.
+A write alone does not establish a completed Planner invocation.
+
+Commit the accepted revision, ordinary transition and first private context
+atomically. Carry only the selected inputs, producer ID, decision revision,
+alias, bound parameters and exact private results through the join. Include
+these pins in the normal transactional revision checks. Before admitting or
+resuming private work, follow the committed incoming edges through at most
+eight private predecessors and the producer. Check the accepted revision,
+alias, exact pins and recomputed arguments within the operation timeout.
+Retry and manual resume keep the same context. A mismatch fails as invalid
+Run state. Passing the join restores caller parameters and hands the next
+reader the accepted copy revision. Keep ordinary cancellation, cost,
+deadline, deletion and retention rules. Never allocate a child Run or wait
+inside a Server operation for a Worker.

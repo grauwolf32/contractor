@@ -80,18 +80,10 @@ func (s *Scheduler) executeServerOperation(ctx context.Context, run runstore.Wor
 		}
 	}
 	call := operations.Call{Deadline: deadline, TokenBudget: execution.StageContext.TokenBudget, RunID: run.RunID, StageExecutionID: execution.StageExecutionID, ClaimID: claimID,
-		Arguments: map[string]any{}, Inputs: map[string]contracts.ArtifactRef{}, Outputs: map[string]contracts.ArtifactRef{}}
-	for name, binding := range workflow.stage.Operation.Arguments {
-		switch binding.Source {
-		case "literal":
-			call.Arguments[name] = binding.Value
-		case "parameter":
-			value, err := binding.ResolveParameter(execution.StageContext.Parameters)
-			if err != nil {
-				return fail("invalid_request", "Server operation arguments are invalid", false)
-			}
-			call.Arguments[name] = value
-		}
+		Inputs: map[string]contracts.ArtifactRef{}, Outputs: map[string]contracts.ArtifactRef{}}
+	call.Arguments, err = workflow.stage.Operation.ResolveArguments(execution.StageContext.Parameters)
+	if err != nil {
+		return fail("invalid_request", "Server operation arguments are invalid", false)
 	}
 	for name, input := range execution.StageContext.Artifacts {
 		if input.Artifact != nil {

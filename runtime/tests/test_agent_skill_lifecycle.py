@@ -49,11 +49,11 @@ class ReadProxy:
         self,
         namespace: str,
         name: str,
-        revision: str | None = None,
-        offset: int = 0,
-        length: int = 262144,
+        offset: int = 1,
+        limit: int = 200,
+        line_offset: int = 0,
     ) -> dict:
-        return await self.owner(namespace, name, revision, offset, length)
+        return await self.owner(namespace, name, offset, limit, line_offset)
 
 
 class UnhashableReadProxy(ReadProxy):

@@ -1,0 +1,77 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: action_caller, version: "1"}
+spec:
+  parameters:
+    goal: {required: true}
+    locale: {required: true}
+  inputs:
+    source: {required: true, mediaTypes: [text/plain]}
+  outputs:
+    result: {required: true, mediaTypes: [text/plain]}
+  actions:
+    explain:
+      workflow: explain_document@1
+      inputs: {document: catalog}
+      parameters:
+        language: {source: parameter, name: locale}
+        style: {source: literal, value: private-style}
+        audience: {source: decision}
+        focus: {source: decision}
+    summarize:
+      agent: note_editor@1
+      inputs: {notes: catalog}
+      objective: Summarize the assigned note.
+      instructions: {ref: instructions/action-fixture.md}
+      task: {source: decision, description: What to highlight, minLength: 1, maxLength: 160}
+      result: {name: summary, mediaTypes: [text/plain]}
+    verbatim:
+      workflow: preserve_note@1
+      inputs: {note: catalog}
+      parameters: {}
+  executionConfig:
+    workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
+  entryStage: route
+  stages:
+    route:
+      objective: Select a single action.
+      instructions: {ref: instructions/action-fixture.md}
+      planner: passthrough@1
+      agents:
+        router: {template: choose_next@1, namespace: routing}
+      context: {artifacts: {}}
+      result:
+        artifacts:
+          decision: {required: true, mediaTypes: [application/json], from: {namespace: routing, name: decision}}
+      on:
+        succeeded: {next: execute}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    execute:
+      call:
+        selector: {artifact: decision, field: action}
+        arguments: {field: arguments}
+        visibleParameters: [goal]
+      context:
+        artifacts:
+          catalog: {namespace: inputs, name: source, required: true}
+      result:
+        artifacts:
+          copied: {required: true, mediaTypes: [text/plain], from: {namespace: selected, name: copied}}
+      on:
+        succeeded: {next: publish}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    publish:
+      operation: {ref: artifact-copy@1, arguments: {}}
+      context:
+        artifacts:
+          source: {namespace: selected, name: copied, required: true}
+      result:
+        artifacts:
+          copied: {required: true, mediaTypes: [text/plain], from: {namespace: published, name: copied}}
+      workflowOutputs: {result: copied}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

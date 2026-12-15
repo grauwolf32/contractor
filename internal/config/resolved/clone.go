@@ -27,6 +27,7 @@ func cloneWorkflow(source ResolvedWorkflow) ResolvedWorkflow {
 	}
 	result.Parameters = make(map[string]ParameterSlot, len(source.Parameters))
 	for name, slot := range source.Parameters {
+		slot.Enum = slices.Clone(slot.Enum)
 		result.Parameters[name] = slot
 	}
 	result.Inputs = CloneArtifactSlots(source.Inputs)
@@ -111,6 +112,17 @@ func cloneStage(source ResolvedStage) ResolvedStage {
 	if source.ActionGate != nil {
 		gate := *source.ActionGate
 		gate.Choices = maps.Clone(gate.Choices)
+		gate.Menu = gate.Menu.Clone()
+		gate.VisibleParameters = slices.Clone(gate.VisibleParameters)
+		gate.Sources = maps.Clone(gate.Sources)
+		for alias, target := range gate.Choices {
+			target.Parameters = maps.Clone(target.Parameters)
+			for name, b := range target.Parameters {
+				b.Slot.Enum = slices.Clone(b.Slot.Enum)
+				target.Parameters[name] = b
+			}
+			gate.Choices[alias] = target
+		}
 		result.ActionGate = &gate
 	}
 	if source.ResultGate != nil {

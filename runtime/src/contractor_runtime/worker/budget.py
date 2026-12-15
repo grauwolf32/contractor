@@ -65,10 +65,13 @@ class _InvocationBudget:
     def model_limit_reached(self) -> bool:
         return self.model_calls - self.checkpoint_model_calls >= self.max_model_calls
 
-    def before_tool_call(self) -> None:
+    def require_tool_capacity(self) -> None:
         self._require_token_capacity()
         if self.tool_limit_reached():
             raise self._exhausted("tool_calls", self.max_tool_calls, self.tool_calls)
+
+    def before_tool_call(self) -> None:
+        self.require_tool_capacity()
         self.tool_calls += 1
         self._sync()
 

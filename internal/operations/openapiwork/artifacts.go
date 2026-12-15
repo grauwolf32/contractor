@@ -48,19 +48,8 @@ func (m *Module) withOwner(ctx context.Context, call operations.Call, fn func(co
 		if err != nil || spec.Operation == nil || spec.Operation.Ref != contracts.OpenAPIPrepareWorkOperation {
 			return invalid()
 		}
-		bound := map[string]any{}
-		for name, binding := range spec.Operation.Arguments {
-			if binding.Source == "literal" {
-				bound[name] = binding.Value
-			} else {
-				value, err := binding.ResolveParameter(stage.StageContext.Parameters)
-				if err != nil {
-					return invalid()
-				}
-				bound[name] = value
-			}
-		}
-		if !reflect.DeepEqual(bound, call.Arguments) || len(call.Outputs) != len(spec.Result.Artifacts) {
+		bound, err := spec.Operation.ResolveArguments(stage.StageContext.Parameters)
+		if err != nil || !reflect.DeepEqual(bound, call.Arguments) || len(call.Outputs) != len(spec.Result.Artifacts) {
 			return invalid()
 		}
 		for name, target := range call.Outputs {

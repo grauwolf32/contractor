@@ -3,6 +3,7 @@ package public
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -84,7 +85,7 @@ func TestSharedEvalWorkflowCallKeepsPreparedChoices(t *testing.T) {
 			t.Fatal("missing aliases")
 		}
 		for alias, target := range gate.Choices {
-			if target != before.Stages[name].ActionGate.Choices[alias] || target != after.Stages[name].ActionGate.Choices[alias] || !strings.HasSuffix(target.Workflow, "@1") {
+			if !reflect.DeepEqual(target, before.Stages[name].ActionGate.Choices[alias]) || !reflect.DeepEqual(target, after.Stages[name].ActionGate.Choices[alias]) || !strings.HasSuffix(target.Workflow, "@1") {
 				t.Fatalf("changed pin %q", alias)
 			}
 		}

@@ -118,7 +118,7 @@ def test_shared_exact_results_preserve_failed_then_supported_in_one_overview():
         client.add(3, verdict="refuted")
         client.add(4, verdict="inconclusive", gap="worker_output_limit_exceeded")
         client.add(5, hypothesis=False)
-        tool, _ = reader(client)
+        tool, versions = reader(client)
         first = await tool()
         assert first["remaining_budget"] == client.context["remaining_budget"]
         assert first["budget_is_frozen_snapshot"] is True
@@ -133,7 +133,7 @@ def test_shared_exact_results_preserve_failed_then_supported_in_one_overview():
             None,
         ]
         assert first["observations"][3]["gap"] == "worker_output_limit_exceeded"
-        assert tool._cursors.decode(first["observations"][2]["readCursor"])["revision"] == "r1"
+        assert versions.material_inputs[first["observations"][2]["inputName"]].revision == "r1"
 
     asyncio.run(scenario())
 
@@ -235,7 +235,7 @@ def test_shared_empty_history_and_ordinary_material_do_not_invent_conclusions():
         client.refresh("result-1")
         result = (await tool())["observations"][0]
         assert result["result"] is None and result["result_unavailable"] == "ordinary_material"
-        assert tool._cursors.decode(result["readCursor"])["name"] == "result-1"
+        assert tool._versions.material_inputs[result["inputName"]].name == "result-1"
         # A payload's self-declared result schema cannot replace its Workflow role.
         client.payloads["result-1"] = normalized_looking
         client.refresh("result-1")
@@ -258,7 +258,7 @@ def test_shared_removed_pagination_arguments_precede_reads(arguments):
     asyncio.run(scenario())
 
 
-def test_shared_factory_issues_full_read_cursor_from_the_invocation_owner():
+def test_shared_factory_exposes_exact_input_until_invocation_end():
     async def scenario():
         client = ContextClient()
         client.add(1)
@@ -278,18 +278,14 @@ def test_shared_factory_issues_full_read_cursor_from_the_invocation_owner():
         )
         assert set(tools) == {"read_hypothesis_results"}
         row = (await tools["read_hypothesis_results"]())["observations"][0]
-        selection = state.resources.artifact_cursors.decode(row["readCursor"])
-        assert selection == {
+        inputs = state.resources.selected_versions.material_inputs
+        assert inputs[row["inputName"]].model_dump() == {
             "namespace": "inputs",
             "name": "result-1",
             "revision": "r1",
-            "start_line": 1,
-            "max_lines": 200,
-            "line_offset": 0,
         }
-        state.resources.artifact_cursors.reset()
-        with pytest.raises(ToolInputError):
-            state.resources.artifact_cursors.decode(row["readCursor"])
+        state.resources.selected_versions.clear()
+        assert not inputs
 
     asyncio.run(scenario())
 

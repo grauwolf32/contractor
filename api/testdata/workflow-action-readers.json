@@ -1,0 +1,8 @@
+[
+  {"toolset": "run-artifacts", "tools": ["read_artifact", "list_artifacts"], "allowed": true},
+  {"toolset": "memory-tools", "tools": ["read_memory", "list_memories", "list_memory_tags", "search_memory"], "allowed": true},
+  {"toolset": "run-artifacts", "tools": ["read_artifact", "write_artifact"], "allowed": false},
+  {"toolset": "memory-tools", "tools": ["search_memory", "append_memory"], "allowed": false},
+  {"toolset": "memory-tools", "tools": ["write_memory"], "allowed": false},
+  {"toolset": "action-selection", "tools": ["select_action"], "allowed": false}
+]

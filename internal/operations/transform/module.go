@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"maps"
+	"reflect"
 	"slices"
 
 	"github.com/grauwolf32/contractor/internal/apierror"
@@ -91,29 +92,11 @@ func (m *module) fenced(ctx context.Context, c operations.Call, fn func(stageTx)
 		if err != nil || stage.State != runstore.StageRunning || spec.Operation == nil || spec.Operation.Ref != m.ref || len(c.Arguments) != len(spec.Operation.Arguments) || len(c.Outputs) != len(spec.Result.Artifacts) {
 			return invalid()
 		}
-		// The persisted Stage pins the strategy or the exact Run parameters
-		// for document selection and private JSON input.
-		for name, binding := range spec.Operation.Arguments {
-			actual, ok := c.Arguments[name].(string)
-			if !ok {
-				return invalid()
-			}
-			if m.ref == contracts.OpenAPIDiff || m.ref == contracts.SelectAction || m.ref == contracts.ManifestCheck {
-				if binding.Source != "literal" || binding.Value != actual {
-					return invalid()
-				}
-				continue
-			}
-			if m.ref == contracts.SelectCheck {
-				if binding.Source != "literal" || binding.Value != actual || !contracts.ValidResearchStrategy(actual) {
-					return invalid()
-				}
-				continue
-			}
-			value, err := binding.ResolveParameter(stage.StageContext.Parameters)
-			if err != nil || value != actual {
-				return invalid()
-			}
+		// DecodeResolvedStageSnapshot has checked the exact operation policy.
+		// Rebuild its argument values from the locked row before every effect.
+		expected, err := spec.Operation.ResolveArguments(stage.StageContext.Parameters)
+		if err != nil || !reflect.DeepEqual(expected, c.Arguments) {
+			return invalid()
 		}
 		for k, slot := range spec.Result.Artifacts {
 			dest := c.Outputs[k]

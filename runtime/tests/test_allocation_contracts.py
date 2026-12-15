@@ -171,3 +171,19 @@ def test_summary_instruction_wire_character_limit(text: str, valid: bool) -> Non
     else:
         with pytest.raises(ValidationError):
             AllocationSpec.model_validate_json(json.dumps(allocation))
+
+
+def test_shared_action_reader_contract():
+    fixtures = Path(__file__).parents[2] / "api/testdata"
+    for case in json.loads((fixtures / "workflow-action-readers.json").read_text()):
+        spec = allocation_spec().model_dump(by_alias=True, exclude_none=True)
+        spec["actionMenu"] = json.loads((fixtures / "workflow-action-menu.json").read_text())
+        spec["agentTemplate"]["toolsets"] = [
+            {"ref": {"toolsetId": case["toolset"], "version": "1"}, "tools": case["tools"]},
+            {"ref": {"toolsetId": "action-selection", "version": "1"}, "tools": ["select_action"]},
+        ]
+        if case["allowed"]:
+            AllocationSpec.model_validate(spec)
+        else:
+            with pytest.raises(ValidationError):
+                AllocationSpec.model_validate(spec)

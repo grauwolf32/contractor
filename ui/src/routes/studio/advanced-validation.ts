@@ -71,7 +71,19 @@ function validateResearchInput(
     );
   if (bindingName(name)) {
     const parameter = record(record(spec.parameters)[name]);
-    if (parameter.required !== true || Object.keys(parameter).length !== 1)
+    if (
+      parameter.required !== true ||
+      Object.keys(parameter).some(
+        (key) =>
+          ![
+            "required",
+            "description",
+            "minLength",
+            "maxLength",
+            "enum",
+          ].includes(key),
+      )
+    )
       error(
         ["spec", "parameters", name],
         "Declare the input as a required string parameter.",

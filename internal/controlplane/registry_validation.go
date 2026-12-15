@@ -154,6 +154,9 @@ func normalizeReservationRequest(request ReservationRequest) (string, []BindingR
 		if request.ModelFree && !binding.AgentTemplate.IsToolWorker() {
 			return "", nil, fmt.Errorf("%w: a model-free Stage binds only tool Workers", ErrInvalidRequest)
 		}
+		if err := binding.ActionMenu.Validate(binding.AgentTemplate); err != nil {
+			return "", nil, fmt.Errorf("%w: %v", ErrInvalidRequest, err)
+		}
 		if err := binding.PreparedDocument.Validate(binding.AgentTemplate, binding.Workspace, binding.Namespace); err != nil {
 			return "", nil, fmt.Errorf("%w: invalid workspace material or prepared document for %q: %v", ErrInvalidRequest, binding.LogicalAgentName, err)
 		}
@@ -184,6 +187,7 @@ func normalizeReservationRequest(request ReservationRequest) (string, []BindingR
 			ResolvedSkills:    contracts.CloneResolvedSkills(resolvedSkills),
 			ExecutionConfig:   cloneAllocationExecutionConfig(binding.ExecutionConfig),
 			RuntimeSelection:  binding.RuntimeSelection, // Borrowed only for the synchronous fingerprint.
+			ActionMenu:        binding.ActionMenu.Clone(),
 			PreparedDocument:  binding.PreparedDocument.Clone(),
 			Workspace:         contracts.CloneAllocationWorkspaceSpec(binding.Workspace),
 		}

@@ -22,30 +22,24 @@ def test_exact_reads_are_refused_and_work_continues(tmp_path):
             ModelArtifacts(FakeArtifactClient(), state.resources.selected_versions),
             state.metrics,
             (),
+            inputs=lambda: {
+                "source": ArtifactRef(namespace="inputs", name="source", revision="revision-read")
+            },
         )
-        args = {
-            "cursor": read._cursors.issue(
-                ArtifactRef(namespace="inputs", name="source", revision="revision-read")
-            )
-        }
+        args = {"name": "source"}
         sequence = [
             args,
-            {**args, "namespace": "inputs", "name": "source", "max_lines": 200},
+            {**args, "offset": 1, "limit": 200, "line_offset": 0},
             args,
             args,
-            {
-                "cursor": read._cursors.issue(
-                    ArtifactRef(namespace="inputs", name="source", revision="revision-read"),
-                    max_lines=1,
-                )
-            },
+            {"name": "source", "limit": 1},
             args,
         ]
         model = CapturingScriptedLlm(
             model="worker-model",
             responses=[
                 *(
-                    tool_call("read_artifact", arg, call_id=f"read-{i}")
+                    tool_call("read_input", arg, call_id=f"read-{i}")
                     for i, arg in enumerate(sequence)
                 ),
                 text_result("done"),
@@ -81,13 +75,12 @@ def test_reservations_failure_interruption_and_checkpoint():
             ModelArtifacts(FakeArtifactClient(), state.resources.selected_versions),
             state.metrics,
             (),
+            inputs=lambda: {
+                "source": ArtifactRef(namespace="inputs", name="source", revision="revision-read")
+            },
         )
-        tool = SimpleNamespace(func=read)
-        args = {
-            "cursor": read._cursors.issue(
-                ArtifactRef(namespace="inputs", name="source", revision="exact")
-            )
-        }
+        tool = SimpleNamespace(func=read.read_input)
+        args = {"name": "source"}
         plugin = ToolRepeatPlugin()
         contexts = [object() for _ in range(8)]
 
@@ -109,10 +102,10 @@ def test_reservations_failure_interruption_and_checkpoint():
         assert (await call(6))["ok"] is False
         plugin.reset()  # the invocation/checkpoint owner calls this only after commit
         assert await call(7) is None
-        assert await call(0, {"namespace": "inputs", "name": "source"}) is None
+        assert await call(0, {"name": "unassigned"}) is None
         assert plugin._series is None
-        for invalid in ({"start_line": True}, {"max_lines": 401}, {"line_offset": -1}):
-            assert read.contractor_repeat_rule({**args, **invalid}) is None
+        for invalid in ({"offset": True}, {"limit": 401}, {"line_offset": -1}):
+            assert read.read_input.contractor_repeat_rule({**args, **invalid}) is None
 
     asyncio.run(scenario())
 
@@ -124,20 +117,16 @@ def test_raw_rejection_breaks_series_without_bypassing_validation(tmp_path):
             ModelArtifacts(FakeArtifactClient(), state.resources.selected_versions),
             state.metrics,
             (),
+            inputs=lambda: {
+                "source": ArtifactRef(namespace="inputs", name="source", revision="revision-read")
+            },
         )
-        args = {
-            "cursor": read._cursors.issue(
-                ArtifactRef(namespace="inputs", name="source", revision="revision-read")
-            )
-        }
+        args = {"name": "source"}
         calls = [args, args, {**args, "secret_unknown": "do-not-echo"}, args, args, args]
         model = CapturingScriptedLlm(
             model="worker-model",
             responses=[
-                *(
-                    tool_call("read_artifact", arg, call_id=f"read-{i}")
-                    for i, arg in enumerate(calls)
-                ),
+                *(tool_call("read_input", arg, call_id=f"read-{i}") for i, arg in enumerate(calls)),
                 text_result("done"),
             ],
         )

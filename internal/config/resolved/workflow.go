@@ -5,6 +5,7 @@ import (
 	"maps"
 	"slices"
 	"sort"
+	"unicode/utf8"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
 )
@@ -148,6 +149,14 @@ func ValidateStageWorkspace(
 // It is exported so the Scheduler can distrust and revalidate a durable JSON
 // snapshot without consulting the mutable configuration directory.
 func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
+	if utf8.RuneCountInString(workflow.Description) > 2000 {
+		return fmt.Errorf("Workflow description exceeds 2000 characters")
+	}
+	for _, p := range workflow.Parameters {
+		if err := p.Validate(false); err != nil {
+			return err
+		}
+	}
 	if err := workflow.TokenBudget.validate(); err != nil {
 		return err
 	}
@@ -260,6 +269,12 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 			return fmt.Errorf("Stage %q: %w", name, err)
 		}
 		if err := validateResultGate(stage); err != nil {
+			return fmt.Errorf("Stage %q: %w", name, err)
+		}
+		if err := workflow.validateQuestionHandoff(stage); err != nil {
+			return fmt.Errorf("Stage %q: %w", name, err)
+		}
+		if err := workflow.validateActionGate(stage); err != nil {
 			return fmt.Errorf("Stage %q: %w", name, err)
 		}
 		if a := stage.ActionGate; a != nil {

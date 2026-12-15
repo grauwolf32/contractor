@@ -1,0 +1,44 @@
+schema_version: '1.0'
+id: V580-002
+title: Let a Worker hand off to a pinned Workflow or Agent using action tools
+milestone: server-operations-2026-12
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+depends_on: [V580-001]
+languages: [go, python, typescript, yaml]
+goal: Select an action once, with its own inputs and validated arguments, and stop the selecting Worker immediately on verified publication.
+demonstration: A single-slot Run offers two different actions. One invokes a Workflow, the other a direct Agent. A scripted Gateway sees only their open arguments. Only the chosen branch produces the final text.
+context:
+  authority: User requested implementation of 0071 on a separate branch on 2026-12-15 and proposed per-action pseudo tools with immediate ADK completion.
+  proposal: docs/proposals/0071-workflow-calls-and-server-operations.md
+  boundary: Use per-action declarations with one shared terminal owner instead of a nested choice object. Reuse normal Stage transitions, Artifact writes and recovery. No direct dispatch from an ADK tool. Reconsider a shared declaration if the Gateway cannot accept the bounded menu.
+scope:
+  in: [Typed Worker handoff, action-specific bindings, isolated passthrough Agent, exact caller context, scheduler recovery, private wire and public projection.]
+  out: [Removal of retained Router identities, live model calls, Project mutations selected by the new menu.]
+requirements:
+  - {id: R1, text: Validate all alternatives and credentials independently of model input. Keep one compatible joined output.}
+  - {id: R2, text: Only the current confirmed terminal write may finish. Reject invalid arguments before publishing or dispatching.}
+failure_outcomes:
+  - operation: Select a branch
+    permanent: Reject invalid declarations at load and malformed decisions before progression.
+    retryable: Invalid tool arguments can be corrected within the same invocation budget.
+    ambiguous: Reconcile exact CAS and resume the existing committed transition.
+    cancelled: Join the Worker and fence progression.
+    timeout: Use ordinary Stage and finalization deadlines.
+cardinality:
+  - {collection: Menu, expected: two choices, maximum: eight choices with eight parameters each, bound: 32 KiB menu and decision within the existing graph and Stage bounds}
+lifecycle:
+  - {entity: Decision, delete: Run deletion, cascade: Run artifacts, retention: ordinary Run ownership}
+acceptance_criteria:
+  - {id: A1, given: Two heterogeneous alternatives, when: Selected, then: Only the chosen branch runs with its bound arguments and artifacts.}
+  - {id: A2, given: A bad or duplicate selection, when: Submitted, then: No branch runs until a single valid confirmed write and no later model turn is required.}
+  - {id: A3, given: A committed handoff, when: Recovered, then: The same exact choice and scoped parameters are retained.}
+tests:
+  - {command: Focused config and Scheduler PostgreSQL call tests and public schema checks, covers: [A1, A3]}
+  - {command: Focused ADK action tool and process tests with a scripted Gateway, covers: [A1, A2, A3]}
+
+implementation_commit: c461eeb2e9efc2d1114359646069a3b5fc170913
+verification: >-
+  Focused go test across nine affected packages passed 52 top-level tests including PostgreSQL recovery before and after commit, followed by the maximum menu test. ADK 2.16.1 pytest passed 98 cases including the native stop and ignored-signal guard. The one-slot TestWorkflowActionAcrossProductionProcesses and TestWorkflowCallAcrossProductionProcesses passed at normal heartbeat. UI vitest passed 104 tests, pnpm typecheck, generated client, wire, Ruff, Worker import boundary, catalog, spec and task checks passed. Scripted Gateway only. No live model or deployment.

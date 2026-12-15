@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	MaxActionChoices         = 8
+	MaxActionChoices         = contracts.MaxActions
 	MaxCallStages            = 8
 	CallJoinStage            = "join"
 	MaxRepeatIterations      = 16
@@ -33,17 +33,22 @@ type ResultGate struct {
 // ActionGate is compiled into the producing Stage. Each choice points to
 // a disjoint pinned subgraph in this Run. No runtime catalog lookup is allowed.
 type ActionGate struct {
-	Artifact string                  `json:"artifact" strictjson:"required"`
-	Field    string                  `json:"field" strictjson:"required"`
-	Choices  map[string]ActionTarget `json:"choices" strictjson:"required"`
+	Menu              *contracts.ActionMenu      `json:"menu,omitempty"`
+	VisibleParameters []string                   `json:"visibleParameters,omitempty"`
+	Sources           map[string]ContextArtifact `json:"sources,omitempty"`
+	Artifact          string                     `json:"artifact" strictjson:"required"`
+	Field             string                     `json:"field" strictjson:"required"`
+	Choices           map[string]ActionTarget    `json:"choices" strictjson:"required"`
 }
 
 type ActionTarget struct {
-	Kind      string `json:"kind,omitempty"`
-	Tokens    int64  `json:"tokens,omitempty"`
-	Workflow  string `json:"workflow" strictjson:"required"`
-	Digest    string `json:"digest" strictjson:"required"`
-	NextStage string `json:"nextStage" strictjson:"required"`
+	Kind       string                   `json:"kind,omitempty"`
+	Tokens     int64                    `json:"tokens,omitempty"`
+	Workflow   string                   `json:"workflow,omitempty"`
+	Agent      string                   `json:"agent,omitempty"`
+	Parameters map[string]ActionBinding `json:"parameters,omitempty"`
+	Digest     string                   `json:"digest" strictjson:"required"`
+	NextStage  string                   `json:"nextStage" strictjson:"required"`
 }
 
 // callPath follows the compiler's ordinary success edges up to the reserved
@@ -91,7 +96,14 @@ func validateResultGate(stage ResolvedStage) error {
 		}
 		seen := map[string]bool{}
 		for alias, target := range a.Choices {
-			_, err := ParseSelector(target.Workflow)
+			ref := target.Workflow
+			if target.Agent != "" {
+				if ref != "" || a.Menu == nil {
+					return fmt.Errorf("invalid agent target")
+				}
+				ref = target.Agent
+			}
+			_, err := ParseSelector(ref)
 			if err != nil || !contentdigest.Valid(target.Digest) || ValidateWorkflowName("alias", alias) != nil || ValidateWorkflowName("action target", target.NextStage) != nil || seen[target.NextStage] || (stage.ResultGate != nil && stage.ResultGate.NextStage == target.NextStage) {
 				return fmt.Errorf("invalid actionGate choice %q", alias)
 			}
@@ -124,6 +136,9 @@ func validateResultGate(stage ResolvedStage) error {
 // SelectNext checks stop first. Only the continuation path needs an action.
 // Both fields come from a single bounded read of the same exact revision.
 func (stage ResolvedStage) SelectNext(data []byte) (string, error) {
+	if stage.ActionGate != nil && stage.ActionGate.Menu != nil {
+		return "", fmt.Errorf("typed action requires a producer and argument validation")
+	}
 	if len(data) > MaxResultGateBytes || !utf8.Valid(data) || !strictjson.ValidUnicodeEscapes(data) {
 		return "", fmt.Errorf("resultGate JSON exceeds its byte limit or contains invalid Unicode")
 	}

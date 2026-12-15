@@ -2193,3 +2193,16 @@ has at most five seconds within the invocation deadline. The allowed replies
 are `eligible`, `missing_required` and `wrong_media`. Authorization and
 transport failures use the existing classified allocation RPC errors. This
 operation creates no binding, receipt, Stage decision or output publication.
+
+### Action declarations
+
+**CTL-R181.** An isolated [TLS-R50](../tools/toolsets.md) allocation carries
+the compiled `actionMenu` document with `allowStop` and an `actions` map.
+Each value includes a description, a closed map of open string fields and
+`maxArgumentBytes` remaining after the fixed arguments. Do not expose that
+per-Run limit or the hidden values as tool arguments.
+Apply LIM-WFL-16 and LIM-WFL-17 and require the matching tool selection
+on both peers, including the permitted read-only selections in TLS-R50.
+Clone the menu with its reservation and compare it on replay.
+Only the pinned template and Stage determine authority. Omit configuration
+selectors, hidden parameters and input mappings from this document.

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import partial
 from types import MappingProxyType
@@ -34,21 +34,16 @@ from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.images import (
     IMAGE_MEDIA_TYPES,
     MAX_IMAGE_BYTES,
-    MAX_IMAGE_DIMENSION,
-    MAX_IMAGE_PIXELS,
     validate_image,
 )
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.tool_metrics import ToolMetrics
 from contractor_runtime.llm.image_parts import (
     ARTIFACT_IMAGE_PART,
-    MAX_CONTEXT_IMAGE_BYTES,
-    MAX_CONTEXT_IMAGES,
 )
 from contractor_runtime.projectfs.storage import WorkspaceReader, WorkspaceStorageError
 from contractor_runtime.redaction import runtime_secrets
 from contractor_runtime.shared_config import artifact_list_max_items, artifact_payload_max_bytes
-from contractor_runtime.toolsets.common.artifact_cursors import ArtifactReadCursors
 from contractor_runtime.toolsets.common.artifact_images import (
     ImageInputBudget,
     ImageReservation,
@@ -60,6 +55,7 @@ from contractor_runtime.toolsets.common.artifact_read_cache import (
     allocation_artifact_read_cache,
 )
 from contractor_runtime.toolsets.common.artifact_visibility import (
+    ArtifactObservingTool,
     is_model_hidden_binding,
     require_model_visible_binding,
     require_model_visible_namespace,
@@ -132,7 +128,7 @@ class RunArtifactsToolsetFactory:
                 output_namespace=namespace,
                 cache=cache,
                 images=resources.image_input,
-                cursors=resources.artifact_cursors,
+                inputs=lambda: resources.invocation_artifacts,
             ),
             "write_artifact": partial(WriteArtifactTool, source=project_workspace),
         }
@@ -198,65 +194,32 @@ class _ImageUnavailable(Exception):
         self.reason = reason
 
 
+_NAMED_READ_GUIDANCE = (
+    "Supply both namespace and name from a visible artifact reference. "
+    "For an assigned task input use read_input(name=<input name>)."
+)
+_INPUT_GUIDANCE = (
+    "Use read_input(name=<input name>) with a key from Named input artifacts. "
+    "For a current artifact use read_artifact(namespace=..., name=...)."
+)
+
+
 class ReadArtifactTool(ArtifactTool):
     result_correction_tool = True
     name = "read_artifact"
-    description = f"""Read text or a supported image from an artifact in this Workflow Run.
-
-    Fresh read: read_artifact(namespace="inputs", name="report", max_lines=1).
-    Next page in this invocation: read_artifact(cursor=nextCursor).
-    Copy namespace/name from task inputs or a successful write/list result;
-    do not infer namespace from a filename, toolset name or agent role.
-    A cursor already fixes revision AND window. Omit start_line/max_lines/line_offset
-    when continuing; do not increment or resize them. Matching namespace/name or
-    window assertions are allowed, but every supplied non-null value must match.
-    A fresh namespace/name call without cursor selects the current version.
-
-    Cursors expire when this Worker invocation ends. Do not save them in a
-    progress ledger for another Worker. Save the exact input revision and last
-    fully read line instead. A new Worker uses its own task input readCursor, or
-    namespace/name plus the saved next start_line, checking the returned revision
-    before combining evidence. For a mutable input use its fresh task cursor to
-    recover the pinned revision; a fresh named read alone cannot pin it.
-    A missing artifact is not empty: check the supplied ref or create your own
-    required output before reading it.
-
-    PNG/JPEG images are delivered natively when the configured model route confirms
-    image support. Images are read whole; leave the line arguments at their defaults.
-    Images must have one frame, at most {MAX_IMAGE_BYTES // (1024 * 1024)} MiB,
-    {MAX_IMAGE_PIXELS:,} pixels and {MAX_IMAGE_DIMENSION} pixels per side. The current
-    model context holds at most {MAX_CONTEXT_IMAGES} images /
-    {MAX_CONTEXT_IMAGE_BYTES // (1024 * 1024)} MiB.
-    Unavailable image delivery returns metadata and a reason, without image bytes.
-    Image attachments are transient: after history recovery or compaction, read the
-    returned readCursor again when the image itself is needed.
-
-    At most {MAX_CONSECUTIVE_EXACT_READS} consecutive successful reads of the same cursor-selected
-    version/window are allowed; further identical calls are refused. Another tool/window
-    or a committed context checkpoint starts a new series. Fresh current reads
-    are unguarded. Failed reads may be retried.
-
-    Text output is limited to 128 KiB. Inspect truncated and partialLine; finish
-    a split line using nextCursor before saving it as completed. Use task input
-    readCursor for its pinned version, returned readCursor to reread its window,
-    and nextCursor to continue it. Unknown/expired cursors fail without falling
-    back to current.
+    description = f"""Read the CURRENT Run artifact by namespace and name.
+    Use read_input for assigned task inputs. Copy both address fields from a reference.
+    Example: read_artifact(namespace="outputs", name="report", offset=1, limit=20).
+    Each page reads current. If artifact.revision changes, restart at line 1.
+    Continue at nextOffset until null. For split lines also copy nextLineOffset.
+    For images omit the line options.
 
     Args:
-        namespace: Required with name for a fresh read; optional matching assertion with cursor.
-        name: Required binding name for a fresh read; optional matching assertion with cursor.
-        cursor: Returned readCursor/nextCursor or task input readCursor. Fixes revision and window.
-            Omit or pass JSON null for a fresh read. An empty string is invalid.
-        start_line: First line, 1-based. Omitted/null uses cursor value or fresh default 1.
-        max_lines: Maximum 1 to 400 lines. Omitted/null uses cursor value or fresh default 200.
-        line_offset: UTF-8 byte offset into start_line. Omitted/null uses cursor value or 0.
-            With cursor, any explicit non-null window value must match its selected window.
-
-    Returns:
-        Exact artifact metadata, text, startLine, endLine, totalLines, truncated,
-        partialLine, readCursor and nextCursor (null at end); or image metadata
-        with readCursor and a native image part.
-        An unavailable image result contains authorized metadata and its reason.
+        namespace: Namespace from the reference.
+        name: Artifact name in that namespace.
+        offset: First line, starting at 1.
+        limit: Read 1 to {MAX_TEXT_READ_LINES} lines. Default {DEFAULT_TEXT_READ_LINES}.
+        line_offset: Only for split lines. UTF-8 byte position from nextLineOffset.
     """
 
     def __init__(
@@ -268,78 +231,31 @@ class ReadArtifactTool(ArtifactTool):
         output_namespace: str | None = None,
         cache: ExactArtifactReadCache | None = None,
         images: ImageInputBudget | None = None,
-        cursors: ArtifactReadCursors | None = None,
+        inputs: Callable[[], Mapping[str, ArtifactRef]] | None = None,
     ) -> None:
         super().__init__(client, metrics, secrets)
         if output_namespace is not None:
             self.__doc__ = (
                 f"Your output namespace is {output_namespace!r}. "
                 "This reader also reads other visible namespaces in the current Run. "
-                "Fresh reads require BOTH namespace and name, including your own outputs.\n\n"
-                + self.description
+                "\n\n" + self.description
             )
         self._cache = cache or ExactArtifactReadCache()
         self._images = images or ImageInputBudget()
-        self._cursors = cursors or ArtifactReadCursors()
+        self._inputs = inputs or dict
 
-    def _selection(self, arguments: Mapping[str, Any]) -> dict[str, Any]:
-        cursor = arguments.get("cursor")
-        defaults = {"start_line": 1, "max_lines": DEFAULT_TEXT_READ_LINES, "line_offset": 0}
-        if cursor is None:
-            return {
-                **arguments,
-                **{
-                    key: default if arguments.get(key) is None else arguments[key]
-                    for key, default in defaults.items()
-                },
-            }
-        selected = self._cursors.decode(cursor)
-        for key in ("namespace", "name", *defaults):
-            supplied = arguments.get(key)
-            if supplied is None:
-                continue
-            if type(supplied) is not type(selected[key]) or supplied != selected[key]:
-                raise ToolInputError(
-                    f"{key} conflicts with cursor. Omit this argument or use its matching "
-                    "value to read the cursor's exact version and window. "
-                    "To start a fresh current read, omit cursor and supply namespace/name."
-                )
-        return selected
+    @property
+    def read_input(self) -> _ReadInput:
+        return _ReadInput(self)
 
-    def contractor_repeat_rule(self, arguments: Mapping[str, Any]) -> RepeatRule | None:
-        if arguments.get("cursor") is None:
-            return None
-        try:
-            selected = self._selection(arguments)
-        except ToolInputError:
-            return None
-        revision = selected["revision"]
-        namespace, name = selected["namespace"], selected["name"]
-        start, lines, offset = (selected[key] for key in ("start_line", "max_lines", "line_offset"))
-        if (
-            not _matches(ARTIFACT_NAME_PATTERN, namespace)
-            or not _matches(ARTIFACT_NAME_PATTERN, name)
-            or any(type(value) is not int for value in (start, lines, offset))
-            or start < 1
-            or not 1 <= lines <= MAX_TEXT_READ_LINES
-            or offset < 0
-        ):
-            return None
-        return RepeatRule(
-            (
-                namespace,
-                name,
-                hashlib.sha256(revision.encode()).hexdigest(),
-                start,
-                lines,
-                offset,
-                self._images.generation,
-            ),
-            MAX_CONSECUTIVE_EXACT_READS,
-            "This exact artifact window was already read consecutively. Reuse its result or "
-            "continue with nextCursor. "
-            "After a context checkpoint, reread if needed.",
-        )
+    @property
+    def additional_model_tools(self) -> tuple[_ReadInput]:
+        return (self.read_input,)
+
+    def contractor_raw_argument_error(self, args: Mapping[str, Any]) -> ToolInputError | None:
+        if any(not _matches(ARTIFACT_NAME_PATTERN, args.get(key)) for key in ("namespace", "name")):
+            return ToolInputError(_NAMED_READ_GUIDANCE)
+        return None
 
     async def close(self) -> None:
         await self._cache.clear()
@@ -347,44 +263,34 @@ class ReadArtifactTool(ArtifactTool):
 
     async def __call__(
         self,
-        namespace: str | None = None,
-        name: str | None = None,
-        start_line: int | None = None,
-        max_lines: int | None = None,
-        line_offset: int | None = None,
-        cursor: str | None = None,
+        namespace: str,
+        name: str,
+        offset: int = 1,
+        limit: int = DEFAULT_TEXT_READ_LINES,
+        line_offset: int = 0,
     ) -> dict[str, Any]:
+        if not _matches(ARTIFACT_NAME_PATTERN, namespace) or not _matches(
+            ARTIFACT_NAME_PATTERN, name
+        ):
+            raise ToolInputError(_NAMED_READ_GUIDANCE)
+        return await self._read(
+            ArtifactRef(namespace=namespace, name=name), offset, limit, line_offset
+        )
+
+    async def _read(
+        self, ref: ArtifactRef, start_line: int, max_lines: int, line_offset: int
+    ) -> dict[str, Any]:
+        namespace, name = ref.namespace, ref.name
         arguments = {
             "namespace": namespace,
             "name": name,
-            "start_line": start_line,
-            "max_lines": max_lines,
+            "offset": start_line,
+            "limit": max_lines,
             "line_offset": line_offset,
-            "cursor": cursor,
         }
         with self._recorded(arguments) as call:
-            selected = self._selection(arguments)
-            namespace, name = selected.get("namespace"), selected.get("name")
-            revision = selected.get("revision")
-            start_line, max_lines, line_offset = (
-                selected.get(key, default)
-                for key, default in (
-                    ("start_line", 1),
-                    ("max_lines", DEFAULT_TEXT_READ_LINES),
-                    ("line_offset", 0),
-                )
-            )
-            if not _matches(ARTIFACT_NAME_PATTERN, namespace) or not _matches(
-                ARTIFACT_NAME_PATTERN, name
-            ):
-                raise ToolInputError(
-                    "Supply BOTH namespace and name from the artifact ref for a fresh read, "
-                    "including your own output. To continue a page, pass only cursor=nextCursor."
-                )
             require_model_visible_binding(namespace, name)
-            _validate_line_window(start_line, max_lines)
-            if isinstance(line_offset, bool) or not isinstance(line_offset, int) or line_offset < 0:
-                raise ToolInputError("line_offset must be a non-negative integer")
+            _validate_line_window(start_line, max_lines, line_offset)
             reservation: ImageReservation | None = None
             admitted: ArtifactReadResult | None = None
 
@@ -414,11 +320,7 @@ class ReadArtifactTool(ArtifactTool):
             try:
                 read = await self._cache.read(
                     self._client,
-                    ArtifactRef(
-                        namespace=namespace,
-                        name=name,
-                        **({"revision": revision} if revision is not None else {}),
-                    ),
+                    ref,
                     accept=accept,
                     lines=True,
                 )
@@ -440,8 +342,6 @@ class ReadArtifactTool(ArtifactTool):
                         )
                     result = {
                         "artifact": value.artifact.model_dump(by_alias=True),
-                        "readCursor": self._cursors.issue(value.artifact),
-                        "nextCursor": None,
                         "mediaType": value.media_type,
                         "size": len(value.data),
                         "width": width,
@@ -479,8 +379,6 @@ class ReadArtifactTool(ArtifactTool):
             except _ImageUnavailable as error:
                 result = {
                     "artifact": error.metadata.artifact.model_dump(by_alias=True),
-                    "readCursor": self._cursors.issue(error.metadata.artifact),
-                    "nextCursor": None,
                     "mediaType": error.metadata.media_type,
                     "size": error.metadata.size,
                     "imageDelivery": "unavailable",
@@ -497,7 +395,7 @@ class ReadArtifactTool(ArtifactTool):
             # Same boundaries as read_file and grep, so line numbers agree.
             total_lines = lines.total_lines
             if total_lines > 0 and start_line > total_lines:
-                raise ToolInputError("start_line exceeds artifact line count")
+                raise ToolInputError("offset exceeds artifact line count")
             window = _bounded_lines(
                 value.data,
                 lines,
@@ -517,14 +415,8 @@ class ReadArtifactTool(ArtifactTool):
                 "text": selected,
                 "truncated": truncated,
                 "partialLine": partial_line,
-                "readCursor": self._cursors.issue(
-                    value.artifact, start_line, max_lines, line_offset
-                ),
-                "nextCursor": self._cursors.issue(
-                    value.artifact, window.next_start_line, max_lines, window.next_line_offset
-                )
-                if truncated
-                else None,
+                "nextOffset": window.next_start_line if truncated else None,
+                "nextLineOffset": window.next_line_offset if truncated else None,
             }
             call.succeed(
                 {
@@ -564,6 +456,83 @@ class ReadArtifactTool(ArtifactTool):
                     )
                 },
             )
+
+
+class _ReadInput(ArtifactObservingTool):
+    """Read an assigned input by its key in Named input artifacts.
+    Example: read_input(name="source"). The Worker keeps the assigned version.
+    Continue with offset=nextOffset until null. If partialLine is true, also
+    pass line_offset=nextLineOffset. Omit line options for images.
+    Reuse a previous page instead of repeating the same read.
+
+    Args:
+        name: Input key from the task or inputName returned by a tool.
+        offset: First line, starting at 1.
+        limit: Maximum lines to read, 1 to 400. Default 200.
+        line_offset: Only for split lines. UTF-8 byte position from nextLineOffset.
+    """
+
+    __name__ = "read_input"
+    result_correction_tool = True
+    operation_tool_name = ReadArtifactTool.name
+
+    def __init__(self, reader: ReadArtifactTool) -> None:
+        self._reader = reader
+
+    def _observed_artifact_client(self) -> object:
+        return self._reader._client
+
+    def _resolve(self, name: object) -> ArtifactRef:
+        if not isinstance(name, str) or not name:
+            raise ToolInputError(_INPUT_GUIDANCE)
+        ref = self._reader._inputs().get(name)
+        material = self._reader._client.versions.material_inputs.get(name)
+        if ref is not None and material is not None and ref != material:
+            raise ToolInputError("Ambiguous input name. Choose a unique assigned input.")
+        ref = ref or material
+        if ref is None:
+            raise ToolInputError("Unknown input. " + _INPUT_GUIDANCE)
+        return ref.require_exact()
+
+    def contractor_raw_argument_error(self, args: Mapping[str, Any]) -> ToolInputError | None:
+        if "namespace" in args:
+            return ToolInputError(_INPUT_GUIDANCE)
+        if not isinstance(args.get("name"), str) or not args["name"]:
+            return ToolInputError(_INPUT_GUIDANCE)
+        return None
+
+    def contractor_repeat_rule(self, arguments: Mapping[str, Any]) -> RepeatRule | None:
+        start = arguments.get("offset", 1)
+        lines = arguments.get("limit", DEFAULT_TEXT_READ_LINES)
+        byte = arguments.get("line_offset", 0)
+        try:
+            ref = self._resolve(arguments.get("name"))
+            _validate_line_window(start, lines, byte)
+        except ToolInputError:
+            return None
+        return RepeatRule(
+            (
+                ref.namespace,
+                ref.name,
+                hashlib.sha256(ref.revision.encode()).hexdigest(),
+                start,
+                lines,
+                byte,
+                self._reader._images.generation,
+            ),
+            MAX_CONSECUTIVE_EXACT_READS,
+            "This input page was already read consecutively. Reuse its result or "
+            "continue at nextOffset. After a context checkpoint, reread if needed.",
+        )
+
+    async def __call__(
+        self,
+        name: str,
+        offset: int = 1,
+        limit: int = DEFAULT_TEXT_READ_LINES,
+        line_offset: int = 0,
+    ) -> dict[str, Any]:
+        return await self._reader._read(self._resolve(name), offset, limit, line_offset)
 
 
 def _refuse_binary_media_type(media_type: str) -> None:
@@ -650,16 +619,18 @@ class WriteArtifactTool(ArtifactTool):
             return serialized
 
 
-def _validate_line_window(start_line: int, max_lines: int) -> None:
+def _validate_line_window(start_line: int, max_lines: int, line_offset: int) -> None:
+    if type(line_offset) is not int or line_offset < 0:
+        raise ToolInputError("line_offset must be a non-negative integer")
     if isinstance(start_line, bool) or not isinstance(start_line, int) or start_line < 1:
-        raise ToolInputError("start_line must be a positive integer")
+        raise ToolInputError("offset must be a positive integer")
     if (
         isinstance(max_lines, bool)
         or not isinstance(max_lines, int)
         or max_lines < 1
         or max_lines > MAX_TEXT_READ_LINES
     ):
-        raise ToolInputError(f"max_lines must be between 1 and {MAX_TEXT_READ_LINES}")
+        raise ToolInputError(f"limit must be between 1 and {MAX_TEXT_READ_LINES}")
 
 
 @dataclass(frozen=True)

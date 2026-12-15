@@ -1,0 +1,45 @@
+schema_version: '1.0'
+id: V580-004
+title: Verify Worker question menu transitions and resolve Server arguments once per boundary
+milestone: server-operations-2026-12
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+depends_on: [V580-002]
+languages: [go]
+goal: Preserve the exact proposal selected for processing and prevent dispatching another variant or a mismatched state.
+demonstration: research-open-hybrid@1 and research-open-llm@1 both accept the same proposed menu. One passes it to select-question@1, the other to choose_question. A stop goes only to review.
+context:
+  authority: User requested reviewing the Server operation boundary and implementing the experiment in an isolated branch on 2026-12-15.
+  proposal: docs/proposals/0071-workflow-calls-and-server-operations.md
+  specification: docs/spec/execution/server-operations.md#SOP-R46
+  boundary: >-
+    Restrict the typed producer to the existing proposal tool and its declared consumers.
+    Preserve ordinary exact input file callers. Reuse the common binding validator and
+    independent locked Stage comparison in each operation. Reopen a generic format
+    registry only if additional unrelated producers repeat these rules.
+scope:
+  in: [Frozen question menu and stop edge, exact acceptance and next-stage binding, argument resolution in Scheduler and operation fences.]
+  out: [Changing ranking, new public operations, live evaluation, rewriting published identities.]
+failure_outcomes:
+  - operation: Accept Worker decision
+    permanent: Reject invalid variants or state at the result boundary before dispatch.
+    retryable: Use existing bounded exact-read error classification.
+    ambiguous: Recover by candidate revision and ordinary transition.
+    cancelled: No publication after loss of authority.
+    timeout: Existing operation and finalization budgets apply.
+cardinality:
+  - {collection: Question menu, expected: two questions, maximum: three, bound: 32 KiB and one exact state}
+lifecycle:
+  - {entity: Menu, deletion: ordinary Run deletion, retention: existing artifacts only}
+acceptance_criteria:
+  - {id: A1, given: A pinned menu or stop, when: Dispatching, then: Only a valid variant can reach the expected recipient with the same revision and state.}
+  - {id: A2, given: A Server operation binding, when: Resolving before dispatch and under the claim, then: The same declared literal or parameter transformation applies and all other sources fail closed.}
+tests:
+  - {command: Targeted artifactops and config tests plus TestOpenMenuAcrossProductionProcesses, covers: [A1]}
+  - {command: Targeted Scheduler and PostgreSQL transform and OpenAPI work module checks, covers: [A2]}
+
+implementation_commit: 7926ea215b9c561afa31b4c6a727a229290bdd56
+verification: >-
+  Targeted go test passed 34 top-level checks including PostgreSQL, exact menu and state after replacing both heads, operation fences and architecture. The renamed TestSharedQuestionHandoffUsesAcceptedRevisions also passed individually with contractstest. TestOpenMenuAcrossProductionProcesses, TestInquiryReviewReceiptAcrossProductionProcesses and TestWorkflowActionAcrossProductionProcesses passed with the local one-second heartbeat overlay. The new action path also passed with normal heartbeat under V580-002. Inquiry pytest, locked catalog, spec and task checks passed. Additional scripts/shared_fixture_gate.py --sources-only reports four direct paths in research_next_test.go, model_selection_test.go, research_review_process_test.go and scheduler_concurrency_test.go, all unchanged from main 9b53e47a5.

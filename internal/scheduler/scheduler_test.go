@@ -2353,6 +2353,7 @@ func (s staticSchedulerSettings) GetSchedulerSettings(context.Context) (settings
 }
 
 type memorySchedulerStore struct {
+	edges          map[string]string
 	run            runstore.WorkflowRun
 	stages         []runstore.StageExecution
 	allocations    []runstore.StageAllocation
@@ -2628,6 +2629,16 @@ func (s *memorySchedulerStore) ListTerminalStageExecutionsWithAllocations(
 		}
 	}
 	return result, nil
+}
+
+func (s *memorySchedulerStore) SuccessfulPredecessor(ctx context.Context, runID, target string) (runstore.StageExecution, error) {
+	if id, ok := s.edges[target]; ok && s.run.RunID == runID {
+		st, err := s.GetStageExecution(ctx, id)
+		if err == nil && st.State == runstore.StageSucceeded {
+			return st, nil
+		}
+	}
+	return runstore.StageExecution{}, runstore.ErrNotFound
 }
 
 func (s *memorySchedulerStore) GetStageExecution(
@@ -3031,6 +3042,12 @@ func (p *memoryAtomicPersistence) commitProgression(value StageProgression) {
 		EscalationExhausted: value.Decision.EscalationExhausted,
 	}
 	p.decisions = append(p.decisions, decision)
+	if decision.Action == runstore.StageTransitionNext && decision.TargetStageName != nil {
+		if p.store.edges == nil {
+			p.store.edges = map[string]string{}
+		}
+		p.store.edges[*decision.TargetStageName] = decision.SourceExecutionID
+	}
 	if value.NextStage != nil {
 		params := value.NextStage.Params
 		p.store.run.SchedulerLaneClass = params.LaneClass

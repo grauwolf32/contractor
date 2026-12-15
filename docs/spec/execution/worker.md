@@ -1005,7 +1005,10 @@ existing bounded cleanup owns terminal State publication (WRK-R168).
 
 **WRK-R84.** Ordinary result assembly creates no `model.phase=finalization`
 span. The shared `finalization` metrics bucket remains present with zero
-calls, tokens, unavailable usage and duration.
+calls, tokens, unavailable usage and duration for ordinary assembly.
+Only the optional action decision under WRK-R210 uses that phase.
+Charge its actual calls, duration, usage and cost to the selected Worker
+model and the same invocation budget.
 
 **WRK-R85.** The plugin never generically copies tool arguments or
 results into State. Each selected tool may register a narrow
@@ -2248,13 +2251,12 @@ exposes eligible earlier observations to the next model response under TLS-R44.
 It records the call start and duration independently of the model, freezes
 approved projections under TLS-R48 and joins capture before tool settlement.
 
-**WRK-R205.** Runtime renders an exact start readCursor beside each named input
-ref in the task prompt. The cursor owner shares the logical invocation lifetime
-and survives committed compaction; invocation exit rotates its key. V476
-admission decodes cursor-selected exact windows without I/O and uses their
-actual ref/window and image generation. Fresh namespace/name reads remain
-unguarded and interrupt an exact-read series. Revision metadata stays visible
-but is not a model input precondition or a source of recovered authority.
+**WRK-R205.** Runtime renders named task input refs without read tokens.
+It privately binds their names to the exact admitted refs until invocation
+exit, including through committed compaction. A new invocation resolves only
+its own assigned names. Repeat admission uses the actual ref, window and image
+generation of `read_input` without I/O. Fresh `read_artifact` reads interrupt
+an exact series. Revision metadata is informational and grants no authority.
 
 **WRK-R206.** Before ordinary result assembly, a Worker executing a
 terminal publication or checked private handoff selected by WFL-R99 checks the projected exact
@@ -2300,8 +2302,9 @@ turns, explicit Stage retry, summarization and escalation retain their limits.
 ### Completing an ordinary Worker on a verified write
 
 **WRK-R210.** A prepared writer may declare one terminal output, a fixed
-receipt and the readers allowed alongside it. The only such writer is
-[ART-R159](../artifacts/artifact-store.md). Reject multiple writers, other
+receipt and the readers allowed alongside it. The supported writers are
+[ART-R159](../artifacts/artifact-store.md) and
+[TLS-R50](../tools/toolsets.md). Reject multiple writers, other
 tools, another completion owner, terminal summarization, Agent Skills or
 workspace export at preparation. Require the exact single output binding in
 the current namespace before starting work.
@@ -2311,9 +2314,53 @@ or duplicate calls before the writer publishes. The model may correct tool
 input errors within the original limits. Only a successful call in this
 logical invocation can conclude it. A read or terminal prose alone cannot
 supply the receipt. Missing confirmation at ordinary text completion yields
-`worker_result_missing`.
+`worker_result_missing` except for the action-specific continuation below.
 
-After the tool batch settles, prevent the next model call before charging it.
+Only for [TLS-R50](../tools/toolsets.md), a valid terminal text response
+without a settled write allows one structured decision request. The main
+Agent uses automatic tool selection. After joining the turn, continue
+the same logical invocation in its isolated ADK session with a fresh SDK
+turn ID. Keep the original deadline, model, token and call limits. Use all
+effective history including the task, tool calls, results and terminal text.
+After compaction use the same checkpoint and retained suffix. Never load
+archived content, private reasoning, hidden bindings or another session.
+Ordinary text ends ADK's loop. A separate continuation lets the decision
+use strict JSON without tools. No extra request follows an accepted action.
+
+Declare only `decision` in the root. A non-null decision contains exactly
+`action` (an offered alias, including `stop` only when available) and
+`arguments` (the corresponding closed object). Use a nested schema union.
+Every key is present. Null is legal only for an unused optional argument
+and is converted to absence before ordinary validation. A null decision
+means insufficient information and yields `worker_result_missing`.
+This cannot select a default action. Reject malformed or duplicate fields,
+wrong variants and oversized decisions with `worker_result_invalid`.
+Each structured request exposes no tools and accepts no tool calls.
+Only a decoded, authorized choice with rejected string constraints or
+argument byte size may use up to three further structured correction turns
+before any publication. Preserve the chosen action and all unaffected fields
+in Runtime. Return just the rejected fields under a closed schema with their
+original constraints. When only the combined byte limit fails, all supplied
+fields still open for correction may change. Never reopen preserved fields.
+Give the model the failed bounds, including observed and maximum lengths for
+overlong fields. Merge and validate again through the prepared owner.
+Stop at the first valid result. Malformed, duplicate, extra or missing
+fields, a changed choice or exhaustion yield `worker_result_invalid`.
+A null initial decision never opens correction.
+
+Each turn joins before the next and shares the same effective history,
+model, original invocation deadline and budgets. Charge all such model calls
+to finalization. No further compaction or generic response repair is allowed.
+Apply ordinary Gateway, budget, cancellation and timeout outcomes.
+After validation, publish through the same prepared writer, charging its tool
+budget once. Never request correction after writer admission, including on an
+ambiguous write. Apply the same exact receipt check. Neither the textual answer nor the model's
+JSON supplies a trusted producer ID or artifact reference.
+
+When the returned revision matches the observed publication, mark the
+ADK tool response final with `skip_summarization`. Independently guard
+before model admission once the terminal write settles. This second check
+also stops a missing receipt or an SDK continuation before charging a call.
 Join the Runner and match the revision returned by the writer to the physical
 observation from that call and the ordinary projected output. Apply existing
 projection failures. A wrong binding, a receipt mismatch or an explicit

@@ -59,7 +59,7 @@ func TestRuntimeGuidanceAcrossProductionProcesses(t *testing.T) {
 			}
 			check := func(request map[string]any) error { return validateExecutionFacts(request, "remainingToolCalls") }
 			third := read(nil)
-			afterRefusal := read(map[string]any{"max_lines": 1})
+			afterRefusal := read(map[string]any{"limit": 1})
 			if media == "image/png" {
 				afterRefusal = read(nil)
 			}
@@ -132,7 +132,7 @@ func TestRuntimeGuidanceAcrossProductionProcesses(t *testing.T) {
 		}
 		h := startConfiguredFindingsHarness(t, stages, func(root string) {
 			workflow := strings.ReplaceAll(imageFixtureWorkflow, "mediaTypes: [image/png]", "mediaTypes: [text/plain, image/png]")
-			workflow = strings.Replace(workflow, "    workers:\n", "    workers:\n      compactorModelPolicy: worker_compactor@1\n", 1)
+			workflow = strings.Replace(workflow, "    workers:\n", "    workers:\n      compactorModelPolicy: compactor@1\n", 1)
 			workflow = strings.Replace(workflow, "builder: {template: artifact_image_fixture@1}", `builder:
           template: artifact_image_fixture@1
           contextManagement:
@@ -142,15 +142,10 @@ func TestRuntimeGuidanceAcrossProductionProcesses(t *testing.T) {
             contextWindowRatio: 0.5
             keepRecentGroups: 1
             maxCompactions: 4`, 1)
-			compactorPolicy, err := os.ReadFile(filepath.Join(repoRoot(t), "configs/e2e/model-policies/worker_compactor.yaml"))
-			if err != nil {
-				t.Fatal(err)
-			}
 			files := map[string]string{
-				"model-policies/worker_compactor.yaml":           string(compactorPolicy),
 				"instructions/worker-compaction.md":              "Keep exact input references, completed reads and open work.",
 				"agent-templates/artifact_image_fixture.yaml":    strings.Replace(imageFixtureTemplate, "[read_artifact]", "[read_artifact, list_artifacts]", 1),
-				"model-policies/image_fixture.yaml":              strings.Replace(imageFixturePolicy, "maxToolCalls: 16", "maxToolCalls: 3", 1),
+				"model-policies/image_fixture.yaml":              imageFixturePolicy(t, root, 3),
 				"workflows/artifact_image_fixture.yaml":          workflow,
 				"instructions/artifact-image-fixture.md":         "Read the exact assigned input; retain evidence across checkpoints.",
 				"instructions/artifact-image-planner-fixture.md": "Check exact reads.",

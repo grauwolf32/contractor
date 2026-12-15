@@ -32,9 +32,7 @@ func (r PlannerRef) Selector() string {
 }
 
 // ParameterSlot is the v1alpha1 string parameter contract.
-type ParameterSlot struct {
-	Required bool `json:"required"`
-}
+type ParameterSlot = contracts.ActionParameter
 
 // ArtifactBinding identifies one versionless RunScope binding selected by
 // trusted Workflow configuration.
@@ -263,6 +261,7 @@ type ResolvedStage struct {
 // Workflow digests are intentionally not part of v1alpha1; Runs persist this
 // complete value as their execution authority.
 type ResolvedWorkflow struct {
+	Description         string                        `json:"description,omitempty"`
 	TokenBudget         *TokenBudget                  `json:"tokenBudget,omitempty"`
 	StageTimeoutSeconds StageTimeoutSeconds           `json:"stageTimeoutSeconds,omitempty"`
 	MaxSubtasks         contracts.PlannerSubtaskLimit `json:"maxSubtasks,omitempty"`

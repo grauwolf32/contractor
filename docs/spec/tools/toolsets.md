@@ -367,6 +367,11 @@ not extracted into per-parameter descriptions.
 **TLS-R35.** Native Skill tools use explicit declarations with the same wording
 rules ([Skills](skills.md)).
 
+Gateway conversion normalizes schema keywords only at schema nodes.
+Preserve authored property names, definition names and literal data (including
+examples and defaults) even when a name matches an SDK schema keyword.
+This also applies to the shared structured response encoder.
+
 **TLS-R36.** Changing descriptions changes model-visible guidance; evaluation
 comparisons pin the actual declarations, including docstrings
 ([Evaluation format](../evals/format.md)).
@@ -411,9 +416,10 @@ possibly-sent semantics retain their owners. Instrumentation transports diagnost
 without interpreting argument semantics or adding synthetic calls.
 The Audit proposal assembler explains recognized material-handle, workflow,
 hypothesis and system-input binding rejections with fixed field placeholders.
-The artifact cursor owner explicitly rejects an empty string and explains
-omitted/null fresh reads and unchanged exact cursors; it never falls back to
-the current revision on an invalid cursor.
+The two artifact read functions identify the required fields in their
+declarations and diagnostics (ART-R148). Direct the model to `read_input`
+for assigned keys and `read_artifact` for current addresses. Unknown input keys
+and conflicting fields cannot cause a different read.
 Audit result tools identify invalid verdicts by their declared field, expected
 string type and allowed values; booleans are never converted to conclusions.
 Finding check suggestions identify the invalid objective or method by bounded
@@ -572,9 +578,11 @@ payload cannot create a descriptor. These selections are supported.
   range using inclusive absolute file coordinates. Runtime verifies the
   workspace source mapping and whole-file digest against the read before
   preparing its ordinary code proof.
-- `read_artifact` selects the exact revision actually read, even after another
-  read of the same name. A metadata-only response cannot be selected.
-  Citation never grants a write base or rolls one back.
+- Both `read_artifact` and `read_input` record the selected
+  `read_artifact` operation with the exact revision actually read, even after
+  another read of the same name. A metadata-only response cannot be selected.
+  Citation never grants a write base or rolls one back. Allocation and invocation
+  metrics count the single selected operation. Spans identify the model function.
 - `http_request` selects its original retained exchange, subject to capture
   ownership and availability. Selection never sends another request.
 - `ls`, `glob` and `list_artifacts` select the returned page as an observation.
@@ -756,3 +764,31 @@ The tools compute local document semantics. The Worker judges outstanding
 source scope. The authored Workflow owns the iteration count and exits.
 Revisit the stop condition if checked quiet passes miss material additions
 on independent manual review.
+
+### Selecting a single action
+
+**TLS-R50.** `action-selection@1` exports `select_action` as its sole
+capability. An isolated ADK Agent may combine this selector with explicitly
+declared read-only tools from `run-artifacts@1` (`list_artifacts`,
+`read_artifact`) and `memory-tools@1` (`list_memories`, `list_memory_tags`,
+`read_memory`, `search_memory`). Each reader keeps its ordinary authority
+and visibility. The `read_artifact` grant supplies both ART-R148 functions.
+Reject other toolsets, writes, Skills and additional
+completion owners. Allow independent reads in parallel. Reject every
+call in a response mixing an action with any other call before execution. One prepared terminal writer exposes
+a separate `call_<alias>` function per [CTL-R181](../execution/control-plane.md)
+action in lexical order. This avoids a nested union and gives the model
+only the open fields for a specific choice. Aliases start with an ASCII
+letter or digit, contain only letters, digits, underscores or hyphens and
+fit 59 bytes. Reserve `stop`. Field names use the same grammar plus dots
+and fit 64 bytes. Expose `call_stop()` only for an explicit stop exit.
+
+Validate the original closed argument object before writing. Reject unknown,
+missing, null, non-string, out-of-range or oversized values, with correction
+within the original budget. Use the ordinary conditional text publication
+to save one JSON result in the current namespace. The exact fields are
+`schema` equal to `contractor.call-decision.v1`, `producer` equal to the current
+StageExecution ID, and `kind` equal to `execute` with `action` and `arguments`,
+or `stop` without either member. Never dispatch from the tool. Apply
+[WRK-R210](../execution/worker.md) across the entire group of functions,
+including duplicate calls in one response.

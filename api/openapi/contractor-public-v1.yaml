@@ -19474,7 +19474,12 @@ components:
       type: object
       additionalProperties: false
       required: [required]
-      properties: {required: {type: boolean}}
+      properties:
+        required: {type: boolean}
+        description: {type: string, maxLength: 512}
+        minLength: {type: integer, minimum: 0, maximum: 8192}
+        maxLength: {type: integer, minimum: 1, maximum: 8192}
+        enum: {type: array, minItems: 1, maxItems: 32, uniqueItems: true, items: {type: string, maxLength: 256}}
     ArtifactSlot:
       type: object
       additionalProperties: false
@@ -19546,6 +19551,7 @@ components:
       additionalProperties: false
       required: [ref, entryStage, parameters, inputs, outputs]
       properties:
+        description: {type: string, maxLength: 2000, description: Selection guidance for a calling Workflow.}
         tokenBudget: {$ref: '#/components/schemas/WorkflowTokenBudget'}
         stageTimeoutSeconds: {$ref: '#/components/schemas/WorkflowStageTimeoutSeconds'}
         maxSubtasks: {$ref: '#/components/schemas/PlannerSubtaskLimit'}
@@ -19802,8 +19808,12 @@ components:
           additionalProperties:
             type: object
             additionalProperties: false
-            required: [workflow, digest, nextStage]
+            required: [digest, nextStage]
+            oneOf:
+              - required: [workflow]
+              - required: [agent]
             properties:
+              agent: {$ref: '#/components/schemas/Selector'}
               workflow: {$ref: '#/components/schemas/Selector'}
               kind: {type: string, enum: [explore, expand, refine, observe, discriminate, falsify, reread]}
               tokens: {$ref: '#/components/schemas/RunTokenCount'}
@@ -19950,6 +19960,7 @@ components:
       additionalProperties: false
       required: [ref, entryStage, parameters, inputs, outputs, stages]
       properties:
+        description: {type: string, maxLength: 2000, description: Selection guidance for a calling Workflow.}
         tokenBudget: {$ref: '#/components/schemas/WorkflowTokenBudget'}
         stageTimeoutSeconds: {$ref: '#/components/schemas/WorkflowStageTimeoutSeconds'}
         maxSubtasks: {$ref: '#/components/schemas/PlannerSubtaskLimit'}

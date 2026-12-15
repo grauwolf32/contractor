@@ -1,0 +1,50 @@
+schema_version: '1.0'
+id: V580-009
+title: Read pinned Worker inputs by name and current artifacts by address
+milestone: server-operations-2026-12
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+depends_on: [V580-008]
+languages: [python, go, markdown]
+goal: Let the model read assigned material by its short name without copying a token.
+demonstration: Replace the current artifact after assignment. Read its new content by address and the original by input name including later lines.
+context:
+  authority: >-
+    The user on 2026-12-16 chose read_input and read_artifact with offset and limit.
+    This replaces both the combined selector and the cursor function in V500-025 and V580-008.
+  specification: [docs/spec/artifacts/artifact-store.md#ART-R148, docs/spec/execution/worker.md#WRK-R205, docs/spec/tools/toolsets.md#TLS-R44]
+  boundary: >-
+    Runtime owns exact input bindings and repeat admission per invocation. Server still validates the same read grant and all refs.
+    An address always reads current. Input windows remain exact across parallel calls and compaction.
+    The existing byte position inside a split line is necessary to read arbitrarily long UTF-8 lines without loss.
+    Revisit the interface if live reads still fail on selection.
+scope:
+  in: [Task prompt, reader declarations and invocation bindings, pagination, exact observation references, regression selectors and focused checks]
+  out: [Other list pagination, rewriting immutable instructions, changing model choices or finalization]
+requirements:
+  - {id: R1, text: Expose required name for read_input and namespace and name for current read_artifact. No read cursors or revision arguments.}
+  - {id: R2, text: Use the existing visibility rules and exact input revisions. Preserve page bounds and independent parallel reads.}
+failure_outcomes:
+  - operation: Read an input or address
+    permanent: Reject invalid or unknown selectors before I/O. Never fall forward to a different revision.
+    retryable: Keep the existing transport rules and tool budgets.
+    ambiguous: Read-only. No receipts or replay.
+    cancelled: Existing Worker cleanup clears bindings and joins reads.
+    timeout: Original deadline applies.
+cardinality:
+  - {collection: Text page, expected: 200 lines, maximum: 400 lines, bound: 128 KiB visible text and exact partial-line positions.}
+lifecycle:
+  - {entity: Input bindings, delete: Invocation exit, retention: Existing assigned refs and bounded trusted input observations only.}
+acceptance_criteria:
+  - {id: A1, given: An updated binding, when: Both functions read it, then: Current and pinned results differ as expected on real Server and Runtime.}
+  - {id: A2, given: A selected reader, when: The model pages or makes invalid calls, then: Closed schemas and safe diagnostics preserve visibility and text boundaries.}
+tests:
+  - {command: Targeted Runtime reader and ADK tests, covers: [A1, A2]}
+  - {command: Focused Go process scenarios using disposable PostgreSQL, covers: [A1, A2]}
+  - {command: python3 scripts/check_spec.py, covers: [A1, A2]}
+
+implementation_commit: 437a6f4a3e871c2b7187d1886749980fb8e181b3
+verification: >-
+  606 focused Runtime tests, 3 recorded regression checks and 5 Go process tests with disposable PostgreSQL passed. Ruff, spec and task checks passed.
