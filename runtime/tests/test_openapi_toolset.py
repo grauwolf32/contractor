@@ -2455,11 +2455,14 @@ class MemoryArtifactClient:
     async def read_artifact_metadata(self, ref):
         from types import SimpleNamespace
 
-        stored = (
-            self.bindings[(ref.namespace, ref.name)]
-            if ref.revision is None
-            else self.history[(ref.namespace, ref.name, ref.revision)]
-        )
+        try:
+            stored = (
+                self.bindings[(ref.namespace, ref.name)]
+                if ref.revision is None
+                else self.history[(ref.namespace, ref.name, ref.revision)]
+            )
+        except KeyError:
+            raise ArtifactAPIError(grpc.StatusCode.NOT_FOUND, "artifact_not_found", False) from None
         return SimpleNamespace(artifact=ref.model_copy(update={"revision": stored.revision}))
 
     async def read_artifact(
@@ -3355,6 +3358,7 @@ def two(): return []
         result = await finish("app.py", "")
         assert result["ready"] and result["decision"] == "continue"
         assert result["metrics"]["gaps"] == 1 and finish.document_ready()
+        assert not first["check_openapi_coverage"].document_ready()
         assert not (await first["check_openapi_coverage"]())["ready"]
         assert not finish.document_ready()
         ref = ArtifactRef.model_validate(result["document"])
@@ -3375,6 +3379,9 @@ def two(): return []
         saved = json.loads(client.bindings[("third", "progress")].data)
         assert saved["decision"] == "stop" and saved["baseline"] == changed["document"]
         assert saved["document"] == stopped["document"]
+        check = third["check_openapi_coverage"]
+        assert not check.document_ready()
+        assert (await check())["ready"] and check.document_ready() and finish.document_ready()
         await third["upsert_openapi_component"](
             "schemas", "Number", {"type": "integer"}, ["app.py"]
         )
@@ -3465,3 +3472,53 @@ def test_incremental_contract_counts_full_bounded_batch_and_catches_replacement(
     replacement["/item/4095"] = {"post": {}}
     with pytest.raises(ToolInputError, match="Restore"):
         openapi_module._contract_delta(initial, {"paths": replacement})
+
+
+def test_incremental_progress_restores_only_the_write_base(tmp_path, monkeypatch):
+    async def scenario():
+        client = FaultInjectingArtifactClient(MemoryArtifactClient())
+        monkeypatch.setattr(openapi_module, "_run_vacuum", clean_vacuum)
+
+        async def resume():
+            state = WorkerState()
+            tools = await make_tools(
+                tmp_path,
+                client,
+                state,
+                namespace="initial",
+                builder=True,
+                checked=True,
+                project_workspace=StaticWorkspaceReader({"app.py": "pass"}),
+            )
+            versions = state.resources.selected_versions
+            versions.clear()
+            for ref in state.resources.prepared_bindings():
+                versions.observe(ref)
+            versions.begin_response()
+            return tools
+
+        tools = await resume()
+        await tools["upsert_openapi_path"](
+            "/one", {"get": {"responses": {"200": {"description": "OK"}}}}, ["app.py"]
+        )
+        # The document can exist before the first progress publication.
+        tools = await resume()
+        first = await tools["finish_openapi_pass"]("one", "more")
+        assert client.attempts[-1][-1] is None
+        tools = await resume()
+        finish = tools["finish_openapi_pass"]
+        assert not finish.document_ready() and not tools["check_openapi_coverage"].document_ready()
+        second = await finish("two", "")
+        assert finish.document_ready() and client.attempts[-1][-1] == first["progress"]["revision"]
+        assert not tools["check_openapi_coverage"].document_ready()
+        tools = await resume()
+        other = client.inner.seed(
+            "initial", "progress", "application/json", b'{"decision":"continue"}'
+        )
+        with pytest.raises(ToolInputError, match="reconciliation"):
+            await tools["finish_openapi_pass"]("three", "")
+        assert client.attempts[-1][-1] == second["progress"]["revision"]
+        assert client.bindings[("initial", "progress")].revision == other.revision
+        assert not tools["finish_openapi_pass"].document_ready()
+
+    asyncio.run(scenario())
