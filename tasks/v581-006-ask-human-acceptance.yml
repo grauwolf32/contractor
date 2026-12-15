@@ -5,7 +5,7 @@ milestone: worker-human-input-2026-12
 epic: quality
 kind: chore
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V581-003, V581-005, V581-011]
 languages: [go, python, typescript, markdown]
 goal: >-

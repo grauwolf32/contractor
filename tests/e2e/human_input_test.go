@@ -39,6 +39,11 @@ func TestHumanInputOperation(t *testing.T) {
 		if err = os.WriteFile(filepath.Join(target, "workflows", "question.yaml"), raw, 0600); err != nil {
 			t.Fatal(err)
 		}
+		short := bytes.Replace(raw, []byte("name: choose-format"), []byte("name: short-question"), 1)
+		short = bytes.Replace(short, []byte(`value: "3600"`), []byte(`value: "3"`), 1)
+		if err := os.WriteFile(filepath.Join(target, "workflows", "short-question.yaml"), short, 0600); err != nil {
+			t.Fatal(err)
+		}
 	}, map[string]string{"CONTRACTOR_CREDENTIAL_MASTER_KEY_FILE": master})
 	settings := settingsstore.NewPostgresStore(h.pool)
 	cfg, err := settings.GetSchedulerSettings(h.ctx)
@@ -81,6 +86,25 @@ func TestHumanInputOperation(t *testing.T) {
 			case <-time.After(25 * time.Millisecond):
 			}
 		}
+	}
+	// Use public cancellation and a real short Workflow reply window.
+	// Neither terminal outcome may dispatch the consumer.
+	for _, end := range []string{"cancelled", "failed"} {
+		input := body
+		if end == "failed" {
+			input = bytes.Replace(body, []byte("choose-format@1"), []byte("short-question@1"), 1)
+		}
+		id := postProjectRun(t, op.client, op.baseURL, project.ProjectID, "closed-"+end, input, false)
+		q := wait(id)
+		path := "/v1/runs/" + id
+		if end == "cancelled" {
+			op.request("POST", path+"/cancel", map[string]string{"reason": "Withdraw request"}, http.StatusAccepted, nil)
+		}
+		closed := h.terminal(t, id, end)
+		if closed.AwaitingInput || closed.HumanInput != nil || len(closed.Outputs) != 0 || len(closed.Attempts) != 1 {
+			t.Fatal("closed question remained actionable")
+		}
+		op.request("POST", path+"/input", runstore.InputReply{RequestID: q.RequestID, Choice: "both"}, 409, headers("late-"+end))
 	}
 	first := create("first")
 	question := wait(first)

@@ -114,6 +114,7 @@ EXPECTED_BROWSER_STACK_TESTS = {
     "TestUIProcessDatabaseIsolation",
     "TestBrowserUIBuildSurvivesSiblingRebuild",
     "TestBrowserGatewayGeneratedModelRoutes",
+    "TestBrowserAskHumanResume",
     "TestBrowserHumanInput",
     "TestBrowserOperationsStack",
     "TestBrowserProjectModelSelection",
