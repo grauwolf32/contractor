@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 13ecfd74ad681f6bfcec8a876cc9f9fde273206b
 depends_on: [V497-064]
 languages: [typescript]
 goal: >-
@@ -78,3 +79,18 @@ tests:
     covers: [A1, A2, A3]
   - command: cd ui && corepack pnpm run typecheck && node scripts/check-css.mjs
     covers: [A1, A3]
+verification:
+  result: >-
+    A1 through A3 passed. The focused Vitest runs passed 103 tests in seven
+    files plus seven related Project route cases. Fourteen Chromium cases
+    passed against the production UI with synthetic data. Checked group
+    controls at 320, 390, 760, 1024 and 1440 px in light, dark and black.
+    Opening and navigating the 12-file example read only selected files.
+  related_checks:
+    - TypeScript app and e2e projects, scoped ESLint and Prettier, check-css and git diff --check passed.
+    - The task and specification validators passed. No live execution or full test suite was used.
+  separate_failure: >-
+    The wider eight-file Vitest run passed 120 of 121 tests. The Project
+    Workflow recommendation test at projects.test.tsx:1150 did not reach
+    the Run route. The same assertion failed on the unchanged main snapshot
+    e626f83de in a separate directory. It does not exercise material groups.
