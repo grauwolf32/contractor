@@ -2,14 +2,11 @@ package artifactops
 
 import (
 	"cmp"
-	"encoding/json"
 	"errors"
 	"regexp"
 	"slices"
-	"unicode/utf8"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
-	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
 
 // MaxResearchBytes also bounds the descriptor before any payload read.
@@ -133,7 +130,15 @@ func scoreForecast(reason string, rank []hypothesisRank, v []int) (primary, seco
 // SelectResearch selects a single proposed observation without executing it.
 func SelectResearch(data []byte, strategy string) ([]byte, error) {
 	var p proposalSet
-	if !contracts.ValidResearchStrategy(strategy) || len(data) > MaxResearchBytes || !utf8.Valid(data) || strictjson.DecodeNonNull(data, &p) != nil {
+	if !decodeResearch(data, &p) {
+		return nil, errResearch
+	}
+	return p.selectCheck(strategy)
+}
+
+// Selection and observation replay use the same validated fixed pool.
+func (p proposalSet) selectCheck(strategy string) ([]byte, error) {
+	if !contracts.ValidResearchStrategy(strategy) {
 		return nil, errResearch
 	}
 	rank, err := p.rank()
@@ -162,5 +167,5 @@ func SelectResearch(data []byte, strategy string) ([]byte, error) {
 			best, other = a, b
 		}
 	}
-	return json.Marshal(d)
+	return researchJSON(d)
 }

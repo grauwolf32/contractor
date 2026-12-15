@@ -29,7 +29,7 @@ func ObserveResearch(proposals, decision, measurement []byte) ([]byte, error) {
 	if strictjson.DecodeNonNull(proposals, &p) != nil || strictjson.DecodeNonNull(decision, &d) != nil || strictjson.DecodeNonNull(measurement, &m) != nil {
 		return nil, errResearch
 	}
-	expected, err := SelectResearch(proposals, d.Strategy)
+	expected, err := p.selectCheck(d.Strategy)
 	if err != nil {
 		return nil, err
 	}
