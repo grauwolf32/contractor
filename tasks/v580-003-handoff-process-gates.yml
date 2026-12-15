@@ -1,0 +1,27 @@
+schema_version: '1.0'
+id: V580-003
+title: Include existing Worker and Server operation handoff checks in release selection
+milestone: server-operations-2026-12
+epic: workflows
+kind: chore
+introduced_by: V578-019
+priority: P2
+status: in_progress
+depends_on: []
+languages: [go, python]
+goal: Keep the release inventory complete for the process checks exercised by action handoffs.
+context:
+  review: V580-002 focused release graph check
+  finding: >-
+    make/release.mk and scripts/check_release_verify_graph.py omit the observation
+    fixtures from V578-019, the question menu comparison from V564-163
+    and the terminal writer check from V564-166.
+scope:
+  in: [Add the four existing tests to the process gate and its expected inventory.]
+  out: [Changes to shipped configuration or production timing.]
+acceptance_criteria:
+  - {id: A1, text: The release graph covers all four tests.}
+  - {id: A2, text: The focused tests still exercise the existing handoffs.}
+tests:
+  - {command: python3 scripts/check_release_verify_graph.py, covers: [A1]}
+  - {command: "go test -tags=e2e ./tests/e2e -run '^Test(ObservedPool.*|OpenMenuAcrossProductionProcesses|InquiryReviewReceiptAcrossProductionProcesses)$' -count=1", covers: [A2]}
