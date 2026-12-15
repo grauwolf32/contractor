@@ -86,6 +86,7 @@ type Store interface {
 	HasSummaryEscalation(context.Context, string, string) (bool, error)
 	ListTerminalStageExecutionsWithAllocations(context.Context, []string) ([]runstore.StageExecution, error)
 	GetStageExecution(context.Context, string) (runstore.StageExecution, error)
+	SuccessfulPredecessor(context.Context, string, string) (runstore.StageExecution, error)
 	ListStageAllocations(context.Context, string) ([]runstore.StageAllocation, error)
 	// ListStageAllocationsBatch reads the allocations of several existing
 	// StageExecutions in one statement, keyed by StageExecution; an execution

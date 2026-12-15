@@ -16,6 +16,7 @@ import (
 )
 
 type executableWorkflow struct {
+	selection resolved.Selection
 	workflow  resolved.ResolvedWorkflow
 	stageName string
 	stage     resolved.ResolvedStage
@@ -33,6 +34,9 @@ func decodeExecutableWorkflow(run runstore.WorkflowRun) (executableWorkflow, err
 	// so the bound is measured on the snapshot's encoding, exactly as Run
 	// creation measured it (CAT-R76).
 	if _, err := resolved.EncodeResolvedWorkflowSnapshot(workflow); err != nil {
+		return executableWorkflow{}, fmt.Errorf("%w: %v", ErrUnsupportedWorkflow, err)
+	}
+	if err := workflow.ValidateParameterValues(run.Parameters); err != nil {
 		return executableWorkflow{}, fmt.Errorf("%w: %v", ErrUnsupportedWorkflow, err)
 	}
 	if workflow.Ref.Name != run.WorkflowName || workflow.Ref.Version != run.WorkflowVersion ||
@@ -152,7 +156,7 @@ func validatePersistedExecution(
 			}
 		}
 	}
-	if !reflect.DeepEqual(execution.StageContext.Parameters, workflow.stageParameters(run.Parameters)) ||
+	if !workflow.validActionContext(run, execution.StageContext) ||
 		len(execution.StageContext.Artifacts) != len(workflow.stage.Context.Artifacts) {
 		return fmt.Errorf("persisted StageContext differs from the immutable Run input")
 	}
@@ -253,6 +257,10 @@ func bindingRequirements(
 		if err := contracts.ValidateResolvedSkills(binding.Template, resolvedSkills); err != nil {
 			return nil, fmt.Errorf("resolve Skills for Agent %q: %w", name, err)
 		}
+		var menu *contracts.ActionMenu
+		if stage.ActionGate != nil {
+			menu = stage.ActionGate.Menu.Clone()
+		}
 		var document *contracts.PreparedDocument
 		alias, toolset := "existing_openapi", "openapi@1"
 		if len(stage.Context.Documents) > 0 {
@@ -289,6 +297,7 @@ func bindingRequirements(
 			ResolvedSkills:    resolvedSkills,
 			ExecutionConfig:   allocationExecutionConfig(selection),
 			RuntimeSelection:  &selection,
+			ActionMenu:        menu,
 			PreparedDocument:  document,
 			Workspace:         contracts.CloneAllocationWorkspaceSpec(workspace),
 		})

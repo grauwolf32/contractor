@@ -1,0 +1,10 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: note_editor, version: "1"}
+spec:
+  description: Summarize notes.
+  runtime: adk@1
+  instructions: {ref: instructions/action-fixture.md}
+  toolsets:
+    - {ref: text-artifacts@1, tools: [write_text_artifact]}
+  sandboxProfile: local-workdir@1

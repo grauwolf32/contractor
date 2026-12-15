@@ -10,6 +10,7 @@ from pydantic import (
     model_validator,
 )
 
+from contractor_runtime.contracts.actions import ActionMenu
 from contractor_runtime.contracts.artifacts import ArtifactRef, is_model_hidden_binding
 from contractor_runtime.contracts.base import (
     ARTIFACT_NAME_PATTERN,
@@ -167,6 +168,7 @@ class AllocationSpec(VersionedWireModel):
     )
     runtime_settings: RuntimeSettings
     resolved_runtime_config_provenance: ResolvedRuntimeConfigProvenance
+    action_menu: ActionMenu | None = Field(default=None, exclude_if=lambda value: value is None)
     prepared_document: PreparedDocument | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -256,6 +258,25 @@ class AllocationSpec(VersionedWireModel):
 
     @model_validator(mode="after")
     def validate_spec(self) -> Self:
+        template = self.agent_template
+        selectors = [
+            s
+            for s in template.toolsets
+            if (s.ref.toolset_id, s.ref.version) == ("action-selection", "1")
+        ]
+        if bool(selectors) != (self.action_menu is not None) or (
+            selectors
+            and (
+                len(template.toolsets) != 1
+                or list(selectors[0].tools) != ["select_action"]
+                or template.skills
+                or (template.runtime.runtime_id, template.runtime.version) != ("adk", "1")
+                or template.summarizer is not None
+                or self.worker_session_mode != "isolated"
+                or self.completion_contract is not None
+            )
+        ):
+            raise ValueError("Action menu requires an isolated action selector")
         restricted = self.workspace is not None and self.workspace.files is not None
         if restricted and self.workspace is not None:
             self._validate_materials(self.workspace)

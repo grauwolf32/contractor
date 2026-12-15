@@ -95,6 +95,12 @@ func (s operationStore) ListTerminalStageExecutionsWithAllocations(ctx context.C
 	return s.base.ListTerminalStageExecutionsWithAllocations(ctx, excludedStageIDs)
 }
 
+func (s operationStore) SuccessfulPredecessor(ctx context.Context, runID, target string) (runstore.StageExecution, error) {
+	ctx, cancel := context.WithTimeout(ctx, s.timeout)
+	defer cancel()
+	return s.base.SuccessfulPredecessor(ctx, runID, target)
+}
+
 func (s operationStore) GetStageExecution(ctx context.Context, stageID string) (runstore.StageExecution, error) {
 	ctx, cancel := context.WithTimeout(ctx, s.timeout)
 	defer cancel()

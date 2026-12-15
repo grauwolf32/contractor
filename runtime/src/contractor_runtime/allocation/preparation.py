@@ -371,6 +371,11 @@ class AllocationPreparation:
                     else {}
                 ),
                 **(
+                    {"action_menu": spec.action_menu, "stage_execution_id": spec.stage_execution_id}
+                    if ref == "action-selection@1"
+                    else {}
+                ),
+                **(
                     {"completion_contract": spec.completion_contract}
                     if ref == "audit-results@2"
                     else {}

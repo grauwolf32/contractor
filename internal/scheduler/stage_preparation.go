@@ -39,6 +39,15 @@ func (s *Scheduler) createStageExecution(
 func (w executableWorkflow) stageParameters(parameters map[string]string) map[string]string {
 	// The common case is also used during recovery validation. Leave it
 	// allocation-free and clone at the StageContext ownership boundary.
+	if g := w.stage.ActionGate; g != nil && g.Menu != nil {
+		visible := map[string]string{}
+		for _, key := range g.VisibleParameters {
+			if value, ok := parameters[key]; ok {
+				visible[key] = value
+			}
+		}
+		return visible
+	}
 	entry := w.workflow.Stages[w.workflow.EntryStage].Operation
 	if entry == nil || entry.Ref != contracts.ParameterToArtifact || w.stageName == w.workflow.EntryStage {
 		return parameters
@@ -66,12 +75,27 @@ func (s *Scheduler) buildStageCreation(
 	}
 	if configuration.context != nil {
 		contextSnapshot = configuration.context.Clone()
+	} else if err := s.pinActionContext(ctx, run, workflow, configuration, &contextSnapshot); err != nil {
+		return NextStageCreation{}, err
 	} else if declarations := workflow.stage.Context.Artifacts; len(declarations) != 0 {
 		names := slices.Sorted(maps.Keys(declarations))
 		refs := make([]contracts.ArtifactRef, len(names))
 		for i, name := range names {
 			declaration := declarations[name]
 			refs[i] = auditPinnedContextRef(run, contracts.ArtifactRef{Namespace: declaration.Namespace, Name: declaration.Name})
+			if a := contextSnapshot.Action; a != nil {
+				if ref, ok := actionPin(a, declaration); ok {
+					refs[i] = ref
+				} else if a.Alias != "" {
+					return NextStageCreation{}, fmt.Errorf("%w: missing exact action input", errInvalidRunState)
+				}
+			} else if prev := configuration.previous; prev != nil && prev.StageContext.Action != nil && prev.CandidateResult != nil {
+				for _, ref := range prev.CandidateResult.Artifacts {
+					if ref.Namespace == declaration.Namespace && ref.Name == declaration.Name {
+						refs[i] = ref.Clone()
+					}
+				}
+			}
 		}
 		values, err := s.artifacts.ResolveBatch(ctx, run.RunID, refs)
 		if err != nil {
@@ -132,6 +156,8 @@ func (s *Scheduler) buildStageCreation(
 }
 
 type stageExecutionConfiguration struct {
+	previous                 *runstore.StageExecution
+	selection                resolved.Selection
 	plannerContextManagement *resolved.PlannerContextManagement
 	variant                  runstore.StageExecutionConfigVariant
 	ordinal                  *int

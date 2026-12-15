@@ -40,13 +40,24 @@ class ContractorFunctionTool(FunctionTool):
     """
 
     def __init__(
-        self, func: Callable[..., Any], *, logical_invocation_id: Callable[[Any], str]
+        self,
+        func: Callable[..., Any],
+        *,
+        logical_invocation_id: Callable[[Any], str],
+        action: tuple[str, str, dict[str, Any]] | None = None,
     ) -> None:
         super().__init__(func)
+        self._action = action
+        if action is not None:
+            self.name, self.description, _ = action
         self._integer_parameters = _integer_parameters(func)
         self._logical_invocation_id = logical_invocation_id
 
     def _get_declaration(self) -> types.FunctionDeclaration | None:
+        if self._action is not None:
+            return types.FunctionDeclaration(
+                name=self.name, description=self.description, parameters_json_schema=self._action[2]
+            )
         declaration = super()._get_declaration()
         if declaration is None:
             return None
@@ -81,6 +92,8 @@ class ContractorFunctionTool(FunctionTool):
         rejection = self.contractor_raw_argument_error(args)
         if rejection is not None:
             raise rejection
+        if self._action is not None:
+            return await self.func(self.name, args)
         return await super().run_async(
             args=args, tool_context=_LogicalToolContext(tool_context, logical_id)
         )

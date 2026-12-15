@@ -219,7 +219,9 @@ a pre-send provider limit. Escalations changing participants are unsupported.
 ### Pinned Workflow calls
 
 **WFL-R106.** An authored Workflow can declare one non-entry `call` Stage
-and `spec.actions` with one to eight distinct alias keys. Each value contains
+and `spec.actions` with one to eight distinct alias keys. The explicit
+Worker selection form is defined in WFL-R113. In the shared-input form
+each value contains
 `workflow` with an exact installed selector. Only for a
 [SOP-R37](../execution/server-operations.md) producer, also require `kind`
 on every alias. Pin the sum of all participant grants in each callee and
@@ -229,7 +231,7 @@ verification class. Reject paid retry paths in those callees. Use
 The call requires
 `selector: {artifact: copied, field: action}` with the name of a required
 JSON result of its single success predecessor and a top-level field.
-Its only optional field is `checkWorkerResults: true` (WFL-R99). Omission
+In the shared-input form its only optional field is `checkWorkerResults: true` (WFL-R99). Omission
 preserves the ordinary private handoff. The compiler copies the selection
 to `checkBeforeNext` on every private Stage of every action and iteration.
 It does not change the pinned child, join, token grants or model selections.
@@ -253,8 +255,8 @@ may dispatch another action. Validate these bindings on snapshot read too.
 Resolve every choice at publication and snapshot creation,
 including an inactive choice. A target has one to eight linear isolated
 Stages, no nested calls, repeat, Audit role, scan planning, summary or
-escalation. Parameter declarations, Stage timeout and subtask limits must
-match the caller exactly. Require matching media and required slots, with
+escalation. Stage timeout and subtask limits must match the caller exactly.
+The shared-input form also requires identical parameter declarations. Require matching media and required slots, with
 ordinary inputs from the parent inputs or producer results. A research
 call may also forward `state` when the required binding is exactly the
 current SOP-R37 producer's carried JSON state. This grants no access to
@@ -268,7 +270,7 @@ every expanded Stage. Bound the total graph with calls to 145 Stages
 including copies and all alternatives, and the snapshot to 2 MiB.
 
 **WFL-R108.** The producing Stage stores `actionGate` with artifact, field
-and a closed table of aliases, exact Workflow refs, resolved content digests
+and a closed table of aliases, exact Workflow or AgentTemplate refs, resolved content digests
 and target Stage names. Check the same 32 KiB JSON contract as WFL-R104.
 Missing, unknown and malformed choices fail before dispatch. The ordinary
 success fallback is fail. Only the selected branch can execute. A final
@@ -276,6 +278,46 @@ success fallback is fail. Only the selected branch can execute. A final
 per-turn location before continuing. All Stages use the parent Run's
 existing transition receipt, cancellation and retention. Resuming a Run
 uses its pinned graph without a new catalog lookup.
+
+**WFL-R113.** For model selection use one isolated `passthrough@1` predecessor
+with one [TLS-R50](../tools/toolsets.md) Agent, one required
+`application/json` result named `decision` at its own `decision` binding and
+no summarizer. The call declares `selector: {artifact: decision, field: action}`,
+`arguments: {field: arguments}` and an explicit `visibleParameters` list
+(possibly empty). Only declared, distinct caller names are visible. The
+entry-only parameter of [SOP-R38](../execution/server-operations.md) is
+unavailable both for visibility and for child arguments. A repeat can test
+`kind` for `stop` on this same result. Other stop tests are invalid.
+Use one mode for the whole table. Resolve every alternative before admission.
+
+Each choice has an explicit `inputs` mapping from local name to required
+call-context alias. Use required, type-compatible ordinary Workflow inputs.
+A `workflow` target declares its own nonblank `spec.description` and an
+explicit `parameters` map. Bind each required child name once. Each binding
+selects a string `literal` with `value`, a caller `parameter` with `name`,
+or a `decision` with no other data. A required binding cannot depend on an
+optional caller value. Omit absent optional values. Check fixed bindings at
+Run admission, including unselected choices. Validate the complete projection
+when selecting. No implicit inheritance, templating or coercion is allowed.
+
+An `agent` target pins the exact template and its description, an objective,
+an instruction ref, a required `task` from `decision` with description and
+positive maximum length, and one `result` with name and media types.
+Compile one ordinary isolated passthrough Stage with logical Agent `worker`,
+the caller's Worker execution defaults and its own grant when budgeted.
+Use the real template digest and selector in the gate. A target is either
+a Workflow or an AgentTemplate. The public gate shows identity, digest and
+continuation. It omits the private mapping and menu.
+
+For this mode allow isolated single model Workers without active-check
+tools or workspace side effects and fixed-argument Run-local
+`artifact-copy@1`, `document-validate@1` and `manifest-check@1` transformations.
+Decision strings are Worker parameters only. They cannot choose an operation,
+a Project write, a tool Worker, a model, a credential or an output binding.
+Use the ordinary join and release the scope after the copy. The Scheduler
+owns transitions, so no Worker holds a slot while waiting for another.
+Reconsider the restricted operation set only with a caller and a verified
+input, effect and recovery contract.
 
 ### Outcomes and transition actions
 
@@ -384,8 +426,14 @@ Run are owned by [CAT-R29 to CAT-R35](catalog.md).
 ### Parameters
 
 **WFL-R4.** `spec.parameters` is a mapping of stable parameter names to
-string-slot contracts. Each contract contains exactly one mandatory boolean
-field, `required`; it has no default.
+string-slot contracts. Each contains the mandatory boolean `required`
+without a default. Optional `description`, `minLength`, `maxLength` and `enum`
+constrain direct and bound values alike (LIM-WFL-17). Compare without
+trimming, case folding or normalization. An open decision field requires a
+nonblank description and a finite enum or explicit maximum length. Enum
+values must also satisfy the length constraints. Optional `spec.description`
+(up to 2000 code points) describes when to select this Workflow and is
+independent of presentation metadata.
 
 **WFL-R5.** `v1alpha1` has no parameter type declaration, because
 every accepted parameter value is a string.
@@ -1146,6 +1194,7 @@ example under [Examples](#examples).
 
 | Field | Meaning | Rules |
 | --- | --- | --- |
+| `description` | Selection guidance | WFL-R4, WFL-R113 |
 | `parameters` | Named string parameters | WFL-R4, WFL-R5 |
 | `inputs` | Public input artifact slots | WFL-R53 to WFL-R58, WFL-R83 |
 | `outputs` | Public output artifact slots, optionally `primary` and `projectMaterial` | WFL-R54 to WFL-R57, WFL-R66 to WFL-R69, WFL-R74 |

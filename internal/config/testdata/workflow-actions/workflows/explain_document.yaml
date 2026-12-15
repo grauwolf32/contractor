@@ -1,0 +1,35 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: explain_document, version: "1"}
+spec:
+  description: Explain a document.
+  parameters:
+    audience: {required: true, description: Reader role, enum: [editor, developer]}
+    focus: {required: false, description: Topic, minLength: 1, maxLength: 5}
+    language: {required: true, enum: [private-locale]}
+    style: {required: true}
+  inputs:
+    document: {required: true, mediaTypes: [text/plain]}
+  outputs:
+    result: {required: true, mediaTypes: [text/plain]}
+  executionConfig:
+    workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
+  entryStage: explain
+  stages:
+    explain:
+      objective: Explain the assigned document.
+      instructions: {ref: instructions/action-fixture.md}
+      planner: passthrough@1
+      agents:
+        editor: {template: note_editor@1}
+      context:
+        artifacts:
+          document: {namespace: inputs, name: document, required: true}
+      result:
+        artifacts:
+          explanation: {required: true, mediaTypes: [text/plain], from: {namespace: editor, name: explanation}}
+      workflowOutputs: {result: explanation}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

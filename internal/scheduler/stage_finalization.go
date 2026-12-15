@@ -22,10 +22,10 @@ import (
 // enterFinalizing validates and fences before the atomic candidate transition.
 func (s *Scheduler) enterFinalizing(ctx context.Context, run runstore.WorkflowRun, workflow executableWorkflow, execution runstore.StageExecution, reservations []controlplane.Reservation, candidate stageresult.StageContentResult) error {
 	s.endModelRoutes(run.RunID, execution.StageExecutionID)
-	var gateTarget string
+	var gateTarget resolved.Selection
 	err := s.validateCandidate(ctx, run.RunID, workflow, candidate)
 	if err == nil {
-		gateTarget, err = s.resultGateTarget(ctx, run.RunID, workflow.stage, candidate)
+		gateTarget, err = s.resultGateTarget(ctx, run, execution.StageExecutionID, workflow.stage, candidate)
 	}
 	if err != nil {
 		failure := planner.Failure{
@@ -207,9 +207,9 @@ func (s *Scheduler) validateCandidate(
 	return nil
 }
 
-func (s *Scheduler) resultGateTarget(ctx context.Context, runID string, stage resolved.ResolvedStage, result stageresult.StageContentResult) (string, error) {
+func (s *Scheduler) resultGateTarget(ctx context.Context, run runstore.WorkflowRun, producer string, stage resolved.ResolvedStage, result stageresult.StageContentResult) (resolved.Selection, error) {
 	if (stage.ResultGate == nil && stage.ActionGate == nil) || result.Outcome != stageresult.StageSucceeded || result.Summarized {
-		return "", nil
+		return resolved.Selection{}, nil
 	}
 	var slot string
 	if stage.ActionGate != nil {
@@ -219,13 +219,13 @@ func (s *Scheduler) resultGateTarget(ctx context.Context, runID string, stage re
 	}
 	ref, ok := result.Artifacts[slot]
 	if !ok {
-		return "", fmt.Errorf("resultGate artifact is missing")
+		return resolved.Selection{}, fmt.Errorf("resultGate artifact is missing")
 	}
-	data, err := s.artifacts.ReadExactJSON(ctx, runID, ref, resolved.MaxResultGateBytes)
+	data, err := s.artifacts.ReadExactJSON(ctx, run.RunID, ref, resolved.MaxResultGateBytes)
 	if err != nil {
-		return "", verificationFailure(err)
+		return resolved.Selection{}, verificationFailure(err)
 	}
-	return stage.SelectNext(data)
+	return stage.SelectDecision(data, producer, run.Parameters)
 }
 
 func (s *Scheduler) resumeFinalizing(
@@ -234,7 +234,7 @@ func (s *Scheduler) resumeFinalizing(
 	workflow executableWorkflow,
 	execution runstore.StageExecution,
 	reservations []controlplane.Reservation,
-	gateTarget string,
+	gateTarget resolved.Selection,
 ) error {
 	if execution.CandidateResult == nil || execution.FinalizationID == nil ||
 		execution.FinalizationDeadline == nil {
@@ -272,8 +272,8 @@ func (s *Scheduler) resumeFinalizing(
 	// Only recovery lacks a verified target for a gated success. Re-select
 	// from its pinned revision after checking cancellation, within the saved deadline.
 	var gateErr error
-	if gateTarget == "" {
-		gateTarget, gateErr = s.resultGateTarget(commitContext, run.RunID, workflow.stage, *execution.CandidateResult)
+	if gateTarget.Next == "" {
+		gateTarget, gateErr = s.resultGateTarget(commitContext, run, execution.StageExecutionID, workflow.stage, *execution.CandidateResult)
 	}
 	if gateErr != nil {
 		cancelCommit()
@@ -288,8 +288,9 @@ func (s *Scheduler) resumeFinalizing(
 		}
 		return s.failInvalidRunState(ctx, run.RunID, gateErr)
 	}
-	if gateTarget != "" {
-		action = resolved.TransitionAction{Kind: resolved.TransitionNext, NextStage: gateTarget}
+	if gateTarget.Next != "" {
+		workflow.selection = gateTarget
+		action = resolved.TransitionAction{Kind: resolved.TransitionNext, NextStage: gateTarget.Next}
 	}
 	progression, err := s.buildProgression(
 		commitContext, run, workflow, execution, action, retryable, reasonCode, escalationVariant,
@@ -423,6 +424,9 @@ func (s *Scheduler) buildProgression(
 		}
 		previous := execution.StageExecutionID
 		configuration := stageExecutionConfiguration{variant: runstore.StageExecutionConfigBase}
+		if execution.StageContext.Action != nil {
+			configuration.context = &execution.StageContext
+		}
 		if execution.ExecutionConfigVariant == runstore.StageExecutionConfigSummaryEscalation {
 			if workflow.stage.On.Summarized == nil || workflow.stage.On.Summarized.Escalate == nil {
 				return StageProgression{}, fmt.Errorf("%w: retry lost its summary policy", errInvalidRunState)
@@ -460,6 +464,9 @@ func (s *Scheduler) buildProgression(
 		configuration := stageExecutionConfiguration{
 			variant: escalationVariant, ordinal: nextEscalationOrdinal, effective: &effective,
 		}
+		if execution.StageContext.Action != nil {
+			configuration.context = &execution.StageContext
+		}
 		if escalationVariant == runstore.StageExecutionConfigSummaryEscalation {
 			configuration, err = summaryEscalationConfiguration(
 				execution, *action.Escalate,
@@ -488,7 +495,7 @@ func (s *Scheduler) buildProgression(
 		}
 		creation, err := s.buildStageCreation(
 			ctx, run, targetWorkflow, 1, nil,
-			stageExecutionConfiguration{variant: runstore.StageExecutionConfigBase},
+			stageExecutionConfiguration{variant: runstore.StageExecutionConfigBase, previous: &execution, selection: workflow.selection},
 		)
 		if err != nil {
 			return StageProgression{}, err

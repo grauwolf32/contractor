@@ -761,3 +761,25 @@ The tools compute local document semantics. The Worker judges outstanding
 source scope. The authored Workflow owns the iteration count and exits.
 Revisit the stop condition if checked quiet passes miss material additions
 on independent manual review.
+
+### Selecting a single action
+
+**TLS-R50.** `action-selection@1` exports `select_action` as its sole
+capability. It must be the sole selection of an isolated ADK Agent without
+Skills or another completion owner. One prepared terminal writer exposes
+a separate `call_<alias>` function per [CTL-R181](../execution/control-plane.md)
+action in lexical order. This avoids a nested union and gives the model
+only the open fields for a specific choice. Aliases start with an ASCII
+letter or digit, contain only letters, digits, underscores or hyphens and
+fit 59 bytes. Reserve `stop`. Field names use the same grammar plus dots
+and fit 64 bytes. Expose `call_stop()` only for an explicit stop exit.
+
+Validate the original closed argument object before writing. Reject unknown,
+missing, null, non-string, out-of-range or oversized values, with correction
+within the original budget. Use the ordinary conditional text publication
+to save one JSON result in the current namespace. The exact fields are
+`schema` equal to `contractor.call-decision.v1`, `producer` equal to the current
+StageExecution ID, and `kind` equal to `execute` with `action` and `arguments`,
+or `stop` without either member. Never dispatch from the tool. Apply
+[WRK-R210](../execution/worker.md) across the entire group of functions,
+including duplicate calls in one response.

@@ -1,0 +1,18 @@
+{
+  "actions": {
+    "explain": {
+      "maxArgumentBytes": 8192,
+      "description": "Explain a document.",
+      "fields": {
+        "audience": {"description":"Reader role","required":true,"enum":["editor","developer"]},
+        "focus": {"description":"Topic","required":false,"minLength":1,"maxLength":5}
+      }
+    },
+    "summarize": {
+      "maxArgumentBytes": 8192,
+      "description": "Summarize notes.",
+      "fields": {"task":{"description":"What to highlight","required":true,"minLength":1,"maxLength":160}}
+    }
+  },
+  "allowStop":true
+}

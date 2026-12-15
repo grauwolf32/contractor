@@ -418,7 +418,7 @@ class TerminationError(_message.Message):
     def __init__(self, code: _Optional[str] = ..., message: _Optional[str] = ..., retryable: _Optional[bool] = ...) -> None: ...
 
 class AllocationSpec(_message.Message):
-    __slots__ = ("api_version", "allocation_id", "run_id", "stage_execution_id", "logical_agent_name", "namespace", "worker_session_mode", "context_management", "run_metadata_labels", "project_id", "lease_expires_at", "agent_template", "resolved_skills", "model_policy", "summarizer_model_policy", "compactor_model_policy", "runtime_settings", "resolved_runtime_config_provenance", "workspace", "performance_metrics", "completion_contract", "engagement", "prepared_document")
+    __slots__ = ("api_version", "allocation_id", "run_id", "stage_execution_id", "logical_agent_name", "namespace", "worker_session_mode", "context_management", "run_metadata_labels", "project_id", "lease_expires_at", "agent_template", "resolved_skills", "model_policy", "summarizer_model_policy", "compactor_model_policy", "runtime_settings", "resolved_runtime_config_provenance", "workspace", "performance_metrics", "completion_contract", "engagement", "prepared_document", "action_menu")
     API_VERSION_FIELD_NUMBER: _ClassVar[int]
     ALLOCATION_ID_FIELD_NUMBER: _ClassVar[int]
     RUN_ID_FIELD_NUMBER: _ClassVar[int]
@@ -442,6 +442,7 @@ class AllocationSpec(_message.Message):
     COMPLETION_CONTRACT_FIELD_NUMBER: _ClassVar[int]
     ENGAGEMENT_FIELD_NUMBER: _ClassVar[int]
     PREPARED_DOCUMENT_FIELD_NUMBER: _ClassVar[int]
+    ACTION_MENU_FIELD_NUMBER: _ClassVar[int]
     api_version: str
     allocation_id: str
     run_id: str
@@ -465,7 +466,8 @@ class AllocationSpec(_message.Message):
     completion_contract: WorkerCompletionContract
     engagement: EngagementAllocation
     prepared_document: PreparedDocumentSpec
-    def __init__(self, api_version: _Optional[str] = ..., allocation_id: _Optional[str] = ..., run_id: _Optional[str] = ..., stage_execution_id: _Optional[str] = ..., logical_agent_name: _Optional[str] = ..., namespace: _Optional[str] = ..., worker_session_mode: _Optional[str] = ..., context_management: _Optional[_Union[WorkerContextManagement, _Mapping]] = ..., run_metadata_labels: _Optional[_Union[MapOfString, _Mapping]] = ..., project_id: _Optional[str] = ..., lease_expires_at: _Optional[str] = ..., agent_template: _Optional[_Union[AgentTemplateDocument, _Mapping]] = ..., resolved_skills: _Optional[_Union[ListOfResolvedSkill, _Mapping]] = ..., model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., summarizer_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., compactor_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., runtime_settings: _Optional[_Union[RuntimeSettingsDocument, _Mapping]] = ..., resolved_runtime_config_provenance: _Optional[_Union[RuntimeConfigProvenanceDocument, _Mapping]] = ..., workspace: _Optional[_Union[NullableAllocationWorkspace, _Mapping]] = ..., performance_metrics: _Optional[_Union[NullablePerformanceMetricsRequest, _Mapping]] = ..., completion_contract: _Optional[_Union[WorkerCompletionContract, _Mapping]] = ..., engagement: _Optional[_Union[EngagementAllocation, _Mapping]] = ..., prepared_document: _Optional[_Union[PreparedDocumentSpec, _Mapping]] = ...) -> None: ...
+    action_menu: ActionMenuDocument
+    def __init__(self, api_version: _Optional[str] = ..., allocation_id: _Optional[str] = ..., run_id: _Optional[str] = ..., stage_execution_id: _Optional[str] = ..., logical_agent_name: _Optional[str] = ..., namespace: _Optional[str] = ..., worker_session_mode: _Optional[str] = ..., context_management: _Optional[_Union[WorkerContextManagement, _Mapping]] = ..., run_metadata_labels: _Optional[_Union[MapOfString, _Mapping]] = ..., project_id: _Optional[str] = ..., lease_expires_at: _Optional[str] = ..., agent_template: _Optional[_Union[AgentTemplateDocument, _Mapping]] = ..., resolved_skills: _Optional[_Union[ListOfResolvedSkill, _Mapping]] = ..., model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., summarizer_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., compactor_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., runtime_settings: _Optional[_Union[RuntimeSettingsDocument, _Mapping]] = ..., resolved_runtime_config_provenance: _Optional[_Union[RuntimeConfigProvenanceDocument, _Mapping]] = ..., workspace: _Optional[_Union[NullableAllocationWorkspace, _Mapping]] = ..., performance_metrics: _Optional[_Union[NullablePerformanceMetricsRequest, _Mapping]] = ..., completion_contract: _Optional[_Union[WorkerCompletionContract, _Mapping]] = ..., engagement: _Optional[_Union[EngagementAllocation, _Mapping]] = ..., prepared_document: _Optional[_Union[PreparedDocumentSpec, _Mapping]] = ..., action_menu: _Optional[_Union[ActionMenuDocument, _Mapping]] = ...) -> None: ...
 
 class PreparedDocumentSpec(_message.Message):
     __slots__ = ("seed", "toolset", "scope", "progress")
@@ -478,6 +480,12 @@ class PreparedDocumentSpec(_message.Message):
     scope: str
     progress: ArtifactRef
     def __init__(self, seed: _Optional[_Union[ArtifactRef, _Mapping]] = ..., toolset: _Optional[str] = ..., scope: _Optional[str] = ..., progress: _Optional[_Union[ArtifactRef, _Mapping]] = ...) -> None: ...
+
+class ActionMenuDocument(_message.Message):
+    __slots__ = ("json",)
+    JSON_FIELD_NUMBER: _ClassVar[int]
+    json: bytes
+    def __init__(self, json: _Optional[bytes] = ...) -> None: ...
 
 class AgentTemplateDocument(_message.Message):
     __slots__ = ("json",)

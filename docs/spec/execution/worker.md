@@ -2300,8 +2300,9 @@ turns, explicit Stage retry, summarization and escalation retain their limits.
 ### Completing an ordinary Worker on a verified write
 
 **WRK-R210.** A prepared writer may declare one terminal output, a fixed
-receipt and the readers allowed alongside it. The only such writer is
-[ART-R159](../artifacts/artifact-store.md). Reject multiple writers, other
+receipt and the readers allowed alongside it. The supported writers are
+[ART-R159](../artifacts/artifact-store.md) and
+[TLS-R50](../tools/toolsets.md). Reject multiple writers, other
 tools, another completion owner, terminal summarization, Agent Skills or
 workspace export at preparation. Require the exact single output binding in
 the current namespace before starting work.
@@ -2313,7 +2314,10 @@ logical invocation can conclude it. A read or terminal prose alone cannot
 supply the receipt. Missing confirmation at ordinary text completion yields
 `worker_result_missing`.
 
-After the tool batch settles, prevent the next model call before charging it.
+When the returned revision matches the observed publication, mark the
+ADK tool response final with `skip_summarization`. Independently guard
+before model admission once the terminal write settles. This second check
+also stops a missing receipt or an SDK continuation before charging a call.
 Join the Runner and match the revision returned by the writer to the physical
 observation from that call and the ordinary projected output. Apply existing
 projection failures. A wrong binding, a receipt mismatch or an explicit

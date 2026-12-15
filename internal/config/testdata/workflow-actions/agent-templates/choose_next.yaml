@@ -1,0 +1,10 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: choose_next, version: "1"}
+spec:
+  description: Choose one declared action.
+  runtime: adk@1
+  instructions: {ref: instructions/action-fixture.md}
+  toolsets:
+    - {ref: action-selection@1, tools: [select_action]}
+  sandboxProfile: local-workdir@1

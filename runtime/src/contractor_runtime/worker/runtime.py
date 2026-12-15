@@ -226,8 +226,11 @@ class AdkWorkerRuntime:
         self._resources.image_input.supports_images = policy.supports_images
         generation = generation_config(policy)
         adk_tools = [
-            ContractorFunctionTool(tool, logical_invocation_id=self._logical_tool_invocation)
+            ContractorFunctionTool(
+                tool, logical_invocation_id=self._logical_tool_invocation, action=action
+            )
             for tool in context.tools.values()
+            for action in getattr(tool, "action_declarations", (None,))
         ]
         self._correction_tools = [
             tool

@@ -2550,6 +2550,7 @@ type AllocationSpec struct {
 	CompletionContract              *WorkerCompletionContract          `protobuf:"bytes,21,opt,name=completion_contract,json=completionContract,proto3" json:"completion_contract,omitempty"`
 	Engagement                      *EngagementAllocation              `protobuf:"bytes,22,opt,name=engagement,proto3" json:"engagement,omitempty"`
 	PreparedDocument                *PreparedDocumentSpec              `protobuf:"bytes,23,opt,name=prepared_document,json=preparedDocument,proto3" json:"prepared_document,omitempty"`
+	ActionMenu                      *ActionMenuDocument                `protobuf:"bytes,24,opt,name=action_menu,json=actionMenu,proto3" json:"action_menu,omitempty"`
 	unknownFields                   protoimpl.UnknownFields
 	sizeCache                       protoimpl.SizeCache
 }
@@ -2745,6 +2746,13 @@ func (x *AllocationSpec) GetPreparedDocument() *PreparedDocumentSpec {
 	return nil
 }
 
+func (x *AllocationSpec) GetActionMenu() *ActionMenuDocument {
+	if x != nil {
+		return x.ActionMenu
+	}
+	return nil
+}
+
 // Presence selects builder preparation. Absence of seed means a new document
 // if there is no current output.
 type PreparedDocumentSpec struct {
@@ -2817,6 +2825,50 @@ func (x *PreparedDocumentSpec) GetProgress() *ArtifactRef {
 
 // These are existing versioned domain documents, not RPC envelopes. Their
 // canonical JSON/digests and strict domain parsers remain authoritative.
+type ActionMenuDocument struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Json          []byte                 `protobuf:"bytes,1,opt,name=json,proto3,oneof" json:"json,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ActionMenuDocument) Reset() {
+	*x = ActionMenuDocument{}
+	mi := &file_runtime_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ActionMenuDocument) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ActionMenuDocument) ProtoMessage() {}
+
+func (x *ActionMenuDocument) ProtoReflect() protoreflect.Message {
+	mi := &file_runtime_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ActionMenuDocument.ProtoReflect.Descriptor instead.
+func (*ActionMenuDocument) Descriptor() ([]byte, []int) {
+	return file_runtime_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *ActionMenuDocument) GetJson() []byte {
+	if x != nil {
+		return x.Json
+	}
+	return nil
+}
+
 type AgentTemplateDocument struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Json          []byte                 `protobuf:"bytes,1,opt,name=json,proto3,oneof" json:"json,omitempty"`
@@ -2826,7 +2878,7 @@ type AgentTemplateDocument struct {
 
 func (x *AgentTemplateDocument) Reset() {
 	*x = AgentTemplateDocument{}
-	mi := &file_runtime_proto_msgTypes[40]
+	mi := &file_runtime_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2838,7 +2890,7 @@ func (x *AgentTemplateDocument) String() string {
 func (*AgentTemplateDocument) ProtoMessage() {}
 
 func (x *AgentTemplateDocument) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[40]
+	mi := &file_runtime_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2851,7 +2903,7 @@ func (x *AgentTemplateDocument) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentTemplateDocument.ProtoReflect.Descriptor instead.
 func (*AgentTemplateDocument) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{40}
+	return file_runtime_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *AgentTemplateDocument) GetJson() []byte {
@@ -2870,7 +2922,7 @@ type ModelPolicyDocument struct {
 
 func (x *ModelPolicyDocument) Reset() {
 	*x = ModelPolicyDocument{}
-	mi := &file_runtime_proto_msgTypes[41]
+	mi := &file_runtime_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2882,7 +2934,7 @@ func (x *ModelPolicyDocument) String() string {
 func (*ModelPolicyDocument) ProtoMessage() {}
 
 func (x *ModelPolicyDocument) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[41]
+	mi := &file_runtime_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2895,7 +2947,7 @@ func (x *ModelPolicyDocument) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ModelPolicyDocument.ProtoReflect.Descriptor instead.
 func (*ModelPolicyDocument) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{41}
+	return file_runtime_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *ModelPolicyDocument) GetJson() []byte {
@@ -2914,7 +2966,7 @@ type RuntimeSettingsDocument struct {
 
 func (x *RuntimeSettingsDocument) Reset() {
 	*x = RuntimeSettingsDocument{}
-	mi := &file_runtime_proto_msgTypes[42]
+	mi := &file_runtime_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2926,7 +2978,7 @@ func (x *RuntimeSettingsDocument) String() string {
 func (*RuntimeSettingsDocument) ProtoMessage() {}
 
 func (x *RuntimeSettingsDocument) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[42]
+	mi := &file_runtime_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2939,7 +2991,7 @@ func (x *RuntimeSettingsDocument) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RuntimeSettingsDocument.ProtoReflect.Descriptor instead.
 func (*RuntimeSettingsDocument) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{42}
+	return file_runtime_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *RuntimeSettingsDocument) GetJson() []byte {
@@ -2958,7 +3010,7 @@ type RuntimeConfigProvenanceDocument struct {
 
 func (x *RuntimeConfigProvenanceDocument) Reset() {
 	*x = RuntimeConfigProvenanceDocument{}
-	mi := &file_runtime_proto_msgTypes[43]
+	mi := &file_runtime_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2970,7 +3022,7 @@ func (x *RuntimeConfigProvenanceDocument) String() string {
 func (*RuntimeConfigProvenanceDocument) ProtoMessage() {}
 
 func (x *RuntimeConfigProvenanceDocument) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[43]
+	mi := &file_runtime_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2983,7 +3035,7 @@ func (x *RuntimeConfigProvenanceDocument) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RuntimeConfigProvenanceDocument.ProtoReflect.Descriptor instead.
 func (*RuntimeConfigProvenanceDocument) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{43}
+	return file_runtime_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *RuntimeConfigProvenanceDocument) GetJson() []byte {
@@ -3002,7 +3054,7 @@ type AgentCardDocument struct {
 
 func (x *AgentCardDocument) Reset() {
 	*x = AgentCardDocument{}
-	mi := &file_runtime_proto_msgTypes[44]
+	mi := &file_runtime_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3014,7 +3066,7 @@ func (x *AgentCardDocument) String() string {
 func (*AgentCardDocument) ProtoMessage() {}
 
 func (x *AgentCardDocument) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[44]
+	mi := &file_runtime_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3027,7 +3079,7 @@ func (x *AgentCardDocument) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentCardDocument.ProtoReflect.Descriptor instead.
 func (*AgentCardDocument) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{44}
+	return file_runtime_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *AgentCardDocument) GetJson() []byte {
@@ -3048,7 +3100,7 @@ type ExecutionReportDocument struct {
 
 func (x *ExecutionReportDocument) Reset() {
 	*x = ExecutionReportDocument{}
-	mi := &file_runtime_proto_msgTypes[45]
+	mi := &file_runtime_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3060,7 +3112,7 @@ func (x *ExecutionReportDocument) String() string {
 func (*ExecutionReportDocument) ProtoMessage() {}
 
 func (x *ExecutionReportDocument) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[45]
+	mi := &file_runtime_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3073,7 +3125,7 @@ func (x *ExecutionReportDocument) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExecutionReportDocument.ProtoReflect.Descriptor instead.
 func (*ExecutionReportDocument) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{45}
+	return file_runtime_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *ExecutionReportDocument) GetJson() []byte {
@@ -3092,7 +3144,7 @@ type RuntimeReportDocument struct {
 
 func (x *RuntimeReportDocument) Reset() {
 	*x = RuntimeReportDocument{}
-	mi := &file_runtime_proto_msgTypes[46]
+	mi := &file_runtime_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3104,7 +3156,7 @@ func (x *RuntimeReportDocument) String() string {
 func (*RuntimeReportDocument) ProtoMessage() {}
 
 func (x *RuntimeReportDocument) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[46]
+	mi := &file_runtime_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3117,7 +3169,7 @@ func (x *RuntimeReportDocument) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RuntimeReportDocument.ProtoReflect.Descriptor instead.
 func (*RuntimeReportDocument) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{46}
+	return file_runtime_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *RuntimeReportDocument) GetJson() []byte {
@@ -3136,7 +3188,7 @@ type MapOfString struct {
 
 func (x *MapOfString) Reset() {
 	*x = MapOfString{}
-	mi := &file_runtime_proto_msgTypes[47]
+	mi := &file_runtime_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3148,7 +3200,7 @@ func (x *MapOfString) String() string {
 func (*MapOfString) ProtoMessage() {}
 
 func (x *MapOfString) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[47]
+	mi := &file_runtime_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3161,7 +3213,7 @@ func (x *MapOfString) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MapOfString.ProtoReflect.Descriptor instead.
 func (*MapOfString) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{47}
+	return file_runtime_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *MapOfString) GetValues() map[string]string {
@@ -3182,7 +3234,7 @@ type ResolvedInstructions struct {
 
 func (x *ResolvedInstructions) Reset() {
 	*x = ResolvedInstructions{}
-	mi := &file_runtime_proto_msgTypes[48]
+	mi := &file_runtime_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3194,7 +3246,7 @@ func (x *ResolvedInstructions) String() string {
 func (*ResolvedInstructions) ProtoMessage() {}
 
 func (x *ResolvedInstructions) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[48]
+	mi := &file_runtime_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3207,7 +3259,7 @@ func (x *ResolvedInstructions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolvedInstructions.ProtoReflect.Descriptor instead.
 func (*ResolvedInstructions) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{48}
+	return file_runtime_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *ResolvedInstructions) GetRef() string {
@@ -3245,7 +3297,7 @@ type WorkerContextManagement struct {
 
 func (x *WorkerContextManagement) Reset() {
 	*x = WorkerContextManagement{}
-	mi := &file_runtime_proto_msgTypes[49]
+	mi := &file_runtime_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3257,7 +3309,7 @@ func (x *WorkerContextManagement) String() string {
 func (*WorkerContextManagement) ProtoMessage() {}
 
 func (x *WorkerContextManagement) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[49]
+	mi := &file_runtime_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3270,7 +3322,7 @@ func (x *WorkerContextManagement) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkerContextManagement.ProtoReflect.Descriptor instead.
 func (*WorkerContextManagement) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{49}
+	return file_runtime_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *WorkerContextManagement) GetStrategy() string {
@@ -3326,7 +3378,7 @@ type ArtifactRef struct {
 
 func (x *ArtifactRef) Reset() {
 	*x = ArtifactRef{}
-	mi := &file_runtime_proto_msgTypes[50]
+	mi := &file_runtime_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3338,7 +3390,7 @@ func (x *ArtifactRef) String() string {
 func (*ArtifactRef) ProtoMessage() {}
 
 func (x *ArtifactRef) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[50]
+	mi := &file_runtime_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3351,7 +3403,7 @@ func (x *ArtifactRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArtifactRef.ProtoReflect.Descriptor instead.
 func (*ArtifactRef) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{50}
+	return file_runtime_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *ArtifactRef) GetNamespace() string {
@@ -3386,7 +3438,7 @@ type ResolvedSkill struct {
 
 func (x *ResolvedSkill) Reset() {
 	*x = ResolvedSkill{}
-	mi := &file_runtime_proto_msgTypes[51]
+	mi := &file_runtime_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3398,7 +3450,7 @@ func (x *ResolvedSkill) String() string {
 func (*ResolvedSkill) ProtoMessage() {}
 
 func (x *ResolvedSkill) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[51]
+	mi := &file_runtime_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3411,7 +3463,7 @@ func (x *ResolvedSkill) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolvedSkill.ProtoReflect.Descriptor instead.
 func (*ResolvedSkill) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{51}
+	return file_runtime_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *ResolvedSkill) GetName() string {
@@ -3444,7 +3496,7 @@ type ListOfResolvedSkill struct {
 
 func (x *ListOfResolvedSkill) Reset() {
 	*x = ListOfResolvedSkill{}
-	mi := &file_runtime_proto_msgTypes[52]
+	mi := &file_runtime_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3456,7 +3508,7 @@ func (x *ListOfResolvedSkill) String() string {
 func (*ListOfResolvedSkill) ProtoMessage() {}
 
 func (x *ListOfResolvedSkill) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[52]
+	mi := &file_runtime_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3469,7 +3521,7 @@ func (x *ListOfResolvedSkill) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfResolvedSkill.ProtoReflect.Descriptor instead.
 func (*ListOfResolvedSkill) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{52}
+	return file_runtime_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *ListOfResolvedSkill) GetValues() []*ResolvedSkill {
@@ -3490,7 +3542,7 @@ type WorkerCompletionContract struct {
 
 func (x *WorkerCompletionContract) Reset() {
 	*x = WorkerCompletionContract{}
-	mi := &file_runtime_proto_msgTypes[53]
+	mi := &file_runtime_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3502,7 +3554,7 @@ func (x *WorkerCompletionContract) String() string {
 func (*WorkerCompletionContract) ProtoMessage() {}
 
 func (x *WorkerCompletionContract) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[53]
+	mi := &file_runtime_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3515,7 +3567,7 @@ func (x *WorkerCompletionContract) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkerCompletionContract.ProtoReflect.Descriptor instead.
 func (*WorkerCompletionContract) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{53}
+	return file_runtime_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *WorkerCompletionContract) GetKind() string {
@@ -3550,7 +3602,7 @@ type AgentTemplateRef struct {
 
 func (x *AgentTemplateRef) Reset() {
 	*x = AgentTemplateRef{}
-	mi := &file_runtime_proto_msgTypes[54]
+	mi := &file_runtime_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3562,7 +3614,7 @@ func (x *AgentTemplateRef) String() string {
 func (*AgentTemplateRef) ProtoMessage() {}
 
 func (x *AgentTemplateRef) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[54]
+	mi := &file_runtime_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3575,7 +3627,7 @@ func (x *AgentTemplateRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentTemplateRef.ProtoReflect.Descriptor instead.
 func (*AgentTemplateRef) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{54}
+	return file_runtime_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *AgentTemplateRef) GetTemplateId() string {
@@ -3609,7 +3661,7 @@ type WorkerRuntimeRef struct {
 
 func (x *WorkerRuntimeRef) Reset() {
 	*x = WorkerRuntimeRef{}
-	mi := &file_runtime_proto_msgTypes[55]
+	mi := &file_runtime_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3621,7 +3673,7 @@ func (x *WorkerRuntimeRef) String() string {
 func (*WorkerRuntimeRef) ProtoMessage() {}
 
 func (x *WorkerRuntimeRef) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[55]
+	mi := &file_runtime_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3634,7 +3686,7 @@ func (x *WorkerRuntimeRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkerRuntimeRef.ProtoReflect.Descriptor instead.
 func (*WorkerRuntimeRef) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{55}
+	return file_runtime_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *WorkerRuntimeRef) GetRuntimeId() string {
@@ -3664,7 +3716,7 @@ type WorkerHandle struct {
 
 func (x *WorkerHandle) Reset() {
 	*x = WorkerHandle{}
-	mi := &file_runtime_proto_msgTypes[56]
+	mi := &file_runtime_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3676,7 +3728,7 @@ func (x *WorkerHandle) String() string {
 func (*WorkerHandle) ProtoMessage() {}
 
 func (x *WorkerHandle) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[56]
+	mi := &file_runtime_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3689,7 +3741,7 @@ func (x *WorkerHandle) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkerHandle.ProtoReflect.Descriptor instead.
 func (*WorkerHandle) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{56}
+	return file_runtime_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *WorkerHandle) GetAllocationId() string {
@@ -3742,7 +3794,7 @@ type AllocationWorkspace struct {
 
 func (x *AllocationWorkspace) Reset() {
 	*x = AllocationWorkspace{}
-	mi := &file_runtime_proto_msgTypes[57]
+	mi := &file_runtime_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3754,7 +3806,7 @@ func (x *AllocationWorkspace) String() string {
 func (*AllocationWorkspace) ProtoMessage() {}
 
 func (x *AllocationWorkspace) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[57]
+	mi := &file_runtime_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3767,7 +3819,7 @@ func (x *AllocationWorkspace) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AllocationWorkspace.ProtoReflect.Descriptor instead.
 func (*AllocationWorkspace) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{57}
+	return file_runtime_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *AllocationWorkspace) GetMode() string {
@@ -3821,7 +3873,7 @@ type ListOfWorkspaceFile struct {
 
 func (x *ListOfWorkspaceFile) Reset() {
 	*x = ListOfWorkspaceFile{}
-	mi := &file_runtime_proto_msgTypes[58]
+	mi := &file_runtime_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3833,7 +3885,7 @@ func (x *ListOfWorkspaceFile) String() string {
 func (*ListOfWorkspaceFile) ProtoMessage() {}
 
 func (x *ListOfWorkspaceFile) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[58]
+	mi := &file_runtime_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3846,7 +3898,7 @@ func (x *ListOfWorkspaceFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfWorkspaceFile.ProtoReflect.Descriptor instead.
 func (*ListOfWorkspaceFile) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{58}
+	return file_runtime_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *ListOfWorkspaceFile) GetValues() []*WorkspaceFile {
@@ -3868,7 +3920,7 @@ type WorkspaceFile struct {
 
 func (x *WorkspaceFile) Reset() {
 	*x = WorkspaceFile{}
-	mi := &file_runtime_proto_msgTypes[59]
+	mi := &file_runtime_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3880,7 +3932,7 @@ func (x *WorkspaceFile) String() string {
 func (*WorkspaceFile) ProtoMessage() {}
 
 func (x *WorkspaceFile) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[59]
+	mi := &file_runtime_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3893,7 +3945,7 @@ func (x *WorkspaceFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceFile.ProtoReflect.Descriptor instead.
 func (*WorkspaceFile) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{59}
+	return file_runtime_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *WorkspaceFile) GetArtifact() *ArtifactRef {
@@ -3927,7 +3979,7 @@ type WorkspaceSource struct {
 
 func (x *WorkspaceSource) Reset() {
 	*x = WorkspaceSource{}
-	mi := &file_runtime_proto_msgTypes[60]
+	mi := &file_runtime_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3939,7 +3991,7 @@ func (x *WorkspaceSource) String() string {
 func (*WorkspaceSource) ProtoMessage() {}
 
 func (x *WorkspaceSource) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[60]
+	mi := &file_runtime_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3952,7 +4004,7 @@ func (x *WorkspaceSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceSource.ProtoReflect.Descriptor instead.
 func (*WorkspaceSource) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{60}
+	return file_runtime_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *WorkspaceSource) GetArtifact() *ArtifactRef {
@@ -3978,7 +4030,7 @@ type ListOfWorkspaceSource struct {
 
 func (x *ListOfWorkspaceSource) Reset() {
 	*x = ListOfWorkspaceSource{}
-	mi := &file_runtime_proto_msgTypes[61]
+	mi := &file_runtime_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3990,7 +4042,7 @@ func (x *ListOfWorkspaceSource) String() string {
 func (*ListOfWorkspaceSource) ProtoMessage() {}
 
 func (x *ListOfWorkspaceSource) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[61]
+	mi := &file_runtime_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4003,7 +4055,7 @@ func (x *ListOfWorkspaceSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfWorkspaceSource.ProtoReflect.Descriptor instead.
 func (*ListOfWorkspaceSource) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{61}
+	return file_runtime_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *ListOfWorkspaceSource) GetValues() []*WorkspaceSource {
@@ -4022,7 +4074,7 @@ type WorkspaceState struct {
 
 func (x *WorkspaceState) Reset() {
 	*x = WorkspaceState{}
-	mi := &file_runtime_proto_msgTypes[62]
+	mi := &file_runtime_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4034,7 +4086,7 @@ func (x *WorkspaceState) String() string {
 func (*WorkspaceState) ProtoMessage() {}
 
 func (x *WorkspaceState) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[62]
+	mi := &file_runtime_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4047,7 +4099,7 @@ func (x *WorkspaceState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceState.ProtoReflect.Descriptor instead.
 func (*WorkspaceState) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{62}
+	return file_runtime_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *WorkspaceState) GetArtifact() *ArtifactRef {
@@ -4067,7 +4119,7 @@ type WorkspaceExport struct {
 
 func (x *WorkspaceExport) Reset() {
 	*x = WorkspaceExport{}
-	mi := &file_runtime_proto_msgTypes[63]
+	mi := &file_runtime_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4079,7 +4131,7 @@ func (x *WorkspaceExport) String() string {
 func (*WorkspaceExport) ProtoMessage() {}
 
 func (x *WorkspaceExport) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[63]
+	mi := &file_runtime_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4092,7 +4144,7 @@ func (x *WorkspaceExport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceExport.ProtoReflect.Descriptor instead.
 func (*WorkspaceExport) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{63}
+	return file_runtime_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *WorkspaceExport) GetState() string {
@@ -4122,7 +4174,7 @@ type NullableAllocationWorkspace struct {
 
 func (x *NullableAllocationWorkspace) Reset() {
 	*x = NullableAllocationWorkspace{}
-	mi := &file_runtime_proto_msgTypes[64]
+	mi := &file_runtime_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4134,7 +4186,7 @@ func (x *NullableAllocationWorkspace) String() string {
 func (*NullableAllocationWorkspace) ProtoMessage() {}
 
 func (x *NullableAllocationWorkspace) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[64]
+	mi := &file_runtime_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4147,7 +4199,7 @@ func (x *NullableAllocationWorkspace) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NullableAllocationWorkspace.ProtoReflect.Descriptor instead.
 func (*NullableAllocationWorkspace) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{64}
+	return file_runtime_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *NullableAllocationWorkspace) GetKind() isNullableAllocationWorkspace_Kind {
@@ -4204,7 +4256,7 @@ type NullableWorkspaceState struct {
 
 func (x *NullableWorkspaceState) Reset() {
 	*x = NullableWorkspaceState{}
-	mi := &file_runtime_proto_msgTypes[65]
+	mi := &file_runtime_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4216,7 +4268,7 @@ func (x *NullableWorkspaceState) String() string {
 func (*NullableWorkspaceState) ProtoMessage() {}
 
 func (x *NullableWorkspaceState) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[65]
+	mi := &file_runtime_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4229,7 +4281,7 @@ func (x *NullableWorkspaceState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NullableWorkspaceState.ProtoReflect.Descriptor instead.
 func (*NullableWorkspaceState) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{65}
+	return file_runtime_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *NullableWorkspaceState) GetKind() isNullableWorkspaceState_Kind {
@@ -4286,7 +4338,7 @@ type NullableWorkspaceExport struct {
 
 func (x *NullableWorkspaceExport) Reset() {
 	*x = NullableWorkspaceExport{}
-	mi := &file_runtime_proto_msgTypes[66]
+	mi := &file_runtime_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4298,7 +4350,7 @@ func (x *NullableWorkspaceExport) String() string {
 func (*NullableWorkspaceExport) ProtoMessage() {}
 
 func (x *NullableWorkspaceExport) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[66]
+	mi := &file_runtime_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4311,7 +4363,7 @@ func (x *NullableWorkspaceExport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NullableWorkspaceExport.ProtoReflect.Descriptor instead.
 func (*NullableWorkspaceExport) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{66}
+	return file_runtime_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *NullableWorkspaceExport) GetKind() isNullableWorkspaceExport_Kind {
@@ -4365,7 +4417,7 @@ type PerformanceMetricsRequest struct {
 
 func (x *PerformanceMetricsRequest) Reset() {
 	*x = PerformanceMetricsRequest{}
-	mi := &file_runtime_proto_msgTypes[67]
+	mi := &file_runtime_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4377,7 +4429,7 @@ func (x *PerformanceMetricsRequest) String() string {
 func (*PerformanceMetricsRequest) ProtoMessage() {}
 
 func (x *PerformanceMetricsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[67]
+	mi := &file_runtime_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4390,7 +4442,7 @@ func (x *PerformanceMetricsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PerformanceMetricsRequest.ProtoReflect.Descriptor instead.
 func (*PerformanceMetricsRequest) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{67}
+	return file_runtime_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *PerformanceMetricsRequest) GetVersion() int64 {
@@ -4420,7 +4472,7 @@ type NullablePerformanceMetricsRequest struct {
 
 func (x *NullablePerformanceMetricsRequest) Reset() {
 	*x = NullablePerformanceMetricsRequest{}
-	mi := &file_runtime_proto_msgTypes[68]
+	mi := &file_runtime_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4432,7 +4484,7 @@ func (x *NullablePerformanceMetricsRequest) String() string {
 func (*NullablePerformanceMetricsRequest) ProtoMessage() {}
 
 func (x *NullablePerformanceMetricsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[68]
+	mi := &file_runtime_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4445,7 +4497,7 @@ func (x *NullablePerformanceMetricsRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use NullablePerformanceMetricsRequest.ProtoReflect.Descriptor instead.
 func (*NullablePerformanceMetricsRequest) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{68}
+	return file_runtime_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *NullablePerformanceMetricsRequest) GetKind() isNullablePerformanceMetricsRequest_Kind {
@@ -4503,7 +4555,7 @@ type EngagementAllocation struct {
 
 func (x *EngagementAllocation) Reset() {
 	*x = EngagementAllocation{}
-	mi := &file_runtime_proto_msgTypes[69]
+	mi := &file_runtime_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4515,7 +4567,7 @@ func (x *EngagementAllocation) String() string {
 func (*EngagementAllocation) ProtoMessage() {}
 
 func (x *EngagementAllocation) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[69]
+	mi := &file_runtime_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4528,7 +4580,7 @@ func (x *EngagementAllocation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EngagementAllocation.ProtoReflect.Descriptor instead.
 func (*EngagementAllocation) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{69}
+	return file_runtime_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *EngagementAllocation) GetSchema() string {
@@ -4587,7 +4639,7 @@ type HTTPAssignment struct {
 
 func (x *HTTPAssignment) Reset() {
 	*x = HTTPAssignment{}
-	mi := &file_runtime_proto_msgTypes[70]
+	mi := &file_runtime_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4599,7 +4651,7 @@ func (x *HTTPAssignment) String() string {
 func (*HTTPAssignment) ProtoMessage() {}
 
 func (x *HTTPAssignment) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[70]
+	mi := &file_runtime_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4612,7 +4664,7 @@ func (x *HTTPAssignment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HTTPAssignment.ProtoReflect.Descriptor instead.
 func (*HTTPAssignment) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{70}
+	return file_runtime_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *HTTPAssignment) GetLimits() *HTTPLimits {
@@ -4669,7 +4721,7 @@ type HTTPLimits struct {
 
 func (x *HTTPLimits) Reset() {
 	*x = HTTPLimits{}
-	mi := &file_runtime_proto_msgTypes[71]
+	mi := &file_runtime_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4681,7 +4733,7 @@ func (x *HTTPLimits) String() string {
 func (*HTTPLimits) ProtoMessage() {}
 
 func (x *HTTPLimits) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[71]
+	mi := &file_runtime_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4694,7 +4746,7 @@ func (x *HTTPLimits) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HTTPLimits.ProtoReflect.Descriptor instead.
 func (*HTTPLimits) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{71}
+	return file_runtime_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *HTTPLimits) GetRequestsPerSecond() int64 {
@@ -4737,7 +4789,7 @@ type HTTPRoute struct {
 
 func (x *HTTPRoute) Reset() {
 	*x = HTTPRoute{}
-	mi := &file_runtime_proto_msgTypes[72]
+	mi := &file_runtime_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4749,7 +4801,7 @@ func (x *HTTPRoute) String() string {
 func (*HTTPRoute) ProtoMessage() {}
 
 func (x *HTTPRoute) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[72]
+	mi := &file_runtime_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4762,7 +4814,7 @@ func (x *HTTPRoute) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HTTPRoute.ProtoReflect.Descriptor instead.
 func (*HTTPRoute) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{72}
+	return file_runtime_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *HTTPRoute) GetOrigin() string {
@@ -4807,7 +4859,7 @@ type HTTPIdentity struct {
 
 func (x *HTTPIdentity) Reset() {
 	*x = HTTPIdentity{}
-	mi := &file_runtime_proto_msgTypes[73]
+	mi := &file_runtime_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4819,7 +4871,7 @@ func (x *HTTPIdentity) String() string {
 func (*HTTPIdentity) ProtoMessage() {}
 
 func (x *HTTPIdentity) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[73]
+	mi := &file_runtime_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4832,7 +4884,7 @@ func (x *HTTPIdentity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HTTPIdentity.ProtoReflect.Descriptor instead.
 func (*HTTPIdentity) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{73}
+	return file_runtime_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *HTTPIdentity) GetId() string {
@@ -4887,7 +4939,7 @@ type RuntimeCredentialRef struct {
 
 func (x *RuntimeCredentialRef) Reset() {
 	*x = RuntimeCredentialRef{}
-	mi := &file_runtime_proto_msgTypes[74]
+	mi := &file_runtime_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4899,7 +4951,7 @@ func (x *RuntimeCredentialRef) String() string {
 func (*RuntimeCredentialRef) ProtoMessage() {}
 
 func (x *RuntimeCredentialRef) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[74]
+	mi := &file_runtime_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4912,7 +4964,7 @@ func (x *RuntimeCredentialRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RuntimeCredentialRef.ProtoReflect.Descriptor instead.
 func (*RuntimeCredentialRef) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{74}
+	return file_runtime_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *RuntimeCredentialRef) GetCredentialId() string {
@@ -4940,7 +4992,7 @@ type ProtectedDestination struct {
 
 func (x *ProtectedDestination) Reset() {
 	*x = ProtectedDestination{}
-	mi := &file_runtime_proto_msgTypes[75]
+	mi := &file_runtime_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4952,7 +5004,7 @@ func (x *ProtectedDestination) String() string {
 func (*ProtectedDestination) ProtoMessage() {}
 
 func (x *ProtectedDestination) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[75]
+	mi := &file_runtime_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4965,7 +5017,7 @@ func (x *ProtectedDestination) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProtectedDestination.ProtoReflect.Descriptor instead.
 func (*ProtectedDestination) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{75}
+	return file_runtime_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *ProtectedDestination) GetHostname() string {
@@ -4998,7 +5050,7 @@ type ListOfHTTPRoute struct {
 
 func (x *ListOfHTTPRoute) Reset() {
 	*x = ListOfHTTPRoute{}
-	mi := &file_runtime_proto_msgTypes[76]
+	mi := &file_runtime_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5010,7 +5062,7 @@ func (x *ListOfHTTPRoute) String() string {
 func (*ListOfHTTPRoute) ProtoMessage() {}
 
 func (x *ListOfHTTPRoute) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[76]
+	mi := &file_runtime_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5023,7 +5075,7 @@ func (x *ListOfHTTPRoute) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfHTTPRoute.ProtoReflect.Descriptor instead.
 func (*ListOfHTTPRoute) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{76}
+	return file_runtime_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *ListOfHTTPRoute) GetValues() []*HTTPRoute {
@@ -5042,7 +5094,7 @@ type ListOfHTTPIdentity struct {
 
 func (x *ListOfHTTPIdentity) Reset() {
 	*x = ListOfHTTPIdentity{}
-	mi := &file_runtime_proto_msgTypes[77]
+	mi := &file_runtime_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5054,7 +5106,7 @@ func (x *ListOfHTTPIdentity) String() string {
 func (*ListOfHTTPIdentity) ProtoMessage() {}
 
 func (x *ListOfHTTPIdentity) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[77]
+	mi := &file_runtime_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5067,7 +5119,7 @@ func (x *ListOfHTTPIdentity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfHTTPIdentity.ProtoReflect.Descriptor instead.
 func (*ListOfHTTPIdentity) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{77}
+	return file_runtime_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *ListOfHTTPIdentity) GetValues() []*HTTPIdentity {
@@ -5086,7 +5138,7 @@ type ListOfProtectedDestination struct {
 
 func (x *ListOfProtectedDestination) Reset() {
 	*x = ListOfProtectedDestination{}
-	mi := &file_runtime_proto_msgTypes[78]
+	mi := &file_runtime_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5098,7 +5150,7 @@ func (x *ListOfProtectedDestination) String() string {
 func (*ListOfProtectedDestination) ProtoMessage() {}
 
 func (x *ListOfProtectedDestination) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[78]
+	mi := &file_runtime_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5111,7 +5163,7 @@ func (x *ListOfProtectedDestination) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfProtectedDestination.ProtoReflect.Descriptor instead.
 func (*ListOfProtectedDestination) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{78}
+	return file_runtime_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *ListOfProtectedDestination) GetValues() []*ProtectedDestination {
@@ -5131,7 +5183,7 @@ type AllocationFinalResponse struct {
 
 func (x *AllocationFinalResponse) Reset() {
 	*x = AllocationFinalResponse{}
-	mi := &file_runtime_proto_msgTypes[79]
+	mi := &file_runtime_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5143,7 +5195,7 @@ func (x *AllocationFinalResponse) String() string {
 func (*AllocationFinalResponse) ProtoMessage() {}
 
 func (x *AllocationFinalResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[79]
+	mi := &file_runtime_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5156,7 +5208,7 @@ func (x *AllocationFinalResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AllocationFinalResponse.ProtoReflect.Descriptor instead.
 func (*AllocationFinalResponse) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{79}
+	return file_runtime_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *AllocationFinalResponse) GetApiVersion() string {
@@ -5187,7 +5239,7 @@ type AllocationFinalReport struct {
 
 func (x *AllocationFinalReport) Reset() {
 	*x = AllocationFinalReport{}
-	mi := &file_runtime_proto_msgTypes[80]
+	mi := &file_runtime_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5199,7 +5251,7 @@ func (x *AllocationFinalReport) String() string {
 func (*AllocationFinalReport) ProtoMessage() {}
 
 func (x *AllocationFinalReport) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[80]
+	mi := &file_runtime_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5212,7 +5264,7 @@ func (x *AllocationFinalReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AllocationFinalReport.ProtoReflect.Descriptor instead.
 func (*AllocationFinalReport) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{80}
+	return file_runtime_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *AllocationFinalReport) GetReportId() string {
@@ -5271,7 +5323,7 @@ type NullableString struct {
 
 func (x *NullableString) Reset() {
 	*x = NullableString{}
-	mi := &file_runtime_proto_msgTypes[81]
+	mi := &file_runtime_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5283,7 +5335,7 @@ func (x *NullableString) String() string {
 func (*NullableString) ProtoMessage() {}
 
 func (x *NullableString) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[81]
+	mi := &file_runtime_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5296,7 +5348,7 @@ func (x *NullableString) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NullableString.ProtoReflect.Descriptor instead.
 func (*NullableString) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{81}
+	return file_runtime_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *NullableString) GetKind() isNullableString_Kind {
@@ -5352,7 +5404,7 @@ type ExactArtifact struct {
 
 func (x *ExactArtifact) Reset() {
 	*x = ExactArtifact{}
-	mi := &file_runtime_proto_msgTypes[82]
+	mi := &file_runtime_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5364,7 +5416,7 @@ func (x *ExactArtifact) String() string {
 func (*ExactArtifact) ProtoMessage() {}
 
 func (x *ExactArtifact) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[82]
+	mi := &file_runtime_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5377,7 +5429,7 @@ func (x *ExactArtifact) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExactArtifact.ProtoReflect.Descriptor instead.
 func (*ExactArtifact) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{82}
+	return file_runtime_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *ExactArtifact) GetRef() *ArtifactRef {
@@ -5422,7 +5474,7 @@ type Material struct {
 
 func (x *Material) Reset() {
 	*x = Material{}
-	mi := &file_runtime_proto_msgTypes[83]
+	mi := &file_runtime_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5434,7 +5486,7 @@ func (x *Material) String() string {
 func (*Material) ProtoMessage() {}
 
 func (x *Material) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[83]
+	mi := &file_runtime_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5447,7 +5499,7 @@ func (x *Material) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Material.ProtoReflect.Descriptor instead.
 func (*Material) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{83}
+	return file_runtime_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *Material) GetScopeKind() string {
@@ -5501,7 +5553,7 @@ type ListOfMaterial struct {
 
 func (x *ListOfMaterial) Reset() {
 	*x = ListOfMaterial{}
-	mi := &file_runtime_proto_msgTypes[84]
+	mi := &file_runtime_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5513,7 +5565,7 @@ func (x *ListOfMaterial) String() string {
 func (*ListOfMaterial) ProtoMessage() {}
 
 func (x *ListOfMaterial) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[84]
+	mi := &file_runtime_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5526,7 +5578,7 @@ func (x *ListOfMaterial) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfMaterial.ProtoReflect.Descriptor instead.
 func (*ListOfMaterial) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{84}
+	return file_runtime_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *ListOfMaterial) GetValues() []*Material {
@@ -5545,7 +5597,7 @@ type ListOfArtifactRef struct {
 
 func (x *ListOfArtifactRef) Reset() {
 	*x = ListOfArtifactRef{}
-	mi := &file_runtime_proto_msgTypes[85]
+	mi := &file_runtime_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5557,7 +5609,7 @@ func (x *ListOfArtifactRef) String() string {
 func (*ListOfArtifactRef) ProtoMessage() {}
 
 func (x *ListOfArtifactRef) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[85]
+	mi := &file_runtime_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5570,7 +5622,7 @@ func (x *ListOfArtifactRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfArtifactRef.ProtoReflect.Descriptor instead.
 func (*ListOfArtifactRef) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{85}
+	return file_runtime_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *ListOfArtifactRef) GetValues() []*ArtifactRef {
@@ -5596,7 +5648,7 @@ type AuditEvidenceRequest struct {
 
 func (x *AuditEvidenceRequest) Reset() {
 	*x = AuditEvidenceRequest{}
-	mi := &file_runtime_proto_msgTypes[86]
+	mi := &file_runtime_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5608,7 +5660,7 @@ func (x *AuditEvidenceRequest) String() string {
 func (*AuditEvidenceRequest) ProtoMessage() {}
 
 func (x *AuditEvidenceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[86]
+	mi := &file_runtime_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5621,7 +5673,7 @@ func (x *AuditEvidenceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditEvidenceRequest.ProtoReflect.Descriptor instead.
 func (*AuditEvidenceRequest) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{86}
+	return file_runtime_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *AuditEvidenceRequest) GetApiVersion() string {
@@ -5694,7 +5746,7 @@ type AuditEvidenceReceipt struct {
 
 func (x *AuditEvidenceReceipt) Reset() {
 	*x = AuditEvidenceReceipt{}
-	mi := &file_runtime_proto_msgTypes[87]
+	mi := &file_runtime_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5706,7 +5758,7 @@ func (x *AuditEvidenceReceipt) String() string {
 func (*AuditEvidenceReceipt) ProtoMessage() {}
 
 func (x *AuditEvidenceReceipt) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[87]
+	mi := &file_runtime_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5719,7 +5771,7 @@ func (x *AuditEvidenceReceipt) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditEvidenceReceipt.ProtoReflect.Descriptor instead.
 func (*AuditEvidenceReceipt) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{87}
+	return file_runtime_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *AuditEvidenceReceipt) GetApiVersion() string {
@@ -5778,7 +5830,7 @@ type AuditConclusion struct {
 
 func (x *AuditConclusion) Reset() {
 	*x = AuditConclusion{}
-	mi := &file_runtime_proto_msgTypes[88]
+	mi := &file_runtime_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5790,7 +5842,7 @@ func (x *AuditConclusion) String() string {
 func (*AuditConclusion) ProtoMessage() {}
 
 func (x *AuditConclusion) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[88]
+	mi := &file_runtime_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5803,7 +5855,7 @@ func (x *AuditConclusion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditConclusion.ProtoReflect.Descriptor instead.
 func (*AuditConclusion) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{88}
+	return file_runtime_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *AuditConclusion) GetItemKey() string {
@@ -5858,7 +5910,7 @@ type AuditJudgmentUpdate struct {
 
 func (x *AuditJudgmentUpdate) Reset() {
 	*x = AuditJudgmentUpdate{}
-	mi := &file_runtime_proto_msgTypes[89]
+	mi := &file_runtime_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5870,7 +5922,7 @@ func (x *AuditJudgmentUpdate) String() string {
 func (*AuditJudgmentUpdate) ProtoMessage() {}
 
 func (x *AuditJudgmentUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[89]
+	mi := &file_runtime_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5883,7 +5935,7 @@ func (x *AuditJudgmentUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditJudgmentUpdate.ProtoReflect.Descriptor instead.
 func (*AuditJudgmentUpdate) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{89}
+	return file_runtime_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *AuditJudgmentUpdate) GetBaseGeneration() uint64 {
@@ -5909,7 +5961,7 @@ type ListOfAuditJudgmentUpdate struct {
 
 func (x *ListOfAuditJudgmentUpdate) Reset() {
 	*x = ListOfAuditJudgmentUpdate{}
-	mi := &file_runtime_proto_msgTypes[90]
+	mi := &file_runtime_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5921,7 +5973,7 @@ func (x *ListOfAuditJudgmentUpdate) String() string {
 func (*ListOfAuditJudgmentUpdate) ProtoMessage() {}
 
 func (x *ListOfAuditJudgmentUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[90]
+	mi := &file_runtime_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5934,7 +5986,7 @@ func (x *ListOfAuditJudgmentUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfAuditJudgmentUpdate.ProtoReflect.Descriptor instead.
 func (*ListOfAuditJudgmentUpdate) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{90}
+	return file_runtime_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *ListOfAuditJudgmentUpdate) GetValues() []*AuditJudgmentUpdate {
@@ -5957,7 +6009,7 @@ type AuditJudgmentsRequest struct {
 
 func (x *AuditJudgmentsRequest) Reset() {
 	*x = AuditJudgmentsRequest{}
-	mi := &file_runtime_proto_msgTypes[91]
+	mi := &file_runtime_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5969,7 +6021,7 @@ func (x *AuditJudgmentsRequest) String() string {
 func (*AuditJudgmentsRequest) ProtoMessage() {}
 
 func (x *AuditJudgmentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[91]
+	mi := &file_runtime_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5982,7 +6034,7 @@ func (x *AuditJudgmentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditJudgmentsRequest.ProtoReflect.Descriptor instead.
 func (*AuditJudgmentsRequest) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{91}
+	return file_runtime_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *AuditJudgmentsRequest) GetApiVersion() string {
@@ -6032,7 +6084,7 @@ type AuditGeneration struct {
 
 func (x *AuditGeneration) Reset() {
 	*x = AuditGeneration{}
-	mi := &file_runtime_proto_msgTypes[92]
+	mi := &file_runtime_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6044,7 +6096,7 @@ func (x *AuditGeneration) String() string {
 func (*AuditGeneration) ProtoMessage() {}
 
 func (x *AuditGeneration) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[92]
+	mi := &file_runtime_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6057,7 +6109,7 @@ func (x *AuditGeneration) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditGeneration.ProtoReflect.Descriptor instead.
 func (*AuditGeneration) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{92}
+	return file_runtime_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *AuditGeneration) GetItemKey() string {
@@ -6097,7 +6149,7 @@ type ListOfAuditGeneration struct {
 
 func (x *ListOfAuditGeneration) Reset() {
 	*x = ListOfAuditGeneration{}
-	mi := &file_runtime_proto_msgTypes[93]
+	mi := &file_runtime_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6109,7 +6161,7 @@ func (x *ListOfAuditGeneration) String() string {
 func (*ListOfAuditGeneration) ProtoMessage() {}
 
 func (x *ListOfAuditGeneration) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[93]
+	mi := &file_runtime_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6122,7 +6174,7 @@ func (x *ListOfAuditGeneration) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfAuditGeneration.ProtoReflect.Descriptor instead.
 func (*ListOfAuditGeneration) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{93}
+	return file_runtime_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *ListOfAuditGeneration) GetValues() []*AuditGeneration {
@@ -6144,7 +6196,7 @@ type AuditJudgmentReceipt struct {
 
 func (x *AuditJudgmentReceipt) Reset() {
 	*x = AuditJudgmentReceipt{}
-	mi := &file_runtime_proto_msgTypes[94]
+	mi := &file_runtime_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6156,7 +6208,7 @@ func (x *AuditJudgmentReceipt) String() string {
 func (*AuditJudgmentReceipt) ProtoMessage() {}
 
 func (x *AuditJudgmentReceipt) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[94]
+	mi := &file_runtime_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6169,7 +6221,7 @@ func (x *AuditJudgmentReceipt) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditJudgmentReceipt.ProtoReflect.Descriptor instead.
 func (*AuditJudgmentReceipt) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{94}
+	return file_runtime_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *AuditJudgmentReceipt) GetApiVersion() string {
@@ -6210,7 +6262,7 @@ type AuditJudgmentStale struct {
 
 func (x *AuditJudgmentStale) Reset() {
 	*x = AuditJudgmentStale{}
-	mi := &file_runtime_proto_msgTypes[95]
+	mi := &file_runtime_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6222,7 +6274,7 @@ func (x *AuditJudgmentStale) String() string {
 func (*AuditJudgmentStale) ProtoMessage() {}
 
 func (x *AuditJudgmentStale) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[95]
+	mi := &file_runtime_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6235,7 +6287,7 @@ func (x *AuditJudgmentStale) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditJudgmentStale.ProtoReflect.Descriptor instead.
 func (*AuditJudgmentStale) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{95}
+	return file_runtime_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *AuditJudgmentStale) GetApiVersion() string {
@@ -6265,7 +6317,7 @@ type AuditJudgmentsResponse struct {
 
 func (x *AuditJudgmentsResponse) Reset() {
 	*x = AuditJudgmentsResponse{}
-	mi := &file_runtime_proto_msgTypes[96]
+	mi := &file_runtime_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6277,7 +6329,7 @@ func (x *AuditJudgmentsResponse) String() string {
 func (*AuditJudgmentsResponse) ProtoMessage() {}
 
 func (x *AuditJudgmentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[96]
+	mi := &file_runtime_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6290,7 +6342,7 @@ func (x *AuditJudgmentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditJudgmentsResponse.ProtoReflect.Descriptor instead.
 func (*AuditJudgmentsResponse) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{96}
+	return file_runtime_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *AuditJudgmentsResponse) GetResult() isAuditJudgmentsResponse_Result {
@@ -6345,7 +6397,7 @@ type SitemapProvenance struct {
 
 func (x *SitemapProvenance) Reset() {
 	*x = SitemapProvenance{}
-	mi := &file_runtime_proto_msgTypes[97]
+	mi := &file_runtime_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6357,7 +6409,7 @@ func (x *SitemapProvenance) String() string {
 func (*SitemapProvenance) ProtoMessage() {}
 
 func (x *SitemapProvenance) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[97]
+	mi := &file_runtime_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6370,7 +6422,7 @@ func (x *SitemapProvenance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SitemapProvenance.ProtoReflect.Descriptor instead.
 func (*SitemapProvenance) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{97}
+	return file_runtime_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *SitemapProvenance) GetSourceId() string {
@@ -6406,7 +6458,7 @@ type SitemapSource struct {
 
 func (x *SitemapSource) Reset() {
 	*x = SitemapSource{}
-	mi := &file_runtime_proto_msgTypes[98]
+	mi := &file_runtime_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6418,7 +6470,7 @@ func (x *SitemapSource) String() string {
 func (*SitemapSource) ProtoMessage() {}
 
 func (x *SitemapSource) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[98]
+	mi := &file_runtime_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6431,7 +6483,7 @@ func (x *SitemapSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SitemapSource.ProtoReflect.Descriptor instead.
 func (*SitemapSource) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{98}
+	return file_runtime_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *SitemapSource) GetProvenance() *SitemapProvenance {
@@ -6472,7 +6524,7 @@ type SitemapStructuralParameter struct {
 
 func (x *SitemapStructuralParameter) Reset() {
 	*x = SitemapStructuralParameter{}
-	mi := &file_runtime_proto_msgTypes[99]
+	mi := &file_runtime_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6484,7 +6536,7 @@ func (x *SitemapStructuralParameter) String() string {
 func (*SitemapStructuralParameter) ProtoMessage() {}
 
 func (x *SitemapStructuralParameter) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[99]
+	mi := &file_runtime_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6497,7 +6549,7 @@ func (x *SitemapStructuralParameter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SitemapStructuralParameter.ProtoReflect.Descriptor instead.
 func (*SitemapStructuralParameter) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{99}
+	return file_runtime_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *SitemapStructuralParameter) GetName() string {
@@ -6523,7 +6575,7 @@ type ListOfSitemapStructuralParameter struct {
 
 func (x *ListOfSitemapStructuralParameter) Reset() {
 	*x = ListOfSitemapStructuralParameter{}
-	mi := &file_runtime_proto_msgTypes[100]
+	mi := &file_runtime_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6535,7 +6587,7 @@ func (x *ListOfSitemapStructuralParameter) String() string {
 func (*ListOfSitemapStructuralParameter) ProtoMessage() {}
 
 func (x *ListOfSitemapStructuralParameter) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[100]
+	mi := &file_runtime_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6548,7 +6600,7 @@ func (x *ListOfSitemapStructuralParameter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfSitemapStructuralParameter.ProtoReflect.Descriptor instead.
 func (*ListOfSitemapStructuralParameter) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{100}
+	return file_runtime_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *ListOfSitemapStructuralParameter) GetValues() []*SitemapStructuralParameter {
@@ -6572,7 +6624,7 @@ type SitemapEditorRule struct {
 
 func (x *SitemapEditorRule) Reset() {
 	*x = SitemapEditorRule{}
-	mi := &file_runtime_proto_msgTypes[101]
+	mi := &file_runtime_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6584,7 +6636,7 @@ func (x *SitemapEditorRule) String() string {
 func (*SitemapEditorRule) ProtoMessage() {}
 
 func (x *SitemapEditorRule) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[101]
+	mi := &file_runtime_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6597,7 +6649,7 @@ func (x *SitemapEditorRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SitemapEditorRule.ProtoReflect.Descriptor instead.
 func (*SitemapEditorRule) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{101}
+	return file_runtime_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *SitemapEditorRule) GetOrigin() string {
@@ -6651,7 +6703,7 @@ type ListOfSitemapEditorRule struct {
 
 func (x *ListOfSitemapEditorRule) Reset() {
 	*x = ListOfSitemapEditorRule{}
-	mi := &file_runtime_proto_msgTypes[102]
+	mi := &file_runtime_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6663,7 +6715,7 @@ func (x *ListOfSitemapEditorRule) String() string {
 func (*ListOfSitemapEditorRule) ProtoMessage() {}
 
 func (x *ListOfSitemapEditorRule) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[102]
+	mi := &file_runtime_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6676,7 +6728,7 @@ func (x *ListOfSitemapEditorRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfSitemapEditorRule.ProtoReflect.Descriptor instead.
 func (*ListOfSitemapEditorRule) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{102}
+	return file_runtime_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *ListOfSitemapEditorRule) GetValues() []*SitemapEditorRule {
@@ -6696,7 +6748,7 @@ type SitemapEditorSource struct {
 
 func (x *SitemapEditorSource) Reset() {
 	*x = SitemapEditorSource{}
-	mi := &file_runtime_proto_msgTypes[103]
+	mi := &file_runtime_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6708,7 +6760,7 @@ func (x *SitemapEditorSource) String() string {
 func (*SitemapEditorSource) ProtoMessage() {}
 
 func (x *SitemapEditorSource) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[103]
+	mi := &file_runtime_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6721,7 +6773,7 @@ func (x *SitemapEditorSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SitemapEditorSource.ProtoReflect.Descriptor instead.
 func (*SitemapEditorSource) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{103}
+	return file_runtime_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *SitemapEditorSource) GetExpected() *SitemapSource {
@@ -6755,7 +6807,7 @@ type SitemapEditorMutation struct {
 
 func (x *SitemapEditorMutation) Reset() {
 	*x = SitemapEditorMutation{}
-	mi := &file_runtime_proto_msgTypes[104]
+	mi := &file_runtime_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6767,7 +6819,7 @@ func (x *SitemapEditorMutation) String() string {
 func (*SitemapEditorMutation) ProtoMessage() {}
 
 func (x *SitemapEditorMutation) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[104]
+	mi := &file_runtime_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6780,7 +6832,7 @@ func (x *SitemapEditorMutation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SitemapEditorMutation.ProtoReflect.Descriptor instead.
 func (*SitemapEditorMutation) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{104}
+	return file_runtime_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *SitemapEditorMutation) GetOperation() string {
@@ -6857,7 +6909,7 @@ type SitemapMutationRequest struct {
 
 func (x *SitemapMutationRequest) Reset() {
 	*x = SitemapMutationRequest{}
-	mi := &file_runtime_proto_msgTypes[105]
+	mi := &file_runtime_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6869,7 +6921,7 @@ func (x *SitemapMutationRequest) String() string {
 func (*SitemapMutationRequest) ProtoMessage() {}
 
 func (x *SitemapMutationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[105]
+	mi := &file_runtime_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6882,7 +6934,7 @@ func (x *SitemapMutationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SitemapMutationRequest.ProtoReflect.Descriptor instead.
 func (*SitemapMutationRequest) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{105}
+	return file_runtime_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *SitemapMutationRequest) GetApiVersion() string {
@@ -6917,7 +6969,7 @@ type SitemapMutationResult struct {
 
 func (x *SitemapMutationResult) Reset() {
 	*x = SitemapMutationResult{}
-	mi := &file_runtime_proto_msgTypes[106]
+	mi := &file_runtime_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6929,7 +6981,7 @@ func (x *SitemapMutationResult) String() string {
 func (*SitemapMutationResult) ProtoMessage() {}
 
 func (x *SitemapMutationResult) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[106]
+	mi := &file_runtime_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6942,7 +6994,7 @@ func (x *SitemapMutationResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SitemapMutationResult.ProtoReflect.Descriptor instead.
 func (*SitemapMutationResult) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{106}
+	return file_runtime_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *SitemapMutationResult) GetArtifact() *ArtifactRef {
@@ -6976,7 +7028,7 @@ type SitemapMutationResponse struct {
 
 func (x *SitemapMutationResponse) Reset() {
 	*x = SitemapMutationResponse{}
-	mi := &file_runtime_proto_msgTypes[107]
+	mi := &file_runtime_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6988,7 +7040,7 @@ func (x *SitemapMutationResponse) String() string {
 func (*SitemapMutationResponse) ProtoMessage() {}
 
 func (x *SitemapMutationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[107]
+	mi := &file_runtime_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7001,7 +7053,7 @@ func (x *SitemapMutationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SitemapMutationResponse.ProtoReflect.Descriptor instead.
 func (*SitemapMutationResponse) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{107}
+	return file_runtime_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *SitemapMutationResponse) GetApiVersion() string {
@@ -7030,7 +7082,7 @@ type SitemapSnapshotSelection struct {
 
 func (x *SitemapSnapshotSelection) Reset() {
 	*x = SitemapSnapshotSelection{}
-	mi := &file_runtime_proto_msgTypes[108]
+	mi := &file_runtime_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7042,7 +7094,7 @@ func (x *SitemapSnapshotSelection) String() string {
 func (*SitemapSnapshotSelection) ProtoMessage() {}
 
 func (x *SitemapSnapshotSelection) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[108]
+	mi := &file_runtime_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7055,7 +7107,7 @@ func (x *SitemapSnapshotSelection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SitemapSnapshotSelection.ProtoReflect.Descriptor instead.
 func (*SitemapSnapshotSelection) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{108}
+	return file_runtime_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *SitemapSnapshotSelection) GetRevision() string {
@@ -7097,7 +7149,7 @@ type SitemapSnapshotRequest struct {
 
 func (x *SitemapSnapshotRequest) Reset() {
 	*x = SitemapSnapshotRequest{}
-	mi := &file_runtime_proto_msgTypes[109]
+	mi := &file_runtime_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7109,7 +7161,7 @@ func (x *SitemapSnapshotRequest) String() string {
 func (*SitemapSnapshotRequest) ProtoMessage() {}
 
 func (x *SitemapSnapshotRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[109]
+	mi := &file_runtime_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7122,7 +7174,7 @@ func (x *SitemapSnapshotRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SitemapSnapshotRequest.ProtoReflect.Descriptor instead.
 func (*SitemapSnapshotRequest) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{109}
+	return file_runtime_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *SitemapSnapshotRequest) GetApiVersion() string {
@@ -7156,7 +7208,7 @@ type SitemapSnapshotResult struct {
 
 func (x *SitemapSnapshotResult) Reset() {
 	*x = SitemapSnapshotResult{}
-	mi := &file_runtime_proto_msgTypes[110]
+	mi := &file_runtime_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7168,7 +7220,7 @@ func (x *SitemapSnapshotResult) String() string {
 func (*SitemapSnapshotResult) ProtoMessage() {}
 
 func (x *SitemapSnapshotResult) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[110]
+	mi := &file_runtime_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7181,7 +7233,7 @@ func (x *SitemapSnapshotResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SitemapSnapshotResult.ProtoReflect.Descriptor instead.
 func (*SitemapSnapshotResult) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{110}
+	return file_runtime_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *SitemapSnapshotResult) GetArtifact() *ExactArtifact {
@@ -7208,7 +7260,7 @@ type SitemapSnapshotResponse struct {
 
 func (x *SitemapSnapshotResponse) Reset() {
 	*x = SitemapSnapshotResponse{}
-	mi := &file_runtime_proto_msgTypes[111]
+	mi := &file_runtime_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7220,7 +7272,7 @@ func (x *SitemapSnapshotResponse) String() string {
 func (*SitemapSnapshotResponse) ProtoMessage() {}
 
 func (x *SitemapSnapshotResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[111]
+	mi := &file_runtime_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7233,7 +7285,7 @@ func (x *SitemapSnapshotResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SitemapSnapshotResponse.ProtoReflect.Descriptor instead.
 func (*SitemapSnapshotResponse) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{111}
+	return file_runtime_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *SitemapSnapshotResponse) GetApiVersion() string {
@@ -7266,7 +7318,7 @@ type SitemapObservation struct {
 
 func (x *SitemapObservation) Reset() {
 	*x = SitemapObservation{}
-	mi := &file_runtime_proto_msgTypes[112]
+	mi := &file_runtime_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7278,7 +7330,7 @@ func (x *SitemapObservation) String() string {
 func (*SitemapObservation) ProtoMessage() {}
 
 func (x *SitemapObservation) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[112]
+	mi := &file_runtime_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7291,7 +7343,7 @@ func (x *SitemapObservation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SitemapObservation.ProtoReflect.Descriptor instead.
 func (*SitemapObservation) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{112}
+	return file_runtime_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *SitemapObservation) GetNote() string {
@@ -7359,7 +7411,7 @@ type ListOfSitemapObservation struct {
 
 func (x *ListOfSitemapObservation) Reset() {
 	*x = ListOfSitemapObservation{}
-	mi := &file_runtime_proto_msgTypes[113]
+	mi := &file_runtime_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7371,7 +7423,7 @@ func (x *ListOfSitemapObservation) String() string {
 func (*ListOfSitemapObservation) ProtoMessage() {}
 
 func (x *ListOfSitemapObservation) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[113]
+	mi := &file_runtime_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7384,7 +7436,7 @@ func (x *ListOfSitemapObservation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfSitemapObservation.ProtoReflect.Descriptor instead.
 func (*ListOfSitemapObservation) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{113}
+	return file_runtime_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *ListOfSitemapObservation) GetValues() []*SitemapObservation {
@@ -7404,7 +7456,7 @@ type SitemapCollectionGap struct {
 
 func (x *SitemapCollectionGap) Reset() {
 	*x = SitemapCollectionGap{}
-	mi := &file_runtime_proto_msgTypes[114]
+	mi := &file_runtime_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7416,7 +7468,7 @@ func (x *SitemapCollectionGap) String() string {
 func (*SitemapCollectionGap) ProtoMessage() {}
 
 func (x *SitemapCollectionGap) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[114]
+	mi := &file_runtime_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7429,7 +7481,7 @@ func (x *SitemapCollectionGap) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SitemapCollectionGap.ProtoReflect.Descriptor instead.
 func (*SitemapCollectionGap) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{114}
+	return file_runtime_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *SitemapCollectionGap) GetReason() string {
@@ -7455,7 +7507,7 @@ type ListOfSitemapCollectionGap struct {
 
 func (x *ListOfSitemapCollectionGap) Reset() {
 	*x = ListOfSitemapCollectionGap{}
-	mi := &file_runtime_proto_msgTypes[115]
+	mi := &file_runtime_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7467,7 +7519,7 @@ func (x *ListOfSitemapCollectionGap) String() string {
 func (*ListOfSitemapCollectionGap) ProtoMessage() {}
 
 func (x *ListOfSitemapCollectionGap) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[115]
+	mi := &file_runtime_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7480,7 +7532,7 @@ func (x *ListOfSitemapCollectionGap) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfSitemapCollectionGap.ProtoReflect.Descriptor instead.
 func (*ListOfSitemapCollectionGap) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{115}
+	return file_runtime_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *ListOfSitemapCollectionGap) GetValues() []*SitemapCollectionGap {
@@ -7502,7 +7554,7 @@ type SitemapCollectionIngress struct {
 
 func (x *SitemapCollectionIngress) Reset() {
 	*x = SitemapCollectionIngress{}
-	mi := &file_runtime_proto_msgTypes[116]
+	mi := &file_runtime_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7514,7 +7566,7 @@ func (x *SitemapCollectionIngress) String() string {
 func (*SitemapCollectionIngress) ProtoMessage() {}
 
 func (x *SitemapCollectionIngress) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[116]
+	mi := &file_runtime_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7527,7 +7579,7 @@ func (x *SitemapCollectionIngress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SitemapCollectionIngress.ProtoReflect.Descriptor instead.
 func (*SitemapCollectionIngress) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{116}
+	return file_runtime_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *SitemapCollectionIngress) GetKind() string {
@@ -7570,7 +7622,7 @@ type SitemapCollectionRequest struct {
 
 func (x *SitemapCollectionRequest) Reset() {
 	*x = SitemapCollectionRequest{}
-	mi := &file_runtime_proto_msgTypes[117]
+	mi := &file_runtime_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7582,7 +7634,7 @@ func (x *SitemapCollectionRequest) String() string {
 func (*SitemapCollectionRequest) ProtoMessage() {}
 
 func (x *SitemapCollectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[117]
+	mi := &file_runtime_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7595,7 +7647,7 @@ func (x *SitemapCollectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SitemapCollectionRequest.ProtoReflect.Descriptor instead.
 func (*SitemapCollectionRequest) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{117}
+	return file_runtime_proto_rawDescGZIP(), []int{118}
 }
 
 func (x *SitemapCollectionRequest) GetApiVersion() string {
@@ -7638,7 +7690,7 @@ type ArtifactListRequest struct {
 
 func (x *ArtifactListRequest) Reset() {
 	*x = ArtifactListRequest{}
-	mi := &file_runtime_proto_msgTypes[118]
+	mi := &file_runtime_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7650,7 +7702,7 @@ func (x *ArtifactListRequest) String() string {
 func (*ArtifactListRequest) ProtoMessage() {}
 
 func (x *ArtifactListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[118]
+	mi := &file_runtime_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7663,7 +7715,7 @@ func (x *ArtifactListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArtifactListRequest.ProtoReflect.Descriptor instead.
 func (*ArtifactListRequest) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{118}
+	return file_runtime_proto_rawDescGZIP(), []int{119}
 }
 
 func (x *ArtifactListRequest) GetNamespace() string {
@@ -7705,7 +7757,7 @@ type ArtifactListResponse struct {
 
 func (x *ArtifactListResponse) Reset() {
 	*x = ArtifactListResponse{}
-	mi := &file_runtime_proto_msgTypes[119]
+	mi := &file_runtime_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7717,7 +7769,7 @@ func (x *ArtifactListResponse) String() string {
 func (*ArtifactListResponse) ProtoMessage() {}
 
 func (x *ArtifactListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[119]
+	mi := &file_runtime_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7730,7 +7782,7 @@ func (x *ArtifactListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArtifactListResponse.ProtoReflect.Descriptor instead.
 func (*ArtifactListResponse) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{119}
+	return file_runtime_proto_rawDescGZIP(), []int{120}
 }
 
 func (x *ArtifactListResponse) GetApiVersion() string {
@@ -7765,7 +7817,7 @@ type ArtifactReadTarget struct {
 
 func (x *ArtifactReadTarget) Reset() {
 	*x = ArtifactReadTarget{}
-	mi := &file_runtime_proto_msgTypes[120]
+	mi := &file_runtime_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7777,7 +7829,7 @@ func (x *ArtifactReadTarget) String() string {
 func (*ArtifactReadTarget) ProtoMessage() {}
 
 func (x *ArtifactReadTarget) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[120]
+	mi := &file_runtime_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7790,7 +7842,7 @@ func (x *ArtifactReadTarget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArtifactReadTarget.ProtoReflect.Descriptor instead.
 func (*ArtifactReadTarget) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{120}
+	return file_runtime_proto_rawDescGZIP(), []int{121}
 }
 
 func (x *ArtifactReadTarget) GetArtifact() *ArtifactRef {
@@ -7827,7 +7879,7 @@ type ArtifactMetadataResponse struct {
 
 func (x *ArtifactMetadataResponse) Reset() {
 	*x = ArtifactMetadataResponse{}
-	mi := &file_runtime_proto_msgTypes[121]
+	mi := &file_runtime_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7839,7 +7891,7 @@ func (x *ArtifactMetadataResponse) String() string {
 func (*ArtifactMetadataResponse) ProtoMessage() {}
 
 func (x *ArtifactMetadataResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[121]
+	mi := &file_runtime_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7852,7 +7904,7 @@ func (x *ArtifactMetadataResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArtifactMetadataResponse.ProtoReflect.Descriptor instead.
 func (*ArtifactMetadataResponse) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{121}
+	return file_runtime_proto_rawDescGZIP(), []int{122}
 }
 
 func (x *ArtifactMetadataResponse) GetApiVersion() string {
@@ -7898,7 +7950,7 @@ type ArtifactAccessResponse struct {
 
 func (x *ArtifactAccessResponse) Reset() {
 	*x = ArtifactAccessResponse{}
-	mi := &file_runtime_proto_msgTypes[122]
+	mi := &file_runtime_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7910,7 +7962,7 @@ func (x *ArtifactAccessResponse) String() string {
 func (*ArtifactAccessResponse) ProtoMessage() {}
 
 func (x *ArtifactAccessResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[122]
+	mi := &file_runtime_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7923,7 +7975,7 @@ func (x *ArtifactAccessResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArtifactAccessResponse.ProtoReflect.Descriptor instead.
 func (*ArtifactAccessResponse) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{122}
+	return file_runtime_proto_rawDescGZIP(), []int{123}
 }
 
 type FindingListRequest struct {
@@ -7936,7 +7988,7 @@ type FindingListRequest struct {
 
 func (x *FindingListRequest) Reset() {
 	*x = FindingListRequest{}
-	mi := &file_runtime_proto_msgTypes[123]
+	mi := &file_runtime_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7948,7 +8000,7 @@ func (x *FindingListRequest) String() string {
 func (*FindingListRequest) ProtoMessage() {}
 
 func (x *FindingListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[123]
+	mi := &file_runtime_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7961,7 +8013,7 @@ func (x *FindingListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindingListRequest.ProtoReflect.Descriptor instead.
 func (*FindingListRequest) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{123}
+	return file_runtime_proto_rawDescGZIP(), []int{124}
 }
 
 func (x *FindingListRequest) GetLimit() int64 {
@@ -8001,7 +8053,7 @@ type ProjectFindingSummary struct {
 
 func (x *ProjectFindingSummary) Reset() {
 	*x = ProjectFindingSummary{}
-	mi := &file_runtime_proto_msgTypes[124]
+	mi := &file_runtime_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8013,7 +8065,7 @@ func (x *ProjectFindingSummary) String() string {
 func (*ProjectFindingSummary) ProtoMessage() {}
 
 func (x *ProjectFindingSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[124]
+	mi := &file_runtime_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8026,7 +8078,7 @@ func (x *ProjectFindingSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProjectFindingSummary.ProtoReflect.Descriptor instead.
 func (*ProjectFindingSummary) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{124}
+	return file_runtime_proto_rawDescGZIP(), []int{125}
 }
 
 func (x *ProjectFindingSummary) GetFindingId() string {
@@ -8143,7 +8195,7 @@ type ListOfProjectFindingSummary struct {
 
 func (x *ListOfProjectFindingSummary) Reset() {
 	*x = ListOfProjectFindingSummary{}
-	mi := &file_runtime_proto_msgTypes[125]
+	mi := &file_runtime_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8155,7 +8207,7 @@ func (x *ListOfProjectFindingSummary) String() string {
 func (*ListOfProjectFindingSummary) ProtoMessage() {}
 
 func (x *ListOfProjectFindingSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[125]
+	mi := &file_runtime_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8168,7 +8220,7 @@ func (x *ListOfProjectFindingSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfProjectFindingSummary.ProtoReflect.Descriptor instead.
 func (*ListOfProjectFindingSummary) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{125}
+	return file_runtime_proto_rawDescGZIP(), []int{126}
 }
 
 func (x *ListOfProjectFindingSummary) GetValues() []*ProjectFindingSummary {
@@ -8189,7 +8241,7 @@ type FindingListResponse struct {
 
 func (x *FindingListResponse) Reset() {
 	*x = FindingListResponse{}
-	mi := &file_runtime_proto_msgTypes[126]
+	mi := &file_runtime_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8201,7 +8253,7 @@ func (x *FindingListResponse) String() string {
 func (*FindingListResponse) ProtoMessage() {}
 
 func (x *FindingListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[126]
+	mi := &file_runtime_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8214,7 +8266,7 @@ func (x *FindingListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindingListResponse.ProtoReflect.Descriptor instead.
 func (*FindingListResponse) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{126}
+	return file_runtime_proto_rawDescGZIP(), []int{127}
 }
 
 func (x *FindingListResponse) GetItems() *ListOfProjectFindingSummary {
@@ -8248,7 +8300,7 @@ type FindingReadRequest struct {
 
 func (x *FindingReadRequest) Reset() {
 	*x = FindingReadRequest{}
-	mi := &file_runtime_proto_msgTypes[127]
+	mi := &file_runtime_proto_msgTypes[128]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8260,7 +8312,7 @@ func (x *FindingReadRequest) String() string {
 func (*FindingReadRequest) ProtoMessage() {}
 
 func (x *FindingReadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[127]
+	mi := &file_runtime_proto_msgTypes[128]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8273,7 +8325,7 @@ func (x *FindingReadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindingReadRequest.ProtoReflect.Descriptor instead.
 func (*FindingReadRequest) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{127}
+	return file_runtime_proto_rawDescGZIP(), []int{128}
 }
 
 func (x *FindingReadRequest) GetFindingId() string {
@@ -8314,7 +8366,7 @@ type ProjectFinding struct {
 
 func (x *ProjectFinding) Reset() {
 	*x = ProjectFinding{}
-	mi := &file_runtime_proto_msgTypes[128]
+	mi := &file_runtime_proto_msgTypes[129]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8326,7 +8378,7 @@ func (x *ProjectFinding) String() string {
 func (*ProjectFinding) ProtoMessage() {}
 
 func (x *ProjectFinding) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[128]
+	mi := &file_runtime_proto_msgTypes[129]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8339,7 +8391,7 @@ func (x *ProjectFinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProjectFinding.ProtoReflect.Descriptor instead.
 func (*ProjectFinding) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{128}
+	return file_runtime_proto_rawDescGZIP(), []int{129}
 }
 
 func (x *ProjectFinding) GetFindingId() string {
@@ -8463,7 +8515,7 @@ type FindingClaimDocument struct {
 
 func (x *FindingClaimDocument) Reset() {
 	*x = FindingClaimDocument{}
-	mi := &file_runtime_proto_msgTypes[129]
+	mi := &file_runtime_proto_msgTypes[130]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8475,7 +8527,7 @@ func (x *FindingClaimDocument) String() string {
 func (*FindingClaimDocument) ProtoMessage() {}
 
 func (x *FindingClaimDocument) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[129]
+	mi := &file_runtime_proto_msgTypes[130]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8488,7 +8540,7 @@ func (x *FindingClaimDocument) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindingClaimDocument.ProtoReflect.Descriptor instead.
 func (*FindingClaimDocument) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{129}
+	return file_runtime_proto_rawDescGZIP(), []int{130}
 }
 
 func (x *FindingClaimDocument) GetJson() []byte {
@@ -8508,7 +8560,7 @@ type FindingRevisionSelection struct {
 
 func (x *FindingRevisionSelection) Reset() {
 	*x = FindingRevisionSelection{}
-	mi := &file_runtime_proto_msgTypes[130]
+	mi := &file_runtime_proto_msgTypes[131]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8520,7 +8572,7 @@ func (x *FindingRevisionSelection) String() string {
 func (*FindingRevisionSelection) ProtoMessage() {}
 
 func (x *FindingRevisionSelection) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[130]
+	mi := &file_runtime_proto_msgTypes[131]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8533,7 +8585,7 @@ func (x *FindingRevisionSelection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindingRevisionSelection.ProtoReflect.Descriptor instead.
 func (*FindingRevisionSelection) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{130}
+	return file_runtime_proto_rawDescGZIP(), []int{131}
 }
 
 func (x *FindingRevisionSelection) GetFindingId() string {
@@ -8559,7 +8611,7 @@ type ListOfFindingRevisionSelection struct {
 
 func (x *ListOfFindingRevisionSelection) Reset() {
 	*x = ListOfFindingRevisionSelection{}
-	mi := &file_runtime_proto_msgTypes[131]
+	mi := &file_runtime_proto_msgTypes[132]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8571,7 +8623,7 @@ func (x *ListOfFindingRevisionSelection) String() string {
 func (*ListOfFindingRevisionSelection) ProtoMessage() {}
 
 func (x *ListOfFindingRevisionSelection) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[131]
+	mi := &file_runtime_proto_msgTypes[132]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8584,7 +8636,7 @@ func (x *ListOfFindingRevisionSelection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfFindingRevisionSelection.ProtoReflect.Descriptor instead.
 func (*ListOfFindingRevisionSelection) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{131}
+	return file_runtime_proto_rawDescGZIP(), []int{132}
 }
 
 func (x *ListOfFindingRevisionSelection) GetValues() []*FindingRevisionSelection {
@@ -8605,7 +8657,7 @@ type FindingSelectionRequest struct {
 
 func (x *FindingSelectionRequest) Reset() {
 	*x = FindingSelectionRequest{}
-	mi := &file_runtime_proto_msgTypes[132]
+	mi := &file_runtime_proto_msgTypes[133]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8617,7 +8669,7 @@ func (x *FindingSelectionRequest) String() string {
 func (*FindingSelectionRequest) ProtoMessage() {}
 
 func (x *FindingSelectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[132]
+	mi := &file_runtime_proto_msgTypes[133]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8630,7 +8682,7 @@ func (x *FindingSelectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindingSelectionRequest.ProtoReflect.Descriptor instead.
 func (*FindingSelectionRequest) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{132}
+	return file_runtime_proto_rawDescGZIP(), []int{133}
 }
 
 func (x *FindingSelectionRequest) GetClientKey() string {
@@ -8666,7 +8718,7 @@ type FindingSelectionResponse struct {
 
 func (x *FindingSelectionResponse) Reset() {
 	*x = FindingSelectionResponse{}
-	mi := &file_runtime_proto_msgTypes[133]
+	mi := &file_runtime_proto_msgTypes[134]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8678,7 +8730,7 @@ func (x *FindingSelectionResponse) String() string {
 func (*FindingSelectionResponse) ProtoMessage() {}
 
 func (x *FindingSelectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[133]
+	mi := &file_runtime_proto_msgTypes[134]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8691,7 +8743,7 @@ func (x *FindingSelectionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindingSelectionResponse.ProtoReflect.Descriptor instead.
 func (*FindingSelectionResponse) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{133}
+	return file_runtime_proto_rawDescGZIP(), []int{134}
 }
 
 func (x *FindingSelectionResponse) GetArtifact() *ExactArtifact {
@@ -8736,7 +8788,7 @@ type ArtifactPayloadMetadata struct {
 
 func (x *ArtifactPayloadMetadata) Reset() {
 	*x = ArtifactPayloadMetadata{}
-	mi := &file_runtime_proto_msgTypes[134]
+	mi := &file_runtime_proto_msgTypes[135]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8748,7 +8800,7 @@ func (x *ArtifactPayloadMetadata) String() string {
 func (*ArtifactPayloadMetadata) ProtoMessage() {}
 
 func (x *ArtifactPayloadMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[134]
+	mi := &file_runtime_proto_msgTypes[135]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8761,7 +8813,7 @@ func (x *ArtifactPayloadMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArtifactPayloadMetadata.ProtoReflect.Descriptor instead.
 func (*ArtifactPayloadMetadata) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{134}
+	return file_runtime_proto_rawDescGZIP(), []int{135}
 }
 
 func (x *ArtifactPayloadMetadata) GetApiVersion() string {
@@ -8820,7 +8872,7 @@ type ArtifactReadFrame struct {
 
 func (x *ArtifactReadFrame) Reset() {
 	*x = ArtifactReadFrame{}
-	mi := &file_runtime_proto_msgTypes[135]
+	mi := &file_runtime_proto_msgTypes[136]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8832,7 +8884,7 @@ func (x *ArtifactReadFrame) String() string {
 func (*ArtifactReadFrame) ProtoMessage() {}
 
 func (x *ArtifactReadFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[135]
+	mi := &file_runtime_proto_msgTypes[136]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8845,7 +8897,7 @@ func (x *ArtifactReadFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArtifactReadFrame.ProtoReflect.Descriptor instead.
 func (*ArtifactReadFrame) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{135}
+	return file_runtime_proto_rawDescGZIP(), []int{136}
 }
 
 func (x *ArtifactReadFrame) GetFrame() isArtifactReadFrame_Frame {
@@ -8920,7 +8972,7 @@ type ArtifactWriteHeader struct {
 
 func (x *ArtifactWriteHeader) Reset() {
 	*x = ArtifactWriteHeader{}
-	mi := &file_runtime_proto_msgTypes[136]
+	mi := &file_runtime_proto_msgTypes[137]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8932,7 +8984,7 @@ func (x *ArtifactWriteHeader) String() string {
 func (*ArtifactWriteHeader) ProtoMessage() {}
 
 func (x *ArtifactWriteHeader) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[136]
+	mi := &file_runtime_proto_msgTypes[137]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8945,7 +8997,7 @@ func (x *ArtifactWriteHeader) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArtifactWriteHeader.ProtoReflect.Descriptor instead.
 func (*ArtifactWriteHeader) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{136}
+	return file_runtime_proto_rawDescGZIP(), []int{137}
 }
 
 func (x *ArtifactWriteHeader) GetArtifact() *ArtifactRef {
@@ -9023,7 +9075,7 @@ type ArtifactWriteFrame struct {
 
 func (x *ArtifactWriteFrame) Reset() {
 	*x = ArtifactWriteFrame{}
-	mi := &file_runtime_proto_msgTypes[137]
+	mi := &file_runtime_proto_msgTypes[138]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9035,7 +9087,7 @@ func (x *ArtifactWriteFrame) String() string {
 func (*ArtifactWriteFrame) ProtoMessage() {}
 
 func (x *ArtifactWriteFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[137]
+	mi := &file_runtime_proto_msgTypes[138]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9048,7 +9100,7 @@ func (x *ArtifactWriteFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArtifactWriteFrame.ProtoReflect.Descriptor instead.
 func (*ArtifactWriteFrame) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{137}
+	return file_runtime_proto_rawDescGZIP(), []int{138}
 }
 
 func (x *ArtifactWriteFrame) GetFrame() isArtifactWriteFrame_Frame {
@@ -9111,7 +9163,7 @@ type FindingSubmissionHeader struct {
 
 func (x *FindingSubmissionHeader) Reset() {
 	*x = FindingSubmissionHeader{}
-	mi := &file_runtime_proto_msgTypes[138]
+	mi := &file_runtime_proto_msgTypes[139]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9123,7 +9175,7 @@ func (x *FindingSubmissionHeader) String() string {
 func (*FindingSubmissionHeader) ProtoMessage() {}
 
 func (x *FindingSubmissionHeader) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[138]
+	mi := &file_runtime_proto_msgTypes[139]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9136,7 +9188,7 @@ func (x *FindingSubmissionHeader) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindingSubmissionHeader.ProtoReflect.Descriptor instead.
 func (*FindingSubmissionHeader) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{138}
+	return file_runtime_proto_rawDescGZIP(), []int{139}
 }
 
 func (x *FindingSubmissionHeader) GetApiVersion() string {
@@ -9219,7 +9271,7 @@ type FindingDocumentChunk struct {
 
 func (x *FindingDocumentChunk) Reset() {
 	*x = FindingDocumentChunk{}
-	mi := &file_runtime_proto_msgTypes[139]
+	mi := &file_runtime_proto_msgTypes[140]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9231,7 +9283,7 @@ func (x *FindingDocumentChunk) String() string {
 func (*FindingDocumentChunk) ProtoMessage() {}
 
 func (x *FindingDocumentChunk) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[139]
+	mi := &file_runtime_proto_msgTypes[140]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9244,7 +9296,7 @@ func (x *FindingDocumentChunk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindingDocumentChunk.ProtoReflect.Descriptor instead.
 func (*FindingDocumentChunk) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{139}
+	return file_runtime_proto_rawDescGZIP(), []int{140}
 }
 
 func (x *FindingDocumentChunk) GetDocument() FindingDocumentKind {
@@ -9274,7 +9326,7 @@ type FindingSubmissionFrame struct {
 
 func (x *FindingSubmissionFrame) Reset() {
 	*x = FindingSubmissionFrame{}
-	mi := &file_runtime_proto_msgTypes[140]
+	mi := &file_runtime_proto_msgTypes[141]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9286,7 +9338,7 @@ func (x *FindingSubmissionFrame) String() string {
 func (*FindingSubmissionFrame) ProtoMessage() {}
 
 func (x *FindingSubmissionFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[140]
+	mi := &file_runtime_proto_msgTypes[141]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9299,7 +9351,7 @@ func (x *FindingSubmissionFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindingSubmissionFrame.ProtoReflect.Descriptor instead.
 func (*FindingSubmissionFrame) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{140}
+	return file_runtime_proto_rawDescGZIP(), []int{141}
 }
 
 func (x *FindingSubmissionFrame) GetFrame() isFindingSubmissionFrame_Frame {
@@ -9352,7 +9404,7 @@ type ListOfExactArtifact struct {
 
 func (x *ListOfExactArtifact) Reset() {
 	*x = ListOfExactArtifact{}
-	mi := &file_runtime_proto_msgTypes[141]
+	mi := &file_runtime_proto_msgTypes[142]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9364,7 +9416,7 @@ func (x *ListOfExactArtifact) String() string {
 func (*ListOfExactArtifact) ProtoMessage() {}
 
 func (x *ListOfExactArtifact) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[141]
+	mi := &file_runtime_proto_msgTypes[142]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9377,7 +9429,7 @@ func (x *ListOfExactArtifact) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfExactArtifact.ProtoReflect.Descriptor instead.
 func (*ListOfExactArtifact) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{141}
+	return file_runtime_proto_rawDescGZIP(), []int{142}
 }
 
 func (x *ListOfExactArtifact) GetValues() []*ExactArtifact {
@@ -9402,7 +9454,7 @@ type FindingSubmissionReceipt struct {
 
 func (x *FindingSubmissionReceipt) Reset() {
 	*x = FindingSubmissionReceipt{}
-	mi := &file_runtime_proto_msgTypes[142]
+	mi := &file_runtime_proto_msgTypes[143]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9414,7 +9466,7 @@ func (x *FindingSubmissionReceipt) String() string {
 func (*FindingSubmissionReceipt) ProtoMessage() {}
 
 func (x *FindingSubmissionReceipt) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[142]
+	mi := &file_runtime_proto_msgTypes[143]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9427,7 +9479,7 @@ func (x *FindingSubmissionReceipt) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindingSubmissionReceipt.ProtoReflect.Descriptor instead.
 func (*FindingSubmissionReceipt) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{142}
+	return file_runtime_proto_rawDescGZIP(), []int{143}
 }
 
 func (x *FindingSubmissionReceipt) GetApiVersion() string {
@@ -9489,7 +9541,7 @@ type NamedResultArtifact struct {
 
 func (x *NamedResultArtifact) Reset() {
 	*x = NamedResultArtifact{}
-	mi := &file_runtime_proto_msgTypes[143]
+	mi := &file_runtime_proto_msgTypes[144]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9501,7 +9553,7 @@ func (x *NamedResultArtifact) String() string {
 func (*NamedResultArtifact) ProtoMessage() {}
 
 func (x *NamedResultArtifact) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[143]
+	mi := &file_runtime_proto_msgTypes[144]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9514,7 +9566,7 @@ func (x *NamedResultArtifact) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamedResultArtifact.ProtoReflect.Descriptor instead.
 func (*NamedResultArtifact) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{143}
+	return file_runtime_proto_rawDescGZIP(), []int{144}
 }
 
 func (x *NamedResultArtifact) GetSlot() string {
@@ -9540,7 +9592,7 @@ type ListOfNamedResultArtifact struct {
 
 func (x *ListOfNamedResultArtifact) Reset() {
 	*x = ListOfNamedResultArtifact{}
-	mi := &file_runtime_proto_msgTypes[144]
+	mi := &file_runtime_proto_msgTypes[145]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9552,7 +9604,7 @@ func (x *ListOfNamedResultArtifact) String() string {
 func (*ListOfNamedResultArtifact) ProtoMessage() {}
 
 func (x *ListOfNamedResultArtifact) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[144]
+	mi := &file_runtime_proto_msgTypes[145]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9565,7 +9617,7 @@ func (x *ListOfNamedResultArtifact) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOfNamedResultArtifact.ProtoReflect.Descriptor instead.
 func (*ListOfNamedResultArtifact) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{144}
+	return file_runtime_proto_rawDescGZIP(), []int{145}
 }
 
 func (x *ListOfNamedResultArtifact) GetValues() []*NamedResultArtifact {
@@ -9584,7 +9636,7 @@ type ResultArtifactCheck struct {
 
 func (x *ResultArtifactCheck) Reset() {
 	*x = ResultArtifactCheck{}
-	mi := &file_runtime_proto_msgTypes[145]
+	mi := &file_runtime_proto_msgTypes[146]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9596,7 +9648,7 @@ func (x *ResultArtifactCheck) String() string {
 func (*ResultArtifactCheck) ProtoMessage() {}
 
 func (x *ResultArtifactCheck) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[145]
+	mi := &file_runtime_proto_msgTypes[146]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9609,7 +9661,7 @@ func (x *ResultArtifactCheck) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResultArtifactCheck.ProtoReflect.Descriptor instead.
 func (*ResultArtifactCheck) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{145}
+	return file_runtime_proto_rawDescGZIP(), []int{146}
 }
 
 func (x *ResultArtifactCheck) GetArtifacts() *ListOfNamedResultArtifact {
@@ -9631,7 +9683,7 @@ type ResultArtifactFeedback struct {
 
 func (x *ResultArtifactFeedback) Reset() {
 	*x = ResultArtifactFeedback{}
-	mi := &file_runtime_proto_msgTypes[146]
+	mi := &file_runtime_proto_msgTypes[147]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9643,7 +9695,7 @@ func (x *ResultArtifactFeedback) String() string {
 func (*ResultArtifactFeedback) ProtoMessage() {}
 
 func (x *ResultArtifactFeedback) ProtoReflect() protoreflect.Message {
-	mi := &file_runtime_proto_msgTypes[146]
+	mi := &file_runtime_proto_msgTypes[147]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9656,7 +9708,7 @@ func (x *ResultArtifactFeedback) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResultArtifactFeedback.ProtoReflect.Descriptor instead.
 func (*ResultArtifactFeedback) Descriptor() ([]byte, []int) {
-	return file_runtime_proto_rawDescGZIP(), []int{146}
+	return file_runtime_proto_rawDescGZIP(), []int{147}
 }
 
 func (x *ResultArtifactFeedback) GetKind() string {
@@ -9977,7 +10029,7 @@ const file_runtime_proto_rawDesc = "" +
 	"\n" +
 	"\b_messageB\f\n" +
 	"\n" +
-	"_retryable\"\x9f\x0f\n" +
+	"_retryable\"\xf1\x0f\n" +
 	"\x0eAllocationSpec\x12$\n" +
 	"\vapi_version\x18\x01 \x01(\tH\x00R\n" +
 	"apiVersion\x88\x01\x01\x12(\n" +
@@ -10006,7 +10058,9 @@ const file_runtime_proto_rawDesc = "" +
 	"\n" +
 	"engagement\x18\x16 \x01(\v21.contractor.runtime.v1alpha1.EngagementAllocationR\n" +
 	"engagement\x12^\n" +
-	"\x11prepared_document\x18\x17 \x01(\v21.contractor.runtime.v1alpha1.PreparedDocumentSpecR\x10preparedDocumentB\x0e\n" +
+	"\x11prepared_document\x18\x17 \x01(\v21.contractor.runtime.v1alpha1.PreparedDocumentSpecR\x10preparedDocument\x12P\n" +
+	"\vaction_menu\x18\x18 \x01(\v2/.contractor.runtime.v1alpha1.ActionMenuDocumentR\n" +
+	"actionMenuB\x0e\n" +
 	"\f_api_versionB\x10\n" +
 	"\x0e_allocation_idB\t\n" +
 	"\a_run_idB\x15\n" +
@@ -10024,7 +10078,10 @@ const file_runtime_proto_rawDesc = "" +
 	"\bprogress\x18\x04 \x01(\v2(.contractor.runtime.v1alpha1.ArtifactRefR\bprogressB\n" +
 	"\n" +
 	"\b_toolsetB\b\n" +
-	"\x06_scope\"9\n" +
+	"\x06_scope\"6\n" +
+	"\x12ActionMenuDocument\x12\x17\n" +
+	"\x04json\x18\x01 \x01(\fH\x00R\x04json\x88\x01\x01B\a\n" +
+	"\x05_json\"9\n" +
 	"\x15AgentTemplateDocument\x12\x17\n" +
 	"\x04json\x18\x01 \x01(\fH\x00R\x04json\x88\x01\x01B\a\n" +
 	"\x05_json\"7\n" +
@@ -10838,7 +10895,7 @@ func file_runtime_proto_rawDescGZIP() []byte {
 }
 
 var file_runtime_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_runtime_proto_msgTypes = make([]protoimpl.MessageInfo, 148)
+var file_runtime_proto_msgTypes = make([]protoimpl.MessageInfo, 149)
 var file_runtime_proto_goTypes = []any{
 	(FindingDocumentKind)(0),                  // 0: contractor.runtime.v1alpha1.FindingDocumentKind
 	(*BootstrapRequest)(nil),                  // 1: contractor.runtime.v1alpha1.BootstrapRequest
@@ -10881,115 +10938,116 @@ var file_runtime_proto_goTypes = []any{
 	(*TerminationError)(nil),                  // 38: contractor.runtime.v1alpha1.TerminationError
 	(*AllocationSpec)(nil),                    // 39: contractor.runtime.v1alpha1.AllocationSpec
 	(*PreparedDocumentSpec)(nil),              // 40: contractor.runtime.v1alpha1.PreparedDocumentSpec
-	(*AgentTemplateDocument)(nil),             // 41: contractor.runtime.v1alpha1.AgentTemplateDocument
-	(*ModelPolicyDocument)(nil),               // 42: contractor.runtime.v1alpha1.ModelPolicyDocument
-	(*RuntimeSettingsDocument)(nil),           // 43: contractor.runtime.v1alpha1.RuntimeSettingsDocument
-	(*RuntimeConfigProvenanceDocument)(nil),   // 44: contractor.runtime.v1alpha1.RuntimeConfigProvenanceDocument
-	(*AgentCardDocument)(nil),                 // 45: contractor.runtime.v1alpha1.AgentCardDocument
-	(*ExecutionReportDocument)(nil),           // 46: contractor.runtime.v1alpha1.ExecutionReportDocument
-	(*RuntimeReportDocument)(nil),             // 47: contractor.runtime.v1alpha1.RuntimeReportDocument
-	(*MapOfString)(nil),                       // 48: contractor.runtime.v1alpha1.MapOfString
-	(*ResolvedInstructions)(nil),              // 49: contractor.runtime.v1alpha1.ResolvedInstructions
-	(*WorkerContextManagement)(nil),           // 50: contractor.runtime.v1alpha1.WorkerContextManagement
-	(*ArtifactRef)(nil),                       // 51: contractor.runtime.v1alpha1.ArtifactRef
-	(*ResolvedSkill)(nil),                     // 52: contractor.runtime.v1alpha1.ResolvedSkill
-	(*ListOfResolvedSkill)(nil),               // 53: contractor.runtime.v1alpha1.ListOfResolvedSkill
-	(*WorkerCompletionContract)(nil),          // 54: contractor.runtime.v1alpha1.WorkerCompletionContract
-	(*AgentTemplateRef)(nil),                  // 55: contractor.runtime.v1alpha1.AgentTemplateRef
-	(*WorkerRuntimeRef)(nil),                  // 56: contractor.runtime.v1alpha1.WorkerRuntimeRef
-	(*WorkerHandle)(nil),                      // 57: contractor.runtime.v1alpha1.WorkerHandle
-	(*AllocationWorkspace)(nil),               // 58: contractor.runtime.v1alpha1.AllocationWorkspace
-	(*ListOfWorkspaceFile)(nil),               // 59: contractor.runtime.v1alpha1.ListOfWorkspaceFile
-	(*WorkspaceFile)(nil),                     // 60: contractor.runtime.v1alpha1.WorkspaceFile
-	(*WorkspaceSource)(nil),                   // 61: contractor.runtime.v1alpha1.WorkspaceSource
-	(*ListOfWorkspaceSource)(nil),             // 62: contractor.runtime.v1alpha1.ListOfWorkspaceSource
-	(*WorkspaceState)(nil),                    // 63: contractor.runtime.v1alpha1.WorkspaceState
-	(*WorkspaceExport)(nil),                   // 64: contractor.runtime.v1alpha1.WorkspaceExport
-	(*NullableAllocationWorkspace)(nil),       // 65: contractor.runtime.v1alpha1.NullableAllocationWorkspace
-	(*NullableWorkspaceState)(nil),            // 66: contractor.runtime.v1alpha1.NullableWorkspaceState
-	(*NullableWorkspaceExport)(nil),           // 67: contractor.runtime.v1alpha1.NullableWorkspaceExport
-	(*PerformanceMetricsRequest)(nil),         // 68: contractor.runtime.v1alpha1.PerformanceMetricsRequest
-	(*NullablePerformanceMetricsRequest)(nil), // 69: contractor.runtime.v1alpha1.NullablePerformanceMetricsRequest
-	(*EngagementAllocation)(nil),              // 70: contractor.runtime.v1alpha1.EngagementAllocation
-	(*HTTPAssignment)(nil),                    // 71: contractor.runtime.v1alpha1.HTTPAssignment
-	(*HTTPLimits)(nil),                        // 72: contractor.runtime.v1alpha1.HTTPLimits
-	(*HTTPRoute)(nil),                         // 73: contractor.runtime.v1alpha1.HTTPRoute
-	(*HTTPIdentity)(nil),                      // 74: contractor.runtime.v1alpha1.HTTPIdentity
-	(*RuntimeCredentialRef)(nil),              // 75: contractor.runtime.v1alpha1.RuntimeCredentialRef
-	(*ProtectedDestination)(nil),              // 76: contractor.runtime.v1alpha1.ProtectedDestination
-	(*ListOfHTTPRoute)(nil),                   // 77: contractor.runtime.v1alpha1.ListOfHTTPRoute
-	(*ListOfHTTPIdentity)(nil),                // 78: contractor.runtime.v1alpha1.ListOfHTTPIdentity
-	(*ListOfProtectedDestination)(nil),        // 79: contractor.runtime.v1alpha1.ListOfProtectedDestination
-	(*AllocationFinalResponse)(nil),           // 80: contractor.runtime.v1alpha1.AllocationFinalResponse
-	(*AllocationFinalReport)(nil),             // 81: contractor.runtime.v1alpha1.AllocationFinalReport
-	(*NullableString)(nil),                    // 82: contractor.runtime.v1alpha1.NullableString
-	(*ExactArtifact)(nil),                     // 83: contractor.runtime.v1alpha1.ExactArtifact
-	(*Material)(nil),                          // 84: contractor.runtime.v1alpha1.Material
-	(*ListOfMaterial)(nil),                    // 85: contractor.runtime.v1alpha1.ListOfMaterial
-	(*ListOfArtifactRef)(nil),                 // 86: contractor.runtime.v1alpha1.ListOfArtifactRef
-	(*AuditEvidenceRequest)(nil),              // 87: contractor.runtime.v1alpha1.AuditEvidenceRequest
-	(*AuditEvidenceReceipt)(nil),              // 88: contractor.runtime.v1alpha1.AuditEvidenceReceipt
-	(*AuditConclusion)(nil),                   // 89: contractor.runtime.v1alpha1.AuditConclusion
-	(*AuditJudgmentUpdate)(nil),               // 90: contractor.runtime.v1alpha1.AuditJudgmentUpdate
-	(*ListOfAuditJudgmentUpdate)(nil),         // 91: contractor.runtime.v1alpha1.ListOfAuditJudgmentUpdate
-	(*AuditJudgmentsRequest)(nil),             // 92: contractor.runtime.v1alpha1.AuditJudgmentsRequest
-	(*AuditGeneration)(nil),                   // 93: contractor.runtime.v1alpha1.AuditGeneration
-	(*ListOfAuditGeneration)(nil),             // 94: contractor.runtime.v1alpha1.ListOfAuditGeneration
-	(*AuditJudgmentReceipt)(nil),              // 95: contractor.runtime.v1alpha1.AuditJudgmentReceipt
-	(*AuditJudgmentStale)(nil),                // 96: contractor.runtime.v1alpha1.AuditJudgmentStale
-	(*AuditJudgmentsResponse)(nil),            // 97: contractor.runtime.v1alpha1.AuditJudgmentsResponse
-	(*SitemapProvenance)(nil),                 // 98: contractor.runtime.v1alpha1.SitemapProvenance
-	(*SitemapSource)(nil),                     // 99: contractor.runtime.v1alpha1.SitemapSource
-	(*SitemapStructuralParameter)(nil),        // 100: contractor.runtime.v1alpha1.SitemapStructuralParameter
-	(*ListOfSitemapStructuralParameter)(nil),  // 101: contractor.runtime.v1alpha1.ListOfSitemapStructuralParameter
-	(*SitemapEditorRule)(nil),                 // 102: contractor.runtime.v1alpha1.SitemapEditorRule
-	(*ListOfSitemapEditorRule)(nil),           // 103: contractor.runtime.v1alpha1.ListOfSitemapEditorRule
-	(*SitemapEditorSource)(nil),               // 104: contractor.runtime.v1alpha1.SitemapEditorSource
-	(*SitemapEditorMutation)(nil),             // 105: contractor.runtime.v1alpha1.SitemapEditorMutation
-	(*SitemapMutationRequest)(nil),            // 106: contractor.runtime.v1alpha1.SitemapMutationRequest
-	(*SitemapMutationResult)(nil),             // 107: contractor.runtime.v1alpha1.SitemapMutationResult
-	(*SitemapMutationResponse)(nil),           // 108: contractor.runtime.v1alpha1.SitemapMutationResponse
-	(*SitemapSnapshotSelection)(nil),          // 109: contractor.runtime.v1alpha1.SitemapSnapshotSelection
-	(*SitemapSnapshotRequest)(nil),            // 110: contractor.runtime.v1alpha1.SitemapSnapshotRequest
-	(*SitemapSnapshotResult)(nil),             // 111: contractor.runtime.v1alpha1.SitemapSnapshotResult
-	(*SitemapSnapshotResponse)(nil),           // 112: contractor.runtime.v1alpha1.SitemapSnapshotResponse
-	(*SitemapObservation)(nil),                // 113: contractor.runtime.v1alpha1.SitemapObservation
-	(*ListOfSitemapObservation)(nil),          // 114: contractor.runtime.v1alpha1.ListOfSitemapObservation
-	(*SitemapCollectionGap)(nil),              // 115: contractor.runtime.v1alpha1.SitemapCollectionGap
-	(*ListOfSitemapCollectionGap)(nil),        // 116: contractor.runtime.v1alpha1.ListOfSitemapCollectionGap
-	(*SitemapCollectionIngress)(nil),          // 117: contractor.runtime.v1alpha1.SitemapCollectionIngress
-	(*SitemapCollectionRequest)(nil),          // 118: contractor.runtime.v1alpha1.SitemapCollectionRequest
-	(*ArtifactListRequest)(nil),               // 119: contractor.runtime.v1alpha1.ArtifactListRequest
-	(*ArtifactListResponse)(nil),              // 120: contractor.runtime.v1alpha1.ArtifactListResponse
-	(*ArtifactReadTarget)(nil),                // 121: contractor.runtime.v1alpha1.ArtifactReadTarget
-	(*ArtifactMetadataResponse)(nil),          // 122: contractor.runtime.v1alpha1.ArtifactMetadataResponse
-	(*ArtifactAccessResponse)(nil),            // 123: contractor.runtime.v1alpha1.ArtifactAccessResponse
-	(*FindingListRequest)(nil),                // 124: contractor.runtime.v1alpha1.FindingListRequest
-	(*ProjectFindingSummary)(nil),             // 125: contractor.runtime.v1alpha1.ProjectFindingSummary
-	(*ListOfProjectFindingSummary)(nil),       // 126: contractor.runtime.v1alpha1.ListOfProjectFindingSummary
-	(*FindingListResponse)(nil),               // 127: contractor.runtime.v1alpha1.FindingListResponse
-	(*FindingReadRequest)(nil),                // 128: contractor.runtime.v1alpha1.FindingReadRequest
-	(*ProjectFinding)(nil),                    // 129: contractor.runtime.v1alpha1.ProjectFinding
-	(*FindingClaimDocument)(nil),              // 130: contractor.runtime.v1alpha1.FindingClaimDocument
-	(*FindingRevisionSelection)(nil),          // 131: contractor.runtime.v1alpha1.FindingRevisionSelection
-	(*ListOfFindingRevisionSelection)(nil),    // 132: contractor.runtime.v1alpha1.ListOfFindingRevisionSelection
-	(*FindingSelectionRequest)(nil),           // 133: contractor.runtime.v1alpha1.FindingSelectionRequest
-	(*FindingSelectionResponse)(nil),          // 134: contractor.runtime.v1alpha1.FindingSelectionResponse
-	(*ArtifactPayloadMetadata)(nil),           // 135: contractor.runtime.v1alpha1.ArtifactPayloadMetadata
-	(*ArtifactReadFrame)(nil),                 // 136: contractor.runtime.v1alpha1.ArtifactReadFrame
-	(*ArtifactWriteHeader)(nil),               // 137: contractor.runtime.v1alpha1.ArtifactWriteHeader
-	(*ArtifactWriteFrame)(nil),                // 138: contractor.runtime.v1alpha1.ArtifactWriteFrame
-	(*FindingSubmissionHeader)(nil),           // 139: contractor.runtime.v1alpha1.FindingSubmissionHeader
-	(*FindingDocumentChunk)(nil),              // 140: contractor.runtime.v1alpha1.FindingDocumentChunk
-	(*FindingSubmissionFrame)(nil),            // 141: contractor.runtime.v1alpha1.FindingSubmissionFrame
-	(*ListOfExactArtifact)(nil),               // 142: contractor.runtime.v1alpha1.ListOfExactArtifact
-	(*FindingSubmissionReceipt)(nil),          // 143: contractor.runtime.v1alpha1.FindingSubmissionReceipt
-	(*NamedResultArtifact)(nil),               // 144: contractor.runtime.v1alpha1.NamedResultArtifact
-	(*ListOfNamedResultArtifact)(nil),         // 145: contractor.runtime.v1alpha1.ListOfNamedResultArtifact
-	(*ResultArtifactCheck)(nil),               // 146: contractor.runtime.v1alpha1.ResultArtifactCheck
-	(*ResultArtifactFeedback)(nil),            // 147: contractor.runtime.v1alpha1.ResultArtifactFeedback
-	nil,                                       // 148: contractor.runtime.v1alpha1.MapOfString.ValuesEntry
-	(structpb.NullValue)(0),                   // 149: google.protobuf.NullValue
+	(*ActionMenuDocument)(nil),                // 41: contractor.runtime.v1alpha1.ActionMenuDocument
+	(*AgentTemplateDocument)(nil),             // 42: contractor.runtime.v1alpha1.AgentTemplateDocument
+	(*ModelPolicyDocument)(nil),               // 43: contractor.runtime.v1alpha1.ModelPolicyDocument
+	(*RuntimeSettingsDocument)(nil),           // 44: contractor.runtime.v1alpha1.RuntimeSettingsDocument
+	(*RuntimeConfigProvenanceDocument)(nil),   // 45: contractor.runtime.v1alpha1.RuntimeConfigProvenanceDocument
+	(*AgentCardDocument)(nil),                 // 46: contractor.runtime.v1alpha1.AgentCardDocument
+	(*ExecutionReportDocument)(nil),           // 47: contractor.runtime.v1alpha1.ExecutionReportDocument
+	(*RuntimeReportDocument)(nil),             // 48: contractor.runtime.v1alpha1.RuntimeReportDocument
+	(*MapOfString)(nil),                       // 49: contractor.runtime.v1alpha1.MapOfString
+	(*ResolvedInstructions)(nil),              // 50: contractor.runtime.v1alpha1.ResolvedInstructions
+	(*WorkerContextManagement)(nil),           // 51: contractor.runtime.v1alpha1.WorkerContextManagement
+	(*ArtifactRef)(nil),                       // 52: contractor.runtime.v1alpha1.ArtifactRef
+	(*ResolvedSkill)(nil),                     // 53: contractor.runtime.v1alpha1.ResolvedSkill
+	(*ListOfResolvedSkill)(nil),               // 54: contractor.runtime.v1alpha1.ListOfResolvedSkill
+	(*WorkerCompletionContract)(nil),          // 55: contractor.runtime.v1alpha1.WorkerCompletionContract
+	(*AgentTemplateRef)(nil),                  // 56: contractor.runtime.v1alpha1.AgentTemplateRef
+	(*WorkerRuntimeRef)(nil),                  // 57: contractor.runtime.v1alpha1.WorkerRuntimeRef
+	(*WorkerHandle)(nil),                      // 58: contractor.runtime.v1alpha1.WorkerHandle
+	(*AllocationWorkspace)(nil),               // 59: contractor.runtime.v1alpha1.AllocationWorkspace
+	(*ListOfWorkspaceFile)(nil),               // 60: contractor.runtime.v1alpha1.ListOfWorkspaceFile
+	(*WorkspaceFile)(nil),                     // 61: contractor.runtime.v1alpha1.WorkspaceFile
+	(*WorkspaceSource)(nil),                   // 62: contractor.runtime.v1alpha1.WorkspaceSource
+	(*ListOfWorkspaceSource)(nil),             // 63: contractor.runtime.v1alpha1.ListOfWorkspaceSource
+	(*WorkspaceState)(nil),                    // 64: contractor.runtime.v1alpha1.WorkspaceState
+	(*WorkspaceExport)(nil),                   // 65: contractor.runtime.v1alpha1.WorkspaceExport
+	(*NullableAllocationWorkspace)(nil),       // 66: contractor.runtime.v1alpha1.NullableAllocationWorkspace
+	(*NullableWorkspaceState)(nil),            // 67: contractor.runtime.v1alpha1.NullableWorkspaceState
+	(*NullableWorkspaceExport)(nil),           // 68: contractor.runtime.v1alpha1.NullableWorkspaceExport
+	(*PerformanceMetricsRequest)(nil),         // 69: contractor.runtime.v1alpha1.PerformanceMetricsRequest
+	(*NullablePerformanceMetricsRequest)(nil), // 70: contractor.runtime.v1alpha1.NullablePerformanceMetricsRequest
+	(*EngagementAllocation)(nil),              // 71: contractor.runtime.v1alpha1.EngagementAllocation
+	(*HTTPAssignment)(nil),                    // 72: contractor.runtime.v1alpha1.HTTPAssignment
+	(*HTTPLimits)(nil),                        // 73: contractor.runtime.v1alpha1.HTTPLimits
+	(*HTTPRoute)(nil),                         // 74: contractor.runtime.v1alpha1.HTTPRoute
+	(*HTTPIdentity)(nil),                      // 75: contractor.runtime.v1alpha1.HTTPIdentity
+	(*RuntimeCredentialRef)(nil),              // 76: contractor.runtime.v1alpha1.RuntimeCredentialRef
+	(*ProtectedDestination)(nil),              // 77: contractor.runtime.v1alpha1.ProtectedDestination
+	(*ListOfHTTPRoute)(nil),                   // 78: contractor.runtime.v1alpha1.ListOfHTTPRoute
+	(*ListOfHTTPIdentity)(nil),                // 79: contractor.runtime.v1alpha1.ListOfHTTPIdentity
+	(*ListOfProtectedDestination)(nil),        // 80: contractor.runtime.v1alpha1.ListOfProtectedDestination
+	(*AllocationFinalResponse)(nil),           // 81: contractor.runtime.v1alpha1.AllocationFinalResponse
+	(*AllocationFinalReport)(nil),             // 82: contractor.runtime.v1alpha1.AllocationFinalReport
+	(*NullableString)(nil),                    // 83: contractor.runtime.v1alpha1.NullableString
+	(*ExactArtifact)(nil),                     // 84: contractor.runtime.v1alpha1.ExactArtifact
+	(*Material)(nil),                          // 85: contractor.runtime.v1alpha1.Material
+	(*ListOfMaterial)(nil),                    // 86: contractor.runtime.v1alpha1.ListOfMaterial
+	(*ListOfArtifactRef)(nil),                 // 87: contractor.runtime.v1alpha1.ListOfArtifactRef
+	(*AuditEvidenceRequest)(nil),              // 88: contractor.runtime.v1alpha1.AuditEvidenceRequest
+	(*AuditEvidenceReceipt)(nil),              // 89: contractor.runtime.v1alpha1.AuditEvidenceReceipt
+	(*AuditConclusion)(nil),                   // 90: contractor.runtime.v1alpha1.AuditConclusion
+	(*AuditJudgmentUpdate)(nil),               // 91: contractor.runtime.v1alpha1.AuditJudgmentUpdate
+	(*ListOfAuditJudgmentUpdate)(nil),         // 92: contractor.runtime.v1alpha1.ListOfAuditJudgmentUpdate
+	(*AuditJudgmentsRequest)(nil),             // 93: contractor.runtime.v1alpha1.AuditJudgmentsRequest
+	(*AuditGeneration)(nil),                   // 94: contractor.runtime.v1alpha1.AuditGeneration
+	(*ListOfAuditGeneration)(nil),             // 95: contractor.runtime.v1alpha1.ListOfAuditGeneration
+	(*AuditJudgmentReceipt)(nil),              // 96: contractor.runtime.v1alpha1.AuditJudgmentReceipt
+	(*AuditJudgmentStale)(nil),                // 97: contractor.runtime.v1alpha1.AuditJudgmentStale
+	(*AuditJudgmentsResponse)(nil),            // 98: contractor.runtime.v1alpha1.AuditJudgmentsResponse
+	(*SitemapProvenance)(nil),                 // 99: contractor.runtime.v1alpha1.SitemapProvenance
+	(*SitemapSource)(nil),                     // 100: contractor.runtime.v1alpha1.SitemapSource
+	(*SitemapStructuralParameter)(nil),        // 101: contractor.runtime.v1alpha1.SitemapStructuralParameter
+	(*ListOfSitemapStructuralParameter)(nil),  // 102: contractor.runtime.v1alpha1.ListOfSitemapStructuralParameter
+	(*SitemapEditorRule)(nil),                 // 103: contractor.runtime.v1alpha1.SitemapEditorRule
+	(*ListOfSitemapEditorRule)(nil),           // 104: contractor.runtime.v1alpha1.ListOfSitemapEditorRule
+	(*SitemapEditorSource)(nil),               // 105: contractor.runtime.v1alpha1.SitemapEditorSource
+	(*SitemapEditorMutation)(nil),             // 106: contractor.runtime.v1alpha1.SitemapEditorMutation
+	(*SitemapMutationRequest)(nil),            // 107: contractor.runtime.v1alpha1.SitemapMutationRequest
+	(*SitemapMutationResult)(nil),             // 108: contractor.runtime.v1alpha1.SitemapMutationResult
+	(*SitemapMutationResponse)(nil),           // 109: contractor.runtime.v1alpha1.SitemapMutationResponse
+	(*SitemapSnapshotSelection)(nil),          // 110: contractor.runtime.v1alpha1.SitemapSnapshotSelection
+	(*SitemapSnapshotRequest)(nil),            // 111: contractor.runtime.v1alpha1.SitemapSnapshotRequest
+	(*SitemapSnapshotResult)(nil),             // 112: contractor.runtime.v1alpha1.SitemapSnapshotResult
+	(*SitemapSnapshotResponse)(nil),           // 113: contractor.runtime.v1alpha1.SitemapSnapshotResponse
+	(*SitemapObservation)(nil),                // 114: contractor.runtime.v1alpha1.SitemapObservation
+	(*ListOfSitemapObservation)(nil),          // 115: contractor.runtime.v1alpha1.ListOfSitemapObservation
+	(*SitemapCollectionGap)(nil),              // 116: contractor.runtime.v1alpha1.SitemapCollectionGap
+	(*ListOfSitemapCollectionGap)(nil),        // 117: contractor.runtime.v1alpha1.ListOfSitemapCollectionGap
+	(*SitemapCollectionIngress)(nil),          // 118: contractor.runtime.v1alpha1.SitemapCollectionIngress
+	(*SitemapCollectionRequest)(nil),          // 119: contractor.runtime.v1alpha1.SitemapCollectionRequest
+	(*ArtifactListRequest)(nil),               // 120: contractor.runtime.v1alpha1.ArtifactListRequest
+	(*ArtifactListResponse)(nil),              // 121: contractor.runtime.v1alpha1.ArtifactListResponse
+	(*ArtifactReadTarget)(nil),                // 122: contractor.runtime.v1alpha1.ArtifactReadTarget
+	(*ArtifactMetadataResponse)(nil),          // 123: contractor.runtime.v1alpha1.ArtifactMetadataResponse
+	(*ArtifactAccessResponse)(nil),            // 124: contractor.runtime.v1alpha1.ArtifactAccessResponse
+	(*FindingListRequest)(nil),                // 125: contractor.runtime.v1alpha1.FindingListRequest
+	(*ProjectFindingSummary)(nil),             // 126: contractor.runtime.v1alpha1.ProjectFindingSummary
+	(*ListOfProjectFindingSummary)(nil),       // 127: contractor.runtime.v1alpha1.ListOfProjectFindingSummary
+	(*FindingListResponse)(nil),               // 128: contractor.runtime.v1alpha1.FindingListResponse
+	(*FindingReadRequest)(nil),                // 129: contractor.runtime.v1alpha1.FindingReadRequest
+	(*ProjectFinding)(nil),                    // 130: contractor.runtime.v1alpha1.ProjectFinding
+	(*FindingClaimDocument)(nil),              // 131: contractor.runtime.v1alpha1.FindingClaimDocument
+	(*FindingRevisionSelection)(nil),          // 132: contractor.runtime.v1alpha1.FindingRevisionSelection
+	(*ListOfFindingRevisionSelection)(nil),    // 133: contractor.runtime.v1alpha1.ListOfFindingRevisionSelection
+	(*FindingSelectionRequest)(nil),           // 134: contractor.runtime.v1alpha1.FindingSelectionRequest
+	(*FindingSelectionResponse)(nil),          // 135: contractor.runtime.v1alpha1.FindingSelectionResponse
+	(*ArtifactPayloadMetadata)(nil),           // 136: contractor.runtime.v1alpha1.ArtifactPayloadMetadata
+	(*ArtifactReadFrame)(nil),                 // 137: contractor.runtime.v1alpha1.ArtifactReadFrame
+	(*ArtifactWriteHeader)(nil),               // 138: contractor.runtime.v1alpha1.ArtifactWriteHeader
+	(*ArtifactWriteFrame)(nil),                // 139: contractor.runtime.v1alpha1.ArtifactWriteFrame
+	(*FindingSubmissionHeader)(nil),           // 140: contractor.runtime.v1alpha1.FindingSubmissionHeader
+	(*FindingDocumentChunk)(nil),              // 141: contractor.runtime.v1alpha1.FindingDocumentChunk
+	(*FindingSubmissionFrame)(nil),            // 142: contractor.runtime.v1alpha1.FindingSubmissionFrame
+	(*ListOfExactArtifact)(nil),               // 143: contractor.runtime.v1alpha1.ListOfExactArtifact
+	(*FindingSubmissionReceipt)(nil),          // 144: contractor.runtime.v1alpha1.FindingSubmissionReceipt
+	(*NamedResultArtifact)(nil),               // 145: contractor.runtime.v1alpha1.NamedResultArtifact
+	(*ListOfNamedResultArtifact)(nil),         // 146: contractor.runtime.v1alpha1.ListOfNamedResultArtifact
+	(*ResultArtifactCheck)(nil),               // 147: contractor.runtime.v1alpha1.ResultArtifactCheck
+	(*ResultArtifactFeedback)(nil),            // 148: contractor.runtime.v1alpha1.ResultArtifactFeedback
+	nil,                                       // 149: contractor.runtime.v1alpha1.MapOfString.ValuesEntry
+	(structpb.NullValue)(0),                   // 150: google.protobuf.NullValue
 }
 var file_runtime_proto_depIdxs = []int32{
 	3,   // 0: contractor.runtime.v1alpha1.SharedConfig.limits:type_name -> contractor.runtime.v1alpha1.SharedLimits
@@ -11010,227 +11068,228 @@ var file_runtime_proto_depIdxs = []int32{
 	8,   // 15: contractor.runtime.v1alpha1.ToolsetCapability.tools:type_name -> contractor.runtime.v1alpha1.ListOfString
 	8,   // 16: contractor.runtime.v1alpha1.CompletionCapabilities.completion_contracts:type_name -> contractor.runtime.v1alpha1.ListOfString
 	16,  // 17: contractor.runtime.v1alpha1.NullableCompletionCapabilities.value:type_name -> contractor.runtime.v1alpha1.CompletionCapabilities
-	149, // 18: contractor.runtime.v1alpha1.NullableCompletionCapabilities.null:type_name -> google.protobuf.NullValue
+	150, // 18: contractor.runtime.v1alpha1.NullableCompletionCapabilities.null:type_name -> google.protobuf.NullValue
 	8,   // 19: contractor.runtime.v1alpha1.WorkspaceCapabilities.modes:type_name -> contractor.runtime.v1alpha1.ListOfString
 	19,  // 20: contractor.runtime.v1alpha1.WorkspaceCapabilities.limits:type_name -> contractor.runtime.v1alpha1.WorkspaceLimits
 	18,  // 21: contractor.runtime.v1alpha1.NullableWorkspaceCapabilities.value:type_name -> contractor.runtime.v1alpha1.WorkspaceCapabilities
-	149, // 22: contractor.runtime.v1alpha1.NullableWorkspaceCapabilities.null:type_name -> google.protobuf.NullValue
+	150, // 22: contractor.runtime.v1alpha1.NullableWorkspaceCapabilities.null:type_name -> google.protobuf.NullValue
 	24,  // 23: contractor.runtime.v1alpha1.PlannerOperationRequest.arguments:type_name -> contractor.runtime.v1alpha1.PlannerArgumentsDocument
 	25,  // 24: contractor.runtime.v1alpha1.PlannerOperationResponse.result:type_name -> contractor.runtime.v1alpha1.PlannerResultDocument
 	38,  // 25: contractor.runtime.v1alpha1.PlannerOperationResponse.failure:type_name -> contractor.runtime.v1alpha1.TerminationError
 	31,  // 26: contractor.runtime.v1alpha1.StateReadResponse.snapshot:type_name -> contractor.runtime.v1alpha1.AgentStateDocument
 	30,  // 27: contractor.runtime.v1alpha1.StateReadResponse.not_modified:type_name -> contractor.runtime.v1alpha1.StateNotModified
 	39,  // 28: contractor.runtime.v1alpha1.PrepareAllocationRequest.spec:type_name -> contractor.runtime.v1alpha1.AllocationSpec
-	57,  // 29: contractor.runtime.v1alpha1.PrepareAllocationResponse.worker_handle:type_name -> contractor.runtime.v1alpha1.WorkerHandle
+	58,  // 29: contractor.runtime.v1alpha1.PrepareAllocationResponse.worker_handle:type_name -> contractor.runtime.v1alpha1.WorkerHandle
 	38,  // 30: contractor.runtime.v1alpha1.AbortAllocationRequest.reason:type_name -> contractor.runtime.v1alpha1.TerminationError
-	50,  // 31: contractor.runtime.v1alpha1.AllocationSpec.context_management:type_name -> contractor.runtime.v1alpha1.WorkerContextManagement
-	48,  // 32: contractor.runtime.v1alpha1.AllocationSpec.run_metadata_labels:type_name -> contractor.runtime.v1alpha1.MapOfString
-	41,  // 33: contractor.runtime.v1alpha1.AllocationSpec.agent_template:type_name -> contractor.runtime.v1alpha1.AgentTemplateDocument
-	53,  // 34: contractor.runtime.v1alpha1.AllocationSpec.resolved_skills:type_name -> contractor.runtime.v1alpha1.ListOfResolvedSkill
-	42,  // 35: contractor.runtime.v1alpha1.AllocationSpec.model_policy:type_name -> contractor.runtime.v1alpha1.ModelPolicyDocument
-	42,  // 36: contractor.runtime.v1alpha1.AllocationSpec.summarizer_model_policy:type_name -> contractor.runtime.v1alpha1.ModelPolicyDocument
-	42,  // 37: contractor.runtime.v1alpha1.AllocationSpec.compactor_model_policy:type_name -> contractor.runtime.v1alpha1.ModelPolicyDocument
-	43,  // 38: contractor.runtime.v1alpha1.AllocationSpec.runtime_settings:type_name -> contractor.runtime.v1alpha1.RuntimeSettingsDocument
-	44,  // 39: contractor.runtime.v1alpha1.AllocationSpec.resolved_runtime_config_provenance:type_name -> contractor.runtime.v1alpha1.RuntimeConfigProvenanceDocument
-	65,  // 40: contractor.runtime.v1alpha1.AllocationSpec.workspace:type_name -> contractor.runtime.v1alpha1.NullableAllocationWorkspace
-	69,  // 41: contractor.runtime.v1alpha1.AllocationSpec.performance_metrics:type_name -> contractor.runtime.v1alpha1.NullablePerformanceMetricsRequest
-	54,  // 42: contractor.runtime.v1alpha1.AllocationSpec.completion_contract:type_name -> contractor.runtime.v1alpha1.WorkerCompletionContract
-	70,  // 43: contractor.runtime.v1alpha1.AllocationSpec.engagement:type_name -> contractor.runtime.v1alpha1.EngagementAllocation
+	51,  // 31: contractor.runtime.v1alpha1.AllocationSpec.context_management:type_name -> contractor.runtime.v1alpha1.WorkerContextManagement
+	49,  // 32: contractor.runtime.v1alpha1.AllocationSpec.run_metadata_labels:type_name -> contractor.runtime.v1alpha1.MapOfString
+	42,  // 33: contractor.runtime.v1alpha1.AllocationSpec.agent_template:type_name -> contractor.runtime.v1alpha1.AgentTemplateDocument
+	54,  // 34: contractor.runtime.v1alpha1.AllocationSpec.resolved_skills:type_name -> contractor.runtime.v1alpha1.ListOfResolvedSkill
+	43,  // 35: contractor.runtime.v1alpha1.AllocationSpec.model_policy:type_name -> contractor.runtime.v1alpha1.ModelPolicyDocument
+	43,  // 36: contractor.runtime.v1alpha1.AllocationSpec.summarizer_model_policy:type_name -> contractor.runtime.v1alpha1.ModelPolicyDocument
+	43,  // 37: contractor.runtime.v1alpha1.AllocationSpec.compactor_model_policy:type_name -> contractor.runtime.v1alpha1.ModelPolicyDocument
+	44,  // 38: contractor.runtime.v1alpha1.AllocationSpec.runtime_settings:type_name -> contractor.runtime.v1alpha1.RuntimeSettingsDocument
+	45,  // 39: contractor.runtime.v1alpha1.AllocationSpec.resolved_runtime_config_provenance:type_name -> contractor.runtime.v1alpha1.RuntimeConfigProvenanceDocument
+	66,  // 40: contractor.runtime.v1alpha1.AllocationSpec.workspace:type_name -> contractor.runtime.v1alpha1.NullableAllocationWorkspace
+	70,  // 41: contractor.runtime.v1alpha1.AllocationSpec.performance_metrics:type_name -> contractor.runtime.v1alpha1.NullablePerformanceMetricsRequest
+	55,  // 42: contractor.runtime.v1alpha1.AllocationSpec.completion_contract:type_name -> contractor.runtime.v1alpha1.WorkerCompletionContract
+	71,  // 43: contractor.runtime.v1alpha1.AllocationSpec.engagement:type_name -> contractor.runtime.v1alpha1.EngagementAllocation
 	40,  // 44: contractor.runtime.v1alpha1.AllocationSpec.prepared_document:type_name -> contractor.runtime.v1alpha1.PreparedDocumentSpec
-	51,  // 45: contractor.runtime.v1alpha1.PreparedDocumentSpec.seed:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	51,  // 46: contractor.runtime.v1alpha1.PreparedDocumentSpec.progress:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	148, // 47: contractor.runtime.v1alpha1.MapOfString.values:type_name -> contractor.runtime.v1alpha1.MapOfString.ValuesEntry
-	49,  // 48: contractor.runtime.v1alpha1.WorkerContextManagement.instructions:type_name -> contractor.runtime.v1alpha1.ResolvedInstructions
-	51,  // 49: contractor.runtime.v1alpha1.ResolvedSkill.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	52,  // 50: contractor.runtime.v1alpha1.ListOfResolvedSkill.values:type_name -> contractor.runtime.v1alpha1.ResolvedSkill
-	51,  // 51: contractor.runtime.v1alpha1.WorkerCompletionContract.context:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	51,  // 52: contractor.runtime.v1alpha1.WorkerCompletionContract.result_artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	55,  // 53: contractor.runtime.v1alpha1.WorkerHandle.agent_template_ref:type_name -> contractor.runtime.v1alpha1.AgentTemplateRef
-	56,  // 54: contractor.runtime.v1alpha1.WorkerHandle.worker_runtime_ref:type_name -> contractor.runtime.v1alpha1.WorkerRuntimeRef
-	45,  // 55: contractor.runtime.v1alpha1.WorkerHandle.agent_card:type_name -> contractor.runtime.v1alpha1.AgentCardDocument
-	62,  // 56: contractor.runtime.v1alpha1.AllocationWorkspace.sources:type_name -> contractor.runtime.v1alpha1.ListOfWorkspaceSource
-	66,  // 57: contractor.runtime.v1alpha1.AllocationWorkspace.state:type_name -> contractor.runtime.v1alpha1.NullableWorkspaceState
-	67,  // 58: contractor.runtime.v1alpha1.AllocationWorkspace.export:type_name -> contractor.runtime.v1alpha1.NullableWorkspaceExport
-	59,  // 59: contractor.runtime.v1alpha1.AllocationWorkspace.files:type_name -> contractor.runtime.v1alpha1.ListOfWorkspaceFile
-	59,  // 60: contractor.runtime.v1alpha1.AllocationWorkspace.sets:type_name -> contractor.runtime.v1alpha1.ListOfWorkspaceFile
-	60,  // 61: contractor.runtime.v1alpha1.ListOfWorkspaceFile.values:type_name -> contractor.runtime.v1alpha1.WorkspaceFile
-	51,  // 62: contractor.runtime.v1alpha1.WorkspaceFile.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	51,  // 63: contractor.runtime.v1alpha1.WorkspaceSource.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	61,  // 64: contractor.runtime.v1alpha1.ListOfWorkspaceSource.values:type_name -> contractor.runtime.v1alpha1.WorkspaceSource
-	51,  // 65: contractor.runtime.v1alpha1.WorkspaceState.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	58,  // 66: contractor.runtime.v1alpha1.NullableAllocationWorkspace.value:type_name -> contractor.runtime.v1alpha1.AllocationWorkspace
-	149, // 67: contractor.runtime.v1alpha1.NullableAllocationWorkspace.null:type_name -> google.protobuf.NullValue
-	63,  // 68: contractor.runtime.v1alpha1.NullableWorkspaceState.value:type_name -> contractor.runtime.v1alpha1.WorkspaceState
-	149, // 69: contractor.runtime.v1alpha1.NullableWorkspaceState.null:type_name -> google.protobuf.NullValue
-	64,  // 70: contractor.runtime.v1alpha1.NullableWorkspaceExport.value:type_name -> contractor.runtime.v1alpha1.WorkspaceExport
-	149, // 71: contractor.runtime.v1alpha1.NullableWorkspaceExport.null:type_name -> google.protobuf.NullValue
-	68,  // 72: contractor.runtime.v1alpha1.NullablePerformanceMetricsRequest.value:type_name -> contractor.runtime.v1alpha1.PerformanceMetricsRequest
-	149, // 73: contractor.runtime.v1alpha1.NullablePerformanceMetricsRequest.null:type_name -> google.protobuf.NullValue
-	51,  // 74: contractor.runtime.v1alpha1.EngagementAllocation.engagement:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	71,  // 75: contractor.runtime.v1alpha1.EngagementAllocation.http:type_name -> contractor.runtime.v1alpha1.HTTPAssignment
-	72,  // 76: contractor.runtime.v1alpha1.HTTPAssignment.limits:type_name -> contractor.runtime.v1alpha1.HTTPLimits
-	77,  // 77: contractor.runtime.v1alpha1.HTTPAssignment.routes:type_name -> contractor.runtime.v1alpha1.ListOfHTTPRoute
-	77,  // 78: contractor.runtime.v1alpha1.HTTPAssignment.exclusions:type_name -> contractor.runtime.v1alpha1.ListOfHTTPRoute
-	78,  // 79: contractor.runtime.v1alpha1.HTTPAssignment.identities:type_name -> contractor.runtime.v1alpha1.ListOfHTTPIdentity
-	79,  // 80: contractor.runtime.v1alpha1.HTTPAssignment.protected_destinations:type_name -> contractor.runtime.v1alpha1.ListOfProtectedDestination
-	8,   // 81: contractor.runtime.v1alpha1.HTTPRoute.path_prefixes:type_name -> contractor.runtime.v1alpha1.ListOfString
-	8,   // 82: contractor.runtime.v1alpha1.HTTPRoute.methods:type_name -> contractor.runtime.v1alpha1.ListOfString
-	8,   // 83: contractor.runtime.v1alpha1.HTTPRoute.address_ranges:type_name -> contractor.runtime.v1alpha1.ListOfString
-	8,   // 84: contractor.runtime.v1alpha1.HTTPIdentity.origins:type_name -> contractor.runtime.v1alpha1.ListOfString
-	75,  // 85: contractor.runtime.v1alpha1.HTTPIdentity.credential:type_name -> contractor.runtime.v1alpha1.RuntimeCredentialRef
-	8,   // 86: contractor.runtime.v1alpha1.ProtectedDestination.addresses:type_name -> contractor.runtime.v1alpha1.ListOfString
-	73,  // 87: contractor.runtime.v1alpha1.ListOfHTTPRoute.values:type_name -> contractor.runtime.v1alpha1.HTTPRoute
-	74,  // 88: contractor.runtime.v1alpha1.ListOfHTTPIdentity.values:type_name -> contractor.runtime.v1alpha1.HTTPIdentity
-	76,  // 89: contractor.runtime.v1alpha1.ListOfProtectedDestination.values:type_name -> contractor.runtime.v1alpha1.ProtectedDestination
-	81,  // 90: contractor.runtime.v1alpha1.AllocationFinalResponse.report:type_name -> contractor.runtime.v1alpha1.AllocationFinalReport
-	46,  // 91: contractor.runtime.v1alpha1.AllocationFinalReport.worker:type_name -> contractor.runtime.v1alpha1.ExecutionReportDocument
-	47,  // 92: contractor.runtime.v1alpha1.AllocationFinalReport.runtime:type_name -> contractor.runtime.v1alpha1.RuntimeReportDocument
-	149, // 93: contractor.runtime.v1alpha1.NullableString.null:type_name -> google.protobuf.NullValue
-	51,  // 94: contractor.runtime.v1alpha1.ExactArtifact.ref:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	51,  // 95: contractor.runtime.v1alpha1.Material.ref:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	84,  // 96: contractor.runtime.v1alpha1.ListOfMaterial.values:type_name -> contractor.runtime.v1alpha1.Material
-	51,  // 97: contractor.runtime.v1alpha1.ListOfArtifactRef.values:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	86,  // 98: contractor.runtime.v1alpha1.AuditEvidenceRequest.sources:type_name -> contractor.runtime.v1alpha1.ListOfArtifactRef
-	8,   // 99: contractor.runtime.v1alpha1.AuditEvidenceRequest.tested_conditions:type_name -> contractor.runtime.v1alpha1.ListOfString
-	8,   // 100: contractor.runtime.v1alpha1.AuditEvidenceRequest.limitations:type_name -> contractor.runtime.v1alpha1.ListOfString
-	85,  // 101: contractor.runtime.v1alpha1.AuditEvidenceReceipt.selected_sources:type_name -> contractor.runtime.v1alpha1.ListOfMaterial
-	84,  // 102: contractor.runtime.v1alpha1.AuditEvidenceReceipt.material:type_name -> contractor.runtime.v1alpha1.Material
-	85,  // 103: contractor.runtime.v1alpha1.AuditEvidenceReceipt.sources:type_name -> contractor.runtime.v1alpha1.ListOfMaterial
-	8,   // 104: contractor.runtime.v1alpha1.AuditConclusion.tested_conditions:type_name -> contractor.runtime.v1alpha1.ListOfString
-	8,   // 105: contractor.runtime.v1alpha1.AuditConclusion.limitations:type_name -> contractor.runtime.v1alpha1.ListOfString
-	85,  // 106: contractor.runtime.v1alpha1.AuditConclusion.evidence:type_name -> contractor.runtime.v1alpha1.ListOfMaterial
-	89,  // 107: contractor.runtime.v1alpha1.AuditJudgmentUpdate.conclusion:type_name -> contractor.runtime.v1alpha1.AuditConclusion
-	90,  // 108: contractor.runtime.v1alpha1.ListOfAuditJudgmentUpdate.values:type_name -> contractor.runtime.v1alpha1.AuditJudgmentUpdate
-	91,  // 109: contractor.runtime.v1alpha1.AuditJudgmentsRequest.items:type_name -> contractor.runtime.v1alpha1.ListOfAuditJudgmentUpdate
-	93,  // 110: contractor.runtime.v1alpha1.ListOfAuditGeneration.values:type_name -> contractor.runtime.v1alpha1.AuditGeneration
-	84,  // 111: contractor.runtime.v1alpha1.AuditJudgmentReceipt.material:type_name -> contractor.runtime.v1alpha1.Material
-	94,  // 112: contractor.runtime.v1alpha1.AuditJudgmentReceipt.generations:type_name -> contractor.runtime.v1alpha1.ListOfAuditGeneration
-	94,  // 113: contractor.runtime.v1alpha1.AuditJudgmentStale.current_generations:type_name -> contractor.runtime.v1alpha1.ListOfAuditGeneration
-	95,  // 114: contractor.runtime.v1alpha1.AuditJudgmentsResponse.receipt:type_name -> contractor.runtime.v1alpha1.AuditJudgmentReceipt
-	96,  // 115: contractor.runtime.v1alpha1.AuditJudgmentsResponse.stale:type_name -> contractor.runtime.v1alpha1.AuditJudgmentStale
-	98,  // 116: contractor.runtime.v1alpha1.SitemapSource.provenance:type_name -> contractor.runtime.v1alpha1.SitemapProvenance
-	83,  // 117: contractor.runtime.v1alpha1.SitemapSource.artifact:type_name -> contractor.runtime.v1alpha1.ExactArtifact
-	8,   // 118: contractor.runtime.v1alpha1.SitemapStructuralParameter.allowed:type_name -> contractor.runtime.v1alpha1.ListOfString
-	100, // 119: contractor.runtime.v1alpha1.ListOfSitemapStructuralParameter.values:type_name -> contractor.runtime.v1alpha1.SitemapStructuralParameter
-	8,   // 120: contractor.runtime.v1alpha1.SitemapEditorRule.parameters:type_name -> contractor.runtime.v1alpha1.ListOfString
-	101, // 121: contractor.runtime.v1alpha1.SitemapEditorRule.structural:type_name -> contractor.runtime.v1alpha1.ListOfSitemapStructuralParameter
-	102, // 122: contractor.runtime.v1alpha1.ListOfSitemapEditorRule.values:type_name -> contractor.runtime.v1alpha1.SitemapEditorRule
-	99,  // 123: contractor.runtime.v1alpha1.SitemapEditorSource.expected:type_name -> contractor.runtime.v1alpha1.SitemapSource
-	103, // 124: contractor.runtime.v1alpha1.SitemapEditorSource.rules:type_name -> contractor.runtime.v1alpha1.ListOfSitemapEditorRule
-	8,   // 125: contractor.runtime.v1alpha1.SitemapEditorMutation.member_ids:type_name -> contractor.runtime.v1alpha1.ListOfString
-	8,   // 126: contractor.runtime.v1alpha1.SitemapEditorMutation.tags:type_name -> contractor.runtime.v1alpha1.ListOfString
-	104, // 127: contractor.runtime.v1alpha1.SitemapEditorMutation.source:type_name -> contractor.runtime.v1alpha1.SitemapEditorSource
-	105, // 128: contractor.runtime.v1alpha1.SitemapMutationRequest.mutation:type_name -> contractor.runtime.v1alpha1.SitemapEditorMutation
-	51,  // 129: contractor.runtime.v1alpha1.SitemapMutationResult.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	107, // 130: contractor.runtime.v1alpha1.SitemapMutationResponse.result:type_name -> contractor.runtime.v1alpha1.SitemapMutationResult
-	8,   // 131: contractor.runtime.v1alpha1.SitemapSnapshotSelection.groups:type_name -> contractor.runtime.v1alpha1.ListOfString
-	8,   // 132: contractor.runtime.v1alpha1.SitemapSnapshotSelection.members:type_name -> contractor.runtime.v1alpha1.ListOfString
-	109, // 133: contractor.runtime.v1alpha1.SitemapSnapshotRequest.selection:type_name -> contractor.runtime.v1alpha1.SitemapSnapshotSelection
-	83,  // 134: contractor.runtime.v1alpha1.SitemapSnapshotResult.artifact:type_name -> contractor.runtime.v1alpha1.ExactArtifact
-	111, // 135: contractor.runtime.v1alpha1.SitemapSnapshotResponse.result:type_name -> contractor.runtime.v1alpha1.SitemapSnapshotResult
-	8,   // 136: contractor.runtime.v1alpha1.SitemapObservation.tags:type_name -> contractor.runtime.v1alpha1.ListOfString
-	8,   // 137: contractor.runtime.v1alpha1.SitemapObservation.parameters:type_name -> contractor.runtime.v1alpha1.ListOfString
-	113, // 138: contractor.runtime.v1alpha1.ListOfSitemapObservation.values:type_name -> contractor.runtime.v1alpha1.SitemapObservation
-	115, // 139: contractor.runtime.v1alpha1.ListOfSitemapCollectionGap.values:type_name -> contractor.runtime.v1alpha1.SitemapCollectionGap
-	114, // 140: contractor.runtime.v1alpha1.SitemapCollectionIngress.observations:type_name -> contractor.runtime.v1alpha1.ListOfSitemapObservation
-	116, // 141: contractor.runtime.v1alpha1.SitemapCollectionIngress.gaps:type_name -> contractor.runtime.v1alpha1.ListOfSitemapCollectionGap
-	51,  // 142: contractor.runtime.v1alpha1.SitemapCollectionIngress.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	117, // 143: contractor.runtime.v1alpha1.SitemapCollectionRequest.input:type_name -> contractor.runtime.v1alpha1.SitemapCollectionIngress
-	86,  // 144: contractor.runtime.v1alpha1.ArtifactListResponse.artifacts:type_name -> contractor.runtime.v1alpha1.ListOfArtifactRef
-	51,  // 145: contractor.runtime.v1alpha1.ArtifactReadTarget.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	51,  // 146: contractor.runtime.v1alpha1.ArtifactMetadataResponse.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	82,  // 147: contractor.runtime.v1alpha1.ProjectFindingSummary.state:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 148: contractor.runtime.v1alpha1.ProjectFindingSummary.analyst_verdict:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 149: contractor.runtime.v1alpha1.ProjectFindingSummary.analyst_severity:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 150: contractor.runtime.v1alpha1.ProjectFindingSummary.duplicate_target_id:type_name -> contractor.runtime.v1alpha1.NullableString
-	125, // 151: contractor.runtime.v1alpha1.ListOfProjectFindingSummary.values:type_name -> contractor.runtime.v1alpha1.ProjectFindingSummary
-	126, // 152: contractor.runtime.v1alpha1.FindingListResponse.items:type_name -> contractor.runtime.v1alpha1.ListOfProjectFindingSummary
-	82,  // 153: contractor.runtime.v1alpha1.FindingListResponse.next_cursor:type_name -> contractor.runtime.v1alpha1.NullableString
-	83,  // 154: contractor.runtime.v1alpha1.ProjectFinding.first_proposal:type_name -> contractor.runtime.v1alpha1.ExactArtifact
-	130, // 155: contractor.runtime.v1alpha1.ProjectFinding.claim:type_name -> contractor.runtime.v1alpha1.FindingClaimDocument
-	82,  // 156: contractor.runtime.v1alpha1.ProjectFinding.state:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 157: contractor.runtime.v1alpha1.ProjectFinding.analyst_verdict:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 158: contractor.runtime.v1alpha1.ProjectFinding.analyst_severity:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 159: contractor.runtime.v1alpha1.ProjectFinding.rationale:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 160: contractor.runtime.v1alpha1.ProjectFinding.actor_id:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 161: contractor.runtime.v1alpha1.ProjectFinding.assessed_at:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 162: contractor.runtime.v1alpha1.ProjectFinding.duplicate_target_id:type_name -> contractor.runtime.v1alpha1.NullableString
-	131, // 163: contractor.runtime.v1alpha1.ListOfFindingRevisionSelection.values:type_name -> contractor.runtime.v1alpha1.FindingRevisionSelection
-	132, // 164: contractor.runtime.v1alpha1.FindingSelectionRequest.findings:type_name -> contractor.runtime.v1alpha1.ListOfFindingRevisionSelection
-	8,   // 165: contractor.runtime.v1alpha1.FindingSelectionRequest.receipt_ids:type_name -> contractor.runtime.v1alpha1.ListOfString
-	83,  // 166: contractor.runtime.v1alpha1.FindingSelectionResponse.artifact:type_name -> contractor.runtime.v1alpha1.ExactArtifact
-	51,  // 167: contractor.runtime.v1alpha1.ArtifactPayloadMetadata.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	135, // 168: contractor.runtime.v1alpha1.ArtifactReadFrame.header:type_name -> contractor.runtime.v1alpha1.ArtifactPayloadMetadata
-	51,  // 169: contractor.runtime.v1alpha1.ArtifactWriteHeader.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	137, // 170: contractor.runtime.v1alpha1.ArtifactWriteFrame.header:type_name -> contractor.runtime.v1alpha1.ArtifactWriteHeader
-	86,  // 171: contractor.runtime.v1alpha1.FindingSubmissionHeader.evidence_refs:type_name -> contractor.runtime.v1alpha1.ListOfArtifactRef
-	86,  // 172: contractor.runtime.v1alpha1.FindingSubmissionHeader.operation_refs:type_name -> contractor.runtime.v1alpha1.ListOfArtifactRef
-	0,   // 173: contractor.runtime.v1alpha1.FindingDocumentChunk.document:type_name -> contractor.runtime.v1alpha1.FindingDocumentKind
-	139, // 174: contractor.runtime.v1alpha1.FindingSubmissionFrame.header:type_name -> contractor.runtime.v1alpha1.FindingSubmissionHeader
-	140, // 175: contractor.runtime.v1alpha1.FindingSubmissionFrame.chunk:type_name -> contractor.runtime.v1alpha1.FindingDocumentChunk
-	83,  // 176: contractor.runtime.v1alpha1.ListOfExactArtifact.values:type_name -> contractor.runtime.v1alpha1.ExactArtifact
-	83,  // 177: contractor.runtime.v1alpha1.FindingSubmissionReceipt.proposal:type_name -> contractor.runtime.v1alpha1.ExactArtifact
-	142, // 178: contractor.runtime.v1alpha1.FindingSubmissionReceipt.evidence:type_name -> contractor.runtime.v1alpha1.ListOfExactArtifact
-	51,  // 179: contractor.runtime.v1alpha1.NamedResultArtifact.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	144, // 180: contractor.runtime.v1alpha1.ListOfNamedResultArtifact.values:type_name -> contractor.runtime.v1alpha1.NamedResultArtifact
-	145, // 181: contractor.runtime.v1alpha1.ResultArtifactCheck.artifacts:type_name -> contractor.runtime.v1alpha1.ListOfNamedResultArtifact
-	1,   // 182: contractor.runtime.v1alpha1.ControlPlane.Bootstrap:input_type -> contractor.runtime.v1alpha1.BootstrapRequest
-	12,  // 183: contractor.runtime.v1alpha1.ControlPlane.Register:input_type -> contractor.runtime.v1alpha1.AgentRegistration
-	4,   // 184: contractor.runtime.v1alpha1.ControlPlane.Heartbeat:input_type -> contractor.runtime.v1alpha1.AgentHeartbeat
-	22,  // 185: contractor.runtime.v1alpha1.Allocation.PlannerOperation:input_type -> contractor.runtime.v1alpha1.PlannerOperationRequest
-	26,  // 186: contractor.runtime.v1alpha1.Allocation.GatewayRecovery:input_type -> contractor.runtime.v1alpha1.GatewayRecoveryRequest
-	87,  // 187: contractor.runtime.v1alpha1.Allocation.SubmitAuditEvidence:input_type -> contractor.runtime.v1alpha1.AuditEvidenceRequest
-	92,  // 188: contractor.runtime.v1alpha1.Allocation.SubmitAuditJudgments:input_type -> contractor.runtime.v1alpha1.AuditJudgmentsRequest
-	106, // 189: contractor.runtime.v1alpha1.Allocation.MutateSitemap:input_type -> contractor.runtime.v1alpha1.SitemapMutationRequest
-	110, // 190: contractor.runtime.v1alpha1.Allocation.SnapshotSitemap:input_type -> contractor.runtime.v1alpha1.SitemapSnapshotRequest
-	118, // 191: contractor.runtime.v1alpha1.Allocation.CollectSitemap:input_type -> contractor.runtime.v1alpha1.SitemapCollectionRequest
-	119, // 192: contractor.runtime.v1alpha1.Allocation.ListArtifacts:input_type -> contractor.runtime.v1alpha1.ArtifactListRequest
-	121, // 193: contractor.runtime.v1alpha1.Allocation.ReadArtifactMetadata:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
-	121, // 194: contractor.runtime.v1alpha1.Allocation.CheckArtifactAccess:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
-	124, // 195: contractor.runtime.v1alpha1.Allocation.ListFindings:input_type -> contractor.runtime.v1alpha1.FindingListRequest
-	128, // 196: contractor.runtime.v1alpha1.Allocation.ReadFinding:input_type -> contractor.runtime.v1alpha1.FindingReadRequest
-	133, // 197: contractor.runtime.v1alpha1.Allocation.SelectFindings:input_type -> contractor.runtime.v1alpha1.FindingSelectionRequest
-	146, // 198: contractor.runtime.v1alpha1.Allocation.CheckResultArtifacts:input_type -> contractor.runtime.v1alpha1.ResultArtifactCheck
-	32,  // 199: contractor.runtime.v1alpha1.RuntimeLifecycle.Prepare:input_type -> contractor.runtime.v1alpha1.PrepareAllocationRequest
-	34,  // 200: contractor.runtime.v1alpha1.RuntimeLifecycle.Finalize:input_type -> contractor.runtime.v1alpha1.FinalizeAllocationRequest
-	35,  // 201: contractor.runtime.v1alpha1.RuntimeLifecycle.Abort:input_type -> contractor.runtime.v1alpha1.AbortAllocationRequest
-	36,  // 202: contractor.runtime.v1alpha1.RuntimeLifecycle.Release:input_type -> contractor.runtime.v1alpha1.ReleaseAllocationRequest
-	28,  // 203: contractor.runtime.v1alpha1.RuntimeLifecycle.ReadState:input_type -> contractor.runtime.v1alpha1.StateReadRequest
-	121, // 204: contractor.runtime.v1alpha1.Artifact.Read:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
-	119, // 205: contractor.runtime.v1alpha1.Artifact.ReadPrefixBatch:input_type -> contractor.runtime.v1alpha1.ArtifactListRequest
-	138, // 206: contractor.runtime.v1alpha1.Artifact.Write:input_type -> contractor.runtime.v1alpha1.ArtifactWriteFrame
-	141, // 207: contractor.runtime.v1alpha1.Artifact.SubmitFinding:input_type -> contractor.runtime.v1alpha1.FindingSubmissionFrame
-	2,   // 208: contractor.runtime.v1alpha1.ControlPlane.Bootstrap:output_type -> contractor.runtime.v1alpha1.SharedConfig
-	13,  // 209: contractor.runtime.v1alpha1.ControlPlane.Register:output_type -> contractor.runtime.v1alpha1.AgentRegistrationResponse
-	5,   // 210: contractor.runtime.v1alpha1.ControlPlane.Heartbeat:output_type -> contractor.runtime.v1alpha1.HeartbeatResponse
-	23,  // 211: contractor.runtime.v1alpha1.Allocation.PlannerOperation:output_type -> contractor.runtime.v1alpha1.PlannerOperationResponse
-	27,  // 212: contractor.runtime.v1alpha1.Allocation.GatewayRecovery:output_type -> contractor.runtime.v1alpha1.GatewayRecoveryResponse
-	88,  // 213: contractor.runtime.v1alpha1.Allocation.SubmitAuditEvidence:output_type -> contractor.runtime.v1alpha1.AuditEvidenceReceipt
-	97,  // 214: contractor.runtime.v1alpha1.Allocation.SubmitAuditJudgments:output_type -> contractor.runtime.v1alpha1.AuditJudgmentsResponse
-	108, // 215: contractor.runtime.v1alpha1.Allocation.MutateSitemap:output_type -> contractor.runtime.v1alpha1.SitemapMutationResponse
-	112, // 216: contractor.runtime.v1alpha1.Allocation.SnapshotSitemap:output_type -> contractor.runtime.v1alpha1.SitemapSnapshotResponse
-	108, // 217: contractor.runtime.v1alpha1.Allocation.CollectSitemap:output_type -> contractor.runtime.v1alpha1.SitemapMutationResponse
-	120, // 218: contractor.runtime.v1alpha1.Allocation.ListArtifacts:output_type -> contractor.runtime.v1alpha1.ArtifactListResponse
-	122, // 219: contractor.runtime.v1alpha1.Allocation.ReadArtifactMetadata:output_type -> contractor.runtime.v1alpha1.ArtifactMetadataResponse
-	123, // 220: contractor.runtime.v1alpha1.Allocation.CheckArtifactAccess:output_type -> contractor.runtime.v1alpha1.ArtifactAccessResponse
-	127, // 221: contractor.runtime.v1alpha1.Allocation.ListFindings:output_type -> contractor.runtime.v1alpha1.FindingListResponse
-	129, // 222: contractor.runtime.v1alpha1.Allocation.ReadFinding:output_type -> contractor.runtime.v1alpha1.ProjectFinding
-	134, // 223: contractor.runtime.v1alpha1.Allocation.SelectFindings:output_type -> contractor.runtime.v1alpha1.FindingSelectionResponse
-	147, // 224: contractor.runtime.v1alpha1.Allocation.CheckResultArtifacts:output_type -> contractor.runtime.v1alpha1.ResultArtifactFeedback
-	33,  // 225: contractor.runtime.v1alpha1.RuntimeLifecycle.Prepare:output_type -> contractor.runtime.v1alpha1.PrepareAllocationResponse
-	80,  // 226: contractor.runtime.v1alpha1.RuntimeLifecycle.Finalize:output_type -> contractor.runtime.v1alpha1.AllocationFinalResponse
-	80,  // 227: contractor.runtime.v1alpha1.RuntimeLifecycle.Abort:output_type -> contractor.runtime.v1alpha1.AllocationFinalResponse
-	37,  // 228: contractor.runtime.v1alpha1.RuntimeLifecycle.Release:output_type -> contractor.runtime.v1alpha1.ReleaseAllocationResponse
-	29,  // 229: contractor.runtime.v1alpha1.RuntimeLifecycle.ReadState:output_type -> contractor.runtime.v1alpha1.StateReadResponse
-	136, // 230: contractor.runtime.v1alpha1.Artifact.Read:output_type -> contractor.runtime.v1alpha1.ArtifactReadFrame
-	136, // 231: contractor.runtime.v1alpha1.Artifact.ReadPrefixBatch:output_type -> contractor.runtime.v1alpha1.ArtifactReadFrame
-	135, // 232: contractor.runtime.v1alpha1.Artifact.Write:output_type -> contractor.runtime.v1alpha1.ArtifactPayloadMetadata
-	143, // 233: contractor.runtime.v1alpha1.Artifact.SubmitFinding:output_type -> contractor.runtime.v1alpha1.FindingSubmissionReceipt
-	208, // [208:234] is the sub-list for method output_type
-	182, // [182:208] is the sub-list for method input_type
-	182, // [182:182] is the sub-list for extension type_name
-	182, // [182:182] is the sub-list for extension extendee
-	0,   // [0:182] is the sub-list for field type_name
+	41,  // 45: contractor.runtime.v1alpha1.AllocationSpec.action_menu:type_name -> contractor.runtime.v1alpha1.ActionMenuDocument
+	52,  // 46: contractor.runtime.v1alpha1.PreparedDocumentSpec.seed:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	52,  // 47: contractor.runtime.v1alpha1.PreparedDocumentSpec.progress:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	149, // 48: contractor.runtime.v1alpha1.MapOfString.values:type_name -> contractor.runtime.v1alpha1.MapOfString.ValuesEntry
+	50,  // 49: contractor.runtime.v1alpha1.WorkerContextManagement.instructions:type_name -> contractor.runtime.v1alpha1.ResolvedInstructions
+	52,  // 50: contractor.runtime.v1alpha1.ResolvedSkill.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	53,  // 51: contractor.runtime.v1alpha1.ListOfResolvedSkill.values:type_name -> contractor.runtime.v1alpha1.ResolvedSkill
+	52,  // 52: contractor.runtime.v1alpha1.WorkerCompletionContract.context:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	52,  // 53: contractor.runtime.v1alpha1.WorkerCompletionContract.result_artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	56,  // 54: contractor.runtime.v1alpha1.WorkerHandle.agent_template_ref:type_name -> contractor.runtime.v1alpha1.AgentTemplateRef
+	57,  // 55: contractor.runtime.v1alpha1.WorkerHandle.worker_runtime_ref:type_name -> contractor.runtime.v1alpha1.WorkerRuntimeRef
+	46,  // 56: contractor.runtime.v1alpha1.WorkerHandle.agent_card:type_name -> contractor.runtime.v1alpha1.AgentCardDocument
+	63,  // 57: contractor.runtime.v1alpha1.AllocationWorkspace.sources:type_name -> contractor.runtime.v1alpha1.ListOfWorkspaceSource
+	67,  // 58: contractor.runtime.v1alpha1.AllocationWorkspace.state:type_name -> contractor.runtime.v1alpha1.NullableWorkspaceState
+	68,  // 59: contractor.runtime.v1alpha1.AllocationWorkspace.export:type_name -> contractor.runtime.v1alpha1.NullableWorkspaceExport
+	60,  // 60: contractor.runtime.v1alpha1.AllocationWorkspace.files:type_name -> contractor.runtime.v1alpha1.ListOfWorkspaceFile
+	60,  // 61: contractor.runtime.v1alpha1.AllocationWorkspace.sets:type_name -> contractor.runtime.v1alpha1.ListOfWorkspaceFile
+	61,  // 62: contractor.runtime.v1alpha1.ListOfWorkspaceFile.values:type_name -> contractor.runtime.v1alpha1.WorkspaceFile
+	52,  // 63: contractor.runtime.v1alpha1.WorkspaceFile.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	52,  // 64: contractor.runtime.v1alpha1.WorkspaceSource.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	62,  // 65: contractor.runtime.v1alpha1.ListOfWorkspaceSource.values:type_name -> contractor.runtime.v1alpha1.WorkspaceSource
+	52,  // 66: contractor.runtime.v1alpha1.WorkspaceState.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	59,  // 67: contractor.runtime.v1alpha1.NullableAllocationWorkspace.value:type_name -> contractor.runtime.v1alpha1.AllocationWorkspace
+	150, // 68: contractor.runtime.v1alpha1.NullableAllocationWorkspace.null:type_name -> google.protobuf.NullValue
+	64,  // 69: contractor.runtime.v1alpha1.NullableWorkspaceState.value:type_name -> contractor.runtime.v1alpha1.WorkspaceState
+	150, // 70: contractor.runtime.v1alpha1.NullableWorkspaceState.null:type_name -> google.protobuf.NullValue
+	65,  // 71: contractor.runtime.v1alpha1.NullableWorkspaceExport.value:type_name -> contractor.runtime.v1alpha1.WorkspaceExport
+	150, // 72: contractor.runtime.v1alpha1.NullableWorkspaceExport.null:type_name -> google.protobuf.NullValue
+	69,  // 73: contractor.runtime.v1alpha1.NullablePerformanceMetricsRequest.value:type_name -> contractor.runtime.v1alpha1.PerformanceMetricsRequest
+	150, // 74: contractor.runtime.v1alpha1.NullablePerformanceMetricsRequest.null:type_name -> google.protobuf.NullValue
+	52,  // 75: contractor.runtime.v1alpha1.EngagementAllocation.engagement:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	72,  // 76: contractor.runtime.v1alpha1.EngagementAllocation.http:type_name -> contractor.runtime.v1alpha1.HTTPAssignment
+	73,  // 77: contractor.runtime.v1alpha1.HTTPAssignment.limits:type_name -> contractor.runtime.v1alpha1.HTTPLimits
+	78,  // 78: contractor.runtime.v1alpha1.HTTPAssignment.routes:type_name -> contractor.runtime.v1alpha1.ListOfHTTPRoute
+	78,  // 79: contractor.runtime.v1alpha1.HTTPAssignment.exclusions:type_name -> contractor.runtime.v1alpha1.ListOfHTTPRoute
+	79,  // 80: contractor.runtime.v1alpha1.HTTPAssignment.identities:type_name -> contractor.runtime.v1alpha1.ListOfHTTPIdentity
+	80,  // 81: contractor.runtime.v1alpha1.HTTPAssignment.protected_destinations:type_name -> contractor.runtime.v1alpha1.ListOfProtectedDestination
+	8,   // 82: contractor.runtime.v1alpha1.HTTPRoute.path_prefixes:type_name -> contractor.runtime.v1alpha1.ListOfString
+	8,   // 83: contractor.runtime.v1alpha1.HTTPRoute.methods:type_name -> contractor.runtime.v1alpha1.ListOfString
+	8,   // 84: contractor.runtime.v1alpha1.HTTPRoute.address_ranges:type_name -> contractor.runtime.v1alpha1.ListOfString
+	8,   // 85: contractor.runtime.v1alpha1.HTTPIdentity.origins:type_name -> contractor.runtime.v1alpha1.ListOfString
+	76,  // 86: contractor.runtime.v1alpha1.HTTPIdentity.credential:type_name -> contractor.runtime.v1alpha1.RuntimeCredentialRef
+	8,   // 87: contractor.runtime.v1alpha1.ProtectedDestination.addresses:type_name -> contractor.runtime.v1alpha1.ListOfString
+	74,  // 88: contractor.runtime.v1alpha1.ListOfHTTPRoute.values:type_name -> contractor.runtime.v1alpha1.HTTPRoute
+	75,  // 89: contractor.runtime.v1alpha1.ListOfHTTPIdentity.values:type_name -> contractor.runtime.v1alpha1.HTTPIdentity
+	77,  // 90: contractor.runtime.v1alpha1.ListOfProtectedDestination.values:type_name -> contractor.runtime.v1alpha1.ProtectedDestination
+	82,  // 91: contractor.runtime.v1alpha1.AllocationFinalResponse.report:type_name -> contractor.runtime.v1alpha1.AllocationFinalReport
+	47,  // 92: contractor.runtime.v1alpha1.AllocationFinalReport.worker:type_name -> contractor.runtime.v1alpha1.ExecutionReportDocument
+	48,  // 93: contractor.runtime.v1alpha1.AllocationFinalReport.runtime:type_name -> contractor.runtime.v1alpha1.RuntimeReportDocument
+	150, // 94: contractor.runtime.v1alpha1.NullableString.null:type_name -> google.protobuf.NullValue
+	52,  // 95: contractor.runtime.v1alpha1.ExactArtifact.ref:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	52,  // 96: contractor.runtime.v1alpha1.Material.ref:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	85,  // 97: contractor.runtime.v1alpha1.ListOfMaterial.values:type_name -> contractor.runtime.v1alpha1.Material
+	52,  // 98: contractor.runtime.v1alpha1.ListOfArtifactRef.values:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	87,  // 99: contractor.runtime.v1alpha1.AuditEvidenceRequest.sources:type_name -> contractor.runtime.v1alpha1.ListOfArtifactRef
+	8,   // 100: contractor.runtime.v1alpha1.AuditEvidenceRequest.tested_conditions:type_name -> contractor.runtime.v1alpha1.ListOfString
+	8,   // 101: contractor.runtime.v1alpha1.AuditEvidenceRequest.limitations:type_name -> contractor.runtime.v1alpha1.ListOfString
+	86,  // 102: contractor.runtime.v1alpha1.AuditEvidenceReceipt.selected_sources:type_name -> contractor.runtime.v1alpha1.ListOfMaterial
+	85,  // 103: contractor.runtime.v1alpha1.AuditEvidenceReceipt.material:type_name -> contractor.runtime.v1alpha1.Material
+	86,  // 104: contractor.runtime.v1alpha1.AuditEvidenceReceipt.sources:type_name -> contractor.runtime.v1alpha1.ListOfMaterial
+	8,   // 105: contractor.runtime.v1alpha1.AuditConclusion.tested_conditions:type_name -> contractor.runtime.v1alpha1.ListOfString
+	8,   // 106: contractor.runtime.v1alpha1.AuditConclusion.limitations:type_name -> contractor.runtime.v1alpha1.ListOfString
+	86,  // 107: contractor.runtime.v1alpha1.AuditConclusion.evidence:type_name -> contractor.runtime.v1alpha1.ListOfMaterial
+	90,  // 108: contractor.runtime.v1alpha1.AuditJudgmentUpdate.conclusion:type_name -> contractor.runtime.v1alpha1.AuditConclusion
+	91,  // 109: contractor.runtime.v1alpha1.ListOfAuditJudgmentUpdate.values:type_name -> contractor.runtime.v1alpha1.AuditJudgmentUpdate
+	92,  // 110: contractor.runtime.v1alpha1.AuditJudgmentsRequest.items:type_name -> contractor.runtime.v1alpha1.ListOfAuditJudgmentUpdate
+	94,  // 111: contractor.runtime.v1alpha1.ListOfAuditGeneration.values:type_name -> contractor.runtime.v1alpha1.AuditGeneration
+	85,  // 112: contractor.runtime.v1alpha1.AuditJudgmentReceipt.material:type_name -> contractor.runtime.v1alpha1.Material
+	95,  // 113: contractor.runtime.v1alpha1.AuditJudgmentReceipt.generations:type_name -> contractor.runtime.v1alpha1.ListOfAuditGeneration
+	95,  // 114: contractor.runtime.v1alpha1.AuditJudgmentStale.current_generations:type_name -> contractor.runtime.v1alpha1.ListOfAuditGeneration
+	96,  // 115: contractor.runtime.v1alpha1.AuditJudgmentsResponse.receipt:type_name -> contractor.runtime.v1alpha1.AuditJudgmentReceipt
+	97,  // 116: contractor.runtime.v1alpha1.AuditJudgmentsResponse.stale:type_name -> contractor.runtime.v1alpha1.AuditJudgmentStale
+	99,  // 117: contractor.runtime.v1alpha1.SitemapSource.provenance:type_name -> contractor.runtime.v1alpha1.SitemapProvenance
+	84,  // 118: contractor.runtime.v1alpha1.SitemapSource.artifact:type_name -> contractor.runtime.v1alpha1.ExactArtifact
+	8,   // 119: contractor.runtime.v1alpha1.SitemapStructuralParameter.allowed:type_name -> contractor.runtime.v1alpha1.ListOfString
+	101, // 120: contractor.runtime.v1alpha1.ListOfSitemapStructuralParameter.values:type_name -> contractor.runtime.v1alpha1.SitemapStructuralParameter
+	8,   // 121: contractor.runtime.v1alpha1.SitemapEditorRule.parameters:type_name -> contractor.runtime.v1alpha1.ListOfString
+	102, // 122: contractor.runtime.v1alpha1.SitemapEditorRule.structural:type_name -> contractor.runtime.v1alpha1.ListOfSitemapStructuralParameter
+	103, // 123: contractor.runtime.v1alpha1.ListOfSitemapEditorRule.values:type_name -> contractor.runtime.v1alpha1.SitemapEditorRule
+	100, // 124: contractor.runtime.v1alpha1.SitemapEditorSource.expected:type_name -> contractor.runtime.v1alpha1.SitemapSource
+	104, // 125: contractor.runtime.v1alpha1.SitemapEditorSource.rules:type_name -> contractor.runtime.v1alpha1.ListOfSitemapEditorRule
+	8,   // 126: contractor.runtime.v1alpha1.SitemapEditorMutation.member_ids:type_name -> contractor.runtime.v1alpha1.ListOfString
+	8,   // 127: contractor.runtime.v1alpha1.SitemapEditorMutation.tags:type_name -> contractor.runtime.v1alpha1.ListOfString
+	105, // 128: contractor.runtime.v1alpha1.SitemapEditorMutation.source:type_name -> contractor.runtime.v1alpha1.SitemapEditorSource
+	106, // 129: contractor.runtime.v1alpha1.SitemapMutationRequest.mutation:type_name -> contractor.runtime.v1alpha1.SitemapEditorMutation
+	52,  // 130: contractor.runtime.v1alpha1.SitemapMutationResult.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	108, // 131: contractor.runtime.v1alpha1.SitemapMutationResponse.result:type_name -> contractor.runtime.v1alpha1.SitemapMutationResult
+	8,   // 132: contractor.runtime.v1alpha1.SitemapSnapshotSelection.groups:type_name -> contractor.runtime.v1alpha1.ListOfString
+	8,   // 133: contractor.runtime.v1alpha1.SitemapSnapshotSelection.members:type_name -> contractor.runtime.v1alpha1.ListOfString
+	110, // 134: contractor.runtime.v1alpha1.SitemapSnapshotRequest.selection:type_name -> contractor.runtime.v1alpha1.SitemapSnapshotSelection
+	84,  // 135: contractor.runtime.v1alpha1.SitemapSnapshotResult.artifact:type_name -> contractor.runtime.v1alpha1.ExactArtifact
+	112, // 136: contractor.runtime.v1alpha1.SitemapSnapshotResponse.result:type_name -> contractor.runtime.v1alpha1.SitemapSnapshotResult
+	8,   // 137: contractor.runtime.v1alpha1.SitemapObservation.tags:type_name -> contractor.runtime.v1alpha1.ListOfString
+	8,   // 138: contractor.runtime.v1alpha1.SitemapObservation.parameters:type_name -> contractor.runtime.v1alpha1.ListOfString
+	114, // 139: contractor.runtime.v1alpha1.ListOfSitemapObservation.values:type_name -> contractor.runtime.v1alpha1.SitemapObservation
+	116, // 140: contractor.runtime.v1alpha1.ListOfSitemapCollectionGap.values:type_name -> contractor.runtime.v1alpha1.SitemapCollectionGap
+	115, // 141: contractor.runtime.v1alpha1.SitemapCollectionIngress.observations:type_name -> contractor.runtime.v1alpha1.ListOfSitemapObservation
+	117, // 142: contractor.runtime.v1alpha1.SitemapCollectionIngress.gaps:type_name -> contractor.runtime.v1alpha1.ListOfSitemapCollectionGap
+	52,  // 143: contractor.runtime.v1alpha1.SitemapCollectionIngress.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	118, // 144: contractor.runtime.v1alpha1.SitemapCollectionRequest.input:type_name -> contractor.runtime.v1alpha1.SitemapCollectionIngress
+	87,  // 145: contractor.runtime.v1alpha1.ArtifactListResponse.artifacts:type_name -> contractor.runtime.v1alpha1.ListOfArtifactRef
+	52,  // 146: contractor.runtime.v1alpha1.ArtifactReadTarget.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	52,  // 147: contractor.runtime.v1alpha1.ArtifactMetadataResponse.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	83,  // 148: contractor.runtime.v1alpha1.ProjectFindingSummary.state:type_name -> contractor.runtime.v1alpha1.NullableString
+	83,  // 149: contractor.runtime.v1alpha1.ProjectFindingSummary.analyst_verdict:type_name -> contractor.runtime.v1alpha1.NullableString
+	83,  // 150: contractor.runtime.v1alpha1.ProjectFindingSummary.analyst_severity:type_name -> contractor.runtime.v1alpha1.NullableString
+	83,  // 151: contractor.runtime.v1alpha1.ProjectFindingSummary.duplicate_target_id:type_name -> contractor.runtime.v1alpha1.NullableString
+	126, // 152: contractor.runtime.v1alpha1.ListOfProjectFindingSummary.values:type_name -> contractor.runtime.v1alpha1.ProjectFindingSummary
+	127, // 153: contractor.runtime.v1alpha1.FindingListResponse.items:type_name -> contractor.runtime.v1alpha1.ListOfProjectFindingSummary
+	83,  // 154: contractor.runtime.v1alpha1.FindingListResponse.next_cursor:type_name -> contractor.runtime.v1alpha1.NullableString
+	84,  // 155: contractor.runtime.v1alpha1.ProjectFinding.first_proposal:type_name -> contractor.runtime.v1alpha1.ExactArtifact
+	131, // 156: contractor.runtime.v1alpha1.ProjectFinding.claim:type_name -> contractor.runtime.v1alpha1.FindingClaimDocument
+	83,  // 157: contractor.runtime.v1alpha1.ProjectFinding.state:type_name -> contractor.runtime.v1alpha1.NullableString
+	83,  // 158: contractor.runtime.v1alpha1.ProjectFinding.analyst_verdict:type_name -> contractor.runtime.v1alpha1.NullableString
+	83,  // 159: contractor.runtime.v1alpha1.ProjectFinding.analyst_severity:type_name -> contractor.runtime.v1alpha1.NullableString
+	83,  // 160: contractor.runtime.v1alpha1.ProjectFinding.rationale:type_name -> contractor.runtime.v1alpha1.NullableString
+	83,  // 161: contractor.runtime.v1alpha1.ProjectFinding.actor_id:type_name -> contractor.runtime.v1alpha1.NullableString
+	83,  // 162: contractor.runtime.v1alpha1.ProjectFinding.assessed_at:type_name -> contractor.runtime.v1alpha1.NullableString
+	83,  // 163: contractor.runtime.v1alpha1.ProjectFinding.duplicate_target_id:type_name -> contractor.runtime.v1alpha1.NullableString
+	132, // 164: contractor.runtime.v1alpha1.ListOfFindingRevisionSelection.values:type_name -> contractor.runtime.v1alpha1.FindingRevisionSelection
+	133, // 165: contractor.runtime.v1alpha1.FindingSelectionRequest.findings:type_name -> contractor.runtime.v1alpha1.ListOfFindingRevisionSelection
+	8,   // 166: contractor.runtime.v1alpha1.FindingSelectionRequest.receipt_ids:type_name -> contractor.runtime.v1alpha1.ListOfString
+	84,  // 167: contractor.runtime.v1alpha1.FindingSelectionResponse.artifact:type_name -> contractor.runtime.v1alpha1.ExactArtifact
+	52,  // 168: contractor.runtime.v1alpha1.ArtifactPayloadMetadata.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	136, // 169: contractor.runtime.v1alpha1.ArtifactReadFrame.header:type_name -> contractor.runtime.v1alpha1.ArtifactPayloadMetadata
+	52,  // 170: contractor.runtime.v1alpha1.ArtifactWriteHeader.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	138, // 171: contractor.runtime.v1alpha1.ArtifactWriteFrame.header:type_name -> contractor.runtime.v1alpha1.ArtifactWriteHeader
+	87,  // 172: contractor.runtime.v1alpha1.FindingSubmissionHeader.evidence_refs:type_name -> contractor.runtime.v1alpha1.ListOfArtifactRef
+	87,  // 173: contractor.runtime.v1alpha1.FindingSubmissionHeader.operation_refs:type_name -> contractor.runtime.v1alpha1.ListOfArtifactRef
+	0,   // 174: contractor.runtime.v1alpha1.FindingDocumentChunk.document:type_name -> contractor.runtime.v1alpha1.FindingDocumentKind
+	140, // 175: contractor.runtime.v1alpha1.FindingSubmissionFrame.header:type_name -> contractor.runtime.v1alpha1.FindingSubmissionHeader
+	141, // 176: contractor.runtime.v1alpha1.FindingSubmissionFrame.chunk:type_name -> contractor.runtime.v1alpha1.FindingDocumentChunk
+	84,  // 177: contractor.runtime.v1alpha1.ListOfExactArtifact.values:type_name -> contractor.runtime.v1alpha1.ExactArtifact
+	84,  // 178: contractor.runtime.v1alpha1.FindingSubmissionReceipt.proposal:type_name -> contractor.runtime.v1alpha1.ExactArtifact
+	143, // 179: contractor.runtime.v1alpha1.FindingSubmissionReceipt.evidence:type_name -> contractor.runtime.v1alpha1.ListOfExactArtifact
+	52,  // 180: contractor.runtime.v1alpha1.NamedResultArtifact.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	145, // 181: contractor.runtime.v1alpha1.ListOfNamedResultArtifact.values:type_name -> contractor.runtime.v1alpha1.NamedResultArtifact
+	146, // 182: contractor.runtime.v1alpha1.ResultArtifactCheck.artifacts:type_name -> contractor.runtime.v1alpha1.ListOfNamedResultArtifact
+	1,   // 183: contractor.runtime.v1alpha1.ControlPlane.Bootstrap:input_type -> contractor.runtime.v1alpha1.BootstrapRequest
+	12,  // 184: contractor.runtime.v1alpha1.ControlPlane.Register:input_type -> contractor.runtime.v1alpha1.AgentRegistration
+	4,   // 185: contractor.runtime.v1alpha1.ControlPlane.Heartbeat:input_type -> contractor.runtime.v1alpha1.AgentHeartbeat
+	22,  // 186: contractor.runtime.v1alpha1.Allocation.PlannerOperation:input_type -> contractor.runtime.v1alpha1.PlannerOperationRequest
+	26,  // 187: contractor.runtime.v1alpha1.Allocation.GatewayRecovery:input_type -> contractor.runtime.v1alpha1.GatewayRecoveryRequest
+	88,  // 188: contractor.runtime.v1alpha1.Allocation.SubmitAuditEvidence:input_type -> contractor.runtime.v1alpha1.AuditEvidenceRequest
+	93,  // 189: contractor.runtime.v1alpha1.Allocation.SubmitAuditJudgments:input_type -> contractor.runtime.v1alpha1.AuditJudgmentsRequest
+	107, // 190: contractor.runtime.v1alpha1.Allocation.MutateSitemap:input_type -> contractor.runtime.v1alpha1.SitemapMutationRequest
+	111, // 191: contractor.runtime.v1alpha1.Allocation.SnapshotSitemap:input_type -> contractor.runtime.v1alpha1.SitemapSnapshotRequest
+	119, // 192: contractor.runtime.v1alpha1.Allocation.CollectSitemap:input_type -> contractor.runtime.v1alpha1.SitemapCollectionRequest
+	120, // 193: contractor.runtime.v1alpha1.Allocation.ListArtifacts:input_type -> contractor.runtime.v1alpha1.ArtifactListRequest
+	122, // 194: contractor.runtime.v1alpha1.Allocation.ReadArtifactMetadata:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
+	122, // 195: contractor.runtime.v1alpha1.Allocation.CheckArtifactAccess:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
+	125, // 196: contractor.runtime.v1alpha1.Allocation.ListFindings:input_type -> contractor.runtime.v1alpha1.FindingListRequest
+	129, // 197: contractor.runtime.v1alpha1.Allocation.ReadFinding:input_type -> contractor.runtime.v1alpha1.FindingReadRequest
+	134, // 198: contractor.runtime.v1alpha1.Allocation.SelectFindings:input_type -> contractor.runtime.v1alpha1.FindingSelectionRequest
+	147, // 199: contractor.runtime.v1alpha1.Allocation.CheckResultArtifacts:input_type -> contractor.runtime.v1alpha1.ResultArtifactCheck
+	32,  // 200: contractor.runtime.v1alpha1.RuntimeLifecycle.Prepare:input_type -> contractor.runtime.v1alpha1.PrepareAllocationRequest
+	34,  // 201: contractor.runtime.v1alpha1.RuntimeLifecycle.Finalize:input_type -> contractor.runtime.v1alpha1.FinalizeAllocationRequest
+	35,  // 202: contractor.runtime.v1alpha1.RuntimeLifecycle.Abort:input_type -> contractor.runtime.v1alpha1.AbortAllocationRequest
+	36,  // 203: contractor.runtime.v1alpha1.RuntimeLifecycle.Release:input_type -> contractor.runtime.v1alpha1.ReleaseAllocationRequest
+	28,  // 204: contractor.runtime.v1alpha1.RuntimeLifecycle.ReadState:input_type -> contractor.runtime.v1alpha1.StateReadRequest
+	122, // 205: contractor.runtime.v1alpha1.Artifact.Read:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
+	120, // 206: contractor.runtime.v1alpha1.Artifact.ReadPrefixBatch:input_type -> contractor.runtime.v1alpha1.ArtifactListRequest
+	139, // 207: contractor.runtime.v1alpha1.Artifact.Write:input_type -> contractor.runtime.v1alpha1.ArtifactWriteFrame
+	142, // 208: contractor.runtime.v1alpha1.Artifact.SubmitFinding:input_type -> contractor.runtime.v1alpha1.FindingSubmissionFrame
+	2,   // 209: contractor.runtime.v1alpha1.ControlPlane.Bootstrap:output_type -> contractor.runtime.v1alpha1.SharedConfig
+	13,  // 210: contractor.runtime.v1alpha1.ControlPlane.Register:output_type -> contractor.runtime.v1alpha1.AgentRegistrationResponse
+	5,   // 211: contractor.runtime.v1alpha1.ControlPlane.Heartbeat:output_type -> contractor.runtime.v1alpha1.HeartbeatResponse
+	23,  // 212: contractor.runtime.v1alpha1.Allocation.PlannerOperation:output_type -> contractor.runtime.v1alpha1.PlannerOperationResponse
+	27,  // 213: contractor.runtime.v1alpha1.Allocation.GatewayRecovery:output_type -> contractor.runtime.v1alpha1.GatewayRecoveryResponse
+	89,  // 214: contractor.runtime.v1alpha1.Allocation.SubmitAuditEvidence:output_type -> contractor.runtime.v1alpha1.AuditEvidenceReceipt
+	98,  // 215: contractor.runtime.v1alpha1.Allocation.SubmitAuditJudgments:output_type -> contractor.runtime.v1alpha1.AuditJudgmentsResponse
+	109, // 216: contractor.runtime.v1alpha1.Allocation.MutateSitemap:output_type -> contractor.runtime.v1alpha1.SitemapMutationResponse
+	113, // 217: contractor.runtime.v1alpha1.Allocation.SnapshotSitemap:output_type -> contractor.runtime.v1alpha1.SitemapSnapshotResponse
+	109, // 218: contractor.runtime.v1alpha1.Allocation.CollectSitemap:output_type -> contractor.runtime.v1alpha1.SitemapMutationResponse
+	121, // 219: contractor.runtime.v1alpha1.Allocation.ListArtifacts:output_type -> contractor.runtime.v1alpha1.ArtifactListResponse
+	123, // 220: contractor.runtime.v1alpha1.Allocation.ReadArtifactMetadata:output_type -> contractor.runtime.v1alpha1.ArtifactMetadataResponse
+	124, // 221: contractor.runtime.v1alpha1.Allocation.CheckArtifactAccess:output_type -> contractor.runtime.v1alpha1.ArtifactAccessResponse
+	128, // 222: contractor.runtime.v1alpha1.Allocation.ListFindings:output_type -> contractor.runtime.v1alpha1.FindingListResponse
+	130, // 223: contractor.runtime.v1alpha1.Allocation.ReadFinding:output_type -> contractor.runtime.v1alpha1.ProjectFinding
+	135, // 224: contractor.runtime.v1alpha1.Allocation.SelectFindings:output_type -> contractor.runtime.v1alpha1.FindingSelectionResponse
+	148, // 225: contractor.runtime.v1alpha1.Allocation.CheckResultArtifacts:output_type -> contractor.runtime.v1alpha1.ResultArtifactFeedback
+	33,  // 226: contractor.runtime.v1alpha1.RuntimeLifecycle.Prepare:output_type -> contractor.runtime.v1alpha1.PrepareAllocationResponse
+	81,  // 227: contractor.runtime.v1alpha1.RuntimeLifecycle.Finalize:output_type -> contractor.runtime.v1alpha1.AllocationFinalResponse
+	81,  // 228: contractor.runtime.v1alpha1.RuntimeLifecycle.Abort:output_type -> contractor.runtime.v1alpha1.AllocationFinalResponse
+	37,  // 229: contractor.runtime.v1alpha1.RuntimeLifecycle.Release:output_type -> contractor.runtime.v1alpha1.ReleaseAllocationResponse
+	29,  // 230: contractor.runtime.v1alpha1.RuntimeLifecycle.ReadState:output_type -> contractor.runtime.v1alpha1.StateReadResponse
+	137, // 231: contractor.runtime.v1alpha1.Artifact.Read:output_type -> contractor.runtime.v1alpha1.ArtifactReadFrame
+	137, // 232: contractor.runtime.v1alpha1.Artifact.ReadPrefixBatch:output_type -> contractor.runtime.v1alpha1.ArtifactReadFrame
+	136, // 233: contractor.runtime.v1alpha1.Artifact.Write:output_type -> contractor.runtime.v1alpha1.ArtifactPayloadMetadata
+	144, // 234: contractor.runtime.v1alpha1.Artifact.SubmitFinding:output_type -> contractor.runtime.v1alpha1.FindingSubmissionReceipt
+	209, // [209:235] is the sub-list for method output_type
+	183, // [183:209] is the sub-list for method input_type
+	183, // [183:183] is the sub-list for extension type_name
+	183, // [183:183] is the sub-list for extension extendee
+	0,   // [0:183] is the sub-list for field type_name
 }
 
 func init() { file_runtime_proto_init() }
@@ -11285,67 +11344,67 @@ func file_runtime_proto_init() {
 	file_runtime_proto_msgTypes[44].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[45].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[46].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[48].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[47].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[49].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[50].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[51].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[53].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[52].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[54].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[55].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[56].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[57].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[59].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[58].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[60].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[63].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[64].OneofWrappers = []any{
+	file_runtime_proto_msgTypes[61].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[64].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[65].OneofWrappers = []any{
 		(*NullableAllocationWorkspace_Value)(nil),
 		(*NullableAllocationWorkspace_Null)(nil),
 	}
-	file_runtime_proto_msgTypes[65].OneofWrappers = []any{
+	file_runtime_proto_msgTypes[66].OneofWrappers = []any{
 		(*NullableWorkspaceState_Value)(nil),
 		(*NullableWorkspaceState_Null)(nil),
 	}
-	file_runtime_proto_msgTypes[66].OneofWrappers = []any{
+	file_runtime_proto_msgTypes[67].OneofWrappers = []any{
 		(*NullableWorkspaceExport_Value)(nil),
 		(*NullableWorkspaceExport_Null)(nil),
 	}
-	file_runtime_proto_msgTypes[67].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[68].OneofWrappers = []any{
+	file_runtime_proto_msgTypes[68].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[69].OneofWrappers = []any{
 		(*NullablePerformanceMetricsRequest_Value)(nil),
 		(*NullablePerformanceMetricsRequest_Null)(nil),
 	}
-	file_runtime_proto_msgTypes[69].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[70].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[71].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[72].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[73].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[74].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[75].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[79].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[76].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[80].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[81].OneofWrappers = []any{
+	file_runtime_proto_msgTypes[81].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[82].OneofWrappers = []any{
 		(*NullableString_Null)(nil),
 		(*NullableString_Value)(nil),
 	}
-	file_runtime_proto_msgTypes[82].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[83].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[86].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[84].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[87].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[88].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[89].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[91].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[90].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[92].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[94].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[93].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[95].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[96].OneofWrappers = []any{
+	file_runtime_proto_msgTypes[96].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[97].OneofWrappers = []any{
 		(*AuditJudgmentsResponse_Receipt)(nil),
 		(*AuditJudgmentsResponse_Stale)(nil),
 	}
-	file_runtime_proto_msgTypes[97].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[98].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[99].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[101].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[104].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[100].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[102].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[105].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[106].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[107].OneofWrappers = []any{}
@@ -11354,52 +11413,53 @@ func file_runtime_proto_init() {
 	file_runtime_proto_msgTypes[110].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[111].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[112].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[114].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[116].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[113].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[115].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[117].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[118].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[119].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[120].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[121].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[123].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[122].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[124].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[126].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[125].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[127].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[128].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[129].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[130].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[132].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[131].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[133].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[134].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[135].OneofWrappers = []any{
+	file_runtime_proto_msgTypes[135].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[136].OneofWrappers = []any{
 		(*ArtifactReadFrame_Header)(nil),
 		(*ArtifactReadFrame_Chunk)(nil),
 		(*ArtifactReadFrame_BatchCount)(nil),
 	}
-	file_runtime_proto_msgTypes[136].OneofWrappers = []any{
+	file_runtime_proto_msgTypes[137].OneofWrappers = []any{
 		(*ArtifactWriteHeader_CreateOnly)(nil),
 		(*ArtifactWriteHeader_ExpectedRevision)(nil),
 	}
-	file_runtime_proto_msgTypes[137].OneofWrappers = []any{
+	file_runtime_proto_msgTypes[138].OneofWrappers = []any{
 		(*ArtifactWriteFrame_Header)(nil),
 		(*ArtifactWriteFrame_Chunk)(nil),
 	}
-	file_runtime_proto_msgTypes[138].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[139].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[140].OneofWrappers = []any{
+	file_runtime_proto_msgTypes[140].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[141].OneofWrappers = []any{
 		(*FindingSubmissionFrame_Header)(nil),
 		(*FindingSubmissionFrame_Chunk)(nil),
 	}
-	file_runtime_proto_msgTypes[142].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[143].OneofWrappers = []any{}
-	file_runtime_proto_msgTypes[146].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[144].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[147].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_runtime_proto_rawDesc), len(file_runtime_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   148,
+			NumMessages:   149,
 			NumExtensions: 0,
 			NumServices:   4,
 		},

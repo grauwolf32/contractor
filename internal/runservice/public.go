@@ -375,6 +375,9 @@ func validateWorkflowInputs(
 	parameters map[string]string,
 	inputs map[string]contracts.ArtifactRef,
 ) error {
+	if err := workflow.ValidateParameterValues(parameters); err != nil {
+		return fmt.Errorf("%w: %v", ErrInvalid, err)
+	}
 	for name := range parameters {
 		if _, ok := workflow.Parameters[name]; !ok {
 			return fmt.Errorf("%w: unknown parameter %q", ErrInvalid, name)

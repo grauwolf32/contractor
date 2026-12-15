@@ -77,6 +77,9 @@ func (s *Scheduler) executeRun(
 			return classErr
 		}
 		execution, err = s.createStageExecution(ctx, run, workflow)
+		if errors.Is(err, errInvalidRunState) {
+			return s.failInvalidRunState(ctx, run.RunID, err)
+		}
 		if err != nil {
 			return err
 		}
@@ -93,6 +96,12 @@ func (s *Scheduler) executeRun(
 		return s.failInvalidRunState(ctx, run.RunID, err)
 	}
 	if handOff, err := s.checkLaneClass(ctx, run, workflow, laneClass); handOff || err != nil {
+		return err
+	}
+	if err := s.verifyActionSource(ctx, run, workflow, execution); err != nil {
+		if errors.Is(err, errInvalidRunState) {
+			return s.failInvalidRunState(ctx, run.RunID, err)
+		}
 		return err
 	}
 	if err := s.validateSummarySource(ctx, run, execution); err != nil {
@@ -117,14 +126,14 @@ func (s *Scheduler) executeRun(
 		return s.prepareAndPlan(ctx, run, workflow, execution)
 	case runstore.StageRunning:
 		if workflow.stage.Operation == nil {
-			if handled, err := s.recoverCompletedSummary(ctx, run, workflow, execution); handled || err != nil {
+			if handled, err := s.recoverCompletedHandoff(ctx, run, workflow, execution); handled || err != nil {
 				return err
 			}
 		}
 		return s.prepareAndPlan(ctx, run, workflow, execution)
 	case runstore.StageFinalizing:
 		s.endModelRoutes(run.RunID, execution.StageExecutionID)
-		return s.resumeFinalizing(ctx, run, workflow, execution, nil, "")
+		return s.resumeFinalizing(ctx, run, workflow, execution, nil, resolved.Selection{})
 	case runstore.StageAborting:
 		s.endModelRoutes(run.RunID, execution.StageExecutionID)
 		return s.resumeAborting(ctx, run, workflow, execution, nil)
@@ -190,7 +199,7 @@ func (s *Scheduler) executeCancelling(ctx context.Context, run runstore.Workflow
 		return s.resumeAborting(ctx, run, workflow, execution, reservations)
 	case runstore.StageFinalizing:
 		s.endModelRoutes(run.RunID, execution.StageExecutionID)
-		return s.resumeFinalizing(ctx, run, workflow, execution, reservations, "")
+		return s.resumeFinalizing(ctx, run, workflow, execution, reservations, resolved.Selection{})
 	default:
 		return fmt.Errorf("unhandled cancelling StageExecution state %q", execution.State)
 	}

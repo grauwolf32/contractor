@@ -255,7 +255,7 @@ function StageContract({
                       term: `${stage.actionGate?.artifact}.${stage.actionGate?.field} = ${choice}`,
                       value: (
                         <span>
-                          <code>{target.workflow}</code> →{" "}
+                          <code>{target.agent ?? target.workflow}</code> →{" "}
                           <code>{target.nextStage}</code>
                         </span>
                       ),

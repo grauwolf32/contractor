@@ -49,6 +49,7 @@ func (c *RuntimeControlClient) Prepare(
 		SummarizerModelPolicy:           settings.SummarizerModelPolicy,
 		CompactorModelPolicy:            settings.CompactorModelPolicy,
 		ResolvedRuntimeConfigProvenance: settings.ResolvedRuntimeConfigProvenance,
+		ActionMenu:                      reservation.ActionMenu.Clone(),
 		PreparedDocument:                reservation.PreparedDocument.Clone(),
 		Workspace:                       contracts.CloneAllocationWorkspaceSpec(reservation.Workspace),
 		PerformanceMetrics:              clonePerformanceMetricsRequest(reservation.PerformanceMetrics),

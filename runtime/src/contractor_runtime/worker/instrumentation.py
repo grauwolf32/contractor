@@ -1067,6 +1067,9 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 and result.get("artifact") == observed.model_dump(by_alias=True)
             ):
                 self.terminal_ref = observed
+                # A confirmed terminal response is already final in ADK. Keep
+                # the pre-model guard for a missing receipt or SDK continuation.
+                callback_context.actions.skip_summarization = True
         if not failed:
             extractor = getattr(pending.owner, "contractor_observation", None)
             workspace = self._workspace_observations

@@ -130,6 +130,7 @@ type workflowDocument struct {
 }
 
 type workflowSpecSource struct {
+	Description         string                          `yaml:"description,omitempty"`
 	TokenBudget         yaml.Node                       `yaml:"tokenBudget,omitempty"`
 	Actions             yaml.Node                       `yaml:"actions,omitempty"`
 	Repeat              yaml.Node                       `yaml:"repeat,omitempty"`
@@ -170,7 +171,11 @@ type stageExecutionConfigSource struct {
 }
 
 type parameterSlotSource struct {
-	Required *bool `yaml:"required"`
+	Description string   `yaml:"description,omitempty"`
+	Enum        []string `yaml:"enum,omitempty"`
+	MinLength   int      `yaml:"minLength,omitempty"`
+	MaxLength   *int     `yaml:"maxLength,omitempty"`
+	Required    *bool    `yaml:"required"`
 }
 
 type artifactSlotSource struct {

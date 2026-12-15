@@ -28,6 +28,7 @@ EXPECTED_PROCESS_TESTS = {
     "TestObservedPoolAcrossProductionProcesses",
     "TestOpenMenuAcrossProductionProcesses",
     "TestInquiryReviewReceiptAcrossProductionProcesses",
+    "TestWorkflowActionAcrossProductionProcesses",
     "TestWorkflowCallAcrossProductionProcesses",
     "TestResearchNextAcrossProductionProcesses",
     "TestResearchUpdateAcrossProductionProcesses",

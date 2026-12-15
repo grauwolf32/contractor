@@ -289,6 +289,7 @@ func builtInDescriptors() descriptorTable {
 			"source-analysis@1": {
 				Tools: []string{"list_source_files", "read_source", "search_source"},
 			},
+			"action-selection@1": {Tools: []string{"select_action"}},
 			"inquiry-review@1": {
 				Tools: []string{"finish_inquiry", "read_inquiry"},
 			},

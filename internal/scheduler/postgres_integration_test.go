@@ -1442,25 +1442,7 @@ func createRunningStageFixture(t *testing.T, ctx context.Context, pool *pgxpool.
 	if err != nil {
 		t.Fatal(err)
 	}
-	startedData, err := json.Marshal(map[string]string{
-		"stageExecutionId": executionID,
-		"sessionId":        "session-finalizing",
-		"invocationId":     "invocation-finalizing",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := store.StartPlanner(ctx, runstore.StartPlannerParams{
-		StageExecutionID: executionID, SessionID: "session-finalizing", InvocationID: "invocation-finalizing",
-		StateSchemaVersion: contracts.APIVersion, InitialState: json.RawMessage(`{"status":"test"}`),
-		RunEvent: runstore.RunEventAppend{
-			EventID: "planner-started-finalizing", EventSchemaVersion: contracts.APIVersion,
-			Kind: runstore.RunEventPlannerStarted, Data: startedData,
-		},
-		Reason: runstore.Reason{Code: "planner_started"},
-	}); err != nil {
-		t.Fatal(err)
-	}
+	startFixturePlanner(t, ctx, store, executionID)
 	result := stageresult.StageContentResult{
 		APIVersion: contracts.APIVersion, Outcome: stageresult.StageSucceeded, Summary: "copied",
 		Artifacts: map[string]contracts.ArtifactRef{"copied": written.Ref},
@@ -1490,6 +1472,18 @@ func createSchedulerRunInProject(
 	projectID *string,
 ) artifacts.ScopedStore {
 	t.Helper()
+	return createSchedulerRunWithParameters(t, ctx, store, artifactService, workflow, projectID, map[string]string{"objective": "copy exactly"})
+}
+
+func createSchedulerRunWithParameters(
+	t *testing.T,
+	ctx context.Context,
+	store *runstore.PostgresStore,
+	artifactService *artifacts.Service,
+	workflow resolved.ResolvedWorkflow,
+	projectID *string, parameters map[string]string,
+) artifacts.ScopedStore {
+	t.Helper()
 	workflowJSON, _ := json.Marshal(workflow)
 	var limit *int64
 	var reserve int64
@@ -1502,7 +1496,7 @@ func createSchedulerRunInProject(
 		RunID: "run-1", OwnerID: "user-1", WorkflowName: workflow.Ref.Name,
 		ProjectID:       projectID,
 		WorkflowVersion: workflow.Ref.Version, WorkflowSchemaVersion: contracts.APIVersion,
-		WorkflowSnapshot: workflowJSON, Parameters: map[string]string{"objective": "copy exactly"},
+		WorkflowSnapshot: workflowJSON, Parameters: parameters,
 		RuntimeConfig: runtimeconfigtest.BuiltInRunSnapshot(),
 	}); err != nil {
 		t.Fatal(err)
@@ -1688,4 +1682,28 @@ func isolatedSchedulerPoolWithOptions(t *testing.T, ctx context.Context, options
 		t.Fatal(err)
 	}
 	return pool
+}
+
+func startFixturePlanner(t *testing.T, ctx context.Context, store *runstore.PostgresStore, executionID string) {
+	t.Helper()
+	startedData, err := json.Marshal(map[string]string{
+		"stageExecutionId": executionID,
+		"sessionId":        "session-finalizing",
+		"invocationId":     "invocation-finalizing",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.StartPlanner(ctx, runstore.StartPlannerParams{
+		StageExecutionID: executionID, SessionID: "session-finalizing", InvocationID: "invocation-finalizing",
+		StateSchemaVersion: contracts.APIVersion, InitialState: json.RawMessage(`{"status":"test"}`),
+		RunEvent: runstore.RunEventAppend{
+			EventID: "planner-started-finalizing", EventSchemaVersion: contracts.APIVersion,
+			Kind: runstore.RunEventPlannerStarted, Data: startedData,
+		},
+		Reason: runstore.Reason{Code: "planner_started"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+
 }

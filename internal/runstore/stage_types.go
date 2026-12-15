@@ -48,9 +48,20 @@ type PinnedContextArtifact struct {
 	Artifact *contracts.ArtifactRef `json:"artifact,omitempty"`
 }
 
+// ActionContext is private to Scheduler. An empty alias denotes the
+// selector before publication. Pins retain its inputs, decision and accepted
+// intermediate results through the chosen copy join, including retries.
+type ActionContext struct {
+	ProducerStage string                  `json:"producerStage"`
+	ProducerID    string                  `json:"producerId,omitempty"`
+	Alias         string                  `json:"alias,omitempty"`
+	Pins          []contracts.ArtifactRef `json:"pins,omitempty"`
+}
+
 // StageContextSnapshot explicitly retains optional absence as an entry whose
 // Artifact is nil. Present refs must always carry an exact revision.
 type StageContextSnapshot struct {
+	Action       *ActionContext                   `json:"action,omitempty"`
 	TokenBudget  *reporting.RunTokenBalance       `json:"tokenBudget,omitempty"`
 	Parameters   map[string]string                `json:"parameters"`
 	Artifacts    map[string]PinnedContextArtifact `json:"artifacts"`
@@ -59,6 +70,14 @@ type StageContextSnapshot struct {
 
 func (s StageContextSnapshot) Clone() StageContextSnapshot {
 	result := StageContextSnapshot{}
+	if a := s.Action; a != nil {
+		copy := *a
+		copy.Pins = nil
+		for _, ref := range a.Pins {
+			copy.Pins = append(copy.Pins, ref.Clone())
+		}
+		result.Action = &copy
+	}
 	if s.TokenBudget != nil {
 		b := *s.TokenBudget
 		result.TokenBudget = &b
@@ -261,6 +280,22 @@ type EnterAbortingParams struct {
 }
 
 func (s StageContextSnapshot) Validate() error {
+	if a := s.Action; a != nil {
+		if a.ProducerStage == "" || (a.Alias == "") != (a.ProducerID == "") || len(a.Pins) > 1+contracts.MaxActions*(resolved.MaxCallStages+1) {
+			return invalidf("invalid call context")
+		}
+		if data, err := contracts.EncodeCompactJSON(a); err != nil || len(data) > contracts.MaxMenuBytes {
+			return invalidf("call context exceeds 32 KiB")
+		}
+		seen := map[[2]string]bool{}
+		for _, pin := range a.Pins {
+			key := [2]string{pin.Namespace, pin.Name}
+			if seen[key] || pin.ValidateExact() != nil {
+				return invalidf("invalid call pin")
+			}
+			seen[key] = true
+		}
+	}
 	if s.TokenBudget != nil {
 		if err := s.TokenBudget.Validate(); err != nil {
 			return err

@@ -11677,7 +11677,11 @@ type PageInfo struct {
 
 // ParameterSlot defines model for ParameterSlot.
 type ParameterSlot struct {
-	Required bool `json:"required"`
+	Description *string   `json:"description,omitempty"`
+	Enum        *[]string `json:"enum,omitempty"`
+	MaxLength   *int      `json:"maxLength,omitempty"`
+	MinLength   *int      `json:"minLength,omitempty"`
+	Required    bool      `json:"required"`
 }
 
 // PerformanceAggregateHistoryPoint defines model for PerformanceAggregateHistoryPoint.
@@ -14181,19 +14185,30 @@ type WorkerTelemetryRetryConfig struct {
 
 // WorkflowActionGate After the optional repeat stop check, select one pinned branch from the same exact JSON result. An unknown alias fails before dispatch.
 type WorkflowActionGate struct {
-	Artifact ArtifactName `json:"artifact"`
-	Choices  map[string]struct {
-		Digest    Digest                         `json:"digest"`
-		Kind      *WorkflowActionGateChoicesKind `json:"kind,omitempty"`
-		NextStage ConfigId                       `json:"nextStage"`
-		Tokens    *RunTokenCount                 `json:"tokens,omitempty"`
-		Workflow  Selector                       `json:"workflow"`
-	} `json:"choices"`
-	Field string `json:"field"`
+	Artifact ArtifactName                                               `json:"artifact"`
+	Choices  map[string]WorkflowActionGate_Choices_AdditionalProperties `json:"choices"`
+	Field    string                                                     `json:"field"`
 }
 
 // WorkflowActionGateChoicesKind defines model for WorkflowActionGate.Choices.Kind.
 type WorkflowActionGateChoicesKind string
+
+// WorkflowActionGateChoices0 defines model for WorkflowActionGate.Choices.0.
+type WorkflowActionGateChoices0 = interface{}
+
+// WorkflowActionGateChoices1 defines model for WorkflowActionGate.Choices.1.
+type WorkflowActionGateChoices1 = interface{}
+
+// WorkflowActionGate_Choices_AdditionalProperties defines model for WorkflowActionGate.choices.AdditionalProperties.
+type WorkflowActionGate_Choices_AdditionalProperties struct {
+	Agent     *Selector                      `json:"agent,omitempty"`
+	Digest    Digest                         `json:"digest"`
+	Kind      *WorkflowActionGateChoicesKind `json:"kind,omitempty"`
+	NextStage ConfigId                       `json:"nextStage"`
+	Tokens    *RunTokenCount                 `json:"tokens,omitempty"`
+	Workflow  *Selector                      `json:"workflow,omitempty"`
+	union     json.RawMessage
+}
 
 // WorkflowAgentBinding defines model for WorkflowAgentBinding.
 type WorkflowAgentBinding struct {
@@ -14335,8 +14350,10 @@ type WorkflowRef struct {
 
 // WorkflowResource defines model for WorkflowResource.
 type WorkflowResource struct {
-	EntryStage ConfigId                `json:"entryStage"`
-	Inputs     map[string]ArtifactSlot `json:"inputs"`
+	// Description Selection guidance for a calling Workflow.
+	Description *string                 `json:"description,omitempty"`
+	EntryStage  ConfigId                `json:"entryStage"`
+	Inputs      map[string]ArtifactSlot `json:"inputs"`
 
 	// MaxSubtasks Maximum subtasks per modeled Planner invocation in this Workflow, including summary continuation; omission selects 32. Independent call, token and byte budgets still apply.
 	MaxSubtasks  *PlannerSubtaskLimit                  `json:"maxSubtasks,omitempty"`
@@ -14448,8 +14465,10 @@ type WorkflowSucceededTransition struct {
 
 // WorkflowSummary defines model for WorkflowSummary.
 type WorkflowSummary struct {
-	EntryStage ConfigId                `json:"entryStage"`
-	Inputs     map[string]ArtifactSlot `json:"inputs"`
+	// Description Selection guidance for a calling Workflow.
+	Description *string                 `json:"description,omitempty"`
+	EntryStage  ConfigId                `json:"entryStage"`
+	Inputs      map[string]ArtifactSlot `json:"inputs"`
 
 	// MaxSubtasks Maximum subtasks per modeled Planner invocation in this Workflow, including summary continuation; omission selects 32. Independent call, token and byte budgets still apply.
 	MaxSubtasks  *PlannerSubtaskLimit                  `json:"maxSubtasks,omitempty"`
@@ -19984,6 +20003,168 @@ func (t *StageContentResult) UnmarshalJSON(b []byte) error {
 		err = json.Unmarshal(raw, &t.SummaryArtifact)
 		if err != nil {
 			return fmt.Errorf("error reading 'summaryArtifact': %w", err)
+		}
+	}
+
+	return err
+}
+
+// AsWorkflowActionGateChoices0 returns the union data inside the WorkflowActionGate_Choices_AdditionalProperties as a WorkflowActionGateChoices0
+func (t WorkflowActionGate_Choices_AdditionalProperties) AsWorkflowActionGateChoices0() (WorkflowActionGateChoices0, error) {
+	var body WorkflowActionGateChoices0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWorkflowActionGateChoices0 overwrites any union data inside the WorkflowActionGate_Choices_AdditionalProperties as the provided WorkflowActionGateChoices0
+func (t *WorkflowActionGate_Choices_AdditionalProperties) FromWorkflowActionGateChoices0(v WorkflowActionGateChoices0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWorkflowActionGateChoices0 performs a merge with any union data inside the WorkflowActionGate_Choices_AdditionalProperties, using the provided WorkflowActionGateChoices0
+func (t *WorkflowActionGate_Choices_AdditionalProperties) MergeWorkflowActionGateChoices0(v WorkflowActionGateChoices0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsWorkflowActionGateChoices1 returns the union data inside the WorkflowActionGate_Choices_AdditionalProperties as a WorkflowActionGateChoices1
+func (t WorkflowActionGate_Choices_AdditionalProperties) AsWorkflowActionGateChoices1() (WorkflowActionGateChoices1, error) {
+	var body WorkflowActionGateChoices1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWorkflowActionGateChoices1 overwrites any union data inside the WorkflowActionGate_Choices_AdditionalProperties as the provided WorkflowActionGateChoices1
+func (t *WorkflowActionGate_Choices_AdditionalProperties) FromWorkflowActionGateChoices1(v WorkflowActionGateChoices1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWorkflowActionGateChoices1 performs a merge with any union data inside the WorkflowActionGate_Choices_AdditionalProperties, using the provided WorkflowActionGateChoices1
+func (t *WorkflowActionGate_Choices_AdditionalProperties) MergeWorkflowActionGateChoices1(v WorkflowActionGateChoices1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WorkflowActionGate_Choices_AdditionalProperties) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	object := make(map[string]json.RawMessage)
+	if t.union != nil {
+		err = json.Unmarshal(b, &object)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	if t.Agent != nil {
+		object["agent"], err = json.Marshal(t.Agent)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'agent': %w", err)
+		}
+	}
+
+	object["digest"], err = json.Marshal(t.Digest)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'digest': %w", err)
+	}
+
+	if t.Kind != nil {
+		object["kind"], err = json.Marshal(t.Kind)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'kind': %w", err)
+		}
+	}
+
+	object["nextStage"], err = json.Marshal(t.NextStage)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'nextStage': %w", err)
+	}
+
+	if t.Tokens != nil {
+		object["tokens"], err = json.Marshal(t.Tokens)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'tokens': %w", err)
+		}
+	}
+
+	if t.Workflow != nil {
+		object["workflow"], err = json.Marshal(t.Workflow)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'workflow': %w", err)
+		}
+	}
+	b, err = json.Marshal(object)
+	return b, err
+}
+
+func (t *WorkflowActionGate_Choices_AdditionalProperties) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	if err != nil {
+		return err
+	}
+	object := make(map[string]json.RawMessage)
+	err = json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["agent"]; found {
+		err = json.Unmarshal(raw, &t.Agent)
+		if err != nil {
+			return fmt.Errorf("error reading 'agent': %w", err)
+		}
+	}
+
+	if raw, found := object["digest"]; found {
+		err = json.Unmarshal(raw, &t.Digest)
+		if err != nil {
+			return fmt.Errorf("error reading 'digest': %w", err)
+		}
+	}
+
+	if raw, found := object["kind"]; found {
+		err = json.Unmarshal(raw, &t.Kind)
+		if err != nil {
+			return fmt.Errorf("error reading 'kind': %w", err)
+		}
+	}
+
+	if raw, found := object["nextStage"]; found {
+		err = json.Unmarshal(raw, &t.NextStage)
+		if err != nil {
+			return fmt.Errorf("error reading 'nextStage': %w", err)
+		}
+	}
+
+	if raw, found := object["tokens"]; found {
+		err = json.Unmarshal(raw, &t.Tokens)
+		if err != nil {
+			return fmt.Errorf("error reading 'tokens': %w", err)
+		}
+	}
+
+	if raw, found := object["workflow"]; found {
+		err = json.Unmarshal(raw, &t.Workflow)
+		if err != nil {
+			return fmt.Errorf("error reading 'workflow': %w", err)
 		}
 	}
 

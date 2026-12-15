@@ -14,7 +14,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/stageresult"
 )
 
-func (s *Scheduler) recoverCompletedSummary(ctx context.Context, run runstore.WorkflowRun, workflow executableWorkflow, execution runstore.StageExecution) (bool, error) {
+func (s *Scheduler) recoverCompletedHandoff(ctx context.Context, run runstore.WorkflowRun, workflow executableWorkflow, execution runstore.StageExecution) (bool, error) {
 	readContext, cancel := context.WithTimeout(ctx, s.options.OperationTimeout)
 	defer cancel()
 	started, err := s.options.PlannerSessions.Begin(readContext, execution.StageExecutionID)
@@ -27,7 +27,8 @@ func (s *Scheduler) recoverCompletedSummary(ctx context.Context, run runstore.Wo
 		}
 		return true, s.failInvalidRunState(ctx, run.RunID, err)
 	}
-	if started.Completion == nil || started.Completion.Result == nil || !started.Completion.Result.Summarized {
+	gate := workflow.stage.ActionGate
+	if started.Completion == nil || started.Completion.Result == nil || (!started.Completion.Result.Summarized && (gate == nil || gate.Menu == nil)) {
 		return false, nil
 	}
 	if !s.now().Before(s.stageDeadline(execution, workflow.stage)) {
@@ -35,7 +36,7 @@ func (s *Scheduler) recoverCompletedSummary(ctx context.Context, run runstore.Wo
 	}
 	// Read the trusted completion before checking old live grants. A restart
 	// may have lost them, but this Worker already finished: no adoption,
-	// allocation preparation or source dispatch is needed to save its summary.
+	// allocation preparation or source dispatch is needed to save its summary or action decision.
 	return true, s.enterFinalizing(ctx, run, workflow, execution, nil, started.Completion.Result.Clone())
 }
 

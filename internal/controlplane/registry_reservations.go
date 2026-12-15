@@ -232,6 +232,7 @@ func (r *InMemoryRegistry) reserveAll(
 			ContextManagement:         binding.ContextManagement,
 			ResolvedSkills:            binding.ResolvedSkills,
 			ExecutionConfig:           binding.ExecutionConfig,
+			ActionMenu:                binding.ActionMenu,
 			PreparedDocument:          binding.PreparedDocument,
 			Workspace:                 binding.Workspace,
 			RunMetadataLabels:         runMetadataLabels.Clone(),
