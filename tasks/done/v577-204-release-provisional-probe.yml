@@ -1,0 +1,49 @@
+schema_version: '1.0'
+id: V577-204
+title: Release a Gateway probe when tentative allocation placement rolls back
+milestone: run-admission-gateway-recovery
+epic: execution-core
+kind: defect
+introduced_by: V451-002
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+goal: When the admitted candidate batch is discarded, a competing Run targeting the same due route can take its
+  probe immediately. Test with PostgreSQL and the recovery service.
+context:
+  authority: On 2026-12-15 the user requested all reviewed Server corrections and simplifications in one integration
+    into local main.
+  finding: internal/controlplane/placement.go:178 admits before pinning. On failure internal/scheduler/allocation_reservations.go:112
+    returned with the waiting probe still reserved, blocking another Run.
+  siblings: Retain a live placement across a lost reply. Denied admission, a successful internal retry, queue pause
+    and uncertain SQL outcomes must not cause duplicate preparation or lose a valid grant.
+  specification:
+  - docs/spec/execution/scheduler.md#SCH-R106
+  - docs/spec/execution/scheduler.md#SCH-R192
+  - docs/spec/platform/persistence.md#PER-R13
+scope:
+  in:
+  - When the admitted candidate batch is discarded, a competing Run targeting the same due route can take its probe
+    immediately. Test with PostgreSQL and the recovery service.
+  - Add focused Go coverage of the affected production path.
+  out:
+  - Changes to public contracts, stored identities, Runtime protocols or configured models.
+acceptance_criteria:
+- id: A1
+  text: When the admitted candidate batch is discarded, a competing Run targeting the same due route can take its
+    probe immediately. Test with PostgreSQL and the recovery service.
+- id: A2
+  text: Retain a live placement across a lost reply. Denied admission, a successful internal retry, queue pause
+    and uncertain SQL outcomes must not cause duplicate preparation or lose a valid grant.
+tests:
+- command: go test -count=1 -json -run '^Test(PostgresPlacementFailure.*|PostgresPausedAdmissionPlacesStageAgainAfterResume|PostgresAdmitStageFailureReusesDurablePlacement|PostgresGatewayDeferralDoesNotLoseControlPlaneState|PlacementAttemptTransactionDriftDiscardsObservationsBeforeHold|PlacementPostgresDiscardsProvisionalBatchOnPrincipalRevisionChange|PlacementPostgresAdmissionDenialLeavesNoDurableAllocation|PlacementRollsBackBeforeExposureWhenExpectedReportCannotPersist|MemoryRecoveryAdmissionReservationReadmissionAndRelease)$'
+    ./internal/scheduler ./internal/controlplane ./internal/gatewayrecovery
+  covers:
+  - A1
+  - A2
+implementation_commit: a0ee7e1200387aa7c468fae66e255ef0fa494ec6
+verification: 2026-12-15. 9 targeted Go tests passed with no skips. Real PostgreSQL verified revision drift, uncertain
+  pin and lost live response. The two discarded batches blocked the competitor before the fix. Live placement survived
+  for the next claim.

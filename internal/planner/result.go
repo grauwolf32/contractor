@@ -57,38 +57,16 @@ func validateCandidate(
 }
 
 func verifyResultBatch(ctx context.Context, runID string, inspector ArtifactInspector, slots []resolved.ResultSlot) *Error {
-	// Private result feedback already has descriptors in memory. Only the
-	// production RunScope reader benefits from grouping multiple lookups.
-	var batchErr error
-	if service, ok := inspector.(*ArtifactServiceInspector); ok && len(slots) > 1 {
-		values, err := service.inspectResultBatch(ctx, runID, slots)
-		if err == nil {
-			for i, slot := range slots {
-				metadata, cause := exactResultMetadata(slot.Ref, values[i])
-				if failure := verifyResultSlot(slot, metadata, cause); failure != nil {
-					return failure
-				}
-			}
-			return nil
-		}
-		if ctx.Err() != nil {
-			return verifyResultSlot(slots[0], ArtifactMetadata{}, ctx.Err())
-		}
-		// A batch error has no ordinal. Preserve the ordered path on this
-		// chunk to distinguish an earlier rejection from a later outage.
-		// Even a successful diagnosis cannot turn the failed read into acceptance.
-		batchErr = err
+	refs := make([]contracts.ArtifactRef, len(slots))
+	for i, slot := range slots {
+		refs[i] = slot.Ref
 	}
-	for _, slot := range slots {
-		metadata, err := inspector.Inspect(ctx, runID, slot.Ref.Clone())
-		if failure := verifyResultSlot(slot, metadata, err); failure != nil {
-			return failure
-		}
-	}
-	if batchErr != nil {
-		return verifyResultSlot(slots[0], ArtifactMetadata{}, batchErr)
-	}
-	return nil
+	var failure *Error
+	inspectArtifactBatch(ctx, runID, inspector, refs, func(i int, metadata ArtifactMetadata, err error) bool {
+		failure = verifyResultSlot(slots[i], metadata, err)
+		return failure == nil
+	})
+	return failure
 }
 
 func verifyResultSlot(slot resolved.ResultSlot, metadata ArtifactMetadata, err error) *Error {

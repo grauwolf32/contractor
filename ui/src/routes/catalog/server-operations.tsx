@@ -10,11 +10,10 @@ import {
 } from "../../api/operation-catalog";
 import { plural } from "../../app/format";
 import { Icon } from "../../app/icon";
-import { Button, EmptyState } from "../../ui";
+import { Button, EmptyState, FilterChips } from "../../ui";
 import {
   LibraryBrowser,
   LibraryDetailHeading,
-  LibraryFilters,
   LibraryInventory,
   LibraryTag,
 } from "./browser";
@@ -25,9 +24,9 @@ import "./server-operations.css";
 
 const groups = [...new Set(operations.map((op) => op.group))];
 const filters = [
-  ["all", "All"],
-  ["project", "Project required"],
-  ["write", "Direct writes"],
+  { value: "all", label: "All" },
+  { value: "project", label: "Project required" },
+  { value: "write", label: "Direct writes" },
 ] as const;
 
 function matches(op: Operation, term: string) {
@@ -201,7 +200,7 @@ export function ServerOperationsRoute() {
   const term = query.trim().toLowerCase();
   const group = groups.find((g) => g === params.get("group")) ?? "";
   const mode =
-    filters.find(([value]) => value === params.get("scope"))?.[0] ?? "all";
+    filters.find(({ value }) => value === params.get("scope"))?.value ?? "all";
   function change(key: string, value: string) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
@@ -261,7 +260,7 @@ export function ServerOperationsRoute() {
               ))}
             </select>
           </label>
-          <LibraryFilters
+          <FilterChips
             options={filters}
             label="Project effects"
             value={mode}

@@ -224,7 +224,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `apply-action-result@1` | JSON `state`, Workflow `source` and either `decision` and `result` or `tree`, Project `selection` and `comparison` | JSON `state` |
 | `registry-snapshot@1` | Project JSON input `selection` | JSON `registry` |
 | `evaluate-rules@1` | JSON `registry`, `rules`, `menu` and either a mandatory `vocabulary` or no such slot | JSON `tree` with a typed table or a Run-local binary result |
-| `compare-predictions@1` | JSON `tree`, Project JSON input `selection` | JSON `comparison` |
+| `compare-predictions@1` | JSON `tree` and Project JSON input `selection`, or JSON `state` alone | JSON `comparison` |
 | `resolve-observations@1` | JSON `tree`, Project input `selection` | JSON `facts`, `evidence` |
 | `rank-candidates@1` | JSON `tree`, `facts`, `evidence` | JSON `frontier` |
 | `record-observation@1` | JSON `proposals`, `decision`, `measurement` | JSON `proposals` |
@@ -721,7 +721,27 @@ the exact `registryDigest`, `vocabularyDigest`, `rulesDigest` and `menuDigest`,
 The digest binds the exact table. It cannot certify timing or authorship.
 
 **SOP-R36.** Compare a frozen SOP-R35 table without reading producer rules
-or interpreting the domain. The bundled `research-compare@3` Workflow
+or interpreting the domain. Require exactly one of two binding sets. Both reuse the same claim,
+publication receipt and retention lifecycle. For `tree` and `selection`,
+the operation uses the Project path described below.
+
+For required `state` alone, use the exact SOP-R37 state up to 64 KiB
+under LIM-SOP-10. No Project selection, source fetch, registry lookup or
+recommendation. Validate the entire pool and reject even identical
+duplicate observed IDs here. Emit `contractor.research.evidence-table.v1`
+in `comparison` up to 32 KiB. Pin `state` by exact ref and digest. List
+`versions` as exact candidate keys in input order. For each check in order
+emit one row with `id`, declared `originGroup`, Boolean `measured`, and
+`cells` in version order. Preserve `outside` and `unknown` predictions
+independently of measurement availability. For concrete predictions use
+`unmeasured` or the typed SOP-R42 `match` or `conflict`. Include the
+last recorded reading result descriptor as `readingRef` when present,
+otherwise null. This reference is reported provenance from state history,
+never authority or proof of independence. No history text is exposed.
+An empty pool yields empty versions and rows. The model-visible join
+is specified by [ART-R152](../artifacts/artifact-store.md#ART-R152).
+
+The bundled `research-compare@3` Workflow
 invokes this operation once. Version 3 marks `comparison` as a Project
 material under [PRJ-R52](../artifacts/projects.md).
 Revalidate the table including all digests, up to 16

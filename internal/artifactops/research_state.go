@@ -66,6 +66,7 @@ type poolView struct {
 	blocked, known   map[string]bool
 	leader, evidence string
 	rows             map[string]predictionTable
+	checks           []tableCheck
 }
 
 // The state producer supplies one frozen table. Verification actions refer
@@ -103,6 +104,7 @@ func (s cycleState) view() (poolView, error) {
 	if !decodeResearch(s.Table, &table) || !table.valid() || len(table.Versions) != len(s.Candidates) || s.Goal != table.Goal {
 		return v, errResearch
 	}
+	v.checks = table.Checks
 	names := map[string]string{}
 	reserve := map[string]bool{}
 	scopes := map[string]string{}

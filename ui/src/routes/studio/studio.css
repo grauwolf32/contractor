@@ -72,10 +72,6 @@
   font-size: var(--text-xs);
   background: var(--surface-subtle);
 }
-.studio-toolbar [role="group"] {
-  display: flex;
-  gap: var(--space-1);
-}
 .studio-identity {
   margin-right: auto;
   font-family: var(--font-mono);

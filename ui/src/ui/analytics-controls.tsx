@@ -1,6 +1,6 @@
 import { Icon } from "../app/icon";
 import type { Spend } from "../api/run-spend";
-import { Button } from "./button";
+import { FilterChips } from "./list";
 
 export function AnalyticsControls({
   scope,
@@ -65,26 +65,16 @@ export function RunScopePicker({
   filter: (key: string, value: string) => void;
 }) {
   return (
-    <div role="group" aria-label="Run scope" className="runs-scope-picker">
-      {(
-        [
-          ["all", "All"],
-          ["project", "Projects"],
-          ["eval", "Evals"],
-        ] as const
-      ).map(([id, label]) => (
-        <Button
-          variant="ghost"
-          size="xs"
-          key={id}
-          aria-pressed={scope === id}
-          onClick={() => {
-            if (scope !== id) filter("scope", id);
-          }}
-        >
-          {label}
-        </Button>
-      ))}
-    </div>
+    <FilterChips
+      label="Run scope"
+      className="runs-scope-picker"
+      value={scope}
+      onChange={(value) => filter("scope", value)}
+      options={[
+        { value: "all", label: "All" },
+        { value: "project", label: "Projects" },
+        { value: "eval", label: "Evals" },
+      ]}
+    />
   );
 }

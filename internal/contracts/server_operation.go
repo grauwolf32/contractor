@@ -96,7 +96,7 @@ func ArtifactTransforms() map[string]TransformShape {
 		WorkspaceOverlayMerge: {map[string]bool{"source": true, "left": true, "right": true}, map[string][]string{"state": {OverlayMediaType}}},
 		RegistrySnapshot:      {map[string]bool{"selection": true}, map[string][]string{"registry": {"application/json"}}},
 		EvaluateRules:         {map[string]bool{"registry": true, "vocabulary": false, "rules": true, "menu": true}, map[string][]string{"tree": {"application/json"}}},
-		ComparePredictions:    {map[string]bool{"tree": true, "selection": true}, map[string][]string{"comparison": {"application/json"}}},
+		ComparePredictions:    {map[string]bool{"tree": false, "selection": false, "state": false}, map[string][]string{"comparison": {"application/json"}}},
 		ResolveObservations:   {map[string]bool{"tree": true, "selection": true}, map[string][]string{"facts": {"application/json"}, "evidence": {"application/json"}}},
 		RankCandidates:        {map[string]bool{"tree": true, "facts": true, "evidence": true}, map[string][]string{"frontier": {"application/json"}}},
 		ParameterToArtifact:   {map[string]bool{}, map[string][]string{ParameterArtifactArgument: {"application/json"}}},

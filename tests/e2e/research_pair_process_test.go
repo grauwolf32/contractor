@@ -23,6 +23,7 @@ func TestResearchPairAcrossProductionProcesses(t *testing.T) {
 	t.Run("paired", testResearchPair)
 	t.Run("typed", testResearchChoices)
 	t.Run("views", testResearchReviewViews)
+	t.Run("evidence", testResearchEvidence)
 }
 
 func testResearchPair(t *testing.T) {

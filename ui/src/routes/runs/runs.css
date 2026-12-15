@@ -452,40 +452,6 @@
 .runs-completed-toolbar .runs-filter-label {
   display: none;
 }
-.runs-filter .ui-filter-chips,
-.runs-filter-mode .ui-filter-chips {
-  gap: var(--space-1);
-  padding: 3px;
-  background: var(--chrome);
-  border-radius: var(--radius-lg);
-}
-.runs-filter-mode .ui-filter-chips {
-  background: var(--surface);
-  border: 1px solid var(--line);
-}
-.runs-filter .ui-filter-chip,
-.runs-filter-mode .ui-filter-chip {
-  height: 28px;
-  font-weight: 600;
-  background: transparent;
-  border-color: transparent;
-  border-radius: var(--radius-md);
-  justify-content: center;
-}
-.runs-filter .ui-filter-chip:hover,
-.runs-filter-mode .ui-filter-chip:hover {
-  background: var(--surface-hover);
-}
-.runs-filter .ui-filter-chip[aria-pressed="true"],
-.runs-filter-mode .ui-filter-chip[aria-pressed="true"] {
-  background: var(--sel);
-  color: var(--text);
-  border-color: var(--sel-line);
-}
-.runs-filter .ui-filter-chip[aria-pressed="true"] {
-  border-color: var(--sel-bar);
-  box-shadow: inset 0 0 0 1px var(--sel-bar);
-}
 .runs-filter-form:not([hidden]) {
   display: flex;
   align-items: flex-end;
@@ -641,7 +607,7 @@
 }
 @container (max-width: 44rem) {
   .runs-completed-toolbar .runs-filter,
-  .runs-completed-toolbar .ui-filter-chips {
+  .runs-completed-toolbar .runs-filter .ui-filter-chips {
     width: 100%;
   }
   .runs-completed-toolbar .runs-scope-picker {
@@ -650,12 +616,9 @@
   .runs-filter-actions {
     margin-left: auto;
   }
-  .runs-completed-toolbar .ui-filter-chip {
-    flex: 1 1 auto;
-  }
 }
 @container (max-width:36rem) {
-  .runs-completed-toolbar .ui-filter-chip {
+  .runs-completed-toolbar .runs-filter .ui-filter-chip {
     font-size: var(--text-xs);
     padding-inline: var(--space-1);
   }
@@ -694,7 +657,7 @@
   .runs-filter-title {
     display: none;
   }
-  .runs-completed-toolbar .runs-scope-picker .ui-btn {
+  .runs-completed-toolbar .runs-scope-picker .ui-filter-chip {
     padding-inline: var(--space-2);
   }
   .runs-distribution-key {
@@ -710,7 +673,7 @@
   .runs-distribution-key b {
     grid-column: 2;
   }
-  .runs-completed-toolbar .ui-filter-chip {
+  .runs-completed-toolbar .runs-filter .ui-filter-chip {
     font-size: var(--text-2xs);
     padding-inline: 2px;
   }
@@ -729,8 +692,8 @@
     grid-template-columns: 3.5rem minmax(0, 1fr);
     max-width: 40rem;
   }
-  .runs-queue .ui-filter-chip {
-    flex: 1 0 auto;
+  .runs-queue .ui-filter-chips {
+    width: 100%;
   }
 }
 @container (max-width: 40rem) {

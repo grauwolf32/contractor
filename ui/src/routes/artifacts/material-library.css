@@ -178,33 +178,8 @@
 .materials-ns-picker small {
   color: var(--muted);
 }
-.materials-category-chips {
+.materials-library-filters > .ui-filter-chips {
   grid-column: 1/-1;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-1-5);
-}
-.materials-category-chips .ui-btn {
-  width: auto;
-  height: auto;
-  min-height: 30px;
-  padding: var(--space-1) var(--space-2-5);
-  border: 1px solid var(--line);
-  border-radius: 2rem;
-  background: transparent;
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  color: var(--muted);
-}
-.materials-category-chips .ui-btn[aria-pressed="true"] {
-  border-color: var(--sel-line);
-  background: var(--sel);
-  color: var(--accent);
-}
-.materials-category-count {
-  margin-left: var(--space-1);
-  font-variant-numeric: tabular-nums;
 }
 .materials-library .ui-list-section {
   margin-block: var(--space-4);

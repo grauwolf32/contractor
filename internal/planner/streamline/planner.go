@@ -58,8 +58,17 @@ func (p *streamlinePlanner) Run(
 ) (candidate stageresult.StageContentResult, runErr error) {
 	startedAt := time.Now()
 	defer p.stateViews.Close()
+	instrumentation := planner.InvocationInstrumentation(p.invocation)
+	started, err := planner.StartSession(ctx, p.sessions, instrumentation, p.invocation.StageExecutionID)
+	// A completed session has no new observations. Let Scheduler ensure
+	// an incomplete placeholder if the original report was lost (OBS-R37).
+	if err == nil && started.Completion != nil {
+		return planner.RecoverCompletion(
+			ctx, p.invocation.RunID, p.resultContract, *started.Completion, p.inspector,
+		)
+	}
+	identity := started.Identity
 	state := newExecutionState(p.limits)
-	var identity planner.SessionIdentity
 	defer func() {
 		var returned *planner.Failure
 		if runErr != nil {
@@ -76,16 +85,8 @@ func (p *streamlinePlanner) Run(
 		p.reportMu.Unlock()
 	}()
 
-	instrumentation := planner.InvocationInstrumentation(p.invocation)
-	started, err := planner.StartSession(ctx, p.sessions, instrumentation, p.invocation.StageExecutionID)
-	identity = started.Identity
 	if err != nil {
 		return stageresult.StageContentResult{}, err
-	}
-	if started.Completion != nil {
-		return planner.RecoverCompletion(
-			ctx, p.invocation.RunID, p.resultContract, *started.Completion, p.inspector,
-		)
 	}
 	bindings := make([]string, 0, len(p.workers))
 	for _, worker := range p.workers {

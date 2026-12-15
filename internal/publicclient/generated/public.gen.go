@@ -12024,7 +12024,7 @@ type PerformanceOperationTotals struct {
 	// - `publish-findings@1` Record selected candidates and evidence or one flat material set. Counts appear in the Stage summary. Requires a Project. Writes Project findings. Items already committed remain if a later item fails.
 	// - `registry-snapshot@1` Freeze selected Project hypotheses in a JSON registry. Requires a Project.
 	// - `evaluate-rules@1` Use a required vocabulary for a typed prediction table. Omit the slot for Run-local binary forecasts with integer rules.
-	// - `compare-predictions@1` Compare selected Project observations with a frozen JSON table by origin group. Requires a Project.
+	// - `compare-predictions@1` Compare a table with selected Project observations or prepare a Reviewer evidence table from one exact Run state. Requires a Project.
 	// - `select-check@1` Choose from a fixed JSON proposal pool with a literal strategy.
 	// - `record-observation@1` Check the JSON decision and measurement and update the proposal pool.
 	// - `resolve-observations@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
@@ -13549,7 +13549,7 @@ type ServerOperationConfig struct {
 	// - `publish-findings@1` Record selected candidates and evidence or one flat material set. Counts appear in the Stage summary. Requires a Project. Writes Project findings. Items already committed remain if a later item fails.
 	// - `registry-snapshot@1` Freeze selected Project hypotheses in a JSON registry. Requires a Project.
 	// - `evaluate-rules@1` Use a required vocabulary for a typed prediction table. Omit the slot for Run-local binary forecasts with integer rules.
-	// - `compare-predictions@1` Compare selected Project observations with a frozen JSON table by origin group. Requires a Project.
+	// - `compare-predictions@1` Compare a table with selected Project observations or prepare a Reviewer evidence table from one exact Run state. Requires a Project.
 	// - `select-check@1` Choose from a fixed JSON proposal pool with a literal strategy.
 	// - `record-observation@1` Check the JSON decision and measurement and update the proposal pool.
 	// - `resolve-observations@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
@@ -13655,7 +13655,7 @@ type ServerOperationConfig_Arguments_AdditionalProperties struct {
 // - `publish-findings@1` Record selected candidates and evidence or one flat material set. Counts appear in the Stage summary. Requires a Project. Writes Project findings. Items already committed remain if a later item fails.
 // - `registry-snapshot@1` Freeze selected Project hypotheses in a JSON registry. Requires a Project.
 // - `evaluate-rules@1` Use a required vocabulary for a typed prediction table. Omit the slot for Run-local binary forecasts with integer rules.
-// - `compare-predictions@1` Compare selected Project observations with a frozen JSON table by origin group. Requires a Project.
+// - `compare-predictions@1` Compare a table with selected Project observations or prepare a Reviewer evidence table from one exact Run state. Requires a Project.
 // - `select-check@1` Choose from a fixed JSON proposal pool with a literal strategy.
 // - `record-observation@1` Check the JSON decision and measurement and update the proposal pool.
 // - `resolve-observations@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.

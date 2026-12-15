@@ -476,12 +476,13 @@
     "ref": "compare-predictions@1",
     "group": "Prediction tables",
     "title": "Compare predictions",
-    "purpose": "Compare selected Project observations with a frozen JSON table by origin group.",
+    "purpose": "Compare a table with selected Project observations or prepare a Reviewer evidence table from one exact Run state.",
     "inputs": [
       [
         { "name": "selection", "required": true },
         { "name": "tree", "required": true }
-      ]
+      ],
+      [{ "name": "state", "required": true }]
     ],
     "binding": "string",
     "arguments": [],

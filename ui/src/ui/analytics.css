@@ -161,7 +161,7 @@
 #analytics svg:not(.line) {
   flex: none;
 }
-#analytics :where(button:not(.ui-btn)) {
+#analytics :where(button:not(.ui-btn, .ui-filter-chips > button)) {
   font: inherit;
   cursor: pointer;
   text-align: inherit;
@@ -179,17 +179,8 @@
 }
 /* The same scope control appears in the analytics and failure toolbars. */
 .runs-scope-picker {
-  display: inline-flex;
   flex: none;
   grid-column: 1 / -1;
-  gap: var(--space-1);
-  padding: 3px;
-  border-radius: var(--radius-lg);
-  background: var(--chrome);
-}
-.runs-scope-picker .ui-btn {
-  flex: 1 0 auto;
-  font-weight: 600;
 }
 #analytics .picker {
   position: relative;
@@ -647,31 +638,7 @@
   margin-left: auto;
 }
 #analytics .tabs {
-  display: flex;
-  align-items: stretch;
-  gap: 2px;
-  padding: 3px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--line);
-  border-radius: 9px;
-}
-#analytics .tabs button {
-  padding: 6px 12px;
-  font-size: 12px;
-  line-height: 1.35;
-  font-weight: 600;
-  color: var(--muted);
-  border-radius: 6px;
-  border: 1px solid transparent;
-  text-align: center;
-}
-#analytics .tabs button:hover {
-  color: var(--text);
-}
-#analytics .tabs button[aria-pressed="true"] {
-  color: var(--text);
-  background: var(--sel);
-  border-color: var(--sel-line);
+  width: auto;
 }
 #analytics .selection {
   padding: 0 20px 14px;

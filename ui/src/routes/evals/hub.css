@@ -65,7 +65,6 @@
 .eh-row,
 .eh-tools,
 .eh-identity,
-.eh-toggle,
 .eh-mark,
 .eh-badge,
 .eh-btn,
@@ -119,7 +118,7 @@
 .eh-stack a:hover {
   text-decoration: underline;
 }
-.eh-stack button {
+.eh-stack :where(button:not(.ui-filter-chip)) {
   cursor: pointer;
   font: inherit;
   color: inherit;
@@ -165,7 +164,7 @@
   font-size: 0.8125rem;
   font-weight: 450;
 }
-.eh-stack button:hover,
+.eh-stack :where(button:not(.ui-filter-chip)):hover,
 .eh-stack .eh-btn:hover {
   background: var(--surface-hover);
 }
@@ -253,27 +252,6 @@
   display: flex;
   font-size: 0.7rem;
   font-weight: 550;
-}
-.eh-toggle {
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  background: var(--surface-subtle);
-  gap: 0;
-  padding: 3px;
-}
-.eh-toggle button {
-  padding: 0.32rem 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background: none;
-  border: 1px solid transparent;
-  color: var(--muted);
-  border-radius: 0.35rem;
-}
-.eh-toggle button[aria-pressed="true"] {
-  color: var(--text);
-  border-color: var(--accent-line);
-  background: var(--sel);
 }
 .eh-graph {
   position: relative;
@@ -702,9 +680,6 @@
   }
   .eh-stack h2 {
     font-size: 0.9rem;
-  }
-  .eh-toggle button {
-    padding: 0.25rem 0.4rem;
   }
   .eh-item > span:last-child svg {
     display: none;
