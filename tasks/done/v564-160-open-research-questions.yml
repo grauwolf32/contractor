@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 5500f0a0017b55563d15c99e3afc359ea2f4dfe9
 depends_on: []
 languages: [python, go]
 goal: >-
@@ -78,7 +79,14 @@ acceptance_criteria:
     when: "The typed tool is called"
     then: "Reject invalid writes, distinguish missing observations and allow abstention. Check tools, spec and shipped catalog."
 tests:
-  - command: "Targeted TestOpenResearchAcrossProductionProcesses with disposable PostgreSQL"
+  - command: "go test -tags=e2e ./tests/e2e -run ^TestResearchPairAcrossProductionProcesses$/^open$ -count=1 -timeout 9m"
     covers: [A1]
   - command: "Focused Runtime tool tests, descriptor parity and shipped catalog validation"
     covers: [A2]
+verification:
+  evidence: docs/proposals/0067-research-cycle.md
+  checks:
+    - "The targeted process test passed with real Server, Runtime and disposable PostgreSQL and scripted gateway responses. Early review and exhaustion both passed. The first attempt timed out after 3 minutes between scenarios. Seven minutes covered the existing process scheduling intervals. Test database removed."
+    - "27 Runtime tests passed across test_inquiry.py, test_research_turn.py and selected shared descriptor and factory tests. Final evidence projection with decision revision and predictions was checked in the focused Runtime test after the process test started."
+    - "go test ./internal/config/resolved -run ^TestSharedToolsetDescriptorParity$ -count=1, config lock and validate --require-catalog-lock, Runtime Ruff and python3 scripts/check_spec.py."
+  limits: "One material per Run. No Audit write authority, live model qualification or deployment."
