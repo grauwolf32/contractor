@@ -5,7 +5,8 @@ milestone: hub-audit-defects-2026-10
 epic: quality
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: "dee0f30b5c7be5becc55d751ff6defb5ad267dd1"
 depends_on: []
 languages: [python, typescript, yaml, make]
 goal: Install the updated UI, Runtime and LikeC4 packages reproducibly while preserving routing, previews and Runtime startup.
