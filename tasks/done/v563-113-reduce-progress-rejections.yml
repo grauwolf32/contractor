@@ -1,0 +1,52 @@
+schema_version: "1.0"
+id: V563-113
+title: Measure and reduce rejected finish calls without dropping open work
+milestone: project-workflows-quality
+epic: workflows
+kind: chore
+priority: P2
+status: completed
+implementation_commit: 133ac5a82861618d7c9bf2b678c60c163a8c7331
+depends_on: [V563-111]
+languages: [python, markdown]
+goal: >-
+  Help both incremental builders record a short review on the first attempt
+  while retaining explicit unfinished work and exact document checks.
+context:
+  authority: >-
+    Agent proposal following D02 on 2026-12-15 under the user's request to
+    track live research problems and possible improvements. This task covers
+    an offline comparison design. It does not change the default protocol.
+  review: docs/research/document-scope-20261215/README.md
+  delivery: >-
+    See docs/research/document-scope-20261215/finish.md, including the
+    frozen three-arm comparison and the targeted boundary replay. All eight
+    combinations preserved progress and open work after rejection. In 32
+    of 42 measured Stages the first finish call was rejected. The 66 direct
+    repeats cost 2531704 tokens in total. No new model calls were made.
+  finding: >-
+    During 12 primary D02 Runs, 68 of 113 finish calls failed, 24 OpenAPI and
+    44 LikeC4. Every rejected call had reviewed longer than 512 characters.
+    Two also exceeded the remaining limit. Both tool descriptions already
+    mention the bound. The trace alone cannot isolate every reason for failure.
+scope:
+  in:
+    - Inspect the effective model-visible schema and error details for both tools and both variants of the argument schema.
+    - Compare concise guidance with short group names and a short action statement against the unchanged interface.
+  out:
+    - Silent truncation, automatic close, larger untested limits, new paid calls and edits to immutable configurations.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Reproduce argument validation of 511, 512 and 513 characters for each
+      field. Include Unicode and verify that a rejected attempt has no effect
+      on the saved progress or the inherited unresolved group set.
+  - id: A2
+    text: >-
+      Freeze the comparison on unseen material. Separate rejected calls
+      from successful calls reporting a document gap. Count first-try
+      acceptance, total calls and tokens, coverage losses and false stops.
+      A shorter report must not erase unresolved scope.
+tests:
+  - command: cd runtime && .venv/bin/python -m pytest -o addopts='' -q tests/test_document_finish.py
+    covers: [A1, A2]

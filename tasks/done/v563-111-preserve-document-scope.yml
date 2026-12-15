@@ -5,7 +5,8 @@ milestone: project-workflows-quality
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 0709ff65bf2bad8d1f60467f10602f225ac5c3af
 depends_on: [V563-109]
 languages: [go, python, yaml, markdown]
 goal: >-
@@ -23,10 +24,24 @@ context:
     proposal prompted by D01. The shipped behaviour follows TLS-R49. In the eShop
     OpenAPI run the first report named two missing groups. Both rechecks of the
     accepted revision still missed those groups.
-  specification: docs/spec/tools/toolsets.md#TLS-R49
-  design: docs/research/document-growth-20261215/README.md
     User 2026-12-15 selected all three variants on new projects, equal budgets,
     independent paired follow-ups and a source-based coverage check on live GLM.
+  specification: docs/spec/tools/toolsets.md#TLS-R49
+  design: docs/research/document-growth-20261215/README.md
+  delivery: >-
+    The two new variants for each builder shipped under immutable identities.
+    4c2304b21648c15ba978867a7871ec47bd11728f aligned contract imports after
+    the Runtime change in main. See docs/research/document-scope-20261215/README.md
+    for the D02 comparison, including the three token failures and one finalizer
+    mismatch. Four of four explicit-group Runs published a checked output.
+    No default changed. All 21 scoped transitions carried the expected projection.
+  verification: >-
+    Seven incremental document process cases passed on the demo source commit
+    with a disposable PostgreSQL cluster after correcting preparation locking
+    and rerunning on a stationary catalog. Targeted Go, Python, wire, locked
+    catalog and specification checks passed. After integrating the Runtime
+    import split, Ruff, four import contracts and 15 selected Runtime cases
+    passed. The research map passed 21 browser checks.
   decision: >-
     Keep the default builders unchanged while measuring the two opt-in variants.
     The repeat compiler pins the companion result. The prepared document receives

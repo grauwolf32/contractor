@@ -1,0 +1,54 @@
+schema_version: "1.0"
+id: V563-112
+title: Separate one-pass quality from stopping and handoff quality on new documentation projects
+milestone: project-workflows-quality
+epic: workflows
+kind: chore
+priority: P2
+status: pending
+depends_on: [V563-111]
+languages: [python, markdown]
+goal: >-
+  Determine whether a cycle improves delivered documentation over one
+  independently optimized pass with the same available model budget.
+context:
+  authority: >-
+    Agent proposal following the 2026-12-15 question about improvement over
+    one pass and the earlier request to track experimental issues as tasks.
+    No further paid executions or default changes are part of this design task.
+  review: docs/research/document-scope-20261215/README.md
+  finding: >-
+    D02 compared three cycles. A first batch may deliberately postpone work,
+    so it is not an independent one-pass baseline. The shared project goal
+    also left LikeC4 in the unfinished list of OpenAPI. All six initial
+    architecture drafts already covered their service reference sets.
+scope:
+  in:
+    - Freeze format-specific objectives and an equal-budget one-pass comparison on held-out projects.
+    - Record the distinct delivery, coverage, semantic detail and stopping criteria before seeing outcomes.
+  out:
+    - Changes to immutable shipped identities, Automatic Project Discovery or existing Audit selections.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Specify one independent one-pass builder optimized for complete coverage,
+      a document-only cycle and an explicit group cycle. Hold source, format
+      goal, model, total tokens and scoring fixed. Identify any different
+      Stage grants. Count delivery failures and charge every attempted pass.
+  - id: A2
+    text: >-
+      On disjoint calibration material include a missing group, an irrelevant
+      format, an absent module and a quiet draft with missing operations.
+      Freeze reference operations, payload shape, direct service edges and
+      component relations before evaluation. Score source support and visible
+      diagram edges independently. Do not equate references to a component
+      with evidence that it is deployed.
+  - id: A3
+    text: >-
+      Provide separate panels for known full coverage and uncovered modules.
+      Pair checks from identical output bytes, one free review and one
+      directed at an independently selected source group. Count additions
+      once, removals separately and abstentions as missing measurements.
+tests:
+  - command: Record the offline calibration command, frozen manifests and expected cell counts in the design.
+    covers: [A1, A2, A3]

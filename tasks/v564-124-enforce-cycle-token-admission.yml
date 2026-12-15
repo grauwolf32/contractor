@@ -28,6 +28,17 @@ context:
     The mechanisms, names, limits and tests below are proposals. No live dispatch or rollout is assigned.
     On 2026-12-14 the user kept strict admission separate from V564-126.
     Updating an existing result requires no model call or strict provider.
+  live_documentation: >-
+    D02, 2026-12-15. In run_cb783d1e39924d44f28a8aafd4540e0b the document-only
+    builder exceeded its grant at 2620423 tokens. In the matched reminder
+    case run_797d8b3af76e84c8018d9dd0deb5a4af the OpenAPI
+    builder spent 2713996 tokens against a 2500000 grant in the first
+    pass. A valid progress record and all 14 business operations survived.
+    The Run budget showed overrun and zero available. The next Stage was
+    interrupted with run_token_limit despite the 6000000 total cap. This
+    matches RUN-R118. Keep a multi-pass case in the comparison, since a
+    reliable publication and a correct partial document differ. See
+    docs/research/document-scope-20261215/README.md.
   live_observation: >-
     G36 on 2026-12-15. In run_b41c0e501da1e9387f1e40dad0ff585e,
     a Reviewer with an assigned 32768 tokens consumed 41188 over four
