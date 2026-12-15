@@ -658,8 +658,11 @@ bytes received and to the decoded body. A too-large or interrupted response
 retains a truthful failed capture without a fabricated complete body.
 
 **HTP-R63.** `gzip` and `deflate` content codings are decoded incrementally, so
-compressed data never inflates past the limit in memory; any other content
-coding is stored as received. Bounded-reader clients advertise only these
+each layer counts all output against its byte limit, including every member
+of a gzip stream. A malformed or incomplete member fails the whole read.
+A coding chain with any unsupported coding is stored as received. HEAD, 1xx,
+204 and 304 responses have no body to decode, even when headers describe
+a compressed representation. Bounded-reader clients advertise only these
 supported codings by default; installing an optional provider codec does not
 widen their decoding or default advertisement.
 

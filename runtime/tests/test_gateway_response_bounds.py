@@ -118,7 +118,12 @@ def test_malformed_or_deep_success_is_a_permanent_protocol_failure(body):
 
 
 @pytest.mark.parametrize(
-    ("coding", "encode"), [("gzip", gzip.compress), ("deflate", zlib.compress)]
+    ("coding", "encode"),
+    [
+        ("gzip", gzip.compress),
+        ("deflate", zlib.compress),
+        ("gzip", lambda data: gzip.compress(data) + gzip.compress(b"extra")),
+    ],
 )
 def test_incomplete_compression_is_terminal_before_gateway_json(coding, encode):
     async def scenario():

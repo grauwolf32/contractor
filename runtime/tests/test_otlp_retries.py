@@ -359,7 +359,10 @@ def acknowledgement(encoding: str, rejected: int = 0, message: str = "provider-s
     return response.SerializeToString()
 
 
-@pytest.mark.parametrize(("coding", "encode"), ACK_ENCODINGS[2:])
+@pytest.mark.parametrize(
+    ("coding", "encode"),
+    [*ACK_ENCODINGS[2:], ("gzip", lambda body: gzip.compress(body) + gzip.compress(b"extra"))],
+)
 @pytest.mark.parametrize("encoding", ["protobuf", "json"])
 def test_incomplete_compressed_ack_is_terminal(coding, encode, encoding):
     async def scenario():
@@ -468,8 +471,8 @@ def test_streamed_compression_bomb_stops_decoding_at_limit(monkeypatch, coding, 
             produced.append((max_length, len(output)))
             return output
 
-        def flush(self):
-            return self.decoder.flush()
+        def __getattr__(self, name):
+            return getattr(self.decoder, name)
 
     monkeypatch.setattr(http_body.zlib, "decompressobj", DecoderProbe)
 
