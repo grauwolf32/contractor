@@ -22,6 +22,8 @@ context:
     maximize reuse. The agent recommends compiling a bounded direct finish or a question followed by
     one continuation, reusing normal progression and the V581-002 operation. Recheck the V581-001
     decision before touching lifecycle states.
+    On 2026-12-16 the user chose ArtifactStore for private checkpoints and an exact ArtifactRef
+    in the receiving AllocationSpec. Reuse Artifact.Write and Artifact.Read for the payload.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
     - docs/spec/execution/worker.md#WRK-R66
@@ -31,7 +33,15 @@ context:
     - docs/spec/execution/scheduler.md#SCH-R78
     - docs/spec/execution/scheduler.md#SCH-R192
     - docs/spec/configuration/workflows.md#WFL-R98
+    - docs/spec/execution/control-plane.md#CTL-R101
     - docs/spec/execution/control-plane.md#CTL-R177
+    - docs/spec/execution/worker.md#WRK-R70
+    - docs/spec/artifacts/artifact-store.md#ART-R8
+    - docs/spec/artifacts/artifact-store.md#ART-R114
+    - docs/spec/artifacts/artifact-store.md#ART-R40
+    - docs/spec/artifacts/artifact-store.md#ART-R45
+    - docs/spec/artifacts/artifact-store.md#ART-R46
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R65
     - docs/spec/platform/security.md#SEC-R15
     - docs/spec/platform/limits.md
     - docs/spec/platform/lifecycle.md
@@ -43,8 +53,9 @@ scope:
   in:
     - >-
       Reuse the existing pinned Workflow action selection and ordinary internal stages where
-      V581-001 proves them sufficient. Only final completion maps outputs. Carry a private
-      checkpoint reference through normal candidate acceptance and the atomic next transition.
+      V581-001 proves them sufficient. Only final completion maps outputs. Keep the checkpoint
+      reference in private transition metadata during candidate acceptance and the atomic next
+      transition, separate from ordinary StageResult and Stage context holds.
       Require the exact action implementation on main or report a separate prerequisite before
       expanding scope.
     - >-
@@ -52,10 +63,15 @@ scope:
       Wait for sibling tools and bypass finalizers on pause. Export from the allocation-local
       Session only on explicit request. No transcript mirroring.
     - >-
-      Extend protected allocation bulk transport with a typed one-stream upload, bounded before
-      buffering. Use the existing Server key mechanism with a purpose-specific key, authenticated
-      scope and encrypted private storage. Stage the data before the normal transition, make the
-      question visible only on acceptance and release through ordinary drain.
+      Store a private RunScope service artifact in ArtifactStore. Extend the existing allocation
+      Artifact.Write and Artifact.Read gRPC paths with this purpose, retaining mTLS, existing
+      transfer admission and CTL-R177 framing. Encrypt before persistent storage, including staging,
+      with a purpose-specific key derived on Server. Never mirror the payload in Scheduler tables.
+    - >-
+      Extend api/v1alpha1/runtime.proto and both strict Go and Python mappings with an optional
+      AllocationSpec.checkpoint object. Use the existing ArtifactRef type for checkpoint.artifact.
+      Include the mode and exact reference in allocation validation, preparation identity and replay.
+      Update generated private bindings through their generator and share api/testdata wire cases.
     - >-
       Restore the pinned context and Worker resources with a fresh grant. Preserve original
       logical and SDK identities, approved State and counters. Install the accepted
@@ -69,7 +85,8 @@ scope:
     - >-
       No parallel stages, shared sessions, mutable workspaces, compact@1, unbounded human forms,
       repeat questions, fork, automatic recovery of arbitrary effects or new permanent ADK
-      service. Do not copy the internals of a separate branch.
+      service. No separate CheckpointStore, ResumeWorker RPC or public snapshot endpoint.
+      Do not copy the internals of a separate branch.
 requirements:
   - id: R1
     text: >-
@@ -91,6 +108,27 @@ requirements:
     text: >-
       Enable the feature only for an ordinary supported Run. Keep existing deterministic operations,
       normal tools, handoff-only choices and the zero-checkpoint completion path unchanged.
+  - id: R5
+    text: >-
+      Use a Server-assigned reserved binding and create_only Artifact.Write without a revision.
+      Bind its returned exact ArtifactRef to the source, generation and authorized continuation
+      in the transition transaction. A successful upload alone does not publish a question.
+      Keep this short-lived binding out of ordinary Stage results and Workflow outputs.
+  - id: R6
+    text: >-
+      Omit checkpoint for a fresh allocation. For a continuation require checkpoint.mode=resume
+      and checkpoint.artifact with namespace, name and a nonempty opaque string revision. Reject
+      missing, versionless, foreign, mismatched and unsupported targets. Scope comes from the
+      allocation. No payload, key, answer or storage locator travels in AllocationSpec.
+      After Task admission use Artifact.Read for that exact revision before inference. V581-009
+      owns fork mode. No lookup of the current binding or fallback to an empty conversation.
+  - id: R7
+    text: >-
+      Extend the shared purpose-reserved namespace rules and grant checks on both sides. A writer
+      may create only the assigned generation. Only a designated receiver may read the accepted
+      revision. Block generic reads, writes, metadata, history, exports, prefix reads, previews,
+      model tools, ordinary Workflow bindings and list results before pagination. A ref alone
+      confers no authority, including for a sibling allocation in the same Run.
 failure_outcomes:
   - operation: "Upload the approved snapshot and accept the question"
     permanent: >-
@@ -99,8 +137,9 @@ failure_outcomes:
     retryable: >-
       Bound transport retries by the claim, remaining execution allowance and transfer policy.
     ambiguous: >-
-      Reconcile the same source, generation and content against the accepted transition. Conflicting
-      bytes fail. A staged upload alone grants no continuation.
+      Reconcile the same source, generation and authenticated content against the assigned
+      ArtifactStore binding and accepted transition. Return the original revision on a matching
+      replay even with randomized encryption. Conflicting bytes fail without creating a revision.
     cancelled: >-
       Join tools and stop further semantic work before release. A cancellation winner precludes
       acceptance.
@@ -134,8 +173,8 @@ cardinality:
 lifecycle:
   - entity: "Private Worker snapshot"
     delete: >-
-      The owning Run governs removal. Release a snapshot only once its last authorized continuation
-      is resolved.
+      The owning Run governs removal. Scheduler releases each exact hold in the transition
+      transaction. ArtifactStore owns reclamation under V581-005.
     cascade: >-
       Delete orphan uploads, sealed bodies and grants with bounded cleanup. Never delete separately
       retained domain evidence.
@@ -168,14 +207,29 @@ acceptance_criteria:
     then: >-
       no new authority, tool replay, slot leak, unbounded decode or replenished budget occurs. Both
       wire readers reject the same bad fixtures.
+  - id: A4
+    given: >-
+      Fresh, valid resume and invalid AllocationSpec fixtures plus an uploaded checkpoint whose
+      acknowledgement is lost
+    when: >-
+      the producer retries and the assigned receiver, another allocation and ordinary callers
+      try to read, list or replace it
+    then: >-
+      the same exact revision is recovered once through ArtifactStore. Only the assigned receiver
+      can restore it. No current-version substitution, ordinary visibility, leaked metadata,
+      duplicate revision or payload in AllocationSpec occurs.
 tests:
+  - command: "cd runtime && uv run python -m pytest -q tests/test_worker_checkpoint.py -k artifact_ref"
+    covers: [A4]
+  - command: "make require-database"
+    covers: [A1, A3, A4]
+  - command: "go test -tags=integration -count=1 ./internal/controlplane ./internal/artifacts/postgres -run '^TestWorkerCheckpointArtifactRef'"
+    covers: [A4]
   - command: "cd runtime && uv run python -m pytest -q tests/test_worker_checkpoint.py tests/test_adk_runtime_history.py tests/test_operation_sources.py"
     covers: [A1, A2, A3]
-  - command: "make require-database"
-    covers: [A1, A3]
   - command: "go test -tags=integration -count=1 ./internal/config ./internal/controlplane ./internal/scheduler -run '^TestWorkerCheckpoint'"
     covers: [A1, A3]
   - command: "go test -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^TestWorkerAskHuman'"
-    covers: [A1, A2, A3]
+    covers: [A1, A2, A3, A4]
   - command: "python3 scripts/check_spec.py"
     covers: [A1, A3]

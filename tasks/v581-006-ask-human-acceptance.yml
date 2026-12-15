@@ -21,6 +21,7 @@ context:
     and resume, fork and ask_human, with evidence kept separate. The user asked to plan the work and
     maximize reuse. The agent proposes an independent release decision for one question without
     requiring the later optimization and branching tasks.
+    On 2026-12-16 the user chose ArtifactStore and an exact ArtifactRef in AllocationSpec.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
     - docs/spec/execution/worker.md#WRK-R66
@@ -61,7 +62,9 @@ acceptance_criteria:
     text: >-
       Cover owner permissions, two tabs, missing notifications, cancellation, expiry and recovery
       with real PostgreSQL and processes. Verify all releases and protected cleanup. Confirm no
-      checkpoint on ordinary completion.
+      checkpoint on ordinary completion. Verify that the receiving AllocationSpec pins exactly
+      the accepted ArtifactStore revision, contains no transcript and grants no ordinary access.
+      Check reclamation after final use without another publication or Run deletion.
   - id: A3
     text: >-
       Record first-slice limits and a ready or blocked verdict. Missing fixtures, skipped required

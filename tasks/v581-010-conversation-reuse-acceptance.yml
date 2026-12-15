@@ -21,6 +21,7 @@ context:
     and resume, fork and ask_human, with evidence kept separate. The user asked to plan the work and
     maximize reuse. The agent proposes a separate acceptance decision after the first
     single-question delivery. Approval for a live Eval or deployment is outside this plan.
+    On 2026-12-16 the user chose ArtifactStore and an exact ArtifactRef in AllocationSpec.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
     - docs/spec/execution/worker.md#WRK-R192
@@ -60,7 +61,9 @@ acceptance_criteria:
     text: >-
       Show one authorized prefix, bounded replacement and reclaim after the last reader. Account for
       all admitted resources, independent budgets, output order, protected content and receipt
-      replay.
+      replay. Check each AllocationSpec against its approved ArtifactStore revision and mode.
+      Verify shared parts survive replacement and the first branch release, then become eligible
+      for cleanup after the last hold.
   - id: A3
     text: >-
       Record a ready or blocked outcome with concrete evidence, command selections, resource

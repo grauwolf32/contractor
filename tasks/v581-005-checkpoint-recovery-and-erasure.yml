@@ -22,13 +22,27 @@ context:
     and resume, fork and ask_human, with evidence kept separate. The user asked to plan the work and
     maximize reuse. The agent proposes fault qualification and bounded cleanup on the accepted
     one-question path. Existing interruption policy remains authoritative outside a committed wait.
+    On 2026-12-16 the user chose ArtifactStore and an exact ArtifactRef in AllocationSpec and asked
+    who should manage deletion. The agent proposes Scheduler-owned consumer lifetimes and private
+    binding retirement by ArtifactStore so unused snapshots can be reclaimed before Run purge.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
     - docs/spec/execution/scheduler.md#SCH-R119
     - docs/spec/execution/scheduler.md#SCH-R78
     - docs/spec/execution/scheduler.md#SCH-R192
     - docs/spec/execution/scheduler.md#SCH-R186
+    - docs/spec/execution/scheduler.md#SCH-R159
     - docs/spec/execution/control-plane.md#CTL-R125
+    - docs/spec/artifacts/artifact-store.md#ART-R118
+    - docs/spec/artifacts/artifact-store.md#ART-R122
+    - docs/spec/artifacts/artifact-store.md#ART-R124
+    - docs/spec/artifacts/artifact-store.md#ART-R125
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R4
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R9
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R62
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R63
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R65
+    - docs/spec/artifacts/blob-storage.md#BLB-R55
     - docs/spec/platform/persistence.md#PER-R24
     - docs/spec/platform/security.md#SEC-R15
     - docs/spec/platform/lifecycle.md
@@ -48,13 +62,18 @@ scope:
       cleanup, authorization and storage accounting. Verify protected staging, private metadata,
       restart key checks, backup and purge.
     - >-
+      Extend ArtifactStore lifecycle and database guards for retiring private service bindings.
+      Update ART and DEL contracts and the hold inventory in the same change. Reuse bounded
+      Server maintenance and existing reclamation of unreferenced versions and blobs.
+    - >-
       Test suspension around cancellation and Queue Pause, including confirmation loss and arrival
       of a late result. Record budget reconciliation and the precise boundary of logical once-only
       delivery.
   out:
     - >-
       No general Planner recovery, new lock service, new work queue, key rotation service or
-      exactly-once claim for physical model calls. No demo database migration.
+      exactly-once claim for physical model calls. No demo database migration, generic delete
+      endpoint, TTL for ordinary artifacts or change to offline blob maintenance.
 requirements:
   - id: R1
     text: >-
@@ -66,6 +85,21 @@ requirements:
       Check encryption compatibility at bootstrap and before exposing a question. No plaintext
       temporary bodies in PostgreSQL, telemetry or ordinary artifact surfaces. Never use a master
       key from a test host service.
+  - id: R3
+    text: >-
+      Protect a committed upload until acceptance or bounded abandonment. Serialize expiry with
+      acceptance. Scheduler transfers strict exact holds from upload to wait to continuation
+      with each corresponding Run transition. Revoke allocation grants separately. Answer
+      submission, a read or a release alone cannot invalidate a recoverable continuation.
+      Keep its AllocationSpec pinned to the same revision across reallocation.
+  - id: R4
+    text: >-
+      On final consumer release or upload abandonment, atomically close the private binding to new
+      grants, reads and holds. Only ArtifactStore may retire its current pointer after rechecking
+      that no independent hold survives. Require a Server-assigned temporary purpose and a closed
+      identity that cannot be reused. Never authorize retirement from a name alone. Do not write
+      a replacement revision, refund lifetime inserts or require a later publication. Reconcile
+      durable pending cleanup after restart and during Queue Pause without a Workflow lane.
 failure_outcomes:
   - operation: "Reconcile and clean an interrupted generation"
     permanent: >-
@@ -89,15 +123,16 @@ cardinality:
       Use approved V581-002 and V581-004 count and byte limits. Test capacity, one over and at least
       two cleanup pages.
     bound: >-
-      Index eligibility and reclaim by bounded rows and bytes. Never hydrate dormant transcripts
-      just to find work.
+      Index eligibility and reclaim within ART-R125 row and byte bounds per pass. Never hydrate
+      dormant transcripts just to find work.
 lifecycle:
   - entity: "Recoverable snapshot and pending reply"
     delete: >-
-      Run deletion blocks new admission and follows existing purge authority.
+      Scheduler releases the consumer in the transaction committing replacement, completion,
+      cancellation or expiry. Run deletion blocks new admission and follows existing purge authority.
     cascade: >-
-      Release every reference and orphaned encrypted part, keeping accepted evidence under its
-      independent owner.
+      ArtifactStore reclaims only unreferenced data. Keep shared content and accepted evidence
+      under their independent owners. External file orphans follow BLB-R55.
     retention: >-
       After expiry, cancellation, terminal use or purge retain only the permitted receipt and
       provenance. No surviving active slot or allocation credential.
@@ -126,12 +161,25 @@ acceptance_criteria:
     then: >-
       the right key restores the accepted state. Wrong-key and corrupt data fail closed. Cleanup is
       bounded, no plaintext leaks and unrelated materials survive.
+  - id: A4
+    given: >-
+      A lost upload reply, an abandoned upload, a protected continuation, a second holder of
+      shared content and an ordinary current revision
+    when: >-
+      expiry races acceptance, a replacement rolls back, the last holder finishes and Server
+      restarts before cleanup under Queue Pause with no further artifact writes
+    then: >-
+      the committed continuation remains readable until released. Closing blocks stale and new
+      grants. Cleanup converges over bounded passes without a new revision or a Run purge.
+      Ordinary current revisions and shared bytes survive. Repeated cleanup is harmless.
 tests:
   - command: "make require-database"
-    covers: [A1, A2, A3]
+    covers: [A1, A2, A3, A4]
+  - command: "go test -tags=integration -count=1 ./internal/artifacts/postgres -run '^TestCheckpointRetention'"
+    covers: [A3, A4]
   - command: "go test -race -tags=integration -count=1 ./internal/runstore ./internal/scheduler -run '^TestCheckpointRecovery'"
-    covers: [A1, A2, A3]
+    covers: [A1, A2, A3, A4]
   - command: "go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestCheckpointFaults'"
     covers: [A1, A2, A3]
   - command: "python3 scripts/check_spec.py"
-    covers: [A2, A3]
+    covers: [A2, A3, A4]
