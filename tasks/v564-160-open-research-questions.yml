@@ -27,6 +27,8 @@ context:
     call displaces coverage without preventing premature closure.
   specification: docs/spec/configuration/workflows.md#WFL-R102
   design: docs/proposals/0067-research-cycle.md
+    Also on 2026-12-15 the user requested role-appropriate access to
+    hypotheses and facts and a detailed account of role inputs and tools.
   boundary: >-
     Use a new Workflow on the ordinary repeat and exact Artifact bindings.
     Workers choose the question, inspect evidence and judge sufficiency.
@@ -47,6 +49,8 @@ requirements:
     text: "Make lack of support explicit. Only the Reviewer can publish a conclusion, citing acquired evidence. Keep the final observation even at exhaustion."
   - id: R3
     text: "Allow discovery before hypotheses. Keep the observer blind to forecasts and the final Reviewer blind to provisional leaders. Record a provisional evidence-backed leader or an explicit open decision after each answer."
+  - id: R4
+    text: "Use existing Project metadata readers for design and review. Use only acquired material for support. Ordinary Runs cannot impersonate an Audit context. Document each role, request, tool and transfer."
 failure_outcomes:
   - operation: "Read assigned artifacts or write one typed result"
     permanent: "Reject missing pins, malformed state, invalid citations and invented evidence before publication. Preserve normal Worker correction and terminal failure semantics."
