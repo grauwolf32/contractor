@@ -21,7 +21,7 @@ from fakes.control import ScriptedControl, control_response
 from test_grpc_interop import go_client as go_client
 
 import contractor_runtime.cli as runtime_cli
-from contractor_runtime._grpc_client import ControlRPCError
+from contractor_runtime._grpc_metadata import ControlRPCError
 from contractor_runtime.contracts import HeartbeatResponse, RuntimeSettings, SharedConfig
 from contractor_runtime.control_client import RegistrationRejectedError
 from contractor_runtime.core.target_policy import (

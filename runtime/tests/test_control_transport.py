@@ -11,7 +11,8 @@ from pathlib import Path
 import grpc
 import pytest
 
-from contractor_runtime._grpc_client import ControlRPC, ControlRPCError
+from contractor_runtime._grpc_client import ControlRPC
+from contractor_runtime._grpc_metadata import ControlRPCError
 from contractor_runtime.contracts.grpc_wire import codec, runtime_pb2_grpc
 from contractor_runtime.contracts.grpc_wire import runtime_pb2 as pb
 from contractor_runtime.contracts.grpc_wire.limits import MAX_CONTROL_BYTES

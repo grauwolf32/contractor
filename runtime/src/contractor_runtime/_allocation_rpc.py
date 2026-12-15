@@ -1,51 +1,24 @@
 """Named allocation RPC adapters over the shared leased channel owner."""
 
-import json
-
 import grpc
 
 from contractor_runtime._allocation_errors import ArtifactAPIError
 from contractor_runtime.contracts.grpc_wire import codec, runtime_pb2, runtime_pb2_grpc
+from contractor_runtime.contracts.grpc_wire.limits import ENVELOPE_BYTES
 from contractor_runtime.contracts.result_feedback import MAX_CHECK_BYTES, MAX_FEEDBACK_BYTES
 from contractor_runtime.threads import to_thread_until_done
 
-ENVELOPE_BYTES = 1024
-
 
 def _encode(value, request_type, limit):
-    try:
-        raw = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
-    except (ValueError, TypeError, OverflowError):
-        raise codec.InvalidWireValue from None
-    domain_size = len(raw)
+    # Sitemap idempotency is envelope metadata, outside the body budget.
+    body = value
     if request_type in (
         runtime_pb2.SitemapMutationRequest,
         runtime_pb2.SitemapSnapshotRequest,
         runtime_pb2.SitemapCollectionRequest,
     ):
         body = {key: item for key, item in value.items() if key != "idempotencyKey"}
-        domain_size = len(
-            json.dumps(body, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
-        )
-    if domain_size > limit:
-        raise codec.InvalidWireValue
-    request = codec.encode(value, request_type())
-    if request.ByteSize() > limit + ENVELOPE_BYTES:
-        raise codec.InvalidWireValue
-    return request
-
-
-def _decode(response, limit):
-    if response.ByteSize() > limit + ENVELOPE_BYTES:
-        raise codec.InvalidWireValue
-    value = codec.decode(response)
-    try:
-        raw = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
-    except (ValueError, TypeError, OverflowError):
-        raise codec.InvalidWireValue from None
-    if len(raw) > limit:
-        raise codec.InvalidWireValue
-    return value
+    return codec.encode_bounded(value, request_type, limit, domain_value=body)
 
 
 class AllocationRPC:
@@ -81,7 +54,10 @@ class AllocationRPC:
             )
             try:
                 return await to_thread_until_done(
-                    _decode, response, response_limit or limit, name="allocation-protobuf-decode"
+                    codec.decode_envelope,
+                    response,
+                    response_limit or limit,
+                    name="allocation-protobuf-decode",
                 )
             except codec.InvalidWireValue:
                 raise ArtifactAPIError(

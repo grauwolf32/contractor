@@ -11,11 +11,8 @@ import uuid
 from pathlib import Path
 
 import grpc
-from google.protobuf.message import DecodeError
-from google.rpc.error_details_pb2 import RetryInfo
-from google.rpc.status_pb2 import Status
 
-from contractor_runtime._grpc_metadata import error_detail
+from contractor_runtime._grpc_metadata import ControlRPCError, decode_rpc_error
 from contractor_runtime._grpc_tls import TLSForwarder
 from contractor_runtime.contracts import (
     AgentRegistrationResponse,
@@ -23,7 +20,6 @@ from contractor_runtime.contracts import (
     PrivateProtocolDecodeError,
     SharedConfig,
 )
-from contractor_runtime.contracts.base import json_byte_size
 from contractor_runtime.contracts.codec import PrivateProjectionTooLarge, decode_private_projection
 from contractor_runtime.contracts.grpc_wire import codec, runtime_pb2, runtime_pb2_grpc
 from contractor_runtime.contracts.grpc_wire.limits import (
@@ -34,22 +30,6 @@ from contractor_runtime.contracts.grpc_wire.limits import (
 )
 from contractor_runtime.core.async_tasks import join_owned_task
 from contractor_runtime.threads import to_thread_until_done
-
-
-class ControlRPCError(Exception):
-    """Only safe status, domain code and correlation identity cross this boundary."""
-
-    def __init__(self, status_code, code, retryable, request_id):
-        self.status_code = status_code
-        self.code = code
-        self.retryable = retryable
-        self.request_id = request_id
-        self.retry_after_seconds = None
-        super().__init__(f"Control Plane gRPC status {status_code.name} ({code})")
-
-    @property
-    def permanent(self):
-        return not self.retryable
 
 
 class ControlRPC:
@@ -125,7 +105,7 @@ class ControlRPC:
                         False,
                         correlation,
                     ) from None
-                failure = _error(error, correlation)
+                failure = decode_rpc_error(error, correlation)
                 raise failure from None
             except BaseException:
                 await self._reset()
@@ -184,16 +164,7 @@ class ControlRPC:
 
 
 def _encode_request(value, request_type):
-    try:
-        size = json_byte_size(value)
-    except (TypeError, ValueError, RecursionError, OverflowError):
-        raise codec.InvalidWireValue from None
-    if size > MAX_CONTROL_BYTES:
-        raise codec.InvalidWireValue
-    request = codec.encode(value, request_type())
-    if request.ByteSize() > MAX_CONTROL_BYTES:
-        raise codec.InvalidWireValue
-    return request
+    return codec.encode_bounded(value, request_type, MAX_CONTROL_BYTES, envelope_bytes=0)
 
 
 def _decode_response(response, model):
@@ -204,69 +175,3 @@ def _decode_response(response, model):
     except PrivateProjectionTooLarge:
         raise codec.InvalidWireValue from None
     return value
-
-
-def _error(error, correlation, *, allow_retry_info=False):
-    retry_after = None
-    status_code = error.code()
-    retryable = status_code in {
-        grpc.StatusCode.UNAVAILABLE,
-        grpc.StatusCode.DEADLINE_EXCEEDED,
-        grpc.StatusCode.ABORTED,
-    }
-    # Capacity rejections are explicitly typed. An untyped status may be a
-    # local receive limit and cannot safely become a retry loop.
-    code = (
-        "invalid_response"
-        if status_code == grpc.StatusCode.RESOURCE_EXHAUSTED
-        else "transport_unavailable"
-    )
-    details = [
-        value
-        for key, value in (error.trailing_metadata() or ())
-        if key == "grpc-status-details-bin"
-    ]
-    if len(details) == 1 and isinstance(details[0], bytes) and len(details[0]) <= 4096:
-        try:
-            status = Status.FromString(details[0])
-            known_status = Status()
-            known_status.CopyFrom(status)
-            known_status.DiscardUnknownFields()
-            if known_status != status:
-                raise ValueError
-            if status.code != status_code.value[0] or len(status.details) not in (
-                {1, 2} if allow_retry_info else {1}
-            ):
-                raise ValueError
-            if len(status.details) == 2:
-                retry_info = RetryInfo()
-                if not status.details[1].Unpack(retry_info) or not retry_info.HasField(
-                    "retry_delay"
-                ):
-                    raise ValueError
-                known = RetryInfo()
-                known.CopyFrom(retry_info)
-                known.DiscardUnknownFields()
-                duration = retry_info.retry_delay
-                if (
-                    known != retry_info
-                    or duration.seconds < 0
-                    or not 0 <= duration.nanos < 1_000_000_000
-                ):
-                    raise ValueError
-                retry_after = duration.seconds + duration.nanos / 1_000_000_000
-                if not 0 < retry_after <= 300:
-                    raise ValueError
-            detail = runtime_pb2.ErrorDetail()
-            if not status.details[0].Unpack(detail):
-                raise ValueError
-            value = codec.decode(detail)
-            code, retryable, correlation = error_detail(value)
-
-        except (ValueError, TypeError, DecodeError):
-            code, retryable, retry_after = "invalid_error_response", False, None
-    elif details:
-        code, retryable = "invalid_error_response", False
-    result = ControlRPCError(status_code, code, retryable, correlation)
-    result.retry_after_seconds = retry_after
-    return result

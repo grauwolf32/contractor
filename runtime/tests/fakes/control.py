@@ -4,7 +4,7 @@ import json
 
 import grpc
 
-from contractor_runtime._grpc_client import ControlRPCError
+from contractor_runtime._grpc_metadata import ControlRPCError
 from contractor_runtime.contracts import (
     AgentRegistrationResponse,
     HeartbeatResponse,

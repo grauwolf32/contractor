@@ -452,3 +452,61 @@ def test_pool_closing_a_failed_channel_does_not_block_completed_sibling(pki, bul
             await pool.aclose()
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_concurrent_close_joins_one_retirement_even_on_cancellation(monkeypatch, fail):
+    from contractor_runtime import _rpc_connections
+
+    async def scenario():
+        started = asyncio.Event()
+        release = asyncio.Event()
+        joined = asyncio.Event()
+        owners = []
+        join = _rpc_connections.join_owned_task
+
+        async def record(owner):
+            owners.append(owner)
+            if len(owners) == 3:
+                joined.set()
+            return await join(owner)
+
+        monkeypatch.setattr(_rpc_connections, "join_owned_task", record)
+
+        class Channel:
+            calls = 0
+
+            async def close(self):
+                self.calls += 1
+                started.set()
+                await release.wait()
+                if fail:
+                    raise RuntimeError("retirement failed")
+
+        pool = RPCConnections(None)
+        channel = Channel()
+        pool._connections.append(channel)
+        first = asyncio.create_task(pool.aclose())
+        await started.wait()
+        second = asyncio.create_task(pool.aclose())
+        cancelled = asyncio.create_task(pool.aclose())
+        await joined.wait()
+        cancelled.cancel()
+        await asyncio.sleep(0)
+        pending = [not item.done() for item in (first, second, cancelled)]
+        release.set()
+        outcomes = await asyncio.gather(first, second, cancelled, return_exceptions=True)
+        assert len(set(owners)) == 1
+        assert all(pending)
+        assert channel.calls == 1
+        if fail:
+            assert all(isinstance(outcome, RuntimeError) for outcome in outcomes)
+            with pytest.raises(RuntimeError, match="retirement failed"):
+                await pool.aclose()
+        else:
+            assert outcomes[:2] == [None, None]
+            assert isinstance(outcomes[2], asyncio.CancelledError)
+            await pool.aclose()
+        assert channel.calls == 1
+
+    asyncio.run(scenario())

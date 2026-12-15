@@ -17,7 +17,6 @@ from contractor_runtime._allocation_errors import (
     ArtifactResponseLimitError,
     ArtifactTransportError,
 )
-from contractor_runtime._allocation_rpc import _decode, _encode
 from contractor_runtime.contracts.grpc_wire import codec
 from contractor_runtime.contracts.grpc_wire import runtime_pb2 as pb
 from contractor_runtime.contracts.grpc_wire import runtime_pb2_grpc as rpc
@@ -89,7 +88,7 @@ def prepare_finding_submission(value: Mapping, maximum: int, proposal_limit: int
         header[size_field] = len(data)
     if logical > maximum:
         raise ValueError("finding proposal request exceeds its size limit")
-    _encode(header, pb.FindingSubmissionHeader, BULK_HEADER_BYTES)
+    codec.encode_bounded(header, pb.FindingSubmissionHeader, BULK_HEADER_BYTES)
     return FindingSubmission(header, tuple(documents))
 
 
@@ -97,7 +96,7 @@ def _metadata(message):
     if not isinstance(message, Message):
         raise ArtifactTransportError("bulk RPC returned invalid payload metadata")
     try:
-        value = _decode(message, BULK_HEADER_BYTES)
+        value = codec.decode_envelope(message, BULK_HEADER_BYTES)
         metadata = ArtifactPayloadMetadata.model_validate(value)
     except (codec.InvalidWireValue, ValidationError, ValueError):
         raise ArtifactTransportError("bulk RPC returned invalid payload metadata") from None
@@ -105,18 +104,15 @@ def _metadata(message):
 
 
 def _read_chunk(frame, remaining):
-    if not isinstance(frame, pb.ArtifactReadFrame):
-        raise ArtifactTransportError("bulk RPC returned an invalid frame")
-    known = pb.ArtifactReadFrame()
-    known.CopyFrom(frame)
-    known.DiscardUnknownFields()
-    if (
-        known != frame
-        or frame.WhichOneof("frame") != "chunk"
-        or len(frame.chunk) != min(BULK_CHUNK_BYTES, remaining)
-    ):
+    _require_frame(frame, "chunk")
+    chunk = frame.chunk
+    if len(chunk) != min(BULK_CHUNK_BYTES, remaining):
         raise ArtifactTransportError("bulk RPC returned an invalid chunk sequence")
-    return frame.chunk
+    return chunk
+
+
+def _append_chunk(buffer, frame, remaining):
+    return buffer.write(_read_chunk(frame, remaining))
 
 
 async def _write_frame(call, message):
@@ -186,11 +182,9 @@ async def _read_payload(call, raw, metadata, max_response_bytes):
         position = 0
         while position < metadata.size:
             frame = await call.read()
-            data = await to_thread_until_done(
-                _read_chunk, frame, metadata.size - position, name="bulk-read-chunk"
+            position += await to_thread_until_done(
+                _append_chunk, buffer, frame, metadata.size - position, name="bulk-read-chunk"
             )
-            await to_thread_until_done(buffer.write, data, name="bulk-read-copy")
-            position += len(data)
         data = await to_thread_until_done(buffer.getvalue, name="bulk-read-result")
         return PayloadDownload(raw, data)
     finally:
@@ -212,7 +206,7 @@ class BulkRPC:
     async def read_artifact(self, allocation_id, value, *, max_response_bytes):
         async def operation(channel, remaining, correlation):
             request = await to_thread_until_done(
-                _encode,
+                codec.encode_bounded,
                 value,
                 pb.ArtifactReadTarget,
                 BULK_HEADER_BYTES,
@@ -244,7 +238,7 @@ class BulkRPC:
     async def read_prefix_batch(self, allocation_id, value, *, max_item_bytes, max_total_bytes):
         async def operation(channel, remaining, correlation):
             request = await to_thread_until_done(
-                _encode,
+                codec.encode_bounded,
                 value,
                 pb.ArtifactListRequest,
                 BULK_HEADER_BYTES,
@@ -285,7 +279,7 @@ class BulkRPC:
     async def write_artifact(self, allocation_id, value, data):
         async def operation(channel, remaining, correlation):
             header = await to_thread_until_done(
-                _encode,
+                codec.encode_bounded,
                 value,
                 pb.ArtifactWriteHeader,
                 BULK_HEADER_BYTES,
@@ -316,7 +310,7 @@ class BulkRPC:
     async def submit_finding(self, allocation_id, submission: FindingSubmission):
         async def operation(channel, remaining, correlation):
             header = await to_thread_until_done(
-                _encode,
+                codec.encode_bounded,
                 submission.header,
                 pb.FindingSubmissionHeader,
                 BULK_HEADER_BYTES,
@@ -344,7 +338,10 @@ class BulkRPC:
                     raise ArtifactTransportError("finding RPC returned an invalid receipt")
                 try:
                     return await to_thread_until_done(
-                        _decode, response, BULK_HEADER_BYTES, name="finding-stream-receipt"
+                        codec.decode_envelope,
+                        response,
+                        BULK_HEADER_BYTES,
+                        name="finding-stream-receipt",
                     )
                 except codec.InvalidWireValue:
                     raise ArtifactTransportError(

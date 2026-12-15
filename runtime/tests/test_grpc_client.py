@@ -16,7 +16,8 @@ from test_grpc_interop import go_client as go_client
 from test_grpc_interop import pki as pki
 from test_grpc_interop import runtime_context
 
-from contractor_runtime._grpc_client import ControlRPC, ControlRPCError, _error
+from contractor_runtime._grpc_client import ControlRPC
+from contractor_runtime._grpc_metadata import ControlRPCError, decode_rpc_error
 from contractor_runtime.contracts import codec as private_codec
 from contractor_runtime.contracts.grpc_wire import runtime_pb2 as pb
 from contractor_runtime.control_client import ControlClient
@@ -131,7 +132,7 @@ def test_malformed_status_details_fail_closed(raw):
         "must-not-escape",
         "secret-debug",
     )
-    result = _error(error, "request_test")
+    result = decode_rpc_error(error, "request_test")
     assert result.code == "invalid_error_response" and result.permanent
     assert "must-not-escape" not in str(result) and "secret" not in str(result)
 
@@ -145,7 +146,7 @@ def test_status_details_preserve_domain_retry_verdict():
     error = grpc.aio.AioRpcError(
         grpc.StatusCode.FAILED_PRECONDITION, (), (("grpc-status-details-bin", raw),)
     )
-    result = _error(error, "request_test")
+    result = decode_rpc_error(error, "request_test")
     assert result.retryable and result.code == "conflict" and result.request_id == "request_1"
 
 
@@ -176,5 +177,5 @@ def test_shared_private_rpc_error_classification():
         error = grpc.aio.AioRpcError(
             statuses[case["status"]], (), trailers, "untrusted diagnostics"
         )
-        failure = _error(error, "request_fallback")
+        failure = decode_rpc_error(error, "request_fallback")
         assert (failure.code, failure.retryable) == (case["code"], case["retryable"]), case["name"]

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 import grpc
 
-from contractor_runtime._grpc_client import ControlRPCError, _error
+from contractor_runtime._grpc_metadata import ControlRPCError, decode_rpc_error
 from contractor_runtime.contracts.grpc_wire import runtime_pb2 as pb
 from contractor_runtime.contracts.grpc_wire import runtime_pb2_grpc
 from contractor_runtime.contracts.grpc_wire.limits import MAX_STATE_MESSAGE_BYTES
@@ -54,7 +54,7 @@ class StateClient:
         try:
             result = await call
         except grpc.aio.AioRpcError as error:
-            return StateReply(None, _error(error, request_id), request_id)
+            return StateReply(None, decode_rpc_error(error, request_id), request_id)
         metadata = dict(await call.initial_metadata())
         return StateReply(result, None, metadata["x-request-id"])
 

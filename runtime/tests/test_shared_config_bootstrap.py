@@ -13,7 +13,7 @@ from pydantic import ValidationError
 from test_cli import ConfigTransport, make_settings
 
 from contractor_runtime import cli, shared_config
-from contractor_runtime._grpc_client import ControlRPCError
+from contractor_runtime._grpc_metadata import ControlRPCError
 from contractor_runtime.artifacts import ArtifactClient
 from contractor_runtime.contracts import ArtifactRef, decode_private
 from contractor_runtime.contracts.shared_config import SharedConfig
@@ -217,7 +217,9 @@ def test_small_payload_policy_keeps_metadata_transport_budget(monkeypatch):
         assert bulk.execute.call_args.args[2] == BULK_FRAME_BYTES
         assert shared_config.artifact_payload_max_bytes() == 17
 
-    from contractor_runtime._allocation_rpc import ENVELOPE_BYTES as AllocationRPC_ENVELOPE
+    from contractor_runtime.contracts.grpc_wire.limits import (
+        ENVELOPE_BYTES as AllocationRPC_ENVELOPE,
+    )
 
     asyncio.run(scenario())
 

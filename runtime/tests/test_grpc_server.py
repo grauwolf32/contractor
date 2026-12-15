@@ -14,7 +14,7 @@ import pytest
 from fakes.spec import allocation_spec
 from test_allocation import NOW, make_service, make_spec, resign_template, sha256_digest
 
-from contractor_runtime._grpc_client import _error
+from contractor_runtime._grpc_metadata import decode_rpc_error
 from contractor_runtime.contracts import API_VERSION, PrepareAllocationRequest
 from contractor_runtime.contracts.grpc_wire import codec, runtime_pb2_grpc
 from contractor_runtime.contracts.grpc_wire import runtime_pb2 as pb
@@ -106,7 +106,7 @@ def test_lifecycle_rejects_invalid_wire_before_dispatch(variant):
                 await client.Prepare(
                     request, metadata=(("x-request-id", "strict-request"),), timeout=3
                 )
-            detail = _error(caught.value, "fallback")
+            detail = decode_rpc_error(caught.value, "fallback")
             assert detail.code == "invalid_request" and detail.permanent
             assert detail.request_id == "strict-request"
             assert caught.value.code() == grpc.StatusCode.INVALID_ARGUMENT
@@ -132,7 +132,7 @@ def test_lifecycle_internal_failure_is_correlated_without_secret_logs(caplog):
                 await client.Prepare(
                     request, metadata=(("x-request-id", "failure-request-1"),), timeout=3
                 )
-            detail = _error(caught.value, "fallback")
+            detail = decode_rpc_error(caught.value, "fallback")
             assert detail.code == "internal_error" and detail.retryable
             assert detail.request_id == "failure-request-1"
             assert caught.value.code() == grpc.StatusCode.INTERNAL
@@ -168,7 +168,7 @@ def test_state_rejects_invalid_request_before_snapshot(fault):
         async with lifecycle_client(Service()) as (client, _):
             with pytest.raises(grpc.aio.AioRpcError) as caught:
                 await client.ReadState(request, timeout=3)
-            error = _error(caught.value, "fallback")
+            error = decode_rpc_error(caught.value, "fallback")
             assert error.code == "invalid_request" and error.permanent
 
     asyncio.run(scenario())
@@ -242,7 +242,7 @@ def test_cancelled_terminal_rpc_preserves_siblings_and_cached_report(
                 )
                 with pytest.raises(grpc.aio.AioRpcError) as caught:
                     await method(different, timeout=10)
-                assert _error(caught.value, "fallback").code == "allocation_conflict"
+                assert decode_rpc_error(caught.value, "fallback").code == "allocation_conflict"
                 for spec in specs[1:]:
                     assert service._allocations[spec.allocation_id]._context.worker is not None
         finally:
@@ -327,7 +327,7 @@ def test_runtime_admission_is_typed_before_decode_and_releases_every_outcome():
                         await entered.get()
                     with pytest.raises(grpc.aio.AioRpcError) as caught:
                         await method(b"malformed", timeout=10)
-                    failure = _error(caught.value, "fallback")
+                    failure = decode_rpc_error(caught.value, "fallback")
                     assert failure.status_code is grpc.StatusCode.RESOURCE_EXHAUSTED
                     assert failure.code == "control_rpc_capacity" and failure.retryable
                     assert decoded == MAX_CONCURRENT_RPCS

@@ -12,7 +12,7 @@ import grpc
 import pytest
 from fakes.control import ScriptedControl, control_response
 
-from contractor_runtime._grpc_client import ControlRPCError
+from contractor_runtime._grpc_metadata import ControlRPCError
 from contractor_runtime.capabilities import CapabilitySnapshot
 from contractor_runtime.contracts import HeartbeatResponse
 from contractor_runtime.control_client import (

@@ -14,7 +14,7 @@ from pathlib import Path
 import grpc
 
 from contractor_runtime._allocation_errors import ArtifactAPIError, ArtifactTransportError
-from contractor_runtime._grpc_client import _error
+from contractor_runtime._grpc_metadata import decode_rpc_error
 from contractor_runtime._grpc_tls import TLSForwarder
 from contractor_runtime.contracts.base import parse_private_rpc_origin
 from contractor_runtime.contracts.grpc_wire.limits import (
@@ -72,10 +72,10 @@ class RPCConnections:
         self._opening = 0
         self._connections: list[_Connection] = []
         self._tasks: set[asyncio.Task] = set()
-        self._closed = False
+        self._close_task: asyncio.Task[None] | None = None
 
     async def execute(self, origin, operation, limit, timeout):
-        if self._closed:
+        if self._close_task is not None:
             raise ArtifactTransportError("allocation RPC connections are closed")
         if len(self._tasks) >= MAX_PENDING_CALLS:
             raise ArtifactAPIError(
@@ -124,7 +124,7 @@ class RPCConnections:
                             False,
                             correlation,
                         ) from None
-                    failure = _error(error, correlation, allow_retry_info=True)
+                    failure = decode_rpc_error(error, correlation, allow_retry_info=True)
                     if failure.code == "transport_unavailable" and (
                         failure.retryable
                         or failure.status_code
@@ -152,7 +152,7 @@ class RPCConnections:
             raise ArtifactTransportError("allocation RPC transport failed") from None
 
     async def _borrow(self, origin, limit):
-        if self._closed:
+        if self._close_task is not None:
             raise ArtifactTransportError("allocation RPC connections are closed")
         now = self._clock()
         key = (origin, limit)
@@ -235,23 +235,23 @@ class RPCConnections:
             self._connections.remove(connection)
 
     async def aclose(self):
-        self._closed = True
-
-        async def cleanup():
-            tasks = list(self._tasks)
-            for task in tasks:
-                task.cancel()
-            await asyncio.gather(*tasks, return_exceptions=True)
-            connections, self._connections = self._connections, []
-            outcomes = await asyncio.gather(
-                *(item.close() for item in connections), return_exceptions=True
-            )
-            for outcome in outcomes:
-                if isinstance(outcome, BaseException):
-                    raise outcome
-
-        owner = asyncio.create_task(cleanup(), name="allocation-rpc-close")
-        interrupted = await join_owned_task(owner)
-        owner.result()
+        # Publishing the owner also closes admission before the first await.
+        if self._close_task is None:
+            self._close_task = asyncio.create_task(self._close(), name="allocation-rpc-close")
+        interrupted = await join_owned_task(self._close_task)
+        self._close_task.result()
         if interrupted:
             raise asyncio.CancelledError
+
+    async def _close(self):
+        tasks = list(self._tasks)
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        connections, self._connections = self._connections, []
+        outcomes = await asyncio.gather(
+            *(item.close() for item in connections), return_exceptions=True
+        )
+        for outcome in outcomes:
+            if isinstance(outcome, BaseException):
+                raise outcome

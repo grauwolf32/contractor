@@ -11,10 +11,10 @@ import pytest
 
 from contractor_runtime._grpc_client import (
     ControlRPC,
-    ControlRPCError,
     _decode_response,
     _encode_request,
 )
+from contractor_runtime._grpc_metadata import ControlRPCError
 from contractor_runtime.contracts import (
     AgentHeartbeat,
     AgentRegistration,
