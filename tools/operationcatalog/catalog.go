@@ -104,12 +104,13 @@ func catalog() ([]operation, error) {
 	op.Arguments = slots(true, "namespace", "notes")
 	op.Outputs = []slot{{"snapshot", true, []string{jsonType}}}
 	add(c.ArtifactManifest, files, "Manifest", "List exact revisions, sizes, media types and digests for named files.")
-	op = add(c.ArtifactManifestCheck, files, "Check manifest", "Compare all required named files with a separate JSON manifest by size, media type and digest.")
+	op = add(c.ManifestCheck, files, "Check manifest", "Compare required named files by size, media type and digest. Use exact for a complete match, or subset to permit extra entries. Only subset allows an optional manifest.")
 	op.Inputs = [][]slot{slots(true, "manifest", "*")}
+	op.Arguments = slots(true, "mode")
+	op.Binding = "literal"
 	add(c.ArtifactArchive, files, "Archive", "Package named files and a manifest in a ZIP.")
 	add(c.MaterialSetMerge, files, "Merge material sets", "Combine two distinct material-set inputs into one flat JSON selection without duplicates.")
 	add(c.WorkspaceOverlayMerge, files, "Merge workspace changes", "Merge two overlay states against the same source ZIP. Conflicting edits fail.")
-	add(c.AnalysisProvenanceCheck, files, "Verify analysis files", "Check the source ZIP and two Markdown reports against a JSON manifest. Without it the result is unverified.")
 	for _, ref := range []string{c.SitemapOpenAPIJoinOperation, c.SitemapApplyOpenAPIOperation} {
 		if ref == c.SitemapOpenAPIJoinOperation {
 			op = add(ref, api, "Preview map changes", "Compare the selected map and OpenAPI contract. The live map stays unchanged.")

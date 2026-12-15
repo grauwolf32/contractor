@@ -2,7 +2,7 @@ apiVersion: contractor/v1alpha1
 kind: Workflow
 metadata:
   name: artifact-archive
-  version: '3'
+  version: '4'
 spec:
   parameters: {}
   inputs:
@@ -26,8 +26,8 @@ spec:
     verify:
       objective: Compare the two selected files with an independent manifest
       operation:
-        ref: artifact-manifest-check@1
-        arguments: {}
+        ref: manifest-check@1
+        arguments: {mode: {source: literal, value: exact}}
       context:
         artifacts:
           manifest: {namespace: inputs, name: manifest, required: true}

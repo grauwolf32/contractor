@@ -257,18 +257,18 @@
     "conflict": ""
   },
   {
-    "ref": "artifact-manifest-check@1",
+    "ref": "manifest-check@1",
     "group": "Files and memory",
     "title": "Check manifest",
-    "purpose": "Compare all required named files with a separate JSON manifest by size, media type and digest.",
+    "purpose": "Compare required named files by size, media type and digest. Use exact for a complete match, or subset to permit extra entries. Only subset allows an optional manifest.",
     "inputs": [
       [
         { "name": "manifest", "required": true },
         { "name": "*", "required": true }
       ]
     ],
-    "binding": "string",
-    "arguments": [],
+    "binding": "literal",
+    "arguments": [{ "name": "mode", "required": true }],
     "outputs": [
       { "name": "report", "required": true, "types": ["application/json"] }
     ],
@@ -331,28 +331,6 @@
         "required": true,
         "types": ["application/vnd.contractor.workspace-overlay+json"]
       }
-    ],
-    "project": false,
-    "write": "",
-    "conflict": ""
-  },
-  {
-    "ref": "analysis-provenance-check@1",
-    "group": "Files and memory",
-    "title": "Verify analysis files",
-    "purpose": "Check the source ZIP and two Markdown reports against a JSON manifest. Without it the result is unverified.",
-    "inputs": [
-      [
-        { "name": "dependency_report", "required": true },
-        { "name": "manifest", "required": false },
-        { "name": "project_report", "required": true },
-        { "name": "source", "required": true }
-      ]
-    ],
-    "binding": "string",
-    "arguments": [],
-    "outputs": [
-      { "name": "provenance", "required": true, "types": ["application/json"] }
     ],
     "project": false,
     "write": "",

@@ -194,7 +194,7 @@ through ordinary Stage bindings.
 **SOP-R14.** The operations in this table take ordinary visible exact Stage
 inputs, except for the parameter-only prelude in SOP-R38. Arguments are empty
 except for the document parameters in SOP-R26, literal strategy in SOP-R29,
-policy in SOP-R37 and SOP-R43, and collected input in SOP-R38.
+policy in SOP-R37 and SOP-R43, private input in SOP-R38 and manifest mode in SOP-R39.
 Results are required, use the media types below and
 have distinct explicit bindings. The Server verifies input selection, result
 bindings, operation and claim against the persisted Stage. It calculates results
@@ -213,7 +213,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `openapi-diff@1` | `before` (optional), `after` OpenAPI documents | JSON `diff`, Markdown `report` |
 | `source-diff@1` | `before`, `after` source ZIPs | JSON `diff`, unified text `patch` |
 | `artifact-manifest@1` | Named artifacts | JSON `manifest` |
-| `artifact-manifest-check@1` | JSON `manifest` and required named files | Run-local JSON `report` |
+| `manifest-check@1` | JSON `manifest` binding and required named files | Run-local JSON `report` |
 | `document-validate@1` | JSON or YAML `document` | Run-local JSON `report` |
 | `research-input@1` | One required string parameter | Run-local JSON `handoff/collected` |
 | `research-select@1` | JSON `proposals` | JSON `decision` |
@@ -234,7 +234,6 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `material-set-merge@1` | `left`, `right` from distinct declared material-set inputs | JSON `materials` |
 | `artifact-archive@1` | Named artifacts | ZIP `archive` |
 | `workspace-overlay-merge@1` | `source` managed text ZIP, `left`, `right` overlay states | Canonical workspace overlay `state` |
-| `analysis-provenance-check@1` | `source` ZIP, `dependency_report` and `project_report` Markdown, optional JSON `manifest` | JSON `provenance` |
 
 **SOP-R15.** OpenAPI comparison uses the same bounded parser and resolver as
 SOP-R10 on single documents. Match method and literal path across revisions,
@@ -877,7 +876,15 @@ require confidentiality beyond ordinary Run access.
 
 ## Checking selected files and structured documents
 
-**SOP-R39.** For `artifact-manifest-check@1` require one ordinary
+**SOP-R39.** `manifest-check@1` accepts one literal argument `mode`, either
+`exact` or `subset`. Bind `manifest` and at least one other named file.
+Each file binding is mandatory. In `subset` the manifest binding may be
+optional. Return a private `report` with `compared` and the status from
+SOP-R18. On a subset match, include `manifestRunId` for provenance. The
+analysis Workflows declare their ZIP and Markdown inputs and map the report
+to their provenance output. Neither mode resolves references from the file.
+
+In `exact` require one ordinary
 `application/json` manifest and one or more other named bindings, all
 mandatory. Read only the pinned manifest payload and use exact metadata for
 the files. Require a strict `contractor.artifact-manifest.v1` object, valid
@@ -888,7 +895,7 @@ describe a different Run. Matching content grants no rights and says nothing
 about authorship. The exact mode requires a manifest and disallows extra
 entries. The subset mode in SOP-R18 accepts additional validated entries.
 
-Return `status: matched`, the selected `manifest` descriptor and the current
+In exact mode return `status: matched`, the selected `manifest` descriptor and the current
 descriptors keyed by slot in `compared`. The checked archive Workflow selects
 the independent manifest and packages the same pinned source and document.
 The archive contains its own manifest. Keep the check report private under

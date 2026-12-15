@@ -32,7 +32,8 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 				}
 				stage.Context.Artifacts[key] = ContextArtifact{Namespace: "inputs", Name: key, Required: true}
 			}
-			if ref == contracts.ArtifactManifestCheck {
+			if ref == contracts.ManifestCheck {
+				stage.Operation.Arguments["mode"] = contracts.ToolArgumentBinding{Source: "literal", Value: "exact"}
 				stage.Context.Artifacts["manifest"] = ContextArtifact{Namespace: "inputs", Name: "manifest", Required: true}
 			}
 			if shape.Inputs == nil {
@@ -103,7 +104,7 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 				if shape.Inputs != nil && !shape.Inputs[key] {
 					continue
 				}
-				if ref == contracts.ArtifactManifestCheck {
+				if ref == contracts.ManifestCheck {
 					optional := input
 					optional.Required = false
 					stage.Context.Artifacts[key] = optional
@@ -145,6 +146,32 @@ func TestTransformStageRejectsWrongBindingsAfterResearchInput(t *testing.T) {
 		args["alias"] = contracts.ToolArgumentBinding{Source: "parameter", Name: "payload"}
 		if err := validateResearchHandoff(ResolvedWorkflow{}, "ordinary", stage); err != nil {
 			t.Fatal("changed the parameter contract outside research-input", err)
+		}
+	}
+}
+
+func TestManifestCheckPolicies(t *testing.T) {
+	for _, tc := range []struct {
+		mode            string
+		optional, valid bool
+	}{
+		{"subset", false, true}, {"subset", true, true}, {"exact", false, true}, {"exact", true, false}, {"other", false, false},
+	} {
+		stage := ResolvedStage{
+			Session: contracts.WorkerSessionIsolated, Objective: "Verify",
+			Operation: &ServerOperationConfig{Ref: contracts.ManifestCheck, Arguments: map[string]contracts.ToolArgumentBinding{"mode": {Source: "literal", Value: tc.mode}}},
+			Context: StageContext{Artifacts: map[string]ContextArtifact{
+				"manifest": {Required: !tc.optional, Namespace: "inputs", Name: "manifest"},
+				"chapter":  {Required: true, Namespace: "inputs", Name: "chapter"},
+			}},
+			Result: StageResultContract{Artifacts: map[string]ArtifactSlot{"report": {Required: true, MediaTypes: []string{"application/json"}, From: &ArtifactBinding{"verify", "report"}}}},
+		}
+		if err := ValidateStageExecutor(stage); (err == nil) != tc.valid {
+			t.Fatalf("%+v: %v", tc, err)
+		}
+		stage.Operation.Arguments["mode"] = contracts.ToolArgumentBinding{Source: "parameter", Name: "mode"}
+		if ValidateStageExecutor(stage) == nil {
+			t.Fatal("untrusted mode")
 		}
 	}
 }

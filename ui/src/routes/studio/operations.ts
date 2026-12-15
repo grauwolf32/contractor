@@ -13,6 +13,8 @@ import {
 } from "../../api/operation-catalog";
 
 export function argumentFor(op: Operation, name: string) {
+  if (op.ref === "manifest-check@1" && name === "mode")
+    return { source: "literal", value: "exact" };
   return op.binding === "literal"
     ? { source: "literal", value: "" }
     : { source: "parameter", name };
@@ -134,12 +136,22 @@ export function operationIssues(stage: Record<string, unknown>): string[] {
   if (!op.conflict && record(stage.on).conflict !== undefined)
     issues.push("This operation does not accept a conflict transition.");
   const incoming = record(record(stage.context).artifacts);
-  if (!op.inputs.some((group) => matches(group, incoming)))
+  const mode = record(record(selection.arguments).mode).value;
+  const manifest = op.ref === "manifest-check@1";
+  const wires =
+    manifest && mode === "subset" && Object.hasOwn(incoming, "manifest")
+      ? {
+          ...incoming,
+          manifest: { ...record(incoming.manifest), required: true },
+        }
+      : incoming;
+  if (!op.inputs.some((group) => matches(group, wires)))
     issues.push(
       "Check incoming file names and required flags against the selected inputs.",
     );
   const args = record(selection.arguments);
   if (
+    (manifest && mode !== "exact" && mode !== "subset") ||
     selection.arguments == null ||
     Object.keys(args).some(
       (key) => !op.arguments.some((s) => s.name === key),

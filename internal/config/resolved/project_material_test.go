@@ -53,7 +53,7 @@ func TestProjectMaterialSourceRoles(t *testing.T) {
 		{"document", contracts.DocumentMergeReview, ordinary, false},
 		{"receipt", contracts.DocumentApply, ordinary, true},
 		{"manifest", contracts.ArtifactManifest, ordinary, true},
-		{"manifest check", contracts.ArtifactManifestCheck, ordinary, true},
+		{"manifest check", contracts.ManifestCheck, ordinary, true},
 		{"syntax check", contracts.DocumentValidate, ordinary, true},
 		{"registry", contracts.ResearchRegistry, ordinary, true},
 		{"action selector", "", ordinary, true},

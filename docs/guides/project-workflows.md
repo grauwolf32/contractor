@@ -225,7 +225,7 @@ the Run. The validation stage stops before release. On success the Run keeps
 and adopt the result separately. These checks cover syntax only.
 
 For a checked ZIP, pass `source`, `document` and an independent JSON manifest
-with exactly those two entry names to `artifact-archive@3`. A match covers
+with exactly those two entry names to `artifact-archive@4`. A match covers
 the bytes, length and media type. Anyone can supply a manifest, so establish
 its origin independently. The ZIP carries a fresh manifest for this Run.
 
@@ -596,8 +596,8 @@ report and `likec4_change_patch`. Inspect `document_manifest` on the Run.
 For a reusable analysis bundle, run `openapi-from-workspace@8`,
 `likec4-from-workspace@7` or their Streamline variants at `@5` in the Project.
 Select the exact `dependency_report`, `project_report` and `analysis_manifest`
-from this build together with the original source for `openapi-from-analysis@4`
-or `likec4-from-analysis@4`. The check compares the actual contents, sizes and
+from this build together with the original source for `openapi-from-analysis@5`
+or `likec4-from-analysis@5`. The check compares the actual contents, sizes and
 types of all three inputs, even after the builder Run has been deleted.
 Mixing reports from different builds can fail the check. The verification
 itself remains Run-local.

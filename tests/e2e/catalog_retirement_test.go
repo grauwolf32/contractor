@@ -60,7 +60,9 @@ func TestRetiredCatalogVersionsAreFixtureOnly(t *testing.T) {
 			t.Errorf("missing required Workflow %s: %v", ref, err)
 		}
 	}
-	for _, ref := range []string{"audit-report-diff@1", "audit-report-diff@2", "document-merge@1"} {
+	for _, ref := range []string{"audit-report-diff@1", "audit-report-diff@2", "document-merge@1",
+		"artifact-archive@3", "analysis-provenance-check@1", "likec4-from-analysis@3", "likec4-from-analysis@4", "openapi-from-analysis@3", "openapi-from-analysis@4",
+	} {
 		if _, err := current.Workflow(ref); err == nil {
 			t.Errorf("retired Workflow %s still selectable", ref)
 		}
@@ -84,7 +86,7 @@ func TestCatalogProjectMaterials(t *testing.T) {
 		base      string
 		materials []string
 	}{
-		"artifact-archive@3":                   {"", []string{"archive"}},
+		"artifact-archive@4":                   {"", []string{"archive"}},
 		"document-compose-materials@1":         {"", []string{"document"}},
 		"document-merge-json@1":                {"", []string{"merged_document", "merge_patch"}},
 		"document-merge@4":                     {"", []string{"merged_document", "merge_patch"}},
@@ -97,13 +99,13 @@ func TestCatalogProjectMaterials(t *testing.T) {
 		"document-rebase@2":                    {"document-rebase@1", []string{"rebased_document", "rebase_patch"}},
 		"findings-review@8":                    {"findings-review@7", []string{"report"}},
 		"frontend-route-map@2":                 {"frontend-route-map@1", []string{"route-map"}},
-		"likec4-from-analysis@4":               {"likec4-from-analysis@3", []string{"likec4", "likec4_change_patch", "likec4_validation_report"}},
+		"likec4-from-analysis@5":               {"", []string{"likec4", "likec4_change_patch", "likec4_validation_report"}},
 		"likec4-from-materials@2":              {"likec4-from-materials@1", []string{"architecture", "revised"}},
 		"likec4-from-workspace-streamline@5":   {"likec4-from-workspace-streamline@4", []string{"analysis_manifest", "dependency_report", "project_report", "likec4", "likec4_change_patch", "likec4_validation_report"}},
 		"likec4-from-workspace@7":              {"likec4-from-workspace@5", []string{"analysis_manifest", "dependency_report", "project_report", "likec4", "likec4_change_patch", "likec4_validation_report"}},
 		"likec4-from-workspace@8":              {"likec4-from-workspace@6", []string{"likec4", "likec4_change_patch", "likec4_validation_report"}},
 		"openapi-diff@2":                       {"openapi-diff@1", []string{"diff", "report"}},
-		"openapi-from-analysis@4":              {"openapi-from-analysis@3", []string{"openapi", "openapi_change_diff", "openapi_change_report", "openapi_validation_report"}},
+		"openapi-from-analysis@5":              {"", []string{"openapi", "openapi_change_diff", "openapi_change_report", "openapi_validation_report"}},
 		"openapi-from-materials@2":             {"openapi-from-materials@1", []string{"openapi"}},
 		"openapi-from-workspace-streamline@5":  {"openapi-from-workspace-streamline@4", []string{"analysis_manifest", "dependency_report", "project_report", "openapi", "openapi_change_diff", "openapi_change_report", "openapi_validation_report"}},
 		"openapi-from-workspace@8":             {"openapi-from-workspace@5", []string{"analysis_manifest", "dependency_report", "project_report", "openapi", "openapi_change_diff", "openapi_change_report", "openapi_validation_report"}},

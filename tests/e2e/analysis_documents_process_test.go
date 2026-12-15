@@ -21,8 +21,8 @@ func testAnalysisDocuments(t *testing.T) {
 	for _, c := range []struct{ domain, mode, workflow string }{
 		{"openapi", "absent", "openapi-from-analysis@2"},
 		{"likec4", "set", "likec4-from-analysis@2"},
-		{"openapi", "absent", "openapi-from-analysis@4"},
-		{"likec4", "set", "likec4-from-analysis@4"},
+		{"openapi", "absent", "openapi-from-analysis@5"},
+		{"likec4", "set", "likec4-from-analysis@5"},
 		{"openapi", "single", "source-openapi-prepare-work@4"},
 	} {
 		t.Run(c.workflow+"-"+c.mode, func(t *testing.T) {
@@ -111,7 +111,7 @@ func testAnalysisDocuments(t *testing.T) {
 				inputs["project_report"] = uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", "project", "text/markdown", []byte(projectReport))
 			}
 			var manifestRun string
-			if c.workflow == "openapi-from-analysis@4" {
+			if c.workflow == "openapi-from-analysis@5" {
 				selection := map[string]artifactRef{
 					"source": source, "dependency_report": inputs["dependency_report"], "project_report": inputs["project_report"],
 				}
@@ -174,7 +174,7 @@ func testAnalysisDocuments(t *testing.T) {
 				h.gateway.releaseBlockedRequest()
 			}
 			status := waitForFindingsRun(t, h, rid, "succeeded")
-			if strings.HasSuffix(c.workflow, "@4") {
+			if preparation || strings.HasSuffix(c.workflow, "-from-analysis@5") {
 				if len(status.OutputPublications) != len(status.Outputs)-1 {
 					t.Fatalf("expected one private result, got %+v", status.OutputPublications)
 				}
@@ -193,7 +193,7 @@ func testAnalysisDocuments(t *testing.T) {
 			if !strings.Contains(string(model), "Widget") {
 				t.Fatal("Ordinary domain output missing")
 			}
-			if strings.HasSuffix(c.workflow, "-from-analysis@4") {
+			if strings.HasSuffix(c.workflow, "-from-analysis@5") {
 				raw, _ := download(t, h.client, h.baseURL+"/v1/runs/"+rid+"/outputs/analysis_provenance")
 				var provenance struct{ Status, ManifestRunID string }
 				want := "unverified"

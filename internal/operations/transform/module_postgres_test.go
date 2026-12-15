@@ -122,7 +122,7 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 	spec := workflow.Stages[workflow.EntryStage]
 	pins := map[string]runstore.PinnedContextArtifact{}
 	call := operations.Call{RunID: "transform-run", StageExecutionID: "transform-stage", ClaimID: "claim", Arguments: map[string]any{}, Inputs: map[string]contracts.ArtifactRef{}, Outputs: map[string]contracts.ArtifactRef{}}
-	if ref == contracts.ResearchNext {
+	if ref == contracts.ResearchNext || ref == contracts.ManifestCheck {
 		for name, b := range spec.Operation.Arguments {
 			call.Arguments[name] = b.Value
 		}
@@ -356,8 +356,7 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 		contracts.ArtifactArchive:          {"source": src, "report": md},
 		contracts.MaterialSetMerge:         {},
 		contracts.WorkspaceOverlayMerge:    {"source": src, "left": payload(contracts.OverlayMediaType, fixture.Left), "right": payload(contracts.OverlayMediaType, fixture.Right)},
-		contracts.AnalysisProvenanceCheck:  materials,
-		contracts.ArtifactManifestCheck:    materials,
+		contracts.ManifestCheck:            materials,
 		contracts.DocumentValidate:         {"document": jsonDoc(`{"ok":true}`)},
 	}
 	cases[contracts.DocumentRebase] = nil
@@ -1092,13 +1091,13 @@ func TestSharedPostgresCheckedDocumentOutputs(t *testing.T) {
 	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &docs); err != nil {
 		t.Fatal(err)
 	}
-	for _, ref := range []string{contracts.DocumentValidate, contracts.ArtifactManifestCheck} {
+	for _, ref := range []string{contracts.DocumentValidate, contracts.ManifestCheck} {
 		for _, reason := range []string{"claim", "cancel", "collision", "invalid", "large", "media", "wrong-input"} {
 			t.Run(ref+"/"+reason, func(t *testing.T) {
 				key := "document"
 				data := map[string]artifacts.Payload{key: payload("application/yaml", "k: 1\n")}
 				limit := artifactops.MaxDocumentBytes
-				if ref == contracts.ArtifactManifestCheck {
+				if ref == contracts.ManifestCheck {
 					key = "manifest"
 					limit = contracts.MaxMaterialDescriptorBytes
 					entries := map[string]artifactops.Input{}
@@ -1271,11 +1270,8 @@ func TestSharedPostgresMaterialSelectionOperations(t *testing.T) {
 }
 
 func TestSharedPostgresManifestPolicies(t *testing.T) {
-	var definitions map[string]string
-	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &definitions); err != nil {
-		t.Fatal(err)
-	}
-	const ref = contracts.AnalysisProvenanceCheck
+	const ref = contracts.ManifestCheck
+	definition := string(contractstest.ReadFile(t, "api", "testdata", "manifest-subset.yaml"))
 	markdown := payload("text/markdown", "")
 	files := map[string]artifacts.Payload{"source": zipSource(t, map[string]string{"note": "note"}), "dependency_report": markdown, "project_report": markdown}
 	selection := map[string]artifactops.Input{}
@@ -1297,7 +1293,7 @@ func TestSharedPostgresManifestPolicies(t *testing.T) {
 		{"malformed optional", strings.Replace(string(raw), `,"sizeBytes":0`, "", 1), "", true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			workflow := definitions[ref]
+			workflow := definition
 			if tc.optional {
 				workflow = strings.Replace(workflow, "manifest:\n      required: true", "manifest:\n      required: false", 1)
 				workflow = strings.Replace(workflow, "name: manifest, required: true", "name: manifest, required: false", 1)
@@ -1313,7 +1309,7 @@ func TestSharedPostgresManifestPolicies(t *testing.T) {
 				if !errors.As(err, &failure) || failure.Code != "invalid_request" || failure.Retryable {
 					t.Fatalf("expected permanent rejection: %v", err)
 				}
-				if _, err := store.Metadata(t.Context(), call.Outputs["provenance"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+				if _, err := store.Metadata(t.Context(), call.Outputs["report"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
 					t.Fatalf("invalid check wrote a result: %v", err)
 				}
 				return
@@ -1321,7 +1317,7 @@ func TestSharedPostgresManifestPolicies(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			saved, err := store.Read(t.Context(), result.Artifacts["provenance"])
+			saved, err := store.Read(t.Context(), result.Artifacts["report"])
 			var report struct {
 				Status   string
 				Compared map[string]contracts.ExactArtifact

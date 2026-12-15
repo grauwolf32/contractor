@@ -21,7 +21,9 @@ demonstration: artifact-archive verifies a complete manifest. Analysis consumers
 context:
   authority: User decision 2026-12-15. Keep scenario strategy in Workflows, interpretation in Workers and deterministic
     capabilities in Server operations. Implement the review in three passes. Names and consolidation choices are
-    proposals subject to demonstrated equivalence.
+    proposals subject to demonstrated equivalence. User 2026-12-15 requires migrating active consumers to new
+    versions and retiring the former public references even when previously pinned selections become unavailable.
+    Stored history must remain unchanged.
   specification:
   - docs/spec/execution/server-operations.md#SOP-R39
   - docs/spec/configuration/catalog.md#CAT-R78
@@ -35,6 +37,8 @@ scope:
     type, size, digest and source restrictions.
   - Trace current callers, exact identities and stored references. Update the owning spec and affected contracts,
     fixtures, clients, Studio and versioned Workflows together where public behavior changes.
+  - Replace both manifest operations with manifest-check@1. Publish new archive, analysis provenance and two analysis
+    builder versions. Retire the superseded manifests without changing lock digests.
   out:
   - No live deployment, changes to retained snapshots or managed identities, legacy readers or speculative operations.
 requirements:
@@ -75,6 +79,11 @@ acceptance_criteria:
   when: Validation or publication fails
   then: A missing required manifest or unexpected exact entry fails. Optional absence remains unverified. Check
     content type, size, digest and source restrictions.
+- id: A3
+  given: The shipped catalog and operation inventory
+  when: Resolving current consumers on a clean installation
+  then: Replace both manifest operations with manifest-check@1. Publish new archive, analysis provenance and two
+    analysis builder versions. Retire the superseded manifests without changing lock digests.
 tests:
 - command: go test ./internal/artifactops -run '^TestManifestAndPackaging' -count=1
   covers:
@@ -87,3 +96,6 @@ tests:
 - command: go run ./cmd/contractor server config validate --root ./configs
   covers:
   - A1
+- command: go run ./cmd/contractor server config validate --root ./configs
+  covers:
+  - A3

@@ -26,19 +26,23 @@ Run и Stage. Если они ссылаются на удалённые опе�
 [CAT-R78](../spec/configuration/catalog.md#cat-r78) требует строгой проверки
 снимков. Сохранённая контрольная сумма не заменяет обработчик.
 
+Для проверки манифеста используйте `manifest-check@1`. На него перешли
+`artifact-archive@4`, `analysis-provenance-check@2`, `openapi-from-analysis@5`
+и `likec4-from-analysis@5`. Обе прежние операции сняты с поставки.
+
 ## Сколько раз операция объявлена в поставке
 
-Срез от 15 декабря 2026 года, граф `1a5e09184939`. В столбце
-«Все» учтены все 135 версий Workflow, в «Последние» — максимальная
+Срез от 15 декабря 2026 года, граф `877221c32a5d`. В столбце
+«Все» учтены все 133 версии Workflow, в «Последние» — максимальная
 числовая версия каждого из 77 имён. Единица подсчёта — один этап с явным
 `operation.ref`. В последнем столбце приведён один пример такого этапа.
 У строк с нулём там указаны проверки или примеры вне поставляемого каталога.
 
 | Операция | Назначение | Все | Последние | Пример или проверка |
 | --- | --- | ---: | ---: | --- |
-| `artifact-text-diff@1` | Сравнивает два текста UTF-8 и выдаёт патч. Без `before` объясняет, почему сравнение пропущено. | 17 | 7 | [`artifact-text-diff@2` · transform](../../configs/workflows/artifact_text_diff_v2.yaml) |
+| `artifact-text-diff@1` | Сравнивает два текста UTF-8 и выдаёт патч. Без `before` объясняет, почему сравнение пропущено. | 16 | 7 | [`artifact-text-diff@2` · transform](../../configs/workflows/artifact_text_diff_v2.yaml) |
 | `source-diff@1` | Сравнивает ZIP с исходниками по путям и хешам. Для изменённых текстов строит патч. | 2 | 1 | [`source-diff@2` · transform](../../configs/workflows/source_diff_v2.yaml) |
-| `openapi-diff@1` | Сравнивает контракты по HTTP-методу и пути. Без `before` возвращает пустые списки изменений и пояснение. | 10 | 4 | [`openapi-diff@2` · transform](../../configs/workflows/openapi_diff_v2.yaml) |
+| `openapi-diff@1` | Сравнивает контракты по HTTP-методу и пути. Без `before` возвращает пустые списки изменений и пояснение. | 9 | 4 | [`openapi-diff@2` · transform](../../configs/workflows/openapi_diff_v2.yaml) |
 | `document-merge@2` | Объединяет построчные правки к общей основе. При конфликте сохраняет только отчёт в Run. | 3 | 1 | [`document-merge@3` · merge](../../configs/workflows/document_merge_v3.yaml) |
 | `json-merge@1` | Объединяет независимые изменения полей JSON, даже если они на одной строке. Массив сравнивает целиком. | 1 | 1 | [`document-merge-json@1` · merge](../../configs/workflows/document_merge_json.yaml) |
 | `document-rebase@1` | Переносит правки из результата Run на выбранную версию документа проекта. Сохраняет отчёт о конфликте. | 3 | 1 | [`document-rebase@2` · rebase](../../configs/workflows/document_rebase_v2.yaml) |
@@ -49,11 +53,10 @@ Run и Stage. Если они ссылаются на удалённые опе�
 | `artifact-copy@1` | Создаёт в Run копию точной версии файла с сохранением типа и содержимого. | 6 | 5 | [`artifact-copy@2` · copy](../../configs/workflows/artifact_copy_v2.yaml) |
 | `memory-snapshot@1` | Экспортирует выбранные заметки Memory в обычный JSON-файл текущего Run. | 0 | 0 | [пример Memory](../../api/testdata/server-operation-memory-snapshot.json) |
 | `artifact-manifest@1` | Перечисляет точные версии, размеры, типы и хеши выбранных файлов. | 13 | 5 | [`artifact-manifest@1` · transform](../../configs/workflows/artifact_manifest.yaml) |
-| `artifact-manifest-check@1` | Сверяет полный набор имён, хеши, размеры и типы файлов с отдельным манифестом. | 1 | 1 | [`artifact-archive@3` · verify](../../configs/workflows/artifact_archive_v3.yaml) |
+| `manifest-check@1` | Режим `exact` сверяет весь набор. Режим `subset` допускает дополнительные записи. Только при необязательном манифесте его отсутствие даёт `unverified`. | 4 | 4 | [`artifact-archive@4` · verify](../../configs/workflows/artifact_archive_v4.yaml) |
 | `artifact-archive@1` | Упаковывает именованные файлы и манифест в ZIP. | 3 | 1 | [`artifact-archive@2` · transform](../../configs/workflows/artifact_archive_v2.yaml) |
 | `material-set-merge@1` | Объединяет две выборки материалов без дубликатов, сохраняя исходные ссылки. | 1 | 1 | [`material-set-merge@1` · transform](../../configs/workflows/material_set_merge.yaml) |
 | `workspace-overlay-merge@1` | Сводит два состояния рабочего пространства с общей ZIP-основой. Отклоняет конфликтующие изменения. | 1 | 1 | [`workspace-overlay-merge@1` · transform](../../configs/workflows/workspace_overlay_merge.yaml) |
-| `analysis-provenance-check@1` | Сверяет исходники и два отчёта с манифестом. Без манифеста возвращает `unverified`. | 5 | 3 | [`analysis-provenance-check@1` · transform](../../configs/workflows/analysis_provenance_check.yaml) |
 | `sitemap-openapi-join@1` | Показывает изменения карты по OpenAPI без записи в общую карту. Копии карты и отчёта необязательны. | 2 | 1 | [`sitemap-openapi-reconcile@2` · reconcile](../../configs/workflows/sitemap_openapi_reconcile_v2.yaml) |
 | `sitemap-apply-openapi@1` | **Запись в Project.** Обновляет общую карту при совпадении условий. Запись возможна и без выходных файлов. | 1 | 1 | [`sitemap-openapi-apply@1` · apply](../../configs/workflows/sitemap_openapi_apply.yaml) |
 | `openapi-prepare-work@1` | Формирует список работ по контракту. Использует строковые параметры и при выборе запросов принимает необязательный JSON `request_values`. | 4 | 2 | [`openapi-prepare-work@1` · prepare](../../configs/workflows/openapi_prepare_work.yaml) |
@@ -70,9 +73,9 @@ Run и Stage. Если они ссылаются на удалённые опе�
 | `research-next@1` | Выбирает разрешённое действие или останавливает цикл. Проверяет достаточность доказательств, если автор явно включил правило. | 8 | 4 | [`research-cycle@1` · check и exhausted](../../configs/workflows/research_cycle.yaml) |
 | `research-update@1` | Применяет результат выбранного действия или загружает наблюдения из сравнения проекта. Сохраняет точную ревизию состояния в Run. | 7 | 3 | [`research-cycle@1` · update](../../configs/workflows/research_cycle.yaml) |
 
-Из **33** операций в поставке используются **26**. На них ссылаются
-**117 этапов** в 69 версиях Workflow. В последних версиях используются
-**26 операций** на 66 этапах в 38 Workflow.
+Из **32** операций в поставке используются **25**. На них ссылаются
+**113 этапов** в 67 версиях Workflow. В последних версиях используются
+**25 операций** на 66 этапах в 38 Workflow.
 
 ### Как выбрать проверку
 
@@ -82,7 +85,7 @@ Run и Stage. Если они ссылаются на удалённые опе�
   `text/markdown`. Если нужны два или три раздела в заданном вручную порядке,
   используйте Workflow `document-compose@2` с именованными входами.
 
-- [`artifact-archive@3`](../../configs/workflows/artifact_archive_v3.yaml)
+- [`artifact-archive@4`](../../configs/workflows/artifact_archive_v4.yaml)
   принимает `source`, `document` и независимый `manifest` ровно для этих двух
   файлов. При несовпадении ZIP не создаётся. Совпадение подтверждает состав и
   содержимое. Происхождение манифеста нужно проверять отдельно.

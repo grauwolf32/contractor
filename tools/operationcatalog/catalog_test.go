@@ -31,6 +31,9 @@ func TestCatalogBindings(t *testing.T) {
 					args[arg.Name] = contracts.ToolArgumentBinding{Source: "parameter", Name: arg.Name}
 					if op.Binding == "literal" {
 						strategy := "adaptive"
+						if op.Ref == contracts.ManifestCheck {
+							strategy = "exact"
+						}
 						if op.Ref == contracts.ResearchNext {
 							strategy += "@1"
 						}

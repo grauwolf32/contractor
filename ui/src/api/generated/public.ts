@@ -7010,11 +7010,10 @@ export interface components {
          *     - `artifact-copy@1` Fork one visible artifact in this Run. The copy keeps its source media type.
          *     - `memory-snapshot@1` Export selected notes from the Run as JSON.
          *     - `artifact-manifest@1` List exact revisions, sizes, media types and digests for named files.
-         *     - `artifact-manifest-check@1` Compare all required named files with a separate JSON manifest by size, media type and digest.
+         *     - `manifest-check@1` Compare required named files by size, media type and digest. Use exact for a complete match, or subset to permit extra entries. Only subset allows an optional manifest.
          *     - `artifact-archive@1` Package named files and a manifest in a ZIP.
          *     - `material-set-merge@1` Combine two distinct material-set inputs into one flat JSON selection without duplicates.
          *     - `workspace-overlay-merge@1` Merge two overlay states against the same source ZIP. Conflicting edits fail.
-         *     - `analysis-provenance-check@1` Check the source ZIP and two Markdown reports against a JSON manifest. Without it the result is unverified.
          *     - `sitemap-openapi-join@1` Compare the selected map and OpenAPI contract. The live map stays unchanged. Requires a Project.
          *     - `sitemap-apply-openapi@1` Apply one contract to the live map. A stale selection fails without refreshing it. Requires a Project. Updates the Project map even when no output files are requested.
          *     - `openapi-prepare-work@1` Prepare a list from an OpenAPI contract. Request selection uses additional string parameters and optional JSON request values. Requires a Project.
@@ -7032,7 +7031,7 @@ export interface components {
          *     - `research-update@1` Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.
          * @enum {string}
          */
-        ServerOperationConfigRef: "artifact-text-diff@1" | "source-diff@1" | "openapi-diff@1" | "document-merge@2" | "json-merge@1" | "document-rebase@1" | "document-apply@1" | "document-validate@1" | "document-compose@2" | "document-compose@1" | "artifact-copy@1" | "memory-snapshot@1" | "artifact-manifest@1" | "artifact-manifest-check@1" | "artifact-archive@1" | "material-set-merge@1" | "workspace-overlay-merge@1" | "analysis-provenance-check@1" | "sitemap-openapi-join@1" | "sitemap-apply-openapi@1" | "openapi-prepare-work@1" | "publish-findings@1" | "research-registry@1" | "research-predict@1" | "research-compare@1" | "research-select@1" | "research-observe@1" | "research-forecast@1" | "research-prepare@1" | "research-frontier@1" | "research-input@1" | "research-next@1" | "research-update@1";
+        ServerOperationConfigRef: "artifact-text-diff@1" | "source-diff@1" | "openapi-diff@1" | "document-merge@2" | "json-merge@1" | "document-rebase@1" | "document-apply@1" | "document-validate@1" | "document-compose@2" | "document-compose@1" | "artifact-copy@1" | "memory-snapshot@1" | "artifact-manifest@1" | "manifest-check@1" | "artifact-archive@1" | "material-set-merge@1" | "workspace-overlay-merge@1" | "sitemap-openapi-join@1" | "sitemap-apply-openapi@1" | "openapi-prepare-work@1" | "publish-findings@1" | "research-registry@1" | "research-predict@1" | "research-compare@1" | "research-select@1" | "research-observe@1" | "research-forecast@1" | "research-prepare@1" | "research-frontier@1" | "research-input@1" | "research-next@1" | "research-update@1";
         PerformanceOperationRows: components["schemas"]["PerformanceOperationTotals"][];
         /** @description A model-free Stage selected by an exact operation reference. research-input@1 binds only the required string parameter collected. The value is a JSON array or object of at most 65536 UTF-8 bytes. The entry Stage keeps those exact bytes as handoff/collected in the Run without publishing an output. */
         ServerOperationConfig: {

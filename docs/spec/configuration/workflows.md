@@ -1009,7 +1009,7 @@ A transformation that creates new content owns the new role. Never infer
 the role from filename, media type, model text or identical content bytes.
 
 An `artifact-manifest@1` result is technical unless its selection is the
-portable set consumed by `analysis-provenance-check@1`. Require exactly
+portable set consumed by `analysis-provenance-check@2`. Require exactly
 three required sources. Bind `source` to an ordinary required Workflow input
 and `dependency_report` and `project_report` to the distinct exact bindings
 of their corresponding required Stage results. Both reports must independently

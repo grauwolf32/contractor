@@ -84,8 +84,8 @@ func validateProjectMaterials(w ResolvedWorkflow) error {
 					manifests = append(manifests, manifestSource{*result.From, stage.Context.Artifacts})
 				case contracts.MemorySnapshotOperation, contracts.SitemapApplyOpenAPIOperation,
 					contracts.OpenAPIPrepareWorkOperation, contracts.DocumentApply, contracts.WorkspaceOverlayMerge,
-					contracts.MaterialSetMerge, contracts.AnalysisProvenanceCheck,
-					contracts.ArtifactManifestCheck, contracts.DocumentValidate,
+					contracts.MaterialSetMerge,
+					contracts.ManifestCheck, contracts.DocumentValidate,
 					contracts.ResearchInput, contracts.ResearchUpdate, contracts.ResearchNext, contracts.ResearchSelect,
 					contracts.ResearchObserve, contracts.ResearchPrepare, contracts.ResearchFrontier,
 					contracts.ResearchRegistry, contracts.ResearchForecast:

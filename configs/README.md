@@ -690,7 +690,7 @@ definitions at those identities have a separate history.
 
 ## Supporting documents for analysis-based modeling and preparation
 
-`openapi-from-analysis@4` and `likec4-from-analysis@4` accept optional
+`openapi-from-analysis@5` and `likec4-from-analysis@5` accept optional
 `material` and `materials` alongside the exact source archive, selected analysis
 reports and optional domain seed. Both build and validation read the selection
 through their existing artifact tools. LikeC4 keeps its archive readers; OpenAPI
@@ -962,7 +962,7 @@ ordinary Run creation.
 | [`document-merge-json@1`](../docs/guides/project-workflows.md#merge-json-objects) | `json-merge@1` → `artifact-text-diff@1` → `artifact-copy@1` | JSON objects `base`, `left`, `right` | Field merge and patch against `left`. Conflicts stop before release. |
 | `document-merge@4` | `document-merge@2` → `document-validate@1` → `artifact-text-diff@1` → `artifact-copy@1` | JSON or YAML base, left and right with matching types | Checked document, review patch and merge report |
 | `document-rebase@3` | `document-rebase@1` → `document-validate@1` → `artifact-text-diff@1` → `artifact-copy@1` | Current JSON or YAML and an exact contribution | Checked document, review patch and rebase report |
-| `artifact-archive@3` | `artifact-manifest-check@1` → `artifact-archive@1` | Required `source`, `document` and independent JSON `manifest` for exactly those slots | ZIP with both files and its own manifest |
+| `artifact-archive@4` | `manifest-check@1` (`exact`) → `artifact-archive@1` | Required `source`, `document` and independent JSON `manifest` for exactly those slots | ZIP with both files and its own manifest |
 | [`document-merge@3`](../docs/guides/project-workflows.md#merge-independent-document-edits) | `document-merge@2`, then `artifact-text-diff@1` | Exact common `base`, current `left` and proposed `right` | `merged_document` with the input media type and `merge_patch` against `left`, with a Run-local JSON review report, or a conflict |
 | `document-rebase@2` | `document-rebase@1`, then `artifact-text-diff@1` | `current` Project document and an exact contribution from another Run | Rebased document and review patch. Success and conflict reports stay with the Run |
 | `document-apply@1` | `document-apply@1` | `current` Project document and the reviewed exact Run output | Conditional replacement with lineage and a Run-local application report |
@@ -971,7 +971,7 @@ ordinary Run creation.
 | `material-set-merge@1` | `material-set-merge@1` | Exact material sets `left` and `right` | Run-local selection with duplicates collapsed |
 | `artifact-archive@2` | `artifact-archive@1` | `source`, optionally `document`, `report`, `changes` | ZIP with a manifest and files named by slot |
 | `workspace-overlay-merge@1` | `workspace-overlay-merge@1` | Exact managed text ZIP `source` and two cumulative states `left`, `right` | Canonical merged state, or failure on conflict |
-| `analysis-provenance-check@1` | `analysis-provenance-check@1` | `source`, `dependency_report`, `project_report`, `manifest` | Confirmation that all three selected contents match the supplied manifest |
+| `analysis-provenance-check@2` | `manifest-check@1` (`subset`) | `source`, `dependency_report`, `project_report`, `manifest` | Confirmation that all three selected contents match the supplied manifest |
 
 Combined builders and their Streamline variants publish the portable
 `analysis_manifest` alongside both discovery reports. Supply all three and

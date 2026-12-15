@@ -2,8 +2,8 @@ apiVersion: contractor/v1alpha1
 kind: Workflow
 
 metadata:
-  name: openapi-from-analysis
-  version: '3'
+  name: likec4-from-analysis
+  version: '5'
 
 spec:
   parameters:
@@ -23,9 +23,9 @@ spec:
     project_report:
       required: true
       mediaTypes: [text/markdown]
-    existing_openapi:
+    existing_likec4:
       required: false
-      mediaTypes: [application/yaml, application/json]
+      mediaTypes: [text/vnd.likec4, text/plain]
 
     material:
       required: false
@@ -36,20 +36,20 @@ spec:
       mediaTypes: ['*/*']
 
   outputs:
-    openapi_change_diff:
+    likec4_change_patch:
+      projectMaterial: true
       required: true
-      mediaTypes: [application/json]
-    openapi_change_report:
-      required: true
-      mediaTypes: [text/markdown]
+      mediaTypes: [text/x-diff]
     analysis_provenance:
       required: true
       mediaTypes: [application/json]
-    openapi:
+    likec4:
+      projectMaterial: true
       required: true
       primary: true
-      mediaTypes: [application/yaml]
-    openapi_validation_report:
+      mediaTypes: [text/vnd.likec4]
+    likec4_validation_report:
+      projectMaterial: true
       required: true
       mediaTypes: [text/markdown]
 
@@ -60,11 +60,11 @@ spec:
 
       modelPolicy: worker@1
     stages:
-      openapi_build:
+      likec4_build:
         agents:
           builder:
             summarizerModelPolicy: summarizer@1
-      openapi_validate:
+      likec4_validate:
         agents:
           validator:
             summarizerModelPolicy: summarizer@1
@@ -73,8 +73,8 @@ spec:
     verify_analysis:
       objective: Compare selected source and reports with a supplied manifest
       operation:
-        ref: analysis-provenance-check@1
-        arguments: {}
+        ref: manifest-check@1
+        arguments: {mode: {source: literal, value: subset}}
       context:
         artifacts:
           source: {namespace: inputs, name: source, required: true}
@@ -83,28 +83,28 @@ spec:
           manifest: {namespace: inputs, name: analysis_manifest, required: false}
       result:
         artifacts:
-          provenance:
+          report:
             required: true
             mediaTypes: [application/json]
             from: {namespace: verify_analysis, name: provenance}
       workflowOutputs:
-        analysis_provenance: provenance
+        analysis_provenance: report
       on:
-        succeeded: {next: openapi_build}
+        succeeded: {next: likec4_build}
         failed: {fail: {}}
         interrupted: {fail: {}}
 
-    openapi_build:
-      objective: Build an evidence-linked OpenAPI document using caller-selected analysis reports
+    likec4_build:
+      objective: Build an evidence-linked LikeC4 model using caller-selected analysis reports
       instructions:
-        ref: instructions/openapi-build-planner-documents-v2.md
+        ref: instructions/likec4-analysis-build-planner-documents-v2.md
       planner: passthrough@1
       agents:
         builder:
-          template: openapi_builder@1
-          namespace: openapi
+          template: likec4_builder@1
+          namespace: likec4
       context:
-        workspace: &workspace_overlay
+        workspace:
           mode: overlay
           sources:
             - artifact: source
@@ -130,22 +130,22 @@ spec:
             namespace: inputs
             name: project_report
             required: true
-          existing_openapi:
+          existing_likec4:
             namespace: inputs
-            name: existing_openapi
+            name: existing_likec4
             required: false
       result:
         artifacts:
-          openapi:
+          architecture:
             required: true
-            mediaTypes: [application/yaml]
-            from: {namespace: openapi, name: openapi}
+            mediaTypes: [text/vnd.likec4]
+            from: {namespace: likec4, name: architecture}
       on:
         succeeded:
-          next: openapi_validate
+          next: likec4_validate
         failed: &retry_policy
           retry:
-            maxAttempts: 4
+            maxAttempts: 6
             then:
               fail: {}
         interrupted: *retry_policy
@@ -165,17 +165,21 @@ spec:
                 llmGateway: local-litellm@1
                 credential: development-planner
 
-    openapi_validate:
-      objective: Validate and minimally repair the candidate OpenAPI document against source evidence
+    likec4_validate:
+      objective: Validate and minimally repair the candidate LikeC4 model against source evidence
       instructions:
-        ref: instructions/openapi-validate-planner-documents-v2.md
+        ref: instructions/likec4-analysis-validate-planner-documents-v2.md
       planner: passthrough@1
       agents:
         validator:
-          template: openapi_validator@1
-          namespace: openapi
+          template: likec4_validator@1
+          namespace: likec4
       context:
-        workspace: *workspace_overlay
+        workspace:
+          mode: overlay
+          sources:
+            - artifact: source
+              target: ""
         artifacts:
           material:
             namespace: inputs
@@ -194,23 +198,23 @@ spec:
             namespace: inputs
             name: project_report
             required: true
-          openapi_candidate:
-            namespace: openapi
-            name: openapi
+          architecture_candidate:
+            namespace: likec4
+            name: architecture
             required: true
       result:
         artifacts:
-          openapi:
+          architecture:
             required: true
-            mediaTypes: [application/yaml]
-            from: {namespace: openapi, name: openapi}
+            mediaTypes: [text/vnd.likec4]
+            from: {namespace: likec4, name: architecture}
           validation_report:
             required: true
             mediaTypes: [text/markdown]
-            from: {namespace: openapi, name: validation-report}
+            from: {namespace: likec4, name: validation-report}
       workflowOutputs:
-        openapi: openapi
-        openapi_validation_report: validation_report
+        likec4: architecture
+        likec4_validation_report: validation_report
       on:
         succeeded:
           next: compare_document
@@ -224,27 +228,22 @@ spec:
           escalate: *planner_continuation
 
     compare_document:
-      objective: Compare resolved operations in two OpenAPI documents
+      objective: Compare two UTF-8 documents
       operation:
-        ref: openapi-diff@1
+        ref: artifact-text-diff@1
         arguments: {}
       context:
         artifacts:
-          before: {namespace: inputs, name: existing_openapi, required: false}
-          after: {namespace: openapi, name: openapi, required: true}
+          before: {namespace: inputs, name: existing_likec4, required: false}
+          after: {namespace: likec4, name: architecture, required: true}
       result:
         artifacts:
-          diff:
+          patch:
             required: true
-            mediaTypes: [application/json]
-            from: {namespace: compare_document, name: diff}
-          report:
-            required: true
-            mediaTypes: [text/markdown]
-            from: {namespace: compare_document, name: report}
+            mediaTypes: [text/x-diff]
+            from: {namespace: compare_document, name: patch}
       workflowOutputs:
-        openapi_change_diff: diff
-        openapi_change_report: report
+        likec4_change_patch: patch
       on:
         succeeded: {succeed: {}}
         failed: {fail: {}}

@@ -83,9 +83,9 @@ describe("Library Operations", () => {
     );
   });
   it("describes variable files without presenting a wildcard as a file name", async () => {
-    renderApplication(base + "/artifact-manifest-check/1");
+    renderApplication(base + "/manifest-check/1");
     const detail = await screen.findByRole("article", {
-      name: "artifact-manifest-check@1",
+      name: "manifest-check@1",
     });
     expect(detail).toHaveTextContent("One or more named files (all required)");
   });

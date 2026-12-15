@@ -29,7 +29,7 @@ type manifest struct {
 	Entries map[string]contracts.ExactArtifact `json:"entries" strictjson:"required"`
 }
 
-var ErrManifestMismatch = errors.New("manifest mismatch")
+var errManifestMismatch = errors.New("manifest mismatch")
 
 const manifestSchema = "contractor.artifact-manifest.v1"
 
@@ -83,7 +83,7 @@ func CheckManifest(inputs map[string]Input, policy ManifestPolicy) ([]byte, erro
 		return nil, contracts.Invalidf("invalid manifest")
 	}
 	if !policy.Subset && len(m.Entries) != len(result.Compared) {
-		return nil, ErrManifestMismatch
+		return nil, errManifestMismatch
 	}
 	// ExactArtifact permits digest-only records elsewhere. Even for a
 	// subset, an absent size must never match an empty file.
@@ -93,7 +93,7 @@ func CheckManifest(inputs map[string]Input, policy ManifestPolicy) ([]byte, erro
 		} `json:"entries"`
 	}
 	if json.Unmarshal(in.Data, &sizes) != nil {
-		return nil, ErrManifestMismatch
+		return nil, errManifestMismatch
 	}
 	for k, v := range m.Entries {
 		if !contracts.ValidName(k) || sizes.Entries[k].Size == nil || !v.HasMetadata() || v.Validate() != nil {
@@ -103,7 +103,7 @@ func CheckManifest(inputs map[string]Input, policy ManifestPolicy) ([]byte, erro
 	for k, v := range result.Compared {
 		old, ok := m.Entries[k]
 		if !ok || old.Digest != v.Digest || old.MediaType != v.MediaType || old.SizeBytes != v.SizeBytes {
-			return nil, ErrManifestMismatch
+			return nil, errManifestMismatch
 		}
 	}
 	result.Status = "matched"

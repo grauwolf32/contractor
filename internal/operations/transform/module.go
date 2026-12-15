@@ -97,7 +97,7 @@ func (m *module) fenced(ctx context.Context, c operations.Call, fn func(stageTx)
 			if !ok {
 				return invalid()
 			}
-			if m.ref == contracts.ResearchNext {
+			if m.ref == contracts.ResearchNext || m.ref == contracts.ManifestCheck {
 				if binding.Source != "literal" || binding.Value != actual {
 					return invalid()
 				}
@@ -152,7 +152,7 @@ func (m *module) needsContent(slot string) bool {
 	switch m.ref {
 	case contracts.ArtifactManifest:
 		return false
-	case contracts.AnalysisProvenanceCheck, contracts.ArtifactManifestCheck:
+	case contracts.ManifestCheck:
 		return slot == "manifest"
 	default:
 		return true
@@ -184,8 +184,8 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	var registry artifactops.ResearchRegistry
 	err = m.fenced(ctx, c, func(t stageTx) error {
 		service, runs, slots := t.service, t.runs, t.slots
-		if m.ref == contracts.AnalysisProvenanceCheck {
-			manifestPolicy = artifactops.ManifestPolicy{Subset: true, Optional: !t.spec.Context.Artifacts["manifest"].Required}
+		if m.ref == contracts.ManifestCheck {
+			manifestPolicy = artifactops.ManifestPolicy{Subset: c.Arguments["mode"] == "subset", Optional: !t.spec.Context.Artifacts["manifest"].Required}
 		}
 		if m.ref == contracts.ResearchNext {
 			var policyErr error
@@ -259,7 +259,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 				limit = scanplan.MaxSourceBytes
 			case contracts.DocumentValidate:
 				limit = artifactops.MaxDocumentBytes
-			case contracts.AnalysisProvenanceCheck, contracts.ArtifactManifestCheck:
+			case contracts.ManifestCheck:
 				limit = contracts.MaxMaterialDescriptorBytes
 			case contracts.WorkspaceOverlayMerge:
 				if names[i] != "source" {
@@ -308,17 +308,10 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		var data []byte
 		data, err = artifactops.ParameterJSON(raw)
 		outputs = map[string][]byte{contracts.ResearchInputParameter: data}
-	} else if m.ref == contracts.ArtifactManifestCheck || m.ref == contracts.AnalysisProvenanceCheck {
-		slot := "report"
-		if m.ref == contracts.AnalysisProvenanceCheck {
-			if inputs["source"].Exact.MediaType != "application/zip" || inputs["dependency_report"].Exact.MediaType != "text/markdown" || inputs["project_report"].Exact.MediaType != "text/markdown" {
-				return empty, invalid()
-			}
-			slot = "provenance"
-		}
+	} else if m.ref == contracts.ManifestCheck {
 		var report []byte
 		report, err = artifactops.CheckManifest(inputs, manifestPolicy)
-		outputs = map[string][]byte{slot: report}
+		outputs = map[string][]byte{"report": report}
 	} else if m.ref == contracts.ResearchNext {
 		var decision []byte
 		decision, err = artifactops.NextResearch(inputs["state"], inputs["source"], policy, choices, *c.TokenBudget)
@@ -389,11 +382,8 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		if m.ref == contracts.DocumentValidate {
 			return empty, &operations.Failure{Code: "invalid_request", Message: "The document is not valid bounded JSON or YAML"}
 		}
-		if m.ref == contracts.ArtifactManifestCheck {
+		if m.ref == contracts.ManifestCheck {
 			return empty, &operations.Failure{Code: "invalid_request", Message: "The manifest is invalid or does not match the selected files"}
-		}
-		if errors.Is(err, artifactops.ErrManifestMismatch) {
-			return empty, &operations.Failure{Code: "invalid_request", Message: "The selected source or reports do not match the analysis manifest"}
 		}
 		return empty, invalid()
 	}
@@ -401,7 +391,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		return empty, err
 	}
 	limit := contracts.MaxArtifactPayloadBytes
-	if m.ref == contracts.ArtifactManifestCheck || m.ref == contracts.AnalysisProvenanceCheck || m.ref == contracts.DocumentValidate {
+	if m.ref == contracts.ManifestCheck || m.ref == contracts.DocumentValidate {
 		limit = contracts.MaxMaterialDescriptorBytes
 	}
 	digests := map[string]string{}

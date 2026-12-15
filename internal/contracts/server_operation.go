@@ -20,7 +20,7 @@ const (
 	DocumentRebase               = "document-rebase@1"
 	DocumentApply                = "document-apply@1"
 	MaterialSetMerge             = "material-set-merge@1"
-	ArtifactManifestCheck        = "artifact-manifest-check@1"
+	ManifestCheck                = "manifest-check@1"
 	DocumentValidate             = "document-validate@1"
 	ArtifactArchive              = "artifact-archive@1"
 	WorkspaceOverlayMerge        = "workspace-overlay-merge@1"
@@ -36,7 +36,6 @@ const (
 	ResearchForecast             = "research-forecast@1"
 	ResearchPrepare              = "research-prepare@1"
 	ResearchFrontier             = "research-frontier@1"
-	AnalysisProvenanceCheck      = "analysis-provenance-check@1"
 )
 
 // ValidResearchStrategy lists deterministic selectors over a fixed pool.
@@ -94,7 +93,7 @@ func ArtifactTransforms() map[string]TransformShape {
 		ArtifactTextDiff:         {baseline, map[string][]string{"patch": {"text/x-diff"}}},
 		DocumentCompose:          {nil, map[string][]string{"document": {"text/markdown"}}},
 		MaterialSetMerge:         {map[string]bool{"left": true, "right": true}, map[string][]string{"materials": {"application/json"}}},
-		ArtifactManifestCheck:    {nil, map[string][]string{"report": {"application/json"}}},
+		ManifestCheck:            {nil, map[string][]string{"report": {"application/json"}}},
 		DocumentValidate:         {map[string]bool{"document": true}, map[string][]string{"report": {"application/json"}}},
 		ArtifactArchive:          {nil, map[string][]string{"archive": {"application/zip"}}},
 		WorkspaceOverlayMerge:    {map[string]bool{"source": true, "left": true, "right": true}, map[string][]string{"state": {OverlayMediaType}}},
@@ -109,6 +108,5 @@ func ArtifactTransforms() map[string]TransformShape {
 		ResearchNext:             {map[string]bool{"state": true, "source": true}, map[string][]string{"decision": {"application/json"}}},
 		ResearchSelect:           {map[string]bool{"proposals": true}, map[string][]string{"decision": {"application/json"}}},
 		ResearchObserve:          {map[string]bool{"proposals": true, "decision": true, "measurement": true}, map[string][]string{"proposals": {"application/json"}}},
-		AnalysisProvenanceCheck:  {map[string]bool{"source": true, "dependency_report": true, "project_report": true, "manifest": false}, map[string][]string{"provenance": {"application/json"}}},
 	}
 }

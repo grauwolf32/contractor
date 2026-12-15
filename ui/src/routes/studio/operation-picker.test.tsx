@@ -59,13 +59,34 @@ describe("Server operation catalog", () => {
     }
   });
   it("keeps the manifest separate from required named files", () => {
-    const source = parse(transforms["artifact-manifest-check@1"]);
+    const source = parse(transforms["manifest-check@1"]);
     source.spec.stages = {};
-    const op = operationFor("artifact-manifest-check@1")!;
+    const op = operationFor("manifest-check@1")!;
     const { draft, path } = addOperation(readDraft(stringify(source)), op, 0);
     const stage = record(at(draft.value, path));
     const files = record(record(stage.context).artifacts);
     expect(Object.keys(files)).toEqual(["manifest", "source"]);
+    const subset = {
+      ...stage,
+      operation: {
+        ref: op.ref,
+        arguments: { mode: { source: "literal", value: "subset" } },
+      },
+      context: { artifacts: { ...files, manifest: { required: false } } },
+    };
+    expect(operationIssues(subset)).toEqual([]);
+    expect(operationIssues({ ...stage, context: subset.context })).not.toEqual(
+      [],
+    );
+    expect(
+      operationIssues({
+        ...subset,
+        operation: {
+          ref: op.ref,
+          arguments: { mode: { source: "literal", value: "unknown" } },
+        },
+      }),
+    ).not.toEqual([]);
     expect(operationIssues(stage)).toEqual([]);
     for (const bad of [
       { manifest: files.manifest },

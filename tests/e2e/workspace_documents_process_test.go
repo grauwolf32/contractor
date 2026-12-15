@@ -248,14 +248,14 @@ func testPublishedProjectDocuments(t *testing.T) {
 					"project_report":    materials["project_report"],
 					"manifest":          materials["analysis_manifest"],
 				}
-				check := run("verify", "analysis-provenance-check@1", inputs)
+				check := run("verify", "analysis-provenance-check@2", inputs)
 				raw, _ := download(t, h.client, h.baseURL+"/v1/runs/"+check.RunID+"/outputs/provenance")
 				var result struct{ Status, ManifestRunID string }
 				if json.Unmarshal(raw, &result) != nil || result.Status != "matched" || result.ManifestRunID != producer.RunID || len(check.OutputPublications) != 0 {
 					t.Fatalf("invalid post-purge provenance: %+v", result)
 				}
 				inputs["project_report"] = upload("changed", "text/markdown", []byte("Unrelated overview"))
-				body := mustBasicJSON(t, map[string]any{"workflow": "analysis-provenance-check@1", "artifacts": inputs})
+				body := mustBasicJSON(t, map[string]any{"workflow": "analysis-provenance-check@2", "artifacts": inputs})
 				id := postProjectRun(t, h.client, h.baseURL, project.ProjectID, "reject-change", body, false)
 				rejected := waitForFindingsRun(t, h, id, "failed")
 				if len(rejected.OutputPublications) != 0 || len(rejected.Outputs) != 0 {

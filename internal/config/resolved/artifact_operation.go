@@ -10,7 +10,18 @@ import (
 
 func validateTransform(stage ResolvedStage, shape contracts.TransformShape) error {
 	inputs, outputs := stage.Context.Artifacts, stage.Result.Artifacts
-	if stage.Operation.Ref == contracts.DocumentApply || stage.Operation.Ref == contracts.DocumentRebase {
+	manifestCheck := stage.Operation.Ref == contracts.ManifestCheck
+	if manifestCheck {
+		binding := stage.Operation.Arguments["mode"]
+		mode, ok := binding.Value.(string)
+		manifest, present := inputs["manifest"]
+		if len(stage.Operation.Arguments) != 1 || binding.Source != "literal" || !ok || (mode != "exact" && mode != "subset") {
+			return fmt.Errorf("manifest check requires a literal exact or subset mode")
+		}
+		if !present || len(inputs) < 2 || (mode == "exact" && !manifest.Required) {
+			return fmt.Errorf("manifest check requires named files and a manifest binding, mandatory in exact mode")
+		}
+	} else if stage.Operation.Ref == contracts.DocumentApply || stage.Operation.Ref == contracts.DocumentRebase {
 		args := stage.Operation.Arguments
 		if len(args) != 4 || inputs["current"].Namespace != "inputs" {
 			return fmt.Errorf("document operation requires a Project input and an exact Run selection")
@@ -62,13 +73,9 @@ func validateTransform(stage ResolvedStage, shape contracts.TransformShape) erro
 			return fmt.Errorf("research-update needs an exact source and either decision/result or tree/selection/comparison")
 		}
 	}
-	complete := stage.Operation.Ref == contracts.ArtifactManifestCheck
-	if complete && (!inputs["manifest"].Required || len(inputs) < 2) {
-		return fmt.Errorf("manifest check requires a manifest and at least one selected file")
-	}
 	required := shape.Inputs != nil && len(shape.Inputs) == 0
 	for name, input := range inputs {
-		if complete && !input.Required {
+		if manifestCheck && name != "manifest" && !input.Required {
 			return fmt.Errorf("manifest check requires every selected file")
 		}
 		_, known := shape.Inputs[name]
