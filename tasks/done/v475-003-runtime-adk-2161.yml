@@ -5,7 +5,8 @@ milestone: adk-python215-go28-2026-11
 epic: planner-worker
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 21e0978e0de93301ecfc96cd4956ae3873ac703a
 depends_on: []
 languages: [python, markdown]
 goal: Run the existing Worker and Planner on ADK 2.16.1 with the same tool, session, budget and cleanup guarantees.
