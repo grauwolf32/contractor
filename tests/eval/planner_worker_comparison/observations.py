@@ -4,7 +4,9 @@ import hashlib
 import json
 
 from contractor_runtime.toolsets.common.artifact_read_cache import LineIndex
+from contractor_runtime.toolsets.run_artifacts.tools import MAX_VISIBLE_TEXT_BYTES
 
+READERS = {"read_input", "read_artifact"}
 MAX_READS = 1024
 MAX_INPUT_BYTES = 2 * 1024 * 1024
 
@@ -89,7 +91,7 @@ def activation_observations(
             if not isinstance(output, dict):
                 continue
             if (
-                values.get("tool.name") == "read_artifact"
+                values.get("tool.name") in READERS
                 and output.get("artifact") == source
                 and output.get("startLine", 0) > 1
             ):
@@ -125,68 +127,62 @@ def activation_observations(
     }
 
 
-def input_coverage(reads, expected_sha256, expected_bytes=None):
-    """Join opaque returned cursor edges; never parse Runtime's cursor grammar."""
-    if not expected_sha256 or not reads or len(reads) > MAX_READS:
+def input_coverage(reads, expected_sha256, expected_bytes):
+    """Match returned UTF-8 byte ranges against the pinned input, including split lines."""
+    if (
+        not expected_sha256
+        or not reads
+        or len(reads) > MAX_READS
+        or expected_bytes is None
+    ):
         return None
-    if expected_bytes is not None:
-        if len(expected_bytes) > MAX_INPUT_BYTES or (
-            "sha256:" + hashlib.sha256(expected_bytes).hexdigest() != expected_sha256
+    if len(expected_bytes) > MAX_INPUT_BYTES or (
+        "sha256:" + hashlib.sha256(expected_bytes).hexdigest() != expected_sha256
+    ):
+        return None
+    index = LineIndex(expected_bytes)
+    if index.total_lines > 4096:
+        return None
+    ranges = []
+    for read in reads:
+        first, last = read.get("startLine"), read.get("endLine")
+        offset, text = read.get("line_offset", 0), read.get("text")
+        if (
+            any(type(n) is not int for n in (first, last, offset))
+            or not isinstance(text, str)
+            or not 1 <= first <= last <= index.total_lines
         ):
             return None
-        index = LineIndex(expected_bytes)
-        if index.total_lines > 4096:
+        start, first_end = index.line_span(first)
+        if not 0 <= offset < first_end - start:
             return None
-        covered = set()
-        for read in reads:
-            first, last = read.get("startLine"), read.get("endLine")
+        begin = start + offset
+        _, end = index.line_span(last)
+        if read.get("partialLine"):
+            following = read.get("nextLineOffset")
             if (
-                read.get("partialLine")
-                or not isinstance(first, int)
-                or not isinstance(last, int)
+                first != last
+                or read.get("nextOffset") != first
+                or type(following) is not int
+                or not offset < following < first_end - start
             ):
-                continue
-            if not 1 <= first <= last <= index.total_lines:
                 return None
-            begin, _ = index.line_span(first)
-            _, end = index.line_span(last)
-            if read.get("text") != index.text(begin, end):
-                return None
-            covered.update(range(first, last + 1))
-        if len(covered) == index.total_lines:
-            return True
-    nodes = {}
-    for read in reads:
-        cursor = read.get("readCursor")
-        if not isinstance(cursor, str) or not cursor:
+            end = start + following
+        if end - begin > MAX_VISIBLE_TEXT_BYTES or len(text) > MAX_VISIBLE_TEXT_BYTES:
             return None
-        edge = (read.get("text"), read.get("nextCursor"))
-        if cursor in nodes and nodes[cursor] != edge:
+        try:
+            actual = text.encode()
+        except UnicodeEncodeError:
             return None
-        nodes[cursor] = edge
-    # Several initial read windows can legitimately exist; an exact complete
-    # digest is the proof of coverage, not a decoded cursor or just startLine1.
-    starts = {r["readCursor"] for r in reads if r.get("startLine") == 1}
-    for start in starts:
-        cursor, visited, size = start, set(), 0
-        sha = hashlib.sha256()
-        while cursor is not None:
-            if cursor in visited or cursor not in nodes:
-                break
-            visited.add(cursor)
-            text, following = nodes[cursor]
-            if not isinstance(text, str):
-                return None
-            raw = text.encode()
-            size += len(raw)
-            if size > MAX_INPUT_BYTES:
-                break
-            sha.update(raw)
-            cursor = following
-        else:
-            if "sha256:" + sha.hexdigest() == expected_sha256:
-                return True
-    return False
+        if actual != expected_bytes[begin:end]:
+            return None
+        ranges.append((begin, end))
+    covered = 0
+    for begin, end in sorted(ranges):
+        if begin > covered:
+            return False
+        covered = max(covered, end)
+    return covered == len(expected_bytes)
 
 
 def tool_observations(
@@ -208,7 +204,7 @@ def tool_observations(
         if a.get("content.truncated") is True:
             return None
         name = a.get("tool.name")
-        if name not in {"read_artifact", "write_text_artifact", "read_context_history"}:
+        if name not in {*READERS, "write_text_artifact", "read_context_history"}:
             return None
         tools.append(name)
         if span.get("status", {}).get("code") != "STATUS_CODE_OK":
@@ -219,8 +215,14 @@ def tool_observations(
             return None
         if not isinstance(result, dict):
             return None
-        if name == "read_artifact" and result.get("artifact") == source:
-            reads.append(result)
+        if name in READERS and result.get("artifact") == source:
+            try:
+                arguments = json.loads(a["contractor.input"])
+            except (KeyError, TypeError, ValueError):
+                return None
+            if not isinstance(arguments, dict):
+                return None
+            reads.append({**result, "line_offset": arguments.get("line_offset", 0)})
         if name == "write_text_artifact":
             ref = result.get("artifact", {})
             if ref.get("namespace") != "builder":

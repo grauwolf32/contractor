@@ -40,7 +40,7 @@ class ObservationTests(unittest.TestCase):
             21,
             22,
             {
-                "tool.name": "read_artifact",
+                "tool.name": "read_input",
                 "contractor.output": json.dumps({"artifact": source, "startLine": 8}),
             },
         )
@@ -132,45 +132,46 @@ class ObservationTests(unittest.TestCase):
             )["proved"]
         )
 
-    def test_fresh_invocations_prove_same_pinned_line_coverage_with_new_cursors(self):
+    def test_fresh_invocations_cover_the_same_pinned_lines(self):
         raw = b"header\nflow-one\nflow-two\nend"
         reads = [
             {
-                "readCursor": "old-owner",
-                "nextCursor": "old-owner-next",
+                "nextOffset": 3,
                 "startLine": 1,
                 "endLine": 2,
                 "partialLine": False,
                 "text": "header\nflow-one\n",
             },
             {
-                "readCursor": "fresh-owner",
-                "nextCursor": None,
+                "nextOffset": None,
                 "startLine": 3,
                 "endLine": 4,
                 "partialLine": False,
                 "text": "flow-two\nend",
             },
         ]
-        self.assertFalse(input_coverage(reads, digest(raw)))
+        self.assertIsNone(input_coverage(reads, digest(raw), None))
         self.assertTrue(input_coverage(reads, digest(raw), raw))
         self.assertFalse(input_coverage(reads[:1], digest(raw), raw))
         reads[1]["text"] = "foreign data"
         self.assertIsNone(input_coverage(reads, digest(raw), raw))
 
-    def test_real_artifact_pages_prove_coverage_without_decoding_cursors(self):
+    def test_split_pages_prove_coverage_within_lines(self):
         raw = (("first\n" + "x" * 200000 + "\nlast") * 4).encode()
         index = LineIndex(raw)
         line, offset, reads = 1, 0, []
-        for page in range(32):
+        for _ in range(32):
             window = _bounded_lines(
                 raw, index, start_line=line, max_lines=400, line_offset=offset
             )
             terminal = not window.partial_line and window.end_line == index.total_lines
             reads.append(
                 {
-                    "readCursor": f"opaque-{page}",
-                    "nextCursor": None if terminal else f"opaque-{page + 1}",
+                    "line_offset": offset,
+                    "endLine": window.end_line,
+                    "partialLine": window.partial_line,
+                    "nextOffset": None if terminal else window.next_start_line,
+                    "nextLineOffset": None if terminal else window.next_line_offset,
                     "startLine": line,
                     "text": window.text,
                 }
@@ -180,29 +181,38 @@ class ObservationTests(unittest.TestCase):
             line, offset = window.next_start_line, window.next_line_offset
         else:
             self.fail("real reader did not terminate within test bound")
-        self.assertTrue(input_coverage(reads, digest(raw)))
-        self.assertFalse(input_coverage(reads[:-1], digest(raw)))
-        self.assertFalse(input_coverage(reads, digest(raw + b"foreign")))
+        self.assertTrue(input_coverage(reads[::-1], digest(raw), raw))
+        self.assertFalse(input_coverage(reads[:1] + reads[2:], digest(raw), raw))
+        self.assertFalse(input_coverage(reads[:-1], digest(raw), raw))
+        self.assertIsNone(input_coverage(reads, digest(raw + b"foreign"), raw))
         self.assertIsNone(
-            input_coverage(reads + [{**reads[0], "text": "changed"}], digest(raw))
+            input_coverage(reads + [{**reads[0], "text": "changed"}], digest(raw), raw)
         )
-        self.assertIsNone(input_coverage(reads, None))
-        self.assertIsNone(input_coverage(reads * 1025, digest(raw)))
+        self.assertIsNone(input_coverage(reads, None, raw))
+        self.assertIsNone(input_coverage(reads * 1025, digest(raw), raw))
 
     def test_effect_scope_and_input_coverage_are_separate_with_honest_gaps(self):
         source = {"namespace": "inputs", "name": "source", "revision": "r1"}
         result = {
             "artifact": source,
-            "readCursor": "opaque",
-            "nextCursor": "unread",
+            "nextOffset": 2,
+            "endLine": 1,
             "startLine": 1,
-            "text": "partial",
+            "text": "partial\n",
         }
         span = {
             "name": "contractor.worker.tool",
             "status": {"code": "STATUS_CODE_OK"},
             "attributes": [
                 {"key": "tool.name", "value": {"stringValue": "read_artifact"}},
+                {
+                    "key": "contractor.input",
+                    "value": {
+                        "stringValue": json.dumps(
+                            {"namespace": "inputs", "name": "source"}
+                        )
+                    },
+                },
                 {
                     "key": "contractor.output",
                     "value": {"stringValue": json.dumps(result)},
@@ -212,11 +222,19 @@ class ObservationTests(unittest.TestCase):
         args = {
             "reports_complete": True,
             "recorded_tool_calls": 1,
-            "expected_source_sha256": digest(b"partial but longer"),
+            "expected_source_sha256": digest(b"partial\nbut longer"),
+            "expected_source_bytes": b"partial\nbut longer",
         }
         observed = tool_observations([span], source, **args)
         self.assertEqual(observed["mutations"], 0)
         self.assertFalse(observed["inputCoverage"])
+        span["attributes"][0]["value"]["stringValue"] = "read_input"
+        span["attributes"][1]["value"]["stringValue"] = json.dumps({"name": "source"})
+        self.assertEqual(tool_observations([span], source, **args), observed)
+        span["attributes"][1]["value"]["stringValue"] = json.dumps(
+            {"name": "source", "line_offset": 1}
+        )
+        self.assertIsNone(tool_observations([span], source, **args)["inputCoverage"])
         self.assertIsNone(
             tool_observations([span], source, **{**args, "reports_complete": False})
         )

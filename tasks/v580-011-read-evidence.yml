@@ -1,0 +1,28 @@
+schema_version: '1.0'
+id: V580-011
+title: Reconcile closed reading checks with input names and numeric pages
+milestone: server-operations-2026-12
+epic: workflows
+kind: chore
+introduced_by: V580-009
+priority: P1
+status: in_progress
+depends_on: [V580-009]
+languages: [go, python]
+goal: Keep closed document tests and input coverage measurements valid after removing read cursors.
+context:
+  authority: The 2026-12-16 user decision removed read cursors for assigned and current material.
+  finding: >-
+    tests/e2e/table_overview_process_test.go:47 still requires a read cursor.
+    scripts/research_context.py:123 and tests/eval/planner_worker_comparison/observations.py:160
+    also expect token fields removed from the current reader.
+  specification: docs/spec/artifacts/artifact-store.md#ART-R148
+scope:
+  in: [Closed document replay and its fixtures, table overview check, planner read coverage with exact byte verification]
+  out: [Changing Runtime or live results, modifying published config identities or historical reports]
+acceptance_criteria:
+  - {id: A1, text: Both document versions and offline views check the selected input name and preserve exact identity checks.}
+  - {id: A2, text: Both readers contribute to bounded coverage. Pinned input bytes and a matching digest prove coverage including split lines.}
+tests:
+  - {command: "go test -count=1 -tags=e2e ./tests/e2e -run '^TestAuditHypothesisContinuationAcrossProductionProcesses$/^closed-table$'", covers: [A1]}
+  - {command: "With the Playground SDK on PYTHONPATH run runtime/.venv/bin/python -m pytest scripts/test_research_context.py tests/eval/planner_worker_comparison/{test_observations,test_live}.py", covers: [A1, A2]}
