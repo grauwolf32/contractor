@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V580-002]
 languages: [go]
 goal: Preserve the exact proposal selected for processing and prevent dispatching another variant or a mismatched state.
@@ -39,3 +39,7 @@ acceptance_criteria:
 tests:
   - {command: Targeted artifactops and config tests plus TestOpenMenuAcrossProductionProcesses, covers: [A1]}
   - {command: Targeted Scheduler and PostgreSQL transform and OpenAPI work module checks, covers: [A2]}
+
+implementation_commit: 7926ea215b9c561afa31b4c6a727a229290bdd56
+verification: >-
+  Targeted go test passed 34 top-level checks including PostgreSQL, exact menu and state after replacing both heads, operation fences and architecture. The renamed TestSharedQuestionHandoffUsesAcceptedRevisions also passed individually with contractstest. TestOpenMenuAcrossProductionProcesses, TestInquiryReviewReceiptAcrossProductionProcesses and TestWorkflowActionAcrossProductionProcesses passed with the local one-second heartbeat overlay. The new action path also passed with normal heartbeat under V580-002. Inquiry pytest, locked catalog, spec and task checks passed. Additional scripts/shared_fixture_gate.py --sources-only reports four direct paths in research_next_test.go, model_selection_test.go, research_review_process_test.go and scheduler_concurrency_test.go, all unchanged from main 9b53e47a5.
