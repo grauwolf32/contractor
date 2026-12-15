@@ -2,7 +2,11 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { ArtifactMetadata } from "../../api/artifacts";
-import { ENGAGEMENT_MEDIA_TYPE } from "../../api/artifacts";
+import {
+  HTTP_EXCHANGE_MEDIA_TYPE,
+  ARTIFACT_PAGE_SIZE,
+  ENGAGEMENT_MEDIA_TYPE,
+} from "../../api/artifacts";
 import engagement from "../../test/fixtures/engagement-preview.json";
 import {
   artifactMetadata,
@@ -10,8 +14,9 @@ import {
   conforming,
 } from "../../test/builders";
 import { fakeServer, type Routes } from "../../test/fake-server";
-import { failure, json, page } from "../../test/responses";
+import { bytes, failure, json, page } from "../../test/responses";
 import { renderWithAPI } from "../../test/render";
+import { ProjectArtifactDetailRoute } from "../projects/artifact-detail";
 import { ProjectArtifactRegion } from "../projects/artifact-region";
 
 const PROJECT = "project-1";
@@ -64,6 +69,10 @@ function renderRegion(routes: Routes, path = `/projects/${PROJECT}/artifacts`) {
         path: "/projects/:projectId/artifacts",
         element: <ProjectArtifactRegion projectId={PROJECT} />,
       },
+      {
+        path: "/projects/:projectId/artifacts/:namespace/:name",
+        element: <ProjectArtifactDetailRoute />,
+      },
     ],
   });
 }
@@ -98,7 +107,10 @@ describe("Project materials", () => {
     expect(categories[1]).toHaveAccessibleName("Docs 2");
     expect(categories[2]).toHaveAccessibleName("Other 1");
     const docs = within(screen.getByRole("region", { name: "Docs" }));
-    const names = () => docs.getAllByRole("link").map((x) => x.textContent);
+    const names = () =>
+      within(docs.getByRole("list"))
+        .getAllByRole("link")
+        .map((x) => x.textContent);
     expect(names()).toEqual(["zebra", "atlas"]);
     const n = requests.length;
     await user.selectOptions(screen.getByLabelText("Sort materials"), "size");
@@ -108,6 +120,116 @@ describe("Project materials", () => {
     expect(screen.queryByRole("link", { name: "docs/atlas" })).toBeNull();
     expect(requests).toHaveLength(n);
   });
+  it("folds typed exchanges without inspecting their content and counts only the current page", async () => {
+    const files = Array.from({ length: ARTIFACT_PAGE_SIZE - 1 }, (_, i) =>
+      material("records", `record-${i}`, HTTP_EXCHANGE_MEDIA_TYPE),
+    );
+    const { user, router, requests } = renderRegion({
+      [LIST_READ]: () =>
+        json(
+          page(
+            [...files, material("records", "generic", "application/json")],
+            "more",
+          ),
+        ),
+    });
+    const http = within(
+      await screen.findByRole("region", { name: "HTTP exchanges" }),
+    );
+    const filters = within(
+      screen.getByRole("group", { name: "Material category" }),
+    );
+    expect(filters.getByRole("button", { name: "All 50" })).toBeVisible();
+    expect(filters.getByRole("button", { name: "Other 1" })).toBeVisible();
+    expect(http.getByText("on this page")).toBeVisible();
+    const toggle = http.getByRole("button", { name: "HTTP exchanges" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(http.queryByRole("listitem")).toBeNull();
+    await user.click(toggle);
+    expect(http.getAllByRole("listitem")).toHaveLength(49);
+    await user.click(toggle);
+    await user.click(filters.getByRole("button", { name: "HTTP 49" }));
+    expect(router.state.location.search).toContain("materialsKind=http");
+    expect(http.getAllByRole("listitem")).toHaveLength(49);
+    expect(screen.queryByRole("region", { name: "Other" })).toBeNull();
+    await user.type(screen.getByRole("searchbox"), "record-42");
+    expect(filters.getByRole("button", { name: "All 1" })).toBeVisible();
+    expect(filters.getByRole("button", { name: "HTTP 1" })).toBeVisible();
+    expect(
+      http.getByRole("link", { name: "records/record-42" }),
+    ).toHaveAttribute(
+      "href",
+      "/projects/project-1/artifacts/records/record-42?revision=record-42-r1",
+    );
+    expect(http.queryByText("View group")).toBeNull();
+    expect(
+      requests
+        .map((r) => new URL(r.url).pathname)
+        .filter((path) => path.startsWith(LIST)),
+    ).toEqual([LIST]);
+  });
+
+  it("steps through filtered exact revisions even if a member is unavailable", async () => {
+    const path =
+      "/projects/project-1/artifacts?materialsSort=name&materialsSearch=note";
+    const files = ["note-10", "unrelated", "note-2", "note-1"].map((name) =>
+      material("docs", name, "text/plain", { size: 4 }),
+    );
+    const { user, router, requests } = renderRegion(
+      {
+        [LIST_READ]: () => json(page(files, "more")),
+        [METADATA]: ({ params }) =>
+          params.name === "note-2"
+            ? failure(404)
+            : json(files.find((item) => item.artifact.name === params.name)!),
+        "GET /v1/projects/{projectId}/artifacts/{namespace}/{name}": () =>
+          bytes("demo", "text/plain"),
+      },
+      path,
+    );
+    const groupLink = await screen.findByRole("link", {
+      name: "View group: Docs",
+    });
+    expect(groupLink).toHaveAttribute(
+      "href",
+      "/projects/project-1/artifacts/docs/note-1?revision=note-1-r1",
+    );
+    await user.click(groupLink);
+    const nav = () =>
+      within(screen.getByRole("navigation", { name: "Material group" }));
+    expect(nav().getByText("1 of 3 on page")).toBeVisible();
+    expect(
+      nav().getByRole("button", { name: "Previous material" }),
+    ).toBeDisabled();
+    await waitFor(() =>
+      expect(
+        requests.some((r) => new URL(r.url).pathname.endsWith("/docs/note-1")),
+      ).toBe(true),
+    );
+    expect(requests.some((r) => /note-(2|10)|unrelated/.test(r.url))).toBe(
+      false,
+    );
+    await user.click(nav().getByRole("button", { name: "Next material" }));
+    expect(
+      await screen.findByText(/Could not load this material/i),
+    ).toBeVisible();
+    expect(nav().getByText("2 of 3 on page")).toBeVisible();
+    await user.click(nav().getByRole("button", { name: "Next material" }));
+    expect(router.state.location.search).toBe("?revision=note-10-r1");
+    expect(nav().getByRole("button", { name: "Next material" })).toBeDisabled();
+    await user.selectOptions(nav().getByRole("combobox"), "0");
+    expect(router.state.location.search).toBe("?revision=note-1-r1");
+    await user.click(screen.getByRole("link", { name: "← Materials" }));
+    expect(router.state.location.pathname + router.state.location.search).toBe(
+      path,
+    );
+    expect(
+      requests.every(
+        (r) => r.method === "GET" && !r.url.includes("/unrelated"),
+      ),
+    ).toBe(true);
+  });
+
   it("keeps search and category in the return context of an exact material link", async () => {
     const { user, router } = renderRegion({
       [LIST_READ]: () =>
@@ -187,11 +309,8 @@ describe("Project materials", () => {
     ]);
     const docs = within(screen.getByRole("region", { name: "Docs" }));
     expect(
-      docs
+      within(docs.getByRole("list"))
         .getAllByRole("link")
-        .filter(
-          (link) => !link.getAttribute("aria-label")?.startsWith("Preview "),
-        )
         .map((link) => link.textContent),
     ).toEqual(["readme", "report"]);
     // Everything fits one page: the counts are totals.

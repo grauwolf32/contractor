@@ -10,12 +10,12 @@ import { queryKeys } from "../../api/query-keys";
 import { usePageLocationNow } from "../../app/page-location";
 import { useURLCursorStack } from "../../app/pagination";
 import { RefreshButton } from "../../app/refresh-button";
-import { Button, ListSection } from "../../ui";
+import { Button } from "../../ui";
 import { AddMaterialSheet } from "../artifacts/add-material";
 import { MaterialIcon } from "../artifacts/icons";
 import { groupMaterialsByKind } from "../artifacts/kinds";
 import { MaterialList } from "../artifacts/material-list";
-import { MaterialRow } from "../artifacts/material-row";
+import { MaterialGroupSection } from "./material-group";
 import { useListReadingPosition } from "../../app/list-reading-position";
 import {
   matchingMaterials,
@@ -26,7 +26,6 @@ import {
   NoMatchingMaterials,
 } from "../artifacts/material-library";
 import { MaterialAddedNotice } from "../artifacts/notices";
-import { artifactDetailPath } from "../../app/artifact-path";
 
 import "../artifacts/materials.css";
 
@@ -96,10 +95,16 @@ export function ProjectArtifactRegion({
     enabled: namespace !== undefined,
     staleTime: 60_000,
   });
+  const groups = groupMaterialsByKind(
+    matchingMaterials(query.data?.items ?? [], search, sort),
+  );
+  const visibleGroups = groups.filter(
+    (group) => category === "all" || group.kind === category,
+  );
   const rememberReadingPosition = useListReadingPosition(
     region,
     query.data !== undefined,
-    ".materials-row-link",
+    ".materials-row-link, .materials-view-group, .materials-collection-toggle",
   );
 
   // Move focus to the outcome of a write once the dialog that made it has
@@ -232,7 +237,10 @@ export function ProjectArtifactRegion({
           controls={(namespaceForm) => (
             <MaterialLibraryFilters
               namespaceForm={namespaceForm}
-              namespaceItems={namespaceIndex.data?.items ?? []}
+              namespaceItems={[
+                ...(namespaceIndex.data?.items ?? []),
+                ...(query.data?.items ?? []),
+              ]}
               namespace={namespace}
               onNamespace={setNamespaceFilter}
               sort={sort}
@@ -242,7 +250,7 @@ export function ProjectArtifactRegion({
                   else next.set("materialsSort", value);
                 }, true)
               }
-              items={query.data?.items ?? []}
+              groups={groups}
               category={category}
               search={search}
               partial={
@@ -274,12 +282,6 @@ export function ProjectArtifactRegion({
             // Groups come from one page: their counts are totals only when
             // every material fits on it.
             const onePage = cursor === undefined && !data.page.hasMore;
-            const matches = matchingMaterials(
-              data.items,
-              category,
-              search,
-              sort,
-            );
             return (
               <>
                 {onePage ? null : (
@@ -289,7 +291,7 @@ export function ProjectArtifactRegion({
                     materials, ordered by kind.
                   </p>
                 )}
-                {matches.length === 0 ? (
+                {visibleGroups.length === 0 ? (
                   <NoMatchingMaterials
                     onClear={() =>
                       changeFilters((next) => {
@@ -299,30 +301,14 @@ export function ProjectArtifactRegion({
                     }
                   />
                 ) : null}
-                {groupMaterialsByKind(matches).map((group) => (
-                  <ListSection
+                {visibleGroups.map((group) => (
+                  <MaterialGroupSection
                     key={group.kind}
-                    title={group.label}
-                    count={group.items.length}
-                    aside={onePage ? undefined : "on this page"}
-                    titleAs="h3"
-                  >
-                    {group.items.map((item) => (
-                      <MaterialRow
-                        key={`${item.artifact.namespace}/${item.artifact.name}`}
-                        item={item}
-                        returnLabel="Materials"
-                        previewOnOpen
-                        to={artifactDetailPath(
-                          { kind: "project", id: projectId },
-                          {
-                            namespace: item.artifact.namespace,
-                            name: item.artifact.name,
-                          },
-                        )}
-                      />
-                    ))}
-                  </ListSection>
+                    projectId={projectId}
+                    group={group}
+                    partial={!onePage}
+                    browsingAll={category === "all" && !search.trim()}
+                  />
                 ))}
               </>
             );

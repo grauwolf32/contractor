@@ -11,9 +11,8 @@ import { formatBytes } from "../../app/format";
  * What a material is for, read from where it is stored and its format
  * (coverage map: "Namespaces read as kinds"). The kind only groups and labels
  * materials; it never claims more about the content than its namespace or
- * media type says. This is the one classification: a Project's Overview, its
- * timeline and Materials all read it, so a material has the same kind
- * everywhere.
+ * media type says. Overview, timeline and Materials use the same base kinds.
+ * The Materials list additionally groups saved HTTP exchanges on each page.
  */
 export type MaterialKind =
   "source" | "api" | "engagement" | "architecture" | "docs" | "diffs" | "other";
@@ -96,22 +95,45 @@ export function materialKindLabel(item: KindSource): string {
   return MATERIAL_KIND_LABELS[materialKindOf(item)];
 }
 
-/** Materials in kind order, each group in the order the Server listed them. */
+/** Display groups on one library page. Upload choices and server ranks stay fixed. */
+export type MaterialGroupKind = MaterialKind | "http";
+export const MATERIAL_GROUP_ORDER: readonly MaterialGroupKind[] =
+  MATERIAL_KIND_ORDER.flatMap<MaterialGroupKind>((kind) =>
+    kind === "other" ? ["http", "other"] : [kind],
+  );
+export const MATERIAL_GROUP_LABELS: Record<MaterialGroupKind, string> = {
+  ...MATERIAL_KIND_LABELS,
+  http: "HTTP exchanges",
+};
+
+function materialGroupOf(item: KindSource): MaterialGroupKind {
+  return item.mediaType === HTTP_EXCHANGE_MEDIA_TYPE
+    ? "http"
+    : materialKindOf(item);
+}
+
+export interface MaterialGroup<T = ArtifactMetadata> {
+  kind: MaterialGroupKind;
+  label: string;
+  items: T[];
+}
+
+/** Keep the filtered page's sort order inside each group. */
 export function groupMaterialsByKind<T extends KindSource>(
   items: readonly T[],
-): { kind: MaterialKind; label: string; items: T[] }[] {
-  const groups = new Map<MaterialKind, T[]>();
+): MaterialGroup<T>[] {
+  const groups = new Map<MaterialGroupKind, T[]>();
   for (const item of items) {
-    const kind = materialKindOf(item);
+    const kind = materialGroupOf(item);
     const group = groups.get(kind);
     if (group === undefined) groups.set(kind, [item]);
     else group.push(item);
   }
-  return MATERIAL_KIND_ORDER.flatMap((kind) => {
+  return MATERIAL_GROUP_ORDER.flatMap((kind) => {
     const group = groups.get(kind);
     return group === undefined
       ? []
-      : [{ kind, label: MATERIAL_KIND_LABELS[kind], items: group }];
+      : [{ kind, label: MATERIAL_GROUP_LABELS[kind], items: group }];
   });
 }
 

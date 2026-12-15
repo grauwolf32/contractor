@@ -4,14 +4,21 @@ import { Icon } from "../../app/icon";
 import { Button, EmptyState, FilterChips } from "../../ui";
 import { type MaterialCategory } from "./material-library-filter";
 import {
-  MATERIAL_KIND_LABELS,
-  MATERIAL_KIND_ORDER,
-  materialKindOf,
+  MATERIAL_GROUP_LABELS,
+  MATERIAL_GROUP_ORDER,
+  type MaterialGroup,
 } from "./kinds";
+
+const CATEGORY_LABELS = {
+  ...MATERIAL_GROUP_LABELS,
+  all: "All",
+  api: "API specs",
+  http: "HTTP",
+};
 
 /** Counts and search explicitly describe the loaded page, never unseen material. */
 export function MaterialLibraryFilters({
-  items,
+  groups,
   category,
   search,
   partial,
@@ -24,7 +31,7 @@ export function MaterialLibraryFilters({
   onCategory,
   onSearch,
 }: {
-  items: readonly ArtifactMetadata[];
+  groups: readonly MaterialGroup[];
   category: MaterialCategory;
   namespace: string | undefined;
   namespaceForm: ReactNode;
@@ -39,15 +46,13 @@ export function MaterialLibraryFilters({
 }) {
   const [open, setOpen] = useState(false);
   const namespaces = Array.from(
-    new Set(
-      [...namespaceItems, ...items].map((item) => item.artifact.namespace),
-    ),
+    new Set(namespaceItems.map((item) => item.artifact.namespace)),
   ).sort();
-  const categories: MaterialCategory[] = ["all", ...MATERIAL_KIND_ORDER];
+  const categories: MaterialCategory[] = ["all", ...MATERIAL_GROUP_ORDER];
   const count = (kind: MaterialCategory) =>
     kind === "all"
-      ? items.length
-      : items.filter((item) => materialKindOf(item) === kind).length;
+      ? groups.reduce((sum, group) => sum + group.items.length, 0)
+      : (groups.find((group) => group.kind === kind)?.items.length ?? 0);
   return (
     <div className="materials-library-filters">
       <label className="materials-search">
@@ -110,12 +115,7 @@ export function MaterialLibraryFilters({
         options={categories
           .map((kind) => ({
             value: kind,
-            label:
-              kind === "all"
-                ? "All"
-                : kind === "api"
-                  ? "API specs"
-                  : MATERIAL_KIND_LABELS[kind],
+            label: CATEGORY_LABELS[kind],
             count: count(kind),
           }))
           .filter(

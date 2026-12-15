@@ -1,0 +1,80 @@
+schema_version: "1.0"
+id: V497-065
+title: Browse related project materials in one reader
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P2
+status: in_progress
+depends_on: [V497-064]
+languages: [typescript]
+goal: >-
+  Reduce repeated trips to the Materials list when reading related saved files.
+  Keep each material independently addressable at its original revision.
+demonstration: >-
+  In Project Materials open a group of saved files, move between two entries,
+  choose one by name and return to the same filtered list.
+context:
+  authority: User requested a grouped view of saved materials on 2026-12-15, starting with HTTP exchanges.
+  specification: docs/spec/ui/ui.md#UI-R239
+  decision: >-
+    The UI groups metadata already shown on the filtered page. Keep the existing
+    reader and exact links. An ordered snapshot of references in navigation state
+    avoids reordering or fetching all project pages when stepping between files.
+    A project-wide count would require new server support and is out of scope.
+scope:
+  in: [Project Materials list and filters, grouped navigation in the existing Project reader]
+  out: [Changes to content renderers, uploads, stored objects, API, server ordering or other scopes]
+requirements:
+  - id: R1
+    text: Separate typed HTTP exchanges from Other on the current page and keep category counts consistent.
+  - id: R2
+    text: Offer folding and grouped reading for multiple items, preserving the filtered order and exact links.
+  - id: R3
+    text: Retain the list context and show only current-page counts when results are paged.
+failure_outcomes:
+  - operation: Existing exact material metadata and preview reads
+    permanent: Preserve the ordinary error for the selected revision and allow moving on.
+    retryable: The reader keeps its existing retry controls.
+    ambiguous: Navigation is read-only and direct links work without group state.
+    cancelled: Existing query keys and component teardown isolate each selected revision.
+    timeout: Existing public API request deadline.
+cardinality:
+  - collection: Filtered results within one Project material page
+    expected: Several related files
+    maximum: 50 metadata rows per ordinary page
+    bound: Only ordered exact references enter navigation state. Load a single selected revision in the existing reader.
+lifecycle:
+  - entity: Group navigation
+    delete: Leave the reader or open an individual link.
+    cascade: A different project or revision outside the selection cannot inherit a group.
+    retention: Browser history only. No material content is copied.
+acceptance_criteria:
+  - id: A1
+    given: Typed exchanges alongside other materials
+    when: Filtering, sorting, folding or paging
+    then: Counts and groups describe the matching rows once each and pagination is explicit.
+  - id: A2
+    given: A filtered group of exact revisions
+    when: Navigating, including an unavailable item and a direct link
+    then: The reader switches between pinned items, retains the list context and never preloads neighboring files.
+  - id: A3
+    given: A narrow phone or desktop and any supported theme
+    when: Using group controls
+    then: Controls remain accessible and the selection fits without horizontal page overflow.
+tests:
+  - command: >-
+      cd ui && corepack pnpm exec vitest run src/routes/artifacts/{kinds.test.ts,materials.test.tsx,artifact-detail.test.tsx}
+      src/routes/checks/start/material-picker.test.tsx src/routes/projects/projects-v3b.test.tsx
+      src/routes/evals/artifact-picker.test.tsx src/routes/projects/audits/facts.test.tsx
+    covers: [A1, A2]
+  - command: >-
+      cd ui && corepack pnpm exec vitest run src/routes/projects/projects.test.tsx
+      -t 'loads a bounded Overview|opens Run section links|drops a ZIP|contains a failed artifact|opens exact Project Artifact|matches the latest Project versions|suppresses an existing primary result'
+    covers: [A1, A2]
+  - command: >-
+      node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs";
+      await runBrowserGate("material-groups","Material groups",["e2e/materials-workspace.spec.ts"]);'
+    covers: [A1, A2, A3]
+  - command: cd ui && corepack pnpm run typecheck && node scripts/check-css.mjs
+    covers: [A1, A3]
