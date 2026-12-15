@@ -1,5 +1,7 @@
 # Research
 
+[D01 · Остановка и ещё два прохода OpenAPI и LikeC4](document-growth-20261215/README.md) · [12 Run и 4 пилота](document-growth-20261215/runs.json)
+
 [Documentation index](../README.md)
 
 [Целевой исследовательский цикл и задачи](../proposals/0067-research-cycle.md) · [Реализованный выбор проверки](../spec/execution/server-operations.md#sop-r29)
