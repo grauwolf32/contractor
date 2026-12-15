@@ -5,9 +5,9 @@ milestone: worker-human-input-2026-12
 epic: planner-worker
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V581-001, V581-002, V580-002, V580-005]
-languages: [go, python, sql, yaml, markdown]
+languages: [go, python, typescript, sql, yaml, markdown]
 goal: >-
   An author can ask one question and finish the same logical task on another allocation without
   rereading the document or repeating its accepted answer.
@@ -263,3 +263,26 @@ tests:
     covers: [A1, A2, A3, A4]
   - command: "python3 scripts/check_spec.py"
     covers: [A1, A3]
+
+implementation_commit: 94ad9fbcbe5cfa5918da21a127a07195ec03e0d1
+verification: >-
+  2026-12-16 on disposable PostgreSQL 17.11. All listed selections passed, including
+  TestWorkerAskHumanAcrossProductionProcesses with the actual Server, one-slot Runtime
+  and scripted inference. One read and one question preceded a second Run's direct
+  completion. After replacing the Runtime process and working directories, the owner
+  reply replayed against the same key. The new allocation saw exactly one answer and
+  the original read, then produced one text report containing Markdown and JSON.
+  TestWorkerCheckpointReplayAndTransfer exercised lost upload acknowledgement, mismatched
+  content, stale grants, pin substitution, encrypted storage, hold counts, release and
+  deadline conservation. TestWorkerCheckpointArtifactRefPrivateHold covered missing
+  revision rollback, private metadata, prefix reads, lineage and pagination.
+  Runtime pytest with -o addopts="" over test_worker_checkpoint, test_adk_runtime_history,
+  test_operation_sources, test_session_lifecycle, test_worker_checkpoint_probe,
+  test_grpc_wire and test_artifacts passed 164 cases. Targeted Go checks covered
+  both clients, wire, passthrough sessions, allocation, queue, public API, admission,
+  manual continuation, storage, SQL placement and layers. Typecheck, 212 targeted
+  Vitest cases, TestBrowserHumanInput, Runtime import boundaries, runtime-wire-check,
+  generate-public-client-check, ui-generate-check, docs-erd and release graph passed.
+  Go-only document fixtures live in testdata/human-input. No deployment or full suite.
+  Fault qualification, early reclamation and browser-through-Worker coverage remain
+  separate in V581-005, V581-011 and V581-006.

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-147 open tasks: 25 in progress, 100 pending, 4 partial, 18 deferred. 2409 finished: 2384 completed, 25 archived.
+146 open tasks: 24 in progress, 100 pending, 4 partial, 18 deferred. 2410 finished: 2385 completed, 25 archived.
 
 ## In progress
 
@@ -35,7 +35,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V581-004](v581-004-one-question-worker-resume.yml) | planner-worker | feature | P1 | Resume one isolated author on a fresh allocation after ask_human |
 
 ## Pending
 
@@ -51,7 +50,7 @@ the epics are in [epics.yml](epics.yml).
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with shared profile and lane limits |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
-| [V581-005](v581-005-checkpoint-recovery-and-erasure.yml) | feature | P1 | V581-004 | Recover acknowledged questions and release checkpoint holders after faults |
+| [V581-005](v581-005-checkpoint-recovery-and-erasure.yml) | feature | P1 | — | Recover acknowledged questions and release checkpoint holders after faults |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 
@@ -119,7 +118,7 @@ the epics are in [epics.yml](epics.yml).
 | [V572-009](v572-009-transfer-byte-budget.yml) | feature | P1 | V572-007, V572-008 | Bound simultaneous Artifact transfers by bytes and operation count |
 | [V572-011](v572-011-object-storage.yml) | feature | P2 | V572-010 | Store and restore large Artifacts in an optional S3-compatible backend |
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
-| [V581-011](v581-011-temporary-artifact-lifecycle.yml) | feature | P1 | V581-004 | Reclaim temporary Run artifacts after their last exact holder finishes |
+| [V581-011](v581-011-temporary-artifact-lifecycle.yml) | feature | P1 | — | Reclaim temporary Run artifacts after their last exact holder finishes |
 
 ### Audits (`audits`)
 
@@ -266,7 +265,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 11 | 74 | 110 | 73 | 152 |
-| Planners and the Worker model boundary (`planner-worker`) | 17 | 73 | 88 | 70 | 146 |
+| Planners and the Worker model boundary (`planner-worker`) | 16 | 73 | 88 | 70 | 146 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
