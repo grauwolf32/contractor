@@ -6,7 +6,7 @@ epic: operations
 kind: defect
 introduced_by: V458-021
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -37,3 +37,10 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: c7f08aa713f92fea154ad38f206cf13d59767c18
+verification:
+  date: '2026-12-15'
+  result: Both PostgreSQL regressions failed before the change. All 18 selected Go tests passed, including settlement,
+    receipt replay, reversal, partial usage and the summarizer. Both named and unnamed full reports left 20900 available
+    and no hold. A zero-only unattributed observation may accompany the four phases. The number of chargeable phases
+    remains four.
