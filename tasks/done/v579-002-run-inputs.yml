@@ -6,7 +6,7 @@ epic: api-contracts
 kind: defect
 introduced_by: MVP-006
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -32,8 +32,15 @@ acceptance_criteria:
   text: Canonical Run digests, placement, replay, shared Audit label validation and Eval submissions keep their
     current semantics.
 tests:
-- command: go test -count=1 -tags integration -run '^Test(.*(CreateRun|RunMetadataLabel|RunAndAuditMetadata|NullRun|RunParameter|PublicRequestDigest|ProjectRun|ToolParameterProjection|RunCreate|RunPlacement|CreatesRun|RunIdempotency|EvalComparesAuthoredWorkflowPolicies)|ImplementedPublicHandlersConformToOpenAPI|SharedPublicRequestAndHistoryContracts)'
-    ./internal/httpapi/public ./internal/runservice ./internal/runstore ./internal/evalservice
+- command: go test -count=1 -tags integration -run '^Test(.*(CreateRun|RunMetadataLabel|RunAndAuditMetadata|NullRun|RunParameter|PublicRequestDigest|ProjectRun|ToolParameterProjection|RunCreate|RunPlacement|CreatesRun|RunIdempotency|EvalComparesAuthoredWorkflowPolicies|PublicRunCreation|ProjectModel|RunEngagement|MaterialSets|UserRulepack|NativeEightMembersRecover|SharedPlacementMetadata|AuditLabelsReserve|AuditCreateStart|AuditPostgresPublicCreate|SharedMutationHeadersAreRejected|JSONMutationsCheckTheMediaType)|ImplementedPublicHandlersConformToOpenAPI|SharedPublicRequestAndHistoryContracts)'
+    ./internal/httpapi/public ./internal/runservice ./internal/runstore ./internal/evalservice ./internal/app ./internal/contracts/runlabels
   covers:
   - A1
   - A2
+implementation_commit: 16ddcd6799f3d3c75628048df04f7691fcb1cda9
+verification:
+  date: '2026-12-15'
+  result: The HTTP and PostgreSQL regressions failed before the change. All 64 selected Go tests passed. Both Run
+    routes reject nested null before claiming a key, preserve explicit empty strings and retain nullable artifact
+    revisions. Project replay, independent Audit label checks, pinned Eval loss recovery and the application retry
+    path passed.
