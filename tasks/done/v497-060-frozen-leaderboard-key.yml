@@ -6,7 +6,8 @@ epic: ui
 kind: chore
 introduced_by: V497-056
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: e06aa512e2fe340384aa7f52a03bbddbbabcad3f
 depends_on: []
 languages:
 - go
@@ -54,3 +55,6 @@ tests:
   - A1
   - A2
   - A3
+verification: Seven PostgreSQL tests passed, including upgrade of 1000 distinct series, ten cursor pages, fingerprint
+  parity, deletion accounting and stale membership. On synthetic 1000 plans with 50 cases each EXPLAIN ANALYZE
+  no longer expanded case arrays on any of the ten pages. Generated and checked the ERD for all nine migrations.
