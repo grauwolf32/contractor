@@ -1,0 +1,92 @@
+schema_version: "1.0"
+id: V564-150
+title: "Test a bounded comparison of observations and origins for the research Reviewer"
+milestone: research-context-2026-12
+epic: planner-worker
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-146, V578-019]
+languages: [go, python]
+goal: >-
+  Let the Reviewer distinguish an observed contradiction, an unmeasured
+  condition, a shared source and a shared prediction table. Keep the final
+  judgement of evidence sufficiency with the model.
+demonstration: >-
+  On the same frozen revision, compare the G34C assignment with and without
+  a deterministic comparison view. Change only the origin of one reading
+  from a duplicate to a separate declared group. Include a case where one
+  hypothesis fits every measured value but a missing condition could defeat
+  it. Show which conclusions are supported and which remain open.
+context:
+  authority: >-
+    The user requested a more general and reliable research cycle on
+    2026-12-15 and previously assigned general sufficiency to the LLM.
+    Agent proposal following G35. No live dispatch or default change is
+    assigned by this task.
+  specification:
+    - docs/spec/artifacts/artifact-store.md#ART-R152
+    - docs/spec/artifacts/artifact-store.md#ART-R153
+    - docs/spec/execution/server-operations.md#SOP-R36
+  proposal: docs/proposals/0067-research-cycle.md
+  evidence: >-
+    docs/research/glm-exceptions-20261215/README.md. In the first targeted
+    paths run_5e1278efe7ba21de677a47d899e716a1 and
+    run_31a3573485bd8f04745723c0a6fa66d7 the same two observations
+    triggered different explanations of origin. Both decisions remained
+    open. The explanation is a diagnostic signal, not proof of cause.
+  boundary: >-
+    Server owns typed comparison and immutable references. Reuse the
+    comparison operation and state revision. Runtime exposes the allowed
+    view and assembles the existing review. A producer assigns origin
+    groups. Neither a shared digest nor distinct labels establish statistical
+    independence. Revisit the view if the check cannot preserve unknowns
+    or if additional tokens displace measurements.
+scope:
+  in:
+    - Introduce an opt-in comparison projection on the existing state and observation bindings. Keep the G34C objective fixed in both conditions.
+    - Track correct decisions, wrong publications, missing answers, rejected citations, independent coverage and token cost separately.
+  out:
+    - No task-specific examples in model instructions, automatic acceptance threshold, new persistence, change to selection policy or reuse of observed answers as independent confirmation.
+requirements:
+  - id: R1
+    text: Bind every candidate revision and observed check exactly once. Preserve typed values and separate agreement, conflict, unavailable prediction, non-applicability and unmeasured checks.
+  - id: R2
+    text: Separate table identity from origin. Retain the exact source references when available and show unknown provenance explicitly. Never infer independence from missing metadata.
+  - id: R3
+    text: Use the existing review writer and allowed observed IDs. Preserve the unsupported-decision path and explicit reasons. Keep scope explicit without revealing grading truth.
+failure_outcomes:
+  - operation: Resolve the input revision and publish a review
+    permanent: Reject invalid joins and out-of-scope citations through the existing validation result. Never count them as a reasoned abstention.
+    retryable: Preserve the existing Stage error classification and attempt limit.
+    ambiguous: Resolve an existing publication by its exact binding and receipt before retrying.
+    cancelled: Join pending reads before releasing the allocation.
+    timeout: Keep the current Stage deadline and token balance.
+cardinality:
+  - collection: One review projection per frozen revision
+    expected: Two to four candidates and two to six checks
+    maximum: 16 versions by 24 checks under the existing byte limits
+    bound: One bounded projection, no global artifact scan or per-cell model call.
+lifecycle:
+  - entity: Existing observation and review artifacts
+    delete: Retain the usual Run and Project deletion rules.
+    cascade: No new store or detached copies.
+    retention: Use existing artifact and trace retention.
+acceptance_criteria:
+  - id: A1
+    given: Typed false, zero, a string, an unobserved cell, an unknown forecast and two source groups on one table
+    when: Both projections are read by the Reviewer
+    then: A fixture verifies the same values and references through the final review binding, including explicit abstention.
+  - id: A2
+    given: A stale revision, a forged citation and a maximum-sized valid table
+    when: The consumer joins inputs
+    then: The first two are rejected and the last stays within bounded work and output. No automatic decision follows a unique match.
+  - id: A3
+    given: A controlled Workflow run with a scripted Reviewer
+    when: Server and Runtime exchange the new view
+    then: Verify the exact state and observation IDs end to end. Record a separate live comparison plan for fresh subjects with complete and incomplete pools.
+tests:
+  - command: cd runtime && uv run pytest tests/test_research_turn.py -k review
+    covers: [A1, A2]
+  - command: go test -tags=e2e ./tests/e2e -run '^TestResearchPairAcrossProductionProcesses$' -count=1
+    covers: [A3]
