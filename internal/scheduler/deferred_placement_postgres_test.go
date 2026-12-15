@@ -723,3 +723,73 @@ func TestPostgresFailActiveRunAcceptsFinalizingCandidateAndReleasesAllocations(t
 		})
 	}
 }
+
+type lostPlacementReply struct{ Allocator }
+
+func (a lostPlacementReply) ReserveAllContext(ctx context.Context, req controlplane.ReservationRequest) ([]controlplane.Reservation, error) {
+	if _, err := a.Allocator.ReserveAllContext(ctx, req); err != nil {
+		return nil, err
+	}
+	return nil, context.DeadlineExceeded
+}
+
+func TestPostgresPlacementFailureReleasesOnlyDiscardedProbe(t *testing.T) {
+	for _, tc := range []struct {
+		name         string
+		pinned, live bool
+		wantErr      error
+	}{
+		{"revision drift", false, false, ErrDeferred},
+		{"pin reply lost", true, false, context.DeadlineExceeded},
+		{"live placement reply lost", true, true, context.DeadlineExceeded},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := t.Context()
+			h := newDeferredPlacementHarness(t, ctx, nil)
+			stage := h.workflow.Stages[h.workflow.EntryStage]
+			routes := reservationModelRoutes("user-1", schedulerTestReservations(t, stage)[0])
+			recovery := h.scheduler.options.GatewayRecovery
+			for _, route := range routes {
+				blockRecoveryRoute(t, recovery, route, true)
+			}
+			allocator := h.workers.allocator
+			if tc.live {
+				h.scheduler.allocator = lostPlacementReply{allocator}
+			} else {
+				pin := allocator.pin
+				allocator.pin = func(ctx context.Context, batch []controlplane.Reservation) error {
+					if !tc.pinned {
+						return controlplane.ErrInsufficientCapacity
+					}
+					if err := pin(ctx, batch); err != nil {
+						return err
+					}
+					return context.DeadlineExceeded
+				}
+			}
+			if worked, err := h.scheduler.RunOnce(ctx); !worked || !errors.Is(err, tc.wantErr) {
+				t.Fatalf("placement = %v, %v", worked, err)
+			}
+			active, err := h.store.GetActiveStageExecution(ctx, "run-1")
+			if err != nil {
+				t.Fatal(err)
+			}
+			rows, err := h.store.ListStageAllocations(ctx, active.StageExecutionID)
+			if err != nil || (len(rows) == 1) != tc.pinned || (len(allocator.grants) == 1) != tc.live {
+				t.Fatalf("rows=%d grants=%d err=%v", len(rows), len(allocator.grants), err)
+			}
+			allowed, err := recovery.Admit(ctx, "competitor", "competitor-stage", routes)
+			if err != nil || allowed == tc.live {
+				t.Fatalf("competitor allowed=%v with live placement=%v, err=%v", allowed, tc.live, err)
+			}
+			recovery.EndStage("competitor", "competitor-stage")
+			if tc.live {
+				h.scheduler.allocator = allocator
+				if worked, err := h.scheduler.RunOnce(ctx); !worked || err != nil {
+					t.Fatalf("placement retry = %v, %v", worked, err)
+				}
+				h.requireSingleSucceededStage(t, ctx)
+			}
+		})
+	}
+}
