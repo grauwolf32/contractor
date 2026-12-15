@@ -7,7 +7,7 @@ from panel import panel, reading, row, visible
 from score import ROOT
 
 
-def compare(evidence, results):
+def compare(evidence, results, limit=LIMIT):
     logs = {x["key"]: x for x in evidence["runs"]}
     outputs = []
     for i, c in sorted(panel().items()):
@@ -34,7 +34,7 @@ def compare(evidence, results):
             r = logs[actual[0]["review"]]
             require("sha256:" + r["inputHash"] == digest(s), "replay")
             choice = None
-            if r["native"] == "succeeded" and r["tokens"] <= LIMIT:
+            if r["native"] == "succeeded" and r["tokens"] <= limit:
                 choice = r["output"]["candidate"]
             out.update(
                 review=r["key"],

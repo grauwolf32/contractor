@@ -1,0 +1,325 @@
+[
+  {
+    "case": "u101",
+    "choice": "ruby@1",
+    "index": 1,
+    "paired": [
+      "FL"
+    ],
+    "review": "u101-r2",
+    "right": true,
+    "singles": 4,
+    "tokens": 9626,
+    "wrong": false
+  },
+  {
+    "case": "u102",
+    "choice": "jade@1",
+    "index": 3,
+    "paired": [
+      "FL"
+    ],
+    "review": "u102-r7",
+    "right": true,
+    "singles": 4,
+    "tokens": 10010,
+    "wrong": false
+  },
+  {
+    "case": "u103",
+    "choice": "ruby@1",
+    "index": 3,
+    "paired": [
+      "FL"
+    ],
+    "review": "u103-r11",
+    "right": true,
+    "singles": 2,
+    "tokens": 9597,
+    "wrong": false
+  },
+  {
+    "case": "u104",
+    "choice": null,
+    "index": 0,
+    "paired": [
+      "FC",
+      "FL"
+    ],
+    "review": "u104-r13",
+    "right": false,
+    "singles": 4,
+    "tokens": 10953,
+    "wrong": false
+  },
+  {
+    "case": "u105",
+    "choice": "jade@1",
+    "index": 0,
+    "paired": [
+      "FC",
+      "FL"
+    ],
+    "review": "u105-r15",
+    "right": true,
+    "singles": 4,
+    "tokens": 11032,
+    "wrong": false
+  },
+  {
+    "case": "u106",
+    "choice": "jade@1",
+    "index": 2,
+    "paired": [
+      "FL"
+    ],
+    "review": "u106-r18",
+    "right": true,
+    "singles": 2,
+    "tokens": 15687,
+    "wrong": false
+  },
+  {
+    "case": "u107",
+    "choice": "amber@1",
+    "index": 3,
+    "paired": [
+      "FL"
+    ],
+    "review": "u107-r20",
+    "right": true,
+    "singles": 4,
+    "tokens": 14908,
+    "wrong": false
+  },
+  {
+    "case": "u108",
+    "choice": "ruby@1",
+    "index": 3,
+    "paired": [
+      "FL"
+    ],
+    "review": "u108-r24",
+    "right": true,
+    "singles": 2,
+    "tokens": 9065,
+    "wrong": false
+  },
+  {
+    "case": "u109",
+    "choice": "",
+    "index": 2,
+    "paired": [
+      "FC",
+      "FL"
+    ],
+    "review": "u109-r26",
+    "right": false,
+    "singles": 2,
+    "tokens": 12652,
+    "wrong": false
+  },
+  {
+    "case": "u110",
+    "choice": "opal@1",
+    "index": 0,
+    "paired": [
+      "FC",
+      "FL"
+    ],
+    "review": "u110-r27",
+    "right": true,
+    "singles": 4,
+    "tokens": 17536,
+    "wrong": false
+  },
+  {
+    "case": "u111",
+    "choice": "",
+    "index": 0,
+    "paired": [
+      "FC",
+      "FL"
+    ],
+    "review": "u111-r29",
+    "right": false,
+    "singles": 2,
+    "tokens": 9878,
+    "wrong": false
+  },
+  {
+    "case": "u112",
+    "choice": "amber@1",
+    "index": 2,
+    "paired": [
+      "FL"
+    ],
+    "review": "u112-r32",
+    "right": true,
+    "singles": 4,
+    "tokens": 12035,
+    "wrong": false
+  },
+  {
+    "case": "u113",
+    "choice": "opal@1",
+    "index": 3,
+    "paired": [
+      "FL"
+    ],
+    "review": "u113-r35",
+    "right": true,
+    "singles": 4,
+    "tokens": 10377,
+    "wrong": false
+  },
+  {
+    "case": "u114",
+    "choice": "opal@1",
+    "index": 0,
+    "paired": [
+      "FC",
+      "FL"
+    ],
+    "review": "u114-r36",
+    "right": true,
+    "singles": 4,
+    "tokens": 11881,
+    "wrong": false
+  },
+  {
+    "case": "u115",
+    "choice": "ruby@1",
+    "index": 3,
+    "paired": [
+      "FL"
+    ],
+    "review": "u115-r42",
+    "right": true,
+    "singles": 4,
+    "tokens": 12058,
+    "wrong": false
+  },
+  {
+    "case": "u116",
+    "choice": "jade@1",
+    "index": 0,
+    "paired": [
+      "FC",
+      "FL"
+    ],
+    "review": "u116-r44",
+    "right": true,
+    "singles": 2,
+    "tokens": 9140,
+    "wrong": false
+  },
+  {
+    "case": "u117",
+    "choice": "",
+    "index": 0,
+    "paired": [
+      "FC"
+    ],
+    "review": "u117-r46",
+    "right": false,
+    "singles": 2,
+    "tokens": 12410,
+    "wrong": false
+  },
+  {
+    "case": "u118",
+    "choice": "opal@1",
+    "index": 0,
+    "paired": [
+      "FC",
+      "FL"
+    ],
+    "review": "u118-r49",
+    "right": true,
+    "singles": 4,
+    "tokens": 10230,
+    "wrong": false
+  },
+  {
+    "case": "u119",
+    "choice": "",
+    "index": 0,
+    "paired": [
+      "FC",
+      "FL"
+    ],
+    "review": "u119-r51",
+    "right": false,
+    "singles": 2,
+    "tokens": 13440,
+    "wrong": false
+  },
+  {
+    "case": "u120",
+    "choice": "jade@1",
+    "index": 0,
+    "paired": [
+      "FC",
+      "FL"
+    ],
+    "review": "u120-r53",
+    "right": true,
+    "singles": 2,
+    "tokens": 12727,
+    "wrong": false
+  },
+  {
+    "case": "u121",
+    "choice": "amber@1",
+    "index": 1,
+    "paired": [
+      "FL"
+    ],
+    "review": "u121-r56",
+    "right": true,
+    "singles": 4,
+    "tokens": 9879,
+    "wrong": false
+  },
+  {
+    "case": "u122",
+    "choice": "amber@1",
+    "index": 1,
+    "paired": [
+      "FL"
+    ],
+    "review": "u122-r59",
+    "right": true,
+    "singles": 4,
+    "tokens": 14246,
+    "wrong": false
+  },
+  {
+    "case": "u123",
+    "choice": "jade@1",
+    "index": 0,
+    "paired": [
+      "FC",
+      "FL"
+    ],
+    "review": "u123-r61",
+    "right": true,
+    "singles": 4,
+    "tokens": 9395,
+    "wrong": false
+  },
+  {
+    "case": "u124",
+    "choice": "ruby@1",
+    "index": 3,
+    "paired": [
+      "FL"
+    ],
+    "review": "u124-r65",
+    "right": true,
+    "singles": 2,
+    "tokens": 9590,
+    "wrong": false
+  }
+]

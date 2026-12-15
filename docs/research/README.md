@@ -8,6 +8,8 @@
 
 [Целевой исследовательский цикл и задачи](../proposals/0067-research-cycle.md) · [Реализованный выбор проверки](../spec/execution/server-operations.md#sop-r29)
 
+[G40 · Генерация вопросов и выбор на GLM](question-design-20261215/README.md) · [Четыре варианта](question-design-20261215/DETAILS.md) · [Снимки и ответы](question-design-20261215/evidence.json)
+
 [G39 · Повтор или новый вопрос](repeat-or-split-20261215/README.md) · [Все политики и срезы](repeat-or-split-20261215/DETAILS.md) · [Протокол](repeat-or-split-20261215/PLAN.md)
 
 [G38 · Компактная таблица на GLM](glm-compact-review-20261215/README.md) · [Решения и затраты](glm-compact-review-20261215/evidence.json) · [Протокол](glm-compact-review-20261215/PLAN.md)
