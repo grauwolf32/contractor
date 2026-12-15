@@ -1,0 +1,81 @@
+schema_version: "1.0"
+id: V564-166
+title: "Test completing one open inquiry role on its verified terminal write"
+milestone: research-context-2026-12
+epic: planner-worker
+kind: feature
+priority: P1
+status: pending
+depends_on: [V564-163, V564-164, V564-165]
+languages: [python, go]
+goal: >-
+  Deliver the independent reviewer's saved verdict and citations without
+  asking the model for another message just to announce the write.
+demonstration: >-
+  Compare the ordinary and opt-in reviewer on the same initial input and
+  scripted tool calls through Server, Runtime and disposable PostgreSQL.
+  Both deliver the same pinned verdict. For the opt-in case, have the fake
+  Gateway reject every model request after a confirmed finish_inquiry.
+context:
+  authority: >-
+    The user requested an investigation of related problems on 2026-12-15
+    and tracking of improvement proposals. This is an agent proposal. Only
+    ordinary deterministic result assembly has been approved so far.
+  decision_needed: >-
+    User decides whether the visible text may be a short Runtime receipt
+    when the full verdict is in the reviewed artifact. Recommend a new
+    opt-in Reviewer version for the first local comparison. A simpler
+    alternative keeps a final free-text answer and requests one sentence.
+    That preserves commentary but still needs a successful model response.
+  specification:
+    - docs/spec/execution/worker.md#WRK-R43
+    - docs/spec/execution/worker.md#WRK-R54
+    - docs/spec/execution/worker.md#WRK-R64
+  review: docs/research/open-inquiry-20261215/assembly.md
+  evidence: >-
+    G41 used 52126 tokens on terminal answers across 19 stages, separate
+    from the 20735 copy tokens removed by V564-165. This is not a forecast
+    of savings. G36 recorded worker_result_missing after a review write.
+    Verify the analogue on the open path before considering other tools.
+scope:
+  in:
+    - "One versioned opt-in finish_inquiry path, the ordinary control and local scripted comparison. Reuse trusted completion and artifact receipts."
+    - "Preserve the model's authority to accept or abstain and retain citations and reason. Verify evidence, visible text, calls, accounting and delivery."
+  out:
+    - "No auto-stop on general writes, no automatic promotion of a hypothesis, no changes to other roles, document editing, Audit, compaction, demo, live requests or model selection."
+requirements:
+  - id: R1
+    text: "Require an explicit trusted contract, one unambiguous successful terminal write in the current invocation, matching output slot and revision and a drained tool batch. Apply existing checks before completion."
+  - id: R2
+    text: "An earlier read, an invalid tool call or a competing write cannot seal the review. No fresh model call after a verified completion. Retain the ordinary path as a separate control."
+failure_outcomes:
+  - operation: "Existing review publication and confirmed result projection"
+    permanent: "Reject an invalid or conflicting binding. Never fabricate a verdict from incomplete data."
+    retryable: "Only the existing bounded correction and retry policies apply while work remains open."
+    ambiguous: "Use the existing keyed receipt to reconcile an uncertain write. Never replay a publication blindly."
+    cancelled: "Join outstanding tool calls and preserve cancellation. No terminal success after cancellation."
+    timeout: "The current invocation deadline remains authoritative. Never extend it to wait for a receipt."
+cardinality:
+  - collection: "Open Reviewer"
+    expected: "One saved verdict"
+    maximum: "One terminal binding, up to three cited turns"
+    bound: "Existing bounded read and publication limits. No artifact listing or history rescan."
+lifecycle:
+  - entity: "Invocation and pinned review"
+    delete: "Existing Run ownership and deletion rules."
+    cascade: "No new persistent entity."
+    retention: "Keep the exact ordinary Artifact revision and existing lifecycle."
+acceptance_criteria:
+  - id: A1
+    given: "A supported answer or an explicit abstention"
+    when: "finish_inquiry saves the verdict and the model has no calls left"
+    then: "The opt-in path publishes that verdict with its original reason and references, no extra model usage, and an accurate visible receipt."
+  - id: A2
+    given: "Stale reads, invalid or conflicting writes, lost acknowledgements, cancellation, deadline expiry and a non-terminal document editor"
+    when: "The Worker considers finishing"
+    then: "It does not falsely complete, duplicate a write, mask an error or truncate the ordinary editor's work."
+tests:
+  - command: "Targeted Runtime completion and inquiry tests covering terminal write and failure outcomes"
+    covers: [A1, A2]
+  - command: "Focused scripted process test through the actual Server and Runtime on temporary PostgreSQL, including both control and candidate"
+    covers: [A1, A2]
