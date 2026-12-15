@@ -68,6 +68,7 @@ from contractor_runtime.core.tool_errors import ToolExecutionError
 from contractor_runtime.core.worker_completion import (
     ContinueCompletion,
     WorkerCompletionError,
+    bind_terminal_write,
     bind_worker_completion,
 )
 from contractor_runtime.llm.cost import model_cost_phase
@@ -169,6 +170,14 @@ class AdkWorkerRuntime:
             contract=context.completion_contract,
             summarizer=context.summarizer,
         )
+        self._terminal_write = bind_terminal_write(context.tools, context.namespace)
+        if self._terminal_write is not None and (
+            self._completion is not None
+            or context.summarizer is not None
+            or context.agent_skills is not None
+            or workspace_exporter is not None
+        ):
+            raise ValueError("Terminal write cannot share another completion or export owner")
         self._model: BaseLlm | None = model
         self._model_factory = model_factory
         self._metrics = context.state.metrics
@@ -279,6 +288,7 @@ class AdkWorkerRuntime:
             check_admission=self._admit_semantic_work,
             history=self._tool_history,
             compaction=self._compaction,
+            terminal_write=self._terminal_write,
             completion_ready=(
                 self._completion.ready_to_finish
                 if self._compaction is not None and self._completion is not None
@@ -674,6 +684,7 @@ class AdkWorkerRuntime:
             )
         self._pipeline.refs.clear()
         completion = self._completion
+        terminal = self._terminal_write
         # The Planner's deadline covers the whole logical invocation, ordinary
         # or Audit (WRK-R158, WRK-R167). The request timeout still applies
         # independently inside model/tool clients (WRK-R157).
@@ -708,6 +719,12 @@ class AdkWorkerRuntime:
         document_reminders = 0
         model = self._model
         try:
+            if terminal is not None and request.result_artifacts != {
+                terminal.slot: terminal.target
+            }:
+                return _failure(
+                    "invalid_worker_result_binding", "Unexpected terminal write binding", False
+                ), False
             if completion is not None:
                 failure = completion.validate_request(request)
                 if failure is not None:
@@ -875,6 +892,27 @@ class AdkWorkerRuntime:
                     if completion is None:
                         # Reject late terminal text before validation or correction.
                         deadline.check()
+                    if terminal is not None:
+                        # The trusted callback has settled and the SDK turn has joined.
+                        # Neither model text nor an earlier read can stand in for a write.
+                        self._admit_semantic_work()
+                        if not self._plugin.terminal_settled:
+                            return _failure(
+                                "worker_result_missing", "Terminal write was not confirmed", True
+                            ), False
+                        projected = self._pipeline.project_artifacts(
+                            request, tuple(self._pipeline.refs)
+                        )
+                        if isinstance(projected, WorkerFailure):
+                            return projected, False
+                        ref = self._plugin.terminal_ref
+                        if ref is None or projected != {terminal.slot: ref}:
+                            return _failure(
+                                "invalid_worker_result_binding",
+                                "Terminal write receipt mismatch",
+                                False,
+                            ), False
+                        candidate = terminal.receipt
                     outcome = None
                     if checks and candidate is not None:
                         pending = next((t for t in checks if not t.document_ready()), None)
@@ -904,6 +942,16 @@ class AdkWorkerRuntime:
                         self._admit_semantic_work()
                         if isinstance(feedback, WorkerFailure):
                             return feedback, False
+                        if (
+                            terminal is not None
+                            and feedback is not None
+                            and feedback.kind != "eligible"
+                        ):
+                            return _failure(
+                                "invalid_worker_result_binding",
+                                "Terminal result check rejected the write",
+                                False,
+                            ), False
                         if (
                             feedback is not None
                             and feedback.kind != "eligible"

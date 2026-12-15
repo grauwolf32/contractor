@@ -1088,7 +1088,7 @@
     },
     "g41Assembly": {
       "path": "docs/research/open-inquiry-20261215/assembly.md",
-      "sha256": "03e59e5f5a8b18856dd8e82b16c08f1452f65621a8d0874870665fdc493a020a"
+      "sha256": "01eda788b17d18b74489893bad68c74689d85984c32021f879a359d376f5fa1e"
     },
     "g41Data": {
       "path": "docs/research/open-inquiry-20261215/results.json",
@@ -1104,8 +1104,8 @@
     }
   },
   "inputs": {
-    "data.json": "16e60b9ea89ac603bb5e1fa127f176a3e5eb4fed03cbc2881ba49545d708631d",
+    "data.json": "2ddb55560699e100e87b3dc5b82b17710025a920c897765e11ff766132478861",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "04ea11558f74cc1441311704516a468c0ebcf539d77bbced7ccea0e8d7fe6b79"
+  "htmlSHA256": "48bd04155316e5ba2d01a3a05ed41cd17a11030967b558cc997bf005da561259"
 }

@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: planner-worker
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V564-163, V564-164, V564-165]
 languages: [python, go]
 goal: >-
@@ -18,19 +18,17 @@ demonstration: >-
   Gateway reject every model request after a confirmed finish_inquiry.
 context:
   authority: >-
-    The user requested an investigation of related problems on 2026-12-15
-    and tracking of improvement proposals. This is an agent proposal. Only
-    ordinary deterministic result assembly has been approved so far.
-  decision_needed: >-
-    User decides whether the visible text may be a short Runtime receipt
-    when the full verdict is in the reviewed artifact. Recommend a new
-    opt-in Reviewer version for the first local comparison. A simpler
-    alternative keeps a final free-text answer and requests one sentence.
-    That preserves commentary but still needs a successful model response.
+    On 2026-12-15 the user agreed to start with the Reviewer after the
+    G41 investigation. Implement the proposed opt-in path with a short
+    Runtime receipt and keep the verdict and citations in the artifact.
+    The control still requests terminal prose. Keep all checks local and
+    retain the user's pause on live Runs.
   specification:
     - docs/spec/execution/worker.md#WRK-R43
     - docs/spec/execution/worker.md#WRK-R54
     - docs/spec/execution/worker.md#WRK-R64
+    - docs/spec/execution/worker.md#WRK-R210
+    - docs/spec/artifacts/artifact-store.md#ART-R159
   review: docs/research/open-inquiry-20261215/assembly.md
   evidence: >-
     G41 used 52126 tokens on terminal answers across 19 stages, separate
@@ -52,7 +50,7 @@ failure_outcomes:
   - operation: "Existing review publication and confirmed result projection"
     permanent: "Reject an invalid or conflicting binding. Never fabricate a verdict from incomplete data."
     retryable: "Only the existing bounded correction and retry policies apply while work remains open."
-    ambiguous: "Use the existing keyed receipt to reconcile an uncertain write. Never replay a publication blindly."
+    ambiguous: "Use existing bounded exact-write reconciliation with the same revision precondition and identical bytes. Never replay a publication blindly."
     cancelled: "Join outstanding tool calls and preserve cancellation. No terminal success after cancellation."
     timeout: "The current invocation deadline remains authoritative. Never extend it to wait for a receipt."
 cardinality:

@@ -13,9 +13,11 @@ from contractor_runtime import threads
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.artifacts import ArtifactClient, ArtifactValue
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.tool_metrics import ToolMetrics
+from contractor_runtime.core.worker_completion import TerminalWrite
 from contractor_runtime.redaction import runtime_secrets
 from contractor_runtime.strict_json import strict_json_loads
 from contractor_runtime.toolsets.common.artifact_write import (
@@ -281,6 +283,21 @@ class FinishInquiry(_InquiryWriter):
         return await self.publish("review", await self.inquiry.review(reason, citations, winner))
 
 
+class _TerminalReview(FinishInquiry):
+    description = FinishInquiry.description + (
+        " Call this tool alone. A successful write ends the review immediately."
+    )
+
+    def __init__(self, inquiry: Inquiry, metrics, secrets, namespace: str):
+        super().__init__(inquiry, metrics, secrets, namespace)
+        self.terminal_write = TerminalWrite(
+            target=ArtifactRef(namespace=namespace, name="review"),
+            slot="review",
+            receipt="Review saved. See the review artifact for the decision, reason and evidence.",
+            readers=frozenset({"read_inquiry", "list_project_findings", "read_project_finding"}),
+        )
+
+
 _INQUIRY_WRITERS = {
     cls.name: cls
     for cls in (
@@ -406,6 +423,7 @@ class TextArtifactsToolsetFactory:
     """Construct only the explicitly selected ``text-artifacts@1`` tools."""
 
     ref = "text-artifacts@1"
+    inquiry_writers = _INQUIRY_WRITERS
     exported_tools = frozenset(
         {
             "write_text_artifact",
@@ -439,7 +457,7 @@ class TextArtifactsToolsetFactory:
     ) -> Mapping[str, Any]:
         del run_id, workspace, adapter_handles
         require_selected_tools(selected, self.exported_tools)
-        metrics = require_metrics(resources, "text-artifacts@1")
+        metrics = require_metrics(resources, self.ref)
         client = ModelArtifacts(
             self._client_factory(allocation_id, runtime_settings), resources.selected_versions
         )
@@ -465,7 +483,7 @@ class TextArtifactsToolsetFactory:
             constructors.update(
                 {
                     name: partial(cls, inquiry, namespace=namespace)
-                    for name, cls in _INQUIRY_WRITERS.items()
+                    for name, cls in self.inquiry_writers.items()
                 }
             )
         if RULE_TOOLS.keys() & set(selected):
@@ -474,3 +492,11 @@ class TextArtifactsToolsetFactory:
             )
             constructors.update({name: partial(cls, session) for name, cls in RULE_TOOLS.items()})
         return {name: constructors[name](metrics, secrets) for name in selected}
+
+
+class InquiryReviewToolsetFactory(TextArtifactsToolsetFactory):
+    """Explicitly select the same inquiry interface with terminal publication."""
+
+    ref = "inquiry-review@1"
+    exported_tools = frozenset({ReadInquiry.name, FinishInquiry.name})
+    inquiry_writers = MappingProxyType({FinishInquiry.name: _TerminalReview})

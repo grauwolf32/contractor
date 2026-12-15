@@ -25,6 +25,16 @@ assessment, review and total budget are shared with Direct. Inspect each
 `rN_ask/decision` for the menu or stop, then `rN_select/decision` for the
 committed question. Direct commits its question immediately.
 
+[Direct version 2](../../configs/workflows/research_open_v2.yaml)
+(`research-open@2`) keeps the same inputs and budget. Both early review
+and review after the last turn use [inquiry_review@2](../../configs/agent-templates/inquiry_review_v2.yaml).
+The Reviewer calls `finish_inquiry` alone. After verifying the saved revision,
+Runtime returns a short receipt without asking for closing prose. Read
+`result` for the decision, reason and citations. A refusal to pick a winner
+is a valid review. Direct, Hybrid and Full LLM version 1 retain the original
+Reviewer. For comparisons of question strategies, pin the same Reviewer
+version at both exits of every Workflow.
+
 The other comparisons below use historical, closed inputs.
 
 ## Checking translations against known facts (G32)

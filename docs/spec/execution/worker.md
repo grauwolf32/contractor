@@ -653,8 +653,9 @@ different grammar behavior, and an adapter's advertised capability is not
 proof that the selected downstream model accepts both features in one request.
 
 **WRK-R43.** In [ordinary completion](#result-layers) the main ADK Worker
-produces bounded terminal text using the selected tools without an
-`output_schema`. Runtime validates the result and projects trusted observations
+normally produces bounded terminal text using the selected tools without an
+`output_schema`. A prepared terminal writer can instead supply a fixed Runtime
+receipt under WRK-R210. Runtime validates the result and projects trusted observations
 and artifacts into `WorkerResult(summarized=false)`. The optional terminal
 summarizer (WRK-R149) and explicit completion strategies (WRK-R64) retain
 their own entry conditions.
@@ -808,14 +809,15 @@ the Audit implementation lives with `toolsets/audit_results`. Worker
 orchestration binds a prepared completion implementation to the identical
 trusted contract and all its required tools under one owner; missing, mixed or
 forged owners fail preparation. The common runner does not infer Audit
-behavior from tool names or import an Audit-specific completion policy. This
-organization does not enable additional publicly selectable completion
-strategies.
+behavior from tool names or import an Audit-specific completion policy.
+Ordinary terminal writes likewise require a declaration on the prepared
+writer. A tool name cannot enable this behavior. The set of publicly
+selectable completion strategies remains unchanged.
 
 **WRK-R64.** When no completion contract is selected, the ordinary
-strategy applies. Runtime validates terminal text and projects trusted
-references locally (WRK-R43 through WRK-R55). The optional terminal summarizer
-retains its own activation rules. No Audit tool check is required. The opt-in
+strategy applies. Runtime validates terminal text or the WRK-R210 receipt
+and projects trusted references locally (WRK-R43 through WRK-R55). The optional
+terminal summarizer retains its own activation rules. No Audit tool check is required. The opt-in
 `audit-check-results@1` strategy at the same boundary, including its
 completeness gate, continuation within one logical invocation, publication and
 accounting, is owned by [Audit Worker completion](../audits/worker-completion.md).
@@ -2264,6 +2266,7 @@ Scheduler can accept and publish the result.
 
 **WRK-R207.** One deterministic missing-required or incompatible-media response
 may continue the same logical invocation and session before result assembly.
+A completed terminal write under WRK-R210 cannot enter this correction.
 The next ordinary terminal candidate gets one recheck. Another mismatch proceeds
 to normal final validation. A valid first candidate or an unavailable metadata
 read adds no model turn. Cancellation, allocation loss and the original absolute
@@ -2293,3 +2296,29 @@ existing session, accumulated usage, budget and deadline. They do not request
 a serialization call, extend a deadline, create another Stage or grant tools.
 [LIM-WRK-41](../platform/limits.md) bounds premature finishes. Ordinary tool
 turns, explicit Stage retry, summarization and escalation retain their limits.
+
+### Completing an ordinary Worker on a verified write
+
+**WRK-R210.** A prepared writer may declare one terminal output, a fixed
+receipt and the readers allowed alongside it. The only such writer is
+[ART-R159](../artifacts/artifact-store.md). Reject multiple writers, other
+tools, another completion owner, terminal summarization, Agent Skills or
+workspace export at preparation. Require the exact single output binding in
+the current namespace before starting work.
+
+The writer must be the sole tool call of its model response. Reject mixed
+or duplicate calls before the writer publishes. The model may correct tool
+input errors within the original limits. Only a successful call in this
+logical invocation can conclude it. A read or terminal prose alone cannot
+supply the receipt. Missing confirmation at ordinary text completion yields
+`worker_result_missing`.
+
+After the tool batch settles, prevent the next model call before charging it.
+Join the Runner and match the revision returned by the writer to the physical
+observation from that call and the ordinary projected output. Apply existing
+projection failures. A wrong binding, a receipt mismatch or an explicit
+rejection by the requested deliverable check fails permanently with
+`invalid_worker_result_binding`. Never repeat a settled write to repair its
+receipt. Preserve cancellation, the deadline and actual model and tool usage.
+Apply WRK-R43 through WRK-R55 to the fixed receipt even on the last allowed
+call. The ordinary Planner and Scheduler checks still apply.

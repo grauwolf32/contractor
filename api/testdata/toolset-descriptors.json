@@ -229,6 +229,20 @@
       "findingProposalTools": [],
       "requiredWorkflowInputs": {}
     },
+    "inquiry-review@1": {
+      "tools": [
+        "finish_inquiry",
+        "read_inquiry"
+      ],
+      "infrastructureChannels": {},
+      "requiresWorkspace": false,
+      "workspaceObservationTools": [],
+      "requiredSandboxProfiles": [],
+      "activeCheckTools": [],
+      "sandboxActiveCheckTools": {},
+      "findingProposalTools": [],
+      "requiredWorkflowInputs": {}
+    },
     "interactsh@1": {
       "tools": [
         "interactsh_poll",

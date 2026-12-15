@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 )
@@ -171,6 +172,107 @@ func TestOpenMenuAcrossProductionProcesses(t *testing.T) {
 			len(evidence.Predictions) != tc.predictions || evidence.Predictions[0].Hypothesis != claim ||
 			evidence.Predictions[0].Expected != tc.forecast {
 			t.Fatalf("%s wrong evidence %+v", tc.workflow, evidence)
+		}
+	}
+	if h.gateway.CompletedStages() != len(scripts) || len(h.gateway.Failures()) > 0 {
+		t.Fatal("missing or duplicate worker", h.gateway.Failures())
+	}
+}
+
+// Same material and model judgements. The terminal version has no reply in
+// the Gateway script after finish_inquiry, including for a justified abstention.
+func TestInquiryReviewReceiptAcrossProductionProcesses(t *testing.T) {
+	for _, tc := range []struct {
+		answer, reason, exit string
+		turns                int
+	}{
+		{"sufficient", "Signed resolution.", "r2_early", 1},
+		{"insufficient", "Approval could be provisional.", "r3_last", 3},
+	} {
+		t.Run(tc.answer, func(t *testing.T) {
+			testInquiryReviewReceipt(t, tc.answer, tc.reason, tc.exit, tc.turns)
+		})
+	}
+}
+
+func testInquiryReviewReceipt(t *testing.T, answer, reason, exit string, turns int) {
+	type fields = map[string]any
+	const claim = "The change was approved"
+	const mark = "Provisional assessment"
+	const quote = "Board agreed"
+	const receipt = "Review saved. See the review artifact for the decision, reason and evidence."
+	questions := []string{"What was decided?", "Who agreed?", "Were conditions recorded?"}
+	var scripts []domainGatewayStage
+	add := inquiryStageBuilder(&scripts)
+	for _, terminal := range []bool{false, true} {
+		for i, question := range questions[:turns] {
+			prefix := fmt.Sprintf("r%d_", i+1)
+			add(prefix+"ask", "ask", "ask_question", fields{
+				"question": question, "predictions": []fields{{"hypothesis": claim, "expected": "Approval"}},
+			}, "venue decision", "original minutes")
+			add(prefix+"observe", "observe", "record_observation", fields{
+				"interpretation": "Check the minutes.", "quote": quote,
+			}, question, claim)
+			add(prefix+"assess", "assess", "assess_evidence", fields{
+				"reason": mark, "leader": "H1", "gap": "Check scope.", "citations": []int{1},
+			}, claim, mark)
+		}
+		if turns == 1 {
+			add("r2_ask", "ask", "request_review", fields{"reason": "No more questions."}, mark, "original minutes")
+		}
+		args := fields{"reason": reason, "citations": []int{1}}
+		if answer == "sufficient" {
+			args["winner"] = "H1"
+		}
+		add(exit, "review", "finish_inquiry", args, claim, mark)
+		if terminal {
+			review := &scripts[len(scripts)-1]
+			review.steps = review.steps[:2]
+		}
+	}
+	h := startFindingsHarnessWithBudget(t, scripts, false, 8*time.Minute, nil)
+	inputs := map[string]artifactRef{}
+	for name, data := range map[string]string{"goal": "Explain the venue decision", "material": "Secretary's original minutes. Board agreed."} {
+		inputs[name] = uploadProjectArtifact(t, h.client, h.baseURL, "receipt-"+name, "text/plain", []byte(data))
+	}
+	for i, terminal := range []bool{false, true} {
+		workflow, summary, calls := "research-open@1", "Saved review", int64(3)
+		if terminal {
+			workflow, summary, calls = "research-open@2", receipt, 2
+		}
+		url := researchRun(t, h, workflow, fmt.Sprintf("receipt-%d", i), inputs)
+		out, _ := download(t, h.client, url+"outputs/result")
+		local, _ := download(t, h.client, url+exit+"/review")
+		var got struct {
+			Decision, Conclusion, Winner, Reason string
+			History                              struct{ Namespace, Revision string }
+			Evidence                             []struct {
+				Quote            string
+				Source, Decision struct{ Revision string }
+			}
+		}
+		if !bytes.Equal(out, local) || json.Unmarshal(out, &got) != nil || got.Decision != answer || got.Reason != reason || got.History.Namespace != fmt.Sprintf("r%d_assess", turns) || got.History.Revision == "" || len(got.Evidence) != 1 {
+			t.Fatalf("%s wrong or rewritten verdict %s", workflow, out)
+		}
+		row := got.Evidence[0]
+		if row.Quote != quote || row.Source.Revision == "" || row.Decision.Revision == "" ||
+			answer == "sufficient" && (got.Winner != "H1" || got.Conclusion != claim) ||
+			answer == "insufficient" && (got.Winner != "" || got.Conclusion != "") {
+			t.Fatalf("%s incorrect review %s", workflow, out)
+		}
+		var status runStatus
+		auditProgramGET(t, h.client, strings.TrimSuffix(url, "/artifacts/"), &status)
+		if len(status.Attempts) != len(scripts)/2 {
+			t.Fatalf("unexpected stage count %d", len(status.Attempts))
+		}
+		last := status.Attempts[len(status.Attempts)-1]
+		var result struct{ Summary string }
+		// The stage aggregates the Planner's A2A dispatch and two Worker tools.
+		if json.Unmarshal(last.Result, &result) != nil || result.Summary != summary ||
+			last.Metrics == nil || !last.Metrics.ReportsComplete ||
+			last.Metrics.ModelCalls != calls || last.Metrics.TotalTokens != 16*calls ||
+			last.Metrics.ToolCalls != 3 || last.Metrics.ToolFailures != 0 {
+			t.Fatalf("%s incorrect summary %q or accounting %+v", workflow, result.Summary, last.Metrics)
 		}
 	}
 	if h.gateway.CompletedStages() != len(scripts) || len(h.gateway.Failures()) > 0 {

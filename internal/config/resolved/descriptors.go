@@ -289,6 +289,9 @@ func builtInDescriptors() descriptorTable {
 			"source-analysis@1": {
 				Tools: []string{"list_source_files", "read_source", "search_source"},
 			},
+			"inquiry-review@1": {
+				Tools: []string{"finish_inquiry", "read_inquiry"},
+			},
 			"text-artifacts@1": {
 				Tools: []string{"ask_question", "assess_evidence", "choose_question", "finish_inquiry", "leave_open", "next_hypothesis", "propose_questions", "read_inquiry", "read_research_answers", "read_research_context", "read_research_options", "read_research_rows", "record_expectations", "record_observation", "record_research_candidates", "record_research_choice", "record_research_draft", "record_research_observation", "record_research_review", "record_rule", "request_review", "write_report", "write_text_artifact"},
 			},

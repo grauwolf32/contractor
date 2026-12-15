@@ -382,22 +382,26 @@ class WorkerCompletionPipeline:
                 artifacts[slot] = exact
         return artifacts
 
-    def observe_artifacts(self, tool: Any, cursor: int) -> None:
+    def observe_artifacts(self, tool: Any, cursor: int) -> ArtifactRef | None:
+        """Project the batch once and return the final observed revision of this call."""
         observations = getattr(tool, "observed_exact_refs_since", None)
         if not callable(observations):
-            return
+            return None
         try:
+            last = None
             refs = observations(cursor)
             for ref in refs:
                 exact = ref.require_exact()
                 if not is_reserved_memory_binding(exact.namespace, exact.name):
                     self.refs.append(exact)
                     self._resources.selected_versions.observe(exact)
+                    last = exact
+            return last
         except Exception:
             # A provenance adapter defect must not turn a completed tool side
             # effect into an invented result. Omitting the ref fails the Stage
             # result contract closed at the Planner boundary.
-            return
+            return None
 
 
 def _decode_model_result(

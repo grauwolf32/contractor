@@ -95,7 +95,7 @@ The Worker completion boundary selects one of two strategies:
 
 | Selected contract | Completion behavior |
 | --- | --- |
-| Omitted / ordinary | Terminal text → local Runtime validation → trusted projection. Existing optional summarizer remains unchanged. No mandatory Audit tool check. |
+| Omitted / ordinary | Terminal text or a verified write receipt under [WRK-R210](../execution/worker.md) → local Runtime validation → trusted projection. Existing optional summarizer remains unchanged. No mandatory Audit tool check. |
 | `audit-check-results@1` | Check Runtime's validated per-item collection → seal → deterministic ZIP publication → Runtime-authored WorkerResult. No LLM serializer. |
 
 Under the Audit-check strategy the boundary outcomes of

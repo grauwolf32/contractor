@@ -18,10 +18,12 @@ from contractor_runtime.adapters import RuntimeInstrumentation, RuntimeSpan
 from contractor_runtime.adapters.content import capture_span_content
 from contractor_runtime.adapters.genai import usage_attributes
 from contractor_runtime.adapters.instrumentation import end_isolated_span, start_isolated_span
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.llm_cost import CostPhase
 from contractor_runtime.core.diagnostics import phase as diagnostic_phase
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.tool_errors import ToolExecutionError, ToolResultDiagnostic
+from contractor_runtime.core.worker_completion import TerminalWrite
 from contractor_runtime.llm.image_parts import image_result_metadata
 from contractor_runtime.llm.openai import GatewayModelError
 from contractor_runtime.llm.response import (
@@ -149,7 +151,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         budget: Callable[[], InvocationBudget | None],
         instrumentation: RuntimeInstrumentation | None,
         model_alias: str,
-        observe_artifacts: Callable[[Any, int], None],
+        observe_artifacts: Callable[[Any, int], ArtifactRef | None],
         allowed_tool_names: frozenset[str],
         check_admission: Callable[[], None] | None = None,
         history: ToolHistory | None = None,
@@ -160,6 +162,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         summarizer_enabled: bool = False,
         compaction: CompactionTrigger | None = None,
         completion_ready: Callable[[], Awaitable[bool]] | None = None,
+        terminal_write: TerminalWrite | None = None,
         clock: Callable[[], float] = time.monotonic,
         compactor_model_alias: str | None = None,
         tool_rejected: Callable[[], None] | None = None,
@@ -188,6 +191,10 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._response_recovery_used = False
         self._compaction = compaction
         self._completion_ready = completion_ready
+        self._terminal_write = terminal_write
+        self._single_call = False
+        self.terminal_settled = False
+        self.terminal_ref: ArtifactRef | None = None
         self._clock = clock
         self._compactor_model_alias = compactor_model_alias
         self._lock = asyncio.Lock()
@@ -220,6 +227,9 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._projection_failed = False
         self._tool_cancellation_observed = False
         self._tool_execution_error_code = None
+        self._single_call = False
+        self.terminal_settled = False
+        self.terminal_ref = None
         self._prepared = (invocation_id, subtask_id)
 
     def prepare_continuation(self, *, invocation_id: str, sdk_invocation_id: str) -> None:
@@ -320,7 +330,9 @@ class WorkerInstrumentationPlugin(BasePlugin):
             self._admit_call()
             if self._pending_tools or self._settling_tools:
                 raise RuntimeError("Worker model call overlapped unfinished tools")
-            if self._completion_ready is not None and await self._completion_ready():
+            if self.terminal_settled or (
+                self._completion_ready is not None and await self._completion_ready()
+            ):
                 # Only the completion owner decides readiness. The Runner is
                 # joined before Runtime enters its ordinary publication path.
                 raise WorkerCompletionRequested()
@@ -384,6 +396,14 @@ class WorkerInstrumentationPlugin(BasePlugin):
             if not self._pending_models:
                 return
             content = getattr(llm_response, "content", None)
+            if self._terminal_write is not None:
+                self._single_call = (
+                    sum(
+                        getattr(part, "function_call", None) is not None
+                        for part in getattr(content, "parts", None) or ()
+                    )
+                    == 1
+                )
             for part in getattr(content, "parts", None) or ():
                 function_call = getattr(part, "function_call", None)
                 if function_call is not None and not function_call.id:
@@ -695,6 +715,13 @@ class WorkerInstrumentationPlugin(BasePlugin):
                     )
                 if rejection is not None:
                     break
+            if (
+                self._terminal_write is not None
+                and getattr(owner, "terminal_write", None) is self._terminal_write
+            ):
+                if not self._single_call or self.terminal_settled:
+                    rejection = ToolInputError("Submit the terminal write alone in one tool call.")
+                self._single_call = False
             if rejection is not None:
                 pending.error = rejection
                 if self._tool_rejected is not None:
@@ -929,6 +956,8 @@ class WorkerInstrumentationPlugin(BasePlugin):
             self._used_sdk_invocation_ids.clear()
             self._active_session_identity = None
             self._continuation = None
+            self.terminal_ref = None
+            self.terminal_settled = False
             self._invocation_metrics = None
             self._workspace_observations = None
             return snapshot
@@ -975,6 +1004,8 @@ class WorkerInstrumentationPlugin(BasePlugin):
             self._used_sdk_invocation_ids.clear()
             self._active_session_identity = None
             self._continuation = None
+            self.terminal_ref = None
+            self.terminal_settled = False
             self._invocation_metrics = None
             self._workspace_observations = None
 
@@ -1015,11 +1046,27 @@ class WorkerInstrumentationPlugin(BasePlugin):
             self._tool_settled(callback_context, failed)
         if not failed and observation is not None:
             self._operations.remember(pending.operation_id, observation)
+        observed = None
         if not failed and pending.observation_cursor is not None:
             try:
-                self._observe_artifacts(pending.owner, pending.observation_cursor)
+                observed = self._observe_artifacts(pending.owner, pending.observation_cursor)
             except Exception:
                 self._projection_failed = True
+        if (
+            not failed
+            and pending.known
+            and self._terminal_write is not None
+            and getattr(pending.owner, "terminal_write", None) is self._terminal_write
+        ):
+            # Never repeat a successful write to repair its own receipt. A missing
+            # or inconsistent revision fails closed after the Runner has joined.
+            self.terminal_settled = True
+            if (
+                observed is not None
+                and isinstance(result, Mapping)
+                and result.get("artifact") == observed.model_dump(by_alias=True)
+            ):
+                self.terminal_ref = observed
         if not failed:
             extractor = getattr(pending.owner, "contractor_observation", None)
             workspace = self._workspace_observations
