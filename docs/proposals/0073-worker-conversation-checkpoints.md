@@ -910,7 +910,7 @@ allocation. Верхние пределы оставляют запас отно
 | Задача | Результат | Человеко-дни |
 | --- | --- | ---: |
 | [V581-001](../../tasks/done/v581-001-worker-dialogue-demonstration.yml) | Два процесса Worker и проверка существующих переходов | 1–2 |
-| [V581-002](../../tasks/v581-002-human-input-operation.yml) | Ожидание владельца в Server operation и приём ответа через API | 2–4 |
+| [V581-002](../../tasks/done/v581-002-human-input-operation.yml) | Ожидание владельца в Server operation и приём ответа через API | 2–4 |
 | [V581-003](../../tasks/v581-003-run-question-ui.yml) | Вопрос и подтверждённый ответ в карточке Run | 1–2 |
 | [V581-004](../../tasks/v581-004-one-question-worker-resume.yml) | Один `ask_human` от Worker, зашифрованный снимок в ArtifactStore и `ArtifactRef` в новой allocation | 4–6 |
 | [V581-005](../../tasks/v581-005-checkpoint-recovery-and-erasure.yml) | Восстановление после сбоев, лимиты, отзыв доступа и освобождение удержаний | 1,5–2 |

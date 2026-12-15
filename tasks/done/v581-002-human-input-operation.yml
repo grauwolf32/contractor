@@ -5,7 +5,7 @@ milestone: worker-human-input-2026-12
 epic: execution-core
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V581-001]
 languages: [go, sql, yaml, typescript, markdown]
 goal: >-
@@ -167,3 +167,19 @@ tests:
     covers: [A3]
   - command: "python3 scripts/check_spec.py"
     covers: [A3]
+
+implementation_commit: 1c22c624bd0cc1f394a434b499d38f69745f2930
+verification: >-
+  2026-12-16 on disposable PostgreSQL 17.11. All listed commands passed with nonempty
+  selections (Go with -v). The one-tool-lane process case started no Runtime or model.
+  Another Run finished while the first was parked. After Server restart the same question
+  and expiry survived and both reports were generated. Receipt replay, competing keys,
+  cancellation, Queue Pause, wrong owner, missing key, corruption, all three choices, expiry,
+  1,024 dormant Runs, purge, upgrade and key checks passed. Additional focused coverage passed
+  for claim plans, projected reads, migrations, operations, request contracts, layers, catalog
+  parity and the regenerated ERD. No full suite or deployment. Two independent repository
+  guards still flag existing main sources. TestKeyedMutationsUseTheSharedHelpers flags the
+  session lease simulation in model_capacity_migration_test.go (V577-008). The release graph
+  reports unselected InquiryReviewReceipt, ObservedPool and OpenMenu tests. The new process
+  case is included. This delivery covers direct owner input only. Static Workflow templates
+  and output formats are visible. No private answer is copied to a result or event.
