@@ -31,7 +31,15 @@ from contractor_runtime.toolsets.common.artifacts import (
     _unconfigured_client,
 )
 from contractor_runtime.toolsets.common.document_page import DocumentPage
-from contractor_runtime.toolsets.common.document_scope import GroupArgs
+from contractor_runtime.toolsets.common.document_scope import (
+    GROUP_GUIDANCE,
+    PASS_GUIDANCE,
+    GroupArgs,
+    Opened,
+    Remaining,
+    Resolved,
+    Reviewed,
+)
 from contractor_runtime.toolsets.common.document_session import (
     DocumentSession,
 )
@@ -263,11 +271,11 @@ class _LikeC4Session(DocumentSession[str]):
         self, reviewed: str, remaining: str, update: GroupArgs | None = None
     ) -> dict[str, Any]:
         async with self._lock:
-            self._pass_document = None
-            return await self._validating(self._finish_pass(reviewed, remaining, update))
+            scope_fields = self._begin_pass(reviewed, remaining, update)
+            return await self._validating(self._finish_pass(reviewed, remaining, scope_fields))
 
     async def _finish_pass(
-        self, reviewed: str, remaining: str, update: GroupArgs | None
+        self, reviewed: str, remaining: str, scope_fields: dict[str, Any]
     ) -> dict[str, Any]:
         content, _ = self._require_document()
         baseline = await self._baseline()
@@ -298,7 +306,7 @@ class _LikeC4Session(DocumentSession[str]):
             changed=changed,
             gaps=False,
             metrics=metrics,
-            update=update,
+            scope_fields=scope_fields,
         )
 
     async def validate(self, *, views: bool = False) -> dict[str, Any]:
@@ -567,21 +575,15 @@ def _graph_delta(previous: dict[str, Any], graph: dict[str, Any]) -> tuple[bool,
 
 class FinishLikeC4PassTool(_BaseLikeC4Tool):
     name = "finish_likec4_pass"
-    description = """Compile and check the prepared architecture, then record progress.
-    Call after edits. ready means this batch is saved. The Workflow decides whether to repeat.
-
-    Args:
-        reviewed: Source scope reviewed this pass, 1 to 512 characters.
-        remaining: Unfinished scope or uncertainties, up to 512 characters. Empty only after review.
-
-    Returns:
-        Batch readiness, validation diagnostics on failure or the recorded decision.
-    """
+    description = (
+        "Compile the prepared LikeC4 model and record this pass. Track only LikeC4 work. "
+        + PASS_GUIDANCE
+    )
 
     def document_ready(self) -> bool:
         return self._session.pass_ready(DEFAULT_TARGET_NAME)
 
-    async def __call__(self, reviewed: str, remaining: str) -> dict[str, Any]:
+    async def __call__(self, reviewed: Reviewed, remaining: Remaining) -> dict[str, Any]:
         return await self._call(
             {"reviewed": reviewed, "remaining": remaining},
             self._session.finish_pass(reviewed, remaining),
@@ -591,21 +593,13 @@ class FinishLikeC4PassTool(_BaseLikeC4Tool):
 
 class GroupedLikeC4PassTool(_BaseLikeC4Tool):
     name = "finish_likec4_pass"
-    description = """Validate and record one batch. Unmentioned groups remain open.
-
-    Args:
-        reviewed: What was verified against source in this pass, 1 to 512 characters.
-        remaining: Additional unfinished work only, up to 512 characters. Empty if none.
-        opened: New unfinished groups, up to 32 names of 1 to 96 characters. Use [] if none.
-        resolved: Up to 32 objects. Supply group (exact prior name), outcome (checked or
-            excluded), and reason (1 to 160 characters). Use [] if none.
-    """
+    description = FinishLikeC4PassTool.description + GROUP_GUIDANCE
 
     def document_ready(self) -> bool:
         return self._session.pass_ready(DEFAULT_TARGET_NAME)
 
     async def __call__(
-        self, reviewed: str, remaining: str, opened: list[str], resolved: list[dict[str, Any]]
+        self, reviewed: Reviewed, remaining: Remaining, opened: Opened, resolved: Resolved
     ) -> dict[str, Any]:
         return await self._call(
             {"reviewed": reviewed, "remaining": remaining, "opened": opened, "resolved": resolved},
