@@ -6,7 +6,8 @@ epic: execution-core
 kind: chore
 introduced_by: V564-125
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: f7b68f650afcdcf7baf36fefc5327f5b788b5175
 depends_on: []
 languages:
 - go
@@ -40,3 +41,5 @@ tests:
   covers:
   - A1
   - A2
+verification: Six selected Go tests passed, including maximum-length private copies, foreign and missing exits
+  and checked snapshot replay. The locked catalog validated all 127 Workflows.
