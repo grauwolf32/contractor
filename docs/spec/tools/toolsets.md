@@ -692,6 +692,14 @@ or subsequent edit cannot authorize completion. The baseline is the exact
 prepared input even on reallocation. Keep its identity in the saved record
 and out of the model projection.
 
+When resuming a prepared incremental document, read the current progress
+metadata once. Only a definite absence allows a create. Restore an existing
+revision as the conditional write base before the first model response.
+A changed binding causes a conflict. Never reuse readiness from a previous
+invocation. If both incremental and full checks are selected, each must
+succeed on the current document. Saving a partial batch cannot satisfy the
+full coverage check.
+
 A successful batch sets `ready` for that batch. The record carries exact
 baseline and document references, reviewed and remaining scope, metrics,
 reasons and the WFL-R104 string decision. Return `continue` for an absent

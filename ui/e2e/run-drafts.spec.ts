@@ -20,6 +20,7 @@ const PROJECT_ID = "project_run_draft";
 const WORKFLOW_NAME = "draft-workflow";
 const WORKFLOW_VERSION = "1";
 const WORKFLOW_SELECTOR = `${WORKFLOW_NAME}@${WORKFLOW_VERSION}`;
+const previewDigest = "sha256:" + "a".repeat(64);
 const timestamp = "2026-09-06T12:00:00Z";
 
 const workflow = workflowResource(WORKFLOW_NAME, WORKFLOW_VERSION, {
@@ -133,6 +134,19 @@ async function installFixture(
         });
         return;
       }
+      if (
+        path === `/v1/projects/${PROJECT_ID}/model-selection` &&
+        url.searchParams.get("workflow") === WORKFLOW_SELECTOR
+      ) {
+        return fulfillJSON(route, {
+          projectRevision: "1",
+          available: true,
+          source: "server",
+          modelLimits: { local: 1 },
+          profiles: { local: { base: ["worker.server"], alternatives: [] } },
+          digest: previewDigest,
+        });
+      }
       if (path === `/v1/projects/${PROJECT_ID}`) {
         await fulfillJSON(
           route,
@@ -225,7 +239,10 @@ for (const optionalInput of [false, true]) {
     });
     const apiOrigin = mockedAPIOrigin();
     await installFixture(page, apiOrigin, { metadataGate, optionalInput });
-    const submissions: Array<{ artifacts: unknown }> = [];
+    const submissions: Array<{
+      artifacts: unknown;
+      expectedModelSelectionDigest: string;
+    }> = [];
     await page.route(
       `${apiOrigin}/v1/projects/${PROJECT_ID}/runs`,
       async (route) => {
@@ -283,6 +300,7 @@ for (const optionalInput of [false, true]) {
     await expect(start).toBeEnabled();
     await start.click();
     await expect.poll(() => submissions.length).toBe(1);
+    expect(submissions[0]?.expectedModelSelectionDigest).toBe(previewDigest);
     expect(submissions[0]?.artifacts).toEqual({
       source: uploadedArtifact.artifact,
     });

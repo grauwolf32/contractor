@@ -1100,7 +1100,7 @@ def test_prepared_likec4_resumes_current_and_restricts_load(tmp_path, seeded):
                 resources=state.resources,
                 prepared_document=document,
             )
-            assert state.resources.prepared_document().name == "architecture"
+            assert state.resources.prepared_bindings()[0].name == "architecture"
             return tools
 
         tools = await open_session()

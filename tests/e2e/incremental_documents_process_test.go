@@ -5,6 +5,7 @@ package e2e
 import (
 	"bytes"
 	"fmt"
+	"net/http"
 	"testing"
 )
 
@@ -79,15 +80,29 @@ func testIncrementalDocuments(t *testing.T) {
 					return nil
 				}
 				steps = append(steps, toolGatewayStep(finish, fixedArguments(map[string]any{"reviewed": "app.py", "remaining": remaining})), end)
+				if i == 1 && !tc.draft {
+					// Fail after both the edit and progress have committed. Resume
+					// must compare to the original seed and update progress by CAS.
+					steps[len(steps)-1].modelFail = true
+					scripts = append(scripts, domainGatewayStage{name: slot + "-interrupted", tools: tools, steps: steps})
+					steps = []domainGatewayStep{toolGatewayStep(finish, fixedArguments(map[string]any{"reviewed": "app.py after resume", "remaining": ""})), end}
+				}
 				scripts = append(scripts, domainGatewayStage{name: fmt.Sprintf("%s-pass-%d", slot, i), tools: tools, steps: steps})
 			}
 			h := startConfiguredFindingsHarness(t, scripts, nil)
 			project := createProjectResource(t, h.client, h.baseURL)
 			source := uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", "source", "application/zip", projectSourceArchive(t))
 			rid := postProjectRun(t, h.client, h.baseURL, project.ProjectID, "incremental-"+slot, projectRunRequest(tc.workflow, map[string]artifactRef{"source": source}), false)
+			if !tc.draft {
+				failed := waitForFindingsRun(t, h, rid, "failed")
+				if failed.ResumeStageExecutionID == nil || h.gateway.CompletedStages() != 2 {
+					t.Fatal("missing continuation after saved progress")
+				}
+				basicAuditRequest(t, h, http.MethodPost, "/v1/runs/"+rid+"/resume", map[string]string{"stageExecutionId": *failed.ResumeStageExecutionID}, "", 0, http.StatusAccepted)
+			}
 			waitForFindingsRun(t, h, rid, "succeeded")
 			data, _ := download(t, h.client, h.baseURL+"/v1/runs/"+rid+"/outputs/"+slot)
-			if !bytes.Contains(data, []byte(want)) || h.gateway.CompletedStages() != count || len(h.gateway.Failures()) > 0 {
+			if !bytes.Contains(data, []byte(want)) || h.gateway.CompletedStages() != len(scripts) || len(h.gateway.Failures()) > 0 {
 				t.Fatal("missing cumulative output or wrong iteration count", h.gateway.Failures())
 			}
 		})

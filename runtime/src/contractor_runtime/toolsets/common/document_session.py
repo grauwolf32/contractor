@@ -65,23 +65,27 @@ class DocumentSession[D]:
         self._target_name: str | None = None
         self._revision: str | None = None
         self._checked: ArtifactRef | None = None
-        self._pass_ref: ArtifactRef | None = None
+        self._progress: ArtifactRef | None = None
+        self._pass_document: ArtifactRef | None = None
         self._pass_seed: ArtifactRef | None = None
 
     def checked_current(self, target: str) -> bool:
         """Only a successful check of the selected output revision permits finish."""
+        return self._current(target, self._checked)
+
+    def _current(self, target: str, ref: ArtifactRef | None) -> bool:
         return (
-            self._checked is not None
+            ref is not None
             and self._target_name == target
-            and self._checked.revision == self._revision
-            and self._client.versions.current(self._namespace, target) == self._checked
+            and ref.revision == self._revision
+            and self._client.versions.current(self._namespace, target) == ref
         )
 
     def pass_ready(self, target: str) -> bool:
         return (
-            self.checked_current(target)
-            and self._pass_ref is not None
-            and self._client.versions.current(self._namespace, "progress") == self._pass_ref
+            self._current(target, self._pass_document)
+            and self._progress is not None
+            and self._client.versions.current(self._namespace, "progress") == self._progress
         )
 
     async def _baseline(self) -> D | None:
@@ -105,7 +109,7 @@ class DocumentSession[D]:
     ) -> dict[str, Any]:
         """Bind the gate to the validated revision while holding the session lock."""
         _, document = self._require_document()
-        if not self.checked_current(document.name):
+        if not self._current(document.name, document):
             raise ToolInputError("Check the current revision before recording progress")
         if (
             not isinstance(reviewed, str)
@@ -161,10 +165,11 @@ class DocumentSession[D]:
             read_tool=self.read_tool,
         )
         versions.observe(written.artifact)
-        self._pass_ref = written.artifact.require_exact()
+        self._progress = written.artifact.require_exact()
+        self._pass_document = document
         # The source of a prepared copy is construction metadata, not model input.
         del report["baseline"]
-        return {"ready": True, "progress": self._pass_ref.model_dump(by_alias=True), **report}
+        return {"ready": True, "progress": self._progress.model_dump(by_alias=True), **report}
 
     def _decode_seed(self, data: bytes, media_type: str) -> D:
         """Decode and completely validate seed bytes; runs in a worker thread."""
@@ -191,7 +196,12 @@ class DocumentSession[D]:
             )
 
     async def prepare(
-        self, name: str, seed: ArtifactRef | None, blank: Callable[[], tuple[D, bytes]]
+        self,
+        name: str,
+        seed: ArtifactRef | None,
+        blank: Callable[[], tuple[D, bytes]],
+        *,
+        incremental: bool,
     ) -> None:
         """Reuse the current output before copying a pin or creating a blank document."""
         try:
@@ -212,6 +222,17 @@ class DocumentSession[D]:
                         await self._load_value(value, name, None)
                 else:
                     await self._load_value(value, name, None)
+                    if incremental:
+                        # An interrupted pass may already have published progress.
+                        # Pin its head once, before any model response starts.
+                        target = ArtifactRef(namespace=self._namespace, name="progress")
+                        try:
+                            metadata = await self._client.read_artifact_metadata(target)
+                        except ArtifactAPIError as error:
+                            if error.code != "artifact_not_found":
+                                raise
+                        else:
+                            self._progress = metadata.artifact.require_exact()
                 self._prepared_target = name
                 self._pass_seed = seed
         except DocumentWriteUnconfirmed as error:
@@ -221,8 +242,12 @@ class DocumentSession[D]:
         except ValueError as error:
             raise DocumentPreparationError(retryable=False) from error
 
-    def prepared_ref(self) -> ArtifactRef:
-        return self._require_document()[1]
+    def prepared_bindings(self) -> tuple[ArtifactRef, ...]:
+        """Start an invocation with the confirmed document and optional progress revision."""
+        self._checked = None
+        self._pass_document = None
+        document = self._require_document()[1]
+        return (document,) if self._progress is None else (document, self._progress)
 
     async def load(
         self,
@@ -334,7 +359,7 @@ class DocumentSession[D]:
 
     def _remember(self, document: D, target_name: str, artifact: ArtifactRef) -> None:
         self._checked = None
-        self._pass_ref = None
+        self._pass_document = None
         self._document = document
         self._target_name = target_name
         self._revision = artifact.require_exact().revision

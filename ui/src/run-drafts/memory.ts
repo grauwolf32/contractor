@@ -43,13 +43,15 @@ export interface RunDraftSummary extends RunDraftIdentity {
   ambiguousSubmission: boolean;
 }
 
+type Submission = "idle" | "pending" | "ambiguous" | "review";
+
 export interface RunDraftEntry {
   readonly key: string;
   readonly generation: number;
   readonly identity: RunDraftIdentity;
   readonly keyring: RunDraftKeyring;
   state: RunDraftState;
-  ambiguousSubmission: boolean;
+  submission: Submission;
   activeConsumers: number;
   current: boolean;
   meaningful: boolean;
@@ -114,7 +116,7 @@ function summary(entry: RunDraftEntry): RunDraftSummary {
     key: entry.key,
     ...entry.identity,
     updatedAt: entry.updatedAt,
-    ambiguousSubmission: entry.ambiguousSubmission,
+    ambiguousSubmission: entry.submission === "ambiguous",
   };
 }
 
@@ -189,7 +191,7 @@ function reconcileSuggestions(
   entry.state = state;
   entry.initialState = cloneState(incoming);
   entry.meaningful =
-    entry.ambiguousSubmission ||
+    entry.submission !== "idle" ||
     entry.keyring.hasSubmission() ||
     !sameState(entry.state, entry.initialState);
 }
@@ -228,7 +230,7 @@ export class RunDraftMemoryStore {
       keyring: new RunDraftKeyring(),
       state: cloneState(initialState),
       initialState: cloneState(initialState),
-      ambiguousSubmission: false,
+      submission: "idle",
       activeConsumers: 0,
       current: true,
       meaningful: false,
@@ -281,29 +283,33 @@ export class RunDraftMemoryStore {
     if (internal !== entry || !entry.current) return false;
     entry.state = cloneState(state);
     entry.meaningful =
-      entry.ambiguousSubmission ||
+      entry.submission !== "idle" ||
       entry.keyring.hasSubmission() ||
       !sameState(entry.state, internal.initialState);
     entry.updatedAt = new Date().toISOString();
     return true;
   }
 
-  markSubmitted(entry: RunDraftEntry): boolean {
-    if (!this.isCurrent(entry)) return false;
-    entry.meaningful = true;
-    entry.updatedAt = new Date().toISOString();
-    return true;
-  }
+  // A mutation can settle after a different instance of the form has mounted.
+  readonly #listeners = new Set<() => void>();
 
-  setAmbiguousSubmission(entry: RunDraftEntry, ambiguous: boolean): boolean {
+  subscribe = (listener: () => void) => {
+    this.#listeners.add(listener);
+    return () => {
+      this.#listeners.delete(listener);
+    };
+  };
+
+  setSubmission(entry: RunDraftEntry, submission: Submission): boolean {
     const internal = this.#entries.get(entry.key);
     if (internal !== entry || !entry.current) return false;
-    entry.ambiguousSubmission = ambiguous;
+    entry.submission = submission;
     entry.meaningful =
-      ambiguous ||
+      submission !== "idle" ||
       entry.keyring.hasSubmission() ||
       !sameState(entry.state, internal.initialState);
     entry.updatedAt = new Date().toISOString();
+    for (const listener of this.#listeners) listener();
     return true;
   }
 

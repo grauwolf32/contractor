@@ -185,8 +185,13 @@ class OpenAPIToolsetFactory:
             protect_initialization="check_openapi_coverage" in selected,
         )
         if prepared_document is not None:
-            await session.prepare(DEFAULT_TARGET_NAME, prepared_document.seed, _blank_document)
-            resources.prepared_document = session.prepared_ref
+            await session.prepare(
+                DEFAULT_TARGET_NAME,
+                prepared_document.seed,
+                _blank_document,
+                incremental="finish_openapi_pass" in selected,
+            )
+            resources.prepared_bindings = session.prepared_bindings
         secrets = runtime_secrets(runtime_settings)
         constructors = {
             "check_openapi_coverage": CheckOpenAPICoverageTool,
@@ -521,12 +526,14 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
     async def coverage_check(self) -> dict[str, Any]:
         async with self._lock:
             self._checked = None
-            return await self._validating(self._coverage_current())
+            result = await self._validating(self._coverage_current())
+            if not result["ready"]:
+                self._pass_document = None
+            return result
 
     async def finish_pass(self, reviewed: str, remaining: str) -> dict[str, Any]:
         async with self._lock:
-            self._checked = None
-            self._pass_ref = None
+            self._pass_document = None
             baseline = await self._baseline()
             result = await self._validating(self._coverage_current(batch=True))
             if not result["ready"]:
@@ -586,7 +593,8 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             and not validation["issuesTruncated"]
             and not validation["issues"]
         ):
-            self._checked = artifact
+            if not batch:
+                self._checked = artifact
             result["ready"] = True
         return result
 

@@ -114,8 +114,13 @@ class LikeC4ToolsetFactory:
             raise TypeError("likec4@1 received an invalid subprocess handle")
         session = _LikeC4Session(client, namespace, workspace.path, launcher)
         if prepared_document is not None:
-            await session.prepare(DEFAULT_TARGET_NAME, prepared_document.seed, lambda: ("", b""))
-            resources.prepared_document = session.prepared_ref
+            await session.prepare(
+                DEFAULT_TARGET_NAME,
+                prepared_document.seed,
+                lambda: ("", b""),
+                incremental="finish_likec4_pass" in selected,
+            )
+            resources.prepared_bindings = session.prepared_bindings
         secrets = runtime_secrets(runtime_settings)
         constructors = {
             "check_likec4_views": CheckLikeC4ViewsTool,
@@ -247,12 +252,11 @@ class _LikeC4Session(DocumentSession[str]):
 
     async def finish_pass(self, reviewed: str, remaining: str) -> dict[str, Any]:
         async with self._lock:
-            self._checked = None
-            self._pass_ref = None
+            self._pass_document = None
             return await self._validating(self._finish_pass(reviewed, remaining))
 
     async def _finish_pass(self, reviewed: str, remaining: str) -> dict[str, Any]:
-        content, artifact = self._require_document()
+        content, _ = self._require_document()
         baseline = await self._baseline()
 
         async def compile_graph(text: str) -> dict[str, Any]:
@@ -275,7 +279,6 @@ class _LikeC4Session(DocumentSession[str]):
         else:
             previous = {}
         changed, metrics = await self._prepare(_graph_delta, previous, graph)
-        self._checked = artifact
         return await self._record_pass(
             reviewed=reviewed, remaining=remaining, changed=changed, gaps=False, metrics=metrics
         )
@@ -308,6 +311,8 @@ class _LikeC4Session(DocumentSession[str]):
                 )
                 if ready:
                     self._checked = artifact
+                else:
+                    self._pass_document = None
                 result.update(ready=ready, review=review)
             return result
 

@@ -36,14 +36,14 @@ describe("RunDraftMemoryStore", () => {
       parameters: { objective: "Inspect the API" },
     };
     const key = standalone.keyring.keyFor(request, "standalone");
-    store.markSubmitted(standalone);
-    store.setAmbiguousSubmission(standalone, true);
+    store.setSubmission(standalone, "pending");
+    store.setSubmission(standalone, "ambiguous");
 
     const restored = acquired(store, "inspect");
     expect(restored).toBe(standalone);
     expect(restored.state.parameters.objective).toBe("Inspect the API");
     expect(restored.keyring.keyFor(request, "standalone")).toBe(key);
-    expect(restored.ambiguousSubmission).toBe(true);
+    expect(restored.submission).toBe("ambiguous");
 
     const project = acquired(store, "inspect", "project-a");
     const otherVersion = store.acquire(
@@ -122,7 +122,7 @@ describe("RunDraftMemoryStore", () => {
     late.artifactSelections.source = "sources/late@r1";
 
     expect(store.replaceState(stale, late)).toBe(false);
-    expect(store.setAmbiguousSubmission(stale, true)).toBe(false);
+    expect(store.setSubmission(stale, "ambiguous")).toBe(false);
     expect(replacement.state.artifactSelections.source).toBeUndefined();
   });
 
@@ -131,7 +131,7 @@ describe("RunDraftMemoryStore", () => {
     (projectId) => {
       const store = new RunDraftMemoryStore("owner-a");
       const stale = acquired(store, "inspect", projectId);
-      store.markSubmitted(stale);
+      store.setSubmission(stale, "pending");
       store.discard(stale);
       const replacement = acquired(store, "inspect", projectId);
       const state = structuredClone(replacement.state);
@@ -146,13 +146,13 @@ describe("RunDraftMemoryStore", () => {
         request,
         projectId ?? "standalone",
       );
-      store.setAmbiguousSubmission(replacement, true);
+      store.setSubmission(replacement, "ambiguous");
 
       store.discard(stale);
 
       expect(store.isCurrent(replacement)).toBe(true);
       expect(replacement.state).toEqual(state);
-      expect(replacement.ambiguousSubmission).toBe(true);
+      expect(replacement.submission).toBe("ambiguous");
       expect(
         replacement.keyring.keyFor(request, projectId ?? "standalone"),
       ).toBe(key);

@@ -595,9 +595,16 @@ describe("Workflow routes", () => {
     },
   );
 
-  it.each([true, false])(
-    "replays a lost Project Run after reopening with a new preview (available=%s)",
-    async (available) => {
+  it.each([
+    { available: true, pending: false },
+    { available: false, pending: false },
+    { available: true, pending: true },
+    { available: false, pending: true },
+  ])(
+    "replays a lost Project Run after reopening with a new preview: %j",
+    async ({ available, pending }) => {
+      const firstResponse = deferred<Response>();
+      const staleResponse = deferred<Response>();
       const submissions: Request[] = [];
       const store = new RunDraftMemoryStore("user_local");
       const { router, user } = renderWithAPI(null, {
@@ -625,6 +632,8 @@ describe("Workflow routes", () => {
           },
           "POST /v1/projects/{projectId}/runs": ({ request }) => {
             submissions.push(request);
+            if (pending && submissions.length === 1)
+              return firstResponse.promise;
             if (submissions.length === 2 || submissions.length === 3)
               return failure(
                 503,
@@ -632,7 +641,9 @@ describe("Workflow routes", () => {
                 "Storage temporarily unavailable",
               );
             if (submissions.length === 4)
-              return failure(412, "precondition_failed");
+              return pending
+                ? staleResponse.promise
+                : failure(412, "precondition_failed");
             return responseLost();
           },
         }),
@@ -662,13 +673,33 @@ describe("Workflow routes", () => {
       await user.click(
         screen.getByRole("button", { name: "Start Project Workflow Run" }),
       );
-      await screen.findByRole("button", { name: "Retry same request" });
-      await act(async () => {
-        await router.navigate("/away");
-      });
-      await act(async () => {
-        await router.navigate("/setup");
-      });
+      async function reopen() {
+        await act(async () => {
+          await router.navigate("/away");
+        });
+        await act(async () => {
+          await router.navigate("/setup");
+        });
+      }
+      await waitFor(() => expect(submissions).toHaveLength(1));
+      if (pending) {
+        await reopen();
+        await screen.findByText(
+          available
+            ? "Models for this request"
+            : /project model is unavailable/i,
+        );
+        expect(
+          screen.getByRole("button", { name: "Starting Project Run…" }),
+        ).toBeDisabled();
+        await act(async () =>
+          firstResponse.reject(new TypeError("response lost after reopening")),
+        );
+        await screen.findByRole("button", { name: "Retry same request" });
+      } else {
+        await screen.findByRole("button", { name: "Retry same request" });
+        await reopen();
+      }
       const field = await screen.findByLabelText(/^objective/i);
       await user.type(field, "x");
       const changed = await screen.findByRole("button", {
@@ -695,14 +726,7 @@ describe("Workflow routes", () => {
       for (const n of [3, 4]) {
         await screen.findByText(/Storage temporarily unavailable/i);
         expect(screen.getByText("The Run may already exist.")).toBeVisible();
-        if (n === 4) {
-          await act(async () => {
-            await router.navigate("/away");
-          });
-          await act(async () => {
-            await router.navigate("/setup");
-          });
-        }
+        if (n === 4) await reopen();
         const retry = await screen.findByRole("button", {
           name: "Retry same request",
         });
@@ -711,6 +735,12 @@ describe("Workflow routes", () => {
         await waitFor(() => expect(submissions).toHaveLength(n));
         expect(submissions[n - 1]!.headers.get("Idempotency-Key")).toBe(key);
         expect(await submissions[n - 1]!.clone().json()).toEqual(original);
+      }
+      if (pending) {
+        await reopen();
+        await act(async () =>
+          staleResponse.resolve(failure(412, "precondition_failed")),
+        );
       }
       const start = await screen.findByRole("button", {
         name: "Start Project Workflow Run",
@@ -722,10 +752,18 @@ describe("Workflow routes", () => {
         expect(start).toBeDisabled();
         return;
       }
+      await screen.findByRole("button", { name: "Confirm updated models" });
+      await reopen();
+      await screen.findByText("Models for this request");
+      const reopenedStart = screen.getByRole("button", {
+        name: "Start Project Workflow Run",
+      });
+      expect(reopenedStart).toBeDisabled();
       await user.click(
         await screen.findByRole("button", { name: "Confirm updated models" }),
       );
-      await user.click(start);
+      await waitFor(() => expect(reopenedStart).toBeEnabled());
+      await user.click(reopenedStart);
       await waitFor(() => expect(submissions).toHaveLength(5));
       expect(submissions[4]!.headers.get("Idempotency-Key")).not.toBe(key);
       expect(await submissions[4]!.clone().json()).toEqual({
@@ -860,7 +898,7 @@ describe("Workflow routes", () => {
       expect(router.state.location.pathname).toBe(formPath);
       expect(store.isCurrent(replacement)).toBe(true);
       expect(replacement.state).toEqual(replacementState);
-      expect(replacement.ambiguousSubmission).toBe(true);
+      expect(replacement.submission).toBe("ambiguous");
       expect(screen.getByLabelText(/^objective/i)).toHaveValue(
         "Replacement request",
       );
