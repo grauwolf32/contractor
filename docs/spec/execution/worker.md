@@ -2251,13 +2251,12 @@ exposes eligible earlier observations to the next model response under TLS-R44.
 It records the call start and duration independently of the model, freezes
 approved projections under TLS-R48 and joins capture before tool settlement.
 
-**WRK-R205.** Runtime renders an exact start readCursor beside each named input
-ref in the task prompt. The cursor owner shares the logical invocation lifetime
-and survives committed compaction; invocation exit rotates its key. V476
-admission decodes cursor-selected exact windows without I/O and uses their
-actual ref/window and image generation. Fresh namespace/name reads remain
-unguarded and interrupt an exact-read series. Revision metadata stays visible
-but is not a model input precondition or a source of recovered authority.
+**WRK-R205.** Runtime renders named task input refs without read tokens.
+It privately binds their names to the exact admitted refs until invocation
+exit, including through committed compaction. A new invocation resolves only
+its own assigned names. Repeat admission uses the actual ref, window and image
+generation of `read_input` without I/O. Fresh `read_artifact` reads interrupt
+an exact series. Revision metadata is informational and grants no authority.
 
 **WRK-R206.** Before ordinary result assembly, a Worker executing a
 terminal publication or checked private handoff selected by WFL-R99 checks the projected exact

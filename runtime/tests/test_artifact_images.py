@@ -10,6 +10,7 @@ from io import BytesIO
 
 import httpx
 import pytest
+from fakes.artifact_reads import read_assigned
 from fakes.worker_state import WorkerState
 from google.genai import types
 from PIL import Image
@@ -167,10 +168,8 @@ def test_exact_image_bytes_replay_after_head_change_and_context_reset(fmt, mime)
         client.head = "image-r2"
         client.values[client.head] = picture(fmt, (3, 1))
         budget.reconcile([])
-        replay = await tool.by_cursor(
-            cursor=tool._cursors.issue(
-                ArtifactRef(namespace="inputs", name="source", revision="image-r1")
-            )
+        replay = await read_assigned(
+            tool, ArtifactRef(namespace="inputs", name="source", revision="image-r1")
         )
         assert replay[ARTIFACT_IMAGE_PART].inline_data.data == data
         assert client.calls == ["read_artifact"] and client.read_limits == [MAX_IMAGE_BYTES]
@@ -192,7 +191,7 @@ def test_invalid_images_limits_windows_and_hidden_refs_release_admission():
             assert budget.pending == budget.count == budget.size == 0
         client = ImageClient()
         tool, budget = reader(client)
-        for kwargs in [{"start_line": 2}, {"max_lines": 1}, {"line_offset": 1}]:
+        for kwargs in [{"offset": 2}, {"limit": 1}, {"line_offset": 1}]:
             with pytest.raises(ToolInputError, match="default line"):
                 await tool("inputs", "source", **kwargs)
         with pytest.raises(ModelArtifactAccessError):
@@ -241,18 +240,14 @@ def test_parallel_image_admission_is_bounded_and_context_can_release_it():
         ]
         budget.reconcile(contents)
         with pytest.raises(ToolInputError) as error:
-            await tool.by_cursor(
-                cursor=tool._cursors.issue(
-                    ArtifactRef(namespace="inputs", name="source", revision="image-r1")
-                )
+            await read_assigned(
+                tool, ArtifactRef(namespace="inputs", name="source", revision="image-r1")
             )
         assert error.value.code == "image_context_limit" and client.calls == ["read_artifact"]
         budget.reconcile([])
         assert (
-            await tool.by_cursor(
-                cursor=tool._cursors.issue(
-                    ArtifactRef(namespace="inputs", name="source", revision="image-r1")
-                )
+            await read_assigned(
+                tool, ArtifactRef(namespace="inputs", name="source", revision="image-r1")
             )
         )["imageDelivery"] == "inline"
         assert client.calls == ["read_artifact"]
@@ -340,6 +335,9 @@ def test_actual_worker_delivers_native_image_through_http_gateway(tmp_path):
             state.metrics,
             (),
             images=state.resources.image_input,
+            inputs=lambda: {
+                "source": ArtifactRef(namespace="inputs", name="source", revision="image-r1")
+            },
         )
         sent, exports = [], []
 
@@ -363,18 +361,8 @@ def test_actual_worker_delivers_native_image_through_http_gateway(tmp_path):
                             "id": "read-1",
                             "type": "function",
                             "function": {
-                                "name": "read_artifact_by_cursor",
-                                "arguments": json.dumps(
-                                    {
-                                        "cursor": tool._cursors.issue(
-                                            ArtifactRef(
-                                                namespace="inputs",
-                                                name="source",
-                                                revision="image-r1",
-                                            )
-                                        ),
-                                    }
-                                ),
+                                "name": "read_input",
+                                "arguments": json.dumps({"name": "source"}),
                             },
                         }
                     ],
@@ -542,6 +530,9 @@ def test_actual_compaction_releases_images_and_rereads_exact_ref(tmp_path):
             state.metrics,
             (),
             images=state.resources.image_input,
+            inputs=lambda: {
+                "source": ArtifactRef(namespace="inputs", name="source", revision="image-r1")
+            },
         )
         context = compact_context(
             tmp_path, state, {"read_artifact": tool}, keep=1, max_model_calls=8
@@ -594,12 +585,8 @@ def test_actual_compaction_releases_images_and_rereads_exact_ref(tmp_path):
                     if ordinal == 4:
                         assert "reread_required" in json.dumps(payload)
                     name, args = (
-                        "read_artifact_by_cursor",
-                        {
-                            "cursor": tool._cursors.issue(
-                                ArtifactRef(namespace="inputs", name="source", revision="image-r1")
-                            )
-                        },
+                        "read_input",
+                        {"name": "source"},
                     )
                     if ordinal == 2:
                         prompt = 600

@@ -442,7 +442,7 @@ func findingsToolResponses(request map[string]any, name string) []map[string]any
 			call, _ := rawCall.(map[string]any)
 			function, _ := call["function"].(map[string]any)
 			// A scripted artifact observation includes either read function, in call order.
-			if function["name"] != name && !(name == "read_artifact" && function["name"] == "read_artifact_by_cursor") {
+			if function["name"] != name && !(name == "read_artifact" && function["name"] == "read_input") {
 				continue
 			}
 			id, _ := call["id"].(string)

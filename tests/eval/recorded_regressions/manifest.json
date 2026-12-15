@@ -57,16 +57,16 @@
       "regressionSelectors": [
         {
           "kind": "pytest",
-          "path": "runtime/tests/test_artifact_cursors.py",
-          "name": "test_adk_cursor_conflict_is_repairable_without_reading_current"
+          "path": "runtime/tests/test_named_artifact_reads.py",
+          "name": "test_worker_exposes_required_read_selectors_and_repairs_bad_calls"
         },
         {
           "kind": "pytest",
-          "path": "runtime/tests/test_artifact_cursors.py",
-          "name": "test_matching_cursor_assertions_preserve_nondefault_page"
+          "path": "runtime/tests/test_named_artifact_reads.py",
+          "name": "test_parallel_inputs_keep_distinct_versions_and_windows"
         }
       ],
-      "expectedBehavior": "Matching namespace/name assertions work; conflicting window fails before I/O with correction guidance."
+      "expectedBehavior": "Read assigned inputs by name and reject mixed selectors before I/O. Parallel windows keep their exact input versions."
     },
     {
       "id": "cursor-across-invocations",
@@ -77,11 +77,11 @@
       "regressionSelectors": [
         {
           "kind": "pytest",
-          "path": "runtime/tests/test_artifact_cursors.py",
-          "name": "test_new_worker_resumes_complete_line_without_persisting_cursor"
+          "path": "runtime/tests/test_named_artifact_reads.py",
+          "name": "test_reused_worker_resolves_only_new_assignment"
         }
       ],
-      "expectedBehavior": "Old invocation cursor is revoked; fresh request resumes saved complete line through exact material."
+      "expectedBehavior": "A reused Worker resolves the current assignment by input name and continues at the requested line."
     },
     {
       "id": "json-tail-fragment",

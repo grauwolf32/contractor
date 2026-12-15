@@ -790,7 +790,7 @@ func validateSharedMemoryTools(request map[string]any, scenario string, worker, 
 	}
 	if production {
 		if worker {
-			want = []string{"append_memory", "list_artifacts", "list_memories", "list_memory_tags", "read_artifact", "read_artifact_by_cursor", "read_memory", "search_memory", "write_text_artifact", "write_memory"}
+			want = []string{"append_memory", "list_artifacts", "list_memories", "list_memory_tags", "read_artifact", "read_input", "read_memory", "search_memory", "write_text_artifact", "write_memory"}
 		} else {
 			want = append(want, "search_memory", "list_memory_tags")
 			sort.Strings(want)

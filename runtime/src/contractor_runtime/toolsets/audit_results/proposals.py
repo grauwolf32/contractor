@@ -493,7 +493,6 @@ class AuditProposalsToolsetFactory:
                 resources.selected_versions,
                 **(
                     {
-                        "cursors": resources.artifact_cursors,
                         "restore_qualification": self.restore_qualification,
                     }
                     if name == "read_hypothesis_results"

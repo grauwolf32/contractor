@@ -220,8 +220,7 @@ def test_adk_worker_executes_selected_tools_and_validates_exact_result(tmp_path:
         assert all(request["hasResponseSchema"] is False for request in model.requests)
         assert all("Subtask ID:\n0" in request["contentText"] for request in model.requests)
         assert all(
-            request["toolNames"]
-            == ["read_artifact", "read_artifact_by_cursor", "write_text_artifact"]
+            request["toolNames"] == ["read_artifact", "read_input", "write_text_artifact"]
             for request in model.requests
         )
         session_id = runtime._session_lifecycle.shared_session_id
@@ -1740,12 +1739,12 @@ def test_adk_worker_rejects_thought_only_reply_after_successful_artifact_write(
         assert len(model.requests) == 2
         assert model.requests[0]["toolNames"] == [
             "read_artifact",
-            "read_artifact_by_cursor",
+            "read_input",
             "write_text_artifact",
         ]
         assert model.requests[1]["toolNames"] == [
             "read_artifact",
-            "read_artifact_by_cursor",
+            "read_input",
             "write_text_artifact",
         ]
         assert all("result_slot" not in request["contentText"] for request in model.requests)

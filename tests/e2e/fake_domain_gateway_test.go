@@ -413,8 +413,8 @@ func (g *domainGateway) next(request map[string]any) (map[string]any, string, in
 			return nil, "", 0, fmt.Errorf("%s step %d: %w", stage.name, stepNumber, buildErr)
 		}
 		// Scripted reads of pinned stage inputs use the exact reader.
-		if _, exact := arguments["cursor"]; tool == "read_artifact" && exact {
-			tool = "read_artifact_by_cursor"
+		if _, current := arguments["namespace"]; tool == "read_artifact" && !current && arguments["name"] != nil {
+			tool = "read_input"
 		}
 		message = toolCallMessage(
 			fmt.Sprintf("domain-%d-%d", g.stageIndex+1, stepNumber), tool, arguments,
@@ -805,7 +805,7 @@ func walkDomainJSON(value any, visit func(map[string]any)) {
 func expectedModelTools(grants []string) []string {
 	names := slices.Clone(grants)
 	if slices.Contains(grants, "read_artifact") {
-		names = append(names, "read_artifact_by_cursor")
+		names = append(names, "read_input")
 	}
 	return names
 }
@@ -852,24 +852,17 @@ func equalStringSlices(left, right []string) bool {
 	return true
 }
 
-// Model readers use Runtime-issued positions; reference metadata remains informational.
+// Named task keys resolve to invocation-owned exact refs.
 func stageReadArguments(slot string, extra map[string]any) func(map[string]any) (map[string]any, error) {
 	return func(request map[string]any) (map[string]any, error) {
-		if len(extra) > 0 {
-			return stageSourceArguments(slot, extra)(request)
+		if _, ok := stageArtifact(request, slot); !ok {
+			return nil, fmt.Errorf("missing named input %q", slot)
 		}
-		cursor := ""
-		walkDomainJSON(request, func(object map[string]any) {
-			if ref, ok := object[slot].(map[string]any); ok {
-				if value, ok := ref["readCursor"].(string); ok {
-					cursor = value
-				}
-			}
-		})
-		if cursor == "" {
-			return nil, fmt.Errorf("Stage input %q has no exact read cursor", slot)
+		args := map[string]any{"name": slot}
+		for key, value := range extra {
+			args[key] = value
 		}
-		return map[string]any{"cursor": cursor}, nil
+		return args, nil
 	}
 }
 

@@ -593,7 +593,6 @@ class AdkWorkerRuntime:
             self._resources.invocation_artifacts = MappingProxyType({})
             self._resources.selected_versions.clear()
             self._resources.operation_sources.clear()
-            self._resources.artifact_cursors.reset()
             try:
                 if self._completion is not None and invocation_phase != "succeeded":
                     code = "worker_cancelled" if invocation_phase == "cancelled" else outcome.code
@@ -681,7 +680,7 @@ class AdkWorkerRuntime:
             return _failure(
                 "worker_draining", "Worker is no longer accepting A2A work", True
             ), False
-        prompt = _task_prompt(request, self._resources.artifact_cursors)
+        prompt = _task_prompt(request)
         # Only an enabled terminal summarizer consumes the normal-loop
         # transcript (WRK-R147); without one no transcript is built.
         summary_secrets: tuple[str, ...] = ()

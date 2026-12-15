@@ -634,12 +634,14 @@ Rationale: keeping decoded text would retain up to four times the payload
 bytes per character), and one eight-byte offset per line up to eight times
 the payload of a text made of line breaks. Line breaks are the bytes `\r` and `\n`, which
 never occur inside a multi-byte UTF-8 character, so byte offsets give the
-same line numbers as the decoded text. The selected reader accepts `start_line`
-(1-based, default 1), `max_lines` (1 through 400, default 200) and
-`line_offset` (UTF-8 byte offset, default 0). It returns exact artifact metadata,
-`text`, `startLine`, `endLine`, `totalLines`, `truncated`, `partialLine` and
-`readCursor` and `nextCursor`. Continue with `nextCursor` (optionally repeating matching selectors); Runtime
-preserves the selected version and position. No encoded payload appears in its text response.
+same line numbers as the decoded text. Both readers accept a 1-based line `offset` (default 1),
+a `limit` (1 through 400 lines, default 200) and optional `line_offset`
+(UTF-8 byte position within that line, default 0). Require actual integers.
+Return exact metadata, `text`, `startLine`, `endLine`, `totalLines`,
+`truncated`, `partialLine`, `nextOffset` and `nextLineOffset`. The two next
+positions are null at end. Otherwise resume with `offset=nextOffset` and,
+for a split line, `line_offset=nextLineOffset`. The caller may change the limit.
+No encoded payload appears in the text response.
 `text-artifacts@1` exposes `write_text_artifact` and the fixed report operation
 in ART-R149 for text authoring. Its optional interpretation and research tools follow ART-R150 through ART-R154. Every text write replaces the whole artifact.
 Before publication, `write_text_artifact` parses `application/json` and `+json`
@@ -1787,12 +1789,12 @@ cursor binding does not invalidate continuation. Absent `order=material`, all
 existing scope lists retain namespace/name order. No extra store or table is
 introduced; ordinary lifecycle and retention remain authoritative.
 
-**ART-R146.** The initial callable repeat rule covers only `read_artifact`
-with a Runtime-issued exact cursor and valid effective line window. Two consecutive
+**ART-R146.** The repeat rule covers only `read_input` for a resolved
+exact input and valid effective line window. Two consecutive
 successful or in-flight equivalent reads are allowed (LIM-WRK-40); further
 identical reads are refused until another call or a committed checkpoint.
 Defaults equal their explicit values. Fresh namespace/name current reads and other tools are
-unguarded. The tool's description and rule share the allowance. A read whose
+unguarded. The tool encourages reusing a page. A read whose
 image attachment has left the current context is eligible again through the
 image owner's context generation; no image bytes enter history or telemetry.
 
@@ -1839,43 +1841,28 @@ holds at most 4,096 selections and 4 MiB of encoded reference metadata
 checks a new write before its effect, reserving up to 1 KiB for its returned ref.
 
 **ART-R148.** Selecting `run-artifacts@1/read_artifact` exposes two closed
-model functions backed by one reader. Neither accepts `revision`. Both retain
-the same visibility, observation, correction and allocation boundaries.
+model functions backed by one reader. Both use ART-R117 windows. Neither
+accepts a cursor or revision. Both share ordinary visibility, allocation
+authority, observations, cache, correction and image rules.
 
-- `read_artifact(namespace, name, ...)` requires both fields and selects the
-  current version at that call. Omitted or null `start_line`, `max_lines` and
-  `line_offset` default to 1, 200 and 0 respectively. A `cursor` field is invalid.
-- `read_artifact_by_cursor(cursor)` requires a nonempty Runtime-issued cursor.
-  The cursor fixes the exact version and window. Any supplied non-null
-  namespace, name, start_line, max_lines or line_offset must match the decoded
-  value and type. Omitted or null assertions inherit the cursor. The effective
-  window drives repeat admission independently of redundant arguments.
+- `read_input(name, ...)` requires the assigned input key. Resolve it from
+  the current invocation's immutable task assignments or an explicitly
+  named exact material supplied by HG-R17. Never interpret a missing name as
+  a binding, use a newer revision or guess from a filename. Two names may
+  bind different versions of one address. Reject ambiguous input names.
+  This preserves the assigned bytes across independent and parallel pages
+  without sending an opaque token through the model.
+- `read_artifact(namespace, name, ...)` requires both fields and selects
+  current at each call, including subsequent pages. Check the returned
+  `artifact.revision` before combining pages and restart when it changes.
+  The output namespace is guidance only. Never infer a read namespace.
 
-The declaration of each function gives an example. Reject missing selectors,
-conflicts and malformed values before Artifact I/O with bounded correction
-guidance. Invalid cursors never select current. A result
-retains its exact `artifact.revision`, a `readCursor` for its selected window,
-and `nextCursor` (null at end). Continuation fixes version, line, byte offset
-and page size, including partial UTF-8 lines. It never mixes a later binding
-version into the selected page sequence. Native images receive an exact whole
-image readCursor and no continuation. A new revision identifies a saved version
-without promising changed bytes.
-
-Cursors use the common signed canonical codec and its 2 KiB bound (LIM-TLS-8).
-Each logical invocation owns one key, initialized at construction and rotated
-at invocation exit. Compaction preserves it independently of the reset V476
-series. Unknown, tampered or prior-invocation cursors are tool input errors.
-An exact read never falls forward when the selected bytes are unavailable;
-ordinary bounded exact caches retain ART-R117 semantics. No cursor creates an
-Artifact hold or bypasses model visibility, allocation or Server authorization.
-
-The current Run reader has multiple visible namespaces; the allocation's fixed
-write namespace is not a read restriction or an implicit read selector. Its tool
-description identifies that write namespace and instructs the model to copy fresh
-namespace/name from actual refs, or continue with cursor alone. Missing selectors
-and missing artifacts return bounded Runtime-authored correction guidance. A
-not-found read retains `artifact_not_found`; it neither becomes an empty document
-nor retries against a guessed namespace or a different revision.
+Each function includes an example. Reject unknown, mixed or missing selectors
+and malformed windows before Artifact I/O. Return bounded correction guidance.
+For an unavailable artifact retain `artifact_not_found` without retry against
+another address or revision. No extra storage holds are created.
+Image reads are whole and have no next positions. A new revision alone
+does not establish that the bytes changed.
 
 OpenAPI document creation, loading and mutation validate `info.description`
 as text when present before selecting or publishing the document.
@@ -1883,9 +1870,8 @@ as text when present before selecting or publishing the document.
 code language updates. Omitted optional fields are preserved and an empty
 description clears the text.
 
-Named task input metadata includes a Runtime-issued start readCursor alongside
-its informational exact ref. This cursor reads the admitted input even after a
-current alias changes. Workspace source projection always uses exact allocation
+Named task input metadata includes its informational exact ref.
+Workspace source projection always uses exact allocation
 pins (WSP-R179) and selects no model write base. OpenAPI/LikeC4 seed selection uses
 trusted exact input roles first, then the privately selected content version,
 then an initial metadata resolution. Ambiguous same-address input versions fail.

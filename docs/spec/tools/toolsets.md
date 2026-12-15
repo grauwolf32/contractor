@@ -417,9 +417,9 @@ without interpreting argument semantics or adding synthetic calls.
 The Audit proposal assembler explains recognized material-handle, workflow,
 hypothesis and system-input binding rejections with fixed field placeholders.
 The two artifact read functions identify the required fields in their
-declarations and diagnostics (ART-R148). An absent, null, empty or invalid
-cursor cannot select the current version. A cursor sent to the named reader
-receives guidance to call `read_artifact_by_cursor` instead.
+declarations and diagnostics (ART-R148). Direct the model to `read_input`
+for assigned keys and `read_artifact` for current addresses. Unknown input keys
+and conflicting fields cannot cause a different read.
 Audit result tools identify invalid verdicts by their declared field, expected
 string type and allowed values; booleans are never converted to conclusions.
 Finding check suggestions identify the invalid objective or method by bounded
@@ -578,7 +578,7 @@ payload cannot create a descriptor. These selections are supported.
   range using inclusive absolute file coordinates. Runtime verifies the
   workspace source mapping and whole-file digest against the read before
   preparing its ordinary code proof.
-- Both `read_artifact` and `read_artifact_by_cursor` record the selected
+- Both `read_artifact` and `read_input` record the selected
   `read_artifact` operation with the exact revision actually read, even after
   another read of the same name. A metadata-only response cannot be selected.
   Citation never grants a write base or rolls one back. Allocation and invocation

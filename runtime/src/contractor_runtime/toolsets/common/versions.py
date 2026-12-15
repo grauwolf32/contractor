@@ -29,10 +29,12 @@ class SelectedVersions:
         self._size = 0
         self._inputs: tuple[ArtifactRef, ...] = ()
         self.findings: dict[str, int] = {}
+        self.material_inputs: dict[str, ArtifactRef] = {}
 
     def clear(self) -> None:
         self._current.clear()
         self.findings.clear()
+        self.material_inputs.clear()
         self._inputs = ()
         self._response = None
         self._size = 0

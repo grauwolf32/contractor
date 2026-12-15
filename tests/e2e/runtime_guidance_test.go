@@ -59,7 +59,7 @@ func TestRuntimeGuidanceAcrossProductionProcesses(t *testing.T) {
 			}
 			check := func(request map[string]any) error { return validateExecutionFacts(request, "remainingToolCalls") }
 			third := read(nil)
-			afterRefusal := read(map[string]any{"max_lines": 1})
+			afterRefusal := read(map[string]any{"limit": 1})
 			if media == "image/png" {
 				afterRefusal = read(nil)
 			}

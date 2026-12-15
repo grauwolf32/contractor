@@ -49,8 +49,8 @@ from contractor_runtime.toolsets.http.tools import HTTPRequestTool
 from contractor_runtime.toolsets.security_findings.facades import GeneralFindingsToolsetFactory
 
 
-@pytest.mark.parametrize("by_cursor", [False, True])
-def test_adk_reads_then_cites_exact_revision_from_fact_and_finding(tmp_path, by_cursor):
+@pytest.mark.parametrize("by_input", [False, True])
+def test_adk_reads_then_cites_exact_revision_from_fact_and_finding(tmp_path, by_input):
     async def scenario():
         state = WorkerState()
         tools = await selected_tools(tmp_path, FakeArtifactClient(), state)
@@ -81,14 +81,8 @@ def test_adk_reads_then_cites_exact_revision_from_fact_and_finding(tmp_path, by_
             model="deterministic-fake",
             responses=[
                 tool_call(
-                    "read_artifact_by_cursor" if by_cursor else "read_artifact",
-                    {
-                        "cursor": state.resources.artifact_cursors.issue(
-                            ArtifactRef(namespace="inputs", name="source", revision="read-r1")
-                        )
-                    }
-                    if by_cursor
-                    else {"namespace": "inputs", "name": "source"},
+                    "read_input" if by_input else "read_artifact",
+                    {"name": "source"} if by_input else {"namespace": "inputs", "name": "source"},
                     call_id="abc",
                 ),
                 tool_call("fact", {**claim, "sources": [{"operationId": 1}]}, call_id="report-a"),
@@ -104,7 +98,17 @@ def test_adk_reads_then_cites_exact_revision_from_fact_and_finding(tmp_path, by_
         )
         runtime = await create_runtime(tmp_path, state, tools, model)
         try:
-            completed = await runtime.invoke(stage_request())
+            completed = await runtime.invoke(
+                stage_request().model_copy(
+                    update={
+                        "artifacts": {
+                            "source": ArtifactRef(
+                                namespace="inputs", name="source", revision="read-r1"
+                            )
+                        }
+                    }
+                )
+            )
             assert completed.failure is None
             results = [
                 json.loads(m["content"])
