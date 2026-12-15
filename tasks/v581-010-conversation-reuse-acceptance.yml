@@ -22,7 +22,8 @@ context:
     maximize reuse. The agent proposes a separate acceptance decision after the first
     single-question delivery. Approval for a live Eval or deployment is outside this plan.
     On 2026-12-16 the user chose ArtifactStore, its existing exact revision holds and an exact
-    ArtifactRef in AllocationSpec.
+    ArtifactRef in AllocationSpec. On 2026-12-16 the user requested a separate general temporary
+    artifact lifecycle. Verify V581-011 with multiple consumers and shared parts.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
     - docs/spec/execution/worker.md#WRK-R192
@@ -65,8 +66,8 @@ acceptance_criteria:
       all admitted resources, independent budgets, output order, protected content and receipt
       replay. Check each AllocationSpec against its approved ArtifactStore revision and mode.
       Compare ArtifactStore hold_count with the distinct active holders per revision. Verify
-      shared parts survive replacement and the first branch release, then become eligible for
-      cleanup after the last hold.
+      shared parts survive replacement and the first branch release, then close after the last
+      hold and are reclaimed by V581-011 maintenance while the Run is retained.
   - id: A3
     text: >-
       Record a ready or blocked outcome with concrete evidence, command selections, resource

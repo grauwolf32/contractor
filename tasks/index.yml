@@ -457,7 +457,8 @@ milestones:
     outcome: >-
       An isolated author can ask one owner question, release the only slot and continue on another
       allocation with the accepted answer and remaining budget. Encrypted on-demand checkpoints
-      survive restart. Ordinary Runs store no extra conversation and evidence stays independent.
+      survive restart. ArtifactStore reclaims temporary snapshots after the last holder finishes
+      while the Run is retained. Ordinary Runs store no extra conversation and evidence stays independent.
   - id: worker-conversation-branches-2026-12
     exit_task: V581-010
     outcome: >-

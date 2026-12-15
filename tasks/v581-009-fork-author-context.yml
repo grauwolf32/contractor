@@ -23,7 +23,8 @@ context:
     two named sequential reviewers using authorized context on one slot. Parallel scheduling and
     full cloning are separate choices.
     On 2026-12-16 the user chose ArtifactStore, its existing exact revision holds and an exact
-    ArtifactRef in AllocationSpec.
+    ArtifactRef in AllocationSpec. On 2026-12-16 the user requested a separate general temporary
+    artifact lifecycle. Reuse V581-011 for shared context.
     The agent proposes a shared revision only for identical approved views.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
@@ -108,7 +109,8 @@ lifecycle:
     delete: >-
       Revoke only the finished branch grant while other readers remain.
     cascade: >-
-      Parent cancellation and Run deletion close pending readers and remove unreferenced parts.
+      Parent cancellation closes pending readers. Release each branch's holds through the
+      owning records. V581-011 handles shared part reclamation. Run purge retains its authority.
     retention: >-
       Keep accepted ordinary results under ArtifactStore policy and private context only for active
       consumers.

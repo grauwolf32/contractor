@@ -22,7 +22,8 @@ context:
     are already stored. The agent proposes a bounded flat list of immutable parts for workflows that
     actually ask twice.
     On 2026-12-16 the user chose ArtifactStore, its existing exact revision holds and an exact
-    ArtifactRef in AllocationSpec.
+    ArtifactRef in AllocationSpec. The user also requested a separate general temporary artifact
+    lifecycle on 2026-12-16. Apply V581-011 to the manifest and each part.
     The agent proposes keeping one root reference when a snapshot spans several parts.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
@@ -67,6 +68,8 @@ requirements:
   - id: R3
     text: >-
       AllocationSpec.checkpoint.artifact pins a single private ArtifactStore manifest revision.
+      Create each new manifest and part with the V581-011 temporary policy and its first hold.
+      Reuse the accepted exact revision for unchanged parts across generations.
       Its ordered parts have exact ArtifactRefs. Extend the V581-004 holder's exact keys to cover
       the manifest and each distinct part revision once per holder. Use the same strict
       contractor_artifact_hold_apply triggers on replacement. References in the encrypted body
@@ -98,7 +101,8 @@ lifecycle:
     delete: >-
       Release only after the last accepted user of the part ends.
     cascade: >-
-      Run cleanup also reclaims superseded manifests and abandoned uploads.
+      Release superseded manifest and abandoned upload holds. V581-011 reclaims closed bindings
+      before Run purge without a separate parts collector.
     retention: >-
       Maintain existing protected lifetime and receipt policy. No generation owns a second copy of
       shared data.
