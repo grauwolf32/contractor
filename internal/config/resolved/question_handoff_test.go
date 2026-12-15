@@ -28,6 +28,11 @@ func TestServerArgumentsUseOnlyDeclaredSources(t *testing.T) {
 }
 
 func TestQuestionHandoffValidatesBothReaders(t *testing.T) {
+	for _, producerID := range []string{"text-artifacts", "inquiry-design"} {
+		t.Run(producerID, func(t *testing.T) { checkQuestionHandoffValidatesBothReaders(t, producerID) })
+	}
+}
+func checkQuestionHandoffValidatesBothReaders(t *testing.T, producerID string) {
 	worker := func(tools ...string) ResolvedStage {
 		return ResolvedStage{
 			Planner: PlannerRef{PlannerID: "passthrough", Version: "1"},
@@ -38,7 +43,8 @@ func TestQuestionHandoffValidatesBothReaders(t *testing.T) {
 		}
 	}
 	producer := worker("propose_questions", "request_review")
-	producer.Result.Artifacts = map[string]ArtifactSlot{"decision": {From: &ArtifactBinding{Namespace: "ask", Name: "decision"}}}
+	producer.Agents["author"].Template.Toolsets[0].Ref.ToolsetID = producerID
+	producer.Result.Artifacts = map[string]ArtifactSlot{"decision": {Required: true, From: &ArtifactBinding{Namespace: "ask", Name: "decision"}}}
 	producer.ResultGate = &ResultGate{Field: "kind", Artifact: "decision", Equals: "stop", NextStage: "exit"}
 	producer.On.Succeeded = TransitionAction{Kind: TransitionNext, NextStage: "select"}
 	reader := worker("choose_question")
@@ -47,6 +53,23 @@ func TestQuestionHandoffValidatesBothReaders(t *testing.T) {
 	w := ResolvedWorkflow{Stages: map[string]ResolvedStage{}}
 	for _, next := range []ResolvedStage{reader, op} {
 		w.Stages["select"] = next
+		if producerID == "inquiry-design" {
+			ts := &producer.Agents["author"].Template.Toolsets[0]
+			complete := ts.Tools
+			ts.Tools = complete[:1]
+			if w.validateQuestionHandoff(producer) == nil {
+				t.Fatal("incomplete decision owner accepted")
+			}
+			ts.Tools = complete
+			producer.Result.Artifacts["extra"] = ArtifactSlot{}
+			if w.validateQuestionHandoff(producer) == nil {
+				t.Fatal("extra output accepted")
+			}
+			delete(producer.Result.Artifacts, "extra")
+		}
+		if !producer.ProposesQuestions() {
+			t.Fatal("missing decision handoff")
+		}
 		if err := w.validateQuestionHandoff(producer); err != nil {
 			t.Fatal(err)
 		}

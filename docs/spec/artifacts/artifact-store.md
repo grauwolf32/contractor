@@ -2152,3 +2152,15 @@ ART-R158. Its prepared `finish_inquiry` declares the current Stage's
 The receipt confirms storage. The saved Artifact carries the decision, reason
 and evidence for both sufficient and insufficient outcomes. The original
 `text-artifacts@1` writer continues to allow a subsequent model response.
+
+**ART-R160.** The `inquiry-design@1` toolset exports `read_inquiry`,
+`propose_questions` and `request_review`. Both typed decision functions
+share one prepared owner for the current namespace's `decision` Artifact in
+the sole required output slot `decision` under [WRK-R210](../execution/worker.md).
+Use the same readers as ART-R159. Keep the menu groups, discovery with empty
+predictions, pinned input, validation, publication and acknowledgement
+reconciliation of ART-R156 through ART-R158. Review requires an observation.
+A single confirmed menu or review request ends the invocation immediately.
+Do not perform a text handoff or a structured continuation. Preserve the
+ordinary behavior of the tools on `text-artifacts@1`. The selector consumes
+only a menu from the exact accepted revision under [SOP-R46](../execution/server-operations.md).

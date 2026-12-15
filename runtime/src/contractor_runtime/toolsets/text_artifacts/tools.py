@@ -285,6 +285,9 @@ class FinishInquiry(_InquiryWriter):
         return await self.publish("review", await self.inquiry.review(reason, citations, winner))
 
 
+_INQUIRY_READERS = frozenset({"read_inquiry", "list_project_findings", "read_project_finding"})
+
+
 class _TerminalReview(FinishInquiry):
     description = FinishInquiry.description + (
         " Call this tool alone. A successful write ends the review immediately."
@@ -296,7 +299,7 @@ class _TerminalReview(FinishInquiry):
             target=ArtifactRef(namespace=namespace, name="review"),
             slot="review",
             receipt="Review saved. See the review artifact for the decision, reason and evidence.",
-            readers=frozenset({"read_inquiry", "list_project_findings", "read_project_finding"}),
+            readers=_INQUIRY_READERS,
         )
 
 
@@ -494,6 +497,34 @@ class TextArtifactsToolsetFactory:
             )
             constructors.update({name: partial(cls, session) for name, cls in RULE_TOOLS.items()})
         return {name: constructors[name](metrics, secrets) for name in selected}
+
+
+class InquiryDesignToolsetFactory(TextArtifactsToolsetFactory):
+    """Two typed ways to publish one decision from the same pinned inquiry."""
+
+    ref = "inquiry-design@1"
+    writers = frozenset({ProposeQuestions.name, RequestReview.name})
+    exported_tools = writers | {ReadInquiry.name}
+
+    async def create_selected(
+        self, *, selected: Sequence[str], namespace: str, **kwargs: Any
+    ) -> Mapping[str, Any]:
+        if not self.writers.issubset(selected):
+            raise ValueError("Inquiry design requires both decision tools")
+        tools = await super().create_selected(selected=selected, namespace=namespace, **kwargs)
+        decision = TerminalWrite(
+            target=ArtifactRef(namespace=namespace, name="decision"),
+            slot="decision",
+            receipt="Inquiry decision saved.",
+            readers=_INQUIRY_READERS,
+            writer_names=self.writers,
+        )
+        for name in self.writers:
+            tool = tools[name]
+            tool.terminal_write = decision
+            tool.description += " Call alone. A successful write ends question design immediately."
+            tool.__doc__ = tool.description
+        return tools
 
 
 class InquiryReviewToolsetFactory(TextArtifactsToolsetFactory):

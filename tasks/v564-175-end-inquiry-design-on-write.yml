@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: planner-worker
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V564-163, V564-166]
 languages: [python, go]
 goal: >-
@@ -18,7 +18,8 @@ demonstration: >-
 context:
   authority: >-
     Agent proposal after the user requested separate DeepSeek checks on
-    2026-12-15. It changes no current role, model or deployment until accepted.
+    2026-12-15. On 2026-12-16 the user authorized V564-175 using V580,
+    demo rollout and a repeat of Hybrid and Full LLM on DeepSeek.
   specification:
     - docs/spec/execution/worker.md#WRK-R210
     - docs/spec/artifacts/artifact-store.md#ART-R159
@@ -31,18 +32,19 @@ context:
     ProposeQuestions returns a decision binding. Only _TerminalReview
     currently declares a terminal write. The proposing role also exposes
     request_review and WRK-R210 currently excludes multiple writers.
-  decision_needed: >-
-    Approve a versioned opt-in designer. Prefer a single trusted owner for
-    mutually exclusive propose_questions and request_review actions with
-    the same decision slot. Alternative one tool with a discriminated input
-    and a single writer, at the cost of changing the model interface.
-    Compare with a prompt reminder locally before selecting the default.
+  decision: >-
+    Both typed functions share one prepared TerminalWrite and the same decision
+    binding. Reuse V580 batch rejection and receipt checks. Preserve nested
+    groups and the existing model interface. Generic call-action fields are
+    strings and cannot represent a typed menu. Structured handoff repair stays
+    specific to action selection. Reopen if early prose causes delivery loss.
 scope:
   in:
+    - "Use the existing demo for two ordinary pilot repeats with unchanged inputs and project preference. Keep all losses and prices."
     - "Version the opt-in role and both consumers, preserving ordinary control identities and existing model and token choices."
     - "Inspect ask_question, choose_question, record_observation and assess_evidence for the same risk. Keep changes scoped to the menu designer."
   out:
-    - "No general stop on artifact writes, extra retry, changes to question ranking, deployment or new live series. V564-124 owns per-attempt admission."
+    - "No general stop on artifact writes, extra retry, changes to question ranking or expanded live panel. V564-124 owns per-attempt admission."
 requirements:
   - id: R1
     text: "Require one unambiguous decision from the prepared owner with the exact current revision, bound output and trusted observation. Retain all other WRK-R210 checks. Never infer completion from an action name or a historical artifact."

@@ -2303,8 +2303,11 @@ turns, explicit Stage retry, summarization and escalation retain their limits.
 
 **WRK-R210.** A prepared writer may declare one terminal output, a fixed
 receipt and the readers allowed alongside it. The supported writers are
-[ART-R159](../artifacts/artifact-store.md) and
-[TLS-R50](../tools/toolsets.md). Reject multiple writers, other
+[ART-R159 and ART-R160](../artifacts/artifact-store.md) and
+[TLS-R50](../tools/toolsets.md). The two typed alternatives in ART-R160
+must carry the same prepared binding by identity and exactly its declared
+function names. They constitute one writer. Reject partial groups, aliases,
+multiple independently prepared writers, other
 tools, another completion owner, terminal summarization, Agent Skills or
 workspace export at preparation. Require the exact single output binding in
 the current namespace before starting work.
