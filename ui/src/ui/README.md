@@ -220,6 +220,7 @@ control and ignores it.
 
 ```ts
 FilterChips<T extends string>(props: {
+  className?: string;         // group layout only
   label: string;              // group name
   options: readonly { value: T; label: string; count?: number | string }[];
   value: T;
@@ -227,10 +228,11 @@ FilterChips<T extends string>(props: {
 })
 ```
 
-`role="group"` of `aria-pressed` pill buttons. Each button is named
-"label count", e.g. "Needs review 1". Pressing the chip that is already
-pressed changes nothing: `onChange` runs only for another value, so a page
-keeps its cursor, open rows and other state without guarding against it.
+Use this segmented control for a single choice in a toolbar or list pane.
+Each `aria-pressed` button in the named group keeps its count with its label
+(e.g. "Needs review 1"). Whole choices wrap together on narrow screens.
+`onChange` runs only for a different choice, preserving the cursor and open
+rows on repeated clicks. Keep route-specific CSS to placement and sizing.
 
 ```tsx
 <FilterChips

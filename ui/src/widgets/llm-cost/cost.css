@@ -117,17 +117,6 @@
   color: var(--text);
   overflow-wrap: anywhere;
 }
-.llm-cost-modes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  border-bottom: 1px solid var(--line);
-  padding-bottom: var(--space-2);
-}
-.llm-cost-modes .ui-btn[aria-pressed="true"] {
-  background: var(--surface-raised);
-  color: var(--text);
-}
 .llm-cost-rows {
   list-style: none;
   padding: 0;

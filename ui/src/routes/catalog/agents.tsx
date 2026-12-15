@@ -14,14 +14,9 @@ import { queryKeys } from "../../api/query-keys";
 import { CursorControls } from "../../app/cursor-controls";
 import { compareVersions, plural } from "../../app/format";
 import { QueryView } from "../../app/query-view";
-import { EmptyState } from "../../ui";
+import { EmptyState, FilterChips } from "../../ui";
 import { AgentDetailRoute } from "./agent-detail";
-import {
-  LibraryBrowser,
-  LibraryInventory,
-  LibraryTag,
-  LibraryFilters,
-} from "./browser";
+import { LibraryBrowser, LibraryInventory, LibraryTag } from "./browser";
 import { LibrarySearch, LibrarySectionHeader } from "./library-parts";
 import { useCatalogQueryState } from "./query-state";
 
@@ -93,12 +88,16 @@ export function AgentListRoute() {
             value={state.draftSearch}
             onChange={state.changeDraftSearch}
           />
-          <LibraryFilters
+          <FilterChips
             label="Agent types on this page"
             options={[
-              ["all", "All"],
-              ["model", "Model based " + (familiesOnPage.length - toolCount)],
-              ["tool", "Tool only " + toolCount],
+              { value: "all", label: "All" },
+              {
+                value: "model",
+                label: "Model based",
+                count: familiesOnPage.length - toolCount,
+              },
+              { value: "tool", label: "Tool only", count: toolCount },
             ]}
             value={mode}
             onChange={(value) => {
