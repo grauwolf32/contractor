@@ -313,6 +313,7 @@ type stageAttemptResponse struct {
 	StageExecutionID     string                                `json:"stageExecutionId"`
 	Stage                string                                `json:"stage"`
 	Objective            string                                `json:"objective,omitempty"`
+	UnavailableOperation string                                `json:"unavailableOperation,omitempty"`
 	Attempt              int                                   `json:"attempt"`
 	PreviousExecutionID  *string                               `json:"previousExecutionId,omitempty"`
 	ExecutionConfig      stageExecutionConfigResponse          `json:"executionConfig"`

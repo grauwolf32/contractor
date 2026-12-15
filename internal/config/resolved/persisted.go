@@ -56,6 +56,50 @@ func DecodeResolvedWorkflowSnapshot(data []byte) (ResolvedWorkflow, error) {
 // DecodeResolvedStageSnapshot strictly decodes the Stage copy retained by
 // StageExecution, including its explicit Worker session mode.
 func DecodeResolvedStageSnapshot(data []byte) (ResolvedStage, error) {
+	stage, err := decodeStageRecord(data)
+	if err != nil {
+		return ResolvedStage{}, err
+	}
+	if err := validateRecordedExecutor(stage); err != nil {
+		return ResolvedStage{}, err
+	}
+	return stage, nil
+}
+
+// StageAttemptView carries display facts only. It cannot be used to execute a Stage.
+type StageAttemptView struct {
+	Objective            string
+	ExecutionConfig      ResolvedStageExecutionConfig
+	On                   StageTransitions
+	UnavailableOperation string
+}
+
+// DecodeStageAttempt keeps completed history readable when an exact selector
+// leaves the registry. Invalid bindings, malformed selectors and inconsistent
+// execution settings still fail the read, as do missing executors on live Runs.
+func DecodeStageAttempt(data []byte, terminal bool) (StageAttemptView, error) {
+	stage, err := decodeStageRecord(data)
+	if err != nil {
+		return StageAttemptView{}, err
+	}
+	view := StageAttemptView{Objective: stage.Objective, ExecutionConfig: stage.ExecutionConfig, On: stage.On}
+	if err := validateRecordedExecutor(stage); err != nil {
+		if !terminal || !errors.Is(err, errUnavailableOperation) {
+			return StageAttemptView{}, err
+		}
+		view.UnavailableOperation = stage.Operation.Ref
+	}
+	return view, nil
+}
+
+func validateRecordedExecutor(stage ResolvedStage) error {
+	if stage.Operation != nil || stage.On.Conflict != nil {
+		return ValidateStageExecutor(stage)
+	}
+	return nil
+}
+
+func decodeStageRecord(data []byte) (ResolvedStage, error) {
 	var stage ResolvedStage
 	if err := strictjson.Decode(data, &stage); err != nil {
 		return ResolvedStage{}, err
@@ -85,11 +129,6 @@ func DecodeResolvedStageSnapshot(data []byte) (ResolvedStage, error) {
 	}
 	if err := ValidateScanPlanStage(stage); err != nil {
 		return ResolvedStage{}, err
-	}
-	if stage.Operation != nil || stage.On.Conflict != nil {
-		if err := ValidateStageExecutor(stage); err != nil {
-			return ResolvedStage{}, err
-		}
 	}
 	if stage.ScanPlan != nil || stage.Operation != nil {
 		if err := ValidateStageExecutionConfig("persisted", stage); err != nil {

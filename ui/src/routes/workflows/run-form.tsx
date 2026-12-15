@@ -6,7 +6,7 @@ import { Link } from "react-router";
 
 import type { ArtifactMetadata } from "../../api/artifacts";
 import { usePublicAPI } from "../../api/context";
-import { PublicAPIError } from "../../api/error";
+import { InvalidResponseError, PublicAPIError } from "../../api/error";
 import { queryKeys } from "../../api/query-keys";
 import {
   createProjectRun,
@@ -344,7 +344,16 @@ function WorkflowRunFormBody({
     },
     onError: (error) => {
       preview.rejected(error);
-      const ambiguous = error instanceof PublicAPIError && error.status === 0;
+      // A failed replay cannot rule out an earlier commit. The Server
+      // checks the key before it can reject a stale preview with 412.
+      const ambiguous =
+        error instanceof PublicAPIError &&
+        error.status !== 412 &&
+        (draftEntry.ambiguousSubmission ||
+          error.status === 0 ||
+          error.status >= 500 ||
+          error.retryable ||
+          error instanceof InvalidResponseError);
       if (draftStore.setAmbiguousSubmission(draftEntry, ambiguous)) {
         setAmbiguousSubmission(ambiguous);
       }
@@ -409,8 +418,10 @@ function WorkflowRunFormBody({
     };
     const idempotencyKey = keyring.keyFor(request, keyScope);
     draftStore.markSubmitted(draftEntry);
-    draftStore.setAmbiguousSubmission(draftEntry, false);
-    setAmbiguousSubmission(false);
+    if (!retryRequest) {
+      draftStore.setAmbiguousSubmission(draftEntry, false);
+      setAmbiguousSubmission(false);
+    }
     mutation.mutate({ request, idempotencyKey });
   }
 

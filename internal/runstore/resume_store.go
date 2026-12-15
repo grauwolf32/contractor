@@ -20,12 +20,19 @@ type ResumeRunResult struct {
 // ResumableStage is a capability hint; ResumeFailedRun rechecks it under locks.
 func (s *PostgresStore) ResumableStage(ctx context.Context, ownerID, runID string) (*string, error) {
 	var source string
-	err := s.db.QueryRow(ctx, resumableStageSQL, runID, ownerID).Scan(&source)
+	var snapshot []byte
+	err := s.db.QueryRow(ctx, resumableStageSQL, runID, ownerID).Scan(&source, &snapshot)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, fmt.Errorf("read Run continuation capability: %w", err)
+	}
+	// Even a successful earlier Stage may name a withdrawn operation.
+	// Check the whole immutable Workflow before offering or admitting a new
+	// attempt. ResumeFailedRun replays existing receipts before this check.
+	if _, err := resolved.DecodeResolvedWorkflowSnapshot(snapshot); err != nil {
+		return nil, nil
 	}
 	return &source, nil
 }

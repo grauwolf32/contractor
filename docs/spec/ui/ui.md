@@ -808,7 +808,10 @@ visibly, including an explicit empty string.
 
 **UI-R80.** The drawer leaves required input review, repeat review,
 ambiguous-response recovery and exact-request idempotency unchanged
-(FAIL-UI-4).
+(FAIL-UI-4). A transient failure while replaying an unconfirmed Run keeps
+the original request, including the reviewed model digest and key, across
+navigation. An explicit stale preview rejection ends that replay and requires
+review of the refreshed selection (UI-R261).
 
 **UI-R81.** Close and Escape cannot dismiss setup while its submission is
 pending.
@@ -865,7 +868,9 @@ visual emphasis for display order only. Show Project eligibility from the
 exact Workflow version and identify a missing declaration as unknown.
 Keep actual Project publication outcomes from the Run visible independently
 of this declaration. Technical details distinguish a recorded outcome from
-an absent record. Preview remains explicit and opening the page fetches no
+an absent record. When an attempt reports `unavailableOperation`, show its
+exact selector and explain that the operation is no longer available alongside
+the recorded objective. Preview remains explicit and opening the page fetches no
 output payloads.
 
 The heading omits the version already shown in Workflow. Run/Workflow copy and

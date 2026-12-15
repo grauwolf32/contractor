@@ -18566,6 +18566,9 @@ components:
         stageExecutionId: {$ref: '#/components/schemas/ResourceId'}
         stage: {$ref: '#/components/schemas/ConfigId'}
         objective: {type: string, minLength: 1, maxLength: 65536}
+        unavailableOperation:
+          allOf: [{$ref: '#/components/schemas/Selector'}]
+          description: Recorded operation without an installed executor. Present only on a terminal attempt of a terminal Run.
         attempt: {type: integer, minimum: 1}
         previousExecutionId: {$ref: '#/components/schemas/ResourceId'}
         executionConfig: {$ref: '#/components/schemas/StageExecutionConfig'}

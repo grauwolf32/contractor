@@ -204,6 +204,26 @@ async function subscribe() {
 }
 
 describe("Run routes", () => {
+  it("shows a recorded attempt when its operation is unavailable", async () => {
+    const attempt = stageAttempt("stage-retired", {
+      objective: "Prepare the report",
+      executionConfig: { variant: "base", agents: {} },
+      unavailableOperation: "archived-tool@1",
+    });
+    const run = runFixture({
+      state: "succeeded",
+      activeStageExecutionId: undefined,
+      attempts: [attempt],
+    });
+    renderApplication("/runs/run-router", { server: runServer(() => run) });
+    const selector = await screen.findByText("archived-tool@1");
+    expect(selector.parentElement).toHaveTextContent("is no longer available");
+    expect(screen.getByText("Prepare the report")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Continue from failed stage" }),
+    ).toBeNull();
+  });
+
   it("keeps attempt and Planner disclosures through lifecycle refetches and Refresh", async () => {
     const first = { ...RUNNING_ATTEMPT, state: "failed" as const };
     const second = {

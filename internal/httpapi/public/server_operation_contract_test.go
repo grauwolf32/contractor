@@ -2,13 +2,17 @@ package public
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
+	"github.com/grauwolf32/contractor/internal/artifacts"
+	"github.com/grauwolf32/contractor/internal/artifacts/artifactstest"
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/auth"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
@@ -115,10 +119,10 @@ func TestPublicServerOperationFailOnSuccessContracts(t *testing.T) {
 	}
 }
 
-func TestPostgresPublicOperationStageAttemptContract(t *testing.T) {
+func storedOperationRun(t *testing.T, workflow resolved.ResolvedWorkflow) (*runstore.PostgresStore, *artifacts.Service, func(string) *httptest.ResponseRecorder) {
+	t.Helper()
 	ctx := t.Context()
 	pool := isolatedPublicPool(t, ctx)
-	workflow := publicOperationWorkflow(t)
 	stage := workflow.Stages[workflow.EntryStage]
 	snapshot, err := json.Marshal(workflow)
 	if err != nil {
@@ -152,11 +156,81 @@ func TestPostgresPublicOperationStageAttemptContract(t *testing.T) {
 		t.Fatal(err)
 	}
 	handlers := &runHandlers{RunDependencies: RunDependencies{RunDetails: details}}
-	request := httptest.NewRequest(http.MethodGet, "/v1/runs/run-operation", nil)
-	request.SetPathValue("runId", "run-operation")
-	request = request.WithContext(auth.WithPrincipal(ctx, auth.Principal{UserID: "user-1"}))
-	response := httptest.NewRecorder()
-	serve(handlers.getRun)(response, request)
+	return runs, artifacts.NewService(storage.Repository(pool)), func(owner string) *httptest.ResponseRecorder {
+		request := httptest.NewRequest(http.MethodGet, "/v1/runs/run-operation", nil)
+		request.SetPathValue("runId", "run-operation")
+		request = request.WithContext(auth.WithPrincipal(ctx, auth.Principal{UserID: owner}))
+		response := httptest.NewRecorder()
+		serve(handlers.getRun)(response, request)
+		return response
+	}
+}
+
+func TestPostgresTerminalOperationHistory(t *testing.T) {
+	ctx := t.Context()
+	workflow := publicOperationWorkflow(t)
+	stage := workflow.Stages[workflow.EntryStage]
+	stage.Operation.Ref = "archived-tool@1"
+	runs, service, get := storedOperationRun(t, workflow)
+	if response := get("user-1"); response.Code == http.StatusOK {
+		t.Fatal("unregistered active operation accepted")
+	}
+	if err := runs.EnterAborting(ctx, runstore.EnterAbortingParams{
+		StageExecutionID: "stage-operation", ExpectedState: runstore.StagePreparing, TerminationSchemaVersion: contracts.APIVersion,
+		Termination: runstore.StageTermination{Outcome: runstore.TerminationInterrupted, Phase: runstore.TerminationPreparing, Code: "test_failure", Message: "Recorded failure", OccurredAt: time.Now()},
+		AbortID:     "stop", Deadline: time.Now().Add(time.Minute), Reason: runstore.Reason{Code: "test_failure"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := runs.CompleteStageTermination(ctx, "stage-operation"); err != nil {
+		t.Fatal(err)
+	}
+	if err := artifactstest.FreezeOutputs(ctx, service, "run-operation"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := runs.RecordStageTransitionDecision(ctx, runstore.RecordStageTransitionDecisionParams{SourceExecutionID: "stage-operation", RunID: "run-operation", Action: runstore.StageTransitionFail}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := runs.TransitionRun(ctx, "run-operation", runstore.RunRunning, runstore.RunFailed, runstore.Reason{Code: "test_failure"}); err != nil {
+		t.Fatal(err)
+	}
+	if response := get("other"); response.Code != http.StatusNotFound {
+		t.Fatalf("foreign history: %d", response.Code)
+	}
+	response := get("user-1")
+	if response.Code != http.StatusOK {
+		t.Fatalf("terminal history: %d %s", response.Code, response.Body)
+	}
+	var body map[string]any
+	if err := json.Unmarshal(response.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if err := loadPublicOpenAPI(t).Components.Schemas["RunStatus"].Value.VisitJSON(body, openapi3.EnableJSONSchema2020()); err != nil {
+		t.Fatal(err)
+	}
+	var status publicapi.RunStatus
+	if err := json.Unmarshal(response.Body.Bytes(), &status); err != nil {
+		t.Fatal(err)
+	}
+	if len(status.Attempts) != 1 || status.ResumeStageExecutionId != nil {
+		t.Fatal("expected historical attempt and no continuation")
+	}
+	attempt := status.Attempts[0]
+	if attempt.UnavailableOperation == nil || *attempt.UnavailableOperation != stage.Operation.Ref || attempt.Objective == nil || *attempt.Objective != stage.Objective ||
+		attempt.State != "interrupted" || attempt.Termination == nil || attempt.Termination.Message != "Recorded failure" {
+		t.Fatal("missing recorded facts or wrong operation selector")
+	}
+	if _, err := runs.ResumeFailedRun(ctx, "user-1", "run-operation", "stage-operation", "next"); !errors.Is(err, runstore.ErrConflict) {
+		t.Fatalf("resume: %v", err)
+	}
+	if _, err := runs.GetStageExecution(ctx, "next"); !errors.Is(err, runstore.ErrNotFound) {
+		t.Fatalf("unexpected resume attempt: %v", err)
+	}
+}
+
+func TestPostgresPublicOperationStageAttemptContract(t *testing.T) {
+	_, _, get := storedOperationRun(t, publicOperationWorkflow(t))
+	response := get("user-1")
 	if response.Code != http.StatusOK {
 		t.Fatalf("read persisted operation attempt: %d %s", response.Code, response.Body.String())
 	}

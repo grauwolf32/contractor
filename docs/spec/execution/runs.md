@@ -693,7 +693,10 @@ owner's Queue pause and the normal Scheduler capacity limits
 
 **RUN-R55.** `RunStatus.resumeStageExecutionId` exposes
 eligibility; a client must take eligibility from it, not infer it from `state`
-alone.
+alone. A new continuation requires a valid executable pinned Workflow
+([CAT-R78](../configuration/catalog.md)). Check this before offering the
+action and under the existing continuation locks. An already committed
+continuation still replays its receipt.
 
 **RUN-R56.** `POST /v1/runs/{runId}/resume` takes the expected
 `stageExecutionId`, which doubles as the durable idempotency identity. The
@@ -885,6 +888,13 @@ secret-free.
 
 **RUN-R86.** Run detail shows the selected execution-config refs and
 their origin (`workflow`, inline escalation) and never reconstructs authority from browser state.
+A terminal attempt of a terminal Run retains its objective, configuration
+and outcome when its exact Server operation is no longer installed. Report
+that selector as `unavailableOperation`. The read-only projection validates
+the Stage record, common operation bindings, selector and execution settings.
+Only executor availability is optional. Invalid records and invalid bindings
+for installed executors still fail. Execution and live reads continue to
+require the registered executor ([SOP-R1](server-operations.md)).
 
 **RUN-R87.** A Run detail response includes the event cursor of the
 Run's `run` stream ([Public API](../api/public-api.md)). The Server reads the

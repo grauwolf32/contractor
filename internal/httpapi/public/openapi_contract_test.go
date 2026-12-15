@@ -431,7 +431,7 @@ func TestImplementedPublicHandlersConformToOpenAPI(t *testing.T) {
 	currentSchedulerSettings := serveAndValidatePublicContract(
 		t, router, fixture.handler, getSchedulerSettings, true,
 	)
-	if currentSchedulerSettings.Code != http.StatusOK || currentSchedulerSettings.Header().Get("ETag") != `"1"` {
+	if currentSchedulerSettings.Code != http.StatusOK || currentSchedulerSettings.Header().Get("ETag") != catalogTag("1") {
 		t.Fatalf(
 			"get Scheduler settings = %d headers=%v body=%s",
 			currentSchedulerSettings.Code, currentSchedulerSettings.Header(), currentSchedulerSettings.Body.String(),
@@ -445,7 +445,7 @@ func TestImplementedPublicHandlersConformToOpenAPI(t *testing.T) {
 	updatedSchedulerSettings := serveAndValidatePublicContract(
 		t, router, fixture.handler, putSchedulerSettings, true,
 	)
-	if updatedSchedulerSettings.Code != http.StatusOK || updatedSchedulerSettings.Header().Get("ETag") != `"2"` {
+	if updatedSchedulerSettings.Code != http.StatusOK || updatedSchedulerSettings.Header().Get("ETag") != catalogTag("2") {
 		t.Fatalf(
 			"put Scheduler settings = %d headers=%v body=%s",
 			updatedSchedulerSettings.Code, updatedSchedulerSettings.Header(), updatedSchedulerSettings.Body.String(),

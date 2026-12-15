@@ -1,6 +1,7 @@
 package resolved
 
 import (
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -10,6 +11,8 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
 	"github.com/grauwolf32/contractor/internal/contracts/memorycontract"
 )
+
+var errUnavailableOperation = errors.New("unknown Server operation")
 
 // ServerOperationConfig selects Server code invoked directly by Scheduler.
 // Arguments use the shared literal/parameter binding contract.
@@ -85,7 +88,10 @@ func ValidateStageExecutor(stage ResolvedStage) error {
 		return validateOpenAPIWorkStage(stage)
 	}
 	if operation.Ref != contracts.SitemapReconcileOperation && operation.Ref != contracts.SitemapApplyOperation {
-		return fmt.Errorf("unknown Server operation")
+		if _, err := ParseSelector(operation.Ref); err != nil {
+			return err
+		}
+		return errUnavailableOperation
 	}
 	for name, binding := range operation.Arguments {
 		if name != "origin" && name != "contract" && name != "deployment" {

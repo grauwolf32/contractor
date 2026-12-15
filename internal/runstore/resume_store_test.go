@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
@@ -17,11 +18,34 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/artifactstest"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+// A fresh continuation requires an executable Workflow pin.
+func createResumeRun(t *testing.T, ctx context.Context, store *PostgresStore, params CreateRunParams) WorkflowRun {
+	t.Helper()
+	catalog, _, err := configload.LoadUnionReadOnly("../config/testdata/valid", filepath.Join(t.TempDir(), "managed"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	workflow, err := catalog.Workflow(params.WorkflowName + "@" + params.WorkflowVersion)
+	if err != nil {
+		t.Fatal(err)
+	}
+	params.WorkflowSnapshot, err = resolved.EncodeResolvedWorkflowSnapshot(workflow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	run, err := createRun(ctx, store, params)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return run
+}
 
 func failedResumeFixture(t *testing.T, ctx context.Context, pool *pgxpool.Pool, runID string, placement ...[]string) (*PostgresStore, StageExecution) {
 	t.Helper()
@@ -42,10 +66,7 @@ func failedResumeFixtureOf(t *testing.T, ctx context.Context, pool *pgxpool.Pool
 	t.Helper()
 	store := NewPostgresStore(pool, artifactpgtest.NewStorage())
 	runID := params.RunID
-	run, err := createRun(ctx, store, params)
-	if err != nil {
-		t.Fatal(err)
-	}
+	run := createResumeRun(t, ctx, store, params)
 	if _, err := admitTestRun(ctx, store, runID); err != nil {
 		t.Fatal(err)
 	}
@@ -304,7 +325,7 @@ func TestPostgresResumeRequiresExactStageContextArtifacts(t *testing.T) {
 	store := NewPostgresStore(pool, artifactpgtest.NewStorage())
 	for _, missing := range []bool{true, false} {
 		runID := fmt.Sprintf("run-resume-context-%t", missing)
-		run := createTestRun(t, ctx, store, runID)
+		run := createResumeRun(t, ctx, store, testRunParams(runID))
 		if _, err := admitTestRun(ctx, store, runID); err != nil {
 			t.Fatal(err)
 		}
