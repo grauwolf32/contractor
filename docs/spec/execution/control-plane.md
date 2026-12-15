@@ -469,7 +469,12 @@ The Server closes idle channels at LIM-CTL-14 and replaces aged channels before
 another call at LIM-CTL-15. Runtime control serializes calls within their
 original deadlines. Independent allocation-domain and bulk owners each lease
 at most four exclusive channels and admit at most 32 calls including waiters
-(LIM-CTL-28/31). They retire idle/aged channels before borrowing them. Closing
+(LIM-CTL-28/31). Within the allocation pool, at most three channels can serve
+PlannerOperation. A callback can wait for a Worker on the same Runtime to
+list or check artifacts. Planner calls count toward the 32 calls while waiting
+for their sublimit, before taking a shared channel and within the original
+deadline. Other operations can use all four channels. The pools retire
+idle/aged channels before borrowing them. Closing
 or cancelling a call cannot terminate a sibling allocation's leased channel.
 No request starts on an aged channel, so later calls verify a renewed or
 replaced peer certificate. Reuse never extends a call deadline.
@@ -2049,6 +2054,11 @@ Closing the owner cancels and joins calls, retires channels and joins TLS
 forwarders before deleting their private socket directories.
 
 LIM-CTL-28/29 bound the allocation channel owner and message envelopes.
+The Runtime reserves Worker progress under CTL-R165 independently of Server
+admission. Four pending callbacks can otherwise block all their dependent
+Workers. Sharing the existing pool avoids extra connections at the cost of
+queuing a fourth Planner even on a Planner-only process. Revisit the sublimit
+if callbacks cease waiting for Workers or measured concurrency requires it.
 Audit submission still acquires one of the four Artifact transfer permits
 before decoding its up-to-8-MiB document, and releases it before sending the
 small receipt. Socket read/write and storage budgets remain separate. Typed
