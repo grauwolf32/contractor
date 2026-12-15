@@ -6,7 +6,7 @@ epic: workflows
 kind: chore
 introduced_by: V578-019
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, python]
 goal: Keep the release inventory complete for the process checks exercised by action handoffs.
@@ -25,3 +25,7 @@ acceptance_criteria:
 tests:
   - {command: python3 scripts/check_release_verify_graph.py, covers: [A1]}
   - {command: "go test -tags=e2e ./tests/e2e -run '^Test(ObservedPool.*|OpenMenuAcrossProductionProcesses|InquiryReviewReceiptAcrossProductionProcesses)$' -count=1", covers: [A2]}
+
+implementation_commit: 792cf1e484715b8c541b73d0fe34db91759e543e
+verification: >-
+  Release graph passed including the new action test. All four process checks passed on disposable PostgreSQL with the same test-only one-second heartbeat overlay as V564-166. Production configuration is unchanged.
