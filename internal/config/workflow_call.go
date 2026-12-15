@@ -324,12 +324,12 @@ func inlineCall(parent *resolved.ResolvedWorkflow, child resolved.ResolvedWorkfl
 				return fmt.Errorf("callee must end in one required compatible result")
 			}
 			s.WorkflowOutputs = map[string]string{}
-			s.On.Succeeded = resolved.TransitionAction{Kind: resolved.TransitionNext, NextStage: prefix + "join"}
-			if _, ok := child.Stages["join"]; ok {
+			s.On.Succeeded = resolved.TransitionAction{Kind: resolved.TransitionNext, NextStage: prefix + resolved.CallJoinStage}
+			if _, ok := child.Stages[resolved.CallJoinStage]; ok {
 				return fmt.Errorf("callee Stage collides with join")
 			}
 			join.Context.Artifacts = map[string]resolved.ContextArtifact{"source": {Namespace: r.From.Namespace, Name: r.From.Name, Required: true}}
-			parent.Stages[prefix+"join"] = join
+			parent.Stages[prefix+resolved.CallJoinStage] = join
 		default:
 			return fmt.Errorf("unsupported call success path")
 		}

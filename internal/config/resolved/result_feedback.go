@@ -66,11 +66,14 @@ func validateCallFeedback(w ResolvedWorkflow) error {
 			continue
 		}
 		for _, action := range producer.ActionGate.Choices {
-			cursor := action.NextStage
-			for i := 0; ; i++ {
+			path, _, err := w.callPath(action)
+			if err != nil {
+				return err
+			}
+			for _, cursor := range path {
 				// validateResultGate has already checked the isolated Worker,
 				// its single required result and its ordinary next transition.
-				if i >= MaxCallStages || !pending[cursor] {
+				if !pending[cursor] {
 					return fmt.Errorf("missing or repeated checked call Stage %q", cursor)
 				}
 				delete(pending, cursor)
@@ -81,10 +84,6 @@ func validateCallFeedback(w ResolvedWorkflow) error {
 						return fmt.Errorf("checked call Stage %q requires an immediate reader", cursor)
 					}
 				}
-				if next.Operation != nil && next.Operation.Ref == contracts.ArtifactCopyOperation {
-					break
-				}
-				cursor = stage.On.Succeeded.NextStage
 			}
 		}
 	}
