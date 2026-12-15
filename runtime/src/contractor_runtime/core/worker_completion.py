@@ -111,6 +111,7 @@ class TerminalWrite:
     slot: str
     receipt: str
     readers: frozenset[str]
+    action_names: frozenset[str] = frozenset()
 
 
 def bind_terminal_write(tools: Mapping[str, Any], namespace: str) -> TerminalWrite | None:

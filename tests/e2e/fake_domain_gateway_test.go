@@ -146,6 +146,7 @@ type domainGatewayStage struct {
 }
 
 type domainGatewayStep struct {
+	structured   bool
 	tool         string
 	arguments    func(map[string]any) (map[string]any, error)
 	validate     func(map[string]any) error
@@ -371,18 +372,25 @@ func (g *domainGateway) next(request map[string]any) (map[string]any, string, in
 	if g.stepIndex >= len(stage.steps) {
 		return nil, "", 0, fmt.Errorf("invalid script position for %s", stage.name)
 	}
-	tools, err := requestToolNames(request)
-	if err != nil {
-		return nil, "", 0, fmt.Errorf("%s: %w", stage.name, err)
-	}
-	wantTools := append([]string(nil), stage.tools...)
-	sort.Strings(wantTools)
-	if !equalStringSlices(tools, wantTools) {
-		return nil, "", 0, fmt.Errorf("%s exposed tools %v, want %v", stage.name, tools, wantTools)
-	}
-
 	stepNumber := g.stepIndex + 1
 	step := stage.steps[g.stepIndex]
+	var tools []string
+	if step.structured {
+		if !requestHasNoModelTools(request) || request["tool_choice"] != nil || request["response_format"] == nil {
+			return nil, "", 0, fmt.Errorf("%s expected tool-free structured output", stage.name)
+		}
+	} else {
+		var err error
+		tools, err = requestToolNames(request)
+		if err != nil {
+			return nil, "", 0, fmt.Errorf("%s: %w", stage.name, err)
+		}
+		wantTools := append([]string(nil), stage.tools...)
+		sort.Strings(wantTools)
+		if !equalStringSlices(tools, wantTools) {
+			return nil, "", 0, fmt.Errorf("%s exposed tools %v, want %v", stage.name, tools, wantTools)
+		}
+	}
 	if step.validate != nil {
 		if validateErr := step.validate(request); validateErr != nil {
 			return nil, "", 0, fmt.Errorf("%s step %d: %w", stage.name, stepNumber, validateErr)

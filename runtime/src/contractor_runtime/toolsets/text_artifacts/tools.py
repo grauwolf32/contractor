@@ -14,7 +14,7 @@ from contractor_runtime import threads
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.artifacts import ArtifactClient, ArtifactValue
-from contractor_runtime.contracts.actions import ActionMenu
+from contractor_runtime.contracts.actions import ACTION_READERS, ActionMenu
 from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.input_errors import ToolInputError
@@ -518,7 +518,8 @@ class _SelectAction(WriteTextArtifactTool):
             target=ArtifactRef(namespace=namespace, name="decision"),
             slot="decision",
             receipt="Action decision saved.",
-            readers=frozenset(),
+            readers=frozenset().union(*ACTION_READERS.values()),
+            action_names=frozenset(name for name, _, _ in self.action_declarations),
         )
 
     @property
@@ -536,13 +537,13 @@ class _SelectAction(WriteTextArtifactTool):
             }
             yield (
                 "call_" + alias,
-                action.description + " Call alone. Success ends this turn.",
+                action.description,
                 schema,
             )
         if self._menu.allow_stop:
             yield (
                 "call_stop",
-                "Stop without dispatching another action. Call alone.",
+                "Stop without dispatching another action.",
                 {"type": "object", "properties": {}, "additionalProperties": False},
             )
 

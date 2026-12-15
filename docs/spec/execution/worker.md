@@ -1005,7 +1005,10 @@ existing bounded cleanup owns terminal State publication (WRK-R168).
 
 **WRK-R84.** Ordinary result assembly creates no `model.phase=finalization`
 span. The shared `finalization` metrics bucket remains present with zero
-calls, tokens, unavailable usage and duration.
+calls, tokens, unavailable usage and duration for ordinary assembly.
+Only the optional action decision under WRK-R210 uses that phase.
+Charge its actual calls, duration, usage and cost to the selected Worker
+model and the same invocation budget.
 
 **WRK-R85.** The plugin never generically copies tool arguments or
 results into State. Each selected tool may register a narrow
@@ -2312,7 +2315,33 @@ or duplicate calls before the writer publishes. The model may correct tool
 input errors within the original limits. Only a successful call in this
 logical invocation can conclude it. A read or terminal prose alone cannot
 supply the receipt. Missing confirmation at ordinary text completion yields
-`worker_result_missing`.
+`worker_result_missing` except for the action-specific continuation below.
+
+Only for [TLS-R50](../tools/toolsets.md), a valid terminal text response
+without a settled write allows one structured decision request. The main
+Agent uses automatic tool selection. After joining the turn, continue
+the same logical invocation in its isolated ADK session with a fresh SDK
+turn ID. Keep the original deadline, model, token and call limits. Use all
+effective history including the task, tool calls, results and terminal text.
+After compaction use the same checkpoint and retained suffix. Never load
+archived content, private reasoning, hidden bindings or another session.
+Ordinary text ends ADK's loop. A separate continuation lets the decision
+use strict JSON without tools. No extra request follows an accepted action.
+
+Declare only `decision` in the root. A non-null decision contains exactly
+`action` (an offered alias, including `stop` only when available) and
+`arguments` (the corresponding closed object). Use a nested schema union.
+Every key is present. Null is legal only for an unused optional argument
+and is converted to absence before ordinary validation. A null decision
+means insufficient information and yields `worker_result_missing`.
+This cannot select a default action. Reject malformed or duplicate fields,
+wrong variants and oversized decisions with `worker_result_invalid`.
+The structured request exposes no tools and accepts no tool calls. Do not
+start another repair or compaction from this turn. Apply ordinary Gateway,
+budget, cancellation and timeout outcomes. After joining the turn, validate
+and publish via the same prepared writer, charging its tool budget. Apply
+the same exact receipt check. Neither the textual answer nor the model's
+JSON supplies a trusted producer ID or artifact reference.
 
 When the returned revision matches the observed publication, mark the
 ADK tool response final with `skip_summarization`. Independently guard

@@ -76,7 +76,7 @@ func (m *ActionMenu) Validate(t ResolvedAgentTemplate) error {
 	selected := false
 	for _, s := range t.Toolsets {
 		if s.Ref == (ToolsetRef{ToolsetID: "action-selection", Version: "1"}) {
-			if len(t.Toolsets) != 1 || !slices.Equal(s.Tools, []string{"select_action"}) || t.Runtime != (WorkerRuntimeRef{RuntimeID: "adk", Version: "1"}) || len(t.Skills) != 0 || t.Summarizer != nil {
+			if selected || !slices.Equal(s.Tools, []string{"select_action"}) || t.Runtime != (WorkerRuntimeRef{RuntimeID: "adk", Version: "1"}) || len(t.Skills) != 0 || t.Summarizer != nil {
 				return fmt.Errorf("invalid action selector template")
 			}
 			selected = true
@@ -87,6 +87,27 @@ func (m *ActionMenu) Validate(t ResolvedAgentTemplate) error {
 	}
 	if m == nil {
 		return nil
+	}
+	for _, s := range t.Toolsets {
+		if s.Ref.ToolsetID == "action-selection" && s.Ref.Version == "1" {
+			continue
+		}
+		if s.Ref.Version != "1" || len(s.Tools) == 0 {
+			return fmt.Errorf("invalid action reader")
+		}
+		for _, name := range s.Tools {
+			switch s.Ref.ToolsetID {
+			case "run-artifacts":
+				if name == "list_artifacts" || name == "read_artifact" {
+					continue
+				}
+			case "memory-tools":
+				if name == "list_memories" || name == "list_memory_tags" || name == "read_memory" || name == "search_memory" {
+					continue
+				}
+			}
+			return fmt.Errorf("invalid action reader")
+		}
 	}
 	if len(m.Actions) < 1 || len(m.Actions) > MaxActions {
 		return fmt.Errorf("invalid action count")

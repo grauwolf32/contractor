@@ -1,0 +1,43 @@
+schema_version: '1.0'
+id: V580-005
+title: Finalize a textual handoff once from the current Worker history
+milestone: server-operations-2026-12
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V580-002]
+languages: [go, python]
+goal: Preserve parallel reads and let a Worker that answered in prose still make one typed handoff.
+demonstration: A single-slot Worker reads context, answers in text and selects an action from its effective history in one structured tool-free request. A direct tool choice bypasses that request. A third option selects a pinned operation-only Workflow with no model arguments or downstream Worker.
+context:
+  authority: User selected hybrid handoff and full history on 2026-12-15. Reuse Worker continuation, with no change to ordinary finalization or standalone operations.
+  specification: docs/spec/execution/worker.md#WRK-R210
+  boundary: >-
+    ADK 2.16.1 ends on prose even in task mode. Continue the same isolated Worker
+    session with the existing budget and checkpoint projection. No reconstruction
+    from logs or new agent allocation. Only the original writer publishes a decision.
+    Revisit always-on structured output only if observed handoff quality warrants it.
+scope:
+  in: [Single structured continuation, scoped read tools, strict validation, phase accounting, verified publication.]
+  out: [Other finalizers, new models, live evaluation, automatic selection on missing output, synchronous delegation.]
+requirements:
+  - {id: R1, text: Only plain terminal prose can trigger one extra request. Do not retry an accepted publication.}
+  - {id: R2, text: Use the effective session history and open fields. Reject mixed handoffs before any sibling runs.}
+failure_outcomes:
+  - operation: Structured finalization and decision publication
+    permanent: Reject invalid structured output or unconfirmed receipt without dispatch.
+    retryable: Keep ordinary Gateway classification and no local repair of a rejected finalizer.
+    ambiguous: Use existing exact write reconciliation and transition receipt.
+    cancelled: Join the model and writer before cleanup.
+    timeout: Share original deadline and model, token and tool limits.
+cardinality:
+  - {collection: Handoff menu, expected: two choices, maximum: eight with eight fields each, bound: 32 KiB menu and decision within the original context policy}
+lifecycle:
+  - {entity: Finalizer, delete: same Worker cleanup, retention: no separate persistent history}
+acceptance_criteria:
+  - {id: A1, given: A direct or textual choice after reads, when: Completing, then: Confirm one decision with zero or one extra request respectively.}
+  - {id: A2, given: Invalid or unsolicited output or exhausted budget, when: Finalizing, then: No additional model loop or unverified handoff.}
+tests:
+  - {command: Targeted ADK pytest and Go action and allocation tests, covers: [A1, A2]}
+  - {command: TestWorkflowActionAcrossProductionProcesses, covers: [A1]}

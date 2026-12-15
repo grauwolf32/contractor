@@ -312,8 +312,11 @@ continuation. It omits the private mapping and menu.
 For this mode allow isolated single model Workers without active-check
 tools or workspace side effects and fixed-argument Run-local
 `artifact-copy@1`, `document-validate@1` and `manifest-check@1` transformations.
-Decision strings are Worker parameters only. They cannot choose an operation,
-a Project write, a tool Worker, a model, a credential or an output binding.
+A pinned Workflow may contain only an operation. With no open fields its
+function and structured alternative both take an empty argument object.
+Decision strings are Worker parameters only. They cannot override the
+pinned operation, its inputs or arguments, select a Project write, a tool
+Worker, a model, a credential or an output binding.
 Use the ordinary join and release the scope after the copy. The Scheduler
 owns transitions, so no Worker holds a slot while waiting for another.
 Reconsider the restricted operation set only with a caller and a verified

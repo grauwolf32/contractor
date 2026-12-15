@@ -10,7 +10,7 @@ from pydantic import (
     model_validator,
 )
 
-from contractor_runtime.contracts.actions import ActionMenu
+from contractor_runtime.contracts.actions import ACTION_READERS, ActionMenu
 from contractor_runtime.contracts.artifacts import ArtifactRef, is_model_hidden_binding
 from contractor_runtime.contracts.base import (
     ARTIFACT_NAME_PATTERN,
@@ -267,7 +267,14 @@ class AllocationSpec(VersionedWireModel):
         if bool(selectors) != (self.action_menu is not None) or (
             selectors
             and (
-                len(template.toolsets) != 1
+                len(selectors) != 1
+                or any(
+                    s.ref.version != "1"
+                    or not s.tools
+                    or not set(s.tools) <= ACTION_READERS.get(s.ref.toolset_id, frozenset())
+                    for s in template.toolsets
+                    if s is not selectors[0]
+                )
                 or list(selectors[0].tools) != ["select_action"]
                 or template.skills
                 or (template.runtime.runtime_id, template.runtime.version) != ("adk", "1")

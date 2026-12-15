@@ -25,6 +25,10 @@ spec:
       instructions: {ref: instructions/action-fixture.md}
       task: {source: decision, description: What to highlight, minLength: 1, maxLength: 160}
       result: {name: summary, mediaTypes: [text/plain]}
+    verbatim:
+      workflow: preserve_note@1
+      inputs: {note: catalog}
+      parameters: {}
   executionConfig:
     workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
   entryStage: route

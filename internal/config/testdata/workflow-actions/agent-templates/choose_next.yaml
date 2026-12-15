@@ -7,4 +7,5 @@ spec:
   instructions: {ref: instructions/action-fixture.md}
   toolsets:
     - {ref: action-selection@1, tools: [select_action]}
+    - {ref: run-artifacts@1, tools: [read_artifact]}
   sandboxProfile: local-workdir@1

@@ -41,6 +41,17 @@ func TestSharedActionSelection(t *testing.T) {
 		t.Fatal("menu differs from shared fixture")
 	}
 	parent := map[string]string{"locale": "private-locale", "goal": "private"}
+	verbatim := `{"schema":"contractor.call-decision.v1","producer":"p","kind":"execute","action":"verbatim","arguments":{}}`
+	keep, err := s.SelectDecision([]byte(verbatim), "p", parent)
+	if err != nil || len(keep.Parameters) != 0 || keep.Next != "execute_c3_preserve" {
+		t.Fatalf("empty selection=%+v err=%v", keep, err)
+	}
+	if op := restored.Stages[keep.Next].Operation; op == nil || op.Ref != contracts.ArtifactCopyOperation {
+		t.Fatal("expected pinned Server operation after handoff")
+	}
+	if _, err := s.SelectDecision([]byte(strings.Replace(verbatim, "{}", `{"source":"other"}`, 1)), "p", parent); err == nil {
+		t.Fatal("model cannot change a pinned operation input")
+	}
 	good := `{"schema":"contractor.call-decision.v1","producer":"p","kind":"execute","action":"explain","arguments":{"audience":"editor","focus":"Цены"}}`
 	r, err := s.SelectDecision([]byte(good), "p", parent)
 	if err != nil || r.Next != "execute_c1_explain" || !maps.Equal(r.Parameters, map[string]string{"audience": "editor", "focus": "Цены", "language": "private-locale", "style": "private-style"}) {
@@ -182,5 +193,32 @@ func TestActionMenuCardinality(t *testing.T) {
 	}
 	if menu.Validate(template) == nil {
 		t.Fatal("oversized encoded menu accepted")
+	}
+}
+
+func TestSharedActionReaders(t *testing.T) {
+	var cases []struct {
+		Toolset string
+		Tools   []string
+		Allowed bool
+	}
+	var menu contracts.ActionMenu
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "workflow-action-menu.json"), &menu); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "workflow-action-readers.json"), &cases); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range cases {
+		template := contracts.ResolvedAgentTemplate{
+			Runtime: contracts.WorkerRuntimeRef{RuntimeID: "adk", Version: "1"},
+			Toolsets: []contracts.ToolsetSelection{
+				{Ref: contracts.ToolsetRef{ToolsetID: tc.Toolset, Version: "1"}, Tools: tc.Tools},
+				{Ref: contracts.ToolsetRef{ToolsetID: "action-selection", Version: "1"}, Tools: []string{"select_action"}},
+			},
+		}
+		if err := menu.Validate(template); (err == nil) != tc.Allowed {
+			t.Fatalf("%v: %v", tc, err)
+		}
 	}
 }

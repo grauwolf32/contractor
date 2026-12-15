@@ -64,6 +64,7 @@ from contractor_runtime.core.diagnostics import (
 from contractor_runtime.core.diagnostics import (
     event as diagnostic_event,
 )
+from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.tool_errors import ToolExecutionError
 from contractor_runtime.core.worker_completion import (
     ContinueCompletion,
@@ -108,6 +109,7 @@ from contractor_runtime.worker.failures import (
 )
 from contractor_runtime.worker.function_tools import ContractorFunctionTool
 from contractor_runtime.worker.guidance import capacity_content
+from contractor_runtime.worker.handoff import FINALIZE_HANDOFF, HandoffFinalizer
 from contractor_runtime.worker.history import ToolHistory
 from contractor_runtime.worker.instrumentation import (
     WorkerCompactionRequested,
@@ -183,6 +185,10 @@ class AdkWorkerRuntime:
         self._metrics = context.state.metrics
         selected = context.model_policy.inference_policy.model
         self._metrics.phase_models = {"main": selected}
+        self._handoff = None
+        if self._terminal_write is not None and self._terminal_write.action_names:
+            self._handoff = HandoffFinalizer(context.tools["select_action"])
+            self._metrics.phase_models["finalization"] = selected
         if context.compactor_model_policy is not None:
             self._metrics.phase_models["compaction"] = (
                 context.compactor_model_policy.inference_policy.model
@@ -757,35 +763,38 @@ class AdkWorkerRuntime:
                             and isinstance(model, OpenAICompatibleGatewayLlm)
                             else contextlib.nullcontext()
                         )
-                        async with (
-                            observation,
-                            contextlib.aclosing(
-                                self._turns.events(
-                                    invocation_id, sdk_invocation_id, session_id, prompt
-                                )
-                            ) as events,
-                        ):
-                            async for event in events:
-                                if transcript is not None:
-                                    transcript.record(event)
-                                if completion is not None:
-                                    self._check_active()
-                                if output_limit_reached(event):
-                                    return _failure(
-                                        "worker_output_limit_exceeded",
-                                        "Worker model response reached its output token limit",
-                                        True,
-                                    ), False
-                                if completion is not None and model_response_failed(event):
-                                    self._raise_observed_tool_failure()
-                                    # ADK can emit an error event before propagating a
-                                    # callback exception. Wait for the joined cause so
-                                    # completion Workers can recover a rejected reply.
-                                    turn_model_error = True
-                                    continue
-                                text = candidate_text(event)
-                                if text is not None:
-                                    candidate = text
+                        with model_cost_phase(self._plugin.model_phase):
+                            async with (
+                                observation,
+                                contextlib.aclosing(
+                                    self._turns.events(
+                                        invocation_id, sdk_invocation_id, session_id, prompt
+                                    )
+                                ) as events,
+                            ):
+                                async for event in events:
+                                    if transcript is not None:
+                                        transcript.record(event)
+                                    if completion is not None:
+                                        self._check_active()
+                                    if output_limit_reached(event):
+                                        return _failure(
+                                            "worker_output_limit_exceeded",
+                                            "Worker model response reached its output token limit",
+                                            True,
+                                        ), False
+                                    if (
+                                        completion is not None or self._handoff is not None
+                                    ) and model_response_failed(event):
+                                        self._raise_observed_tool_failure()
+                                        # ADK can emit an error event before propagating a
+                                        # callback exception. Wait for the joined cause so
+                                        # completion Workers can recover a rejected reply.
+                                        turn_model_error = True
+                                        continue
+                                    text = candidate_text(event)
+                                    if text is not None:
+                                        candidate = text
                     except Exception as error:
                         self._resources.execution.check()
                         # Work that ends after the deadline, including a
@@ -801,7 +810,10 @@ class AdkWorkerRuntime:
                             raise exhausted from None
                         recovery = _chained_error(error, WorkerResponseRecovery)
                         if recovery is not None:
-                            recovery_allowed = self._plugin.consume_response_recovery()
+                            recovery_allowed = (
+                                not self._plugin.finalizing_handoff
+                                and self._plugin.consume_response_recovery()
+                            )
                             if not recovery_allowed and recovery.reason == "length":
                                 return _failure(
                                     "worker_output_limit_exceeded",
@@ -899,6 +911,30 @@ class AdkWorkerRuntime:
                         # The trusted callback has settled and the SDK turn has joined.
                         # Neither model text nor an earlier read can stand in for a write.
                         self._admit_semantic_work()
+                        if (
+                            not self._plugin.terminal_settled
+                            and self._handoff is not None
+                            and candidate is not None
+                        ):
+                            failure = self._pipeline.terminal_text_failure(candidate)
+                            if failure is not None:
+                                return failure, False
+                            if not self._plugin.finalizing_handoff:
+                                # Keep the effective ADK history, selected model and budgets.
+                                # This continuation has no model-callable tools.
+                                self._plugin.finalizing_handoff = True
+                                sdk_invocation_id = self._start_continuation(invocation_id)
+                                prompt = FINALIZE_HANDOFF
+                                continue
+                            try:
+                                choice = self._handoff.decode(candidate)
+                                if choice is not None:
+                                    await self._plugin.publish_handoff(self._handoff.owner, *choice)
+                                    self._admit_semantic_work()
+                            except ToolInputError:
+                                return _failure(
+                                    "worker_result_invalid", "Invalid handoff decision", False
+                                ), False
                         if not self._plugin.terminal_settled:
                             return _failure(
                                 "worker_result_missing", "Terminal write was not confirmed", True
@@ -1078,6 +1114,29 @@ class AdkWorkerRuntime:
                 types.Content(role="user", parts=[types.Part(text=self._pending_feedback)])
             )
             self._pending_feedback = None
+        if self._plugin.finalizing_handoff:
+            if self._handoff is None:
+                raise RuntimeError("Missing handoff contract")
+            # ADK prepares the same Agent afresh on each turn. Replace only this
+            # request's capabilities, including local dispatch and provider tools.
+            llm_request.tools_dict = {}
+            config = llm_request.config
+            config.tools = None
+            config.tool_config = None
+            config.response_mime_type = "application/json"
+            config.response_json_schema = self._handoff.schema
+            # A checkpoint projection omits later user messages. Put the
+            # final task after the effective history in either representation.
+            if (
+                not contents
+                or contents[-1].role != "user"
+                or not any(p.text == FINALIZE_HANDOFF for p in contents[-1].parts or ())
+            ):
+                contents.append(
+                    types.Content(role="user", parts=[types.Part(text=FINALIZE_HANDOFF)])
+                )
+            llm_request.contents = contents
+            return
         self._guidance = capacity_content(budget, mode)
         llm_request.contents = [*contents, self._guidance]
         return None
@@ -1406,6 +1465,7 @@ class AdkWorkerRuntime:
                     failures.append(error)
             self._agent = None
             self._feedback_client_factory = None
+            self._handoff = None
             self._initial_tools.clear()
             self._correction_tools.clear()
             self._pending_feedback = None

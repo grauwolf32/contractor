@@ -765,8 +765,13 @@ on independent manual review.
 ### Selecting a single action
 
 **TLS-R50.** `action-selection@1` exports `select_action` as its sole
-capability. It must be the sole selection of an isolated ADK Agent without
-Skills or another completion owner. One prepared terminal writer exposes
+capability. An isolated ADK Agent may combine this selector with explicitly
+declared read-only tools from `run-artifacts@1` (`list_artifacts`,
+`read_artifact`) and `memory-tools@1` (`list_memories`, `list_memory_tags`,
+`read_memory`, `search_memory`). Each reader keeps its ordinary authority
+and visibility. Reject other toolsets, writes, Skills and additional
+completion owners. Allow independent reads in parallel. Reject every
+call in a response mixing an action with any other call before execution. One prepared terminal writer exposes
 a separate `call_<alias>` function per [CTL-R181](../execution/control-plane.md)
 action in lexical order. This avoids a nested union and gives the model
 only the open fields for a specific choice. Aliases start with an ASCII

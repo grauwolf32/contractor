@@ -49,7 +49,8 @@ class ContractorFunctionTool(FunctionTool):
         super().__init__(func)
         self._action = action
         if action is not None:
-            self.name, self.description, _ = action
+            self.name, description, _ = action
+            self.description = description + " Call alone. Success ends this turn."
         self._integer_parameters = _integer_parameters(func)
         self._logical_invocation_id = logical_invocation_id
 

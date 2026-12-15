@@ -6,6 +6,13 @@ from pydantic import Field, model_validator
 
 from contractor_runtime.contracts.base import WireModel
 
+ACTION_READERS = {
+    "run-artifacts": frozenset({"list_artifacts", "read_artifact"}),
+    "memory-tools": frozenset(
+        {"list_memories", "list_memory_tags", "read_memory", "search_memory"}
+    ),
+}
+
 
 class ActionParameter(WireModel):
     required: bool

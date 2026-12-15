@@ -31,8 +31,9 @@ func TestWorkflowActionAcrossProductionProcesses(t *testing.T) {
 			return nil
 		}
 	}
+	routerTools := []string{"call_explain", "call_summarize", "call_verbatim", "read_artifact"}
 	var scripts []domainGatewayStage
-	for _, agent := range []bool{false, true} {
+	for i, agent := range []bool{false, true, true} {
 		name, ns, key := "call_explain", "execute_c1_editor", "explanation"
 		args := map[string]any{"audience": "editor", "focus": "Цены"}
 		required := []string{"private-locale", "private-style", "Цены", "document"}
@@ -47,23 +48,46 @@ func TestWorkflowActionAcrossProductionProcesses(t *testing.T) {
 		route.validate = check([]string{"router-only", "Reader role", "What to highlight", "Explain a document.", "Summarize notes.", "developer"}, []string{"private-locale", "private-style", "explain_document@1", "note_editor@1"})
 		write := toolGatewayStep("write_text_artifact", fixedArguments(map[string]any{"name": key, "media_type": "text/plain", "text": key + " complete"}))
 		write.validate = check(required, forbidden)
-		scripts = append(scripts, domainGatewayStage{name: "router", tools: []string{"call_explain", "call_summarize"}, steps: []domainGatewayStep{route}},
+		steps := []domainGatewayStep{route}
+		if i == 2 {
+			read := toolGatewayStep("read_artifact", fixedArguments(map[string]any{"namespace": "inputs", "name": "source"}))
+			read.validate = route.validate
+			steps = []domainGatewayStep{read, {summary: "Choose the editor to write a short summary."}, {
+				structured: true, summary: `{"decision":{"action":"summarize","arguments":{"task":"specific-summary"}}}`,
+				validate: check([]string{"router-only", "One note.", "Choose the editor", "What to highlight", "json_schema"}, []string{"private-locale", "private-style", "note_editor@1"}),
+			}}
+		}
+		scripts = append(scripts, domainGatewayStage{name: "router", tools: routerTools, steps: steps},
 			domainGatewayStage{name: ns, tools: []string{"write_text_artifact"}, steps: []domainGatewayStep{write, finalGatewayStep("Done", map[string]domainArtifactBinding{key: {namespace: ns, name: key}})}})
 	}
+	// With no open fields, only Server operations run after this decision.
+	scripts = append(scripts, domainGatewayStage{name: "router", tools: routerTools, steps: []domainGatewayStep{
+		{summary: "Keep the original note."},
+		{structured: true, summary: `{"decision":{"action":"verbatim","arguments":{}}}`,
+			validate: check([]string{"Keep the original note.", "Keep the note unchanged.", "json_schema"}, []string{"private-locale", "private-style", "artifact-copy@1", "preserve_note@1"})},
+	}})
 	h := startConfiguredFindingsHarness(t, scripts, func(root string) {
 		if err := os.CopyFS(root, os.DirFS(filepath.Join(repoRoot(t), "internal/config/testdata/workflow-actions"))); err != nil {
 			t.Fatal(err)
 		}
 	})
 	src := uploadProjectArtifact(t, h.client, h.baseURL, "notes", "text/plain", []byte("One note."))
-	for i, key := range []string{"explanation", "summary"} {
-		run := createWorkflowRunWithParameters(t, h.client, h.baseURL, "action_caller@1", "action-"+key, src, map[string]string{"goal": "router-only", "locale": "private-locale"})
+	for i, tc := range []struct {
+		output             string
+		calls, modelStages int
+	}{
+		{"explanation complete", 3, 2},
+		{"summary complete", 6, 4},
+		{"summary complete", 11, 6},
+		{"One note.", 13, 7},
+	} {
+		run := createWorkflowRunWithParameters(t, h.client, h.baseURL, "action_caller@1", fmt.Sprintf("action-%d", i), src, map[string]string{"goal": "router-only", "locale": "private-locale"})
 		status := waitForFindingsRun(t, h, run, "succeeded")
-		if len(status.Attempts) != 4 || h.gateway.Calls() != 3*(i+1) || h.gateway.CompletedStages() != 2*(i+1) {
+		if len(status.Attempts) != 4 || h.gateway.Calls() != tc.calls || h.gateway.CompletedStages() != tc.modelStages {
 			t.Fatalf("attempts=%d calls=%d stages=%d", len(status.Attempts), h.gateway.Calls(), h.gateway.CompletedStages())
 		}
 		out, _ := download(t, h.client, h.baseURL+"/v1/runs/"+run+"/artifacts/outputs/result")
-		if string(out) != key+" complete" {
+		if string(out) != tc.output {
 			t.Fatal("wrong action result")
 		}
 	}
