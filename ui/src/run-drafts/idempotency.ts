@@ -1,4 +1,4 @@
-import type { CreateRunRequest } from "../api/workflows";
+import type { CreateProjectRunRequest } from "../api/workflows";
 import {
   createMutationIdempotencyKey,
   MutationDraftKeyring,
@@ -12,7 +12,7 @@ export class RunDraftKeyring {
   #modelDigest: string | undefined;
   readonly #keyring: MutationDraftKeyring<{
     endpoint: string;
-    request: CreateRunRequest;
+    request: CreateProjectRunRequest;
   }>;
 
   constructor(
@@ -21,7 +21,10 @@ export class RunDraftKeyring {
     this.#keyring = new MutationDraftKeyring("run", generate);
   }
 
-  keyFor(request: CreateRunRequest, endpointIdentity = "standalone"): string {
+  keyFor(
+    request: CreateProjectRunRequest,
+    endpointIdentity = "standalone",
+  ): string {
     const key = this.#keyring.keyFor({ endpoint: endpointIdentity, request });
     this.#modelDigest = request.expectedModelSelectionDigest;
     return key;
@@ -29,7 +32,7 @@ export class RunDraftKeyring {
 
   // A reopened form can have a different preview. Restore only the original
   // precondition, then verify every user-controlled field and the endpoint.
-  retryRequest(draft: CreateRunRequest, endpointIdentity: string) {
+  retryRequest(draft: CreateProjectRunRequest, endpointIdentity: string) {
     const request =
       this.#modelDigest === undefined
         ? draft
@@ -37,7 +40,10 @@ export class RunDraftKeyring {
     return this.matches(request, endpointIdentity) ? request : undefined;
   }
 
-  matches(request: CreateRunRequest, endpointIdentity = "standalone"): boolean {
+  matches(
+    request: CreateProjectRunRequest,
+    endpointIdentity = "standalone",
+  ): boolean {
     return this.#keyring.matches({ endpoint: endpointIdentity, request });
   }
 
