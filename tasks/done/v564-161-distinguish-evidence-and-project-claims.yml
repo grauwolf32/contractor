@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 28b1e971f1be5fc48c4dcb1435596b0fa7bda7e3
 depends_on: []
 languages: [python]
 goal: >-
@@ -38,3 +39,9 @@ tests:
     covers: [A1, A2]
   - command: "Validate the shipped catalog and check the role inventory"
     covers: [A2]
+verification:
+  evidence: docs/spec/audits/worker-completion.md#AWC-R140
+  checks:
+    - "16 focused Runtime tests passed in test_project_facts.py, test_audit_evidence.py and the two selected exact receipt and retry cases of test_security_findings_toolset.py."
+    - "Catalog validation passed. Of 114 AgentTemplates, 32 select all three, 6 select only evidence, 9 select finding and fact, 7 only fact, 60 none. All 38 evidence roles also select read_audit_task. No selection changed."
+    - "Runtime Ruff on changed files and python3 scripts/check_spec.py."
