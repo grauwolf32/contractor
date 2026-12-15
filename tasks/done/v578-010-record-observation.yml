@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V578-001
 languages:
@@ -77,3 +77,8 @@ tests:
 - command: go run ./cmd/contractor server config validate --root ./configs
   covers:
   - A1
+implementation_commit: b7d2c6e8eec0eff33e310ff98899723fcdaa4784
+verification:
+- Scalar measurement bounds and exact selected identity are checked once before projecting the pinned vector into
+  the next pool. Focused Go checks passed without skips for ^Test(SharedResearchObservation|ResearchObservation|SharedResearchSelection|ResearchProposal)
+  and ^TestSharedPostgresArtifactTransforms$ against disposable PostgreSQL. The shipped root validated.
