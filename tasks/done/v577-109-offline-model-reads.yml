@@ -1,0 +1,38 @@
+schema_version: '1.0'
+id: V577-109
+title: Document existing offline model inventory reads in the ownership registry
+milestone: model-settings-2026-12
+epic: operations
+kind: chore
+introduced_by: V577-008
+priority: P2
+status: completed
+implementation_commit: 9f48ff3ae2e5a6bbdc6d1addfcec4c9ede6e29fd
+depends_on: []
+languages:
+- markdown
+goal: Document existing offline model inventory reads in the ownership registry.
+context:
+  authority: User follow-up to the local main review on 2026-12-15.
+  finding: internal/app/model_transfer.go:27,46 and model_transfer_sql.go:6,13,20 read six relations for OPS-R228
+    but the table ownership registry omits those readers.
+  siblings: The migration checks presence of defaults, counts preferences and validates only executable Run, Audit
+    and Eval snapshots. The settings owner performs writes.
+scope:
+  in:
+  - List only the existing read dependencies with their purpose under PER-R23.
+  - Verify SQL ownership, access direction and ERD consistency without new SQL or privileges.
+  out:
+  - No live database, permissions or production changes.
+acceptance_criteria:
+- id: A1
+  text: List only the existing read dependencies with their purpose under PER-R23.
+- id: A2
+  text: Verify SQL ownership, access direction and ERD consistency without new SQL or privileges.
+tests:
+- command: go test -count=1 -v ./internal/persistence -run '^Test(SQLAccessFollowsTableOwnership|TableOwnershipMatchesTheSchemaDocuments|SQLPlacementKeepsLongStatementsInSQLFiles|MigrationRoutinesFollowTableOwnership|ERDUsageMatchesTheSQLScan|UpwardReadsNameTheirAcceptance)$'
+  covers:
+  - A1
+  - A2
+verification: The original ownership check listed six missing reads. All six ownership, SQL placement and ERD
+  checks passed after documenting those reads.

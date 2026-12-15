@@ -214,7 +214,8 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 				return err
 			}
 			if m.ref == contracts.DocumentCompose {
-				return readMarkdown(ctx, service, c.RunID, checked[c.Inputs["materials"].Name], inputs)
+				selection := checked[c.Inputs["materials"].Name]
+				return m.readMarkdownSet(ctx, t, c.RunID, inputs, selection)
 			}
 			members, err = mergeInputs(checked)
 			return err
@@ -231,9 +232,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			for i, item := range exact {
 				inputs[names[i]] = artifactops.Input{Exact: item}
 			}
-			if _, err := artifactops.MarkdownSize(inputs); err != nil {
-				return invalid()
-			}
+			return m.readMarkdown(ctx, t, c.RunID, inputs, names, exact)
 		}
 		// Reject the whole selection before fetching even the first payload.
 		var total int64
@@ -463,6 +462,27 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		return empty, &operations.Failure{Code: apierror.Conflict.Code(), Message: conflict.Error()}
 	}
 	return stageresult.StageContentResult{APIVersion: contracts.APIVersion, Outcome: stageresult.StageSucceeded, Summary: "Published the selected artifact transformation.", Artifacts: result}, nil
+}
+
+// The caller has checked the exact metadata and aggregate size. Read all
+// pinned revisions in order and verify each payload against the same pin.
+func readVerifiedBatch(ctx context.Context, repo *artifactpostgres.Repository, scope artifacts.Scope, pins []contracts.ExactArtifact) ([][]byte, error) {
+	requests := make([]artifactpostgres.ExactReadRequest, len(pins))
+	for i, pin := range pins {
+		requests[i] = artifactpostgres.ExactReadRequest{Scope: scope, Ref: pin.Ref}
+	}
+	reads, err := repo.ReadExactBatch(ctx, requests)
+	if err != nil {
+		return nil, err
+	}
+	out := make([][]byte, len(reads))
+	for i, r := range reads {
+		if pins[i].Verify(r.Exact()) != nil {
+			return nil, invalid()
+		}
+		out[i] = r.Payload.Data
+	}
+	return out, nil
 }
 
 // Reuse the materializer's verified mapping back to the original selections.

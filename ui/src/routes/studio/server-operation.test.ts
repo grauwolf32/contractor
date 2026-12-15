@@ -106,13 +106,8 @@ describe("shared server operation stage contract", () => {
       ).toBe(true);
     }
   });
-  it("rejects equally invalid origin pins even when both exits agree", () => {
-    for (const origins of [
-      null,
-      "",
-      "q0=,q1=g0,q2=g1,q3=g1,q4=g2,q5=g2,q6=g3,q7=g3",
-      "q0=g0,q0=g0,q2=g1,q3=g1,q4=g2,q5=g2,q6=g3,q7=g3",
-    ]) {
+  it("requires nonempty evidence bindings and leaves panel rules to the Server", () => {
+    for (const origins of [null, "", "custom=source"]) {
       let draft = readDraft(decision.workflow);
       for (const stage of ["check", "exhausted"]) {
         draft = patchDraft(
@@ -131,7 +126,7 @@ describe("shared server operation stage contract", () => {
       }
       expect(
         validateDraft(draft).some((p) => p.message.includes("evidence rule")),
-      ).toBe(true);
+      ).toBe(!origins);
     }
     const missing = patchDraft(
       readDraft(decision.workflow),

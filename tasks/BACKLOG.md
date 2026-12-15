@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-131 open tasks: 24 in progress, 85 pending, 4 partial, 18 deferred. 2327 finished: 2302 completed, 25 archived.
+131 open tasks: 24 in progress, 85 pending, 4 partial, 18 deferred. 2335 finished: 2310 completed, 25 archived.
 
 ## In progress
 
@@ -249,7 +249,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 10 | 72 | 99 | 70 | 140 |
+| Run execution core (`execution-core`) | 10 | 72 | 100 | 71 | 142 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 66 | 84 | 67 | 138 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
@@ -260,12 +260,12 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
 | Workflow catalog and document workflows (`workflows`) | 8 | 77 | 44 | 36 | 66 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 52 | 28 | 94 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 54 | 29 | 97 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
-| Evaluations (`evals`) | 29 | 61 | 74 | 112 | 99 |
+| Evaluations (`evals`) | 29 | 61 | 74 | 113 | 100 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
-| Web UI (`ui`) | 2 | 85 | 105 | 56 | 111 |
-| Operations, authentication, CLI and deployment (`operations`) | 6 | 27 | 73 | 24 | 54 |
+| Web UI (`ui`) | 2 | 85 | 105 | 57 | 112 |
+| Operations, authentication, CLI and deployment (`operations`) | 6 | 27 | 73 | 25 | 55 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
 | Quality, CI and process (`quality`) | 15 | 2 | 42 | 185 | 35 |

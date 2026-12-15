@@ -1,8 +1,11 @@
 package resolved
 
 import (
+	"fmt"
 	"strings"
 	"testing"
+
+	"github.com/grauwolf32/contractor/internal/contracts"
 )
 
 func TestResultGateExactJSON(t *testing.T) {
@@ -95,5 +98,44 @@ func TestResultGateNeverReturnsAnEmptyTarget(t *testing.T) {
 		if _, err := stage.SelectNext([]byte(data)); err == nil {
 			t.Fatalf("missing transition accepted for %s", data)
 		}
+	}
+}
+
+func TestCompiledCallPath(t *testing.T) {
+	// Eight internal copies, including one ending in "join", must all
+	// count as private Stages. Only the ninth copy exports the result.
+	w := ResolvedWorkflow{Stages: map[string]ResolvedStage{}}
+	target := ActionTarget{NextStage: "call_c1_read"}
+	cursor := target.NextStage
+	for i := 0; i <= MaxCallStages; i++ {
+		next, output := fmt.Sprintf("call_c1_step%d", i+1), "call_c1_private"
+		if i == 0 {
+			next = "call_c1_rejoin"
+		}
+		if i == MaxCallStages-1 {
+			next = "call_c1_join"
+		}
+		if i == MaxCallStages {
+			next, output = "update", "selected"
+		}
+		w.Stages[cursor] = ResolvedStage{
+			Operation: &ServerOperationConfig{Ref: contracts.ArtifactCopyOperation},
+			Context:   StageContext{Artifacts: map[string]ContextArtifact{"source": {Namespace: "call_c1_read"}}},
+			Result:    StageResultContract{Artifacts: map[string]ArtifactSlot{"copied": {From: &ArtifactBinding{Namespace: output}}}},
+			On:        StageTransitions{Succeeded: TransitionAction{Kind: TransitionNext, NextStage: next}},
+		}
+		cursor = next
+	}
+	path, join, err := w.callPath(target)
+	if err != nil || len(path) != MaxCallStages || join.On.Succeeded.NextStage != "update" {
+		t.Fatalf("unexpected call path %v: %v", path, err)
+	}
+	w.Stages["call_c1_join"].Context.Artifacts["source"] = ContextArtifact{Namespace: "foreign"}
+	if _, _, err := w.callPath(target); err == nil {
+		t.Fatal("accepted a foreign result")
+	}
+	delete(w.Stages, "call_c1_join")
+	if _, _, err := w.callPath(target); err == nil {
+		t.Fatal("accepted a missing join")
 	}
 }

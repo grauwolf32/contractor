@@ -220,6 +220,20 @@ func TestSharedResearchUpdateWorkflow(t *testing.T) {
 			t.Fatalf("accepted %v", pair)
 		}
 	}
+	// Matching exits still need independently valid pins. Studio only checks
+	// that the bindings are present and agree.
+	for _, pair := range [][2]string{
+		{"q0=g0", "q0="}, {"q0=g0", "q1=g0"}, {"q0=g0", "q0=g1"},
+		{"q0=g0,q1=g0,q2=g1,q3=g1,q4=g2,q5=g2,q6=g3,q7=g3", "custom=source"},
+		{"coverage@1", "coverage@2"}, {"sha256:1618", "sha256:1619"},
+	} {
+		if strings.Count(gated, pair[0]) != 2 {
+			t.Fatalf("expected both exits for %s", pair[0])
+		}
+		if _, err := catalog.prepareWorkflowDocument(strings.ReplaceAll(gated, pair[0], pair[1])); err == nil {
+			t.Fatalf("accepted invalid matching pins %v", pair)
+		}
+	}
 	source := string(readFile(t, "testdata/workflow-call/research-update.yaml"))
 	good, err := catalog.prepareWorkflowDocument(source)
 	if err != nil {

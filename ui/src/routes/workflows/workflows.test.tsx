@@ -595,6 +595,96 @@ describe("Workflow routes", () => {
     },
   );
 
+  it.each([true, false])(
+    "replays a lost Project Run after reopening with a new preview (available=%s)",
+    async (available) => {
+      const submissions: Request[] = [];
+      const store = new RunDraftMemoryStore("user_local");
+      const { router, user } = renderWithAPI(null, {
+        path: "/setup",
+        server: fakeServer({
+          "GET /v1/projects/{projectId}/artifacts": () =>
+            json(page([sourceArtifact])),
+          "GET /v1/projects/{projectId}/model-selection": () => {
+            const reopened = submissions.length > 0;
+            return json({
+              projectRevision: reopened ? "2" : "1",
+              available: !reopened || available,
+              source: "project",
+              modelId: "local",
+              modelLimits: { local: 1 },
+              ...(!reopened || available
+                ? {
+                    profiles: {
+                      local: { base: ["worker.project"], alternatives: [] },
+                    },
+                    digest: reopened ? secondDigest : digest,
+                  }
+                : {}),
+            });
+          },
+          "POST /v1/projects/{projectId}/runs": ({ request }) => {
+            submissions.push(request);
+            return responseLost();
+          },
+        }),
+        routes: [
+          {
+            path: "/setup",
+            element: (
+              <RunDraftStoreContext.Provider value={store}>
+                <WorkflowRunForm
+                  workflow={workflow}
+                  projectId="project_example"
+                />
+              </RunDraftStoreContext.Provider>
+            ),
+          },
+          { path: "/away", element: <p>Away</p> },
+        ],
+      });
+      await user.type(await screen.findByLabelText(/^objective/i), "Original");
+      await screen.findByRole("option", {
+        name: /projects\/source@revision-7/,
+      });
+      await user.selectOptions(
+        screen.getByLabelText(/^source/i),
+        "projects/source@revision-7",
+      );
+      await user.click(
+        screen.getByRole("button", { name: "Start Project Workflow Run" }),
+      );
+      await screen.findByRole("button", { name: "Retry same request" });
+      await act(async () => {
+        await router.navigate("/away");
+      });
+      await act(async () => {
+        await router.navigate("/setup");
+      });
+      const field = await screen.findByLabelText(/^objective/i);
+      await user.type(field, "x");
+      const changed = await screen.findByRole("button", {
+        name: "Start changed draft with a new key",
+      });
+      if (available) await waitFor(() => expect(changed).toBeEnabled());
+      else {
+        await screen.findByText(/project model is unavailable/i);
+        expect(changed).toBeDisabled();
+      }
+      await user.type(field, "{Backspace}");
+      await user.click(
+        await screen.findByRole("button", { name: "Retry same request" }),
+      );
+      await waitFor(() => expect(submissions).toHaveLength(2));
+      const key = submissions[0]!.headers.get("Idempotency-Key");
+      expect(key).toBeTruthy();
+      expect(submissions[1]!.headers.get("Idempotency-Key")).toBe(key);
+      const original = await submissions[0]!.clone().json();
+      expect(original.expectedModelSelectionDigest).toBe(digest);
+      expect(await submissions[1]!.clone().json()).toEqual(original);
+    },
+  );
+
   it.each([
     { projectId: undefined, resolveBeforeReplacement: false },
     { projectId: "project_example", resolveBeforeReplacement: false },

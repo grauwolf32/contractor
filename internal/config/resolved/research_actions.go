@@ -2,7 +2,6 @@ package resolved
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
 )
@@ -44,24 +43,13 @@ func validateResearchActions(w ResolvedWorkflow, name string, s ResolvedStage) e
 		if !a.Valid() {
 			return fmt.Errorf("invalid research action")
 		}
-		cursor := t.NextStage
+		path, _, err := w.callPath(t)
+		if err != nil {
+			return err
+		}
 		var cost int64
-		for i := 0; ; i++ {
-			stage, ok := w.Stages[cursor]
-			if !ok || i > MaxCallStages {
-				return fmt.Errorf("invalid research action path")
-			}
-			if stage.Operation != nil && stage.Operation.Ref == contracts.ArtifactCopyOperation && stage.Result.Artifacts["copied"].From != nil && i > 0 {
-				// The compiler's join is the first copy whose output escapes the
-				// private branch namespace. Internal copies remain inside it.
-				in, out := stage.Context.Artifacts["source"].Namespace, stage.Result.Artifacts["copied"].From.Namespace
-				if prefix, found := strings.CutSuffix(cursor, "join"); found && strings.HasPrefix(in, prefix) && !strings.HasPrefix(out, prefix) {
-					break
-				}
-			}
-			if i == MaxCallStages || stage.On.Succeeded.Kind != TransitionNext {
-				return fmt.Errorf("missing research action join")
-			}
+		for _, name := range path {
+			stage := w.Stages[name]
 			n, err := stage.TokenAmount()
 			if err != nil || n > contracts.MaxExactInteger-cost || stage.TokenGrant != nil && stage.TokenGrant.Verification != a.Verification() {
 				return fmt.Errorf("incompatible grant purpose or amount")
@@ -72,7 +60,6 @@ func validateResearchActions(w ResolvedWorkflow, name string, s ResolvedStage) e
 					return fmt.Errorf("a paid action retry requires a new decision")
 				}
 			}
-			cursor = stage.On.Succeeded.NextStage
 		}
 		if cost != a.Tokens {
 			return fmt.Errorf("action grants differ from selection")
@@ -169,16 +156,9 @@ func boundResearchUpdate(w ResolvedWorkflow, name string, update ResolvedStage) 
 				continue
 			}
 			for _, a := range s.ActionGate.Choices {
-				cursor := a.NextStage
-				for range 9 {
-					branch, ok := w.Stages[cursor]
-					if !ok {
-						break
-					}
-					if branch.On.Succeeded.NextStage == name && branch.Operation != nil && branch.Operation.Ref == contracts.ArtifactCopyOperation && matches("result", branch.Result.Artifacts["copied"]) {
-						return true
-					}
-					cursor = branch.On.Succeeded.NextStage
+				_, join, err := w.callPath(a)
+				if err == nil && join.On.Succeeded.NextStage == name && matches("result", join.Result.Artifacts["copied"]) {
+					return true
 				}
 			}
 		}

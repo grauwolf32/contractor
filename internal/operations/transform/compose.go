@@ -9,36 +9,40 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts"
 )
 
-// Only checked local forks can supply bytes. Original descriptors are used
-// for stable order and citations, never as read capabilities.
-func readMarkdown(ctx context.Context, service *artifacts.Service, runID string, selection artifacts.InputMapping, inputs map[string]artifactops.Input) error {
+// Cite the sorted originals but read only their verified local forks.
+func (m *module) readMarkdownSet(ctx context.Context, t stageTx, runID string, inputs map[string]artifactops.Input, selection artifacts.InputMapping) error {
 	sections, err := artifactops.MarkdownSections(selection.Members)
 	if err != nil {
 		return invalid()
 	}
+	names := make([]string, len(sections))
+	pins := make([]contracts.ExactArtifact, len(sections))
 	for i, source := range sections {
-		inputs[fmt.Sprintf("part-%02d", i+1)] = artifactops.Input{Exact: source.Exact()}
-	}
-	if _, err := artifactops.MarkdownSize(inputs); err != nil {
-		return invalid()
-	}
-	store, err := service.Run(runID)
-	if err != nil {
-		return err
-	}
-	for i, source := range sections {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
 		local, ok := selection.LocalMembers[contracts.MaterialHandle(source)]
 		if !ok {
 			return invalid()
 		}
-		read, err := store.ReadExact(ctx, local.Exact())
-		if err != nil {
-			return err
-		}
-		inputs[fmt.Sprintf("part-%02d", i+1)] = artifactops.Input{Exact: source.Exact(), Data: read.Payload.Data}
+		names[i] = fmt.Sprintf("part-%02d", i+1)
+		pins[i] = local.Exact()
+		inputs[names[i]] = artifactops.Input{Exact: source.Exact()}
+	}
+	return m.readMarkdown(ctx, t, runID, inputs, names, pins)
+}
+
+func (m *module) readMarkdown(ctx context.Context, t stageTx, runID string, inputs map[string]artifactops.Input, names []string, pins []contracts.ExactArtifact) error {
+	if _, err := artifactops.MarkdownSize(inputs); err != nil {
+		return invalid()
+	}
+	scope, err := artifacts.RunScope(runID)
+	if err != nil {
+		return err
+	}
+	data, err := readVerifiedBatch(ctx, m.storage.Repository(t.tx), scope, pins)
+	if err != nil {
+		return err
+	}
+	for i, name := range names {
+		inputs[name] = artifactops.Input{Exact: inputs[name].Exact, Data: data[i]}
 	}
 	return nil
 }

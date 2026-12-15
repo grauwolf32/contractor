@@ -187,13 +187,11 @@ func (m *module) auditReadings(ctx context.Context, t stageTx, repo *artifactpos
 // retained descriptor is corrupt. Different receipts can select the same ref.
 func readResearchBatch(ctx context.Context, repo *artifactpostgres.Repository, scope artifacts.Scope, pins []contracts.ExactArtifact) ([][]byte, error) {
 	refs := make([]contracts.ArtifactRef, len(pins))
-	requests := make([]artifactpostgres.ExactReadRequest, len(pins))
 	for i, pin := range pins {
 		if pin.Validate() != nil || pin.MediaType != "application/json" || pin.SizeBytes > artifactops.MaxResearchBytes {
 			return nil, invalid()
 		}
 		refs[i] = pin.Ref
-		requests[i] = artifactpostgres.ExactReadRequest{Scope: scope, Ref: pin.Ref}
 	}
 	actual, err := repo.DescribeExact(ctx, scope, refs)
 	if err != nil {
@@ -204,16 +202,5 @@ func readResearchBatch(ctx context.Context, repo *artifactpostgres.Repository, s
 			return nil, invalid()
 		}
 	}
-	reads, err := repo.ReadExactBatch(ctx, requests)
-	if err != nil {
-		return nil, err
-	}
-	out := make([][]byte, len(reads))
-	for i, r := range reads {
-		if pins[i].Verify(r.Exact()) != nil {
-			return nil, invalid()
-		}
-		out[i] = r.Payload.Data
-	}
-	return out, nil
+	return readVerifiedBatch(ctx, repo, scope, pins)
 }

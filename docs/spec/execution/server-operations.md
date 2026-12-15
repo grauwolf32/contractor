@@ -840,8 +840,10 @@ Publish `contractor.research.next.v1` with `schema`, `turn`, exact `state` and
 `source` descriptors, `menuDigest` over ordered rows and pinned actions,
 `policy`, `balance`, `kind`, `reason`, `phase`, `requestedTokens` and `ranking`.
 Each ranked pair records priority, token cost and reason including exclusions.
-`execute` adds `action`, `target`, `attemptDigest` and the selected verification
-forecasts when applicable. By default `stop` has `outcome` and `phase` equal to `abstain`
+`execute` adds the dispatch alias `action`, its pinned `actionKind`, `target`,
+`attemptDigest` and the selected verification forecasts when applicable.
+The alias identifies the chosen Workflow and binds its result. Only the kind
+determines which typed action the Worker may perform. By default `stop` has `outcome` and `phase` equal to `abstain`
 and no action. Distinguish `finish`, `turn_limit`, `empty_pool`, `exhausted`,
 `insufficient_evidence` and `budget`. No stop implies a proven hypothesis.
 

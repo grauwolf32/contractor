@@ -1,0 +1,45 @@
+schema_version: '1.0'
+id: V564-149
+title: Use one bounded traversal for compiled Workflow calls
+milestone: research-context-2026-12
+epic: execution-core
+kind: chore
+introduced_by: V564-125
+priority: P2
+status: completed
+implementation_commit: f7b68f650afcdcf7baf36fefc5327f5b788b5175
+depends_on: []
+languages:
+- go
+goal: Use one bounded traversal for compiled Workflow calls.
+context:
+  authority: User follow-up to the local main review on 2026-12-15.
+  finding: internal/config/resolved/research_actions.go:58,173 and result_feedback.go:82 disagree on how to find
+    a call exit. A literal nine duplicates the call limit.
+  siblings: Research token, update and result handoff checks need the same private path. Runtime execution still
+    checks committed receipts separately.
+scope:
+  in:
+  - Use the compiler's reserved join name and MaxCallStages for every resolved traversal. Reject missing or substituted
+    joins and skip internal copies.
+  - Keep checked Worker feedback, pinned selection and ordinary unchecked calls valid through snapshot round trips.
+  out:
+  - No public or stored schema changes, new execution engine or changes to grant and receipt rules.
+acceptance_criteria:
+- id: A1
+  text: Use the compiler's reserved join name and MaxCallStages for every resolved traversal. Reject missing or
+    substituted joins and skip internal copies.
+- id: A2
+  text: Keep checked Worker feedback, pinned selection and ordinary unchecked calls valid through snapshot round
+    trips.
+tests:
+- command: go test -count=1 -v ./internal/config ./internal/config/resolved ./internal/evalservice -run '^Test(SharedWorkflowCallPublishedClosure|ResearchNextPinnedChoices|SharedResearchUpdateWorkflow|ResultFeedbackPrivateHandoff|CallFeedbackExecutionPin|CompiledCallPath)$'
+  covers:
+  - A1
+  - A2
+- command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+  covers:
+  - A1
+  - A2
+verification: Six selected Go tests passed, including maximum-length private copies, foreign and missing exits
+  and checked snapshot replay. The locked catalog validated all 127 Workflows.

@@ -1,0 +1,37 @@
+schema_version: '1.0'
+id: V577-107
+title: Seed pre-migration history projects against their original schema
+milestone: model-settings-2026-12
+epic: projects-artifacts
+kind: defect
+introduced_by: V577-004
+priority: P2
+status: completed
+implementation_commit: 2d491cc376b28a11a482409c1686e535816249cd
+depends_on: []
+languages:
+- go
+goal: Seed pre-migration history projects against their original schema.
+context:
+  authority: User follow-up to the local main review on 2026-12-15.
+  finding: internal/persistence/postgres/finding_history_migration_test.go:39,152 calls the current Project store
+    before model_id exists. Both tests fail with 42703 on PostgreSQL.
+  siblings: The Project materials cutover at project_materials_cutover_test.go:101, both blob backends and both rejection cases use the same local setup.
+scope:
+  in:
+  - Seed projects without querying columns introduced after migration 000003.
+  - Exercise migration, rollback, replay and rejection on PostgreSQL.
+  out:
+  - No production compatibility path or migration changes.
+acceptance_criteria:
+- id: A1
+  text: Seed projects without querying columns introduced after migration 000003.
+- id: A2
+  text: Exercise migration, rollback, replay and rejection on PostgreSQL.
+tests:
+- command: go test -tags=integration -count=1 -v ./internal/persistence/postgres -run '^TestPostgres(FindingHistoryMigration|ProjectMaterialsCutover)'
+  covers:
+  - A1
+  - A2
+verification: PostgreSQL 17 passed both history migration tests and Project materials cutover, six subcases including
+  filesystem and database storage.

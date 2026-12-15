@@ -3,8 +3,10 @@ package resolved
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"unicode/utf8"
 
+	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
@@ -12,6 +14,7 @@ import (
 const (
 	MaxActionChoices         = 8
 	MaxCallStages            = 8
+	CallJoinStage            = "join"
 	MaxRepeatIterations      = 16
 	MaxRepeatStages          = 8
 	MaxResultGateBytes       = 32 << 10
@@ -41,6 +44,34 @@ type ActionTarget struct {
 	Workflow  string `json:"workflow" strictjson:"required"`
 	Digest    string `json:"digest" strictjson:"required"`
 	NextStage string `json:"nextStage" strictjson:"required"`
+}
+
+// callPath follows the compiler's ordinary success edges up to the reserved
+// copy that exports a private result. A callee may itself contain copies.
+func (w ResolvedWorkflow) callPath(target ActionTarget) ([]string, ResolvedStage, error) {
+	path := make([]string, 0, MaxCallStages)
+	cursor := target.NextStage
+	for {
+		stage, ok := w.Stages[cursor]
+		if !ok || stage.On.Succeeded.Kind != TransitionNext {
+			break
+		}
+		if len(path) > 0 && stage.Operation != nil && stage.Operation.Ref == contracts.ArtifactCopyOperation {
+			prefix, reserved := strings.CutSuffix(cursor, CallJoinStage)
+			in := stage.Context.Artifacts["source"]
+			out := stage.Result.Artifacts["copied"].From
+			if reserved && strings.HasSuffix(prefix, "_") && strings.HasPrefix(target.NextStage, prefix) && strings.HasPrefix(in.Namespace, prefix) &&
+				out != nil && !strings.HasPrefix(out.Namespace, prefix) {
+				return path, stage, nil
+			}
+		}
+		if len(path) == MaxCallStages {
+			break
+		}
+		path = append(path, cursor)
+		cursor = stage.On.Succeeded.NextStage
+	}
+	return nil, ResolvedStage{}, fmt.Errorf("missing call join for %q", target.NextStage)
 }
 
 func validateResultGate(stage ResolvedStage) error {

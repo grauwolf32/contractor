@@ -69,7 +69,7 @@ def outcome_domain(values: list) -> set[tuple[type, object]]:
 
 def observation_options(view: dict, invocation_id: str, state_digest: str) -> dict[str, object]:
     """Rebuild the same menu only for this logical invocation and exact selected row."""
-    if not invocation_id or view["action"] != "observe":
+    if not invocation_id or view["actionKind"] != "observe":
         raise ToolInputError("Expected an assigned observation")
     outcome_domain(view["outcomes"])
     encoded = json.dumps([invocation_id, state_digest, view["target"]]).encode()
@@ -78,7 +78,7 @@ def observation_options(view: dict, invocation_id: str, state_digest: str) -> di
 
 
 def observation_text(view: dict, reason: str, observed: object) -> str:
-    if view["action"] != "observe":
+    if view["actionKind"] != "observe":
         raise ToolInputError("Expected an observation action")
     if observed is None:
         return _result(view, reason, "inconclusive")
@@ -141,7 +141,7 @@ def _column(proposal: Proposal, domains: dict) -> dict:
 
 
 def candidates_text(view: dict, reason: str, candidates: list[Proposal]) -> str:
-    if view["action"] not in ("explore", "refine"):
+    if view["actionKind"] not in ("explore", "refine"):
         raise ToolInputError("Expected an exploration or refinement")
     if (
         not isinstance(candidates, list)
@@ -175,7 +175,7 @@ def candidates_text(view: dict, reason: str, candidates: list[Proposal]) -> str:
         columns[key] = column
         addition = proposal.model_dump(exclude={"forecasts"})
         addition.update(key=key, reserve=False, predictions={} if initial else column)
-        if view["action"] == "refine":
+        if view["actionKind"] == "refine":
             if not any(c.get("key") == view["target"] for c in view["candidates"]):
                 raise ToolInputError("Missing refinement target")
             addition["parent"] = view["target"]

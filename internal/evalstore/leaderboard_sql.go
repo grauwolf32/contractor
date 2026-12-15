@@ -1,37 +1,15 @@
 package evalstore
 
-// Group frozen setups, never names, selectors or just a matching dataset ID.
-// Case selection is a set. Array order elsewhere (checks and grading policy)
-// remains significant, as in the original comparison. A portable plan cannot
-// prove case identity across experiments, so its group is a singleton.
+// The series key belongs to the immutable plan. Only the returned page
+// needs setup bytes. Both the anchor and members must still be eligible.
 const leaderboardSourceSQL = `
-WITH source AS (
- SELECT e.experiment_id,e.project_id,e.name,e.control_mode,e.expected_count,e.created_at,
+WITH eligible AS NOT MATERIALIZED (
+ SELECT e.series_id,e.experiment_id,e.project_id,e.name,e.created_at,
         greatest(e.updated_at,q.published_at) AS updated_at,
-        frozen.setup,
         q.snapshot_id,q.generation
  FROM eval_experiments e JOIN eval_projection_queue q USING(experiment_id)
- -- Parse each frozen setup once even when Postgres inlines the CTE.
- CROSS JOIN LATERAL (SELECT convert_from(e.plan_setup,'UTF8')::jsonb AS setup OFFSET 0) frozen
  WHERE e.owner_id=$1 AND e.state='finished' AND e.deletion_requested_at IS NULL
-   AND q.generation IS NOT NULL AND q.revision=q.published_revision
-`
-
-const leaderboardGroupsSQL = `
-), grouped AS MATERIALIZED (
- SELECT experiment_id,project_id,name,created_at,updated_at,snapshot_id,generation,
-   'sha256:' || encode(sha256(convert_to((CASE
-     WHEN setup->'dataset'->>'revision' IS NULL OR setup ? 'source' OR NOT setup ? 'repetitions'
-       OR coalesce(jsonb_array_length(setup->'caseIds'),0)=0
-     THEN jsonb_build_array('single',experiment_id)
-     ELSE jsonb_build_array('series',project_id,control_mode,expected_count,
-       setup->'variants'->0->'kind',setup->'dataset',
-       (SELECT jsonb_agg(c ORDER BY c) FROM jsonb_array_elements(setup->'caseIds') c),
-       setup->'repetitions',setup->'checks',setup->'budgets',
-       setup->'comparison'->'gates',setup->'comparison'->'requiredEqual',
-       setup->'comparison'->'allowedDifferences')
-     END)::text,'UTF8')),'hex') AS series_id
- FROM source
+   AND e.series_id IS NOT NULL AND q.generation IS NOT NULL AND q.revision=q.published_revision
 )`
 
 // A page is one statement. The cursor fingerprints the ordered membership
@@ -59,8 +37,8 @@ const leaderboardFromSQL = `
 const leaderboardOrderSQL = `
  ORDER BY selected.created_at DESC,selected.experiment_id DESC`
 
-const leaderboardSeriesSQL = leaderboardSourceSQL + leaderboardGroupsSQL + `,
-members AS (SELECT * FROM grouped),
+const leaderboardSeriesSQL = leaderboardSourceSQL + `,
+members AS (SELECT * FROM eligible),
 choices AS (
  SELECT DISTINCT ON (series_id) series_id,experiment_id,project_id,created_at,name,
         count(*) OVER (PARTITION BY series_id) AS size,
@@ -70,12 +48,9 @@ choices AS (
  selected.project_id,selected.size,selected.last_update,
  convert_from(e.plan_setup,'UTF8')::jsonb->'dataset'` + leaderboardFromSQL + leaderboardOrderSQL
 
-const leaderboardEntriesSQL = leaderboardSourceSQL + `
- AND (e.project_id,e.expected_count,e.control_mode) = (
-   SELECT project_id,expected_count,control_mode FROM eval_experiments WHERE owner_id=$1 AND experiment_id=$5
- )` + leaderboardGroupsSQL + `,
+const leaderboardEntriesSQL = leaderboardSourceSQL + `,
 members AS (
- SELECT * FROM grouped WHERE series_id=(SELECT series_id FROM grouped WHERE experiment_id=$5)
+ SELECT * FROM eligible WHERE series_id=(SELECT series_id FROM eligible WHERE experiment_id=$5)
 ), choices AS (SELECT * FROM members)` + leaderboardPageSQL + `
  selected.snapshot_id,
  (SELECT jsonb_agg(jsonb_build_object('id',v->'id','selector',v->'selector'))
