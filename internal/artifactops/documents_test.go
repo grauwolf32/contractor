@@ -177,15 +177,15 @@ func TestManifestAndPackaging(t *testing.T) {
 	if _, err := Archive(ctx, "run", in); err == nil {
 		t.Fatal("ignored cancel")
 	}
-	if result, err := Check(in); err != nil || !bytes.Contains(result, []byte("unverified")) {
+	if result, err := CheckManifest(in, ManifestPolicy{Subset: true, Optional: true}); err != nil || !bytes.Contains(result, []byte("unverified")) {
 		t.Fatal("absent manifest")
 	}
 	in["manifest"] = doc("application/json", string(manifest))
-	if _, err := Check(in); err != nil {
+	if _, err := CheckManifest(in, ManifestPolicy{Subset: true, Optional: true}); err != nil {
 		t.Fatal(err)
 	}
 	in["b"] = doc("text/markdown", "modified")
-	if _, err := Check(in); err == nil {
+	if _, err := CheckManifest(in, ManifestPolicy{Subset: true, Optional: true}); err == nil {
 		t.Fatal("accepted stale reports")
 	}
 }

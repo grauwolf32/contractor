@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -1264,6 +1265,69 @@ func TestSharedPostgresMaterialSelectionOperations(t *testing.T) {
 			}
 			if _, err := store.Metadata(t.Context(), call.Outputs["document"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
 				t.Fatalf("unexpected binding: %v", err)
+			}
+		})
+	}
+}
+
+func TestSharedPostgresManifestPolicies(t *testing.T) {
+	var definitions map[string]string
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &definitions); err != nil {
+		t.Fatal(err)
+	}
+	const ref = contracts.AnalysisProvenanceCheck
+	markdown := payload("text/markdown", "")
+	files := map[string]artifacts.Payload{"source": zipSource(t, map[string]string{"note": "note"}), "dependency_report": markdown, "project_report": markdown}
+	selection := map[string]artifactops.Input{}
+	rev := "revision"
+	for name, file := range files {
+		selection[name] = artifactops.Input{Exact: contracts.ExactContent(contracts.ArtifactRef{Namespace: "inputs", Name: name, Revision: &rev}, file.MediaType, file.Data)}
+	}
+	selection["extra"] = selection["project_report"]
+	raw, err := artifactops.Manifest("producer", selection)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, manifest, status string
+		optional               bool
+	}{
+		{"required subset", string(raw), "matched", false},
+		{"optional missing", "", "unverified", true},
+		{"malformed optional", strings.Replace(string(raw), `,"sizeBytes":0`, "", 1), "", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			workflow := definitions[ref]
+			if tc.optional {
+				workflow = strings.Replace(workflow, "manifest:\n      required: true", "manifest:\n      required: false", 1)
+				workflow = strings.Replace(workflow, "name: manifest, required: true", "name: manifest, required: false", 1)
+			}
+			inputs := maps.Clone(files)
+			if tc.manifest != "" {
+				inputs["manifest"] = payload("application/json", tc.manifest)
+			}
+			registry, call, _, store := owned(t, ref, workflow, inputs, true)
+			result, err := registry.Run(t.Context(), ref, call)
+			if tc.status == "" {
+				var failure *operations.Failure
+				if !errors.As(err, &failure) || failure.Code != "invalid_request" || failure.Retryable {
+					t.Fatalf("expected permanent rejection: %v", err)
+				}
+				if _, err := store.Metadata(t.Context(), call.Outputs["provenance"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+					t.Fatalf("invalid check wrote a result: %v", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			saved, err := store.Read(t.Context(), result.Artifacts["provenance"])
+			var report struct {
+				Status   string
+				Compared map[string]contracts.ExactArtifact
+			}
+			if err != nil || json.Unmarshal(saved.Payload.Data, &report) != nil || report.Status != tc.status || len(report.Compared) != len(files) {
+				t.Fatalf("unexpected report %s: %v", saved.Payload.Data, err)
 			}
 		})
 	}

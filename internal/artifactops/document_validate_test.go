@@ -28,7 +28,7 @@ func TestArtifactManifestCheck(t *testing.T) {
 		if body != "" {
 			inputs["manifest"] = doc(media, body)
 		}
-		data, err := CheckManifest(inputs)
+		data, err := CheckManifest(inputs, ManifestPolicy{})
 		if !valid {
 			if err == nil || data != nil {
 				t.Fatal("accepted invalid selection")
@@ -118,5 +118,34 @@ func TestStructuredDocumentValidation(t *testing.T) {
 	cancel()
 	if _, err := ValidateStructuredDocument(ctx, doc(js, "{}")); err != context.Canceled {
 		t.Fatal(err)
+	}
+}
+
+func TestManifestSubsetRequiresExplicitSize(t *testing.T) {
+	selected := map[string]Input{"empty": doc("text/plain", "")}
+	for _, policy := range []ManifestPolicy{{}, {Subset: true}, {Optional: true}} {
+		if raw, err := CheckManifest(selected, policy); err == nil || raw != nil {
+			t.Fatalf("missing required manifest accepted for %+v", policy)
+		}
+	}
+	entries := maps.Clone(selected)
+	entries["other"] = doc("text/plain", "extra")
+	raw, err := Manifest("producer", entries)
+	if err != nil {
+		t.Fatal(err)
+	}
+	selected["manifest"] = doc("application/json", string(raw))
+	if _, err := CheckManifest(selected, ManifestPolicy{}); err == nil {
+		t.Fatal("extra file in exact mode")
+	}
+	result, err := CheckManifest(selected, ManifestPolicy{Subset: true})
+	if err != nil || !strings.Contains(string(result), `"manifestRunId":"producer"`) {
+		t.Fatalf("invalid subset: %s %v", result, err)
+	}
+	for _, replacement := range []string{"", `,"sizeBytes":null`} {
+		selected["manifest"] = doc("application/json", strings.Replace(string(raw), `,"sizeBytes":0`, replacement, 1))
+		if data, err := CheckManifest(selected, ManifestPolicy{Subset: true}); err == nil || data != nil {
+			t.Fatal("missing or null size accepted as zero")
+		}
 	}
 }

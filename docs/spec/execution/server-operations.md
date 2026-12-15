@@ -260,9 +260,12 @@ absent text baseline gives a comment stating that no baseline was selected.
 
 **SOP-R18.** Named inputs require at least one mandatory slot. A
 `contractor.artifact-manifest.v1` records the originating Run and each selected
-slot's exact local descriptor. Analysis verification compares digests, media
-and lengths across Run-local forks. It reports `unverified` when omitted,
-`matched` for a complete match and fails on a supplied mismatch. Matching
+slot's exact local descriptor. Both comparison modes validate every manifest
+entry, including unused entries. A byte count is mandatory even for empty
+files. The subset check compares each selected digest, media type and length
+across Run-local forks. A mandatory manifest binding cannot be omitted.
+Only an absent optional manifest gives `unverified`. A successful comparison
+gives `matched`. A supplied mismatch fails. Matching
 bytes do not certify the producer or accuracy of an owner-supplied manifest.
 Archive output contains `manifest.json` and `artifacts/<slot>` in stable order
 with fixed ZIP metadata. Composition orders sections by slot, includes a
@@ -878,7 +881,8 @@ Run ID and exact descriptors with explicit media type, byte count and digest.
 Require identical sets of slot names and matching media type, size and digest
 for each. Never dereference supplied IDs or revisions. The manifest may
 describe a different Run. Matching content grants no rights and says nothing
-about authorship. The existing optional analysis check keeps its own rules.
+about authorship. The exact mode requires a manifest and disallows extra
+entries. The subset mode in SOP-R18 accepts additional validated entries.
 
 Return `status: matched`, the selected `manifest` descriptor and the current
 descriptors keyed by slot in `compared`. The checked archive Workflow selects

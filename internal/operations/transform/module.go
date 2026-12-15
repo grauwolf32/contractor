@@ -176,6 +176,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	}
 	inputs := map[string]artifactops.Input{}
 	var members []contracts.MaterialDescriptor
+	var manifestPolicy artifactops.ManifestPolicy
 	var readings preparedReadings
 	var witness artifactops.ResearchExecution
 	var policy contracts.ResearchPolicy
@@ -183,6 +184,9 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	var registry artifactops.ResearchRegistry
 	err = m.fenced(ctx, c, func(t stageTx) error {
 		service, runs, slots := t.service, t.runs, t.slots
+		if m.ref == contracts.AnalysisProvenanceCheck {
+			manifestPolicy = artifactops.ManifestPolicy{Subset: true, Optional: !t.spec.Context.Artifacts["manifest"].Required}
+		}
 		if m.ref == contracts.ResearchNext {
 			var policyErr error
 			policy, policyErr = contracts.ParseResearchPolicy(t.spec.Operation.Arguments)
@@ -296,6 +300,17 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		var data []byte
 		data, err = artifactops.ResearchInput(raw)
 		outputs = map[string][]byte{contracts.ResearchInputParameter: data}
+	} else if m.ref == contracts.ArtifactManifestCheck || m.ref == contracts.AnalysisProvenanceCheck {
+		slot := "report"
+		if m.ref == contracts.AnalysisProvenanceCheck {
+			if inputs["source"].Exact.MediaType != "application/zip" || inputs["dependency_report"].Exact.MediaType != "text/markdown" || inputs["project_report"].Exact.MediaType != "text/markdown" {
+				return empty, invalid()
+			}
+			slot = "provenance"
+		}
+		var report []byte
+		report, err = artifactops.CheckManifest(inputs, manifestPolicy)
+		outputs = map[string][]byte{slot: report}
 	} else if m.ref == contracts.ResearchNext {
 		var decision []byte
 		decision, err = artifactops.NextResearch(inputs["state"], inputs["source"], policy, choices, *c.TokenBudget)
@@ -378,7 +393,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		return empty, err
 	}
 	limit := contracts.MaxArtifactPayloadBytes
-	if m.ref == contracts.ArtifactManifestCheck || m.ref == contracts.DocumentValidate {
+	if m.ref == contracts.ArtifactManifestCheck || m.ref == contracts.AnalysisProvenanceCheck || m.ref == contracts.DocumentValidate {
 		limit = contracts.MaxMaterialDescriptorBytes
 	}
 	digests := map[string]string{}
@@ -505,19 +520,12 @@ func (m *module) compute(ctx context.Context, id string, in map[string]artifacto
 		out["document"], err = artifactops.MergeJSON(ctx, in["base"], in["left"], in["right"])
 	case contracts.DocumentCompose, contracts.DocumentComposeMaterials:
 		out["document"], err = artifactops.Compose(in)
-	case contracts.ArtifactManifestCheck:
-		out["report"], err = artifactops.CheckManifest(in)
 	case contracts.DocumentValidate:
 		out["report"], err = artifactops.ValidateStructuredDocument(ctx, in["document"])
 	case contracts.ArtifactArchive:
 		out["archive"], err = artifactops.Archive(ctx, id, in)
 	case contracts.WorkspaceOverlayMerge:
 		out["state"], err = artifactops.MergeOverlay(ctx, in)
-	case contracts.AnalysisProvenanceCheck:
-		if in["source"].Exact.MediaType != "application/zip" || in["dependency_report"].Exact.MediaType != "text/markdown" || in["project_report"].Exact.MediaType != "text/markdown" {
-			return nil, invalid()
-		}
-		out["provenance"], err = artifactops.Check(in)
 	case contracts.MaterialSetMerge:
 		out["materials"], err = json.Marshal(contracts.MaterialSet{Schema: contracts.MaterialSetSchema, Materials: members})
 		if len(out["materials"]) > contracts.MaxMaterialDescriptorBytes {

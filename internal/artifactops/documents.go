@@ -29,7 +29,7 @@ type manifest struct {
 	Entries map[string]contracts.ExactArtifact `json:"entries" strictjson:"required"`
 }
 
-var ErrManifestMismatch = errors.New("analysis manifest mismatch")
+var ErrManifestMismatch = errors.New("manifest mismatch")
 
 const manifestSchema = "contractor.artifact-manifest.v1"
 
@@ -41,85 +41,76 @@ func Manifest(runID string, inputs map[string]Input) ([]byte, error) {
 	return json.Marshal(m)
 }
 
-// Check compares selected bytes against a supplied manifest. An owner may
-// upload any manifest, so even a match is not producer authentication.
-func Check(inputs map[string]Input) ([]byte, error) {
-	return check(inputs, false)
+// ManifestPolicy selects the files to compare. Only a subset check may
+// accept an absent manifest. A supplied manifest must always be valid.
+type ManifestPolicy struct {
+	Subset   bool
+	Optional bool
 }
 
-// CheckManifest compares an independent manifest with the entire named set.
-// Only the descriptors of the current selection are authoritative.
-func CheckManifest(inputs map[string]Input) ([]byte, error) {
-	if _, ok := inputs["manifest"]; !ok || len(inputs) < 2 || len(inputs) > contracts.MaxSelectedMaterials {
+// CheckManifest verifies the selected content without following supplied
+// references. A match with an owner-supplied manifest cannot prove authorship.
+func CheckManifest(inputs map[string]Input, policy ManifestPolicy) ([]byte, error) {
+	in, supplied := inputs["manifest"]
+	if len(inputs) > contracts.MaxSelectedMaterials || policy.Optional && !policy.Subset || !supplied && !policy.Optional {
 		return nil, contracts.Invalidf("invalid manifest selection")
 	}
-	return check(inputs, true)
-}
-
-func check(inputs map[string]Input, complete bool) ([]byte, error) {
 	result := struct {
 		Status   string                             `json:"status"`
 		RunID    string                             `json:"manifestRunId,omitempty"`
 		Manifest *contracts.ExactArtifact           `json:"manifest,omitempty"`
 		Compared map[string]contracts.ExactArtifact `json:"compared"`
 	}{Status: "unverified", Compared: map[string]contracts.ExactArtifact{}}
-	for k, in := range inputs {
-		if complete && (!contracts.ValidName(k) || !in.Exact.HasMetadata() || in.Exact.Validate() != nil) {
+	for k, item := range inputs {
+		if !contracts.ValidName(k) || !item.Exact.HasMetadata() || item.Exact.Validate() != nil {
 			return nil, contracts.Invalidf("invalid selected descriptor")
 		}
 		if k != "manifest" {
-			result.Compared[k] = in.Exact
+			result.Compared[k] = item.Exact
 		}
 	}
-	if in, ok := inputs["manifest"]; ok {
-		var m manifest
-		if in.Exact.MediaType != "application/json" || len(in.Data) > contracts.MaxMaterialDescriptorBytes {
-			return nil, contracts.Invalidf("invalid manifest payload")
+	if len(result.Compared) == 0 {
+		return nil, contracts.Invalidf("no files to verify")
+	}
+	if !supplied {
+		return json.Marshal(result)
+	}
+	if in.Exact.MediaType != "application/json" || len(in.Data) > contracts.MaxMaterialDescriptorBytes {
+		return nil, contracts.Invalidf("invalid manifest payload")
+	}
+	var m manifest
+	if strictjson.DecodeNonNull(in.Data, &m) != nil || m.Schema != manifestSchema || !contracts.ValidResourceID(m.RunID) || len(m.Entries) > contracts.MaxSelectedMaterials {
+		return nil, contracts.Invalidf("invalid manifest")
+	}
+	if !policy.Subset && len(m.Entries) != len(result.Compared) {
+		return nil, ErrManifestMismatch
+	}
+	// ExactArtifact permits digest-only records elsewhere. Even for a
+	// subset, an absent size must never match an empty file.
+	var sizes struct {
+		Entries map[string]struct {
+			Size *int64 `json:"sizeBytes"`
+		} `json:"entries"`
+	}
+	if json.Unmarshal(in.Data, &sizes) != nil {
+		return nil, ErrManifestMismatch
+	}
+	for k, v := range m.Entries {
+		if !contracts.ValidName(k) || sizes.Entries[k].Size == nil || !v.HasMetadata() || v.Validate() != nil {
+			return nil, contracts.Invalidf("invalid manifest entry")
 		}
-		decode := strictjson.Decode
-		if complete {
-			decode = strictjson.DecodeNonNull
-		}
-		if decode(in.Data, &m) != nil || m.Schema != manifestSchema || !contracts.ValidResourceID(m.RunID) || len(m.Entries) > contracts.MaxSelectedMaterials {
-			return nil, contracts.Invalidf("invalid analysis manifest")
-		}
-		if complete && len(m.Entries) != len(result.Compared) {
+	}
+	for k, v := range result.Compared {
+		old, ok := m.Entries[k]
+		if !ok || old.Digest != v.Digest || old.MediaType != v.MediaType || old.SizeBytes != v.SizeBytes {
 			return nil, ErrManifestMismatch
 		}
-		// ExactArtifact also supports digest-only records. For a complete
-		// comparison a missing byte count cannot stand in for an empty file.
-		if complete {
-			var sizes struct {
-				Entries map[string]struct {
-					Size *int64 `json:"sizeBytes"`
-				} `json:"entries"`
-			}
-			if json.Unmarshal(in.Data, &sizes) != nil {
-				return nil, ErrManifestMismatch
-			}
-			for k := range m.Entries {
-				if sizes.Entries[k].Size == nil {
-					return nil, ErrManifestMismatch
-				}
-			}
-		}
-		for k, v := range m.Entries {
-			if !contracts.ValidName(k) || !v.HasMetadata() || v.Validate() != nil {
-				return nil, contracts.Invalidf("invalid manifest entry")
-			}
-		}
-		for k, v := range result.Compared {
-			old, ok := m.Entries[k]
-			if !ok || old.Digest != v.Digest || old.MediaType != v.MediaType || old.SizeBytes != v.SizeBytes {
-				return nil, ErrManifestMismatch
-			}
-		}
-		result.Status = "matched"
-		if complete {
-			result.Manifest = &in.Exact
-		} else {
-			result.RunID = m.RunID
-		}
+	}
+	result.Status = "matched"
+	if policy.Subset {
+		result.RunID = m.RunID
+	} else {
+		result.Manifest = &in.Exact
 	}
 	return json.Marshal(result)
 }
