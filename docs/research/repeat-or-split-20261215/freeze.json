@@ -1,0 +1,183 @@
+{
+  "feasible": true,
+  "grid": [
+    {
+      "correct": 15157,
+      "eligible": false,
+      "level": 50,
+      "positive": 18432,
+      "published": 17921
+    },
+    {
+      "correct": 14694,
+      "eligible": false,
+      "level": 55,
+      "positive": 18432,
+      "published": 17020
+    },
+    {
+      "correct": 14478,
+      "eligible": false,
+      "level": 60,
+      "positive": 18432,
+      "published": 16632
+    },
+    {
+      "correct": 13998,
+      "eligible": false,
+      "level": 65,
+      "positive": 18432,
+      "published": 15841
+    },
+    {
+      "correct": 13068,
+      "eligible": false,
+      "level": 70,
+      "positive": 18432,
+      "published": 14473
+    },
+    {
+      "correct": 12644,
+      "eligible": false,
+      "level": 75,
+      "positive": 18432,
+      "published": 13905
+    },
+    {
+      "correct": 12174,
+      "eligible": false,
+      "level": 80,
+      "positive": 18432,
+      "published": 13264
+    },
+    {
+      "correct": 10964,
+      "eligible": true,
+      "level": 85,
+      "positive": 18432,
+      "published": 11733
+    },
+    {
+      "correct": 9141,
+      "eligible": true,
+      "level": 90,
+      "positive": 18432,
+      "published": 9692
+    },
+    {
+      "correct": 6675,
+      "eligible": true,
+      "level": 93,
+      "positive": 18432,
+      "published": 7020
+    },
+    {
+      "correct": 4115,
+      "eligible": true,
+      "level": 95,
+      "positive": 18432,
+      "published": 4285
+    },
+    {
+      "correct": 1274,
+      "eligible": true,
+      "level": 97,
+      "positive": 18432,
+      "published": 1309
+    },
+    {
+      "correct": 0,
+      "eligible": false,
+      "level": 99,
+      "positive": 18432,
+      "published": 0
+    }
+  ],
+  "level": 85,
+  "sources": {
+    "PLAN.md": "7862a34b751505abaed3c87a9a415c34ad35949be62c769357891501989c3f30",
+    "choice.py": "1d983b112642b0a23e21c75602ea4aab4f9f508b3cfb3a21536c33d6c19d1498",
+    "experiment.py": "704dde1a541e46f86d882dcaf0a17d712b7cf362fa3742df17a4f3afc9a09881",
+    "panel.py": "65aacd90cead5bc78c27dfee93955b52ad0f7d4a3395b9bea192a734c6c070de"
+  },
+  "structures": {
+    "C1": {
+      "dimensions": [
+        5,
+        2,
+        4,
+        false
+      ],
+      "distinctSignaturesAtLeast": 42,
+      "fingerprint": "8cc0f5acbd28a35aada0d3dc739438f10ada5e604f8857b6b8c93135157f5c5e",
+      "outside": 0,
+      "pools": 48,
+      "unknown": 0
+    },
+    "C2": {
+      "dimensions": [
+        6,
+        3,
+        4,
+        true
+      ],
+      "distinctSignaturesAtLeast": 48,
+      "fingerprint": "1b2858fb9abc76cc15a4b9f7ae65c27233939ee5335e5bc9086499c11886fc1a",
+      "outside": 97,
+      "pools": 48,
+      "unknown": 189
+    },
+    "T1": {
+      "dimensions": [
+        7,
+        2,
+        4,
+        false
+      ],
+      "distinctSignaturesAtLeast": 47,
+      "fingerprint": "ea965ddb86ca00dc4ae75d33a1235959ee095cb83c71fd70b1bb330efab18e49",
+      "outside": 0,
+      "pools": 48,
+      "unknown": 0
+    },
+    "T2": {
+      "dimensions": [
+        8,
+        2,
+        5,
+        true
+      ],
+      "distinctSignaturesAtLeast": 48,
+      "fingerprint": "10616e1e37d31967e86729b8aa1733498a2ce785c598a14721b34e8b34ca41c9",
+      "outside": 136,
+      "pools": 48,
+      "unknown": 289
+    },
+    "T3": {
+      "dimensions": [
+        7,
+        3,
+        5,
+        false
+      ],
+      "distinctSignaturesAtLeast": 48,
+      "fingerprint": "5c6b5b107124e4fc86c36e9386a3d5d96e4b5dc2fadb4debb3c8c130170c982f",
+      "outside": 0,
+      "pools": 48,
+      "unknown": 0
+    },
+    "T4": {
+      "dimensions": [
+        9,
+        3,
+        4,
+        true
+      ],
+      "distinctSignaturesAtLeast": 47,
+      "fingerprint": "19b0fccd60fd50af3954ecd5eb706859582c7ba0f5432f85d86556b92e59eff3",
+      "outside": 118,
+      "pools": 48,
+      "unknown": 230
+    }
+  }
+}

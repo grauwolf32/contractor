@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P2
-status: pending
+status: completed
+implementation_commit: 374675e93205c9a8109f7f04c8d9b48e0e27d0d4
 depends_on: [V564-152]
 languages: [python]
 goal: >-
@@ -13,6 +14,7 @@ goal: >-
   observation without accepting a nearby wrong rule or a copied report.
 context:
   authority: >-
+    User 2026-12-15 requested continuing after merging G37 and G38.
     Agent follow-up on 2026-12-15 under the user's request to track
     experimental problems and improvement proposals. No rollout assigned.
   review: docs/research/review-typed-20261215/README.md
@@ -43,3 +45,15 @@ tests:
     covers: [A1]
   - command: "Record the offline comparison, held-out structure checks and independent score replay in the new report."
     covers: [A2]
+verification:
+  evidence: docs/research/repeat-or-split-20261215/README.md
+  checks:
+    - "runtime/.venv/bin/python -B docs/research/review-typed-20261215/extension/verify.py matched all 103 classes, 635376 sets and all 30 weighted rates. Nine classes passed both targets."
+    - "In docs/research/repeat-or-split-20261215 with the Runtime interpreter, experiment.py check reproduced calibration, held-out structures and actions. verify.py checked the separating tie, 2328 explicit likelihoods and 552960 individual scores."
+    - "analysis.py matched analysis.json byte for byte. Ruff passed on the G39 directory."
+    - "python3 docs/research/evals-map/build.py --check and all 21 targeted map browser tests passed."
+  result: >-
+    At 10 percent noise the highest recall was 58.58 percent, with 91.81
+    percent precision. No arm reached both targets. A retrospective bound
+    held recall below 66 percent for the frozen decision rule and readings.
+    No live runs or change to the Reviewer or Server.

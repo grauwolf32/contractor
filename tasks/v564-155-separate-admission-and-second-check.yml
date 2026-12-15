@@ -1,0 +1,47 @@
+schema_version: "1.0"
+id: V564-155
+title: "Separate evidence calibration from allocating a second measurement"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V564-153]
+languages: [python]
+goal: >-
+  Determine whether a correct but unpublished leader can be recovered
+  safely from existing facts or needs a second independent observation.
+context:
+  authority: >-
+    Agent proposal on 2026-12-15 following the user's request to track
+    experimental problems and improvement proposals. No rollout assigned.
+  review: docs/research/repeat-or-split-20261215/README.md
+  finding: >-
+    In G39 the source policy missed 8588 of 20736 reachable rules.
+    The correct rule led below the frozen threshold in 7205 misses,
+    while 999 of 1083 false publications had no correct candidate.
+    With a single extra question even hindsight reached 65.72 percent
+    recall at most for that scorer and those readings.
+  hypotheses: >-
+    Poor calibration predicts improvement on the same histories.
+    Irreducible ambiguity between noise and a missing exception predicts
+    gains primarily after an additional independent observation.
+scope:
+  in:
+    - "Use the frozen G39 results for diagnosis only. Separate new calibration and transfer families by prediction structure. Freeze estimators, costs, selection and thresholds before seeing transfer answers."
+    - "Cross the old 0.85 rule and recalibration on visible evidence with a one-question policy and adaptive allocation of zero to two questions. Keep scorer comparisons on identical histories. Preserve the possibility that no candidate applies."
+    - "Match aggregate observation budgets within each family, charging duplicates and the first question. Include a random allocation with the same counts of zero, one and two questions. Record unused allowance and opportunity costs."
+    - "Vary omission, partial forecasts, noise and shared origins. Commit predictions and action choices before each response. Keep hidden truth and unobserved lineage out of the controller."
+    - "Report paired recall and precision, exact and wrong decisions, abstentions, gains and losses, unavailable truth, costs, and sensitivity to leaving out a family. Keep the one-question baseline and separate outside-pool errors."
+  out:
+    - "No live dispatch, workflow default, automatic acceptance threshold on Server or change to the Reviewer's authority."
+acceptance_criteria:
+  - id: A1
+    text: "Reproduce the G39 losses. On a small hand-checked case verify that a second reading is charged, a known copy adds no support and the zero-question arm cannot see withheld answers. Verify group budgets and no transfer leakage."
+  - id: A2
+    text: "Record the separate and joint effects on new families. Only a stable gain with recall above 80 percent and precision above 93 percent motivates live qualification. On harm or uncertainty retain the baseline and document which failures warrant testing pool expansion."
+tests:
+  - command: "runtime/.venv/bin/python -B docs/research/repeat-or-split-20261215/verify.py"
+    covers: [A1]
+  - command: "Record a deterministic replay and independent budget and scoring checks for the new protocol."
+    covers: [A1, A2]
