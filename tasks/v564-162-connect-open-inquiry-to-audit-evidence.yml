@@ -1,0 +1,80 @@
+schema_version: "1.0"
+id: V564-162
+title: "Carry open research across Runs through exact Audit hypotheses and evidence"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-160, V564-161]
+languages: [go, python]
+goal: >-
+  Let a subsequent Worker discover what supported or contradicted a hypothesis
+  in an earlier Run without interpreting provisional labels as Audit identities
+  or creating a duplicate Project claim.
+demonstration: >-
+  On two unrelated ordinary text subjects, a generator proposes competing
+  explanations, an assigned checker retains evidence under an exact revision,
+  and a continuation uses the accepted result to ask a new question. Show
+  an observation that supports one explanation and contradicts another.
+context:
+  authority: >-
+    On 2026-12-15 the user requested role-appropriate access to evidence
+    associated with hypotheses and separate publication tools. This is an
+    agent proposal for the cross-Run case. No new Project-wide hypothesis
+    registry, default profile replacement or automatic publication is assigned.
+  specification:
+    - docs/spec/audits/hypotheses.md#HG-R12
+    - docs/spec/audits/hypotheses.md#HG-R17
+    - docs/spec/audits/worker-completion.md#AWC-R133
+    - docs/spec/configuration/workflows.md#WFL-R102
+    - docs/spec/findings/findings.md#FND-R224
+  proposal: docs/proposals/0067-research-cycle.md
+  boundary: >-
+    The standalone open inquiry owns only a Run-local history. The Audit
+    program owns the registry and assignments. Follow the generator and
+    checker roles instead of adding auditTask to a repeat or giving arbitrary
+    Run selectors authority over an Audit. Prefer existing typed tools.
+scope:
+  in:
+    - "Compose a neutral program from producer, assigned check and continuation Workflows with no task-specific vocabulary or numerical adapter."
+    - "Reuse read_hypothesis_results, submit_hypothesis_proposals, read_audit_task, evidence and result submission only in the appropriate roles. Use existing Project readers and explicit retention if a source is needed."
+    - "Distinguish observations, scoped verdicts and explicit Project claims. Show original references through the selected history without double voting for shared evidence."
+  out:
+    - "No synthetic result promotion, active operations, new registry, automatic Project write, permission expansion or live deployment."
+requirements:
+  - id: R1
+    text: "Server determines exact hypothesis and revision from each checking assignment. Neither task text nor a local H label confers identity."
+  - id: R2
+    text: "Preserve supported, refuted and inconclusive outcomes with scope, limitations, origin and selected evidence. Separately expose delivery failure and conflicting observations."
+failure_outcomes:
+  - operation: "Existing proposal publication and Audit evidence admission"
+    permanent: "Reject stale selections and foreign assignments before mutation. No automatic alternate write."
+    retryable: "Use the existing bounded retries for a known retriable operation."
+    ambiguous: "Reconcile the same submission through existing receipts. No duplicate evidence or checks."
+    cancelled: "Respect the allocation lifetime and retain only accepted submissions."
+    timeout: "Use existing Stage and Audit limits. Expose a delivery gap."
+cardinality:
+  - collection: "Qualification program"
+    expected: "Two competitors, at least one check and one continuation"
+    maximum: "Eight submitted Runs per fixture"
+    bound: "Pin the task, material and history bounds before each test. No cross-project reads."
+lifecycle:
+  - entity: "Audit hypothesis and check evidence"
+    delete: "Use the owning Audit and Project lifecycle"
+    cascade: "Existing holds and exact material links"
+    retention: "Retain the accepted revision and evidence independently of later edits"
+acceptance_criteria:
+  - id: A1
+    given: "Fresh neutral inputs and no supplied questions"
+    when: "A generated version is checked and the next Run reads its result"
+    then: "A process test proves exact revision linkage and reuse of a scoped result without automatic Project publication."
+  - id: A2
+    given: "Conflicting results, stale or foreign assignments and a missing acknowledgement"
+    when: "The checker records evidence and the generator reads the selected history"
+    then: "The correct checks retain their original scope, replay creates no duplicates, and unsupported or missing outcomes remain distinguishable."
+tests:
+  - command: "Record the targeted Server and Runtime process test with a disposable PostgreSQL database and scripted model replies."
+    covers: [A1, A2]
+  - command: "Validate the immutable catalog and selected material authorization and receipt tests."
+    covers: [A2]
