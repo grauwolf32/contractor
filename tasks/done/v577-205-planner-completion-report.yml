@@ -6,7 +6,7 @@ epic: planner-worker
 kind: defect
 introduced_by: V414-006
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -43,3 +43,7 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 42459c6b40a58cc35fb665bd2b61beb1f7425632
+verification: 2026-12-15. 10 targeted Go tests passed with no skips. Both modeled Planners emitted an empty complete
+  report before the change. PostgreSQL coverage also confirms that ensuring a placeholder preserves the original
+  report and spend.
