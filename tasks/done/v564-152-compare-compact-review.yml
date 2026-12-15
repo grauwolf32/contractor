@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 93f56f3fe6ddfa7f6f849d03b0c065c900d863dc
 depends_on: [V564-151]
 languages: [python]
 goal: >-
@@ -48,3 +49,13 @@ tests:
     covers: [A3]
   - command: "Run G38 paired protocol and verify the research map"
     covers: [A3]
+verification:
+  evidence: docs/research/glm-compact-review-20261215/README.md
+  checks:
+    - "cd runtime && uv run pytest -q tests/test_research_turn.py -k review (13 passed, includes the named subset)"
+    - "Ruff, scripts/check_spec.py, config lock and validate --require-catalog-lock. Demo 172abaa07 on main base 0b2dc7b33."
+    - "9216 frozen states matched the read and write views. Live GLM delivered 52/52 runs with trace and cost coverage."
+    - "python3 docs/research/glm-compact-review-20261215/score.py, map build and --check, 21 browser checks"
+  result: >-
+    The optional typed projection is available. The net gain of one correct
+    answer disappears without graphs. Do not change defaults on this result.
