@@ -53,8 +53,11 @@ func TestWorkflowActionAcrossProductionProcesses(t *testing.T) {
 			read := toolGatewayStep("read_artifact", fixedArguments(map[string]any{"namespace": "inputs", "name": "source"}))
 			read.validate = route.validate
 			steps = []domainGatewayStep{read, {summary: "Choose the editor to write a short summary."}, {
-				structured: true, summary: `{"decision":{"action":"summarize","arguments":{"task":"specific-summary"}}}`,
+				structured: true, summary: `{"decision":{"action":"summarize","arguments":{"task":"` + strings.Repeat("x", 161) + `"}}}`,
 				validate: check([]string{"router-only", "One note.", "Choose the editor", "What to highlight", "json_schema"}, []string{"private-locale", "private-style", "note_editor@1"}),
+			}, {
+				structured: true, summary: `{"task":"specific-summary"}`,
+				validate: check([]string{"router-only", "One note.", "Choose the editor", "task has 161 characters", "Maximum 160 characters", "What to highlight"}, []string{"private-locale", "private-style", "note_editor@1"}),
 			}}
 		}
 		scripts = append(scripts, domainGatewayStage{name: "router", tools: routerTools, steps: steps},
@@ -78,8 +81,8 @@ func TestWorkflowActionAcrossProductionProcesses(t *testing.T) {
 	}{
 		{"explanation complete", 3, 2},
 		{"summary complete", 6, 4},
-		{"summary complete", 11, 6},
-		{"One note.", 13, 7},
+		{"summary complete", 12, 6},
+		{"One note.", 14, 7},
 	} {
 		run := createWorkflowRunWithParameters(t, h.client, h.baseURL, "action_caller@1", fmt.Sprintf("action-%d", i), src, map[string]string{"goal": "router-only", "locale": "private-locale"})
 		status := waitForFindingsRun(t, h, run, "succeeded")

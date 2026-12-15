@@ -359,7 +359,8 @@ def test_shared_handoff_mixed_calls_reject_read_before_execution(tmp_path):
     asyncio.run(scenario())
 
 
-def test_shared_handoff_uses_current_checkpoint_and_every_retained_result(tmp_path):
+@pytest.mark.parametrize("repair", [False, True])
+def test_shared_handoff_uses_current_checkpoint_and_every_retained_result(tmp_path, repair):
     from test_worker_compaction import COMPACTOR_MODEL, compact_context
 
     from contractor_runtime.worker.factory import AdkWorkerRuntimeFactory
@@ -398,6 +399,9 @@ def test_shared_handoff_uses_current_checkpoint_and_every_retained_result(tmp_pa
             return httpx.Response(200, json=reply)
         if i == 3:
             return httpx.Response(200, json=chat({"content": "Now summarize the notes."}))
+        if repair:
+            text = _explanation("larger") if i == 4 else '{"focus":"topic"}'
+            return httpx.Response(200, json=chat({"content": text}))
         return httpx.Response(
             200,
             json=chat(
@@ -415,7 +419,7 @@ def test_shared_handoff_uses_current_checkpoint_and_every_retained_result(tmp_pa
             try:
                 reply = await runtime.invoke(request)
                 assert reply.failure is None, reply.failure
-                assert len(requests) == 4
+                assert len(requests) == 4 + int(repair)
                 final = requests[-1]
                 assert "response_format" in final and "tools" not in final
                 text = json.dumps(final["messages"])
@@ -427,6 +431,8 @@ def test_shared_handoff_uses_current_checkpoint_and_every_retained_result(tmp_pa
                     "Now summarize the notes.",
                 ]:
                     assert key in text
+                if repair:
+                    assert "larger" in text and "Maximum 5 characters" in text
                 assert "note-key-1" not in text
                 assert s.client.write_calls == 1
             finally:
@@ -435,15 +441,17 @@ def test_shared_handoff_uses_current_checkpoint_and_every_retained_result(tmp_pa
     asyncio.run(scenario())
 
 
-def test_shared_handoff_cancellation_while_finalizing_never_publishes(tmp_path):
+@pytest.mark.parametrize("block", [2, 3])
+def test_shared_handoff_cancellation_while_finalizing_never_publishes(tmp_path, block):
     async def scenario():
         s, state, tools, request = await _prepare_handoff(tmp_path)
         model = scripted_model(
             [
                 text_result("Stop here."),
-                text_result('{"decision":{"action":"stop","arguments":{}}}'),
+                text_result(_explanation("larger")),
+                text_result('{"focus":"note"}'),
             ],
-            block_call_number=2,
+            block_call_number=block,
         )
         runtime = await create_runtime(
             tmp_path, state, tools, model, session_mode=WorkerSessionMode.ISOLATED
@@ -454,9 +462,204 @@ def test_shared_handoff_cancellation_while_finalizing_never_publishes(tmp_path):
             task.cancel()
             with pytest.raises(asyncio.CancelledError):
                 await task
-            assert len(model.requests) == 2 and not s.client.write_calls
+            assert len(model.requests) == block and not s.client.write_calls
         finally:
             model.release()
+            await close(runtime)
+
+    asyncio.run(scenario())
+
+
+def _explanation(focus, audience="editor"):
+    return json.dumps(
+        {"decision": {"action": "explain", "arguments": {"audience": audience, "focus": focus}}}
+    )
+
+
+def test_shared_handoff_correction_narrows_schema_preserves_history_and_stops_at_success(tmp_path):
+    payloads = []
+    replies = [
+        "Keep the editor's perspective.",
+        _explanation("too long", "visitor"),
+        '{"audience":"editor","focus":"longer"}',
+        '{"focus":"123456"}',
+        '{"focus":"price"}',
+    ]
+
+    async def gateway(request):
+        payloads.append(json.loads(request.content))
+        return httpx.Response(200, json=chat({"content": replies[len(payloads) - 1]}))
+
+    async def scenario():
+        s, state, tools, request = await _prepare_handoff(tmp_path)
+        async with httpx.AsyncClient(transport=httpx.MockTransport(gateway)) as http:
+            runtime = await create_runtime(
+                tmp_path,
+                state,
+                tools,
+                gateway_model(http),
+                session_mode=WorkerSessionMode.ISOLATED,
+                max_model_calls=7,
+                max_tool_calls=1,
+            )
+            try:
+                reply = await runtime.invoke(request)
+                assert reply.failure is None, reply.failure
+                assert len(payloads) == 5
+                for i, payload in enumerate(payloads[2:], 1):
+                    assert "tools" not in payload and "tool_choice" not in payload
+                    assert payload["model"] == payloads[0]["model"]
+                    fmt = payload["response_format"]["json_schema"]
+                    assert fmt["strict"]
+                    schema = fmt["schema"]
+                    keys = ["audience", "focus"] if i == 1 else ["focus"]
+                    assert sorted(schema["properties"]) == schema["required"] == keys
+                    assert schema["additionalProperties"] is False
+                    assert schema["properties"]["focus"]["anyOf"][0]["maxLength"] == 5
+                    messages = payload["messages"]
+                    assert [m["content"] for m in messages if m["role"] == "assistant"] == replies[
+                        : i + 1
+                    ]
+                    assert f"attempt {i} of 3" in messages[-1]["content"]
+                    assert "Maximum 5 characters" in messages[-1]["content"]
+                    assert f"focus has {8 if i == 1 else 6} characters" in messages[-1]["content"]
+                doc = s.doc("builder", "decision")
+                assert doc["action"] == "explain"
+                assert doc["arguments"] == {"audience": "editor", "focus": "price"}
+                assert s.client.write_calls == 1
+                metrics = state.metrics.build_report(report_id="r", duration_ms=1).metrics
+                assert metrics.model_phases.finalization.model_calls == 4
+                assert metrics.model_calls == 5 and metrics.tools["select_action"].calls == 1
+            finally:
+                await close(runtime)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("patches", "expected", "budget"),
+    [
+        (['{"focus":"price"}'], "ok", 6),
+        (['{"focus":null}'], "omit", 6),
+        (['{"focus":"too long"}'] * 3, "invalid", 7),
+        (['{"focus":"too long"}'], "budget", 3),
+        ([], "budget", 2),
+        (['{"decision":null}'], "invalid", 6),
+        (['{"action":"stop","focus":"x"}'], "invalid", 6),
+        (['{"focus":"x","audience":"developer"}'], "invalid", 6),
+        (['{"focus":"x","focus":"y"}'], "invalid", 6),
+        (['{"focus":1}'], "invalid", 6),
+        (["{}"], "invalid", 6),
+        (["not json"], "invalid", 6),
+    ],
+)
+def test_shared_handoff_correction_is_bounded_and_cannot_reopen_choice(
+    tmp_path, patches, expected, budget
+):
+    async def scenario():
+        s, state, tools, request = await _prepare_handoff(tmp_path)
+        steps = ["Explain for editors.", _explanation("sixsix"), *patches]
+        model = scripted_model([text_result(t) for t in [*steps, '{"focus":"extra"}']])
+        runtime = await create_runtime(
+            tmp_path,
+            state,
+            tools,
+            model,
+            session_mode=WorkerSessionMode.ISOLATED,
+            max_model_calls=budget,
+            max_tool_calls=1,
+        )
+        try:
+            result = await runtime.invoke(request)
+            assert len(model.requests) == len(steps)
+            assert all(not q["toolNames"] for q in model.requests[1:])
+            if expected in {"ok", "omit"}:
+                assert result.failure is None
+                assert s.client.write_calls == 1
+                doc = s.doc("builder", "decision")
+                assert doc["action"] == "explain"
+                args = {"audience": "editor"}
+                if expected == "ok":
+                    args["focus"] = "price"
+                assert doc["arguments"] == args
+            else:
+                assert result.failure is not None
+                if expected == "invalid":
+                    assert result.failure.code == "worker_result_invalid"
+                assert s.client.write_calls == 0
+        finally:
+            await close(runtime)
+
+    asyncio.run(scenario())
+
+
+def test_shared_handoff_correction_after_write_admission_is_forbidden(tmp_path, monkeypatch):
+    from contractor_runtime.core.input_errors import ToolInputError
+
+    async def scenario():
+        s, state, tools, request = await _prepare_handoff(tmp_path)
+        write = s.client.write_artifact
+
+        async def unconfirmed(*args, **kwargs):
+            await write(*args, **kwargs)
+            raise ToolInputError("publication rejected")
+
+        monkeypatch.setattr(s.client, "write_artifact", unconfirmed)
+        model = scripted_model(
+            [
+                text_result(t)
+                for t in [
+                    "Explain.",
+                    _explanation("too long"),
+                    '{"focus":"price"}',
+                    '{"focus":"again"}',
+                ]
+            ]
+        )
+        runtime = await create_runtime(
+            tmp_path,
+            state,
+            tools,
+            model,
+            session_mode=WorkerSessionMode.ISOLATED,
+            max_model_calls=6,
+        )
+        try:
+            result = await runtime.invoke(request)
+            assert result.failure is not None
+            assert len(model.requests) == 3 and s.client.write_calls == 1
+        finally:
+            await close(runtime)
+
+    asyncio.run(scenario())
+
+
+def test_shared_handoff_aggregate_bytes_are_rechecked_before_writing(tmp_path):
+    async def scenario():
+        s, state, tools, request = await _prepare_handoff(tmp_path)
+        tools["select_action"]._menu.actions["explain"].max_argument_bytes = 24
+        model = scripted_model(
+            [
+                text_result(t)
+                for t in ["Explain.", _explanation("Цены"), '{"audience":"editor","focus":"cost"}']
+            ]
+        )
+        runtime = await create_runtime(
+            tmp_path,
+            state,
+            tools,
+            model,
+            session_mode=WorkerSessionMode.ISOLATED,
+            max_model_calls=5,
+            max_tool_calls=1,
+        )
+        try:
+            result = await runtime.invoke(request)
+            assert result.failure is None, result.failure
+            assert len(model.requests) == 3 and s.client.write_calls == 1
+            assert "at most 24 bytes" in model.requests[-1]["contentText"]
+            assert s.doc("builder", "decision")["arguments"]["focus"] == "cost"
+        finally:
             await close(runtime)
 
     asyncio.run(scenario())

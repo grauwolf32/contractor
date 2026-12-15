@@ -1,0 +1,46 @@
+schema_version: '1.0'
+id: V580-012
+title: Correct invalid handoff arguments before the terminal publication
+milestone: server-operations-2026-12
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V580-010]
+languages: [python, go]
+goal: Let a Worker fix rejected handoff arguments without choosing another action or repeating a write.
+demonstration: A reading router proposes an overlong focus. Use feedback about the declared limit to correct the field and deliver the selected solver one exact decision.
+context:
+  authority: >-
+    On 2026-12-16 the user requested correction before Server operations and selected up to three
+    corrections after the initial decision, superseding the initial request for one.
+  specification: [docs/spec/execution/worker.md#WRK-R210, docs/spec/tools/toolsets.md#TLS-R50]
+  boundary: >-
+    P6 lost 12 of 24 decisions to field length. Reuse prepared argument validation in Runtime.
+    A field-only schema keeps the action and valid arguments fixed. Reopening the entire choice
+    would permit a different action. Reconsider if measured corrections harm answer quality.
+scope:
+  in: [Action finalizer, prepared writer validation, per-invocation admission, focused tests and specification]
+  out: [Other finalizers, changing direct tool retries, changing budgets, new wire types, rerunning publication, live measurements in V580-013]
+requirements:
+  - {id: R1, text: Only a decoded authorized choice with failed argument constraints can ask for correction. Keep history and expose only editable fields without tools.}
+  - {id: R2, text: Revalidate merged arguments before calling the existing writer once. Keep original deadline and budgets.}
+failure_outcomes:
+  - operation: Structured handoff validation and publication
+    permanent: Malformed response or exhausted correction returns worker_result_invalid without a write. Initial abstention remains worker_result_missing.
+    retryable: Existing model transport and admission outcomes apply without extra budget.
+    ambiguous: Leave publication reconciliation to the existing owner. Never request a correction after a write starts.
+    cancelled: Worker joins its active ADK turn before cleanup.
+    timeout: Original invocation and model deadlines apply.
+cardinality:
+  - {collection: Corrections, expected: zero for valid selections, maximum: three per invocation, bound: One request per joined turn with up to eight fields.}
+lifecycle:
+  - {entity: Correction, delete: Invocation cleanup, retention: Keep accepted fields only for the current logical invocation.}
+acceptance_criteria:
+  - {id: A1, given: A known choice with invalid fields, when: A correction succeeds, then: Preserve the choice and valid fields and publish exactly once without a trailing call.}
+  - {id: A2, given: A malformed or exhausted reply or write failure, when: The turn settles, then: No additional model admission or duplicate write is possible.}
+  - {id: A3, given: Compaction or cancellation or a budget bound, when: Correction is requested, then: Preserve effective history and ordinary limits and account for actual finalization calls.}
+tests:
+  - {command: "go test -count=1 -tags=e2e ./tests/e2e -run '^TestWorkflowActionAcrossProductionProcesses$'", covers: [A1]}
+  - {command: "cd runtime && uv run pytest tests/test_action_completion.py tests/test_allocation_contracts.py", covers: [A1, A2, A3]}
+  - {command: python3 scripts/check_spec.py, covers: [A1, A2, A3]}

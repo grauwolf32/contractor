@@ -109,7 +109,7 @@ from contractor_runtime.worker.failures import (
 )
 from contractor_runtime.worker.function_tools import ContractorFunctionTool
 from contractor_runtime.worker.guidance import capacity_content
-from contractor_runtime.worker.handoff import FINALIZE_HANDOFF, HandoffFinalizer
+from contractor_runtime.worker.handoff import FINALIZE_HANDOFF, HandoffCorrection, HandoffFinalizer
 from contractor_runtime.worker.history import ToolHistory
 from contractor_runtime.worker.instrumentation import (
     WorkerCompactionRequested,
@@ -927,7 +927,14 @@ class AdkWorkerRuntime:
                                 prompt = FINALIZE_HANDOFF
                                 continue
                             try:
-                                choice = self._handoff.decode(candidate)
+                                choice = self._handoff.resolve(
+                                    candidate, self._plugin.handoff_correction
+                                )
+                                if isinstance(choice, HandoffCorrection):
+                                    self._plugin.prepare_handoff_correction(choice)
+                                    sdk_invocation_id = self._start_continuation(invocation_id)
+                                    prompt = choice.prompt
+                                    continue
                                 if choice is not None:
                                     await self._plugin.publish_handoff(self._handoff.owner, *choice)
                                     self._admit_semantic_work()
@@ -1038,6 +1045,7 @@ class AdkWorkerRuntime:
         finally:
             self._pending_feedback = None
             self._plugin.correction_tool_ids = None
+            self._plugin.handoff_correction = None
             if correction_used and self._agent is not None:
                 self._agent.tools = self._initial_tools
             self._invocation.deadline = None
@@ -1124,17 +1132,17 @@ class AdkWorkerRuntime:
             config.tools = None
             config.tool_config = None
             config.response_mime_type = "application/json"
-            config.response_json_schema = self._handoff.schema
+            correction = self._plugin.handoff_correction
+            config.response_json_schema = correction.schema if correction else self._handoff.schema
+            instruction = correction.prompt if correction else FINALIZE_HANDOFF
             # A checkpoint projection omits later user messages. Put the
             # final task after the effective history in either representation.
             if (
                 not contents
                 or contents[-1].role != "user"
-                or not any(p.text == FINALIZE_HANDOFF for p in contents[-1].parts or ())
+                or not any(p.text == instruction for p in contents[-1].parts or ())
             ):
-                contents.append(
-                    types.Content(role="user", parts=[types.Part(text=FINALIZE_HANDOFF)])
-                )
+                contents.append(types.Content(role="user", parts=[types.Part(text=instruction)]))
             llm_request.contents = contents
             return
         self._guidance = capacity_content(budget, mode)

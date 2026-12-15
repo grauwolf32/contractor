@@ -547,8 +547,51 @@ class _SelectAction(WriteTextArtifactTool):
                 {"type": "object", "properties": {}, "additionalProperties": False},
             )
 
+    def argument_errors(self, tool_name: str, args: dict[str, Any]) -> dict[str, str]:
+        """Check the prepared contract without starting a publication."""
+        alias = tool_name.removeprefix("call_")
+        if alias == "stop" and self._menu.allow_stop and not args:
+            return {}
+        action = self._menu.actions.get(alias)
+        if action is None or args.keys() - action.fields.keys():
+            raise ToolInputError("Choose one declared action and use only its fields.")
+        errors = {}
+        for name, field in action.fields.items():
+            if name not in args and not field.required:
+                continue
+            value = args.get(name)
+            if field.accepts(value):
+                continue
+            if not isinstance(value, str):
+                raise ToolInputError(f"Provide a string for {name}.")
+            if field.max_length is not None and len(value) > field.max_length:
+                errors[name] = (
+                    f"{name} has {len(value)} characters. Maximum {field.max_length} characters. "
+                    "Shorten it substantially while preserving its meaning."
+                )
+            elif len(value) < field.min_length:
+                errors[name] = f"{name} needs at least {field.min_length} characters."
+            elif "\x00" in value:
+                errors[name] = f"Remove null characters from {name}."
+            else:
+                errors[name] = f"Choose a declared value for {name}."
+        try:
+            size = sum(len(k.encode()) + len(v.encode()) for k, v in args.items())
+        except UnicodeError as exc:
+            raise ToolInputError("Expected valid Unicode text.") from exc
+        if not errors and size > action.max_argument_bytes:
+            message = (
+                f"Argument names and values total {size} UTF-8 bytes. "
+                f"Shorten them to at most {action.max_argument_bytes} bytes in total."
+            )
+            return dict.fromkeys(args, message)
+        return errors
+
     async def __call__(self, tool_name: str, args: dict[str, Any]) -> dict[str, Any]:
         alias = tool_name.removeprefix("call_")
+        errors = self.argument_errors(tool_name, args)
+        if errors:
+            raise ToolInputError(next(iter(errors.values())))
         decision: dict[str, Any] = {
             "schema": "contractor.call-decision.v1",
             "producer": self._producer,
@@ -556,22 +599,6 @@ class _SelectAction(WriteTextArtifactTool):
         if alias == "stop" and self._menu.allow_stop and not args:
             decision["kind"] = "stop"
         else:
-            action = self._menu.actions.get(alias)
-            if action is None or args.keys() - action.fields.keys():
-                raise ToolInputError("Choose one declared action and use only its fields.")
-            for name, field in action.fields.items():
-                if (field.required and name not in args) or (
-                    name in args and not field.accepts(args[name])
-                ):
-                    raise ToolInputError(f"Check the declared string constraints for {name}.")
-            try:
-                size = sum(len(k.encode()) + len(v.encode()) for k, v in args.items())
-            except UnicodeError as exc:
-                raise ToolInputError("Expected valid Unicode text.") from exc
-            if size > action.max_argument_bytes:
-                raise ToolInputError(
-                    f"Shorten the action arguments to {action.max_argument_bytes} UTF-8 bytes."
-                )
             decision.update(kind="execute", action=alias, arguments=args)
         text = json.dumps(decision, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
         if len(text.encode()) > 32768:

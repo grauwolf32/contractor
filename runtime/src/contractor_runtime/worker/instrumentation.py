@@ -50,6 +50,7 @@ from contractor_runtime.toolsets.common.operations import (
     OperationSources,
     freeze_observation,
 )
+from contractor_runtime.worker.handoff import MAX_HANDOFF_CORRECTIONS, HandoffCorrection
 from contractor_runtime.worker.observations import (
     WorkspaceObservationReducer,
     WorkspaceObservationSource,
@@ -194,6 +195,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._terminal_write = terminal_write
         self._single_call = False
         self._mixed_terminal = False
+        self.handoff_correction: HandoffCorrection | None = None
         self.finalizing_handoff = False
         self._handoff_requested = False
         self.terminal_settled = False
@@ -232,6 +234,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._tool_execution_error_code = None
         self._single_call = False
         self._mixed_terminal = False
+        self.handoff_correction = None
         self.finalizing_handoff = False
         self._handoff_requested = False
         self.terminal_settled = False
@@ -1074,6 +1077,19 @@ class WorkerInstrumentationPlugin(BasePlugin):
             and result.get("artifact") == observed.model_dump(by_alias=True)
         ):
             self.terminal_ref = observed
+
+    def prepare_handoff_correction(self, correction: HandoffCorrection) -> None:
+        previous = self.handoff_correction
+        if (
+            not self.finalizing_handoff
+            or not self._handoff_requested
+            or self.terminal_settled
+            or correction.attempt != (previous.attempt + 1 if previous else 1)
+            or correction.attempt > MAX_HANDOFF_CORRECTIONS
+        ):
+            raise RuntimeError("Unexpected handoff correction")
+        self.handoff_correction = correction
+        self._handoff_requested = False
 
     async def publish_handoff(self, owner: Any, name: str, args: dict[str, str]) -> None:
         """Run the same prepared writer after the tool-free Runner turn has joined."""

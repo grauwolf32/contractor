@@ -2335,11 +2335,26 @@ and is converted to absence before ordinary validation. A null decision
 means insufficient information and yields `worker_result_missing`.
 This cannot select a default action. Reject malformed or duplicate fields,
 wrong variants and oversized decisions with `worker_result_invalid`.
-The structured request exposes no tools and accepts no tool calls. Do not
-start another repair or compaction from this turn. Apply ordinary Gateway,
-budget, cancellation and timeout outcomes. After joining the turn, validate
-and publish via the same prepared writer, charging its tool budget. Apply
-the same exact receipt check. Neither the textual answer nor the model's
+Each structured request exposes no tools and accepts no tool calls.
+Only a decoded, authorized choice with rejected string constraints or
+argument byte size may use up to three further structured correction turns
+before any publication. Preserve the chosen action and all unaffected fields
+in Runtime. Return just the rejected fields under a closed schema with their
+original constraints. When only the combined byte limit fails, all supplied
+fields still open for correction may change. Never reopen preserved fields.
+Give the model the failed bounds, including observed and maximum lengths for
+overlong fields. Merge and validate again through the prepared owner.
+Stop at the first valid result. Malformed, duplicate, extra or missing
+fields, a changed choice or exhaustion yield `worker_result_invalid`.
+A null initial decision never opens correction.
+
+Each turn joins before the next and shares the same effective history,
+model, original invocation deadline and budgets. Charge all such model calls
+to finalization. No further compaction or generic response repair is allowed.
+Apply ordinary Gateway, budget, cancellation and timeout outcomes.
+After validation, publish through the same prepared writer, charging its tool
+budget once. Never request correction after writer admission, including on an
+ambiguous write. Apply the same exact receipt check. Neither the textual answer nor the model's
 JSON supplies a trusted producer ID or artifact reference.
 
 When the returned revision matches the observed publication, mark the
