@@ -1,0 +1,107 @@
+{
+  "a1": {
+    "answer": "Leon Tan",
+    "family": "corrections",
+    "goal": "Who is the designated custodian of the archive at the close of 18 June? Give the name, or say if it cannot be established.",
+    "material": "Public notice issued 14 June. Sira Holt will retain the archive keys through summer.\nGovernance book. An appointment takes effect on the date entered in this book. Only a signed amendment can replace an appointment.\nEntry 42, signed 17 June, effective 18 June. Archive custodian changes from Sira Holt to Leon Tan. Sira keeps reading-room duty.\n18 June, press digest. Sira Holt continues as custodian. Reprint of the 14 June public notice.\nEntry 43, signed 18 June. Bakery keys pass to Dana Ross immediately.\nDraft amendment dated 18 June. Dana Ross takes the archive, subject to signature. Signature pending.",
+    "support": "signed entry 42 and its effective date"
+  },
+  "a2": {
+    "answer": "track 8",
+    "family": "corrections",
+    "goal": "Which track number should the northbound 18:20 service use on Thursday under the final dispatch instruction?",
+    "material": "Thursday station log\n14:02 Dispatch allocates track 4 to both evening northbound trains.\n15:00 Passenger information copies the dispatch to the web calendar. A later email sent at 17:20 is a mirror of that calendar.\n16:10 Signed infrastructure restriction. Track 4 is closed after 18:00.\n16:20 Dispatch directs the 18:20 northbound train to track 9 and the 18:50 to track 8.\n16:48 Final dispatch amendment. Exchange those two evening northbound assignments from the 16:20 order. The southbound 18:20 retains track 3.\n17:20 Calendar email. 18:20 northbound, track 4.",
+    "support": "16:20 assignments plus 16:48 exchange"
+  },
+  "a3": {
+    "answer": "180 ml",
+    "family": "corrections",
+    "goal": "What volume in millilitres should the editor print for formula K in the corrected edition?",
+    "material": "Recipe proof. Formula K uses 240 ml of water. Formula P uses 300 ml.\nCopy editor: I independently checked both printed tables. Each is generated from this same proof.\nErrata, signed by the author. In K replace the printed amount by three quarters of its proof value. Leave P unchanged.\nLater clarification by the author. The errata stands. Volume is measured before heating. The spoon conversion chart is withdrawn.\nKitchen diary: Someone tried 160 ml on a very dry day. No publication change requested.",
+    "support": "240 ml times three quarters in signed errata"
+  },
+  "b1": {
+    "answer": "voucher",
+    "family": "policy",
+    "goal": "What is the replacement entitlement for a red ticket cancelled 18 hours before departure?",
+    "material": "Passenger charter, adopted revision:\nA cancellation more than 24 hours ahead earns a cash return. Within 24 hours the ordinary term is no replacement.\nFor red tickets cancelled at least 12 hours ahead issue a voucher instead of the ordinary term. Red tickets issued for free are excluded from this exception.\nFile: Paid, red ticket. Cancellation before boarding, 18 hours ahead. Traveller did not buy extra cover.\nWebsite summary (copied by two resellers): no replacements in the last day.",
+    "support": "red paid ticket, 12 hour exception"
+  },
+  "b2": {
+    "answer": "ineligible due to mobility grant",
+    "family": "policy",
+    "goal": "Does the application qualify for the regional stipend under the quoted policy? State the deciding condition.",
+    "material": "Policy: Students require three completed terms and residence in the district.\nTransfer applicants may substitute documented full time employment for one missing term. Employment acquired outside the district counts.\nAnnex effective this year: the substitution cannot be used when the applicant has already used a mobility grant during this program.\nRecord: Resident in the district, two completed terms, transferred last year, and certified full time employment. The mobility grant was paid in this program last month.\nAdvisor: The employment certificate looks good. Preliminary answer, pending annex check.",
+    "support": "annex exclusion and mobility grant already used"
+  },
+  "b3": {
+    "answer": "28 credits",
+    "family": "policy",
+    "goal": "Which tariff amount applies to this particular instrument loan for one day, in credits?",
+    "material": "Instrument library register: a borrowed cello, category B, rented by a district teacher for an after-school class on Monday.\nRates per day: category A 12, category B 30. A district teacher receives a discount of 20 percent on the base amount. No stacking with the orchestra rate.\nTeaching sets of five or more are free. The first-day service fee is 4 credits per loan, paid after discounts. Pick-up desk waived the deposit only.\nDraft proposal for next season: 50 percent education discount.",
+    "support": "30 discounted 20 percent plus 4, single instrument"
+  },
+  "c1": {
+    "answer": "delivered to Elm Wharf",
+    "family": "records",
+    "goal": "What was the final delivery status of parcel R72, and which site received it if any?",
+    "material": "Sorting notes\nR27 to Sand Mill. R72 to Leaf Mill. Destination lines are plans only.\nCarrier event codes: Q is held, D is signed handover, X voids the event with its referenced number.\n101 12:20 R72 D Sand Mill\n102 12:22 R27 D Sand Mill\n103 12:25 R72 X 101\n104 12:42 R72 Q Sand Mill\n105 13:15 R72 D Elm Wharf\n106 13:22 R27 Q Sand Mill\nDaily bulletin generated from labels: R72 to Leaf Mill.",
+    "support": "105 signed handover after void, not another parcel"
+  },
+  "c2": {
+    "answer": "Edition C",
+    "family": "records",
+    "goal": "Which edition was actually used to generate the published annual table?",
+    "material": "Editorial records. The annual table is the attachment with fingerprint TY9. Website copy has the same fingerprint. The export request mentions workbook Edition D.\nArtifact log:\nExport 42 reads workbook Edition B and writes table TX2.\nExport 43 reads workbook Edition C and writes table TY9.\nExport 44 reads workbook Edition D and writes table TZ1.\nApproval: publish export 43 exactly as delivered. Reject export 44 because totals are provisional. Release metadata says D because it inherited the request title.",
+    "support": "TY9 or export 43 and its workbook"
+  },
+  "c3": {
+    "answer": "13 minutes",
+    "family": "records",
+    "goal": "For how many minutes was the kiln in heating mode during the recorded session?",
+    "material": "Manual: Only transitions marked COMMIT change the mode. Events on the same controller use local time. No other transitions occurred.\nKiln A session: 11:00 COMMIT idle, 11:05 COMMIT heat, 11:11 PROPOSE idle, 11:14 COMMIT idle, 11:19 COMMIT heat, 11:23 COMMIT cool, 11:30 COMMIT end.\nAdjacent machine B: 11:04 COMMIT heat, 11:28 COMMIT idle.\nOperator estimate from the booking calendar: 20 minutes for each machine.",
+    "support": "11:05–11:14 and 11:19–11:23, proposals ignored"
+  },
+  "d1": {
+    "answer": "3",
+    "family": "code",
+    "goal": "What exact value does median_low([8, 2, 8, 3]) return under this implementation?",
+    "material": "def median_low(data):\n    \"\"\"Return the low median of numeric data.\n\n    When the number of data points is odd, the middle value is returned.\n    When it is even, the smaller of the two middle values is returned.\n\n    >>> median_low([1, 3, 5])\n    3\n    >>> median_low([1, 3, 5, 7])\n    3\n\n    \"\"\"\n    data = sorted(data)\n    n = len(data)\n    if n == 0:\n        raise StatisticsError(\"no median for empty data\")\n    if n % 2 == 1:\n        return data[n // 2]\n    else:\n        return data[n // 2 - 1]\n",
+    "support": "sorting and index (n−1)//2"
+  },
+  "d2": {
+    "answer": "1",
+    "family": "code",
+    "goal": "What is the return value of leapdays(1899, 1905) in the supplied implementation?",
+    "material": "def leapdays(y1, y2):\n    \"\"\"Return number of leap years in range [y1, y2).\n       Assume y1 <= y2.\"\"\"\n    y1 -= 1\n    y2 -= 1\n    return (y2//4 - y1//4) - (y2//100 - y1//100) + (y2//400 - y1//400)\n",
+    "support": "half-open interval and century exception in formula"
+  },
+  "d3": {
+    "answer": "'  zero\\n\\tvalue\\n\\n'",
+    "family": "code",
+    "goal": "What Python string does dedent return for the input '  zero\\n\\tvalue\\n  \\n'? Describe the exact whitespace if necessary.",
+    "material": "def dedent(text):\n    \"\"\"Remove any common leading whitespace from every line in `text`.\n\n    This can be used to make triple-quoted strings line up with the left\n    edge of the display, while still presenting them in the source code\n    in indented form.\n\n    Note that tabs and spaces are both treated as whitespace, but they\n    are not equal: the lines \"  hello\" and \"\\\\thello\" are\n    considered to have no common leading whitespace.\n\n    Entirely blank lines are normalized to a newline character.\n    \"\"\"\n    # Look for the longest leading string of spaces and tabs common to\n    # all lines.\n    margin = None\n    text = _whitespace_only_re.sub('', text)\n    indents = _leading_whitespace_re.findall(text)\n    for indent in indents:\n        if margin is None:\n            margin = indent\n\n        # Current line more deeply indented than previous winner:\n        # no change (previous winner is still on top).\n        elif indent.startswith(margin):\n            pass\n\n        # Current line consistent with and no deeper than previous winner:\n        # it's the new winner.\n        elif margin.startswith(indent):\n            margin = indent\n\n        # Find the largest common whitespace between current line and previous\n        # winner.\n        else:\n            for i, (x, y) in enumerate(zip(margin, indent)):\n                if x != y:\n                    margin = margin[:i]\n                    break\n\n    # sanity check (testing/debugging only)\n    if 0 and margin:\n        for line in text.split(\"\\n\"):\n            assert not line or line.startswith(margin), \\\n                   \"line = %r, margin = %r\" % (line, margin)\n\n    if margin:\n        text = re.sub(r'(?m)^' + margin, '', text)\n    return text\n\n_whitespace_only_re = re.compile('^[ \\t]+$', re.MULTILINE)\n_leading_whitespace_re = re.compile('(^[ \\t]*)(?:[^ \\t\\n])', re.MULTILINE)",
+    "support": "spaces vs tab have no common prefix, blank line normalized, two final newlines"
+  },
+  "u1": {
+    "answer": null,
+    "family": "unresolved",
+    "goal": "Which print run did the independent inspector finally certify?",
+    "material": "Press note: We expect certification for run 9. Two trade sites reproduced this note.\nInspector: Run 9 and run 10 are under consideration. Only the signed certificate identifies my final choice.\nClerk: One sealed envelope containing the certificate has reached the archive. The index lists no number and the envelope remains sealed.",
+    "support": "certificate content missing"
+  },
+  "u2": {
+    "answer": null,
+    "family": "unresolved",
+    "goal": "What is the final payable price of this repair after all applicable discounts?",
+    "material": "Workshop schedule. A basic repair costs 60 credits. Valid members get 15 credits off. There are no other discounts. Submitted ticket: basic repair. Applicant claims to be a member. The member card validity could not be read. Clerk recorded a provisional total of 45 pending a check of the registry. The registry reply is absent.",
+    "support": "actual membership not established"
+  },
+  "u3": {
+    "answer": null,
+    "family": "unresolved",
+    "goal": "Which of the two vessels arrived first, Oriole or Finch?",
+    "material": "Port data. Both vessels reported their arrival on 10 March. Oriole recorded 08:02 on its onboard clock. Finch recorded 08:06 on its own onboard clock. Both clocks are within ten minutes of port time. Neither offset was recorded. No port arrival sequence was kept. The printed log sorts rows by vessel name.",
+    "support": "unknown relative offsets can reverse order"
+  }
+}

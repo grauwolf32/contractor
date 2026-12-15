@@ -1,0 +1,1390 @@
+{
+  "revision": "2661a19efcea78184242f2858cfb9c475c27231a",
+  "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+  "budget": 983040,
+  "reviewReserve": 98304,
+  "task": {
+    "goal": "Which site is approved to host the craft fair on Saturday? Identify the venue or leave it unresolved.",
+    "material": "Fair coordination notes, Friday.\n09:15. A flyer printed on Monday lists West Garden. The town hall offered a room if the afternoon forecast worsened. The forecast did worsen.\n13:00. Facilities note. We can hold the hall until 16:00 but need a signed booking.\n15:40. Committee minutes, signed by the chair. We approved East Gallery for the Saturday craft fair and withdrew the request to use Town Hall.\n16:05. Volunteer feed. Saturday at West Garden! This scheduled post was copied from the original flyer.\n17:00. At the request of another group the Sunday puppet show has moved to Town Hall."
+  },
+  "runs": {
+    "D": {
+      "arm": "D",
+      "calls": 35,
+      "case": "pilot",
+      "coverage": "complete",
+      "key": "pilot-D",
+      "meter": 80127,
+      "native": "succeeded",
+      "output": {
+        "citations": [
+          1,
+          2
+        ],
+        "conclusion": "The 15:40 approval of East Gallery stands as the latest word; no later document alters it.",
+        "decision": "sufficient",
+        "evidence": [
+          {
+            "decision": {
+              "name": "decision",
+              "namespace": "r1_ask",
+              "revision": "rev_aaacb2e9a301981184a88417ef5770ae"
+            },
+            "interpretation": "The only material directly about the Saturday craft fair's approved host site is the 15:40 committee minutes, signed by the chair, which record the event approval: East Gallery was approved and the Town Hall request was withdrawn. No permits or venue schedules for East Gallery appear anywhere in the material. Other documents concern different or outdated venues: a 13:00 facilities note about holding Town Hall until 16:00 pending a signed booking (Town Hall, not the approved site), a Monday flyer listing West Garden, and a 16:05 scheduled volunteer post copied from that flyer also saying West Garden — both superseded by the 15:40 approval — plus a 17:00 note that the Sunday puppet show (a different event) moved to Town Hall. So an event approval exists for East Gallery; permits and venue schedules are gaps, and the West Garden/Town Hall items do not document the approved host site.",
+            "predictions": [],
+            "question": "What materials are available about the Saturday craft fair and its approved host site (e.g., permits, venue schedules, event approvals)?",
+            "quote": "15:40. Committee minutes, signed by the chair. We approved East Gallery for the Saturday craft fair and withdrew the request to use Town Hall.",
+            "source": {
+              "name": "material",
+              "namespace": "inputs",
+              "revision": "rev_a5f01476f2cd394e6452ca96cd0851bb"
+            },
+            "turn": 1
+          },
+          {
+            "decision": {
+              "name": "decision",
+              "namespace": "r2_ask",
+              "revision": "rev_e7d6f6fed73e6dffd895f09a0f7606e5"
+            },
+            "interpretation": "The material shows nothing dated after the 15:40 committee minutes that changes the approved Saturday craft fair site. The 15:40 minutes approved East Gallery and withdrew the Town Hall request. The only later entries are (1) the 16:05 volunteer feed, which is an explicitly scheduled post copied from the original flyer (i.e., stale, not a new decision), and (2) the 17:00 note, which concerns a different event (the Sunday puppet show moving to Town Hall), not the Saturday craft fair. No rescission, signed/executed booking, or conflicting venue assignment for the Saturday craft fair appears after 15:40.",
+            "predictions": [
+              {
+                "expected": "No document dated after 15:40 mentions the Saturday craft fair venue, or any later mention confirms East Gallery; the 15:40 approval remains the latest authoritative record.",
+                "hypothesis": "The 15:40 approval of East Gallery stands as the latest word; no later document alters it.",
+                "id": "H1"
+              },
+              {
+                "expected": "A document dated after 15:40 records a rescission of the East Gallery approval or an executed booking naming a different venue for the Saturday craft fair.",
+                "hypothesis": "A later document supersedes the 15:40 approval, naming a different venue or rescinding East Gallery.",
+                "id": "H2"
+              }
+            ],
+            "question": "Is there any material dated after the 15:40 committee minutes that changes the approved host site for the Saturday craft fair (e.g., a rescission, a signed/executed booking, or a conflicting venue assignment)?",
+            "quote": "15:40. Committee minutes, signed by the chair. We approved East Gallery for the Saturday craft fair and withdrew the request to use Town Hall.",
+            "source": {
+              "name": "material",
+              "namespace": "inputs",
+              "revision": "rev_a5f01476f2cd394e6452ca96cd0851bb"
+            },
+            "turn": 2
+          }
+        ],
+        "goal": "Which site is approved to host the craft fair on Saturday? Identify the venue or leave it unresolved.",
+        "history": {
+          "name": "state",
+          "namespace": "r2_assess",
+          "revision": "rev_8a1a9622cff83aea22fc1e8a5342e310"
+        },
+        "reason": "The 15:40 committee minutes, signed by the chair, are the only authoritative approval record for the Saturday craft fair: \"We approved East Gallery for the Saturday craft fair and withdrew the request to use Town Hall.\" Nothing dated later changes it. The 16:05 volunteer post saying \"Saturday at West Garden\" is explicitly qualified as copied from the original Monday flyer (stale, not a new decision), and the 17:00 note concerns a different event (the Sunday puppet show moving to Town Hall). The earlier 13:00 facilities hold on Town Hall and the 09:15 flyer listing West Garden both predate and are superseded by the 15:40 approval. H1 (the East Gallery approval stands as the latest word) is supported; H2 (a later supersession) has no supporting document.",
+        "winner": "H1"
+      },
+      "priced": 35,
+      "project": "project_36c5a94bf81e74df5b79e810138478b2",
+      "run": "run_881946df9c97774183551eef9074f8b1",
+      "stages": [
+        {
+          "calls": 5,
+          "name": "r1_ask",
+          "status": "succeeded",
+          "tokens": 8210
+        },
+        {
+          "calls": 4,
+          "name": "r1_observe",
+          "status": "succeeded",
+          "tokens": 6792
+        },
+        {
+          "calls": 6,
+          "name": "r1_assess",
+          "status": "succeeded",
+          "tokens": 22228
+        },
+        {
+          "calls": 4,
+          "name": "r2_ask",
+          "status": "succeeded",
+          "tokens": 9110
+        },
+        {
+          "calls": 4,
+          "name": "r2_observe",
+          "status": "succeeded",
+          "tokens": 5405
+        },
+        {
+          "calls": 4,
+          "name": "r2_assess",
+          "status": "succeeded",
+          "tokens": 10149
+        },
+        {
+          "calls": 4,
+          "name": "r3_ask",
+          "status": "succeeded",
+          "tokens": 9215
+        },
+        {
+          "calls": 4,
+          "name": "r3_early",
+          "status": "succeeded",
+          "tokens": 9018
+        }
+      ],
+      "tokens": 80127,
+      "tools": {
+        "ask_question": 2,
+        "assess_evidence": 4,
+        "finish_inquiry": 1,
+        "read_inquiry": 9,
+        "record_observation": 2,
+        "request_review": 1
+      },
+      "traceCalls": 35,
+      "traceFiles": 16,
+      "traceTokens": 80127,
+      "traceok": true,
+      "uncertain": false,
+      "usd": "0.01645678",
+      "workflow": "research-open@1",
+      "error": null,
+      "callsByStage": {
+        "r1_ask": [
+          {
+            "ms": 2109,
+            "input": 1672,
+            "output": 22,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 1485,
+            "input": 1713,
+            "output": 110,
+            "tools": [
+              "ask_question"
+            ]
+          },
+          {
+            "ms": 1493,
+            "input": 1824,
+            "output": 132,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 2037,
+            "input": 1866,
+            "output": 287,
+            "tools": []
+          },
+          {
+            "ms": 1657,
+            "input": 349,
+            "output": 235,
+            "tools": []
+          }
+        ],
+        "r1_observe": [
+          {
+            "ms": 1188,
+            "input": 1246,
+            "output": 22,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 6788,
+            "input": 1434,
+            "output": 762,
+            "tools": [
+              "record_observation"
+            ]
+          },
+          {
+            "ms": 2398,
+            "input": 1740,
+            "output": 397,
+            "tools": []
+          },
+          {
+            "ms": 14658,
+            "input": 430,
+            "output": 761,
+            "tools": []
+          }
+        ],
+        "r1_assess": [
+          {
+            "ms": 1400,
+            "input": 1388,
+            "output": 22,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 15724,
+            "input": 1690,
+            "output": 3690,
+            "tools": [
+              "assess_evidence"
+            ]
+          },
+          {
+            "ms": 7771,
+            "input": 2045,
+            "output": 1208,
+            "tools": [
+              "assess_evidence"
+            ]
+          },
+          {
+            "ms": 21885,
+            "input": 2424,
+            "output": 5179,
+            "tools": [
+              "assess_evidence"
+            ]
+          },
+          {
+            "ms": 4412,
+            "input": 2823,
+            "output": 681,
+            "tools": []
+          },
+          {
+            "ms": 2225,
+            "input": 531,
+            "output": 547,
+            "tools": []
+          }
+        ],
+        "r2_ask": [
+          {
+            "ms": 1576,
+            "input": 1681,
+            "output": 22,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 2198,
+            "input": 2251,
+            "output": 374,
+            "tools": [
+              "ask_question"
+            ]
+          },
+          {
+            "ms": 1857,
+            "input": 2516,
+            "output": 401,
+            "tools": []
+          },
+          {
+            "ms": 5494,
+            "input": 511,
+            "output": 1354,
+            "tools": []
+          }
+        ],
+        "r2_observe": [
+          {
+            "ms": 1100,
+            "input": 1260,
+            "output": 41,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 1481,
+            "input": 1464,
+            "output": 265,
+            "tools": [
+              "record_observation"
+            ]
+          },
+          {
+            "ms": 1591,
+            "input": 1717,
+            "output": 182,
+            "tools": []
+          },
+          {
+            "ms": 1530,
+            "input": 295,
+            "output": 181,
+            "tools": []
+          }
+        ],
+        "r2_assess": [
+          {
+            "ms": 942,
+            "input": 1403,
+            "output": 7,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 4247,
+            "input": 2060,
+            "output": 1490,
+            "tools": [
+              "assess_evidence"
+            ]
+          },
+          {
+            "ms": 1915,
+            "input": 2409,
+            "output": 470,
+            "tools": []
+          },
+          {
+            "ms": 5021,
+            "input": 527,
+            "output": 1783,
+            "tools": []
+          }
+        ],
+        "r3_ask": [
+          {
+            "ms": 1030,
+            "input": 1682,
+            "output": 22,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 2318,
+            "input": 2868,
+            "output": 338,
+            "tools": [
+              "request_review"
+            ]
+          },
+          {
+            "ms": 1982,
+            "input": 3155,
+            "output": 319,
+            "tools": []
+          },
+          {
+            "ms": 2300,
+            "input": 435,
+            "output": 396,
+            "tools": []
+          }
+        ],
+        "r3_early": [
+          {
+            "ms": 940,
+            "input": 1647,
+            "output": 22,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 2546,
+            "input": 2444,
+            "output": 577,
+            "tools": [
+              "finish_inquiry"
+            ]
+          },
+          {
+            "ms": 1643,
+            "input": 3028,
+            "output": 272,
+            "tools": []
+          },
+          {
+            "ms": 3769,
+            "input": 383,
+            "output": 645,
+            "tools": []
+          }
+        ]
+      }
+    },
+    "H": {
+      "arm": "H",
+      "calls": 26,
+      "case": "pilot",
+      "coverage": "complete",
+      "key": "pilot-H",
+      "meter": 55746,
+      "native": "failed",
+      "output": null,
+      "priced": 26,
+      "project": "project_36c5a94bf81e74df5b79e810138478b2",
+      "run": "run_4248a7fa34fcf96d755c09c5e6de6bca",
+      "stages": [
+        {
+          "calls": 5,
+          "name": "r1_ask",
+          "status": "succeeded",
+          "tokens": 10093
+        },
+        {
+          "calls": 0,
+          "name": "r1_select",
+          "status": "succeeded",
+          "tokens": 0
+        },
+        {
+          "calls": 4,
+          "name": "r1_observe",
+          "status": "succeeded",
+          "tokens": 5549
+        },
+        {
+          "calls": 5,
+          "name": "r1_assess",
+          "status": "succeeded",
+          "tokens": 12813
+        },
+        {
+          "calls": 4,
+          "name": "r2_ask",
+          "status": "succeeded",
+          "tokens": 12057
+        },
+        {
+          "calls": 0,
+          "name": "r2_select",
+          "status": "succeeded",
+          "tokens": 0
+        },
+        {
+          "calls": 4,
+          "name": "r2_observe",
+          "status": "succeeded",
+          "tokens": 6147
+        },
+        {
+          "calls": 4,
+          "name": "r2_assess",
+          "status": "failed",
+          "tokens": 9087
+        }
+      ],
+      "tokens": 55746,
+      "tools": {
+        "assess_evidence": 3,
+        "list_project_findings": 1,
+        "propose_questions": 2,
+        "read_inquiry": 6,
+        "record_observation": 2
+      },
+      "traceCalls": 26,
+      "traceFiles": 12,
+      "traceTokens": 55746,
+      "traceok": true,
+      "uncertain": false,
+      "usd": "0.0077700935",
+      "workflow": "research-open-hybrid@1",
+      "error": {
+        "code": "worker_result_finalizer_mismatch",
+        "message": "Worker result finalizer changed the terminal result",
+        "retryable": true
+      },
+      "callsByStage": {
+        "r1_ask": [
+          {
+            "ms": 1639,
+            "input": 1930,
+            "output": 23,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 2872,
+            "input": 1972,
+            "output": 299,
+            "tools": [
+              "list_project_findings"
+            ]
+          },
+          {
+            "ms": 304200,
+            "input": 2004,
+            "output": 542,
+            "tools": [
+              "propose_questions"
+            ]
+          },
+          {
+            "ms": 3919,
+            "input": 2211,
+            "output": 349,
+            "tools": []
+          },
+          {
+            "ms": 1400,
+            "input": 438,
+            "output": 325,
+            "tools": []
+          }
+        ],
+        "r1_observe": [
+          {
+            "ms": 880,
+            "input": 1256,
+            "output": 7,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 1384,
+            "input": 1446,
+            "output": 204,
+            "tools": [
+              "record_observation"
+            ]
+          },
+          {
+            "ms": 1512,
+            "input": 1685,
+            "output": 271,
+            "tools": []
+          },
+          {
+            "ms": 2132,
+            "input": 397,
+            "output": 283,
+            "tools": []
+          }
+        ],
+        "r1_assess": [
+          {
+            "ms": 984,
+            "input": 1394,
+            "output": 23,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 26169,
+            "input": 1631,
+            "output": 3041,
+            "tools": [
+              "assess_evidence"
+            ]
+          },
+          {
+            "ms": 3432,
+            "input": 2001,
+            "output": 434,
+            "tools": [
+              "assess_evidence"
+            ]
+          },
+          {
+            "ms": 5349,
+            "input": 2381,
+            "output": 766,
+            "tools": []
+          },
+          {
+            "ms": 1655,
+            "input": 628,
+            "output": 514,
+            "tools": []
+          }
+        ],
+        "r2_ask": [
+          {
+            "ms": 1752,
+            "input": 1934,
+            "output": 23,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 12980,
+            "input": 2470,
+            "output": 2941,
+            "tools": [
+              "propose_questions"
+            ]
+          },
+          {
+            "ms": 2752,
+            "input": 3092,
+            "output": 502,
+            "tools": []
+          },
+          {
+            "ms": 4337,
+            "input": 568,
+            "output": 527,
+            "tools": []
+          }
+        ],
+        "r2_observe": [
+          {
+            "ms": 995,
+            "input": 1263,
+            "output": 24,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 4695,
+            "input": 1443,
+            "output": 694,
+            "tools": [
+              "record_observation"
+            ]
+          },
+          {
+            "ms": 2451,
+            "input": 1702,
+            "output": 342,
+            "tools": []
+          },
+          {
+            "ms": 1834,
+            "input": 396,
+            "output": 283,
+            "tools": []
+          }
+        ],
+        "r2_assess": [
+          {
+            "ms": 1007,
+            "input": 1392,
+            "output": 7,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 7312,
+            "input": 2034,
+            "output": 1526,
+            "tools": [
+              "assess_evidence"
+            ]
+          },
+          {
+            "ms": 3218,
+            "input": 2394,
+            "output": 569,
+            "tools": []
+          },
+          {
+            "ms": 1715,
+            "input": 640,
+            "output": 525,
+            "tools": []
+          }
+        ]
+      }
+    },
+    "L": {
+      "arm": "L",
+      "calls": 25,
+      "case": "pilot",
+      "coverage": "complete",
+      "key": "pilot-L",
+      "meter": 68922,
+      "native": "failed",
+      "output": null,
+      "priced": 25,
+      "project": "project_36c5a94bf81e74df5b79e810138478b2",
+      "run": "run_7e6d8fa6d4fcbed62f9916b4e44975f9",
+      "stages": [
+        {
+          "calls": 5,
+          "name": "r1_ask",
+          "status": "succeeded",
+          "tokens": 12556
+        },
+        {
+          "calls": 4,
+          "name": "r1_select",
+          "status": "succeeded",
+          "tokens": 5106
+        },
+        {
+          "calls": 4,
+          "name": "r1_observe",
+          "status": "succeeded",
+          "tokens": 5799
+        },
+        {
+          "calls": 4,
+          "name": "r1_assess",
+          "status": "succeeded",
+          "tokens": 12856
+        },
+        {
+          "calls": 8,
+          "name": "r2_ask",
+          "status": "failed",
+          "tokens": 32605
+        }
+      ],
+      "tokens": 68922,
+      "tools": {
+        "assess_evidence": 1,
+        "choose_question": 1,
+        "list_project_findings": 2,
+        "propose_questions": 4,
+        "read_inquiry": 5,
+        "record_observation": 1
+      },
+      "traceCalls": 25,
+      "traceFiles": 10,
+      "traceTokens": 68922,
+      "traceok": true,
+      "uncertain": false,
+      "usd": "0.0112228935",
+      "workflow": "research-open-llm@1",
+      "error": {
+        "code": "worker_result_finalizer_mismatch",
+        "message": "Worker result finalizer changed the terminal result",
+        "retryable": true
+      },
+      "callsByStage": {
+        "r1_ask": [
+          {
+            "ms": 1640,
+            "input": 1931,
+            "output": 23,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 6962,
+            "input": 1973,
+            "output": 661,
+            "tools": [
+              "list_project_findings"
+            ]
+          },
+          {
+            "ms": 352298,
+            "input": 2011,
+            "output": 480,
+            "tools": [
+              "propose_questions"
+            ]
+          },
+          {
+            "ms": 5960,
+            "input": 2274,
+            "output": 725,
+            "tools": []
+          },
+          {
+            "ms": 4827,
+            "input": 528,
+            "output": 1950,
+            "tools": []
+          }
+        ],
+        "r1_select": [
+          {
+            "ms": 830,
+            "input": 1087,
+            "output": 24,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 3626,
+            "input": 1266,
+            "output": 310,
+            "tools": [
+              "choose_question"
+            ]
+          },
+          {
+            "ms": 3966,
+            "input": 1347,
+            "output": 420,
+            "tools": []
+          },
+          {
+            "ms": 1315,
+            "input": 383,
+            "output": 269,
+            "tools": []
+          }
+        ],
+        "r1_observe": [
+          {
+            "ms": 819,
+            "input": 1256,
+            "output": 22,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 4230,
+            "input": 1453,
+            "output": 501,
+            "tools": [
+              "record_observation"
+            ]
+          },
+          {
+            "ms": 1900,
+            "input": 1685,
+            "output": 269,
+            "tools": []
+          },
+          {
+            "ms": 1693,
+            "input": 327,
+            "output": 286,
+            "tools": []
+          }
+        ],
+        "r1_assess": [
+          {
+            "ms": 851,
+            "input": 1392,
+            "output": 21,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 29052,
+            "input": 1635,
+            "output": 5743,
+            "tools": [
+              "assess_evidence"
+            ]
+          },
+          {
+            "ms": 3627,
+            "input": 1962,
+            "output": 674,
+            "tools": []
+          },
+          {
+            "ms": 4419,
+            "input": 507,
+            "output": 922,
+            "tools": []
+          }
+        ],
+        "r2_ask": [
+          {
+            "ms": 886,
+            "input": 1934,
+            "output": 21,
+            "tools": [
+              "read_inquiry"
+            ]
+          },
+          {
+            "ms": 18730,
+            "input": 2423,
+            "output": 2679,
+            "tools": [
+              "list_project_findings"
+            ]
+          },
+          {
+            "ms": 19927,
+            "input": 2461,
+            "output": 3479,
+            "tools": [
+              "propose_questions"
+            ]
+          },
+          {
+            "ms": 10676,
+            "input": 2747,
+            "output": 1764,
+            "tools": [
+              "propose_questions"
+            ]
+          },
+          {
+            "ms": 624465,
+            "input": 3143,
+            "output": 2684,
+            "tools": []
+          },
+          {
+            "ms": 6510,
+            "input": 3052,
+            "output": 1299,
+            "tools": [
+              "propose_questions"
+            ]
+          },
+          {
+            "ms": 3264,
+            "input": 3644,
+            "output": 599,
+            "tools": []
+          },
+          {
+            "ms": 925,
+            "input": 659,
+            "output": 17,
+            "tools": []
+          }
+        ]
+      }
+    }
+  },
+  "menus": {
+    "H": [
+      {
+        "turn": 1,
+        "menu": {
+          "hypotheses": [],
+          "kind": "menu",
+          "questions": [
+            {
+              "groups": [],
+              "question": "What does the authoritative approval record for Saturday's craft fair — such as a permit, venue booking, or organizer confirmation — explicitly name as the approved site?"
+            },
+            {
+              "groups": [],
+              "question": "Do any available materials give conflicting or outdated venue information for Saturday's craft fair, and if so, which site does the most recent authoritative source name?"
+            },
+            {
+              "groups": [],
+              "question": "Is the craft fair actually confirmed to take place on Saturday as scheduled, or has its date, approval status, or venue been changed or left pending?"
+            }
+          ],
+          "state": {
+            "name": "goal",
+            "namespace": "inputs",
+            "revision": "rev_3b153dd8f25251e8f15c015849e9c5ec"
+          }
+        },
+        "server": 2,
+        "actual": 2,
+        "pairs": [
+          0,
+          0,
+          0
+        ],
+        "orders": 6
+      },
+      {
+        "turn": 2,
+        "menu": {
+          "hypotheses": [
+            "East Gallery is the approved venue per the 15:40 committee minutes signed by the chair; the West Garden mentions are outdated copies of the Monday flyer, and Town Hall remains only the Sunday puppet show's site.",
+            "West Garden is the approved venue because the 16:05 volunteer post is an independent later correction rather than a copy of the Monday flyer.",
+            "The venue is unresolved or changed by a later authoritative update, such as a post-15:40 notice naming a different site or a re-activated Town Hall weather contingency."
+          ],
+          "kind": "menu",
+          "questions": [
+            {
+              "groups": [
+                {
+                  "expected": "No. Nothing dated after 15:40 changes the venue; East Gallery remains the approved site.",
+                  "members": [
+                    1
+                  ]
+                },
+                {
+                  "expected": "Yes. A later source — the 16:05 volunteer post if it is independent, or a post-15:40 notice — names a different site or withdraws the East Gallery approval.",
+                  "members": [
+                    2,
+                    3
+                  ]
+                }
+              ],
+              "question": "Do any materials dated after the 15:40 committee minutes (for example a later notice, minutes, or official message) name a different site for Saturday's craft fair or withdraw the East Gallery approval?"
+            },
+            {
+              "groups": [
+                {
+                  "expected": "A scheduled copy of the Monday flyer; it adds no new information and East Gallery stands.",
+                  "members": [
+                    1
+                  ]
+                },
+                {
+                  "expected": "An independent correction naming West Garden as the current venue.",
+                  "members": [
+                    2
+                  ]
+                }
+              ],
+              "question": "Is the 16:05 volunteer post an independent venue update, or a scheduled copy of the Monday West Garden flyer?"
+            },
+            {
+              "groups": [
+                {
+                  "expected": "No. Town Hall is used only for the Sunday puppet show; the craft fair stays at East Gallery.",
+                  "members": [
+                    1
+                  ]
+                },
+                {
+                  "expected": "No. Town Hall is not re-activated, but the craft fair is at West Garden.",
+                  "members": [
+                    2
+                  ]
+                },
+                {
+                  "expected": "Yes. A forecast change re-activates Town Hall for the craft fair.",
+                  "members": [
+                    3
+                  ]
+                }
+              ],
+              "question": "Does any weather forecast or logistics note re-activate the Town Hall contingency for Saturday's craft fair?"
+            }
+          ],
+          "state": {
+            "name": "state",
+            "namespace": "r1_assess",
+            "revision": "rev_d66b10863423fc387123c9c3e759243d"
+          }
+        },
+        "server": 3,
+        "actual": 3,
+        "pairs": [
+          2,
+          1,
+          3
+        ],
+        "orders": 6
+      }
+    ],
+    "L": [
+      {
+        "turn": 1,
+        "menu": {
+          "hypotheses": [],
+          "kind": "menu",
+          "questions": [
+            {
+              "groups": [],
+              "question": "Is there an approval record, permit, booking confirmation, or schedule entry that names the site approved to host the craft fair on Saturday? If yes, which site is named in it?"
+            },
+            {
+              "groups": [],
+              "question": "Do any communications (emails, meeting minutes, notices, or organizer correspondence) about the Saturday craft fair mention candidate venues, and do they identify which site was finally approved versus rejected or still pending?"
+            },
+            {
+              "groups": [],
+              "question": "Does the site's event calendar or facility-use log for Saturday show a craft fair reservation, and if so, at which venue and under whose authorization?"
+            }
+          ],
+          "state": {
+            "name": "goal",
+            "namespace": "inputs",
+            "revision": "rev_3c8e65f1858e9ba1b647e6ac0fdfaef8"
+          }
+        },
+        "server": 2,
+        "actual": 1,
+        "pairs": [
+          0,
+          0,
+          0
+        ],
+        "orders": 6
+      },
+      {
+        "turn": 2,
+        "menu": {
+          "hypotheses": [
+            "East Gallery is the approved site: the signed 15:40 committee minutes are the latest authoritative approval record and no later or conflicting record overrides them.",
+            "A later or conflicting record — amended minutes, a signed booking or permit, or an independent announcement — names a different site (West Garden or Town Hall) for the Saturday craft fair.",
+            "The venue is unresolved because the minutes' validity is disputed (signature, timing, quorum, or chair's authority) or the record set is incomplete."
+          ],
+          "kind": "menu",
+          "questions": [
+            {
+              "groups": [
+                {
+                  "expected": "No record dated or signed after 15:40 names any site, or any such record affirms East Gallery as the approved site for the Saturday craft fair.",
+                  "members": [
+                    1
+                  ]
+                },
+                {
+                  "expected": "A record dated or signed after 15:40 names a different site (West Garden or Town Hall) as approved for the Saturday craft fair.",
+                  "members": [
+                    2
+                  ]
+                }
+              ],
+              "question": "Does any record dated or signed after the 15:40 committee minutes — such as amended minutes, a signed booking confirmation, a permit, or an independent announcement — name a site for the Saturday craft fair, and if so which site?"
+            },
+            {
+              "groups": [
+                {
+                  "expected": "No challenge is documented; the minutes' signature, timing, and the chair's authority are accepted, so the approval stands as valid.",
+                  "members": [
+                    1
+                  ]
+                },
+                {
+                  "expected": "A documented challenge exists (disputed signature, missing quorum, timing irregularity, or questioned authority), leaving the East Gallery approval unconfirmed.",
+                  "members": [
+                    3
+                  ]
+                }
+              ],
+              "question": "Is there any documented challenge to the validity of the signed 15:40 committee minutes — a disputed signature, missing quorum, timing irregularity, or question of the chair's authority — or are they accepted as a valid approval record?"
+            },
+            {
+              "groups": [
+                {
+                  "expected": "The post is confirmed as a copy of the Monday flyer (identical wording, posted before the minutes, no separate source), so West Garden has no independent support.",
+                  "members": [
+                    1
+                  ]
+                },
+                {
+                  "expected": "The post shows independent sourcing (different author, added details, or posted after the minutes), making West Garden an independently supported candidate site.",
+                  "members": [
+                    2
+                  ]
+                }
+              ],
+              "question": "Can the volunteer feed post announcing 'Saturday at West Garden!' be confirmed as copied verbatim from the original Monday flyer, or does it show independent sourcing for West Garden?"
+            }
+          ],
+          "state": {
+            "name": "state",
+            "namespace": "r1_assess",
+            "revision": "rev_565caa38fa9fe27f638fdbca67f6cec0"
+          }
+        },
+        "server": 3,
+        "actual": null,
+        "pairs": [
+          1,
+          1,
+          1
+        ],
+        "orders": 6
+      }
+    ]
+  },
+  "delivery": {
+    "D": [
+      {
+        "copyChars": 1025,
+        "historicalCopyTokens": 584,
+        "historicalMatch": true,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "ab822598347280c0eb29938021a1d7c3ddc63de84e17213776c395d369003c47",
+        "stage": "r1_ask",
+        "terminalChars": 1025
+      },
+      {
+        "copyChars": 1272,
+        "historicalCopyTokens": 1191,
+        "historicalMatch": true,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "89f61b477262444a43701fd917225f62eb9b5027ee31a05e6056aea9a3a41f13",
+        "stage": "r1_observe",
+        "terminalChars": 1272
+      },
+      {
+        "copyChars": 1779,
+        "historicalCopyTokens": 1078,
+        "historicalMatch": true,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "79672079fc8122a0c7302b4174c686c130d18ce4f60009e1540e50f4c8d0705c",
+        "stage": "r1_assess",
+        "terminalChars": 1779
+      },
+      {
+        "copyChars": 1652,
+        "historicalCopyTokens": 1865,
+        "historicalMatch": true,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "c264601501b8dee0e3a551c3b3a6edebfd11853d234f9c8676422ab4c0f7425b",
+        "stage": "r2_ask",
+        "terminalChars": 1652
+      },
+      {
+        "copyChars": 710,
+        "historicalCopyTokens": 476,
+        "historicalMatch": true,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "55d7a6230db84f384e766ce94e93a1a9dcda4b05dccf7374ab11917ee911f1a7",
+        "stage": "r2_observe",
+        "terminalChars": 710
+      },
+      {
+        "copyChars": 1590,
+        "historicalCopyTokens": 2310,
+        "historicalMatch": true,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "7bef786822c0766b458481a1f69c736b244c7b42a1152a22ee0739b4c433242f",
+        "stage": "r2_assess",
+        "terminalChars": 1590
+      },
+      {
+        "copyChars": 1391,
+        "historicalCopyTokens": 831,
+        "historicalMatch": true,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "e59617d9167629d9ce5502b85d02fab2ca355e3728663ff7ed831375988e23cb",
+        "stage": "r3_ask",
+        "terminalChars": 1391
+      },
+      {
+        "copyChars": 999,
+        "historicalCopyTokens": 1028,
+        "historicalMatch": true,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "00887dcc5b618632efbf25548ec01b861e20b472f92b9c289e85ae90ef0ccb12",
+        "stage": "r3_early",
+        "terminalChars": 999
+      }
+    ],
+    "H": [
+      {
+        "copyChars": 1489,
+        "historicalCopyTokens": 763,
+        "historicalMatch": true,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "f1b575ac0b1a83d134207400dc9a7c6ebefb96a08baea7a1c5739961d21378b0",
+        "stage": "r1_ask",
+        "terminalChars": 1489
+      },
+      {
+        "copyChars": 1169,
+        "historicalCopyTokens": 680,
+        "historicalMatch": true,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "634d83fd2dc1e36eaec5eaf18dc307899d9551b88495a6be83edd1b55c69e12f",
+        "stage": "r1_observe",
+        "terminalChars": 1169
+      },
+      {
+        "copyChars": 2182,
+        "historicalCopyTokens": 1142,
+        "historicalMatch": true,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "ace6ca8ee78697e6e804db6f2a644a0258ab64832dbd6a5716e04e377da6dbdb",
+        "stage": "r1_assess",
+        "terminalChars": 2182
+      },
+      {
+        "copyChars": 1786,
+        "historicalCopyTokens": 1095,
+        "historicalMatch": true,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "c64b6edb29e3e985dbae719151e2b977a881b8b0b89f7b33881f61b4b45a39c4",
+        "stage": "r2_ask",
+        "terminalChars": 1786
+      },
+      {
+        "copyChars": 1116,
+        "historicalCopyTokens": 679,
+        "historicalMatch": true,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "12d7b527e3cd9b33795dedeeece9f1197fbdcc6292a1e9ff1a79160f1329a251",
+        "stage": "r2_observe",
+        "terminalChars": 1116
+      },
+      {
+        "copyChars": 2125,
+        "historicalCopyTokens": 1165,
+        "historicalMatch": false,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "46622ffe78108ad731d24ca9392839a8cc317b675f46352997716c771a7d6cb9",
+        "stage": "r2_assess",
+        "terminalChars": 2126
+      }
+    ],
+    "L": [
+      {
+        "copyChars": 1799,
+        "historicalCopyTokens": 2478,
+        "historicalMatch": true,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "2ca6c376a3fae1efd62565beecc891dc432eea7ab680f49a4697fad041a91ad6",
+        "stage": "r1_ask",
+        "terminalChars": 1799
+      },
+      {
+        "copyChars": 971,
+        "historicalCopyTokens": 652,
+        "historicalMatch": true,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "b90e4f32f081a521b6beec40d53c322756dd8d5f7e8a7422b9423bc79b2d717e",
+        "stage": "r1_select",
+        "terminalChars": 971
+      },
+      {
+        "copyChars": 831,
+        "historicalCopyTokens": 613,
+        "historicalMatch": true,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "683a23a266730b035acba37ea4d4a0ba8c9a9d922871e54403b85d877bec77e2",
+        "stage": "r1_observe",
+        "terminalChars": 831
+      },
+      {
+        "copyChars": 1648,
+        "historicalCopyTokens": 1429,
+        "historicalMatch": true,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "74a051fe569f40ebf1c0ad0d88e9014890a1a8a1ff94ca4c57e81e9379ca0af1",
+        "stage": "r1_assess",
+        "terminalChars": 1648
+      },
+      {
+        "copyChars": 25,
+        "historicalCopyTokens": 676,
+        "historicalMatch": false,
+        "localExact": true,
+        "localFinalizerCalls": 0,
+        "originalSHA256": "7ccfddf02c9c8182bcf50dc07cbbdc89e0f59ce030453125e017ed370ccaaca3",
+        "stage": "r2_ask",
+        "terminalChars": 2299
+      }
+    ]
+  }
+}
