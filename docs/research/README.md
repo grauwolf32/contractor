@@ -4,6 +4,8 @@
 
 [Целевой исследовательский цикл и задачи](../proposals/0067-research-cycle.md) · [Реализованный выбор проверки](../spec/execution/server-operations.md#sop-r29)
 
+[G34, G34B и G34C · Полный цикл и проверка инструкции Reviewer](glm-evidence-20261215/README.md) · [G34](glm-evidence-20261215/cycle.json) · [G34B](glm-evidence-20261215/review.json) · [G34C](glm-evidence-20261215/exact.json)
+
 [Типы наблюдений](typed-readings-20261215/README.md) · [Выбор наблюдения по ID](typed-readings-20261215/observe.md) · [Reviewer и отрицательные ответы](typed-readings-20261215/review.md)
 
 [Проверка результата внутри вложенного Workflow](worker-feedback-20261215/README.md) · [Данные двух Managed Eval](worker-feedback-20261215/evidence.json) · [Пересчёт](worker-feedback-20261215/verify.py).
