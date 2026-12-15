@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V578-001
 languages:
@@ -77,3 +77,8 @@ tests:
 - command: go run ./cmd/contractor server config validate --root ./configs
   covers:
   - A1
+implementation_commit: d44871991a4c97cbda1304a38cb0227e57f968b0
+verification:
+- Scoring and evidence equivalence are independent of width and coverage selection. Focused Go checks passed without
+  skips for ^TestResearchFrontier and ^TestSharedPostgresResearchFrontier$ against disposable PostgreSQL. The
+  shipped root validated.

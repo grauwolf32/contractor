@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-139 open tasks: 25 in progress, 92 pending, 4 partial, 18 deferred. 2318 finished: 2293 completed, 25 archived.
+138 open tasks: 24 in progress, 92 pending, 4 partial, 18 deferred. 2319 finished: 2294 completed, 25 archived.
 
 ## In progress
 
@@ -35,7 +35,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V578-012](v578-012-rank-candidates.yml) | workflows | feature | P2 | Separate ranking from the research scenario |
 
 ## Pending
 
@@ -109,7 +108,7 @@ the epics are in [epics.yml](epics.yml).
 | [V578-016](v578-016-work-plan.yml) | feature | P2 | — | Separate work list assembly from format adaptation |
 | [V578-017](v578-017-sitemap-reconcile.yml) | feature | P2 | — | Keep comparison over normalized map artifacts pure |
 | [V578-018](v578-018-sitemap-apply.yml) | feature | P2 | — | Keep map publication explicit and revision checked |
-| [V578-019](v578-019-operation-catalog-transition.yml) | feature | P1 | V578-012, V578-013, V578-014, V578-015 | Publish reusable rule, observation and parameter operations in one catalog transition |
+| [V578-019](v578-019-operation-catalog-transition.yml) | feature | P1 | V578-013, V578-014, V578-015 | Publish reusable rule, observation and parameter operations in one catalog transition |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -267,7 +266,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 16 | 77 | 43 | 36 | 65 |
+| Workflow catalog and document workflows (`workflows`) | 15 | 77 | 43 | 36 | 65 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 52 | 28 | 94 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 29 | 61 | 74 | 112 | 99 |
