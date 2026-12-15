@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-139 open tasks: 24 in progress, 93 pending, 4 partial, 18 deferred. 2392 finished: 2367 completed, 25 archived.
+149 open tasks: 24 in progress, 103 pending, 4 partial, 18 deferred. 2392 finished: 2367 completed, 25 archived.
 
 ## In progress
 
@@ -50,6 +50,8 @@ the epics are in [epics.yml](epics.yml).
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with shared profile and lane limits |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
+| [V581-002](v581-002-human-input-operation.yml) | feature | P1 | V581-001 | Let a Run wait for one owner decision without occupying a Scheduler lane |
+| [V581-005](v581-005-checkpoint-recovery-and-erasure.yml) | feature | P1 | V581-004 | Recover acknowledged questions and reclaim encrypted snapshots after faults |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 
@@ -62,6 +64,10 @@ the epics are in [epics.yml](epics.yml).
 | [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | — | Enforce the remaining cycle allowance before every paid model attempt |
 | [V564-175](v564-175-end-inquiry-design-on-write.yml) | feature | P1 | — | End open question design after the first verified decision |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
+| [V581-001](v581-001-worker-dialogue-demonstration.yml) | chore | P1 | — | Prove one question across two Worker processes and check ordinary Stage transitions |
+| [V581-004](v581-004-one-question-worker-resume.yml) | feature | P1 | V581-001, V581-002 | Resume one isolated author on a fresh allocation after ask_human |
+| [V581-007](v581-007-checkpoint-prefix-reuse.yml) | feature | P2 | V581-006 | Resume a second question by transferring only new conversation events |
+| [V581-008](v581-008-compacted-conversation-resume.yml) | feature | P2 | V581-006 | Restore compacted Worker context and preserve accessible history across a pause |
 
 ### Runtime labels, configuration and credentials (`runtime-config`)
 
@@ -104,6 +110,7 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V563-112](v563-112-compare-full-document-passes.yml) | chore | P2 | — | Separate one-pass quality from stopping and handoff quality on new documentation projects |
+| [V581-009](v581-009-fork-author-context.yml) | feature | P2 | V581-007 | Give two reviewers independent authorized views of one conversation |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -178,6 +185,7 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V411-018](v411-018-pentest-ui-journey.yml) | feature | P1 | V411-017 | Build the ordinary HTTP Audit setup and evidence UI journey |
+| [V581-003](v581-003-run-question-ui.yml) | feature | P1 | V581-002 | Answer the active question from Run detail and recover after a lost response |
 
 ### Operations, authentication, CLI and deployment (`operations`)
 
@@ -215,6 +223,8 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
+| [V581-006](v581-006-ask-human-acceptance.yml) | chore | P1 | V581-003, V581-005 | Verify the single-question Workflow from the browser through a Runtime change |
+| [V581-010](v581-010-conversation-reuse-acceptance.yml) | chore | P2 | V581-007, V581-008, V581-009 | Verify repeated waits, compacted history and independent reviewers under one slot |
 
 ## Partial (non-blocking)
 
@@ -257,8 +267,8 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 10 | 72 | 110 | 73 | 152 |
-| Planners and the Worker model boundary (`planner-worker`) | 14 | 70 | 86 | 69 | 144 |
+| Run execution core (`execution-core`) | 12 | 74 | 110 | 73 | 152 |
+| Planners and the Worker model boundary (`planner-worker`) | 18 | 73 | 86 | 70 | 144 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
@@ -267,13 +277,13 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 43 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 9 | 81 | 46 | 38 | 68 |
+| Workflow catalog and document workflows (`workflows`) | 10 | 82 | 46 | 38 | 68 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 35 | 65 | 74 | 124 | 100 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
-| Web UI (`ui`) | 2 | 90 | 105 | 57 | 113 |
+| Web UI (`ui`) | 3 | 91 | 105 | 57 | 113 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 57 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
-| Quality, CI and process (`quality`) | 15 | 2 | 42 | 186 | 35 |
+| Quality, CI and process (`quality`) | 17 | 2 | 42 | 188 | 35 |

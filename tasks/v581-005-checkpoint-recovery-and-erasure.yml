@@ -1,0 +1,137 @@
+schema_version: "1.0"
+id: V581-005
+title: "Recover acknowledged questions and reclaim encrypted snapshots after faults"
+milestone: worker-human-input-2026-12
+epic: execution-core
+kind: feature
+priority: P1
+status: pending
+depends_on: [V581-004]
+languages: [go, python, sql, markdown]
+goal: >-
+  An interrupted response, lost release confirmation or Server restart leaves one recoverable
+  question or a clear terminal outcome, with no dangling grants, hidden slot usage or leaked
+  conversation text.
+demonstration: >-
+  Stop Server after snapshot commit and again after answer acceptance. Drop one release
+  acknowledgement. Verify that a different process can claim and finish the same target once, then
+  purge the Run and restore a disposable backup with the matching key.
+context:
+  authority: >-
+    On 2026-12-15 and 2026-12-16 the user requested on-demand ADK checkpoints, encryption, suspend
+    and resume, fork and ask_human, with evidence kept separate. The user asked to plan the work and
+    maximize reuse. The agent proposes fault qualification and bounded cleanup on the accepted
+    one-question path. Existing interruption policy remains authoritative outside a committed wait.
+  proposal: docs/proposals/0073-worker-conversation-checkpoints.md
+  specification:
+    - docs/spec/execution/scheduler.md#SCH-R119
+    - docs/spec/execution/scheduler.md#SCH-R78
+    - docs/spec/execution/scheduler.md#SCH-R192
+    - docs/spec/execution/scheduler.md#SCH-R186
+    - docs/spec/execution/control-plane.md#CTL-R125
+    - docs/spec/platform/persistence.md#PER-R24
+    - docs/spec/platform/security.md#SEC-R15
+    - docs/spec/platform/lifecycle.md
+    - docs/spec/platform/limits.md
+  verification: >-
+    Add the named focused regressions with this task where missing. Verify nonempty selections. Use
+    real PostgreSQL in a disposable database. Missing database or process coverage is a gap. Record
+    actual commands, results and remaining gaps. No live deployment or full suite is requested.
+scope:
+  in:
+    - >-
+      Complete recovery within the existing Run claim, Stage transition, model-place accounting
+      and release-reconciliation owners. Test each side of the snapshot, question, answer, target
+      and terminal commits.
+    - >-
+      Enforce per-owner and global wait, byte and in-flight limits. Reuse indexed expiry, Run
+      cleanup, authorization and storage accounting. Verify protected staging, private metadata,
+      restart key checks, backup and purge.
+    - >-
+      Test suspension around cancellation and Queue Pause, including confirmation loss and arrival
+      of a late result. Record budget reconciliation and the precise boundary of logical once-only
+      delivery.
+  out:
+    - >-
+      No general Planner recovery, new lock service, new work queue, key rotation service or
+      exactly-once claim for physical model calls. No demo database migration.
+requirements:
+  - id: R1
+    text: >-
+      Keep an immutable receipt for each accepted transition. An accepted answer remains durable
+      while admission is paused. Never resurrect cancelled work or repeat a side effect solely
+      because a transport failed.
+  - id: R2
+    text: >-
+      Check encryption compatibility at bootstrap and before exposing a question. No plaintext
+      temporary bodies in PostgreSQL, telemetry or ordinary artifact surfaces. Never use a master
+      key from a test host service.
+failure_outcomes:
+  - operation: "Reconcile and clean an interrupted generation"
+    permanent: >-
+      Reject corrupt ciphertext, wrong scope, missing key, stale grant or incompatible pins. Record
+      a bounded failure without exposing the body.
+    retryable: >-
+      Retry incomplete releases and cleanup in bounded existing passes. Keep a failed slot fenced.
+    ambiguous: >-
+      Use the committed source transition, target identity, owner receipt and release
+      acknowledgement. Do not issue a second logical answer.
+    cancelled: >-
+      Cancellation uses the current Run lock and joins or fences outstanding calls before cleanup.
+    timeout: >-
+      Use the recorded wait expiry, separate execution and cleanup budgets and existing retry
+      limits. Never extend them at restart.
+cardinality:
+  - collection: "Waiting Runs, orphaned uploads and expired snapshots"
+    expected: >-
+      Many waiting owners with only a few ready Runs.
+    maximum: >-
+      Use approved V581-002 and V581-004 count and byte limits. Test capacity, one over and at least
+      two cleanup pages.
+    bound: >-
+      Index eligibility and reclaim by bounded rows and bytes. Never hydrate dormant transcripts
+      just to find work.
+lifecycle:
+  - entity: "Recoverable snapshot and pending reply"
+    delete: >-
+      Run deletion blocks new admission and follows existing purge authority.
+    cascade: >-
+      Release every reference and orphaned encrypted part, keeping accepted evidence under its
+      independent owner.
+    retention: >-
+      After expiry, cancellation, terminal use or purge retain only the permitted receipt and
+      provenance. No surviving active slot or allocation credential.
+acceptance_criteria:
+  - id: A1
+    given: >-
+      Server loss on either side of each commit
+    when: >-
+      a new Scheduler claims the work
+    then: >-
+      all accepted data remains and exactly one continuation target exists. No pre-commit question
+      is visible. A late old sender cannot change the accepted result.
+  - id: A2
+    given: >-
+      Cancellation, expiry, queue pause, timeout or lost release acknowledgement
+    when: >-
+      an answer and recovery race
+    then: >-
+      the winning transaction is respected, all resources are accounted for and a model slot is
+      neither held while waiting nor released twice.
+  - id: A3
+    given: >-
+      Maximal pending and expired data and a backup
+    when: >-
+      authorization, key mismatch, tamper, restore and purge are exercised
+    then: >-
+      the right key restores the accepted state. Wrong-key and corrupt data fail closed. Cleanup is
+      bounded, no plaintext leaks and unrelated materials survive.
+tests:
+  - command: "make require-database"
+    covers: [A1, A2, A3]
+  - command: "go test -race -tags=integration -count=1 ./internal/runstore ./internal/scheduler -run '^TestCheckpointRecovery'"
+    covers: [A1, A2, A3]
+  - command: "go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestCheckpointFaults'"
+    covers: [A1, A2, A3]
+  - command: "python3 scripts/check_spec.py"
+    covers: [A2, A3]

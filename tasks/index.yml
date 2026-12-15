@@ -452,6 +452,18 @@ execution_policy:
     P3: Low-impact correction with no user-visible failure, such as documentation, dead code or test hygiene.
 
 milestones:
+  - id: worker-human-input-2026-12
+    exit_task: V581-006
+    outcome: >-
+      An isolated author can ask one owner question, release the only slot and continue on another
+      allocation with the accepted answer and remaining budget. Encrypted on-demand checkpoints
+      survive restart. Ordinary Runs store no extra conversation and evidence stays independent.
+  - id: worker-conversation-branches-2026-12
+    exit_task: V581-010
+    outcome: >-
+      A repeated question transfers only new events where possible. Compacted history remains
+      accessible across a pause. Two approved reviewers can share one protected conversation
+      prefix with independent identities and results, including on one available slot.
   - id: server-operations-2026-12
     exit_task: V576-004
     outcome: >-

@@ -1,0 +1,76 @@
+schema_version: "1.0"
+id: V581-010
+title: "Verify repeated waits, compacted history and independent reviewers under one slot"
+milestone: worker-conversation-branches-2026-12
+epic: quality
+kind: chore
+priority: P2
+status: pending
+depends_on: [V581-007, V581-008, V581-009]
+languages: [go, python, markdown]
+goal: >-
+  Demonstrate the actual resource cost and safe composition of advanced checkpoint consumers without
+  weakening single-question behavior.
+demonstration: >-
+  Run one deterministic document scenario per supported path, exercising two pauses, compaction
+  before resume and distinct reviewers on the same limited Runtime. Test allowed combinations and
+  explicit rejection of unsupported ones.
+context:
+  authority: >-
+    On 2026-12-15 and 2026-12-16 the user requested on-demand ADK checkpoints, encryption, suspend
+    and resume, fork and ask_human, with evidence kept separate. The user asked to plan the work and
+    maximize reuse. The agent proposes a separate acceptance decision after the first
+    single-question delivery. Approval for a live Eval or deployment is outside this plan.
+  proposal: docs/proposals/0073-worker-conversation-checkpoints.md
+  specification:
+    - docs/spec/execution/worker.md#WRK-R192
+    - docs/spec/tools/toolsets.md#TLS-R44
+    - docs/spec/execution/scheduler.md#SCH-R192
+    - docs/spec/execution/scheduler.md#SCH-R78
+    - docs/spec/execution/control-plane.md#CTL-R177
+    - docs/spec/platform/lifecycle.md
+  review: >-
+    Acceptance for the follow-up scope of proposal 0073.
+  finding: >-
+    Extrapolating the synthetic ADK JSON sizes cannot prove storage use, recovery, isolation, memory
+    cost or bounded cleanup on the real Server.
+  verification: >-
+    Add the named focused regressions with this task where missing. Verify nonempty selections. Use
+    real PostgreSQL in a disposable database. Missing database or process coverage is a gap. Record
+    actual commands, results and remaining gaps. No live deployment or full suite is requested.
+scope:
+  in:
+    - >-
+      Measure logical input, transferred bytes, encrypted live and orphaned bytes, peak memory,
+      bounded cleanup, model usage and slot occupancy. Compare to the same scripted control and
+      separate traffic from retained storage.
+    - >-
+      Inject restart, partial writes, cancellation, stale sender and loss of a branch. Confirm
+      non-checkpoint Runs remain unchanged. Record scope, limits and a release decision.
+  out:
+    - >-
+      No performance claim based on wall time assertions, live campaign, deployment, distributed
+      scheduling, or claim of generic crash recovery.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Run the single-question control, repeated, compacted and forked cases on real processes and
+      disposable PostgreSQL. Verify the supported composition matrix and refusals.
+  - id: A2
+    text: >-
+      Show one authorized prefix, bounded replacement and reclaim after the last reader. Account for
+      all admitted resources, independent budgets, output order, protected content and receipt
+      replay.
+  - id: A3
+    text: >-
+      Record a ready or blocked outcome with concrete evidence, command selections, resource
+      measurements and exclusions. No skipped required case counts.
+tests:
+  - command: "make require-database"
+    covers: [A1, A2, A3]
+  - command: "go test -tags=e2e -count=1 -timeout=25m ./tests/e2e -run '^(TestWorkerAskHuman|TestRepeatedHumanInput|TestCompactedWorkerResume|TestConversationFork|TestConversationCheckpointMatrix)'"
+    covers: [A1, A2, A3]
+  - command: "cd runtime && uv run python -m pytest -q tests/test_checkpoint_parts.py tests/test_checkpoint_compaction.py tests/test_worker_context_fork.py"
+    covers: [A1, A2]
+  - command: "python3 scripts/check_spec.py"
+    covers: [A3]

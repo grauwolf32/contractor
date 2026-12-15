@@ -1,0 +1,117 @@
+schema_version: "1.0"
+id: V581-007
+title: "Resume a second question by transferring only new conversation events"
+milestone: worker-conversation-branches-2026-12
+epic: planner-worker
+kind: feature
+priority: P2
+status: pending
+depends_on: [V581-006]
+languages: [python, go, sql, yaml, markdown]
+goal: >-
+  Allow a bounded second pause without sending or storing the complete conversation again.
+demonstration: >-
+  Ask twice in a document Workflow. Capture the first accepted event prefix, append the first answer
+  and new events, then restore the second wait after restart. Compare with a one-piece control and
+  count transferred bytes.
+context:
+  authority: >-
+    On 2026-12-15 and 2026-12-16 the user requested on-demand ADK checkpoints, encryption, suspend
+    and resume, fork and ask_human, with evidence kept separate. The user asked to plan the work and
+    maximize reuse. The user asked about transferring only the third group when groups one and two
+    are already stored. The agent proposes a bounded flat list of immutable parts for workflows that
+    actually ask twice.
+  proposal: docs/proposals/0073-worker-conversation-checkpoints.md
+  specification:
+    - docs/spec/execution/worker.md#WRK-R66
+    - docs/spec/execution/control-plane.md#CTL-R177
+    - docs/spec/execution/scheduler.md#SCH-R78
+    - docs/spec/platform/persistence.md#PER-R24
+    - docs/spec/execution/scheduler.md#SCH-R192
+    - docs/spec/platform/limits.md
+    - docs/spec/platform/lifecycle.md
+  verification: >-
+    Add the named focused regressions with this task where missing. Verify nonempty selections. Use
+    real PostgreSQL in a disposable database. Missing database or process coverage is a gap. Record
+    actual commands, results and remaining gaps. No live deployment or full suite is requested.
+scope:
+  in:
+    - >-
+      Use the existing Workflow compiler and repeat bounds with a real second wait. Extend the
+      snapshot manifest with ordered immutable part references, prefix integrity, active State and
+      covered reply IDs. Preserve the same answer and Stage transition semantics.
+    - >-
+      Reuse confirmed content only inside the same authorized conversation. Send only the suffix
+      and the replacement bounded mutable state. Rebase to one snapshot on a changed prefix or
+      part limit. Instrument aggregate byte and part counts.
+  out:
+    - >-
+      No per-turn journal, global content matching, unbounded reference chains, new object storage
+      backend or arbitrary loops.
+requirements:
+  - id: R1
+    text: >-
+      Check count, identity, order, version, byte bounds and integrity on both ends using shared
+      wire cases. Equal lengths do not prove an equal prefix. Distinct question generations cannot
+      consume each other’s answers.
+  - id: R2
+    text: >-
+      Reserve capacity before replacing a base and change references atomically. Do not recover
+      State by applying historical changes on top of final State.
+failure_outcomes:
+  - operation: "Commit or restore a later generation"
+    permanent: >-
+      Reject a corrupt, reordered, foreign or over-limit reference before exposure or inference.
+    retryable: >-
+      Bound retransmission by existing upload policy and parent deadline.
+    ambiguous: >-
+      Use generation and original content identity. A committed retry reuses its parts exactly once.
+    cancelled: >-
+      Discard unaccepted parts after joining writers. Leave live readers intact.
+    timeout: >-
+      Keep the accumulated budget and per-question expiry across restarts.
+cardinality:
+  - collection: "Ordered parts per authorized conversation"
+    expected: >-
+      Two pauses and a shared prefix.
+    maximum: >-
+      Begin with two questions. Pin a finite part cap and total decoded byte cap across all
+      referenced parts.
+    bound: >-
+      Load one bounded manifest, limit simultaneous input and output buffers and test capacity
+      during replacement.
+lifecycle:
+  - entity: "Checkpoint part"
+    delete: >-
+      Release only after the last accepted user of the part ends.
+    cascade: >-
+      Run cleanup also reclaims superseded manifests and abandoned uploads.
+    retention: >-
+      Maintain existing protected lifetime and receipt policy. No generation owns a second copy of
+      shared data.
+acceptance_criteria:
+  - id: A1
+    given: >-
+      Two successive questions with the same base
+    when: >-
+      the second generation commits and restores
+    then: >-
+      the original prefix is absent from the upload and restored history matches the control
+      including both accepted responses once.
+  - id: A2
+    given: >-
+      An altered prefix, cap, duplicate commit or interrupted replacement
+    when: >-
+      Server reconciles or cleans old data
+    then: >-
+      the prior valid base survives until replacement, malformed references fail closed and unused
+      parts disappear in bounded passes.
+tests:
+  - command: "cd runtime && uv run python -m pytest -q tests/test_checkpoint_parts.py"
+    covers: [A1, A2]
+  - command: "make require-database"
+    covers: [A1, A2]
+  - command: "go test -tags=integration -count=1 ./internal/runstore -run '^TestCheckpointParts'"
+    covers: [A1, A2]
+  - command: "go test -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^TestRepeatedHumanInput'"
+    covers: [A1, A2]

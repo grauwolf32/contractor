@@ -1,0 +1,127 @@
+schema_version: "1.0"
+id: V581-009
+title: "Give two reviewers independent authorized views of one conversation"
+milestone: worker-conversation-branches-2026-12
+epic: workflows
+kind: feature
+priority: P2
+status: pending
+depends_on: [V581-007]
+languages: [go, python, yaml, markdown]
+goal: >-
+  Reuse a prepared conversation across independent reviews without copying its common prefix,
+  passing inherited permissions or blocking a single-slot Runtime.
+demonstration: >-
+  A document author completes a read batch, an editor and an architect review the same permitted
+  history in sequence, and the author continues once with the two exact result references in
+  authored order.
+context:
+  authority: >-
+    On 2026-12-15 and 2026-12-16 the user requested on-demand ADK checkpoints, encryption, suspend
+    and resume, fork and ask_human, with evidence kept separate. The user asked to plan the work and
+    maximize reuse. The user requested forking one dialogue to different agents. The agent proposes
+    two named sequential reviewers using authorized context on one slot. Parallel scheduling and
+    full cloning are separate choices.
+  proposal: docs/proposals/0073-worker-conversation-checkpoints.md
+  specification:
+    - docs/spec/execution/worker.md#WRK-R66
+    - docs/spec/tools/toolsets.md#TLS-R44
+    - docs/spec/execution/scheduler.md#SCH-R114
+    - docs/spec/execution/scheduler.md#SCH-R78
+    - docs/spec/execution/scheduler.md#SCH-R192
+    - docs/spec/execution/control-plane.md#CTL-R177
+    - docs/spec/platform/limits.md
+    - docs/spec/platform/lifecycle.md
+  decision_needed: >-
+    For the first different-template fork prefer a quoted authorized context with a fresh identity.
+    Treat clone as a separate option only for proven compatible roles. Record how access to all
+    shared content and model destinations is established before exposing fork.
+  verification: >-
+    Add the named focused regressions with this task where missing. Verify nonempty selections. Use
+    real PostgreSQL in a disposable database. Missing database or process coverage is a gap. Record
+    actual commands, results and remaining gaps. No live deployment or full suite is requested.
+scope:
+  in:
+    - >-
+      Compile a fixed list of reviewers into the pinned Workflow using ordinary bounded stages and
+      existing output mapping. Validate all bindings, models, grants and budgets before admission.
+      Reuse shared checkpoint parts only for compatible readers.
+    - >-
+      Provide distinct ADK authors, Session, invocation, namespace, instructions and tools. Filter
+      inherited selectors and enforce the source disclosure policy before transfer. Use only
+      declared result references for the parent join.
+  out:
+    - >-
+      No parallel StageExecutions in one Run, local subAgents, arbitrary template selection by a
+      model, nested fork, branch transcript merge, automatic evidence publication or hidden tool
+      authority.
+requirements:
+  - id: R1
+    text: >-
+      Fork at a fully settled boundary. Each plan position has one accepted result and its own fixed
+      budget within the parent total. Reuse the parent resume right only once if a continuation was
+      declared.
+  - id: R2
+    text: >-
+      Reject incompatible permissions or destinations before sharing the prefix. A branch cannot see
+      sibling progress, answer the parent question or turn a parent operationId into a local
+      citation.
+failure_outcomes:
+  - operation: "Authorize, run and join the two reviewers"
+    permanent: >-
+      Reject an unauthorized projection or missing required result. Never present incomplete reviews
+      as complete.
+    retryable: >-
+      Apply only pinned branch retry policy and declared budgets.
+    ambiguous: >-
+      Recover branch positions and accepted revisions from ordinary transitions. Do not duplicate a
+      branch or author continuation.
+    cancelled: >-
+      Cancel outstanding branch work and prevent admission of remaining steps.
+    timeout: >-
+      Respect individual step allowances and the common upper deadline. Terminal failures release
+      their readers.
+cardinality:
+  - collection: "Fork recipients and their results"
+    expected: >-
+      Two distinct roles with one document each.
+    maximum: >-
+      Two required positions, one level, one shared prefix and one result binding per position.
+    bound: >-
+      Apply the existing Workflow graph, manifest and total token limits. Validate all readers
+      before issuing a grant.
+lifecycle:
+  - entity: "Branch grant and shared prefix"
+    delete: >-
+      Revoke only the finished branch grant while other readers remain.
+    cascade: >-
+      Parent cancellation and Run deletion close pending readers and remove unreferenced parts.
+    retention: >-
+      Keep accepted ordinary results under ArtifactStore policy and private context only for active
+      consumers.
+acceptance_criteria:
+  - id: A1
+    given: >-
+      A single available slot and two approved reviewers
+    when: >-
+      each consumes the authorized prefix and returns an exact result
+    then: >-
+      neither waits on the parent allocation. The parent sees both results in plan order exactly
+      once. Releasing the first reviewer leaves the second reader valid.
+  - id: A2
+    given: >-
+      A different destination, reused number, missing result, duplicate task or cancellation
+    when: >-
+      a branch requests context or attempts to join
+    then: >-
+      the operation fails closed or replays its own receipt. No new access, branch, charge grant or
+      partial complete output is created.
+tests:
+  - command: "cd runtime && uv run python -m pytest -q tests/test_worker_context_fork.py tests/test_operation_sources.py"
+    covers: [A1, A2]
+  - command: "go test -count=1 ./internal/config -run '^TestConversationFork'"
+    covers: [A1, A2]
+  - command: "make require-database"
+    covers: [A1, A2]
+  - command: "go test -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^TestConversationFork'"
+    covers: [A1, A2]
