@@ -26,7 +26,7 @@ def _deny_network(event: str, _arguments: tuple[object, ...]) -> None:
 async def _probe(raw: bytes) -> list[dict[str, object]]:
     import httpx
     from contractor_runtime.adapters.http_proxy import ProxyHTTPClient
-    from contractor_runtime.contracts import ResolvedModelPolicy, RuntimeSettings
+    from contractor_runtime.contracts.settings import ResolvedModelPolicy, RuntimeSettings
     from contractor_runtime.telemetry.metrics import MetricsState
     from contractor_runtime.llm.factory import gateway_model
     from contractor_runtime.llm.openai import (

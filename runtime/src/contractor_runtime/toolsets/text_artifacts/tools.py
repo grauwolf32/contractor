@@ -13,7 +13,7 @@ from contractor_runtime import threads
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.artifacts import ArtifactClient, ArtifactValue
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.tool_metrics import ToolMetrics
 from contractor_runtime.redaction import runtime_secrets

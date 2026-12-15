@@ -15,9 +15,14 @@ from typing import Any
 import jcs
 from jsonschema import ValidationError as SchemaValidationError
 
-from contractor_runtime.contracts import MEDIA_TYPE_PATTERN, ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.audit_documents import decode_audit_document
-from contractor_runtime.contracts.base import MAX_EXACT_INTEGER, RESOURCE_ID_PATTERN, is_blank
+from contractor_runtime.contracts.base import (
+    MAX_EXACT_INTEGER,
+    MEDIA_TYPE_PATTERN,
+    RESOURCE_ID_PATTERN,
+    is_blank,
+)
 from contractor_runtime.digests import sha256_digest
 from contractor_runtime.strict_json import unique_json_object
 from contractor_runtime.toolsets.common.finding_locations import normalize_locations

@@ -11,15 +11,18 @@ from google.rpc.status_pb2 import Status
 
 from contractor_runtime._grpc_metadata import response_request_id
 from contractor_runtime.allocation import AllocationError, AllocationService
-from contractor_runtime.contracts import (
+from contractor_runtime.contracts.allocation import (
     AbortAllocationRequest,
     FinalizeAllocationRequest,
     PrepareAllocationRequest,
-    PrivateProtocolDecodeError,
     ReleaseAllocationRequest,
 )
 from contractor_runtime.contracts.base import RESOURCE_ID_PATTERN
-from contractor_runtime.contracts.codec import PrivateProjectionTooLarge, decode_private_projection
+from contractor_runtime.contracts.codec import (
+    PrivateProjectionTooLarge,
+    PrivateProtocolDecodeError,
+    decode_private_projection,
+)
 from contractor_runtime.contracts.grpc_wire import codec, runtime_pb2_grpc
 from contractor_runtime.contracts.grpc_wire import runtime_pb2 as pb
 from contractor_runtime.contracts.grpc_wire.limits import (

@@ -15,7 +15,7 @@ from test_artifacts import TIMESTAMP_HEADERS, json_response
 
 from contractor_runtime.artifacts import ArtifactClient, ArtifactTransportError
 from contractor_runtime.audit_evidence import evidence_snapshot_ref
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.digests import sha256_digest
 from contractor_runtime.toolsets.audit_results.collector import InvocationAuditCollector

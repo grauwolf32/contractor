@@ -37,13 +37,13 @@ from contractor_runtime.artifacts import (
     ArtifactAPIError,
     ArtifactTransportError,
 )
-from contractor_runtime.contracts import (
-    ArtifactRef,
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.fields import is_credential_field_value, is_field_value
+from contractor_runtime.contracts.settings import (
     HTTPOriginTargetSettings,
     HTTPProxySettings,
     RuntimeSettings,
 )
-from contractor_runtime.contracts.fields import is_credential_field_value, is_field_value
 from contractor_runtime.core.target_policy import TargetDenied
 from contractor_runtime.toolsets.http.fields import is_cookie_pair
 from contractor_runtime.toolsets.http.tools import (

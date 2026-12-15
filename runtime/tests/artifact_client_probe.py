@@ -11,7 +11,8 @@ from fakes.worker_state import WorkerState
 
 from contractor_runtime._rpc_connections import RPCConnections
 from contractor_runtime.artifacts import ArtifactAPIError, ArtifactClient, MTLSArtifactTransport
-from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.mtls import runtime_agent_client_context
 from contractor_runtime.toolsets.run_artifacts.tools import RunArtifactsToolsetFactory
@@ -20,7 +21,8 @@ from contractor_runtime.workspace import AllocationWorkspace
 
 async def run(args: argparse.Namespace) -> dict[str, object]:
     # Component probes bypass the production CLI bootstrap deliberately.
-    from contractor_runtime.contracts import SharedConfig, decode_private
+    from contractor_runtime.contracts.codec import decode_private
+    from contractor_runtime.contracts.shared_config import SharedConfig
     from contractor_runtime.shared_config import install_shared_config
 
     install_shared_config(

@@ -21,14 +21,14 @@ from test_a2a_server import data_request, native_client, send
 from contractor_runtime.allocation import AllocationService
 from contractor_runtime.artifacts import ArtifactClient, ArtifactTransportError
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import (
+from contractor_runtime.contracts.allocation import (
     AbortAllocationRequest,
     AllocationSpec,
-    ArtifactRef,
     ReleaseAllocationRequest,
-    StageContentRequest,
 )
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.tool_execution import ToolArgumentBinding
+from contractor_runtime.contracts.worker import StageContentRequest
 from contractor_runtime.digests import _agent_template_digest, verify_template_digests
 from contractor_runtime.factories import WorkerBuildContext, built_in_factories
 from contractor_runtime.state import RuntimeState

@@ -30,8 +30,8 @@ from contractor_runtime.adapters.http_proxy import (
     ProxyTargetDenied,
 )
 from contractor_runtime.adapters.otlp_retry import retry_after_seconds
-from contractor_runtime.contracts import RuntimeSettings
 from contractor_runtime.contracts.fields import is_field_value
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.http_limits import (
     MAX_ATTEMPTS,
     MAX_COOKIES,

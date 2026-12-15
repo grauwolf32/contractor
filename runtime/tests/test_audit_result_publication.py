@@ -17,7 +17,7 @@ from contractor_runtime.artifacts import (
     ArtifactResponseLimitError,
     ArtifactTransportError,
 )
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.toolsets.audit_results.contracts import (
     MAX_DOCUMENT_BYTES,
     AuditSnapshot,

@@ -22,11 +22,11 @@ import contractor_runtime.projectfs.paths as paths_module
 import contractor_runtime.toolsets.common.source_archive as source_archive_module
 import contractor_runtime.toolsets.source_analysis.tools as source_tools_module
 from contractor_runtime.artifacts import ArtifactValue
-from contractor_runtime.contracts import (
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.settings import RuntimeSettings
+from contractor_runtime.contracts.workspace import (
     AllocationWorkspaceSource,
     AllocationWorkspaceSpec,
-    ArtifactRef,
-    RuntimeSettings,
 )
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.lines import split_lines

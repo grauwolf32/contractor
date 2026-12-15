@@ -25,6 +25,7 @@ from contractor_runtime.core.process import (
     ProcessTimeoutError,
     run_command,
 )
+from contractor_runtime.probe import executable_responds
 from contractor_runtime.toolsets.likec4 import tools as likec4_module
 from contractor_runtime.toolsets.openapi import tools as openapi_module
 
@@ -57,9 +58,9 @@ def test_bounded_process_transfers_stdin_and_does_not_inherit_environment(monkey
 
 
 @pytest.mark.parametrize("phase", ["spawn", "cleanup"])
-@pytest.mark.parametrize("controlled", [False, True])
+@pytest.mark.parametrize("mode", ["command", "controlled", "probe"])
 def test_repeated_cancellation_joins_child_even_during_spawn_or_cleanup(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, phase: str, controlled: bool
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, phase: str, mode: str
 ) -> None:
     async def scenario() -> None:
         started, finish = asyncio.Event(), asyncio.Event()
@@ -84,13 +85,15 @@ def test_repeated_cancellation_joins_child_even_during_spawn_or_cleanup(
         monkeypatch.setattr(asyncio, "create_subprocess_exec", spawn)
         monkeypatch.setattr(process_module, "_stop", stop)
         task = asyncio.create_task(
-            run_command(
+            executable_responds(sys.executable, ("-c", "import time; time.sleep(60)"))
+            if mode == "probe"
+            else run_command(
                 [sys.executable, "-c", "import time; time.sleep(60)"],
                 env={},
                 cwd=tmp_path,
                 timeout=30,
                 max_output_bytes=1024,
-                stop_event=asyncio.Event() if controlled else None,
+                stop_event=asyncio.Event() if mode == "controlled" else None,
             )
         )
         try:
@@ -454,3 +457,45 @@ def _launcher(**settings) -> ProxySubprocessLauncher:
         timeout_seconds=settings.get("timeout_seconds", 30),
         metrics=RuntimeAdapterMetricsState(),
     )
+
+
+def test_probe_returns_exit_status_and_discards_output(tmp_path):
+    async def scenario():
+        assert not await executable_responds(str(tmp_path / "absent"), ())
+        assert not await executable_responds(sys.executable, ("-c", "raise SystemExit(1)"))
+        assert await executable_responds(sys.executable, ("-c", "print('x'*200000)"))
+
+    asyncio.run(scenario())
+
+
+def test_probe_cancellation_stops_descendant():
+    async def scenario():
+        connected = asyncio.get_running_loop().create_future()
+
+        def accept(reader, writer):
+            connected.set_result((reader, writer))
+
+        server = await asyncio.start_server(accept, "127.0.0.1", 0)
+        async with server:
+            port = server.sockets[0].getsockname()[1]
+            child = (
+                "import socket; s=socket.create_connection(('127.0.0.1',"
+                f"{port}), timeout=10); s.recv(1)"
+            )
+            parent = "import subprocess,sys; subprocess.run([sys.executable,'-c',sys.argv[1]])"
+            task = asyncio.create_task(executable_responds(sys.executable, ("-c", parent, child)))
+            try:
+                reader, writer = await asyncio.wait_for(connected, 5)
+                task.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+                assert await asyncio.wait_for(reader.read(1), 3) == b""
+            finally:
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+                if connected.done() and not connected.cancelled():
+                    writer = connected.result()[1]
+                    writer.close()
+                    await writer.wait_closed()
+
+    asyncio.run(scenario())

@@ -1,0 +1,39 @@
+schema_version: '1.0'
+id: V577-302
+title: Join external validator process groups during discovery
+milestone: runtime-ownership-2026-11
+epic: execution-core
+kind: defect
+introduced_by: V7-001
+priority: P2
+status: completed
+depends_on: []
+languages:
+- python
+goal: Share subprocess group ownership and cancellation settlement across discovery and ordinary tools.
+context:
+  authority: On 2026-12-15 the user requested all Runtime kernel review corrections and one integration into local
+    main.
+  finding: probe.py:28-42 kills the immediate executable only. Its child can still respond after cancellation.
+  siblings: LikeC4 and Vacuum probes discard output and use the coordinator deadline. Cover a real process tree
+    and cancellation during startup and cleanup.
+scope:
+  in:
+  - LikeC4 and Vacuum probes discard output and use the coordinator deadline. Cover a real process tree and cancellation
+    during startup and cleanup.
+  - Run regressions through the affected Runtime paths.
+  out:
+  - Changing optional tool eligibility or imposing a second probe timeout.
+acceptance_criteria:
+- id: A1
+  text: After cancellation a child in the same process group cannot keep its pipe open.
+- id: A2
+  text: Exit status, missing executable, repeated cancellation and ordinary bounded command behavior stay correct.
+tests:
+- command: runtime/.venv/bin/python -m pytest -p no:cacheprovider runtime/tests/test_tool_process.py runtime/tests/test_capabilities.py
+  covers:
+  - A1
+  - A2
+implementation_commit: 998f8665678067272b953d4100e3bd51578fac7d
+verification: The real descendant regression timed out before the fix. 46 focused discovery and process cases
+  now pass, including repeated cancellation at spawn and cleanup. Ruff passes.

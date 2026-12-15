@@ -13,7 +13,8 @@ import statistics
 import time
 from pathlib import Path
 
-from contractor_runtime.contracts import SharedConfig, decode_private
+from contractor_runtime.contracts.codec import decode_private
+from contractor_runtime.contracts.shared_config import SharedConfig
 from contractor_runtime.shared_config import install_shared_config
 from contractor_runtime.telemetry.metrics import MetricsState
 from contractor_runtime.worker.state import WorkerStateStore

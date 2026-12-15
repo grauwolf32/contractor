@@ -10,8 +10,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from contractor_runtime.contracts import WorkspaceStorage
-from contractor_runtime.contracts.base import parse_private_rpc_origin
+from contractor_runtime.contracts.base import WorkspaceStorage, parse_private_rpc_origin
 from contractor_runtime.contracts.placement import validate_placement_labels
 from contractor_runtime.contracts.registration import DEFAULT_ALLOCATION_SLOTS, MAX_ALLOCATION_SLOTS
 from contractor_runtime.core.target_policy import IPNetwork, parse_allowed_networks

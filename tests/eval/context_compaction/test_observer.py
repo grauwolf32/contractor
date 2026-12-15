@@ -17,7 +17,8 @@ from opentelemetry.proto.trace.v1.trace_pb2 import Status
 from contractor_runtime.adapters.content import MAX_CONTENT_BYTES, encode_content
 from contractor_runtime.adapters.host import RuntimeAdapterMetricsState
 from contractor_runtime.adapters.otlp_http import OTLPInstrumentation
-from contractor_runtime.contracts import SharedConfig, decode_private
+from contractor_runtime.contracts.codec import decode_private
+from contractor_runtime.contracts.shared_config import SharedConfig
 from contractor_runtime.shared_config import install_shared_config
 
 

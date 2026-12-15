@@ -11,7 +11,7 @@ from dataclasses import dataclass
 import httpx
 from google.genai import types
 
-from contractor_runtime.contracts import GatewayFailureSignatures
+from contractor_runtime.contracts.settings import GatewayFailureSignatures
 
 MAX_ERROR_CLASSIFICATION_BYTES = 16 * 1024
 

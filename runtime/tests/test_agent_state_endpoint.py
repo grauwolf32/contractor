@@ -13,11 +13,9 @@ from fakes.state_rpc import state_client
 from test_allocation import NOW, make_service, make_spec
 
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import (
-    API_VERSION,
-    AgentStateSnapshot,
-    FinalizeAllocationRequest,
-)
+from contractor_runtime.contracts.allocation import FinalizeAllocationRequest
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.worker import AgentStateSnapshot
 from contractor_runtime.telemetry.invocations import InvocationMetricsReducer
 
 SECRET = "recognizable-agent-state-secret"
@@ -299,7 +297,7 @@ def test_conditional_state_reuse_is_bound_to_the_live_allocation(
             else:
                 await service.expire_control_lease(10)
                 if terminal in {"released", "replaced"}:
-                    from contractor_runtime.contracts import ReleaseAllocationRequest
+                    from contractor_runtime.contracts.allocation import ReleaseAllocationRequest
 
                     await service.release(
                         ReleaseAllocationRequest(

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.toolsets.common.subscribers import notify_subscriber
 
 

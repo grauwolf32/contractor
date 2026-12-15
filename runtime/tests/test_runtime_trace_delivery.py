@@ -15,7 +15,8 @@ from fakes.clock import advance_clock, run_with_advanceable_clock
 from test_otlp_adapter import allocation_service, configured_allocation
 
 from contractor_runtime.adapters.otlp_http import OTLPHTTPAdapterFactory
-from contractor_runtime.contracts import API_VERSION, FinalizeAllocationRequest
+from contractor_runtime.contracts.allocation import FinalizeAllocationRequest
+from contractor_runtime.contracts.base import API_VERSION
 from contractor_runtime.log import JsonFormatter
 from contractor_runtime.state import ProcessState
 

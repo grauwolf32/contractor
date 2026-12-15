@@ -9,7 +9,8 @@ import traceback
 from pathlib import Path
 
 from contractor_runtime.adapters.bridge.mitmproxy import engine as module
-from contractor_runtime.contracts import SharedConfig, decode_private
+from contractor_runtime.contracts.codec import decode_private
+from contractor_runtime.contracts.shared_config import SharedConfig
 from contractor_runtime.shared_config import install_shared_config
 from fakes.engagement_socket import SocketTarget, preflight
 

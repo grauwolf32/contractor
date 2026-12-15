@@ -10,7 +10,7 @@ import pytest
 from fakes.adk_scale import run_workload
 
 import contractor_runtime.telemetry.metrics as metrics_module
-from contractor_runtime.contracts import ToolCallRecord
+from contractor_runtime.contracts.reports import ToolCallRecord
 
 WORKLOAD = json.loads((Path(__file__).parent / "testdata/adk213-scale-workloads.json").read_text())
 

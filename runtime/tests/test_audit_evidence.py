@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from contractor_runtime.audit_evidence import evidence_snapshot_ref
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 
 
 def test_shared_audit_evidence_snapshot_refs():

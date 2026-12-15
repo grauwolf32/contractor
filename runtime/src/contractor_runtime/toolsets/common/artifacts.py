@@ -6,7 +6,7 @@ from collections.abc import Callable
 from typing import Any
 
 from contractor_runtime.artifacts import ArtifactClient
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.contracts.settings import RuntimeSettings
 
 ArtifactClientFactory = Callable[[str, RuntimeSettings], ArtifactClient]
 

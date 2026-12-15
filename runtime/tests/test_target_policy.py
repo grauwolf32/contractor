@@ -7,7 +7,7 @@ import ipaddress
 
 import pytest
 
-from contractor_runtime.contracts import (
+from contractor_runtime.contracts.settings import (
     CaidoSettings,
     HTTPOriginTargetSettings,
     HTTPProxySettings,

@@ -19,7 +19,7 @@ import harness as h
 from google.genai import types
 
 from contractor_runtime.adapters.content import model_request_content
-from contractor_runtime.contracts import WorkerSessionMode
+from contractor_runtime.contracts.base import WorkerSessionMode
 from contractor_runtime.redaction import runtime_secrets
 from contractor_runtime.telemetry.redaction import TelemetryRedactor
 from contractor_runtime.threads import to_thread_until_done

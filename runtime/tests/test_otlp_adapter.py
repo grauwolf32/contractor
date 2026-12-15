@@ -30,13 +30,13 @@ from contractor_runtime.adapters.otlp_http import (
 )
 from contractor_runtime.allocation import AllocationService
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import (
     AllocationSpec,
     FinalizeAllocationRequest,
     ReleaseAllocationRequest,
-    TelemetrySettings,
 )
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.settings import TelemetrySettings
 from contractor_runtime.factories import (
     FactoryRegistry,
     RunArtifactsToolsetFactory,

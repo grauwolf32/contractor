@@ -7,14 +7,10 @@ from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from contractor_runtime.contracts import (
-    StageContentRequest,
-    WorkerCompletionContract,
-    WorkerCompletionDiagnostics,
-    WorkerFailure,
-    WorkerResult,
-    WorkerSummarizerConfig,
-)
+from contractor_runtime.contracts.allocation import WorkerCompletionContract
+from contractor_runtime.contracts.reports import WorkerCompletionDiagnostics
+from contractor_runtime.contracts.settings import WorkerSummarizerConfig
+from contractor_runtime.contracts.worker import StageContentRequest, WorkerFailure, WorkerResult
 
 MAX_COMPLETION_REMINDER_BYTES = 16 * 1024
 

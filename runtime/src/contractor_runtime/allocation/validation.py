@@ -7,12 +7,10 @@ from datetime import datetime
 
 from contractor_runtime.allocation.errors import AllocationError
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import (
-    AllocationSpec,
-    CompactWorkerContextManagement,
-    normalize_run_metadata_labels,
-)
+from contractor_runtime.contracts.allocation import AllocationSpec
 from contractor_runtime.contracts.artifacts import PURPOSE_RESERVED_NAMESPACES
+from contractor_runtime.contracts.base import normalize_run_metadata_labels
+from contractor_runtime.contracts.settings import CompactWorkerContextManagement
 from contractor_runtime.digests import (
     TemplateDigestMismatch,
     verify_compaction_digests,

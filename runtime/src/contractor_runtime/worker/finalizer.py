@@ -10,7 +10,8 @@ from typing import Any, Protocol
 from google.adk.agents import LlmAgent
 from google.adk.models.base_llm import BaseLlm
 
-from contractor_runtime.contracts import ResolvedModelPolicy, WorkerModelResult
+from contractor_runtime.contracts.settings import ResolvedModelPolicy
+from contractor_runtime.contracts.worker import WorkerModelResult
 from contractor_runtime.core.async_tasks import join_owned_task
 from contractor_runtime.llm.one_shot import OneShotModel, generation_config, one_shot_session
 

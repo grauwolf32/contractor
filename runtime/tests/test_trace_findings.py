@@ -20,8 +20,11 @@ from contractor_runtime.artifacts import (
     ArtifactTransportError,
     ArtifactValue,
 )
-from contractor_runtime.contracts import ArtifactRef
-from contractor_runtime.contracts.artifacts import ArtifactMetadataResult, ArtifactWriteResult
+from contractor_runtime.contracts.artifacts import (
+    ArtifactMetadataResult,
+    ArtifactRef,
+    ArtifactWriteResult,
+)
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.projectfs import MemoryWorkspaceProvider, hydrate_workspace
 from contractor_runtime.projectfs.storage import WorkspaceSourceFile

@@ -12,11 +12,9 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from contractor_runtime.contracts import (
-    AUDIT_COMPLETION_TOOLS,
-    RUNTIME_ADAPTER_REFS,
-    ToolsetCapability,
-)
+from contractor_runtime.contracts.allocation import AUDIT_COMPLETION_TOOLS
+from contractor_runtime.contracts.base import RUNTIME_ADAPTER_REFS
+from contractor_runtime.contracts.registration import ToolsetCapability
 from contractor_runtime.factories import FactoryRegistry
 from contractor_runtime.projectfs import WorkspaceCapabilitySnapshot
 from contractor_runtime.projectfs.provider import VolumeUnavailable

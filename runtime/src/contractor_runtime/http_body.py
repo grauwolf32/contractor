@@ -38,6 +38,7 @@ class _ZlibStage:
     """One bounded gzip/deflate layer, including unwrapped deflate."""
 
     def __init__(self, coding: str) -> None:
+        self._gzip = coding == "gzip"
         self._detect_deflate = coding == "deflate"
         self._prefix = b""
         self._decompressor = zlib.decompressobj(
@@ -59,6 +60,29 @@ class _ZlibStage:
                 self._decompressor = zlib.decompressobj(-zlib.MAX_WBITS)
             self._prefix = b""
             self._detect_deflate = False
+        if not self._gzip:
+            return self._inflate(data, limit)
+
+        # zlib copies the input after the current member into unused_data.
+        # Limit the size of that tail even for many tiny members in one read.
+        window = 8192
+        output = bytearray()
+        for start in range(0, len(data), window):
+            block = data[start : start + window]
+            while block:
+                if self._decompressor.eof:
+                    block = block.lstrip(b"\0")  # gzip zero padding between members
+                    if not block:
+                        break
+                    self._decompressor = zlib.decompressobj(zlib.MAX_WBITS | 16)
+                decoded = self._inflate(block, limit)
+                block = self._decompressor.unused_data
+                if len(data) <= window and not output and not block:
+                    return decoded
+                output.extend(decoded)
+        return bytes(output)
+
+    def _inflate(self, data: bytes, limit: int) -> bytes:
         try:
             # One byte beyond the limit is enough to know the body is too large.
             output = self._decompressor.decompress(data, limit - self._produced + 1)
@@ -86,6 +110,8 @@ def _stages(headers: httpx.Headers) -> list[_ZlibStage]:
     codings = [
         value.strip().lower() for value in headers.get_list("content-encoding", split_commas=True)
     ]
+    if not DECODED_CONTENT_CODINGS.issuperset(codings):
+        return []  # Preserve the entire representation for an unknown chain.
     # Codings are listed in the order they were applied; decode in reverse.
     return [_ZlibStage(coding) for coding in reversed(codings) if coding in {"gzip", "deflate"}]
 
@@ -105,7 +131,14 @@ async def read_limited_body(response: httpx.Response, limit: int) -> bytes:
         if len(content) > limit:
             raise BodyTooLarge
         return content
-    stages = _stages(response.headers)
+    # HEAD can carry the Content-Encoding of the corresponding GET. Synthetic
+    # responses used directly by callers can lack an associated request.
+    try:
+        head = response.request.method == "HEAD"
+    except RuntimeError:
+        head = False
+    bodyless = head or response.is_informational or response.status_code in {204, 304}
+    stages = [] if bodyless else _stages(response.headers)
     body = bytearray()
     received = 0
 
@@ -115,6 +148,8 @@ async def read_limited_body(response: httpx.Response, limit: int) -> bytes:
         body.extend(data)
 
     async for chunk in response.aiter_raw():
+        if bodyless and chunk:
+            raise httpx.DecodingError("unexpected response content")
         received += len(chunk)
         if received > limit:
             raise BodyTooLarge

@@ -9,7 +9,7 @@ import pytest
 from platform_markers import linux_filesystem
 
 import contractor_runtime.toolsets.code_analysis.tools as code_analysis
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.projectfs.storage import (
     ManagedWorkspaceTree,
     WorkspaceSnapshot,

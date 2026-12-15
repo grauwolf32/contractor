@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-133 open tasks: 25 in progress, 86 pending, 4 partial, 18 deferred. 2353 finished: 2328 completed, 25 archived.
+133 open tasks: 25 in progress, 86 pending, 4 partial, 18 deferred. 2359 finished: 2334 completed, 25 archived.
 
 ## In progress
 
@@ -251,14 +251,14 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 10 | 72 | 105 | 72 | 147 |
-| Planners and the Worker model boundary (`planner-worker`) | 13 | 67 | 85 | 68 | 141 |
+| Run execution core (`execution-core`) | 10 | 72 | 108 | 73 | 150 |
+| Planners and the Worker model boundary (`planner-worker`) | 13 | 67 | 85 | 68 | 142 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
 | Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 8 | 33 |
-| Code analysis and taint annotations (`code-analysis`) | 2 | 15 | 19 | 3 | 25 |
-| HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
+| Code analysis and taint annotations (`code-analysis`) | 2 | 15 | 19 | 4 | 26 |
+| HTTP and Caido tools (`http-tools`) | 3 | 28 | 42 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
 | Workflow catalog and document workflows (`workflows`) | 9 | 79 | 46 | 36 | 68 |

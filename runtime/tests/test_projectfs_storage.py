@@ -11,13 +11,12 @@ from test_projectfs_zip import archive, workspace_inputs
 
 from contractor_runtime.allocation import AllocationService
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import (
     AbortAllocationRequest,
     FinalizeAllocationRequest,
     ReleaseAllocationRequest,
-    TerminationError,
 )
+from contractor_runtime.contracts.base import API_VERSION, TerminationError
 from contractor_runtime.factories import (
     FactoryRegistry,
     RunArtifactsToolsetFactory,

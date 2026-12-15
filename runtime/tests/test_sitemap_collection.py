@@ -14,7 +14,7 @@ from http_cookie_store import HTTPToolsetFactory
 
 from contractor_runtime.allocation.preparation import _SourceObservationSink
 from contractor_runtime.artifacts import ArtifactAPIError, ArtifactClient, ArtifactTransportError
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.sitemap import SitemapClient
 from contractor_runtime.sitemap_collection import MAX_BYTES, MAX_ITEMS, SitemapCollector
 from contractor_runtime.toolsets.common.http_observations import notify_http_observations

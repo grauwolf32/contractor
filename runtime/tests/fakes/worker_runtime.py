@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from datetime import datetime
 from typing import Any
 
-from contractor_runtime.contracts import AgentStateSnapshot
+from contractor_runtime.contracts.worker import AgentStateSnapshot
 from contractor_runtime.factories import WorkerBuildContext
 
 

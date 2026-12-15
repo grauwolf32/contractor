@@ -13,7 +13,7 @@ from contractor_runtime.artifacts import (
     ArtifactTransportError,
     ArtifactValue,
 )
-from contractor_runtime.contracts import ArtifactRef, ArtifactWriteResult
+from contractor_runtime.contracts.artifacts import ArtifactRef, ArtifactWriteResult
 from contractor_runtime.digests import sha256_digest
 from contractor_runtime.toolsets.audit_results.contracts import (
     MAX_DOCUMENT_BYTES,

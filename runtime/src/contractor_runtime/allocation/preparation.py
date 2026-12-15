@@ -19,12 +19,14 @@ from contractor_runtime.adapters.http_transport import HTTPTransport
 from contractor_runtime.allocation.context import _AllocationContext
 from contractor_runtime.allocation.errors import AllocationError
 from contractor_runtime.allocation.redaction import _untrusted_agent_card_text
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import (
     AllocationSpec,
-    CompactWorkerContextManagement,
     PrepareAllocationResponse,
     WorkerHandle,
+)
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.settings import (
+    CompactWorkerContextManagement,
     WorkerSummarizerConfig,
 )
 from contractor_runtime.factories import (

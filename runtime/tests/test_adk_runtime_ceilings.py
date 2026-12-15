@@ -15,7 +15,7 @@ from google.genai import types
 from shared_config_defaults import MAX_AGENT_STATE_SNAPSHOT_BYTES
 from test_adk_runtime import create_runtime, stage_request
 
-from contractor_runtime.contracts import WorkerSessionMode
+from contractor_runtime.contracts.base import WorkerSessionMode
 from contractor_runtime.telemetry.invocations import InvocationMetricsReducer
 from contractor_runtime.telemetry.metrics import MAX_METRIC_TOOL_CALLS, MAX_REPORT_JSON_BYTES
 from contractor_runtime.worker.sessions import (

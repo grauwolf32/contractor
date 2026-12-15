@@ -1,0 +1,51 @@
+schema_version: '1.0'
+id: V577-303
+title: Validate private control messages once with symmetric bounds
+milestone: server-runtime-grpc-2026-11
+epic: execution-core
+kind: defect
+introduced_by: V490-003
+priority: P2
+status: completed
+depends_on: []
+languages:
+- python
+- go
+- json
+goal: Keep the control boundary typed through Bootstrap, Register and Heartbeat and enforce both byte ceilings
+  before sending.
+context:
+  authority: On 2026-12-15 the user requested all Runtime kernel review corrections and one integration into local
+    main.
+  finding: _grpc_client.py:185-199 checks only protobuf request size. contracts/registration.py:100,138-139 accepts
+    counters outside uint64. control_client.py:157,182,248 reparses typed replies on the event loop.
+  siblings: Go already checks both limits. Share fixture cases for wire projection and sequence bounds. Keep strict
+    validation and acknowledgement checks inside the transport with permanent errors. Migrate test transports.
+scope:
+  in:
+  - Go already checks both limits. Share fixture cases for wire projection and sequence bounds. Keep strict validation
+    and acknowledgement checks inside the transport with permanent errors. Migrate test transports.
+  - Run regressions through the affected Runtime paths.
+  out:
+  - Changing lease timing, retry policy, stored data or protobuf definitions.
+acceptance_criteria:
+- id: A1
+  text: At-limit registration is accepted and oversized JSON with smaller protobuf is rejected locally. Sequence
+    fields respect uint64 and positivity.
+- id: A2
+  text: Typed replies are checked once off-loop. Bad responses close the channel without renewal or unbounded
+    retry.
+tests:
+- command: runtime/.venv/bin/python -m pytest -p no:cacheprovider runtime/tests/test_grpc_client.py runtime/tests/test_grpc_wire.py
+    runtime/tests/test_control_client.py runtime/tests/test_control_transport.py runtime/tests/test_shared_config_bootstrap.py
+    runtime/tests/test_private_projection.py
+  covers:
+  - A1
+  - A2
+- command: go test -count=1 ./internal/runtimewire -run 'Test.*(Sequence|Compact|Registration)'
+  covers:
+  - A1
+  - A2
+implementation_commit: 0db78aecfc725b8419df47a710737f78b656f0bf
+verification: 282 control, projection and Go interop tests and 35 CLI and watchdog tests passed. Targeted Go runtimewire
+  cases passed. The Python boundary tests failed in all four cases before the fix.

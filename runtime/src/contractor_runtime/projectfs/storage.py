@@ -10,7 +10,8 @@ from typing import Protocol
 
 import jcs
 
-from contractor_runtime.contracts import ArtifactRef, WorkspaceMode
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.base import WorkspaceMode
 from contractor_runtime.projectfs.config import WorkspaceLimits
 from contractor_runtime.projectfs.errors import WorkspaceStorageError as WorkspaceStorageError
 from contractor_runtime.projectfs.paths import (

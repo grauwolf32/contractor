@@ -9,13 +9,14 @@ import pytest
 from fakes.model import json_result, scripted_model, tool_call
 from google.genai import types
 
-from contractor_runtime.contracts import API_VERSION, ModelPolicyRef, ResolvedModelPolicy
+from contractor_runtime.contracts.base import API_VERSION
 from contractor_runtime.contracts.planner import (
     PlannerCompaction,
     PlannerInvocation,
     PlannerOperationResult,
     PlannerTool,
 )
+from contractor_runtime.contracts.settings import ModelPolicyRef, ResolvedModelPolicy
 from contractor_runtime.planner.host import PlannerStoppedError
 from contractor_runtime.planner.loop import PlannerLoop
 

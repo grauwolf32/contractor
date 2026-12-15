@@ -8,8 +8,8 @@ import re
 import jcs
 from pydantic import ValidationError
 
-from contractor_runtime.contracts import API_VERSION, ArtifactRef
-from contractor_runtime.contracts.base import is_blank
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.base import API_VERSION, is_blank
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.toolsets.common.artifact_visibility import is_model_hidden_binding
 from contractor_runtime.toolsets.common.check_plans import validate_proposed_check

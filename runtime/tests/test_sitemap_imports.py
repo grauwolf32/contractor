@@ -12,7 +12,7 @@ from test_sitemap_tools import tools_for
 
 from contractor_runtime.allocation.preparation import _SourceObservationSink
 from contractor_runtime.artifacts import ArtifactClient, ArtifactTransportError
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.factories import built_in_factories
 from contractor_runtime.sitemap import SitemapClient

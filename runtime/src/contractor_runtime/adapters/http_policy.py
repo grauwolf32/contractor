@@ -6,9 +6,9 @@ import asyncio
 import ipaddress
 from urllib.parse import urlsplit
 
-from contractor_runtime.contracts import RuntimeSettings
 from contractor_runtime.contracts.engagement import canonical_url
 from contractor_runtime.contracts.engagement_allocation import HTTPAssignment
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.async_tasks import join_owned_task
 from contractor_runtime.core.target_policy import (
     MAX_RESOLVED_ADDRESSES,

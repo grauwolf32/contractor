@@ -12,7 +12,7 @@ from contractor_runtime.artifacts import (
     ArtifactTransportError,
     ArtifactValue,
 )
-from contractor_runtime.contracts import ArtifactReadResult, ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactReadResult, ArtifactRef
 from contractor_runtime.toolsets.common.finding_anchors import (
     MAX_SOURCE_BYTES,
     derive_zip,

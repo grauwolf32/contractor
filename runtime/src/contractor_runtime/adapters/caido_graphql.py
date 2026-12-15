@@ -21,7 +21,8 @@ from contractor_runtime.adapters.host import (
     RuntimeAdapterBuildContext,
     RuntimeAdapterMetricsState,
 )
-from contractor_runtime.contracts import CaidoSettings, RuntimeAdapterRef
+from contractor_runtime.contracts.base import RuntimeAdapterRef
+from contractor_runtime.contracts.settings import CaidoSettings
 from contractor_runtime.http_body import (
     BOUNDED_ACCEPT_ENCODING,
     HTTP_TRANSPORT_ERRORS,

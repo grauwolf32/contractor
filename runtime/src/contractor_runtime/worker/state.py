@@ -8,12 +8,9 @@ import re
 from collections.abc import Callable, Mapping
 from typing import Any, Literal, overload
 
-from contractor_runtime.contracts import (
-    API_VERSION,
-    AgentStateSnapshot,
-)
-from contractor_runtime.contracts.base import json_byte_size
+from contractor_runtime.contracts.base import API_VERSION, json_byte_size
 from contractor_runtime.contracts.compaction import WorkerCompactionProgress
+from contractor_runtime.contracts.worker import AgentStateSnapshot
 from contractor_runtime.shared_config import get_shared_config
 from contractor_runtime.telemetry.metrics import MetricDetailSizes, MetricsState
 from contractor_runtime.threads import to_thread_until_done

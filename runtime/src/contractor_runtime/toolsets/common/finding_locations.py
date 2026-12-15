@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic.json_schema import SkipJsonSchema
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.base import MAX_EXACT_INTEGER
 from contractor_runtime.core.http_limits import MAX_URL_BYTES
 from contractor_runtime.core.input_errors import ToolInputError

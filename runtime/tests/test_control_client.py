@@ -10,12 +10,13 @@ from typing import Any
 
 import grpc
 import pytest
+from fakes.control import ScriptedControl, control_response
 
-from contractor_runtime._grpc_client import ControlRPCError
+from contractor_runtime._grpc_metadata import ControlRPCError
 from contractor_runtime.capabilities import CapabilitySnapshot
+from contractor_runtime.contracts.registration import HeartbeatResponse
 from contractor_runtime.control_client import (
     ControlClient,
-    ControlClientError,
     RegistrationRejectedError,
 )
 from contractor_runtime.lease import LeaseWatchdog
@@ -95,7 +96,7 @@ def test_wrong_ack_is_rejected_without_changing_echo(
         transport = FakeTransport([registration_response(), heartbeat_response(9)])
         client = ControlClient(make_settings(), state, transport)
         await client.register()
-        with pytest.raises(ControlClientError):
+        with pytest.raises(ControlRPCError):
             await client.heartbeat_once()
         assert client.sequence == 1
         assert client.echoed_ack == 0
@@ -121,7 +122,7 @@ def test_invalid_heartbeat_never_renews_lease_or_exposes_response(response: byte
         deadline = watchdog.confirmed_deadline
         client = ControlClient(make_settings(), state, FakeTransport([response]), watchdog=watchdog)
 
-        with pytest.raises(ControlClientError) as error:
+        with pytest.raises(ControlRPCError) as error:
             await client.heartbeat_once()
 
         assert client.echoed_ack == 0
@@ -169,11 +170,13 @@ def test_concurrent_heartbeats_are_serialized() -> None:
         requests: list[Mapping[str, Any]] = []
 
         class BlockingTransport:
-            async def heartbeat(self, payload: Mapping[str, Any]) -> Mapping[str, Any]:
+            async def heartbeat(self, payload: Mapping[str, Any]) -> HeartbeatResponse:
                 requests.append(payload)
                 started.set()
                 await release.wait()
-                return heartbeat_response(payload["heartbeatSeq"])
+                return control_response(
+                    HeartbeatResponse, heartbeat_response(payload["heartbeatSeq"])
+                )
 
         state = RuntimeState(instance_id="runtime-concurrent-heartbeats")
         await state.mark_registered()
@@ -522,13 +525,7 @@ def test_control_loop_skips_backoff_when_request_sets_stop(
         stop = asyncio.Event()
         delays: list[float] = []
 
-        class StoppingTransport:
-            async def register(self, payload):
-                return await self.exchange("register", payload)
-
-            async def heartbeat(self, payload):
-                return await self.exchange("heartbeat", payload)
-
+        class StoppingTransport(ScriptedControl):
             async def exchange(self, _: str, __: Mapping[str, Any]) -> bytes:
                 stop.set()
                 raise TimeoutError()
@@ -545,13 +542,7 @@ def test_control_loop_skips_backoff_when_request_sets_stop(
     asyncio.run(scenario())
 
 
-class FakeTransport:
-    async def register(self, payload):
-        return await self.exchange("register", payload)
-
-    async def heartbeat(self, payload):
-        return await self.exchange("heartbeat", payload)
-
+class FakeTransport(ScriptedControl):
     def __init__(self, responses: list[Mapping[str, Any] | bytes | BaseException]) -> None:
         self.responses = list(responses)
         self.requests: list[tuple[str, Mapping[str, Any]]] = []
@@ -564,13 +555,7 @@ class FakeTransport:
         return response
 
 
-class WaitingTransport:
-    async def register(self, payload):
-        return await self.exchange("register", payload)
-
-    async def heartbeat(self, payload):
-        return await self.exchange("heartbeat", payload)
-
+class WaitingTransport(ScriptedControl):
     def __init__(self) -> None:
         self.started = asyncio.Event()
 
@@ -670,7 +655,7 @@ def test_registration_rejects_principal_echo_before_state_or_lease_mutation(
         response[field] = value
         client = ControlClient(make_settings(), state, FakeTransport([response]), watchdog=watchdog)
 
-        with pytest.raises(ControlClientError) as error:
+        with pytest.raises(ControlRPCError) as error:
             await client.register()
 
         assert (await state.snapshot()).process_state is ProcessState.STARTING

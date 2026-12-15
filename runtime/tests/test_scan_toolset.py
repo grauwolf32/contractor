@@ -28,7 +28,7 @@ import contractor_runtime.toolsets.scan.process as process_module
 import contractor_runtime.toolsets.scan.tools as scan
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.capabilities import discover_capabilities
-from contractor_runtime.contracts import HTTPProxySettings, RuntimeSettings
+from contractor_runtime.contracts.settings import HTTPProxySettings, RuntimeSettings
 from contractor_runtime.core.target_policy import (
     TargetPolicyConfig,
     TargetUnresolved,
@@ -1060,7 +1060,7 @@ def test_shared_nuclei_large_rulepack_publishes_only_matching_manifest_evidence(
     from test_tool_worker import ArtifactStore, request, tool_spec, worker
 
     from contractor_runtime.artifacts import ArtifactClient
-    from contractor_runtime.contracts import ArtifactRef
+    from contractor_runtime.contracts.artifacts import ArtifactRef
     from contractor_runtime.contracts.tool_execution import ToolArgumentBinding
     from contractor_runtime.digests import _agent_template_digest
     from contractor_runtime.toolsets.scan.findings import MAX_EVIDENCE_BYTES

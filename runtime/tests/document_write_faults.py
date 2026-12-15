@@ -7,7 +7,7 @@ from typing import Any
 import grpc
 
 from contractor_runtime.artifacts import ArtifactAPIError, ArtifactTransportError
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 
 
 class FaultInjectingArtifactClient:

@@ -43,12 +43,14 @@ from contractor_runtime.adapters import (
 )
 from contractor_runtime.adapters.content import encode_content
 from contractor_runtime.artifacts import ArtifactValue
-from contractor_runtime.contracts import (
-    API_VERSION,
-    AgentTemplateRef,
+from contractor_runtime.contracts.artifacts import (
     ArtifactMetadataResult,
     ArtifactRef,
     ArtifactWriteResult,
+)
+from contractor_runtime.contracts.base import API_VERSION, WorkerSessionMode
+from contractor_runtime.contracts.settings import (
+    AgentTemplateRef,
     CaidoSettings,
     GatewayFailureSignature,
     GatewayFailureSignatures,
@@ -60,14 +62,13 @@ from contractor_runtime.contracts import (
     ResolvedModelPolicy,
     RuntimeSettings,
     SandboxProfileRef,
-    StageContentRequest,
     TelemetrySettings,
     ToolsetRef,
     ToolsetSelection,
     WorkerRuntimeRef,
-    WorkerSessionMode,
     WorkerSummarizerConfig,
 )
+from contractor_runtime.contracts.worker import StageContentRequest
 from contractor_runtime.factories import WorkerBuildContext
 from contractor_runtime.llm.client import new_gateway_client
 from contractor_runtime.llm.factory import gateway_model

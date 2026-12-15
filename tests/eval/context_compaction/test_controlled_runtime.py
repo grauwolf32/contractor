@@ -33,12 +33,10 @@ from test_adk_runtime import (
 )
 from test_worker_compaction import compact_context, summary, usage
 
-from contractor_runtime.contracts import (
-    AgentTemplateRef,
-    SharedConfig,
-    WorkerSessionMode,
-    decode_private,
-)
+from contractor_runtime.contracts.base import WorkerSessionMode
+from contractor_runtime.contracts.codec import decode_private
+from contractor_runtime.contracts.settings import AgentTemplateRef
+from contractor_runtime.contracts.shared_config import SharedConfig
 from contractor_runtime.llm.client import new_gateway_client
 from contractor_runtime.llm.openai import OpenAICompatibleGatewayLlm
 from contractor_runtime.shared_config import install_shared_config

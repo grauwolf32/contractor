@@ -26,12 +26,12 @@ from test_adk_runtime import (
     stage_request,
 )
 
-from contractor_runtime.contracts import (
+from contractor_runtime.contracts.base import WorkerSessionMode
+from contractor_runtime.contracts.settings import (
     CompactWorkerContextManagement,
     ModelPolicyRef,
     ResolvedInstructions,
     ResolvedModelPolicy,
-    WorkerSessionMode,
 )
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.factories import WorkerBuildContext

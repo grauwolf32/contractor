@@ -6,7 +6,7 @@ from copy import deepcopy
 import jcs
 
 from contractor_runtime.audit_evidence import evidence_snapshot_ref
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.digests import sha256_digest as digest
 from contractor_runtime.toolsets.audit_results.contracts import (
     AuditInvocationOwner,

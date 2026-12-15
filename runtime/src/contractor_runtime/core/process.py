@@ -88,6 +88,56 @@ async def _stop(process: asyncio.subprocess.Process) -> None:
     raise denied
 
 
+async def _spawn(
+    command: Sequence[str],
+    *,
+    cwd: Path | str | None,
+    env: Mapping[str, str],
+    stdin: int,
+    output: int,
+) -> asyncio.subprocess.Process:
+    """Own the whole process group even when cancelled during creation."""
+    spawning = asyncio.create_task(
+        asyncio.create_subprocess_exec(
+            *command,
+            cwd=cwd,
+            env=env,
+            stdin=stdin,
+            stdout=output,
+            stderr=output,
+            start_new_session=True,
+        ),
+        name="tool-subprocess-spawn",
+    )
+    try:
+        return await asyncio.shield(spawning)
+    except asyncio.CancelledError:
+
+        async def finish_spawn() -> None:
+            with suppress(OSError):
+                await _stop(await spawning)
+
+        await _join_cleanup(asyncio.create_task(finish_spawn(), name="tool-subprocess-cleanup"))
+        raise
+
+
+async def run_probe(command: Sequence[str], *, env: Mapping[str, str]) -> bool:
+    """Discard all probe output. Discovery owns the deadline, we own the group."""
+    process = await _spawn(
+        command,
+        cwd=None,
+        env=env,
+        stdin=asyncio.subprocess.DEVNULL,
+        output=asyncio.subprocess.DEVNULL,
+    )
+    try:
+        return await process.wait() == 0
+    finally:
+        cleanup = asyncio.create_task(_stop(process), name="probe-subprocess-cleanup")
+        if await _join_cleanup(cleanup):
+            raise asyncio.CancelledError
+
+
 async def run_command(
     command: Sequence[str],
     *,
@@ -116,28 +166,13 @@ async def run_command(
             if len(chunk) > remaining:
                 raise _OutputLimit
 
-    spawning = asyncio.create_task(
-        asyncio.create_subprocess_exec(
-            *command,
-            cwd=cwd,
-            env=env,
-            stdin=asyncio.subprocess.PIPE if input is not None else asyncio.subprocess.DEVNULL,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
-            start_new_session=True,
-        ),
-        name="tool-subprocess-spawn",
+    process = await _spawn(
+        command,
+        cwd=cwd,
+        env=env,
+        stdin=asyncio.subprocess.PIPE if input is not None else asyncio.subprocess.DEVNULL,
+        output=asyncio.subprocess.PIPE,
     )
-    try:
-        process = await asyncio.shield(spawning)
-    except asyncio.CancelledError:
-
-        async def finish_spawn() -> None:
-            with suppress(OSError):
-                await _stop(await spawning)
-
-        await _join_cleanup(asyncio.create_task(finish_spawn(), name="tool-subprocess-cleanup"))
-        raise
 
     async def write() -> None:
         if not (process.stdin is not None and input is not None):

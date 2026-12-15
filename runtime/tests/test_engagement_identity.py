@@ -14,7 +14,7 @@ from fakes.engagement_engine import transport as HTTPTransport
 from fakes.engagement_socket import SocketTarget, socket_spec
 from test_engagement_target import Results, policy_config
 
-from contractor_runtime.contracts import AllocationSpec
+from contractor_runtime.contracts.allocation import AllocationSpec
 from contractor_runtime.contracts.engagement import HTTPLimits
 
 

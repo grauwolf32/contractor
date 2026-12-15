@@ -8,13 +8,15 @@ from unittest.mock import AsyncMock, Mock
 
 import grpc
 import pytest
+from fakes.control import control_response
 from pydantic import ValidationError
 from test_cli import ConfigTransport, make_settings
 
 from contractor_runtime import cli, shared_config
-from contractor_runtime._grpc_client import ControlRPCError
+from contractor_runtime._grpc_metadata import ControlRPCError
 from contractor_runtime.artifacts import ArtifactClient
-from contractor_runtime.contracts import ArtifactRef, decode_private
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.codec import decode_private
 from contractor_runtime.contracts.shared_config import SharedConfig
 from contractor_runtime.control_client import (
     ControlClient,
@@ -88,7 +90,7 @@ def test_invalid_config_never_prepares_or_registers(tmp_path, monkeypatch, chang
         invalid = document()
         change(invalid)
         transport = AsyncMock()
-        transport.bootstrap.return_value = invalid
+        transport.bootstrap.side_effect = lambda: control_response(SharedConfig, invalid)
         prepare = AsyncMock()
         monkeypatch.setattr(cli, "_serve_configured", prepare)
         monkeypatch.setattr(shared_config, "_snapshot", None)
@@ -111,7 +113,7 @@ def test_startup_fetch_precedes_preparation(tmp_path, monkeypatch):
         class Transport(ConfigTransport):
             async def bootstrap(self):
                 order.append("config")
-                return document()
+                return control_response(SharedConfig, document())
 
         async def prepare(*args, **kwargs):
             assert shared_config.artifact_payload_max_bytes() == 17
@@ -135,7 +137,7 @@ def test_retryable_fetch_uses_existing_backoff_and_permanent_rejection_stops(tmp
             TimeoutError(),
             ControlClientError("truncated response"),
             ControlRPCError(grpc.StatusCode.UNAVAILABLE, "internal_error", True, "request_1"),
-            document(),
+            control_response(SharedConfig, document()),
         ]
         sleep = AsyncMock()
         client = ControlClient(
@@ -216,7 +218,9 @@ def test_small_payload_policy_keeps_metadata_transport_budget(monkeypatch):
         assert bulk.execute.call_args.args[2] == BULK_FRAME_BYTES
         assert shared_config.artifact_payload_max_bytes() == 17
 
-    from contractor_runtime._allocation_rpc import ENVELOPE_BYTES as AllocationRPC_ENVELOPE
+    from contractor_runtime.contracts.grpc_wire.limits import (
+        ENVELOPE_BYTES as AllocationRPC_ENVELOPE,
+    )
 
     asyncio.run(scenario())
 
@@ -250,15 +254,15 @@ def test_fetched_artifact_list_ceiling_controls_client_before_transport(monkeypa
 def test_shared_received_worker_policy_controls_post_import_models(monkeypatch):
     from dataclasses import replace
 
-    from contractor_runtime.contracts import (
+    from contractor_runtime.contracts.worker import (
         AgentStateSnapshot,
         WorkerCompletion,
         WorkerFailure,
         WorkerObservations,
         WorkerResult,
-        WorkspaceObservationSummary,
+        WorkerStateWorkspaceObservation,
     )
-    from contractor_runtime.contracts.worker import WorkerStateWorkspaceObservation
+    from contractor_runtime.contracts.workspace import WorkspaceObservationSummary
 
     original = shared_config.get_shared_config()
     monkeypatch.setattr(

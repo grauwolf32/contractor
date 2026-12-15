@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import json
 import logging
 import random
 from collections import deque
@@ -12,17 +11,15 @@ from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from contractor_runtime._grpc_client import ControlRPCError
+from contractor_runtime._grpc_metadata import ControlRPCError
 from contractor_runtime.backoff import bounded_backoff
-from contractor_runtime.contracts import (
+from contractor_runtime.contracts.base import ReconciliationAction
+from contractor_runtime.contracts.registration import (
+    MAX_ALLOCATION_SLOTS,
     AgentRegistrationResponse,
     HeartbeatResponse,
-    PrivateProtocolDecodeError,
-    ReconciliationAction,
-    SharedConfig,
-    decode_private,
 )
-from contractor_runtime.contracts.registration import MAX_ALLOCATION_SLOTS
+from contractor_runtime.contracts.shared_config import SharedConfig
 from contractor_runtime.lease import LeaseWatchdog
 from contractor_runtime.settings import Settings
 from contractor_runtime.shared_config import install_shared_config
@@ -35,11 +32,11 @@ CONTROL_RETRY_BACKOFF_CEILING_SECONDS = 5.0
 
 
 class ControlTransport(Protocol):
-    async def register(self, payload: Mapping[str, Any]) -> Mapping[str, Any] | bytes: ...
+    async def register(self, payload: Mapping[str, Any]) -> AgentRegistrationResponse: ...
 
-    async def bootstrap(self) -> Mapping[str, Any] | bytes: ...
+    async def bootstrap(self) -> SharedConfig: ...
 
-    async def heartbeat(self, payload: Mapping[str, Any]) -> Mapping[str, Any] | bytes: ...
+    async def heartbeat(self, payload: Mapping[str, Any]) -> HeartbeatResponse: ...
 
 
 class ReconciliationHandler(Protocol):
@@ -140,7 +137,7 @@ class ControlClient:
                 )
                 if stopped in done:
                     return False
-                raw = await request
+                config = await request
             except ControlRPCError as error:
                 if error.permanent:
                     raise SharedConfigError(
@@ -154,9 +151,8 @@ class ControlClient:
                 failures += 1
             else:
                 try:
-                    config = decode_private(SharedConfig, _response_json(raw))
                     install_shared_config(config.snapshot())
-                except (PrivateProtocolDecodeError, RuntimeError):
+                except RuntimeError:
                     raise SharedConfigError(
                         "invalid or changed Control Plane startup config"
                     ) from None
@@ -175,13 +171,9 @@ class ControlClient:
     async def register(self) -> AgentRegistrationResponse:
         registration = await self._state.registration(self._settings)
         sent_at = self._watchdog.now() if self._watchdog is not None else None
-        raw = await self._transport.register(
+        response = await self._transport.register(
             registration.model_dump(mode="json", by_alias=True, exclude_none=True),
         )
-        try:
-            response = decode_private(AgentRegistrationResponse, _response_json(raw))
-        except PrivateProtocolDecodeError:
-            raise ControlClientError("invalid registration response") from None
         self._timing = ControlTiming(
             heartbeat_interval_seconds=float(response.heartbeat_interval_seconds),
             confirmed_lease_seconds=float(response.confirmed_lease_seconds),
@@ -241,15 +233,9 @@ class ControlClient:
         self._sequence += 1
         request = await self._state.heartbeat(self._sequence, self._echoed_ack)
         sent_at = self._watchdog.now() if self._watchdog is not None else None
-        raw = await self._transport.heartbeat(
+        response = await self._transport.heartbeat(
             request.model_dump(mode="json", by_alias=True, exclude_none=True),
         )
-        try:
-            response = decode_private(HeartbeatResponse, _response_json(raw))
-        except PrivateProtocolDecodeError:
-            raise ControlClientError("invalid heartbeat response") from None
-        if response.ack_seq != request.heartbeat_seq:
-            raise ControlClientError("heartbeat response acknowledged the wrong sequence")
         self._echoed_ack = response.ack_seq
         if self._watchdog is not None and response.action is not ReconciliationAction.REREGISTER:
             await self._watchdog.acknowledge(
@@ -378,12 +364,3 @@ class ControlClient:
 
     def _backoff(self, failures: int) -> float:
         return bounded_backoff(failures, CONTROL_RETRY_BACKOFF_CEILING_SECONDS, self._jitter)
-
-
-def _response_json(raw: Mapping[str, Any] | bytes) -> bytes:
-    if isinstance(raw, bytes):
-        return raw
-    try:
-        return json.dumps(raw, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-    except (TypeError, ValueError):
-        raise ControlClientError("Control Plane returned invalid JSON") from None

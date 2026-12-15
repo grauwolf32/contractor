@@ -7,12 +7,13 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from contractor_runtime.contracts import AllocationSpec, decode_private
+from contractor_runtime.contracts.allocation import AllocationSpec
 from contractor_runtime.contracts.base import (
     MAX_RUNTIME_LABEL_BYTES,
     MAX_RUNTIME_LABELS,
     _require_runtime_labels,
 )
+from contractor_runtime.contracts.codec import decode_private
 
 FIXTURES = Path(__file__).resolve().parents[2] / "api" / "testdata" / "v1alpha1"
 

@@ -10,7 +10,7 @@ from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Protocol
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.telemetry.metrics import MetricsState
 from contractor_runtime.toolsets.common.artifact_cursors import ArtifactReadCursors
 from contractor_runtime.toolsets.common.artifact_images import ImageInputBudget

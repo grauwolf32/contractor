@@ -6,11 +6,8 @@ import json
 import math
 from typing import TYPE_CHECKING
 
-from contractor_runtime.contracts import (
-    ResolvedModelPolicy,
-    StageContentRequest,
-    WorkerSummarizerConfig,
-)
+from contractor_runtime.contracts.settings import ResolvedModelPolicy, WorkerSummarizerConfig
+from contractor_runtime.contracts.worker import StageContentRequest
 from contractor_runtime.redaction import (
     contains_private_value,
     runtime_secrets,

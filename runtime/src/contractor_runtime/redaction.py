@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.contracts.settings import RuntimeSettings
 
 # A private value this long is specific enough to be matched anywhere in
 # model- or Worker-authored text; a shorter one (a proxy username, a short

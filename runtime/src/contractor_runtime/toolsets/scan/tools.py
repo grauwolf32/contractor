@@ -25,8 +25,8 @@ from contractor_runtime.adapters.bridge import HTTPProxyBridge
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.adapters.http_transport import HTTPTransport
 from contractor_runtime.artifacts import ArtifactAPIError
-from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
-from contractor_runtime.contracts.settings import default_source_archive_limits
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.settings import RuntimeSettings, default_source_archive_limits
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.process import (
     ProcessOutputLimitError,

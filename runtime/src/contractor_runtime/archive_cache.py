@@ -32,7 +32,7 @@ from contractor_runtime.artifacts import (
     ArtifactTransportError,
     ArtifactValue,
 )
-from contractor_runtime.contracts import ArtifactMetadataResult, ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactMetadataResult, ArtifactRef
 from contractor_runtime.core.async_tasks import join_owned_tasks
 from contractor_runtime.shared_config import artifact_payload_max_bytes
 from contractor_runtime.threads import consume_task_exception, to_thread_until_done

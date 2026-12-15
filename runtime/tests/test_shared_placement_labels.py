@@ -6,8 +6,9 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from contractor_runtime.contracts import AgentRegistration, decode_private
+from contractor_runtime.contracts.codec import decode_private
 from contractor_runtime.contracts.placement import validate_placement_labels
+from contractor_runtime.contracts.registration import AgentRegistration
 
 FIXTURES = Path(__file__).resolve().parents[2] / "api" / "testdata" / "v1alpha1"
 

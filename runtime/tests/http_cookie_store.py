@@ -8,7 +8,7 @@ from typing import Any
 import grpc
 
 from contractor_runtime.artifacts import ArtifactAPIError, ArtifactResponseLimitError
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.toolsets.http.tools import (
     HTTPToolsetFactory as ProductionHTTPToolsetFactory,
 )

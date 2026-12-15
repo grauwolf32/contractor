@@ -12,8 +12,9 @@ from contractor_runtime.artifacts import (
     ArtifactAPIError,
     ArtifactTransportError,
 )
-from contractor_runtime.contracts import API_VERSION, ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.audit_documents import validate_audit_material
+from contractor_runtime.contracts.base import API_VERSION
 from contractor_runtime.core.tool_errors import ToolResultDiagnostic
 from contractor_runtime.digests import sha256_digest
 from contractor_runtime.strict_json import strict_json_loads

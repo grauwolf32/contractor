@@ -27,8 +27,8 @@ from contractor_runtime.adapters.instrumentation import (
     end_isolated_span,
     start_isolated_span,
 )
-from contractor_runtime.contracts import (
-    ResolvedModelPolicy,
+from contractor_runtime.contracts.settings import ResolvedModelPolicy
+from contractor_runtime.contracts.worker import (
     StageContentRequest,
     WorkerModelResult,
     WorkerObservations,

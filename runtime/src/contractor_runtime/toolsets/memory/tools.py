@@ -20,8 +20,8 @@ from contractor_runtime.artifacts import (
     ArtifactValue,
     ArtifactWriteValue,
 )
-from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
-from contractor_runtime.contracts.artifacts import PURPOSE_RESERVED_NAMESPACES
+from contractor_runtime.contracts.artifacts import PURPOSE_RESERVED_NAMESPACES, ArtifactRef
+from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.tool_errors import ToolResultDiagnostic
 from contractor_runtime.core.tool_metrics import RecordedToolCall, ToolMetrics
 from contractor_runtime.threads import to_thread_until_done

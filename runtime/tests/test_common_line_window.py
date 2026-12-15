@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import pytest
+
+from contractor_runtime.core.lines import line_byte_starts
 from contractor_runtime.toolsets.common.line_window import bounded_line_window
 
 
@@ -53,3 +56,29 @@ def test_partial_line_is_never_reported_without_text() -> None:
 
 def test_empty_text_has_no_lines() -> None:
     assert bounded_line_window([], start_line=1, max_lines=10, max_bytes=10) == ("", 0, False)
+
+
+@pytest.mark.parametrize(
+    ("source", "offsets"),
+    [
+        (b"", [0]),
+        (b"\r\n\r\n", [0, 2, 4]),
+        (b"1\r2\n3\r\n4", [0, 2, 4, 7, 8]),
+        ("Я\r\n🦊\n\u2028\f".encode(), [0, 4, 9, 13]),
+    ],
+)
+def test_line_byte_starts_include_exact_utf8_end(source, offsets):
+    assert list(line_byte_starts(source)) == offsets
+
+
+def test_invalid_utf8_has_no_byte_index():
+    with pytest.raises(UnicodeDecodeError):
+        line_byte_starts(b"ok\r\n\xff")
+
+
+def test_dense_line_byte_starts_use_compact_offsets():
+    size = 1 << 20
+    starts = line_byte_starts(b"\n" * size)
+    assert len(starts) == size + 1
+    assert starts[0] == 0 and starts[-1] == size
+    assert starts.itemsize == 4

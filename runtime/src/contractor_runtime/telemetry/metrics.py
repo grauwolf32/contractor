@@ -10,21 +10,10 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 from urllib.parse import urlsplit
 
-from contractor_runtime.contracts import (
-    MAX_EXACT_INTEGER,
-    ExecutionError,
-    ExecutionMetrics,
-    ExecutionReport,
-    TerminationError,
-    ToolCallOutcome,
-    ToolCallRecord,
-    ToolMetrics,
-    WorkerBudgetMetrics,
-    WorkerCompletionDiagnostics,
-    WorkerSummarizerMetrics,
-)
 from contractor_runtime.contracts.base import (
     ARGUMENT_NUMBER_MARKER,
+    MAX_EXACT_INTEGER,
+    TerminationError,
     argument_number_in_range,
     json_byte_size,
 )
@@ -34,7 +23,18 @@ from contractor_runtime.contracts.compaction import (
     WorkerModelUsage,
 )
 from contractor_runtime.contracts.llm_cost import CostPhase, valid_model_name
-from contractor_runtime.contracts.reports import logical_model_calls
+from contractor_runtime.contracts.reports import (
+    ExecutionError,
+    ExecutionMetrics,
+    ExecutionReport,
+    ToolCallOutcome,
+    ToolCallRecord,
+    ToolMetrics,
+    WorkerBudgetMetrics,
+    WorkerCompletionDiagnostics,
+    WorkerSummarizerMetrics,
+    logical_model_calls,
+)
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.llm.cost import CostCollector
 from contractor_runtime.llm.errors import GatewayFailure

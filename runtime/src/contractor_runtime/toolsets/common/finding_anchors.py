@@ -12,6 +12,7 @@ import unicodedata
 import zipfile
 import zlib
 from bisect import bisect_right
+from collections.abc import Sequence
 from importlib.metadata import version
 from pathlib import PurePosixPath
 from typing import Any
@@ -176,7 +177,7 @@ def derive_zip(
                 total += len(source)
                 if total > MAX_SOURCE_BYTES:
                     raise AnchorUnavailable("input_limit")
-                source.decode("utf-8", errors="strict")
+                starts = line_byte_starts(source)
                 if b"\0" in source:
                     raise AnchorUnavailable("source_invalid")
                 language = selectors[0][3]
@@ -199,7 +200,6 @@ def derive_zip(
                 budget.visit()
                 if tree.root_node.has_error:
                     raise AnchorUnavailable("parse_error")
-                starts = line_byte_starts(source)
                 for index, start, end, language in selectors:
                     anchors[index] = _derive(
                         tree.root_node,
@@ -339,7 +339,7 @@ def _derive(
     language: str,
     qualify_local: bool,
     budget: _Budget,
-    starts: list[int],
+    starts: Sequence[int],
 ) -> dict[str, Any]:
     selected = []
     directives = []

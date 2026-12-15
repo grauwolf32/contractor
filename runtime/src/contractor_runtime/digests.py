@@ -7,8 +7,8 @@ from typing import Any
 
 import jcs
 
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.settings import (
     CompactWorkerContextManagement,
     ResolvedAgentTemplate,
     ResolvedModelPolicy,

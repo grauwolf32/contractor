@@ -13,7 +13,7 @@ import httpx
 from google.protobuf.message import DecodeError
 from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceResponse
 
-from contractor_runtime.contracts import TelemetryRetrySettings
+from contractor_runtime.contracts.settings import TelemetryRetrySettings
 from contractor_runtime.http_body import BodyTooLarge, read_limited_body
 
 # Protocol classification, independent of an operator's retry count/backoff.

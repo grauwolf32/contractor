@@ -42,7 +42,8 @@ def test_real_input_required_reuse_and_concurrent_release(tmp_path, monkeypatch,
     from contractor_runtime.a2a_server import ContractorAgentExecutor
     from contractor_runtime.allocation import AllocationService
     from contractor_runtime.capabilities import discover_capabilities
-    from contractor_runtime.contracts import API_VERSION, AbortAllocationRequest, TerminationError
+    from contractor_runtime.contracts.allocation import AbortAllocationRequest
+    from contractor_runtime.contracts.base import API_VERSION, TerminationError
     from contractor_runtime.factories import built_in_factories
     from contractor_runtime.state import ProcessState, RuntimeState
 

@@ -13,8 +13,8 @@ from contractor_runtime.a2a_server import (
     build_worker_a2a_application,
     grpc_endpoint,
 )
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.worker import (
     WorkerCompletion,
     WorkerFailure,
     WorkerObservations,

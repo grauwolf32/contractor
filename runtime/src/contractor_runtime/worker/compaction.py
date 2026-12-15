@@ -26,7 +26,10 @@ from google.adk.sessions.base_session_service import GetSessionConfig
 from google.genai import types
 from pydantic import BaseModel, ConfigDict
 
-from contractor_runtime.contracts import CompactWorkerContextManagement, ResolvedModelPolicy
+from contractor_runtime.contracts.settings import (
+    CompactWorkerContextManagement,
+    ResolvedModelPolicy,
+)
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.llm.context_capacity import (
     admit_auxiliary_request,

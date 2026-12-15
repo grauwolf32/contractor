@@ -8,18 +8,18 @@ from typing import Any
 
 import pytest
 from fakes.allocation import allocation_snapshot
+from fakes.control import ScriptedControl
 from fakes.spec import allocation_spec
 from fakes.worker_runtime import StubADKWorkerRuntimeFactory, StubWorkerRuntime
 
 from contractor_runtime.allocation import AllocationError, AllocationService
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import (
     AbortAllocationRequest,
     FinalizeAllocationRequest,
     ReleaseAllocationRequest,
-    TerminationError,
 )
+from contractor_runtime.contracts.base import API_VERSION, TerminationError
 from contractor_runtime.control_client import ControlClient
 from contractor_runtime.factories import (
     FactoryRegistry,
@@ -491,13 +491,7 @@ class GatedRuntimeFactory:
         return StubWorkerRuntime(context)
 
 
-class ScriptedTransport:
-    async def register(self, payload):
-        return await self.exchange("register", payload)
-
-    async def heartbeat(self, payload):
-        return await self.exchange("heartbeat", payload)
-
+class ScriptedTransport(ScriptedControl):
     def __init__(self, responses: list[Mapping[str, Any] | BaseException]) -> None:
         self.responses = list(responses)
 

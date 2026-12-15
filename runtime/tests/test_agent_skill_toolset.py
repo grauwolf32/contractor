@@ -32,10 +32,10 @@ from contractor_runtime.agent_skills.runtime import (
     probe_native_agent_skills,
 )
 from contractor_runtime.artifacts import ArtifactTransportError, ArtifactValue
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.base import API_VERSION, WorkerSessionMode
+from contractor_runtime.contracts.settings import (
     AgentTemplateRef,
-    ArtifactRef,
     ModelPolicyRef,
     ResolvedAgentTemplate,
     ResolvedInstructions,
@@ -43,10 +43,9 @@ from contractor_runtime.contracts import (
     ResolvedSkill,
     RuntimeSettings,
     SandboxProfileRef,
-    StageContentRequest,
     WorkerRuntimeRef,
-    WorkerSessionMode,
 )
+from contractor_runtime.contracts.worker import StageContentRequest
 from contractor_runtime.factories import WorkerBuildContext
 from contractor_runtime.llm.client import new_gateway_client
 from contractor_runtime.llm.openai import OpenAICompatibleGatewayLlm

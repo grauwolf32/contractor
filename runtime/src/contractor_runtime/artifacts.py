@@ -31,24 +31,23 @@ from contractor_runtime._allocation_errors import (
     ArtifactTransportError as ArtifactTransportError,
 )
 from contractor_runtime._bulk_rpc import PayloadDownload
-from contractor_runtime.contracts import (
-    ARTIFACT_LIST_CURSOR_PATTERN,
+from contractor_runtime.contracts.artifacts import (
     ArtifactListResult,
     ArtifactMetadataResult,
     ArtifactRef,
     ArtifactWriteResult,
-    PrivateProtocolDecodeError,
-    decode_private,
     validate_artifact_name,
     validate_media_type,
 )
 from contractor_runtime.contracts.base import (
+    ARTIFACT_LIST_CURSOR_PATTERN,
     NAME_PATTERN,
     RESOURCE_ID_PATTERN,
     is_blank,
     parse_private_rpc_origin,
     trim_whitespace,
 )
+from contractor_runtime.contracts.codec import PrivateProtocolDecodeError, decode_private
 from contractor_runtime.contracts.grpc_wire.bulk import ArtifactPayloadMetadata
 from contractor_runtime.shared_config import artifact_list_max_items, artifact_payload_max_bytes
 

@@ -25,7 +25,8 @@ from contractor_runtime.toolsets.common.versions import ModelArtifacts
 from contractor_runtime.toolsets.run_artifacts.tools import ReadArtifactTool
 from fakes.worker_state import WorkerState
 from contractor_runtime import shared_config
-from contractor_runtime.contracts import SharedConfig, decode_private
+from contractor_runtime.contracts.codec import decode_private
+from contractor_runtime.contracts.shared_config import SharedConfig
 
 sys.path.pop(0)
 

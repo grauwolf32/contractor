@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from contractor_runtime.contracts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.toolsets.common.document_scope import DocumentScope
 

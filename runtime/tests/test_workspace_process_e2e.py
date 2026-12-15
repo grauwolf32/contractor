@@ -24,18 +24,19 @@ from test_workspace_auto_export import MemoryArtifactClient, StoredArtifact
 
 from contractor_runtime.allocation import AllocationService
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import (
+    FinalizeAllocationRequest,
+    ReleaseAllocationRequest,
+)
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.settings import ToolsetRef, ToolsetSelection
+from contractor_runtime.contracts.worker import StageContentRequest
+from contractor_runtime.contracts.workspace import (
     AllocationWorkspaceExport,
     AllocationWorkspaceSource,
     AllocationWorkspaceSpec,
     AllocationWorkspaceState,
-    ArtifactRef,
-    FinalizeAllocationRequest,
-    ReleaseAllocationRequest,
-    StageContentRequest,
-    ToolsetRef,
-    ToolsetSelection,
 )
 from contractor_runtime.digests import _agent_template_digest
 from contractor_runtime.factories import built_in_factories

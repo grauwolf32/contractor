@@ -2,15 +2,28 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
+import ssl
 from pathlib import Path
 
 import pytest
 
-from contractor_runtime._grpc_client import _decode_response
+from contractor_runtime._grpc_client import (
+    ControlRPC,
+    _decode_response,
+    _encode_request,
+)
+from contractor_runtime._grpc_metadata import ControlRPCError
 from contractor_runtime.contracts.base import WireModel
+from contractor_runtime.contracts.codec import PrivateProtocolDecodeError, decode_private
 from contractor_runtime.contracts.grpc_wire import codec, limits
 from contractor_runtime.contracts.grpc_wire import runtime_pb2 as pb
+from contractor_runtime.contracts.registration import (
+    AgentHeartbeat,
+    AgentRegistration,
+    HeartbeatResponse,
+)
 from contractor_runtime.grpc_server import _decode_request
 
 FIXTURES = Path(__file__).parents[2] / "api/testdata/v1alpha1"
@@ -133,8 +146,77 @@ def test_shared_lifecycle_compact_utf8_size():
                         decode(message, LifecycleText)
                 else:
                     decoded = decode(message, LifecycleText)
-                    assert (
-                        decoded.text if isinstance(decoded, LifecycleText) else decoded["text"]
-                    ) == value["text"]
+                    assert (decoded.text) == value["text"]
     with pytest.raises(codec.InvalidWireValue):
         _decode_request(pb.ResolvedInstructions(text="a" * limits.MAX_CONTROL_BYTES), LifecycleText)
+
+
+def test_shared_control_registration_counts_json_before_connection(monkeypatch):
+    cfg = json.loads((FIXTURES / "grpc-json-size-cases.json").read_bytes())["registration"]
+    value = json.loads((FIXTURES / "valid/agent-registration.json").read_bytes())
+    for extra in (0, 1):
+        value["supportedToolsets"] = [
+            {
+                "ref": f"set{i}@1",
+                "tools": [
+                    f"t{j}".ljust(
+                        cfg["nameWidth"] + (i * cfg["tools"] + j < cfg["extraCharacters"] + extra),
+                        "a",
+                    )
+                    for j in range(cfg["tools"])
+                ],
+            }
+            for i in range(cfg["sets"])
+        ]
+        raw = json.dumps(value, separators=(",", ":")).encode()
+        assert len(raw) == limits.MAX_CONTROL_BYTES + extra
+        decode_private(AgentRegistration, raw)
+        wire = codec.encode(value, pb.AgentRegistration())
+        assert wire.ByteSize() < limits.MAX_CONTROL_BYTES
+        if not extra:
+            assert _encode_request(value, pb.AgentRegistration) == wire
+
+    async def scenario():
+        owner = ControlRPC("https://control.test", ssl.create_default_context(), 10)
+
+        async def unexpected():
+            pytest.fail("oversized registration reached channel creation")
+
+        monkeypatch.setattr(owner, "_connect", unexpected)
+        try:
+            with pytest.raises(ControlRPCError) as caught:
+                await owner.register(value)
+            assert caught.value.permanent and caught.value.code == "invalid_request"
+        finally:
+            await owner.aclose()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("field", ["heartbeatSeq", "echoedAckSeq", "ackSeq"])
+def test_shared_sequence_domain_bounds(field):
+    cases = json.loads((FIXTURES / "grpc-sequences.json").read_bytes())
+    model = AgentHeartbeat
+    value = dict(
+        apiVersion="contractor/v1alpha1",
+        instanceId="i1",
+        heartbeatSeq=1,
+        echoedAckSeq=0,
+        observedState="idle",
+        allocations=[],
+    )
+    if field == "ackSeq":
+        model = HeartbeatResponse
+        value = dict(
+            apiVersion="contractor/v1alpha1", ackSeq=1, action="continue", allocationActions=[]
+        )
+    for raw in cases["valid"] + cases["invalid"]:
+        value[field] = json.loads(raw)
+        if raw in cases["invalid"] or (raw == "0" and field != "echoedAckSeq"):
+            with pytest.raises(PrivateProtocolDecodeError):
+                decode_private(model, json.dumps(value))
+        else:
+            assert (
+                decode_private(model, json.dumps(value)).model_dump(by_alias=True)[field]
+                == value[field]
+            )

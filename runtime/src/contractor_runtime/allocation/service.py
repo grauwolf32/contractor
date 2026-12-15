@@ -33,17 +33,16 @@ from contractor_runtime.allocation.redaction import _url_hosts
 from contractor_runtime.allocation.reports import _build_report
 from contractor_runtime.allocation.validation import validate_spec
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import (
     AbortAllocationRequest,
-    AgentStateSnapshot,
-    AllocationFinalResponse,
     AllocationSpec,
     FinalizeAllocationRequest,
     PrepareAllocationResponse,
     ReleaseAllocationRequest,
-    TerminationError,
 )
+from contractor_runtime.contracts.base import API_VERSION, TerminationError
+from contractor_runtime.contracts.reports import AllocationFinalResponse
+from contractor_runtime.contracts.worker import AgentStateSnapshot
 from contractor_runtime.core.async_tasks import join_owned_task, join_owned_tasks
 from contractor_runtime.core.diagnostics import bind_correlation, event, pending_snapshot, phase
 from contractor_runtime.factories import (

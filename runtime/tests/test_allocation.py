@@ -38,31 +38,30 @@ from contractor_runtime.allocation import AllocationError, AllocationService
 from contractor_runtime.allocation.preparation import AllocationPreparation
 from contractor_runtime.allocation.service import Allocation
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts import (
-    API_VERSION,
+from contractor_runtime.contracts.allocation import (
     AbortAllocationRequest,
-    AgentTemplateRef,
-    AllocationFinalResponse,
     AllocationSpec,
-    CaidoSettings,
     FinalizeAllocationRequest,
+    ReleaseAllocationRequest,
+)
+from contractor_runtime.contracts.base import API_VERSION, TerminationError, WorkerSessionMode
+from contractor_runtime.contracts.codec import decode_private
+from contractor_runtime.contracts.reports import AllocationFinalResponse, PerformanceMetricsRequest
+from contractor_runtime.contracts.settings import (
+    AgentTemplateRef,
+    CaidoSettings,
     HTTPProxySettings,
     InteractshSettings,
     ModelPolicyRef,
     NoWorkerContextManagement,
-    PerformanceMetricsRequest,
-    ReleaseAllocationRequest,
     ResolvedAgentTemplate,
     ResolvedInstructions,
     ResolvedModelPolicy,
     RuntimeSettings,
     SandboxProfileRef,
-    TerminationError,
     ToolsetRef,
     ToolsetSelection,
     WorkerRuntimeRef,
-    WorkerSessionMode,
-    decode_private,
 )
 from contractor_runtime.core import target_policy as target_policy_module
 from contractor_runtime.core.input_errors import ToolInputError

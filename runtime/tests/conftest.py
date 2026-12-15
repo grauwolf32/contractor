@@ -102,7 +102,8 @@ def runtime_capabilities(tmp_path: Path) -> CapabilitySnapshot:
 def shared_config_snapshot(monkeypatch: pytest.MonkeyPatch) -> None:
     """Tests use generated Server policy; production must fetch it over mTLS."""
     from contractor_runtime import shared_config
-    from contractor_runtime.contracts import SharedConfig, decode_private
+    from contractor_runtime.contracts.codec import decode_private
+    from contractor_runtime.contracts.shared_config import SharedConfig
 
     config = decode_private(
         SharedConfig, (Path(__file__).parent / "testdata/shared-config.json").read_bytes()

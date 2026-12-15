@@ -13,7 +13,8 @@ from fakes.worker_state import WorkerState
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.http_proxy import ProxyHTTPClient
 from contractor_runtime.artifacts import ArtifactAPIError, ArtifactClient
-from contractor_runtime.contracts import ArtifactRef, HTTPOriginTargetSettings, RuntimeSettings
+from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.settings import HTTPOriginTargetSettings, RuntimeSettings
 from contractor_runtime.toolsets.http.cookies import COOKIE_BINDING, CookieCheckpoint
 from contractor_runtime.toolsets.http.tools import HTTPToolError, HTTPToolsetFactory
 from contractor_runtime.workspace import AllocationWorkspace

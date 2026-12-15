@@ -168,11 +168,14 @@ def test_content_already_read_by_httpx_is_only_size_checked() -> None:
 
 
 @pytest.mark.parametrize("consumer", ["http", "caido"])
-def test_tools_reject_incomplete_compressed_response(tmp_path: Path, consumer: str) -> None:
+@pytest.mark.parametrize("prefix", [b"", gzip.compress(b'{"data":{}}')], ids=["first", "second"])
+def test_tools_reject_incomplete_compressed_response(
+    tmp_path: Path, consumer: str, prefix: bytes
+) -> None:
     async def handler(request):
         return httpx.Response(
             200,
-            content=chunks(gzip.compress(b'{"data":{}}')[:-4], 13),
+            content=chunks(prefix + gzip.compress(b'{"data":{}}')[:-4], 13),
             headers={"content-encoding": "gzip", "content-type": "application/json"},
             request=request,
         )
@@ -254,3 +257,77 @@ def test_caido_rejects_a_compressed_response_beyond_its_limit(
         await handle.close()
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(("method", "status"), [("HEAD", 200), ("GET", 204), ("GET", 304)])
+def test_bodyless_coding_describes_representation(tmp_path, method, status):
+    async def handler(request):
+        return httpx.Response(
+            status, content=chunks(b"", 1), headers={"content-encoding": "gzip"}, request=request
+        )
+
+    async def scenario():
+        tools, _ = await create_tools(tmp_path, handler)
+        try:
+            response = await tools["http_request"]("https://target.example/sample", method=method)
+            assert response["status"] == status
+            assert response["body_kind"] == "empty"
+            assert response["content_length"] == 0
+        finally:
+            await close_tools(tools)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("partition", ["one", "members", "individual"])
+def test_http_retains_every_gzip_member(tmp_path, partition):
+    first, second = gzip.compress(b"One"), gzip.compress(b"Two")
+
+    async def handler(request):
+        size = {"one": 1024, "members": len(first), "individual": 1}[partition]
+        return httpx.Response(
+            200,
+            content=chunks(first + second, size),
+            headers={"content-encoding": "gzip", "content-type": "text/plain"},
+            request=request,
+        )
+
+    async def scenario():
+        tools, _ = await create_tools(tmp_path, handler)
+        try:
+            response = await tools["http_request"]("https://target.example/sample")
+            body = await tools["http_read_body"](response["request_id"], offset=0, length=10)
+            assert body["data"] == "OneTwo" and body["eof"] and not body["body_truncated"]
+        finally:
+            await close_tools(tools)
+
+    asyncio.run(scenario())
+
+
+def test_gzip_members_share_decoded_limit_and_validate_each_trailer():
+    first = gzip.compress(b"a" * 512)
+    second = gzip.compress(b"b" * 512)
+    for size in (1, len(first), 1024):
+        assert read(streamed(first + second, "gzip", chunk=size), 1024) == b"a" * 512 + b"b" * 512
+        with pytest.raises(BodyTooLarge):
+            read(streamed(first + second, "gzip", chunk=size), 1023)
+        for tail in (second[:-1], second[:-2] + b"xx", b"bad"):
+            with pytest.raises(httpx.DecodingError):
+                read(streamed(first + tail, "gzip", chunk=size), 1024)
+        assert (
+            read(streamed(zlib.compress(first + second), "gzip, deflate", chunk=size), 1024)
+            == b"a" * 512 + b"b" * 512
+        )
+    assert read(streamed(gzip.compress(b"x") * 2048, "gzip"), 65536) == b"x" * 2048
+
+
+def test_unknown_coding_preserves_entire_chain():
+    import brotli
+
+    for coding, data in (
+        ("br, gzip", gzip.compress(brotli.compress(b"ok"))),
+        ("gzip, br", brotli.compress(gzip.compress(b"ok"))),
+    ):
+        assert read(streamed(data, coding), len(data)) == data
+        with pytest.raises(BodyTooLarge):
+            read(streamed(data, coding), len(data) - 1)

@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from contractor_runtime.contracts import (
+from contractor_runtime.contracts.settings import (
     CaidoSettings,
     HTTPOriginTargetSettings,
     HTTPProxySettings,
