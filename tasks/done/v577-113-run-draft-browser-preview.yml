@@ -6,7 +6,8 @@ epic: projects-artifacts
 kind: chore
 introduced_by: V577-005
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 83a1c06e22ea2a234489a79fe86240838108e5e4
 depends_on: []
 languages:
 - typescript
@@ -36,3 +37,6 @@ tests:
   covers:
   - A1
   - A2
+verification: 35/35 Chromium tests passed across Run draft, repeat and navigation specs with no skips or retries.
+  Both replacement tests reached the blocked state, then submitted exactly once with the selected revision and
+  reviewed digest. ESLint and Prettier passed.
