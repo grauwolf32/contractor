@@ -784,3 +784,38 @@ def test_text_parts_and_explicit_empty_arguments_are_usable() -> None:
     reply = _to_llm_response({"choices": [{"message": message, "finish_reason": "stop"}]})
     assert reply.content.parts[0].text == "one two"
     assert reply.content.parts[1].function_call.args == {}
+
+
+def test_gateway_schema_keywords_preserve_user_names_and_data() -> None:
+    names = ["ref", "defs", "nullable", "propertyOrdering", "type"]
+    literal = dict.fromkeys(names, "UPPER")
+    schema = {
+        "type": "OBJECT",
+        "properties": {key: {"type": "STRING", "nullable": True} for key in names},
+        "defs": {"ref": {"type": "INTEGER", "propertyOrdering": ["x"]}},
+        "allOf": [{"items": {"ref": "#/defs/ref"}}],
+        "examples": [literal],
+    }
+    request = LlmRequest(
+        config=types.GenerateContentConfig(
+            tools=[
+                types.Tool(
+                    function_declarations=[
+                        types.FunctionDeclaration(
+                            name="call_explain", parameters_json_schema=schema
+                        )
+                    ]
+                )
+            ],
+            response_schema=schema,
+        )
+    )
+    payload = completion_request("test", request)
+    strict = payload["response_format"]["json_schema"]["schema"]
+    assert strict["required"] == sorted(names)
+    for result in (payload["tools"][0]["function"]["parameters"], strict):
+        assert result["properties"] == {name: {"type": ["string", "null"]} for name in names}
+        assert result["$defs"] == {"ref": {"type": "integer"}}
+        assert result["allOf"] == [{"items": {"$ref": "#/$defs/ref"}}]
+        assert result["examples"] == [literal]
+    assert "defs" in schema

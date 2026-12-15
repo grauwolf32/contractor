@@ -367,6 +367,11 @@ not extracted into per-parameter descriptions.
 **TLS-R35.** Native Skill tools use explicit declarations with the same wording
 rules ([Skills](skills.md)).
 
+Gateway conversion normalizes schema keywords only at schema nodes.
+Preserve authored property names, definition names and literal data (including
+examples and defaults) even when a name matches an SDK schema keyword.
+This also applies to the shared structured response encoder.
+
 **TLS-R36.** Changing descriptions changes model-visible guidance; evaluation
 comparisons pin the actual declarations, including docstrings
 ([Evaluation format](../evals/format.md)).
