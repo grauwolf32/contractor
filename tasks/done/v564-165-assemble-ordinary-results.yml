@@ -1,0 +1,92 @@
+schema_version: "1.0"
+id: V564-165
+title: "Assemble ordinary Worker results without a generative copy"
+milestone: adk-worker-result-finalizer
+epic: planner-worker
+kind: defect
+introduced_by: V21-001
+priority: P1
+status: completed
+implementation_commit: 871691e450cf05bb3f23301089e59939611ac750
+depends_on: []
+languages: [python, go]
+goal: >-
+  Deliver the exact original terminal result and existing artifact references
+  when a Worker reports inline JSON, without accepting modified text as an echo.
+context:
+  verification: >-
+    Port in 871691e45. Targeted offline Runtime cases passed (710 tests,
+    plus focused last-write coverage), as did the controlled context and
+    measurement tests, Ruff, both cross-language control checks, the hardening
+    matrix, UI stack compilation and spec checks. Local scripted replay of 19
+    pilot terminal texts preserved all bytes and revisions with zero finalization
+    calls. Earlier demo receipts remain unchanged. Two unaccelerated process
+    checks hit their external 300 s and 150 s time limits waiting for stages.
+    An uncommitted Go overlay shortened only the local test registry heartbeat
+    from ten seconds to one. The open, paired, paid update, editor and paid
+    workflow call cases passed against disposable PostgreSQL. No live rollout.
+  authority: >-
+    On 2026-12-15 the user approved deterministic assembly for all ordinary
+    Workers, with local verification only and an independently revertible
+    change. Port V564-026 (349193c64) as a change set onto current Runtime
+    contracts, without importing unrelated history. The G41 Hybrid pilot
+    lost the last backtick after a successful state write. Keep that failure
+    in the observed results. Live dispatch is paused.
+  severity: high
+  specification:
+    - docs/spec/execution/worker.md#WRK-R48
+    - docs/spec/execution/worker.md#WRK-R49
+    - docs/spec/execution/worker.md#WRK-R50
+    - docs/spec/execution/worker.md#WRK-R51
+    - docs/spec/execution/worker.md#WRK-R52
+    - docs/spec/execution/worker.md#WRK-R53
+  finding: >-
+    In experiment-6b67734283b776892960b09d95fde9f0, verify/b05,
+    run-eval-157304cf20d515cdf8a9bc3563ae7800fb8eeb13c4897c6025ee743d890efe6c,
+    write_text_artifact succeeded with all four correct numbers and four
+    correct nulls. The ordinary finalizer in runtime/src/contractor_runtime/worker/finalizer.py:19
+    requests exact copying. Its decoded result dropped precisely the two ASCII
+    backticks around the inline JSON schema example. This changed 724 UTF-8 bytes
+    to 722. runtime/src/contractor_runtime/worker/completion.py:259-264 correctly
+    rejected the mismatch. The report was not exported. The failed Run cost
+    18377 tokens and left all eight assigned questions unserved.
+  reproduction: >-
+    Use a sanitized terminal sentence containing a backtick-delimited artifact
+    name and a separately backtick-delimited JSON example with quotes and braces.
+    Feed the same subtask ID and the result missing only the second pair of
+    delimiters through an ordinary ADK invocation with a successful tool write.
+    Compare with an exact copy, escaped JSON, multiline content and Unicode.
+    Compare the final text part only, never provider reasoning or raw wire JSON.
+  siblings: >-
+    All ordinary adk@1 completions share the copy step, including workers with
+    a configured terminal summarizer when ordinary completion is used.
+    Independently check the terminal summarizer and structured completion
+    strategies remain unaffected. The tool-owned artifact and Server read paths
+    are not responsible for model text drift.
+  decision: >-
+    Replace the mandatory generative copy with synchronous validation of
+    request-owned identity and opaque terminal text. This supersedes the
+    one-call requirement in WRK-R43-R52. No permissive normalization, fallback,
+    filtered comparison or provider retry. The alternative of a shorter
+    Workflow prompt cannot prevent drift. Keep only the measured usage of
+    actual calls. The finalization cost bucket stays present as zero on the
+    shared reporting contract. Reopen if ordinary completion again requires
+    semantic model judgement on new information.
+scope:
+  in:
+    - "Ordinary ADK completion, admission, usage, trace accounting, helper removal, sibling tests, live exercise expectations and owning specification."
+    - "Regression using real Worker invocation and instrumented scripted model with a Markdown/JSON terminal reply and no second dispatch. Verify observed artifact and state ownership."
+  out:
+    - "Changing external wire shape, summary generation, explicit completion implementations, historical stored metrics, configured model or deploying the demo."
+acceptance_criteria:
+  - id: A1
+    text: "After a successful tool publication preserve exact Markdown/Unicode text, trusted subtask ID and observed artifact revisions. The last allowed model call can return a result without any extra provider request."
+  - id: A2
+    text: "Invalid, blank, oversized, secret-bearing or late terminal text remains rejected. No synthetic tokens, spans or finalizer capacity. Retain the summarizer, explicit completion and compaction boundaries."
+  - id: A3
+    text: "Check focused Runtime tests, test doubles, platform references and spec, including the L25 repro. Preserve all earlier demo outcomes as pre-fix evidence."
+tests:
+  - command: "Targeted offline Worker completion, history, budget, tool publication and controlled provider fixtures plus a local replay of G41 terminal text."
+    covers: [A1, A2, A3]
+  - command: "Focused Go integration checks, impacted process fixture compilation, specification checks and Python lint."
+    covers: [A1, A3]

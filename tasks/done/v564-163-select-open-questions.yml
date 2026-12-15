@@ -5,12 +5,22 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: ed7fa38b0d204c9b202e28dfab9169f0afb7948b
 depends_on: [V564-160]
 languages: [go, python]
 goal: "Choose Direct, Hybrid or Full LLM by Workflow on the same plain goal and material."
 demonstration: "Generate multiple questions before inspection, choose one through each selector, and reuse the blind observer, assessment and independent review."
 context:
+  verification: >-
+    Implementation 2661a19ef was released on the existing demo. Focused Go catalog,
+    transform, disposable PostgreSQL, Runtime, UI and client checks passed.
+    The live pilot selected real questions in both variants, then lost both
+    terminal deliveries before review. No new live Runs. On the local Runtime
+    with V564-165, TestOpenMenuAcrossProductionProcesses reached the common
+    Reviewer twice with a scripted Gateway and different choices on the same
+    proposed content. Direct also passed. Local Go test build used a one-second
+    heartbeat instead of ten. No demo timing settings changed.
   authority: >-
     On 2026-12-15 the user requested both variants on shared components and a demo comparison.
     The proposed Server ranking prioritizes known separated pairs then coverage and a stable tie break.
