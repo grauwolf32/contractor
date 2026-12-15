@@ -35,6 +35,11 @@ Neither command submits new Runs or calls a model.
 
 ## Common research cycle
 
+The [reference architecture](../../docs/proposals/0067-research-cycle.md#опорная-архитектура)
+describes the four purposes of a research step and the responsibilities of
+Server, Workers and Skills. In the Workflows below, the Reviewer gives a final
+judgment. An insufficient judgment ends that Run.
+
 ### Simple and Adaptive
 
 Choose [research-simple@5](../../configs/workflows/research_simple_v5.yaml) or
@@ -51,7 +56,7 @@ Select the Workflow by its full name and version, use empty parameters and
 bind the three inputs as `application/json`. To switch subjects change the
 inputs and recompute `sourceDigest` as `sha256:` followed by the lowercase
 hex digest of the uploaded source bytes, including any final newline.
-Keep each input below 32 KiB. See [the general cycle](../../docs/proposals/0067-research-cycle.md#simple-и-adaptive-на-общих-компонентах).
+Keep each input below 32 KiB. See [how the two strategies share components](../../docs/proposals/0067-research-cycle.md#simple-и-adaptive-на-общих-компонентах).
 
 Both graphs use one `select-action@1` selection, one call, then one
 `apply-action-result@1` per completed action. Simple prefers search on turn

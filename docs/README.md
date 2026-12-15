@@ -36,10 +36,11 @@ The [research context quality proposal](proposals/0061-research-context-quality.
 uses synthetic-cycle results to propose evidence-aware context, scoped memory
 reuse and targeted reassessment, starting with a controlled comparison against
 simple loops and improved instructions.
-The [research cycle proposal](proposals/0067-research-cycle.md) distinguishes
-the fixed-pool Server selector from proposed evidence checks, alternative
-generation and stopping decisions. It separates experimental comparisons from
-the [technical plan for parallel Workers](proposals/0068-parallel-research-workers.md).
+The [research cycle architecture](proposals/0067-research-cycle.md#опорная-архитектура)
+maps the path from evidence and competing hypotheses to a supported conclusion
+or abstention. It defines the roles of Server, Workers and Skills and identifies
+which decisions vary by strategy. See the [current Simple and Adaptive Workflows](proposals/0067-research-cycle.md#simple-и-adaptive-на-общих-компонентах)
+and the [technical plan for parallel Workers](proposals/0068-parallel-research-workers.md).
 The [model settings proposal](proposals/0070-model-concurrency.md) describes
 how Projects could select a model and share its capacity across active Run steps.
 
