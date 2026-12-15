@@ -5667,7 +5667,6 @@ const (
 	ServerOperationConfigRefArtifactManifest1        ServerOperationConfigRef = "artifact-manifest@1"
 	ServerOperationConfigRefArtifactManifestCheck1   ServerOperationConfigRef = "artifact-manifest-check@1"
 	ServerOperationConfigRefArtifactTextDiff1        ServerOperationConfigRef = "artifact-text-diff@1"
-	ServerOperationConfigRefAuditReportDiff1         ServerOperationConfigRef = "audit-report-diff@1"
 	ServerOperationConfigRefDocumentApply1           ServerOperationConfigRef = "document-apply@1"
 	ServerOperationConfigRefDocumentCompose1         ServerOperationConfigRef = "document-compose@1"
 	ServerOperationConfigRefDocumentCompose2         ServerOperationConfigRef = "document-compose@2"
@@ -5712,8 +5711,6 @@ func (e ServerOperationConfigRef) Valid() bool {
 	case ServerOperationConfigRefArtifactManifestCheck1:
 		return true
 	case ServerOperationConfigRefArtifactTextDiff1:
-		return true
-	case ServerOperationConfigRefAuditReportDiff1:
 		return true
 	case ServerOperationConfigRefDocumentApply1:
 		return true
@@ -12020,7 +12017,6 @@ type PerformanceOperationTotals struct {
 	// Ref - `artifact-text-diff@1` Compare two UTF-8 documents. Without a baseline the patch explains why comparison was skipped.
 	// - `source-diff@1` Compare two source ZIPs by path and digest. Only text changes produce patch lines.
 	// - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.
-	// - `audit-report-diff@1` Compare technical progress in two exported JSON reports from the same Project.
 	// - `document-merge@2` Merge edits to one document type. A conflict leaves only the Run report.
 	// - `json-merge@1` Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.
 	// - `document-merge@1` Merge edits to one document type. Conflicting edits fail without a document or report.
@@ -13550,7 +13546,6 @@ type ServerOperationConfig struct {
 	// Ref - `artifact-text-diff@1` Compare two UTF-8 documents. Without a baseline the patch explains why comparison was skipped.
 	// - `source-diff@1` Compare two source ZIPs by path and digest. Only text changes produce patch lines.
 	// - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.
-	// - `audit-report-diff@1` Compare technical progress in two exported JSON reports from the same Project.
 	// - `document-merge@2` Merge edits to one document type. A conflict leaves only the Run report.
 	// - `json-merge@1` Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.
 	// - `document-merge@1` Merge edits to one document type. Conflicting edits fail without a document or report.
@@ -13661,7 +13656,6 @@ type ServerOperationConfig_Arguments_AdditionalProperties struct {
 // ServerOperationConfigRef - `artifact-text-diff@1` Compare two UTF-8 documents. Without a baseline the patch explains why comparison was skipped.
 // - `source-diff@1` Compare two source ZIPs by path and digest. Only text changes produce patch lines.
 // - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.
-// - `audit-report-diff@1` Compare technical progress in two exported JSON reports from the same Project.
 // - `document-merge@2` Merge edits to one document type. A conflict leaves only the Run report.
 // - `json-merge@1` Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.
 // - `document-merge@1` Merge edits to one document type. Conflicting edits fail without a document or report.

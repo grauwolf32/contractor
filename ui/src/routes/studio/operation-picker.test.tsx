@@ -235,7 +235,7 @@ describe("Server operation catalog", () => {
     );
     expect(
       operations.filter((op) => op.group === "Compare").map((op) => op.title),
-    ).toEqual(["Text", "Source", "OpenAPI", "Audit report"]);
+    ).toEqual(["Text", "Source", "OpenAPI"]);
     expect(
       new Set(
         operations
@@ -276,7 +276,7 @@ describe("Server operation catalog", () => {
       const stage = record(at(added.draft.value, added.path));
       expect(
         Object.hasOwn(record(record(stage.context).artifacts), "before"),
-      ).toBe(["source-diff@1", "audit-report-diff@1"].includes(op.ref));
+      ).toBe(op.ref === "source-diff@1");
       const invalid = patchDraft(
         added.draft,
         [

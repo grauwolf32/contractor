@@ -62,27 +62,6 @@
     "conflict": ""
   },
   {
-    "ref": "audit-report-diff@1",
-    "group": "Compare",
-    "title": "Audit report",
-    "purpose": "Compare technical progress in two exported JSON reports from the same Project.",
-    "inputs": [
-      [
-        { "name": "after", "required": true },
-        { "name": "before", "required": true }
-      ]
-    ],
-    "binding": "string",
-    "arguments": [],
-    "outputs": [
-      { "name": "diff", "required": true, "types": ["application/json"] },
-      { "name": "report", "required": true, "types": ["text/markdown"] }
-    ],
-    "project": false,
-    "write": "",
-    "conflict": ""
-  },
-  {
     "ref": "document-merge@2",
     "group": "Documents",
     "title": "Merge with review",

@@ -77,7 +77,6 @@ func catalog() ([]operation, error) {
 	add(c.ArtifactTextDiff, compare, "Text", "Compare two UTF-8 documents. Without a baseline the patch explains why comparison was skipped.")
 	add(c.SourceDiff, compare, "Source", "Compare two source ZIPs by path and digest. Only text changes produce patch lines.")
 	add(c.OpenAPIDiff, compare, "OpenAPI", "Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.")
-	add(c.AuditReportDiff, compare, "Audit report", "Compare technical progress in two exported JSON reports from the same Project.")
 	op := add(c.DocumentMergeReview, docs, "Merge with review", "Merge edits to one document type. A conflict leaves only the Run report.")
 	op.Conflict = "report"
 	add(c.JSONMerge, docs, "Merge JSON by field", "Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.")

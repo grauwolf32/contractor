@@ -308,9 +308,6 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 	src := zipSource(t, fixture.Base)
 	md := payload("text/markdown", "A document.\n")
 	jsonDoc := func(s string) artifacts.Payload { return payload("application/json", s) }
-	export := func(id string) artifacts.Payload {
-		return jsonDoc(fmt.Sprintf(`{"schema":"contractor.audit.report.v3","auditId":"%s","projectId":"example","generatedFrom":{"auditRevision":1,"projectFindingRevision":0,"auditUpdatedAt":"2026-01-01T10:00:00Z"},"baseline":{"source":"docs"},"profile":{"Name":"docs","Version":"1","Digest":"sha256:%s"},"limits":{"maxRounds":1,"batchSize":1,"maxItemsPerRound":1,"maxItemsTotal":1,"maxSubmittedRuns":1,"maxItemRunAttempts":1,"maxEvidenceBytes":1024},"stopReason":null,"progress":{"tasks":0,"tasksWithTechnicalGap":0,"attempts":0,"findings":0},"tasks":[],"executions":[],"findings":{"unreviewed":[],"proposed":[],"rejected":[],"confirmed":[],"duplicate":[],"needs-evidence":[]},"limitations":[]}`, id, strings.Repeat("a", 64)))
-	}
 	materials := map[string]artifacts.Payload{"source": src, "dependency_report": md, "project_report": md}
 	records := map[string]artifactops.Input{}
 	for k, v := range materials {
@@ -350,7 +347,6 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 		contracts.ResearchSelect:           {"proposals": jsonDoc(string(proposals[0].Input))},
 		contracts.OpenAPIDiff:              {"before": jsonDoc(`{"openapi":"3.1.0","paths":{}}`), "after": jsonDoc(`{"openapi":"3.1.0","paths":{"/sample":{"get":{}}}}`)},
 		contracts.SourceDiff:               {"before": src, "after": zipSource(t, map[string]string{"readme": "two\n"})},
-		contracts.AuditReportDiff:          {"before": export("old"), "after": export("new")},
 		contracts.ArtifactManifest:         {"source": src},
 		contracts.ArtifactTextDiff:         {"before": md, "after": payload("text/plain", "replacement")},
 		contracts.DocumentCompose:          {"first": md, "second": md},

@@ -14,7 +14,6 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
 	"github.com/grauwolf32/contractor/internal/auditdomain"
-	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
@@ -502,11 +501,6 @@ func (m *module) compute(ctx context.Context, id string, in map[string]artifacto
 		out["diff"], out["report"], err = auditdomain.CompareOpenAPI(ctx, a.Data, a.Exact.MediaType, b.Data, b.Exact.MediaType)
 	case contracts.SourceDiff:
 		out["diff"], out["patch"], err = artifactops.SourceDiff(ctx, a, b)
-	case contracts.AuditReportDiff:
-		if a.Exact.MediaType != "application/json" || b.Exact.MediaType != "application/json" {
-			return nil, invalid()
-		}
-		out["diff"], out["report"], err = auditstore.CompareReports(ctx, a.Data, b.Data)
 	case contracts.ArtifactManifest:
 		out["manifest"], err = artifactops.Manifest(id, in)
 	case contracts.ArtifactTextDiff:

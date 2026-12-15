@@ -11,7 +11,6 @@ const (
 	OpenAPIPrepareWorkOperation  = "openapi-prepare-work@1"
 	OpenAPIDiff                  = "openapi-diff@1"
 	SourceDiff                   = "source-diff@1"
-	AuditReportDiff              = "audit-report-diff@1"
 	ArtifactManifest             = "artifact-manifest@1"
 	ArtifactTextDiff             = "artifact-text-diff@1"
 	DocumentComposeMaterials     = "document-compose@2"
@@ -96,7 +95,6 @@ func ArtifactTransforms() map[string]TransformShape {
 		DocumentComposeMaterials: {map[string]bool{"materials": true}, map[string][]string{"document": {"text/markdown"}}},
 		OpenAPIDiff:              {baseline, comparison},
 		SourceDiff:               {pair, map[string][]string{"diff": {"application/json"}, "patch": {"text/x-diff"}}},
-		AuditReportDiff:          {pair, comparison},
 		ArtifactManifest:         {nil, map[string][]string{"manifest": {"application/json"}}},
 		ArtifactTextDiff:         {baseline, map[string][]string{"patch": {"text/x-diff"}}},
 		DocumentCompose:          {nil, map[string][]string{"document": {"text/markdown"}}},

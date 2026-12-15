@@ -957,7 +957,6 @@ ordinary Run creation.
 | --- | --- | --- | --- |
 | `openapi-diff@2` | `openapi-diff@1` | `before` and `after` YAML or JSON | JSON operation changes and a Markdown report |
 | `source-diff@2` | `source-diff@1` | `before` and `after` source ZIPs | File status and digests, with a unified patch for text files |
-| `audit-report-diff@2` | `audit-report-diff@1` | Two exported same-Project `report.json` documents as `before` and `after` | Technical progress comparison in JSON and Markdown |
 | `artifact-manifest@1` | `artifact-manifest@1` | `source`, optionally `dependency_report`, `project_report`, `document` | Run-local content manifest |
 | `artifact-text-diff@2` | `artifact-text-diff@1` | `before` and `after` text | Unified patch |
 | [`document-merge-json@1`](../docs/guides/project-workflows.md#merge-json-objects) | `json-merge@1` → `artifact-text-diff@1` → `artifact-copy@1` | JSON objects `base`, `left`, `right` | Field merge and patch against `left`. Conflicts stop before release. |

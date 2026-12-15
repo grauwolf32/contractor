@@ -212,7 +212,6 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | --- | --- | --- |
 | `openapi-diff@1` | `before` (optional), `after` OpenAPI documents | JSON `diff`, Markdown `report` |
 | `source-diff@1` | `before`, `after` source ZIPs | JSON `diff`, unified text `patch` |
-| `audit-report-diff@1` | `before`, `after` JSON report exports | JSON `diff`, Markdown `report` |
 | `artifact-manifest@1` | Named artifacts | JSON `manifest` |
 | `artifact-manifest-check@1` | JSON `manifest` and required named files | Run-local JSON `report` |
 | `document-validate@1` | JSON or YAML `document` | Run-local JSON `report` |
@@ -257,13 +256,8 @@ files have explicit Git mode records with the regular-file default 100644.
 Source comparison does not track mode changes. Equal texts give an empty patch. An
 absent text baseline gives a comment stating that no baseline was selected.
 
-**SOP-R17.** Audit comparison accepts two supplied machine reports under
-[REV-R78](../audits/review-and-reports.md) from the same Project. Check technical
-progress against the supplied rows and compare assessment counts, attempts,
-gaps and limitations. Preserve profile and baseline differences and both stop
-reasons. No semantic coverage or compliance inference follows. An exported
-document is owner-supplied data. The operation cannot resolve Audit IDs,
-retained result refs or reserved Project namespaces.
+**SOP-R17.** Retired. Exported Audit reports remain governed by
+[REV-R78](../audits/review-and-reports.md).
 
 **SOP-R18.** Named inputs require at least one mandatory slot. A
 `contractor.artifact-manifest.v1` records the originating Run and each selected

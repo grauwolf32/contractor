@@ -60,6 +60,11 @@ func TestRetiredCatalogVersionsAreFixtureOnly(t *testing.T) {
 			t.Errorf("missing required Workflow %s: %v", ref, err)
 		}
 	}
+	for _, ref := range []string{"audit-report-diff@1", "audit-report-diff@2"} {
+		if _, err := current.Workflow(ref); err == nil {
+			t.Errorf("retired Workflow %s still selectable", ref)
+		}
+	}
 	if _, err := current.Workflow("openapi-from-workspace@1"); err == nil {
 		t.Error("removed Workflow still selectable")
 	}
@@ -87,7 +92,6 @@ func TestCatalogProjectMaterials(t *testing.T) {
 		"artifact-archive@2":                   {"artifact-archive@1", []string{"archive"}},
 		"artifact-copy@2":                      {"artifact-copy@1", []string{"result"}},
 		"artifact-text-diff@2":                 {"artifact-text-diff@1", []string{"patch"}},
-		"audit-report-diff@2":                  {"audit-report-diff@1", []string{"diff", "report"}},
 		"document-compose@2":                   {"document-compose@1", []string{"document"}},
 		"document-merge@3":                     {"document-merge@2", []string{"merged_document", "merge_patch"}},
 		"document-rebase@2":                    {"document-rebase@1", []string{"rebased_document", "rebase_patch"}},
