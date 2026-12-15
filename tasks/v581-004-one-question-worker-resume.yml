@@ -27,6 +27,17 @@ context:
     holds. Reuse Artifact.Write and Artifact.Read for the payload.
     On 2026-12-16 the user split general temporary artifact lifecycle into V581-011. This task
     provides its first caller and transactional holder records without depending on early deletion.
+    On 2026-12-16 the user excluded transferring workspace files between allocations.
+    Release the slot on suspension. Restore the conversation on a fresh allocation using
+    the checkpoint and pinned artifacts. The short live-allocation hold suggested in
+    the side discussion remains outside this milestone.
+  prerequisite: >-
+    Checked 2026-12-16 against main 0dfa1854f. The typed Workflow handoff (V580-002,
+    c461eeb2e) and Worker finalization (V580-005, 5a5c823f2) are on codex/workflow-actions
+    only. Neither task is in this branch's index. The existing JSON ActionGate cannot
+    select a pinned action with verified arguments. Keep this task pending until that
+    implementation lands on main. Recheck the integrated action contract and finalization
+    path before starting. Do not copy the other branch or add an alternate decision path.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
     - docs/spec/execution/worker.md#WRK-R66
