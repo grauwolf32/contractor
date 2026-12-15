@@ -219,16 +219,7 @@ func (s *cycleState) measure(t researchTable, d nextDecision, r cycleDelta, kind
 	}
 	tr.Assessment = map[string]string{}
 	for k, p := range d.Predictions {
-		switch {
-		case p.Outside != nil:
-			tr.Assessment[k] = "outside"
-		case p.Unknown != nil:
-			tr.Assessment[k] = "unknown"
-		case scalar(p.Value) == y:
-			tr.Assessment[k] = "match"
-		default:
-			tr.Assessment[k] = "conflict"
-		}
+		tr.Assessment[k] = p.assess(y, true)
 	}
 	// A soft mismatch changes only ranking. Recompute supersession from
 	// the active constraints, so a correction can restore the old version.

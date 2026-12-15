@@ -27,6 +27,9 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 				stage.Operation.Arguments["strategy"] = contracts.ToolArgumentBinding{Source: "literal", Value: "adaptive"}
 			}
 			for key := range shape.Inputs {
+				if ref == contracts.ComparePredictions && key == "state" {
+					continue
+				}
 				if ref == contracts.ApplyActionResult && (key == "tree" || key == "selection" || key == "comparison") {
 					continue
 				}
@@ -99,6 +102,27 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 					t.Fatal("accepted a Worker selection as Project authority")
 				}
 				stage.Context.Artifacts["selection"] = pin
+			}
+			if ref == contracts.ComparePredictions {
+				original := stage.Context.Artifacts
+				single := ContextArtifact{Namespace: "inputs", Name: "state", Required: true}
+				stage.Context.Artifacts = map[string]ContextArtifact{"state": single}
+				if err := ValidateStageExecutor(stage); err != nil {
+					t.Fatal(err)
+				}
+				for _, other := range []string{"tree", "selection"} {
+					stage.Context.Artifacts[other] = original[other]
+					if ValidateStageExecutor(stage) == nil {
+						t.Fatal("mixed review and registry bindings")
+					}
+					delete(stage.Context.Artifacts, other)
+					partial := stage
+					partial.Context.Artifacts = map[string]ContextArtifact{other: original[other]}
+					if ValidateStageExecutor(partial) == nil {
+						t.Fatal("partial registry selection")
+					}
+				}
+				stage.Context.Artifacts = original
 			}
 			for key, input := range stage.Context.Artifacts {
 				if shape.Inputs != nil && !shape.Inputs[key] {

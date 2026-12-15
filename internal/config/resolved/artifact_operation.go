@@ -70,7 +70,14 @@ func validateTransform(stage ResolvedStage, shape contracts.TransformShape) erro
 	} else if len(stage.Operation.Arguments) != 0 {
 		return fmt.Errorf("unexpected artifact operation arguments")
 	}
-	if (stage.Operation.Ref == contracts.ResolveObservations || stage.Operation.Ref == contracts.ComparePredictions || stage.Operation.Ref == contracts.RegistrySnapshot) && inputs["selection"].Namespace != "inputs" {
+	if stage.Operation.Ref == contracts.ComparePredictions {
+		registry := len(inputs) == 2 && inputs["tree"].Required && inputs["selection"].Required && inputs["selection"].Namespace == "inputs"
+		review := len(inputs) == 1 && inputs["state"].Required
+		if !registry && !review {
+			return fmt.Errorf("compare-predictions requires either a state or a tree and Project selection")
+		}
+	}
+	if (stage.Operation.Ref == contracts.ResolveObservations || stage.Operation.Ref == contracts.RegistrySnapshot) && inputs["selection"].Namespace != "inputs" {
 		return fmt.Errorf("research selection requires a Project input")
 	}
 	if len(inputs) > contracts.MaxSelectedMaterials || len(outputs) != len(shape.Outputs) {

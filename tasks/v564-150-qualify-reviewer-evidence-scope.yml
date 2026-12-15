@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: planner-worker
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V564-146, V578-019]
 languages: [go, python]
 goal: >-
@@ -22,7 +22,7 @@ context:
   authority: >-
     The user requested a more general and reliable research cycle on
     2026-12-15 and previously assigned general sufficiency to the LLM.
-    Agent proposal following G35. No live dispatch or default change is
+    On 2026-12-15 the user requested implementation, demo deployment and a live paired GLM comparison with the same budget. No default change is
     assigned by this task.
   specification:
     - docs/spec/artifacts/artifact-store.md#ART-R152

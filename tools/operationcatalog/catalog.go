@@ -135,7 +135,9 @@ func catalog() ([]operation, error) {
 	add(c.RegistrySnapshot, common, "Registry snapshot", "Freeze selected Project hypotheses in a JSON registry.").Project = true
 	op = add(c.EvaluateRules, common, "Evaluate rules", "Use a required vocabulary for a typed prediction table. Omit the slot for Run-local binary forecasts with integer rules.")
 	op.Inputs = [][]slot{slots(true, "menu", "registry", "rules", "vocabulary"), slots(true, "menu", "registry", "rules")}
-	add(c.ComparePredictions, common, "Compare predictions", "Compare selected Project observations with a frozen JSON table by origin group.").Project = true
+	op = add(c.ComparePredictions, common, "Compare predictions", "Compare a table with selected Project observations or prepare a Reviewer evidence table from one exact Run state.")
+	op.Inputs = [][]slot{slots(true, "selection", "tree"), slots(true, "state")}
+	op.Project = true
 	op = add(c.SelectCheck, fixed, "Select check", "Choose from a fixed JSON proposal pool with a literal strategy.")
 	op.Binding = "literal"
 	op.Arguments = slots(true, "strategy")

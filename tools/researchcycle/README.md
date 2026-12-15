@@ -122,6 +122,18 @@ original field in the instructions. All four publish the same review format.
 The [paired comparisons](../../docs/research/typed-readings-20261215/review.md)
 did not justify changing the Reviewer in Simple or Adaptive.
 
+[Version 5](../../configs/workflows/research_review_v5.yaml) and
+[version 6](../../configs/workflows/research_review_v6.yaml) use the
+G34C objective on the same input. Version 6 first runs
+`compare-predictions@1` on the single state. Each evidence row gives
+a check ID, origin, measurement availability, the recorded reading
+reference when available and one assessment per version in column order.
+The Reviewer still sees the original typed values and decides whether
+to abstain. A shared table digest only identifies the table. To try both
+use [the same state bytes](../../api/testdata/research-cycle/review-state.json)
+as the sole input. The first four observations match one candidate.
+The fifth condition has no measurement. See [the comparison plan](../../docs/research/glm-review-table-20261215/PLAN.md).
+
 ### Separate registry path
 
 The `research-cycle@2` profile selects a single pinned seed. Set the family

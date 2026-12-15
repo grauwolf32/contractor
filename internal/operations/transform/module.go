@@ -244,7 +244,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			switch m.ref {
 			case contracts.SelectCheck, contracts.RecordObservation, contracts.RankCandidates, contracts.ResolveObservations, contracts.RegistrySnapshot, contracts.EvaluateRules, contracts.ComparePredictions, contracts.SelectAction, contracts.ApplyActionResult:
 				limit = artifactops.MaxResearchBytes
-				if (m.ref == contracts.SelectAction || m.ref == contracts.ApplyActionResult) && names[i] == "state" {
+				if names[i] == "state" {
 					limit = artifactops.MaxResearchStateBytes
 				}
 				if item.MediaType != "application/json" {
@@ -291,6 +291,9 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			if err != nil || c.Inputs["selection"].Revision == nil {
 				return err
 			}
+		}
+		if _, review := inputs["state"]; m.ref == contracts.ComparePredictions && review {
+			return nil
 		}
 		if m.ref == contracts.ResolveObservations || m.ref == contracts.ComparePredictions || m.ref == contracts.ApplyActionResult {
 			readings, err = m.selectedReadings(ctx, t, c, inputs)
@@ -343,7 +346,11 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		outputs = map[string][]byte{"tree": data}
 	} else if m.ref == contracts.ComparePredictions {
 		var data []byte
-		data, err = artifactops.CompareResearch(inputs["tree"].Data, readings.facts, readings.evidence)
+		if state, ok := inputs["state"]; ok {
+			data, err = artifactops.ReviewEvidence(state)
+		} else {
+			data, err = artifactops.CompareResearch(inputs["tree"].Data, readings.facts, readings.evidence)
+		}
 		outputs = map[string][]byte{"comparison": data}
 	} else if m.ref == contracts.ResolveObservations {
 		outputs, err = artifactops.PrepareResearch(inputs["tree"].Data, readings.facts, readings.evidence)

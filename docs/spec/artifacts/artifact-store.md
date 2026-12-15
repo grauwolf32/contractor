@@ -1973,6 +1973,16 @@ measurements, authorizing reads from references or changing the registry.
   and unqueried materials. On review reads and writes reject duplicate
   check or observation IDs, orphan observations and readings outside their
   exact typed domain.
+- For the opt-in `state` and `comparison` bindings, keep that original
+  Reviewer view and append `evidenceTable` with SOP-R36 version keys,
+  rows and a note on unknown provenance. Use `read_research_context`.
+  Verify the comparison's exact state reference and digest, every ordered
+  key, measurement flag, origin, reading descriptor and typed cell against
+  the assigned state on reads and writes. Reject mismatches or a joined
+  view over 64 KiB of compact UTF-8 JSON without truncation. Do not fetch
+  a reading by reference or infer independence from the table digest.
+  The bundled `research-review@5` and `research-review@6` use the same
+  Reviewer, objective and token grant. Only version 6 supplies comparison.
 - Two separately selected readers accept only this same final state.
   `read_research_answers()` changes only the answer field `observed` to
   `measuredValue`. `read_research_rows()` also joins by exact check ID,
@@ -2000,7 +2010,8 @@ measurements, authorizing reads from references or changing the registry.
   illustrate this separation.
 
 **ART-R153.** `record_research_review(decision, candidate, observations,
-reason)` requires only the exact `state` input of ART-R152. The model
+reason)` requires the exact `state` alone or with its bound SOP-R36
+comparison as in ART-R152. Always pin the original state. The model
 judges sufficiency. Runtime validates references and assembles the JSON
 `review` in the assigned namespace with schema
 `contractor.research.review.v1`, `state` (exact `ref` and SHA-256 `digest`),
