@@ -1,0 +1,35 @@
+schema_version: '1.0'
+id: V577-111
+title: Use the catalog-bound Scheduler ETag in public handler conformance
+milestone: model-settings-2026-12
+epic: execution-core
+kind: defect
+introduced_by: V577-002
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- go
+goal: Use the catalog-bound Scheduler ETag in public handler conformance.
+context:
+  authority: User follow-up to the local main review on 2026-12-15.
+  finding: internal/httpapi/public/openapi_contract_test.go:434,448 compares the GET and PUT entity tags with
+    bare revisions. This blocks checking the updated Run response on main 66fc75943.
+  siblings: SchedulerSettingsGetReplaceAndNoOp and PostgresPublicRunInitializationAndFrozenOutput already use
+    catalogTag for both revisions.
+scope:
+  in:
+  - Use that same exact helper for both assertions and retain the GET tag as the conditional write precondition.
+  - Verify the shared public handler contract and PostgreSQL Run flow.
+  out:
+  - No changes to production code, settings, catalog or HTTP formats.
+acceptance_criteria:
+- id: A1
+  text: Use that same exact helper for both assertions and retain the GET tag as the conditional write precondition.
+- id: A2
+  text: Verify the shared public handler contract and PostgreSQL Run flow.
+tests:
+- command: go test -tags=integration -count=1 -v ./internal/httpapi/public -run '^Test(ImplementedPublicHandlersConformToOpenAPI|SchedulerSettingsGetReplaceAndNoOp|PostgresPublicRunInitializationAndFrozenOutput|OperationsSettingsKeepUnsupportedMediaType)$'
+  covers:
+  - A1
+  - A2
