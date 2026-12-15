@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V490-003
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -46,3 +46,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 0db78aecfc725b8419df47a710737f78b656f0bf
+verification: 282 control, projection and Go interop tests and 35 CLI and watchdog tests passed. Targeted Go runtimewire
+  cases passed. The Python boundary tests failed in all four cases before the fix.
