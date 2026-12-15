@@ -1,0 +1,44 @@
+schema_version: "1.0"
+id: V564-154
+title: "Qualify guidance for exact observation IDs and bounded Reviewer reasons"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V564-152]
+languages: [python]
+goal: >-
+  Determine whether a clearer tool contract can prevent rejected writes
+  without losing valid references, useful reasoning or justified refusals.
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-15 under the user's request to track
+    experimental issues and keep the tool interface simple for the model.
+  review: docs/research/glm-compact-review-20261215/README.md
+  finding: >-
+    G38 registered 18 rejected record_research_review attempts in 16 of
+    48 formal Runs. Ten calls supplied descriptions instead of IDs and
+    eight exceeded the 1024-character reason bound. One of the ten also
+    omitted decision. All Runs eventually published.
+  boundary: >-
+    Keep validation and publication in the existing tool. Expanding
+    the schema, using exact observed IDs or giving a minimal call example
+    are candidate interventions. Never parse prose into an accepted ID.
+scope:
+  in:
+    - "Inspect the actual serialized tool schema and feedback seen on a failed attempt. Reproduce the three causes in a test-only fixture."
+    - "Compare the existing tool, concise field guidance and, if already supported, IDs constrained to the current measured checks and a bound from MAX_REASON. Show a valid sufficient and insufficient call. Preserve unknown evidence."
+    - "Freeze a paired plan separating first-write acceptance from final delivery. Include missing readings, arbitrary check names, no observations, length boundaries and multiple origin groups."
+  out:
+    - "No relaxation of validation, extra automatic call, publication fallback, changed default or live campaign under this proposal."
+acceptance_criteria:
+  - id: A1
+    text: "Reconcile all 18 rejections in G38, including the overlapping missing decision. Demonstrate how guidance reaches the model and which failures remain."
+  - id: A2
+    text: "Record the allowed set and serialized cost at 0, 1 and 24 readings. Include stale IDs, duplicates, unknowns, reasons at the bound and one character beyond it. Specify a disjoint test set and acceptance rule for subsequent qualification."
+tests:
+  - command: "python3 docs/research/glm-compact-review-20261215/score.py"
+    covers: [A1]
+  - command: "Record the focused schema and reference checks in the experiment report."
+    covers: [A1, A2]
