@@ -555,10 +555,13 @@
         },
         "preparedDocument": {
           "required": ["toolset"],
+          "dependentRequired": { "progress": ["scope", "seed"] },
           "type": "object",
           "additionalProperties": false,
           "properties": {
             "toolset": { "enum": ["openapi@1", "likec4@1"] },
+            "scope": { "enum": ["reminder", "groups"] },
+            "progress": { "$ref": "common.schema.json#/$defs/exactArtifactRef" },
             "seed": { "$ref": "common.schema.json#/$defs/exactArtifactRef" }
           }
         },

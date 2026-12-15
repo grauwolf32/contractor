@@ -480,7 +480,11 @@ ModelPolicy selected by the Run's ResolvedExecutionConfig to the in-process
 Worker runtime factory. When `preparedDocument` is present, OpenAPI or LikeC4 preparation
 completes within this step, before Worker construction and the ready response
 ([TLS-R21](../tools/toolsets.md)). An invalid document or unavailable exact
-seed fails preparation without starting the model. The ordinary preparation
+seed fails preparation without starting the model. For scoped passes
+validate the one source pin and any private prior progress against the
+exact seed under [TLS-R49](../tools/toolsets.md#TLS-R49) before preparing
+the editable revision. Stale or malformed progress fails preparation.
+The ordinary preparation
 deadline and allocation rollback apply. A confirmed Run binding survives
 rollback and takes precedence on a subsequent allocation.
 

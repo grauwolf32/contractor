@@ -719,6 +719,27 @@ their original meaning.
   directed edges with multiplicity. Ignore layout and display labels. Reject
   loss of prior structural entries. A supplied baseline must compile.
 
+The optional scope variants bind the report to the exact source Artifact,
+scope mode and document. Check the exact progress revision, media type
+`application/json`, 32 KiB limit, unique keys, schema, continuation decision
+and source and document pins before using it. Failure cannot authorize a
+new batch. Reuse normal read error classification and conditional write
+reconciliation. Expose only `previousPass.reviewed` and `remaining` on
+`get_openapi_info` or `read_likec4`, plus `openGroups` for `groups`.
+Reading this projection is required before finishing an inherited pass.
+
+In group mode the finish tool also takes `opened` and `resolved` arrays
+of up to 32 entries each. Keep up to 32 distinct trimmed names of 1–96
+characters. Every resolution names one inherited group, an `outcome`
+of `checked` or `excluded`, and a trimmed 1–160 character `reason`.
+Reject unknown or duplicate resolutions, reopening a resolved group in
+the same update, invalid records and overflow. Keep omitted groups open.
+Nonempty groups block a stop even on an unchanged document. Report overflow
+as unfinished work in `remaining` when reducing the batch. Neither mode
+treats a comment as an empty string. Preserve resolutions in progress
+for review. A failed write cannot replace a checked record. These are
+claims about the selected scope. Check correctness independently.
+
 The tools compute local document semantics. The Worker judges outstanding
 source scope. The authored Workflow owns the iteration count and exits.
 Revisit the stop condition if checked quiet passes miss material additions

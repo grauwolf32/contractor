@@ -2751,6 +2751,8 @@ type PreparedDocumentSpec struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Seed          *ArtifactRef           `protobuf:"bytes,1,opt,name=seed,proto3" json:"seed,omitempty"`
 	Toolset       *string                `protobuf:"bytes,2,opt,name=toolset,proto3,oneof" json:"toolset,omitempty"`
+	Scope         *string                `protobuf:"bytes,3,opt,name=scope,proto3,oneof" json:"scope,omitempty"`
+	Progress      *ArtifactRef           `protobuf:"bytes,4,opt,name=progress,proto3" json:"progress,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2797,6 +2799,20 @@ func (x *PreparedDocumentSpec) GetToolset() string {
 		return *x.Toolset
 	}
 	return ""
+}
+
+func (x *PreparedDocumentSpec) GetScope() string {
+	if x != nil && x.Scope != nil {
+		return *x.Scope
+	}
+	return ""
+}
+
+func (x *PreparedDocumentSpec) GetProgress() *ArtifactRef {
+	if x != nil {
+		return x.Progress
+	}
+	return nil
 }
 
 // These are existing versioned domain documents, not RPC envelopes. Their
@@ -10000,12 +10016,15 @@ const file_runtime_proto_rawDesc = "" +
 	"_namespaceB\x16\n" +
 	"\x14_worker_session_modeB\r\n" +
 	"\v_project_idB\x13\n" +
-	"\x11_lease_expires_at\"\x7f\n" +
+	"\x11_lease_expires_at\"\xea\x01\n" +
 	"\x14PreparedDocumentSpec\x12<\n" +
 	"\x04seed\x18\x01 \x01(\v2(.contractor.runtime.v1alpha1.ArtifactRefR\x04seed\x12\x1d\n" +
-	"\atoolset\x18\x02 \x01(\tH\x00R\atoolset\x88\x01\x01B\n" +
+	"\atoolset\x18\x02 \x01(\tH\x00R\atoolset\x88\x01\x01\x12\x19\n" +
+	"\x05scope\x18\x03 \x01(\tH\x01R\x05scope\x88\x01\x01\x12D\n" +
+	"\bprogress\x18\x04 \x01(\v2(.contractor.runtime.v1alpha1.ArtifactRefR\bprogressB\n" +
 	"\n" +
-	"\b_toolset\"9\n" +
+	"\b_toolsetB\b\n" +
+	"\x06_scope\"9\n" +
 	"\x15AgentTemplateDocument\x12\x17\n" +
 	"\x04json\x18\x01 \x01(\fH\x00R\x04json\x88\x01\x01B\a\n" +
 	"\x05_json\"7\n" +
@@ -11019,198 +11038,199 @@ var file_runtime_proto_depIdxs = []int32{
 	70,  // 43: contractor.runtime.v1alpha1.AllocationSpec.engagement:type_name -> contractor.runtime.v1alpha1.EngagementAllocation
 	40,  // 44: contractor.runtime.v1alpha1.AllocationSpec.prepared_document:type_name -> contractor.runtime.v1alpha1.PreparedDocumentSpec
 	51,  // 45: contractor.runtime.v1alpha1.PreparedDocumentSpec.seed:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	148, // 46: contractor.runtime.v1alpha1.MapOfString.values:type_name -> contractor.runtime.v1alpha1.MapOfString.ValuesEntry
-	49,  // 47: contractor.runtime.v1alpha1.WorkerContextManagement.instructions:type_name -> contractor.runtime.v1alpha1.ResolvedInstructions
-	51,  // 48: contractor.runtime.v1alpha1.ResolvedSkill.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	52,  // 49: contractor.runtime.v1alpha1.ListOfResolvedSkill.values:type_name -> contractor.runtime.v1alpha1.ResolvedSkill
-	51,  // 50: contractor.runtime.v1alpha1.WorkerCompletionContract.context:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	51,  // 51: contractor.runtime.v1alpha1.WorkerCompletionContract.result_artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	55,  // 52: contractor.runtime.v1alpha1.WorkerHandle.agent_template_ref:type_name -> contractor.runtime.v1alpha1.AgentTemplateRef
-	56,  // 53: contractor.runtime.v1alpha1.WorkerHandle.worker_runtime_ref:type_name -> contractor.runtime.v1alpha1.WorkerRuntimeRef
-	45,  // 54: contractor.runtime.v1alpha1.WorkerHandle.agent_card:type_name -> contractor.runtime.v1alpha1.AgentCardDocument
-	62,  // 55: contractor.runtime.v1alpha1.AllocationWorkspace.sources:type_name -> contractor.runtime.v1alpha1.ListOfWorkspaceSource
-	66,  // 56: contractor.runtime.v1alpha1.AllocationWorkspace.state:type_name -> contractor.runtime.v1alpha1.NullableWorkspaceState
-	67,  // 57: contractor.runtime.v1alpha1.AllocationWorkspace.export:type_name -> contractor.runtime.v1alpha1.NullableWorkspaceExport
-	59,  // 58: contractor.runtime.v1alpha1.AllocationWorkspace.files:type_name -> contractor.runtime.v1alpha1.ListOfWorkspaceFile
-	59,  // 59: contractor.runtime.v1alpha1.AllocationWorkspace.sets:type_name -> contractor.runtime.v1alpha1.ListOfWorkspaceFile
-	60,  // 60: contractor.runtime.v1alpha1.ListOfWorkspaceFile.values:type_name -> contractor.runtime.v1alpha1.WorkspaceFile
-	51,  // 61: contractor.runtime.v1alpha1.WorkspaceFile.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	51,  // 62: contractor.runtime.v1alpha1.WorkspaceSource.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	61,  // 63: contractor.runtime.v1alpha1.ListOfWorkspaceSource.values:type_name -> contractor.runtime.v1alpha1.WorkspaceSource
-	51,  // 64: contractor.runtime.v1alpha1.WorkspaceState.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	58,  // 65: contractor.runtime.v1alpha1.NullableAllocationWorkspace.value:type_name -> contractor.runtime.v1alpha1.AllocationWorkspace
-	149, // 66: contractor.runtime.v1alpha1.NullableAllocationWorkspace.null:type_name -> google.protobuf.NullValue
-	63,  // 67: contractor.runtime.v1alpha1.NullableWorkspaceState.value:type_name -> contractor.runtime.v1alpha1.WorkspaceState
-	149, // 68: contractor.runtime.v1alpha1.NullableWorkspaceState.null:type_name -> google.protobuf.NullValue
-	64,  // 69: contractor.runtime.v1alpha1.NullableWorkspaceExport.value:type_name -> contractor.runtime.v1alpha1.WorkspaceExport
-	149, // 70: contractor.runtime.v1alpha1.NullableWorkspaceExport.null:type_name -> google.protobuf.NullValue
-	68,  // 71: contractor.runtime.v1alpha1.NullablePerformanceMetricsRequest.value:type_name -> contractor.runtime.v1alpha1.PerformanceMetricsRequest
-	149, // 72: contractor.runtime.v1alpha1.NullablePerformanceMetricsRequest.null:type_name -> google.protobuf.NullValue
-	51,  // 73: contractor.runtime.v1alpha1.EngagementAllocation.engagement:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	71,  // 74: contractor.runtime.v1alpha1.EngagementAllocation.http:type_name -> contractor.runtime.v1alpha1.HTTPAssignment
-	72,  // 75: contractor.runtime.v1alpha1.HTTPAssignment.limits:type_name -> contractor.runtime.v1alpha1.HTTPLimits
-	77,  // 76: contractor.runtime.v1alpha1.HTTPAssignment.routes:type_name -> contractor.runtime.v1alpha1.ListOfHTTPRoute
-	77,  // 77: contractor.runtime.v1alpha1.HTTPAssignment.exclusions:type_name -> contractor.runtime.v1alpha1.ListOfHTTPRoute
-	78,  // 78: contractor.runtime.v1alpha1.HTTPAssignment.identities:type_name -> contractor.runtime.v1alpha1.ListOfHTTPIdentity
-	79,  // 79: contractor.runtime.v1alpha1.HTTPAssignment.protected_destinations:type_name -> contractor.runtime.v1alpha1.ListOfProtectedDestination
-	8,   // 80: contractor.runtime.v1alpha1.HTTPRoute.path_prefixes:type_name -> contractor.runtime.v1alpha1.ListOfString
-	8,   // 81: contractor.runtime.v1alpha1.HTTPRoute.methods:type_name -> contractor.runtime.v1alpha1.ListOfString
-	8,   // 82: contractor.runtime.v1alpha1.HTTPRoute.address_ranges:type_name -> contractor.runtime.v1alpha1.ListOfString
-	8,   // 83: contractor.runtime.v1alpha1.HTTPIdentity.origins:type_name -> contractor.runtime.v1alpha1.ListOfString
-	75,  // 84: contractor.runtime.v1alpha1.HTTPIdentity.credential:type_name -> contractor.runtime.v1alpha1.RuntimeCredentialRef
-	8,   // 85: contractor.runtime.v1alpha1.ProtectedDestination.addresses:type_name -> contractor.runtime.v1alpha1.ListOfString
-	73,  // 86: contractor.runtime.v1alpha1.ListOfHTTPRoute.values:type_name -> contractor.runtime.v1alpha1.HTTPRoute
-	74,  // 87: contractor.runtime.v1alpha1.ListOfHTTPIdentity.values:type_name -> contractor.runtime.v1alpha1.HTTPIdentity
-	76,  // 88: contractor.runtime.v1alpha1.ListOfProtectedDestination.values:type_name -> contractor.runtime.v1alpha1.ProtectedDestination
-	81,  // 89: contractor.runtime.v1alpha1.AllocationFinalResponse.report:type_name -> contractor.runtime.v1alpha1.AllocationFinalReport
-	46,  // 90: contractor.runtime.v1alpha1.AllocationFinalReport.worker:type_name -> contractor.runtime.v1alpha1.ExecutionReportDocument
-	47,  // 91: contractor.runtime.v1alpha1.AllocationFinalReport.runtime:type_name -> contractor.runtime.v1alpha1.RuntimeReportDocument
-	149, // 92: contractor.runtime.v1alpha1.NullableString.null:type_name -> google.protobuf.NullValue
-	51,  // 93: contractor.runtime.v1alpha1.ExactArtifact.ref:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	51,  // 94: contractor.runtime.v1alpha1.Material.ref:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	84,  // 95: contractor.runtime.v1alpha1.ListOfMaterial.values:type_name -> contractor.runtime.v1alpha1.Material
-	51,  // 96: contractor.runtime.v1alpha1.ListOfArtifactRef.values:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	86,  // 97: contractor.runtime.v1alpha1.AuditEvidenceRequest.sources:type_name -> contractor.runtime.v1alpha1.ListOfArtifactRef
-	8,   // 98: contractor.runtime.v1alpha1.AuditEvidenceRequest.tested_conditions:type_name -> contractor.runtime.v1alpha1.ListOfString
-	8,   // 99: contractor.runtime.v1alpha1.AuditEvidenceRequest.limitations:type_name -> contractor.runtime.v1alpha1.ListOfString
-	85,  // 100: contractor.runtime.v1alpha1.AuditEvidenceReceipt.selected_sources:type_name -> contractor.runtime.v1alpha1.ListOfMaterial
-	84,  // 101: contractor.runtime.v1alpha1.AuditEvidenceReceipt.material:type_name -> contractor.runtime.v1alpha1.Material
-	85,  // 102: contractor.runtime.v1alpha1.AuditEvidenceReceipt.sources:type_name -> contractor.runtime.v1alpha1.ListOfMaterial
-	8,   // 103: contractor.runtime.v1alpha1.AuditConclusion.tested_conditions:type_name -> contractor.runtime.v1alpha1.ListOfString
-	8,   // 104: contractor.runtime.v1alpha1.AuditConclusion.limitations:type_name -> contractor.runtime.v1alpha1.ListOfString
-	85,  // 105: contractor.runtime.v1alpha1.AuditConclusion.evidence:type_name -> contractor.runtime.v1alpha1.ListOfMaterial
-	89,  // 106: contractor.runtime.v1alpha1.AuditJudgmentUpdate.conclusion:type_name -> contractor.runtime.v1alpha1.AuditConclusion
-	90,  // 107: contractor.runtime.v1alpha1.ListOfAuditJudgmentUpdate.values:type_name -> contractor.runtime.v1alpha1.AuditJudgmentUpdate
-	91,  // 108: contractor.runtime.v1alpha1.AuditJudgmentsRequest.items:type_name -> contractor.runtime.v1alpha1.ListOfAuditJudgmentUpdate
-	93,  // 109: contractor.runtime.v1alpha1.ListOfAuditGeneration.values:type_name -> contractor.runtime.v1alpha1.AuditGeneration
-	84,  // 110: contractor.runtime.v1alpha1.AuditJudgmentReceipt.material:type_name -> contractor.runtime.v1alpha1.Material
-	94,  // 111: contractor.runtime.v1alpha1.AuditJudgmentReceipt.generations:type_name -> contractor.runtime.v1alpha1.ListOfAuditGeneration
-	94,  // 112: contractor.runtime.v1alpha1.AuditJudgmentStale.current_generations:type_name -> contractor.runtime.v1alpha1.ListOfAuditGeneration
-	95,  // 113: contractor.runtime.v1alpha1.AuditJudgmentsResponse.receipt:type_name -> contractor.runtime.v1alpha1.AuditJudgmentReceipt
-	96,  // 114: contractor.runtime.v1alpha1.AuditJudgmentsResponse.stale:type_name -> contractor.runtime.v1alpha1.AuditJudgmentStale
-	98,  // 115: contractor.runtime.v1alpha1.SitemapSource.provenance:type_name -> contractor.runtime.v1alpha1.SitemapProvenance
-	83,  // 116: contractor.runtime.v1alpha1.SitemapSource.artifact:type_name -> contractor.runtime.v1alpha1.ExactArtifact
-	8,   // 117: contractor.runtime.v1alpha1.SitemapStructuralParameter.allowed:type_name -> contractor.runtime.v1alpha1.ListOfString
-	100, // 118: contractor.runtime.v1alpha1.ListOfSitemapStructuralParameter.values:type_name -> contractor.runtime.v1alpha1.SitemapStructuralParameter
-	8,   // 119: contractor.runtime.v1alpha1.SitemapEditorRule.parameters:type_name -> contractor.runtime.v1alpha1.ListOfString
-	101, // 120: contractor.runtime.v1alpha1.SitemapEditorRule.structural:type_name -> contractor.runtime.v1alpha1.ListOfSitemapStructuralParameter
-	102, // 121: contractor.runtime.v1alpha1.ListOfSitemapEditorRule.values:type_name -> contractor.runtime.v1alpha1.SitemapEditorRule
-	99,  // 122: contractor.runtime.v1alpha1.SitemapEditorSource.expected:type_name -> contractor.runtime.v1alpha1.SitemapSource
-	103, // 123: contractor.runtime.v1alpha1.SitemapEditorSource.rules:type_name -> contractor.runtime.v1alpha1.ListOfSitemapEditorRule
-	8,   // 124: contractor.runtime.v1alpha1.SitemapEditorMutation.member_ids:type_name -> contractor.runtime.v1alpha1.ListOfString
-	8,   // 125: contractor.runtime.v1alpha1.SitemapEditorMutation.tags:type_name -> contractor.runtime.v1alpha1.ListOfString
-	104, // 126: contractor.runtime.v1alpha1.SitemapEditorMutation.source:type_name -> contractor.runtime.v1alpha1.SitemapEditorSource
-	105, // 127: contractor.runtime.v1alpha1.SitemapMutationRequest.mutation:type_name -> contractor.runtime.v1alpha1.SitemapEditorMutation
-	51,  // 128: contractor.runtime.v1alpha1.SitemapMutationResult.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	107, // 129: contractor.runtime.v1alpha1.SitemapMutationResponse.result:type_name -> contractor.runtime.v1alpha1.SitemapMutationResult
-	8,   // 130: contractor.runtime.v1alpha1.SitemapSnapshotSelection.groups:type_name -> contractor.runtime.v1alpha1.ListOfString
-	8,   // 131: contractor.runtime.v1alpha1.SitemapSnapshotSelection.members:type_name -> contractor.runtime.v1alpha1.ListOfString
-	109, // 132: contractor.runtime.v1alpha1.SitemapSnapshotRequest.selection:type_name -> contractor.runtime.v1alpha1.SitemapSnapshotSelection
-	83,  // 133: contractor.runtime.v1alpha1.SitemapSnapshotResult.artifact:type_name -> contractor.runtime.v1alpha1.ExactArtifact
-	111, // 134: contractor.runtime.v1alpha1.SitemapSnapshotResponse.result:type_name -> contractor.runtime.v1alpha1.SitemapSnapshotResult
-	8,   // 135: contractor.runtime.v1alpha1.SitemapObservation.tags:type_name -> contractor.runtime.v1alpha1.ListOfString
-	8,   // 136: contractor.runtime.v1alpha1.SitemapObservation.parameters:type_name -> contractor.runtime.v1alpha1.ListOfString
-	113, // 137: contractor.runtime.v1alpha1.ListOfSitemapObservation.values:type_name -> contractor.runtime.v1alpha1.SitemapObservation
-	115, // 138: contractor.runtime.v1alpha1.ListOfSitemapCollectionGap.values:type_name -> contractor.runtime.v1alpha1.SitemapCollectionGap
-	114, // 139: contractor.runtime.v1alpha1.SitemapCollectionIngress.observations:type_name -> contractor.runtime.v1alpha1.ListOfSitemapObservation
-	116, // 140: contractor.runtime.v1alpha1.SitemapCollectionIngress.gaps:type_name -> contractor.runtime.v1alpha1.ListOfSitemapCollectionGap
-	51,  // 141: contractor.runtime.v1alpha1.SitemapCollectionIngress.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	117, // 142: contractor.runtime.v1alpha1.SitemapCollectionRequest.input:type_name -> contractor.runtime.v1alpha1.SitemapCollectionIngress
-	86,  // 143: contractor.runtime.v1alpha1.ArtifactListResponse.artifacts:type_name -> contractor.runtime.v1alpha1.ListOfArtifactRef
-	51,  // 144: contractor.runtime.v1alpha1.ArtifactReadTarget.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	51,  // 145: contractor.runtime.v1alpha1.ArtifactMetadataResponse.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	82,  // 146: contractor.runtime.v1alpha1.ProjectFindingSummary.state:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 147: contractor.runtime.v1alpha1.ProjectFindingSummary.analyst_verdict:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 148: contractor.runtime.v1alpha1.ProjectFindingSummary.analyst_severity:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 149: contractor.runtime.v1alpha1.ProjectFindingSummary.duplicate_target_id:type_name -> contractor.runtime.v1alpha1.NullableString
-	125, // 150: contractor.runtime.v1alpha1.ListOfProjectFindingSummary.values:type_name -> contractor.runtime.v1alpha1.ProjectFindingSummary
-	126, // 151: contractor.runtime.v1alpha1.FindingListResponse.items:type_name -> contractor.runtime.v1alpha1.ListOfProjectFindingSummary
-	82,  // 152: contractor.runtime.v1alpha1.FindingListResponse.next_cursor:type_name -> contractor.runtime.v1alpha1.NullableString
-	83,  // 153: contractor.runtime.v1alpha1.ProjectFinding.first_proposal:type_name -> contractor.runtime.v1alpha1.ExactArtifact
-	130, // 154: contractor.runtime.v1alpha1.ProjectFinding.claim:type_name -> contractor.runtime.v1alpha1.FindingClaimDocument
-	82,  // 155: contractor.runtime.v1alpha1.ProjectFinding.state:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 156: contractor.runtime.v1alpha1.ProjectFinding.analyst_verdict:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 157: contractor.runtime.v1alpha1.ProjectFinding.analyst_severity:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 158: contractor.runtime.v1alpha1.ProjectFinding.rationale:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 159: contractor.runtime.v1alpha1.ProjectFinding.actor_id:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 160: contractor.runtime.v1alpha1.ProjectFinding.assessed_at:type_name -> contractor.runtime.v1alpha1.NullableString
-	82,  // 161: contractor.runtime.v1alpha1.ProjectFinding.duplicate_target_id:type_name -> contractor.runtime.v1alpha1.NullableString
-	131, // 162: contractor.runtime.v1alpha1.ListOfFindingRevisionSelection.values:type_name -> contractor.runtime.v1alpha1.FindingRevisionSelection
-	132, // 163: contractor.runtime.v1alpha1.FindingSelectionRequest.findings:type_name -> contractor.runtime.v1alpha1.ListOfFindingRevisionSelection
-	8,   // 164: contractor.runtime.v1alpha1.FindingSelectionRequest.receipt_ids:type_name -> contractor.runtime.v1alpha1.ListOfString
-	83,  // 165: contractor.runtime.v1alpha1.FindingSelectionResponse.artifact:type_name -> contractor.runtime.v1alpha1.ExactArtifact
-	51,  // 166: contractor.runtime.v1alpha1.ArtifactPayloadMetadata.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	135, // 167: contractor.runtime.v1alpha1.ArtifactReadFrame.header:type_name -> contractor.runtime.v1alpha1.ArtifactPayloadMetadata
-	51,  // 168: contractor.runtime.v1alpha1.ArtifactWriteHeader.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	137, // 169: contractor.runtime.v1alpha1.ArtifactWriteFrame.header:type_name -> contractor.runtime.v1alpha1.ArtifactWriteHeader
-	86,  // 170: contractor.runtime.v1alpha1.FindingSubmissionHeader.evidence_refs:type_name -> contractor.runtime.v1alpha1.ListOfArtifactRef
-	86,  // 171: contractor.runtime.v1alpha1.FindingSubmissionHeader.operation_refs:type_name -> contractor.runtime.v1alpha1.ListOfArtifactRef
-	0,   // 172: contractor.runtime.v1alpha1.FindingDocumentChunk.document:type_name -> contractor.runtime.v1alpha1.FindingDocumentKind
-	139, // 173: contractor.runtime.v1alpha1.FindingSubmissionFrame.header:type_name -> contractor.runtime.v1alpha1.FindingSubmissionHeader
-	140, // 174: contractor.runtime.v1alpha1.FindingSubmissionFrame.chunk:type_name -> contractor.runtime.v1alpha1.FindingDocumentChunk
-	83,  // 175: contractor.runtime.v1alpha1.ListOfExactArtifact.values:type_name -> contractor.runtime.v1alpha1.ExactArtifact
-	83,  // 176: contractor.runtime.v1alpha1.FindingSubmissionReceipt.proposal:type_name -> contractor.runtime.v1alpha1.ExactArtifact
-	142, // 177: contractor.runtime.v1alpha1.FindingSubmissionReceipt.evidence:type_name -> contractor.runtime.v1alpha1.ListOfExactArtifact
-	51,  // 178: contractor.runtime.v1alpha1.NamedResultArtifact.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	144, // 179: contractor.runtime.v1alpha1.ListOfNamedResultArtifact.values:type_name -> contractor.runtime.v1alpha1.NamedResultArtifact
-	145, // 180: contractor.runtime.v1alpha1.ResultArtifactCheck.artifacts:type_name -> contractor.runtime.v1alpha1.ListOfNamedResultArtifact
-	1,   // 181: contractor.runtime.v1alpha1.ControlPlane.Bootstrap:input_type -> contractor.runtime.v1alpha1.BootstrapRequest
-	12,  // 182: contractor.runtime.v1alpha1.ControlPlane.Register:input_type -> contractor.runtime.v1alpha1.AgentRegistration
-	4,   // 183: contractor.runtime.v1alpha1.ControlPlane.Heartbeat:input_type -> contractor.runtime.v1alpha1.AgentHeartbeat
-	22,  // 184: contractor.runtime.v1alpha1.Allocation.PlannerOperation:input_type -> contractor.runtime.v1alpha1.PlannerOperationRequest
-	26,  // 185: contractor.runtime.v1alpha1.Allocation.GatewayRecovery:input_type -> contractor.runtime.v1alpha1.GatewayRecoveryRequest
-	87,  // 186: contractor.runtime.v1alpha1.Allocation.SubmitAuditEvidence:input_type -> contractor.runtime.v1alpha1.AuditEvidenceRequest
-	92,  // 187: contractor.runtime.v1alpha1.Allocation.SubmitAuditJudgments:input_type -> contractor.runtime.v1alpha1.AuditJudgmentsRequest
-	106, // 188: contractor.runtime.v1alpha1.Allocation.MutateSitemap:input_type -> contractor.runtime.v1alpha1.SitemapMutationRequest
-	110, // 189: contractor.runtime.v1alpha1.Allocation.SnapshotSitemap:input_type -> contractor.runtime.v1alpha1.SitemapSnapshotRequest
-	118, // 190: contractor.runtime.v1alpha1.Allocation.CollectSitemap:input_type -> contractor.runtime.v1alpha1.SitemapCollectionRequest
-	119, // 191: contractor.runtime.v1alpha1.Allocation.ListArtifacts:input_type -> contractor.runtime.v1alpha1.ArtifactListRequest
-	121, // 192: contractor.runtime.v1alpha1.Allocation.ReadArtifactMetadata:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
-	121, // 193: contractor.runtime.v1alpha1.Allocation.CheckArtifactAccess:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
-	124, // 194: contractor.runtime.v1alpha1.Allocation.ListFindings:input_type -> contractor.runtime.v1alpha1.FindingListRequest
-	128, // 195: contractor.runtime.v1alpha1.Allocation.ReadFinding:input_type -> contractor.runtime.v1alpha1.FindingReadRequest
-	133, // 196: contractor.runtime.v1alpha1.Allocation.SelectFindings:input_type -> contractor.runtime.v1alpha1.FindingSelectionRequest
-	146, // 197: contractor.runtime.v1alpha1.Allocation.CheckResultArtifacts:input_type -> contractor.runtime.v1alpha1.ResultArtifactCheck
-	32,  // 198: contractor.runtime.v1alpha1.RuntimeLifecycle.Prepare:input_type -> contractor.runtime.v1alpha1.PrepareAllocationRequest
-	34,  // 199: contractor.runtime.v1alpha1.RuntimeLifecycle.Finalize:input_type -> contractor.runtime.v1alpha1.FinalizeAllocationRequest
-	35,  // 200: contractor.runtime.v1alpha1.RuntimeLifecycle.Abort:input_type -> contractor.runtime.v1alpha1.AbortAllocationRequest
-	36,  // 201: contractor.runtime.v1alpha1.RuntimeLifecycle.Release:input_type -> contractor.runtime.v1alpha1.ReleaseAllocationRequest
-	28,  // 202: contractor.runtime.v1alpha1.RuntimeLifecycle.ReadState:input_type -> contractor.runtime.v1alpha1.StateReadRequest
-	121, // 203: contractor.runtime.v1alpha1.Artifact.Read:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
-	119, // 204: contractor.runtime.v1alpha1.Artifact.ReadPrefixBatch:input_type -> contractor.runtime.v1alpha1.ArtifactListRequest
-	138, // 205: contractor.runtime.v1alpha1.Artifact.Write:input_type -> contractor.runtime.v1alpha1.ArtifactWriteFrame
-	141, // 206: contractor.runtime.v1alpha1.Artifact.SubmitFinding:input_type -> contractor.runtime.v1alpha1.FindingSubmissionFrame
-	2,   // 207: contractor.runtime.v1alpha1.ControlPlane.Bootstrap:output_type -> contractor.runtime.v1alpha1.SharedConfig
-	13,  // 208: contractor.runtime.v1alpha1.ControlPlane.Register:output_type -> contractor.runtime.v1alpha1.AgentRegistrationResponse
-	5,   // 209: contractor.runtime.v1alpha1.ControlPlane.Heartbeat:output_type -> contractor.runtime.v1alpha1.HeartbeatResponse
-	23,  // 210: contractor.runtime.v1alpha1.Allocation.PlannerOperation:output_type -> contractor.runtime.v1alpha1.PlannerOperationResponse
-	27,  // 211: contractor.runtime.v1alpha1.Allocation.GatewayRecovery:output_type -> contractor.runtime.v1alpha1.GatewayRecoveryResponse
-	88,  // 212: contractor.runtime.v1alpha1.Allocation.SubmitAuditEvidence:output_type -> contractor.runtime.v1alpha1.AuditEvidenceReceipt
-	97,  // 213: contractor.runtime.v1alpha1.Allocation.SubmitAuditJudgments:output_type -> contractor.runtime.v1alpha1.AuditJudgmentsResponse
-	108, // 214: contractor.runtime.v1alpha1.Allocation.MutateSitemap:output_type -> contractor.runtime.v1alpha1.SitemapMutationResponse
-	112, // 215: contractor.runtime.v1alpha1.Allocation.SnapshotSitemap:output_type -> contractor.runtime.v1alpha1.SitemapSnapshotResponse
-	108, // 216: contractor.runtime.v1alpha1.Allocation.CollectSitemap:output_type -> contractor.runtime.v1alpha1.SitemapMutationResponse
-	120, // 217: contractor.runtime.v1alpha1.Allocation.ListArtifacts:output_type -> contractor.runtime.v1alpha1.ArtifactListResponse
-	122, // 218: contractor.runtime.v1alpha1.Allocation.ReadArtifactMetadata:output_type -> contractor.runtime.v1alpha1.ArtifactMetadataResponse
-	123, // 219: contractor.runtime.v1alpha1.Allocation.CheckArtifactAccess:output_type -> contractor.runtime.v1alpha1.ArtifactAccessResponse
-	127, // 220: contractor.runtime.v1alpha1.Allocation.ListFindings:output_type -> contractor.runtime.v1alpha1.FindingListResponse
-	129, // 221: contractor.runtime.v1alpha1.Allocation.ReadFinding:output_type -> contractor.runtime.v1alpha1.ProjectFinding
-	134, // 222: contractor.runtime.v1alpha1.Allocation.SelectFindings:output_type -> contractor.runtime.v1alpha1.FindingSelectionResponse
-	147, // 223: contractor.runtime.v1alpha1.Allocation.CheckResultArtifacts:output_type -> contractor.runtime.v1alpha1.ResultArtifactFeedback
-	33,  // 224: contractor.runtime.v1alpha1.RuntimeLifecycle.Prepare:output_type -> contractor.runtime.v1alpha1.PrepareAllocationResponse
-	80,  // 225: contractor.runtime.v1alpha1.RuntimeLifecycle.Finalize:output_type -> contractor.runtime.v1alpha1.AllocationFinalResponse
-	80,  // 226: contractor.runtime.v1alpha1.RuntimeLifecycle.Abort:output_type -> contractor.runtime.v1alpha1.AllocationFinalResponse
-	37,  // 227: contractor.runtime.v1alpha1.RuntimeLifecycle.Release:output_type -> contractor.runtime.v1alpha1.ReleaseAllocationResponse
-	29,  // 228: contractor.runtime.v1alpha1.RuntimeLifecycle.ReadState:output_type -> contractor.runtime.v1alpha1.StateReadResponse
-	136, // 229: contractor.runtime.v1alpha1.Artifact.Read:output_type -> contractor.runtime.v1alpha1.ArtifactReadFrame
-	136, // 230: contractor.runtime.v1alpha1.Artifact.ReadPrefixBatch:output_type -> contractor.runtime.v1alpha1.ArtifactReadFrame
-	135, // 231: contractor.runtime.v1alpha1.Artifact.Write:output_type -> contractor.runtime.v1alpha1.ArtifactPayloadMetadata
-	143, // 232: contractor.runtime.v1alpha1.Artifact.SubmitFinding:output_type -> contractor.runtime.v1alpha1.FindingSubmissionReceipt
-	207, // [207:233] is the sub-list for method output_type
-	181, // [181:207] is the sub-list for method input_type
-	181, // [181:181] is the sub-list for extension type_name
-	181, // [181:181] is the sub-list for extension extendee
-	0,   // [0:181] is the sub-list for field type_name
+	51,  // 46: contractor.runtime.v1alpha1.PreparedDocumentSpec.progress:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	148, // 47: contractor.runtime.v1alpha1.MapOfString.values:type_name -> contractor.runtime.v1alpha1.MapOfString.ValuesEntry
+	49,  // 48: contractor.runtime.v1alpha1.WorkerContextManagement.instructions:type_name -> contractor.runtime.v1alpha1.ResolvedInstructions
+	51,  // 49: contractor.runtime.v1alpha1.ResolvedSkill.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	52,  // 50: contractor.runtime.v1alpha1.ListOfResolvedSkill.values:type_name -> contractor.runtime.v1alpha1.ResolvedSkill
+	51,  // 51: contractor.runtime.v1alpha1.WorkerCompletionContract.context:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	51,  // 52: contractor.runtime.v1alpha1.WorkerCompletionContract.result_artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	55,  // 53: contractor.runtime.v1alpha1.WorkerHandle.agent_template_ref:type_name -> contractor.runtime.v1alpha1.AgentTemplateRef
+	56,  // 54: contractor.runtime.v1alpha1.WorkerHandle.worker_runtime_ref:type_name -> contractor.runtime.v1alpha1.WorkerRuntimeRef
+	45,  // 55: contractor.runtime.v1alpha1.WorkerHandle.agent_card:type_name -> contractor.runtime.v1alpha1.AgentCardDocument
+	62,  // 56: contractor.runtime.v1alpha1.AllocationWorkspace.sources:type_name -> contractor.runtime.v1alpha1.ListOfWorkspaceSource
+	66,  // 57: contractor.runtime.v1alpha1.AllocationWorkspace.state:type_name -> contractor.runtime.v1alpha1.NullableWorkspaceState
+	67,  // 58: contractor.runtime.v1alpha1.AllocationWorkspace.export:type_name -> contractor.runtime.v1alpha1.NullableWorkspaceExport
+	59,  // 59: contractor.runtime.v1alpha1.AllocationWorkspace.files:type_name -> contractor.runtime.v1alpha1.ListOfWorkspaceFile
+	59,  // 60: contractor.runtime.v1alpha1.AllocationWorkspace.sets:type_name -> contractor.runtime.v1alpha1.ListOfWorkspaceFile
+	60,  // 61: contractor.runtime.v1alpha1.ListOfWorkspaceFile.values:type_name -> contractor.runtime.v1alpha1.WorkspaceFile
+	51,  // 62: contractor.runtime.v1alpha1.WorkspaceFile.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	51,  // 63: contractor.runtime.v1alpha1.WorkspaceSource.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	61,  // 64: contractor.runtime.v1alpha1.ListOfWorkspaceSource.values:type_name -> contractor.runtime.v1alpha1.WorkspaceSource
+	51,  // 65: contractor.runtime.v1alpha1.WorkspaceState.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	58,  // 66: contractor.runtime.v1alpha1.NullableAllocationWorkspace.value:type_name -> contractor.runtime.v1alpha1.AllocationWorkspace
+	149, // 67: contractor.runtime.v1alpha1.NullableAllocationWorkspace.null:type_name -> google.protobuf.NullValue
+	63,  // 68: contractor.runtime.v1alpha1.NullableWorkspaceState.value:type_name -> contractor.runtime.v1alpha1.WorkspaceState
+	149, // 69: contractor.runtime.v1alpha1.NullableWorkspaceState.null:type_name -> google.protobuf.NullValue
+	64,  // 70: contractor.runtime.v1alpha1.NullableWorkspaceExport.value:type_name -> contractor.runtime.v1alpha1.WorkspaceExport
+	149, // 71: contractor.runtime.v1alpha1.NullableWorkspaceExport.null:type_name -> google.protobuf.NullValue
+	68,  // 72: contractor.runtime.v1alpha1.NullablePerformanceMetricsRequest.value:type_name -> contractor.runtime.v1alpha1.PerformanceMetricsRequest
+	149, // 73: contractor.runtime.v1alpha1.NullablePerformanceMetricsRequest.null:type_name -> google.protobuf.NullValue
+	51,  // 74: contractor.runtime.v1alpha1.EngagementAllocation.engagement:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	71,  // 75: contractor.runtime.v1alpha1.EngagementAllocation.http:type_name -> contractor.runtime.v1alpha1.HTTPAssignment
+	72,  // 76: contractor.runtime.v1alpha1.HTTPAssignment.limits:type_name -> contractor.runtime.v1alpha1.HTTPLimits
+	77,  // 77: contractor.runtime.v1alpha1.HTTPAssignment.routes:type_name -> contractor.runtime.v1alpha1.ListOfHTTPRoute
+	77,  // 78: contractor.runtime.v1alpha1.HTTPAssignment.exclusions:type_name -> contractor.runtime.v1alpha1.ListOfHTTPRoute
+	78,  // 79: contractor.runtime.v1alpha1.HTTPAssignment.identities:type_name -> contractor.runtime.v1alpha1.ListOfHTTPIdentity
+	79,  // 80: contractor.runtime.v1alpha1.HTTPAssignment.protected_destinations:type_name -> contractor.runtime.v1alpha1.ListOfProtectedDestination
+	8,   // 81: contractor.runtime.v1alpha1.HTTPRoute.path_prefixes:type_name -> contractor.runtime.v1alpha1.ListOfString
+	8,   // 82: contractor.runtime.v1alpha1.HTTPRoute.methods:type_name -> contractor.runtime.v1alpha1.ListOfString
+	8,   // 83: contractor.runtime.v1alpha1.HTTPRoute.address_ranges:type_name -> contractor.runtime.v1alpha1.ListOfString
+	8,   // 84: contractor.runtime.v1alpha1.HTTPIdentity.origins:type_name -> contractor.runtime.v1alpha1.ListOfString
+	75,  // 85: contractor.runtime.v1alpha1.HTTPIdentity.credential:type_name -> contractor.runtime.v1alpha1.RuntimeCredentialRef
+	8,   // 86: contractor.runtime.v1alpha1.ProtectedDestination.addresses:type_name -> contractor.runtime.v1alpha1.ListOfString
+	73,  // 87: contractor.runtime.v1alpha1.ListOfHTTPRoute.values:type_name -> contractor.runtime.v1alpha1.HTTPRoute
+	74,  // 88: contractor.runtime.v1alpha1.ListOfHTTPIdentity.values:type_name -> contractor.runtime.v1alpha1.HTTPIdentity
+	76,  // 89: contractor.runtime.v1alpha1.ListOfProtectedDestination.values:type_name -> contractor.runtime.v1alpha1.ProtectedDestination
+	81,  // 90: contractor.runtime.v1alpha1.AllocationFinalResponse.report:type_name -> contractor.runtime.v1alpha1.AllocationFinalReport
+	46,  // 91: contractor.runtime.v1alpha1.AllocationFinalReport.worker:type_name -> contractor.runtime.v1alpha1.ExecutionReportDocument
+	47,  // 92: contractor.runtime.v1alpha1.AllocationFinalReport.runtime:type_name -> contractor.runtime.v1alpha1.RuntimeReportDocument
+	149, // 93: contractor.runtime.v1alpha1.NullableString.null:type_name -> google.protobuf.NullValue
+	51,  // 94: contractor.runtime.v1alpha1.ExactArtifact.ref:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	51,  // 95: contractor.runtime.v1alpha1.Material.ref:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	84,  // 96: contractor.runtime.v1alpha1.ListOfMaterial.values:type_name -> contractor.runtime.v1alpha1.Material
+	51,  // 97: contractor.runtime.v1alpha1.ListOfArtifactRef.values:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	86,  // 98: contractor.runtime.v1alpha1.AuditEvidenceRequest.sources:type_name -> contractor.runtime.v1alpha1.ListOfArtifactRef
+	8,   // 99: contractor.runtime.v1alpha1.AuditEvidenceRequest.tested_conditions:type_name -> contractor.runtime.v1alpha1.ListOfString
+	8,   // 100: contractor.runtime.v1alpha1.AuditEvidenceRequest.limitations:type_name -> contractor.runtime.v1alpha1.ListOfString
+	85,  // 101: contractor.runtime.v1alpha1.AuditEvidenceReceipt.selected_sources:type_name -> contractor.runtime.v1alpha1.ListOfMaterial
+	84,  // 102: contractor.runtime.v1alpha1.AuditEvidenceReceipt.material:type_name -> contractor.runtime.v1alpha1.Material
+	85,  // 103: contractor.runtime.v1alpha1.AuditEvidenceReceipt.sources:type_name -> contractor.runtime.v1alpha1.ListOfMaterial
+	8,   // 104: contractor.runtime.v1alpha1.AuditConclusion.tested_conditions:type_name -> contractor.runtime.v1alpha1.ListOfString
+	8,   // 105: contractor.runtime.v1alpha1.AuditConclusion.limitations:type_name -> contractor.runtime.v1alpha1.ListOfString
+	85,  // 106: contractor.runtime.v1alpha1.AuditConclusion.evidence:type_name -> contractor.runtime.v1alpha1.ListOfMaterial
+	89,  // 107: contractor.runtime.v1alpha1.AuditJudgmentUpdate.conclusion:type_name -> contractor.runtime.v1alpha1.AuditConclusion
+	90,  // 108: contractor.runtime.v1alpha1.ListOfAuditJudgmentUpdate.values:type_name -> contractor.runtime.v1alpha1.AuditJudgmentUpdate
+	91,  // 109: contractor.runtime.v1alpha1.AuditJudgmentsRequest.items:type_name -> contractor.runtime.v1alpha1.ListOfAuditJudgmentUpdate
+	93,  // 110: contractor.runtime.v1alpha1.ListOfAuditGeneration.values:type_name -> contractor.runtime.v1alpha1.AuditGeneration
+	84,  // 111: contractor.runtime.v1alpha1.AuditJudgmentReceipt.material:type_name -> contractor.runtime.v1alpha1.Material
+	94,  // 112: contractor.runtime.v1alpha1.AuditJudgmentReceipt.generations:type_name -> contractor.runtime.v1alpha1.ListOfAuditGeneration
+	94,  // 113: contractor.runtime.v1alpha1.AuditJudgmentStale.current_generations:type_name -> contractor.runtime.v1alpha1.ListOfAuditGeneration
+	95,  // 114: contractor.runtime.v1alpha1.AuditJudgmentsResponse.receipt:type_name -> contractor.runtime.v1alpha1.AuditJudgmentReceipt
+	96,  // 115: contractor.runtime.v1alpha1.AuditJudgmentsResponse.stale:type_name -> contractor.runtime.v1alpha1.AuditJudgmentStale
+	98,  // 116: contractor.runtime.v1alpha1.SitemapSource.provenance:type_name -> contractor.runtime.v1alpha1.SitemapProvenance
+	83,  // 117: contractor.runtime.v1alpha1.SitemapSource.artifact:type_name -> contractor.runtime.v1alpha1.ExactArtifact
+	8,   // 118: contractor.runtime.v1alpha1.SitemapStructuralParameter.allowed:type_name -> contractor.runtime.v1alpha1.ListOfString
+	100, // 119: contractor.runtime.v1alpha1.ListOfSitemapStructuralParameter.values:type_name -> contractor.runtime.v1alpha1.SitemapStructuralParameter
+	8,   // 120: contractor.runtime.v1alpha1.SitemapEditorRule.parameters:type_name -> contractor.runtime.v1alpha1.ListOfString
+	101, // 121: contractor.runtime.v1alpha1.SitemapEditorRule.structural:type_name -> contractor.runtime.v1alpha1.ListOfSitemapStructuralParameter
+	102, // 122: contractor.runtime.v1alpha1.ListOfSitemapEditorRule.values:type_name -> contractor.runtime.v1alpha1.SitemapEditorRule
+	99,  // 123: contractor.runtime.v1alpha1.SitemapEditorSource.expected:type_name -> contractor.runtime.v1alpha1.SitemapSource
+	103, // 124: contractor.runtime.v1alpha1.SitemapEditorSource.rules:type_name -> contractor.runtime.v1alpha1.ListOfSitemapEditorRule
+	8,   // 125: contractor.runtime.v1alpha1.SitemapEditorMutation.member_ids:type_name -> contractor.runtime.v1alpha1.ListOfString
+	8,   // 126: contractor.runtime.v1alpha1.SitemapEditorMutation.tags:type_name -> contractor.runtime.v1alpha1.ListOfString
+	104, // 127: contractor.runtime.v1alpha1.SitemapEditorMutation.source:type_name -> contractor.runtime.v1alpha1.SitemapEditorSource
+	105, // 128: contractor.runtime.v1alpha1.SitemapMutationRequest.mutation:type_name -> contractor.runtime.v1alpha1.SitemapEditorMutation
+	51,  // 129: contractor.runtime.v1alpha1.SitemapMutationResult.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	107, // 130: contractor.runtime.v1alpha1.SitemapMutationResponse.result:type_name -> contractor.runtime.v1alpha1.SitemapMutationResult
+	8,   // 131: contractor.runtime.v1alpha1.SitemapSnapshotSelection.groups:type_name -> contractor.runtime.v1alpha1.ListOfString
+	8,   // 132: contractor.runtime.v1alpha1.SitemapSnapshotSelection.members:type_name -> contractor.runtime.v1alpha1.ListOfString
+	109, // 133: contractor.runtime.v1alpha1.SitemapSnapshotRequest.selection:type_name -> contractor.runtime.v1alpha1.SitemapSnapshotSelection
+	83,  // 134: contractor.runtime.v1alpha1.SitemapSnapshotResult.artifact:type_name -> contractor.runtime.v1alpha1.ExactArtifact
+	111, // 135: contractor.runtime.v1alpha1.SitemapSnapshotResponse.result:type_name -> contractor.runtime.v1alpha1.SitemapSnapshotResult
+	8,   // 136: contractor.runtime.v1alpha1.SitemapObservation.tags:type_name -> contractor.runtime.v1alpha1.ListOfString
+	8,   // 137: contractor.runtime.v1alpha1.SitemapObservation.parameters:type_name -> contractor.runtime.v1alpha1.ListOfString
+	113, // 138: contractor.runtime.v1alpha1.ListOfSitemapObservation.values:type_name -> contractor.runtime.v1alpha1.SitemapObservation
+	115, // 139: contractor.runtime.v1alpha1.ListOfSitemapCollectionGap.values:type_name -> contractor.runtime.v1alpha1.SitemapCollectionGap
+	114, // 140: contractor.runtime.v1alpha1.SitemapCollectionIngress.observations:type_name -> contractor.runtime.v1alpha1.ListOfSitemapObservation
+	116, // 141: contractor.runtime.v1alpha1.SitemapCollectionIngress.gaps:type_name -> contractor.runtime.v1alpha1.ListOfSitemapCollectionGap
+	51,  // 142: contractor.runtime.v1alpha1.SitemapCollectionIngress.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	117, // 143: contractor.runtime.v1alpha1.SitemapCollectionRequest.input:type_name -> contractor.runtime.v1alpha1.SitemapCollectionIngress
+	86,  // 144: contractor.runtime.v1alpha1.ArtifactListResponse.artifacts:type_name -> contractor.runtime.v1alpha1.ListOfArtifactRef
+	51,  // 145: contractor.runtime.v1alpha1.ArtifactReadTarget.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	51,  // 146: contractor.runtime.v1alpha1.ArtifactMetadataResponse.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	82,  // 147: contractor.runtime.v1alpha1.ProjectFindingSummary.state:type_name -> contractor.runtime.v1alpha1.NullableString
+	82,  // 148: contractor.runtime.v1alpha1.ProjectFindingSummary.analyst_verdict:type_name -> contractor.runtime.v1alpha1.NullableString
+	82,  // 149: contractor.runtime.v1alpha1.ProjectFindingSummary.analyst_severity:type_name -> contractor.runtime.v1alpha1.NullableString
+	82,  // 150: contractor.runtime.v1alpha1.ProjectFindingSummary.duplicate_target_id:type_name -> contractor.runtime.v1alpha1.NullableString
+	125, // 151: contractor.runtime.v1alpha1.ListOfProjectFindingSummary.values:type_name -> contractor.runtime.v1alpha1.ProjectFindingSummary
+	126, // 152: contractor.runtime.v1alpha1.FindingListResponse.items:type_name -> contractor.runtime.v1alpha1.ListOfProjectFindingSummary
+	82,  // 153: contractor.runtime.v1alpha1.FindingListResponse.next_cursor:type_name -> contractor.runtime.v1alpha1.NullableString
+	83,  // 154: contractor.runtime.v1alpha1.ProjectFinding.first_proposal:type_name -> contractor.runtime.v1alpha1.ExactArtifact
+	130, // 155: contractor.runtime.v1alpha1.ProjectFinding.claim:type_name -> contractor.runtime.v1alpha1.FindingClaimDocument
+	82,  // 156: contractor.runtime.v1alpha1.ProjectFinding.state:type_name -> contractor.runtime.v1alpha1.NullableString
+	82,  // 157: contractor.runtime.v1alpha1.ProjectFinding.analyst_verdict:type_name -> contractor.runtime.v1alpha1.NullableString
+	82,  // 158: contractor.runtime.v1alpha1.ProjectFinding.analyst_severity:type_name -> contractor.runtime.v1alpha1.NullableString
+	82,  // 159: contractor.runtime.v1alpha1.ProjectFinding.rationale:type_name -> contractor.runtime.v1alpha1.NullableString
+	82,  // 160: contractor.runtime.v1alpha1.ProjectFinding.actor_id:type_name -> contractor.runtime.v1alpha1.NullableString
+	82,  // 161: contractor.runtime.v1alpha1.ProjectFinding.assessed_at:type_name -> contractor.runtime.v1alpha1.NullableString
+	82,  // 162: contractor.runtime.v1alpha1.ProjectFinding.duplicate_target_id:type_name -> contractor.runtime.v1alpha1.NullableString
+	131, // 163: contractor.runtime.v1alpha1.ListOfFindingRevisionSelection.values:type_name -> contractor.runtime.v1alpha1.FindingRevisionSelection
+	132, // 164: contractor.runtime.v1alpha1.FindingSelectionRequest.findings:type_name -> contractor.runtime.v1alpha1.ListOfFindingRevisionSelection
+	8,   // 165: contractor.runtime.v1alpha1.FindingSelectionRequest.receipt_ids:type_name -> contractor.runtime.v1alpha1.ListOfString
+	83,  // 166: contractor.runtime.v1alpha1.FindingSelectionResponse.artifact:type_name -> contractor.runtime.v1alpha1.ExactArtifact
+	51,  // 167: contractor.runtime.v1alpha1.ArtifactPayloadMetadata.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	135, // 168: contractor.runtime.v1alpha1.ArtifactReadFrame.header:type_name -> contractor.runtime.v1alpha1.ArtifactPayloadMetadata
+	51,  // 169: contractor.runtime.v1alpha1.ArtifactWriteHeader.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	137, // 170: contractor.runtime.v1alpha1.ArtifactWriteFrame.header:type_name -> contractor.runtime.v1alpha1.ArtifactWriteHeader
+	86,  // 171: contractor.runtime.v1alpha1.FindingSubmissionHeader.evidence_refs:type_name -> contractor.runtime.v1alpha1.ListOfArtifactRef
+	86,  // 172: contractor.runtime.v1alpha1.FindingSubmissionHeader.operation_refs:type_name -> contractor.runtime.v1alpha1.ListOfArtifactRef
+	0,   // 173: contractor.runtime.v1alpha1.FindingDocumentChunk.document:type_name -> contractor.runtime.v1alpha1.FindingDocumentKind
+	139, // 174: contractor.runtime.v1alpha1.FindingSubmissionFrame.header:type_name -> contractor.runtime.v1alpha1.FindingSubmissionHeader
+	140, // 175: contractor.runtime.v1alpha1.FindingSubmissionFrame.chunk:type_name -> contractor.runtime.v1alpha1.FindingDocumentChunk
+	83,  // 176: contractor.runtime.v1alpha1.ListOfExactArtifact.values:type_name -> contractor.runtime.v1alpha1.ExactArtifact
+	83,  // 177: contractor.runtime.v1alpha1.FindingSubmissionReceipt.proposal:type_name -> contractor.runtime.v1alpha1.ExactArtifact
+	142, // 178: contractor.runtime.v1alpha1.FindingSubmissionReceipt.evidence:type_name -> contractor.runtime.v1alpha1.ListOfExactArtifact
+	51,  // 179: contractor.runtime.v1alpha1.NamedResultArtifact.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
+	144, // 180: contractor.runtime.v1alpha1.ListOfNamedResultArtifact.values:type_name -> contractor.runtime.v1alpha1.NamedResultArtifact
+	145, // 181: contractor.runtime.v1alpha1.ResultArtifactCheck.artifacts:type_name -> contractor.runtime.v1alpha1.ListOfNamedResultArtifact
+	1,   // 182: contractor.runtime.v1alpha1.ControlPlane.Bootstrap:input_type -> contractor.runtime.v1alpha1.BootstrapRequest
+	12,  // 183: contractor.runtime.v1alpha1.ControlPlane.Register:input_type -> contractor.runtime.v1alpha1.AgentRegistration
+	4,   // 184: contractor.runtime.v1alpha1.ControlPlane.Heartbeat:input_type -> contractor.runtime.v1alpha1.AgentHeartbeat
+	22,  // 185: contractor.runtime.v1alpha1.Allocation.PlannerOperation:input_type -> contractor.runtime.v1alpha1.PlannerOperationRequest
+	26,  // 186: contractor.runtime.v1alpha1.Allocation.GatewayRecovery:input_type -> contractor.runtime.v1alpha1.GatewayRecoveryRequest
+	87,  // 187: contractor.runtime.v1alpha1.Allocation.SubmitAuditEvidence:input_type -> contractor.runtime.v1alpha1.AuditEvidenceRequest
+	92,  // 188: contractor.runtime.v1alpha1.Allocation.SubmitAuditJudgments:input_type -> contractor.runtime.v1alpha1.AuditJudgmentsRequest
+	106, // 189: contractor.runtime.v1alpha1.Allocation.MutateSitemap:input_type -> contractor.runtime.v1alpha1.SitemapMutationRequest
+	110, // 190: contractor.runtime.v1alpha1.Allocation.SnapshotSitemap:input_type -> contractor.runtime.v1alpha1.SitemapSnapshotRequest
+	118, // 191: contractor.runtime.v1alpha1.Allocation.CollectSitemap:input_type -> contractor.runtime.v1alpha1.SitemapCollectionRequest
+	119, // 192: contractor.runtime.v1alpha1.Allocation.ListArtifacts:input_type -> contractor.runtime.v1alpha1.ArtifactListRequest
+	121, // 193: contractor.runtime.v1alpha1.Allocation.ReadArtifactMetadata:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
+	121, // 194: contractor.runtime.v1alpha1.Allocation.CheckArtifactAccess:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
+	124, // 195: contractor.runtime.v1alpha1.Allocation.ListFindings:input_type -> contractor.runtime.v1alpha1.FindingListRequest
+	128, // 196: contractor.runtime.v1alpha1.Allocation.ReadFinding:input_type -> contractor.runtime.v1alpha1.FindingReadRequest
+	133, // 197: contractor.runtime.v1alpha1.Allocation.SelectFindings:input_type -> contractor.runtime.v1alpha1.FindingSelectionRequest
+	146, // 198: contractor.runtime.v1alpha1.Allocation.CheckResultArtifacts:input_type -> contractor.runtime.v1alpha1.ResultArtifactCheck
+	32,  // 199: contractor.runtime.v1alpha1.RuntimeLifecycle.Prepare:input_type -> contractor.runtime.v1alpha1.PrepareAllocationRequest
+	34,  // 200: contractor.runtime.v1alpha1.RuntimeLifecycle.Finalize:input_type -> contractor.runtime.v1alpha1.FinalizeAllocationRequest
+	35,  // 201: contractor.runtime.v1alpha1.RuntimeLifecycle.Abort:input_type -> contractor.runtime.v1alpha1.AbortAllocationRequest
+	36,  // 202: contractor.runtime.v1alpha1.RuntimeLifecycle.Release:input_type -> contractor.runtime.v1alpha1.ReleaseAllocationRequest
+	28,  // 203: contractor.runtime.v1alpha1.RuntimeLifecycle.ReadState:input_type -> contractor.runtime.v1alpha1.StateReadRequest
+	121, // 204: contractor.runtime.v1alpha1.Artifact.Read:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
+	119, // 205: contractor.runtime.v1alpha1.Artifact.ReadPrefixBatch:input_type -> contractor.runtime.v1alpha1.ArtifactListRequest
+	138, // 206: contractor.runtime.v1alpha1.Artifact.Write:input_type -> contractor.runtime.v1alpha1.ArtifactWriteFrame
+	141, // 207: contractor.runtime.v1alpha1.Artifact.SubmitFinding:input_type -> contractor.runtime.v1alpha1.FindingSubmissionFrame
+	2,   // 208: contractor.runtime.v1alpha1.ControlPlane.Bootstrap:output_type -> contractor.runtime.v1alpha1.SharedConfig
+	13,  // 209: contractor.runtime.v1alpha1.ControlPlane.Register:output_type -> contractor.runtime.v1alpha1.AgentRegistrationResponse
+	5,   // 210: contractor.runtime.v1alpha1.ControlPlane.Heartbeat:output_type -> contractor.runtime.v1alpha1.HeartbeatResponse
+	23,  // 211: contractor.runtime.v1alpha1.Allocation.PlannerOperation:output_type -> contractor.runtime.v1alpha1.PlannerOperationResponse
+	27,  // 212: contractor.runtime.v1alpha1.Allocation.GatewayRecovery:output_type -> contractor.runtime.v1alpha1.GatewayRecoveryResponse
+	88,  // 213: contractor.runtime.v1alpha1.Allocation.SubmitAuditEvidence:output_type -> contractor.runtime.v1alpha1.AuditEvidenceReceipt
+	97,  // 214: contractor.runtime.v1alpha1.Allocation.SubmitAuditJudgments:output_type -> contractor.runtime.v1alpha1.AuditJudgmentsResponse
+	108, // 215: contractor.runtime.v1alpha1.Allocation.MutateSitemap:output_type -> contractor.runtime.v1alpha1.SitemapMutationResponse
+	112, // 216: contractor.runtime.v1alpha1.Allocation.SnapshotSitemap:output_type -> contractor.runtime.v1alpha1.SitemapSnapshotResponse
+	108, // 217: contractor.runtime.v1alpha1.Allocation.CollectSitemap:output_type -> contractor.runtime.v1alpha1.SitemapMutationResponse
+	120, // 218: contractor.runtime.v1alpha1.Allocation.ListArtifacts:output_type -> contractor.runtime.v1alpha1.ArtifactListResponse
+	122, // 219: contractor.runtime.v1alpha1.Allocation.ReadArtifactMetadata:output_type -> contractor.runtime.v1alpha1.ArtifactMetadataResponse
+	123, // 220: contractor.runtime.v1alpha1.Allocation.CheckArtifactAccess:output_type -> contractor.runtime.v1alpha1.ArtifactAccessResponse
+	127, // 221: contractor.runtime.v1alpha1.Allocation.ListFindings:output_type -> contractor.runtime.v1alpha1.FindingListResponse
+	129, // 222: contractor.runtime.v1alpha1.Allocation.ReadFinding:output_type -> contractor.runtime.v1alpha1.ProjectFinding
+	134, // 223: contractor.runtime.v1alpha1.Allocation.SelectFindings:output_type -> contractor.runtime.v1alpha1.FindingSelectionResponse
+	147, // 224: contractor.runtime.v1alpha1.Allocation.CheckResultArtifacts:output_type -> contractor.runtime.v1alpha1.ResultArtifactFeedback
+	33,  // 225: contractor.runtime.v1alpha1.RuntimeLifecycle.Prepare:output_type -> contractor.runtime.v1alpha1.PrepareAllocationResponse
+	80,  // 226: contractor.runtime.v1alpha1.RuntimeLifecycle.Finalize:output_type -> contractor.runtime.v1alpha1.AllocationFinalResponse
+	80,  // 227: contractor.runtime.v1alpha1.RuntimeLifecycle.Abort:output_type -> contractor.runtime.v1alpha1.AllocationFinalResponse
+	37,  // 228: contractor.runtime.v1alpha1.RuntimeLifecycle.Release:output_type -> contractor.runtime.v1alpha1.ReleaseAllocationResponse
+	29,  // 229: contractor.runtime.v1alpha1.RuntimeLifecycle.ReadState:output_type -> contractor.runtime.v1alpha1.StateReadResponse
+	136, // 230: contractor.runtime.v1alpha1.Artifact.Read:output_type -> contractor.runtime.v1alpha1.ArtifactReadFrame
+	136, // 231: contractor.runtime.v1alpha1.Artifact.ReadPrefixBatch:output_type -> contractor.runtime.v1alpha1.ArtifactReadFrame
+	135, // 232: contractor.runtime.v1alpha1.Artifact.Write:output_type -> contractor.runtime.v1alpha1.ArtifactPayloadMetadata
+	143, // 233: contractor.runtime.v1alpha1.Artifact.SubmitFinding:output_type -> contractor.runtime.v1alpha1.FindingSubmissionReceipt
+	208, // [208:234] is the sub-list for method output_type
+	182, // [182:208] is the sub-list for method input_type
+	182, // [182:182] is the sub-list for extension type_name
+	182, // [182:182] is the sub-list for extension extendee
+	0,   // [0:182] is the sub-list for field type_name
 }
 
 func init() { file_runtime_proto_init() }

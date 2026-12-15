@@ -468,12 +468,16 @@ class AllocationSpec(_message.Message):
     def __init__(self, api_version: _Optional[str] = ..., allocation_id: _Optional[str] = ..., run_id: _Optional[str] = ..., stage_execution_id: _Optional[str] = ..., logical_agent_name: _Optional[str] = ..., namespace: _Optional[str] = ..., worker_session_mode: _Optional[str] = ..., context_management: _Optional[_Union[WorkerContextManagement, _Mapping]] = ..., run_metadata_labels: _Optional[_Union[MapOfString, _Mapping]] = ..., project_id: _Optional[str] = ..., lease_expires_at: _Optional[str] = ..., agent_template: _Optional[_Union[AgentTemplateDocument, _Mapping]] = ..., resolved_skills: _Optional[_Union[ListOfResolvedSkill, _Mapping]] = ..., model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., summarizer_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., compactor_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., runtime_settings: _Optional[_Union[RuntimeSettingsDocument, _Mapping]] = ..., resolved_runtime_config_provenance: _Optional[_Union[RuntimeConfigProvenanceDocument, _Mapping]] = ..., workspace: _Optional[_Union[NullableAllocationWorkspace, _Mapping]] = ..., performance_metrics: _Optional[_Union[NullablePerformanceMetricsRequest, _Mapping]] = ..., completion_contract: _Optional[_Union[WorkerCompletionContract, _Mapping]] = ..., engagement: _Optional[_Union[EngagementAllocation, _Mapping]] = ..., prepared_document: _Optional[_Union[PreparedDocumentSpec, _Mapping]] = ...) -> None: ...
 
 class PreparedDocumentSpec(_message.Message):
-    __slots__ = ("seed", "toolset")
+    __slots__ = ("seed", "toolset", "scope", "progress")
     SEED_FIELD_NUMBER: _ClassVar[int]
     TOOLSET_FIELD_NUMBER: _ClassVar[int]
+    SCOPE_FIELD_NUMBER: _ClassVar[int]
+    PROGRESS_FIELD_NUMBER: _ClassVar[int]
     seed: ArtifactRef
     toolset: str
-    def __init__(self, seed: _Optional[_Union[ArtifactRef, _Mapping]] = ..., toolset: _Optional[str] = ...) -> None: ...
+    scope: str
+    progress: ArtifactRef
+    def __init__(self, seed: _Optional[_Union[ArtifactRef, _Mapping]] = ..., toolset: _Optional[str] = ..., scope: _Optional[str] = ..., progress: _Optional[_Union[ArtifactRef, _Mapping]] = ...) -> None: ...
 
 class AgentTemplateDocument(_message.Message):
     __slots__ = ("json",)

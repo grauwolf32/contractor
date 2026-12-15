@@ -74,6 +74,8 @@ type ContextArtifact struct {
 }
 
 type WorkspaceDocument struct {
+	Scope    string `json:"scope,omitempty" yaml:"scope,omitempty"`
+	Progress string `json:"progress,omitempty" yaml:"progress,omitempty"`
 	Artifact string `json:"artifact" yaml:"artifact"`
 	Toolset  string `json:"toolset" yaml:"toolset"`
 	Target   string `json:"target" yaml:"target"`

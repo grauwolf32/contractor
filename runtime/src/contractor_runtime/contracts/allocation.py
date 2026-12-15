@@ -124,11 +124,21 @@ class ReleaseAllocationRequest(VersionedWireModel):
 
 
 class PreparedDocument(WireModel):
+    scope: Literal["reminder", "groups"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    progress: ArtifactRef | None = Field(default=None, exclude_if=lambda value: value is None)
     toolset: Literal["openapi@1", "likec4@1"]
     seed: ArtifactRef | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def validate_seed(self) -> Self:
+        if self.progress is not None:
+            self.progress.require_exact()
+            if self.scope is None or self.seed is None or self.progress.namespace == "inputs":
+                raise ValueError(
+                    "progress requires scope and a seeded document from a checked pass"
+                )
         if self.seed is not None:
             self.seed.require_exact()
         return self
@@ -232,6 +242,14 @@ class AllocationSpec(VersionedWireModel):
             seen.add(
                 (self.namespace, "openapi" if document.toolset == "openapi@1" else "architecture")
             )
+            if document.scope is not None and (
+                len(workspace.sources) != 1 or (self.namespace, "progress") not in seen
+            ):
+                raise ValueError(
+                    "document scope requires one prepared source and an incremental check"
+                )
+            if document.progress is not None:
+                refs.append(document.progress)
             if document.seed is not None:
                 refs.append(document.seed)
         for ref in refs:
@@ -259,7 +277,7 @@ class AllocationSpec(VersionedWireModel):
                 self.workspace is None
                 or self.agent_template.runtime.runtime_id != "adk"
                 or self.agent_template.runtime.version != "1"
-                or (doc.toolset == "likec4@1" and not restricted)
+                or ((doc.toolset == "likec4@1" or doc.scope is not None) and not restricted)
                 or not any(
                     f"{s.ref.toolset_id}@{s.ref.version}" == doc.toolset
                     and operations.intersection(s.tools)

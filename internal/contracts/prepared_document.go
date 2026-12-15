@@ -5,15 +5,21 @@ import "slices"
 // PreparedDocument requests preparation of the builder's fixed document binding.
 // A nil projection leaves document selection to explicit loads (validators).
 type PreparedDocument struct {
-	Toolset string       `json:"toolset" strictjson:"required"`
-	Seed    *ArtifactRef `json:"seed,omitempty"`
+	Scope    string       `json:"scope,omitempty"`
+	Progress *ArtifactRef `json:"progress,omitempty"`
+	Toolset  string       `json:"toolset" strictjson:"required"`
+	Seed     *ArtifactRef `json:"seed,omitempty"`
 }
 
 func (d *PreparedDocument) Clone() *PreparedDocument {
 	if d == nil {
 		return nil
 	}
-	result := &PreparedDocument{Toolset: d.Toolset}
+	result := &PreparedDocument{Toolset: d.Toolset, Scope: d.Scope}
+	if d.Progress != nil {
+		progress := d.Progress.Clone()
+		result.Progress = &progress
+	}
 	if d.Seed != nil {
 		seed := d.Seed.Clone()
 		result.Seed = &seed
@@ -50,6 +56,17 @@ func (d *PreparedDocument) Validate(template ResolvedAgentTemplate, workspace *A
 	if d != nil {
 		if workspace == nil || d.Target() == "" || (d.Toolset == "openapi@1" && !template.AuthorsOpenAPI()) || (d.Toolset == "likec4@1" && workspace.Files == nil) {
 			return Invalidf("preparedDocument requires a matching document author and workspace")
+		}
+		if d.Scope != "" && (workspace.Files == nil || len(workspace.Sources) != 1) {
+			return Invalidf("document scope requires exactly one prepared source")
+		}
+		if d.Progress != nil {
+			if d.Scope == "" || d.Seed == nil || d.Progress.Namespace == "inputs" {
+				return Invalidf("previous progress requires scope and a seeded document from a checked pass")
+			}
+			if err := d.Progress.ValidateExact(); err != nil {
+				return err
+			}
 		}
 		if d.Seed != nil {
 			if err := d.Seed.ValidateExact(); err != nil {
@@ -88,6 +105,9 @@ func (d *PreparedDocument) Validate(template ResolvedAgentTemplate, workspace *A
 	}
 	if d != nil && d.Seed != nil {
 		refs = append(refs, *d.Seed)
+	}
+	if d != nil && d.Progress != nil {
+		refs = append(refs, *d.Progress)
 	}
 	return template.ValidateMaterials(namespace, d, refs, outputs)
 }

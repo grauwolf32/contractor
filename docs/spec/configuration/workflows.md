@@ -163,6 +163,16 @@ The first iteration carries the initial binding; each later iteration carries
 the preceding last Stage's output. Unique namespaces plus ordinary exact Stage
 context pinning preserve revisions without a mutable current-state pointer.
 
+A repeat may declare one `companion` with the same three fields as `state`.
+Use a distinct name and distinct initial and next bindings. Its initial
+binding must also be guaranteed before the body, and its next binding
+must be a required result of the **first** body Stage. Both aliases refer
+to the entering pair throughout the iteration and at the stop exit.
+Both advance at the next iteration or the exhausted exit. This permits
+one checked document and its gate report to travel together, without a
+second copy of the document. Ordinary resolved bindings still pin all
+reads. No new mutable state is introduced.
+
 **WFL-R104.** `until` selects a required `application/json` result of the first
 body Stage, a top-level field (1–64 ASCII name characters) and a nonempty UTF-8
 string comparison (at most 128 bytes). It has no expression or nested path
@@ -954,6 +964,14 @@ access out of the Worker even if it guesses a binding. Only explicit mounts
 and the prepared session expose inputs. Other context aliases remain
 dependencies for the Planner.
 
+An incremental document may also select `scope: reminder` or `scope: groups`
+under `context.documents`. Require exactly one prepared source and the
+corresponding incremental check tool. For a continuation set `progress`
+to a distinct required prior result alias and require the seed alias.
+The Scheduler passes the pinned progress binding privately in
+`preparedDocument`. The initial batch omits the progress alias.
+See [TLS-R49](../tools/toolsets.md#TLS-R49).
+
 ### Stage result artifacts
 
 **WFL-R61.** A Stage result artifact has, in addition to the slot payload
@@ -1080,6 +1098,13 @@ or `likec4`. Exhaustion copies the last carried revision to `draft_openapi`
 or `draft_likec4` only. Failure or interruption publishes neither Workflow
 output. The optional overview comes from an explicitly selected input.
 Project discovery remains a separate Audit.
+
+The opt-in `openapi-with-reminder@1`, `likec4-with-reminder@1`,
+`openapi-with-groups@1` and `likec4-with-groups@1` variants carry
+`progress` via the ordinary copy operation and the original checked
+document as companion. Their output slots and bounds are identical
+to the primary builders. At exhaustion the last checked report remains
+available alongside its document in the last builder namespace.
 
 **WFL-R79.** The portable `search_def` and `list_symbols` operations
 remain available to operator-authored AgentTemplates, but the built-in project

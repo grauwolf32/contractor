@@ -1,0 +1,172 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: openapi-with-groups
+  version: '1'
+spec:
+  parameters:
+    objective: {required: false}
+  inputs:
+    source: {required: true, mediaTypes: [application/zip]}
+    existing_openapi: {required: false, mediaTypes: [application/yaml, application/json]}
+    project_report: {required: false, mediaTypes: [text/markdown]}
+    dependency_report: {required: false, mediaTypes: [text/markdown]}
+    material: {required: false, mediaTypes: [text/plain, text/markdown, application/json, application/yaml, text/vnd.likec4]}
+    materials: {required: false, materialSet: true, mediaTypes: ['*/*']}
+  outputs:
+    openapi: {required: false, projectMaterial: true, primary: true, mediaTypes: [application/yaml]}
+    draft_openapi: {required: false, projectMaterial: true, mediaTypes: [application/yaml]}
+  executionConfig:
+    workers:
+      modelPolicy: worker@1
+      llmGateway: local-litellm@1
+      credential: development-worker
+      compactorModelPolicy: compactor@1
+  entryStage: start
+  repeat:
+    maxIterations: 8
+    stages: [extend, carry]
+    state:
+      name: feedback
+      initial: {namespace: initial, name: progress}
+      next: {namespace: carry, name: copied}
+    companion:
+      name: document
+      initial: {namespace: initial, name: openapi}
+      next: {namespace: builder, name: openapi}
+    until: {artifact: progress, field: decision, equals: stop}
+    onStop: converged
+    onExhausted: exhausted
+  stages:
+    start:
+      objective: Produce the first valid batch from the prepared source and optional seed.
+      instructions: {ref: instructions/document-groups-stage.md}
+      planner: passthrough@1
+      agents:
+        builder:
+          template: workspace_openapi_builder@4
+          namespace: initial
+          contextManagement:
+            strategy: compact@1
+            instructions: {ref: instructions/worker-compaction.md}
+            includeReasoning: false
+            contextWindowRatio: 0.125
+            keepRecentGroups: 2
+            maxCompactions: 8
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+          baseline: {namespace: inputs, name: existing_openapi, required: false}
+          project: {namespace: inputs, name: project_report, required: false}
+          dependencies: {namespace: inputs, name: dependency_report, required: false}
+          material: {namespace: inputs, name: material, required: false}
+          materials: {namespace: inputs, name: materials, required: false}
+        workspace:
+          mode: overlay
+          sources:
+            - {artifact: source, target: ""}
+          files:
+            - {artifact: project, target: .materials/project.md}
+            - {artifact: dependencies, target: .materials/dependencies.md}
+            - {artifact: material, target: .materials/reference.txt}
+          sets:
+            - {artifact: materials, target: .materials/references}
+        documents:
+          - {artifact: baseline, toolset: openapi@1, target: openapi, scope: groups}
+      result:
+        artifacts:
+          document: {required: true, mediaTypes: [application/yaml], from: {namespace: initial, name: openapi}}
+          progress: {required: true, mediaTypes: [application/json], from: {namespace: initial, name: progress}}
+      on:
+        succeeded: {next: extend}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+
+    extend:
+      objective: Review the inherited draft against the pinned source. Extend one missing group or verify saturation.
+      instructions: {ref: instructions/document-groups-stage.md}
+      planner: passthrough@1
+      agents:
+        builder:
+          template: workspace_openapi_builder@4
+          namespace: builder
+          contextManagement:
+            strategy: compact@1
+            instructions: {ref: instructions/worker-compaction.md}
+            includeReasoning: false
+            contextWindowRatio: 0.125
+            keepRecentGroups: 2
+            maxCompactions: 8
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+          baseline: {repeat: document, required: true}
+          prior: {repeat: feedback, required: true}
+          project: {namespace: inputs, name: project_report, required: false}
+          dependencies: {namespace: inputs, name: dependency_report, required: false}
+          material: {namespace: inputs, name: material, required: false}
+          materials: {namespace: inputs, name: materials, required: false}
+        workspace:
+          mode: overlay
+          sources:
+            - {artifact: source, target: ""}
+          files:
+            - {artifact: project, target: .materials/project.md}
+            - {artifact: dependencies, target: .materials/dependencies.md}
+            - {artifact: material, target: .materials/reference.txt}
+          sets:
+            - {artifact: materials, target: .materials/references}
+        documents:
+          - {artifact: baseline, toolset: openapi@1, target: openapi, scope: groups, progress: prior}
+      result:
+        artifacts:
+          document: {required: true, mediaTypes: [application/yaml], from: {namespace: builder, name: openapi}}
+          progress: {required: true, mediaTypes: [application/json], from: {namespace: builder, name: progress}}
+      on:
+        succeeded: {next: carry}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+
+    carry:
+      objective: Carry the checked progress for the next pass.
+      operation: {ref: artifact-copy@1, arguments: {}}
+      context:
+        artifacts:
+          source: {namespace: builder, name: progress, required: true}
+      result:
+        artifacts:
+          copied: {required: true, mediaTypes: [application/json], from: {namespace: carry, name: copied}}
+      on:
+        succeeded: {next: exhausted}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+
+    converged:
+      objective: Preserve the exact checked document revision.
+      operation: {ref: artifact-copy@1, arguments: {}}
+      context:
+        artifacts:
+          source: {namespace: builder, name: openapi, required: true}
+      result:
+        artifacts:
+          copied: {required: true, mediaTypes: [application/yaml], from: {namespace: converged, name: copied}}
+      workflowOutputs: {openapi: copied}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+
+    exhausted:
+      objective: Preserve the exact checked document revision.
+      operation: {ref: artifact-copy@1, arguments: {}}
+      context:
+        artifacts:
+          source: {repeat: document, required: true}
+      result:
+        artifacts:
+          copied: {required: true, mediaTypes: [application/yaml], from: {namespace: exhausted, name: copied}}
+      workflowOutputs: {draft_openapi: copied}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

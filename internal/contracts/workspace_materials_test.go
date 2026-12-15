@@ -83,3 +83,43 @@ func TestSharedLikeC4WorkspaceBindings(t *testing.T) {
 		})
 	}
 }
+
+func TestSharedDocumentScope(t *testing.T) {
+	var cases []struct {
+		Scope                                                                            string
+		Valid, MissingSeed, MissingSource, InputProgress, MissingRevision, MissingFinish bool
+	}
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "v1alpha1", "document-scope-cases.json"), &cases); err != nil || len(cases) == 0 {
+		t.Fatal("scope fixture", err)
+	}
+	raw := contractstest.ReadFixture(t, "valid", "allocation-spec-likec4.json")
+	for _, c := range cases {
+		v := decodeNumbers(t, raw).(map[string]any)
+		doc := v["preparedDocument"].(map[string]any)
+		doc["scope"] = c.Scope
+		prior := map[string]any{"namespace": "previous", "name": "progress", "revision": "p1"}
+		doc["progress"] = prior
+		if !c.MissingSeed {
+			doc["seed"] = map[string]any{"namespace": "previous", "name": "architecture", "revision": "d1"}
+		}
+		if c.InputProgress {
+			prior["namespace"] = "inputs"
+		}
+		if c.MissingRevision {
+			delete(prior, "revision")
+		}
+		if !c.MissingSource {
+			v["workspace"].(map[string]any)["sources"] = []any{map[string]any{"target": "", "artifact": map[string]any{"namespace": "inputs", "name": "source", "revision": "s1"}}}
+		}
+		if !c.MissingFinish {
+			v["agentTemplate"].(map[string]any)["toolsets"].([]any)[1].(map[string]any)["tools"] = []string{"append_likec4", "read_likec4", "finish_likec4_pass"}
+		}
+		data, err := json.Marshal(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := fixtureCodecs["AllocationSpec"].roundTrip(data); (err == nil) != c.Valid {
+			t.Fatalf("case %+v: %v", c, err)
+		}
+	}
+}

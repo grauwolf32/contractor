@@ -277,6 +277,8 @@ message AllocationSpec {
 message PreparedDocumentSpec {
   ArtifactRef seed = 1;
   optional string toolset = 2;
+  optional string scope = 3;
+  ArtifactRef progress = 4;
 }
 // These are existing versioned domain documents, not RPC envelopes. Their
 // canonical JSON/digests and strict domain parsers remain authoritative.

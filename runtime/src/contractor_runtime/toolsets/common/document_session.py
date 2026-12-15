@@ -19,6 +19,7 @@ from contractor_runtime.threads import to_thread_until_done
 from contractor_runtime.toolsets.common.artifact_visibility import require_model_visible_binding
 from contractor_runtime.toolsets.common.artifact_write import validate_model_binding
 from contractor_runtime.toolsets.common.document_page import DocumentCursors
+from contractor_runtime.toolsets.common.document_scope import MAX_PROGRESS, DocumentScope, GroupArgs
 from contractor_runtime.toolsets.common.document_write import (
     DocumentWriteUnconfirmed,
     write_document_exact,
@@ -68,6 +69,25 @@ class DocumentSession[D]:
         self._progress: ArtifactRef | None = None
         self._pass_document: ArtifactRef | None = None
         self._pass_seed: ArtifactRef | None = None
+        self._scope: DocumentScope | None = None
+        self._scope_read = False
+
+    def _previous_pass(self) -> dict[str, Any]:
+        self._scope_read = True
+        return self._scope.projection() if self._scope else {}
+
+    async def _prepare_scope(
+        self, mode: str, source: ArtifactRef, seed: ArtifactRef | None, progress: ArtifactRef | None
+    ) -> None:
+        raw = None
+        if progress is not None:
+            value = await self._client.read_artifact(
+                progress.require_exact(), max_bytes=MAX_PROGRESS
+            )
+            if value.artifact != progress or value.media_type != "application/json":
+                raise ValueError("invalid progress response")
+            raw = value.data
+        self._scope = await self._prepare(DocumentScope.from_record, mode, source, seed, raw)
 
     def checked_current(self, target: str) -> bool:
         """Only a successful check of the selected output revision permits finish."""
@@ -106,6 +126,7 @@ class DocumentSession[D]:
         changed: bool,
         gaps: bool,
         metrics: dict[str, int],
+        update: GroupArgs | None = None,
     ) -> dict[str, Any]:
         """Bind the gate to the validated revision while holding the session lock."""
         _, document = self._require_document()
@@ -128,6 +149,9 @@ class DocumentSession[D]:
             raise ToolInputError(
                 "Reload the changed draft before finishing this pass", code="document_changed"
             )
+        if self._scope and self._scope.prior and not self._scope_read:
+            raise ToolInputError("Read the prepared document and its previousPass before finishing")
+        extra = self._scope.reconcile(update) if self._scope else {}
         blockers = [
             key
             for key, active in (
@@ -135,6 +159,7 @@ class DocumentSession[D]:
                 ("changed", changed),
                 ("coverage", gaps),
                 ("remaining", bool(remaining.strip())),
+                ("groups", bool(extra.get("openGroups"))),
             )
             if active
         ]
@@ -146,9 +171,10 @@ class DocumentSession[D]:
             "reviewed": reviewed.strip(),
             "remaining": remaining.strip(),
             "metrics": metrics,
+            **extra,
         }
         data = json.dumps(report, ensure_ascii=False, sort_keys=True).encode()
-        if len(data) > 32768:
+        if len(data) > MAX_PROGRESS:
             raise ToolInputError("Progress exceeds the Workflow gate limit")
         versions = self._client.versions
         target = ArtifactRef(namespace=self._namespace, name="progress")
@@ -160,7 +186,7 @@ class DocumentSession[D]:
             data=data,
             media_type="application/json",
             expected_revision=expected,
-            max_bytes=32768,
+            max_bytes=MAX_PROGRESS,
             reload_tool=self.reload_tool,
             read_tool=self.read_tool,
         )
@@ -169,6 +195,7 @@ class DocumentSession[D]:
         self._pass_document = document
         # The source of a prepared copy is construction metadata, not model input.
         del report["baseline"]
+        report.pop("source", None)
         return {"ready": True, "progress": self._progress.model_dump(by_alias=True), **report}
 
     def _decode_seed(self, data: bytes, media_type: str) -> D:
@@ -202,11 +229,18 @@ class DocumentSession[D]:
         blank: Callable[[], tuple[D, bytes]],
         *,
         incremental: bool,
+        scope: str | None = None,
+        scope_source: ArtifactRef | None = None,
+        progress: ArtifactRef | None = None,
     ) -> None:
         """Reuse the current output before copying a pin or creating a blank document."""
         try:
             validate_model_binding(self._namespace, name)
             async with self._lock:
+                if scope is not None:
+                    if scope_source is None or not incremental:
+                        raise ValueError("missing scoped source")
+                    await self._prepare_scope(scope, scope_source, seed, progress)
                 try:
                     value = await self._read_seed(ArtifactRef(namespace=self._namespace, name=name))
                 except ArtifactAPIError as error:
@@ -239,13 +273,14 @@ class DocumentSession[D]:
             raise DocumentPreparationError(retryable=True) from error
         except ArtifactAPIError as error:
             raise DocumentPreparationError(retryable=error.retryable) from error
-        except ValueError as error:
+        except (ValueError, RecursionError, ArtifactResponseLimitError) as error:
             raise DocumentPreparationError(retryable=False) from error
 
     def prepared_bindings(self) -> tuple[ArtifactRef, ...]:
         """Start an invocation with the confirmed document and optional progress revision."""
         self._checked = None
         self._pass_document = None
+        self._scope_read = False
         document = self._require_document()[1]
         return (document,) if self._progress is None else (document, self._progress)
 

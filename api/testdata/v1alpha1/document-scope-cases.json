@@ -1,0 +1,10 @@
+[
+  {"scope":"reminder","valid":true},
+  {"scope":"groups","valid":true},
+  {"scope":"free","valid":false},
+  {"scope":"groups","missingSeed":true,"valid":false},
+  {"scope":"groups","missingSource":true,"valid":false},
+  {"scope":"groups","inputProgress":true,"valid":false},
+  {"scope":"groups","missingRevision":true,"valid":false},
+  {"scope":"reminder","missingFinish":true,"valid":false}
+]
