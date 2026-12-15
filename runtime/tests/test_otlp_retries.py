@@ -360,9 +360,11 @@ def acknowledgement(encoding: str, rejected: int = 0, message: str = "provider-s
     [*ACK_ENCODINGS[2:], ("gzip", lambda body: gzip.compress(body) + gzip.compress(b"extra"))],
 )
 @pytest.mark.parametrize("encoding", ["protobuf", "json"])
-def test_incomplete_compressed_ack_is_terminal(coding, encode, encoding):
+@pytest.mark.parametrize("damage", ["truncated", "trailing-data"])
+def test_incomplete_compressed_ack_is_terminal(coding, encode, encoding, damage):
     async def scenario():
-        stream = AckStream([encode(acknowledgement(encoding))[:-1]])
+        wire = encode(acknowledgement(encoding))
+        stream = AckStream([wire[:-1] if damage == "truncated" else wire + b"extra"])
         calls = []
 
         def collector(request):

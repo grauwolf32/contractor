@@ -10,6 +10,8 @@
 // JSON Schema required list does. Without the tag encoding/json would leave
 // an omitted or null member at its zero value. DecodeNonNull additionally
 // rejects optional null members unless tagged `strictjson:"nullable"`.
+// For time.Time fields, `format:"date-time"` also checks the wire syntax
+// before time.Time decodes the calendar date and offset.
 package strictjson
 
 import (

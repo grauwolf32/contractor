@@ -303,8 +303,8 @@ func DecodeStoredStageMetrics(data []byte) (StageMetrics, error) {
 type AllocationFinalReport struct {
 	ReportID     string          `json:"reportId" strictjson:"required"`
 	AllocationID string          `json:"allocationId" strictjson:"required"`
-	StartedAt    time.Time       `json:"startedAt" strictjson:"required"`
-	FinishedAt   time.Time       `json:"finishedAt" strictjson:"required"`
+	StartedAt    time.Time       `json:"startedAt" strictjson:"required" format:"date-time"`
+	FinishedAt   time.Time       `json:"finishedAt" strictjson:"required" format:"date-time"`
 	Worker       ExecutionReport `json:"worker" strictjson:"required"`
 	Runtime      RuntimeReport   `json:"runtime" strictjson:"required"`
 }

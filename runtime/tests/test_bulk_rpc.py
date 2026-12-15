@@ -1,6 +1,7 @@
 """Native streaming framing, bounded ownership and mTLS bulk isolation."""
 
 import asyncio
+import threading
 from pathlib import Path
 
 import pytest
@@ -13,11 +14,16 @@ from contractor_runtime._bulk_rpc import BulkRPC, prepare_finding_submission
 from contractor_runtime._rpc_connections import RPCConnections
 from contractor_runtime.artifacts import (
     ArtifactAPIError,
+    ArtifactClient,
     ArtifactResponseLimitError,
     ArtifactTransportError,
+    MTLSArtifactTransport,
 )
+from contractor_runtime.contracts import codec
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.grpc_wire import runtime_pb2 as pb
 from contractor_runtime.contracts.grpc_wire import runtime_pb2_grpc as rpc
+from contractor_runtime.contracts.grpc_wire.bulk import ArtifactPayloadMetadata
 from contractor_runtime.contracts.grpc_wire.limits import BULK_CHUNK_BYTES
 
 
@@ -94,6 +100,85 @@ class Payloads(rpc.ArtifactServicer):
     async def SubmitFinding(self, frames, context):
         self.submissions.append([frame async for frame in frames])
         return pb.FindingSubmissionReceipt(api_version="contractor/v1alpha1", replayed=False)
+
+
+def test_artifact_client_validates_each_native_projection_once(pki, monkeypatch):
+    class Unary(Operations):
+        async def ListArtifacts(self, request, context):
+            return pb.ArtifactListResponse(
+                api_version="contractor/v1alpha1",
+                artifacts=pb.ListOfArtifactRef(
+                    values=[pb.ArtifactRef(namespace="analysis", name="report")]
+                ),
+            )
+
+        async def ReadArtifactMetadata(self, request, context):
+            return pb.ArtifactMetadataResponse(
+                api_version="contractor/v1alpha1",
+                artifact=metadata(3).artifact,
+                content_cache_key="sample",
+                media_type="application/octet-stream",
+                size=3,
+            )
+
+    class Bulk(Payloads):
+        async def ReadPrefixBatch(self, request, context):
+            yield pb.ArtifactReadFrame(batch_count=2)
+            for name in ("report1", "report2"):
+                item = metadata(3)
+                item.artifact.name = name
+                yield pb.ArtifactReadFrame(header=item)
+                yield pb.ArtifactReadFrame(chunk=self.payload)
+
+    scans, validations = [], []
+    loads = codec.strict_json_loads
+    validate = ArtifactPayloadMetadata.model_validate
+
+    def counted_loads(*args, **kwargs):
+        scans.append(1)
+        return loads(*args, **kwargs)
+
+    def counted_validation(*args, **kwargs):
+        validations.append(threading.get_ident())
+        return validate(*args, **kwargs)
+
+    async def scenario():
+        server, origin = await serve(pki, Unary(), bulk=Bulk(b"abc"))
+        unary = RPCConnections(runtime_context(pki))
+        bulk = RPCConnections(runtime_context(pki), bulk=True)
+        client = ArtifactClient(
+            "allocation-1", MTLSArtifactTransport(origin, unary, bulk, 5, "runtime-1")
+        )
+        ref = ArtifactRef(namespace="analysis", name="report")
+        monkeypatch.setattr(codec, "strict_json_loads", counted_loads)
+        monkeypatch.setattr(
+            ArtifactPayloadMetadata, "model_validate", staticmethod(counted_validation)
+        )
+        try:
+            page = await client.list_artifact_page("analysis", limit=1)
+            assert page.artifacts == [ref]
+            exact = (await client.read_artifact_metadata(ref)).artifact
+            assert client.observation_cursor == 0
+            read = await client.read_artifact(ref, max_bytes=3)
+            batch = await client.read_artifact_prefix("analysis", "report", limit=2, max_bytes=3)
+            receipt = await client.write_artifact(
+                ref, data=b"abc", media_type="application/octet-stream", expected_revision=None
+            )
+            assert read.artifact == receipt.artifact == exact
+            assert client.observed_exact_refs_since(0) == (
+                exact,
+                batch[0].artifact,
+                batch[1].artifact,
+                exact,
+            )
+            assert (len(scans), len(validations)) == (0, 4)
+            assert threading.get_ident() not in validations
+        finally:
+            await unary.aclose()
+            await bulk.aclose()
+            await server.stop(0)
+
+    asyncio.run(scenario())
 
 
 @pytest.mark.parametrize("size", [0, 1, BULK_CHUNK_BYTES, 3 * BULK_CHUNK_BYTES + 13])

@@ -44,9 +44,7 @@ def encode_bounded(value, request_type, limit, *, domain_value=None, envelope_by
 
 
 def decode_envelope(response, limit):
-    if response.ByteSize() > limit + ENVELOPE_BYTES:
-        raise InvalidWireValue
-    value = decode(response)
+    value = decode(response, max_bytes=limit + ENVELOPE_BYTES)
     _check_domain_size(value, limit)
     return value
 
@@ -130,8 +128,13 @@ def _scalar(field: FieldDescriptor, value: Any) -> Any:
     return value
 
 
-def decode(message: Message) -> dict[str, Any]:
-    """Reject unknown wire fields recursively, then project only present fields."""
+def decode(message: Message, *, max_bytes: int | None = None) -> dict[str, Any]:
+    """Reject invalid or unknown wire fields before projecting present fields."""
+    # grpc.aio can return None when an OK reply fails protobuf deserialization.
+    if not isinstance(message, Message) or (
+        max_bytes is not None and message.ByteSize() > max_bytes
+    ):
+        raise InvalidWireValue
     known = type(message)()
     known.CopyFrom(message)
     known.DiscardUnknownFields()

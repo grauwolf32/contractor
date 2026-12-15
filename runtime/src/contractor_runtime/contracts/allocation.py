@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Any, Literal, Self
 
 from pydantic import (
@@ -18,8 +17,8 @@ from contractor_runtime.contracts.base import (
     TerminationError,
     VersionedWireModel,
     WireModel,
+    WireTimestamp,
     WorkerSessionMode,
-    _require_aware_datetime,
     _require_resource_id,
     _require_text,
     normalize_run_metadata_labels,
@@ -95,23 +94,19 @@ class WorkerHandle(WireModel):
     agent_template_ref: AgentTemplateRef
     worker_runtime_ref: WorkerRuntimeRef
     agent_card: dict[str, Any]
-    lease_expires_at: datetime
+    lease_expires_at: WireTimestamp
 
     @model_validator(mode="after")
     def validate_handle(self) -> Self:
         _require_text("allocationId", self.allocation_id)
         if not self.agent_card:
             raise ValueError("agentCard must not be empty")
-        _require_aware_datetime("leaseExpiresAt", self.lease_expires_at)
         return self
 
 
-def _validate_lifecycle(
-    allocation_id: str, id_field: str, id_value: str, deadline: datetime
-) -> None:
+def _validate_lifecycle(allocation_id: str, id_field: str, id_value: str) -> None:
     _require_text("allocationId", allocation_id)
     _require_text(id_field, id_value)
-    _require_aware_datetime("deadline", deadline)
 
 
 class ReleaseAllocationRequest(VersionedWireModel):
@@ -160,7 +155,7 @@ class AllocationSpec(VersionedWireModel):
     context_management: WorkerContextManagement
     run_metadata_labels: dict[str, str]
     project_id: str | None = Field(default=None, exclude_if=lambda value: value is None)
-    lease_expires_at: datetime
+    lease_expires_at: WireTimestamp
     agent_template: ResolvedAgentTemplate
     resolved_skills: list[ResolvedSkill] = Field(max_length=32)
     model_policy: ResolvedModelPolicy | None = Field(
@@ -321,7 +316,6 @@ class AllocationSpec(VersionedWireModel):
             raise ValueError(
                 "namespace must be a portable ASCII Artifact name of 1 through 128 characters"
             )
-        _require_aware_datetime("leaseExpiresAt", self.lease_expires_at)
         names = [skill.name for skill in self.resolved_skills]
         if names != sorted(set(names)):
             raise ValueError("resolvedSkills must be sorted and unique")
@@ -450,13 +444,11 @@ class PrepareAllocationResponse(VersionedWireModel):
 class FinalizeAllocationRequest(VersionedWireModel):
     allocation_id: str
     finalization_id: str
-    deadline: datetime
+    deadline: WireTimestamp
 
     @model_validator(mode="after")
     def validate_finalize(self) -> Self:
-        _validate_lifecycle(
-            self.allocation_id, "finalizationId", self.finalization_id, self.deadline
-        )
+        _validate_lifecycle(self.allocation_id, "finalizationId", self.finalization_id)
         return self
 
 
@@ -464,11 +456,11 @@ class AbortAllocationRequest(VersionedWireModel):
     allocation_id: str
     abort_id: str
     reason: TerminationError
-    deadline: datetime
+    deadline: WireTimestamp
 
     @model_validator(mode="after")
     def validate_abort(self) -> Self:
-        _validate_lifecycle(self.allocation_id, "abortId", self.abort_id, self.deadline)
+        _validate_lifecycle(self.allocation_id, "abortId", self.abort_id)
         return self
 
 

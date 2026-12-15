@@ -8,14 +8,13 @@ error model and response checks. Finding proposals
 
 from __future__ import annotations
 
-import json
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING, Literal, Protocol
 
-from pydantic import Field, ValidationError
+from pydantic import Field
 
 from contractor_runtime import threads
 from contractor_runtime._allocation_errors import (
@@ -47,7 +46,7 @@ from contractor_runtime.contracts.base import (
     parse_private_rpc_origin,
     trim_whitespace,
 )
-from contractor_runtime.contracts.codec import PrivateProtocolDecodeError, decode_private
+from contractor_runtime.contracts.codec import PrivateProtocolDecodeError, decode_private_projection
 from contractor_runtime.contracts.grpc_wire.bulk import ArtifactPayloadMetadata
 from contractor_runtime.shared_config import artifact_list_max_items, artifact_payload_max_bytes
 
@@ -81,9 +80,9 @@ class ArtifactTransport(Protocol):
 
     async def collect_sitemap(self, allocation_id: str, value: Mapping) -> Mapping: ...
 
-    async def list_artifacts(self, allocation_id: str, value: Mapping) -> Mapping: ...
+    async def list_artifacts(self, allocation_id: str, value: Mapping) -> dict: ...
 
-    async def read_artifact_metadata(self, allocation_id: str, value: Mapping) -> Mapping: ...
+    async def read_artifact_metadata(self, allocation_id: str, value: Mapping) -> dict: ...
 
     async def check_artifact_access(self, allocation_id: str, value: Mapping) -> Mapping: ...
 
@@ -101,7 +100,9 @@ class ArtifactTransport(Protocol):
         self, allocation_id: str, value: Mapping, *, max_item_bytes: int, max_total_bytes: int
     ) -> list[PayloadDownload]: ...
 
-    async def write_artifact(self, allocation_id: str, value: Mapping, data: bytes) -> Mapping: ...
+    async def write_artifact(
+        self, allocation_id: str, value: Mapping, data: bytes
+    ) -> ArtifactPayloadMetadata: ...
 
     async def submit_finding(self, allocation_id: str, submission) -> Mapping: ...
 
@@ -261,9 +262,9 @@ class ArtifactClient:
         response = await self._transport.list_artifacts(self.allocation_id, value)
         try:
             return await threads.to_thread_until_done(
-                lambda: decode_private(
-                    ArtifactListResult, json.dumps(response, ensure_ascii=False, allow_nan=False)
-                ),
+                decode_private_projection,
+                ArtifactListResult,
+                response,
                 name="artifact-list-validation",
             )
         except PrivateProtocolDecodeError:
@@ -283,10 +284,9 @@ class ArtifactClient:
         response = await self._transport.read_artifact_metadata(self.allocation_id, value)
         try:
             result = await threads.to_thread_until_done(
-                lambda: decode_private(
-                    ArtifactMetadataResult,
-                    json.dumps(response, ensure_ascii=False, allow_nan=False),
-                ),
+                decode_private_projection,
+                ArtifactMetadataResult,
+                response,
                 name="artifact-metadata-validation",
             )
         except (PrivateProtocolDecodeError, RecursionError):
@@ -388,14 +388,10 @@ class ArtifactClient:
         )
 
     @staticmethod
-    def _payload_metadata(value) -> ArtifactPayloadMetadata:
-        try:
-            # Wire decoding already ran off-loop in the transport. Keep this
-            # small DTO check synchronous so a received receipt remains known
-            # before the invocation owner's next cancellation boundary.
-            return ArtifactPayloadMetadata.model_validate(value)
-        except (ValidationError, ValueError, TypeError):
-            raise ArtifactTransportError("Artifact RPC returned invalid payload metadata") from None
+    def _payload_metadata(value: object) -> ArtifactPayloadMetadata:
+        if not isinstance(value, ArtifactPayloadMetadata):
+            raise ArtifactTransportError("Artifact RPC returned invalid payload metadata")
+        return value
 
     async def check_artifact_access(self, ref: ArtifactRef, *, target: ArtifactReadTarget) -> None:
         """Recheck current operation authority without resolving content/history."""
@@ -439,6 +435,7 @@ class ArtifactClient:
                 raise ValueError("expected revision is invalid")
             value["expectedRevision"] = expected_revision
         response = await self._transport.write_artifact(self.allocation_id, value, data)
+        # No await between a validated write receipt and recording the exact ref.
         metadata = self._payload_metadata(response)
         if (
             metadata.artifact.namespace != target.namespace

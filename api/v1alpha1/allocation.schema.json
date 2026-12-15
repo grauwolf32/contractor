@@ -374,10 +374,10 @@
           "$ref": "common.schema.json#/$defs/opaqueId"
         },
         "startedAt": {
-          "$ref": "common.schema.json#/$defs/timestamp"
+          "$ref": "common.schema.json#/$defs/privateTimestamp"
         },
         "finishedAt": {
-          "$ref": "common.schema.json#/$defs/timestamp"
+          "$ref": "common.schema.json#/$defs/privateTimestamp"
         },
         "worker": {
           "$ref": "#/$defs/executionReport"
@@ -527,7 +527,7 @@
           "$ref": "#/$defs/runMetadataLabels"
         },
         "leaseExpiresAt": {
-          "$ref": "common.schema.json#/$defs/timestamp"
+          "$ref": "common.schema.json#/$defs/privateTimestamp"
         },
         "agentTemplate": {
           "$ref": "common.schema.json#/$defs/resolvedAgentTemplate"
@@ -1890,7 +1890,7 @@
           "$ref": "common.schema.json#/$defs/opaqueId"
         },
         "deadline": {
-          "$ref": "common.schema.json#/$defs/timestamp"
+          "$ref": "common.schema.json#/$defs/privateTimestamp"
         }
       }
     },
@@ -1919,7 +1919,7 @@
           "$ref": "common.schema.json#/$defs/terminationError"
         },
         "deadline": {
-          "$ref": "common.schema.json#/$defs/timestamp"
+          "$ref": "common.schema.json#/$defs/privateTimestamp"
         }
       }
     },

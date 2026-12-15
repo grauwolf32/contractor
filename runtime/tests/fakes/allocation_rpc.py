@@ -9,9 +9,17 @@ from urllib.parse import quote, urlencode
 
 from contractor_runtime._bulk_rpc import PayloadDownload
 from contractor_runtime.artifacts import ArtifactTransportError
+from contractor_runtime.contracts.grpc_wire.bulk import ArtifactPayloadMetadata
 from contractor_runtime.strict_json import strict_json_loads
 from fakes.artifact_responses import _strong_etag, require_json
 from fakes.artifact_responses import raise_for_status as raise_rpc_status
+
+
+def payload_metadata(value) -> ArtifactPayloadMetadata:
+    try:
+        return ArtifactPayloadMetadata.model_validate(value)
+    except ValueError:
+        raise ArtifactTransportError("fixture returned invalid payload metadata") from None
 
 
 class AllocationRPCFixture:
@@ -25,14 +33,18 @@ class AllocationRPCFixture:
         )
         raise_rpc_status(response)
         return PayloadDownload(
-            {
-                "apiVersion": "contractor/v1alpha1",
-                "artifact": {**value["artifact"], "revision": _strong_etag(response.headers)},
-                "mediaType": response.headers.get("content-type", ""),
-                "size": len(response.body),
-                "bindingCreatedAt": response.headers.get("x-contractor-binding-created-at", ""),
-                "revisionCreatedAt": response.headers.get("x-contractor-revision-created-at", ""),
-            },
+            payload_metadata(
+                {
+                    "apiVersion": "contractor/v1alpha1",
+                    "artifact": {**value["artifact"], "revision": _strong_etag(response.headers)},
+                    "mediaType": response.headers.get("content-type", ""),
+                    "size": len(response.body),
+                    "bindingCreatedAt": response.headers.get("x-contractor-binding-created-at", ""),
+                    "revisionCreatedAt": response.headers.get(
+                        "x-contractor-revision-created-at", ""
+                    ),
+                }
+            ),
             response.body,
         )
 
@@ -57,11 +69,13 @@ class AllocationRPCFixture:
         result = strict_json_loads(response.body)
         if result.get("artifact", {}).get("revision") != _strong_etag(response.headers):
             raise ArtifactTransportError("fixture write returned inconsistent metadata")
-        return {
-            **result,
-            "bindingCreatedAt": response.headers.get("x-contractor-binding-created-at", ""),
-            "revisionCreatedAt": response.headers.get("x-contractor-revision-created-at", ""),
-        }
+        return payload_metadata(
+            {
+                **result,
+                "bindingCreatedAt": response.headers.get("x-contractor-binding-created-at", ""),
+                "revisionCreatedAt": response.headers.get("x-contractor-revision-created-at", ""),
+            }
+        )
 
     async def submit_finding(self, allocation_id, submission):
         value = {

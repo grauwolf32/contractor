@@ -44,7 +44,7 @@ type FinalizeAllocationRequest struct {
 	APIVersion     string    `json:"apiVersion" strictjson:"required"`
 	AllocationID   string    `json:"allocationId" strictjson:"required"`
 	FinalizationID string    `json:"finalizationId" strictjson:"required"`
-	Deadline       time.Time `json:"deadline" strictjson:"required"`
+	Deadline       time.Time `json:"deadline" strictjson:"required" format:"date-time"`
 }
 
 func (r FinalizeAllocationRequest) Validate() error {
@@ -56,7 +56,7 @@ type AbortAllocationRequest struct {
 	AllocationID string                     `json:"allocationId" strictjson:"required"`
 	AbortID      string                     `json:"abortId" strictjson:"required"`
 	Reason       contracts.TerminationError `json:"reason" strictjson:"required"`
-	Deadline     time.Time                  `json:"deadline" strictjson:"required"`
+	Deadline     time.Time                  `json:"deadline" strictjson:"required" format:"date-time"`
 }
 
 func (r AbortAllocationRequest) Validate() error {
@@ -110,7 +110,7 @@ type AllocationSpec struct {
 	WorkerSessionMode               contracts.WorkerSessionMode                     `json:"workerSessionMode" strictjson:"required"`
 	ContextManagement               contracts.WorkerContextManagement               `json:"contextManagement" strictjson:"required"`
 	RunMetadataLabels               runlabels.RunMetadataLabels                     `json:"runMetadataLabels" strictjson:"required"`
-	LeaseExpiresAt                  time.Time                                       `json:"leaseExpiresAt" strictjson:"required"`
+	LeaseExpiresAt                  time.Time                                       `json:"leaseExpiresAt" strictjson:"required" format:"date-time"`
 	AgentTemplate                   contracts.ResolvedAgentTemplate                 `json:"agentTemplate" strictjson:"required"`
 	ResolvedSkills                  []contracts.ResolvedSkill                       `json:"resolvedSkills" strictjson:"required"`
 	ModelPolicy                     contracts.ResolvedModelPolicy                   `json:"modelPolicy,omitzero"`

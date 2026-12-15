@@ -14,7 +14,12 @@ from test_grpc_interop import runtime_context
 
 from contractor_runtime._allocation_rpc import AllocationRPC
 from contractor_runtime._rpc_connections import RPCConnections
-from contractor_runtime.artifacts import ArtifactAPIError, ArtifactTransportError
+from contractor_runtime.artifacts import (
+    ArtifactAPIError,
+    ArtifactClient,
+    ArtifactTransportError,
+    MTLSArtifactTransport,
+)
 from contractor_runtime.contracts.grpc_wire import runtime_pb2 as pb
 from contractor_runtime.contracts.grpc_wire import runtime_pb2_grpc as rpc
 from contractor_runtime.contracts.grpc_wire.limits import MAX_METADATA_BYTES
@@ -101,20 +106,29 @@ class Operations(rpc.AllocationServicer):
         metadata = dict(context.invocation_metadata())
         assert metadata["x-contractor-runtime-instance-id"] == "runtime-1"
         assert metadata["x-contractor-allocation-id"] == "allocation-1"
+        await self.track(request.name == "block")
+        return pb.PlannerOperationResponse(
+            api_version="contractor/v1alpha1",
+            result=pb.PlannerResultDocument(json=b"{}"),
+            stop=False,
+            escalate=False,
+        )
+
+    async def ListArtifacts(self, request, context):
+        await self.track(True)
+        return pb.ArtifactListResponse(
+            api_version="contractor/v1alpha1", artifacts=pb.ListOfArtifactRef()
+        )
+
+    async def track(self, block):
         self.calls += 1
         self.active += 1
         self.peak = max(self.active, self.peak)
         if self.active == 4:
             self.full.set()
         try:
-            if request.name == "block":
+            if block:
                 await self.release.wait()
-            return pb.PlannerOperationResponse(
-                api_version="contractor/v1alpha1",
-                result=pb.PlannerResultDocument(json=b"{}"),
-                stop=False,
-                escalate=False,
-            )
         finally:
             self.active -= 1
             if self.active == 0:
@@ -162,6 +176,66 @@ def operation(name="before_model"):
     return {"apiVersion": "contractor/v1alpha1", "sequence": 1, "name": name, "arguments": {}}
 
 
+def test_planners_leave_a_channel_for_dependent_worker_lists(pki):
+    class Callbacks(Operations):
+        async def PlannerOperation(self, request, context):
+            planner = dict(context.invocation_metadata())["x-contractor-allocation-id"]
+            self.calls += 1
+            self.active += 1
+            self.peak = max(self.peak, self.active)
+            if self.active >= 3:
+                self.full.set()
+            try:
+                # The first three callbacks cannot finish until their Workers
+                # list artifacts on the same Runtime. The fourth must queue.
+                await self.full.wait()
+                await self.workers[planner].list_artifact_page("analysis", limit=1)
+                return pb.PlannerOperationResponse(
+                    api_version="contractor/v1alpha1",
+                    result=pb.PlannerResultDocument(json=b"{}"),
+                    stop=False,
+                    escalate=False,
+                )
+            finally:
+                self.active -= 1
+
+        async def ListArtifacts(self, request, context):
+            self.completed.add(dict(context.invocation_metadata())["x-contractor-allocation-id"])
+            return pb.ArtifactListResponse(
+                api_version="contractor/v1alpha1", artifacts=pb.ListOfArtifactRef()
+            )
+
+    async def scenario():
+        service = Callbacks()
+        service.completed = set()
+        server, origin = await serve(pki, service)
+        pool = RPCConnections(runtime_context(pki))
+        bulk = RPCConnections(runtime_context(pki), bulk=True)
+        transport = MTLSArtifactTransport(origin, pool, bulk, 5, "runtime-1")
+        service.workers = {
+            f"planner-{i}": ArtifactClient(f"worker-{i}", transport) for i in range(4)
+        }
+        try:
+            calls = [
+                asyncio.create_task(
+                    transport.planner_operation(
+                        planner, operation("execute_current_subtask"), timeout_seconds=10
+                    )
+                )
+                for planner in service.workers
+            ]
+            await asyncio.wait_for(asyncio.gather(*calls), 12)
+            assert service.peak == 3 and service.calls == 4
+            assert service.completed == {f"worker-{i}" for i in range(4)}
+            assert len(pool._connections) == 4
+        finally:
+            await pool.aclose()
+            await bulk.aclose()
+            await server.stop(0)
+
+    asyncio.run(scenario())
+
+
 def test_pool_bounds_admission_rotates_idle_channels_and_joins_shutdown(pki):
     async def scenario():
         service = Operations()
@@ -171,9 +245,7 @@ def test_pool_bounds_admission_rotates_idle_channels_and_joins_shutdown(pki):
         client = AllocationRPC(owner, origin, "runtime-1", 3)
         try:
             calls = [
-                asyncio.create_task(
-                    client.planner_operation("allocation-1", operation("block"), timeout_seconds=10)
-                )
+                asyncio.create_task(client.list_artifacts("worker-1", {"limit": 1}))
                 for _ in range(4)
             ]
             await asyncio.wait_for(service.full.wait(), 5)
@@ -194,9 +266,7 @@ def test_pool_bounds_admission_rotates_idle_channels_and_joins_shutdown(pki):
             service.joined.clear()
             service.full.clear()
             calls = [
-                asyncio.create_task(
-                    client.planner_operation("allocation-1", operation("block"), timeout_seconds=10)
-                )
+                asyncio.create_task(client.list_artifacts("worker-1", {"limit": 1}))
                 for _ in range(4)
             ]
             await asyncio.wait_for(service.full.wait(), 5)

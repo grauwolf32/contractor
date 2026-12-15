@@ -32,7 +32,7 @@ from contractor_runtime.threads import to_thread_until_done
 
 @dataclass(frozen=True, slots=True)
 class PayloadDownload:
-    metadata: Mapping = field(repr=False)
+    metadata: ArtifactPayloadMetadata = field(repr=False)
     data: bytes = field(repr=False)
 
 
@@ -92,15 +92,14 @@ def prepare_finding_submission(value: Mapping, maximum: int, proposal_limit: int
     return FindingSubmission(header, tuple(documents))
 
 
-def _metadata(message):
+def _metadata(message) -> ArtifactPayloadMetadata:
     if not isinstance(message, Message):
         raise ArtifactTransportError("bulk RPC returned invalid payload metadata")
     try:
         value = codec.decode_envelope(message, BULK_HEADER_BYTES)
-        metadata = ArtifactPayloadMetadata.model_validate(value)
+        return ArtifactPayloadMetadata.model_validate(value)
     except (codec.InvalidWireValue, ValidationError, ValueError):
         raise ArtifactTransportError("bulk RPC returned invalid payload metadata") from None
-    return value, metadata
 
 
 def _read_chunk(frame, remaining):
@@ -157,7 +156,7 @@ def _require_frame(frame, kind):
         raise ArtifactTransportError("bulk RPC returned an invalid frame")
 
 
-async def _read_header(call):
+async def _read_header(call) -> ArtifactPayloadMetadata:
     frame = await call.read()
     _require_frame(frame, "header")
     return await to_thread_until_done(_metadata, frame.header, name="bulk-read-metadata")
@@ -168,13 +167,15 @@ async def _require_eof(call):
         raise ArtifactTransportError("bulk RPC returned extra payload frames")
 
 
-async def _read_payload(call, raw, metadata, max_response_bytes):
+async def _read_payload(
+    call, metadata: ArtifactPayloadMetadata, max_response_bytes
+) -> PayloadDownload:
     if metadata.size > max_response_bytes:
         raise ArtifactResponseLimitError("Artifact payload exceeds the read limit")
     if 0 < metadata.size <= BULK_CHUNK_BYTES:
         frame = await call.read()
         data = await to_thread_until_done(_read_chunk, frame, metadata.size, name="bulk-read-chunk")
-        return PayloadDownload(raw, data)
+        return PayloadDownload(metadata, data)
     buffer = await to_thread_until_done(
         lambda: io.BytesIO(bytes(metadata.size)), name="bulk-read-buffer"
     )
@@ -186,7 +187,7 @@ async def _read_payload(call, raw, metadata, max_response_bytes):
                 _append_chunk, buffer, frame, metadata.size - position, name="bulk-read-chunk"
             )
         data = await to_thread_until_done(buffer.getvalue, name="bulk-read-result")
-        return PayloadDownload(raw, data)
+        return PayloadDownload(metadata, data)
     finally:
         buffer.close()
 
@@ -216,7 +217,7 @@ class BulkRPC:
                 request, timeout=remaining(), metadata=self._authority(allocation_id, correlation)
             )
             try:
-                raw, metadata = await _read_header(call)
+                metadata = await _read_header(call)
                 requested = value["artifact"]
                 if (
                     metadata.artifact.namespace != requested["namespace"]
@@ -227,7 +228,7 @@ class BulkRPC:
                     )
                 ):
                     raise ArtifactTransportError("bulk RPC returned another Artifact")
-                result = await _read_payload(call, raw, metadata, max_response_bytes)
+                result = await _read_payload(call, metadata, max_response_bytes)
                 await _require_eof(call)
                 return result
             finally:
@@ -256,7 +257,7 @@ class BulkRPC:
                 available = max_total_bytes
                 previous = ""
                 for _ in range(first.batch_count):
-                    raw, metadata = await _read_header(call)
+                    metadata = await _read_header(call)
                     ref = metadata.artifact
                     if (
                         ref.namespace != value["namespace"]
@@ -266,7 +267,7 @@ class BulkRPC:
                         raise ArtifactTransportError("bulk RPC returned an invalid batch binding")
                     previous = ref.name
                     results.append(
-                        await _read_payload(call, raw, metadata, min(max_item_bytes, available))
+                        await _read_payload(call, metadata, min(max_item_bytes, available))
                     )
                     available -= metadata.size
                 await _require_eof(call)
@@ -276,7 +277,7 @@ class BulkRPC:
 
         return await self._owner.execute(self._origin, operation, BULK_FRAME_BYTES, self._timeout)
 
-    async def write_artifact(self, allocation_id, value, data):
+    async def write_artifact(self, allocation_id, value, data) -> ArtifactPayloadMetadata:
         async def operation(channel, remaining, correlation):
             header = await to_thread_until_done(
                 codec.encode_bounded,
@@ -300,8 +301,7 @@ class BulkRPC:
                     await _write_frame(call, frame)
                 await _upload_step(call, call.done_writing)
                 response = await call
-                raw, _ = await to_thread_until_done(_metadata, response, name="bulk-write-receipt")
-                return raw
+                return await to_thread_until_done(_metadata, response, name="bulk-write-receipt")
             finally:
                 await _finish_call(call, unary_response=True)
 

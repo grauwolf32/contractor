@@ -7,6 +7,7 @@ import logging
 
 import grpc
 from google.protobuf.any_pb2 import Any
+from google.protobuf.message import DecodeError
 from google.rpc.status_pb2 import Status
 
 from contractor_runtime._grpc_metadata import response_request_id
@@ -36,6 +37,7 @@ from contractor_runtime.threads import to_thread_until_done
 
 logger = logging.getLogger(__name__)
 MAX_LIFECYCLE_BYTES = MAX_CONTROL_BYTES
+_LIFECYCLE_PREFIX = "/" + pb.DESCRIPTOR.services_by_name["RuntimeLifecycle"].full_name + "/"
 HTTP_STATUS = {
     400: grpc.StatusCode.INVALID_ARGUMENT,
     401: grpc.StatusCode.UNAUTHENTICATED,
@@ -76,7 +78,32 @@ class RPCAdmission(grpc.aio.ServerInterceptor):
             raise RuntimeError("native RPC admission requires an asyncio owner")
         self._active += 1
         owner.add_done_callback(self._release)
-        return handler
+        if not handler_call_details.method.startswith(_LIFECYCLE_PREFIX):
+            return handler
+
+        # The SDK normally decodes before invoking the handler, translating
+        # DecodeError to an untyped UNKNOWN. Keep the generated decoder but
+        # own its error after admission and before dispatch. A2A is separate.
+        async def dispatch(raw, context):
+            try:
+                if len(raw) > MAX_LIFECYCLE_BYTES:
+                    raise codec.InvalidWireValue
+                request = await to_thread_until_done(
+                    handler.request_deserializer, raw, name="lifecycle-protobuf-parse"
+                )
+            except (DecodeError, codec.InvalidWireValue):
+                return await _abort(
+                    context,
+                    grpc.StatusCode.INVALID_ARGUMENT,
+                    "invalid_request",
+                    False,
+                    await response_request_id(context),
+                )
+            return await handler.unary_unary(request, context)
+
+        return grpc.unary_unary_rpc_method_handler(
+            dispatch, response_serializer=handler.response_serializer
+        )
 
     def _release(self, _owner):
         self._active -= 1
@@ -121,9 +148,7 @@ class LifecycleHandler(runtime_pb2_grpc.RuntimeLifecycleServicer):
         request_id = await response_request_id(context)
         await self.state.record_route_dispatch()
         try:
-            if request.ByteSize() > MAX_CONTROL_BYTES:
-                raise codec.InvalidWireValue
-            value = codec.decode(request)
+            value = codec.decode(request, max_bytes=MAX_CONTROL_BYTES)
             allocation = value.get("allocationId")
             revision = value.get("ifRevision")
             if (
@@ -224,11 +249,11 @@ async def _abort(context, status, code, retryable, request_id):
 
 
 def _decode_request(request, model):
-    if request.ByteSize() > MAX_LIFECYCLE_BYTES:
-        raise codec.InvalidWireValue
     try:
         return decode_private_projection(
-            model, codec.decode(request), max_bytes=MAX_LIFECYCLE_BYTES
+            model,
+            codec.decode(request, max_bytes=MAX_LIFECYCLE_BYTES),
+            max_bytes=MAX_LIFECYCLE_BYTES,
         )
     except PrivateProjectionTooLarge:
         raise codec.InvalidWireValue from None

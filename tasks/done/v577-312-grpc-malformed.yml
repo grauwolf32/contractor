@@ -1,0 +1,45 @@
+schema_version: '1.0'
+id: V577-312
+title: Classify malformed native RPC messages at the codec boundary
+milestone: server-runtime-grpc-2026-11
+epic: execution-core
+kind: defect
+introduced_by: V490-003
+priority: P2
+status: completed
+depends_on: []
+languages:
+- python
+goal: Classify malformed native RPC messages at the codec boundary.
+context:
+  authority: User approved the second Runtime review plan on 2026-12-15 including five scoped changes, targeted
+    regressions and local main integration.
+  finding: contracts/grpc_wire/codec.py:47,136 dereferences failed deserialization. grpc_server.py:70 dispatches
+    a failing request decoder before the typed handler.
+  siblings: Malformed lifecycle and State requests return typed InvalidArgument without domain calls or leaked
+    admission. Exercise actual binary gRPC exchanges.
+scope:
+  in:
+  - Truncated control replies are permanent invalid_response without retry or renewal. Unary allocation replies
+    have a typed outcome. Keep ambiguous losses separate.
+  - Malformed lifecycle and State requests return typed InvalidArgument without domain calls or leaked admission.
+    Exercise actual binary gRPC exchanges.
+  out:
+  - Deployment, model settings, new wire schemas, new channel pools and receipt or replay changes.
+acceptance_criteria:
+- id: A1
+  text: Truncated control replies are permanent invalid_response without retry or renewal. Unary allocation replies
+    have a typed outcome. Keep ambiguous losses separate.
+- id: A2
+  text: Malformed lifecycle and State requests return typed InvalidArgument without domain calls or leaked admission.
+    Exercise actual binary gRPC exchanges.
+tests:
+- command: runtime/.venv/bin/python -m pytest -p no:cacheprovider runtime/tests/test_grpc_client.py runtime/tests/test_grpc_wire.py
+    runtime/tests/test_grpc_server.py runtime/tests/test_control_client.py runtime/tests/test_control_transport.py
+    runtime/tests/test_shared_config_bootstrap.py runtime/tests/test_allocation_rpc.py runtime/tests/test_bulk_rpc.py
+  covers:
+  - A1
+  - A2
+implementation_commit: 386c47b5bb6bb05437a3d009bd5f8a2be999c103
+verification: All five binary regressions failed before the change. 182 targeted transport, client and codec checks
+  plus 17 gRPC interop and TLS checks passed. Repeated malformed calls release admission and never dispatch.

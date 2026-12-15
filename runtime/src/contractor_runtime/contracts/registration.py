@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Annotated, Literal, Self
 
 from pydantic import (
@@ -21,7 +20,7 @@ from contractor_runtime.contracts.base import (
     RuntimeAdapterRef,
     VersionedWireModel,
     WireModel,
-    _require_aware_datetime,
+    WireTimestamp,
     _require_capability_ref,
     _require_resource_id,
     _require_sorted_unique,
@@ -154,7 +153,7 @@ class AgentRegistration(VersionedWireModel):
     allocation_slots: int = Field(ge=1, le=MAX_ALLOCATION_SLOTS)
     instance_id: str
     software_version: str = Field(min_length=1, max_length=128, pattern=VERSION_PATTERN.pattern)
-    started_at: datetime
+    started_at: WireTimestamp
     control_url: str
     a2a_url: str
     supported_runtimes: list[str]
@@ -175,7 +174,6 @@ class AgentRegistration(VersionedWireModel):
     @model_validator(mode="after")
     def validate_registration(self) -> Self:
         _require_resource_id("instanceId", self.instance_id)
-        _require_aware_datetime("startedAt", self.started_at)
         parse_private_rpc_origin("controlUrl", self.control_url)
         parse_private_rpc_origin("a2aUrl", self.a2a_url)
         _validate_capability_refs(
