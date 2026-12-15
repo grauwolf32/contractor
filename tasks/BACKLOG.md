@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-149 open tasks: 25 in progress, 102 pending, 4 partial, 18 deferred. 2392 finished: 2367 completed, 25 archived.
+148 open tasks: 24 in progress, 102 pending, 4 partial, 18 deferred. 2393 finished: 2368 completed, 25 archived.
 
 ## In progress
 
@@ -35,7 +35,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V581-001](v581-001-worker-dialogue-demonstration.yml) | planner-worker | chore | P1 | Prove one question across two Worker processes and check ordinary Stage transitions |
 
 ## Pending
 
@@ -51,7 +50,7 @@ the epics are in [epics.yml](epics.yml).
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with shared profile and lane limits |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
-| [V581-002](v581-002-human-input-operation.yml) | feature | P1 | V581-001 | Let a Run wait for one owner decision without occupying a Scheduler lane |
+| [V581-002](v581-002-human-input-operation.yml) | feature | P1 | — | Let a Run wait for one owner decision without occupying a Scheduler lane |
 | [V581-005](v581-005-checkpoint-recovery-and-erasure.yml) | feature | P1 | V581-004 | Recover acknowledged questions and reclaim encrypted snapshots after faults |
 
 ### Planners and the Worker model boundary (`planner-worker`)
@@ -65,7 +64,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | — | Enforce the remaining cycle allowance before every paid model attempt |
 | [V564-175](v564-175-end-inquiry-design-on-write.yml) | feature | P1 | — | End open question design after the first verified decision |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
-| [V581-004](v581-004-one-question-worker-resume.yml) | feature | P1 | V581-001, V581-002 | Resume one isolated author on a fresh allocation after ask_human |
+| [V581-004](v581-004-one-question-worker-resume.yml) | feature | P1 | V581-002 | Resume one isolated author on a fresh allocation after ask_human |
 | [V581-007](v581-007-checkpoint-prefix-reuse.yml) | feature | P2 | V581-006 | Resume a second question by transferring only new conversation events |
 | [V581-008](v581-008-compacted-conversation-resume.yml) | feature | P2 | V581-006 | Restore compacted Worker context and preserve accessible history across a pause |
 
@@ -268,7 +267,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 12 | 74 | 110 | 73 | 152 |
-| Planners and the Worker model boundary (`planner-worker`) | 18 | 73 | 86 | 70 | 144 |
+| Planners and the Worker model boundary (`planner-worker`) | 17 | 73 | 86 | 70 | 144 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |

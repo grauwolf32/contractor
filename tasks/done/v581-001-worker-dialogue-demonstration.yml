@@ -5,7 +5,7 @@ milestone: worker-human-input-2026-12
 epic: planner-worker
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, go, markdown]
 goal: >-
@@ -86,3 +86,13 @@ tests:
     covers: [A3]
   - command: "go test -tags=integration -count=1 ./internal/scheduler -run '^TestCheckpointStageReuse'"
     covers: [A3]
+
+implementation_commit: fcc3d2dc6ddc20a73cc5971f50faae56b3a61797
+verification: >-
+  On 2026-12-16, cd runtime && uv run python -m pytest -q -s tests/test_worker_checkpoint_probe.py
+  tests/test_adk_runtime_history.py -o addopts="" -r s passed 19 tests without skips, including two
+  independent processes for each of the sequential and mixed cases. Ruff passed for the new file.
+  make require-database and go test -tags=integration -count=1 -v ./internal/scheduler -run
+  '^TestCheckpointStageReuse' passed all four cases on disposable PostgreSQL 17.11. See proposal
+  0073 for the measured limits, current failure cases, test-only adapters and the decision to use
+  ordinary stages. No production wait, live model, deployment or cross-component readiness claim.
