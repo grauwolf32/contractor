@@ -5,7 +5,7 @@ milestone: worker-human-input-2026-12
 epic: quality
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V581-003, V581-005, V581-011]
 languages: [go, python, typescript, markdown]
 goal: >-
@@ -86,3 +86,23 @@ tests:
     covers: [A1, A3]
   - command: "make generate-public-client-check ui-generate-check"
     covers: [A3]
+
+implementation_commit: 7af1623b15a652d0724cc3eb88b77a6893898448
+verification: >-
+  Ready on 2026-12-16 for the single-question delivery with the limits and
+  content-free identities in proposal 0073. All listed selections passed on
+  disposable PostgreSQL 17.11, with the browser selection expanded to
+  ^TestBrowser(AskHumanResume|HumanInput) and pytest with -o addopts=''
+  (62 passed). No required cases skipped. Two Playwright cases passed,
+  including replacement of Server and Runtime, a new sign-in, missing
+  notifications, two tabs and another owner. Observed one accepted answer,
+  no output before the decision, byte equality with the control, 2/3/2 calls
+  and three confirmed releases. The four process cases passed. Reran
+  TestHumanInputOperation after adding cancel and natural timeout. Also
+  passed TestWorkflowActionAcrossProductionProcesses and focused integration
+  checks for private grants, exact revisions, handoffs, recovery, storage,
+  browser Gateway routing, pnpm typecheck, ESLint, Prettier, release graph,
+  spec and tracker checks. The scripted Gateway establishes continuation and
+  accounting, not live model quality. No demo rollout, catalog publication
+  or full suite. Three unrelated opt-in heavy storage cases in the additional
+  V581-011 checks stayed disabled and are excluded from coverage.
