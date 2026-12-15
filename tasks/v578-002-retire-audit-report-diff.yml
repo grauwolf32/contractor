@@ -1,0 +1,48 @@
+schema_version: '1.0'
+id: V578-002
+title: Retire the unused Audit report comparison
+milestone: server-operations-2026-12
+epic: workflows
+kind: chore
+introduced_by: V553-001
+priority: P1
+status: pending
+depends_on:
+- V578-001
+languages:
+- go
+- yaml
+- markdown
+goal: Remove both shipped comparison Workflows and their discovery entries without adding metrics-diff.
+context:
+  authority: User decision 2026-12-15. Keep scenario strategy in Workflows, interpretation in Workers and deterministic
+    capabilities in Server operations. Implement the review in three passes. Names and consolidation choices are
+    proposals subject to demonstrated equivalence.
+  specification:
+  - docs/spec/execution/server-operations.md#SOP-R17
+  - docs/spec/configuration/catalog.md#CAT-R78
+  consumer: The only shipped callers are audit-report-diff@1 and @2. All 15 observed Runs are checks or fixtures.
+  pass_number: 1
+  finding: The only shipped callers are audit-report-diff@1 and @2. All 15 observed Runs are checks or fixtures.
+scope:
+  in:
+  - Remove both shipped comparison Workflows and their discovery entries without adding metrics-diff.
+  - Preserve report export, historical evidence and catalog lock digests. Resolve pinned snapshot dependencies
+    before unregistering the handler.
+  out:
+  - No live deployment, changes to retained snapshots or managed identities, legacy readers or speculative operations.
+acceptance_criteria:
+- id: A1
+  text: Remove both shipped comparison Workflows and their discovery entries without adding metrics-diff.
+- id: A2
+  text: Preserve report export, historical evidence and catalog lock digests. Resolve pinned snapshot dependencies
+    before unregistering the handler.
+tests:
+- command: go test ./tests/e2e -run '^(TestRetiredCatalogVersionsAreFixtureOnly|TestCatalogProjectMaterials)$'
+    -count=1
+  covers:
+  - A1
+  - A2
+- command: go run ./cmd/contractor server config validate --root ./configs
+  covers:
+  - A1

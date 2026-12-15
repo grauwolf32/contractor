@@ -1,0 +1,78 @@
+schema_version: '1.0'
+id: V578-013
+title: Isolate exact registry snapshots
+milestone: server-operations-2026-12
+epic: workflows
+kind: feature
+priority: P2
+status: pending
+depends_on:
+- V578-001
+languages:
+- go
+- yaml
+- markdown
+- typescript
+- json
+goal: Project selected fields at an exact authorized revision without coupling the snapshot to evaluation policy.
+demonstration: research-predict takes a registry snapshot before a Worker translates its assigned entries. Verify
+  the result and rejection paths through the actual consumer before retiring any prior reference.
+context:
+  authority: User decision 2026-12-15. Keep scenario strategy in Workflows, interpretation in Workers and deterministic
+    capabilities in Server operations. Implement the review in three passes. Names and consolidation choices are
+    proposals subject to demonstrated equivalence.
+  specification:
+  - docs/spec/execution/server-operations.md#SOP-R33
+  - docs/spec/configuration/catalog.md#CAT-R78
+  consumer: research-predict takes a registry snapshot before a Worker translates its assigned entries.
+  pass_number: 2
+scope:
+  in:
+  - Project selected fields at an exact authorized revision without coupling the snapshot to evaluation policy.
+  - Reject stale or cross-project selectors. Do not invent a second registry or weaken the Audit boundary.
+  - Trace current callers, exact identities and stored references. Update the owning spec and affected contracts,
+    fixtures, clients, Studio and versioned Workflows together where public behavior changes.
+  out:
+  - No live deployment, changes to retained snapshots or managed identities, legacy readers or speculative operations.
+requirements:
+- id: R1
+  text: Project selected fields at an exact authorized revision without coupling the snapshot to evaluation policy.
+- id: R2
+  text: Reject stale or cross-project selectors. Do not invent a second registry or weaken the Audit boundary.
+- id: R3
+  text: Keep a single implementation of each rule. Require a real consumer and equivalent authority and bounds
+    for consolidation. Record evidence if distinct public contracts remain necessary.
+failure_outcomes:
+- operation: Isolate exact registry snapshots
+  permanent: Reject malformed or unauthorized bindings before publication under SOP-R8. No partial output.
+  retryable: Only classified storage failures within current Stage budget.
+  ambiguous: Reconcile the same exact bindings or domain receipt under SOP-R7. Never select newer input.
+  cancelled: Join outstanding work and recheck fences before commit.
+  timeout: Current Stage deadline. No background job.
+cardinality:
+- collection: LIM-SOP-8
+  expected: One invocation over the declared exact inputs.
+  maximum: LIM-SOP-8
+  bound: Validate individual and aggregate limits before materialization. No cross-project scans.
+lifecycle:
+- entity: Stage result
+  delete: Existing Run deletion and domain authority apply.
+  cascade: No implicit publication, ownership transfer or new retention root.
+  retention: Existing exact revisions, claims and receipts retain their original lifetime.
+acceptance_criteria:
+- id: A1
+  given: research-predict takes a registry snapshot before a Worker translates its assigned entries.
+  when: The declared inputs are processed
+  then: Project selected fields at an exact authorized revision without coupling the snapshot to evaluation policy.
+- id: A2
+  given: A conflicting, invalid or oversized input
+  when: Validation or publication fails
+  then: Reject stale or cross-project selectors. Do not invent a second registry or weaken the Audit boundary.
+tests:
+- command: go test ./internal/artifactops -run '^Test(SharedResearchForecast|SharedResearchTable)' -count=1
+  covers:
+  - A1
+  - A2
+- command: go run ./cmd/contractor server config validate --root ./configs
+  covers:
+  - A1

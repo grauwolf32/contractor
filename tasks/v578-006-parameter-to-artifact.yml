@@ -1,0 +1,85 @@
+schema_version: '1.0'
+id: V578-006
+title: Decouple private JSON input from the collection driver
+milestone: server-operations-2026-12
+epic: workflows
+kind: feature
+priority: P1
+status: pending
+depends_on:
+- V578-001
+languages:
+- go
+- yaml
+- markdown
+- typescript
+- json
+goal: Bind one declared required parameter to a private JSON artifact, preserving exact bytes independently of
+  the collection scenario.
+demonstration: The collection assignment driver feeds the first private JSON Stage and verifies its revision.
+  Verify the result and rejection paths through the actual consumer before retiring any prior reference.
+context:
+  authority: User decision 2026-12-15. Keep scenario strategy in Workflows, interpretation in Workers and deterministic
+    capabilities in Server operations. Implement the review in three passes. Names and consolidation choices are
+    proposals subject to demonstrated equivalence.
+  specification:
+  - docs/spec/execution/server-operations.md#SOP-R38
+  - docs/spec/configuration/catalog.md#CAT-R78
+  consumer: The collection assignment driver feeds the first private JSON Stage and verifies its revision.
+  pass_number: 1
+scope:
+  in:
+  - Bind one declared required parameter to a private JSON artifact, preserving exact bytes independently of the
+    collection scenario.
+  - Reject duplicate keys, invalid Unicode, alias publication, downstream raw parameter access and unintended
+    copies. Keep the driver journal exact.
+  - Trace current callers, exact identities and stored references. Update the owning spec and affected contracts,
+    fixtures, clients, Studio and versioned Workflows together where public behavior changes.
+  out:
+  - No live deployment, changes to retained snapshots or managed identities, legacy readers or speculative operations.
+requirements:
+- id: R1
+  text: Bind one declared required parameter to a private JSON artifact, preserving exact bytes independently
+    of the collection scenario.
+- id: R2
+  text: Reject duplicate keys, invalid Unicode, alias publication, downstream raw parameter access and unintended
+    copies. Keep the driver journal exact.
+- id: R3
+  text: Keep a single implementation of each rule. Require a real consumer and equivalent authority and bounds
+    for consolidation. Record evidence if distinct public contracts remain necessary.
+failure_outcomes:
+- operation: Decouple private JSON input from the collection driver
+  permanent: Reject malformed or unauthorized bindings before publication under SOP-R8. No partial output.
+  retryable: Only classified storage failures within current Stage budget.
+  ambiguous: Reconcile the same exact bindings or domain receipt under SOP-R7. Never select newer input.
+  cancelled: Join outstanding work and recheck fences before commit.
+  timeout: Current Stage deadline. No background job.
+cardinality:
+- collection: LIM-SOP-10, one JSON object or array up to 64 KiB
+  expected: One invocation over the declared exact inputs.
+  maximum: LIM-SOP-10, one JSON object or array up to 64 KiB
+  bound: Validate individual and aggregate limits before materialization. No cross-project scans.
+lifecycle:
+- entity: Stage result
+  delete: Existing Run deletion and domain authority apply.
+  cascade: No implicit publication, ownership transfer or new retention root.
+  retention: Existing exact revisions, claims and receipts retain their original lifetime.
+acceptance_criteria:
+- id: A1
+  given: The collection assignment driver feeds the first private JSON Stage and verifies its revision.
+  when: The declared inputs are processed
+  then: Bind one declared required parameter to a private JSON artifact, preserving exact bytes independently
+    of the collection scenario.
+- id: A2
+  given: A conflicting, invalid or oversized input
+  when: Validation or publication fails
+  then: Reject duplicate keys, invalid Unicode, alias publication, downstream raw parameter access and unintended
+    copies. Keep the driver journal exact.
+tests:
+- command: go test ./internal/operations/transform -run '^TestSharedPostgresResearchInput$' -count=1
+  covers:
+  - A1
+  - A2
+- command: go run ./cmd/contractor server config validate --root ./configs
+  covers:
+  - A1

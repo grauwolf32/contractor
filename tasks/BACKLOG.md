@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-131 open tasks: 24 in progress, 85 pending, 4 partial, 18 deferred. 2307 finished: 2282 completed, 25 archived.
+149 open tasks: 25 in progress, 102 pending, 4 partial, 18 deferred. 2307 finished: 2282 completed, 25 archived.
 
 ## In progress
 
@@ -35,6 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V578-001](v578-001-operation-boundary.yml) | workflows | chore | P1 | Define reusable Server operation boundaries |
 
 ## Pending
 
@@ -102,6 +103,23 @@ the epics are in [epics.yml](epics.yml).
 | [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
+| [V578-002](v578-002-retire-audit-report-diff.yml) | chore | P1 | V578-001 | Retire the unused Audit report comparison |
+| [V578-003](v578-003-retire-document-merge-v1.yml) | chore | P1 | V578-001 | Use reviewed document merges for shipped callers |
+| [V578-004](v578-004-manifest-check.yml) | feature | P1 | V578-001 | Share exact and subset manifest verification |
+| [V578-005](v578-005-document-compose.yml) | feature | P1 | V578-001 | Share Markdown assembly across section sources |
+| [V578-006](v578-006-parameter-to-artifact.yml) | feature | P1 | V578-001 | Decouple private JSON input from the collection driver |
+| [V578-007](v578-007-evaluate-rules.yml) | feature | P2 | V578-001 | Share deterministic rule evaluation |
+| [V578-008](v578-008-compare-predictions.yml) | feature | P2 | V578-001 | Separate prediction comparison from research policy |
+| [V578-009](v578-009-select-check.yml) | feature | P2 | V578-001 | Isolate bounded candidate selection |
+| [V578-010](v578-010-record-observation.yml) | feature | P2 | V578-001 | Separate observation recording from interpretation |
+| [V578-011](v578-011-resolve-observations.yml) | feature | P2 | V578-001 | Isolate revision-bound observation resolution |
+| [V578-012](v578-012-rank-candidates.yml) | feature | P2 | V578-001 | Separate ranking from the research scenario |
+| [V578-013](v578-013-registry-snapshot.yml) | feature | P2 | V578-001 | Isolate exact registry snapshots |
+| [V578-014](v578-014-select-action.yml) | feature | P2 | V578-001 | Separate action selection and transition policy |
+| [V578-015](v578-015-apply-action-result.yml) | feature | P2 | V578-001 | Isolate deterministic state updates |
+| [V578-016](v578-016-work-plan.yml) | feature | P2 | V578-001 | Separate work list assembly from format adaptation |
+| [V578-017](v578-017-sitemap-reconcile.yml) | feature | P2 | V578-001 | Keep comparison over normalized map artifacts pure |
+| [V578-018](v578-018-sitemap-apply.yml) | feature | P2 | V578-001 | Keep map publication explicit and revision checked |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -259,7 +277,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 8 | 61 | 43 | 33 | 63 |
+| Workflow catalog and document workflows (`workflows`) | 26 | 76 | 43 | 36 | 65 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 52 | 28 | 94 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 29 | 61 | 74 | 112 | 99 |

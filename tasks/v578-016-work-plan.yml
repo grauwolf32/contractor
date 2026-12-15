@@ -1,0 +1,82 @@
+schema_version: '1.0'
+id: V578-016
+title: Separate work list assembly from format adaptation
+milestone: server-operations-2026-12
+epic: workflows
+kind: feature
+priority: P2
+status: pending
+depends_on:
+- V578-001
+languages:
+- go
+- yaml
+- markdown
+- typescript
+- json
+goal: Keep format interpretation with its domain owner and isolate reusable grouping of already normalized work
+  items.
+demonstration: openapi-prepare-work consumes a bounded parsed contract document. Verify the result and rejection
+  paths through the actual consumer before retiring any prior reference.
+context:
+  authority: User decision 2026-12-15. Keep scenario strategy in Workflows, interpretation in Workers and deterministic
+    capabilities in Server operations. Implement the review in three passes. Names and consolidation choices are
+    proposals subject to demonstrated equivalence.
+  specification:
+  - docs/spec/execution/server-operations.md#SOP-R10
+  - docs/spec/configuration/catalog.md#CAT-R78
+  consumer: openapi-prepare-work consumes a bounded parsed contract document.
+  pass_number: 3
+scope:
+  in:
+  - Keep format interpretation with its domain owner and isolate reusable grouping of already normalized work
+    items.
+  - Preserve exact ordering, byte limits and collision checks. No executable input or further processing.
+  - Trace current callers, exact identities and stored references. Update the owning spec and affected contracts,
+    fixtures, clients, Studio and versioned Workflows together where public behavior changes.
+  out:
+  - No live deployment, changes to retained snapshots or managed identities, legacy readers or speculative operations.
+requirements:
+- id: R1
+  text: Keep format interpretation with its domain owner and isolate reusable grouping of already normalized work
+    items.
+- id: R2
+  text: Preserve exact ordering, byte limits and collision checks. No executable input or further processing.
+- id: R3
+  text: Keep a single implementation of each rule. Require a real consumer and equivalent authority and bounds
+    for consolidation. Record evidence if distinct public contracts remain necessary.
+failure_outcomes:
+- operation: Separate work list assembly from format adaptation
+  permanent: Reject malformed or unauthorized bindings before publication under SOP-R8. No partial output.
+  retryable: Only classified storage failures within current Stage budget.
+  ambiguous: Reconcile the same exact bindings or domain receipt under SOP-R7. Never select newer input.
+  cancelled: Join outstanding work and recheck fences before commit.
+  timeout: Current Stage deadline. No background job.
+cardinality:
+- collection: SOP-R10 and its existing document, group and output limits
+  expected: One invocation over the declared exact inputs.
+  maximum: SOP-R10 and its existing document, group and output limits
+  bound: Validate individual and aggregate limits before materialization. No cross-project scans.
+lifecycle:
+- entity: Stage result
+  delete: Existing Run deletion and domain authority apply.
+  cascade: No implicit publication, ownership transfer or new retention root.
+  retention: Existing exact revisions, claims and receipts retain their original lifetime.
+acceptance_criteria:
+- id: A1
+  given: openapi-prepare-work consumes a bounded parsed contract document.
+  when: The declared inputs are processed
+  then: Keep format interpretation with its domain owner and isolate reusable grouping of already normalized work
+    items.
+- id: A2
+  given: A conflicting, invalid or oversized input
+  when: Validation or publication fails
+  then: Preserve exact ordering, byte limits and collision checks. No executable input or further processing.
+tests:
+- command: go test ./internal/operations/openapiwork -run '^TestPostgresPreparedWork' -count=1
+  covers:
+  - A1
+  - A2
+- command: go run ./cmd/contractor server config validate --root ./configs
+  covers:
+  - A1
