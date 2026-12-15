@@ -48,7 +48,7 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 	if err := os.WriteFile(filepath.Join(root, "workflows", "operation.yaml"), []byte(doc), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if ref == contracts.ResearchNext {
+	if ref == contracts.SelectAction {
 		for _, file := range []string{"order-copy.yaml", "order-read.yaml"} {
 			data, err := os.ReadFile(filepath.Join("../../config/testdata/workflow-call", file))
 			if err != nil {
@@ -89,7 +89,7 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 	service := artifacts.NewService(storage.Repository(pool))
 	var document documentFixture
 	parameters := map[string]string{}
-	if ref == contracts.ResearchInput {
+	if ref == contracts.ParameterToArtifact {
 		parameters[workflow.Stages[workflow.EntryStage].Operation.Arguments["collected"].Name] = string(data["collected"].Data)
 	}
 	if fromRun {
@@ -122,18 +122,18 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 	spec := workflow.Stages[workflow.EntryStage]
 	pins := map[string]runstore.PinnedContextArtifact{}
 	call := operations.Call{RunID: "transform-run", StageExecutionID: "transform-stage", ClaimID: "claim", Arguments: map[string]any{}, Inputs: map[string]contracts.ArtifactRef{}, Outputs: map[string]contracts.ArtifactRef{}}
-	if ref == contracts.ResearchNext || ref == contracts.ManifestCheck {
+	if ref == contracts.SelectAction || ref == contracts.ManifestCheck {
 		for name, b := range spec.Operation.Arguments {
 			call.Arguments[name] = b.Value
 		}
 	}
-	if ref == contracts.ResearchSelect {
+	if ref == contracts.SelectCheck {
 		if !resolved.IsModelFreeStage(spec) || len(spec.Agents) != 0 {
 			t.Fatal("unexpected Worker")
 		}
 		call.Arguments["strategy"] = spec.Operation.Arguments["strategy"].Value
 	}
-	if ref == contracts.ResearchInput {
+	if ref == contracts.ParameterToArtifact {
 		call.Arguments["collected"] = parameters[spec.Operation.Arguments["collected"].Name]
 	} else if fromRun {
 		project, _ := artifacts.ProjectScope(*projectID)
@@ -193,7 +193,7 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 		}
 	} else {
 		for name, payload := range data {
-			if (ref == contracts.ResearchUpdate || ref == contracts.ResearchPrepare || ref == contracts.ResearchCompare || ref == contracts.ResearchRegistry) && name == "selection" && projectID != nil {
+			if (ref == contracts.ApplyActionResult || ref == contracts.ResolveObservations || ref == contracts.ComparePredictions || ref == contracts.RegistrySnapshot) && name == "selection" && projectID != nil {
 				proj, _ := artifacts.ProjectScope(*projectID)
 				source, err := service.Create(ctx, proj, contracts.ArtifactRef{Namespace: "research", Name: name}, payload)
 				if err != nil {
@@ -252,7 +252,7 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 	}); err != nil {
 		t.Fatal(err)
 	}
-	if ref == contracts.ResearchNext {
+	if ref == contracts.SelectAction {
 		stored, err := store.GetStageExecution(ctx, call.StageExecutionID)
 		if err != nil {
 			t.Fatal(err)
@@ -265,7 +265,7 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ref == contracts.ResearchUpdate {
+	if ref == contracts.ApplyActionResult {
 		call = startSeedStage(t, registry, store, pool, storage, workflow, call)
 	}
 	return registry, call, store, scoped
@@ -339,13 +339,13 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 	measurement := fmt.Sprintf(`{"schema":"contractor.research.measurement.v1","id":%q,"observed":0}`, selected.Choice)
 	cases := map[string]map[string]artifacts.Payload{
 		contracts.DocumentCompose:       {"chapter": {MediaType: "text/markdown", Data: []byte("Accepted")}, "other.md": {MediaType: "text/plain", Data: []byte("Excluded")}},
-		contracts.ResearchInput:         {"collected": jsonDoc(string(proposals[0].Input))},
-		contracts.ResearchNext:          nextInputs(t),
-		contracts.ResearchUpdate:        seedInputs(t),
-		contracts.ResearchPrepare:       prepareInputs(t),
-		contracts.ResearchFrontier:      frontierInputs(t),
-		contracts.ResearchObserve:       {"proposals": jsonDoc(string(proposals[0].Input)), "decision": jsonDoc(string(decision)), "measurement": jsonDoc(measurement)},
-		contracts.ResearchSelect:        {"proposals": jsonDoc(string(proposals[0].Input))},
+		contracts.ParameterToArtifact:   {"collected": jsonDoc(string(proposals[0].Input))},
+		contracts.SelectAction:          nextInputs(t),
+		contracts.ApplyActionResult:     seedInputs(t),
+		contracts.ResolveObservations:   prepareInputs(t),
+		contracts.RankCandidates:        frontierInputs(t),
+		contracts.RecordObservation:     {"proposals": jsonDoc(string(proposals[0].Input)), "decision": jsonDoc(string(decision)), "measurement": jsonDoc(measurement)},
+		contracts.SelectCheck:           {"proposals": jsonDoc(string(proposals[0].Input))},
 		contracts.OpenAPIDiff:           {"before": jsonDoc(`{"openapi":"3.1.0","paths":{}}`), "after": jsonDoc(`{"openapi":"3.1.0","paths":{"/sample":{"get":{}}}}`)},
 		contracts.SourceDiff:            {"before": src, "after": zipSource(t, map[string]string{"readme": "two\n"})},
 		contracts.ArtifactManifest:      {"source": src},
@@ -360,21 +360,21 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 	}
 	cases[contracts.DocumentRebase] = nil
 	cases[contracts.DocumentApply] = nil
-	cases[contracts.ResearchRegistry] = map[string]artifacts.Payload{"selection": jsonDoc(`{"schema":"contractor.research.registry-selection.v1","auditId":"absent","auditRevision":1,"fields":{"amount":"total"}}`)}
-	cases[contracts.ResearchForecast] = map[string]artifacts.Payload{}
+	cases[contracts.RegistrySnapshot] = map[string]artifacts.Payload{"selection": jsonDoc(`{"schema":"contractor.research.registry-selection.v1","auditId":"absent","auditRevision":1,"fields":{"amount":"total"}}`)}
+	binaryInputs := map[string]artifacts.Payload{}
 	for _, key := range []string{"registry", "rules", "menu"} {
-		cases[contracts.ResearchForecast][key] = jsonDoc(string(contractstest.ReadFile(t, "api", "testdata", "research-forecast", key+".json")))
+		binaryInputs[key] = jsonDoc(string(contractstest.ReadFile(t, "api", "testdata", "research-forecast", key+".json")))
 	}
 	predict := map[string]artifacts.Payload{}
 	for _, name := range []string{"registry", "rules", "menu", "vocabulary"} {
 		predict[name] = jsonDoc(string(contractstest.ReadFile(t, "api", "testdata", "research-table", name+".json")))
 	}
-	cases[contracts.ResearchPredict] = predict
+	cases[contracts.EvaluateRules] = predict
 	table, err := artifactops.PredictResearch(predict["registry"].Data, predict["vocabulary"].Data, predict["rules"].Data, predict["menu"].Data)
 	if err != nil {
 		t.Fatal(err)
 	}
-	cases[contracts.ResearchCompare] = map[string]artifacts.Payload{"tree": jsonDoc(string(table)), "selection": jsonDoc(fmt.Sprintf(`{"schema":"contractor.research.selection.v1","treeDigest":%q,"facts":[]}`, contentdigest.Bytes(table)))}
+	cases[contracts.ComparePredictions] = map[string]artifacts.Payload{"tree": jsonDoc(string(table)), "selection": jsonDoc(fmt.Sprintf(`{"schema":"contractor.research.selection.v1","treeDigest":%q,"facts":[]}`, contentdigest.Bytes(table)))}
 	shapes := contracts.ArtifactTransforms()
 	if len(definitions) != len(cases) || len(shapes) != len(cases) {
 		t.Fatal("missing operation cases")
@@ -383,7 +383,7 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 		t.Helper()
 		registry, call, _, store := owned(t, ref, definition, cases[ref], ref != contracts.ArtifactTextDiff)
 		first, err := registry.Run(t.Context(), ref, call)
-		if ref == contracts.ResearchRegistry {
+		if ref == contracts.RegistrySnapshot {
 			// The positive case runs in auditservice with a real admitted assertion.
 			var failure *operations.Failure
 			if !errors.As(err, &failure) || failure.Code != "invalid_request" || failure.Retryable {
@@ -407,7 +407,7 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 			if err != nil || !slices.Contains(mt, raw.Payload.MediaType) || len(raw.Payload.Data) == 0 {
 				t.Fatalf("%s %v", slot, err)
 			}
-			if ref == contracts.ResearchFrontier {
+			if ref == contracts.RankCandidates {
 				var frontier struct {
 					Kind    string
 					Active  []string
@@ -417,7 +417,7 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 					t.Fatalf("unexpected frontier: %s (%v)", raw.Payload.Data, err)
 				}
 			}
-			if ref == contracts.ResearchSelect {
+			if ref == contracts.SelectCheck {
 				var decision struct{ Kind, Choice, Reason, Strategy string }
 				want := proposals[0].Expected[strategy]
 				if err := json.Unmarshal(raw.Payload.Data, &decision); err != nil || decision.Strategy != strategy || decision.Kind+" "+decision.Choice != want[0] || decision.Reason != want[1] {
@@ -449,7 +449,7 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 	}
 	for ref := range cases {
 		t.Run(ref, func(t *testing.T) {
-			if ref == contracts.ResearchSelect {
+			if ref == contracts.SelectCheck {
 				for strategy := range proposals[0].Expected {
 					t.Run(strategy, func(t *testing.T) {
 						doc := strings.Replace(definitions[ref], "value: adaptive", "value: "+strategy, 1)
@@ -461,9 +461,29 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 			verify(t, ref, definitions[ref], "")
 		})
 	}
+	t.Run("evaluate-rules/missing-required-vocabulary", func(t *testing.T) {
+		// Valid binary rules would succeed if a missing pin could change modes.
+		data := maps.Clone(binaryInputs)
+		data["vocabulary"] = predict["vocabulary"]
+		const ref = contracts.EvaluateRules
+		registry, call, _, store := owned(t, ref, definitions[ref], data, true)
+		delete(call.Inputs, "vocabulary")
+		_, err := registry.Run(t.Context(), ref, call)
+		var failure *operations.Failure
+		if !errors.As(err, &failure) || failure.Code != "invalid_request" || failure.Retryable {
+			t.Fatalf("missing typed input must fail permanently: %v", err)
+		}
+		if _, err := store.Metadata(t.Context(), call.Outputs["tree"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+			t.Fatalf("unexpected binary output: %v", err)
+		}
+	})
+	t.Run("evaluate-rules/binary", func(t *testing.T) {
+		cases[contracts.EvaluateRules] = binaryInputs
+		verify(t, contracts.EvaluateRules, string(contractstest.ReadFile(t, "api", "testdata", "evaluate-rules-binary.yaml")), "")
+	})
 	for _, bad := range []string{"strategy", "media", "malformed", "large"} {
 		t.Run("research-"+bad, func(t *testing.T) {
-			ref := contracts.ResearchSelect
+			ref := contracts.SelectCheck
 			input := cases[ref]["proposals"]
 			switch bad {
 			case "media":
@@ -489,7 +509,7 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 	}
 	for _, reason := range []string{"media", "large", "malformed", "collision", "cancel", "claim", "foreign", "wrong-input"} {
 		t.Run("observe-"+reason, func(t *testing.T) {
-			ref := contracts.ResearchObserve
+			ref := contracts.RecordObservation
 			inputs := map[string]artifacts.Payload{}
 			for k, v := range cases[ref] {
 				inputs[k] = v
@@ -757,7 +777,7 @@ func TestSharedPostgresResearchFrontier(t *testing.T) {
 	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &definitions); err != nil {
 		t.Fatal(err)
 	}
-	ref := contracts.ResearchFrontier
+	ref := contracts.RankCandidates
 	for _, bad := range []string{"stale", "large", "media", "crossed", "claim", "cancel"} {
 		t.Run(bad, func(t *testing.T) {
 			inputs := frontierInputs(t)
@@ -812,7 +832,7 @@ func TestSharedPostgresResearchPrepareRefusesInvalidSelection(t *testing.T) {
 	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &docs); err != nil {
 		t.Fatal(err)
 	}
-	ref := contracts.ResearchPrepare
+	ref := contracts.ResolveObservations
 	for _, kind := range []string{"projectless", "stale", "forged", "unknown", "null", "excess", "oversize", "collision"} {
 		t.Run(kind, func(t *testing.T) {
 			in := prepareInputs(t)
@@ -881,7 +901,7 @@ func TestSharedPostgresResearchCoverage(t *testing.T) {
 		}
 		return b
 	}
-	doc := strings.NewReplacer("research-decision", "research-next", "maxTotalTokens: 768, verificationReserve: 48", "maxTotalTokens: 0, verificationReserve: 0",
+	doc := strings.NewReplacer("research-decision", "select-action", "maxTotalTokens: 768, verificationReserve: 48", "maxTotalTokens: 0, verificationReserve: 0",
 		"research-propose@1", "order-read@1", "research-read@1", "order-copy@1",
 		"          decision: {namespace: check, name: decision, required: true}\n          source: {namespace: inputs, name: source, required: true}\n          state: {repeat: state, required: true}",
 		"          source: {namespace: check, name: decision, required: true}").Replace(string(read("research-decision.yaml")))
@@ -893,7 +913,7 @@ func TestSharedPostgresResearchCoverage(t *testing.T) {
 				state = bytes.Replace(state, []byte(`"group": "g0"`), []byte(`"group": "g1"`), 1)
 			}
 			inputs := map[string]artifacts.Payload{"source": {MediaType: "application/json", Data: read("editor.json")}, "state": {MediaType: "application/json", Data: state}}
-			reg, c, runs, store := owned(t, contracts.ResearchNext, doc, inputs, true)
+			reg, c, runs, store := owned(t, contracts.SelectAction, doc, inputs, true)
 			switch kind {
 			case "claim":
 				if err := runs.ReleaseRunClaim(ctx, c.RunID, c.ClaimID); err != nil {
@@ -906,12 +926,12 @@ func TestSharedPostgresResearchCoverage(t *testing.T) {
 				ctx, cancel = context.WithCancel(ctx)
 				cancel()
 			}
-			first, err := reg.Run(ctx, contracts.ResearchNext, c)
+			first, err := reg.Run(ctx, contracts.SelectAction, c)
 			if kind == "replay" {
 				if err != nil {
 					t.Fatal(err)
 				}
-				next, err := reg.Run(ctx, contracts.ResearchNext, c)
+				next, err := reg.Run(ctx, contracts.SelectAction, c)
 				if err != nil || !first.Artifacts["decision"].SameExact(next.Artifacts["decision"]) {
 					t.Fatal("decision replay", err)
 				}
@@ -932,28 +952,29 @@ func TestSharedPostgresResearchNext(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	raw = bytes.Replace(raw, []byte("name: research-next,"), []byte("name: select-action,"), 1)
 	for _, test := range []struct{ strategy, want string }{{"adaptive@1", "second"}, {"round-robin@1", "first"}} {
 		t.Run(test.strategy, func(t *testing.T) {
 			ctx := t.Context()
 			manifest := strings.Replace(string(raw), "adaptive@1", test.strategy, 1)
-			registry, call, runs, store := owned(t, contracts.ResearchNext, manifest, nextInputs(t), true)
+			registry, call, runs, store := owned(t, contracts.SelectAction, manifest, nextInputs(t), true)
 			changed := call
 			b := *call.TokenBudget
 			b.MaxTotalTokens = 100
 			b.Available = 100
 			b.AvailableForGeneration = 100
 			changed.TokenBudget = &b
-			if _, err := registry.Run(ctx, contracts.ResearchNext, changed); err == nil {
+			if _, err := registry.Run(ctx, contracts.SelectAction, changed); err == nil {
 				t.Fatal("accepted a forged balance")
 			}
 			missing := call
 			missing.Inputs = map[string]contracts.ArtifactRef{"state": call.Inputs["state"]}
-			if _, err := registry.Run(ctx, contracts.ResearchNext, missing); err == nil {
+			if _, err := registry.Run(ctx, contracts.SelectAction, missing); err == nil {
 				t.Fatal("ignored a missing required source")
 			}
 			var ref contracts.ArtifactRef
 			for i := range 2 {
-				result, err := registry.Run(ctx, contracts.ResearchNext, call)
+				result, err := registry.Run(ctx, contracts.SelectAction, call)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -973,7 +994,7 @@ func TestSharedPostgresResearchNext(t *testing.T) {
 			if err := runs.ReleaseRunClaim(ctx, call.RunID, call.ClaimID); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := registry.Run(ctx, contracts.ResearchNext, call); err == nil {
+			if _, err := registry.Run(ctx, contracts.SelectAction, call); err == nil {
 				t.Fatal("replayed after losing the claim")
 			}
 			if _, err := store.Read(ctx, ref); err != nil {
@@ -1028,8 +1049,8 @@ func TestSharedPostgresResearchNext(t *testing.T) {
 				b = append(b, bytes.Repeat([]byte(" "), artifactops.MaxResearchStateBytes)...)
 			}
 			inputs["state"] = payload("application/json", string(b))
-			registry, call, _, store := owned(t, contracts.ResearchNext, string(raw), inputs, true)
-			out, err := registry.Run(ctx, contracts.ResearchNext, call)
+			registry, call, _, store := owned(t, contracts.SelectAction, string(raw), inputs, true)
+			out, err := registry.Run(ctx, contracts.SelectAction, call)
 			if want == "" {
 				if err == nil {
 					t.Fatal("accepted invalid request")

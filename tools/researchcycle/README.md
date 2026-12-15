@@ -37,8 +37,8 @@ Neither command submits new Runs or calls a model.
 
 ### Simple and Adaptive
 
-Choose [research-simple@3](../../configs/workflows/research_simple_v3.yaml) or
-[research-adaptive@3](../../configs/workflows/research_adaptive_v3.yaml) for **one
+Choose [research-simple@5](../../configs/workflows/research_simple_v5.yaml) or
+[research-adaptive@5](../../configs/workflows/research_adaptive_v5.yaml) for **one
 ordinary Run per strategy**. Use these same three exact JSON inputs for both.
 
 | Binding | Example input | Responsibility |
@@ -53,8 +53,8 @@ inputs and recompute `sourceDigest` as `sha256:` followed by the lowercase
 hex digest of the uploaded source bytes, including any final newline.
 Keep each input below 32 KiB. See [the general cycle](../../docs/proposals/0067-research-cycle.md#simple-и-adaptive-на-общих-компонентах).
 
-Both graphs use one `research-next@1` selection, one call, then one
-`research-update@1` per completed action. Simple prefers search on turn
+Both graphs use one `select-action@1` selection, one call, then one
+`apply-action-result@1` per completed action. Simple prefers search on turn
 zero, then verification in menu order. Adaptive prefers an available
 split over a common prediction. Both can call
 [research-search@2](../../configs/workflows/research_search_v2.yaml) for
@@ -134,14 +134,14 @@ ends after authoring. Prediction and comparison are ordinary Project Runs.
 | Step | Exact inputs | Result |
 |---|---|---|
 | [research-cycle@2](../../configs/audit-profiles/research_cycle.yaml) | `material` as text/plain or application/json, `vocabulary` as application/json | Accepted versions and parent links in one Project Audit |
-| [research-predict@2](../../configs/workflows/research_predict_v2.yaml) | Project `selection` for this Audit, the same `vocabulary`, `menu` without measurements | `tree` containing `contractor.research.table.v1` |
-| [research-compare@2](../../configs/workflows/research_compare_v2.yaml) | Exact `tree` and a Project `selection` of retained measurements | `comparison` suggesting a check, clarification, expansion or stop |
+| [research-predict@3](../../configs/workflows/research_predict_v3.yaml) | Project `selection` for this Audit, the same `vocabulary`, `menu` without measurements | `tree` containing `contractor.research.table.v1` |
+| [research-compare@3](../../configs/workflows/research_compare_v3.yaml) | Exact `tree` and a Project `selection` of retained measurements | `comparison` suggesting a check, clarification, expansion or stop |
 | Continue | Acquire the selected measurement separately, retain its source through `fact` or `evidence` and compare the same table with the full updated selection | A new comparison with one contribution per observed question |
 
 ### One bounded Run
 
 For a self-contained example select the **Workflow**
-[research-cycle@1](../../configs/workflows/research_cycle.yaml). The Audit
+[research-cycle@2](../../configs/workflows/research_cycle_v2.yaml). The Audit
 profile with the same name above has its own inputs and lifecycle. Supply
 the exact bytes of [source](../../api/testdata/research-cycle/source.json)
 and [state](../../api/testdata/research-cycle/state.json) as two JSON inputs

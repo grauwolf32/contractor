@@ -53,7 +53,7 @@ function validateResearchInput(
   if (path[2] !== "handoff" || spec.entryStage !== "handoff")
     error(
       [...path, "operation", "ref"],
-      "Use research-input@1 only in the handoff entry stage.",
+      "Use parameter-to-artifact@1 only in the handoff entry stage.",
     );
   const args = record(record(stage.operation).arguments);
   const binding = record(args.collected);
@@ -210,7 +210,7 @@ export function validateAdvanced(draft: Draft): Problem[] {
     }
     const handoff = record(record(stages.handoff).operation);
     const privateParameter =
-      handoff.ref === "research-input@1"
+      handoff.ref === "parameter-to-artifact@1"
         ? record(record(handoff.arguments).collected).name
         : undefined;
     for (const [name, value] of Object.entries(stages)) {
@@ -219,7 +219,7 @@ export function validateAdvanced(draft: Draft): Problem[] {
         context = record(stage.context),
         workspace = context.workspace;
       const operation = record(stage.operation);
-      if (operation.ref === "research-input@1")
+      if (operation.ref === "parameter-to-artifact@1")
         validateResearchInput(spec, stage, p, error);
       else if (bindingName(privateParameter)) {
         for (const [arg, value] of Object.entries(

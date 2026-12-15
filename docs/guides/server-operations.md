@@ -30,10 +30,19 @@ Run и Stage. Если они ссылаются на удалённые опе�
 `artifact-archive@4`, `analysis-provenance-check@2`, `openapi-from-analysis@5`
 и `likec4-from-analysis@5`. Обе прежние операции сняты с поставки.
 
+Сборки Markdown используют `document-compose@3`. Для передачи отдельных
+файлов укажите именованные входы. Для выборки задайте один вход `materials`.
+
+Прежние ссылки на операции с префиксом `research-` сняты с регистрации.
+В Workflow `research-predict@3` операция `evaluate-rules@1` требует словарь.
+Чтобы получить бинарный результат, выберите вторую группу входов без
+`vocabulary`. Если словарь объявлен, его отсутствие приводит к ошибке.
+Перенесите зависимые Workflow на новые версии до обновления Server.
+
 ## Сколько раз операция объявлена в поставке
 
-Срез от 15 декабря 2026 года, граф `b44e76e75124`. В столбце
-«Все» учтены все 132 версии Workflow, в «Последние» — максимальная
+Срез от 15 декабря 2026 года, граф `62ce74f7e6dd`. В столбце
+«Все» учтены все 128 версий Workflow, в «Последние» — максимальная
 числовая версия каждого из 77 имён. Единица подсчёта — один этап с явным
 `operation.ref`. В последнем столбце приведён один пример такого этапа.
 У строк с нулём там указаны проверки или примеры вне поставляемого каталога.
@@ -60,21 +69,20 @@ Run и Stage. Если они ссылаются на удалённые опе�
 | `sitemap-apply-openapi@1` | **Запись в Project.** Обновляет общую карту при совпадении условий. Запись возможна и без выходных файлов. | 1 | 1 | [`sitemap-openapi-apply@1` · apply](../../configs/workflows/sitemap_openapi_apply.yaml) |
 | `openapi-prepare-work@1` | Формирует список работ по контракту. Использует строковые параметры и при выборе запросов принимает необязательный JSON `request_values`. | 4 | 2 | [`openapi-prepare-work@1` · prepare](../../configs/workflows/openapi_prepare_work.yaml) |
 | `publish-findings@1` | **Запись в Project.** Принимает пару `candidates` и `evidence` либо набор `materials`. Выдаёт сводку без файлов. При остановке уже записанные элементы сохраняются. | 17 | 15 | [`audit-openapi-nuclei-scan@2` · publish](../../configs/workflows/audit_openapi_nuclei_scan_v2.yaml) |
-| `research-registry@1` | Фиксирует выбранные версии гипотез из проекта в реестре `registry`. | 2 | 1 | [`research-predict@2` · snapshot](../../configs/workflows/research_predict_v2.yaml) |
-| `research-predict@1` | По реестру, словарю, правилам и меню строит общую таблицу прогнозов `tree`. | 2 | 1 | [`research-predict@2` · compute](../../configs/workflows/research_predict_v2.yaml) |
-| `research-compare@1` | Сопоставляет таблицу с выбранными наблюдениями проекта, выдаёт `comparison` и рекомендует следующий шаг. | 2 | 1 | [`research-compare@2` · compare](../../configs/workflows/research_compare_v2.yaml) |
-| `research-select@1` | Для фиксированного набора `proposals` и стратегии выдаёт решение `decision` о выборе измерения или остановке. | 0 | 0 | [проверка выбора](../../tools/researchcycle/assignment.py) |
-| `research-observe@1` | Перепроверяет решение и добавляет измерение `measurement` в обновлённый набор `proposals`. | 0 | 0 | [пример повтора](../../tests/e2e/testdata/research-cycle/repeat-workflow.yaml) |
-| `research-forecast@1` | Из реестра, целочисленных правил и меню строит бинарные прогнозы либо явно оставляет вопрос открытым. | 0 | 0 | [пример прогноза](../../api/testdata/research-forecast) |
-| `research-prepare@1` | Для бинарного дерева проверяет источники выбранных наблюдений в проекте и разделяет их на `facts` и `evidence`. | 0 | 0 | [проверка отбора](../../internal/artifactops/research_prepare_test.go) |
-| `research-frontier@1` | По дереву, фактам и наблюдениям ранжирует варианты с учётом общего шума источника. Результат — `frontier`. | 0 | 0 | [проверка шума](../../internal/artifactops/research_frontier_test.go) |
-| `research-input@1` | Сохраняет JSON из выбранного обязательного строкового параметра как `handoff/collected` только внутри Run. | 0 | 0 | [передача коллекции](../../tools/researchcycle/assignment.py) |
-| `research-next@1` | Выбирает разрешённое действие или останавливает цикл. Проверяет достаточность доказательств, если автор явно включил правило. | 8 | 4 | [`research-cycle@1` · check и exhausted](../../configs/workflows/research_cycle.yaml) |
-| `research-update@1` | Применяет результат выбранного действия или загружает наблюдения из сравнения проекта. Сохраняет точную ревизию состояния в Run. | 7 | 3 | [`research-cycle@1` · update](../../configs/workflows/research_cycle.yaml) |
+| `registry-snapshot@1` | Фиксирует выбранные версии гипотез из проекта в реестре `registry`. | 1 | 1 | [`research-predict@3` · snapshot](../../configs/workflows/research_predict_v3.yaml) |
+| `evaluate-rules@1` | Со словарём строит типизированную таблицу. Без привязки словаря выдаёт бинарный прогноз или открытый результат только внутри Run. | 1 | 1 | [`research-predict@3` · compute](../../configs/workflows/research_predict_v3.yaml) |
+| `compare-predictions@1` | Сопоставляет таблицу с выбранными наблюдениями проекта, выдаёт `comparison` и рекомендует следующий шаг. | 1 | 1 | [`research-compare@3` · compare](../../configs/workflows/research_compare_v3.yaml) |
+| `select-check@1` | Для фиксированного набора `proposals` и стратегии выдаёт решение `decision` о выборе измерения или остановке. | 0 | 0 | [проверка выбора](../../tools/researchcycle/assignment.py) |
+| `record-observation@1` | Перепроверяет решение и добавляет измерение `measurement` в обновлённый набор `proposals`. | 0 | 0 | [пример повтора](../../tests/e2e/testdata/research-cycle/repeat-workflow.yaml) |
+| `resolve-observations@1` | Для бинарного дерева проверяет источники выбранных наблюдений в проекте и разделяет их на `facts` и `evidence`. | 0 | 0 | [проверка отбора](../../internal/artifactops/research_prepare_test.go) |
+| `rank-candidates@1` | По дереву, фактам и наблюдениям ранжирует варианты с учётом общего шума источника. Результат — `frontier`. | 0 | 0 | [проверка шума](../../internal/artifactops/research_frontier_test.go) |
+| `parameter-to-artifact@1` | Сохраняет JSON из выбранного обязательного строкового параметра как `handoff/collected` только внутри Run. | 0 | 0 | [передача коллекции](../../tools/researchcycle/assignment.py) |
+| `select-action@1` | Выбирает разрешённое действие или останавливает цикл. Проверяет достаточность доказательств, если автор явно включил правило. | 6 | 4 | [`research-cycle@2` · check и exhausted](../../configs/workflows/research_cycle_v2.yaml) |
+| `apply-action-result@1` | Применяет результат выбранного действия или загружает наблюдения из сравнения проекта. Сохраняет точную ревизию состояния в Run. | 5 | 3 | [`research-cycle@2` · update](../../configs/workflows/research_cycle_v2.yaml) |
 
-Из **31** операций в поставке используются **24**. На них ссылаются
-**112 этапов** в 66 версиях Workflow. В последних версиях используются
-**24 операций** на 66 этапах в 38 Workflow.
+Из **30** операций в поставке используются **24**. На них ссылаются
+**105 этапов** в 62 версиях Workflow. В последних версиях используются
+**24 операции** на 66 этапах в 38 Workflow.
 
 ### Как выбрать проверку
 
@@ -129,12 +137,12 @@ Run и Stage. Если они ссылаются на удалённые опе�
 тестовые примеры и каталоги конкретных установок в таблицу не входят.
 По этим числам нельзя судить о частоте выполнения или стоимости.
 
-## Почему сохранены разные операции Research
+## Как выбирать операции для работы с наблюдениями
 
-**Общий путь для новых задач** — `registry → predict → compare`.
-В [research-predict@2](../../configs/workflows/research_predict_v2.yaml)
+**Общий путь для новых задач** — `registry-snapshot → evaluate-rules → compare-predictions`.
+В [research-predict@3](../../configs/workflows/research_predict_v3.yaml)
 первый шаг фиксирует отбор из проекта, а второй строит таблицу.
-[research-compare@2](../../configs/workflows/research_compare_v2.yaml)
+[research-compare@3](../../configs/workflows/research_compare_v3.yaml)
 принимает эту таблицу и полный отбор наблюдений. В
 [примере со статусом документа](../../internal/artifactops/research_table_test.go)
 значения `0`, `false` и `"0"` различны. Неизвестный ответ и выход за
@@ -144,17 +152,17 @@ Run и Stage. Если они ссылаются на удалённые опе�
 пересчитывает весь отбор. Сохраняем три операции, пока версии реестра,
 прогноза и отбора наблюдений можно выбирать независимо.
 
-**Фиксированный набор** — `select → observe`. Первая операция выбирает
+**Фиксированный набор** — `select-check → record-observation`. Первая операция выбирает
 из уже предложенных проверок. Вторая заново вычисляет решение, проверяет
 соответствие измерения выбранной проверке и обновляет набор. При `stop`
 добавить наблюдение нельзя. [Сборщик](../../tools/researchcycle/assignment.py)
 проверяет точный селектор, а связку показывает
 [тестовый Workflow](../../tests/e2e/testdata/research-cycle/repeat-workflow.yaml).
-Для `observe` подтверждён тестовый сценарий, использование на установках
+Для `record-observation` подтверждён тестовый сценарий, использование на установках
 неизвестно. Пересматривать пару стоит после проверки, что замена сохраняет
 порядок выбора, перепроверку решения и защиту от повторного измерения.
 
-**Бинарные прогнозы** — `forecast → prepare → frontier`. Формат дерева
+**Бинарные прогнозы** — `evaluate-rules → resolve-observations → rank-candidates`. Формат дерева
 отличается от общей таблицы, хотя обе используют имя выхода `tree`.
 Здесь отдельно моделируются случайная ошибка одного ответа и общая
 ошибка источника. Коррелированные ответы нельзя считать независимыми.
@@ -165,17 +173,17 @@ Run и Stage. Если они ссылаются на удалённые опе�
 потребителей и решение владельца о судьбе численной модели и проверки
 происхождения наблюдений.
 
-**Передача коллекции и выбор в пределах бюджета** — `input`, `next` и `update`.
+**Передача коллекции и выбор в пределах бюджета** — `parameter-to-artifact`, `select-action` и `apply-action-result`.
 Первая операция передаёт точные байты коллекции следующему этапу без
 публикации в проект. Получателем может быть и
 [фиксированный селектор](../../tests/e2e/testdata/research-collection/selector.yaml).
 Для [выбора действия](../../tools/researchcycle/seed_state.py) нужны отдельные
 источник, состояние, разрешённые действия и остаток бюджета.
-[Workflow research-cycle@1](../../configs/workflows/research_cycle.yaml)
-после выбора вызывает одну из двух закреплённых ветвей. `research-update@1`
+[Workflow research-cycle@2](../../configs/workflows/research_cycle_v2.yaml)
+после выбора вызывает одну из двух закреплённых ветвей. `apply-action-result@1`
 сверяет ответ с решением и переносит обновлённое состояние в следующий шаг.
 Другой допустимый вход использует непосредственно предшествующий результат
-`research-compare@1` и те же материалы проекта для начального состояния.
+`compare-predictions@1` и те же материалы проекта для начального состояния.
 
 Поставляемый Workflow ограничен четырьмя итерациями и завершает цикл
 с `abstain`. Для [отдельного режима допуска](../../internal/config/testdata/workflow-call/research-decision.yaml)

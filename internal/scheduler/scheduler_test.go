@@ -49,7 +49,7 @@ func TestResearchInputParametersStayInEntryStage(t *testing.T) {
 	w := executableWorkflow{stageName: "handoff", workflow: resolved.ResolvedWorkflow{
 		EntryStage: "handoff",
 		Stages: map[string]resolved.ResolvedStage{
-			"handoff": {Operation: &resolved.ServerOperationConfig{Ref: contracts.ResearchInput, Arguments: map[string]contracts.ToolArgumentBinding{"collected": {Source: "parameter", Name: "payload"}}}},
+			"handoff": {Operation: &resolved.ServerOperationConfig{Ref: contracts.ParameterToArtifact, Arguments: map[string]contracts.ToolArgumentBinding{"collected": {Source: "parameter", Name: "payload"}}}},
 		},
 	}}
 	if !maps.Equal(w.stageParameters(original), original) {

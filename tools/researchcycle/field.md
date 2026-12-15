@@ -108,7 +108,7 @@ without picking an experiment or accessing a measurement.
 python3 -B propose.py extra_join-tail_drop-head_drop ALN:201 ETL:210 ILL:311
 ```
 
-`research-select@1` binds that exact output as `proposals`. Its only argument
+`select-check@1` binds that exact output as `proposals`. Its only argument
 is a literal `strategy`. The sample uses `adaptive`. Compare alternatives
 on the same proposal bytes by pinning `explore_verify`, `discrimination` or
 `falsification` on separate stages with distinct output bindings. The

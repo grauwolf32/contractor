@@ -26,7 +26,7 @@ spec:
   stages:
     check:
       operation:
-        ref: research-next@1
+        ref: select-action@1
         arguments:
           strategy: {source: literal, value: adaptive@1}
       context:

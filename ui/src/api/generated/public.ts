@@ -7017,22 +7017,21 @@ export interface components {
          *     - `sitemap-apply-openapi@1` Apply one contract to the live map. A stale selection fails without refreshing it. Requires a Project. Updates the Project map even when no output files are requested.
          *     - `openapi-prepare-work@1` Prepare a list from an OpenAPI contract. Request selection uses additional string parameters and optional JSON request values. Requires a Project.
          *     - `publish-findings@1` Record selected candidates and evidence or one flat material set. Counts appear in the Stage summary. Requires a Project. Writes Project findings. Items already committed remain if a later item fails.
-         *     - `research-registry@1` Freeze selected Project hypotheses in a JSON registry. Requires a Project.
-         *     - `research-predict@1` Build a common prediction table from JSON inputs, including unknown and outside-scope answers.
-         *     - `research-compare@1` Compare selected Project observations with a frozen JSON table by origin group. Requires a Project.
-         *     - `research-select@1` Choose from a fixed JSON proposal pool with a literal strategy.
-         *     - `research-observe@1` Check the JSON decision and measurement and update the proposal pool.
-         *     - `research-forecast@1` Translate a JSON registry with integer rules and a binary menu into a tree or an open result.
-         *     - `research-prepare@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
-         *     - `research-frontier@1` Rank binary forecasts using JSON facts and evidence, accounting for shared noise.
-         *     - `research-input@1` Bind collected to one required string parameter at entry stage handoff. Keep the exact JSON object or array private to this Run.
-         *     - `research-next@1` Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.
-         *     - `research-update@1` Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.
+         *     - `registry-snapshot@1` Freeze selected Project hypotheses in a JSON registry. Requires a Project.
+         *     - `evaluate-rules@1` Use a required vocabulary for a typed prediction table. Omit the slot for Run-local binary forecasts with integer rules.
+         *     - `compare-predictions@1` Compare selected Project observations with a frozen JSON table by origin group. Requires a Project.
+         *     - `select-check@1` Choose from a fixed JSON proposal pool with a literal strategy.
+         *     - `record-observation@1` Check the JSON decision and measurement and update the proposal pool.
+         *     - `resolve-observations@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
+         *     - `rank-candidates@1` Rank binary forecasts using JSON facts and evidence, accounting for shared noise.
+         *     - `parameter-to-artifact@1` Bind collected to one required string parameter at entry stage handoff. Keep the exact JSON object or array private to this Run.
+         *     - `select-action@1` Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.
+         *     - `apply-action-result@1` Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.
          * @enum {string}
          */
-        ServerOperationConfigRef: "artifact-text-diff@1" | "source-diff@1" | "openapi-diff@1" | "document-merge@2" | "json-merge@1" | "document-rebase@1" | "document-apply@1" | "document-validate@1" | "document-compose@3" | "artifact-copy@1" | "memory-snapshot@1" | "artifact-manifest@1" | "manifest-check@1" | "artifact-archive@1" | "material-set-merge@1" | "workspace-overlay-merge@1" | "sitemap-openapi-join@1" | "sitemap-apply-openapi@1" | "openapi-prepare-work@1" | "publish-findings@1" | "research-registry@1" | "research-predict@1" | "research-compare@1" | "research-select@1" | "research-observe@1" | "research-forecast@1" | "research-prepare@1" | "research-frontier@1" | "research-input@1" | "research-next@1" | "research-update@1";
+        ServerOperationConfigRef: "artifact-text-diff@1" | "source-diff@1" | "openapi-diff@1" | "document-merge@2" | "json-merge@1" | "document-rebase@1" | "document-apply@1" | "document-validate@1" | "document-compose@3" | "artifact-copy@1" | "memory-snapshot@1" | "artifact-manifest@1" | "manifest-check@1" | "artifact-archive@1" | "material-set-merge@1" | "workspace-overlay-merge@1" | "sitemap-openapi-join@1" | "sitemap-apply-openapi@1" | "openapi-prepare-work@1" | "publish-findings@1" | "registry-snapshot@1" | "evaluate-rules@1" | "compare-predictions@1" | "select-check@1" | "record-observation@1" | "resolve-observations@1" | "rank-candidates@1" | "parameter-to-artifact@1" | "select-action@1" | "apply-action-result@1";
         PerformanceOperationRows: components["schemas"]["PerformanceOperationTotals"][];
-        /** @description A model-free Stage selected by an exact operation reference. research-input@1 binds only the required string parameter collected. The value is a JSON array or object of at most 65536 UTF-8 bytes. The entry Stage keeps those exact bytes as handoff/collected in the Run without publishing an output. */
+        /** @description A model-free Stage selected by an exact operation reference. parameter-to-artifact@1 binds collected to one required string parameter. The value is a JSON array or object of at most 65536 UTF-8 bytes. The entry Stage keeps those exact bytes as handoff/collected in the Run without publishing an output. */
         ServerOperationConfig: {
             ref: components["schemas"]["ServerOperationConfigRef"];
             arguments: {

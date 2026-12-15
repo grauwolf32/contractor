@@ -91,7 +91,7 @@ entryStage: handoff
 stages:
   handoff:
     operation:
-      ref: research-input@1
+      ref: parameter-to-artifact@1
       arguments: {collected: {source: parameter, name: collected}}
     result:
       artifacts:

@@ -1,20 +1,27 @@
 apiVersion: contractor/v1alpha1
 kind: Workflow
-metadata: {name: research-cycle, version: "1"}
+metadata: {name: research-adaptive, version: "5"}
 spec:
-  tokenBudget: {maxTotalTokens: 131072, verificationReserve: 32768}
+  tokenBudget: {maxTotalTokens: 262144, verificationReserve: 65536}
   parameters: {}
   inputs:
     state: {required: true, mediaTypes: [application/json]}
     source: {required: true, mediaTypes: [application/json]}
+    measurements: {required: true, mediaTypes: [application/json]}
   outputs:
     result: {required: true, mediaTypes: [application/json]}
+  executionConfig:
+    workers:
+      llmGateway: local-litellm@1
+      credential: development-worker
+      modelPolicy: worker@1
   actions:
-    first: {workflow: research-propose@1, kind: explore}
-    second: {workflow: research-read@1, kind: observe}
+    explore: {workflow: research-search@2, kind: explore}
+    refine: {workflow: research-search@2, kind: refine}
+    observe: {workflow: research-measure@3, kind: observe}
   entryStage: check
   repeat:
-    maxIterations: 4
+    maxIterations: 3
     stages: [check, execute, update]
     state:
       name: state
@@ -26,10 +33,9 @@ spec:
   stages:
     check:
       operation:
-        ref: research-next@1
+        ref: select-action@1
         arguments:
-          strategy: {source: literal, value: explore-verify@1}
-          cutoff: {source: literal, value: "1"}
+          strategy: {source: literal, value: adaptive@1}
       context:
         artifacts:
           state: {repeat: state, required: true}
@@ -49,6 +55,7 @@ spec:
       context:
         artifacts:
           decision: {namespace: check, name: decision, required: true}
+          measurements: {namespace: inputs, name: measurements, required: true}
           source: {namespace: inputs, name: source, required: true}
           state: {repeat: state, required: true}
       result:
@@ -62,7 +69,7 @@ spec:
         failed: {fail: {}}
         interrupted: {fail: {}}
     update:
-      operation: {ref: research-update@1, arguments: {}}
+      operation: {ref: apply-action-result@1, arguments: {}}
       context:
         artifacts:
           source: {namespace: inputs, name: source, required: true}
@@ -77,33 +84,37 @@ spec:
         failed: {fail: {}}
         interrupted: {fail: {}}
     stopped:
-      operation: {ref: artifact-copy@1, arguments: {}}
+      objective: Decide whether the observed evidence warrants a conclusion.
+      instructions: {ref: instructions/research-review-v1.md}
+      planner: passthrough@1
+      tokenGrant: {planner: 0, agents: {reviewer: 32768}, verification: true}
+      agents:
+        reviewer: {template: research_review@1, namespace: early}
       context:
         artifacts:
-          source: {namespace: check, name: decision, required: true}
+          state: {repeat: state, required: true}
       result:
         artifacts:
-          copied: {required: true, mediaTypes: [application/json], from: {namespace: stopped, name: copied}}
-      workflowOutputs: {result: copied}
+          review: {required: true, mediaTypes: [application/json], from: {namespace: early, name: review}}
+      workflowOutputs: {result: review}
       on:
         succeeded: {succeed: {}}
         failed: {fail: {}}
         interrupted: {fail: {}}
     exhausted:
-      operation:
-        ref: research-next@1
-        arguments:
-          strategy: {source: literal, value: explore-verify@1}
-          cutoff: {source: literal, value: "1"}
-          mode: {source: literal, value: finish}
+      objective: Decide whether the observed evidence warrants a conclusion.
+      instructions: {ref: instructions/research-review-v1.md}
+      planner: passthrough@1
+      tokenGrant: {planner: 0, agents: {reviewer: 32768}, verification: true}
+      agents:
+        reviewer: {template: research_review@1, namespace: last}
       context:
         artifacts:
-          source: {namespace: inputs, name: source, required: true}
           state: {repeat: state, required: true}
       result:
         artifacts:
-          decision: {required: true, mediaTypes: [application/json], from: {namespace: exhausted, name: decision}}
-      workflowOutputs: {result: decision}
+          review: {required: true, mediaTypes: [application/json], from: {namespace: last, name: review}}
+      workflowOutputs: {result: review}
       on:
         succeeded: {succeed: {}}
         failed: {fail: {}}

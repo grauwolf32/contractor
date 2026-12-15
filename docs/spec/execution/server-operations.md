@@ -215,17 +215,16 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `artifact-manifest@1` | Named artifacts | JSON `manifest` |
 | `manifest-check@1` | JSON `manifest` binding and required named files | Run-local JSON `report` |
 | `document-validate@1` | JSON or YAML `document` | Run-local JSON `report` |
-| `research-input@1` | One required string parameter | Run-local JSON `handoff/collected` |
-| `research-select@1` | JSON `proposals` | JSON `decision` |
-| `research-next@1` | JSON `state` and Workflow input `source` | JSON `decision` |
-| `research-update@1` | JSON `state`, Workflow `source` and either `decision` and `result` or `tree`, Project `selection` and `comparison` | JSON `state` |
-| `research-registry@1` | Project JSON input `selection` | JSON `registry` |
-| `research-forecast@1` | JSON `registry`, `rules`, `menu` | JSON `tree` or explicit open status in that slot |
-| `research-predict@1` | JSON `registry`, `vocabulary`, `rules`, `menu` | JSON `tree` containing the common table |
-| `research-compare@1` | JSON `tree`, Project JSON input `selection` | JSON `comparison` |
-| `research-prepare@1` | JSON `tree`, Project input `selection` | JSON `facts`, `evidence` |
-| `research-frontier@1` | JSON `tree`, `facts`, `evidence` | JSON `frontier` |
-| `research-observe@1` | JSON `proposals`, `decision`, `measurement` | JSON `proposals` |
+| `parameter-to-artifact@1` | One required string parameter | Run-local JSON `handoff/collected` |
+| `select-check@1` | JSON `proposals` | JSON `decision` |
+| `select-action@1` | JSON `state` and Workflow input `source` | JSON `decision` |
+| `apply-action-result@1` | JSON `state`, Workflow `source` and either `decision` and `result` or `tree`, Project `selection` and `comparison` | JSON `state` |
+| `registry-snapshot@1` | Project JSON input `selection` | JSON `registry` |
+| `evaluate-rules@1` | JSON `registry`, `rules`, `menu` and either a mandatory `vocabulary` or no such slot | JSON `tree` with a typed table or a Run-local binary result |
+| `compare-predictions@1` | JSON `tree`, Project JSON input `selection` | JSON `comparison` |
+| `resolve-observations@1` | JSON `tree`, Project input `selection` | JSON `facts`, `evidence` |
+| `rank-candidates@1` | JSON `tree`, `facts`, `evidence` | JSON `frontier` |
+| `record-observation@1` | JSON `proposals`, `decision`, `measurement` | JSON `proposals` |
 | `artifact-text-diff@1` | `before` (optional), `after` UTF-8 documents | Unified text `patch` |
 | `json-merge@1` | `base`, `left`, `right` JSON objects | Merged JSON `document` |
 | `document-merge@2` | `base`, `left`, `right` documents of one type | `document` and JSON `report` on success, Run-local `report` only on conflict |
@@ -390,7 +389,7 @@ Ordinary revision retention and Project receipt cleanup apply.
 
 ## Choosing a proposed observation
 
-**SOP-R29.** `research-select@1` compares predictions for one fixed pool.
+**SOP-R29.** `select-check@1` compares predictions for one fixed pool.
 The Workflow pins exactly one literal string `strategy` from the list below.
 The ordinary Stage consumes `proposals` and publishes `decision`, both
 `application/json`. Check type and [LIM-SOP-5](../platform/limits.md) before
@@ -436,7 +435,7 @@ A new selection requires a new Stage with explicitly bound evidence.
 
 ### Appending a selected observation
 
-**SOP-R30.** `research-observe@1` takes no arguments and three required exact
+**SOP-R30.** `record-observation@1` takes no arguments and three required exact
 `application/json` inputs: `proposals`, `decision` and `measurement`. Its single
 required JSON result is `proposals`. All four documents obey LIM-SOP-5, with
 metadata/type checks before payload reads and the ordinary publication/failure
@@ -463,7 +462,7 @@ append another observation to an accepted output.
 
 ## Prioritizing branches of a research tree
 
-**SOP-R31.** `research-frontier@1` takes no arguments. Bind three exact
+**SOP-R31.** `rank-candidates@1` takes no arguments. Bind three exact
 `application/json` artifacts `tree`, `facts` and `evidence`. The only required
 result is `frontier` of the same type. Check all descriptors before payload
 reads and apply [LIM-SOP-6](../platform/limits.md). Apply SOP-R14 to publication,
@@ -546,11 +545,11 @@ inputs. Any subsequent action requires an explicit Workflow binding.
 
 ## Preparing retained observations
 
-**SOP-R32.** The argument-free Server operation `research-prepare@1` binds
+**SOP-R32.** The argument-free Server operation `resolve-observations@1` binds
 exact `application/json` artifacts `tree` and `selection`. It emits both
 `facts` and `evidence` for SOP-R31 under SOP-R14. In a separately supplied catalog, the example
 Workflow `research-frontier@2` (not shipped) passes the same tree and these exact outputs to
-`research-frontier@1`. The latter operation has no ambient registry access.
+`rank-candidates@1`. The latter operation has no ambient registry access.
 
 The selection must be a declared `inputs` binding whose pinned revision is
 the original fork of a visible, non-reserved Project artifact in an ordinary
@@ -606,7 +605,7 @@ computes its forecasts. Both Server operations use SOP-R14 without arguments.
 Use strict JSON under SOP-R31 and [LIM-SOP-8](../platform/limits.md). No
 operation accepts observations or publishes a verdict.
 
-`research-registry@1` checks the same Project input authority as SOP-R32.
+`registry-snapshot@1` checks the same Project input authority as SOP-R32.
 Its `selection` requires schema `contractor.research.registry-selection.v1`,
 `auditId`, exact positive `auditRevision` and `fields` mapping 1–8 SOP-R29
 identifiers to nonblank descriptions up to 256 UTF-8 bytes each. Check
@@ -625,7 +624,15 @@ the test menu nor evidence, earlier verdicts or the grounds field are inputs
 to translation. Authored text can still contain clues. An author must exclude
 held-out answers from this text.
 
-**SOP-R34.** `research-forecast@1` consumes the exact registry, rules under
+**SOP-R34.** The Stage signature selects exactly one form of `evaluate-rules@1`.
+With a required `vocabulary` slot, use SOP-R35. Reject an optional slot at
+configuration time. Missing or invalid vocabulary content fails the typed
+Stage without falling through to binary evaluation. With no vocabulary
+binding, the result stays private to the Run. Both forms evaluate declared
+comparisons over frozen inputs. The Workflow chooses the form and supplies
+the rules. Only the producer interprets material to create those rules.
+
+The binary form consumes the exact registry, rules under
 ART-R150 and an immutable menu. Revalidate the registry shape, graph, version
 keys and rule grammar. Require the registry digest and one decision per key
 in order. These are ordinary documents. Only SOP-R33 reads the registry and
@@ -656,7 +663,7 @@ Use SOP-R14 publication and recovery. No new retention owner is introduced.
 
 ## Common research table
 
-**SOP-R35.** `research-predict@1` and `research-compare@1` are independent
+**SOP-R35.** `evaluate-rules@1` and `compare-predictions@1` are independent
 argument-free operations under SOP-R14. Apply strict JSON as in SOP-R31 and
 [LIM-SOP-9](../platform/limits.md). Invalid inputs, stale pins or overflow
 fail with `invalid_request` before publication. Use the same claim, replay,
@@ -674,8 +681,8 @@ The Audit cap is seven hypotheses including the root. This is a producer,
 with no automatic dispatch of a prediction or observation Run.
 
 The caller supplies the same vocabulary and an exact Audit selection to
-a separate `research-predict` Workflow (version 1 or 2). The Project owns
-this handoff. Version 2 marks only `tree` as a Project material under
+a separate `research-predict@3` Workflow. The Project owns
+this handoff. Version 3 marks only `tree` as a Project material under
 [PRJ-R52](../artifacts/projects.md).
 The Server does not attest that two independently supplied vocabularies
 match across Runs. The Workflow first takes a SOP-R33 snapshot. `fields` describes
@@ -711,8 +718,8 @@ the exact `registryDigest`, `vocabularyDigest`, `rulesDigest` and `menuDigest`,
 The digest binds the exact table. It cannot certify timing or authorship.
 
 **SOP-R36.** Compare a frozen SOP-R35 table without reading producer rules
-or interpreting the domain. Both bundled versions of `research-compare`
-invoke this operation once. Version 2 marks `comparison` as a Project
+or interpreting the domain. The bundled `research-compare@3` Workflow
+invokes this operation once. Version 3 marks `comparison` as a Project
 material under [PRJ-R52](../artifacts/projects.md).
 Revalidate the table including all digests, up to 16
 versions with unique SOP-R29 keys and unique resource IDs, positive exact
@@ -759,7 +766,7 @@ These are check recommendations. No dispatch, calibrated confidence,
 automatic acceptance or background registry update follows. A caller
 must acquire an observation separately and pin a new selection.
 
-**SOP-R37.** `research-next@1` selects one permitted action without acquiring
+**SOP-R37.** `select-action@1` selects one permitted action without acquiring
 observations or invoking a model. Apply SOP-R14 and
 [LIM-SOP-10](../platform/limits.md). Read only required exact `state` and
 `source` artifacts. Validate both descriptors, the JSON media type and the
@@ -839,7 +846,7 @@ and no action. Distinguish `finish`, `turn_limit`, `empty_pool`, `exhausted`,
 
 **SOP-R38.** A Workflow can materialize one required Run parameter as a JSON
 artifact through the model-free entry Stage `handoff` with operation
-`research-input@1`. Its only argument is `collected`, bound directly to the
+`parameter-to-artifact@1`. Its only argument is `collected`, bound directly to the
 required string parameter chosen by the author. The collection driver binds
 the parameter named `collected`. The operation takes no input artifacts,
 emits only the required `application/json` result `collected` at
@@ -963,7 +970,7 @@ head. An explicit adoption uses SOP-R28 with `left` as its source input.
 
 ## Updating one research turn
 
-**SOP-R42.** `research-update@1` is an argument-free Server transformation
+**SOP-R42.** `apply-action-result@1` is an argument-free Server transformation
 under SOP-R14 and [LIM-SOP-10](../platform/limits.md). It spends no model
 tokens, including at a zero or uncertain balance. Publish one successor or
 return an invalid input failure without partial output. Use the existing

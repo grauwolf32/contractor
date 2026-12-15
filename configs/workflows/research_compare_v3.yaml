@@ -1,6 +1,6 @@
 apiVersion: contractor/v1alpha1
 kind: Workflow
-metadata: {name: research-compare, version: '2'}
+metadata: {name: research-compare, version: '3'}
 spec:
   parameters: {}
   inputs:
@@ -11,7 +11,7 @@ spec:
   entryStage: compare
   stages:
     compare:
-      operation: {ref: research-compare@1, arguments: {}}
+      operation: {ref: compare-predictions@1, arguments: {}}
       context:
         artifacts:
           tree: {namespace: inputs, name: tree, required: true}

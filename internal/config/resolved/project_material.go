@@ -86,10 +86,15 @@ func validateProjectMaterials(w ResolvedWorkflow) error {
 					contracts.OpenAPIPrepareWorkOperation, contracts.DocumentApply, contracts.WorkspaceOverlayMerge,
 					contracts.MaterialSetMerge,
 					contracts.ManifestCheck, contracts.DocumentValidate,
-					contracts.ResearchInput, contracts.ResearchUpdate, contracts.ResearchNext, contracts.ResearchSelect,
-					contracts.ResearchObserve, contracts.ResearchPrepare, contracts.ResearchFrontier,
-					contracts.ResearchRegistry, contracts.ResearchForecast:
+					contracts.ParameterToArtifact, contracts.ApplyActionResult, contracts.SelectAction, contracts.SelectCheck,
+					contracts.RecordObservation, contracts.ResolveObservations, contracts.RankCandidates,
+					contracts.RegistrySnapshot:
 					restrict(*result.From)
+				case contracts.EvaluateRules:
+					// Only the typed table is a Project material.
+					if !stage.Context.Artifacts["vocabulary"].Required {
+						restrict(*result.From)
+					}
 				}
 			}
 			if (stage.ResultGate != nil && stage.ResultGate.Artifact == name) ||

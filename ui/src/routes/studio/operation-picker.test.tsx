@@ -38,7 +38,7 @@ function yaml() {
 
 describe("Server operation catalog", () => {
   it("offers exactly the action and retained comparison paths for a research update", () => {
-    const op = operationFor("research-update@1")!;
+    const op = operationFor("apply-action-result@1")!;
     expect(op.inputs).toHaveLength(2);
     for (const [index, names] of [
       ["decision", "result", "source", "state"],
@@ -269,13 +269,15 @@ describe("Server operation catalog", () => {
     expect(
       operations.filter((op) => op.group === "Compare").map((op) => op.title),
     ).toEqual(["Text", "Source", "OpenAPI"]);
+    expect(refs.some((ref) => ref.startsWith("research-"))).toBe(false);
     expect(
-      new Set(
-        operations
-          .filter((op) => op.ref.startsWith("research-"))
-          .map((op) => op.group),
-      ).size,
-    ).toBe(4);
+      operationFor("evaluate-rules@1")!.inputs.map((group) =>
+        group.map((slot) => slot.name),
+      ),
+    ).toEqual([
+      ["menu", "registry", "rules", "vocabulary"],
+      ["menu", "registry", "rules"],
+    ]);
     await user.type(
       screen.getByLabelText("Find an operation"),
       "publish-findings",
@@ -284,6 +286,22 @@ describe("Server operation catalog", () => {
     await user.selectOptions(screen.getByLabelText("Input group"), "1");
     click("Add operation");
     expect(choose).toHaveBeenCalledWith(operationFor("publish-findings@1"), 1);
+  });
+  it("uses a mandatory vocabulary only for typed rules", () => {
+    const op = operationFor("evaluate-rules@1")!;
+    for (const index of [0, 1]) {
+      const next = addOperation(starter("Workflow"), op, index);
+      const stage = record(at(next.draft.value, next.path));
+      const inputs = record(record(stage.context).artifacts);
+      expect(operationIssues(stage)).toEqual([]);
+      if (index === 0) {
+        expect(record(inputs.vocabulary).required).toBe(true);
+        record(inputs.vocabulary).required = false;
+        expect(operationIssues(stage).length).toBeGreaterThan(0);
+      } else {
+        expect(inputs).not.toHaveProperty("vocabulary");
+      }
+    }
   });
   it("round-trips both publication alternatives and zero-output map stages", () => {
     const source = starter("Workflow");

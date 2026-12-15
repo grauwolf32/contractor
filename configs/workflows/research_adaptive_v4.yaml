@@ -1,6 +1,6 @@
 apiVersion: contractor/v1alpha1
 kind: Workflow
-metadata: {name: research-adaptive, version: "1"}
+metadata: {name: research-adaptive, version: "4"}
 spec:
   tokenBudget: {maxTotalTokens: 262144, verificationReserve: 65536}
   parameters: {}
@@ -16,9 +16,9 @@ spec:
       credential: development-worker
       modelPolicy: worker@1
   actions:
-    explore: {workflow: research-search@1, kind: explore}
-    refine: {workflow: research-search@1, kind: refine}
-    observe: {workflow: research-measure@1, kind: observe}
+    explore: {workflow: research-search@2, kind: explore}
+    refine: {workflow: research-search@2, kind: refine}
+    observe: {workflow: research-measure@2, kind: observe}
   entryStage: check
   repeat:
     maxIterations: 3
@@ -33,7 +33,7 @@ spec:
   stages:
     check:
       operation:
-        ref: research-next@1
+        ref: select-action@1
         arguments:
           strategy: {source: literal, value: adaptive@1}
       context:
@@ -69,7 +69,7 @@ spec:
         failed: {fail: {}}
         interrupted: {fail: {}}
     update:
-      operation: {ref: research-update@1, arguments: {}}
+      operation: {ref: apply-action-result@1, arguments: {}}
       context:
         artifacts:
           source: {namespace: inputs, name: source, required: true}

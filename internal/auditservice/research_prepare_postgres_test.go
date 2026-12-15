@@ -318,14 +318,14 @@ func TestSharedPostgresResearchRegistry(t *testing.T) {
 		t.Fatal(err)
 	}
 	root := configtest.CopyWithPolicies(t, "../config/testdata/valid")
-	if err := os.WriteFile(filepath.Join(root, "workflows", "registry.yaml"), []byte(definitions[contracts.ResearchRegistry]), 0600); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "workflows", "registry.yaml"), []byte(definitions[contracts.RegistrySnapshot]), 0600); err != nil {
 		t.Fatal(err)
 	}
 	catalog, _, err := configload.LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	wf, err := catalog.ResolveRunWorkflow(ctx, contracts.ResearchRegistry, nil)
+	wf, err := catalog.ResolveRunWorkflow(ctx, contracts.RegistrySnapshot, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -396,14 +396,14 @@ func TestSharedPostgresResearchTable(t *testing.T) {
 	if err = json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &defs); err != nil {
 		t.Fatal(err)
 	}
-	if err = os.WriteFile(filepath.Join(root, "workflows", "compare.yaml"), []byte(defs[contracts.ResearchCompare]), 0600); err != nil {
+	if err = os.WriteFile(filepath.Join(root, "workflows", "compare.yaml"), []byte(defs[contracts.ComparePredictions]), 0600); err != nil {
 		t.Fatal(err)
 	}
 	catalog, _, err := configload.LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	wf, err := catalog.ResolveRunWorkflow(ctx, contracts.ResearchCompare, nil)
+	wf, err := catalog.ResolveRunWorkflow(ctx, contracts.ComparePredictions, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

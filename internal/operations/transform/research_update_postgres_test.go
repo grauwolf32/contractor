@@ -36,7 +36,7 @@ func startSeedStage(t *testing.T, registry *operations.Registry, store *runstore
 	ctx := t.Context()
 	all := c.Inputs
 	c.Inputs = map[string]contracts.ArtifactRef{"tree": all["tree"], "selection": all["selection"]}
-	result, err := registry.Run(ctx, contracts.ResearchCompare, c)
+	result, err := registry.Run(ctx, contracts.ComparePredictions, c)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,7 +91,7 @@ func TestSharedPostgresResearchUpdate(t *testing.T) {
 		t.Fatal(err)
 	}
 	ctx := t.Context()
-	const ref = contracts.ResearchUpdate
+	const ref = contracts.ApplyActionResult
 	t.Run("publication conflict", func(t *testing.T) {
 		registry, call, _, store := owned(t, ref, docs[ref], seedInputs(t), true)
 		head, err := store.Write(ctx, call.Outputs["state"], payload("application/json", "{}"), nil)

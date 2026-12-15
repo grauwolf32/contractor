@@ -115,7 +115,7 @@ func testResearchChoices(t *testing.T) {
 		}
 		doc, _ := json.Marshal(readings)
 		inputs["measurements"] = uploadProjectArtifact(t, h.client, h.baseURL, key, "application/json", doc)
-		url := researchRun(t, h, "research-simple@3", key, inputs)
+		url := researchRun(t, h, "research-simple@5", key, inputs)
 		last, _ := download(t, h.client, url+"r3_update/state")
 		var final struct {
 			Observations []struct {

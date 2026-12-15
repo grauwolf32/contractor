@@ -5661,33 +5661,32 @@ func (e ServerOperationConfigArguments3Source) Valid() bool {
 
 // Defines values for ServerOperationConfigRef.
 const (
+	ServerOperationConfigRefApplyActionResult1     ServerOperationConfigRef = "apply-action-result@1"
 	ServerOperationConfigRefArtifactArchive1       ServerOperationConfigRef = "artifact-archive@1"
 	ServerOperationConfigRefArtifactCopy1          ServerOperationConfigRef = "artifact-copy@1"
 	ServerOperationConfigRefArtifactManifest1      ServerOperationConfigRef = "artifact-manifest@1"
 	ServerOperationConfigRefArtifactTextDiff1      ServerOperationConfigRef = "artifact-text-diff@1"
+	ServerOperationConfigRefComparePredictions1    ServerOperationConfigRef = "compare-predictions@1"
 	ServerOperationConfigRefDocumentApply1         ServerOperationConfigRef = "document-apply@1"
 	ServerOperationConfigRefDocumentCompose3       ServerOperationConfigRef = "document-compose@3"
 	ServerOperationConfigRefDocumentMerge2         ServerOperationConfigRef = "document-merge@2"
 	ServerOperationConfigRefDocumentRebase1        ServerOperationConfigRef = "document-rebase@1"
 	ServerOperationConfigRefDocumentValidate1      ServerOperationConfigRef = "document-validate@1"
+	ServerOperationConfigRefEvaluateRules1         ServerOperationConfigRef = "evaluate-rules@1"
 	ServerOperationConfigRefJsonMerge1             ServerOperationConfigRef = "json-merge@1"
 	ServerOperationConfigRefManifestCheck1         ServerOperationConfigRef = "manifest-check@1"
 	ServerOperationConfigRefMaterialSetMerge1      ServerOperationConfigRef = "material-set-merge@1"
 	ServerOperationConfigRefMemorySnapshot1        ServerOperationConfigRef = "memory-snapshot@1"
 	ServerOperationConfigRefOpenapiDiff1           ServerOperationConfigRef = "openapi-diff@1"
 	ServerOperationConfigRefOpenapiPrepareWork1    ServerOperationConfigRef = "openapi-prepare-work@1"
+	ServerOperationConfigRefParameterToArtifact1   ServerOperationConfigRef = "parameter-to-artifact@1"
 	ServerOperationConfigRefPublishFindings1       ServerOperationConfigRef = "publish-findings@1"
-	ServerOperationConfigRefResearchCompare1       ServerOperationConfigRef = "research-compare@1"
-	ServerOperationConfigRefResearchForecast1      ServerOperationConfigRef = "research-forecast@1"
-	ServerOperationConfigRefResearchFrontier1      ServerOperationConfigRef = "research-frontier@1"
-	ServerOperationConfigRefResearchInput1         ServerOperationConfigRef = "research-input@1"
-	ServerOperationConfigRefResearchNext1          ServerOperationConfigRef = "research-next@1"
-	ServerOperationConfigRefResearchObserve1       ServerOperationConfigRef = "research-observe@1"
-	ServerOperationConfigRefResearchPredict1       ServerOperationConfigRef = "research-predict@1"
-	ServerOperationConfigRefResearchPrepare1       ServerOperationConfigRef = "research-prepare@1"
-	ServerOperationConfigRefResearchRegistry1      ServerOperationConfigRef = "research-registry@1"
-	ServerOperationConfigRefResearchSelect1        ServerOperationConfigRef = "research-select@1"
-	ServerOperationConfigRefResearchUpdate1        ServerOperationConfigRef = "research-update@1"
+	ServerOperationConfigRefRankCandidates1        ServerOperationConfigRef = "rank-candidates@1"
+	ServerOperationConfigRefRecordObservation1     ServerOperationConfigRef = "record-observation@1"
+	ServerOperationConfigRefRegistrySnapshot1      ServerOperationConfigRef = "registry-snapshot@1"
+	ServerOperationConfigRefResolveObservations1   ServerOperationConfigRef = "resolve-observations@1"
+	ServerOperationConfigRefSelectAction1          ServerOperationConfigRef = "select-action@1"
+	ServerOperationConfigRefSelectCheck1           ServerOperationConfigRef = "select-check@1"
 	ServerOperationConfigRefSitemapApplyOpenapi1   ServerOperationConfigRef = "sitemap-apply-openapi@1"
 	ServerOperationConfigRefSitemapOpenapiJoin1    ServerOperationConfigRef = "sitemap-openapi-join@1"
 	ServerOperationConfigRefSourceDiff1            ServerOperationConfigRef = "source-diff@1"
@@ -5697,6 +5696,8 @@ const (
 // Valid indicates whether the value is a known member of the ServerOperationConfigRef enum.
 func (e ServerOperationConfigRef) Valid() bool {
 	switch e {
+	case ServerOperationConfigRefApplyActionResult1:
+		return true
 	case ServerOperationConfigRefArtifactArchive1:
 		return true
 	case ServerOperationConfigRefArtifactCopy1:
@@ -5704,6 +5705,8 @@ func (e ServerOperationConfigRef) Valid() bool {
 	case ServerOperationConfigRefArtifactManifest1:
 		return true
 	case ServerOperationConfigRefArtifactTextDiff1:
+		return true
+	case ServerOperationConfigRefComparePredictions1:
 		return true
 	case ServerOperationConfigRefDocumentApply1:
 		return true
@@ -5714,6 +5717,8 @@ func (e ServerOperationConfigRef) Valid() bool {
 	case ServerOperationConfigRefDocumentRebase1:
 		return true
 	case ServerOperationConfigRefDocumentValidate1:
+		return true
+	case ServerOperationConfigRefEvaluateRules1:
 		return true
 	case ServerOperationConfigRefJsonMerge1:
 		return true
@@ -5727,29 +5732,21 @@ func (e ServerOperationConfigRef) Valid() bool {
 		return true
 	case ServerOperationConfigRefOpenapiPrepareWork1:
 		return true
+	case ServerOperationConfigRefParameterToArtifact1:
+		return true
 	case ServerOperationConfigRefPublishFindings1:
 		return true
-	case ServerOperationConfigRefResearchCompare1:
+	case ServerOperationConfigRefRankCandidates1:
 		return true
-	case ServerOperationConfigRefResearchForecast1:
+	case ServerOperationConfigRefRecordObservation1:
 		return true
-	case ServerOperationConfigRefResearchFrontier1:
+	case ServerOperationConfigRefRegistrySnapshot1:
 		return true
-	case ServerOperationConfigRefResearchInput1:
+	case ServerOperationConfigRefResolveObservations1:
 		return true
-	case ServerOperationConfigRefResearchNext1:
+	case ServerOperationConfigRefSelectAction1:
 		return true
-	case ServerOperationConfigRefResearchObserve1:
-		return true
-	case ServerOperationConfigRefResearchPredict1:
-		return true
-	case ServerOperationConfigRefResearchPrepare1:
-		return true
-	case ServerOperationConfigRefResearchRegistry1:
-		return true
-	case ServerOperationConfigRefResearchSelect1:
-		return true
-	case ServerOperationConfigRefResearchUpdate1:
+	case ServerOperationConfigRefSelectCheck1:
 		return true
 	case ServerOperationConfigRefSitemapApplyOpenapi1:
 		return true
@@ -12025,17 +12022,16 @@ type PerformanceOperationTotals struct {
 	// - `sitemap-apply-openapi@1` Apply one contract to the live map. A stale selection fails without refreshing it. Requires a Project. Updates the Project map even when no output files are requested.
 	// - `openapi-prepare-work@1` Prepare a list from an OpenAPI contract. Request selection uses additional string parameters and optional JSON request values. Requires a Project.
 	// - `publish-findings@1` Record selected candidates and evidence or one flat material set. Counts appear in the Stage summary. Requires a Project. Writes Project findings. Items already committed remain if a later item fails.
-	// - `research-registry@1` Freeze selected Project hypotheses in a JSON registry. Requires a Project.
-	// - `research-predict@1` Build a common prediction table from JSON inputs, including unknown and outside-scope answers.
-	// - `research-compare@1` Compare selected Project observations with a frozen JSON table by origin group. Requires a Project.
-	// - `research-select@1` Choose from a fixed JSON proposal pool with a literal strategy.
-	// - `research-observe@1` Check the JSON decision and measurement and update the proposal pool.
-	// - `research-forecast@1` Translate a JSON registry with integer rules and a binary menu into a tree or an open result.
-	// - `research-prepare@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
-	// - `research-frontier@1` Rank binary forecasts using JSON facts and evidence, accounting for shared noise.
-	// - `research-input@1` Bind collected to one required string parameter at entry stage handoff. Keep the exact JSON object or array private to this Run.
-	// - `research-next@1` Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.
-	// - `research-update@1` Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.
+	// - `registry-snapshot@1` Freeze selected Project hypotheses in a JSON registry. Requires a Project.
+	// - `evaluate-rules@1` Use a required vocabulary for a typed prediction table. Omit the slot for Run-local binary forecasts with integer rules.
+	// - `compare-predictions@1` Compare selected Project observations with a frozen JSON table by origin group. Requires a Project.
+	// - `select-check@1` Choose from a fixed JSON proposal pool with a literal strategy.
+	// - `record-observation@1` Check the JSON decision and measurement and update the proposal pool.
+	// - `resolve-observations@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
+	// - `rank-candidates@1` Rank binary forecasts using JSON facts and evidence, accounting for shared noise.
+	// - `parameter-to-artifact@1` Bind collected to one required string parameter at entry stage handoff. Keep the exact JSON object or array private to this Run.
+	// - `select-action@1` Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.
+	// - `apply-action-result@1` Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.
 	Ref       ServerOperationConfigRef `json:"ref"`
 	Succeeded PerformanceInteger       `json:"succeeded"`
 }
@@ -13527,7 +13523,7 @@ type SchedulerSettings struct {
 // Selector defines model for Selector.
 type Selector = string
 
-// ServerOperationConfig A model-free Stage selected by an exact operation reference. research-input@1 binds only the required string parameter collected. The value is a JSON array or object of at most 65536 UTF-8 bytes. The entry Stage keeps those exact bytes as handoff/collected in the Run without publishing an output.
+// ServerOperationConfig A model-free Stage selected by an exact operation reference. parameter-to-artifact@1 binds collected to one required string parameter. The value is a JSON array or object of at most 65536 UTF-8 bytes. The entry Stage keeps those exact bytes as handoff/collected in the Run without publishing an output.
 type ServerOperationConfig struct {
 	Arguments map[string]ServerOperationConfig_Arguments_AdditionalProperties `json:"arguments"`
 
@@ -13551,17 +13547,16 @@ type ServerOperationConfig struct {
 	// - `sitemap-apply-openapi@1` Apply one contract to the live map. A stale selection fails without refreshing it. Requires a Project. Updates the Project map even when no output files are requested.
 	// - `openapi-prepare-work@1` Prepare a list from an OpenAPI contract. Request selection uses additional string parameters and optional JSON request values. Requires a Project.
 	// - `publish-findings@1` Record selected candidates and evidence or one flat material set. Counts appear in the Stage summary. Requires a Project. Writes Project findings. Items already committed remain if a later item fails.
-	// - `research-registry@1` Freeze selected Project hypotheses in a JSON registry. Requires a Project.
-	// - `research-predict@1` Build a common prediction table from JSON inputs, including unknown and outside-scope answers.
-	// - `research-compare@1` Compare selected Project observations with a frozen JSON table by origin group. Requires a Project.
-	// - `research-select@1` Choose from a fixed JSON proposal pool with a literal strategy.
-	// - `research-observe@1` Check the JSON decision and measurement and update the proposal pool.
-	// - `research-forecast@1` Translate a JSON registry with integer rules and a binary menu into a tree or an open result.
-	// - `research-prepare@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
-	// - `research-frontier@1` Rank binary forecasts using JSON facts and evidence, accounting for shared noise.
-	// - `research-input@1` Bind collected to one required string parameter at entry stage handoff. Keep the exact JSON object or array private to this Run.
-	// - `research-next@1` Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.
-	// - `research-update@1` Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.
+	// - `registry-snapshot@1` Freeze selected Project hypotheses in a JSON registry. Requires a Project.
+	// - `evaluate-rules@1` Use a required vocabulary for a typed prediction table. Omit the slot for Run-local binary forecasts with integer rules.
+	// - `compare-predictions@1` Compare selected Project observations with a frozen JSON table by origin group. Requires a Project.
+	// - `select-check@1` Choose from a fixed JSON proposal pool with a literal strategy.
+	// - `record-observation@1` Check the JSON decision and measurement and update the proposal pool.
+	// - `resolve-observations@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
+	// - `rank-candidates@1` Rank binary forecasts using JSON facts and evidence, accounting for shared noise.
+	// - `parameter-to-artifact@1` Bind collected to one required string parameter at entry stage handoff. Keep the exact JSON object or array private to this Run.
+	// - `select-action@1` Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.
+	// - `apply-action-result@1` Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.
 	Ref ServerOperationConfigRef `json:"ref"`
 }
 
@@ -13658,17 +13653,16 @@ type ServerOperationConfig_Arguments_AdditionalProperties struct {
 // - `sitemap-apply-openapi@1` Apply one contract to the live map. A stale selection fails without refreshing it. Requires a Project. Updates the Project map even when no output files are requested.
 // - `openapi-prepare-work@1` Prepare a list from an OpenAPI contract. Request selection uses additional string parameters and optional JSON request values. Requires a Project.
 // - `publish-findings@1` Record selected candidates and evidence or one flat material set. Counts appear in the Stage summary. Requires a Project. Writes Project findings. Items already committed remain if a later item fails.
-// - `research-registry@1` Freeze selected Project hypotheses in a JSON registry. Requires a Project.
-// - `research-predict@1` Build a common prediction table from JSON inputs, including unknown and outside-scope answers.
-// - `research-compare@1` Compare selected Project observations with a frozen JSON table by origin group. Requires a Project.
-// - `research-select@1` Choose from a fixed JSON proposal pool with a literal strategy.
-// - `research-observe@1` Check the JSON decision and measurement and update the proposal pool.
-// - `research-forecast@1` Translate a JSON registry with integer rules and a binary menu into a tree or an open result.
-// - `research-prepare@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
-// - `research-frontier@1` Rank binary forecasts using JSON facts and evidence, accounting for shared noise.
-// - `research-input@1` Bind collected to one required string parameter at entry stage handoff. Keep the exact JSON object or array private to this Run.
-// - `research-next@1` Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.
-// - `research-update@1` Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.
+// - `registry-snapshot@1` Freeze selected Project hypotheses in a JSON registry. Requires a Project.
+// - `evaluate-rules@1` Use a required vocabulary for a typed prediction table. Omit the slot for Run-local binary forecasts with integer rules.
+// - `compare-predictions@1` Compare selected Project observations with a frozen JSON table by origin group. Requires a Project.
+// - `select-check@1` Choose from a fixed JSON proposal pool with a literal strategy.
+// - `record-observation@1` Check the JSON decision and measurement and update the proposal pool.
+// - `resolve-observations@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
+// - `rank-candidates@1` Rank binary forecasts using JSON facts and evidence, accounting for shared noise.
+// - `parameter-to-artifact@1` Bind collected to one required string parameter at entry stage handoff. Keep the exact JSON object or array private to this Run.
+// - `select-action@1` Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.
+// - `apply-action-result@1` Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.
 type ServerOperationConfigRef string
 
 // SharedConfig defines model for SharedConfig.
@@ -14386,7 +14380,7 @@ type WorkflowStageContract struct {
 	Objective        string                                `json:"objective"`
 	On               WorkflowTransitions                   `json:"on"`
 
-	// Operation A model-free Stage selected by an exact operation reference. research-input@1 binds only the required string parameter collected. The value is a JSON array or object of at most 65536 UTF-8 bytes. The entry Stage keeps those exact bytes as handoff/collected in the Run without publishing an output.
+	// Operation A model-free Stage selected by an exact operation reference. parameter-to-artifact@1 binds collected to one required string parameter. The value is a JSON array or object of at most 65536 UTF-8 bytes. The entry Stage keeps those exact bytes as handoff/collected in the Run without publishing an output.
 	Operation *ServerOperationConfig `json:"operation,omitempty"`
 	Planner   *PlannerRef            `json:"planner,omitempty"`
 

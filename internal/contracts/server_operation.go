@@ -23,18 +23,17 @@ const (
 	DocumentValidate             = "document-validate@1"
 	ArtifactArchive              = "artifact-archive@1"
 	WorkspaceOverlayMerge        = "workspace-overlay-merge@1"
-	ResearchInput                = "research-input@1"
-	ResearchInputParameter       = "collected"
-	ResearchNext                 = "research-next@1"
-	ResearchUpdate               = "research-update@1"
-	ResearchSelect               = "research-select@1"
-	ResearchObserve              = "research-observe@1"
-	ResearchRegistry             = "research-registry@1"
-	ResearchPredict              = "research-predict@1"
-	ResearchCompare              = "research-compare@1"
-	ResearchForecast             = "research-forecast@1"
-	ResearchPrepare              = "research-prepare@1"
-	ResearchFrontier             = "research-frontier@1"
+	ParameterToArtifact          = "parameter-to-artifact@1"
+	ParameterArtifactArgument    = "collected"
+	SelectAction                 = "select-action@1"
+	ApplyActionResult            = "apply-action-result@1"
+	SelectCheck                  = "select-check@1"
+	RecordObservation            = "record-observation@1"
+	RegistrySnapshot             = "registry-snapshot@1"
+	EvaluateRules                = "evaluate-rules@1"
+	ComparePredictions           = "compare-predictions@1"
+	ResolveObservations          = "resolve-observations@1"
+	RankCandidates               = "rank-candidates@1"
 )
 
 // ValidResearchStrategy lists deterministic selectors over a fixed pool.
@@ -95,16 +94,15 @@ func ArtifactTransforms() map[string]TransformShape {
 		DocumentValidate:      {map[string]bool{"document": true}, map[string][]string{"report": {"application/json"}}},
 		ArtifactArchive:       {nil, map[string][]string{"archive": {"application/zip"}}},
 		WorkspaceOverlayMerge: {map[string]bool{"source": true, "left": true, "right": true}, map[string][]string{"state": {OverlayMediaType}}},
-		ResearchRegistry:      {map[string]bool{"selection": true}, map[string][]string{"registry": {"application/json"}}},
-		ResearchPredict:       {map[string]bool{"registry": true, "vocabulary": true, "rules": true, "menu": true}, map[string][]string{"tree": {"application/json"}}},
-		ResearchCompare:       {map[string]bool{"tree": true, "selection": true}, map[string][]string{"comparison": {"application/json"}}},
-		ResearchForecast:      {map[string]bool{"registry": true, "rules": true, "menu": true}, map[string][]string{"tree": {"application/json"}}},
-		ResearchPrepare:       {map[string]bool{"tree": true, "selection": true}, map[string][]string{"facts": {"application/json"}, "evidence": {"application/json"}}},
-		ResearchFrontier:      {map[string]bool{"tree": true, "facts": true, "evidence": true}, map[string][]string{"frontier": {"application/json"}}},
-		ResearchInput:         {map[string]bool{}, map[string][]string{ResearchInputParameter: {"application/json"}}},
-		ResearchUpdate:        {map[string]bool{"state": true, "source": true, "decision": false, "result": false, "tree": false, "selection": false, "comparison": false}, map[string][]string{"state": {"application/json"}}},
-		ResearchNext:          {map[string]bool{"state": true, "source": true}, map[string][]string{"decision": {"application/json"}}},
-		ResearchSelect:        {map[string]bool{"proposals": true}, map[string][]string{"decision": {"application/json"}}},
-		ResearchObserve:       {map[string]bool{"proposals": true, "decision": true, "measurement": true}, map[string][]string{"proposals": {"application/json"}}},
+		RegistrySnapshot:      {map[string]bool{"selection": true}, map[string][]string{"registry": {"application/json"}}},
+		EvaluateRules:         {map[string]bool{"registry": true, "vocabulary": false, "rules": true, "menu": true}, map[string][]string{"tree": {"application/json"}}},
+		ComparePredictions:    {map[string]bool{"tree": true, "selection": true}, map[string][]string{"comparison": {"application/json"}}},
+		ResolveObservations:   {map[string]bool{"tree": true, "selection": true}, map[string][]string{"facts": {"application/json"}, "evidence": {"application/json"}}},
+		RankCandidates:        {map[string]bool{"tree": true, "facts": true, "evidence": true}, map[string][]string{"frontier": {"application/json"}}},
+		ParameterToArtifact:   {map[string]bool{}, map[string][]string{ParameterArtifactArgument: {"application/json"}}},
+		ApplyActionResult:     {map[string]bool{"state": true, "source": true, "decision": false, "result": false, "tree": false, "selection": false, "comparison": false}, map[string][]string{"state": {"application/json"}}},
+		SelectAction:          {map[string]bool{"state": true, "source": true}, map[string][]string{"decision": {"application/json"}}},
+		SelectCheck:           {map[string]bool{"proposals": true}, map[string][]string{"decision": {"application/json"}}},
+		RecordObservation:     {map[string]bool{"proposals": true, "decision": true, "measurement": true}, map[string][]string{"proposals": {"application/json"}}},
 	}
 }

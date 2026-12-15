@@ -20,8 +20,8 @@ func TestSharedPostgresResearchInput(t *testing.T) {
 	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &defs); err != nil {
 		t.Fatal(err)
 	}
-	const ref = contracts.ResearchInput
-	const key = contracts.ResearchInputParameter
+	const ref = contracts.ParameterToArtifact
+	const key = contracts.ParameterArtifactArgument
 	const exact = " \n{ \"items\": [1.2300, -0, 1e+60, \"é\\u0061\"] }\t"
 	boundary := exact + strings.Repeat(" ", artifactops.MaxParameterJSONBytes-len(exact))
 	for _, tc := range []struct {

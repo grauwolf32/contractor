@@ -34,18 +34,18 @@ func testResearchPair(t *testing.T) {
 		}
 		return b
 	}
-	simple := string(read("configs/workflows/research_simple_v2.yaml"))
+	simple := string(read("configs/workflows/research_simple_v4.yaml"))
 	paired := strings.NewReplacer("research-simple", "research-adaptive", "explore-verify@1", "adaptive@1", "          cutoff: {source: literal, value: \"1\"}\n", "").Replace(simple)
-	if paired != string(read("configs/workflows/research_adaptive_v2.yaml")) {
+	if paired != string(read("configs/workflows/research_adaptive_v4.yaml")) {
 		t.Fatal("policy comparison changed more than identity or policy")
 	}
 	cases := []struct {
 		key, workflow string
 		ids           []string
 	}{
-		{"pair-simple", "research-simple@2", []string{"morning", "weekend"}},
-		{"pair-adaptive", "research-adaptive@2", []string{"weekend", "morning"}},
-		{"pair-early", "research-adaptive@2", nil},
+		{"pair-simple", "research-simple@4", []string{"morning", "weekend"}},
+		{"pair-adaptive", "research-adaptive@4", []string{"weekend", "morning"}},
+		{"pair-early", "research-adaptive@4", nil},
 		{"pair-checked", "checked-adaptive@1", []string{"weekend", "morning"}},
 	}
 	const draft = "Test daylight against working days."
@@ -113,7 +113,7 @@ func testResearchPair(t *testing.T) {
 		}
 	}
 	h := startFindingsHarnessWithBudget(t, scripts, false, 7*time.Minute, func(root string) {
-		checked := strings.NewReplacer("research-adaptive", "checked-adaptive", `version: "2"`, `version: "1"`, "call: {selector:", "call: {checkWorkerResults: true, selector:").Replace(paired)
+		checked := strings.NewReplacer("research-adaptive", "checked-adaptive", `version: "4"`, `version: "1"`, "call: {selector:", "call: {checkWorkerResults: true, selector:").Replace(paired)
 		if err := os.WriteFile(filepath.Join(root, "workflows/checked-adaptive.yaml"), []byte(checked), 0600); err != nil {
 			t.Fatal(err)
 		}

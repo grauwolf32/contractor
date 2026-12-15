@@ -10,17 +10,17 @@ import (
 // The action table is the authority for eligibility. A state may offer
 // targets from this table, but cannot select a Workflow or change its price.
 func validateResearchActions(w ResolvedWorkflow, name string, s ResolvedStage) error {
-	if s.Operation != nil && s.Operation.Ref == contracts.ResearchUpdate {
+	if s.Operation != nil && s.Operation.Ref == contracts.ApplyActionResult {
 		if w.TokenBudget == nil || !boundResearchUpdate(w, name, s) {
-			return fmt.Errorf("research-update requires a Run token budget and an exact selection or comparison path")
+			return fmt.Errorf("apply-action-result requires a Run token budget and an exact selection or comparison path")
 		}
 	}
 	g := s.ActionGate
-	if s.Operation == nil || s.Operation.Ref != contracts.ResearchNext {
+	if s.Operation == nil || s.Operation.Ref != contracts.SelectAction {
 		if g != nil {
 			for _, a := range g.Choices {
 				if a.Kind != "" || a.Tokens != 0 {
-					return fmt.Errorf("research action requires research-next")
+					return fmt.Errorf("research action requires select-action")
 				}
 			}
 		}
@@ -28,7 +28,7 @@ func validateResearchActions(w ResolvedWorkflow, name string, s ResolvedStage) e
 	}
 	p, err := contracts.ParseResearchPolicy(s.Operation.Arguments)
 	if err != nil || w.TokenBudget == nil {
-		return fmt.Errorf("research-next requires a pinned policy and Run token budget")
+		return fmt.Errorf("select-action requires a pinned policy and Run token budget")
 	}
 	if p.Mode == "finish" {
 		if g != nil || s.ResultGate != nil {
@@ -37,7 +37,7 @@ func validateResearchActions(w ResolvedWorkflow, name string, s ResolvedStage) e
 		return nil
 	}
 	if g == nil || s.ResultGate == nil || s.ResultGate.Equals != "stop" || s.ResultGate.Field != "kind" || g.Artifact != "decision" || g.Field != "action" {
-		return fmt.Errorf("research-next requires a decision call and stop exit")
+		return fmt.Errorf("select-action requires a decision call and stop exit")
 	}
 	for _, t := range g.Choices {
 		a := contracts.ResearchAction{Kind: t.Kind, Tokens: t.Tokens}
@@ -92,7 +92,7 @@ func validateResearchCoverage(w ResolvedWorkflow) error {
 			continue
 		}
 		switch s.Operation.Ref {
-		case contracts.ResearchNext:
+		case contracts.SelectAction:
 			p, err := contracts.ParseResearchPolicy(s.Operation.Arguments)
 			if err != nil {
 				return err
@@ -101,7 +101,7 @@ func validateResearchCoverage(w ResolvedWorkflow) error {
 				return fmt.Errorf("pin one evidence policy on both exits")
 			}
 			policy = &p
-		case contracts.ResearchUpdate:
+		case contracts.ApplyActionResult:
 			updates[s.On.Succeeded.NextStage] = s
 		}
 	}
@@ -109,7 +109,7 @@ func validateResearchCoverage(w ResolvedWorkflow) error {
 		return nil
 	}
 	for name, s := range w.Stages {
-		if s.Operation == nil || s.Operation.Ref != contracts.ResearchNext {
+		if s.Operation == nil || s.Operation.Ref != contracts.SelectAction {
 			continue
 		}
 		in := s.Context.Artifacts
@@ -158,12 +158,12 @@ func boundResearchUpdate(w ResolvedWorkflow, name string, update ResolvedStage) 
 			continue
 		}
 		switch s.Operation.Ref {
-		case contracts.ResearchCompare:
+		case contracts.ComparePredictions:
 			if in["selection"].Required && s.On.Succeeded.NextStage == name && matches("comparison", s.Result.Artifacts["comparison"]) &&
 				s.Context.Artifacts["selection"] == in["selection"] && s.Context.Artifacts["tree"] == in["tree"] {
 				return true
 			}
-		case contracts.ResearchNext:
+		case contracts.SelectAction:
 			if s.ActionGate == nil || !matches("decision", s.Result.Artifacts["decision"]) ||
 				in["state"] != s.Context.Artifacts["state"] || in["source"] != s.Context.Artifacts["source"] {
 				continue

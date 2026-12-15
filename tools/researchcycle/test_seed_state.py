@@ -316,7 +316,7 @@ class SeedStateTest(unittest.TestCase):
             "name": "source",
         }
         stage["actionGate"] = {"choices": {"separate": {"kind": "discriminate"}}}
-        stage["operation"] = {"ref": "research-next@1"}
+        stage["operation"] = {"ref": "select-action@1"}
         wf["stages"]["r1_update"] = {"operation": {"ref": "artifact-copy@1"}}
         self.assertIs(verify_handoff(wf, "selector", True), stage)
         verify_consumer(wf, ["separate"], stage)

@@ -355,9 +355,9 @@ for (const theme of ["light", "dark", "black"]) {
       await expect(
         page.getByRole("button", { name: "Direct writes" }),
       ).toHaveAttribute("aria-pressed", "true");
-      await page.goto("/catalog/operations/research-update/1");
+      await page.goto("/catalog/operations/apply-action-result/1");
       await expect(
-        page.getByRole("article", { name: "research-update@1" }),
+        page.getByRole("article", { name: "apply-action-result@1" }),
       ).toContainText("2 alternatives");
       expect(
         await page.evaluate(

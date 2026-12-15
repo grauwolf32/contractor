@@ -1,6 +1,6 @@
 apiVersion: contractor/v1alpha1
 kind: Workflow
-metadata: {name: research-predict, version: '1'}
+metadata: {name: research-predict, version: '3'}
 spec:
   parameters: {}
   inputs:
@@ -8,13 +8,13 @@ spec:
     vocabulary: {required: true, mediaTypes: [application/json]}
     menu: {required: true, mediaTypes: [application/json]}
   outputs:
-    tree: {required: true, mediaTypes: [application/json], primary: true}
+    tree: {required: true, mediaTypes: [application/json], primary: true, projectMaterial: true}
   executionConfig:
     workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
   entryStage: snapshot
   stages:
     snapshot:
-      operation: {ref: research-registry@1, arguments: {}}
+      operation: {ref: registry-snapshot@1, arguments: {}}
       context:
         artifacts:
           selection: {namespace: inputs, name: selection, required: true}
@@ -43,7 +43,7 @@ spec:
         failed: {fail: {}}
         interrupted: {fail: {}}
     compute:
-      operation: {ref: research-predict@1, arguments: {}}
+      operation: {ref: evaluate-rules@1, arguments: {}}
       context:
         artifacts:
           vocabulary: {namespace: inputs, name: vocabulary, required: true}

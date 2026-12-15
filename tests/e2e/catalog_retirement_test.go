@@ -54,6 +54,7 @@ func TestRetiredCatalogVersionsAreFixtureOnly(t *testing.T) {
 		"audit-hypothesis-generation@1", "audit-openapi-nuclei-scan@1",
 		"audit-hypothesis-source-generation@2", "audit-hypothesis-source-generation@3",
 		"audit-source-check@4", "audit-source-check@5", "audit-source-check@9", "source-openapi-prepare-work@2",
+		"research-simple@4", "research-simple@5", "research-adaptive@4", "research-adaptive@5", "research-cycle@2",
 		"source-findings-review@1", "document-merge@2", "likec4-from-workspace@5", "openapi-from-workspace@5",
 	} {
 		if _, err := current.Workflow(ref); err != nil {
@@ -61,6 +62,8 @@ func TestRetiredCatalogVersionsAreFixtureOnly(t *testing.T) {
 		}
 	}
 	for _, ref := range []string{"audit-report-diff@1", "audit-report-diff@2", "document-merge@1",
+		"research-predict@1", "research-predict@2", "research-compare@1", "research-compare@2", "research-cycle@1",
+		"research-simple@1", "research-simple@2", "research-simple@3", "research-adaptive@1", "research-adaptive@2", "research-adaptive@3",
 		"document-compose@1", "document-compose@2", "document-compose-materials@1",
 		"artifact-archive@3", "analysis-provenance-check@1", "likec4-from-analysis@3", "likec4-from-analysis@4", "openapi-from-analysis@3", "openapi-from-analysis@4",
 	} {
@@ -115,8 +118,8 @@ func TestCatalogProjectMaterials(t *testing.T) {
 		"project-discovery@2":                  {"project-discovery@1", []string{"project_report"}},
 		"project-facts-extract@6":              {"project-facts-extract@5", []string{"report"}},
 		"project-findings-review@6":            {"project-findings-review@5", []string{"report"}},
-		"research-compare@2":                   {"research-compare@1", []string{"comparison"}},
-		"research-predict@2":                   {"research-predict@1", []string{"tree"}},
+		"research-compare@3":                   {"", []string{"comparison"}},
+		"research-predict@3":                   {"", []string{"tree"}},
 		"security-analysis@7":                  {"security-analysis@6", []string{"security_report"}},
 		"semgrep-source-review@2":              {"semgrep-source-review@1", []string{"report"}},
 		"sitemap-openapi-reconcile@2":          {"sitemap-openapi-reconcile@1", []string{"sitemap_comparison", "sitemap"}},

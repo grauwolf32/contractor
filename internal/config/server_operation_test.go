@@ -157,7 +157,7 @@ func TestResearchSelectionBindsWorkerArtifact(t *testing.T) {
 	}
 	submit := decoded.Stages[decoded.EntryStage]
 	next := decoded.Stages["transform"]
-	if len(submit.Agents) != 1 || submit.On.Succeeded.NextStage != "transform" || next.Operation == nil || next.Operation.Ref != "research-select@1" || next.Operation.Arguments["strategy"].Value != "adaptive" {
+	if len(submit.Agents) != 1 || submit.On.Succeeded.NextStage != "transform" || next.Operation == nil || next.Operation.Ref != "select-check@1" || next.Operation.Arguments["strategy"].Value != "adaptive" {
 		t.Fatal("wrong selection or producer")
 	}
 	if resolved.StageLaneClass(next) != resolved.LaneClassTool || len(next.Agents) != 0 || next.ExecutionConfig.Planner != nil || len(next.ExecutionConfig.Agents) != 0 {
@@ -175,7 +175,7 @@ func TestSharedServerOperationStageCasesResearchInput(t *testing.T) {
 	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &defs); err != nil {
 		t.Fatal(err)
 	}
-	doc := defs["research-input@1"]
+	doc := defs["parameter-to-artifact@1"]
 	const parameter = "source: parameter, name: collected"
 	for _, tc := range []struct{ name, from, to string }{
 		{"valid", "", ""},
@@ -209,13 +209,13 @@ func TestSharedServerOperationStageCasesResearchInput(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			w, err := snap.ResolveRunWorkflow(t.Context(), "research-input@1", nil)
+			w, err := snap.ResolveRunWorkflow(t.Context(), "parameter-to-artifact@1", nil)
 			if err != nil {
 				t.Fatal(err)
 			}
 			entry := w.Stages[w.EntryStage]
 			if !resolved.IsModelFreeStage(entry) || len(entry.Agents) != 0 || len(entry.Context.Artifacts) != 0 || entry.On.Succeeded.NextStage != "select" {
-				t.Fatal("unexpected research-input executor or transition")
+				t.Fatal("unexpected parameter-to-artifact executor or transition")
 			}
 		})
 	}
@@ -256,7 +256,7 @@ func TestSharedServerOperationTransformInventory(t *testing.T) {
 			continue
 		}
 		delete(shapes, ref)
-		if ref == contracts.ResearchUpdate {
+		if ref == contracts.ApplyActionResult {
 			root := copyCoreFixture(t)
 			writeFile(t, filepath.Join(root, "workflows", "update.yaml"), []byte(source))
 			w, err := mustLoad(t, root).ResolveRunWorkflow(t.Context(), ref, nil)
@@ -265,9 +265,9 @@ func TestSharedServerOperationTransformInventory(t *testing.T) {
 			}
 			compare := w.Stages[w.EntryStage]
 			update := w.Stages[compare.On.Succeeded.NextStage]
-			if compare.Operation == nil || compare.Operation.Ref != contracts.ResearchCompare ||
+			if compare.Operation == nil || compare.Operation.Ref != contracts.ComparePredictions ||
 				update.Operation == nil || update.Operation.Ref != ref || !update.Context.Artifacts["comparison"].Required {
-				t.Fatal("research-update example must consume the preceding comparison")
+				t.Fatal("apply-action-result example must consume the preceding comparison")
 			}
 			continue
 		}
@@ -337,7 +337,7 @@ func TestSharedParameterJSONBindings(t *testing.T) {
 			if tc.Required {
 				required = "true"
 			}
-			doc := strings.Replace(docs[contracts.ResearchInput], "collected: {required: true}", tc.Parameter+": {required: "+required+"}", 1)
+			doc := strings.Replace(docs[contracts.ParameterToArtifact], "collected: {required: true}", tc.Parameter+": {required: "+required+"}", 1)
 			doc = strings.Replace(doc, "source: parameter, name: collected", "source: parameter, name: "+tc.Binding, 1)
 			root := copyCoreFixture(t)
 			writeFile(t, filepath.Join(root, "workflows", "handoff.yaml"), []byte(doc))
@@ -346,8 +346,8 @@ func TestSharedParameterJSONBindings(t *testing.T) {
 				t.Fatalf("expected valid=%t, got %v", tc.Valid, err)
 			}
 			if tc.Valid {
-				w, err := snap.ResolveRunWorkflow(t.Context(), contracts.ResearchInput, nil)
-				if err != nil || w.Stages[w.EntryStage].Operation.Arguments[contracts.ResearchInputParameter].Name != tc.Parameter {
+				w, err := snap.ResolveRunWorkflow(t.Context(), contracts.ParameterToArtifact, nil)
+				if err != nil || w.Stages[w.EntryStage].Operation.Arguments[contracts.ParameterArtifactArgument].Name != tc.Parameter {
 					t.Fatal("lost parameter binding", err)
 				}
 			}

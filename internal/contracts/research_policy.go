@@ -27,7 +27,7 @@ type ResearchPolicy struct {
 
 func ParseResearchPolicy(args map[string]ToolArgumentBinding) (ResearchPolicy, error) {
 	p := ResearchPolicy{Mode: "choose", Cutoff: 2}
-	invalid := fmt.Errorf("research-next requires a pinned strategy and compatible literal parameters")
+	invalid := fmt.Errorf("select-action requires a pinned strategy and compatible literal parameters")
 	for name, b := range args {
 		s, ok := b.Value.(string)
 		if !ok || b.Source != "literal" || b.Parse != "" || b.Name != "" || b.Optional || b.Default != nil {

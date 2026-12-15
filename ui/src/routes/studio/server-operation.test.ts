@@ -73,7 +73,7 @@ describe("shared server operation stage contract", () => {
     ).toBe(true);
   });
   it("requires a complete update or retained comparison", () => {
-    const draft = readDraft(transforms["research-update@1"]);
+    const draft = readDraft(transforms["apply-action-result@1"]);
     for (const path of [
       ["spec", "tokenBudget"],
       ["spec", "stages", "seed", "context", "artifacts", "selection"],
@@ -142,8 +142,8 @@ describe("shared server operation stage contract", () => {
       validateDraft(missing).some((p) => p.message.includes("evidence rule")),
     ).toBe(true);
   });
-  it("requires a pinned research-next strategy", () => {
-    const draft = readDraft(transforms["research-next@1"]);
+  it("requires a pinned select-action strategy", () => {
+    const draft = readDraft(transforms["select-action@1"]);
     const path = [
       "spec",
       "stages",
@@ -218,7 +218,7 @@ describe("shared server operation stage contract", () => {
 });
 
 describe("private research input", () => {
-  const draft = readDraft(transforms["research-input@1"]);
+  const draft = readDraft(transforms["parameter-to-artifact@1"]);
   const handoff = ["spec", "stages", "handoff"];
   const args = [...handoff, "operation", "arguments"];
   const result = [...handoff, "result", "artifacts"];

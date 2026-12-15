@@ -45,7 +45,7 @@ func (t stageTx) coverageState(ctx context.Context, c operations.Call) error {
 		return err
 	}
 	spec, err := resolved.DecodeResolvedStageSnapshot(stage.StageSpecSnapshot)
-	if err != nil || spec.Operation == nil || spec.Operation.Ref != contracts.ResearchUpdate ||
+	if err != nil || spec.Operation == nil || spec.Operation.Ref != contracts.ApplyActionResult ||
 		stage.AcceptedResult == nil || !stage.AcceptedResult.Artifacts["state"].SameExact(c.Inputs["state"]) ||
 		!pinnedInputs(stage, c, "source") || stage.StageContext.Artifacts["decision"].Artifact == nil {
 		return invalid()
@@ -75,7 +75,7 @@ func (t stageTx) researchExecution(ctx context.Context, c operations.Call) (arti
 		out := stage.AcceptedResult.Artifacts
 		switch {
 		case c.Inputs["selection"].Revision != nil:
-			if spec.Operation == nil || spec.Operation.Ref != contracts.ResearchCompare ||
+			if spec.Operation == nil || spec.Operation.Ref != contracts.ComparePredictions ||
 				!out["comparison"].SameExact(c.Inputs["comparison"]) || !pinnedInputs(stage, c, "tree", "selection") {
 				return w, invalid()
 			}
@@ -89,7 +89,7 @@ func (t stageTx) researchExecution(ctx context.Context, c operations.Call) (arti
 			if result == nil {
 				return w, invalid()
 			}
-		case spec.Operation != nil && spec.Operation.Ref == contracts.ResearchNext:
+		case spec.Operation != nil && spec.Operation.Ref == contracts.SelectAction:
 			if depth < 2 || !out["decision"].SameExact(c.Inputs["decision"]) || !pinnedInputs(stage, c, "state", "source") ||
 				stage.StageContext.TokenBudget == nil || spec.ActionGate == nil {
 				return w, invalid()

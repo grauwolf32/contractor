@@ -1,6 +1,6 @@
 apiVersion: contractor/v1alpha1
 kind: Workflow
-metadata: {name: research-simple, version: "3"}
+metadata: {name: research-simple, version: "5"}
 spec:
   tokenBudget: {maxTotalTokens: 262144, verificationReserve: 65536}
   parameters: {}
@@ -33,7 +33,7 @@ spec:
   stages:
     check:
       operation:
-        ref: research-next@1
+        ref: select-action@1
         arguments:
           strategy: {source: literal, value: explore-verify@1}
           cutoff: {source: literal, value: "1"}
@@ -70,7 +70,7 @@ spec:
         failed: {fail: {}}
         interrupted: {fail: {}}
     update:
-      operation: {ref: research-update@1, arguments: {}}
+      operation: {ref: apply-action-result@1, arguments: {}}
       context:
         artifacts:
           source: {namespace: inputs, name: source, required: true}

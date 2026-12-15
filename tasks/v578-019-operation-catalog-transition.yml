@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on:
 - V578-006
 - V578-007

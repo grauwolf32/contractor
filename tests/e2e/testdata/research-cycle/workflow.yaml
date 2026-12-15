@@ -68,7 +68,7 @@ spec:
           fail: {}
     select1:
       operation:
-        ref: research-select@1
+        ref: select-check@1
         arguments:
           strategy:
             source: literal
@@ -174,7 +174,7 @@ spec:
           fail: {}
     select2:
       operation:
-        ref: research-select@1
+        ref: select-check@1
         arguments:
           strategy:
             source: literal
@@ -280,7 +280,7 @@ spec:
           fail: {}
     update1:
       operation:
-        ref: research-observe@1
+        ref: record-observation@1
         arguments: {}
       context:
         artifacts:
@@ -316,7 +316,7 @@ spec:
           fail: {}
     update2:
       operation:
-        ref: research-observe@1
+        ref: record-observation@1
         arguments: {}
       context:
         artifacts:

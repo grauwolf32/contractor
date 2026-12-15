@@ -224,7 +224,7 @@ def verify_handoff(wf, kind, seeded):
         or wf["inputs"] != ({"source": JSON_SLOT} if seeded else {})
         or entry["operation"]
         != {
-            "ref": "research-input@1",
+            "ref": "parameter-to-artifact@1",
             "arguments": {"collected": {"source": "parameter", "name": "collected"}},
         }
         or entry["contextArtifacts"] != {}
@@ -463,7 +463,7 @@ class Assignment:
                     seed_state.verify_consumer(wf, selection["actions"], stage)
                     continue
                 if kind == "selector":
-                    if stage.get("operation", {}).get("ref") != "research-select@1":
+                    if stage.get("operation", {}).get("ref") != "select-check@1":
                         raise AssignmentError("selector must be model-free")
                     continue
             if (

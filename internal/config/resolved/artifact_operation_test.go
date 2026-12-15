@@ -20,14 +20,14 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 					stage.Operation.Arguments[name] = contracts.ToolArgumentBinding{Source: "parameter", Name: name}
 				}
 			}
-			if ref == contracts.ResearchNext {
+			if ref == contracts.SelectAction {
 				stage.Operation.Arguments["strategy"] = contracts.ToolArgumentBinding{Source: "literal", Value: "adaptive@1"}
 			}
-			if ref == contracts.ResearchSelect {
+			if ref == contracts.SelectCheck {
 				stage.Operation.Arguments["strategy"] = contracts.ToolArgumentBinding{Source: "literal", Value: "adaptive"}
 			}
 			for key := range shape.Inputs {
-				if ref == contracts.ResearchUpdate && (key == "tree" || key == "selection" || key == "comparison") {
+				if ref == contracts.ApplyActionResult && (key == "tree" || key == "selection" || key == "comparison") {
 					continue
 				}
 				stage.Context.Artifacts[key] = ContextArtifact{Namespace: "inputs", Name: key, Required: true}
@@ -42,7 +42,7 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 			for key, media := range shape.Outputs {
 				stage.Result.Artifacts[key] = ArtifactSlot{From: &ArtifactBinding{Namespace: "transformed", Name: key}, MediaTypes: media, Required: true}
 			}
-			if ref == contracts.ResearchInput {
+			if ref == contracts.ParameterToArtifact {
 				stage.Operation.Arguments["collected"] = contracts.ToolArgumentBinding{Source: "parameter", Name: "collected"}
 				stage.Result.Artifacts["collected"].From.Namespace = "handoff"
 				stage.On.Succeeded = TransitionAction{Kind: TransitionNext, NextStage: "select"}
@@ -50,7 +50,7 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 			if err := ValidateStageExecutor(stage); err != nil {
 				t.Fatal(err)
 			}
-			if ref == contracts.ResearchSelect {
+			if ref == contracts.SelectCheck {
 				good := stage.Operation.Arguments["strategy"]
 				delete(stage.Operation.Arguments, "strategy")
 				if ValidateStageExecutor(stage) == nil {
@@ -90,7 +90,7 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 				}
 				stage.Result.Artifacts[key] = slot
 			}
-			if ref == contracts.ResearchPrepare || ref == contracts.ResearchCompare || ref == contracts.ResearchRegistry {
+			if ref == contracts.ResolveObservations || ref == contracts.ComparePredictions || ref == contracts.RegistrySnapshot {
 				pin := stage.Context.Artifacts["selection"]
 				changed := pin
 				changed.Namespace = "writer"
@@ -128,7 +128,7 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 
 func TestTransformStageRejectsWrongBindingsAfterResearchInput(t *testing.T) {
 	w := ResolvedWorkflow{EntryStage: "handoff", Stages: map[string]ResolvedStage{
-		"handoff": {Operation: &ServerOperationConfig{Ref: contracts.ResearchInput, Arguments: map[string]contracts.ToolArgumentBinding{"collected": {Source: "parameter", Name: "payload"}}}},
+		"handoff": {Operation: &ServerOperationConfig{Ref: contracts.ParameterToArtifact, Arguments: map[string]contracts.ToolArgumentBinding{"collected": {Source: "parameter", Name: "payload"}}}},
 	}}
 	args := map[string]contracts.ToolArgumentBinding{"alias": {Source: "parameter", Name: "payload"}}
 	operation := ResolvedStage{Operation: &ServerOperationConfig{Ref: contracts.DocumentApply, Arguments: args}}

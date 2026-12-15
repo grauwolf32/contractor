@@ -46,10 +46,10 @@ func catalog() ([]operation, error) {
 		docs     = "Documents"
 		files    = "Files and memory"
 		api      = "Maps and API contracts"
-		common   = "Research · Common tables"
-		fixed    = "Research · Fixed pool"
-		binary   = "Research · Binary forecasts"
-		budget   = "Research · Collection and budget"
+		common   = "Prediction tables"
+		fixed    = "Fixed pool"
+		binary   = "Binary forecasts"
+		budget   = "Action selection"
 		sitemap  = "application/vnd.contractor.project-sitemap+json"
 		jsonType = "application/json"
 	)
@@ -132,23 +132,23 @@ func catalog() ([]operation, error) {
 	op.Inputs = [][]slot{slots(true, "candidates", "evidence"), slots(true, "materials")}
 	op.Project = true
 	op.Write = "Writes Project findings. Items already committed remain if a later item fails."
-	add(c.ResearchRegistry, common, "Registry", "Freeze selected Project hypotheses in a JSON registry.").Project = true
-	add(c.ResearchPredict, common, "Predict", "Build a common prediction table from JSON inputs, including unknown and outside-scope answers.")
-	add(c.ResearchCompare, common, "Compare observations", "Compare selected Project observations with a frozen JSON table by origin group.").Project = true
-	op = add(c.ResearchSelect, fixed, "Select", "Choose from a fixed JSON proposal pool with a literal strategy.")
+	add(c.RegistrySnapshot, common, "Registry snapshot", "Freeze selected Project hypotheses in a JSON registry.").Project = true
+	op = add(c.EvaluateRules, common, "Evaluate rules", "Use a required vocabulary for a typed prediction table. Omit the slot for Run-local binary forecasts with integer rules.")
+	op.Inputs = [][]slot{slots(true, "menu", "registry", "rules", "vocabulary"), slots(true, "menu", "registry", "rules")}
+	add(c.ComparePredictions, common, "Compare predictions", "Compare selected Project observations with a frozen JSON table by origin group.").Project = true
+	op = add(c.SelectCheck, fixed, "Select check", "Choose from a fixed JSON proposal pool with a literal strategy.")
 	op.Binding = "literal"
 	op.Arguments = slots(true, "strategy")
-	add(c.ResearchObserve, fixed, "Observe", "Check the JSON decision and measurement and update the proposal pool.")
-	add(c.ResearchForecast, binary, "Forecast", "Translate a JSON registry with integer rules and a binary menu into a tree or an open result.")
-	add(c.ResearchPrepare, binary, "Prepare observations", "Resolve a Project selection against the frozen JSON tree into facts and evidence.").Project = true
-	add(c.ResearchFrontier, binary, "Frontier", "Rank binary forecasts using JSON facts and evidence, accounting for shared noise.")
-	op = add(c.ResearchInput, budget, "JSON from a parameter", "Bind collected to one required string parameter at entry stage handoff. Keep the exact JSON object or array private to this Run.")
+	add(c.RecordObservation, fixed, "Record observation", "Check the JSON decision and measurement and update the proposal pool.")
+	add(c.ResolveObservations, binary, "Resolve observations", "Resolve a Project selection against the frozen JSON tree into facts and evidence.").Project = true
+	add(c.RankCandidates, binary, "Rank candidates", "Rank binary forecasts using JSON facts and evidence, accounting for shared noise.")
+	op = add(c.ParameterToArtifact, budget, "JSON from a parameter", "Bind collected to one required string parameter at entry stage handoff. Keep the exact JSON object or array private to this Run.")
 	op.Binding = "parameter"
-	op.Arguments = slots(true, c.ResearchInputParameter)
-	op = add(c.ResearchNext, budget, "Next action", "Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.")
+	op.Arguments = slots(true, c.ParameterArtifactArgument)
+	op = add(c.SelectAction, budget, "Select action", "Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.")
 	op.Binding = "literal"
 	op.Arguments = append(slots(true, "strategy"), slots(false, "mode", "cutoff", "epsilonPpm", "seed", "evidence", "calibration", "origins")...)
-	op = add(c.ResearchUpdate, budget, "Update research state", "Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.")
+	op = add(c.ApplyActionResult, budget, "Apply action result", "Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.")
 	op.Inputs = [][]slot{slots(true, "decision", "result", "source", "state"), slots(true, "comparison", "selection", "source", "state", "tree")}
 	if len(source) > 0 {
 		return nil, fmt.Errorf("missing descriptions for %v", slices.Sorted(maps.Keys(source)))

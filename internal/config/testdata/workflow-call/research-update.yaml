@@ -26,7 +26,7 @@ spec:
   stages:
     check:
       operation:
-        ref: research-next@1
+        ref: select-action@1
         arguments:
           strategy: {source: literal, value: explore-verify@1}
           cutoff: {source: literal, value: "1"}
@@ -62,7 +62,7 @@ spec:
         failed: {fail: {}}
         interrupted: {fail: {}}
     update:
-      operation: {ref: research-update@1, arguments: {}}
+      operation: {ref: apply-action-result@1, arguments: {}}
       context:
         artifacts:
           source: {namespace: inputs, name: source, required: true}
@@ -91,7 +91,7 @@ spec:
         interrupted: {fail: {}}
     exhausted:
       operation:
-        ref: research-next@1
+        ref: select-action@1
         arguments:
           strategy: {source: literal, value: explore-verify@1}
           cutoff: {source: literal, value: "1"}

@@ -175,22 +175,24 @@ instruction-evaluation inputs retain their own exact catalog under `tests/eval`.
 For general research use [research-cycle@2](audit-profiles/research_cycle.yaml)
 with `material` and `vocabulary`. Two [research-branch@1](workflows/research_branch.yaml)
 Runs investigate patterns and alternative explanations. Continue from
-accepted versions with [research-predict@2](workflows/research_predict_v2.yaml),
-then [research-compare@2](workflows/research_compare_v2.yaml) for each complete
+accepted versions with [research-predict@3](workflows/research_predict_v3.yaml),
+then [research-compare@3](workflows/research_compare_v3.yaml) for each complete
 selection of observations. The new versions publish `tree` and `comparison`
 when their Project destinations are free. The branch proposals, registry and
 interpretation rules stay with their producers.
 The [walkthrough](../tools/researchcycle/README.md#common-research-cycle)
 describes the explicit Project handoffs. The order-specific profile, its
 producer, separate integer-only translation and binary frontier Workflows
-have left the shipped catalog. To use the example Workflows
-`research-forecast@1` or `research-frontier@2` supply them separately.
-Their Server operations remain registered. Existing snapshots and lock entries retain
-their identities. There is no Repeat redirect.
+have left the shipped catalog. For a binary forecast use
+`evaluate-rules@1` without a vocabulary binding. Its output stays in the Run.
+The typed form requires the vocabulary. The former operation names are
+withdrawn. Reissue dependent Workflows before upgrading. Existing lock entries
+and snapshots keep their exact identities. Repeating an old Run does not
+redirect it to a new version.
 
-For a single bounded Run, [Workflow research-cycle@1](workflows/research_cycle.yaml)
+For a single bounded Run, [Workflow research-cycle@2](workflows/research_cycle_v2.yaml)
 uses `source` and `state`. It calls a pinned branch, applies its result through
-`research-update@1` and returns the last decision with an explicit abstention.
+`apply-action-result@1` and returns the last decision with an explicit abstention.
 The [Run example](../tools/researchcycle/README.md#one-bounded-run) explains
 the accounting allowance. Scoped acceptance requires a separately authored
 Workflow under [SOP-R43](../docs/spec/execution/server-operations.md#SOP-R43).

@@ -431,9 +431,9 @@
     "conflict": ""
   },
   {
-    "ref": "research-registry@1",
-    "group": "Research · Common tables",
-    "title": "Registry",
+    "ref": "registry-snapshot@1",
+    "group": "Prediction tables",
+    "title": "Registry snapshot",
     "purpose": "Freeze selected Project hypotheses in a JSON registry.",
     "inputs": [[{ "name": "selection", "required": true }]],
     "binding": "string",
@@ -446,16 +446,21 @@
     "conflict": ""
   },
   {
-    "ref": "research-predict@1",
-    "group": "Research · Common tables",
-    "title": "Predict",
-    "purpose": "Build a common prediction table from JSON inputs, including unknown and outside-scope answers.",
+    "ref": "evaluate-rules@1",
+    "group": "Prediction tables",
+    "title": "Evaluate rules",
+    "purpose": "Use a required vocabulary for a typed prediction table. Omit the slot for Run-local binary forecasts with integer rules.",
     "inputs": [
       [
         { "name": "menu", "required": true },
         { "name": "registry", "required": true },
         { "name": "rules", "required": true },
         { "name": "vocabulary", "required": true }
+      ],
+      [
+        { "name": "menu", "required": true },
+        { "name": "registry", "required": true },
+        { "name": "rules", "required": true }
       ]
     ],
     "binding": "string",
@@ -468,9 +473,9 @@
     "conflict": ""
   },
   {
-    "ref": "research-compare@1",
-    "group": "Research · Common tables",
-    "title": "Compare observations",
+    "ref": "compare-predictions@1",
+    "group": "Prediction tables",
+    "title": "Compare predictions",
     "purpose": "Compare selected Project observations with a frozen JSON table by origin group.",
     "inputs": [
       [
@@ -488,9 +493,9 @@
     "conflict": ""
   },
   {
-    "ref": "research-select@1",
-    "group": "Research · Fixed pool",
-    "title": "Select",
+    "ref": "select-check@1",
+    "group": "Fixed pool",
+    "title": "Select check",
     "purpose": "Choose from a fixed JSON proposal pool with a literal strategy.",
     "inputs": [[{ "name": "proposals", "required": true }]],
     "binding": "literal",
@@ -503,9 +508,9 @@
     "conflict": ""
   },
   {
-    "ref": "research-observe@1",
-    "group": "Research · Fixed pool",
-    "title": "Observe",
+    "ref": "record-observation@1",
+    "group": "Fixed pool",
+    "title": "Record observation",
     "purpose": "Check the JSON decision and measurement and update the proposal pool.",
     "inputs": [
       [
@@ -524,30 +529,9 @@
     "conflict": ""
   },
   {
-    "ref": "research-forecast@1",
-    "group": "Research · Binary forecasts",
-    "title": "Forecast",
-    "purpose": "Translate a JSON registry with integer rules and a binary menu into a tree or an open result.",
-    "inputs": [
-      [
-        { "name": "menu", "required": true },
-        { "name": "registry", "required": true },
-        { "name": "rules", "required": true }
-      ]
-    ],
-    "binding": "string",
-    "arguments": [],
-    "outputs": [
-      { "name": "tree", "required": true, "types": ["application/json"] }
-    ],
-    "project": false,
-    "write": "",
-    "conflict": ""
-  },
-  {
-    "ref": "research-prepare@1",
-    "group": "Research · Binary forecasts",
-    "title": "Prepare observations",
+    "ref": "resolve-observations@1",
+    "group": "Binary forecasts",
+    "title": "Resolve observations",
     "purpose": "Resolve a Project selection against the frozen JSON tree into facts and evidence.",
     "inputs": [
       [
@@ -566,9 +550,9 @@
     "conflict": ""
   },
   {
-    "ref": "research-frontier@1",
-    "group": "Research · Binary forecasts",
-    "title": "Frontier",
+    "ref": "rank-candidates@1",
+    "group": "Binary forecasts",
+    "title": "Rank candidates",
     "purpose": "Rank binary forecasts using JSON facts and evidence, accounting for shared noise.",
     "inputs": [
       [
@@ -587,8 +571,8 @@
     "conflict": ""
   },
   {
-    "ref": "research-input@1",
-    "group": "Research · Collection and budget",
+    "ref": "parameter-to-artifact@1",
+    "group": "Action selection",
     "title": "JSON from a parameter",
     "purpose": "Bind collected to one required string parameter at entry stage handoff. Keep the exact JSON object or array private to this Run.",
     "inputs": [[]],
@@ -602,9 +586,9 @@
     "conflict": ""
   },
   {
-    "ref": "research-next@1",
-    "group": "Research · Collection and budget",
-    "title": "Next action",
+    "ref": "select-action@1",
+    "group": "Action selection",
+    "title": "Select action",
     "purpose": "Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.",
     "inputs": [
       [
@@ -631,9 +615,9 @@
     "conflict": ""
   },
   {
-    "ref": "research-update@1",
-    "group": "Research · Collection and budget",
-    "title": "Update research state",
+    "ref": "apply-action-result@1",
+    "group": "Action selection",
+    "title": "Apply action result",
     "purpose": "Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.",
     "inputs": [
       [

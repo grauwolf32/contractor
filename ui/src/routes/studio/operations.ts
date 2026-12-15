@@ -32,7 +32,7 @@ export function resultFor(slot: Slot, stage: string) {
 export function addOperation(draft: Draft, op: Operation, alternative: number) {
   const spec = record(draft.value.spec);
   const stages = record(spec.stages);
-  const base = op.ref === "research-input@1" ? "handoff" : "transform";
+  const base = op.ref === "parameter-to-artifact@1" ? "handoff" : "transform";
   const name = Object.hasOwn(stages, base) ? uniqueName(stages, base) : base;
   const path: Path = ["spec", "stages", name];
   const inputs = record(spec.inputs);

@@ -34,13 +34,13 @@ func TestCatalogBindings(t *testing.T) {
 						if op.Ref == contracts.ManifestCheck {
 							strategy = "exact"
 						}
-						if op.Ref == contracts.ResearchNext {
+						if op.Ref == contracts.SelectAction {
 							strategy += "@1"
 						}
 						args[arg.Name] = contracts.ToolArgumentBinding{Source: "literal", Value: strategy}
 					}
 				}
-				if op.Ref == contracts.ResearchInput {
+				if op.Ref == contracts.ParameterToArtifact {
 					stage.On.Succeeded = resolved.TransitionAction{Kind: resolved.TransitionNext, NextStage: "select"}
 				}
 				for _, s := range inputs {
@@ -66,7 +66,14 @@ func TestCatalogBindings(t *testing.T) {
 				check(true, "all slots")
 				for name, pin := range stage.Context.Artifacts {
 					delete(stage.Context.Artifacts, name)
-					check(!pin.Required, "without input "+name)
+					binary := op.Ref == contracts.EvaluateRules && name == "vocabulary"
+					check(!pin.Required || binary, "without input "+name)
+					if binary {
+						optional := pin
+						optional.Required = false
+						stage.Context.Artifacts[name] = optional
+						check(false, "optional vocabulary")
+					}
 					stage.Context.Artifacts[name] = pin
 				}
 				for _, s := range op.Outputs {

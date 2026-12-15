@@ -40,11 +40,11 @@ func (w executableWorkflow) stageParameters(parameters map[string]string) map[st
 	// The common case is also used during recovery validation. Leave it
 	// allocation-free and clone at the StageContext ownership boundary.
 	entry := w.workflow.Stages[w.workflow.EntryStage].Operation
-	if entry == nil || entry.Ref != contracts.ResearchInput || w.stageName == w.workflow.EntryStage {
+	if entry == nil || entry.Ref != contracts.ParameterToArtifact || w.stageName == w.workflow.EntryStage {
 		return parameters
 	}
 	selected := maps.Clone(parameters)
-	delete(selected, entry.Arguments[contracts.ResearchInputParameter].Name)
+	delete(selected, entry.Arguments[contracts.ParameterArtifactArgument].Name)
 	return selected
 }
 

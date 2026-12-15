@@ -11,7 +11,7 @@ spec:
   entryStage: prepare
   stages:
     prepare:
-      operation: {ref: research-prepare@1, arguments: {}}
+      operation: {ref: resolve-observations@1, arguments: {}}
       context:
         artifacts:
           tree: {namespace: inputs, name: tree, required: true}
@@ -25,7 +25,7 @@ spec:
         failed: {fail: {}}
         interrupted: {fail: {}}
     rank:
-      operation: {ref: research-frontier@1, arguments: {}}
+      operation: {ref: rank-candidates@1, arguments: {}}
       context:
         artifacts:
           tree: {namespace: inputs, name: tree, required: true}

@@ -143,7 +143,7 @@ func (s cycleState) view() (poolView, error) {
 		raw = append(raw, b)
 	}
 	// Only normalized observations from the visible state enter this projection.
-	// Retained Project material is resolved separately by research-compare.
+	// Retained Project material is resolved separately by compare-predictions.
 	pin := contentdigest.Bytes(s.Table)
 	answers, ok := table.bindAnswers(pin, raw, nil)
 	if !ok {

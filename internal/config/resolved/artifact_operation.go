@@ -15,6 +15,11 @@ func validateTransform(stage ResolvedStage, shape contracts.TransformShape) erro
 			return fmt.Errorf("compose requires either named sections or a single required materials input set")
 		}
 	}
+	if stage.Operation.Ref == contracts.EvaluateRules {
+		if vocabulary, typed := inputs["vocabulary"]; typed && !vocabulary.Required {
+			return fmt.Errorf("evaluate-rules requires a mandatory vocabulary for typed rules")
+		}
+	}
 	manifestCheck := stage.Operation.Ref == contracts.ManifestCheck
 	if manifestCheck {
 		binding := stage.Operation.Arguments["mode"]
@@ -37,8 +42,8 @@ func validateTransform(stage ResolvedStage, shape contracts.TransformShape) erro
 				return fmt.Errorf("document operation requires string parameter %q", name)
 			}
 		}
-	} else if stage.Operation.Ref == contracts.ResearchInput {
-		const key = contracts.ResearchInputParameter
+	} else if stage.Operation.Ref == contracts.ParameterToArtifact {
+		const key = contracts.ParameterArtifactArgument
 		args := stage.Operation.Arguments
 		binding := args[key]
 		if len(args) != 1 || binding.Source != "parameter" || binding.Parse != "" || binding.Optional || binding.Default != nil {
@@ -47,16 +52,16 @@ func validateTransform(stage ResolvedStage, shape contracts.TransformShape) erro
 		slot := outputs[key]
 		if slot.From == nil || *slot.From != (ArtifactBinding{"handoff", key}) || len(stage.WorkflowOutputs) != 0 ||
 			stage.ResultGate != nil || stage.ActionGate != nil || stage.On.Succeeded.Kind != TransitionNext {
-			return fmt.Errorf("research-input must pass only handoff/collected to the next Stage")
+			return fmt.Errorf("parameter-to-artifact must pass only handoff/collected to the next Stage")
 		}
-	} else if stage.Operation.Ref == contracts.ResearchNext {
+	} else if stage.Operation.Ref == contracts.SelectAction {
 		if _, err := contracts.ParseResearchPolicy(stage.Operation.Arguments); err != nil {
 			return err
 		}
 		if inputs["source"].Namespace != "inputs" {
-			return fmt.Errorf("research-next requires an exact Workflow source")
+			return fmt.Errorf("select-action requires an exact Workflow source")
 		}
-	} else if stage.Operation.Ref == contracts.ResearchSelect {
+	} else if stage.Operation.Ref == contracts.SelectCheck {
 		binding := stage.Operation.Arguments["strategy"]
 		name, ok := binding.Value.(string)
 		if len(stage.Operation.Arguments) != 1 || binding.Source != "literal" || !ok || !contracts.ValidResearchStrategy(name) {
@@ -65,17 +70,17 @@ func validateTransform(stage ResolvedStage, shape contracts.TransformShape) erro
 	} else if len(stage.Operation.Arguments) != 0 {
 		return fmt.Errorf("unexpected artifact operation arguments")
 	}
-	if (stage.Operation.Ref == contracts.ResearchPrepare || stage.Operation.Ref == contracts.ResearchCompare || stage.Operation.Ref == contracts.ResearchRegistry) && inputs["selection"].Namespace != "inputs" {
+	if (stage.Operation.Ref == contracts.ResolveObservations || stage.Operation.Ref == contracts.ComparePredictions || stage.Operation.Ref == contracts.RegistrySnapshot) && inputs["selection"].Namespace != "inputs" {
 		return fmt.Errorf("research selection requires a Project input")
 	}
 	if len(inputs) > contracts.MaxSelectedMaterials || len(outputs) != len(shape.Outputs) {
 		return fmt.Errorf("invalid artifact operation arguments or slot count")
 	}
-	if stage.Operation.Ref == contracts.ResearchUpdate {
+	if stage.Operation.Ref == contracts.ApplyActionResult {
 		turn := len(inputs) == 4 && inputs["decision"].Required && inputs["result"].Required
 		seed := len(inputs) == 5 && inputs["tree"].Required && inputs["selection"].Required && inputs["selection"].Namespace == "inputs" && inputs["comparison"].Required
 		if inputs["source"].Namespace != "inputs" || !(turn || seed) {
-			return fmt.Errorf("research-update needs an exact source and either decision/result or tree/selection/comparison")
+			return fmt.Errorf("apply-action-result needs an exact source and either decision/result or tree/selection/comparison")
 		}
 	}
 	required := shape.Inputs != nil && len(shape.Inputs) == 0
@@ -123,17 +128,17 @@ func validateTransform(stage ResolvedStage, shape contracts.TransformShape) erro
 // Only the entry Stage receives the raw parameter. The remaining Stage contexts
 // omit it, so reject explicit references before the Scheduler builds them.
 func validateResearchHandoff(w ResolvedWorkflow, name string, stage ResolvedStage) error {
-	if stage.Operation != nil && stage.Operation.Ref == contracts.ResearchInput {
+	if stage.Operation != nil && stage.Operation.Ref == contracts.ParameterToArtifact {
 		if name != w.EntryStage || name != "handoff" {
-			return fmt.Errorf("research-input requires the handoff entry Stage")
+			return fmt.Errorf("parameter-to-artifact requires the handoff entry Stage")
 		}
 		return nil
 	}
 	entry := w.Stages[w.EntryStage].Operation
-	if entry == nil || entry.Ref != contracts.ResearchInput {
+	if entry == nil || entry.Ref != contracts.ParameterToArtifact {
 		return nil
 	}
-	private := entry.Arguments[contracts.ResearchInputParameter].Name
+	private := entry.Arguments[contracts.ParameterArtifactArgument].Name
 	check := func(args map[string]contracts.ToolArgumentBinding) error {
 		for _, b := range args {
 			if b.Source == "parameter" && b.Name == private {

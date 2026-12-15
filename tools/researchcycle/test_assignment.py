@@ -776,7 +776,7 @@ def consumer_workflow(following, alias):
                 "agents": {},
                 "contextArtifacts": {},
                 "operation": {
-                    "ref": "research-input@1",
+                    "ref": "parameter-to-artifact@1",
                     "arguments": {
                         "collected": {"source": "parameter", "name": "collected"}
                     },
