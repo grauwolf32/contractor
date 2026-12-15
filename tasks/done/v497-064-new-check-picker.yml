@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 9d5a8f6d1ee9b07d91c0e1881a56e3b0781c2415
 depends_on: [V497-063]
 languages: [typescript]
 goal: >-
@@ -73,3 +74,15 @@ tests:
     covers: [A1, A2, A3]
   - command: cd ui && corepack pnpm run typecheck && node scripts/check-css.mjs
     covers: [A1, A3]
+verification:
+  result: >-
+    A1 through A3 passed. The six focused Vitest files passed 74 tests covering
+    the chooser, search, keyboard navigation, version families, partial inventory,
+    retry and setup. The three production Chromium specs passed 24 cases with
+    mocked API data. The 67-type fixture checks 320, 390, 821, 1024, 1101 and
+    1440 px in light, dark and black, with the first matching material on page
+    five. Selection and paging issue no writes.
+  related_checks:
+    - TypeScript app and e2e projects, scoped ESLint and Prettier, check-css and git diff --check passed.
+    - The existing repeated-check mock now serves the same model preview response as the unit fixture.
+    - Neither live execution nor the full test suite was used.
