@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: planner-worker
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V564-144]
 languages: [python, go]
 goal: >-
@@ -17,6 +17,8 @@ demonstration: >-
   scalar on the stored measurement and the state consumed by the Reviewer.
 context:
   authority: >-
+    User 2026-12-15 assigned this task and authorized paired live comparisons
+    on updated demo Runtimes after the queue clears, preserving active Runs.
     Agent proposal after the user-requested G33 repeat on 2026-12-15.
     run_b1710a88b7602ef48a95f8c1606f58a1 rejected 27 string answers
     before the observer omitted the value. The action consumed 85201
