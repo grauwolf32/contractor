@@ -157,7 +157,8 @@ func TestOpenMenuAcrossProductionProcesses(t *testing.T) {
 			}
 		}
 	}
-	h := startFindingsHarnessWithBudget(t, scripts, false, 5*time.Minute, nil)
+	// Each pair uses a five-minute harness budget at the normal registry heartbeat.
+	h := startFindingsHarnessWithBudget(t, scripts, false, 10*time.Minute, nil)
 	inputs := map[string]artifactRef{}
 	for name, data := range map[string]string{"goal": "Explain the venue decision", "material": "Secretary's original minutes. Board agreed."} {
 		inputs[name] = uploadProjectArtifact(t, h.client, h.baseURL, "menu-"+name, "text/plain", []byte(data))
