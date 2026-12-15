@@ -306,15 +306,16 @@ must prove useful native continuation and valid publication for both arms. Keep
 all failed attempts/cost and stop this gate honestly if it is not demonstrated.
 Nominal175k equality does not imply identical byte projections: terminal summary
 retains at most512KiB of transcript; compaction has its own owned history bounds.
-The progress ledger must preserve completed judgments and the exact next cursor.
+The progress ledger must preserve completed judgments and the next line and any byte offset within it.
 Actual prompt counters, activation, useful subsequent work and projection gaps
 must be reported. Short-control nonactivation remains a valid observation.
 
-Read Artifact pages with the returned opaque cursor. Coverage joins observed
-cursor edges and verifies the exact full-input SHA256 without parsing cursor
-contents. Across fresh Worker invocations it instead verifies whole-line windows
-against the pinned bytes using the existing Artifact LineIndex. Progress stores
-nextStartLine and exact revision because opaque cursors expire with the invocation. Complete allowed native tool evidence proves the absence of target
+Read the assigned source with `read_input`. Continue with `offset=nextOffset`
+and, for split lines, `line_offset=nextLineOffset`. Store the exact input revision
+and next position in the progress ledger. Coverage checks the SHA-256 of the
+pinned bytes and the union of verified byte ranges from both readers across
+invocations. Only reads of the exact source revision count.
+Complete allowed native tool evidence proves the absence of target
 mutations independently of full-input coverage. Missing/truncated evidence stays
 unavailable. Stress trace collection explicitly allows128MiB/4096spans; the
 existing validation pilot retains its16MiB default. Native content previews still

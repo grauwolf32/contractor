@@ -43,10 +43,11 @@ func testClosedTableOverview(t *testing.T) {
 					}
 					var view struct {
 						Observations []struct {
-							Task    string   `json:"task_id"`
-							Cursor  string   `json:"readCursor"`
-							Grounds []string `json:"grounds"`
-							Result  struct {
+							Task      string   `json:"task_id"`
+							Handle    string   `json:"material_handle"`
+							InputName string   `json:"inputName"`
+							Grounds   []string `json:"grounds"`
+							Result    struct {
 								Limitations []string `json:"limitations"`
 								Truncated   []string `json:"truncated_fields"`
 							} `json:"result"`
@@ -57,7 +58,7 @@ func testClosedTableOverview(t *testing.T) {
 						return nil, fmt.Errorf("missing sheet overview")
 					}
 					row := view.Observations[0]
-					if row.Task == "" || row.Cursor == "" || len(row.Grounds) != 1 || len(row.Result.Limitations) == 0 || row.Result.Limitations[0] != "The sheet has no date." {
+					if row.Task == "" || row.Handle == "" || row.InputName != "material/"+row.Handle || len(row.Grounds) != 1 || len(row.Result.Limitations) == 0 || row.Result.Limitations[0] != "The sheet has no date." {
 						return nil, fmt.Errorf("missing observation or evidence in version %s", version)
 					}
 					if version == "1" && (len(row.Result.Limitations) != 1 || strings.Join(row.Result.Truncated, ",") != "limitations") ||

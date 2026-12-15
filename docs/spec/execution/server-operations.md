@@ -24,6 +24,13 @@ exact inputs and output bindings. For rebase and apply the operation resolves
 the source Run output under SOP-R26. Configuration cannot select a foreign
 owner or arbitrary artifact scope.
 
+Dispatch and the locked Stage checks for Artifact transformations and OpenAPI
+work preparation use the same binding rules. Only declared literal and parameter
+sources supply arguments. Resolve defaults and parse modes from the pinned
+configuration. Before publication the operation independently reconstructs
+the argument map from the locked Stage and its saved parameters. Reject any
+mismatch. An Artifact input stays in its own exact slot.
+
 **SOP-R3.** Scheduler admits and starts an operation through the existing Stage
 state machine and Run claim. It allocates no Runtime, creates no Planner session,
 calls no model and records no synthetic Worker or Planner execution. Operations
@@ -1196,3 +1203,19 @@ consumer checks that it matches the carried state before observation.
 The same projection applies to the model's one-based choice. Grouping
 is supplied by the generator. Neither selector establishes truth or
 publishes a Project claim.
+
+For an isolated `passthrough@1` Worker offering both `propose_questions` and
+`request_review` from `text-artifacts@1`, validate the handoff at Workflow
+resolution. Its own `decision` must gate on `kind` equal to `stop`. The stop
+edge must bypass both question selectors. The continuation must bind that
+result as the required `menu` of either `select-question@1` or an isolated
+`choose_question` Worker with the same required `state` binding.
+
+Before dispatch and on recovery validate the exact candidate against the
+producer's pinned `state`. Accept only the complete menu above or a closed
+object with `kind` equal to `stop`, that same `state` and a nonblank `reason`
+of at most 1,024 characters. Both variants fit the 32 KiB limit. A malformed
+candidate or mismatched state fails the result contract before either reader
+runs. Use the accepted menu revision and, for the Worker, the producer's state
+revision even if a newer revision exists. Direct Artifact inputs to
+`select-question@1` still undergo the full menu validation at the operation.

@@ -61,7 +61,8 @@ class CodeSource(BaseModel):
 
 
 class OperationSelection(BaseModel):
-    """Cite a prior successful read_file, read_artifact, http_request, ls, glob or list_artifacts.
+    """Cite a successful read_file, read_artifact, read_input,
+    http_request, ls, glob or list_artifacts call.
 
     Copy operationId from its result. Only read_file allows optional inclusive lines
     [start, end] within its complete returned lines. Omit lines for the whole window.
@@ -189,8 +190,8 @@ class SourcePreparer:
                 if observation is None:
                     raise SourceArgumentError(
                         field + ".operationId",
-                        "Select a prior read_file, read_artifact, http_request, ls, glob "
-                        "or list_artifacts result from this invocation.",
+                        "Select a prior read_file, read_artifact, read_input, "
+                        "http_request, ls, glob or list_artifacts result from this invocation.",
                     )
                 operations[value.operationId] = observation
                 observed = observation.source

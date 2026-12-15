@@ -77,7 +77,7 @@
           "statement": "One total covers the entire sheet",
           "statement_truncated": false,
           "material_handle": "result-1",
-          "readCursor": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          "inputName": "material/result-1"
         }
       ]
     }
@@ -123,7 +123,7 @@
           "statement": "One total covers the entire sheet",
           "statement_truncated": false,
           "material_handle": "result-1",
-          "readCursor": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          "inputName": "material/result-1"
         }
       ]
     },
@@ -142,8 +142,8 @@
         "text": "{\"items\":[{\"author\":\"model\",\"evidence\":[{\"digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"media_type\":\"text/plain\",\"ref\":{\"name\":\"observation\",\"namespace\":\"evidence\",\"revision\":\"rev-1\"},\"scope_id\":\"audit-1\",\"scope_kind\":\"audit\",\"size_bytes\":3}],\"item_key\":\"item-1\",\"limitations\":[\"The sheet has no date.\",\"There are two rows labelled \\\"Итого\\\".\"],\"origin\":{\"audit_id\":\"audit-1\",\"hypothesis\":{\"id\":\"hypothesis-1\",\"revision\":1},\"run_id\":\"check-1\",\"task_id\":\"task-1\"},\"rationale\":\"The first section is complete.\",\"tested_conditions\":[\"First section\"],\"verdict\":\"supported\"}],\"schema\":\"contractor.audit.result.v1\"}",
         "truncated": false,
         "partialLine": false,
-        "readCursor": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-        "nextCursor": null
+        "nextOffset": null,
+        "nextLineOffset": null
       }
     }
   }

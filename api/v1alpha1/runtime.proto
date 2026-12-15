@@ -271,6 +271,7 @@ message AllocationSpec {
   WorkerCompletionContract completion_contract = 21;
   EngagementAllocation engagement = 22;
   PreparedDocumentSpec prepared_document = 23;
+  ActionMenuDocument action_menu = 24;
 }
 // Presence selects builder preparation. Absence of seed means a new document
 // if there is no current output.
@@ -282,6 +283,7 @@ message PreparedDocumentSpec {
 }
 // These are existing versioned domain documents, not RPC envelopes. Their
 // canonical JSON/digests and strict domain parsers remain authoritative.
+message ActionMenuDocument { optional bytes json = 1; }
 message AgentTemplateDocument { optional bytes json = 1; }
 message ModelPolicyDocument { optional bytes json = 1; }
 message RuntimeSettingsDocument { optional bytes json = 1; }

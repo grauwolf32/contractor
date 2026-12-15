@@ -93,6 +93,7 @@ func (l *loader) resolveWorkflow(selector resolved.Selector, spec *workflowSpecS
 		Ref:                 resolved.WorkflowRef{Name: selector.ID, Version: selector.Version},
 		AuditTask:           spec.AuditTask,
 		Presentation:        presentation,
+		Description:         spec.Description,
 		Parameters:          parameters,
 		Inputs:              inputs,
 		Outputs:             outputs,
@@ -215,7 +216,17 @@ func resolveParameters(source *map[string]parameterSlotSource) (map[string]resol
 		if slot.Required == nil {
 			return nil, fmt.Errorf("spec.parameters.%s.required is required", name)
 		}
-		result[name] = resolved.ParameterSlot{Required: *slot.Required}
+		v := resolved.ParameterSlot{Required: *slot.Required, Description: slot.Description, Enum: slot.Enum, MinLength: slot.MinLength}
+		if slot.MaxLength != nil {
+			if *slot.MaxLength <= 0 {
+				return nil, fmt.Errorf("positive maxLength required")
+			}
+			v.MaxLength = *slot.MaxLength
+		}
+		if err := v.Validate(false); err != nil {
+			return nil, err
+		}
+		result[name] = v
 	}
 	return result, nil
 }

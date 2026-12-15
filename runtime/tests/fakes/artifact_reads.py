@@ -8,6 +8,7 @@ decodes.
 
 from __future__ import annotations
 
+import copy
 import threading
 from dataclasses import dataclass, field
 from typing import Any
@@ -16,6 +17,13 @@ import pytest
 
 import contractor_runtime.toolsets.common.artifact_read_cache as read_cache
 from contractor_runtime.core.lines import split_lines
+
+
+def read_assigned(reader, ref, *args, **kwargs):
+    """Use a private input binding with the original reader's shared cache and budget."""
+    bound = copy.copy(reader)
+    bound._inputs = lambda: {"source": ref}
+    return bound.read_input("source", *args, **kwargs)
 
 
 class CountingPayload(bytes):

@@ -113,7 +113,7 @@ def test_failed_window_never_selects_an_unseen_revision_even_on_cache_hits(tmp_p
         await read(*key)
         current = client.seed(*key, "text/markdown", b"newer")
         cursor = read.artifact_observation_cursor
-        for kwargs in ({"start_line": 42}, {"line_offset": 50}):
+        for kwargs in ({"offset": 42}, {"line_offset": 50}):
             versions.begin_response()
             with pytest.raises(ToolInputError):
                 await read(*key, **kwargs)

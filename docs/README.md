@@ -49,6 +49,9 @@ which decisions vary by strategy. See the [current Simple and Adaptive Workflows
 and the [technical plan for parallel Workers](proposals/0068-parallel-research-workers.md).
 The [model settings proposal](proposals/0070-model-concurrency.md) describes
 how Projects could select a model and share its capacity across active Run steps.
+The [Workflow calls and Server operations proposal](proposals/0071-workflow-calls-and-server-operations.md)
+traces how a Worker could select an action, supply its arguments and recover
+after an interrupted handoff.
 
 Accepted contracts belong in the specification; implementation status belongs
 in [task files](../tasks/) governed by [tasks/index.yml](../tasks/index.yml).

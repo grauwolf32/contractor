@@ -95,6 +95,7 @@ func validateLifecycleRequest(apiVersion, allocationID, idField, idValue string,
 }
 
 type AllocationSpec struct {
+	ActionMenu                      *contracts.ActionMenu                           `json:"actionMenu,omitempty"`
 	PreparedDocument                *contracts.PreparedDocument                     `json:"preparedDocument,omitempty"`
 	ProjectID                       *string                                         `json:"projectId,omitempty"`
 	Engagement                      *engagementcontract.AllocationProjection        `json:"engagement,omitempty"`
@@ -138,6 +139,12 @@ func (s AllocationSpec) Validate() error {
 		return err
 	}
 	if err := s.AgentTemplate.Validate(); err != nil {
+		return err
+	}
+	if s.ActionMenu != nil && (s.WorkerSessionMode != contracts.WorkerSessionIsolated || s.CompletionContract != nil) {
+		return contracts.Invalidf("action menu requires an isolated selector")
+	}
+	if err := s.ActionMenu.Validate(s.AgentTemplate); err != nil {
 		return err
 	}
 	if err := s.PreparedDocument.Validate(s.AgentTemplate, s.Workspace, s.Namespace); err != nil {

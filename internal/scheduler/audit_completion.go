@@ -14,6 +14,17 @@ func auditBindingRequirements(run runstore.WorkflowRun, workflow executableWorkf
 	if err != nil {
 		return nil, err
 	}
+	if g := workflow.stage.ActionGate; g != nil && g.Menu != nil {
+		menu := bindings[0].ActionMenu
+		for alias, t := range g.Choices {
+			spec := menu.Actions[alias]
+			spec.MaxArgumentBytes, err = t.ArgumentBudget(run.Parameters)
+			if err != nil {
+				return nil, err
+			}
+			menu.Actions[alias] = spec
+		}
+	}
 	completion := run.AuditCompletion
 	if completion != nil {
 		if err := run.ValidateCompletionAssociation(); err != nil {

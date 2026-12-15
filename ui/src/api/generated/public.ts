@@ -6774,6 +6774,10 @@ export interface components {
         };
         ParameterSlot: {
             required: boolean;
+            description?: string;
+            minLength?: number;
+            maxLength?: number;
+            enum?: string[];
         };
         ArtifactSlot: {
             /**
@@ -6823,6 +6827,8 @@ export interface components {
          */
         PlannerSubtaskLimit: number;
         WorkflowSummary: {
+            /** @description Selection guidance for a calling Workflow. */
+            description?: string;
             tokenBudget?: components["schemas"]["WorkflowTokenBudget"];
             stageTimeoutSeconds?: components["schemas"]["WorkflowStageTimeoutSeconds"];
             maxSubtasks?: components["schemas"]["PlannerSubtaskLimit"];
@@ -6996,13 +7002,14 @@ export interface components {
             field: string;
             choices: {
                 [key: string]: {
-                    workflow: components["schemas"]["Selector"];
+                    agent?: components["schemas"]["Selector"];
+                    workflow?: components["schemas"]["Selector"];
                     /** @enum {string} */
                     kind?: "explore" | "expand" | "refine" | "observe" | "discriminate" | "falsify" | "reread";
                     tokens?: components["schemas"]["RunTokenCount"];
                     digest: components["schemas"]["Digest"];
                     nextStage: components["schemas"]["ConfigId"];
-                };
+                } & (unknown | unknown);
             };
         };
         /** @description Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise actionGate applies when present, then the ordinary on.succeeded path for a Stage without actionGate. */
@@ -7185,6 +7192,8 @@ export interface components {
          *     }
          */
         WorkflowResource: {
+            /** @description Selection guidance for a calling Workflow. */
+            description?: string;
             tokenBudget?: components["schemas"]["WorkflowTokenBudget"];
             stageTimeoutSeconds?: components["schemas"]["WorkflowStageTimeoutSeconds"];
             maxSubtasks?: components["schemas"]["PlannerSubtaskLimit"];

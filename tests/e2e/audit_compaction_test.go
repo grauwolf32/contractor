@@ -323,7 +323,7 @@ func (g *auditCompactionGateway) serveHTTP(w http.ResponseWriter, r *http.Reques
 	} else if model == "audit-compaction-main" {
 		g.main++
 		tools, err := requestToolNames(request)
-		want := append(basicConclusionStage(false).tools, "read_context_history")
+		want := append(expectedModelTools(basicConclusionStage(false).tools), "read_context_history")
 		slices.Sort(want)
 		if err != nil || !slices.Equal(tools, want) {
 			fail(fmt.Sprintf("main tools=%v error=%v", tools, err))

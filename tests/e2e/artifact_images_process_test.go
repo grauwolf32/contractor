@@ -18,6 +18,7 @@ import (
 	"testing"
 
 	"github.com/grauwolf32/contractor/api/v1alpha1/runtimepb"
+	"go.yaml.in/yaml/v4"
 )
 
 func TestArtifactImagesAcrossProcesses(t *testing.T) {
@@ -105,7 +106,7 @@ func TestArtifactImagesAcrossProcesses(t *testing.T) {
 	h := startConfiguredFindingsHarness(t, stages, func(root string) {
 		for name, data := range map[string]string{
 			"agent-templates/artifact_image_fixture.yaml":    imageFixtureTemplate,
-			"model-policies/image_fixture.yaml":              imageFixturePolicy,
+			"model-policies/image_fixture.yaml":              imageFixturePolicy(t, root, 16),
 			"workflows/artifact_image_fixture.yaml":          imageFixtureWorkflow,
 			"workflows/artifact_image_unknown_fixture.yaml":  strings.ReplaceAll(strings.ReplaceAll(imageFixtureWorkflow, "artifact-image-fixture", "artifact-image-unknown-fixture"), "modelPolicy: image-fixture@1", "modelPolicy: worker@1"),
 			"instructions/artifact-image-fixture.md":         "Read the assigned source with read_artifact. Report whether the configured route received an image or an explicit unavailable outcome. Do not reconstruct source bytes.",
@@ -154,18 +155,34 @@ spec:
     - {ref: run-artifacts@1, tools: [read_artifact]}
   sandboxProfile: local-workdir@1
 `
-const imageFixturePolicy = `apiVersion: contractor/v1alpha1
+
+// Keep the scenario's own budgets and image capability on a declared route.
+func imageFixturePolicy(t *testing.T, root string, maxTools int) string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(root, "model-policies", "worker.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var worker struct {
+		Spec struct{ Model string }
+	}
+	if err := yaml.Unmarshal(data, &worker); err != nil || worker.Spec.Model == "" {
+		t.Fatalf("staged worker policy has no model: %v", err)
+	}
+	return fmt.Sprintf(`apiVersion: contractor/v1alpha1
 kind: ModelPolicy
 metadata: {name: image-fixture, version: "1"}
 spec:
-  model: worker-model
+  model: %q
   supportsImages: true
   contextWindowTokens: 131072
   maxOutputTokens: 4096
   maxModelCalls: 8
-  maxToolCalls: 16
+  maxToolCalls: %d
   maxTotalTokens: 32768
-`
+`, worker.Spec.Model, maxTools)
+}
+
 const imageFixtureWorkflow = `apiVersion: contractor/v1alpha1
 kind: Workflow
 metadata: {name: artifact-image-fixture, version: "1"}

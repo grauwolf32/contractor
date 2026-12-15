@@ -63,6 +63,7 @@ type allocationPageResponse struct {
 }
 
 type workflowSummaryResponse struct {
+	Description         string                            `json:"description,omitempty"`
 	TokenBudget         *resolved.TokenBudget             `json:"tokenBudget,omitempty"`
 	StageTimeoutSeconds resolved.StageTimeoutSeconds      `json:"stageTimeoutSeconds,omitempty"`
 	MaxSubtasks         contracts.PlannerSubtaskLimit     `json:"maxSubtasks,omitempty"`

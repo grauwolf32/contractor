@@ -17,17 +17,13 @@ from contractor_runtime.redaction import (
 
 if TYPE_CHECKING:
     from contractor_runtime.factories import WorkerBuildContext
-    from contractor_runtime.toolsets.common.artifact_cursors import ArtifactReadCursors
 
 
-def _task_prompt(request: StageContentRequest, cursors: ArtifactReadCursors | None = None) -> str:
+def _task_prompt(request: StageContentRequest) -> str:
     """Render Planner-supplied task data; wire/lifecycle contracts stay Runtime-private."""
 
     inputs = {
-        name: {
-            **ref.model_dump(mode="json", by_alias=True),
-            **({"readCursor": cursors.issue(ref)} if cursors is not None else {}),
-        }
+        name: ref.model_dump(mode="json", by_alias=True)
         for name, ref in sorted(request.artifacts.items())
     }
     return (

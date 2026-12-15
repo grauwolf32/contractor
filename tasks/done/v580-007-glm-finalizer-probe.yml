@@ -1,0 +1,46 @@
+schema_version: '1.0'
+id: V580-007
+title: Exercise structured handoffs after an explicit text recommendation on GLM
+milestone: server-operations-2026-12
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+depends_on: [V580-006]
+languages: [yaml, python]
+goal: Demonstrate that GLM can complete a text turn and transfer work with one structured continuation on real inputs.
+demonstration: Read a package, recommend a calculation method in prose and follow the actual persisted action to the solver and report.
+context:
+  authority: >-
+    On 2026-12-15 the user requested a targeted live test that elicits finalization.
+    The agent selected the P4 series, GLM and a text-first objective, with a separate pilot before measuring.
+  specification: docs/spec/execution/worker.md#WRK-R210
+  boundary: Exercise the existing runtime path in an experimental Workflow. Keep tools available and expose any direct calls, missing evidence or failures.
+scope:
+  in: [Existing demo, immutable experimental configuration, live trials, evidence recount, Eval map]
+  out: [Changing defaults or Runtime code, mandatory report correction, promotion to main]
+requirements:
+  - {id: R1, text: Separate elicited text and structured turns from direct calls and check retained history and decision receipts.}
+  - {id: R2, text: Reconcile pins and traces with the paired P4 protocol and report native and independent outcomes.}
+failure_outcomes:
+  - operation: Run and observe the targeted panel
+    permanent: Preserve failures and incomplete assignments separately. Pilot-only changes require a fresh exact version.
+    retryable: Use existing limits and receipts.
+    ambiguous: Recover by original key before taking further action.
+    cancelled: Preserve results and assigned denominator.
+    timeout: Keep original deadlines and account for missing observations.
+cardinality:
+  - {collection: Measured panel, expected: 48 members, maximum: 48, bound: Three cases and eight repeats per arm with eight members in flight. Pilots reported separately.}
+lifecycle:
+  - {entity: Experiment, delete: Existing owner policy, retention: Keep immutable versions and Run observations on demo.}
+acceptance_criteria:
+  - {id: A1, given: The demo with debug traces, when: A pilot ends analysis in text, then: Demonstrate a structured continuation before launching the measured panel.}
+  - {id: A2, given: The P4 comparison cohort, when: P5 settles, then: Verify observed continuation and dispatch counts plus delivery and leaderboard status.}
+tests:
+  - {command: Verify pilot and managed Eval on demo, covers: [A1, A2]}
+  - {command: python3 docs/research/reading-handoff-p5-20261215/verify.py, covers: [A2]}
+  - {command: python3 docs/research/evals-map/build.py --check, covers: [A2]}
+
+implementation_commit: 4403c11cfe8c32654c7aac2bec96e54947726f02
+verification: >-
+  P5 duplicated P4 on the active demo, verified both pilots and a matched 48-member panel. All 24 candidate routers used one structured turn without tools and retained history. Sixteen published exact decisions and solver reports, seven exceeded focus length and one abstained. Native inconclusive with 24/24 control and 16/24 candidate publications. Cost complete. Verified P4 and P5 Leaderboard, offline replays, 28 Runtime cases, evidence recount, Ruff, tasks, map build and check, 21 browser tests and P5 detail links.

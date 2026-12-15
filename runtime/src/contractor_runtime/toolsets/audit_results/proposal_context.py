@@ -10,7 +10,6 @@ from contractor_runtime import threads
 from contractor_runtime.contracts.artifacts import AUDIT_CONTEXT_NAMESPACE, ArtifactRef
 from contractor_runtime.contracts.audit_documents import MAX_DOCUMENT_BYTES, decode_audit_document
 from contractor_runtime.core.input_errors import ToolInputError
-from contractor_runtime.toolsets.common.artifact_cursors import ArtifactReadCursors
 from contractor_runtime.toolsets.common.tool_base import ArtifactTool
 from contractor_runtime.toolsets.common.versions import SelectedVersions
 
@@ -215,8 +214,7 @@ class ReadHypothesisResultsTool(ArtifactTool):
     Each item preserves its Task and exact hypothesis revision, technical gap,
     and accepted conclusion when available. A gap does not refute an assertion
     or erase an accepted conclusion. Summaries are excerpts: truncated_fields
-    identifies omitted text; use read_artifact(cursor=readCursor) for exact full
-    details in this invocation. Copy the cursor unchanged and omit other arguments.
+    identifies omitted text. Use read_input(name=inputName) for the full selected material.
     Matching grounds identify direct references to the same exact input here.
     earlier_revision means another selected reference has a later revision.
     Missing links are unknown. Neither signal changes a judgment.
@@ -233,14 +231,12 @@ class ReadHypothesisResultsTool(ArtifactTool):
         run_id,
         versions=None,
         *,
-        cursors=None,
         restore_qualification=False,
     ):
         super().__init__(client, metrics, secrets)
         self._namespace, self._run_id = namespace, run_id
         self._restore_qualification = restore_qualification
         self._versions = versions if versions is not None else SelectedVersions()
-        self._cursors = cursors if cursors is not None else ArtifactReadCursors()
 
     async def __call__(self) -> dict:
         with self._recorded({}) as call:
@@ -257,6 +253,7 @@ class ReadHypothesisResultsTool(ArtifactTool):
                     key = jcs.canonicalize(selected)
                     members.setdefault(key, {})[obs["task_id"]] = (index, obs.get("direct_inputs"))
             output, decoded = [], {}
+            inputs_by_name = {}
             for observation in observations:
                 record = {"task_id": observation["task_id"], "result": None}
                 hypothesis = observation.get("hypothesis")
@@ -304,7 +301,8 @@ class ReadHypothesisResultsTool(ArtifactTool):
                             ) from None
                     self._versions.observe(ref)
                     record["material_handle"] = observation["key"]
-                    record["readCursor"] = self._cursors.issue(ref)
+                    record["inputName"] = "material/" + observation["key"]
+                    inputs_by_name[record["inputName"]] = ref
                 output.append(record)
             _annotate(output)
             result = {
@@ -325,5 +323,9 @@ class ReadHypothesisResultsTool(ArtifactTool):
                     raise ToolInputError("Selected result summary exceeds its response bound.")
             if qualification is not None:
                 qualification.restore(result, ordinary_bytes)
+            # One frozen overview per invocation, bounded by its 32 observations.
+            if self._versions.material_inputs and self._versions.material_inputs != inputs_by_name:
+                raise ToolInputError("Selected input bindings changed within this invocation.")
+            self._versions.material_inputs.update(inputs_by_name)
             call.succeed({"observations": len(output)})
             return result

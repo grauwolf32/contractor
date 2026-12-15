@@ -309,8 +309,40 @@ def _normalize_schema(value: Any) -> None:
     nullable = value.pop("nullable", False)
     if nullable and isinstance(value.get("type"), str):
         value["type"] = [value["type"], "null"]
-    for child in value.values():
-        _normalize_schema(child)
+    # Map keys are authored names, even if they happen to match schema keywords.
+    # Examples, enum members, constants and defaults are data, never schemas.
+    for key in (
+        "properties",
+        "patternProperties",
+        "dependentSchemas",
+        "$defs",
+        "definitions",
+        "dependencies",
+    ):
+        children = value.get(key)
+        if isinstance(children, dict):
+            for child in children.values():
+                _normalize_schema(child)
+    for key in (
+        "items",
+        "prefixItems",
+        "additionalItems",
+        "contains",
+        "additionalProperties",
+        "unevaluatedProperties",
+        "unevaluatedItems",
+        "propertyNames",
+        "contentSchema",
+        "anyOf",
+        "allOf",
+        "oneOf",
+        "not",
+        "if",
+        "then",
+        "else",
+    ):
+        if key in value:
+            _normalize_schema(value[key])
 
 
 def _enforce_strict_schema(schema: dict[str, Any]) -> None:

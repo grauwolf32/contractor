@@ -253,8 +253,10 @@ StageContext, and the separately pinned artifact refs.
 
 **PLN-R12.** Every Planner receives the complete read-only parameter
 mapping pinned in StageContext. It contains the Workflow parameters except
-for the entry-only research input in [SCH-R15](scheduler.md). A Workflow
-cannot define its own parameter projection or expression language.
+for the entry-only research input in [SCH-R15](scheduler.md) and the
+explicit visibility and local action bindings in
+[WFL-R113](../configuration/workflows.md). Only Scheduler constructs these
+projections. There is no expression language.
 
 **PLN-R13.** Parameters are not included in `AllocationSpec`; the
 deterministic Planner adapter delivers the complete immutable StageContext with

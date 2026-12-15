@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 import grpc
 import pytest
 from fakes.allocation_rpc import AllocationRPCFixture
-from fakes.artifact_reads import CountingPayload, count_derivations
+from fakes.artifact_reads import CountingPayload, count_derivations, read_assigned
 from fakes.artifact_responses import ArtifactHTTPResponse
 from fakes.worker_state import WorkerState
 
@@ -58,6 +58,8 @@ def test_factory_constructs_only_explicitly_selected_tools(
         client = FakeArtifactClient()
         state = WorkerState()
         factory = RunArtifactsToolsetFactory(lambda _allocation, _settings: client)
+        with pytest.raises(ValueError, match="unknown selected tools"):
+            await create_tools(factory, state, ["read_input"])
         tools = await create_tools(factory, state, ["list_artifacts", "read_artifact"])
         assert set(tools) == {"list_artifacts", "read_artifact"}
         assert "write_artifact" not in tools
@@ -91,7 +93,12 @@ def test_read_artifact_pages_large_payloads() -> None:
         revision = page["artifact"]["revision"]
         collected = page["text"]
         while page["truncated"]:
-            page = await read(cursor=page["nextCursor"])
+            page = await read_assigned(
+                read,
+                ArtifactRef.model_validate(page["artifact"]),
+                offset=page["nextOffset"],
+                line_offset=page["nextLineOffset"],
+            )
             collected += page["text"]
         assert collected.encode() == client.read_data
         assert client.read_calls == 1
@@ -99,9 +106,9 @@ def test_read_artifact_pages_large_payloads() -> None:
         assert (await read("inputs", "source"))["artifact"]["revision"] == revision
         assert client.read_calls == 1 and client.metadata_calls == 2
         for arguments in (
-            {"max_lines": 0},
-            {"max_lines": 401},
-            {"start_line": -1},
+            {"limit": 0},
+            {"limit": 401},
+            {"offset": -1},
             {"line_offset": -1},
         ):
             with pytest.raises(ToolInputError):
@@ -135,8 +142,8 @@ def test_multi_namespace_read_declaration_and_actionable_errors() -> None:
         assert "output namespace is 'builder'" in declaration.description
         assert "other visible namespaces" in declaration.description
         context = SimpleNamespace(invocation_id="sdk")
-        with pytest.raises(ToolInputError, match="BOTH namespace and name"):
-            await tool.run_async(args={"name": "progress"}, tool_context=context)
+        error = read.contractor_raw_argument_error({"name": "progress"})
+        assert isinstance(error, ToolInputError) and "both namespace and name" in str(error)
         assert client.metadata_calls == 0
         for namespace, name in (("inputs", "source"), ("builder", "progress")):
             with pytest.raises(ToolInputError) as rejected:
@@ -149,7 +156,7 @@ def test_multi_namespace_read_declaration_and_actionable_errors() -> None:
             assert "successful write" in response["error"]["message"]
             assert SECRET not in str(response)
         assert client.metadata_calls == 2
-        assert state.metrics.counters["tool_calls"] == 3
+        assert state.metrics.counters["tool_calls"] == 2
 
     asyncio.run(scenario())
 
@@ -164,12 +171,11 @@ def test_text_pages_of_a_32_mib_artifact_validate_utf8_once(monkeypatch) -> None
         factory = RunArtifactsToolsetFactory(lambda _allocation, _settings: client)
         read = (await create_tools(factory, WorkerState(), ["read_artifact"]))["read_artifact"]
         for start_line in range(1, 4001, 400):
-            page = await read(
-                cursor=read._cursors.issue(
-                    ArtifactRef(namespace="inputs", name="source", revision="revision-read"),
-                    start_line=start_line,
-                    max_lines=400,
-                )
+            page = await read_assigned(
+                read,
+                ArtifactRef(namespace="inputs", name="source", revision="revision-read"),
+                offset=start_line,
+                limit=400,
             )
             assert page["text"].encode() == line * 400
             assert page["size"] == len(payload)
@@ -180,10 +186,8 @@ def test_text_pages_of_a_32_mib_artifact_validate_utf8_once(monkeypatch) -> None
         await read.close()
         for _ in range(2):
             with pytest.raises(ToolInputError, match="not valid UTF-8"):
-                await read(
-                    cursor=read._cursors.issue(
-                        ArtifactRef(namespace="inputs", name="source", revision="revision-read")
-                    )
+                await read_assigned(
+                    read, ArtifactRef(namespace="inputs", name="source", revision="revision-read")
                 )
         assert client.read_calls == 2 and counted.validations == 2
 
@@ -399,20 +403,16 @@ def test_memory_artifacts_are_hidden_from_generic_list_read_write_and_known_refs
                 await tools["list_artifacts"](hidden_namespace)
         assert client.list_calls == list_calls_before
         with pytest.raises(ValueError, match="purpose-specific"):
-            await tools["read_artifact"](
-                cursor=tools["read_artifact"]._cursors.issue(
-                    ArtifactRef(namespace="skills", name="likec4", revision="revision-skill")
-                )
+            await read_assigned(
+                tools["read_artifact"],
+                ArtifactRef(namespace="skills", name="likec4", revision="revision-skill"),
             )
         with pytest.raises(ValueError, match="purpose-specific"):
             await tools["write_artifact"]("skills", "likec4", "application/octet-stream", "")
         with pytest.raises(ValueError, match="purpose-specific"):
-            await tools["read_artifact"](
-                cursor=tools["read_artifact"]._cursors.issue(
-                    ArtifactRef(
-                        namespace="analysis", name="memory.hidden", revision="revision-hidden"
-                    )
-                )
+            await read_assigned(
+                tools["read_artifact"],
+                ArtifactRef(namespace="analysis", name="memory.hidden", revision="revision-hidden"),
             )
         with pytest.raises(ValueError, match="purpose-specific"):
             await tools["write_artifact"](
@@ -422,12 +422,11 @@ def test_memory_artifacts_are_hidden_from_generic_list_read_write_and_known_refs
                 "missing.json",
             )
         with pytest.raises(ValueError, match="purpose-specific"):
-            await tools["read_artifact"](
-                cursor=tools["read_artifact"]._cursors.issue(
-                    ArtifactRef(
-                        namespace="analysis", name="http.body.hidden", revision="revision-http"
-                    )
-                )
+            await read_assigned(
+                tools["read_artifact"],
+                ArtifactRef(
+                    namespace="analysis", name="http.body.hidden", revision="revision-http"
+                ),
             )
         with pytest.raises(ValueError, match="purpose-specific"):
             await tools["write_artifact"](
@@ -461,10 +460,9 @@ def test_reserved_skills_namespace_is_hidden_before_generic_client_access() -> N
         with pytest.raises(ValueError, match="purpose-specific"):
             await tools["list_artifacts"]("skills")
         with pytest.raises(ValueError, match="purpose-specific"):
-            await tools["read_artifact"](
-                cursor=tools["read_artifact"]._cursors.issue(
-                    ArtifactRef(namespace="skills", name="likec4", revision="revision-skill")
-                )
+            await read_assigned(
+                tools["read_artifact"],
+                ArtifactRef(namespace="skills", name="likec4", revision="revision-skill"),
             )
         with pytest.raises(ValueError, match="purpose-specific"):
             await tools["write_artifact"]("skills", "likec4", "application/octet-stream", "")

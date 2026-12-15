@@ -5,6 +5,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
 
 type inquiryMenu struct {
@@ -75,8 +76,53 @@ func (q menuQuestion) score(pool []string) ([]inquiryPrediction, int, error) {
 // SelectQuestion ranks only the author's pinned forecasts, without inspecting
 // the source. Lexical order makes ties independent of menu position.
 func SelectQuestion(raw []byte) ([]byte, error) {
-	var m inquiryMenu
-	if !decodeResearch(raw, &m) || m.Kind != "menu" || m.State.ValidateExact() != nil || m.Hypotheses == nil || len(m.Hypotheses) > 3 || len(m.Questions) < 2 || len(m.Questions) > 3 {
+	m, err := validatedMenu(raw)
+	if err != nil {
+		return nil, err
+	}
+	best := inquiryDecision{Kind: "ask", State: m.State}
+	maxPairs := -1
+	for i, q := range m.Questions {
+		preds, pairs := m.predictions[i], m.pairs[i]
+		if pairs > maxPairs || (pairs == maxPairs && (len(preds) > len(best.Predictions) || (len(preds) == len(best.Predictions) && q.Question < best.Question))) {
+			maxPairs = pairs
+			best.Question = q.Question
+			best.Predictions = preds
+		}
+	}
+	return researchJSON(best)
+}
+
+// QuestionProposal validates the complete union at the Worker boundary.
+// The operation still validates its own bytes, including direct file inputs.
+func QuestionProposal(raw []byte, state contracts.ArtifactRef) (stop bool, err error) {
+	if state.ValidateExact() != nil {
+		return false, errResearch
+	}
+	var end struct {
+		Kind   string                `json:"kind"`
+		State  contracts.ArtifactRef `json:"state"`
+		Reason string                `json:"reason"`
+	}
+	if decodeResearch(raw, &end) && end.Kind == "stop" && strictjson.ValidUnicodeEscapes(raw) && end.State.SameExact(state) && uniqueInquiryText(map[string]bool{}, end.Reason) {
+		return true, nil
+	}
+	m, err := validatedMenu(raw)
+	if err != nil || !m.State.SameExact(state) {
+		return false, errResearch
+	}
+	return false, nil
+}
+
+type checkedMenu struct {
+	inquiryMenu
+	predictions [3][]inquiryPrediction
+	pairs       [3]int
+}
+
+func validatedMenu(raw []byte) (*checkedMenu, error) {
+	m := &checkedMenu{}
+	if !decodeResearch(raw, &m.inquiryMenu) || !strictjson.ValidUnicodeEscapes(raw) || m.Kind != "menu" || m.State.ValidateExact() != nil || m.Hypotheses == nil || len(m.Hypotheses) > 3 || len(m.Questions) < 2 || len(m.Questions) > 3 {
 		return nil, errResearch
 	}
 	seen := map[string]bool{}
@@ -86,9 +132,7 @@ func SelectQuestion(raw []byte) ([]byte, error) {
 		}
 	}
 	clear(seen)
-	best := inquiryDecision{Kind: "ask", State: m.State}
-	maxPairs := -1
-	for _, q := range m.Questions {
+	for i, q := range m.Questions {
 		if !uniqueInquiryText(seen, q.Question) {
 			return nil, errResearch
 		}
@@ -96,11 +140,7 @@ func SelectQuestion(raw []byte) ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		if pairs > maxPairs || (pairs == maxPairs && (len(preds) > len(best.Predictions) || (len(preds) == len(best.Predictions) && q.Question < best.Question))) {
-			maxPairs = pairs
-			best.Question = q.Question
-			best.Predictions = preds
-		}
+		m.predictions[i], m.pairs[i] = preds, pairs
 	}
-	return researchJSON(best)
+	return m, nil
 }

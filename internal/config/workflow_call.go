@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"reflect"
 	"slices"
 	"strings"
 
@@ -13,12 +14,42 @@ import (
 	"go.yaml.in/yaml/v4"
 )
 
+type callBinding struct {
+	Source string    `yaml:"source"`
+	Name   string    `yaml:"name,omitempty"`
+	Value  yaml.Node `yaml:"value,omitempty"`
+}
+
+type callTask struct {
+	Source      string `yaml:"source"`
+	Description string `yaml:"description"`
+	MinLength   int    `yaml:"minLength,omitempty"`
+	MaxLength   int    `yaml:"maxLength"`
+}
+
+type callResult struct {
+	Name       string   `yaml:"name"`
+	MediaTypes []string `yaml:"mediaTypes"`
+}
+
 type callAction struct {
-	Kind     string `yaml:"kind"`
-	Workflow string `yaml:"workflow"`
+	Agent        string                 `yaml:"agent,omitempty"`
+	Inputs       map[string]string      `yaml:"inputs,omitempty"`
+	Parameters   map[string]callBinding `yaml:"parameters,omitempty"`
+	Objective    string                 `yaml:"objective,omitempty"`
+	Instructions *instructionsRefSource `yaml:"instructions,omitempty"`
+	Task         *callTask              `yaml:"task,omitempty"`
+	Result       *callResult            `yaml:"result,omitempty"`
+	TokenGrant   yaml.Node              `yaml:"tokenGrant,omitempty"`
+	Kind         string                 `yaml:"kind"`
+	Workflow     string                 `yaml:"workflow"`
 }
 
 type callSource struct {
+	Arguments *struct {
+		Field string `yaml:"field"`
+	} `yaml:"arguments,omitempty"`
+	VisibleParameters  []string  `yaml:"visibleParameters,omitempty"`
 	CheckWorkerResults yaml.Node `yaml:"checkWorkerResults,omitempty"`
 	Selector           struct {
 		Artifact string `yaml:"artifact"`
@@ -89,17 +120,47 @@ func (l *loader) expandWorkflowCalls(spec *workflowSpecSource, parent *resolved.
 	expanded := len(parent.Stages) - len(calls)
 	aliases := slices.Sorted(maps.Keys(actions))
 	digests := map[string]string{}
+	children := map[string]resolved.ResolvedWorkflow{}
+	slices.Sort(calls)
+	first := (*spec.Stages)[calls[0]]
+	var mode callSource
+	if err := first.Call.Load(&mode, yaml.WithKnownFields(), yaml.WithUniqueKeys()); err != nil {
+		return err
+	}
+	typed := mode.Arguments != nil
+	if typed != (mode.VisibleParameters != nil) || typed && mode.Arguments.Field != "arguments" {
+		return fmt.Errorf("call requires arguments.field=arguments and visibleParameters")
+	}
 	encodedStages := 0
 	for _, alias := range aliases {
-		ref := actions[alias].Workflow
+		action := actions[alias]
+		ref := action.Workflow
+		if (ref == "") == (action.Agent == "") || typed != (action.Inputs != nil) {
+			return fmt.Errorf("expected exactly one target and consistent action input bindings")
+		}
+		child, ok := l.workflows[ref]
+		if action.Agent != "" {
+			if !typed || action.Kind != "" || action.Parameters != nil {
+				return fmt.Errorf("agent requires explicit task and inputs")
+			}
+			var err error
+			child, err = l.agentAction(spec, first, action)
+			if err != nil {
+				return err
+			}
+			ref = action.Agent
+			ok = true
+		} else if action.Task != nil || action.Instructions != nil || action.Objective != "" || action.TokenGrant.Kind != 0 || action.Result != nil || typed != (action.Parameters != nil) {
+			return fmt.Errorf("invalid Workflow action fields")
+		}
+		children[alias] = child
 		if err := resolved.ValidateWorkflowName("action alias", alias); err != nil {
 			return err
 		}
 		if _, err := resolved.ParseSelector(ref); err != nil {
 			return err
 		}
-		child, ok := l.workflows[ref]
-		if !ok || (child.Ref.Name == parent.Ref.Name && child.Ref.Version == parent.Ref.Version) {
+		if !ok || (action.Workflow != "" && child.Ref.Name == parent.Ref.Name && child.Ref.Version == parent.Ref.Version) {
 			return fmt.Errorf("missing or recursive call %q", ref)
 		}
 		if child.TokenBudget != nil && (parent.TokenBudget == nil || *child.TokenBudget != *parent.TokenBudget) {
@@ -107,9 +168,9 @@ func (l *loader) expandWorkflowCalls(spec *workflowSpecSource, parent *resolved.
 		}
 		if child.AuditTask != nil || len(child.Stages) == 0 || len(child.Stages) > resolved.MaxCallStages ||
 			len(child.Outputs) != 1 || !child.Outputs["result"].Required ||
-			!maps.Equal(child.Parameters, parent.Parameters) || child.MaxSubtasks != parent.MaxSubtasks ||
+			(!typed && !reflect.DeepEqual(child.Parameters, parent.Parameters)) || child.MaxSubtasks != parent.MaxSubtasks ||
 			child.StageTimeoutSeconds != parent.StageTimeoutSeconds {
-			return fmt.Errorf("callee %q requires one result, identical parameters and limits, and 1..8 ordinary stages", ref)
+			return fmt.Errorf("callee %q requires one result, compatible parameters and limits, and 1..8 ordinary stages", ref)
 		}
 		expanded += len(calls) * (len(child.Stages) + 1)
 		if expanded > resolved.MaxRepeatIterations*(resolved.MaxRepeatStages+1)+1 {
@@ -131,9 +192,11 @@ func (l *loader) expandWorkflowCalls(spec *workflowSpecSource, parent *resolved.
 		if err != nil {
 			return err
 		}
-		digests[ref] = digest
+		if action.Agent != "" {
+			digest = l.templates[action.Agent].Ref.Digest
+		}
+		digests[alias] = digest
 	}
-	slices.Sort(calls)
 	for _, name := range calls {
 		s := (*spec.Stages)[name]
 		var call callSource
@@ -174,14 +237,30 @@ func (l *loader) expandWorkflowCalls(spec *workflowSpecSource, parent *resolved.
 		prev := parent.Stages[producer]
 		prev.ActionGate = &resolved.ActionGate{Artifact: call.Selector.Artifact, Field: call.Selector.Field, Choices: map[string]resolved.ActionTarget{}}
 		prev.On.Succeeded = resolved.TransitionAction{Kind: resolved.TransitionFail}
+		if typed {
+			g := prev.ActionGate
+			g.VisibleParameters = slices.Clone(call.VisibleParameters)
+			if len(g.VisibleParameters) == 0 {
+				g.VisibleParameters = nil
+			}
+			g.Menu = &contracts.ActionMenu{Actions: make(map[string]contracts.ActionSpec), AllowStop: prev.ResultGate != nil}
+		}
 		for index, alias := range aliases {
-			ref := actions[alias].Workflow
-			child := l.workflows[ref].Clone()
+			action := actions[alias]
+			child := children[alias].Clone()
+			selected := inputs
+			target := resolved.ActionTarget{Workflow: action.Workflow, Agent: action.Agent, Digest: digests[alias], Kind: action.Kind}
+			if typed {
+				selected, err = bindAction(alias, action, child, inputs, prev.ActionGate, &target)
+				if err != nil {
+					return fmt.Errorf("action %q: %w", alias, err)
+				}
+			}
 			prefix := fmt.Sprintf("%s_c%d_", name, index+1)
-			if err := inlineCall(parent, child, inputs, join, prefix, prev, check.Kind != 0); err != nil {
+			if err := inlineCall(parent, child, selected, join, prefix, prev, check.Kind != 0); err != nil {
 				return fmt.Errorf("call %q action %q: %w", name, alias, err)
 			}
-			target := resolved.ActionTarget{Workflow: ref, Digest: digests[ref], NextStage: prefix + child.EntryStage, Kind: actions[alias].Kind}
+			target.NextStage = prefix + child.EntryStage
 			if target.Kind != "" {
 				for _, stage := range child.Stages {
 					n, err := stage.TokenAmount()

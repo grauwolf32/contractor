@@ -28,6 +28,11 @@ func (s StageContextSnapshot) Pins() []StageContextPin {
 			result = append(result, StageContextPin{Name: name, Ref: value.Artifact.Clone()})
 		}
 	}
+	if a := s.Action; a != nil {
+		for i, ref := range a.Pins {
+			result = append(result, StageContextPin{Name: fmt.Sprintf("call/%03d", i), Ref: ref.Clone()})
+		}
+	}
 	if value := s.Continuation; value != nil {
 		result = append(result, StageContextPin{Name: "continuation/summary", Ref: value.SummaryArtifact.Clone()})
 		for name, ref := range value.Artifacts {

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-150 open tasks: 24 in progress, 104 pending, 4 partial, 18 deferred. 2392 finished: 2367 completed, 25 archived.
+150 open tasks: 24 in progress, 104 pending, 4 partial, 18 deferred. 2406 finished: 2381 completed, 25 archived.
 
 ## In progress
 
@@ -269,7 +269,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 12 | 74 | 110 | 73 | 152 |
-| Planners and the Worker model boundary (`planner-worker`) | 18 | 73 | 86 | 70 | 144 |
+| Planners and the Worker model boundary (`planner-worker`) | 18 | 73 | 88 | 70 | 146 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
@@ -278,7 +278,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 43 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 10 | 82 | 46 | 38 | 68 |
+| Workflow catalog and document workflows (`workflows`) | 10 | 92 | 46 | 40 | 70 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 6 | 55 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 35 | 65 | 74 | 124 | 100 |

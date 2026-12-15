@@ -109,6 +109,7 @@ func (h *catalogHandlers) getWorkflow(w http.ResponseWriter, r *http.Request) er
 
 func workflowSummaryReadModel(workflow resolved.ResolvedWorkflow) workflowSummaryResponse {
 	return workflowSummaryResponse{
+		Description:         workflow.Description,
 		TokenBudget:         workflow.TokenBudget,
 		StageTimeoutSeconds: workflow.StageTimeoutSeconds,
 		MaxSubtasks:         workflow.MaxSubtasks,
@@ -142,7 +143,7 @@ func workflowResourceReadModel(workflow resolved.ResolvedWorkflow) workflowResou
 		result.Stages[name] = workflowStageResponse{
 			CheckBeforeNext:     stage.CheckBeforeNext,
 			TokenGrant:          stage.TokenGrant,
-			ActionGate:          stage.ActionGate,
+			ActionGate:          publicActionGate(stage.ActionGate),
 			ResultGate:          stage.ResultGate,
 			StageTimeoutSeconds: stage.StageTimeoutSeconds,
 			Objective:           stage.Objective,
@@ -255,4 +256,17 @@ func (h *catalogHandlers) publishWorkflow(w http.ResponseWriter, r *http.Request
 	}
 	writeJSON(w, http.StatusCreated, workflowResourceReadModel(result.Resource.Body.(resolved.ResolvedWorkflow)))
 	return nil
+}
+
+// Keep private source bindings (including literals) inside the Run closure.
+func publicActionGate(g *resolved.ActionGate) *resolved.ActionGate {
+	if g == nil {
+		return nil
+	}
+	out := &resolved.ActionGate{Artifact: g.Artifact, Field: g.Field, Choices: make(map[string]resolved.ActionTarget, len(g.Choices))}
+	for k, t := range g.Choices {
+		t.Parameters = nil
+		out.Choices[k] = t
+	}
+	return out
 }

@@ -593,6 +593,10 @@ func (s *laneTestStore) ListTerminalStageExecutionsWithAllocations(context.Conte
 	return nil, nil
 }
 
+func (s *laneTestStore) SuccessfulPredecessor(context.Context, string, string) (runstore.StageExecution, error) {
+	return runstore.StageExecution{}, runstore.ErrNotFound
+}
+
 func (s *laneTestStore) GetStageExecution(context.Context, string) (runstore.StageExecution, error) {
 	return runstore.StageExecution{}, errors.New("unexpected Stage read")
 }

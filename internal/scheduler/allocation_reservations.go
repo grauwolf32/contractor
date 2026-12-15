@@ -234,6 +234,7 @@ func verifyReservations(
 			reservation.AgentTemplate.IsToolWorker() != binding.AgentTemplate.IsToolWorker() ||
 			agentUsesHTTPRequest(reservation.AgentTemplate) != agentUsesHTTPRequest(binding.AgentTemplate) ||
 			!reflect.DeepEqual(reservation.Workspace, binding.Workspace) ||
+			!reflect.DeepEqual(reservation.ActionMenu, binding.ActionMenu) ||
 			!reflect.DeepEqual(reservation.PreparedDocument, binding.PreparedDocument) ||
 			!equalRunMetadataLabels(reservation.RunMetadataLabels, run.MetadataLabels) ||
 			!reflect.DeepEqual(reservation.CompletionContract, binding.CompletionContract) {

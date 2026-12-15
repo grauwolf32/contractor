@@ -17,6 +17,7 @@ import jcs
 import pytest
 from fakes import finding_collection
 from fakes.allocation_rpc import AllocationRPCFixture
+from fakes.artifact_reads import read_assigned
 from fakes.artifact_responses import ArtifactHTTPResponse
 from fakes.worker_state import WorkerState
 from google.adk.tools import FunctionTool
@@ -311,7 +312,7 @@ def test_shared_go_python_fixture_and_exact_consumer_reads():
                 assert ref["revision"].startswith("consumer-revision-")
                 assert document["source"]["ref"]["revision"] == "rev-1"
                 assert document["source"]["scope"]["kind"] == "run"
-                read = await reader(cursor=reader._cursors.issue(ArtifactRef.model_validate(ref)))
+                read = await read_assigned(reader, ArtifactRef.model_validate(ref))
                 assert read["text"].encode() == contents[ref["name"]]
         first, second = result["items"]
         assert first["evidence"][0]["digest"] == second["evidence"][0]["digest"]

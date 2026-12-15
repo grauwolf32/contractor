@@ -50,6 +50,7 @@ from contractor_runtime.toolsets.common.operations import (
     OperationSources,
     freeze_observation,
 )
+from contractor_runtime.worker.handoff import MAX_HANDOFF_CORRECTIONS, HandoffCorrection
 from contractor_runtime.worker.observations import (
     WorkspaceObservationReducer,
     WorkspaceObservationSource,
@@ -193,6 +194,10 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._completion_ready = completion_ready
         self._terminal_write = terminal_write
         self._single_call = False
+        self._mixed_terminal = False
+        self.handoff_correction: HandoffCorrection | None = None
+        self.finalizing_handoff = False
+        self._handoff_requested = False
         self.terminal_settled = False
         self.terminal_ref: ArtifactRef | None = None
         self._clock = clock
@@ -228,6 +233,10 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._tool_cancellation_observed = False
         self._tool_execution_error_code = None
         self._single_call = False
+        self._mixed_terminal = False
+        self.handoff_correction = None
+        self.finalizing_handoff = False
+        self._handoff_requested = False
         self.terminal_settled = False
         self.terminal_ref = None
         self._prepared = (invocation_id, subtask_id)
@@ -323,6 +332,10 @@ class WorkerInstrumentationPlugin(BasePlugin):
             )
             _install_session_snapshot(invocation_context, snapshot)
 
+    @property
+    def model_phase(self) -> CostPhase:
+        return "finalization" if self.finalizing_handoff else "main"
+
     async def before_model_callback(self, *, callback_context: Any, llm_request: Any) -> None:
         del llm_request
         async with self._lock:
@@ -337,6 +350,13 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 # joined before Runtime enters its ordinary publication path.
                 raise WorkerCompletionRequested()
             budget = self._budget()
+            if self.finalizing_handoff:
+                if self._handoff_requested:
+                    raise WorkerModelResponseError()
+                if budget is not None:
+                    # A decision is useless if the writer cannot be admitted.
+                    budget.require_tool_capacity()
+                self._handoff_requested = True
             if budget is not None and (
                 budget.should_summarize()
                 or (self._summarizer_enabled and budget.tool_limit_reached())
@@ -351,6 +371,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
             if (
                 budget is not None
                 and self._compaction is not None
+                and not self.finalizing_handoff
                 and (
                     budget.model_limit_reached()
                     or budget.tool_limit_reached()
@@ -363,7 +384,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 budget.before_model_call()
             reducer = self._require_reducer()
             self._operations.begin_response()
-            self._metrics.record_model_call()
+            self._metrics.record_model_call(phase=self.model_phase)
             reducer.record_model_call()
             self._pending_models.append(
                 start_isolated_span(
@@ -372,6 +393,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                     {
                         "operation.kind": "model",
                         "model.alias": self._model_alias,
+                        "model.phase": self.model_phase,
                     },
                 )
             )
@@ -396,13 +418,15 @@ class WorkerInstrumentationPlugin(BasePlugin):
             if not self._pending_models:
                 return
             content = getattr(llm_response, "content", None)
+            calls = [
+                part.function_call.name
+                for part in getattr(content, "parts", None) or ()
+                if getattr(part, "function_call", None) is not None
+            ]
             if self._terminal_write is not None:
-                self._single_call = (
-                    sum(
-                        getattr(part, "function_call", None) is not None
-                        for part in getattr(content, "parts", None) or ()
-                    )
-                    == 1
+                self._single_call = len(calls) == 1
+                self._mixed_terminal = len(calls) > 1 and any(
+                    name in self._terminal_write.action_names for name in calls
                 )
             for part in getattr(content, "parts", None) or ():
                 function_call = getattr(part, "function_call", None)
@@ -413,12 +437,16 @@ class WorkerInstrumentationPlugin(BasePlugin):
             usage = llm_response.usage_metadata
             capture_span_content(span, output=lambda: llm_response.content)
             with diagnostic_phase("usage_recording"):
-                self._metrics.record_model_usage(usage)
+                self._metrics.record_model_usage(usage, phase=self.model_phase)
                 self._require_reducer().record_model_usage(usage)
             attributes = usage_attributes(usage)
             limited = output_limit_reached(llm_response)
             empty = empty_stop_response(llm_response)
-            failure = WorkerModelResponseError() if model_response_failed(llm_response) else None
+            failure = (
+                WorkerModelResponseError()
+                if model_response_failed(llm_response) or (self.finalizing_handoff and calls)
+                else None
+            )
             self._model_output_limited = self._model_output_limited or limited
             if limited:
                 attributes["error.type"] = "OutputTokenLimitExceeded"
@@ -450,7 +478,12 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 ):
                     self._recovery_batch = self._response_recovery_used
                     self._response_recovery_used = False
-                if budget is not None and self._compaction is not None and failure is None:
+                if (
+                    budget is not None
+                    and self._compaction is not None
+                    and failure is None
+                    and not self.finalizing_handoff
+                ):
                     # Stops before this response's tools are dispatched.
                     self._compaction.after_main_response(budget.latest_prompt_tokens)
                 if failure is not None:
@@ -504,7 +537,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 self._metrics.record_model_error(error)
                 self._require_reducer().record_model_error()
                 if received:
-                    self._record_spent_usage_locked(usage)
+                    self._record_spent_usage_locked(usage, phase=self.model_phase)
                     if self._compaction is not None and response_generation > 0:
                         compaction_prompt = (
                             response_generation,
@@ -672,10 +705,13 @@ class WorkerInstrumentationPlugin(BasePlugin):
             correlation_id = f"{invocation_id}:tool:{ordinal}"
             metric_token = bind_tool_metric_correlation(correlation_id)
             cursor = getattr(owner, "artifact_observation_cursor", None) if known else None
+            # Allocation and invocation metrics use the same selected operation.
+            # Traces retain the specific function called by the model.
+            operation = getattr(owner, "operation_tool_name", name) if known else name
             pending = _PendingTool(
                 correlation_id=correlation_id,
                 invocation_id=invocation_id,
-                name=name,
+                name=operation if operation in self._allowed_tool_names else name,
                 started_ns=time.perf_counter_ns(),
                 started_at=datetime.now(UTC).isoformat(),
                 span=start_isolated_span(
@@ -722,6 +758,9 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 if not self._single_call or self.terminal_settled:
                     rejection = ToolInputError("Submit the terminal write alone in one tool call.")
                 self._single_call = False
+            if self._mixed_terminal:
+                # Reject every sibling, irrespective of ADK scheduling order.
+                rejection = ToolInputError("Submit a handoff alone in one tool call.")
             if rejection is not None:
                 pending.error = rejection
                 if self._tool_rejected is not None:
@@ -896,7 +935,9 @@ class WorkerInstrumentationPlugin(BasePlugin):
 
     def _finish_main_observation(self) -> int:
         started, generation = self._model_observations.pop(0)
-        self._metrics.record_model_duration("main", int(max(0, self._clock() - started) * 1000))
+        self._metrics.record_model_duration(
+            self.model_phase, int(max(0, self._clock() - started) * 1000)
+        )
         return generation
 
     def _finish_auxiliary_observation(self, phase: str) -> None:
@@ -1028,6 +1069,52 @@ class WorkerInstrumentationPlugin(BasePlugin):
     def projection_failed(self) -> bool:
         return self._projection_failed
 
+    def confirm_terminal_write(self, observed: ArtifactRef | None, result: Any) -> None:
+        self.terminal_settled = True
+        if (
+            observed is not None
+            and isinstance(result, Mapping)
+            and result.get("artifact") == observed.model_dump(by_alias=True)
+        ):
+            self.terminal_ref = observed
+
+    def prepare_handoff_correction(self, correction: HandoffCorrection) -> None:
+        previous = self.handoff_correction
+        if (
+            not self.finalizing_handoff
+            or not self._handoff_requested
+            or self.terminal_settled
+            or correction.attempt != (previous.attempt + 1 if previous else 1)
+            or correction.attempt > MAX_HANDOFF_CORRECTIONS
+        ):
+            raise RuntimeError("Unexpected handoff correction")
+        self.handoff_correction = correction
+        self._handoff_requested = False
+
+    async def publish_handoff(self, owner: Any, name: str, args: dict[str, str]) -> None:
+        """Run the same prepared writer after the tool-free Runner turn has joined."""
+        if (
+            not self.finalizing_handoff
+            or not self._handoff_requested
+            or self.terminal_settled
+            or self._terminal_write is None
+            or owner.terminal_write is not self._terminal_write
+            or name not in self._terminal_write.action_names
+        ):
+            raise RuntimeError("Unexpected handoff publication")
+        self._admit_call()
+        budget = self._budget()
+        if budget is not None:
+            budget.before_tool_call()
+        cursor = owner.artifact_observation_cursor
+        failed = True
+        try:
+            result = await owner(name, args)
+            failed = False
+            self.confirm_terminal_write(self._observe_artifacts(owner, cursor), result)
+        finally:
+            self._require_reducer().record_tool_call(owner.name, failed=failed)
+
     async def _finish_tool_locked(
         self,
         pending: _PendingTool,
@@ -1060,13 +1147,11 @@ class WorkerInstrumentationPlugin(BasePlugin):
         ):
             # Never repeat a successful write to repair its own receipt. A missing
             # or inconsistent revision fails closed after the Runner has joined.
-            self.terminal_settled = True
-            if (
-                observed is not None
-                and isinstance(result, Mapping)
-                and result.get("artifact") == observed.model_dump(by_alias=True)
-            ):
-                self.terminal_ref = observed
+            self.confirm_terminal_write(observed, result)
+            if self.terminal_ref is not None:
+                # A confirmed terminal response is already final in ADK. Keep
+                # the pre-model guard for a missing receipt or SDK continuation.
+                callback_context.actions.skip_summarization = True
         if not failed:
             extractor = getattr(pending.owner, "contractor_observation", None)
             workspace = self._workspace_observations

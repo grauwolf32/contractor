@@ -1,0 +1,70 @@
+schema_version: '1.0'
+id: V580-008
+title: Expose named and cursor artifact reads as explicit model functions
+milestone: server-operations-2026-12
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+depends_on: [V580-007]
+languages: [python, go, markdown]
+goal: Let the model select a current artifact or an exact cursor without guessing which inputs are required.
+demonstration: A Worker sees required namespace and name on one function and required cursor on the other. It reads a page, follows an exact cursor across a change and repairs missing inputs without touching the store.
+context:
+  authority: >-
+    On 2026-12-16 the user requested two explicit forms and clearer model tools.
+    P5 recorded 147 rejected reads out of 170 and satisfies the V500-025 condition
+    for revisiting one model function. Preserve matching assertions and the single grant.
+  specification:
+    - docs/spec/artifacts/artifact-store.md#ART-R148
+    - docs/spec/tools/toolsets.md#TLS-R42
+    - docs/spec/tools/toolsets.md#TLS-R44
+    - docs/spec/tools/toolsets.md#TLS-R50
+    - docs/spec/execution/worker.md#WRK-R205
+  decision: >-
+    The original declaration permitted an empty object. Split the required selectors at the
+    model boundary. For now retain the approved optional assertions on cursor reads because
+    they cannot change the version and earlier models repeated matching selectors.
+    The user suggested keeping revision selection inside the tool. A named input function
+    backed by invocation_artifacts could remove long first-read cursors. This remains a
+    proposal pending a choice of interface. Reading current on every page could mix revisions.
+    Existing immutable instruction examples with cursor calls receive explicit repair feedback.
+  boundary: >-
+    The existing run-artifacts@1/read_artifact selection owns both model functions.
+    The toolset owns selection and diagnostic text, ADK exposes the signatures.
+    Share the exact reader, cursor authority, repeat and operation record with no new Server grant.
+    Reassess if model traces still show incomplete addressing despite required selectors.
+scope:
+  in: [ADK declaration and dispatch, argument feedback, read guidance, cursor consumers, specification, focused tests]
+  out: [Changing handoff retries, model defaults, immutable prior instructions and pins, demo redeployment]
+requirements:
+  - {id: R1, text: Expose two closed named functions with distinct required selectors only for the existing read grant.}
+  - {id: R2, text: Reject missing and mismatched input without I/O and preserve exact version and page semantics through the real ADK path.}
+failure_outcomes:
+  - operation: Read an artifact
+    permanent: Reject invalid inputs with bounded correction guidance before I/O.
+    retryable: Keep ordinary bounded tool correction and transport behavior.
+    ambiguous: Never substitute the current version for an invalid cursor.
+    cancelled: Reuse the shared reader and existing cleanup.
+    timeout: Keep the original deadline.
+cardinality:
+  - {collection: Model functions per read grant, expected: 2, maximum: 2, bound: One pair per selected reader and the existing per-read limits.}
+lifecycle:
+  - {entity: Read cursors, delete: Existing invocation cleanup, retention: No new persisted state or grants.}
+acceptance_criteria:
+  - {id: A1, given: A selected reader, when: ADK encodes tools, then: Required fields and examples describe both forms with no extra grant.}
+  - {id: A2, given: A pinned page and a newer binding, when: The model continues or uses invalid inputs, then: It sees the original page or bounded feedback and no guessed current read.}
+tests:
+  - command: >-
+      cd runtime && .venv/bin/python -m pytest -o addopts= -q --tb=short tests/test_artifact_cursors.py tests/test_run_artifacts_toolset.py tests/test_text_artifacts_toolset.py tests/test_worker_guidance.py tests/test_tool_repeats.py tests/test_action_completion.py tests/test_worker_function_tools.py tests/test_adk_runtime.py tests/test_operation_sources.py tests/test_artifact_images.py tests/test_hypothesis_result_context.py tests/test_findings_reader_toolset.py tests/test_tool_versions.py tests/test_instrumentation.py tests/test_adk_gateway_conformance.py tests/test_adk_runtime_history.py tests/test_agent_skill_lifecycle.py tests/test_worker_artifact_bindings.py
+    covers: [A1, A2]
+  - command: >-
+      go test -count=1 -tags=e2e ./tests/e2e
+      -run '^Test(RuntimeManagedMaterialVersionsAcrossProcesses|WorkflowActionAcrossProductionProcesses|WorkerResultFeedbackProductionBoundary|ArtifactImagesAcrossProcesses|LocalGoToPythonArtifactCopy|DomainGatewayFindsNamedInputAfterParameterBlock|DomainGatewayScriptedModelFailureAdvancesWithoutFixtureFailure)$|^TestRuntimeGuidanceAcrossProductionProcesses$/^exact-reads-and-checkpoint-images$'
+      -timeout=12m
+    covers: [A1, A2]
+  - {command: python3 scripts/check_spec.py, covers: [A1, A2]}
+
+implementation_commit: a99e3978c72c86d3de0881c57356cc8dc1c24403
+verification: >-
+  610 focused pytest cases passed. Eight selected Go roots passed across three invocations, including six process scenarios on disposable PostgreSQL and the exact read checkpoint subtest. Two initial startup failures were fixed under V577-010 and rerun. Ruff, spec, task checks and git diff --check passed. No live rerun, release or change to finalization.

@@ -216,7 +216,9 @@ and requires exactly one member for the observed Task and exact hypothesis
 revision in the original Audit. Exploration requires no hypothesis association.
 It returns the accepted model judgment as bounded excerpts of rationale, tested
 conditions and limitations, with explicit truncated-field indicators and an exact
-read cursor from the invocation's existing cursor owner for full reads. It neither synthesizes a verdict
+`inputName` for full reads through `read_input`. Bind `material/<key>` to the
+trusted exact ref after successful rendering. Keep at most the 32 frozen
+observations during this invocation and reject rebinding. It neither synthesizes a verdict
 nor reconciles contradictory conditions. Technical gaps remain separate, including
 when a failed execution retained a conclusion. A gap without a result has no model
 judgment. The read creates no result, proposal or hypothesis; invalid exact bytes
@@ -229,7 +231,7 @@ Native Artifact transport errors keep their existing classifications. Result
 parsing and digest work run off the event loop; repeated shared material within
 one overview is decoded once; only compact projections are cached. The existing selected-version owner pins returned
 selectors. History is always identified as bounded and refers only to the frozen context,
-never a live Audit collection. Full details use the existing exact read cursor.
+never a live Audit collection. Full details use the exact assigned input name.
 
 For each selected check, the same observation query may project up to 32
 input forks from its exact Run. Only a direct project or user revision,
@@ -250,12 +252,12 @@ and marks `earlier_revision` only for rows citing a strictly earlier creation
 time than another selected citation of that binding. Ties prove no order.
 Equal content, free text, hypothesis grounds and shared result membership
 cannot establish a link. Neither grouping nor ordering changes any judgment,
-gap, selection, cursor or budget. Drop optional hints as a unit before
+gap, selection, input name or budget. Drop optional hints as a unit before
 exceeding the context or overview byte limit.
 
 Only the Workflow's pinned AgentTemplate toolset version selects the
 presentation. Both versions use the same zero-argument read, proposal
-submission, authority, frozen observations, source revisions and cursors.
+submission, authority, frozen observations, source revisions and input names.
 No model flag, prose, Stage transition or scheduler action controls this.
 Version 2 considers the first selected row with measured clipping of
 `limitations` or `tested_conditions`, preferring limitations within that row.
@@ -268,7 +270,7 @@ when the change fits LIM-ACT-9. Measure the net difference in canonical
 UTF-8 JSON, including escaping, list delimiters and marker removal, against
 the ordinary overview after its independent hint budget check. Otherwise
 keep the ordinary view unchanged and stop. Never drop another field, hint,
-gap, row or cursor to make room. No additional read or model call, Task,
+gap, row or input name to make room. No additional read or model call, Task,
 budget reservation, reselection or cursor advancement follows from rendering.
 The ordinary selection remains available for every existing pin.
 

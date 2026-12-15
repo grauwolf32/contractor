@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -146,6 +147,7 @@ type domainGatewayStage struct {
 }
 
 type domainGatewayStep struct {
+	structured   bool
 	tool         string
 	arguments    func(map[string]any) (map[string]any, error)
 	validate     func(map[string]any) error
@@ -359,7 +361,7 @@ func (g *domainGateway) awaitInitialRelease(ctx context.Context) bool {
 func (g *domainGateway) next(request map[string]any) (map[string]any, string, int, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	if strings.TrimPrefix(fmt.Sprint(request["model"]), "openai/") == "worker-compactor-model" && g.compactSummary != "" {
+	if g.compactSummary != "" && requestHasNoModelTools(request) && request["response_format"] != nil {
 		g.compactions++
 		encoded, err := json.Marshal(map[string]string{"summary": g.compactSummary})
 		return map[string]any{"role": "assistant", "content": string(encoded)}, "stop", g.calls, err
@@ -371,23 +373,31 @@ func (g *domainGateway) next(request map[string]any) (map[string]any, string, in
 	if g.stepIndex >= len(stage.steps) {
 		return nil, "", 0, fmt.Errorf("invalid script position for %s", stage.name)
 	}
-	tools, err := requestToolNames(request)
-	if err != nil {
-		return nil, "", 0, fmt.Errorf("%s: %w", stage.name, err)
-	}
-	wantTools := append([]string(nil), stage.tools...)
-	sort.Strings(wantTools)
-	if !equalStringSlices(tools, wantTools) {
-		return nil, "", 0, fmt.Errorf("%s exposed tools %v, want %v", stage.name, tools, wantTools)
-	}
-
 	stepNumber := g.stepIndex + 1
 	step := stage.steps[g.stepIndex]
+	var tools []string
+	if step.structured {
+		if !requestHasNoModelTools(request) || request["tool_choice"] != nil || request["response_format"] == nil {
+			return nil, "", 0, fmt.Errorf("%s expected tool-free structured output", stage.name)
+		}
+	} else {
+		var err error
+		tools, err = requestToolNames(request)
+		if err != nil {
+			return nil, "", 0, fmt.Errorf("%s: %w", stage.name, err)
+		}
+		wantTools := expectedModelTools(stage.tools)
+		sort.Strings(wantTools)
+		if !equalStringSlices(tools, wantTools) {
+			return nil, "", 0, fmt.Errorf("%s exposed tools %v, want %v", stage.name, tools, wantTools)
+		}
+	}
 	if step.validate != nil {
 		if validateErr := step.validate(request); validateErr != nil {
 			return nil, "", 0, fmt.Errorf("%s step %d: %w", stage.name, stepNumber, validateErr)
 		}
 	}
+	tool := step.tool
 	var message map[string]any
 	finishReason := "tool_calls"
 	var responseErr error
@@ -402,8 +412,12 @@ func (g *domainGateway) next(request map[string]any) (map[string]any, string, in
 		if buildErr != nil {
 			return nil, "", 0, fmt.Errorf("%s step %d: %w", stage.name, stepNumber, buildErr)
 		}
+		// Scripted reads of pinned stage inputs use the exact reader.
+		if _, current := arguments["namespace"]; tool == "read_artifact" && !current && arguments["name"] != nil {
+			tool = "read_input"
+		}
 		message = toolCallMessage(
-			fmt.Sprintf("domain-%d-%d", g.stageIndex+1, stepNumber), step.tool, arguments,
+			fmt.Sprintf("domain-%d-%d", g.stageIndex+1, stepNumber), tool, arguments,
 		)
 	} else {
 		for _, binding := range step.artifacts {
@@ -423,7 +437,6 @@ func (g *domainGateway) next(request map[string]any) (map[string]any, string, in
 	}
 	g.calls++
 	call := g.calls
-	tool := step.tool
 	if step.modelFail {
 		tool = "<model-error>"
 	} else if tool == "" {
@@ -788,6 +801,15 @@ func walkDomainJSON(value any, visit func(map[string]any)) {
 	}
 }
 
+// Steps select capabilities. A single Run reader grant declares both functions.
+func expectedModelTools(grants []string) []string {
+	names := slices.Clone(grants)
+	if slices.Contains(grants, "read_artifact") {
+		names = append(names, "read_input")
+	}
+	return names
+}
+
 func requestToolNames(request map[string]any) ([]string, error) {
 	raw, ok := request["tools"].([]any)
 	if !ok || len(raw) == 0 {
@@ -830,24 +852,17 @@ func equalStringSlices(left, right []string) bool {
 	return true
 }
 
-// Model readers use Runtime-issued positions; reference metadata remains informational.
+// Named task keys resolve to invocation-owned exact refs.
 func stageReadArguments(slot string, extra map[string]any) func(map[string]any) (map[string]any, error) {
 	return func(request map[string]any) (map[string]any, error) {
-		if len(extra) > 0 {
-			return stageSourceArguments(slot, extra)(request)
+		if _, ok := stageArtifact(request, slot); !ok {
+			return nil, fmt.Errorf("missing named input %q", slot)
 		}
-		cursor := ""
-		walkDomainJSON(request, func(object map[string]any) {
-			if ref, ok := object[slot].(map[string]any); ok {
-				if value, ok := ref["readCursor"].(string); ok {
-					cursor = value
-				}
-			}
-		})
-		if cursor == "" {
-			return nil, fmt.Errorf("Stage input %q has no exact read cursor", slot)
+		args := map[string]any{"name": slot}
+		for key, value := range extra {
+			args[key] = value
 		}
-		return map[string]any{"cursor": cursor}, nil
+		return args, nil
 	}
 }
 

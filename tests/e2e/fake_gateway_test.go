@@ -246,6 +246,7 @@ func toolCallMessage(id, name string, arguments map[string]any) map[string]any {
 }
 
 func selectedTools(request map[string]any, expected ...string) bool {
+	expected = expectedModelTools(expected)
 	raw, ok := request["tools"].([]any)
 	if !ok || len(raw) != len(expected) {
 		return false
