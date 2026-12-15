@@ -13,10 +13,9 @@ execution-manifest and `check-results` package authoring below is retired and
 provides no alternative Runtime reader or completion path.
 
 It extends the ordinary Worker result path ([worker](../execution/worker.md))
-and Audits ([audits](audits.md)). Where those documents describe mandatory LLM
-serialization or one-shot Audit submission, this document defines the
-explicit opt-in exception. It does not replace ordinary Workflow
-finalization.
+and Audits ([audits](audits.md)). It defines the explicit opt-in contract
+for checking item completeness and publishing a sealed collection. Both
+ordinary and Audit results are assembled by Runtime.
 
 It leaves to other documents:
 
@@ -60,8 +59,8 @@ document owns are:
 
 - **Audit-check completion contract.** `audit-check-results@1`, the opt-in
   completion strategy that a trusted Audit check binding pins to one logical
-  Worker; it replaces the ordinary LLM serializer with Runtime-side result
-  collection, a completeness gate, deterministic publication and a
+  Worker. It adds Runtime-side result collection, a completeness gate,
+  deterministic publication and a
   Runtime-authored `WorkerResult`.
 - **`workerCompletion`.** The field of an AuditProfile check-workflow binding
   that selects the contract kind and, through `stage` and `agent`, the one
@@ -96,7 +95,7 @@ The Worker completion boundary selects one of two strategies:
 
 | Selected contract | Completion behavior |
 | --- | --- |
-| Omitted / ordinary | Existing terminal text → one-shot tool-free LLM serializer → trusted projection. Existing optional summarizer remains unchanged. No mandatory Audit tool check. |
+| Omitted / ordinary | Terminal text → local Runtime validation → trusted projection. Existing optional summarizer remains unchanged. No mandatory Audit tool check. |
 | `audit-check-results@1` | Check Runtime's validated per-item collection → seal → deterministic ZIP publication → Runtime-authored WorkerResult. No LLM serializer. |
 
 Under the Audit-check strategy the boundary outcomes of
@@ -179,18 +178,18 @@ sequenceDiagram
 
 **AWC-R1.** The `audit-check-results@1` contract is an opt-in strategy at the
 common Worker completion boundary ([WRK-R62](../execution/worker.md)), enabled
-only by the trusted Audit check binding (AWC-R15). It replaces the ordinary LLM
-serializer ([WRK-R43](../execution/worker.md)) for the selected Worker without
-changing ordinary Workflow behavior.
+only by the trusted Audit check binding (AWC-R15). For the selected Worker,
+the sealed collection supplies the result in place of ordinary terminal text
+([WRK-R43](../execution/worker.md)).
 
 **AWC-R2.** The strategy uses the same semantic completion boundary as ordinary
-completion, before terminal `WorkerCompletion` and not during allocation drain,
-and does not invoke the ordinary LLM serializer.
+completion, before terminal `WorkerCompletion`. Allocation drain never triggers
+a publication.
 
 **AWC-R3.** The strategy performs its completeness gate before terminal State
 or session teardown, may continue the same invocation within its remaining
 budget, and supplies only Runtime-verified publication receipts. Its phase,
-failure and accounting rules supplement the ordinary serializer rules of
+failure and accounting rules supplement the common result assembly rules of
 [worker](../execution/worker.md).
 
 **AWC-R4.** Ordinary Workflows do not acquire this completion rule, and
@@ -700,7 +699,7 @@ report and diagnostic mechanisms: contract kind, phase (`collecting`, `sealed`,
 count and a stable failure code.
 
 **AWC-R109.** Terminal facts are persisted so that failed Runs can distinguish
-incomplete collection, publication failure and ordinary LLM serialization
+incomplete collection, publication failure and ordinary result validation
 failure (LIFE-AWC-3).
 
 **AWC-R110.** Missing item IDs belong in bounded diagnostics, not in metric

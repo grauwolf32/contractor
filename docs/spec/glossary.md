@@ -102,7 +102,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Audit workspace snapshot** — The owner-scoped SQL snapshot returned by GET /v1/audits/{auditId}/workspace, carrying auditRevision and asOf with current-round and whole-Audit counts. Owner: [Web UI](ui/ui.md).
 
-**Audit-check completion contract** — `audit-check-results@1`, the opt-in completion strategy a trusted Audit check binding pins to one logical Worker, replacing the ordinary LLM serializer with Runtime-side result collection, a completeness gate, deterministic publication and a Runtime-authored WorkerResult. Owner: [Audit Worker completion](audits/worker-completion.md).
+**Audit-check completion contract** — `audit-check-results@1`, the opt-in completion strategy a trusted Audit check binding pins to one logical Worker. It adds Runtime-side result collection, a completeness gate, deterministic publication and a Runtime-authored WorkerResult. Owner: [Audit Worker completion](audits/worker-completion.md).
 
 **`audit-managed` publication mode** — The trusted-only `publication_mode` of Audit child Runs that suppresses ordinary `outputs/<slot>` publication and is not accepted from the public Run-create API. Owner: [Projects](artifacts/projects.md).
 

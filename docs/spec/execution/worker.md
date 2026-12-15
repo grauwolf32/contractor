@@ -813,9 +813,9 @@ organization does not enable additional publicly selectable completion
 strategies.
 
 **WRK-R64.** When no completion contract is selected, the ordinary
-strategy applies: the terminal text passes through the one-shot tool-free LLM
-serializer to the trusted projection, the optional terminal summarizer applies
-unchanged, and there is no mandatory Audit tool check. The opt-in
+strategy applies. Runtime validates terminal text and projects trusted
+references locally (WRK-R43 through WRK-R55). The optional terminal summarizer
+retains its own activation rules. No Audit tool check is required. The opt-in
 `audit-check-results@1` strategy at the same boundary, including its
 completeness gate, continuation within one logical invocation, publication and
 accounting, is owned by [Audit Worker completion](../audits/worker-completion.md).
