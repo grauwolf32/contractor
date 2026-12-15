@@ -1,0 +1,65 @@
+schema_version: "1.0"
+id: V497-063
+title: Share the Runs switch style across single-choice filters
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P2
+status: in_progress
+depends_on: [V497-062]
+languages: [typescript]
+goal: Make mutually exclusive filters recognizable in narrow lists and wide toolbars.
+demonstration: >-
+  Switch state in Checks and choose Source in Library check types. Both retain an
+  obvious active choice, readable counts where available and visible keyboard focus.
+context:
+  authority: User requested consistent switches on 2026-12-15 and highlighted Checks and Library.
+  specification: docs/spec/ui/ui.md#UI-R139
+  decision: >-
+    Put the Queue appearance in the shared UI layer. Route code owns selection,
+    counts and page layout. Keeping local copies of the pressed styles let filters
+    drift. Reserve distinct treatments for navigation and independent actions.
+scope:
+  in:
+    - FilterChips in Checks, Issues, Projects, Evals, Runs and Operations
+    - Equivalent single-choice filters in Library and Materials and compact view and metric selectors
+  out: [Navigation links, selectable records, action buttons, multi-select and server behavior]
+requirements:
+  - id: R1
+    text: Share grouped background, compact options, focus and selected state across themes.
+  - id: R2
+    text: Keep counts, pressed names, filter URLs, choice order and accessible narrow layouts.
+failure_outcomes:
+  - operation: Existing list and dashboard reads
+    permanent: Preserve existing error and empty states.
+    retryable: Preserve retry controls.
+    ambiguous: No additional writes.
+    cancelled: Existing cancellation behavior.
+    timeout: No new requests or timeouts.
+cardinality:
+  - collection: Filter options
+    expected: Two to six choices per group, with optional loaded counts
+    maximum: Existing per-view enum or material kind list and its All choice
+    bound: No added data reads or per-record controls.
+lifecycle:
+  - entity: Selection
+    delete: The existing clear or All choice resets that dimension.
+    cascade: Existing view-specific cursor and detail reset rules.
+    retention: Existing query or component state.
+acceptance_criteria:
+  - id: A1
+    given: Checks and Library list panels at desktop and phone widths
+    when: A user changes the pressed filter using pointer or keyboard
+    then: Selection and counts remain readable within each group using the same visual treatment.
+  - id: A2
+    given: Other list and dashboard filters in light, dark and black themes
+    when: Choosing filters and resizing
+    then: Existing choices work and active states are visible without horizontal page overflow.
+tests:
+  - command: cd ui && corepack pnpm exec vitest run src/ui/list.test.tsx
+    covers: [A1, A2]
+  - command: >-
+      node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs"; await runBrowserGate("switches", "Shared filters", ["e2e/queue-overviews.spec.ts","e2e/audit-presets.spec.ts"]);'
+    covers: [A1]
+  - command: cd ui && node scripts/check-css.mjs
+    covers: [A2]

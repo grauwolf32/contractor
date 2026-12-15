@@ -244,34 +244,6 @@
 .library-note[data-tone="warning"] > strong {
   color: var(--warning);
 }
-.library-segmented {
-  display: inline-flex;
-  gap: var(--space-0-5);
-  padding: var(--space-1);
-  border-radius: var(--radius-lg);
-  background: var(--chrome);
-}
-
-.library-segmented button {
-  height: 1.625rem;
-  padding: 0 var(--space-2-5);
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 700;
-}
-
-.library-segmented button:hover {
-  color: var(--text);
-}
-
-.library-segmented button[aria-pressed="true"] {
-  border-color: var(--line);
-  background: var(--surface);
-  color: var(--text);
-}
-
 @media (max-width: 640px) {
   .library-title {
     font-size: 1.375rem;

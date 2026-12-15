@@ -662,26 +662,6 @@
   color: var(--muted);
   font-size: var(--text-xs);
 }
-.ops-page .ui-filter-chips {
-  display: flex;
-  gap: 0;
-  width: fit-content;
-  padding: var(--space-0-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--sunken);
-}
-.ops-page .ui-filter-chips > button {
-  border-radius: var(--radius-xs);
-  border-color: transparent;
-  background: transparent;
-  padding: var(--space-1) var(--space-3);
-  font-weight: 500;
-}
-.ops-page .ui-filter-chips > button[aria-pressed="true"] {
-  border-color: var(--sel-line);
-  background: var(--surface);
-}
 .ops-agent-toolbar {
   display: flex;
   align-items: center;

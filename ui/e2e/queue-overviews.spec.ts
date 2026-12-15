@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { presetFixture } from "../src/test/audit-presets-fixture";
 import { audit, finding, project, workspace } from "../src/test/builders";
 import { ownerListResponse } from "../src/test/owner-lists";
 import {
@@ -257,4 +258,119 @@ for (const [width, theme] of [
       }
     },
   );
+}
+
+for (const theme of ["dark", "light", "black"]) {
+  test(`Checks and Library use the same filter switch in ${theme}`, async ({
+    page,
+  }, info) => {
+    await page.addInitScript(
+      (value) => localStorage.setItem("contractor.theme", value),
+      theme,
+    );
+    const checks = Array.from({ length: 59 }, (_, i) =>
+      audit("project_a", "audit_" + i, i < 54 ? "completed" : "failed"),
+    );
+    await mockAPI(page, async (route, _request, url) => {
+      const owner = ownerListResponse(url, { projects, audits: checks });
+      if (owner) return fulfillResponse(route, owner);
+      if (url.pathname === "/v1/projects")
+        return fulfillJSON(route, {
+          items: projects,
+          page: { hasMore: false },
+        });
+      const row = checks.find(
+        (a) => url.pathname === "/v1/audits/" + a.auditId + "/workspace",
+      );
+      if (row) return fulfillJSON(route, workspace(row));
+      if (url.pathname === "/v1/audit-profiles")
+        return fulfillJSON(route, {
+          items: [presetFixture],
+          page: { hasMore: false },
+        });
+      if (url.pathname === "/v1/audit-profiles/source-review/versions/1")
+        return fulfillJSON(route, presetFixture, 200, {
+          ETag: '"' + presetFixture.ref.digest + '"',
+        });
+      return fulfillEmptyPageOrNotFound(route);
+    });
+    let reference;
+    for (const section of ["checks", "library"]) {
+      const inChecks = section === "checks";
+      await page.goto(inChecks ? "/checks" : "/catalog/audit-presets");
+      const group = page.getByRole("group", {
+        name: inChecks ? "Filter checks by state" : "Check type filters",
+      });
+      const selected = group.getByRole("button", { pressed: true });
+      await expect(selected).toHaveAccessibleName(
+        inChecks ? "All 59" : "All types",
+      );
+      const choice = group.getByRole("button", {
+        name: inChecks ? "Finished 54" : "Source",
+        exact: true,
+      });
+      if (inChecks) await choice.click();
+      else {
+        await group.getByRole("button", { name: "All types" }).focus();
+        await page.keyboard.press("Tab");
+        await expect(choice).toBeFocused();
+        await expect(choice).toHaveCSS("outline-style", "solid");
+        await page.keyboard.press("Enter");
+      }
+      await expect(page).toHaveURL(inChecks ? /state=finished/ : /mode=source/);
+      await expect(choice).toHaveAttribute("aria-pressed", "true");
+      await group
+        .getByRole("button", { name: inChecks ? "All 59" : "All types" })
+        .click();
+      await expect(page).not.toHaveURL(inChecks ? /state=/ : /mode=/);
+      await page.mouse.move(0, 0);
+      await page.evaluate(() => document.fonts.ready);
+      for (const width of [1440, 390, 320]) {
+        await page.setViewportSize({ width, height: 900 });
+        const style = await group.evaluate((node) => {
+          const rect = node.getBoundingClientRect();
+          const buttons = Array.from(node.querySelectorAll("button"));
+          const active = buttons.find(
+            (b) => b.getAttribute("aria-pressed") === "true",
+          )!;
+          const css = getComputedStyle(active);
+          return {
+            fits:
+              rect.right <= innerWidth &&
+              rect.left >= 0 &&
+              buttons.every((b) => {
+                const box = b.getBoundingClientRect();
+                return (
+                  box.left >= rect.left &&
+                  box.right <= rect.right + 1 &&
+                  b.scrollWidth <= b.clientWidth + 1
+                );
+              }),
+            rows: new Set(buttons.map((b) => b.offsetTop)).size,
+            track: getComputedStyle(node).backgroundColor,
+            fill: css.backgroundColor,
+            edge: css.borderColor,
+            ring: css.boxShadow,
+            radius: css.borderRadius,
+          };
+        });
+        const { fits, rows, ...look } = style;
+        expect(fits).toBe(true);
+        expect(rows).toBe(inChecks ? 2 : 1);
+        expect(look.track).not.toBe("rgba(0, 0, 0, 0)");
+        expect(look.ring).not.toBe("none");
+        reference ??= look;
+        expect(look).toEqual(reference);
+        const panel = (await page
+          .locator(".ui-panes-list")
+          .first()
+          .boundingBox())!;
+        await page.screenshot({
+          clip: { ...panel, height: 260 },
+          path: info.outputPath(`${section}-${theme}-${width}.png`),
+          animations: "disabled",
+        });
+      }
+    }
+  });
 }

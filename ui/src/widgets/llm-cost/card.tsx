@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import type { LLMCost } from "../../api/llm-cost";
 import { formatUSD } from "../../app/format";
-import { Button, StatusChip } from "../../ui";
+import { Button, FilterChips, StatusChip } from "../../ui";
 import { Icon } from "../../app/icon";
 import { RecordedTime } from "../../app/recorded-time";
 import { RefreshButton } from "../../app/refresh-button";
@@ -176,28 +176,15 @@ export function LLMCostCard({
               {value.amount === null ? "Unavailable" : `USD ${value.amount}`}
             </code>
           </p>
-          <div
-            role="group"
-            aria-label="Cost breakdown"
-            className="llm-cost-modes"
-          >
-            <Button
-              size="sm"
-              variant="ghost"
-              aria-pressed={group === "activity"}
-              onClick={() => setGroup("activity")}
-            >
-              By activity
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              aria-pressed={group === "models"}
-              onClick={() => setGroup("models")}
-            >
-              By model
-            </Button>
-          </div>
+          <FilterChips
+            label="Cost breakdown"
+            value={group}
+            onChange={setGroup}
+            options={[
+              { value: "activity", label: "By activity" },
+              { value: "models", label: "By model" },
+            ]}
+          />
           {value[group].length ? (
             <ul className="llm-cost-rows">
               {value[group].map((row) => (

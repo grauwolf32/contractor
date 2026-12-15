@@ -122,7 +122,7 @@ export function Tabs<T extends string>({
   select: (v: T) => void;
 }) {
   return (
-    <div className="tabs" role="group" aria-label={name}>
+    <div className="tabs ui-filter-chips" role="group" aria-label={name}>
       {options.map((label) => (
         <button
           key={label}

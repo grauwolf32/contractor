@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { ArtifactMetadata } from "../../api/artifacts";
 import { Icon } from "../../app/icon";
-import { Button, EmptyState } from "../../ui";
+import { Button, EmptyState, FilterChips } from "../../ui";
 import { type MaterialCategory } from "./material-library-filter";
 import {
   MATERIAL_KIND_LABELS,
@@ -103,30 +103,26 @@ export function MaterialLibraryFilters({
           <small>Enter any namespace to include historical files.</small>
         </div>
       )}
-      <div
-        className="materials-category-chips"
-        role="group"
-        aria-label="Material category"
-      >
-        {categories
-          .filter((k) => k === "all" || k === category || count(k) > 0)
-          .map((kind) => (
-            <Button
-              key={kind}
-              variant="ghost"
-              size="xs"
-              aria-pressed={category === kind}
-              onClick={() => onCategory(kind)}
-            >
-              {kind === "all"
+      <FilterChips
+        label="Material category"
+        value={category}
+        onChange={onCategory}
+        options={categories
+          .map((kind) => ({
+            value: kind,
+            label:
+              kind === "all"
                 ? "All"
                 : kind === "api"
                   ? "API specs"
-                  : MATERIAL_KIND_LABELS[kind]}
-              <span className="materials-category-count">{count(kind)}</span>
-            </Button>
-          ))}
-      </div>
+                  : MATERIAL_KIND_LABELS[kind],
+            count: count(kind),
+          }))
+          .filter(
+            ({ value, count }) =>
+              value === "all" || value === category || count > 0,
+          )}
+      />
     </div>
   );
 }
