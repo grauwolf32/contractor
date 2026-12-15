@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-140 open tasks: 25 in progress, 93 pending, 4 partial, 18 deferred. 2398 finished: 2373 completed, 25 archived.
+139 open tasks: 24 in progress, 93 pending, 4 partial, 18 deferred. 2399 finished: 2374 completed, 25 archived.
 
 ## In progress
 
@@ -35,7 +35,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V577-010](v577-010-artifact-reader-process-routes.yml) | planner-worker | defect | P1 | Use deployed test routes in artifact reader process fixtures |
 
 ## Pending
 
@@ -259,7 +258,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 10 | 72 | 110 | 73 | 152 |
-| Planners and the Worker model boundary (`planner-worker`) | 15 | 70 | 88 | 69 | 146 |
+| Planners and the Worker model boundary (`planner-worker`) | 14 | 70 | 88 | 69 | 146 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |

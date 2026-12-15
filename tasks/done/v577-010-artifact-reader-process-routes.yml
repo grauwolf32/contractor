@@ -6,7 +6,7 @@ epic: planner-worker
 kind: defect
 introduced_by: V577-001
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V577-001]
 languages: [go]
 goal: Exercise current and pinned reads, native images and compaction through Server and Runtime on the private test Gateway.
@@ -32,3 +32,7 @@ acceptance_criteria:
 tests:
   - {command: "go test -count=1 -tags=e2e ./tests/e2e -run '^Test(ArtifactImagesAcrossProcesses|RuntimeManagedMaterialVersionsAcrossProcesses)$'", covers: [A1]}
   - {command: "go test -count=1 -tags=e2e ./tests/e2e -run '^TestRuntimeGuidanceAcrossProductionProcesses$/^exact-reads-and-checkpoint-images$'", covers: [A2]}
+
+implementation_commit: d4140ed679d79568a2755fa9575daef04c363a15
+verification: >-
+  Both image and material version cases failed at startup on the obsolete alias. All three targeted Go process scenarios passed after the fixture fix with real Server, Runtime and disposable PostgreSQL, including exact-reads-and-checkpoint-images.
