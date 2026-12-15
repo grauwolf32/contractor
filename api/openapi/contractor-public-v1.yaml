@@ -19622,6 +19622,10 @@ components:
             session: {type: string, const: isolated}
       properties:
         tokenGrant: {$ref: '#/components/schemas/WorkflowTokenGrant'}
+        checkBeforeNext:
+          type: boolean
+          const: true
+          description: The parent call enables one advisory result check and correction before the immediate reader of this private Worker Stage.
         actionGate: {$ref: '#/components/schemas/WorkflowActionGate'}
         resultGate: {$ref: '#/components/schemas/WorkflowResultGate'}
         stageTimeoutSeconds: {$ref: '#/components/schemas/WorkflowStageTimeoutSeconds'}

@@ -48,7 +48,7 @@ func validateResearchActions(w ResolvedWorkflow, name string, s ResolvedStage) e
 		var cost int64
 		for i := 0; ; i++ {
 			stage, ok := w.Stages[cursor]
-			if !ok || i > 8 {
+			if !ok || i > MaxCallStages {
 				return fmt.Errorf("invalid research action path")
 			}
 			if stage.Operation != nil && stage.Operation.Ref == contracts.ArtifactCopyOperation && stage.Result.Artifacts["copied"].From != nil && i > 0 {
@@ -59,7 +59,7 @@ func validateResearchActions(w ResolvedWorkflow, name string, s ResolvedStage) e
 					break
 				}
 			}
-			if i == 8 || stage.On.Succeeded.Kind != TransitionNext {
+			if i == MaxCallStages || stage.On.Succeeded.Kind != TransitionNext {
 				return fmt.Errorf("missing research action join")
 			}
 			n, err := stage.TokenAmount()

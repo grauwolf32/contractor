@@ -48,6 +48,9 @@ func (p workflowPins) addStage(key string, stage resolved.ResolvedStage) {
 	}
 	p.models[key] = map[string]any{"executionConfig": stage.ExecutionConfig, "modelDefaults": stage.ModelDefaults}
 	p.execution[key] = stage.On
+	if stage.CheckBeforeNext {
+		p.execution[key+"/$checkBeforeNext"] = true
+	}
 	if stage.ActionGate != nil {
 		p.execution[key+"/$actionGate"] = stage.ActionGate
 	}

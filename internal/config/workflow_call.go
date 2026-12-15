@@ -19,7 +19,8 @@ type callAction struct {
 }
 
 type callSource struct {
-	Selector struct {
+	CheckWorkerResults yaml.Node `yaml:"checkWorkerResults,omitempty"`
+	Selector           struct {
 		Artifact string `yaml:"artifact"`
 		Field    string `yaml:"field"`
 	} `yaml:"selector"`
@@ -104,7 +105,7 @@ func (l *loader) expandWorkflowCalls(spec *workflowSpecSource, parent *resolved.
 		if child.TokenBudget != nil && (parent.TokenBudget == nil || *child.TokenBudget != *parent.TokenBudget) {
 			return fmt.Errorf("callee token limits must match the parent Run")
 		}
-		if child.AuditTask != nil || len(child.Stages) == 0 || len(child.Stages) > 8 ||
+		if child.AuditTask != nil || len(child.Stages) == 0 || len(child.Stages) > resolved.MaxCallStages ||
 			len(child.Outputs) != 1 || !child.Outputs["result"].Required ||
 			!maps.Equal(child.Parameters, parent.Parameters) || child.MaxSubtasks != parent.MaxSubtasks ||
 			child.StageTimeoutSeconds != parent.StageTimeoutSeconds {
@@ -138,6 +139,10 @@ func (l *loader) expandWorkflowCalls(spec *workflowSpecSource, parent *resolved.
 		var call callSource
 		if err := s.Call.Load(&call, yaml.WithKnownFields(), yaml.WithUniqueKeys()); err != nil {
 			return err
+		}
+		check := call.CheckWorkerResults
+		if check.Kind != 0 && (check.Kind != yaml.ScalarNode || check.ShortTag() != "!!bool" || check.Value != "true") {
+			return fmt.Errorf("call.checkWorkerResults must be true when present")
 		}
 		inputs, err := resolveStageContext(s.Context)
 		if err != nil {
@@ -173,7 +178,7 @@ func (l *loader) expandWorkflowCalls(spec *workflowSpecSource, parent *resolved.
 			ref := actions[alias].Workflow
 			child := l.workflows[ref].Clone()
 			prefix := fmt.Sprintf("%s_c%d_", name, index+1)
-			if err := inlineCall(parent, child, inputs, join, prefix, prev); err != nil {
+			if err := inlineCall(parent, child, inputs, join, prefix, prev, check.Kind != 0); err != nil {
 				return fmt.Errorf("call %q action %q: %w", name, alias, err)
 			}
 			target := resolved.ActionTarget{Workflow: ref, Digest: digests[ref], NextStage: prefix + child.EntryStage, Kind: actions[alias].Kind}
@@ -210,7 +215,7 @@ func callTerminalFailures(s resolved.ResolvedStage) bool {
 	return true
 }
 
-func inlineCall(parent *resolved.ResolvedWorkflow, child resolved.ResolvedWorkflow, ctx resolved.StageContext, join resolved.ResolvedStage, prefix string, producer resolved.ResolvedStage) error {
+func inlineCall(parent *resolved.ResolvedWorkflow, child resolved.ResolvedWorkflow, ctx resolved.StageContext, join resolved.ResolvedStage, prefix string, producer resolved.ResolvedStage, checkResults bool) error {
 	if len(ctx.Artifacts) != len(child.Inputs) {
 		return fmt.Errorf("input map must be complete")
 	}
@@ -328,6 +333,9 @@ func inlineCall(parent *resolved.ResolvedWorkflow, child resolved.ResolvedWorkfl
 		default:
 			return fmt.Errorf("unsupported call success path")
 		}
+		// Freeze the caller's choice on private stages only. The child and
+		// join retain their own ordinary publication semantics.
+		s.CheckBeforeNext = checkResults
 		parent.Stages[prefix+cursor] = s
 		if next.Kind == resolved.TransitionSucceed {
 			return nil

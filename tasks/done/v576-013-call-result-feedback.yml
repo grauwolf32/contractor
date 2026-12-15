@@ -1,0 +1,108 @@
+schema_version: "1.0"
+id: V576-013
+title: "Check required Worker deliveries inside selected Workflow calls"
+milestone: server-operations-2026-12
+epic: execution-core
+kind: feature
+priority: P1
+status: completed
+implementation_commit: f0ba8488973c1543c258d8f1f2defbb0181727c7
+depends_on: [V564-144]
+languages: [go, yaml, typescript]
+goal: >-
+  Let an isolated Worker correct a missed delivery before its immediate reader
+  runs, then compare the paired typed tools with and without that check.
+demonstration: >-
+  Omit a required role write once in a real process test. Observe one in-session
+  repair and the exact result consumed by the next step. Measure completion on
+  shared demo inputs with the original paired Workflow as control.
+context:
+  authority: >-
+    User 2026-12-15 requested both passes after G33 and authorized updating the
+    idle demo without interrupting other Runs for a live A/B. V564-144 already
+    shipped the first pass. Agent proposes opt-in on the parent call so that
+    both arms can reuse identical immutable roles, grants, inputs and instructions.
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R99
+    - docs/spec/configuration/workflows.md#WFL-R106
+    - docs/spec/execution/worker.md#WRK-R206
+    - docs/spec/execution/control-plane.md#CTL-R178
+    - docs/spec/execution/server-operations.md#SOP-R42
+    - docs/spec/artifacts/artifact-store.md#ART-R153
+  boundary: >-
+    The existing role publishers construct and validate payloads. Runtime may
+    request one metadata correction before finalization. Planner and Server
+    remain authoritative. No guesses from names, no broader generic writes.
+    Keep the default control unless the matched comparison shows a recovered
+    delivery without semantic regression. Revisit after observed omissions.
+scope:
+  in:
+    - Optional call-level activation, immutable execution pins and visible expanded stages.
+    - Focused process verification, live comparison and evidence.
+  out:
+    - Changes to generic writes, role semantics, model selection or existing identities.
+requirements:
+  - id: R1
+    text: Keep all ordinary exclusions and require a real immediate consumer of each checked slot.
+failure_outcomes:
+  - operation: Existing CheckResultArtifacts on eligible stages
+    permanent: Reject invalid declarations and snapshots. A second mismatch follows ordinary final validation.
+    retryable: Preserve the existing transport policy and the sole correction budget.
+    ambiguous: Read-only feedback does not replay a write. Retain the publisher's ordinary exact revision rules.
+    cancelled: Existing invocation cancellation and joined cleanup.
+    timeout: Original invocation and metadata deadlines apply.
+cardinality:
+  - collection: Inlined action path
+    expected: One or two Workers and one join.
+    maximum: Eight private stages per action and the existing Workflow graph bound.
+    bound: One required slot per checked Stage, a single continuation and one recheck.
+lifecycle:
+  - entity: Existing immutable Workflow snapshot and Run artifacts
+    delete: Existing project and Run rules
+    cascade: Existing retention boundaries
+    retention: No new persistence
+acceptance_criteria:
+  - id: A1
+    given: Matched control and opted-in calls
+    when: Published, compiled, pinned and reloaded
+    then: Only the selected eligible stages with a required reader gain the existing check.
+  - id: A2
+    given: An omitted mandatory write
+    when: A typed Worker repairs it on feedback
+    then: The same invocation supplies the result to the next reader and the review is delivered.
+  - id: A3
+    given: The two alternatives
+    when: Measured on the shared stand
+    then: Record delivery, correctness, usage, time, native verdict and adoption limits.
+tests:
+  - command: "go test -tags=integration -count=1 -v ./internal/config ./internal/config/resolved ./internal/evalservice ./internal/httpapi/public ./internal/httpapi/privateartifacts ./internal/planner ./internal/operations/transform -run '^Test(SharedPostgresResearchUpdate|SharedResearchUpdateWorkflow|ResultFeedbackSelectsTerminalFullOrdinaryWorker|ResultFeedbackPrivateHandoff|SharedWorkflowCallPublishedClosure|PublicOpenAPIContractIsValidAndPolicySafe|WorkflowDetailProjectsSafeOpenAPIFields|PostgresResultFeedbackReadsAdmittedExactRevision|CallFeedbackExecutionPin|PassthroughPlannerRejectsInvalidArtifactResults|ValidateCandidateClassifiesResultArtifactVerification)$'"
+    covers: [A1, A2]
+  - command: "go test -count=1 -tags=e2e ./tests/e2e -run '^Test(ResearchPairAcrossProductionProcesses|WorkerResultFeedbackProductionBoundary)$'"
+    covers: [A2]
+  - command: "cd runtime && .venv/bin/python -m pytest -q tests/test_research_turn.py tests/test_worker_compaction.py::test_result_feedback_survives_checkpoint_once tests/test_adk_runtime.py::test_result_check_preserves_error_budget_and_deadline"
+    covers: [A2]
+  - command: "make generate-public-client-check ui-generate-check && (cd ui && corepack pnpm typecheck)"
+    covers: [A1]
+  - command: "python3 docs/research/worker-feedback-20261215/verify.py"
+    covers: [A3]
+  - command: "python3 docs/research/evals-map/build.py --check && node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A3]
+verification:
+  implementation: >-
+    Eleven focused Go tests including PostgreSQL revision checks and the state
+    update on a disposable database, two process tests and sixteen Runtime tests
+    passed. The checked arm repaired four omitted writes within the invocation
+    budgets. The ordinary and standalone publication paths kept their existing
+    rules. Both generated clients, UI type checks, spec and catalog validated.
+  experiment: >-
+    docs/research/worker-feedback-20261215/README.md and evidence.json.
+    After all active work finished the demo retained the same catalog roots,
+    database, ledger, configured models and six Runtime processes. Published
+    two opt-in comparison parents. Two unstarted plans were replaced with
+    matching plans on working debug telemetry. Three separate calibration Runs.
+    Both finished plans appeared in the same Leaderboard series. All 16
+    Reviewer inputs contained the two measured answers. The control delivered
+    7/8 and the candidate 8/8. Both gave 6/8 correct conclusions. The missing
+    control output failed in terminal finalization. No attributed live rescue.
+    Keep the paired @2 defaults. All 21 map browser checks passed and the new
+    card opened with four verified source links. No full component suites.

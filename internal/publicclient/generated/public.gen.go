@@ -6478,6 +6478,21 @@ func (e WorkflowRunState) Valid() bool {
 	}
 }
 
+// Defines values for WorkflowStageContractCheckBeforeNext.
+const (
+	WorkflowStageContractCheckBeforeNextTrue WorkflowStageContractCheckBeforeNext = true
+)
+
+// Valid indicates whether the value is a known member of the WorkflowStageContractCheckBeforeNext enum.
+func (e WorkflowStageContractCheckBeforeNext) Valid() bool {
+	switch e {
+	case WorkflowStageContractCheckBeforeNextTrue:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WorkflowStageContractSession.
 const (
 	WorkflowStageContractSessionIsolated WorkflowStageContractSession = "isolated"
@@ -14384,13 +14399,16 @@ type WorkflowRunState string
 // WorkflowStageContract defines model for WorkflowStageContract.
 type WorkflowStageContract struct {
 	// ActionGate After the optional repeat stop check, select one pinned branch from the same exact JSON result. An unknown alias fails before dispatch.
-	ActionGate       *WorkflowActionGate                `json:"actionGate,omitempty"`
-	Agents           map[string]WorkflowAgentBinding    `json:"agents"`
-	ContextArtifacts map[string]WorkflowContextArtifact `json:"contextArtifacts"`
-	ExecutionConfig  ResolvedStageExecutionConfig       `json:"executionConfig"`
-	Instructions     *InstructionsRef                   `json:"instructions,omitempty"`
-	Objective        string                             `json:"objective"`
-	On               WorkflowTransitions                `json:"on"`
+	ActionGate *WorkflowActionGate             `json:"actionGate,omitempty"`
+	Agents     map[string]WorkflowAgentBinding `json:"agents"`
+
+	// CheckBeforeNext The parent call enables one advisory result check and correction before the immediate reader of this private Worker Stage.
+	CheckBeforeNext  *WorkflowStageContractCheckBeforeNext `json:"checkBeforeNext,omitempty"`
+	ContextArtifacts map[string]WorkflowContextArtifact    `json:"contextArtifacts"`
+	ExecutionConfig  ResolvedStageExecutionConfig          `json:"executionConfig"`
+	Instructions     *InstructionsRef                      `json:"instructions,omitempty"`
+	Objective        string                                `json:"objective"`
+	On               WorkflowTransitions                   `json:"on"`
 
 	// Operation A model-free Stage selected by an exact operation reference. research-input@1 binds only the required string parameter collected. The value is a JSON array or object of at most 65536 UTF-8 bytes. The entry Stage keeps those exact bytes as handoff/collected in the Run without publishing an output.
 	Operation *ServerOperationConfig `json:"operation,omitempty"`
@@ -14412,6 +14430,9 @@ type WorkflowStageContract struct {
 	WorkflowOutputs     map[string]ArtifactName      `json:"workflowOutputs"`
 	union               json.RawMessage
 }
+
+// WorkflowStageContractCheckBeforeNext The parent call enables one advisory result check and correction before the immediate reader of this private Worker Stage.
+type WorkflowStageContractCheckBeforeNext bool
 
 // WorkflowStageContractSession Resolved Worker session mode. Always present; omission in source Workflow YAML resolves to isolated before publication.
 type WorkflowStageContractSession string
@@ -20307,6 +20328,13 @@ func (t WorkflowStageContract) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if t.CheckBeforeNext != nil {
+		object["checkBeforeNext"], err = json.Marshal(t.CheckBeforeNext)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'checkBeforeNext': %w", err)
+		}
+	}
+
 	if t.ContextArtifacts != nil {
 		object["contextArtifacts"], err = json.Marshal(t.ContextArtifacts)
 		if err != nil {
@@ -20422,6 +20450,13 @@ func (t *WorkflowStageContract) UnmarshalJSON(b []byte) error {
 		err = json.Unmarshal(raw, &t.Agents)
 		if err != nil {
 			return fmt.Errorf("error reading 'agents': %w", err)
+		}
+	}
+
+	if raw, found := object["checkBeforeNext"]; found {
+		err = json.Unmarshal(raw, &t.CheckBeforeNext)
+		if err != nil {
+			return fmt.Errorf("error reading 'checkBeforeNext': %w", err)
 		}
 	}
 

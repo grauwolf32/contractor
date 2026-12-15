@@ -40,6 +40,7 @@ func TestResearchPairAcrossProductionProcesses(t *testing.T) {
 		{"pair-simple", "research-simple@2", []string{"morning", "weekend"}},
 		{"pair-adaptive", "research-adaptive@2", []string{"weekend", "morning"}},
 		{"pair-early", "research-adaptive@2", nil},
+		{"pair-checked", "checked-adaptive@1", []string{"weekend", "morning"}},
 	}
 	const draft = "Test daylight against working days."
 	proposal := func(rule string, weekend bool) map[string]any {
@@ -65,6 +66,7 @@ func TestResearchPairAcrossProductionProcesses(t *testing.T) {
 		}})
 	}
 	for _, tc := range cases {
+		start := len(scripts)
 		stage("r1_execute_c1_author", "draft", "record_research_draft", map[string]any{"text": draft}, "A desk lamp", "drew no power")
 		proposals := []map[string]any{proposal("on during daylight", true), proposal("on on working days", false)}
 		if tc.ids == nil {
@@ -78,13 +80,38 @@ func TestResearchPairAcrossProductionProcesses(t *testing.T) {
 			}
 			stage(fmt.Sprintf("r%d_execute_c2_observer", i+2), "observation", "record_research_observation", map[string]any{"reason": "instrument", "observed": id == "morning"}, phrase, "v1_1@1")
 		}
+		if tc.key == "pair-checked" {
+			// Interrupt delivery once at each role, including the draft read by
+			// another Worker. The correction exposes only the granted writer.
+			original := slices.Clone(scripts[start:])
+			scripts = scripts[:start]
+			for _, s := range original {
+				write, finish := s.steps[1], s.steps[2]
+				s.steps = []domainGatewayStep{s.steps[0], finalGatewayStep("Ready before recording.", nil)}
+				slot := map[string]string{"record_research_draft": "draft", "record_research_candidates": "proposals", "record_research_observation": "observation"}[write.tool]
+				checkContext := write.validate
+				write.validate = func(req map[string]any) error {
+					data, _ := json.Marshal(req["messages"])
+					if strings.Count(string(data), "required deliverable '"+slot+"' is missing") != 1 {
+						return fmt.Errorf("expected one reminder for %s", slot)
+					}
+					return checkContext(req)
+				}
+				scripts = append(scripts, s, domainGatewayStage{name: s.name + "-repair", tools: []string{write.tool}, steps: []domainGatewayStep{write, finish}})
+			}
+		}
 		if tc.ids == nil {
 			stage("r2_early", "review", "record_research_review", map[string]any{"decision": "insufficient", "candidate": "", "observations": []string{}, "reason": "Need a testable alternative."}, "Explain when", "drew no power")
 		} else {
 			stage("r3_last", "review", "record_research_review", map[string]any{"decision": "sufficient", "candidate": "v1_2@1", "observations": tc.ids, "reason": "Only working days explains the weekend reading."}, "on on working days", "drew no power")
 		}
 	}
-	h := startFindingsHarnessWithBudget(t, scripts, false, 7*time.Minute, nil)
+	h := startFindingsHarnessWithBudget(t, scripts, false, 7*time.Minute, func(root string) {
+		checked := strings.NewReplacer("research-adaptive", "checked-adaptive", `version: "2"`, `version: "1"`, "call: {selector:", "call: {checkWorkerResults: true, selector:").Replace(paired)
+		if err := os.WriteFile(filepath.Join(root, "workflows/checked-adaptive.yaml"), []byte(checked), 0600); err != nil {
+			t.Fatal(err)
+		}
+	})
 	inputs := map[string]artifactRef{}
 	for _, key := range []string{"state", "source", "measurements"} {
 		inputs[key] = uploadProjectArtifact(t, h.client, h.baseURL, key, "application/json", read("tools/researchcycle/testdata/research-pair/"+key+".json"))
@@ -132,7 +159,11 @@ func TestResearchPairAcrossProductionProcesses(t *testing.T) {
 				}
 			}
 		}
-		if json.Unmarshal(last, &state) != nil || len(state.Observations) != len(tc.ids) || len(state.History) != turns || state.History[turns-1].Trace.Balance.Spent != fmt.Sprint(64*(turns+1)) {
+		spent := 64 * (turns + 1)
+		if tc.key == "pair-checked" {
+			spent += 16 * (turns + 1)
+		}
+		if json.Unmarshal(last, &state) != nil || len(state.Observations) != len(tc.ids) || len(state.History) != turns || state.History[turns-1].Trace.Balance.Spent != fmt.Sprint(spent) {
 			t.Fatalf("%s wrong history %s", tc.key, last)
 		}
 		if tc.ids == nil {

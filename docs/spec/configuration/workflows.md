@@ -216,9 +216,14 @@ on every alias. Pin the sum of all participant grants in each callee and
 verify it on snapshot read. Each paid Stage must match its action's
 verification class. Reject paid retry paths in those callees. Use
 `decision.kind` for the stop test and `decision.action` for dispatch.
-The call contains only
+The call requires
 `selector: {artifact: copied, field: action}` with the name of a required
 JSON result of its single success predecessor and a top-level field.
+Its only optional field is `checkWorkerResults: true` (WFL-R99). Omission
+preserves the ordinary private handoff. The compiler copies the selection
+to `checkBeforeNext` on every private Stage of every action and iteration.
+It does not change the pinned child, join, token grants or model selections.
+Reject a partial or unsupported checked path at graph validation.
 The Stage has required `context.artifacts` bindings by callee input name,
 one required `copied` result with explicit `from` and an ordinary success
 continuation. Failure paths terminate, possibly after bounded retry. In a
@@ -1388,10 +1393,19 @@ after a failed/interrupted scan, preserving the Run's failure while retaining
 complete positive Findings. The transition performs no scanner retry.
 
 **WFL-R99.** Early Worker result feedback applies to a full single-model-Worker
-Passthrough Stage with result bindings in the Worker's own namespace and a
-mapped Workflow output. Its
-success transition ends the Run successfully and its failure, interruption and
-optional summary transitions terminate without dispatching additional work.
+Passthrough Stage with result bindings in the Worker's own namespace.
+Failure, interruption and optional summary transitions must terminate
+without dispatching additional work. Select exactly these boundaries.
+
+- A mapped Workflow output with a successful terminal transition.
+- Inside an explicitly checked call (WFL-R106), an isolated Worker with
+  exactly one required result with explicit `from`, no Workflow outputs,
+  summary transition or branch gates, and a single ordinary success edge
+  to the next checked Worker or the copy join. That next Stage must require
+  this exact namespace and name in its context. The check uses the Stage
+  slot alone. Reject other call shapes and orphaned checked Stages. A
+  standalone invocation of the callee keeps its own publication rules.
+
 The allocation must use ordinary Worker completion and have no post-loop
 workspace export. For an output mapped from a Stage slot, the advisory check
 requires both sets of media constraints and treats either required flag as

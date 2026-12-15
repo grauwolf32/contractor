@@ -6935,6 +6935,11 @@ export interface components {
         };
         WorkflowStageContract: {
             tokenGrant?: components["schemas"]["WorkflowTokenGrant"];
+            /**
+             * @description The parent call enables one advisory result check and correction before the immediate reader of this private Worker Stage.
+             * @constant
+             */
+            checkBeforeNext?: true;
             actionGate?: components["schemas"]["WorkflowActionGate"];
             resultGate?: components["schemas"]["WorkflowResultGate"];
             stageTimeoutSeconds?: components["schemas"]["WorkflowStageTimeoutSeconds"];

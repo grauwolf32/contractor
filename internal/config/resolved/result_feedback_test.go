@@ -1,6 +1,7 @@
 package resolved
 
 import (
+	"encoding/json"
 	"slices"
 	"testing"
 
@@ -44,5 +45,55 @@ func TestResultFeedbackSelectsTerminalFullOrdinaryWorker(t *testing.T) {
 	slot.MediaTypes[0] = "application/json"
 	if contract.Slots()["report"].MediaTypes[0] != "text/plain" || stage.Result.Artifacts["report"].MediaTypes[0] != "*/*" {
 		t.Fatal("grant or Stage mutated through slot projection")
+	}
+}
+
+func TestResultFeedbackPrivateHandoff(t *testing.T) {
+	stage := ResolvedStage{
+		Planner: PlannerRef{PlannerID: "passthrough", Version: "1"}, Session: contracts.WorkerSessionIsolated,
+		Agents: map[string]ResolvedAgentBinding{"author": {Namespace: "call_c1_author"}},
+		On:     StageTransitions{Succeeded: TransitionAction{Kind: TransitionNext, NextStage: "translate"}, Failed: TransitionAction{Kind: TransitionFail}, Interrupted: TransitionAction{Kind: TransitionFail}},
+		Result: StageResultContract{Artifacts: map[string]ArtifactSlot{"draft": {Required: true, MediaTypes: []string{"text/plain"}, From: &ArtifactBinding{Namespace: "call_c1_author", Name: "draft"}}}},
+	}
+	if stage.ChecksWorkerResults() {
+		t.Fatal("checked without caller opt-in")
+	}
+	stage.CheckBeforeNext = true
+	if !stage.ChecksWorkerResults() {
+		t.Fatal("skipped checked handoff")
+	}
+	for name, mutate := range map[string]func(*ResolvedStage){
+		"optional": func(s *ResolvedStage) {
+			a := s.Result.Artifacts["draft"]
+			a.Required = false
+			s.Result.Artifacts["draft"] = a
+		},
+		"foreign":     func(s *ResolvedStage) { s.Result.Artifacts["draft"].From.Namespace = "outside" },
+		"two":         func(s *ResolvedStage) { s.Result.Artifacts["other"] = s.Result.Artifacts["draft"] },
+		"publication": func(s *ResolvedStage) { s.WorkflowOutputs = map[string]string{"result": "draft"} },
+		"summary":     func(s *ResolvedStage) { s.On.Summarized = &TransitionAction{Kind: TransitionFail} },
+		"retry":       func(s *ResolvedStage) { s.On.Failed.Kind = TransitionRetry },
+		"export":      func(s *ResolvedStage) { s.Context.Workspace = &WorkspaceContext{Export: &WorkspaceExport{}} },
+		"shared":      func(s *ResolvedStage) { s.Session = contracts.WorkerSessionShared },
+		"terminal":    func(s *ResolvedStage) { s.On.Succeeded = TransitionAction{Kind: TransitionSucceed} },
+		"tool": func(s *ResolvedStage) {
+			s.Agents = map[string]ResolvedAgentBinding{"author": {Namespace: "call_c1_author", Template: contracts.ResolvedAgentTemplate{Runtime: contracts.WorkerRuntimeRef{RuntimeID: "tool", Version: "1"}}}}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			other := stage
+			other.Result.Artifacts = CloneArtifactSlots(stage.Result.Artifacts)
+			mutate(&other)
+			if other.ChecksWorkerResults() {
+				t.Fatal("accepted ineligible Stage")
+			}
+			raw, err := json.Marshal(other)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := DecodeResolvedStageSnapshot(raw); err == nil {
+				t.Fatal("accepted ineligible snapshot")
+			}
+		})
 	}
 }

@@ -150,6 +150,7 @@ func newWorkflowContextManagementResponse(value contracts.WorkerContextManagemen
 }
 
 type workflowStageResponse struct {
+	CheckBeforeNext     bool                            `json:"checkBeforeNext,omitempty"`
 	TokenGrant          *resolved.TokenGrant            `json:"tokenGrant,omitempty"`
 	ActionGate          *resolved.ActionGate            `json:"actionGate,omitempty"`
 	ResultGate          *resolved.ResultGate            `json:"resultGate,omitempty"`

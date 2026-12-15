@@ -229,6 +229,7 @@ type StageTransitions struct {
 }
 
 type ResolvedStage struct {
+	CheckBeforeNext      bool                                     `json:"checkBeforeNext,omitempty"`
 	ProjectModelDefaults bool                                     `json:"projectModelDefaults,omitempty"`
 	TokenGrant           *TokenGrant                              `json:"tokenGrant,omitempty"`
 	ActionGate           *ActionGate                              `json:"actionGate,omitempty"`
