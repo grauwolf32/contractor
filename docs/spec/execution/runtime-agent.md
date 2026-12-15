@@ -214,7 +214,7 @@ preparation before the Planner starts (FAIL-RTA-3).
 in-process adapter without changing Workflow Scheduler or Planner contracts.
 
 **RTA-R118.** The supported Runtime dependency closure is installed from the
-committed uv lock. ADK 2.15.0 supports the patched OpenTelemetry API/SDK cohort
+committed uv lock. ADK 2.16.1 supports the patched OpenTelemetry API/SDK cohort
 without resolver overrides. Both packages remain at least 1.45.1, use the same
 version and satisfy upstream dependency metadata. The custom OTLP proto cohort
 and public telemetry schema remain independently pinned. Dependency checks reject
@@ -943,8 +943,9 @@ Clearing them drops retained callable keys and may make a neighboring live
 Worker rebuild its declaration; it does not change that Worker's tools or
 invocation state. All work using the released allocation's callables joins
 before clearing, so it cannot repopulate their entries afterwards. Neighboring
-Workers retain their own callable objects and continue normally. The caches belong to google-adk (2.15.0 is pinned), which the
-Runtime does not patch. Handing `FunctionTool` an allocation-agnostic wrapper
+Workers retain their own callable objects and continue normally. The caches
+belong to the pinned google-adk package (RTA-R118). Runtime does not patch
+the SDK. Handing `FunctionTool` an allocation-agnostic wrapper
 that reaches the tool through a weak reference was rejected: ADK derives the
 declaration and the call from the wrapped callable's signature, type hints,
 docstring and coroutine kind, so the wrapper would have to reproduce ADK's

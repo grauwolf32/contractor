@@ -1,0 +1,109 @@
+schema_version: '1.0'
+id: V475-003
+title: Upgrade the Python Runtime to Google ADK 2.16.1
+milestone: adk-python215-go28-2026-11
+epic: planner-worker
+kind: chore
+priority: P2
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Run the existing Worker and Planner on ADK 2.16.1 with the same tool, session, budget and cleanup guarantees.
+context:
+  authority: User request on 2026-12-15 to upgrade google-adk to 2.16.1 and verify Runtime compatibility.
+  review: https://github.com/google/adk-python/releases/tag/v2.16.1
+  finding: >-
+    The Runtime pins google-adk 2.15.0 at runtime/pyproject.toml:10. Its Runner,
+    FunctionTool, feature checks and release-time cache cleanup depend on SDK behavior.
+    The 2.16 change to Workflow.retry_config does not govern Contractor workflows.
+  specification:
+    - docs/spec/execution/planners.md#PLN-R2
+    - docs/spec/execution/planners.md#PLN-R135
+    - docs/spec/execution/runtime-agent.md#RTA-R116
+    - docs/spec/execution/runtime-agent.md#RTA-R118
+    - docs/spec/execution/worker.md#WRK-R166
+    - docs/spec/tools/toolsets.md#TLS-R34
+    - docs/spec/tools/toolsets.md#TLS-R39
+  boundary: >-
+    ADK owns Runner execution and SDK types. Contractor owns argument validation,
+    history, limits, retries, cancellation and release. Keep the existing guards
+    and avoid new SDK modes or patches.
+scope:
+  in:
+    - Pin 2.16.1, regenerate the uv lock and synchronize active version references.
+    - Verify the actual SDK integration and adapt used interfaces only where required.
+  out:
+    - Live model runs, deployment, historical pins or evidence, Go SDK changes and optional ADK features.
+acceptance_criteria:
+  - id: A1
+    text: The Python 3.13 locked installation selects ADK 2.16.1 with consistent dependency metadata, no overrides and the existing telemetry constraints.
+  - id: A2
+    text: >-
+      Worker and Planner Runner paths, Gateway callbacks, native Skills, tool
+      arguments, compaction, session isolation, usage bounds, cancellation
+      and allocation cleanup pass targeted tests with warnings treated as errors.
+  - id: A3
+    text: The real Server and Runtime complete session-mode, compaction, Router and native Skill scenarios on disposable PostgreSQL with a scripted Gateway.
+  - id: A4
+    text: Supported version documentation, smoke checks, Ruff and import contracts agree with the installed package.
+tests:
+  - command: cd runtime && uv sync --locked && uv lock --check && uv pip check
+    covers: [A1]
+  - command: cd runtime && uv run --locked pytest -W error tests/test_dependency_smoke.py tests/test_adk_*.py
+    covers: [A1, A2, A4]
+  - command: >-
+      cd runtime && uv run --locked pytest -W error tests/test_planner_*.py tests/test_worker_function_tools.py
+      tests/test_tool_arguments.py tests/test_agent_skill_*.py tests/test_a2a_server.py tests/test_worker_compaction.py
+      tests/test_worker_summarizer.py tests/test_session_lifecycle.py tests/test_instrumentation.py tests/test_allocation.py
+    covers: [A2]
+  - command: >-
+      cd runtime && uv run --locked pytest -W error tests/test_worker_completion.py tests/test_worker_history.py
+      tests/test_worker_state.py tests/test_worker_guidance.py tests/test_tool_repeats.py tests/test_tool_call_metrics.py
+      tests/test_openai_gateway_llm.py tests/test_gateway_recovery.py tests/test_audit_compaction.py
+      tests/test_shared_genai_telemetry.py tests/test_otlp_adapter.py tests/test_runtime_trace_delivery.py
+      tests/test_telemetry_content.py tests/test_telemetry_redaction.py tests/test_grpc_interop.py tests/test_runtime_shutdown.py
+    covers: [A2]
+  - command: go test -tags=e2e -json -count=1 -timeout=15m ./tests/e2e -run '^TestWorkerSessionModesAcrossProductionProcesses$|^TestWorkerCompactionContinuesIsolatedWorker$/^default$'
+    covers: [A3]
+  - command: go test -tags=e2e -json -count=1 -timeout=15m ./tests/e2e -run '^TestAgentSkillsMVPProcesses$|^TestWorkerCompactionContinuesIsolatedWorker$/^router$'
+    covers: [A3]
+  - command: cd runtime && uv run --locked ruff check && uv run --locked lint-imports
+    covers: [A4]
+  - command: python3 scripts/check_spec.py
+    covers: [A4]
+  - command: cd tests/eval/context_compaction && ../../../runtime/.venv/bin/python -m unittest -k test_preflight_pins_reject_confounded_or_incomplete_experiments test_harness
+    covers: [A1]
+verification:
+  date: '2026-12-15'
+  base: 229b4f7930a131142ed78c1ecbfce27a3f2e7618
+  lock_sha256: e28ddb9a20da9589fdea3944527420019e4e0e0e283f00b24475e38725971cb2
+  dependencies: >-
+    Only google-adk changed version in the 119-package lock. Python 3.13.16
+    retained google-genai 2.34.0, a2a-sdk 1.1.2, OpenTelemetry API and SDK
+    1.45.1 and the independent proto 1.42.1. The development install passed
+    uv pip check. The wheel built with the exact ADK requirement. A separate
+    uv sync --locked --no-dev --no-editable install passed uv pip check, CLI
+    startup, Planner import and Worker feature, Skill and cache probes.
+  runtime: >-
+    The three focused pytest selections passed 302, 514 and 271 cases
+    respectively (1087 unique tests, zero skips) with -W error and the
+    unchanged repository warning policy. Existing ceilings passed for 1025
+    allocations and sessions of 50 and 150 turns. A supplementary check with
+    the shared config fixture counted 22 and 32 history scans for three and
+    five turns, matching the previous SDK. No SDK patches or relaxed limits.
+  checks: >-
+    Ruff check, Ruff format --check on the three touched Python files,
+    four import contracts, the specification checker and the offline
+    preflight test for Runtime version and lock identity passed.
+  processes: >-
+    All four selected scenarios passed without skips using real Server and
+    Runtime processes, a scripted Gateway and PostgreSQL 17.11. Session modes
+    exercised Streamline, compaction exercised both default and Router paths,
+    and the native Skill scenario passed. The Runtime README now identifies
+    both modeled Planners as users of the Python loop (PLN-R2 and PLN-R135).
+    The process tests dropped their databases. The lane database was dropped
+    and the private PostgreSQL server was stopped.
+  limits: >-
+    Tested a disposable copy matching the changed sources on macOS arm64.
+    The active checkout environment and deployed services were left running
+    unchanged. No live model or full-suite verification was requested.

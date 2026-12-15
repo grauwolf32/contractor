@@ -23,14 +23,14 @@ sockets. `/healthz` and `/readyz` retain their operational HTTPS interface on a
 separate local backend; it has no command or Artifact routes. Worker proxies
 and allocation CA settings never apply to this private traffic.
 
-`streamline@1` runs its model loop and optional compactor in a separate
-`planner@1` allocation. A Streamline Stage therefore needs two slots across the
-fleet: Planner and Worker can run in different processes. Server confirms plan
-operations and dispatches the Worker through its existing invoker. Router stays
-on Server. The Planner core accepts an injected `PlannerHost` and models; a
-standalone headless backend is not shipped.
+`streamline@1` and `router@1` run their ADK model loop and optional compactor
+in a separate `planner@1` allocation. A Stage needs one slot for the Planner
+and one per Worker. These slots can be in different Runtime processes. Server
+confirms plan operations and dispatches Workers through its existing invoker.
+The Planner core accepts an injected `PlannerHost` and models. Contractor
+does not ship a standalone headless backend.
 
-Install with the committed uv lock. The supported ADK 2.15.0 closure uses
+Install with the committed uv lock. The supported ADK 2.16.1 closure uses
 OpenTelemetry API/SDK 1.45.1 within upstream dependency metadata, without
 resolver overrides or SDK source patches. Both packages have a minimum version
 of 1.45.1 and use the same locked version. The custom OTLP encoder retains its
