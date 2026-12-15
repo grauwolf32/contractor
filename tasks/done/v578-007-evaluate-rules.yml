@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V578-001
 languages:
@@ -87,3 +87,10 @@ tests:
 - command: go run ./cmd/contractor server config validate --root ./configs
   covers:
   - A1
+implementation_commit: f49326d55ed90218fd2f057adf1627bbb2a7659b
+verification:
+- Seven focused tests passed for typed and binary rule evaluation, including a direct comparison across all five
+  shared operators, malformed values, limits and frozen identities. PostgreSQL TestSharedPostgresArtifactTransforms
+  and catalog validation passed. Keep the two registered shapes separate because binary forecasts model common
+  error and unknown versions differently from typed outcomes, scoped exceptions and outside values. Revisit only
+  with a common downstream format.

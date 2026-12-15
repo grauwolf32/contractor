@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-145 open tasks: 27 in progress, 96 pending, 4 partial, 18 deferred. 2311 finished: 2286 completed, 25 archived.
+144 open tasks: 26 in progress, 96 pending, 4 partial, 18 deferred. 2312 finished: 2287 completed, 25 archived.
 
 ## In progress
 
@@ -37,7 +37,6 @@ the epics are in [epics.yml](epics.yml).
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V578-004](v578-004-manifest-check.yml) | workflows | feature | P1 | Share exact and subset manifest verification |
 | [V578-005](v578-005-document-compose.yml) | workflows | feature | P1 | Share Markdown assembly across section sources |
-| [V578-007](v578-007-evaluate-rules.yml) | workflows | feature | P2 | Share deterministic rule evaluation |
 
 ## Pending
 
@@ -273,7 +272,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 22 | 76 | 43 | 36 | 65 |
+| Workflow catalog and document workflows (`workflows`) | 21 | 76 | 43 | 36 | 65 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 54 | 52 | 28 | 94 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 29 | 61 | 74 | 112 | 99 |
