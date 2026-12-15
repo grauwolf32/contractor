@@ -6,7 +6,7 @@ epic: api-contracts
 kind: chore
 introduced_by: V410-002
 priority: P3
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -30,8 +30,13 @@ acceptance_criteria:
   text: Shared wire fixtures and strict required boolean, duplicate key, unknown field and null rejection checks
     pass.
 tests:
-- command: go test -count=1 -run '^Test(SharedProjectSitemap|SharedSitemap|SitemapPolicy|SharedWorkerSummarizer|WorkerSummarizer|SharedAllocationSpecRequiresValidWorkerSummarizer|StrictPolicy)'
+- command: go test -count=1 -run '^Test(SharedProjectSitemap|SharedSitemap|SitemapPolicy|SharedWorkerSummarizer|WorkerSummarizer|SharedAllocationSpecRequiresValidWorkerSummarizer|SharedAllocationSpecIncludeReasoningIsExplicit|SharedPrivateValidCanonicalFixtures|SharedPrivateInvalidFixturesHaveSafeReasonClasses|StrictPolicy)'
     ./internal/contracts ./internal/contracts/control ./internal/config
   covers:
   - A1
   - A2
+implementation_commit: 54bc089ccdadcac68e7daa6e16dac9058f99e7d1
+verification:
+  date: '2026-12-15'
+  result: All 19 selected Go tests passed, including direct encoding/json decoding, private allocation fixtures,
+    required flags and sitemap authoring. Readers that need presence information still use DecodeStrictObject.
