@@ -957,11 +957,19 @@
     "g35Math": {
       "path": "docs/research/glm-exceptions-20261215/analysis.json",
       "sha256": "c19adc9f40ca4e60d2abf0ec6514c260ed06b7909cee622639719f728a333795"
+    },
+    "d01report": {
+      "path": "docs/research/document-growth-20261215/README.md",
+      "sha256": "afdc9dde576a2134cf43fc5e40905f35382a22f000e51adfd7bff13a5453a642"
+    },
+    "d01runs": {
+      "path": "docs/research/document-growth-20261215/runs.json",
+      "sha256": "292a3986f6590ec3d7dd05f002fe91118e2cf76ed6216d5756486423218ebf81"
     }
   },
   "inputs": {
-    "data.json": "b0d5319dbf4dd3cfa1cb533f8e6e03e05ff3dae450fb06b65bf2b9ce1e02d9dd",
+    "data.json": "253fcb30095578ec6855d4fc12d499ca975250e84d3050287a1763a016357e1b",
     "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
   },
-  "htmlSHA256": "45db6ca215df2cac27e53b9cfc554312d1e6fceedec60993c77b6c7fa23d5f22"
+  "htmlSHA256": "dc596ea6fc6395e09b069d7dac5e238db8d450b35d0b47754a645f0cf43a9ec6"
 }
