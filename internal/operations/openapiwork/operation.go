@@ -15,7 +15,6 @@ import (
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
-	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	"github.com/grauwolf32/contractor/internal/operations"
 	"github.com/grauwolf32/contractor/internal/stageresult"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -83,7 +82,7 @@ func (m *Module) prepare(ctx context.Context, call operations.Call) (stageresult
 	if err != nil {
 		return empty, err
 	}
-	list := auditcontract.PreparedWork{Schema: auditcontract.PreparedWorkSchema, Work: make([]auditcontract.PreparedSelection, 0, len(prepared.Items)), Gaps: prepared.Gaps}
+	selections := make([]auditcontract.PreparedSelection, 0, len(prepared.Items))
 	for _, item := range prepared.Items {
 		if err := ctx.Err(); err != nil {
 			return empty, err
@@ -100,13 +99,9 @@ func (m *Module) prepare(ctx context.Context, call operations.Call) (stageresult
 		if input.Values != nil {
 			selected["request_values"] = *input.Values
 		}
-		list.Work = append(list.Work, auditcontract.PreparedSelection{Key: item.Key, Workflow: options.Workflow, Objective: item.Objective, Inputs: selected})
+		selections = append(selections, auditcontract.PreparedSelection{Key: item.Key, Workflow: options.Workflow, Objective: item.Objective, Inputs: selected})
 	}
-	data, err := strictjson.Canonical(list)
-	if err != nil {
-		return empty, err
-	}
-	data, err = auditcontract.Decode(data, nil)
+	data, err := auditcontract.EncodePreparedWork(selections, prepared.Gaps)
 	if err != nil {
 		return empty, invalid()
 	}
@@ -114,7 +109,7 @@ func (m *Module) prepare(ctx context.Context, call operations.Call) (stageresult
 	if err != nil {
 		return empty, err
 	}
-	return stageresult.StageContentResult{APIVersion: contracts.APIVersion, Outcome: stageresult.StageSucceeded, Summary: fmt.Sprintf("Prepared %d independently selectable OpenAPI operations with %d retained preparation gaps.", len(list.Work), len(list.Gaps)), Artifacts: map[string]contracts.ArtifactRef{"work": root.Ref}}, nil
+	return stageresult.StageContentResult{APIVersion: contracts.APIVersion, Outcome: stageresult.StageSucceeded, Summary: fmt.Sprintf("Prepared %d independently selectable OpenAPI operations with %d retained preparation gaps.", len(selections), len(prepared.Gaps)), Artifacts: map[string]contracts.ArtifactRef{"work": root.Ref}}, nil
 }
 
 func descriptor(runID string, metadata artifacts.Metadata) auditcontract.Material {

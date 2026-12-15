@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on:
 - V578-001
 languages:
@@ -21,12 +21,17 @@ demonstration: openapi-prepare-work consumes a bounded parsed contract document.
 context:
   authority: User decision 2026-12-15. Keep scenario strategy in Workflows, interpretation in Workers and deterministic
     capabilities in Server operations. Implement the review in three passes. Names and consolidation choices are
-    proposals subject to demonstrated equivalence.
+    proposals subject to demonstrated equivalence. User 2026-12-15 requires new Workflow identities for changed
+    contracts and withdrawal of superseded references. The public signature and semantics here stay unchanged.
   specification:
   - docs/spec/execution/server-operations.md#SOP-R10
   - docs/spec/configuration/catalog.md#CAT-R78
   consumer: openapi-prepare-work consumes a bounded parsed contract document.
   pass_number: 3
+  decision: Keep the public OpenAPI adapter. All callers require this format and its exact original input. The
+    reusable part is the bounded document encoder for normalized selections. A format-neutral public operation
+    has no independent caller. Revisit when another source supplies a complete normalized selection with equivalent
+    authority.
 scope:
   in:
   - Keep format interpretation with its domain owner and isolate reusable grouping of already normalized work

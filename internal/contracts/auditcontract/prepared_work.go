@@ -37,6 +37,20 @@ type PreparedContext struct {
 	Materials     []Material `json:"materials"`
 }
 
+// EncodePreparedWork builds one ordered document from normalized material
+// selections. Only the producer interprets its source. Catalog admission must
+// still validate these descriptors against the authorized material set.
+func EncodePreparedWork(items []PreparedSelection, gaps []string) ([]byte, error) {
+	if len(items) > MaxPreparedWork {
+		return nil, errInvalid
+	}
+	raw, err := strictjson.Canonical(PreparedWork{Schema: PreparedWorkSchema, Work: items, Gaps: gaps})
+	if err != nil {
+		return nil, err
+	}
+	return Decode(raw, nil)
+}
+
 // DecodePreparedWork validates the complete immutable selection against trusted
 // producer/program/material context. The catalog owner additionally checks the
 // actual Workflow slots before accepting a task. Rejection returns no work.

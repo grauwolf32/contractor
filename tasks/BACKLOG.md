@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-135 open tasks: 25 in progress, 88 pending, 4 partial, 18 deferred. 2322 finished: 2297 completed, 25 archived.
+135 open tasks: 26 in progress, 87 pending, 4 partial, 18 deferred. 2322 finished: 2297 completed, 25 archived.
 
 ## In progress
 
@@ -35,6 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V578-016](v578-016-work-plan.yml) | workflows | feature | P2 | Separate work list assembly from format adaptation |
 | [V578-019](v578-019-operation-catalog-transition.yml) | workflows | feature | P1 | Publish reusable rule, observation and parameter operations in one catalog transition |
 
 ## Pending
@@ -103,7 +104,6 @@ the epics are in [epics.yml](epics.yml).
 | [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
-| [V578-016](v578-016-work-plan.yml) | feature | P2 | — | Separate work list assembly from format adaptation |
 | [V578-017](v578-017-sitemap-reconcile.yml) | feature | P2 | — | Keep comparison over normalized map artifacts pure |
 | [V578-018](v578-018-sitemap-apply.yml) | feature | P2 | — | Keep map publication explicit and revision checked |
 

@@ -135,6 +135,9 @@ source-format validation. Conditions, independent operation keys/order and gaps
 are preserved; this Stage performs no target activity or Audit mutation.
 
 The required JSON `work` output follows [ACT-R13](../audits/common-contract.md).
+Its common encoder accepts normalized selections and gap descriptions in
+producer order. The format adapter alone selects the source fields and
+bindings. Encoding never authorizes access to a material.
 Per-operation JSON material and needed original inputs are selected by exact
 descriptors. No task ZIP, Round, execution manifest, model, Runtime allocation
 or second inventory/admission mechanism is constructed. Domain computation runs
