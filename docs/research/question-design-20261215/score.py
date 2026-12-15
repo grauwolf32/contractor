@@ -14,7 +14,7 @@ ROOT = Path(__file__).parent
 CONDS = ("closed", "open", "missing")
 
 
-def metrics(records):
+def metrics(records, limit=LIMIT):
     right = sum(r["correct"] for r in records)
     wrong = sum(r["wrong"] for r in records)
     positive = sum(r["truth"] is not None for r in records)
@@ -28,7 +28,7 @@ def metrics(records):
         "abstain": sum(r["status"] == "abstain" for r in records),
         "skip": sum(r["status"] not in ("abstain", "right", "wrong") for r in records),
         "tokens": sum(r["tokens"] for r in records),
-        "aboveLimit": sum(r["tokens"] > LIMIT for r in records),
+        "aboveLimit": sum(r["tokens"] > limit for r in records),
         "singled": sum(r["singles"] for r in records),
         "pairs": sum(r["pairs"] for r in records),
         "best": sum(r["best"] for r in records),
@@ -52,9 +52,10 @@ def effects(rows, field):
     }
 
 
-def evaluate():
-    pin = json.loads((ROOT / "lock.json").read_bytes())
-    raw = json.loads((ROOT / "evidence.json").read_bytes())
+def evaluate(root=None):
+    root = root or ROOT
+    pin = json.loads((root / "lock.json").read_bytes())
+    raw = json.loads((root / "evidence.json").read_bytes())
     cases = panel()
     require(pin["panel"] == cases, "case lock")
     logs = {x["key"]: x for x in raw["runs"]}
@@ -62,7 +63,8 @@ def evaluate():
         len(logs) == len(raw["runs"]) == len({x["run"] for x in raw["runs"]}),
         "unique Run",
     )
-    decisions = paths(cases, logs)
+    limit = pin["limit"]
+    decisions = paths(cases, logs, limit)
     require(digest(decisions) == raw["decisionDigest"], "choices changed")
     jobs, links = observe(cases, decisions)
     require(links == raw["mapping"], "review path")
@@ -122,7 +124,7 @@ def evaluate():
             unique = truth is not None and predictions.count(y) == 1
             if truth is not None:
                 require(y == reading(c, q["input"]), "read")
-            if spent > LIMIT:
+            if spent > limit:
                 status = "over-budget"
             elif item["native"] != "succeeded":
                 status = "delivery"
@@ -173,7 +175,7 @@ def evaluate():
             )
         ]
         report["panels"][cond] = {
-            arm: metrics([r for r in rows if r["arm"] == arm]) for arm in ARMS
+            arm: metrics([r for r in rows if r["arm"] == arm], limit) for arm in ARMS
         }
     for label in ["all"] + families:
         filtered = [r for r in closed if r["family"] != label]
@@ -186,7 +188,8 @@ def evaluate():
                     r
                     for r in closed
                     if r["arm"] == a and (label == "all" or r["family"] == label)
-                ]
+                ],
+                limit,
             )
             for a in ARMS
         }

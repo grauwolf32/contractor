@@ -13,14 +13,16 @@ from choices import (
 from panel import SEEDS, reading, row, visible
 
 
-def paths(cases, logs):
+def paths(cases, logs, limit=LIMIT):
+    require(limit in (98304, 294912), "unregistered budget")
+    grant = limit // 3
     decisions = {}
     for i, c in sorted(cases.items()):
         g = logs[i + "-make"]
         ok = (
             g["native"] == "succeeded"
             and valid_menu(g["output"], [list(x) for x in SEEDS])
-            and g["tokens"] <= LIMIT - 65536
+            and g["tokens"] <= grant
         )
         menus = {"F": [row(c, x) for x in c["fixed"]]}
         if ok:
@@ -45,7 +47,7 @@ def paths(cases, logs):
                     idx = selected(pick["output"])
                 if idx is None:
                     reason = "selection"
-            if sum(logs[k]["tokens"] for k in runs) > LIMIT - 32768:
+            if sum(logs[k]["tokens"] for k in runs) > limit - grant:
                 reason = "reserve"
                 idx = None
             decisions[i + "-" + arm] = {

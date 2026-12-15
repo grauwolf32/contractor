@@ -53,17 +53,23 @@ def compute(expr, xyz):
     raise ValueError("unrecognized expression")
 
 
-def main():
+def main(root=None):
+    root = root or ROOT
     lock, evidence, scores = [
-        json.loads((ROOT / name).read_bytes())
+        json.loads((root / name).read_bytes())
         for name in ("lock.json", "evidence.json", "results.json")
     ]
     for name in ("panel.py", "choices.py", "PLAN.md"):
         check(
-            sha256((ROOT / name).read_bytes()).hexdigest() == lock["hashes"][name],
+            sha256(
+                ((root if name == "PLAN.md" else ROOT) / name).read_bytes()
+            ).hexdigest()
+            == lock["hashes"][name],
             "freeze",
         )
     devices = lock["panel"]
+    grant = lock["limit"] // 3
+    check(grant in (32768, 98304), "grant size")
     check(
         len(devices) == 24
         and Counter(c["truth"] for c in devices.values()) == dict.fromkeys(KEYS, 6),
@@ -98,7 +104,7 @@ def main():
             and item["files"],
             "telemetry",
         )
-        check(item["overGrant"] == (item["tokens"] > 32768), "grant")
+        check(item["overGrant"] == (item["tokens"] > grant), "grant")
     for group, rows in [("physical", evidence["runs"]), ("pilot", evidence["pilot"])]:
         cost = scores["summary"]["execution"][group]
         check(
@@ -130,7 +136,7 @@ def main():
                 menu = (gen["output"] or {}).get("questions", [])
                 if (
                     gen["native"] != "succeeded"
-                    or gen["tokens"] > 32768
+                    or gen["tokens"] > grant
                     or len(menu) != 4
                     or any(
                         tuple(x) not in grid or tuple(x) in [(0, 0, 0), (3, 3, 3)]
@@ -159,7 +165,7 @@ def main():
                     ),
                     None,
                 )
-            if sum(logs[k]["tokens"] for k in prefix) > 65536:
+            if sum(logs[k]["tokens"] for k in prefix) > grant * 2:
                 index = None
             for cond in ["closed", "open", "missing"] if c["stress"] else ["closed"]:
                 expected.add((i, arm, cond))
@@ -187,7 +193,7 @@ def main():
                     link = evidence["mapping"][i + "-" + arm + "-" + cond]
                     spent.append(link)
                     run = logs[link]
-                    if run["native"] == "succeeded" and rec["tokens"] <= 98304:
+                    if run["native"] == "succeeded" and rec["tokens"] <= grant * 3:
                         guess = run["output"]["candidate"]
                     check(
                         rec["uniqueTrue"]
