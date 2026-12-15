@@ -1,0 +1,74 @@
+schema_version: '1.0'
+id: V578-021
+title: Read terminal Run history independently of operation availability
+milestone: server-operations-2026-12
+epic: workflows
+kind: defect
+introduced_by: V578-019
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- go
+- typescript
+- yaml
+- markdown
+goal: Read terminal Run history independently of operation availability.
+context:
+  authority: User follow-up to the local main review on 2026-12-15.
+  finding: internal/httpapi/public/run_handlers.go:477,623 decodes the same Stage twice as executable authority.
+    Removing an operation prevents reading all attempts on 617 demo Runs. internal/runstore/resume_store.go:21
+    can offer continuation with an unavailable Workflow.
+  siblings: Preserve strict authority for Scheduler, catalog, repeat, operation dispatch and nonterminal reads.
+    Public attempts project immutable facts and identify unavailable executors. The resume hint and transactional
+    recheck share eligibility and existing receipts still replay.
+scope:
+  in:
+  - Strictly decode recorded objectives, results and execution config for terminal attempts of terminal Runs.
+    Report an unavailable operation selector in the public API and UI without reviving retired executors or tolerating
+    malformed snapshots.
+  - Reject new continuations on invalid Workflow pins without changing replay, user scoping, history or retained
+    bindings.
+  - Exercise terminal and live reads, invalid snapshots, ownership, resume and response schemas using PostgreSQL,
+    the UI and both generated clients.
+  out:
+  - No private contract changes, migration, history edits, catalog additions or compatibility executors.
+acceptance_criteria:
+- id: A1
+  text: Strictly decode recorded objectives, results and execution config for terminal attempts of terminal Runs.
+    Report an unavailable operation selector in the public API and UI without reviving retired executors or tolerating
+    malformed snapshots.
+- id: A2
+  text: Reject new continuations on invalid Workflow pins without changing replay, user scoping, history or retained
+    bindings.
+- id: A3
+  text: Exercise terminal and live reads, invalid snapshots, ownership, resume and response schemas using PostgreSQL,
+    the UI and both generated clients.
+tests:
+- command: go test -tags=integration -count=1 -v ./internal/httpapi/public ./internal/config ./internal/config/resolved
+    -run '^Test(PostgresPublicOperationStageAttemptContract|PostgresTerminalOperationHistory|OperationHistoryValidation|PublicServerOperation.*|SharedServerOperation.*|ServerOperation.*|RunStatus.*|RunDetail.*|PostgresRunDetail.*|RunRepeatDraftBlocksRetiredDefaultWorkflow)$'
+  covers:
+  - A1
+  - A2
+  - A3
+- command: go test -tags=integration -count=1 -v ./internal/runstore ./internal/scheduler ./internal/runservice
+    -run '^TestPostgres(Resume.*|ManualReceiptCreatedWithAttemptAndRollback|SchedulerPinsWorkflowStageTimeoutAcrossResume|SchedulerContinuesManuallyResumedFailedStage|SummaryContinuationReconcilesAndRetainsArtifactsAndMemory|RunEngagementHoldsCredentialUntilAllocationRelease)$'
+  covers:
+  - A1
+  - A2
+  - A3
+- command: cd ui && corepack pnpm exec vitest run src/routes/runs/runs.test.tsx
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make generate-public-client-check ui-generate-check
+  covers:
+  - A1
+  - A2
+  - A3
+- command: cd ui && corepack pnpm exec tsc --noEmit
+  covers:
+  - A1
+  - A2
+  - A3

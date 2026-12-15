@@ -24,7 +24,7 @@ func TestPostgresResumeEscalatedStage(t *testing.T) {
 			pool := isolatedRunStorePool(t, ctx)
 			store := NewPostgresStore(pool, artifactpgtest.NewStorage())
 			runID := "review-resume"
-			run := createTestRun(t, ctx, store, runID)
+			run := createResumeRun(t, ctx, store, testRunParams(runID))
 			if _, err := admitTestRun(ctx, store, runID); err != nil {
 				t.Fatal(err)
 			}

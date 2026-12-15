@@ -474,11 +474,12 @@ func stageAttemptsReadModel(detail runservice.RunDetail) ([]stageAttemptResponse
 	attempts := make([]stageAttemptResponse, 0, len(detail.Executions))
 	var activeExecutionID *string
 	for _, execution := range detail.Executions {
-		stage, err := resolved.DecodeResolvedStageSnapshot(execution.StageSpecSnapshot)
+		terminal := runstore.RunLifecycleTerminal.Includes(detail.Run.State) && execution.State.Terminal()
+		stage, err := resolved.DecodeStageAttempt(execution.StageSpecSnapshot, terminal)
 		if err != nil {
 			return nil, nil, fmt.Errorf("decode StageExecution read model: %w", err)
 		}
-		executionConfig, err := stageExecutionConfigReadModel(execution)
+		executionConfig, err := stageExecutionConfigReadModel(execution, stage)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -505,6 +506,7 @@ func stageAttemptsReadModel(detail runservice.RunDetail) ([]stageAttemptResponse
 			StageExecutionID:     execution.StageExecutionID,
 			Stage:                execution.StageName,
 			Objective:            stage.Objective,
+			UnavailableOperation: stage.UnavailableOperation,
 			Attempt:              execution.Attempt,
 			PreviousExecutionID:  execution.PreviousExecutionID,
 			ExecutionConfig:      executionConfig,
@@ -614,17 +616,11 @@ func runtimeConfigReadModel(snapshot runtimeconfig.RunSnapshot) runRuntimeConfig
 }
 
 func stageExecutionConfigReadModel(
-	execution runstore.StageExecution,
+	execution runstore.StageExecution, stage resolved.StageAttemptView,
 ) (stageExecutionConfigResponse, error) {
 	variant := execution.ExecutionConfigVariant
 	if variant == "" {
 		variant = runstore.StageExecutionConfigBase
-	}
-	stage, err := resolved.DecodeResolvedStageSnapshot(execution.StageSpecSnapshot)
-	if err != nil {
-		return stageExecutionConfigResponse{}, fmt.Errorf(
-			"decode StageExecution executionConfig read model: %w", err,
-		)
 	}
 	result := stageExecutionConfigResponse{
 		Variant: variant, EscalationOrdinal: execution.EscalationOrdinal,

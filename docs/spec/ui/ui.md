@@ -868,7 +868,9 @@ visual emphasis for display order only. Show Project eligibility from the
 exact Workflow version and identify a missing declaration as unknown.
 Keep actual Project publication outcomes from the Run visible independently
 of this declaration. Technical details distinguish a recorded outcome from
-an absent record. Preview remains explicit and opening the page fetches no
+an absent record. When an attempt reports `unavailableOperation`, show its
+exact selector and explain that the operation is no longer available alongside
+the recorded objective. Preview remains explicit and opening the page fetches no
 output payloads.
 
 The heading omits the version already shown in Workflow. Run/Workflow copy and

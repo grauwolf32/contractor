@@ -13795,7 +13795,10 @@ type StageAttempt struct {
 	State                StageExecutionState          `json:"state"`
 	TerminalAt           *time.Time                   `json:"terminalAt,omitempty"`
 	Termination          *StageTermination            `json:"termination,omitempty"`
-	UpdatedAt            *time.Time                   `json:"updatedAt,omitempty"`
+
+	// UnavailableOperation Recorded operation without an installed executor. Present only on a terminal attempt of a terminal Run.
+	UnavailableOperation *Selector  `json:"unavailableOperation,omitempty"`
+	UpdatedAt            *time.Time `json:"updatedAt,omitempty"`
 }
 
 // StageContentResult defines model for StageContentResult.

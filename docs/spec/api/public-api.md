@@ -715,7 +715,9 @@ is stable for that Run.
 read in the same database snapshot as the durable response fields, so the cursor
 never runs ahead of the state it accompanies. Process-local model recovery is a
 separate live observation for that snapshot's exact active Stage
-([RUN-R87](../execution/runs.md)).
+([RUN-R87](../execution/runs.md)). A terminal Run can report
+`attempts[].unavailableOperation` for a recorded attempt under
+[RUN-R86](../execution/runs.md).
 
 **API-R49.** Subscribing with `after` replays committed events after that
 cursor in order and then follows new commits. Reconnect uses the last fully

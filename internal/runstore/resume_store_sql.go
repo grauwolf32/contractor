@@ -9,7 +9,7 @@ package runstore
 // and fewer than 1024 Stages. Advisory read without locks.
 // Used by PostgresStore.ResumableStage.
 var resumableStageSQL = `
-SELECT execution.stage_execution_id
+SELECT execution.stage_execution_id, run.workflow_snapshot
 FROM workflow_runs AS run
 JOIN LATERAL (
  SELECT stage_execution_id, state FROM stage_executions

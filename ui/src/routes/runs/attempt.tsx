@@ -504,6 +504,13 @@ export function StageAttemptView({
           <p className="runs-objective-title">
             {attempt.objective ?? "Unavailable before Stage preparation"}
           </p>
+          {attempt.unavailableOperation && (
+            <p className="runs-block-note">
+              This attempt is recorded, but the operation{" "}
+              <code>{attempt.unavailableOperation}</code> is no longer
+              available.
+            </p>
+          )}
           {attempt.previousExecutionId === undefined ? null : (
             <p className="runs-block-note">
               Continues{" "}

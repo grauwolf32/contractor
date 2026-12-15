@@ -6170,6 +6170,8 @@ export interface components {
             stageExecutionId: components["schemas"]["ResourceId"];
             stage: components["schemas"]["ConfigId"];
             objective?: string;
+            /** @description Recorded operation without an installed executor. Present only on a terminal attempt of a terminal Run. */
+            unavailableOperation?: components["schemas"]["Selector"];
             attempt: number;
             previousExecutionId?: components["schemas"]["ResourceId"];
             executionConfig: components["schemas"]["StageExecutionConfig"];

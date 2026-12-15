@@ -11101,6 +11101,13 @@
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ConfigId"
         },
         "objective": { "type": "string", "minLength": 1, "maxLength": 65536 },
+        "unavailableOperation": {
+          "allOf": [
+            {
+              "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Selector"
+            }
+          ]
+        },
         "attempt": { "type": "integer", "minimum": 1 },
         "previousExecutionId": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"
