@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V580-008]
 languages: [python, go, markdown]
 goal: Let the model read assigned material by its short name without copying a token.
@@ -44,3 +44,7 @@ tests:
   - {command: Targeted Runtime reader and ADK tests, covers: [A1, A2]}
   - {command: Focused Go process scenarios using disposable PostgreSQL, covers: [A1, A2]}
   - {command: python3 scripts/check_spec.py, covers: [A1, A2]}
+
+implementation_commit: 437a6f4a3e871c2b7187d1886749980fb8e181b3
+verification: >-
+  606 focused Runtime tests, 3 recorded regression checks and 5 Go process tests with disposable PostgreSQL passed. Ruff, spec and task checks passed.
