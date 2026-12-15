@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on:
 - V578-006
 - V578-007
@@ -97,3 +97,13 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 400fae2fdab40de7838bff769cbf1b0e75dcffab
+verification:
+- Public cutover 1731d5382961169a967f5b50171778df9563b50d added seven immutable callers. Both evaluation signatures,
+  typed visibility and omitted required vocabulary were verified, with rejection before writes. Focused Go, PostgreSQL,
+  Scheduler, catalog, Studio, generated clients, 32 Python driver tests and the five browser Library cases passed.
+  The grouped process run reached its time limit. Collected state, decision, next and paired checks passed before
+  that limit. Separate typed, views, update and serial collection checks passed. TestObservedPool loaded the two
+  Worker definitions and exercised the real Server with two distinct outcomes and rejection of an unrelated observation
+  before publication. TestResearchTwoTurnAcrossProductionProcesses with the actual container meter remains unverified
+  on this macOS host. No live deployment or modification of installed pins.
