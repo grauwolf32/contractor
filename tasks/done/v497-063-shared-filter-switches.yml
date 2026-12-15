@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: e48a3c0089b31c30dd91e8706bb1109eddfa8b80
 depends_on: [V497-062]
 languages: [typescript]
 goal: Make mutually exclusive filters recognizable in narrow lists and wide toolbars.
@@ -63,3 +64,31 @@ tests:
     covers: [A1]
   - command: cd ui && node scripts/check-css.mjs
     covers: [A2]
+verification:
+  result: >-
+    A1 and A2 passed. Vitest passed all 12 shared list tests. The production browser
+    gate passed the eight Checks, Issues and Library tests including the 59-check
+    example at 320, 390 and 1440 px in light, dark and black. The active choice,
+    counters, pointer and keyboard selection, reset URLs, wrapping, focus and
+    alignment were checked against the contract-validated mock API.
+  related_checks:
+    - >-
+      The production Chromium run also passed 68 cases across runs-navigation,
+      analytics, review-analytics, llm-cost, materials-workspace, catalog, model-selection
+      and studio. All 14 project-workspace tests passed on rerun with the mock API on
+      a separate origin as required by the upload test. No live execution was started.
+    - >-
+      TypeScript production and e2e projects, scoped ESLint and Prettier, check-css
+      and git diff --check passed.
+  additional_checks:
+    - >-
+      cd ui && corepack pnpm exec vitest run src/ui/list.test.tsx src/routes/{queue,evals-comparison,evals-refresh}.test.tsx src/routes/{catalog/{audit-presets,catalog,server-operations},artifacts/materials,checks/list/checks,issues/issues,projects/projects-v3b,operations/{operations,settings/models,runtime-configs/configuration},runs/{runs,source-pane}}.test.tsx src/routes/workflows/workflows.test.tsx src/routes/{operations/llm-configurations/configurations,projects/audits/audits,projects/projects,evals/list}.test.tsx
+    - cd ui && corepack pnpm exec vitest run src/routes/studio/index.test.tsx
+    - cd ui && node scripts/check-exports.mjs
+  baseline: >-
+    Additional checks found two existing failures out of 374 Vitest cases, the
+    Projects workflow launch expectation and Studio empty execution selection.
+    Both reproduced independently in a git archive of 4a83041c7 with the same
+    dependency versions. The unused SchedulerLimits export also reproduced in
+    that archive. These checks cover separate code paths. The browser cases
+    covering Project Workflow launch and Studio mode switching passed.
