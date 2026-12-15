@@ -5,7 +5,7 @@ milestone: server-operations-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on:
 - V578-001
 languages:
@@ -99,3 +99,12 @@ tests:
 - command: go run ./cmd/contractor server config validate --root ./configs
   covers:
   - A3
+implementation_commit: 9e8045b71cc0ee8600cf05ae321326b6a2e7cf0e
+verification:
+- Three composition algorithm checks including exact output budget, strict set binding, two PostgreSQL tests,
+  named replay and TestMaterialSelectionConsumer passed without skips. The Server rejects mixed modes, unauthorized
+  set aliases and non-Markdown selections.
+- Catalog inventory and material checks, generated client, spec and dependency validation passed. Studio and Library
+  passed 81 UI cases and five browser checks including all three themes and 390 px. The selected-input and named
+  Workflows are now document-compose-materials@2 and document-compose@3. Both replaced references are unavailable
+  for Repeat.
