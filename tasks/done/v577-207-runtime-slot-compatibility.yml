@@ -6,7 +6,7 @@ epic: execution-core
 kind: chore
 introduced_by: V487-004
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -42,3 +42,7 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 4ac5304214af3d7703b38ca35eba9a59756a526e
+verification: 2026-12-15. 25 targeted Go tests passed with no skips. A five-sample same-process comparison with
+  one CPU and 32 bindings over 256 slots measured median 1.118 ms to 0.177 ms for eight slots per Runtime and 1.160
+  ms to 1.147 ms for one. Diagnostic only.
