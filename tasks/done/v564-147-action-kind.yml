@@ -6,7 +6,8 @@ epic: execution-core
 kind: defect
 introduced_by: V564-144
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 04da36d27adcc8889a7748271556f57c88fcd34f
 depends_on: []
 languages:
 - go
@@ -45,3 +46,5 @@ tests:
   - A1
   - A2
   - A3
+verification: 19 Go and PostgreSQL tests plus 16 Runtime tests passed. Passing Go decision bytes through the Runtime
+  observer produced two typed choices for both read and observe.
