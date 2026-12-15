@@ -1,0 +1,53 @@
+schema_version: "1.0"
+id: V564-151
+title: "Separate typed comparison errors from evidence sufficiency on new rule families"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V564-150]
+languages: [python]
+goal: >-
+  Determine whether showing a forecast and its observation with explicit
+  types on the same row helps a Reviewer distinguish a conflict from a
+  missing reading, while keeping the judgement of sufficiency with the model.
+context:
+  authority: >-
+    Agent proposal following the user's 2026-12-15 comparison of Reviewer
+    views on GLM and the earlier request to track experimental issues and
+    improvements. This task does not authorize paid Runs or changes to defaults.
+  review: docs/research/glm-review-table-20261215/README.md
+  finding: >-
+    The two wrong publications in G36 were repeats of one voting rule
+    with integer zero and string zero. The Reviewer with the table still
+    reported a conflict as a match in t122, and a match as a conflict in
+    t121. Correct keys alone do not measure correct use of observations.
+  boundary: >-
+    Evaluate a bounded experimental rendering offline first. No additional
+    operation, model policy or public API. A production change or a new live
+    series needs a separate decision after checking the contrast.
+scope:
+  in:
+    - "Cross the same semantic inputs with unambiguous and easily confused scalar encodings. Counterbalance order and conflict positions within each family. Hide truth from the Reviewer."
+    - "Compare the unchanged evidence table with a view that puts typed prediction, typed observation, version, check, source and comparison on the same row. Keep evidence, scope, model instructions and budget fixed."
+    - "Predeclare how to measure correct keys with inaccurate explanations, missing publications, overrun and transfer. Include incomplete pools, unobserved, outside and unknown cells."
+  out:
+    - "No automatic sufficiency threshold, demo changes, paid executions or tuning on the held-out panel."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Demonstrate the comparison on the two recorded G36 discrepancies.
+      Check every typed pair and revision against the frozen input. An
+      unknown forecast or inapplicable check cannot be recorded as support.
+  - id: A2
+    text: >-
+      Freeze a new paired panel with separate calibration and transfer
+      families. Show that neither question position nor output encoding
+      reveals whether a disagreement is noise or an omitted alternative.
+      Retain an unchanged control and record a reproducible scoring plan.
+tests:
+  - command: "Record the offline replay command and matched comparison counts in the study report."
+    covers: [A1, A2]
+  - command: "cd runtime && uv run pytest tests/test_research_turn.py -k shared_review_evidence"
+    covers: [A1]
