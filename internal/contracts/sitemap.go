@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"slices"
 
+	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
+
 	"go.yaml.in/yaml/v4"
 )
 
@@ -66,7 +68,7 @@ func (p *ProjectSitemapPolicy) Clone() *ProjectSitemapPolicy {
 func (p *ProjectSitemapPolicy) UnmarshalJSON(data []byte) error {
 	type wire ProjectSitemapPolicy
 	var value wire
-	if _, err := DecodeStrictObject(data, &value); err != nil {
+	if err := strictjson.DecodeNonNull(data, &value); err != nil {
 		return err
 	}
 	*p = ProjectSitemapPolicy(value)
