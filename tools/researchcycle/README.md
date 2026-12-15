@@ -94,6 +94,22 @@ first and Adaptive asks about Saturday first. Both read both answers.
 A separate inconclusive case exercises the early exit. This test checks
 routing, isolation and handoff. It cannot establish model quality.
 
+### Compare Reviewer views on a pinned state
+
+For a standalone check, bind only the exact final JSON `state` to
+[research-review@1](../../configs/workflows/research_review_v1.yaml).
+The Reviewer sees the original list of observations. Each entry is an
+answer even when its value is false, zero or a string. An absent entry
+means the question has no reading. An unknown forecast is separate.
+
+[Version 2](../../configs/workflows/research_review_v2.yaml) calls the answer
+`measuredValue`. [Version 3](../../configs/workflows/research_review_v3.yaml)
+attaches a measurement to each question and marks availability explicitly.
+[Version 4](../../configs/workflows/research_review_v4.yaml) explains the
+original field in the instructions. All four publish the same review format.
+The [paired comparisons](../../docs/research/typed-readings-20261215/review.md)
+did not justify changing the Reviewer in Simple or Adaptive.
+
 ### Separate registry path
 
 The `research-cycle@2` profile selects a single pinned seed. Set the family
