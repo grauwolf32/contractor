@@ -2109,6 +2109,11 @@ metadata header, then chunks containing exactly `min(256 KiB, remaining)`
 bytes, and ends at its declared size. A prefix batch starts with one
 `batch_count` frame (including for zero) followed by exactly that many
 such reads and clean EOF. The count cannot exceed the requested limit.
+Runtime validates payload metadata once in the transport for each read,
+batch item or write receipt. The client matches it to the request and actual
+payload, checks batch order and records a matching write receipt without
+another suspension. List and metadata RPCs use the validated protobuf
+projection path in CTL-R175.
 A single transfer deadline uses the aggregate payload size. A write starts with exactly one typed
 header, then the same chunk sequence, and must reach clean EOF before payload
 preparation or publication. A zero-byte payload has one header and no chunks.
