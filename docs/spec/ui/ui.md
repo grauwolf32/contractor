@@ -1238,6 +1238,17 @@ one category cannot displace format hints for another. It does not load the
 complete inventory. Other Artifact clients retain their default
 order, and failed or incomplete reads remain explicit.
 
+On the current Project Materials page, files with the HTTP exchange media
+type have a separate filter and group before Other. Category counts reflect
+the current search across the loaded page. This grouping leaves
+server pagination and upload categories unchanged. Groups with two or more
+matching files can be folded and opened in the material reader. HTTP exchanges
+start folded when browsing all categories without a search. The reader steps
+through the ordered exact references from that filtered page, identifies
+page-local counts, and reads only the selected file. Users can skip an
+unavailable revision and return to the same list context. A direct link
+opens the individual revision independently of the group.
+
 **UI-R120.** Project Workflow setup uses the shared drawer in ProjectScope,
 retains its ProjectScope form, the selected exact version and exact version
 semantics, and keeps its draft across close and section navigation in the

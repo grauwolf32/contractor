@@ -64,7 +64,9 @@ export const materialsSession = conforming("AuthSession", {
   idleExpiresAt: "2099-01-01T00:00:00Z",
   absoluteExpiresAt: "2099-01-02T00:00:00Z",
 });
-export function createMaterialsReviewAPI() {
+export function createMaterialsReviewAPI(
+  extraFiles: readonly { metadata: ArtifactMetadata; content: string }[] = [],
+) {
   const files = examples.map((example) => {
     const mediaType =
       example.kind === "source"
@@ -106,6 +108,7 @@ export function createMaterialsReviewAPI() {
     });
     return { metadata, content, paths: example.files ?? [] };
   });
+  for (const file of extraFiles) files.push({ ...file, paths: [] });
   let draft: ReturnType<typeof draftAudit> | undefined;
   async function fetchReview(input: RequestInfo | URL): Promise<Response> {
     const request = input instanceof Request ? input : new Request(input);

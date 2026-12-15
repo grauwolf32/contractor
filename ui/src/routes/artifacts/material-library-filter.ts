@@ -1,25 +1,19 @@
 import type { ArtifactMetadata } from "../../api/artifacts";
-import {
-  MATERIAL_KIND_ORDER,
-  materialKindOf,
-  type MaterialKind,
-} from "./kinds";
+import { MATERIAL_GROUP_ORDER, type MaterialGroupKind } from "./kinds";
 
-export type MaterialCategory = "all" | MaterialKind;
+export type MaterialCategory = "all" | MaterialGroupKind;
 export function materialCategory(value: string | null): MaterialCategory {
-  return MATERIAL_KIND_ORDER.includes(value as MaterialKind)
-    ? (value as MaterialKind)
+  return MATERIAL_GROUP_ORDER.includes(value as MaterialGroupKind)
+    ? (value as MaterialGroupKind)
     : "all";
 }
 export function matchingMaterials(
   items: readonly ArtifactMetadata[],
-  category: MaterialCategory,
   search: string,
   sort = "recent",
 ): ArtifactMetadata[] {
   const needle = search.trim().toLowerCase();
   const matches = items.filter((item) => {
-    if (category !== "all" && materialKindOf(item) !== category) return false;
     const path = `${item.artifact.namespace}/${item.artifact.name}`;
     const revision = item.artifact.revision;
     const fields = `${path}@${revision} ${path} ${revision} ${item.mediaType} ${item.gitSource?.resolvedCommit ?? ""}`;

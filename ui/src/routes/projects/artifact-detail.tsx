@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 
 import {
@@ -10,6 +11,7 @@ import { useDocumentTitle } from "../../app/document-title";
 import { ErrorNotice } from "../../app/error-notice";
 import { ArtifactDetailView } from "../artifacts/artifact-detail-view";
 import "../artifacts/materials.css";
+import { MaterialGroupNavigation, type GroupControl } from "./material-group";
 
 function ProjectArtifactDetailRouteView({
   detailRoot,
@@ -20,6 +22,8 @@ function ProjectArtifactDetailRouteView({
   const [searchParams] = useSearchParams();
   const revision = searchParams.get("revision") ?? undefined;
   const evaluation = detailRoot === "/evals/workspaces";
+  // The reader remounts for each file. Keep the active group control across that boundary.
+  const pendingFocusRef = useRef<GroupControl | null>(null);
   useDocumentTitle(
     name
       ? `${namespace}/${name} · ${evaluation ? "Eval workspace" : "Materials"}`
@@ -52,14 +56,23 @@ function ProjectArtifactDetailRouteView({
       className="project-artifact-page"
       variant="material"
       heading={
-        <ReturnLink
-          to={
-            evaluation
-              ? `/evals/workspaces/${project}#project-artifacts`
-              : `/projects/${project}/artifacts`
-          }
-          label={evaluation ? "Eval workspace" : "Materials"}
-        />
+        <>
+          <ReturnLink
+            to={
+              evaluation
+                ? `/evals/workspaces/${project}#project-artifacts`
+                : `/projects/${project}/artifacts`
+            }
+            label={evaluation ? "Eval workspace" : "Materials"}
+          />
+          {!evaluation && revision !== undefined && (
+            <MaterialGroupNavigation
+              projectId={projectId}
+              pendingFocusRef={pendingFocusRef}
+              current={{ namespace, name, revision }}
+            />
+          )}
+        </>
       }
     />
   );

@@ -45,11 +45,13 @@ export function MaterialRow({
   to,
   returnLabel,
   previewOnOpen = false,
+  contextState,
 }: {
   item: ArtifactMetadata;
   to: string;
   returnLabel: string;
   previewOnOpen?: boolean;
+  contextState?: Readonly<Record<string, unknown>> | undefined;
 }) {
   const identity = item.artifact;
   const previewParams = new URLSearchParams(to.split("?")[1] ?? "");
@@ -63,6 +65,7 @@ export function MaterialRow({
       title={
         <ContextLink
           className="materials-row-link"
+          contextState={contextState}
           to={previewOnOpen ? previewTo : to}
           aria-label={`${identity.namespace}/${identity.name}`}
           returnLabel={returnLabel}

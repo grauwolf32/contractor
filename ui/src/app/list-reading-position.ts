@@ -38,7 +38,7 @@ export function useListReadingPosition(
     // The Project workspace also initializes its pane after mount.
     const frame = window.requestAnimationFrame(() => {
       const owner = scrollOwner(region);
-      if (owner !== null) owner.scrollTop = top;
+      if (owner) owner.scrollTop = top;
       restored.current = location.key;
     });
     return () => window.cancelAnimationFrame(frame);
@@ -54,8 +54,10 @@ export function useListReadingPosition(
       event.target.closest(rowSelector) === null
     )
       return;
+    const owner = scrollOwner(region);
+    if (!owner) return;
     positions.delete(key);
-    positions.set(key, scrollOwner(region)?.scrollTop ?? 0);
+    positions.set(key, owner.scrollTop);
     if (positions.size > MAX_POSITIONS)
       positions.delete(positions.keys().next().value!);
   };
