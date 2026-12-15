@@ -6,7 +6,8 @@ epic: projects-artifacts
 kind: defect
 introduced_by: V577-004
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 2d491cc376b28a11a482409c1686e535816249cd
 depends_on: []
 languages:
 - go
@@ -32,3 +33,5 @@ tests:
   covers:
   - A1
   - A2
+verification: PostgreSQL 17 passed both history migration tests and Project materials cutover, six subcases including
+  filesystem and database storage.
