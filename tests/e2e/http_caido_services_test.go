@@ -499,6 +499,7 @@ func writeHTTPAnalysisE2EWorkflow(t *testing.T, configRoot string) {
 		t.Fatal(err)
 	}
 	policy["metadata"].(map[string]any)["name"] = "http-caido-worker"
+	policy["spec"].(map[string]any)["model"] = stagedWorkerModel(t, configRoot)
 	policy["spec"].(map[string]any)["maxModelCalls"] = httpCaidoFixtureModelCalls()
 	fixtureWorker, err := yaml.Marshal(policy)
 	if err != nil {
