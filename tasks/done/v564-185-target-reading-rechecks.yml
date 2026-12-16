@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 5fec6ede5a6013b2c78a7bb1c522e42dc5670ca0
 depends_on: [V564-184]
 languages: [python]
 goal: >-
@@ -18,6 +19,19 @@ context:
     tasks from one state at the same token budget. G44 measures a shared
     published draft, a single check and a common adjudication on the existing
     demo with the G43 route. No deployment, product or Pair Adaptive changes.
+  verification: >-
+    On 2026-12-16 G44 completed 63 of 64 demo Runs successfully, with
+    d15-S charged and failed on the Worker grant. The 29 calibration and
+    32 G44B Runs succeeded. All 688 model calls reconciled. The same
+    draft was used for S, I and X. Two initial errors were repaired by
+    all three checks. G44B had zero initial errors, so a frequent-miss
+    baseline remains unproven. See docs/research/paired-intervention-20261216/README.md.
+    Replayed check.py for G43 and G44, diagnostics.py and cache.py,
+    paired inputs, publication, overrun and blindness checks, scoped
+    Ruff, map build and check, 21 browser tests, 14 node links and
+    local report interactions at 390, 760 and 1440 pixels. User asked
+    about cache use during the comparison. The separate per-call replay
+    distinguishes G43 forks from G44 ordinary continuations.
   design: docs/research/long-reading-20261216/README.md
   finding: >-
     In G43 d3b-S all required counts were present. The published calculation
