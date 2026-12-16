@@ -452,6 +452,19 @@ execution_policy:
     P3: Low-impact correction with no user-visible failure, such as documentation, dead code or test hygiene.
 
 milestones:
+  - id: project-material-inputs-2026-12
+    exit_task: V583-002
+    outcome: >-
+      An owner selects several exact Project materials for one Workflow input.
+      An open inquiry can cite a passage from a specific selected revision
+      through either review exit without exposing unrelated materials.
+  - id: strategy-research-pilot-2026-12
+    exit_task: V584-004
+    outcome: >-
+      A demo study records whether a clean Worker can replay an agent-written
+      strategy on seven MOEX securities using existing tools. The report
+      separates code transfer, execution, agreement and the observed effect
+      of costs. The pilot uses two ordinary Project inputs.
   - id: worker-human-input-2026-12
     exit_task: V581-006
     outcome: >-

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-148 open tasks: 24 in progress, 102 pending, 4 partial, 18 deferred. 2452 finished: 2427 completed, 25 archived.
+154 open tasks: 24 in progress, 108 pending, 4 partial, 18 deferred. 2452 finished: 2427 completed, 25 archived.
 
 ## In progress
 
@@ -104,6 +104,8 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V563-112](v563-112-compare-full-document-passes.yml) | chore | P2 | — | Separate one-pass quality from stopping and handoff quality on new documentation projects |
+| [V583-002](v583-002-cite-inquiry-materials.yml) | feature | P1 | V583-001 | Trace open inquiry observations to the exact selected Project documents |
+| [V584-003](v584-003-replay-strategy-workflow.yml) | feature | P1 | V584-001, V584-002 | Hand an agent-written strategy to a clean Worker with existing tools |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -114,6 +116,7 @@ the epics are in [epics.yml](epics.yml).
 | [V572-009](v572-009-transfer-byte-budget.yml) | feature | P1 | V572-007, V572-008 | Bound simultaneous Artifact transfers by bytes and operation count |
 | [V572-011](v572-011-object-storage.yml) | feature | P2 | V572-010 | Store and restore large Artifacts in an optional S3-compatible backend |
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
+| [V583-001](v583-001-select-project-materials.yml) | feature | P1 | — | Select several exact Project materials for one Workflow input |
 
 ### Audits (`audits`)
 
@@ -173,6 +176,8 @@ the epics are in [epics.yml](epics.yml).
 | [V564-192](v564-192-explain-fork-stage-wait.yml) | chore | P1 | — | Attribute reader stage wait before Planner startup |
 | [V564-193](v564-193-compare-staggered-fork.yml) | chore | P1 | — | Compare a useful first reader followed by simultaneous remaining readers |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
+| [V584-001](v584-001-prepare-moex-research-kit.yml) | chore | P1 | — | Freeze the seven-stock MOEX inputs and a reproducible strategy comparison |
+| [V584-004](v584-004-run-moex-strategy-pilot.yml) | chore | P1 | V584-003 | Run and document the first seven-stock strategy replay on the demo |
 
 ### Podman sandbox (`sandbox`)
 
@@ -181,6 +186,7 @@ the epics are in [epics.yml](epics.yml).
 | [V411-013](v411-013-pentest-sandbox-integration.yml) | feature | P1 | — | Compose the existing networked sandbox into HTTP investigations |
 | [V469-003](v469-003-opencode-audit-recovery.yml) | chore | P1 | V469-002 | Verify retained environment recovery and deletion across owner failures |
 | [V566-044](v566-044-distinguish-command-exit.yml) | feature | P2 | — | Distinguish a missing sandbox command from loss of execution status |
+| [V584-002](v584-002-qualify-math-data-stack.yml) | feature | P1 | — | Qualify pandas, PyArrow and scikit-learn in an offline math environment |
 
 ### Web UI (`ui`)
 
@@ -276,11 +282,11 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 43 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 9 | 92 | 47 | 40 | 71 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 56 | 56 | 32 | 102 |
+| Workflow catalog and document workflows (`workflows`) | 11 | 94 | 47 | 40 | 71 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 6 | 57 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
-| Evaluations (`evals`) | 43 | 67 | 74 | 144 | 102 |
-| Podman sandbox (`sandbox`) | 6 | 18 | 2 | 6 | 7 |
+| Evaluations (`evals`) | 45 | 67 | 74 | 146 | 102 |
+| Podman sandbox (`sandbox`) | 7 | 19 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 96 | 108 | 58 | 116 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 57 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
