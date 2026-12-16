@@ -2,6 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://contractor.local/schema/v1alpha1/common.schema.json",
   "$defs": {
+    "sandboxImagePin": {"type": "string", "pattern": "^(amd64|arm64)@sha256:[0-9a-f]{64}$"},
     "apiVersion": {"const": "contractor/v1alpha1"},
     "opaqueId": {"type": "string", "minLength": 1, "pattern": "\\S"},
     "selector": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*@[A-Za-z0-9][A-Za-z0-9._+-]*$"},

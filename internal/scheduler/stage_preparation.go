@@ -218,6 +218,10 @@ func missingRequiredContext(execution runstore.StageExecution) string {
 	return ""
 }
 
+func configurationRejectedFailure() planner.Failure {
+	return planner.Failure{Code: "worker_execution_config_unavailable", Message: "Live compatible Runtime Agents reject the selected Worker configuration", Retryable: false}
+}
+
 // prepareAndPlan retains one Stage deadline across allocation and Planner phases.
 func (s *Scheduler) prepareAndPlan(ctx context.Context, run runstore.WorkflowRun, workflow executableWorkflow, execution runstore.StageExecution) error {
 	deadline := workflow.activeDeadline(run, s.stageDeadline(execution, workflow.stage))
@@ -236,6 +240,18 @@ func (s *Scheduler) prepareAndPlan(ctx context.Context, run runstore.WorkflowRun
 		if err := s.requireCheckpointRelease(ctx, run.WorkerCheckpoint); errors.Is(err, errInvalidRunState) {
 			return s.failInvalidRunState(ctx, run.RunID, err)
 		} else if err != nil {
+			return err
+		}
+	}
+	if workflow.stage.SandboxEnvironment.Ref != "" && execution.AdmittedAt == nil {
+		if err := s.ensureSandboxImages(ctx, run, workflow, execution); err != nil {
+			if errors.Is(err, controlplane.ErrConfigurationRejected) {
+				return s.beginAbort(ctx, run, workflow, execution, nil, configurationRejectedFailure())
+			}
+			var failure *controlplane.SandboxImageFailure
+			if errors.As(err, &failure) {
+				return s.beginAbort(ctx, run, workflow, execution, nil, planner.Failure{Code: "allocation_preparation_failed", Message: failure.Error(), Retryable: false})
+			}
 			return err
 		}
 	}
@@ -289,9 +305,7 @@ func (s *Scheduler) prepareStageWorkers(ctx context.Context, run runstore.Workfl
 	placed, err := s.liveOrNewReservations(ctx, run, workflow, execution)
 	reservations := placed.reservations
 	if errors.Is(err, controlplane.ErrConfigurationRejected) {
-		return nil, s.beginAbort(ctx, run, workflow, execution, nil, planner.Failure{
-			Code: "worker_execution_config_unavailable", Message: "Live compatible Runtime Agents reject the selected Worker configuration", Retryable: false,
-		})
+		return nil, s.beginAbort(ctx, run, workflow, execution, nil, configurationRejectedFailure())
 	}
 	if errors.Is(err, controlplane.ErrInsufficientCapacity) {
 		if execution.AdmittedAt != nil && !s.now().Before(stageDeadline) {

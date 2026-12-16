@@ -150,6 +150,24 @@ def validate_spec(
             retryable=False,
             status_code=422,
         )
+    if spec.sandbox_image is not None:
+        lifecycle = factories.execution_lifecycle
+        if lifecycle is None or lifecycle.settings.image_policy is None:
+            raise AllocationError(
+                "sandbox_unavailable",
+                "sandbox environment is not enabled",
+                retryable=False,
+                status_code=422,
+            )
+        try:
+            lifecycle.settings.image_for(spec.sandbox_image)
+        except SandboxContractError:
+            raise AllocationError(
+                "sandbox_unavailable",
+                "sandbox environment denied",
+                retryable=False,
+                status_code=422,
+            ) from None
     required_infrastructure_channels: set[str] = set()
     uncontrolled_channels: set[str] = set()
     for selection in spec.agent_template.toolsets:

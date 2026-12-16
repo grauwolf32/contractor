@@ -227,6 +227,8 @@ func verifyReservations(
 		allocationIDs[grant.AllocationID] = struct{}{}
 		binding, ok := expectedByName[grant.LogicalAgentName]
 		if !ok || grant.RunID != run.RunID || grant.StageExecutionID != execution.StageExecutionID ||
+			(binding.SandboxEnvironment.Ref == "" && reservation.SandboxImage != "") ||
+			(binding.SandboxEnvironment.Ref != "" && !binding.SandboxEnvironment.Matches(reservation.SandboxImage)) ||
 			grant.Namespace != binding.Namespace || reservation.AgentTemplate.Ref != binding.AgentTemplate.Ref ||
 			reservation.WorkerSessionMode != binding.WorkerSessionMode ||
 			!reflect.DeepEqual(reservation.ContextManagement, binding.ContextManagement) ||

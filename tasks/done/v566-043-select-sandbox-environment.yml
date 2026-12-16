@@ -1,0 +1,115 @@
+schema_version: "1.0"
+id: V566-043
+title: Select a pinned sandbox environment for each task on one Runtime
+milestone: podman-allocation-execution
+epic: sandbox
+kind: feature
+priority: P1
+status: completed
+depends_on: [V566-041]
+languages: [go, python]
+goal: >-
+  Run a small Python task and a Lean, SageMath and Python task on the same
+  Linux Runtime without restarting it, changing other allocations or requiring
+  the model to install software.
+demonstration: >-
+  On one real two-slot Runtime start a Python task and the G50 theorem checker.
+  Resolve each approved environment from the Workflow, observe a cold and warm
+  start, verify both output checks and show each pinned digest in diagnostics.
+context:
+  authority: >-
+    User 2026-12-16 selected a machine-local Podman store, preload and
+    background loading on a miss. Stage waits without a Runtime slot or model
+    place. Prepare can use only a verified local image.
+    Workflow Stage selection and the bounded policy below are agent design.
+  specification: docs/spec/tools/code-execution.md#EXE-R17
+  design: docs/research/lean-sage-20261216/plan.md
+  decision: >-
+    Resolve an operator-approved Stage selector to immutable architecture pins.
+    Reuse the sequenced heartbeat for bounded cache status and desired pins.
+    Defer with the existing claim path before model admission. A synchronous
+    pull in Prepare would occupy the whole Stage and charge execution time.
+    Preload alone cannot repair eviction. Revisit this choice if heartbeat
+    latency is material or environments must be added without policy rollout.
+    User 2026-12-16 also authorized an isolated deterministic check on
+    gw-home while resources are free, using installed images only, with no
+    deployment changes, model requests or new Runs. Preserve G50 identities.
+  references:
+    - https://docs.podman.io/en/latest/markdown/podman-image.unit.5.html
+    - https://docs.podman.io/en/stable/markdown/podman-create.1.html
+    - https://github.com/hashicorp/nomad-driver-podman/blob/main/driver.go#L1395-L1415
+    - https://github.com/buildbuddy-io/buildbuddy/blob/master/enterprise/server/remote_execution/runner/runner.go#L1210-L1260
+scope:
+  in:
+    - Versioned selection, admission, local pull/cache, supervisor validation and exact snapshot replay for two environments.
+    - Review other consumers of podman@1 and podman-network@1 and explicitly test the unchanged isolation policy.
+  out:
+    - Model-supplied image names, mutable tags, changes to workload network or mounts, on-host builds and project-provided registries.
+requirements:
+  - {id: R1, text: "Server pins one allowed digest per Stage and architecture in the snapshot. Repeat and resume keep that digest. Runtime verifies it against its operator policy."}
+  - {id: R2, text: "Resolve cache misses before allocation with one shared fetch per digest, a size ceiling and a deadline. Verify the digest and run the existing profile probes before admission. Revalidate warm entries."}
+  - {id: R3, text: "Expose cold and warm state, fetch bytes, duration and actual digest without exposing registry secrets. Never substitute another image. Preserve supervisor, identity, network, resource and cleanup invariants."}
+failure_outcomes:
+  - operation: Resolve an environment and stage its image
+    permanent: "Reject an unknown binding at validation. Denied digest, incompatible supervisor or exhausted storage fails explicitly before Worker startup."
+    retryable: "For transient registry errors use up to two attempts within the shared fetch deadline, respecting Retry-After."
+    ambiguous: "Reinspect the local digest and probe result under the existing owner after interruption before repeating a pull."
+    cancelled: "Detach only the cancelled waiter. On final cancellation join the fetch and clean incomplete content."
+    timeout: "Enforce a separate ten-minute maximum for fetching, independent of Stage execution, within the Run deadline."
+cardinality:
+  - collection: Approved images per Runtime
+    expected: Two
+    maximum: "Eight images including bootstrap, one active fetch and up to eight waiting Runs per process"
+    bound: "Require an operator disk quota, per-image compressed and expanded byte bounds and reserved free space before staging."
+lifecycle:
+  - entity: Local image cache
+    delete: Operator eviction of unreferenced entries
+    cascade: "Protect active and preparing allocations. Never prune unrelated Podman content."
+    retention: "Keep exact references with snapshots. If an evicted digest cannot be fetched again, report the missing environment."
+acceptance_criteria:
+  - {id: A1, given: One Runtime and two approved digests, when: Both workflows run and repeat concurrently, then: "Two correct images, no restart, no duplicate pulls and unchanged offline confinement."}
+  - {id: A2, given: A shared fetch, when: One waiter cancels or the owner restarts, then: "Remaining work reconciles by digest and no unverified image is started."}
+  - {id: A3, given: "Invalid digest, incompatible supervisor, missing storage or registry timeout", when: Preparing the task, then: "Bounded classified failure with no alternative image, no orphan and no changed live allocation."}
+tests:
+  - command: "go test ./internal/config ./internal/controlplane ./internal/scheduler -run 'TestPodman' (disposable PostgreSQL)"
+    covers: [A1, A2, A3]
+  - command: "go test ./internal/contracts ./internal/runtimewire -run 'TestShared(RequiredMemberCases|MutationCases|Private(Schemas|Valid|Invalid)|ValidGolden|InvalidGolden|FixtureIndex|Protobuf|AllocationProtobuf|LifecycleCompact)'"
+    covers: [A1, A3]
+  - command: "cd runtime && uv run --locked pytest tests/test_contracts.py tests/test_grpc_wire.py tests/test_control_client.py tests/test_podman_image_cache.py"
+    covers: [A1, A2, A3]
+  - command: "Linux with disposable OCI fixture per runtime/PODMAN.md, pytest tests/test_podman_image_linux.py"
+    covers: [A1, A2, A3]
+  - command: "Linux amd64 with installed images and replay fixture per runtime/PODMAN.md, pytest tests/test_podman_environment_replay.py"
+    covers: [A1]
+implementation_commit: b8bf327902fbc057006db3b147560ee4b712d5ca
+verification:
+  date: '2026-12-16'
+  outcome: >-
+    On gw-home two scripted ADK Workers started behind the same barrier in
+    one isolated two-slot AllocationService. The ordinary Python report and
+    the G50 checker passed together twice. Sage verified 99 answer sets and
+    Lean checked the stored proof from report-a.json. No registry request,
+    live model, Server Run or service change. Both existing Runtime PIDs
+    remained unchanged and no test container remained.
+  installed_images:
+    python: "localhost/contractor-agent-supervisor@sha256:faea9fa41ec757ad3c18bf3a947409692f2fcc374a87c1d209185175b0d215ca"
+    math: "localhost/contractor-math@sha256:9668496882f4c5d944efc8e51e0e0477eba9cdf6802fc80996efad563abdcc10"
+  cold_path: >-
+    On Linux arm64 with real rootless Podman and skopeo, the second fixture
+    arrived during an active Python allocation. Two pairs of Workers completed
+    with one transfer. Digest and warm/cold diagnostics, cancellation during a
+    blob, bad content, storage pressure, Retry-After beyond deadline, eviction,
+    owner restart and re-probing passed. Registry HTTP responses came from a
+    local OCI layout. No production mirror or math-image transfer was tested.
+  checks: >-
+    Focused Go checks passed on seven packages including real PostgreSQL
+    placement, Workflow publication, replay, model admission, private wire
+    and dependency layers. Python on macOS passed 934 with 85 skips. Linux
+    arm64 passed 320 with one skip requiring two dedicated disposable volumes.
+    The separate Linux amd64 replay passed. Runtime wire regeneration check,
+    Ruff, import rules, locked configuration validation, specification and
+    architecture checks passed. No full test suite or rollout.
+  unrelated_check: >-
+    TestSharedRequiredMembersMatchSchemas also fails on the unmodified
+    baseline 433ec8386 for ActionParameter.description. No change to action
+    menus in this task.

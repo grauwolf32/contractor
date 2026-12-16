@@ -122,7 +122,13 @@ async def serve_owner(
             fields.add("session")
         if op == "session_io":
             fields.update({"target", "request"})
-        if op == "probe":
+        if op == "verify_image" or (op == "prepare" and "pin" in message):
+            fields.add("pin")
+            if not isinstance(message.get("pin"), str):
+                raise ValueError("invalid image selection")
+        if op in {"probe", "verify_image"}:
+            if not isinstance(message.get("root"), str) or len(message["root"]) > 4096:
+                raise ValueError("invalid probe root")
             fields.update({"root", "network"})
         if set(message) != fields:
             raise ValueError("invalid owner operation")
@@ -142,6 +148,7 @@ async def serve_owner(
                     Path(message["root"]),
                     deadline=deadline,
                     network=message["network"],
+                    **({"pin": message["pin"]} if "pin" in message else {}),
                 )
             )
         elif op == "stop":
@@ -172,9 +179,11 @@ async def serve_owner(
                     session_id=message.get("session", ""),
                 )
             )
+        elif op == "verify_image":
+            result = await backend.verify_image(
+                Path(message["root"]), message["pin"], deadline=deadline, network=message["network"]
+            )
         elif op == "probe":
-            if not isinstance(message["root"], str) or len(message["root"]) > 4096:
-                raise ValueError("invalid probe root")
             result = await backend.probe(
                 Path(message["root"]), deadline=deadline, network=message["network"]
             )

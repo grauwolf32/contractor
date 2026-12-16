@@ -190,7 +190,7 @@ process control lease but have separate lifecycle locks and A2A routes.
 
 **RTA-R2.** There is no separate domain `WorkerImplementation` or
 `WorkerImplementationCatalog`, and Control Plane does not select an executable
-or image. Runtime Agent code contains the supported in-process Worker runtime
+or image for the Worker implementation. Runtime Agent code contains the supported in-process Worker runtime
 factories, conceptually:
 
 ```text
@@ -200,7 +200,7 @@ adk@1 -> AdkWorkerRuntimeFactory
 **RTA-R3.** The selected Runtime Agent validates the WorkerRuntime
 ref that Control Plane places in `AllocationSpec` against its own build and
 creates the Worker instance. Control Plane's deployment check and the
-exclusion of executable paths, modules, images and raw process arguments from
+exclusion of executable paths, modules, raw image references and process arguments from
 Workflow YAML, AgentTemplate, Planner and public API input are
 [CTL-R4 and CTL-R5](control-plane.md).
 
@@ -333,6 +333,14 @@ Podman is disabled (LIM-RTA-2). Opt-in Podman discovery
 ([Code execution](../tools/code-execution.md)) has a 60-second total budget
 (LIM-RTA-3) and a shared profile and execution probe bounded to 30 seconds
 (LIM-RTA-4), including an 8-second cleanup reserve (LIM-RTA-5).
+
+**RTA-R129.** After successful Podman discovery, start the optional
+operator preload before registration. A background transfer cannot block
+registration, heartbeat, or unrelated allocations. Report verified inventory
+and reconcile demand through [CTL-R184](control-plane.md). The surviving
+owner verifies every selected profile and digest before any Worker uses it
+([EXE-R131–EXE-R134](../tools/code-execution.md)). On shutdown join pending
+work before releasing the owner.
 
 **RTA-R14.** Unconfirmed Podman cleanup during discovery
 prevents registration; it is not an optional capability omission

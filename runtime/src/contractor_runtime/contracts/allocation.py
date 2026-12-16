@@ -30,6 +30,7 @@ from contractor_runtime.contracts.base import (
     normalize_run_metadata_labels,
 )
 from contractor_runtime.contracts.engagement_allocation import EngagementAllocationProjection
+from contractor_runtime.contracts.registration import SandboxPin
 from contractor_runtime.contracts.reports import PerformanceMetricsRequest
 from contractor_runtime.contracts.settings import (
     AgentTemplateRef,
@@ -186,6 +187,7 @@ class AllocationSpec(VersionedWireModel):
 
     # Pydantic 2.13 silently ignores a disabled optional field-name alias.
     # Keeping this authority field's exact wire spelling makes other names unknown.
+    sandbox_image: SandboxPin | None = Field(default=None, exclude_if=lambda x: x is None)
     engagement: EngagementAllocationProjection | None = None
     completion_contract: WorkerCompletionContract | None = None
     allocation_id: str
@@ -381,6 +383,11 @@ class AllocationSpec(VersionedWireModel):
 
     @model_validator(mode="after")
     def validate_spec(self) -> Self:
+        profile = self.agent_template.sandbox_profile
+        if self.sandbox_image is not None and (
+            profile.sandbox_profile_id not in {"podman", "podman-network"} or profile.version != "1"
+        ):
+            raise ValueError("sandboxImage requires a Podman Worker")
         self._validate_checkpoint()
         template = self.agent_template
         selectors = [

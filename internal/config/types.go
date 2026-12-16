@@ -194,10 +194,11 @@ type artifactBindingSource struct {
 }
 
 type stageSource struct {
-	Fork       yaml.Node `yaml:"fork,omitempty"`
-	AskHuman   yaml.Node `yaml:"askHuman,omitempty"`
-	TokenGrant yaml.Node `yaml:"tokenGrant,omitempty"`
-	Call       yaml.Node `yaml:"call,omitempty"`
+	SandboxEnvironment yaml.Node `yaml:"sandboxEnvironment,omitempty"`
+	Fork               yaml.Node `yaml:"fork,omitempty"`
+	AskHuman           yaml.Node `yaml:"askHuman,omitempty"`
+	TokenGrant         yaml.Node `yaml:"tokenGrant,omitempty"`
+	Call               yaml.Node `yaml:"call,omitempty"`
 	// ResultGate is generated only by the bounded repeat compiler.
 	ResultGate   *resolved.ResultGate            `yaml:"-"`
 	Operation    *resolved.ServerOperationConfig `yaml:"operation,omitempty"`

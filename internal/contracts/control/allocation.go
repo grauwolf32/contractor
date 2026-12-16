@@ -95,6 +95,7 @@ func validateLifecycleRequest(apiVersion, allocationID, idField, idValue string,
 }
 
 type AllocationSpec struct {
+	SandboxImage                    string                                          `json:"sandboxImage,omitempty"`
 	AskHuman                        *contracts.HumanQuestionPolicy                  `json:"askHuman,omitempty"`
 	Checkpoint                      *contracts.WorkerCheckpoint                     `json:"checkpoint,omitempty"`
 	ActionMenu                      *contracts.ActionMenu                           `json:"actionMenu,omitempty"`
@@ -124,6 +125,9 @@ type AllocationSpec struct {
 }
 
 func (s AllocationSpec) Validate() error {
+	if s.SandboxImage != "" && (!s.AgentTemplate.SandboxProfile.IsPodman() || !validSandboxPins([]string{s.SandboxImage})) {
+		return contracts.Invalidf("invalid sandbox image selection")
+	}
 	if err := s.validateEngagement(); err != nil {
 		return err
 	}
@@ -190,6 +194,9 @@ func (s *AllocationSpec) UnmarshalJSON(data []byte) error {
 	fields, err := contracts.DecodeStrictObject(data, &value)
 	if err != nil {
 		return err
+	}
+	if fields["sandboxImage"] != nil && value.SandboxImage == "" {
+		return contracts.Invalidf("empty sandbox image pin")
 	}
 	if value.AgentTemplate.IsToolWorker() {
 		if fields["modelPolicy"] != nil || fields["completionContract"] != nil {

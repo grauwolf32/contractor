@@ -76,6 +76,8 @@ type InMemoryRegistry struct {
 // agentEntry owns process liveness and bounded allocation membership. Per-allocation
 // activation, loss and write fencing live on storedReservation under Registry.mu.
 type agentEntry struct {
+	sandboxImages           []control.SandboxImage
+	imageWaiters            map[string]imageWaiter
 	toolCapabilities        toolCapabilityIndex
 	principal               AuthenticatedPrincipal
 	principalMissing        bool

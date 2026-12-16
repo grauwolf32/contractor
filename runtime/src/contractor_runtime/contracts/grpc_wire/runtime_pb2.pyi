@@ -80,32 +80,36 @@ class SharedLimits(_message.Message):
     def __init__(self, git_import_url_max_bytes: _Optional[int] = ..., run_metadata_max_labels: _Optional[int] = ..., run_metadata_key_max_bytes: _Optional[int] = ..., run_metadata_value_max_bytes: _Optional[int] = ..., audit_max_labels: _Optional[int] = ..., http_request_body_max_bytes: _Optional[int] = ..., http_response_body_max_bytes: _Optional[int] = ..., http_header_block_max_bytes: _Optional[int] = ..., worker_result_max_bytes: _Optional[int] = ..., worker_completion_max_bytes: _Optional[int] = ..., worker_failure_message_max_bytes: _Optional[int] = ..., worker_result_max_artifacts: _Optional[int] = ..., worker_observation_max_tools: _Optional[int] = ..., worker_workspace_max_files_read: _Optional[int] = ..., worker_state_max_bytes: _Optional[int] = ..., worker_state_workspace_max_paths: _Optional[int] = ..., worker_state_workspace_paths_max_bytes: _Optional[int] = ..., artifact_payload_max_bytes: _Optional[int] = ..., public_page_max_items: _Optional[int] = ..., artifact_list_max_items: _Optional[int] = ...) -> None: ...
 
 class AgentHeartbeat(_message.Message):
-    __slots__ = ("api_version", "instance_id", "heartbeat_seq", "echoed_ack_seq", "observed_state", "allocations")
+    __slots__ = ("api_version", "instance_id", "heartbeat_seq", "echoed_ack_seq", "observed_state", "allocations", "sandbox_images")
     API_VERSION_FIELD_NUMBER: _ClassVar[int]
     INSTANCE_ID_FIELD_NUMBER: _ClassVar[int]
     HEARTBEAT_SEQ_FIELD_NUMBER: _ClassVar[int]
     ECHOED_ACK_SEQ_FIELD_NUMBER: _ClassVar[int]
     OBSERVED_STATE_FIELD_NUMBER: _ClassVar[int]
     ALLOCATIONS_FIELD_NUMBER: _ClassVar[int]
+    SANDBOX_IMAGES_FIELD_NUMBER: _ClassVar[int]
     api_version: str
     instance_id: str
     heartbeat_seq: int
     echoed_ack_seq: int
     observed_state: str
     allocations: ListOfObservedAllocation
-    def __init__(self, api_version: _Optional[str] = ..., instance_id: _Optional[str] = ..., heartbeat_seq: _Optional[int] = ..., echoed_ack_seq: _Optional[int] = ..., observed_state: _Optional[str] = ..., allocations: _Optional[_Union[ListOfObservedAllocation, _Mapping]] = ...) -> None: ...
+    sandbox_images: ListOfSandboxImage
+    def __init__(self, api_version: _Optional[str] = ..., instance_id: _Optional[str] = ..., heartbeat_seq: _Optional[int] = ..., echoed_ack_seq: _Optional[int] = ..., observed_state: _Optional[str] = ..., allocations: _Optional[_Union[ListOfObservedAllocation, _Mapping]] = ..., sandbox_images: _Optional[_Union[ListOfSandboxImage, _Mapping]] = ...) -> None: ...
 
 class HeartbeatResponse(_message.Message):
-    __slots__ = ("api_version", "ack_seq", "action", "allocation_actions")
+    __slots__ = ("api_version", "ack_seq", "action", "allocation_actions", "requested_sandbox_images")
     API_VERSION_FIELD_NUMBER: _ClassVar[int]
     ACK_SEQ_FIELD_NUMBER: _ClassVar[int]
     ACTION_FIELD_NUMBER: _ClassVar[int]
     ALLOCATION_ACTIONS_FIELD_NUMBER: _ClassVar[int]
+    REQUESTED_SANDBOX_IMAGES_FIELD_NUMBER: _ClassVar[int]
     api_version: str
     ack_seq: int
     action: str
     allocation_actions: ListOfAllocationAction
-    def __init__(self, api_version: _Optional[str] = ..., ack_seq: _Optional[int] = ..., action: _Optional[str] = ..., allocation_actions: _Optional[_Union[ListOfAllocationAction, _Mapping]] = ...) -> None: ...
+    requested_sandbox_images: ListOfString
+    def __init__(self, api_version: _Optional[str] = ..., ack_seq: _Optional[int] = ..., action: _Optional[str] = ..., allocation_actions: _Optional[_Union[ListOfAllocationAction, _Mapping]] = ..., requested_sandbox_images: _Optional[_Union[ListOfString, _Mapping]] = ...) -> None: ...
 
 class AllocationAction(_message.Message):
     __slots__ = ("allocation_id", "action")
@@ -418,7 +422,7 @@ class TerminationError(_message.Message):
     def __init__(self, code: _Optional[str] = ..., message: _Optional[str] = ..., retryable: _Optional[bool] = ...) -> None: ...
 
 class AllocationSpec(_message.Message):
-    __slots__ = ("api_version", "allocation_id", "run_id", "stage_execution_id", "logical_agent_name", "namespace", "worker_session_mode", "context_management", "run_metadata_labels", "project_id", "lease_expires_at", "agent_template", "resolved_skills", "model_policy", "summarizer_model_policy", "compactor_model_policy", "runtime_settings", "resolved_runtime_config_provenance", "workspace", "performance_metrics", "completion_contract", "engagement", "prepared_document", "action_menu", "ask_human", "checkpoint")
+    __slots__ = ("api_version", "allocation_id", "run_id", "stage_execution_id", "logical_agent_name", "namespace", "worker_session_mode", "context_management", "run_metadata_labels", "project_id", "lease_expires_at", "agent_template", "resolved_skills", "model_policy", "summarizer_model_policy", "compactor_model_policy", "runtime_settings", "resolved_runtime_config_provenance", "workspace", "performance_metrics", "completion_contract", "engagement", "prepared_document", "action_menu", "ask_human", "checkpoint", "sandbox_image")
     API_VERSION_FIELD_NUMBER: _ClassVar[int]
     ALLOCATION_ID_FIELD_NUMBER: _ClassVar[int]
     RUN_ID_FIELD_NUMBER: _ClassVar[int]
@@ -445,6 +449,7 @@ class AllocationSpec(_message.Message):
     ACTION_MENU_FIELD_NUMBER: _ClassVar[int]
     ASK_HUMAN_FIELD_NUMBER: _ClassVar[int]
     CHECKPOINT_FIELD_NUMBER: _ClassVar[int]
+    SANDBOX_IMAGE_FIELD_NUMBER: _ClassVar[int]
     api_version: str
     allocation_id: str
     run_id: str
@@ -471,7 +476,8 @@ class AllocationSpec(_message.Message):
     action_menu: ActionMenuDocument
     ask_human: HumanQuestionPolicy
     checkpoint: WorkerCheckpoint
-    def __init__(self, api_version: _Optional[str] = ..., allocation_id: _Optional[str] = ..., run_id: _Optional[str] = ..., stage_execution_id: _Optional[str] = ..., logical_agent_name: _Optional[str] = ..., namespace: _Optional[str] = ..., worker_session_mode: _Optional[str] = ..., context_management: _Optional[_Union[WorkerContextManagement, _Mapping]] = ..., run_metadata_labels: _Optional[_Union[MapOfString, _Mapping]] = ..., project_id: _Optional[str] = ..., lease_expires_at: _Optional[str] = ..., agent_template: _Optional[_Union[AgentTemplateDocument, _Mapping]] = ..., resolved_skills: _Optional[_Union[ListOfResolvedSkill, _Mapping]] = ..., model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., summarizer_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., compactor_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., runtime_settings: _Optional[_Union[RuntimeSettingsDocument, _Mapping]] = ..., resolved_runtime_config_provenance: _Optional[_Union[RuntimeConfigProvenanceDocument, _Mapping]] = ..., workspace: _Optional[_Union[NullableAllocationWorkspace, _Mapping]] = ..., performance_metrics: _Optional[_Union[NullablePerformanceMetricsRequest, _Mapping]] = ..., completion_contract: _Optional[_Union[WorkerCompletionContract, _Mapping]] = ..., engagement: _Optional[_Union[EngagementAllocation, _Mapping]] = ..., prepared_document: _Optional[_Union[PreparedDocumentSpec, _Mapping]] = ..., action_menu: _Optional[_Union[ActionMenuDocument, _Mapping]] = ..., ask_human: _Optional[_Union[HumanQuestionPolicy, _Mapping]] = ..., checkpoint: _Optional[_Union[WorkerCheckpoint, _Mapping]] = ...) -> None: ...
+    sandbox_image: str
+    def __init__(self, api_version: _Optional[str] = ..., allocation_id: _Optional[str] = ..., run_id: _Optional[str] = ..., stage_execution_id: _Optional[str] = ..., logical_agent_name: _Optional[str] = ..., namespace: _Optional[str] = ..., worker_session_mode: _Optional[str] = ..., context_management: _Optional[_Union[WorkerContextManagement, _Mapping]] = ..., run_metadata_labels: _Optional[_Union[MapOfString, _Mapping]] = ..., project_id: _Optional[str] = ..., lease_expires_at: _Optional[str] = ..., agent_template: _Optional[_Union[AgentTemplateDocument, _Mapping]] = ..., resolved_skills: _Optional[_Union[ListOfResolvedSkill, _Mapping]] = ..., model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., summarizer_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., compactor_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., runtime_settings: _Optional[_Union[RuntimeSettingsDocument, _Mapping]] = ..., resolved_runtime_config_provenance: _Optional[_Union[RuntimeConfigProvenanceDocument, _Mapping]] = ..., workspace: _Optional[_Union[NullableAllocationWorkspace, _Mapping]] = ..., performance_metrics: _Optional[_Union[NullablePerformanceMetricsRequest, _Mapping]] = ..., completion_contract: _Optional[_Union[WorkerCompletionContract, _Mapping]] = ..., engagement: _Optional[_Union[EngagementAllocation, _Mapping]] = ..., prepared_document: _Optional[_Union[PreparedDocumentSpec, _Mapping]] = ..., action_menu: _Optional[_Union[ActionMenuDocument, _Mapping]] = ..., ask_human: _Optional[_Union[HumanQuestionPolicy, _Mapping]] = ..., checkpoint: _Optional[_Union[WorkerCheckpoint, _Mapping]] = ..., sandbox_image: _Optional[str] = ...) -> None: ...
 
 class HumanQuestionPolicy(_message.Message):
     __slots__ = ("source_stage_execution_id", "options")
@@ -1619,3 +1625,17 @@ class ResultArtifactFeedback(_message.Message):
     expected: str
     actual: str
     def __init__(self, kind: _Optional[str] = ..., slot: _Optional[str] = ..., expected: _Optional[str] = ..., actual: _Optional[str] = ...) -> None: ...
+
+class SandboxImage(_message.Message):
+    __slots__ = ("pin", "state")
+    PIN_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    pin: str
+    state: str
+    def __init__(self, pin: _Optional[str] = ..., state: _Optional[str] = ...) -> None: ...
+
+class ListOfSandboxImage(_message.Message):
+    __slots__ = ("values",)
+    VALUES_FIELD_NUMBER: _ClassVar[int]
+    values: _containers.RepeatedCompositeFieldContainer[SandboxImage]
+    def __init__(self, values: _Optional[_Iterable[_Union[SandboxImage, _Mapping]]] = ...) -> None: ...

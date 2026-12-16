@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import socket
 import subprocess
 import sys
@@ -287,6 +288,21 @@ class PodmanLifecycle:
             raise SandboxContractError(SandboxErrorCode.OUTCOME_UNKNOWN)
         return result
 
+    async def verify_image(self, root: Path, pin: str, network: str, deadline: float) -> bool:
+        if self._client is None or not self.probe_available:
+            raise SandboxContractError(SandboxErrorCode.UNAVAILABLE)
+        try:
+            result = await self._client.request(
+                "verify_image", root=str(root), pin=pin, network=network, deadline=deadline
+            )
+            if type(result.get("available")) is not bool:
+                raise SandboxContractError(SandboxErrorCode.OUTCOME_UNKNOWN)
+            return result["available"]
+        except BaseException:
+            self._failed = True
+            self._failure()
+            raise
+
     def bind_health(self, lease_source: Callable[[], float | None], failure: Callable[[], None]):
         self._lease_source = lease_source
         self._failure = failure
@@ -332,6 +348,7 @@ class PodmanLifecycle:
         workspace: DirectWorkspaceSession,
         *,
         sandbox_profile: str = PODMAN_PROFILE,
+        pin: str | None = None,
     ) -> PodmanAllocation:
         if not self._recovered or self._closed or self._failed:
             raise SandboxContractError(SandboxErrorCode.UNAVAILABLE)
@@ -343,16 +360,17 @@ class PodmanLifecycle:
             network = NETWORKED_MODE
         else:
             raise SandboxContractError(SandboxErrorCode.UNAVAILABLE)
+        self.settings.image_for(pin)
         root = Path(workspace.storage.root) / "run_workdir"
         entry = self._entries.get(allocation_id)
         if entry is None:
             if len(self._entries) >= MAX_ALLOCATION_SLOTS:
                 raise SandboxContractError(SandboxErrorCode.UNAVAILABLE)
             entry = PodmanAllocation(
-                self, allocation_id, root, workspace.execution_guard, network=network
+                self, allocation_id, root, workspace.execution_guard, network=network, pin=pin
             )
             self._entries[allocation_id] = entry
-        elif entry.root != root or entry.network != network:
+        elif entry.root != root or entry.network != network or entry.pin != pin:
             raise SandboxContractError(SandboxErrorCode.INCOMPATIBLE)
         return entry
 
@@ -407,7 +425,9 @@ class PodmanAllocation:
         guard: WorkspaceOperationGuard,
         *,
         network: str = "none",
+        pin: str | None = None,
     ):
+        self.pin = pin
         self.owner = owner
         self.allocation_id = allocation_id
         self.root = root
@@ -444,6 +464,7 @@ class PodmanAllocation:
                 allocation=self.allocation_id,
                 root=str(self.root),
                 network=self.network,
+                **({"pin": self.pin} if self.pin else {}),
                 deadline=bounded,
                 lease=self.owner._lease_source() or 0.0,
             )
@@ -454,6 +475,14 @@ class PodmanAllocation:
             ):
                 raise SandboxContractError(SandboxErrorCode.INCOMPATIBLE)
             self.identity = identity
+            logging.getLogger(__name__).info(
+                "Prepared Podman environment",
+                extra={
+                    "allocationId": self.allocation_id,
+                    "podmanNetwork": self.network,
+                    "podmanImageDigest": self.owner.settings.image_for(self.pin).split("@")[1],
+                },
+            )
         except BaseException:
             self.reject()
             raise

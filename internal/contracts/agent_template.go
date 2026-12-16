@@ -56,6 +56,10 @@ type SandboxProfileRef struct {
 	Version          string `json:"version" strictjson:"required"`
 }
 
+func (p SandboxProfileRef) IsPodman() bool {
+	return p.Version == "1" && (p.SandboxProfileID == "podman" || p.SandboxProfileID == "podman-network")
+}
+
 type ResolvedInstructions struct {
 	Ref    string `json:"ref" strictjson:"required"`
 	Digest string `json:"digest" strictjson:"required"`

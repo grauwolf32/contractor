@@ -1,1 +1,1 @@
-{"ackSeq":7,"action":"continue","allocationActions":[],"apiVersion":"contractor/v1alpha1"}
+{"ackSeq":7,"action":"continue","allocationActions":[],"apiVersion":"contractor/v1alpha1","requestedSandboxImages":["arm64@sha256:2222222222222222222222222222222222222222222222222222222222222222"]}

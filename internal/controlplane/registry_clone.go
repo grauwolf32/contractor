@@ -19,6 +19,7 @@ func clonePrincipal(source AuthenticatedPrincipal) AuthenticatedPrincipal {
 
 func cloneHeartbeatResponse(source control.HeartbeatResponse) control.HeartbeatResponse {
 	result := source
+	result.RequestedSandboxImages = append([]string(nil), source.RequestedSandboxImages...)
 	result.AllocationActions = append([]control.AllocationAction{}, source.AllocationActions...)
 	return result
 }

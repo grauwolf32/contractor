@@ -50,12 +50,14 @@ message AgentHeartbeat {
   optional uint64 echoed_ack_seq = 4;
   optional string observed_state = 5;
   ListOfObservedAllocation allocations = 6;
+  ListOfSandboxImage sandbox_images = 7;
 }
 message HeartbeatResponse {
   optional string api_version = 1;
   optional uint64 ack_seq = 2;
   optional string action = 3;
   ListOfAllocationAction allocation_actions = 4;
+  ListOfString requested_sandbox_images = 5;
 }
 message AllocationAction {
   optional string allocation_id = 1;
@@ -274,6 +276,7 @@ message AllocationSpec {
   ActionMenuDocument action_menu = 24;
   HumanQuestionPolicy ask_human = 25;
   WorkerCheckpoint checkpoint = 26;
+  optional string sandbox_image = 27;
 }
 message HumanQuestionPolicy {
   optional string source_stage_execution_id = 1;
@@ -812,3 +815,9 @@ message ResultArtifactFeedback {
   optional string expected = 3;
   optional string actual = 4;
 }
+
+message SandboxImage {
+  optional string pin = 1;
+  optional string state = 2;
+}
+message ListOfSandboxImage { repeated SandboxImage values = 1; }

@@ -489,6 +489,17 @@ complete durable Run snapshot remains execution authority
 - named result-artifact slots and their required/optional and media-type
   contracts.
 
+**WFL-R116.** A Planner Stage with at least one Podman Worker may
+specify `sandboxEnvironment: math@1` using an installed exact selector
+([CAT-R91](catalog.md)). Validate the binding at authoring and publication.
+The resolved Stage owns the selector and platform digests in the Workflow
+snapshot and StageExecution. Retry, repeat, nested expansion and resume use
+that value without a new catalog lookup. A call cannot override the callee.
+Apply it to all `podman@1` and `podman-network@1` Workers on that Stage only.
+Omission uses the fixed operator image. Null, unknown selectors, raw image
+references, operation Stages and Stages without Podman Workers are invalid.
+Profile and workspace requirements remain [EXE-R21](../tools/code-execution.md).
+
 **WFL-R89.** A resolved Stage selects exactly one of `planner` or `operation`.
 An authored `call` expands before execution (WFL-R106–WFL-R108).
 `operation` is a non-null object containing an exact registered `ref` and an
