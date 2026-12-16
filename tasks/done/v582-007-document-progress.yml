@@ -6,7 +6,7 @@ epic: workflows
 kind: defect
 introduced_by: V563-111
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [python]
 goal: Resume OpenAPI and LikeC4 passes only with coherent saved groups and decisions.
@@ -40,3 +40,6 @@ acceptance_criteria:
 tests:
   - command: cd runtime && uv run pytest -q tests/test_document_scope.py tests/test_document_finish.py
     covers: [A1, A2, A3]
+implementation_commit: 8685ff5ca8613acb07036cd4c31d5e6243057e5c
+verification: >-
+  The regression failed before the change. All 21 scope and finish tests passed, including both document builders. Ruff lint and format passed. With the Assistant changes 27 Runtime tests passed. Four selected incremental-documents group cases passed through Server, Runtime and PostgreSQL including a draft and the current OpenAPI version.
