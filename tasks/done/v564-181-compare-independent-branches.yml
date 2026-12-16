@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: c336c4e96085e0d520a37fa503fdf81c17f0934e
 depends_on: [V564-180, V581-010]
 languages: [python, yaml]
 goal: >-
@@ -19,6 +20,17 @@ context:
     reference. The user also approved adding two neutral templates and
     a Server-only restart after a backup and an idle check. The agent proposes a calibrated paired pilot on neutral documents
     using the existing demo and the G41F DeepSeek route.
+  verification: >-
+    On 2026-12-16 all 40 measured and 5 calibration ordinary demo Runs
+    succeeded with 600/600 priced model calls and 502 trace files. Two
+    author-resume paths scored 8/8 each. The two fresh receivers scored
+    6/8 and 7/8. Full LLM scored 4/8 including status, 7/8 from reasoning
+    alone. Shared inputs and separate allocations verified. Private model
+    messages are withheld for checkpoints, so no direct byte comparison.
+    See docs/research/branch-inquiry-20261216/README.md. Replayed check.py,
+    compared generated workflows before and after formatting, ran scoped
+    Ruff checks, six Runtime context-fork checks, the map build and check,
+    all 21 map browser cases, the G42 filter and nine source links.
   design: docs/research/open-inquiry-20261215/exception/README.md
   specification:
     - docs/spec/configuration/workflows.md#WFL-R115
