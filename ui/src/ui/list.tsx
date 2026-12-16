@@ -222,6 +222,8 @@ interface FilterChipsProps<T extends string = string> {
   /** Accessible name of the group, e.g. "Filter by status". */
   label: string;
   options: readonly FilterChipOption<T>[];
+  /** Secondary choices in one native picker. The empty value is reserved for More. */
+  more?: { label: string; options: readonly FilterChipOption<T>[] };
   /** The pressed option. */
   value: T;
   onChange: (value: T) => void;
@@ -235,9 +237,11 @@ export function FilterChips<T extends string = string>({
   className,
   label,
   options,
+  more,
   value,
   onChange,
 }: FilterChipsProps<T>) {
+  const secondary = more?.options.find((option) => option.value === value);
   return (
     <div
       role="group"
@@ -264,6 +268,29 @@ export function FilterChips<T extends string = string>({
           )}
         </button>
       ))}
+      {more && (
+        <select
+          className="ui-filter-chip"
+          aria-label={more.label}
+          data-selected={secondary ? "" : undefined}
+          value={secondary?.value ?? ""}
+          onChange={(event) => {
+            const next = more.options.find(
+              (option) => option.value === event.currentTarget.value,
+            );
+            if (next && next.value !== value) onChange(next.value);
+          }}
+        >
+          <option value="" disabled hidden>
+            More
+          </option>
+          {more.options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      )}
     </div>
   );
 }

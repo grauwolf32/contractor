@@ -92,6 +92,40 @@ async function subscribed() {
 }
 
 describe("Runs Queue view", () => {
+  it("restores secondary states from the URL and keeps them distinct from owner questions", async () => {
+    const { user, queueReads, router } = renderQueue(
+      () => json(page([])),
+      "/runs?state=waiting&membership=project&cursor=older",
+    );
+    const state = within(await screen.findByRole("group", { name: "State" }));
+    const more = state.getByRole("combobox", { name: "More states" });
+    expect(more).toHaveDisplayValue("Waiting");
+    expect(state.queryByRole("button", { pressed: true })).toBeNull();
+    expect(queueReads().at(-1)?.searchParams.get("cursor")).toBe("older");
+
+    for (const next of ["pending", "initializing", "cancelling", "waiting"]) {
+      await user.selectOptions(more, next);
+      await waitFor(() =>
+        expect(queueReads().at(-1)?.searchParams.get("state")).toBe(next),
+      );
+      const params = queueReads().at(-1)!.searchParams;
+      expect(params.has("cursor")).toBe(false);
+      expect(params.has("awaiting_input")).toBe(false);
+      expect(params.get("membership")).toBe("project");
+      expect(router.state.location.search).toBe(
+        `?state=${next}&membership=project`,
+      );
+      expect(more).toHaveValue(next);
+    }
+
+    await user.click(state.getByRole("button", { name: "Needs answer" }));
+    expect(more).toHaveDisplayValue("More");
+    expect(queueReads().at(-1)?.searchParams.get("awaiting_input")).toBe(
+      "true",
+    );
+    expect(queueReads().at(-1)?.searchParams.has("state")).toBe(false);
+  });
+
   it("finds questions before paging, keeps context and restores the ordinary queue", async () => {
     const { user, queueReads, router } = renderQueue(
       ({ url }) =>

@@ -46,7 +46,7 @@ async function installRunsAPI(page: Page): Promise<void> {
           {
             runId: "run-active-browser",
             workflow: "browser-workflow@1",
-            state: "running",
+            state: url.searchParams.get("state") ?? "running",
             labels: {},
             eventCursor: { generation: "events-browser", sequence: "1" },
             createdAt: "2026-09-05T08:00:00Z",
@@ -203,6 +203,16 @@ for (const theme of ["light", "dark", "black"]) {
     const toolbar = page.locator(".runs-queue .runs-toolbar");
     const state = toolbar.getByRole("group", { name: "State" });
     const context = toolbar.getByRole("group", { name: "Context" });
+    const more = state.getByRole("combobox", { name: "More states" });
+    await expect(state.getByRole("button")).toHaveText([
+      "All",
+      "Needs answer",
+      "Running",
+    ]);
+    await page.evaluate(() => document.fonts.ready);
+    await toolbar.screenshot({
+      path: join(tmpdir(), `queue-toolbar-${theme}.png`),
+    });
     await state.getByRole("button", { name: "Running" }).click();
     await context.getByRole("button", { name: "Standalone" }).click();
     await expect(page).toHaveURL(
@@ -217,7 +227,6 @@ for (const theme of ["light", "dark", "black"]) {
     await expect(
       page.getByRole("link", { name: "run-active-browser" }),
     ).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
     for (const width of [1440, 1024, 760, 600, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
       const refresh = (await toolbar
@@ -225,7 +234,9 @@ for (const theme of ["light", "dark", "black"]) {
         .boundingBox())!;
       for (const group of [state, context]) {
         const layout = await group.evaluate((node) => {
-          const buttons = Array.from(node.querySelectorAll("button"));
+          const buttons = Array.from(
+            node.querySelectorAll<HTMLElement>("button, select"),
+          );
           const box = node.getBoundingClientRect();
           return {
             background: getComputedStyle(node).backgroundColor,
@@ -249,12 +260,23 @@ for (const theme of ["light", "dark", "black"]) {
         expect(
           layout.right <= refresh.x || layout.top >= refresh.y + refresh.height,
         ).toBe(true);
-        if (width === 390 || width === 320)
-          expect(layout.rows).toBe(
-            group === state ? (width === 320 ? 3 : 2) : width === 320 ? 2 : 1,
-          );
-        if (width >= 760) expect(layout.rows).toBe(1);
+        expect(layout.rows).toBe(width === 320 ? 2 : 1);
       }
+      const initial = (await state.boundingBox())!;
+      if (width >= 1024) {
+        expect((await context.boundingBox())!.y).toBe(initial.y);
+      }
+      await more.selectOption("cancelling");
+      await expect(more).toHaveValue("cancelling");
+      await expect(more).toHaveAttribute("data-selected", "");
+      await expect(state.getByRole("button", { pressed: true })).toHaveCount(0);
+      expect(await state.boundingBox()).toEqual(initial);
+      if (width === 390)
+        await toolbar.screenshot({
+          path: join(tmpdir(), `queue-toolbar-${theme}-390.png`),
+        });
+      await state.getByRole("button", { name: "Running" }).click();
+      await expect(more).toHaveValue("");
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBe(width);

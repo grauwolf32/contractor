@@ -617,7 +617,7 @@
   border-radius: var(--radius-lg);
 }
 
-.ui-filter-chips > button {
+.ui-filter-chips > :is(button, select) {
   display: inline-flex;
   flex: 1 1 auto;
   align-items: center;
@@ -637,12 +637,18 @@
   text-align: center;
 }
 
-.ui-filter-chips > button:hover {
+.ui-filter-chips > select {
+  cursor: pointer;
+  text-align-last: center;
+}
+
+.ui-filter-chips > :is(button, select):hover {
   background: var(--surface-hover);
   color: var(--text);
 }
 
-.ui-filter-chips > button[aria-pressed="true"] {
+.ui-filter-chips > button[aria-pressed="true"],
+.ui-filter-chips > select[data-selected] {
   border-color: var(--sel-bar);
   box-shadow: inset 0 0 0 1px var(--sel-bar);
   background: var(--sel);

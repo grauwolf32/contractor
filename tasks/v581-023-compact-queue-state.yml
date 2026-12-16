@@ -1,0 +1,47 @@
+schema_version: "1.0"
+id: V581-023
+title: Keep the Queue state filter compact after adding owner questions
+milestone: worker-conversation-branches-2026-12
+epic: ui
+kind: defect
+introduced_by: V581-022
+priority: P2
+status: in_progress
+depends_on: [V581-022]
+languages: [typescript, css]
+goal: Keep the State control short and the active choice visible on phones and desktops.
+context:
+  authority: >-
+    User report 2026-12-16 of an overlong State filter. Proposal to keep All,
+    Needs answer and Running as shortcuts and group other states in More.
+  specification: docs/spec/ui/ui.md#UI-R103
+  design: docs/design/ui/README.md
+  severity: low
+  finding: >-
+    ui/src/routes/queue.tsx:37 renders seven choices side by side.
+    ui/src/routes/runs/runs.css:721 wraps them to two rows at 390px and three
+    at 320px. The dense row also pushes Context below State on laptops.
+  siblings: >-
+    Queue context and Completed use short lists. Keep their options visible.
+    The Run reader retains the queue query without a separate selector.
+scope:
+  in:
+    - Show the chosen secondary state in place, keeping the toolbar stable and the question filter one click away.
+    - Exercise direct links, state switches and responsive layout in the browser.
+  out:
+    - Changes to API queries, paging, execution, stored data or deployment.
+acceptance_criteria:
+  - id: A1
+    text: Keep every status and the distinct owner question filter reachable with unchanged URLs, cursor reset and membership.
+  - id: A2
+    text: All seven choices fit through a single compact State row at 390px and desktop with an identifiable selection and usable controls at 320px.
+  - id: A3
+    text: Browser regression rejects the original seven exposed buttons and checks 320 through 1440px in three themes.
+tests:
+  - command: cd ui && corepack pnpm exec vitest run src/routes/queue.test.tsx src/routes/runs/source-pane.test.tsx src/ui/list.test.tsx
+    covers: [A1, A2]
+  - command: >-
+      node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs";await runBrowserGate("queue-state","Queue state",["e2e/runs-navigation.spec.ts"])'
+    covers: [A1, A2, A3]
+  - command: cd ui && corepack pnpm run typecheck
+    covers: [A1, A2]
