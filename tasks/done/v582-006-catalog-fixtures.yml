@@ -6,7 +6,7 @@ epic: quality
 kind: defect
 introduced_by: V577-001
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go]
 goal: Validate the complete shipped Planner coverage and correctly stage isolated test policies.
@@ -31,3 +31,6 @@ acceptance_criteria:
 tests:
   - command: make test-release-config-fixtures
     covers: [A1, A2]
+implementation_commit: 08c67a9b9e67203cdc82c6f9eafd56781ad5e5ae
+verification: >-
+  All 13 E2E configuration roots passed with the shipped model routes and the original budgets.

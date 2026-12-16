@@ -5,7 +5,7 @@ milestone: hub-audit-defects-2026-10
 epic: workflows
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, yaml, markdown, typescript]
 goal: Offer the approved release selections while keeping historical regression inputs reproducible.
@@ -36,3 +36,6 @@ tests:
     covers: [A1]
   - command: make docs-dependencies-check test-release-config-fixtures
     covers: [A1, A2]
+implementation_commit: 84e7e5977d75ddf445e5b7112b364deaab7c3ec6
+verification: >-
+  The locked production catalog and historical union resolve. The graph and 13 configuration fixture tests passed after V582-006. The UI suggestions suite and 12 new-check Chromium cases passed through the isolated browser gate.

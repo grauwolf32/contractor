@@ -6,7 +6,7 @@ epic: workflows
 kind: defect
 introduced_by: V563-109
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go]
 goal: Check both the final document and draft publication slots against the release contract.
@@ -30,3 +30,6 @@ acceptance_criteria:
 tests:
   - command: go test -count=1 ./tests/e2e -run '^Test(CatalogProjectMaterials|RetiredCatalogVersionsAreFixtureOnly)$'
     covers: [A1, A2]
+implementation_commit: b82915a4765439d641c9b3c08c8325b940247958
+verification: >-
+  Reproduced 16 unexpected flags. Both real catalog tests passed after the inventory update.

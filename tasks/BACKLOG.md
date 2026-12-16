@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-152 open tasks: 28 in progress, 102 pending, 4 partial, 18 deferred. 2451 finished: 2426 completed, 25 archived.
+149 open tasks: 25 in progress, 102 pending, 4 partial, 18 deferred. 2454 finished: 2429 completed, 25 archived.
 
 ## In progress
 
@@ -35,10 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V582-003](v582-003-catalog-selection.yml) | workflows | chore | P1 | Remove the agreed pilot and test selections from the shipped catalog |
 | [V582-004](v582-004-local-docs.yml) | quality | chore | P1 | Archive research and historical notes outside the release documentation |
-| [V582-005](v582-005-materials-inventory.yml) | workflows | defect | P1 | Verify the project outputs of incremental document builders |
-| [V582-006](v582-006-catalog-fixtures.yml) | quality | defect | P1 | Match the scripted Gateway fixtures to the current catalog |
 
 ## Pending
 
@@ -280,7 +277,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 43 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 11 | 92 | 48 | 41 | 72 |
+| Workflow catalog and document workflows (`workflows`) | 9 | 92 | 48 | 41 | 72 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 56 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 43 | 67 | 74 | 143 | 102 |
@@ -289,4 +286,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 57 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 32 | 58 | 24 |
-| Quality, CI and process (`quality`) | 17 | 2 | 43 | 190 | 35 |
+| Quality, CI and process (`quality`) | 16 | 2 | 43 | 190 | 35 |
