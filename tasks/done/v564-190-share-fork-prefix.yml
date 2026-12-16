@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 1998a90e09bbd1e37091c90a0bd45df704b4cfe5
 depends_on: [V564-189]
 languages: [python]
 goal: "Give fork readers with the same model, tools and template a common source prefix and measure its effect on first calls."
@@ -14,6 +15,8 @@ demonstration: >-
   using neutral documents and the same route as G43. Compare cost, cache
   and first-call latency on the same input revision for each reader.
 context:
+  verification: >-
+    Runtime checks passed in two targeted selections of 58 and 77 tests with overlap. Ruff, 4 import contracts and 52 specification documents passed. G45 verified 34 ordinary Runs, both reader positions, 272 trace files and restoration of both demo Runtime processes. Replayed protocol and metrics, checked links and 21 map browser cases.
   authority: >-
     User 2026-12-16 requested a prefix optimization and live measurement.
     Proposed implementation changes only the order of the reader prompt.
