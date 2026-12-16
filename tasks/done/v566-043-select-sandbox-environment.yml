@@ -5,7 +5,7 @@ milestone: podman-allocation-execution
 epic: sandbox
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V566-041]
 languages: [go, python]
 goal: >-
@@ -81,6 +81,7 @@ tests:
     covers: [A1, A2, A3]
   - command: "Linux amd64 with installed images and replay fixture per runtime/PODMAN.md, pytest tests/test_podman_environment_replay.py"
     covers: [A1]
+implementation_commit: b8bf327902fbc057006db3b147560ee4b712d5ca
 verification:
   date: '2026-12-16'
   outcome: >-
