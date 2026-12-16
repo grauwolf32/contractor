@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-151 open tasks: 26 in progress, 103 pending, 4 partial, 18 deferred. 2460 finished: 2435 completed, 25 archived.
+150 open tasks: 25 in progress, 103 pending, 4 partial, 18 deferred. 2461 finished: 2436 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V582-007](v582-007-document-progress.yml) | workflows | defect | P2 | Reject contradictory progress records before resuming a document pass |
-| [V582-009](v582-009-release-integration.yml) | persistence | chore | P1 | Reconcile the Assistant migration and latest research with the release baseline |
 
 ## Pending
 
@@ -287,5 +286,5 @@ tasks in `introduced_by`.
 | Web UI (`ui`) | 2 | 98 | 108 | 58 | 117 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 57 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
-| PostgreSQL persistence and schema (`persistence`) | 5 | 0 | 32 | 59 | 24 |
+| PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 32 | 59 | 24 |
 | Quality, CI and process (`quality`) | 15 | 2 | 43 | 190 | 35 |

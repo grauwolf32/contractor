@@ -5,7 +5,7 @@ milestone: hub-audit-defects-2026-10
 epic: persistence
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V582-001, V582-003, V582-004]
 languages: [go, sql, markdown]
 goal: Make the prepared release mergeable with the main snapshot containing the Assistant role and G52.
@@ -38,3 +38,6 @@ tests:
     covers: [A2]
   - command: python3 .local/docs/research/evals-map/build.py --check
     covers: [A3]
+implementation_commit: 908d184f66a31516e4d08cafe31be108fa30698a
+verification: >-
+  PostgreSQL 17.11 produced matching normalized schemas and seeds through version 17, refused the old ledger, and preserved the populated transfer. All 16 targeted Go cases and both backup modes passed. The locked catalog, 13 fixture checks, generated ERD, dependency graph, 52 specification documents, 414 map sources and 21 map browser cases passed.
