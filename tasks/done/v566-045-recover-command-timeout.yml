@@ -5,7 +5,8 @@ milestone: podman-allocation-execution
 epic: sandbox
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 9a09c14df60785f496c9cf55d0a84ec6a187329c
 depends_on: [V566-043]
 languages: [python]
 goal: Return the command timeout to the same Worker with a fresh sandbox and the current workspace.
@@ -14,6 +15,15 @@ demonstration: >-
   marker, run a different command under the original policy and finish the
   same allocation. The original process cannot write again.
 context:
+  validation: >-
+    On gw-home 108 focused Runtime cases passed and 11 real Podman
+    cases passed against the integrated tree 333a8ed4daa61d3b380b5980759b161f49151090.
+    Included model feedback in ADK with scripted responses, ordinary
+    commands in both profiles, interactive timeout without polling,
+    release, cancellation, ambiguous exit status and failed cleanup.
+    The live container test checks a different ID, a single appended
+    marker and loss of a temporary file before a second command.
+    Specification validation, scoped Ruff and diff checks passed.
   authority: >-
     User 2026-12-17 requests a sandbox restart on a hard timeout and a tool
     error for the agent. G53 p1B and p2A instead lost the Worker after
