@@ -1,0 +1,69 @@
+schema_version: "1.0"
+id: V566-043
+title: Select a pinned sandbox environment for each task on one Runtime
+milestone: podman-allocation-execution
+epic: sandbox
+kind: feature
+priority: P1
+status: pending
+depends_on: [V566-041]
+languages: [go, python]
+goal: >-
+  Run a small Python task and a Lean, SageMath and Python task on the same
+  Linux Runtime without restarting it, changing other allocations or requiring
+  the model to install software.
+demonstration: >-
+  On one real two-slot Runtime start a Python task and the G50 theorem checker.
+  Resolve each approved environment from the Workflow, observe a cold and warm
+  start, verify both output checks and show each pinned digest in diagnostics.
+context:
+  authority: >-
+    User 2026-12-16 wants dynamic loading according to the task. The selection
+    boundary, cache design, resource limits and retry policy below are proposals.
+    G50 only authorizes a temporary startup switch for its own pilot.
+  specification: docs/spec/tools/code-execution.md#EXE-R17
+  design: docs/research/lean-sage-20261216/plan.md
+  decision_needed: >-
+    Confirm where to put the immutable environment reference and who pulls on a miss.
+    Recommend a Workflow Stage binding to an operator-approved environment and a
+    separate bounded Runtime fetch before allocation. A simpler preloaded-only pool
+    avoids registry access but requires provisioning every node in advance.
+    EXE-R17, R18, R20 through R22 and R25 currently fix one image and prohibit
+    allocation-time pulls. Review the corresponding wire and operational contracts
+    before implementation.
+scope:
+  in:
+    - Versioned selection, admission, local pull/cache, supervisor validation and exact snapshot replay for two environments.
+    - Review other consumers of podman@1 and podman-network@1 and explicitly test the unchanged isolation policy.
+  out:
+    - Model-supplied image names, mutable tags, changes to workload network or mounts, on-host builds and project-provided registries.
+requirements:
+  - {id: R1, text: "Server pins one allowed digest per Stage and architecture in the snapshot. Repeat and resume keep that digest. Runtime verifies it against its operator policy."}
+  - {id: R2, text: "Resolve cache misses before allocation with one shared fetch per digest, a size ceiling and a deadline. Verify the digest and run the existing profile probes before admission. Revalidate warm entries."}
+  - {id: R3, text: "Expose cold and warm state, fetch bytes, duration and actual digest without exposing registry secrets. Never substitute another image. Preserve supervisor, identity, network, resource and cleanup invariants."}
+failure_outcomes:
+  - operation: Resolve an environment and stage its image
+    permanent: "Reject an unknown binding at validation. Denied digest, incompatible supervisor or exhausted storage fails explicitly before Worker startup."
+    retryable: "For transient registry errors propose up to two attempts within the shared fetch deadline, respecting Retry-After."
+    ambiguous: "Reinspect the local digest and probe result under the existing owner after interruption before repeating a pull."
+    cancelled: "Detach only the cancelled waiter. On final cancellation join the fetch and clean incomplete content."
+    timeout: "Propose a separate ten-minute maximum for fetching, independent of Stage execution, within the Run deadline."
+cardinality:
+  - collection: Approved images per Runtime
+    expected: Two
+    maximum: "Proposed initial bound of eight pins with one active fetch and at most eight waiting slots"
+    bound: "Require an operator disk quota, per-image compressed and expanded byte bounds and reserved free space before staging."
+lifecycle:
+  - entity: Local image cache
+    delete: Operator or quota-based eviction of unreferenced entries
+    cascade: "Protect active and preparing allocations. Never prune unrelated Podman content."
+    retention: "Keep exact references with snapshots. If an evicted digest cannot be fetched again, report the missing environment."
+acceptance_criteria:
+  - {id: A1, given: One Runtime and two approved digests, when: Both workflows run and repeat concurrently, then: "Two correct images, no restart, no duplicate pulls and unchanged offline confinement."}
+  - {id: A2, given: A shared fetch, when: One waiter cancels or the owner restarts, then: "Remaining work reconciles by digest and no unverified image is started."}
+  - {id: A3, given: "Invalid digest, incompatible supervisor, missing storage or registry timeout", when: Preparing the task, then: "Bounded classified failure with no alternative image, no orphan and no changed live allocation."}
+tests:
+  - command: "Targeted Workflow validation, exact snapshot, replay and shared Go/Python contract fixtures."
+    covers: [A1, A3]
+  - command: "Targeted real rootless Podman tests for cold/warm overlap, failure, cancellation, disk pressure and owner recovery."
+    covers: [A1, A2, A3]
