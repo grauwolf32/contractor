@@ -273,6 +273,18 @@ func checkReadableToolFailure(t *testing.T) {
 // Audit-managed Run needs its AuditExecution first and is then recorded on it,
 // as the Audit dispatcher does.
 var tableFunctionRowsSQL = []string{
+	// A draft would leave series_id NULL and skip the generated function.
+	`INSERT INTO projects(project_id,owner_id,kind,name,request_idempotency_key,request_digest)
+VALUES('restore-eval','restore-owner','evaluation','Eval','restore-eval-create','sha256:'||repeat('c',64))`,
+	`INSERT INTO eval_experiments(experiment_id,owner_id,project_id,portable_id,control_mode,name,state,
+ expected_count,max_in_flight,wall_ms,plan_kind,plan_document,plan_sha256,plan_setup,plan_created_at)
+VALUES('restore-plan','restore-owner','restore-eval','restore-plan','external','Eval','finished',
+ 1,1,1000,'ExternalRegistration','{}','sha256:'||repeat('a',64),
+ convert_to('{"dataset":{"id":"cases","revision":"r1"},"caseIds":["a"],"variants":[{"kind":"run"}],"repetitions":1}','UTF8'),now())`,
+	`INSERT INTO eval_members(experiment_id,member_id,pair_id,ordinal,suite_id,case_id,sample,variant_id,
+ case_sha256,binding_sha256,eligibility,execution_kind,recipe,submission_key)
+VALUES('restore-plan',repeat('a',64),repeat('b',64),0,'suite','a',1,'a',
+ 'sha256:'||repeat('a',64),'sha256:'||repeat('b',64),'eligible','run','{}','restore-member')`,
 	`INSERT INTO runtime_agent_principals(runtime_agent_id,labels,label_revision,created_by,created_at,updated_by,updated_at)
 VALUES(repeat('e',64),'{gpu}',1,'restore-admin',clock_timestamp(),'restore-admin',clock_timestamp())`,
 	`INSERT INTO model_selection_settings(default_model,role_models) VALUES('qwen3-32b','{"planner":"qwen3-80b"}')`,
