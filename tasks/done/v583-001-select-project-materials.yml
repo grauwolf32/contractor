@@ -5,7 +5,8 @@ milestone: project-material-inputs-2026-12
 epic: projects-artifacts
 kind: feature
 priority: P1
-status: pending
+status: completed
+implementation_commit: 9a95b4ff8356420b3c8382ac492b4110214a75c5
 depends_on: [V574-012]
 languages: [go, typescript, yaml, json, markdown]
 goal: >-
@@ -141,3 +142,20 @@ tests:
     covers: [A1, A2]
   - command: python3 scripts/check_spec.py
     covers: [A1, A2, A3]
+verification:
+  outcome: >-
+    Direct Project selections use exact checked source metadata. Run-local
+    descriptors and member forks survive a binding change and repeat.
+    The Project inventory receives no service document.
+  checks: >-
+    Targeted real PostgreSQL, Run service, Artifact, repeat, HTTP and
+    contract tests passed, including shared boundary and rollback cases.
+    The production process test verified mounts and repeat with a scripted
+    Gateway. Separate Chromium checks against a simulated HTTP inventory
+    exercised 101 entries, cycle retry, review and submission at 390 and
+    1440 px in three themes. All six passed. Also passed 139 targeted UI
+    tests, type checking, ESLint, formatting, generated client checks, the
+    release graph and specification checks.
+  limits: >-
+    Browser interaction and real-process mounting were tested separately.
+    No full suite or deployment of the new API.
