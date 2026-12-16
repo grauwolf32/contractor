@@ -1,0 +1,59 @@
+schema_version: "1.0"
+id: V564-181
+title: "Measure independent explanations and receiver context on new materials"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: completed
+implementation_commit: c336c4e96085e0d520a37fa503fdf81c17f0934e
+depends_on: [V564-180, V581-010]
+languages: [python, yaml]
+goal: >-
+  Test diversity, evidence and final answers from two identical or complementary
+  branches with a resumed or fresh join. Compare against Full LLM under the
+  same total budget. Distinguish access to the original from prior judgment.
+context:
+  authority: >-
+    On 2026-12-16 the user requested new experiments with the merged mechanisms.
+    Exclude ask_human and Pair Adaptive, owned separately. Full LLM is the
+    reference. The user also approved adding two neutral templates and
+    a Server-only restart after a backup and an idle check. The agent proposes a calibrated paired pilot on neutral documents
+    using the existing demo and the G41F DeepSeek route.
+  verification: >-
+    On 2026-12-16 all 40 measured and 5 calibration ordinary demo Runs
+    succeeded with 600/600 priced model calls and 502 trace files. Two
+    author-resume paths scored 8/8 each. The two fresh receivers scored
+    6/8 and 7/8. Full LLM scored 4/8 including status, 7/8 from reasoning
+    alone. Shared inputs and separate allocations verified. Private model
+    messages are withheld for checkpoints, so no direct byte comparison.
+    See docs/research/branch-inquiry-20261216/README.md. Replayed check.py,
+    compared generated workflows before and after formatting, ran scoped
+    Ruff checks, six Runtime context-fork checks, the map build and check,
+    all 21 map browser cases, the G42 filter and nine source links.
+  design: docs/research/open-inquiry-20261215/exception/README.md
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R115
+    - docs/spec/execution/worker.md#WRK-R213
+    - docs/spec/execution/scheduler.md#SCH-R198
+  finding: >-
+    Identical excerpts do not ensure diverse hypotheses. A fresh join receives
+    only reports. Equality of token caps alone does not ensure equal inputs.
+scope:
+  in:
+    - "Use immutable study-only identities. Verify projections, terminal results, grants and telemetry on calibration before the measured tasks."
+    - "Register a new held-out panel and rubric before measuring. Retain every assignment, failed pilot, charge and limitation. Update the research map."
+  out:
+    - "No product changes, live defaults, Runtime deployment, ask_human, adaptive routing or modifications to earlier studies."
+acceptance_criteria:
+  - id: A1
+    given: "Two isolated review positions"
+    when: "Checking the available observations, bindings and outputs"
+    then: "Report whether the readers received identical excerpts and whether the receiver could see the source. Keep calibration separate."
+  - id: A2
+    given: "Paired ordinary Runs on the same demo"
+    when: "Scoring outcomes"
+    then: "Report coverage, costs, abstention, correctness, evidence and diversity, separate baseline and factorial contrasts, and keep application claims bounded."
+tests:
+  - command: "Offline validation and replay of study inputs and outcomes, map build and browser checks, tasks and whitespace checks."
+    covers: [A1, A2]
