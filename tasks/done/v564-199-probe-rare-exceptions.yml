@@ -5,11 +5,23 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: ac3d5fd899b2aed92e84bf1d76a931d1c248ba32
 depends_on: [V564-198]
 languages: [python]
 goal: Measure recovery of rare counterexamples and false conclusions at equal limits using the live model.
 context:
+  report: docs/research/rare-counterexamples-20261217/README.md
+  verification: >-
+    User 2026-12-17 raised all four budgets to 1200000 before the pilot.
+    Verified independent finite controls, four pilots and 64/64 completed
+    main Runs. Matched 801 model calls and 136 trace files with no gaps.
+    Recounted all witnesses with score.py and audit.py, with a byte-identical
+    recount. SageMath confirmed 19 solution sets. Lean checked 188 statements
+    including pilots. Reviewed additional checks outside the two prescribed
+    observations. All arms solved all sixteen cases, so the ranking by quality
+    remains open. Ruff, map build --check, 21 browser checks, 21 drawer links
+    and task validation passed.
   authority: >-
     User 2026-12-17 requests four strategies with the same token budget on
     DeepSeek on gw-home with Python, SageMath and Lean. The study retains
