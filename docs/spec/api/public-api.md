@@ -426,7 +426,9 @@ publication uses one durable global key binding (CAT-R59); it requires the
 existing administrative authorization but does not write an audit record.
 
 **API-R115.** Run lists, Queue and detail include `awaiting_input: true`
-only for a pending question ([RUN-R119](../execution/runs.md)). Only
+only for a pending question ([RUN-R119](../execution/runs.md)). Queue
+includes `inputExpiresAt` exactly while the flag is true so the Inbox can
+prioritise replies without fetching private detail for every Run. Only
 owner detail includes `humanInput` with request ID, question, options and
 absolute expiry in the same snapshot as the event cursor. After a successful
 reply, `inputAcceptance` replaces `humanInput` on detail until another question

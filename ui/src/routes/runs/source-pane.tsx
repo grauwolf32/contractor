@@ -47,6 +47,7 @@ function SourceRunList({
                 source.options.state,
                 source.options.membership,
                 source.options.cursor,
+                source.options.awaitingInput,
               )
             : source.kind === "completed"
               ? queryKeys.runs.list(source.options)
@@ -61,7 +62,7 @@ function SourceRunList({
           : source.kind === "failures"
             ? getRunFailures(api, source.options, signal)
             : source.kind === "queue"
-              ? listRunQueue(api, source.options)
+              ? listRunQueue(api, source.options, signal)
               : source.kind === "completed"
                 ? listRuns(api, source.options, signal)
                 : listProjectRuns(api, {

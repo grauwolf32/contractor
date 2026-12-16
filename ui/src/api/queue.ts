@@ -13,10 +13,11 @@ export const QUEUE_MEMBERSHIPS =
 export type QueueState = components["schemas"]["NonTerminalWorkflowRunState"];
 export type QueueMembership = components["schemas"]["RunQueueMembership"];
 export type QueueItem = components["schemas"]["RunQueueItem"];
-type QueuePage = components["schemas"]["RunQueuePage"];
+export type QueuePage = components["schemas"]["RunQueuePage"];
 export type OwnerQueueControl = components["schemas"]["OwnerQueueControl"];
 
 interface QueuePageRequest {
+  awaitingInput?: true;
   state?: QueueState;
   membership?: QueueMembership;
   cursor?: string;
@@ -79,6 +80,7 @@ export async function setOwnerQueuePaused(
 export async function listRunQueue(
   api: PublicAPI,
   request: QueuePageRequest = {},
+  signal?: AbortSignal,
 ): Promise<QueuePage> {
   if (
     (request.state !== undefined && !QUEUE_STATES.includes(request.state)) ||
@@ -90,9 +92,11 @@ export async function listRunQueue(
   }
   const result = await api.request((client) =>
     client.GET("/v1/queue", {
+      ...(signal && { signal }),
       params: {
         query: {
           limit: QUEUE_PAGE_SIZE,
+          ...(request.awaitingInput ? { awaiting_input: true as const } : {}),
           ...(request.state === undefined ? {} : { state: request.state }),
           ...(request.membership === undefined
             ? {}
@@ -102,5 +106,17 @@ export async function listRunQueue(
       },
     }),
   );
-  return requireData(result);
+  const page = requireData(result);
+  if (
+    page.items.some(
+      (item) =>
+        (request.awaitingInput && !item.awaiting_input) ||
+        !!item.awaiting_input !== (item.inputExpiresAt !== undefined) ||
+        (item.awaiting_input &&
+          (item.state !== "running" ||
+            !Number.isFinite(Date.parse(item.inputExpiresAt ?? "")))),
+    )
+  )
+    throw invalidQueueResponse(result.response.status);
+  return page;
 }

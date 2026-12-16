@@ -80,7 +80,7 @@ function projectOf(row: InboxRow) {
 export function projectLabel(row: InboxRow, names: Map<string, string>) {
   if (row.type === "run")
     return row.run.projectId
-      ? (names.get(row.run.projectId) ?? "Unknown project")
+      ? (names.get(row.run.projectId) ?? row.projectName ?? "Unknown project")
       : "Standalone Run";
   return row.type === "issue"
     ? row.issue.project.name
@@ -130,6 +130,8 @@ export function rowStatus(row: InboxRow) {
       return "Paused";
     case "failed":
       return "Failed";
+    case "answer":
+      return "Needs answer";
     case "model":
       return "Retrying automatically";
     case "gaps":
@@ -198,9 +200,14 @@ export function projectQueue(data: InboxData, scope: Scope) {
       )
     );
   }
-  const decide = model.decide
+  const reviews = model.decide
     .filter((r): r is InboxRowOf<"issue"> => r.type === "issue" && include(r))
     .sort((a, b) => priority(a, b, scope.oldest));
+  const questions = model.decide.filter(
+    (r): r is InboxRowOf<"run"> =>
+      r.type === "run" && scope.band < 0 && include(r),
+  );
+  const decide = [...questions, ...reviews];
   const unblock = model.unblock.filter(include);
   const ready = model.ready.filter(include);
   const running = model.running.filter(include);
@@ -208,7 +215,9 @@ export function projectQueue(data: InboxData, scope: Scope) {
   const active =
     data.activeRuns.data?.items.filter(
       (run) =>
-        !scope.query && (!scope.project || run.projectId === scope.project),
+        !run.awaiting_input &&
+        !scope.query &&
+        (!scope.project || run.projectId === scope.project),
     ) ?? [];
   const limited = {
     decide: data.limited.decide || data.summary.truncated,
@@ -223,7 +232,16 @@ export function projectQueue(data: InboxData, scope: Scope) {
       data.failedRuns.recent.hidden > 0,
     running: data.limited.running,
   };
-  const scoped = { ...model, decide, unblock, ready, running, order };
+  const scoped = {
+    ...model,
+    questions,
+    reviews,
+    decide,
+    unblock,
+    ready,
+    running,
+    order,
+  };
   return { ...data, model: scoped, limited, scope, active };
 }
 export type QueueView = ReturnType<typeof projectQueue>;
@@ -256,7 +274,7 @@ function reviewStats({ model, now }: QueueView) {
   const projects = new Map<string, ProjectReview>(),
     ratings: Distribution = new Map();
   const buckets = bands.map(() => 0);
-  for (const row of model.decide) {
+  for (const row of model.reviews) {
     const { projectId: id, name } = row.issue.project;
     const project = projects.get(id) ?? {
       id,
@@ -304,7 +322,11 @@ export function dailySummary(data: QueueView) {
   ).length;
   const remaining = model.unblock.length - paused - failed;
   const notes = {
-    decide: stats.high + " suggested High or Critical",
+    decide: model.questions.length
+      ? plural(model.questions.length, "Run question") +
+        " · " +
+        plural(model.reviews.length, "issue")
+      : stats.high + " suggested High or Critical",
     unblock: remaining
       ? failed + " failed · " + (paused + remaining) + " need attention"
       : paused + " paused · " + failed + " failed",
@@ -356,12 +378,12 @@ export function dailySummary(data: QueueView) {
               ")"
             : ""),
       );
-    if (model.decide.length)
+    if (model.reviews.length)
       lines.push(
         "Waiting for at least 7 days — " +
           stats.buckets[2] +
           " of " +
-          model.decide.length,
+          model.reviews.length,
       );
     for (const p of stats.projects.slice(0, 10))
       lines.push(

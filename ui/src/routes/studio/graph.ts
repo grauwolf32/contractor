@@ -103,14 +103,30 @@ export function buildGraph(draft: Draft): StudioGraph {
         `repeat · maximum ${textValue(repeat.maxIterations)}`,
       );
     }
+    const actionNames = Object.keys(record(spec.actions));
+    const actions = Object.values(record(spec.actions));
+    const targetKind = actions.every((action) => record(action).workflow)
+      ? "Workflow"
+      : actions.every((action) => record(action).agent)
+        ? "Agent"
+        : "Mixed";
     names.forEach((name) => {
       const stage = record(stages[name]),
         path: Path = ["spec", "stages", name];
+      const operation = textValue(record(stage.operation).ref);
+      const executor =
+        stage.call !== undefined
+          ? `${targetKind} call · ${actionNames.join(", ")}`
+          : stage.askHuman !== undefined
+            ? "May ask owner · " + textValue(stage.planner)
+            : operation === "human-input@1"
+              ? "Ask owner · " + operation
+              : operation || textValue(stage.planner) || "Executor needed";
       node(
         path,
         "stage",
         name,
-        `${name === spec.entryStage ? "Entry · " : ""}${stage.call !== undefined ? "Workflow call · " + Object.keys(record(spec.actions)).join(", ") : textValue(record(stage.operation).ref) || textValue(stage.planner) || "Executor needed"}`,
+        `${name === spec.entryStage ? "Entry · " : ""}${executor}`,
         true,
       );
       for (const outcome of OUTCOMES) {

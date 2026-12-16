@@ -34,6 +34,40 @@ const source: ArtifactMetadata = {
 };
 
 describe("Run draft validation", () => {
+  it("validates retained enum and Unicode values before producing the request", () => {
+    const validate = (title: string, format?: string) =>
+      validateRunDraft(
+        {
+          ...workflow,
+          inputs: {},
+          parameters: {
+            title: { required: true, minLength: 2, maxLength: 2 },
+            format: { required: false, enum: ["", "json"] },
+          },
+        },
+        {
+          parameters: { title, format },
+          runtimeLabels: [],
+          metadataLabels: [],
+          artifacts: {},
+          artifactReviews: {},
+        },
+        () => undefined,
+        TEST_SHARED_CONFIG.limits,
+      );
+    expect(validate("😀", "pdf").errors).toMatchObject({
+      "parameter:format": expect.any(String),
+      "parameter:title": expect.any(String),
+    });
+    expect(validate("abc").request).toBeUndefined();
+    expect(validate("a\0").request).toBeUndefined();
+    expect(validate("😀a", "").request?.parameters).toEqual({
+      title: "😀a",
+      format: "",
+    });
+    expect(validate("😀a").request?.parameters).toEqual({ title: "😀a" });
+  });
+
   it("rejects missing required values and incompatible exact Artifacts", () => {
     const incompatible = {
       ...source,

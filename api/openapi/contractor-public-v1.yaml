@@ -5613,6 +5613,10 @@ paths:
           in: query
           required: false
           schema: {$ref: '#/components/schemas/RunQueueMembership'}
+        - name: awaiting_input
+          in: query
+          description: Limit the page to Runs awaiting an answer from their owner before pagination.
+          schema: {type: boolean, enum: [true]}
       responses:
         '200':
           description: Stable oldest-created-first non-terminal Run page
@@ -19333,6 +19337,7 @@ components:
       additionalProperties: false
       required: [runId, workflow, state, labels, eventCursor, createdAt, updatedAt]
       properties:
+        inputExpiresAt: {type: string, format: date-time, description: Reply deadline present only for a pending question.}
         awaiting_input:
           type: boolean
           description: Present and true while this running check awaits its owner.

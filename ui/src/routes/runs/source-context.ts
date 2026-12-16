@@ -101,7 +101,9 @@ export function readRunListOrigin(value: unknown) {
     if (
       pathname !== "/runs" ||
       source.label !== "Queue" ||
-      !only(options, ["state", "membership", "cursor"])
+      !only(options, ["state", "membership", "cursor", "awaitingInput"]) ||
+      (options.awaitingInput !== undefined &&
+        (options.awaitingInput !== true || options.state !== undefined))
     )
       return undefined;
     if (

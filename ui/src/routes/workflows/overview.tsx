@@ -1,3 +1,4 @@
+import { parameterSummary } from "../../run-drafts/parameters";
 import { inputLabel } from "../checks/start/check-types";
 import { libraryReadableName } from "../catalog/presentation";
 import { type ReactNode } from "react";
@@ -25,6 +26,44 @@ import { WorkflowRunForm } from "./run-form";
 import { WorkflowVersionSelect, WorkflowVersionTag } from "./version-select";
 import "./cards.css";
 import "./overview.css";
+
+type Stage = WorkflowResource["stages"][string];
+
+function asksOwner(stage: Stage) {
+  return stage.actionGate?.askHuman || stage.operation?.ref === "human-input@1";
+}
+
+function DecisionTemplate({ stage }: { stage: Stage }) {
+  const operation = stage.operation;
+  if (!operation) return null;
+  function literal(name: string) {
+    const value = operation?.arguments[name];
+    return value?.source === "literal" && typeof value.value === "string"
+      ? value.value
+      : undefined;
+  }
+  if (operation.ref === "openapi-diff@1" && literal("format_from"))
+    return (
+      <p>
+        Formats selected at <code>{literal("format_from")}</code>
+      </p>
+    );
+  if (operation.ref !== "human-input@1") return null;
+  const options = literal("options")?.split(",");
+  const timeout = Number(literal("timeout_seconds"));
+  return (
+    <div className="library-question">
+      <strong>Question template</strong>
+      <p>{literal("question")}</p>
+      <div>
+        {options?.map((choice) => (
+          <LibraryTag key={choice}>{choice}</LibraryTag>
+        ))}
+        {timeout > 0 && <span>Reply within {formatTimeLimit(timeout)}</span>}
+      </div>
+    </div>
+  );
+}
 
 function OverviewSlots({
   title,
@@ -198,15 +237,23 @@ export function WorkflowOverview({
                   <li className="library-stage-card" key={name}>
                     <span
                       className="library-stage-icon"
-                      data-tone={stage.operation ? "green" : "blue"}
+                      data-tone={
+                        asksOwner(stage)
+                          ? "amber"
+                          : stage.operation
+                            ? "green"
+                            : "blue"
+                      }
                     >
                       <Icon
                         name={
-                          stage.operation
-                            ? "settings"
-                            : name === workflow.entryStage
-                              ? "search"
-                              : "workflow"
+                          asksOwner(stage)
+                            ? "hourglass"
+                            : stage.operation
+                              ? "settings"
+                              : name === workflow.entryStage
+                                ? "search"
+                                : "workflow"
                         }
                       />
                     </span>
@@ -216,11 +263,18 @@ export function WorkflowOverview({
                         {name === workflow.entryStage ? (
                           <LibraryTag tone="blue">Entry</LibraryTag>
                         ) : null}
-                        {stage.operation ? (
+                        {asksOwner(stage) ? (
+                          <LibraryTag tone="amber">
+                            {stage.actionGate?.askHuman
+                              ? "Can ask owner"
+                              : "Owner question"}
+                          </LibraryTag>
+                        ) : stage.operation ? (
                           <LibraryTag tone="green">Operation</LibraryTag>
                         ) : null}
                       </h4>
                       <p>{stage.objective}</p>
+                      <DecisionTemplate stage={stage} />
                       {stage.operation ? (
                         <span className="library-operation-ref">
                           <ServerOperationLink
@@ -279,9 +333,10 @@ export function WorkflowOverview({
                               <span key={alias}>
                                 {stage.actionGate?.askHuman
                                   ? "Ask the Run owner"
-                                  : alias}{" "}
-                                · <code>{target.agent ?? target.workflow}</code>{" "}
-                                → <code>{target.nextStage}</code>
+                                  : `${stage.actionGate?.artifact}.${stage.actionGate?.field} = ${alias}`}{" "}
+                                · {target.agent ? "Agent" : "Workflow"}{" "}
+                                <code>{target.agent ?? target.workflow}</code> →{" "}
+                                <code>{target.nextStage}</code>
                               </span>
                             ),
                           )}
@@ -323,7 +378,7 @@ export function WorkflowOverview({
                       <dt>
                         <code>{name}</code>
                       </dt>
-                      <dd>{slot.required ? "Required" : "Optional"} string</dd>
+                      <dd>{parameterSummary(slot)}</dd>
                     </div>
                   ))}
                 </dl>

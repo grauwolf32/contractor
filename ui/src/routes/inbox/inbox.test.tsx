@@ -307,6 +307,7 @@ function inboxRoutes(server: InboxServer): Routes {
       findings: Object.values(server.findings).flat(),
     })),
     "GET /v1/auth/session": () => json(testSession(["user", "operations"])),
+    "GET /v1/queue": () => json(page([])),
     "GET /v1/queue/control": () =>
       server.paused
         ? json({ paused: true, revision: "4", updatedAt: ago(10) }, 200, {
@@ -519,6 +520,80 @@ const FIRST_DECIDED =
   "Decision recorded on “Any user can read any report”: Not an issue.";
 
 describe("Inbox", () => {
+  it("prioritises pending questions by deadline, reads only the selected Run and reconciles the receipt", async () => {
+    const state = emptyServer();
+    const pending = ["later", "sooner"].map((id, i) => ({
+      runId: id,
+      workflow: id + "@1",
+      state: "running",
+      awaiting_input: true,
+      labels: {},
+      inputExpiresAt: i ? "2026-12-16T20:01:00Z" : "2026-12-16T21:00:00Z",
+      createdAt: ago(2),
+      updatedAt: ago(1),
+      eventCursor: { generation: "events-" + id, sequence: "1" },
+    }));
+    const question = {
+      requestId: "report-format",
+      question: "Which format?",
+      options: ["markdown", "json"],
+      expiresAt: pending[1]!.inputExpiresAt,
+    };
+    const receipt = {
+      requestId: question.requestId,
+      acceptedAt: "2026-12-16T20:00:00Z",
+    };
+    state.statuses.sooner = runStatus("sooner", {
+      workflow: "sooner@1",
+      state: "running",
+      deletable: false,
+      awaiting_input: true,
+      humanInput: question,
+      activeStageExecutionId: "choose",
+    });
+    state.override = (url) => {
+      if (url.pathname === "/v1/queue") {
+        expect(url.searchParams.get("awaiting_input")).toBe("true");
+        return json(page(pending));
+      }
+      if (url.pathname === "/v1/runs/sooner/input") {
+        pending.pop();
+        state.statuses.sooner = runStatus("sooner", {
+          workflow: "sooner@1",
+          inputAcceptance: receipt,
+        });
+        return json(receipt);
+      }
+      return undefined;
+    };
+    const { user, sent } = renderApplication("/", {
+      server: inboxServer(state),
+    });
+    const open = await screen.findByRole("button", { name: "Answer question" });
+    expect(screen.getByText("2 Runs need answers")).toBeInTheDocument();
+    expect(sent("GET", "/v1/runs/sooner")).toHaveLength(0);
+    expect(screen.queryByText(/Nothing needs you/)).toBeNull();
+    await user.click(open);
+    const form = await screen.findByRole("form", { name: "Which format?" });
+    await user.click(within(form).getByRole("radio", { name: "JSON" }));
+    await user.click(within(form).getByRole("button", { name: "Send answer" }));
+    await screen.findByText("1 Run needs an answer");
+    await waitFor(() => expect(screen.queryByRole("radio")).toBeNull());
+    expect(screen.getByText(/Answer accepted/)).toBeVisible();
+    expect(sent("POST", "/v1/runs/sooner/input")).toHaveLength(1);
+    expect(sent("GET", "/v1/runs/later")).toHaveLength(0);
+  });
+  it("qualifies an empty Inbox if the questions page failed", async () => {
+    const state = emptyServer();
+    state.override = (url) =>
+      url.pathname === "/v1/queue" ? failure(500) : undefined;
+    renderApplication("/", { server: inboxServer(state) });
+    await screen.findByRole("heading", {
+      name: "Only part of your Inbox is shown",
+    });
+    expect(screen.queryByText("Nothing needs you right now.")).toBeNull();
+  });
+
   it("keeps the review age band and order when opening and leaving a scoped reader", async () => {
     const state = busyServer();
     const day = 24 * 60;

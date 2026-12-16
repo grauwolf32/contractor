@@ -250,7 +250,9 @@ for (const theme of ["light", "dark", "black"]) {
           layout.right <= refresh.x || layout.top >= refresh.y + refresh.height,
         ).toBe(true);
         if (width === 390 || width === 320)
-          expect(layout.rows).toBe(group === state || width === 320 ? 2 : 1);
+          expect(layout.rows).toBe(
+            group === state ? (width === 320 ? 3 : 2) : width === 320 ? 2 : 1,
+          );
         if (width >= 760) expect(layout.rows).toBe(1);
       }
       expect(
@@ -1013,3 +1015,110 @@ test("Spend reconciles the chart and follows model charges into the original Run
   await expectRunScope(panel, "Evals");
   expect(reads.at(-1)?.searchParams.has("projectId")).toBe(false);
 });
+
+for (const [theme, width] of [
+  ["light", 760],
+  ["dark", 1440],
+  ["black", 390],
+] as const) {
+  test(`owner can read all eight options and reply in Inbox at ${width}px in ${theme}`, async ({
+    page,
+  }) => {
+    const runId = "run-report";
+    const expiresAt = new Date(Date.now() + 4 * 60000).toISOString();
+    const question = {
+      question: "Which report should we prepare for the final review?",
+      requestId: "choose-report",
+      expiresAt,
+      options: Array.from(
+        { length: 8 },
+        (_, i) => `option-${i}-${"word-".repeat(10)}name`,
+      ),
+    };
+    const accepted = {
+      requestId: question.requestId,
+      acceptedAt: "2026-12-16T12:05:00Z",
+    };
+    const answers: unknown[] = [];
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(
+      (value) => localStorage.setItem("contractor.theme", value),
+      theme,
+    );
+    await mockAPI(page, async (route, request, url) => {
+      if (url.pathname === "/v1/queue/control")
+        return fulfillJSON(route, { paused: false, revision: "0" }, 200, {
+          etag: '"0"',
+        });
+      if (url.pathname === "/v1/queue") {
+        expect(url.searchParams.get("awaiting_input")).toBe("true");
+        return fulfillJSON(route, {
+          items: answers.length
+            ? []
+            : [
+                {
+                  runId,
+                  workflow: "review-report@1",
+                  state: "running",
+                  awaiting_input: true,
+                  inputExpiresAt: expiresAt,
+                  labels: {},
+                  eventCursor: { generation: "events-report", sequence: "1" },
+                  createdAt: "2026-12-16T12:00:00Z",
+                  updatedAt: "2026-12-16T12:01:00Z",
+                },
+              ],
+          page: { hasMore: false },
+        });
+      }
+      if (url.pathname === "/v1/runs/" + runId + "/input") {
+        answers.push(request.postDataJSON());
+        return fulfillJSON(route, accepted);
+      }
+      if (url.pathname === "/v1/runs/" + runId)
+        return fulfillJSON(
+          route,
+          runStatus(runId, {
+            workflow: "review-report@1",
+            state: "running",
+            deletable: false,
+            activeStageExecutionId: "report",
+            ...(answers.length
+              ? { inputAcceptance: accepted }
+              : { awaiting_input: true, humanInput: question }),
+          }),
+        );
+      await fulfillEmptyPageOrNotFound(route);
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Answer question" }).click();
+    const form = page.getByRole("form", { name: question.question });
+    await expect(form.getByRole("radio")).toHaveCount(8);
+    await expect(form.getByText(/Reply by/)).toBeVisible();
+    await expect(
+      form.getByRole("button", { name: "Send answer" }),
+    ).toBeDisabled();
+    await page.evaluate(() => document.fonts.ready);
+    expect(
+      await form.evaluate(
+        (node) =>
+          [node, ...Array.from(node.querySelectorAll("label"))].every(
+            (el) => el.scrollWidth <= el.clientWidth + 1,
+          ) && document.documentElement.scrollWidth === window.innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: join(tmpdir(), `owner-input-${theme}-${width}.png`),
+      animations: "disabled",
+    });
+    await form.getByRole("radio").last().check();
+    await form.getByRole("button", { name: "Send answer" }).click();
+    await expect(page.getByText(/Answer accepted/)).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /needs an answer/ }),
+    ).toHaveCount(0);
+    expect(answers).toEqual([
+      { requestId: question.requestId, choice: question.options[7] },
+    ]);
+  });
+}

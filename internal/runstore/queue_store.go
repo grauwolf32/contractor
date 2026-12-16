@@ -28,7 +28,11 @@ func (s *PostgresStore) ListRunQueue(
 		value := string(*params.Membership)
 		membership = &value
 	}
-	rows, err := s.db.Query(ctx, listRunQueueSQL,
+	query := listRunQueueSQL
+	if params.AwaitingInput {
+		query = listRunQuestionsSQL
+	}
+	rows, err := s.db.Query(ctx, query,
 		params.OwnerID, state, membership, params.AfterCreatedAt,
 		params.AfterRunID, params.Limit,
 	)
@@ -46,7 +50,7 @@ func (s *PostgresStore) ListRunQueue(
 			&item.RunID, &item.ProjectID, &projectName, &projectKind,
 			&item.WorkflowName, &item.WorkflowVersion, &state,
 			&item.EventCursor.Generation, &item.EventCursor.Sequence,
-			&item.CreatedAt, &item.UpdatedAt, &encodedLabels, &item.AwaitingInput,
+			&item.CreatedAt, &item.UpdatedAt, &encodedLabels, &item.AwaitingInput, &item.InputExpiresAt,
 		); err != nil {
 			return nil, fmt.Errorf("scan WorkflowRun queue page: %w", err)
 		}

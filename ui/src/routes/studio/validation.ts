@@ -1,3 +1,4 @@
+import { questionIssues, questionPathIssue, formatSource } from "./questions";
 import { operationIssues } from "./operations";
 import { MEDIA_TYPE_PATTERN } from "../../api/artifacts";
 import {
@@ -189,13 +190,23 @@ export function validateDraft(draft: Draft): Problem[] {
       (name) => record(stages[name]).call !== undefined,
     );
     if (spec.actions !== undefined || calls.length > 0) {
-      if (actions.length < 1 || actions.length > 8 || calls.length !== 1)
-        error(
-          ["spec", "actions"],
-          "Declare one call and one to eight workflow choices.",
-        );
-      for (const alias of actions)
-        selector(["spec", "actions", alias, "workflow"]);
+      if (actions.length < 1 || actions.length > 8 || calls.length === 0)
+        error(["spec", "actions"], "Declare a call and one to eight choices.");
+      for (const alias of actions) {
+        const target = record(record(spec.actions)[alias]);
+        if ((target.agent !== undefined) === (target.workflow !== undefined))
+          error(
+            ["spec", "actions", alias],
+            "Choose exactly one agent or Workflow.",
+          );
+        else
+          selector([
+            "spec",
+            "actions",
+            alias,
+            target.agent !== undefined ? "agent" : "workflow",
+          ]);
+      }
     }
     const decisions = names
       .map((name) => record(record(stages[name]).operation))
@@ -269,6 +280,22 @@ export function validateDraft(draft: Draft): Problem[] {
             "Provide an exact planner allowance and positive amounts for modeled agents.",
           );
       }
+      if (stage.askHuman !== undefined) {
+        for (const issue of questionIssues(record(stage.askHuman)))
+          error([...p, "askHuman"], issue);
+        if (
+          operation ||
+          call ||
+          stage.planner !== "passthrough@1" ||
+          stage.session === "shared" ||
+          Object.keys(record(stage.agents)).length !== 1 ||
+          names.length !== 1
+        )
+          error(
+            [...p, "askHuman"],
+            "Use one isolated passthrough author for owner questions.",
+          );
+      }
       if (call) {
         if (
           operation ||
@@ -283,6 +310,8 @@ export function validateDraft(draft: Draft): Problem[] {
         requiredString([...p, "call", "selector", "field"]);
       } else if (operation) {
         selector([...p, "operation", "ref"]);
+        const issue = questionPathIssue(name, stages, spec);
+        if (issue) error([...p, "operation"], issue);
         if (typeof record(stage.operation).ref === "string")
           for (const issue of operationIssues(stage))
             error([...p, "operation"], issue);
@@ -422,9 +451,22 @@ export function validateDraft(draft: Draft): Problem[] {
               : ["next", "retry", "escalate", "fail"],
         );
       }
+      const targets = nextStages(stage);
+      for (const target of targets) {
+        const receiver = stages[target];
+        if (
+          at(receiver, ["operation", "ref"]) === "openapi-diff@1" &&
+          formatSource(receiver) !== undefined &&
+          formatSource(receiver) !== name
+        )
+          error(
+            [...p, "on"],
+            "This transition would bypass the owner question.",
+          );
+      }
       adjacency.set(
         name,
-        nextStages(stage).filter((target) => Object.hasOwn(stages, target)),
+        targets.filter((target) => Object.hasOwn(stages, target)),
       );
     }
     const repeat = record(spec.repeat);

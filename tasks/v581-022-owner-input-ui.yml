@@ -1,0 +1,71 @@
+schema_version: "1.0"
+id: V581-022
+title: Surface owner questions and validate Workflow choices across the UI
+milestone: worker-conversation-branches-2026-12
+epic: ui
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V581-021]
+languages: [go, sql, typescript, yaml, markdown]
+goal: >-
+  Find and answer a pending Run question from Inbox or Queue, prepare valid
+  Workflow parameters, and author and inspect the same decision in Studio and Library.
+demonstration: >-
+  Import the shared choose-format Workflow. Show a waiting Run in Decide and
+  Needs answer, submit a choice and reconcile the receipt in the same reader.
+  Reject a value outside the published parameter constraints before launch.
+context:
+  authority: >-
+    User decision 2026-12-16 to implement the four UI review recommendations together.
+    Use a filtered Queue page to avoid losing questions beyond the first active page.
+    The owner Queue carries expiry for priority, while question content stays on detail.
+  specification: docs/spec/ui/ui.md#UI-R263
+  design: docs/design/ui/README.md
+scope:
+  in:
+    - Owner-scoped queue filtering, deadlines, Inbox decisions and responsive Run reader.
+    - Workflow launch fields, Library presentation and Studio question editing and validation.
+  out:
+    - New execution states, changes to decision delivery, live runs and deployment.
+requirements:
+  - id: R1
+    text: Filter before pagination, bind the cursor, share the existing reply form and retain server authority over closure.
+  - id: R2
+    text: Use exact enum values and Unicode lengths. Share testdata/human-input/workflow.yaml for conditional outputs.
+failure_outcomes:
+  - operation: Queue read and owner reply
+    permanent: Reject invalid filters and cursors with 400. Qualify failed reads. Never retry a closed answer.
+    retryable: Keep visibility-aware bounded read backoff and manual same-answer retry.
+    ambiguous: Reconcile through the existing Run request ID and idempotency key.
+    cancelled: Abort stale submissions on identity or route changes.
+    timeout: Keep the Server deadline authoritative.
+cardinality:
+  - collection: Owner questions
+    expected: Zero or one per Run
+    maximum: 32 per owner and eight options per question
+    bound: One 50-row filtered page and a detail read for the selected Run.
+lifecycle:
+  - entity: Pending question
+    delete: The existing Server lifecycle removes closed questions.
+    cascade: Reconcile list and detail after a reply.
+    retention: No new persistence or private answers in URLs or summaries.
+acceptance_criteria:
+  - id: A1
+    given: A question behind other running work
+    when: Filtering Queue or opening Inbox
+    then: Show pending questions, counts and deadlines. Permit one explicit answer and update on acceptance.
+  - id: A2
+    given: A constrained Workflow and a conditional format question
+    when: Inspecting, editing or preparing a Run
+    then: Show constraints, reject invalid values locally, accept the shared valid Workflow and display its decision path.
+tests:
+  - command: >-
+      go test -count=1 -tags integration -v ./internal/runstore ./internal/httpapi/public ./internal/config ./internal/persistence -run 'Test(PostgresRunQueueQuestions|PostgresWorkflowRunQueue|RunQueue|PostgresRunAndQueuePages|HumanInputWorkflow|PublicOpenAPIContractIsValidAndPolicySafe|SQLPlacement|SharedWorkflowDraftChecks|HumanInputContract|HumanInputDormantIndexAndBounds|.*PageLimit|SharedActionSelection|ActionBoundaries)'
+    covers: [A1, A2]
+  - command: >-
+      cd ui && corepack pnpm exec vitest run src/api/{client,queue,runs,openapi-conformance}.test.ts src/routes/{inbox/inbox.test.tsx,inbox/model.test.ts,queue.test.tsx,runs/HumanInput.test.tsx,runs/source-pane.test.tsx} src/routes/workflows/{workflows,cards}.test.tsx src/run-drafts/{repeat,validation}.test.ts src/routes/studio/{server-operation.test.ts,operation-picker.test.tsx,index.test.tsx,document.test.ts,model-defaults.test.tsx}
+    covers: [A1, A2]
+  - command: >-
+      node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs";await runBrowserGate("owner-questions","Owner questions",["e2e/runs-navigation.spec.ts","e2e/run-drafts.spec.ts","e2e/studio-operations.spec.ts","e2e/studio.spec.ts"]);'
+    covers: [A1, A2]

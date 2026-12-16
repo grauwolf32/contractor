@@ -8,6 +8,7 @@ import {
   QUEUE_MEMBERSHIPS,
   QUEUE_STATES,
   type QueueItem,
+  type QueuePage,
   type QueueMembership,
   type QueueState,
 } from "../api/queue";
@@ -20,6 +21,7 @@ import { RefreshButton } from "../app/refresh-button";
 import { RecordedTime } from "../app/recorded-time";
 import { QueryView } from "../app/query-view";
 import { EmptyState } from "../ui";
+import { AnswerDeadline } from "../app/answer-deadline";
 import { RunMetadataLabelChips, RunStateChip } from "./runs/components";
 import { RunListSourceContext } from "./runs/source-context";
 import { RunIdentity, RunsFilter } from "./runs/list-parts";
@@ -35,6 +37,7 @@ const LIVE_RETRY_DELAY_MS = 10_000;
 
 const STATE_OPTIONS = [
   { value: "" as const, label: "All" },
+  { value: "needs-answer" as const, label: "Needs answer" },
   ...QUEUE_STATES.map((state) => ({
     value: state,
     label: RUN_STATE_LABELS[state].label,
@@ -157,6 +160,7 @@ export function QueuePanel() {
   const api = usePublicAPI();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedState = searchParams.get("state");
+  const awaitingInput = requestedState === "needs-answer";
   const state = QUEUE_STATES.find(
     (candidate) => candidate === requestedState,
   ) as QueueState | undefined;
@@ -167,14 +171,15 @@ export function QueuePanel() {
   const pages = useURLCursorStack();
   const cursor = pages.cursor;
   const options = {
+    ...(awaitingInput ? { awaitingInput: true as const } : {}),
     ...(state === undefined ? {} : { state }),
     ...(membership === undefined ? {} : { membership }),
     ...(cursor === undefined ? {} : { cursor }),
   };
   const query = useQuery({
-    queryKey: queryKeys.queue.list(state, membership, cursor),
-    queryFn: () => listRunQueue(api, options),
-    refetchInterval: pollInterval({ interval: QUEUE_POLL_MS }),
+    queryKey: queryKeys.queue.list(state, membership, cursor, awaitingInput),
+    queryFn: ({ signal }) => listRunQueue(api, options, signal),
+    refetchInterval: pollInterval<QueuePage>({ interval: QUEUE_POLL_MS }),
   });
 
   useQueueInvalidation(query.data?.items ?? []);
@@ -205,7 +210,7 @@ export function QueuePanel() {
             <RunsFilter
               label="State"
               options={STATE_OPTIONS}
-              value={state ?? ""}
+              value={awaitingInput ? "needs-answer" : (state ?? "")}
               onChange={(value) => replaceFilter("state", value)}
             />
             <RunsFilter
@@ -239,9 +244,15 @@ export function QueuePanel() {
             }
             isEmpty={(queryData) => queryData.items.length === 0}
             empty={
-              <EmptyState title="No active Runs match this view.">
-                <p>Terminal Runs remain available in Completed.</p>
-              </EmptyState>
+              awaitingInput ? (
+                <EmptyState title="No Runs need your answer here.">
+                  <p>New questions appear here while the Run waits for you.</p>
+                </EmptyState>
+              ) : (
+                <EmptyState title="No active Runs match this view.">
+                  <p>Terminal Runs remain available in Completed.</p>
+                </EmptyState>
+              )
             }
           >
             {(queryData) => (
@@ -271,6 +282,9 @@ export function QueuePanel() {
                             state={item.state}
                             awaitingInput={item.awaiting_input}
                           />
+                          {item.inputExpiresAt && (
+                            <AnswerDeadline expiresAt={item.inputExpiresAt} />
+                          )}
                         </td>
                         <td className="queue-context-cell">
                           <span className="runs-cell-label">Context</span>
