@@ -1,0 +1,24 @@
+{
+  "quota_bytes": 1099511627776,
+  "reserve_bytes": 4294967296,
+  "images": [
+    {
+      "image": "localhost/contractor-agent-supervisor@sha256:faea9fa41ec757ad3c18bf3a947409692f2fcc374a87c1d209185175b0d215ca",
+      "compressed_bytes": 2147483648,
+      "expanded_bytes": 4294967296,
+      "preload": true
+    },
+    {
+      "image": "localhost/contractor-math@sha256:9668496882f4c5d944efc8e51e0e0477eba9cdf6802fc80996efad563abdcc10",
+      "compressed_bytes": 8589934592,
+      "expanded_bytes": 21474836480,
+      "preload": false
+    },
+    {
+      "image": "localhost/contractor-math-data@sha256:43c71211319363068d29ed5c9ba032bb145cae2a45eb5fe70b138ba646ea1ed5",
+      "compressed_bytes": 8589934592,
+      "expanded_bytes": 21474836480,
+      "preload": false
+    }
+  ]
+}

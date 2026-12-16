@@ -1,0 +1,12 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: strategy_replay, version: "1"}
+spec:
+  description: Run a delivered Python selector unchanged in a fresh offline workspace.
+  runtime: adk@1
+  instructions: {ref: instructions/strategy-replay.md}
+  sandboxProfile: podman@1
+  toolsets:
+    - {ref: filesystem@1, tools: [read_file]}
+    - {ref: code-execution@1, tools: [exec_command]}
+    - {ref: run-artifacts@1, tools: [write_artifact]}

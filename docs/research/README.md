@@ -1,5 +1,7 @@
 # Research
 
+[Семь акций MOEX · данные и контрольный расчёт](moex-strategy/README.md) · [Офлайн-образ math@2](moex-strategy/math/README.md) · [Поиск индикаторов скачков в Research Cycle](moex-strategy/jump-cycle.md) · [Заданная гипотеза](moex-strategy/jumps.md)
+
 [D02 · Покрытие и передача контекста OpenAPI и LikeC4](document-scope-20261215/README.md) · [28 Run и 4 пилота](document-scope-20261215/runs.json)
 
 [D01 · Остановка и ещё два прохода OpenAPI и LikeC4](document-growth-20261215/README.md) · [12 Run и 4 пилота](document-growth-20261215/runs.json)

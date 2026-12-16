@@ -1,0 +1,153 @@
+schema_version: "1.0"
+id: V584-001
+title: Freeze the seven-stock MOEX inputs and a reproducible strategy comparison
+milestone: strategy-research-pilot-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: completed
+implementation_commit: dbdea9a68e29d015649addaca9cc7cda9b745238
+depends_on: []
+languages: [python, markdown]
+goal: >-
+  Give both Workers the same historical data, execution rules and tests.
+  Know how to detect a wrong calculation before asking an agent to write a strategy.
+demonstration: >-
+  Read the downloaded prices in a clean Python environment. Run a tiny
+  hand-calculated example through the proposed kit, reproduce its trades
+  and costs and reject an altered result. Keep the answer outside Worker inputs.
+context:
+  authority: >-
+    On 2026-12-17 the user requested a first pilot on existing tools and
+    a download of Russian stock prices for SBER, the T-Bank group, GAZP,
+    TATN, Polyus and two more. LKOH and GMKN, the dates, data policy and comparison
+    design below are agent proposals. No provider subscription is assumed.
+  proposal: docs/proposals/0067-research-cycle.md
+  specification:
+    - docs/spec/artifacts/projects.md#PRJ-R13
+    - docs/spec/tools/workspace.md#WSP-R1
+    - docs/spec/tools/code-execution.md#EXE-R23
+  snapshot:
+    local_package: "~/Downloads/moex-equities-20261216/prices.zip"
+    sha256: 587387a7d72baadc29c73773afaa8e841980e3c47bcf4597f58055e6c31bb52c
+    source_package: "~/Downloads/moex-equities-20261216/moex-iss-source.zip"
+    source_sha256: 416cb3f8f58895e9678d09e25b2739c97bfb48c84de2092278d9be34df361a20
+    provenance: >-
+      MOEX ISS history, TQBR, TRADINGSESSION=3, TRADEDATE from 2020-01-03
+      through 2026-12-16. For each SECID use the ISS history endpoint
+      /iss/history/engines/stock/markets/shares/boards/TQBR/securities/{SECID}.json
+      from 2020-01-01 to the cutoff and follow history.cursor to TOTAL.
+      Include both TCSG and T. The local manifest contains URLs and response
+      hashes. Project admission must record its own exact revision.
+  references:
+    - https://www.moex.com/n67851
+    - https://www.moex.com/n68303
+    - https://www.moex.com/n74886
+    - https://iss.moex.com/iss/statistics/engines/stock/splits.json?iss.meta=off
+  boundary: >-
+    Study code under docs/research/moex-strategy owns input validation,
+    simulation conventions and report comparison. A CSV-only walkthrough
+    would skip the planned Parquet reader. No market logic belongs in Server
+    or a new Runtime tool. Revisit a separate evaluator only for independent validation.
+scope:
+  in:
+    - Document how to locate or reproduce the snapshot from the recorded ISS queries and verify its hashes before use.
+    - Validate data and prepare a versioned offline kit with a library, protocol, schema and public synthetic smoke tests.
+    - Keep a small hand-calculated reference and a deterministic report comparator outside both inputs.
+  out:
+    - Data redistribution in Git, broker access, live prices, secret holdout, parameter search, live Runs and model calls.
+requirements:
+  - id: R1
+    text: >-
+      Check authorized use for the intended demo before transfer. Validate
+      ordered unique date and symbol pairs, OHLC ranges, volume, turnover,
+      dates without trades and split factors against the source pages.
+      Keep GDRs separate from shares, map TCSG to T from 2024-11-28 and
+      cover GMKN, PLZL and T splits once. Never mix calendar candles with
+      trade-date rows or use a carried price as an execution.
+  - id: R2
+    text: >-
+      Propose the fixed seven shares from 2024-03-18 through 2026-12-16,
+      including warm-up. Bound claims to this selected universe and price
+      returns excluding dividends. Pin lookback, ranking, ties, weights,
+      rebalance dates, cash, rounding, suspension and terminal valuation
+      before the Run. Use only information available at each close and
+      execute no earlier than the next tradable session. Apply events at
+      their dates and prevent future split factors leaking into features.
+  - id: R3
+    text: >-
+      Compare past-return selection with equal weights on the same eligible
+      dates. Freeze commission and slippage for both, gross and net return
+      definitions, drawdown, turnover and trade counts. Define H1 as a
+      positive edge after costs, H2 as a positive gross edge lost to costs.
+      Require a positive gross edge for either. Prespecify the zero and
+      numerical tolerance rules and record a neither outcome.
+  - id: R4
+    text: >-
+      Define the strategy entry point, parameter file, tests, ordered
+      trades.csv and metrics.json including both portfolios. The external
+      comparator reads inert bounded reports, checks keys, order, finite
+      values and agreed tolerances, and reports the first discrepancy.
+      Never execute Worker code on the host. Ship no historical answer or
+      finished selection strategy in kit.
+failure_outcomes:
+  - operation: Verify a candidate snapshot and build the two research inputs
+    permanent: Reject invalid hashes, ambiguous identities, unsupported use or inconsistent rows. Do not silently drop a requested name.
+    retryable: Use local source pages first. For authorized refetch allow three attempts per page with backoff and Retry-After.
+    ambiguous: Reconcile by content hash. Changed upstream data needs a new recorded snapshot and explicit comparison boundary.
+    cancelled: Close source readers and discard incomplete build outputs. Preserve the downloaded originals.
+    timeout: Bound each fetch to 30 seconds and preparation to ten minutes. Do not publish partial data.
+cardinality:
+  - collection: One fixed panel of seven symbols plus a separate synthetic control
+    expected: >-
+      1764 dates, 12348 rows including 159 without trades, 12189 traded
+      rows and 1713 dates with all seven trading. From 2024-03-18 there
+      are 702 dates with any trading and 691 with all seven before warm-up.
+    maximum: The frozen panel, two ZIP inputs under 64 MiB each and the selected workspace limits after expansion.
+    bound: Record file counts and expanded bytes. Cap report rows and bytes from the frozen schedule before parsing.
+lifecycle:
+  - entity: Private data snapshot and reproducible research kit
+    delete: The owner controls the local copy. Do not delete, overwrite or silently replace it.
+    cascade: Temporary build products are disposable. Future Project inputs follow ordinary Project retention.
+    retention: Keep query recipe, hashes, protocol and synthetic evidence in the study. Keep market payloads outside Git.
+acceptance_criteria:
+  - id: A1
+    given: The downloaded candidate or an explicitly recorded replacement
+    when: An offline verification command checks every page and the Parquet file
+    then: Counts and hashes reconcile, including instrument changes, split boundaries and no-trade dates. Corruption and duplicate rows fail.
+  - id: A2
+    given: A tiny public example with a split, suspension and nonzero trading costs
+    when: The library computes both portfolios and prices after a cutoff are perturbed
+    then: Earlier decisions remain identical, executions respect the lag and hand-computed gross and net results agree.
+  - id: A3
+    given: The frozen protocol, two identical reports and changed order, fee, missing row, NaN and boundary cases
+    when: The standalone comparator checks the reports without loading submitted code
+    then: Only permitted numerical deviations pass. A mismatched report identifies the first difference. The kit contains no answer.
+tests:
+  - command: python3 docs/research/moex-strategy/verify_inputs.py --snapshot-dir "$HOME/Downloads/moex-equities-20261216"
+    covers: [A1]
+  - command: python3 -m unittest discover -s docs/research/moex-strategy -p 'test_kit*.py'
+    covers: [A1, A2, A3]
+verification:
+  date: "2026-12-17"
+  report: docs/research/moex-strategy/README.md
+  protocol: moex-prices-v1
+  kit_sha256: 07a3d78266577ebcde0b88ee1238c63b0eb1fc5ae6223db7333ea48a11d5d9ff
+  control_prices_sha256: 7d97375b1c2d0f0863ab6807c440f9ce3ce99a56e6471023f65a96a20ce16b3d
+  checks: >-
+    Offline verification checked all 128 source pages and 12348 rows in
+    the recorded local inputs. Both commands passed with Python 3.13 and
+    PyArrow 26.0.1. All 14 unit tests passed including independent control
+    trades, split and suspension accounting, changed future prices, bounded
+    comparison and tolerance edges. Targeted Ruff and format checks passed.
+  integration: >-
+    Local direct hydration prepared both input variants. Two independent
+    rootless offline Linux containers using the candidate math@2 pin ran
+    the synthetic kit and a study-owned tie fixture. Both reports matched
+    byte for byte and verified against the hand calculation.
+  limits: >-
+    The historical files remain local. The available materials did not
+    establish rights for a shared demo or model transfer. Verify those
+    before the historical pilot. No live Run, performance measurement or
+    independent strategy validation. The proposed jump test recorded only
+    calendar coverage, without computing labels or selecting a model.

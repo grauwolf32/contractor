@@ -1,5 +1,15 @@
 # Contractor research cycles
 
+## Investigating a collection of files
+
+Use [research-data@1](../../configs/workflows/research_data.yaml) for one
+ordinary Run with a question and a ZIP. The agents choose what to test,
+write and execute scripts on offline `math@2`, and pass a notebook between
+fresh sessions. Both early stop and the third measurement lead to a separate
+review. See the [launch guide](../../docs/guides/independent-data-research.md)
+for the Project form, HTTP request and outputs. Hold back any data that must
+remain unseen during exploration.
+
 ## Open questions
 
 Start [research-open@1](../../configs/workflows/research_open.yaml) as an ordinary

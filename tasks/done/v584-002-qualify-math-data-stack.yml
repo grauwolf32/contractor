@@ -1,0 +1,137 @@
+schema_version: "1.0"
+id: V584-002
+title: Qualify pandas, PyArrow and scikit-learn in an offline math environment
+milestone: strategy-research-pilot-2026-12
+epic: sandbox
+kind: feature
+priority: P1
+status: completed
+implementation_commit: 8e5205f468a03b6bef443f245156f95b72a70cc9
+depends_on: [V566-043]
+languages: [python, shell, markdown]
+goal: >-
+  Let a Worker read Parquet, analyze tables and fit a small model with
+  the ordinary python3 command in the same offline environment as Lean and Sage.
+demonstration: >-
+  Select math@2 on a scripted podman@1 Stage. Read a synthetic Parquet
+  input with pandas, write and reread it, then fit and predict with a
+  fixed scikit-learn example. Verify the selected digest and both math
+  tools in the same image. Repeat an existing math@1 fixture at its old pin.
+context:
+  authority: >-
+    On 2026-12-17 the user asked about adding pandas, scikit-learn and
+    related packages to math. The proposed bundle adds NumPy, SciPy and
+    PyArrow for the pilot. The identity math@2 is a proposal subject to
+    availability. No change to a published mapping is authorized.
+  specification:
+    - docs/spec/configuration/catalog.md#CAT-R91
+    - docs/spec/configuration/workflows.md#WFL-R116
+    - docs/spec/tools/code-execution.md#EXE-R23
+    - docs/spec/tools/code-execution.md#EXE-R131
+    - docs/spec/tools/code-execution.md#EXE-R133
+  design: docs/research/lean-sage-20261216/environment.md
+  proposal: docs/proposals/0067-research-cycle.md
+  observation: >-
+    Read-only imports on gw-home on 2026-12-17, installed Linux amd64 math@1
+    digest sha256:9668496882f4c5d944efc8e51e0e0477eba9cdf6802fc80996efad563abdcc10.
+    python3 3.13.18 lacks all five packages. sage -python 3.11.2 has NumPy
+    1.24.2 and SciPy 1.10.1 but lacks pandas, sklearn and pyarrow.
+  boundary: >-
+    Prefer a pinned derivative of the qualified math image with packages
+    in the ordinary interpreter. This reuses the approved base layers and
+    leaves the Sage interpreter alone. A Python-only environment is smaller.
+    Revisit it if measured cold start, storage or memory prevents admission.
+scope:
+  in:
+    - Reproducible image recipe, exact hashed dependencies, operator mapping and policy example, isolated qualification and rollout notes.
+    - A concrete Stage fixture using the same interpreter and offline policy as the strategy Workflow.
+  out:
+    - Changes to math@1, bootstrap defaults, model selection, live service replacement, new toolsets or network during work.
+    - GPU packages, remote notebooks and an ML trading strategy in the first pilot.
+requirements:
+  - id: R1
+    text: >-
+      Pin the base by platform manifest digest and lock all Python 3.13
+      wheels including transitive dependencies. Install numpy, scipy, pandas,
+      pyarrow and scikit-learn at build time. The import is sklearn.
+      Keep the existing supervisor, interpreter paths and non-root policy.
+      Document exact versions, license notices, CPU thread bounds and
+      how to reproduce the build outside allocation preparation.
+  - id: R2
+    text: >-
+      Record image digest, layer reuse, local storage delta, peak workload
+      memory and cold and warm timings. Validate a fresh operator-owned
+      selector and policy on the qualified architecture. Reuse installed
+      image checks, supervisor probes and placement diagnostics. Preserve
+      the existing Python and math@1 pins for old Runs.
+  - id: R3
+    text: >-
+      Supply a scoped offline test with the real local direct workspace,
+      a tiny Parquet table, deterministic train and test rows, a SciPy
+      calculation, Lean Std and a Sage integer computation. Document
+      the operator steps and rollback for the existing demo. Keep test
+      fixtures separate from live configs and record the actual manifest.
+failure_outcomes:
+  - operation: Build, qualify and select the image
+    permanent: Reject failed hashes, invalid pins, incompatible wheels or incorrect output. Do not select an unqualified image.
+    retryable: Keep the existing bounded EXE-R132 fetch policy for transient registry failures.
+    ambiguous: Reinspect the content digest and probe state before retrying an import or registration.
+    cancelled: Join the probe, remove only owned staging and preserve shared images and other consumers.
+    timeout: Respect image job and allocation deadlines separately. Report unavailable capacity without image substitution.
+cardinality:
+  - collection: One candidate environment on Linux amd64
+    expected: Five proposed top-level packages, one small table and one CPU-bound deterministic fit.
+    maximum: One new selector, one manifest on this platform and the operator LIM-EXE-21 through LIM-EXE-23 limits.
+    bound: Record dependency count and bytes. Check aggregate cache free space including staging before any import.
+lifecycle:
+  - entity: Operator-approved environment version
+    delete: The operator removes unreferenced images only after draining active users and checking retained selections.
+    cascade: A failed qualification removes only test workspaces. Keep all previously approved mappings intact.
+    retention: Preserve the build recipe and digests for replay. Future dependency changes require a new version.
+acceptance_criteria:
+  - id: A1
+    given: The pinned derivative with no network or host package directories
+    when: An isolated Worker executes the offline test through python3
+    then: All five imports, Parquet round trip, SciPy, sklearn predictions, Sage and Lean pass with recorded versions.
+  - id: A2
+    given: The old and proposed selectors plus a missing or mismatched candidate
+    when: A real Linux Runtime resolves the scripted Stages and repeats an earlier selection
+    then: >-
+      Digests match the intended versions. An unavailable candidate cannot
+      fall back to another image. No package install occurs during preparation
+      or execution. Existing probes and cleanup pass and measured costs are recorded.
+tests:
+  - command: go test -count=1 ./internal/config -run '^TestPodmanSandboxEnvironmentIsSnapshotAuthority$'
+    covers: [A2]
+  - command: sh docs/research/moex-strategy/check_math_image.sh "$MATH_IMAGE"
+    covers: [A1, A2]
+  - command: cd runtime && uv run --locked pytest tests/test_podman_environment_replay.py tests/test_podman_math_data.py
+    covers: [A1, A2]
+  - command: go test -count=1 ./internal/config -run '^TestPodmanMathDataStage$'
+    covers: [A2]
+  - command: cd runtime && uv run --locked pytest tests/test_podman_workflow.py
+    covers: [A2]
+verification:
+  date: "2026-12-17"
+  record: docs/research/moex-strategy/math/README.md
+  platform: Linux amd64, rootless Podman 6.2.0 on gw-home
+  image: "localhost/contractor-math-data@sha256:43c71211319363068d29ed5c9ba032bb145cae2a45eb5fe70b138ba646ea1ed5"
+  evidence: >-
+    The installed image adds one layer of 423551364 bytes and shares all
+    nine math@1 layers. The offline standalone check and scripted Worker
+    round-tripped six synthetic Parquet rows, predicted 14 and 17 on two
+    held-out inputs and verified SciPy, Lean and Sage. Both allocations
+    published their reports. Peak cgroup memory reached 1178279936 bytes.
+    First request validation took 5517 ms for an installed image, followed
+    by a warm hit. No registry requests. A missing pin failed before allocation.
+  checks: >-
+    Both targeted Go tests passed. Three Linux tests passed in the specified
+    two files including Python and G50A replay at the old pins. Four related
+    Workflow tests also passed. No Linux skips. Ruff, formatting and all
+    four import contracts passed. The first isolated copy lacked a shared
+    JSON fixture and later a unit template. Both checks passed after copying
+    those original inputs. The build and Runtime staging directory was removed.
+  limits: >-
+    The candidate remains installed for local reuse. Demo operator settings
+    and published selections are unchanged. No live model, real market input,
+    remote registry transfer or other architecture was tested.

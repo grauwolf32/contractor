@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-17",
+  "host": "gw-home",
+  "platform": "linux/amd64",
+  "mode": "scripted gateway, synthetic prices, disposable PostgreSQL",
+  "test": "TestStrategyReplayAcrossProductionProcesses",
+  "catalogLock": {
+    "agent-templates/strategy_author@1": "sha256:0bde648e4d322bad1fcb098d422444f8d7e637635fc1b6f39b8b59f122226cea",
+    "agent-templates/strategy_replay@1": "sha256:5a3e1f3614d0391709af829a506bb05b4e3969d3d1425d659586caa025f5f4b2",
+    "instructions/strategy-author.md": "sha256:f93a68f0800fa6b17c7256a0864b1880264023db144ec0a95e8aabea7a5c1efe",
+    "instructions/strategy-replay.md": "sha256:d2ce568f523b2f62da9822ef5e983b6b3c5f47cc8042813b5a8682c99ce8331a",
+    "sandbox-environments/math@2": "sha256:71027af7b62fb6f2647506b183d64dad137ed422bd7e0e72686cb08f3ddbfd5f",
+    "workflows/strategy-replay@1": "sha256:e768f3b941c51b995a96384ea2a1e7563fc2e8f9e2b855069df1c262f6d09525"
+  },
+  "stages": {
+    "author": "math@2",
+    "replay": "math@2"
+  },
+  "image": "localhost/contractor-math-data@sha256:43c71211319363068d29ed5c9ba032bb145cae2a45eb5fe70b138ba646ea1ed5",
+  "network": "none",
+  "protocolCommands": [
+    "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -B -m unittest discover -s strategy -p 'test_*.py'",
+    "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -B -m lab.smoke",
+    "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -B -m lab.run"
+  ],
+  "timeoutSeconds": 60,
+  "controls": [
+    {
+      "case": "complete",
+      "project": "project_09b81084dbd2d003e3ffb1f96d192d5b",
+      "run": "run_1f62e50b7cf59b7159e4ee39172d7b52",
+      "state": "succeeded",
+      "lostDirectoryAck": true,
+      "inputs": {
+        "prices": {
+          "projectRef": "sources/prices@rev_87ca70ba29fa0d2094dff07859c8302b",
+          "sha256": "7d97375b1c2d0f0863ab6807c440f9ce3ce99a56e6471023f65a96a20ce16b3d",
+          "runRef": "inputs/prices@rev_319c8bd983feee4f03419645394fddad"
+        },
+        "kit": {
+          "projectRef": "sources/kit@rev_f0b755fb861cddc7fb905c03ab1c04fb",
+          "sha256": "07a3d78266577ebcde0b88ee1238c63b0eb1fc5ae6223db7333ea48a11d5d9ff",
+          "runRef": "inputs/kit@rev_743f66a7c0bca4031b20d5bc1c7f1df2"
+        }
+      },
+      "author": {
+        "execution": "stage_execution_adef3d0ee53b8f7f81723f8aed2cffb8",
+        "state": "succeeded",
+        "exitCodes": [
+          0,
+          0,
+          0
+        ]
+      },
+      "replay": {
+        "execution": "stage_execution_6ac57e7a58b405936e2176c0cb096596",
+        "state": "succeeded",
+        "strategyRef": "author/strategy@rev_4768523493374e2395375ed03f56d9b9",
+        "exitCodes": [
+          0,
+          0,
+          0
+        ]
+      },
+      "outputs": {
+        "strategy": {
+          "sourceRef": "author/strategy@rev_4768523493374e2395375ed03f56d9b9",
+          "outputRef": "outputs/strategy@rev_c0053ead6f78bb0b6f15b0186aa7606f",
+          "sha256": "fbff587d967bf9e6e81ad0e2f1764c599005ed52605230995ff12ee2760aaf51"
+        },
+        "author_trades": {
+          "sourceRef": "author/trades@rev_32b877c635de2169a90f57e7b0c5d68e",
+          "outputRef": "outputs/author_trades@rev_6a496cfc6a1d481ed236ab550260f388",
+          "sha256": "719900fa31f3a8960bf4e1207400f8555f98af1082c39d31f849a61c2258b83e"
+        },
+        "author_metrics": {
+          "sourceRef": "author/metrics@rev_28622c65b9d2fc830bd31f53517355ef",
+          "outputRef": "outputs/author_metrics@rev_b95162c601c7a19d4b10a29fa6ac08af",
+          "sha256": "b41ef41bb6e8a99b4f73851d626f9d5330145e5c8f581b4da4ad7c6f6657e49f"
+        },
+        "replay_trades": {
+          "sourceRef": "replay/trades@rev_e174ee5ec122ee5ddde269a6873f2f09",
+          "outputRef": "outputs/replay_trades@rev_55a2b33a613035e7678cd499c6803394",
+          "sha256": "719900fa31f3a8960bf4e1207400f8555f98af1082c39d31f849a61c2258b83e"
+        },
+        "replay_metrics": {
+          "sourceRef": "replay/metrics@rev_26a53ae13d947bcd9c4987c7e9b0784f",
+          "outputRef": "outputs/replay_metrics@rev_ef5723f504a69c2fa384e8ef5c16e325",
+          "sha256": "b41ef41bb6e8a99b4f73851d626f9d5330145e5c8f581b4da4ad7c6f6657e49f"
+        }
+      },
+      "comparison": "synthetic known answer H1, byte-identical reports"
+    },
+    {
+      "case": "missing-module",
+      "project": "project_93fd7a8a677edfd5e6671de3cbf10868",
+      "run": "run_599e6e3994f564cbbc2dde5f820cc5b4",
+      "state": "failed",
+      "lostDirectoryAck": false,
+      "inputs": {
+        "prices": {
+          "projectRef": "sources/prices@rev_cf7aca1a82c25e5b10904c6c8afdb495",
+          "sha256": "7d97375b1c2d0f0863ab6807c440f9ce3ce99a56e6471023f65a96a20ce16b3d",
+          "runRef": "inputs/prices@rev_5544f9449bcdcb1469689ac1d324d705"
+        },
+        "kit": {
+          "projectRef": "sources/kit@rev_19f4110d27ab788d42c3f77ed3082f65",
+          "sha256": "07a3d78266577ebcde0b88ee1238c63b0eb1fc5ae6223db7333ea48a11d5d9ff",
+          "runRef": "inputs/kit@rev_d4ca6f31c7a2f19be7aa6dee21bca9af"
+        }
+      },
+      "author": {
+        "execution": "stage_execution_904b25b04b54a3cea6cc18728eb0d94e",
+        "state": "succeeded",
+        "exitCodes": [
+          0,
+          0,
+          0
+        ]
+      },
+      "replay": {
+        "execution": "stage_execution_943a7c25e587b3503ff8a8ddff0ede08",
+        "state": "interrupted",
+        "strategyRef": "author/strategy@rev_28db3bb06ae6483aaebd7cd1b829c8a6",
+        "exitCodes": [
+          1,
+          null,
+          null
+        ],
+        "terminationCode": "result_contract_violation",
+        "error": "ModuleNotFoundError: No module named 'ranking'"
+      },
+      "outputs": {
+        "strategy": {
+          "sourceRef": "author/strategy@rev_28db3bb06ae6483aaebd7cd1b829c8a6",
+          "outputRef": "outputs/strategy@rev_ca10a97361b546fe778aaad486c16e76",
+          "sha256": "95c47b20e45af69f691667d87fecd4b2a6a78acbdfdaff86a4f63871fd2ed72d"
+        },
+        "author_trades": {
+          "sourceRef": "author/trades@rev_ae735c60948bcbaf34cdee9b119da20a",
+          "outputRef": "outputs/author_trades@rev_d9fb4748684b132a0403d86767af499f",
+          "sha256": "719900fa31f3a8960bf4e1207400f8555f98af1082c39d31f849a61c2258b83e"
+        },
+        "author_metrics": {
+          "sourceRef": "author/metrics@rev_1f1136a6b75f29077ff6d20bdffc01ea",
+          "outputRef": "outputs/author_metrics@rev_bc4208801e45c134113226f20c4ac551",
+          "sha256": "b41ef41bb6e8a99b4f73851d626f9d5330145e5c8f581b4da4ad7c6f6657e49f"
+        }
+      },
+      "comparison": null
+    }
+  ]
+}

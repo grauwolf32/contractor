@@ -28,6 +28,13 @@ test-podman-e2e: test-podman-prerequisites
 	go test -tags=e2e -count=1 -timeout=4m ./tests/e2e -run '^TestPodmanSandboxAcrossProductionProcesses$$'
 	$(MAKE) test-project-workspaces-e2e
 
+.PHONY: test-independent-data-research-e2e test-strategy-replay-e2e
+test-independent-data-research-e2e: test-podman-prerequisites
+	go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestIndependentDataResearchAcrossProductionProcesses$$'
+
+test-strategy-replay-e2e: test-podman-prerequisites
+	go test -tags=e2e -count=1 -timeout=10m ./tests/e2e -run '^TestStrategyReplayAcrossProductionProcesses$$'
+
 test-podman-release: test-podman-prerequisites
 	$(MAKE) test-podman-matrix
 	$(MAKE) test-podman-unit

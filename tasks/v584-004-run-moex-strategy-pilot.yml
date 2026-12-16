@@ -1,0 +1,133 @@
+schema_version: "1.0"
+id: V584-004
+title: Replay the fixed seven-stock momentum rule and measure costs on the demo
+milestone: strategy-research-pilot-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: pending
+depends_on: [V584-003]
+languages: [python, markdown]
+goal: >-
+  Determine whether a second Worker can reproduce the first Worker's
+  implementation of a given rule on seven-stock history. Report what
+  the comparison with equal weights shows and which tools fell short.
+demonstration: >-
+  On the existing demo open one ordinary Project Run with prices and kit.
+  Follow the code from the author to a clean allocation. Verify the two
+  execution traces and compare ordered trades and metrics outside the Run.
+context:
+  authority: >-
+    The user requested tasks for a first pilot on existing tools on
+    2026-12-17. This is a proposed bounded research Run. No live orders,
+    broker credentials, paid data subscription or model change are requested.
+    On 2026-12-17 the user retained this fixed-rule experiment alongside
+    a separate agent-led search for combinations that predict price jumps.
+  proposal: docs/proposals/0067-research-cycle.md
+  design:
+    - docs/research/moex-strategy/kit/PROTOCOL.md
+    - docs/research/moex-strategy/replay.md
+    - docs/research/evals-map/README.md
+  specification:
+    - docs/spec/artifacts/projects.md#PRJ-R23
+    - docs/spec/tools/code-execution.md#EXE-R23
+    - docs/spec/tools/code-execution.md#EXE-R29
+    - docs/spec/execution/runtime-agent.md#RTA-R119
+  boundary: >-
+    The two Workers can see the same open history and modify their copies.
+    Matching outputs show reproducibility within the recorded conditions.
+    The study cannot establish causal isolation, performance on unseen
+    data, robustness across markets or independent validation.
+    The jump research cycle is independent. Use a separate Project,
+    sessions, inputs, budget and report. Never forward the fixed rule,
+    full history or outputs to the search agents.
+scope:
+  in:
+    - One task-owned demo Project, a trace calibration and one historical candidate with one clean replay on the same pins.
+    - An auditable report under docs/research/moex-strategy, an offline recount, evidence links and the research map.
+  out:
+    - Managed Eval, Audit, hidden data, live trading, multiple strategies, selection by realized performance, new services and tool development.
+requirements:
+  - id: R1
+    text: >-
+      Follow the research-cycles live protocol. Look for prior attempts
+      before creating resources. Use only the existing demo and the
+      configured model and admission policy. Confirm the approved math
+      digest, capacity, immutable config identities, input rights and
+      debug trace delivery on a synthetic calibration before the measured
+      Run. Report a missing operator deployment as a blocker.
+  - id: R2
+    text: >-
+      Freeze the run plan before opening outcomes. Record the exact
+      snapshots of prices and kit, protocol, fees, dates, numeric tolerance,
+      model, tool and token limits, command deadlines and one-candidate
+      budget. Include SBER, T, GAZP, TATN, PLZL, LKOH and GMKN. Use the
+      agreed common-share window and warm-up. Never treat missing sessions
+      as executable. Keep calibration separate from measured attempts.
+  - id: R3
+    text: >-
+      Use strategy-replay@1 and the pinned moex-prices-v1 protocol.
+      Rank stocks by their return over 20 common sessions, select three
+      and rebalance every 20 common sessions. Have the first Worker
+      develop and test its own Python implementation and publish the
+      directory and reports. Check saved sources, parameters
+      and commands against the plan. Verify the second Worker actually
+      reran the same code from a fresh workspace, then compare reports.
+      Record missing evidence explicitly. Do not repair a failed historical
+      attempt or ask a model to declare a match.
+  - id: R4
+    text: >-
+      Report native Run and Stage outcomes, actual handoff, replay agreement
+      and the economic observation separately. Show both portfolios, gross
+      and net spread, costs, turnover, drawdown and trades. Interpret H1,
+      H2 or neither only for a valid matched comparison. A loss is a valid
+      observation. A missing or divergent replay leaves the question open.
+  - id: R5
+    text: >-
+      Preserve every attempt including failures, exact refs, traces, time
+      spent preparing files and running commands, bytes transferred when
+      available, tokens, cost and coverage. State what was unmeasured.
+      Name any missing capability with a failing step and smallest remedy.
+      Update the map and report together, distinguish this ordinary pilot
+      from a Managed Eval and check links, filters and cards.
+failure_outcomes:
+  - operation: Create, observe and reconcile the live Project Run
+    permanent: Stop on wrong pins, invalid input, unauthorized data, missing required environment or unverified traces. Preflight alone cannot complete this task.
+    retryable: Retry transient reads within the recorded observation budget and service backoff. Never resample a poor outcome.
+    ambiguous: Recover by original Project and Run keys and exact output receipts. Count an uncertain attempt until reconciled.
+    cancelled: Record interruption, reconcile terminal state and preserve evidence before cleanup. Never count an interrupted replay as matched.
+    timeout: Separate client wait from server status and tool timeout. Recheck the existing Run before concluding it failed.
+cardinality:
+  - collection: First pilot
+    expected: One calibration and one measured Run with two sequential Workers and five expected outputs.
+    maximum: One historical parameter selection and one replay. Freeze finite token, command and elapsed budgets before admission.
+    bound: Page traces and history. Limit downloaded reports to the frozen schema caps. Include all native retries in the denominator.
+lifecycle:
+  - entity: Demo Project and pilot record
+    delete: Preserve existing business data. Record task-owned IDs and leave deletion to the owner.
+    cascade: Allocation cleanup leaves exact Run outputs. Store redacted evidence before any authorized purge.
+    retention: Keep the plan, hashes, aggregate results, failure evidence and comparison script in Git. Exclude source market payloads and private traces.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      The frozen plan, successful synthetic calibration, trace proof and
+      one actual admitted historical attempt can be located. All pins
+      and budgets reconcile with the demo, including any interrupted work.
+  - id: A2
+    text: >-
+      A deterministic offline recount verifies the two executions and
+      comparison or identifies the exact failure with missing evidence.
+      The report separates delivery, agreement, economics and limitations.
+      No success claim depends on positive returns.
+  - id: A3
+    text: >-
+      The report, attempt ledger, costs and research map agree. Explain
+      whether a missing tool affected the result and which follow-up, if
+      any, the evidence justifies. Links and map interactions work.
+tests:
+  - command: python3 docs/research/moex-strategy/verify_pilot.py --offline
+    covers: [A1, A2, A3]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A3]
+  - command: node --test docs/research/evals-map/browser.test.cjs
+    covers: [A3]
