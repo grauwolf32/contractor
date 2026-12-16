@@ -59,15 +59,10 @@ func (s *Scheduler) executeServerOperation(ctx context.Context, run runstore.Wor
 		if !currentInput && !s.now().Before(time.UnixMicro(h.DeadlineUS)) {
 			return fail("stage_deadline_exceeded", "Stage execution deadline expired", false)
 		}
-		rows, err := s.store.ListStageAllocations(ctx, h.Source)
-		if err != nil {
-			return err
-		}
-		if len(rows) != 1 || rows[0].AllocationID != h.Allocation {
+		if err := s.requireCheckpointRelease(ctx, h); errors.Is(err, errInvalidRunState) {
 			return fail("invalid_request", "Source allocation is unavailable", false)
-		}
-		if rows[0].ReleaseCompletedAt == nil {
-			return ErrDeferred
+		} else if err != nil {
+			return err
 		}
 	}
 	if execution.AdmittedAt == nil {

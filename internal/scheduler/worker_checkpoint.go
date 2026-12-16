@@ -16,6 +16,26 @@ func (w executableWorkflow) resumedAuthor() bool {
 	return w.stage.Operation == nil && w.stageName != w.workflow.EntryStage && w.workflow.Stages[w.workflow.EntryStage].CanAskHuman()
 }
 
+// Successor creation can commit before the release RPC completes. Both a
+// fresh owner wait and the first fork reader require the exact source's
+// terminal marker. The release monitor owns retries after an incomplete RPC.
+func (s *Scheduler) requireCheckpointRelease(ctx context.Context, h *runstore.WorkerCheckpointHold) error {
+	if h == nil {
+		return errInvalidRunState
+	}
+	rows, err := s.store.ListStageAllocations(ctx, h.Source)
+	if err != nil {
+		return err
+	}
+	if len(rows) != 1 || rows[0].AllocationID != h.Allocation {
+		return errInvalidRunState
+	}
+	if rows[0].ReleaseCompletedAt == nil {
+		return ErrDeferred
+	}
+	return nil
+}
+
 func (w executableWorkflow) activeDeadline(run runstore.WorkflowRun, stage time.Time) time.Time {
 	if w.stage.Fork != nil && run.StartedAt != nil {
 		if until := run.StartedAt.Add(w.stage.StageTimeoutSeconds.Duration(0)); until.Before(stage) {

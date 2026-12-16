@@ -232,6 +232,13 @@ func (s *Scheduler) prepareAndPlan(ctx context.Context, run runstore.WorkflowRun
 	if workflow.stage.Fork != nil && !s.now().Before(deadline) {
 		return s.beginAbort(ctx, run, workflow, execution, nil, stageDeadlineFailure())
 	}
+	if step := workflow.stage.Fork; step != nil && step.Position == 1 {
+		if err := s.requireCheckpointRelease(ctx, run.WorkerCheckpoint); errors.Is(err, errInvalidRunState) {
+			return s.failInvalidRunState(ctx, run.RunID, err)
+		} else if err != nil {
+			return err
+		}
+	}
 	if resolved.StageLaneClass(workflow.stage) == resolved.LaneClassModel {
 		profiles, err := stageProfiles(workflow.stage.ExecutionConfig, s.options.Inventory)
 		if err != nil {
