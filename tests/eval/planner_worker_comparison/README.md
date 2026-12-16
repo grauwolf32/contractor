@@ -282,14 +282,14 @@ User follow-up2026-11-29: compaction was not needed at this volume; that is
 not a defect. The actual gate is reliable ordinary Streamline completion and
 trace delivery. V507-003 is archived; V507-004/V507-005 investigate/fix real
 Planner behavior without a forced activation cohort.
-See [development analysis](../../../docs/research/planner-worker-development-20261129.md)
+See development analysis (`.local/docs/research/planner-worker-development-20261129.md`)
 and [prerequisite V507-003](../../../tasks/done/v507-003-demonstrate-planner-worker-continuation.yml).
 Original development intent/lock and native request keys remain exact; this
 source package is still unfrozen for main execution. Do not relax the gate.
 
 ## Ordinary completion follow-up
 
-The user clarified that nonactivation at this volume is not a defect. V507-003 is archived. Actual cloud2 Planner + local Worker Run `run_18cfd68a54dd4dd75b69c20416fddbf5` published the required valid result and released with Planner/Worker debug delivery after nullable finish, route and TLS retirement fixes. See `docs/research/streamline-noncompletion-20261129.md`. Original development and all8diagnostic outcomes/cost remain separate; no forty-member result exists. Freeze current source/route/debug pins before the pending consumer and measurement.
+The user clarified that nonactivation at this volume is not a defect. V507-003 is archived. Actual cloud2 Planner + local Worker Run `run_18cfd68a54dd4dd75b69c20416fddbf5` published the required valid result and released with Planner/Worker debug delivery after nullable finish, route and TLS retirement fixes. See `.local/docs/research/streamline-noncompletion-20261129.md`. Original development and all8diagnostic outcomes/cost remain separate; no forty-member result exists. Freeze current source/route/debug pins before the pending consumer and measurement.
 
 ## User-selected equal175k stress prerequisite
 

@@ -1,7 +1,7 @@
 """Verify native denominators, complete membership, exact results and accounting."""
 import argparse,collections,hashlib,json
 from pathlib import Path
-R=Path(__file__).resolve().parents[3];D=R/'docs/research/narrow-audit-cycle-20261211'
+R=Path(__file__).resolve().parents[3];D=R/'.local/docs/research/narrow-audit-cycle-20261211'
 def need(c,m):
  if not c:raise RuntimeError(m)
 def read(p):return json.loads(p.read_text())

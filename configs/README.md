@@ -637,9 +637,7 @@ the Server never loads them automatically.
 Alongside `source` and `checklist`, it accepts optional `material` (text or JSON)
 and `materials` (an exact material set). Omit both for source-only work.
 The Worker reads selected revisions. Supporting documents give context and
-do not expand authority. See the [paired study](../docs/research/source-checklist-documents-evaluation-20261209.md)
-and [Qwen4 repeat](../docs/research/source-checklist-qwen32k-evaluation-20261209.md)
-for earlier versions and their measured limits.
+do not expand authority.
 
 ## Exact documents for source-standard Audits
 
@@ -919,8 +917,7 @@ instruction instead of repeating the full checker contract. Generator@4 uses
 selected exact outcomes to justify new work, preserves documentary policy inputs,
 and saves empty work when no useful distinguishing check remains. These are
 instruction-level methods, not semantic deduplication guarantees or new stop codes.
-See [the proposal and adoption decision](../docs/proposals/0064-narrow-audit-cycle-pilot.md)
-and [the completed comparison](../docs/research/narrow-audit-budget-repeat-20261211.md).
+See [the proposal and adoption decision](../docs/proposals/0064-narrow-audit-cycle-pilot.md).
 Profile5 is already published; the UI selects the newest version in its family.
 API callers choose its exact name/version. No new identity or mutable default
 registry is needed. Earlier Audit/Eval pins stay exact. The small pilot has no

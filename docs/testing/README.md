@@ -596,7 +596,7 @@ make release-verify
 | Performance collection and profiling | [Operations performance](../operations/performance.md) |
 | Podman execution | [Podman provisioning and verification](../../deploy/podman/README.md) |
 | Runtime host provisioning (Ansible role) | `make test-ansible` (also in `make lint`; needs `uv`); [Ansible guide](../../deploy/ansible/README.md) |
-| Project material isolation and recovery | [Publication, private research inputs and replay](project-materials.md) and [offline migration rehearsal](project-materials-cutover.md) |
+| Project material isolation and recovery | [Project material publication](../guides/project-workflows.md) and [offline transfer](../deployment.md#postgresql-baseline-change) |
 | PostgreSQL/filesystem artifact payloads | [Blob backend verification](../operations/artifact-blob-storage.md#release-verification) |
 | Project sitemap operation authority, shared-map views and exact context | `make test-project-sitemap-postgres` and `make test-project-sitemap-tools-e2e`; Runtime view/cleanup/size cases in `runtime/tests/test_sitemap_*.py`; [sitemap contract](../spec/artifacts/project-sitemap.md) |
 | Retained Artifact history, exact-reference holds and history errors | `make test-artifact-history-postgres` and `make test-artifact-history-e2e` (test database; the second also the locked Runtime environment); [retention contract](../spec/artifacts/retention-and-deletion.md) |

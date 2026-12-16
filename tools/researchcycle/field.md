@@ -98,7 +98,7 @@ arm also spends tokens on explicit hypotheses and forecasts.
 
 Use the [two-stage Workflow fixture](../../internal/config/testdata/research-selection/workflows/research-turn.yaml)
 as a binding example. The fixture's Worker forwards prepared forecasts to
-`builder/check_report`. In the [separate delivery trial](../../docs/research/field-research-select-20261214.md)
+`builder/check_report`. In the separate delivery trial (`.local/docs/research/field-research-select-20261214.md`)
 GLM proposed them with [propose.py](propose.py), then published the file
 through the ordinary Worker artifact tool. The helper packages these inputs
 without picking an experiment or accessing a measurement.

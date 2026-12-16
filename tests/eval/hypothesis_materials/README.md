@@ -81,4 +81,4 @@ runtime/.venv/bin/python -m unittest discover -s tests/eval/hypothesis_materials
 
 Live credentials, full raw outputs, exact refs and reviews remain in the private
 operational directory. Safe aggregate results and explicit limitations belong
-in `docs/research/hypothesis-materials-evaluation.md` and task evidence.
+in `.local/docs/research/hypothesis-materials-evaluation.md` and task evidence.

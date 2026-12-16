@@ -1,5 +1,5 @@
 /**
- * Static check type suggestions (docs/design/ui/v3b-implementation.md, "API
+ * Static check type suggestions (.local/docs/design/ui/v3b-implementation.md, "API
  * gaps": nothing on the Server suggests check types yet).
  *
  * A rule applies when the objective contains one of its words and one of

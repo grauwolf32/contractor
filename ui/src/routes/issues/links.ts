@@ -1,5 +1,5 @@
 /**
- * URLs of the Issues destination (docs/design/ui/v3b-build-contract.md §5):
+ * URLs of the Issues destination (.local/docs/design/ui/v3b-build-contract.md §5):
  * `/issues?state=<finding state>&project=<projectId>&severity=<…>` filters
  * the list, and the selected possible issue is the path
  * `/issues/:projectId/:findingId`.

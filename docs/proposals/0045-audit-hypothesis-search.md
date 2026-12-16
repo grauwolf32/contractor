@@ -117,7 +117,7 @@ Verify/replay remain ordinary explicit checks under their registered contracts.
 V62-005/006/007 now provide settled result snapshots, retained dependencies and
 profile-owned routing through the trusted finding receipt/ordinal adapter.
 The future research adapter must also represent early grounding and alternative tests.
-The [delivery plan](../plans/2026-10-24-audit-hypothesis-search.md) now records
+The delivery plan (`.local/docs/plans/2026-10-24-audit-hypothesis-search.md`) now records
 the revised V62/V64 tasks and targeted V411 boundaries. The planning revision
 initially retained deferral. By a later explicit user instruction on
 2026-10-24, exactly V64-001–018 and V62-005/006/007/013 were queued as pending,
@@ -599,7 +599,7 @@ settled views; an UI state cannot outrun Server acceptance.
 
 ## 12. Delivery slices and acceptance evidence
 
-The [staged delivery plan](../plans/2026-10-24-audit-hypothesis-search.md)
+The staged delivery plan (`.local/docs/plans/2026-10-24-audit-hypothesis-search.md`)
 records the research task graph: V64-001–018 are pending, while the shared
 V62-005/006/007/013 prerequisites are completed as of 2026-10-30. Current task
 files own execution status and dependencies. Optional ranking, attack-tree and

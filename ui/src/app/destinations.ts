@@ -1,5 +1,5 @@
 /**
- * The rail destinations of the V3B shell (docs/design/ui/v3b-build-contract.md
+ * The rail destinations of the V3B shell (.local/docs/design/ui/v3b-build-contract.md
  * §6) and the rules that decide which one is active. The rail and the
  * command palette's "Go to" group both read this list.
  */

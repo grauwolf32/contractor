@@ -22,7 +22,7 @@ import "./start/start.css";
 /**
  * Start a check (/checks/new). `project` chooses the project (without it the
  * page asks for one), `objective` prefills the objective and `type` (a check
- * type name) preselects the check type (docs/design/ui/v3b-build-contract.md
+ * type name) preselects the check type (.local/docs/design/ui/v3b-build-contract.md
  * §5).
  */
 export function StartCheckRoute() {

@@ -259,9 +259,9 @@ On a Linux amd64 host with idle resources, set
 `CONTRACTOR_TEST_PODMAN_IMAGE` and `CONTRACTOR_TEST_PODMAN_MATH_IMAGE` to
 approved, already installed Python and Lean/SageMath repository digests.
 Set `CONTRACTOR_TEST_PODMAN_REPLAY` to an offline fixture directory with
-the trusted [checker](../docs/research/lean-sage-20261216/check.py),
+the trusted checker (`.local/docs/research/lean-sage-20261216/check.py`),
 `Problems/imo_1984_p2.txt` from the
-[prepared material](../docs/research/lean-sage-20261216/environment.md)
+prepared material (`.local/docs/research/lean-sage-20261216/environment.md`)
 and an accepted `report.json` containing answers and a proof. From
 `runtime/` run
 `uv run --locked pytest tests/test_podman_environment_replay.py`.

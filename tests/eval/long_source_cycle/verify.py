@@ -114,4 +114,4 @@ if __name__ == '__main__':
     parser.add_argument('evidence', type=Path)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
-    verify(args.evidence.resolve(), (args.output or ROOT / 'docs/research' / args.evidence.name).resolve())
+    verify(args.evidence.resolve(), (args.output or ROOT / '.local/docs/research' / args.evidence.name).resolve())

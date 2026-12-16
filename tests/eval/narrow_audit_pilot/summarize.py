@@ -1,7 +1,7 @@
 """Summarize every original member and explicit source-review judgments."""
 import collections,decimal,json
 from pathlib import Path
-R=Path(__file__).resolve().parents[3];D=R/'docs/research/narrow-audit-cycle-20261211'
+R=Path(__file__).resolve().parents[3];D=R/'.local/docs/research/narrow-audit-cycle-20261211'
 x=json.loads((D/'native-evidence.json').read_text());j=json.loads((D/'agent-review.json').read_text());rows=[];terms=collections.Counter();runtime_codes=collections.Counter()
 for m in x['members']:
  js=[v for v in j['judgments']if v['memberId']==m['memberId']];accepted=[c for c in m['checks']if c['items']]

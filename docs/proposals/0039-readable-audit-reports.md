@@ -236,7 +236,7 @@ These belong to their own tasks; the report renders whatever they provide.
 
 ### 6. Shared words
 
-The report uses the user-facing vocabulary of `docs/design/ui/README.md`
+The report uses the user-facing vocabulary of `.local/docs/design/ui/README.md`
 ("Issue", "Possible issue", "Partially traced", "Not checked yet"). The labels
 move into one fixture, `api/testdata/audit-vocabulary.json`, which the Go
 report builder and `ui/src/app/vocabulary.ts` both validate against.

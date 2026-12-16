@@ -41,20 +41,20 @@ The other comparisons below use historical, closed inputs.
 
 ## Checking translations against known facts (G32)
 
-[Study design and outcomes](../../docs/research/glm-translation-check-20261215.md).
+Study design and outcomes (`.local/docs/research/glm-translation-check-20261215.md`).
 The offline replay checks the six library comparisons, shared questions,
 paired admission decisions, model usage and the post hoc direct rule coverage.
 Only the evaluator receives hidden labels. Replaying a different translation
 does not create new Server observations.
 
 ```sh
-data=docs/research/evals-map/evidence/glm-translation-check-20261215.json
+data=.local/docs/research/evals-map/evidence/glm-translation-check-20261215.json
 python3 -B tools/researchcycle/field_preflight_replay.py "$data"
 ```
 
 ## Historical regressions with GLM (G31)
 
-[Study design and outcomes](../../docs/research/glm-regression-cycles-20261214.md)
+Study design and outcomes (`.local/docs/research/glm-regression-cycles-20261214.md`)
 cover four cycles. `field_cycles.py` defines the external policy for a direct
 Worker, a tree with a fixed question order, a tree with Server-selected checks
 and conditional reopening. Only the evaluator sees the hidden labels.
@@ -63,7 +63,7 @@ Each policy bears the full cost of any shared stages it uses. The supplemental
 direct Worker comparison has a separate denominator.
 
 ```sh
-data=docs/research/evals-map/evidence/glm-regression-cycles-20261214.json
+data=.local/docs/research/evals-map/evidence/glm-regression-cycles-20261214.json
 python3 -B tools/researchcycle/regression_replay.py "$data"
 runtime/.venv/bin/python -B tools/researchcycle/field_regressions.py --verify "$data"
 ```
@@ -120,7 +120,7 @@ the string `"false"` and the Boolean `false` have separate options.
 [research-simple@4](../../configs/workflows/research_simple_v4.yaml) and
 [research-adaptive@4](../../configs/workflows/research_adaptive_v4.yaml)
 use [research-measure@2](../../configs/workflows/research_measure_v2.yaml)
-and explicit scalar arguments. The [paired comparisons](../../docs/research/typed-readings-20261215/observe.md)
+and explicit scalar arguments. The paired comparisons (`.local/docs/research/typed-readings-20261215/observe.md`)
 support choosing the @5 callers with `research-measure@3` when exact types matter. The reviewer and decision
 policy are unchanged.
 
@@ -163,7 +163,7 @@ means the question has no reading. An unknown forecast is separate.
 attaches a measurement to each question and marks availability explicitly.
 [Version 4](../../configs/workflows/research_review_v4.yaml) explains the
 original field in the instructions. All four publish the same review format.
-The [paired comparisons](../../docs/research/typed-readings-20261215/review.md)
+The paired comparisons (`.local/docs/research/typed-readings-20261215/review.md`)
 did not justify changing the Reviewer in Simple or Adaptive.
 
 [Version 5](../../configs/workflows/research_review_v5.yaml) and
@@ -176,7 +176,7 @@ The Reviewer still sees the original typed values and decides whether
 to abstain. A shared table digest only identifies the table. To try both
 use [the same state bytes](../../api/testdata/research-cycle/review-state.json)
 as the sole input. The first four observations match one candidate.
-The fifth condition has no measurement. See [the comparison plan](../../docs/research/glm-review-table-20261215/PLAN.md).
+The fifth condition has no measurement. See the comparison plan (`.local/docs/research/glm-review-table-20261215/PLAN.md`).
 
 [Version 7](../../configs/workflows/research_review_v7.yaml) selects
 `typed_comparison` for the same Server result, goal, tools and grant as
@@ -426,7 +426,7 @@ For a real text regression with model-designed probes and a private oracle, see 
 
 ## Two binary questions
 
-In [G07](../../docs/research/glm-binary-questions-20261214.md) a model chooses
+In G07 (`.local/docs/research/glm-binary-questions-20261214.md`) a model chooses
 two distinct labels from eight DAGs. For each graph the possible counts are
 shortest paths, all paths, maximum edge-disjoint paths and longest paths,
 in that order. Only parity is observed. A perfect pair assigns a different
@@ -469,7 +469,7 @@ PY
 
 ## Authoring business rules
 
-[G12](../../docs/research/glm-business-alternatives-20261214.md) tests
+G12 (`.local/docs/research/glm-business-alternatives-20261214.md`) tests
 generation separately from selection. The two arms use identical source
 archives. A Worker reads a fictional operations note and six labeled examples
 from `calculator.py`. It can submit one or two expressions in `free`, and
@@ -515,7 +515,7 @@ from the repository root to exercise the packaged checker and external scorer.
 
 ## Revising proposals after new observations
 
-[G13](../../docs/research/glm-revision-feedback-20261214.md) starts from
+G13 (`.local/docs/research/glm-revision-feedback-20261214.md`) starts from
 each delivered G12 proposal. Both review arms get the same memo, six
 historical cases, two old formulas and four more labeled cases. The raw
 view lists the four inputs and outcomes. The marked view also lists each

@@ -392,7 +392,7 @@ svg.focus .edge.dim { opacity: 0.08; }
 
   const byKind = (k) => Object.entries(D.flags).filter(([, f]) => f.kind === k).map(([n]) => n);
   const nRemoved = Object.keys(D.removed).length;
-  $('verdict').innerHTML = `При сокращении схемы удалили <b>${nRemoved}</b> ${plural(nRemoved, 'таблицу', 'таблицы', 'таблиц')}. Историю решений см. в docs/research/2026-10-03-database-schema-review.md и docs/plans/2026-10-04-schema-reduction.md.`;
+  $('verdict').innerHTML = `При сокращении схемы удалили <b>${nRemoved}</b> ${plural(nRemoved, 'таблицу', 'таблицы', 'таблиц')}. Назначение таблиц и их владельцы указаны в <a href="platform/persistence.md">спецификации хранения данных</a>.`;
   $('removedSection').hidden = !nRemoved;
   $('removed').innerHTML = Object.entries(D.removed).map(([n, w]) => `<li><code>${n}</code><br><span>${esc(w)}</span></li>`).join('');
 

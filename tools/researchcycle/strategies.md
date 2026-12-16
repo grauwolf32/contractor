@@ -94,7 +94,7 @@ No production default or historical Eval depends on these examples.
 ## Replaying a live choice
 
 [turn.py](turn.py) connects a single offline Python workspace to the model's
-tool loop for [G08–G11](../../docs/research/glm-five-selectors-20261214.md).
+tool loop for G08–G11 (`.local/docs/research/glm-five-selectors-20261214.md`).
 It does not contact a gateway. In the interactive control, the Worker starts
 with `python3 -B turn.py naive`. The program returns a turn number and
 the exact visible JSON from the callback. The Worker submits the number

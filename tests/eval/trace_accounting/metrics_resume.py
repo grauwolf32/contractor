@@ -7,7 +7,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-DATA = Path(__file__).resolve().parents[3] / "docs/research/trace-accounting-20261212"
+DATA = Path(__file__).resolve().parents[3] / ".local/docs/research/trace-accounting-20261212"
 SNAPSHOT_SHA256 = "60c1422503ffcebb224db0436d9955cdfe0f9940d8cb9013fa5e6e9e82534c18"
 PROFILES = ("current", "exact", "selection", "context")
 

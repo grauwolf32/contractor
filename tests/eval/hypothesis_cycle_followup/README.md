@@ -75,6 +75,6 @@ remain bounded to256KiB, and whole-series costs include every failure.
 After R1 produced only three reports, one bounded second reviewer series used
 compact receipt projections under new identities. All original outcomes and
 costs remain retained; the formal eight members were not repeated or replaced.
-The [completed report](../../../docs/research/hypothesis-cycle-compact-evaluation-20261202.md)
+The completed report (`.local/docs/research/hypothesis-cycle-compact-evaluation-20261202.md`)
 distinguishes five members with independent reports from the separate agent
 adjudication of all57 assertions; native human scores remain unscored.

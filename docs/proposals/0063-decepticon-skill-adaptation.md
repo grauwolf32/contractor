@@ -372,7 +372,7 @@ path. Сам recovery owner и его eligibility не расширялись. S
 Исходный draft в §9 остаётся историческим: его digest отличается от shipped
 пакета из-за обновлённого provenance. Проверки package/catalog не доказывают
 качество модели. Отдельная ограниченная demo-квалификация оформляется в
-[исследовании](../research/skill-adaptation-20261209/README.md).
+исследовании (`.local/docs/research/skill-adaptation-20261209/README.md`).
 Вторая очередь из §8 остаётся предложением.
 
 
@@ -406,7 +406,7 @@ collection/document inputs, модель и результат. В активн�
 устанавливается. Реальные target applications, активная эксплуатация и
 LLM campaign не входят в этот срез.
 
-Задача: V543-008. [Граница и source review](../research/http-boundary-review-20261210/README.md),
+Задача: V543-008. Граница и source review (`.local/docs/research/http-boundary-review-20261210/README.md`),
 [руководство](../guides/http-boundary-review.md).
 
 ## 12. GraphQL и OAuth/OIDC evidence review — 10 декабря 2026

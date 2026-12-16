@@ -1,7 +1,7 @@
 # Issues (`src/routes/issues`)
 
 The Issues destination and the possible-issue parts of the check and
-project pages ([build contract](../../../../docs/design/ui/v3b-build-contract.md)
+project pages (build contract (`.local/docs/design/ui/v3b-build-contract.md`)
 §5) share the [review workspace](issue-detail.tsx). See [Issues](index.tsx)
 for navigation and [issues.css](issues.css) for the `issues-` styles.
 

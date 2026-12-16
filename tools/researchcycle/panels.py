@@ -8,7 +8,7 @@ import random
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-REPORTS = ROOT / "docs/research"
+REPORTS = ROOT / ".local/docs/research"
 EVIDENCE = REPORTS / "evals-map/evidence"
 PLAN = REPORTS / "evidence-gate-plan-20261214.md"
 PANELS = ("calibration", "test", "transfer")

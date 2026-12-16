@@ -454,9 +454,6 @@ does not recrawl or republish the TargetList. See the [discovery example and
 manual scan handoff](../configs/scan/README.md#bounded-katana-discovery). It never
 dispatches another scan automatically. RequestSet export is not implemented.
 
-Combined workflows follow in the
-[ScanTools implementation plan](../docs/plans/2026-09-19-scan-tools.md).
-
 ## Tool descriptions
 
 The [tool-description contract](../docs/spec/tools/toolsets.md)

@@ -1,5 +1,0 @@
-#!/bin/sh
-# Debian Sage must use its matching system Python.
-export PATH=/usr/bin:/bin
-export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-exec /usr/bin/sage "$@"

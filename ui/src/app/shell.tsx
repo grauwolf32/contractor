@@ -143,7 +143,7 @@ function CommandButton({ onOpen }: { onOpen: () => void }) {
 }
 
 /**
- * The V3B application frame (docs/design/ui/v3b-build-contract.md §4, §6):
+ * The V3B application frame (.local/docs/design/ui/v3b-build-contract.md §4, §6):
  * the rail with the primary navigation and the account menu, a top bar with
  * the command button, and the page. At 820 px and below a top bar with the
  * logo, a command button and a Menu toggle replaces the rail, and the same

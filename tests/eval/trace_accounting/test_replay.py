@@ -72,7 +72,7 @@ class ReplayTests(unittest.TestCase):
     def test_standalone_copy_and_stale_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             scripts = Path(tmp) / "tests/eval/trace_accounting"
-            docs = Path(tmp) / "docs/research" / DATA.name
+            docs = Path(tmp) / ".local/docs/research" / DATA.name
             scripts.mkdir(parents=True)
             docs.mkdir(parents=True)
             for path in Path(__file__).parent.glob("*.py"):
