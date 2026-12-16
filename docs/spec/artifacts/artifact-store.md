@@ -2100,7 +2100,11 @@ are owned by their Run and follow its retention and deletion rules.
 
 **ART-R157.** The opt-in open tools on text-artifacts@1 assemble all JSON records.
 The model supplies only the named judgements. read_inquiry() projects the
-input for the assigned role under LIM-ART-17.
+input for the assigned role under LIM-ART-17. For nested question and
+prediction text, advertise length bounds and keep the nonblank check local
+to Runtime. Do not send the substring constraint `\S` to a decoder that
+may require the entire value to match. Enforce the same nonblank and length
+checks on tool input and stored records.
 
 - Design receives state, sees the goal and earlier turns with provisional
   assessments. ask_question(question, predictions) records an ask decision

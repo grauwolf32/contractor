@@ -2,11 +2,11 @@ schema_version: "1.0"
 id: V564-177
 title: "Isolate the effect of nested string patterns on open question generation"
 milestone: research-context-2026-12
-epic: evals
-kind: chore
+epic: planner-worker
+kind: defect
 introduced_by: V564-163
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V564-175]
 languages: [python]
 goal: >-
@@ -15,7 +15,21 @@ goal: >-
 context:
   authority: >-
     Follow-up proposed on 2026-12-16 under the user's request to track
-    research problems and improvements. No new paid calls in this task.
+    research problems and improvements. On 2026-12-16 the user authorized
+    implementing V564-177, updating demo and repeating the two DeepSeek
+    Hybrid and Full LLM pilots to test the schema effect. Check whether the
+    instructions or the task explain the symptom. Keep both fixed in the repeat.
+  severity: high
+  siblings: >-
+    The same inquiry text declaration covers the Prediction fields in
+    ask_question, and the typed menu in text-artifacts and inquiry-design.
+    Test both. Pinned input records remain strict, the separate goal pattern
+    is not a model argument. No generic gateway or server changes.
+  decision: >-
+    Omit only the nonblank pattern on the model-facing inquiry text fields.
+    Retain the same local nonblank and length constraints. A full-span regex
+    adds decoder complexity. Revisit if omission changes local validation,
+    worsens argument rejection or leaves the single-character symptom intact.
   design: docs/research/open-inquiry-20261215/designer/README.md
   finding: >-
     In runtime/src/contractor_runtime/toolsets/text_artifacts/inquiry.py:25
@@ -31,8 +45,9 @@ scope:
     - "Extract bounded neutral tool declarations on the production gateway path. Compare ordinary pattern search and full-match semantics on identical inputs, including nested references and free-text hypotheses."
     - "Compare the current schema, removal of only the advertised pattern, and an equivalent whole-string expression. Keep actual validation unchanged. Include spaces, Unicode, line breaks, whitespace only and length boundaries."
     - "Freeze a potential paired follow-up on new neutral materials. Keep budgets, provider, questions per menu, retries and instructions fixed. Score standalone questions, forecasts, distinction and eligibility for review separately."
+    - "Update the demo and rerun the previous project with the same Workflow identities, instructions, revisions, prices where known and per-role grants. Verify all settled calls including corrections."
   out:
-    - "No relaxation of writes, answer hints, one-letter blacklist, global schema rewrite, live dispatch or change to published identities."
+    - "No relaxation of writes, answer hints, one-letter blacklist, global schema rewrite, additional live series or change to published identities."
 acceptance_criteria:
   - id: A1
     given: "G41C and G41D plus the current serialized function declaration"
@@ -42,6 +57,12 @@ acceptance_criteria:
     given: "A follow-up protocol with discovery, competing hypotheses and a genuinely unknown forecast"
     when: "Validating the rubric on controls"
     then: "The rubric separates legitimate missing predictions from a label masquerading as a question. Any proposed provider adaptation has a reversal test."
+  - id: A3
+    given: "G41D and two pilot assignments with the same task and instructions"
+    when: "Comparing traces after the isolated schema change"
+    then: "Report standalone questions, distinct forecasts, quote eligibility, verdict, lost assignments, writes, budget and price coverage. Keep the claim limited to these attempts."
 tests:
+  - command: "Targeted menu process test on disposable PostgreSQL and G41E trace and cost reconciliation on demo."
+    covers: [A3]
   - command: "python3 -B docs/research/open-inquiry-20261215/designer/check.py and targeted declaration, serialization and nonblank boundary fixtures."
     covers: [A1, A2]
