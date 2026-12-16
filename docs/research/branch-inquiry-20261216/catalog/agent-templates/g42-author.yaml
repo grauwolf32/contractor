@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: g42_author, version: "1"}
+spec:
+  description: Follow the current research assignment.
+  runtime: adk@1
+  instructions: {ref: instructions/g42-author.md}
+  toolsets:
+    - {ref: run-artifacts@1, tools: [read_artifact]}
+    - {ref: text-artifacts@1, tools: [write_text_artifact]}
+  sandboxProfile: local-workdir@1

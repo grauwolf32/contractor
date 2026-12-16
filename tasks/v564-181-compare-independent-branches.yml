@@ -1,0 +1,47 @@
+schema_version: "1.0"
+id: V564-181
+title: "Measure independent explanations and receiver context on new materials"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: in_progress
+depends_on: [V564-180, V581-010]
+languages: [python, yaml]
+goal: >-
+  Test diversity, evidence and final answers from two identical or complementary
+  branches with a resumed or fresh join. Compare against Full LLM under the
+  same total budget. Distinguish access to the original from prior judgment.
+context:
+  authority: >-
+    On 2026-12-16 the user requested new experiments with the merged mechanisms.
+    Exclude ask_human and Pair Adaptive, owned separately. Full LLM is the
+    reference. The user also approved adding two neutral templates and
+    a Server-only restart after a backup and an idle check. The agent proposes a calibrated paired pilot on neutral documents
+    using the existing demo and the G41F DeepSeek route.
+  design: docs/research/open-inquiry-20261215/exception/README.md
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R115
+    - docs/spec/execution/worker.md#WRK-R213
+    - docs/spec/execution/scheduler.md#SCH-R198
+  finding: >-
+    Identical excerpts do not ensure diverse hypotheses. A fresh join receives
+    only reports. Equality of token caps alone does not ensure equal inputs.
+scope:
+  in:
+    - "Use immutable study-only identities. Verify projections, terminal results, grants and telemetry on calibration before the measured tasks."
+    - "Register a new held-out panel and rubric before measuring. Retain every assignment, failed pilot, charge and limitation. Update the research map."
+  out:
+    - "No product changes, live defaults, Runtime deployment, ask_human, adaptive routing or modifications to earlier studies."
+acceptance_criteria:
+  - id: A1
+    given: "Two isolated review positions"
+    when: "Checking the available observations, bindings and outputs"
+    then: "Report whether the readers received identical excerpts and whether the receiver could see the source. Keep calibration separate."
+  - id: A2
+    given: "Paired ordinary Runs on the same demo"
+    when: "Scoring outcomes"
+    then: "Report coverage, costs, abstention, correctness, evidence and diversity, separate baseline and factorial contrasts, and keep application claims bounded."
+tests:
+  - command: "Offline validation and replay of study inputs and outcomes, map build and browser checks, tasks and whitespace checks."
+    covers: [A1, A2]
