@@ -38,11 +38,16 @@ const LIVE_RETRY_DELAY_MS = 10_000;
 const STATE_OPTIONS = [
   { value: "" as const, label: "All" },
   { value: "needs-answer" as const, label: "Needs answer" },
-  ...QUEUE_STATES.map((state) => ({
+  { value: "running" as const, label: RUN_STATE_LABELS.running.label },
+];
+
+const MORE_STATES = {
+  label: "More states",
+  options: QUEUE_STATES.filter((state) => state !== "running").map((state) => ({
     value: state,
     label: RUN_STATE_LABELS[state].label,
   })),
-];
+};
 
 const MEMBERSHIP_OPTIONS = [
   { value: "" as const, label: "All" },
@@ -210,6 +215,7 @@ export function QueuePanel() {
             <RunsFilter
               label="State"
               options={STATE_OPTIONS}
+              more={MORE_STATES}
               value={awaitingInput ? "needs-answer" : (state ?? "")}
               onChange={(value) => replaceFilter("state", value)}
             />

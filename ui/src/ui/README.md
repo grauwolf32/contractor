@@ -223,6 +223,7 @@ FilterChips<T extends string>(props: {
   className?: string;         // group layout only
   label: string;              // group name
   options: readonly { value: T; label: string; count?: number | string }[];
+  more?: { label: string; options: readonly { value: T; label: string }[] };
   value: T;
   onChange: (value: T) => void;
 })
@@ -233,6 +234,9 @@ Each `aria-pressed` button in the named group keeps its count with its label
 (e.g. "Needs review 1"). Whole choices wrap together on narrow screens.
 `onChange` runs only for a different choice, preserving the cursor and open
 rows on repeated clicks. Keep route-specific CSS to placement and sizing.
+Use `more` for secondary choices in a long group. Its native picker displays
+the selected label in place of “More”. Give it an accessible name and keep
+the empty value in the primary options.
 
 ```tsx
 <FilterChips
