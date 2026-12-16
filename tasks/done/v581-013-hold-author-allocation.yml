@@ -5,7 +5,7 @@ milestone: worker-conversation-branches-2026-12
 epic: execution-core
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V581-012, V581-007, V581-008, V581-011]
 languages: [go, python, sql, yaml, markdown]
 goal: >-
@@ -106,3 +106,20 @@ tests:
     covers: [A1, A2]
   - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
     covers: [A2]
+
+implementation_commit: ae8ab4024029820b95e035029f3bd6d86139c8af
+verification: >-
+  On 2026-12-16 focused PostgreSQL and process checks passed. The nine LiveAuthor cases
+  covered allocation identity, repeated pauses, compaction, Queue Pause, expiry, Server
+  restart with a changed default and loss of the Runtime. Forced expiry used the database
+  deadline. The default and overridden deadlines were checked to the microsecond.
+  The ordinary cold, repeated, compacted, direct, fault and cleanup cases passed in the
+  same four process selections. BrowserAskHumanResume verified immediate release.
+  The targeted Go checks included real-store race tests, ServerConfig precedence and
+  validation, timeouts, admission, recovery, lease, SQL, migration and artifact consumers.
+  The Runtime checks passed 87 cases including test_adk_runtime_history.py and 35
+  deadline or timeout cases, plus Ruff and import-linter. Shipped config validation,
+  spec, ERD, release graph and task checks passed. No live model or full suite was run.
+  Two separate checks also failed on the unchanged branch base. The session registry
+  reader stops at the malformed LIM-ART-17 row. The shared fixture source checker flags
+  four existing paths unrelated to the added Go and Python live reply fixture.
