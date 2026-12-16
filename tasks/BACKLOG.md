@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-151 open tasks: 24 in progress, 105 pending, 4 partial, 18 deferred. 2407 finished: 2382 completed, 25 archived.
+151 open tasks: 24 in progress, 105 pending, 4 partial, 18 deferred. 2408 finished: 2383 completed, 25 archived.
 
 ## In progress
 
@@ -171,8 +171,8 @@ the epics are in [epics.yml](epics.yml).
 | [V564-159](v564-159-compare-correcting-early-decisions.yml) | chore | P2 | — | Test preventing early errors against selective correction and recovery of abstentions |
 | [V564-162](v564-162-connect-open-inquiry-to-audit-evidence.yml) | feature | P2 | — | Carry open research across Runs through exact Audit hypotheses and evidence |
 | [V564-176](v564-176-test-open-evidence-coverage.yml) | chore | P1 | — | Isolate missing evidence from answer and abstention errors in open inquiry |
-| [V564-177](v564-177-isolate-question-schema-effect.yml) | chore | P1 | — | Isolate the effect of nested string patterns on open question generation |
 | [V564-178](v564-178-measure-inquiry-continuations.yml) | chore | P2 | — | Measure which open inquiry continuations can end at a confirmed write |
+| [V564-179](v564-179-check-inquiry-forecast-fidelity.yml) | chore | P2 | — | Check whether open inquiry forecasts follow from the proposed hypotheses |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
 
 ### Podman sandbox (`sandbox`)
@@ -270,7 +270,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 12 | 74 | 110 | 73 | 152 |
-| Planners and the Worker model boundary (`planner-worker`) | 17 | 73 | 88 | 70 | 146 |
+| Planners and the Worker model boundary (`planner-worker`) | 17 | 73 | 89 | 70 | 146 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |

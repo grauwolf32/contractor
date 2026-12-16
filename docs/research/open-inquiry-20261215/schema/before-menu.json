@@ -1,0 +1,91 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "propose_questions",
+      "description": "Save 2-3 distinct questions and one ordered list of up to\n3 plain-text hypotheses. For each question supply groups.\nEach group gives one expected observation and members (1-based hypothesis\npositions predicting that same outcome). Omit unknown positions. For\ndiscovery use empty hypotheses and groups. Texts up to 1024 characters.\nReturns the saved menu binding. Call alone. A successful write ends question design immediately.",
+      "parameters": {
+        "$defs": {
+          "AnswerGroup": {
+            "additionalProperties": false,
+            "description": "One expected outcome shared by these one-based hypothesis positions.",
+            "properties": {
+              "members": {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 3,
+                "minItems": 1,
+                "title": "Members",
+                "type": "array"
+              },
+              "expected": {
+                "maxLength": 1024,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Expected",
+                "type": "string"
+              }
+            },
+            "required": [
+              "members",
+              "expected"
+            ],
+            "title": "AnswerGroup",
+            "type": "object"
+          },
+          "MenuQuestion": {
+            "additionalProperties": false,
+            "description": "Omit positions without a forecast. Discovery has no groups.",
+            "properties": {
+              "question": {
+                "maxLength": 1024,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Question",
+                "type": "string"
+              },
+              "groups": {
+                "items": {
+                  "$ref": "#/$defs/AnswerGroup"
+                },
+                "maxItems": 3,
+                "title": "Groups",
+                "type": "array"
+              }
+            },
+            "required": [
+              "question",
+              "groups"
+            ],
+            "title": "MenuQuestion",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "hypotheses": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hypotheses",
+            "type": "array"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/$defs/MenuQuestion"
+            },
+            "title": "Questions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "hypotheses",
+          "questions"
+        ],
+        "title": "propose_questionsParams",
+        "type": "object",
+        "additionalProperties": false
+      }
+    }
+  }
+]

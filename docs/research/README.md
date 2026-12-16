@@ -8,7 +8,7 @@
 
 [Целевой исследовательский цикл и задачи](../proposals/0067-research-cycle.md) · [Реализованный выбор проверки](../spec/execution/server-operations.md#sop-r29)
 
-[G41D · Остановка генератора на DeepSeek](open-inquiry-20261215/designer/README.md) · [G41 · Открытый выбор вопроса и доставка ответа](open-inquiry-20261215/README.md) · [Где ещё убрать копирование](open-inquiry-20261215/assembly.md) · [Счётчики и меню](open-inquiry-20261215/results.json)
+[G41E · Схема вопросов и прогнозов](open-inquiry-20261215/schema/README.md) · [G41D · Остановка генератора на DeepSeek](open-inquiry-20261215/designer/README.md) · [G41 · Открытый выбор вопроса и доставка ответа](open-inquiry-20261215/README.md) · [Где ещё убрать копирование](open-inquiry-20261215/assembly.md) · [Счётчики и меню](open-inquiry-20261215/results.json)
 
 [G40B · Повтор с повышенным лимитом](question-design-20261215/high/README.md) · [Четыре варианта](question-design-20261215/high/DETAILS.md) · [Парные изменения](question-design-20261215/high/paired.json)
 

@@ -1,0 +1,45 @@
+schema_version: "1.0"
+id: V564-179
+title: "Check whether open inquiry forecasts follow from the proposed hypotheses"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V564-177]
+languages: [python]
+goal: >-
+  Separate a genuine discriminating question from one that appears to
+  distinguish candidates only because it predicts details they do not imply.
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-16 under the user's request to track
+    research issues and improvements. Only retrospective analysis and
+    protocol design. No new calls or policy changes authorized by this task.
+  design: docs/research/open-inquiry-20261215/schema/README.md
+  finding: >-
+    G41E produced 30 grouped forecasts on one task. In Full LLM turn 2
+    the leading hypothesis predicted matching identifiers but the observed
+    text lacked them. In Hybrid, a question about a different event did not
+    exclude every possible superseding decision. On all six menus every
+    question tied on pair separation and known positions. The Server's
+    UTF-8 tie-break therefore determined its choice on all six replays.
+scope:
+  in:
+    - "Review each archived claim against its forecast before using later observations. Distinguish required, plausible, missing and contradictory information. Keep legitimate unknowns."
+    - "Measure ties before and after removing unsupported forecasts. For observed questions, score consistency separately from unique support and source independence. Preserve original outcomes."
+    - "Plan a matched prompt comparison at fixed schema with ambiguous and superseded records, tasks without an early direct answer, and unresolved controls. Hold back new projects and separate menu scoring from end-to-end decisions."
+  out:
+    - "No invented response for an unselected question. No public ranking or release change. V564-176 owns final premise coverage."
+acceptance_criteria:
+  - id: A1
+    given: "G41E and a neutral fixture with a broad rule and several possible exceptions"
+    when: "Checking every known and missing forecast against the exact pre-observation proposal"
+    then: "Report all 36 later-turn candidate positions including 6 unknowns. A refuted prediction alone cannot exclude a broader hypothesis."
+  - id: A2
+    given: "Tied and untied menus with the same visible facts"
+    when: "Replaying ranking and checking the follow-up protocol"
+    then: "Reproduce 6/6 original ties. Separate unsupported distinction, dependence, order effects and unknown counterfactual outcomes. Define an observable stopping criterion before any new assignments."
+tests:
+  - command: "Run the G41E ledger verifier and focused offline rubric and ranking checks on frozen data."
+    covers: [A1, A2]
