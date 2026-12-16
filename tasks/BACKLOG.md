@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-148 open tasks: 24 in progress, 102 pending, 4 partial, 18 deferred. 2451 finished: 2426 completed, 25 archived.
+148 open tasks: 24 in progress, 102 pending, 4 partial, 18 deferred. 2452 finished: 2427 completed, 25 archived.
 
 ## In progress
 
@@ -279,7 +279,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 9 | 92 | 47 | 40 | 71 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 56 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
-| Evaluations (`evals`) | 43 | 67 | 74 | 143 | 102 |
+| Evaluations (`evals`) | 43 | 67 | 74 | 144 | 102 |
 | Podman sandbox (`sandbox`) | 6 | 18 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 96 | 108 | 58 | 116 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 57 |

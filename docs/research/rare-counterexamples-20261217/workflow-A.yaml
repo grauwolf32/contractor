@@ -1,0 +1,82 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: research-g52-20261217
+  version: '1'
+spec:
+  parameters: {}
+  inputs:
+    source:
+      required: true
+      mediaTypes:
+      - application/zip
+  outputs:
+    proof:
+      required: true
+      primary: true
+      mediaTypes:
+      - application/zip
+  executionConfig:
+    workers:
+      modelPolicy: g52_math_ds@1
+      llmGateway: local-litellm@1
+      credential: development-worker
+    stages:
+      check:
+        agents:
+          builder:
+            summarizerModelPolicy: summarizer_deepseek_v4_1_flash_1214_6a9082f7766ad9bd@1
+  entryStage: check
+  stages:
+    check:
+      objective: 'Decide the new mathematical conjecture using the exact protocol
+        in TASK.md. The Lean starter is proof/Point.lean. Your two observations follow
+        this policy: Independently recompute BOTH reported alarm points, in either
+        order. Use the exact definition instead of trusting the reports. Use one exec_command
+        per point. Follow the common rules for calculation, documentation, format
+        validation and folder delivery.'
+      instructions:
+        ref: instructions/podman-check-planner.md
+      planner: passthrough@1
+      agents:
+        builder:
+          template: math_directory_g51@1
+          namespace: builder
+      context:
+        artifacts:
+          source:
+            namespace: inputs
+            name: source
+            required: true
+        workspace:
+          mode: direct
+          sources:
+          - artifact: source
+            target: ''
+      result:
+        artifacts:
+          proof:
+            required: true
+            mediaTypes:
+            - application/zip
+            from:
+              namespace: builder
+              name: proof
+      workflowOutputs:
+        proof: proof
+      'on':
+        succeeded:
+          succeed: {}
+        failed:
+          fail: {}
+        interrupted:
+          fail: {}
+      tokenGrant:
+        planner: 0
+        agents:
+          builder: 1200000
+        verification: false
+      sandboxEnvironment: math@1
+  stageTimeoutSeconds: 3600
+  tokenBudget:
+    maxTotalTokens: 1200000
