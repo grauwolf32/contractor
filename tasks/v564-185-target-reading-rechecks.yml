@@ -1,0 +1,45 @@
+schema_version: "1.0"
+id: V564-185
+title: "Isolate the value of checking an intermediate inference after a long reading"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: pending
+depends_on: [V564-184]
+languages: [python]
+goal: >-
+  Determine whether a concrete cross-check of the decisive step finds
+  errors that survive another reading of the same evidence.
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-16 under the user's request to track
+    experimental improvements and consider X21. Offline design only.
+    No live calls, deployment, product changes or changes to Pair Adaptive.
+  design: docs/research/long-reading-20261216/README.md
+  finding: >-
+    In G43 d3b-S all required counts were present. The published calculation
+    eliminated 18 instead of the minimum 17. In d1b both second readers
+    had the right inputs but used the wrong quotient or order. New names
+    and additional reads do not necessarily test the failed inference.
+scope:
+  in:
+    - "Build a development fixture set including a wrong premise, a wrong inference with correct inputs, a correct leader and an underdetermined case. Require a pilot with enough errors to measure rescue before proposing a large series."
+    - "Preserve one common paid initial answer and the precise supporting records. Design matched conditions for retaining that answer, rereading, independent recomputation and testing a close alternative that changes one condition."
+    - "Distinguish a fact from a hypothetical perturbation. Measure whether the requested transition actually occurred and whether it changes the answer on the real inputs."
+  out:
+    - "No domain-specific production instructions, silent repair of a rejected final result, predetermined model questions or use of grader evidence as a source."
+acceptance_criteria:
+  - id: A1
+    given: "G43 development examples and new control fixtures"
+    when: "Checking the judgment before and after each intervention offline"
+    then: "A ledger distinguishes input errors, invalid transformations, mislabeled uncertainty and absent observations. It preserves the first answer and counts repairs and damaged correct answers separately."
+  - id: A2
+    given: "A proposed equal-budget protocol for new long documents"
+    when: "Reviewing eligibility for future execution"
+    then: "Freeze the first answer, common publication, intervention costs, calibration exclusion, policy for missing observations, independent project groups and paired success criteria. Explain when to keep one pass."
+tests:
+  - command: "python3 -B docs/research/long-reading-20261216/check.py"
+    covers: [A1]
+  - command: "Verify offline fixtures on all four loss types and review that no held-out labels enter the decision process."
+    covers: [A1, A2]
