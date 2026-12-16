@@ -5,11 +5,22 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 688c109e2761436fb5eb90053885552bb97b3e1e
 depends_on: [V564-197, V474-013, V566-043]
 languages: [python]
 goal: Let one live Worker solve a fresh problem and deliver a reusable proof directory in the same Run.
 context:
+  report: docs/research/lean-directory-20261216/README.md
+  verification: >-
+    Controls accepted the reference and rejected the altered statement,
+    placeholder and wrong gap before G51A. A failed before delivery. B called
+    write_directory_artifact once. Exact revisions and the Run output matched.
+    The clean checker and Lean accepted last_gap. A residue calculation and
+    all thirteen README witnesses confirmed the result. The README command
+    depends on the input checker, so use lean Proof.lean in the folder.
+    Confirmed input hash, archive, map build, 21 browser checks, 15 drawer
+    links, focused Ruff checks and task validation.
   authority: >-
     User 2026-12-16 asks for a new mathematics problem on the updated demo
     with gw-home placement and a Worker-produced folder in Run scope.
