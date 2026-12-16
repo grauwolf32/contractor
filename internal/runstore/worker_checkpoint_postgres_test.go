@@ -41,6 +41,27 @@ func TestCheckpointRecoveryCapacity(t *testing.T) {
  'artifact',jsonb_build_object('namespace','checkpoints','name','bulk','revision','rev'))`); err != nil {
 		t.Fatal(err)
 	}
+	// Also check the maintenance plan when all 1,024 slots are parked.
+	// Restore the original unaccepted uploads before testing their expiry.
+	if _, err := pool.Exec(ctx, `UPDATE workflow_runs SET
+        input_stage_id='question-'||run_id,input_expires_at=clock_timestamp()+interval '1 hour',input_remaining_us=5000000,
+        input_key_id='sha256:'||repeat('a',64),input_body=repeat('a',40)::bytea,
+        worker_checkpoint=worker_checkpoint || '{"phase":"holding","holdUntilUs":9000000000000000}'::jsonb`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, "VACUUM ANALYZE workflow_runs"); err != nil {
+		t.Fatal(err)
+	}
+	claim := func(q *PostgresStore) error {
+		_, err := q.ClaimExpiredAuthor(ctx, "expired", time.Minute, nil)
+		return err
+	}
+	assertPlanUsesIndexes(t, ctx, pool, "parked authors", captureStatement(t, claim), "workflow_runs_author_hold_due_idx")
+	if _, err := pool.Exec(ctx, `UPDATE workflow_runs SET
+        input_stage_id=NULL,input_key_id=NULL,input_remaining_us=NULL,input_body=NULL,input_expires_at=NULL,
+        worker_checkpoint=(worker_checkpoint-'holdUntilUs') || '{"phase":"uploaded"}'::jsonb`); err != nil {
+		t.Fatal(err)
+	}
 	available := func(owner string, want bool) {
 		t.Helper()
 		var ok bool

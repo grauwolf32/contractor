@@ -2393,12 +2393,23 @@ history, observation authority, workspace data and process state.
 Before inference, validate the envelope, original task prompt, event pairing,
 one open question, identity, answer, operation numbers and unspent model, token
 and tool budgets. Fail closed on any mismatch or missing target. Rebuild the
-isolated Session under the new grant, continue numbering without restoring
+isolated Session, continue numbering without restoring
 citation authority, append one user FunctionResponse with a stable event ID
 derived from the accepted request and resume with `new_message=None`. Admit
 one logical invocation per such allocation. LIM-WRK-42 applies.
 
-On `resume_and_ask`, keep the authenticated first part descriptor and
+Retain one bounded projection in allocation memory after a confirmed upload.
+End the A2A Task and discard the SDK session as usual. On a subsequent
+authorized Task on this same Worker, consume the cached projection once
+with the answer-only delivery under [CTL-R182](control-plane.md). Restore
+the same logical Session and invocation IDs, preserving the local tool
+number sequence. A fresh Worker receives the projection with the answer.
+Both paths use the same validation, event assembly and budgets. Remove
+the question tool before inference when no follow-up remains. Release,
+cancellation and loss discard local state. No background model call or
+workspace copy is needed.
+
+On `resume_and_ask` or its local equivalent, keep the first part descriptor and
 request ID. At a second pause, project the complete history and verify
 the original question was answered once before the new one. Compare
 the first array by count, encoded byte length and SHA-256. For an exact

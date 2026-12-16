@@ -17,7 +17,7 @@ import (
 // not its Stage history (SCH-R164), and progresses only a Stage of the lane's
 // class (SCH-R175).
 func (s *Scheduler) executeRun(
-	ctx context.Context, run runstore.WorkflowRun, claimID string, laneClass resolved.LaneClass,
+	ctx context.Context, run runstore.WorkflowRun, claimID string, laneClass resolved.LaneClass, expiryOnly bool,
 ) error {
 	// The claim returned the whole Run, and what a progression attempt uses
 	// of it changes only with its state (cancellation, a model-route wait;
@@ -114,6 +114,9 @@ func (s *Scheduler) executeRun(
 	// progressing; a loss for an already-finished Stage must not cancel it.
 	s.setActiveStage(run.RunID, claimID, execution.StageExecutionID)
 
+	if expiryOnly && (run.WorkerCheckpoint == nil || run.WorkerCheckpoint.HoldUntilUS == 0 || run.WorkerCheckpoint.Source != execution.StageExecutionID || (execution.State != runstore.StageRunning && execution.State != runstore.StageFinalizing)) {
+		return errInvalidRunState
+	}
 	switch execution.State {
 	case runstore.StagePreparing:
 		if missing := missingRequiredContext(execution); missing != "" {
@@ -126,8 +129,21 @@ func (s *Scheduler) executeRun(
 		return s.prepareAndPlan(ctx, run, workflow, execution)
 	case runstore.StageRunning:
 		if workflow.stage.Operation == nil {
+			h := run.WorkerCheckpoint
+			if h != nil && h.Phase == "holding" {
+				if h.Source != execution.StageExecutionID || !workflow.stage.CanAskHuman() || run.InputStageID == nil {
+					return s.failInvalidRunState(ctx, run.RunID, errInvalidRunState)
+				}
+				if expiryOnly || run.AwaitingInput || run.InputActiveUntil == nil {
+					return s.releaseHeldAuthor(ctx, run, workflow, execution)
+				}
+				return s.prepareAndPlan(ctx, run, workflow, execution)
+			}
 			if handled, err := s.recoverCompletedHandoff(ctx, run, workflow, execution); handled || err != nil {
 				return err
+			}
+			if h != nil && h.LocalResume() {
+				return s.beginAbort(ctx, run, workflow, execution, nil, planner.Failure{Code: "control_plane_state_lost", Message: "Author continuation was interrupted"})
 			}
 		}
 		return s.prepareAndPlan(ctx, run, workflow, execution)

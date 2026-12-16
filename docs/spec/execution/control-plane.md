@@ -2226,6 +2226,16 @@ answer and request ID only to the authenticated read. Never include these,
 payloads, storage locators or keys in allocation configuration. Recheck
 the current grant and durable running assignment before storage access.
 
+For a locally resumed author keep the original grant and exact uploaded
+revision. Validate the admitted local holder, source allocation, active
+claim, remaining time and committed answer on the private read. Send only
+`answer`, `requestId` and any authenticated `parts` descriptors within 4 KiB.
+The second upload on one physical Stage uses the prior request ID as
+the source for artifact names and the envelope. Require it to equal
+`coveredReply` for that same holder. A replacement after this second
+question receives that exact generation in `resume` mode. No new grant
+inherits local state or authority.
+
 For a compacted author the private JSON envelope has a required `compact`
 object with the WRK-R212 fields. Validate the numeric progress, increasing
 marker offsets and group boundaries, unique marker IDs, SDK continuation

@@ -88,7 +88,7 @@ func (p *passthroughPlanner) Run(
 	}()
 
 	instrumentation := InvocationInstrumentation(p.invocation)
-	started, err := StartSession(ctx, p.sessions, instrumentation, p.invocation.StageExecutionID)
+	started, err := p.start(ctx, instrumentation)
 	identity = started.Identity
 	if err != nil {
 		return stageresult.StageContentResult{}, err
@@ -186,6 +186,11 @@ func (p *passthroughPlanner) Run(
 		workerSpan.End("failed", telemetry.PlannerSpanAttributes{ErrorCode: failure.Code})
 	} else {
 		workerSpan.End("succeeded", telemetry.PlannerSpanAttributes{})
+	}
+	// A held question is an intermediate stop of this Planner request.
+	// Only the release path or the finished report closes the session.
+	if p.pause != nil && p.invocation.HoldAuthor {
+		return result.Clone(), nil
 	}
 	recorded := result.Clone()
 	completion := Completion{Result: &recorded, Pause: p.pause.Clone()}
@@ -404,10 +409,24 @@ func validateInvocation(invocation Invocation) (string, contracts.WorkerHandle, 
 func (p *passthroughPlanner) WorkerPause() *contracts.WorkerPause { return p.pause.Clone() }
 
 func (p *passthroughPlanner) acceptPause(pause *contracts.WorkerPause) *Error {
-	expected := contracts.CheckpointBinding(p.invocation.RunID, p.invocation.StageExecutionID)
+	source := p.invocation.StageExecutionID
+	if p.invocation.LiveAuthor != nil {
+		source = p.invocation.CoveredReply
+	}
+	expected := contracts.CheckpointBinding(p.invocation.RunID, source)
 	if !p.invocation.Stage.CanAskHuman() || !pause.Valid() || pause.Artifact.Name != expected.Name {
 		return NewError("invalid_worker_result", "Worker pause does not match the author", false, nil)
 	}
 	p.pause = pause.Clone()
 	return nil
+}
+
+func (p *passthroughPlanner) start(ctx context.Context, instrumentation telemetry.PlannerInstrumentation) (SessionStart, error) {
+	if prior := p.invocation.LiveAuthor; prior != nil {
+		if prior.StageExecutionID != p.invocation.StageExecutionID || !p.invocation.Stage.CanAskHuman() || !contracts.ValidResourceID(p.invocation.CoveredReply) {
+			return SessionStart{}, fmt.Errorf("invalid author continuation")
+		}
+		return SessionStart{Identity: *prior, Invoke: true}, nil
+	}
+	return StartSession(ctx, p.sessions, instrumentation, p.invocation.StageExecutionID)
 }

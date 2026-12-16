@@ -23,9 +23,11 @@ SELECT NOT EXISTS (SELECT 1 FROM workflow_runs WHERE worker_checkpoint IS NOT NU
 // Read authorization also checks the committed edge and remaining time.
 const checkpointReceiverSQL = `
 SELECT EXISTS (
- SELECT 1 FROM workflow_runs r JOIN stage_executions q ON q.run_id=r.run_id AND q.stage_execution_id=r.input_stage_id
+ SELECT 1 FROM workflow_runs r LEFT JOIN stage_executions q ON q.run_id=r.run_id AND q.stage_execution_id=r.input_stage_id
  WHERE r.run_id=$1 AND r.state='running' AND r.input_answered_at IS NOT NULL AND r.input_active_until>clock_timestamp()
- AND q.transition_action='next' AND q.transition_target_execution_id=$2
+ AND r.worker_checkpoint#>>'{artifact,revision}'=$5
+ AND (($3 AND r.worker_checkpoint->>'source'=$2 AND r.worker_checkpoint->>'allocation'=$4)
+      OR (NOT $3 AND q.transition_action='next' AND q.transition_target_execution_id=$2))
  AND r.worker_checkpoint->>'phase'='resume' AND r.worker_checkpoint->>'holder'=$2)`
 
 // The deadline and owning generation are selected under one Run lock.
@@ -43,3 +45,19 @@ WITH candidate AS (
 UPDATE workflow_runs r SET scheduler_claim_id=$1,scheduler_claimed_at=clock_timestamp(),
  scheduler_claim_expires_at=clock_timestamp()+($2::bigint*interval '1 microsecond')
 FROM candidate c WHERE r.run_id=c.run_id RETURNING r.run_id`
+
+// Claim one overdue local holder independently of Queue Pause and lane
+// occupancy. The Scheduler's usual exclusion set and claim renewal apply.
+const claimExpiredAuthorSQL = `
+WITH candidate AS (
+ SELECT run_id FROM workflow_runs
+ WHERE worker_checkpoint ? 'holdUntilUs' AND worker_checkpoint->>'phase' IN ('holding','accepted') AND state='running'
+  AND (worker_checkpoint->>'holdUntilUs')::bigint<=floor(extract(epoch from statement_timestamp())*1000000)::bigint
+  AND (scheduler_claim_id IS NULL OR scheduler_claim_expires_at<=clock_timestamp())
+  AND NOT(run_id=ANY(COALESCE($3::text[],'{}')))
+ ORDER BY (worker_checkpoint->>'holdUntilUs')::bigint,run_id
+ LIMIT 1 FOR UPDATE SKIP LOCKED
+)
+UPDATE workflow_runs r SET scheduler_claim_id=$1,scheduler_claimed_at=clock_timestamp(),
+ scheduler_claim_expires_at=clock_timestamp()+($2::bigint*interval '1 microsecond')
+FROM candidate c WHERE r.run_id=c.run_id RETURNING `

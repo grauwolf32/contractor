@@ -69,6 +69,12 @@ func (s *Scheduler) buildStageCreation(
 	if err != nil {
 		return NextStageCreation{}, fmt.Errorf("generate StageExecution ID: %w", err)
 	}
+	if h := run.WorkerCheckpoint; h != nil && h.HoldUntilUS != 0 && workflow.stage.Operation != nil && workflow.stage.Operation.Ref == contracts.HumanInputOperation {
+		if run.InputStageID == nil {
+			return NextStageCreation{}, errInvalidRunState
+		}
+		stageExecutionID = *run.InputStageID
+	}
 	contextSnapshot := runstore.StageContextSnapshot{
 		Parameters: clone.Map(workflow.stageParameters(run.Parameters)),
 		Artifacts:  make(map[string]runstore.PinnedContextArtifact, len(workflow.stage.Context.Artifacts)),
@@ -212,6 +218,11 @@ func (s *Scheduler) prepareAndPlan(ctx context.Context, run runstore.WorkflowRun
 	if workflow.stage.Operation != nil {
 		return s.executeServerOperation(ctx, run, workflow, execution, deadline)
 	}
+	// A continued author's clock already started on its first eligible
+	// claim. Capacity and placement cannot extend that deadline.
+	if h := run.WorkerCheckpoint; h != nil && (h.Phase == "holding" || h.Phase == "resume") && run.InputActiveUntil != nil && !s.now().Before(*run.InputActiveUntil) {
+		return s.beginAbort(ctx, run, workflow, execution, nil, stageDeadlineFailure())
+	}
 	if resolved.StageLaneClass(workflow.stage) == resolved.LaneClassModel {
 		profiles, err := stageProfiles(workflow.stage.ExecutionConfig, s.options.Inventory)
 		if err != nil {
@@ -237,6 +248,9 @@ func (s *Scheduler) prepareAndPlan(ctx context.Context, run runstore.WorkflowRun
 		// is joined before returning control to the lane and releasing its claim.
 		defer s.capacity.release(grant)
 	}
+	if h := run.WorkerCheckpoint; h != nil && h.Phase == "holding" {
+		return s.dispatchHeldAuthor(ctx, run, workflow, execution)
+	}
 	prepared, err := s.prepareStageWorkers(ctx, run, workflow, execution, deadline)
 	if err != nil || prepared == nil {
 		return err
@@ -246,6 +260,8 @@ func (s *Scheduler) prepareAndPlan(ctx context.Context, run runstore.WorkflowRun
 
 // A nil prepared Stage means a durable abort/defer path has already handled it.
 type preparedStageWorkers struct {
+	liveAuthor   *planner.SessionIdentity
+	coveredReply string
 	deadline     time.Time
 	reservations []controlplane.Reservation
 	workers      map[string]contracts.WorkerHandle

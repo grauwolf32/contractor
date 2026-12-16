@@ -271,6 +271,10 @@ func runBrowserStack(t *testing.T, evalMode string) {
 	}
 	// Credential file options intentionally have no environment alias in the
 	// production parser; startServerOrFatal passes their explicit flags.
+	if evalMode == "ask-human" {
+		// This scenario proves another Run uses the same slot before the reply.
+		serverOverrides["CONTRACTOR_SCHEDULER_ASK_HUMAN_HOLD"] = "0s"
+	}
 	serverEnvironment := inheritedEnvironment(serverOverrides)
 	uiDist := buildBrowserUI(t, filepath.Join(repositoryRoot, "ui"), temporaryRoot)
 	uiEnvironment := cleanEnvironment(map[string]string{

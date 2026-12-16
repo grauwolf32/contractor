@@ -29,6 +29,7 @@ EXPECTED_PROCESS_TESTS = {
     "TestCheckpointFaults",
     "TestWorkerAskHumanAcrossProductionProcesses",
     "TestCompactedWorkerResume",
+    "TestLiveAuthor",
     "TestRepeatedHumanInput",
     "TestObservedPoolWorkerFixtures",
     "TestObservedPoolAcrossProductionProcesses",

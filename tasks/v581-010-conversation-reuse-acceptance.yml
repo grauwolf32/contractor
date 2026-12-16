@@ -6,7 +6,7 @@ epic: quality
 kind: chore
 priority: P2
 status: pending
-depends_on: [V581-007, V581-008, V581-009]
+depends_on: [V581-007, V581-008, V581-009, V581-013]
 languages: [go, python, markdown]
 goal: >-
   Demonstrate the actual resource cost and safe composition of advanced checkpoint consumers without
@@ -24,6 +24,9 @@ context:
     On 2026-12-16 the user chose ArtifactStore, its existing exact revision holds and an exact
     ArtifactRef in AllocationSpec. On 2026-12-16 the user requested a separate general temporary
     artifact lifecycle. Verify V581-011 with multiple consumers and shared parts.
+    On 2026-12-16 the user chose an immediate checkpoint and a default five-minute hold
+    in ServerConfig for each ask_human. Compare prompt local continuation and expiry on one slot. Include
+    time until release acknowledgement separately from the configured hold, which defaults to 300 seconds.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
     - docs/spec/execution/worker.md#WRK-R192

@@ -225,7 +225,7 @@ func (h *allocationRPCServer) Write(stream grpc.ClientStreamingServer[pb.Artifac
 	defer cancel()
 	var result artifacts.WriteResult
 	if input.Purpose != nil {
-		result, err = h.writeCheckpoint(bounded, scope, payload)
+		result, err = h.writeCheckpoint(bounded, scope, input.Artifact.Name, payload)
 	} else {
 		result, err = h.owner.writeArtifactPayload(bounded, scope.grant.AllocationID, scope.identity, input.Artifact, input.MediaType, payload, input.ExpectedRevision)
 	}

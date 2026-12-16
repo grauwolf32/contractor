@@ -242,6 +242,9 @@ func configureWorkflows(
 		scheduler.Options{
 			GatewayRecovery:     recovery,
 			PlannerSessions:     planners.sessions,
+			AskHumanHold:        cfg.Operations.Scheduler.AskHumanHold,
+			AuthorWaits:         runstore.NewPostgresStore(pool, storage).WithInputCipher(credentialSet.inputCipher),
+			ConfirmAuthorLease:  control.registry.PrepareReservation,
 			ServerOperations:    planners.operations,
 			PollInterval:        cfg.Operations.Scheduler.PollInterval,
 			ClaimDuration:       cfg.Operations.Scheduler.ClaimDuration,

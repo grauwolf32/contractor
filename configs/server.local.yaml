@@ -18,6 +18,8 @@ spec:
   plannerTimeout: 30m
 
   scheduler:
+    # Keep the asking Worker's slot for prompt replies. Set 0s to release immediately.
+    askHumanHold: 5m
     pollInterval: 1s
     claimDuration: 2m
     leaseScanInterval: 1s

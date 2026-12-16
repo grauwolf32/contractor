@@ -145,9 +145,22 @@ func (p *PostgresPersistence) CommitResultProgression(
 		if _, err := txStore.LockStageState(ctx, value.RunID, value.StageExecutionID); err != nil {
 			return err
 		}
-		if value.Progression.NextStage != nil {
-			if err := txStore.LockRunQueueAdmission(ctx, value.RunID); err != nil {
-				return err
+		if next := value.Progression.NextStage; next != nil {
+			// A parked question is already open. Recording that same wait on
+			// release admits no work and must also finish under Queue Pause.
+			parked := false
+			if value.workerTransfer && value.Result.Summary == contracts.PauseSummary {
+				r, err := store.GetRun(ctx, value.RunID)
+				if err != nil {
+					return err
+				}
+				h := r.WorkerCheckpoint
+				parked = h != nil && h.Phase == "accepted" && h.HoldUntilUS > 0 && r.InputStageID != nil && *r.InputStageID == next.Params.StageExecutionID
+			}
+			if !parked {
+				if err := txStore.LockRunQueueAdmission(ctx, value.RunID); err != nil {
+					return err
+				}
 			}
 		}
 		if err := store.CompleteStageResult(

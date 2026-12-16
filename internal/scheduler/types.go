@@ -326,9 +326,14 @@ func (realClock) After(duration time.Duration) <-chan time.Time { return time.Af
 // Options carries the resolved ServerConfig budgets; each duration below
 // names its ServerConfig path and is required (OPS-R15).
 type Options struct {
-	ServerOperations ServerOperationExecutor
-	GatewayRecovery  *gatewayrecovery.Service
-	PlannerSessions  sessionRecovery
+	// AskHumanHold is scheduler.askHumanHold, the maximum time from
+	// question opening to local admission. Zero releases the author first.
+	AskHumanHold       time.Duration
+	AuthorWaits        *runstore.PostgresStore
+	ConfirmAuthorLease func(controlplane.Reservation) (controlplane.Reservation, error)
+	ServerOperations   ServerOperationExecutor
+	GatewayRecovery    *gatewayrecovery.Service
+	PlannerSessions    sessionRecovery
 	// PollInterval is scheduler.pollInterval: the lane refill and terminal
 	// release recovery period, and the retry period after a failed claim
 	// renewal.

@@ -1532,10 +1532,15 @@ documents, Skills, terminal summary, nested action menu, Audit or Run token
 grant. Pin the same context policy and compactor model on the continuation.
 Only ordinary Run creation with the encryption key configured is eligible.
 
+The Server controls allocation retention with `scheduler.askHumanHold`
+under [SCH-R196](../execution/scheduler.md). The compiled wait and receiver
+are used if the original allocation cannot continue. The Workflow owns
+the owner response deadline independently of allocation retention.
+
 `askHuman.maxQuestions` is an optional integer, either 1 (the default) or 2.
 Two questions require strategy `none`. For each permitted pause compile one
 pinned `ask_human` action to an ordinary `human-input@1` Stage followed by
-a copy of the exact author. Each wait has a distinct execution ID, the same
+a copy of the exact author. Each wait reserves a distinct execution ID, the same
 choices and the same timeout duration. The final copy has no question tool.
 Validate the three or five positions and all edges on snapshot read.
 Each author can finish early with the same required output contract.

@@ -93,11 +93,14 @@ class Snapshot(WireModel):
     events: list[dict[str, Any]] = Field(min_length=2, max_length=512)
 
 
-class Delivery(WireModel):
-    snapshot: Snapshot
+class Reply(WireModel):
     parts: list[Part] = Field(default_factory=list, min_length=1, max_length=2)
     answer: str
     request_id: str = Field(min_length=1, max_length=128)
+
+
+class Delivery(Reply):
+    snapshot: Snapshot
 
 
 def _project(event: Event) -> dict[str, Any] | None:
@@ -216,6 +219,14 @@ def _validate_windows(s: Snapshot, c: WorkerBuildContext) -> dict[int, str]:
     return turns
 
 
+def _source(c: WorkerBuildContext, covered_reply: str | None) -> str:
+    # A second local pause keeps the physical Stage but needs a distinct
+    # immutable binding. The first Server-issued request ID names it.
+    if covered_reply and c.checkpoint is None:
+        return covered_reply
+    return c.stage_execution_id
+
+
 def _validate(
     s: Snapshot, c: WorkerBuildContext, request: StageContentRequest, *, exporting: bool = False
 ) -> tuple[list[Event], str]:
@@ -226,7 +237,7 @@ def _validate(
         or c.template_ref is None
         or s.run_id != c.run_id
         or s.source
-        != (c.stage_execution_id if exporting else c.ask_human.source_stage_execution_id)
+        != (_source(c, s.covered_reply) if exporting else c.ask_human.source_stage_execution_id)
         or s.template_digest != c.template_ref.digest
         or s.model_digest != policy.ref.digest
         or s.total_tokens >= (policy.max_total_tokens or 0)
@@ -336,7 +347,7 @@ def _encode(
     operation: int,
     compaction: CompactionCoordinator | None,
     base: tuple[Part, str] | None,
-) -> bytes:
+) -> tuple[bytes, Snapshot]:
     if (
         len(session.events) > 512
         or budget.token_usage_unavailable
@@ -405,7 +416,7 @@ def _encode(
     snapshot = Snapshot(
         version=1,
         runId=c.run_id,
-        source=c.stage_execution_id,
+        source=_source(c, base[1] if base else None),
         templateDigest=c.template_ref.digest,
         modelDigest=c.model_policy.ref.digest,
         invocationId=invocation,
@@ -421,6 +432,7 @@ def _encode(
         events=items,
     )
     _validate(snapshot, c, request, exporting=True)
+    local = snapshot
     if base:
         part, _ = base
         if part.matches(items[: part.count]):
@@ -436,14 +448,21 @@ def _encode(
         checkpointParts=1 + int(snapshot.prefix is not None),
         reusedBytes=snapshot.prefix.size if snapshot.prefix else 0,
     )
-    return data
+    return data, local
 
 
-def _validate_parts(value: Delivery, c: WorkerBuildContext) -> None:
+def _validate_parts(value: Delivery, c: WorkerBuildContext, local: ArtifactRef | None) -> None:
     s = value.snapshot
-    if c.checkpoint is None or s.prefix is not None or value.request_id == s.covered_reply:
+    if s.prefix is not None or value.request_id == s.covered_reply:
         raise ValueError("Invalid checkpoint generation")
-    intermediate = c.checkpoint.mode == "resume_and_ask"
+    if local is not None:
+        namespace = local.namespace
+        intermediate = bool(value.parts) and not s.covered_reply
+    elif c.checkpoint is not None:
+        namespace = c.checkpoint.artifact.namespace
+        intermediate = c.checkpoint.mode == "resume_and_ask"
+    else:
+        raise ValueError("Missing checkpoint")
     if intermediate and (len(value.parts) != 1 or s.covered_reply):
         raise ValueError("Expected the first question")
     if not value.parts and not s.covered_reply:
@@ -462,7 +481,7 @@ def _validate_parts(value: Delivery, c: WorkerBuildContext) -> None:
         name = "events-" + hashlib.sha256((s.run_id + chr(0) + part.source).encode()).hexdigest()
         if (
             part.source in sources
-            or part.artifact.namespace != c.checkpoint.artifact.namespace
+            or part.artifact.namespace != namespace
             or part.artifact.name != name
             or not part.matches(s.events[offset : offset + part.count])
         ):
@@ -474,16 +493,25 @@ def _validate_parts(value: Delivery, c: WorkerBuildContext) -> None:
 
 
 def _decode(
-    data: bytes, c: WorkerBuildContext, request: StageContentRequest
+    data: bytes,
+    c: WorkerBuildContext,
+    request: StageContentRequest,
+    local: tuple[ArtifactRef, Snapshot] | None = None,
 ) -> tuple[Delivery, list[Event]]:
     if len(data) > LIMIT + 4096:
         raise ValueError("Oversized checkpoint")
-    value = Delivery.model_validate_json(data)
+    if local is not None:
+        if len(data) > 4096:
+            raise ValueError("Oversized answer")
+        reply = Reply.model_validate_json(data)
+        value = Delivery(snapshot=local[1], **reply.model_dump(by_alias=True, exclude_unset=True))
+    else:
+        value = Delivery.model_validate_json(data)
     if c.ask_human is None or value.answer not in c.ask_human.options:
         raise ValueError("Invalid answer")
-    _validate_parts(value, c)
+    _validate_parts(value, c, local[0] if local else None)
     s = value.snapshot
-    events, call_id = _validate(s, c, request)
+    events, call_id = _validate(s, c, request, exporting=local is not None)
     identity = "answer-" + value.request_id
     if any(e.id == identity for e in events):
         raise ValueError("Duplicate answer")
@@ -514,6 +542,8 @@ class Conversation:
         self.context = context
         self.client = client
         self.pause: ArtifactRef | None = None
+        self.local: Snapshot | None = None
+        self.live = False
         self.loaded: tuple[Delivery, list[Event]] | None = None
         self.base: tuple[Part, str] | None = None
 
@@ -536,7 +566,7 @@ class Conversation:
             or self.pause is not None
         ):
             raise ValueError("Unauthorized pause")
-        data = await to_thread_until_done(
+        data, local = await to_thread_until_done(
             _encode,
             c,
             session,
@@ -549,28 +579,38 @@ class Conversation:
             name="worker-export-conversation",
         )
         receipt = await self.client.write_artifact(
-            c.ask_human.binding(c.run_id, source=c.stage_execution_id),
+            c.ask_human.binding(c.run_id, source=local.source),
             data=data,
             media_type=MEDIA_TYPE,
             expected_revision=None,
             checkpoint=True,
         )
         self.pause = receipt.artifact.require_exact()
+        self.local = local
 
     async def load(self, request: StageContentRequest) -> Snapshot:
         target = self.context.checkpoint
-        if target is None or self.loaded is not None:
+        local = None
+        if self.pause is not None and self.local is not None:
+            ref = self.pause
+            local = (ref, self.local)
+            self.local = self.pause = None
+        elif target is not None and self.loaded is None:
+            ref = target.artifact
+        else:
             raise ValueError("Unauthorized restore")
         response = await self.client.read_artifact(
-            target.artifact, checkpoint=True, max_bytes=LIMIT + 4096
+            ref, checkpoint=True, max_bytes=4096 if local else LIMIT + 4096
         )
-        if response.media_type != MEDIA_TYPE or response.artifact != target.artifact:
+        if response.media_type != MEDIA_TYPE or response.artifact != ref:
             raise ValueError("Wrong revision")
         self.loaded = await to_thread_until_done(
-            _decode, response.data, self.context, request, name="worker-restore-conversation"
+            _decode, response.data, self.context, request, local, name="worker-restore-conversation"
         )
+        self.live = local is not None
         delivery = self.loaded[0]
-        if target.mode == "resume_and_ask":
+        self.base = None
+        if delivery.parts and not delivery.snapshot.covered_reply:
             self.base = delivery.parts[0], delivery.request_id
         return delivery.snapshot
 
@@ -590,7 +630,8 @@ class Conversation:
             s.tool_calls,
             s.total_tokens,
         )
-        self.context.resources.operation_sources.resume_after(s.tool_calls)
+        if not self.live:
+            self.context.resources.operation_sources.resume_after(s.tool_calls)
         if s.compact:
             budget.checkpoint_generation = s.compact.progress.generation
             budget.checkpoint_model_calls = s.compact.model_base

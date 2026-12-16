@@ -30,6 +30,9 @@ func (s *Scheduler) invokeStagePlanner(ctx context.Context, run runstore.Workflo
 		instrumentation = plannerTelemetry.Instrumentation()
 	}
 	invocation := planner.Invocation{
+		HoldAuthor:       workflow.stage.CanAskHuman() && s.options.AskHumanHold > 0,
+		LiveAuthor:       prepared.liveAuthor,
+		CoveredReply:     prepared.coveredReply,
 		RuntimeExecutor:  prepared.executor,
 		StageExecutionID: execution.StageExecutionID,
 		RunID:            run.RunID,
@@ -72,6 +75,7 @@ func (s *Scheduler) invokeStagePlanner(ctx context.Context, run runstore.Workflo
 	if source, ok := instance.(interface{ WorkerPause() *contracts.WorkerPause }); ok && err == nil {
 		workflow.pause = source.WorkerPause()
 	}
+	park := workflow.pause != nil && invocation.HoldAuthor
 	s.endModelRoutes(run.RunID, execution.StageExecutionID)
 	stopWaits()
 	if err == nil {
@@ -102,6 +106,9 @@ func (s *Scheduler) invokeStagePlanner(ctx context.Context, run runstore.Workflo
 		return errors.Join(err, loadErr)
 	}
 	execution = currentExecution
+	if park {
+		return s.parkAuthor(ctx, run, workflow, execution, claimID, prepared)
+	}
 	s.persistPlannerReport(ctx, execution, workflow.stage.Planner, instance, exportResult)
 	if cause := context.Cause(ctx); errors.Is(cause, ErrAllocationLeaseLost) {
 		return cause

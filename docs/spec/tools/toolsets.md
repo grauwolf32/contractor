@@ -801,7 +801,8 @@ Document the pinned choices in its declaration. Limit template tools to
 `text-artifacts@1.write_text_artifact`. A question may accompany completed
 reads. Reject a checkpoint after a write or with multiple open questions
 or an unsettled sibling. The answer is a single tool response with
-`choice` and the original `operationId`. Only a designated intermediate
-receiver can ask again after that response.
+`choice` and the original `operationId`. Only an author with a remaining
+question can ask again after that response, on the same Worker or the
+designated intermediate receiver.
 For `compact@1` the Runtime-owned `read_context_history` is available on both
 sides of the wait under [WRK-R212](../execution/worker.md).

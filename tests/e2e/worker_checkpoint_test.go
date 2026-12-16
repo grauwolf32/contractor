@@ -23,6 +23,12 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+func TestLiveAuthor(t *testing.T) {
+	for _, mode := range []string{"live", "live-expire", "live-restart", "live-twice", "live-compact", "live-twice-expire", "live-runtime", "live-twice-runtime", "live-queue"} {
+		t.Run(mode, func(t *testing.T) { workerQuestionProcess(t, mode) })
+	}
+}
+
 func TestWorkerAskHumanAcrossProductionProcesses(t *testing.T) {
 	workerQuestionProcess(t, "ordinary")
 }
@@ -45,6 +51,28 @@ func TestTemporaryArtifactMaintenance(t *testing.T) {
 
 func workerQuestionProcess(t *testing.T, mode string) {
 	faults := mode == "faults"
+	live := strings.HasPrefix(mode, "live")
+	twice := strings.Contains(mode, "twice")
+	compact := strings.Contains(mode, "compact")
+	// Exercise ServerConfig defaults and overrides with the identical Workflow.
+	const holdEnv = "CONTRACTOR_SCHEDULER_ASK_HUMAN_HOLD"
+	hold := 5 * time.Minute
+	switch {
+	case !live:
+		t.Setenv(holdEnv, "0s")
+	case compact:
+		hold = 90*time.Second + 123*time.Microsecond
+		t.Setenv(holdEnv, hold.String())
+	default:
+		t.Setenv(holdEnv, "")
+	}
+	direct := !live || mode == "live-expire"
+	runtimeLost := strings.HasSuffix(mode, "-runtime")
+	cold := runtimeLost || mode == "live-expire" || mode == "live-restart" || mode == "live-twice-expire" || mode == "live-queue"
+	priorCalls := 3
+	if !direct {
+		priorCalls = 0
+	}
 	master := filepath.Join(t.TempDir(), "master")
 	key := make([]byte, 32)
 	if _, err := rand.Read(key); err != nil {
@@ -81,7 +109,7 @@ func workerQuestionProcess(t *testing.T, mode string) {
 	}
 	beforeWait, total, attempts := 2, 7, 3
 	const nextQuestion = "Which format should the appendix use?"
-	if mode == "twice" {
+	if twice {
 		total, attempts = 8, 5
 		second := toolGatewayStep("ask_human", fixedArguments(map[string]any{"question": nextQuestion}))
 		second.validate = report.validate
@@ -105,7 +133,7 @@ func workerQuestionProcess(t *testing.T, mode string) {
 		scripts[2].steps = []domainGatewayStep{second}
 		scripts = append(scripts, domainGatewayStage{name: "finish", tools: []string{"read_artifact", "write_text_artifact"}, steps: []domainGatewayStep{report, finish}})
 	}
-	if mode == "compact" {
+	if compact {
 		beforeWait, total = 4, 12
 		history := func(group int) domainGatewayStep {
 			return toolGatewayStep("read_context_history", fixedArguments(map[string]any{"group": group}))
@@ -142,16 +170,24 @@ func workerQuestionProcess(t *testing.T, mode string) {
 		}
 		scripts[2].steps = []domainGatewayStep{first, again, later, report, finish}
 	}
+	if !direct {
+		scripts = append(scripts[:1], scripts[2:]...)
+		total -= 3
+		attempts = 1
+		if cold {
+			attempts = 3
+		}
+	}
 	h := startDocumentHarness(t, scripts, false, 9*time.Minute, master, func(root string) {
 		for dir, file := range map[string]string{"instructions": "question-writer.md", "agent-templates": "question-writer.yaml", "workflows": "author.yaml"} {
 			data, err := os.ReadFile(filepath.Join(repoRoot(t), "testdata/human-input", file))
 			if err != nil {
 				t.Fatal(err)
 			}
-			if mode == "twice" && dir == "workflows" {
+			if twice && dir == "workflows" {
 				data = []byte(strings.Replace(string(data), "askHuman: {", "askHuman: {maxQuestions: 2, ", 1))
 			}
-			if mode == "compact" && dir == "workflows" {
+			if compact && dir == "workflows" {
 				data = []byte(strings.NewReplacer("modelPolicy: worker@1", "modelPolicy: portable@1\n      compactorModelPolicy: compactor@1",
 					"template: question_writer@1", `template: question_writer@1
           contextManagement:
@@ -178,7 +214,7 @@ func workerQuestionProcess(t *testing.T, mode string) {
 			}
 		}
 	}, func(h *findingsHarness) {
-		if mode == "compact" {
+		if compact {
 			h.gateway.mu.Lock()
 			h.gateway.compactSummary = "Retain the source."
 			h.gateway.mu.Unlock()
@@ -220,7 +256,7 @@ func workerQuestionProcess(t *testing.T, mode string) {
 			t.Fatalf("revisions=%d holds=%d err=%v", n, holds, err)
 		}
 	}
-	if mode == "compact" {
+	if compact {
 		h.gateway.mu.Lock()
 		count := h.gateway.compactions
 		h.gateway.mu.Unlock()
@@ -236,21 +272,49 @@ func workerQuestionProcess(t *testing.T, mode string) {
 		return us
 	}
 	var allowance int64
-	if mode == "twice" {
+	if twice {
 		allowance = remaining()
 		check(id, 2, 2)
 	} else {
 		check(id, 1, 1)
 	}
-	other := create("direct")
-	waitForFindingsRun(t, h, other, "succeeded")
-	check(other, 0, 0)
+	expire := func() {
+		t.Helper()
+		if tag, err := pool.Exec(h.ctx, `UPDATE workflow_runs SET worker_checkpoint=jsonb_set(worker_checkpoint,'{holdUntilUs}','1'::jsonb) WHERE run_id=$1 AND worker_checkpoint->>'phase'='holding'`, id); err != nil || tag.RowsAffected() != 1 {
+			t.Fatal("missing held author", err)
+		}
+	}
+	var original string
+	if live {
+		var delta int64
+		err = pool.QueryRow(h.ctx, `SELECT a.allocation_id,(extract(epoch from r.input_expires_at)*1000000)::bigint-(r.worker_checkpoint->>'holdUntilUs')::bigint
+        FROM workflow_runs r JOIN stage_allocations a ON a.allocation_id=r.worker_checkpoint->>'allocation'
+        WHERE r.run_id=$1 AND r.worker_checkpoint->>'phase'='holding' AND a.release_attempted_at IS NULL AND r.input_active_until IS NULL`, id).Scan(&original, &delta)
+		if err != nil || delta != (time.Hour-hold).Microseconds() {
+			t.Fatalf("hold mismatch %d, %v", delta, err)
+		}
+		if mode == "live-expire" {
+			expire()
+		}
+	}
+	var other string
+	if direct {
+		other = create("direct")
+		waitForFindingsRun(t, h, other, "succeeded")
+		check(other, 0, 0)
+	}
 	runs := runstore.NewPostgresStore(pool, nil)
 	waiting, err := runs.GetRun(h.ctx, id)
 	if err != nil || waiting.WorkerCheckpoint == nil {
 		t.Fatal("missing waiting generation", err)
 	}
 	var pause runstore.OwnerQueueControl
+	if mode == "live-queue" {
+		pause, err = runs.UpdateOwnerQueueControl(h.ctx, runstore.UpdateOwnerQueueControlParams{OwnerID: waiting.OwnerID, Paused: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
 	if faults {
 		pause, err = runs.UpdateOwnerQueueControl(h.ctx, runstore.UpdateOwnerQueueControlParams{OwnerID: waiting.OwnerID, Paused: true})
 		if err != nil {
@@ -260,10 +324,17 @@ func workerQuestionProcess(t *testing.T, mode string) {
 		check(id, 1, 1)
 		checkQuestionBackup(t, h.ctx, pool, key, waiting)
 	}
-	if mode == "compact" {
+	if mode == "live-restart" {
+		t.Setenv(holdEnv, "0s")
+		h.restartServer()
+		reloaded, err := runs.GetRun(h.ctx, id)
+		if err != nil || reloaded.WorkerCheckpoint == nil || reloaded.WorkerCheckpoint.HoldUntilUS != waiting.WorkerCheckpoint.HoldUntilUS {
+			t.Fatal("restart changed hold", err)
+		}
+	} else if compact && !live {
 		h.restartServer()
 	}
-	if mode != "twice" {
+	if runtimeLost || (!twice && !live) {
 		h.restartRuntime()
 	}
 	var releaseCollection func()
@@ -298,12 +369,29 @@ func workerQuestionProcess(t *testing.T, mode string) {
 		}
 		op.request("POST", "/v1/runs/"+id+"/input", reply, 200, map[string]string{"Idempotency-Key": "report-format"})
 	}
-	if faults {
+	if mode == "live-queue" {
+		expire()
+		for {
+			var released, stillPaused bool
+			if err = pool.QueryRow(h.ctx, `SELECT a.release_completed_at IS NOT NULL,r.input_active_until IS NULL FROM stage_allocations a JOIN stage_executions s USING(stage_execution_id) JOIN workflow_runs r ON r.run_id=s.run_id WHERE a.allocation_id=$1`, original).Scan(&released, &stillPaused); err != nil || !stillPaused || h.gateway.Calls() != beforeWait {
+				t.Fatal("answer ran during Queue Pause", err)
+			}
+			if released {
+				break
+			}
+			select {
+			case <-h.ctx.Done():
+				t.Fatal(h.ctx.Err())
+			case <-time.After(100 * time.Millisecond):
+			}
+		}
+	}
+	if faults || mode == "live-queue" {
 		if _, err = runs.UpdateOwnerQueueControl(h.ctx, runstore.UpdateOwnerQueueControlParams{OwnerID: waiting.OwnerID, ExpectedRevision: pause.Revision}); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if mode == "twice" {
+	if twice {
 		first := waiting.WorkerCheckpoint
 		var next runStatus
 		for {
@@ -322,20 +410,24 @@ func workerQuestionProcess(t *testing.T, mode string) {
 			case <-time.After(100 * time.Millisecond):
 			}
 		}
-		if next.HumanInput.Question != nextQuestion || len(next.Outputs) != 0 || h.gateway.Calls() != 6 {
+		if next.HumanInput.Question != nextQuestion || len(next.Outputs) != 0 || h.gateway.Calls() != 3+priorCalls {
 			t.Fatal("unexpected second question")
 		}
 		current, err := runs.GetRun(h.ctx, id)
 		if err != nil || current.WorkerCheckpoint == nil || len(first.Parts) != 1 || len(current.WorkerCheckpoint.Parts) != 2 || !first.Parts[0].SameExact(current.WorkerCheckpoint.Parts[0]) || first.Artifact.SameExact(current.WorkerCheckpoint.Artifact) {
 			t.Fatal("expected a shared prefix and a new root", err)
 		}
-		if remaining() > allowance {
+		if remaining() >= allowance {
 			t.Fatal("renewed author budget")
 		}
 		op.request("POST", "/v1/runs/"+id+"/input", reply, 200, map[string]string{"Idempotency-Key": "report-format"})
 		op.request("POST", "/v1/runs/"+id+"/input", reply, 409, map[string]string{"Idempotency-Key": "stale-format"})
-		h.restartServer()
-		h.restartRuntime()
+		if !live {
+			h.restartServer()
+			h.restartRuntime()
+		} else if mode == "live-twice-expire" {
+			expire()
+		}
 		for {
 			var retired bool
 			if err := pool.QueryRow(h.ctx, `SELECT EXISTS(SELECT 1 FROM artifact_retired_bindings WHERE scope_id=$1 AND namespace='checkpoints' AND name=$2)`, id, first.Artifact.Name).Scan(&retired); err != nil {
@@ -357,6 +449,16 @@ func workerQuestionProcess(t *testing.T, mode string) {
 		}
 	}
 	status := waitForFindingsRun(t, h, id, "succeeded")
+	if live {
+		var n, kept int
+		want := 1
+		if cold {
+			want = 2
+		}
+		if err = pool.QueryRow(h.ctx, `SELECT count(DISTINCT allocation_id),count(*) FILTER(WHERE allocation_id=$2) FROM stage_allocations JOIN stage_executions USING(stage_execution_id) WHERE run_id=$1`, id, original).Scan(&n, &kept); err != nil || n != want || kept != 1 {
+			t.Fatalf("allocations %d, original %d, %v", n, kept, err)
+		}
+	}
 	// A maintenance pass can run immediately after the terminal commit.
 	var holds int
 	if err := pool.QueryRow(h.ctx, `SELECT coalesce(sum(hold_count),0) FROM artifact_binding_revisions WHERE scope_id=$1 AND namespace='checkpoints'`, id).Scan(&holds); err != nil || holds != 0 {
@@ -390,9 +492,9 @@ func workerQuestionProcess(t *testing.T, mode string) {
 	}
 	result, _ := download(t, h.client, h.baseURL+"/v1/runs/"+id+"/artifacts/outputs/result")
 	if string(result) != expectedReport || h.gateway.Calls() != total || len(status.Outputs) != 1 || len(status.Attempts) != attempts {
-		t.Fatal("unexpected author outcome")
+		t.Fatalf("author report matched=%t calls=%d want %d outputs=%d attempts=%d want %d", string(result) == expectedReport, h.gateway.Calls(), total, len(status.Outputs), len(status.Attempts), attempts)
 	}
-	if mode == "compact" {
+	if compact {
 		h.gateway.mu.Lock()
 		count := h.gateway.compactions
 		h.gateway.mu.Unlock()

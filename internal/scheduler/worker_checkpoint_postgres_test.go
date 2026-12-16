@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -16,6 +17,8 @@ import (
 	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/configtest"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
+	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/credentials"
 	"github.com/grauwolf32/contractor/internal/operations"
 	"github.com/grauwolf32/contractor/internal/operations/humaninput"
@@ -25,6 +28,18 @@ import (
 
 func TestWorkerCheckpointReplayAndTransfer(t *testing.T) {
 	runWorkerCheckpoint(t, "")
+}
+
+func TestSharedLiveAuthorReply(t *testing.T) {
+	for _, mode := range []string{"live", "live-short"} {
+		t.Run(mode, func(t *testing.T) { runWorkerCheckpoint(t, mode) })
+	}
+}
+
+func TestLiveAuthor(t *testing.T) {
+	for _, mode := range []string{"live-cancel", "live-expire", "live-expired-answer", "live-restart", "live-lease", "live-release-recovery", "live-boundary", "live-admitted", "live-active-expired"} {
+		t.Run(mode, func(t *testing.T) { runWorkerCheckpoint(t, mode) })
+	}
 }
 
 func TestCheckpointRecovery(t *testing.T) {
@@ -41,11 +56,16 @@ func (p checkpointCompletionFault) EnterFinalizingWithResult(context.Context, ru
 
 func runWorkerCheckpoint(t *testing.T, fault string) {
 	ctx := t.Context()
+	live := strings.HasPrefix(fault, "live")
+	same := live && fault != "live-expire" && fault != "live-restart" && fault != "live-lease" && fault != "live-boundary" && fault != "live-release-recovery"
 	root := configtest.CopyWithPolicies(t, "../../testdata/configs")
 	for dir, file := range map[string]string{"instructions": "question-writer.md", "agent-templates": "question-writer.yaml", "workflows": "author.yaml"} {
 		b, err := os.ReadFile("../../testdata/human-input/" + file)
 		if err != nil {
 			t.Fatal(err)
+		}
+		if file == "author.yaml" && fault == "live-short" {
+			b = bytes.Replace(b, []byte("timeoutSeconds: 3600"), []byte("timeoutSeconds: 90"), 1)
 		}
 		if err = os.WriteFile(filepath.Join(root, dir, file), b, 0600); err != nil {
 			t.Fatal(err)
@@ -65,6 +85,16 @@ func runWorkerCheckpoint(t *testing.T, fault string) {
 		t.Fatal(err)
 	}
 	store := h.store.WithInputCipher(cipher)
+	if live {
+		h.scheduler.options.AskHumanHold = 5 * time.Minute
+	}
+	h.scheduler.options.AuthorWaits = store
+	h.scheduler.options.ConfirmAuthorLease = func(a controlplane.Reservation) (controlplane.Reservation, error) {
+		if fault == "live-lease" {
+			return a, controlplane.ErrAllocationLost
+		}
+		return a, nil
+	}
 	storage := artifactpgtest.NewStorage()
 	ops, err := operations.NewRegistry(humaninput.New(h.pool, storage, cipher))
 	if err != nil {
@@ -86,6 +116,7 @@ func runWorkerCheckpoint(t *testing.T, fault string) {
 			t.Fatal("missing policy")
 		}
 		if h.invoker.calls == 1 {
+			a.BindingName = contracts.CheckpointBinding(a.Run, a.Stage).Name
 			sender = a
 			if g.Checkpoint != nil {
 				t.Fatal("unexpected checkpoint")
@@ -134,11 +165,17 @@ func runWorkerCheckpoint(t *testing.T, fault string) {
 			h.invoker.pause = &exact
 		} else {
 			receiver = a
-			if g.Checkpoint == nil || !exact.SameExact(g.Checkpoint.Artifact) || g.AllocationID == sender.Allocation {
-				t.Fatal("changed pin")
-			}
-			if _, err := store.ReadWorkerCheckpoint(ctx, sender, exact); !errors.Is(err, runstore.ErrInvalid) {
-				t.Fatal("stale sender", err)
+			if same {
+				if g.Checkpoint != nil || sender.Allocation != g.AllocationID || sender.Stage != g.StageExecutionID {
+					t.Fatal("lost original allocation")
+				}
+			} else {
+				if g.Checkpoint == nil || !exact.SameExact(g.Checkpoint.Artifact) || g.AllocationID == sender.Allocation {
+					t.Fatal("changed pin")
+				}
+				if _, err := store.ReadWorkerCheckpoint(ctx, sender, exact); !errors.Is(err, runstore.ErrInvalid) {
+					t.Fatal("stale sender", err)
+				}
 			}
 			wrong := exact.Clone()
 			*wrong.Revision = "other"
@@ -148,6 +185,17 @@ func runWorkerCheckpoint(t *testing.T, fault string) {
 			body, err := store.ReadWorkerCheckpoint(ctx, a, exact)
 			if err != nil || !bytes.Contains(body.Payload.Data, []byte(`"answer":"both"`)) {
 				t.Fatal("resume", err)
+			}
+			if same {
+				current, err := store.GetRun(ctx, a.Run)
+				if err != nil || current.InputStageID == nil || current.InputActiveUntil == nil || !current.InputActiveUntil.Equal(h.invoker.deadlines[1]) {
+					t.Fatal("resumed deadline drift", err)
+				}
+				fixture := contractstest.ReadFile(t, "api", "testdata", "v1alpha1", "worker-live-reply.json")
+				expected := bytes.Replace(bytes.TrimSpace(fixture), []byte("req1"), []byte(*current.InputStageID), 1)
+				if !bytes.Equal(body.Payload.Data, expected) {
+					t.Fatal("unexpected live reply payload")
+				}
 			}
 			h.invoker.pause = nil
 			h.invoker.result = final
@@ -218,6 +266,135 @@ func runWorkerCheckpoint(t *testing.T, fault string) {
 				t.Fatal("late receiver")
 			}
 		}
+	}
+	if live {
+		step()
+		held("holding")
+		r := run()
+		if !r.AwaitingInput || r.InputActiveUntil != nil || r.SchedulerClaim != nil || len(h.workers.allocator.grants) != 1 || h.workers.releaseCalls != 0 {
+			t.Fatal("incorrect parked resources")
+		}
+		q, err := store.PendingInput(ctx, r.OwnerID, r.RunID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		offset := 3300 * time.Second
+		if fault == "live-short" {
+			offset = 0
+		}
+		if q.ExpiresAt.Sub(time.UnixMicro(r.WorkerCheckpoint.HoldUntilUS)) != offset {
+			t.Fatal("different clock origins")
+		}
+		if worked, err := h.scheduler.progressClaim(ctx, resolved.LaneClassModel, nil, true); worked || err != nil {
+			t.Fatal("claimed early", err)
+		}
+		if fault == "live-cancel" {
+			if _, err = store.RequestRunCancellation(ctx, r.RunID, runstore.WorkflowRunCancellation{Code: runstore.CancellationUserRequested, RequestedAt: time.Now()}); err != nil {
+				t.Fatal(err)
+			}
+			step()
+			verifyClosed(runstore.RunCancelled)
+			return
+		}
+		if fault == "live-expire" || fault == "live-expired-answer" || fault == "live-release-recovery" {
+			if fault == "live-expired-answer" {
+				if _, err = store.UpdateOwnerQueueControl(ctx, runstore.UpdateOwnerQueueControlParams{OwnerID: r.OwnerID, Paused: true}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, err = h.pool.Exec(ctx, `UPDATE workflow_runs SET worker_checkpoint=jsonb_set(worker_checkpoint,'{holdUntilUs}','1'::jsonb) WHERE run_id='run-1'`); err != nil {
+				t.Fatal(err)
+			}
+			if fault == "live-release-recovery" {
+				h.scheduler.persistence = &repeatProgressionFault{PostgresPersistence: pg, mode: "before"}
+				if worked, err := h.scheduler.progressClaim(ctx, resolved.LaneClassModel, nil, true); !worked || !errors.Is(err, errStagePilotLostAcknowledgement) {
+					t.Fatal("missing fault", err)
+				}
+				held("accepted")
+				restart()
+			}
+			if worked, err := h.scheduler.progressClaim(ctx, resolved.LaneClassModel, nil, true); !worked || err != nil {
+				t.Fatal("expiry", err)
+			}
+			held("waiting")
+			after, err := store.PendingInput(ctx, r.OwnerID, r.RunID)
+			if err != nil || after.RequestID != q.RequestID || !after.ExpiresAt.Equal(q.ExpiresAt) || len(h.workers.allocator.grants) != 0 {
+				t.Fatal("deadline or slot after expiry", err)
+			}
+			if fault == "live-expired-answer" {
+				if _, err = h.pool.Exec(ctx, `UPDATE workflow_runs SET input_expires_at=clock_timestamp()-interval '1 second' WHERE run_id='run-1'`); err != nil {
+					t.Fatal(err)
+				}
+				step()
+				verifyClosed(runstore.RunFailed)
+				if run().StateReason.Code != "human_input_expired" {
+					t.Fatal(run().StateReason)
+				}
+				return
+			}
+		}
+		if fault == "live" {
+			// Age the original admission past its deadline after opening.
+			// The local continuation has only the independently saved allowance.
+			if _, err = h.pool.Exec(ctx, `UPDATE stage_executions SET admitted_at=admitted_at-interval '2 days' WHERE stage_execution_id=$1`, sender.Stage); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if fault == "live-restart" {
+			restart()
+		}
+		reply := runstore.InputReply{RequestID: q.RequestID, Choice: "both"}
+		if _, err = store.AnswerHumanInput(ctx, r.OwnerID, r.RunID, "live-answer", reply); err != nil {
+			t.Fatal(err)
+		}
+		if fault == "live-boundary" {
+			// The answer committed first but the hold expired before local admission.
+			if _, err = h.pool.Exec(ctx, `UPDATE workflow_runs SET worker_checkpoint=jsonb_set(worker_checkpoint,'{holdUntilUs}',to_jsonb((extract(epoch from statement_timestamp())*1000000)::bigint)) WHERE run_id='run-1'`); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if fault == "live-admitted" || fault == "live-active-expired" {
+			claimed, err := store.ClaimRunnableRun(ctx, "first", time.Minute, nil, r.SchedulerLaneClass)
+			if err != nil || claimed.InputActiveUntil == nil {
+				t.Fatal("first admission", err)
+			}
+			if fault == "live-active-expired" {
+				if _, err = h.pool.Exec(ctx, `UPDATE workflow_runs SET input_answered_at=clock_timestamp()-interval '2 seconds',input_active_until=clock_timestamp()-interval '1 second' WHERE run_id='run-1'`); err != nil {
+					t.Fatal(err)
+				}
+			} else if ok, err := store.AdmitAuthor(ctx, r.RunID, sender.Stage, "first", q.RequestID); err != nil || !ok {
+				t.Fatal("admission", err)
+			}
+			if err = store.ReleaseRunClaim(ctx, r.RunID, "first"); err != nil {
+				t.Fatal(err)
+			}
+			if fault == "live-admitted" {
+				restart()
+			}
+			step()
+			verifyClosed(runstore.RunFailed)
+			if h.invoker.calls != 1 {
+				t.Fatal("dispatched twice")
+			}
+			return
+		}
+		if !same {
+			if fault != "live-expire" && fault != "live-release-recovery" {
+				step()
+			}
+			held("waiting")
+			step()
+			held("resume")
+		}
+		step()
+		verifyClosed(runstore.RunSucceeded)
+		if h.invoker.calls != 2 || (same && h.workers.releaseCalls != 1) || (!same && h.workers.releaseCalls != 2) {
+			t.Fatal("unexpected allocation lifecycle")
+		}
+		if replay, err := store.AnswerHumanInput(ctx, r.OwnerID, r.RunID, "live-answer", reply); err != nil || !replay.Replayed {
+			t.Fatal("receipt lost", err)
+		}
+		return
 	}
 	switch fault {
 	case "completion", "abandoned", "upload-cancel":

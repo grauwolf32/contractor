@@ -23,38 +23,75 @@ const CheckpointMediaType = "application/vnd.contractor.worker-checkpoint+json"
 // WorkerCheckpointHold is private Run metadata. The encrypted events are only
 // in ArtifactStore. An assignment never creates a second hold.
 type WorkerCheckpointHold struct {
-	Source     string                  `json:"source"`
-	Holder     string                  `json:"holder"`
-	Phase      string                  `json:"phase"`
-	Allocation string                  `json:"allocation"`
-	Invocation string                  `json:"invocation"`
-	Artifact   contracts.ArtifactRef   `json:"artifact"`
-	KeyID      string                  `json:"keyId"`
-	Digest     string                  `json:"digest"`
-	Parts      []contracts.ArtifactRef `json:"parts,omitempty"`
-	DeadlineUS int64                   `json:"deadlineUs"`
+	HoldUntilUS int64                   `json:"holdUntilUs,omitempty"`
+	Generation  string                  `json:"generation,omitempty"`
+	Source      string                  `json:"source"`
+	Holder      string                  `json:"holder"`
+	Phase       string                  `json:"phase"`
+	Allocation  string                  `json:"allocation"`
+	Invocation  string                  `json:"invocation"`
+	Artifact    contracts.ArtifactRef   `json:"artifact"`
+	KeyID       string                  `json:"keyId"`
+	Digest      string                  `json:"digest"`
+	Parts       []contracts.ArtifactRef `json:"parts,omitempty"`
+	DeadlineUS  int64                   `json:"deadlineUs"`
+}
+
+// A second question on the same physical Stage uses the first request ID
+// for its immutable artifact names. The durable allocation never changes.
+func (h WorkerCheckpointHold) GenerationID() string {
+	if h.Generation != "" {
+		return h.Generation
+	}
+	return h.Source
+}
+
+func (h WorkerCheckpointHold) LocalResume() bool {
+	return h.Phase == "resume" && h.Holder == h.Source
+}
+
+func (h WorkerCheckpointHold) usesReplyBinding() bool {
+	return h.LocalResume() || h.Phase == "uploaded" && h.Generation != ""
 }
 
 func (h WorkerCheckpointHold) valid(run string) bool {
+	if h.Generation != "" && (len(h.Parts) == 0 || h.Generation == h.Source || !contracts.ValidResourceID(h.Generation)) {
+		return false
+	}
+	switch h.Phase {
+	case "holding":
+		if h.HoldUntilUS <= 0 || h.Holder != h.Source {
+			return false
+		}
+	case "accepted":
+		if h.HoldUntilUS < 0 || h.Holder != h.Source {
+			return false
+		}
+	case "uploaded", "waiting", "resume":
+		if h.HoldUntilUS != 0 || h.Phase == "uploaded" && h.Holder != h.Source || h.Phase == "waiting" && h.Holder == h.Source {
+			return false
+		}
+	default:
+		return false
+	}
 	if len(h.Parts) > 2 || h.Parts != nil && len(h.Parts) == 0 {
 		return false
 	}
 	for i, part := range h.Parts {
 		if part.ValidateExact() != nil || part.Namespace != h.Artifact.Namespace || !strings.HasPrefix(part.Name, "events-") ||
 			i > 0 && part.Name == h.Parts[0].Name ||
-			i == len(h.Parts)-1 && part.Name != partBinding(run, h.Source).Name {
+			i == len(h.Parts)-1 && part.Name != partBinding(run, h.GenerationID()).Name {
 			return false
 		}
 	}
-	ref := contracts.CheckpointBinding(run, h.Source)
+	ref := contracts.CheckpointBinding(run, h.GenerationID())
 	return h.Artifact.ValidateExact() == nil && h.Artifact.Namespace == ref.Namespace && h.Artifact.Name == ref.Name &&
 		contracts.ValidResourceID(h.Source) && contracts.ValidResourceID(h.Holder) && contracts.ValidResourceID(h.Allocation) && contracts.ValidBoundedOpaqueWorkerID(h.Invocation) &&
-		len(h.KeyID) == 71 && len(h.Digest) == 71 && h.DeadlineUS > 0 &&
-		((h.Phase == "uploaded" || h.Phase == "accepted") && h.Holder == h.Source || (h.Phase == "waiting" || h.Phase == "resume") && h.Holder != h.Source)
+		len(h.KeyID) == 71 && len(h.Digest) == 71 && h.DeadlineUS > 0
 }
 
 func (h WorkerCheckpointHold) aad(run string) []byte {
-	data, _ := json.Marshal([]string{"worker-checkpoint-v1", run, h.Source, h.Allocation, h.Invocation, h.KeyID, h.Digest})
+	data, _ := json.Marshal([]string{"worker-checkpoint-v1", run, h.Source, h.GenerationID(), h.Allocation, h.Invocation, h.KeyID, h.Digest})
 	return data
 }
 
@@ -63,6 +100,7 @@ func (h WorkerCheckpointHold) aad(run string) []byte {
 type CheckpointAssignment struct {
 	Run, Stage, Allocation, Agent, Namespace string
 	PlannerTimeout                           time.Duration
+	BindingName                              string
 }
 
 // One portable projection per event. Markers index the committed boundaries
@@ -141,7 +179,7 @@ var checkpointSessionID = regexp.MustCompile("^adk-session-[0-9a-f]{32}$")
 func decodeCheckpoint(data []byte, run, source string) (checkpointEnvelope, error) {
 	var envelope checkpointEnvelope
 	if len(data) > MaxCheckpointBytes || strictjson.DecodeNonNull(data, &envelope) != nil ||
-		envelope.Version != 1 || envelope.Run != run || envelope.Source != source || !contracts.ValidBoundedOpaqueWorkerID(envelope.Invocation) ||
+		envelope.Version != 1 || envelope.Run != run || (source != "" && envelope.Source != source) || !contracts.ValidResourceID(envelope.Source) || !contracts.ValidBoundedOpaqueWorkerID(envelope.Invocation) ||
 		!checkpointSessionID.MatchString(envelope.Session) ||
 		len(envelope.Events) < 2 || len(envelope.Events) > 512 || envelope.Operation < 1 || envelope.Operation > envelope.ToolCalls ||
 		envelope.ModelCalls < 1 || envelope.TotalTokens < 0 || len(envelope.Question) > 2048 || envelope.Question == "" {
@@ -223,12 +261,34 @@ func (s *PostgresStore) CheckCheckpointWriter(ctx context.Context, a CheckpointA
 	if !spec.CanAskHuman() {
 		return ErrInvalid
 	}
+	r, err := s.GetRun(ctx, a.Run)
+	if err != nil {
+		return err
+	}
+	source := a.Stage
+	if h := r.WorkerCheckpoint; h != nil && h.usesReplyBinding() && r.InputStageID != nil {
+		source = *r.InputStageID
+	}
+	if !validUploadSource(r, a, source) {
+		return ErrInvalid
+	}
 	return nil
+}
+
+func validUploadSource(run WorkflowRun, a CheckpointAssignment, source string) bool {
+	if a.BindingName != contracts.CheckpointBinding(a.Run, source).Name {
+		return false
+	}
+	h := run.WorkerCheckpoint
+	if h != nil && h.usesReplyBinding() {
+		return h.Allocation == a.Allocation && h.Source == a.Stage && run.InputStageID != nil && source == *run.InputStageID
+	}
+	return source == a.Stage
 }
 
 func (s *PostgresStore) WriteWorkerCheckpoint(ctx context.Context, a CheckpointAssignment, data []byte) (artifacts.WriteResult, error) {
 	var result artifacts.WriteResult
-	envelope, err := decodeCheckpoint(data, a.Run, a.Stage)
+	envelope, err := decodeCheckpoint(data, a.Run, "")
 	if err != nil {
 		return result, err
 	}
@@ -257,6 +317,9 @@ func (s *PostgresStore) WriteWorkerCheckpoint(ctx context.Context, a CheckpointA
 		run, err := store.GetRun(ctx, a.Run)
 		if err != nil {
 			return err
+		}
+		if !validUploadSource(run, a, envelope.Source) {
+			return ErrInvalid
 		}
 		workflow, err := resolved.DecodeResolvedWorkflowSnapshot(run.WorkflowSnapshot)
 		if err != nil {
@@ -299,6 +362,9 @@ func (s *PostgresTxStore) commitUpload(ctx context.Context, run WorkflowRun, env
 	tx := s.tx
 	repo := s.storage.Repository(tx)
 	old := run.WorkerCheckpoint
+	if old != nil && old.usesReplyBinding() {
+		h.Source, h.Holder, h.Generation = old.Source, old.Source, envelope.Source
+	}
 	if old != nil && old.Phase != "resume" {
 		if err := s.checkUploadDeadline(ctx, old.DeadlineUS); err != nil {
 			return artifacts.WriteResult{}, err
@@ -338,10 +404,14 @@ func (s *PostgresTxStore) commitUpload(ctx context.Context, run WorkflowRun, env
 	}
 	h.DeadlineUS = deadline.UnixMicro()
 	if old != nil {
-		if run.InputActiveUntil == nil || old.Holder != envelope.Source || len(old.Parts) != 1 {
+		if run.InputActiveUntil == nil || old.Holder != h.Source || len(old.Parts) != 1 || old.Generation != "" {
 			return artifacts.WriteResult{}, ErrInvalid
 		}
-		h.DeadlineUS = min(h.DeadlineUS, run.InputActiveUntil.UnixMicro())
+		if old.LocalResume() {
+			h.DeadlineUS = run.InputActiveUntil.UnixMicro()
+		} else {
+			h.DeadlineUS = min(h.DeadlineUS, run.InputActiveUntil.UnixMicro())
+		}
 	}
 	if err := s.checkUploadDeadline(ctx, h.DeadlineUS); err != nil {
 		return artifacts.WriteResult{}, err
@@ -419,7 +489,7 @@ func (s *PostgresStore) openCheckpoint(ctx context.Context, run string, h Worker
 			return empty, absent, err
 		}
 	}
-	envelope, err := decodeCheckpoint(data, run, h.Source)
+	envelope, err := decodeCheckpoint(data, run, h.GenerationID())
 	envelope.parts = parts
 	if err != nil || h.Invocation != envelope.Invocation {
 		return empty, absent, ErrInvalid
@@ -441,11 +511,18 @@ func (s *PostgresStore) ReadWorkerCheckpoint(ctx context.Context, a CheckpointAs
 		return empty, err
 	}
 	h := run.WorkerCheckpoint
-	if h == nil || h.Phase != "resume" || h.Holder != a.Stage || !h.Artifact.SameExact(ref) || run.InputActiveUntil == nil || spec.CanAskHuman() && len(h.Parts) != 1 {
+	if h == nil || h.Phase != "resume" || h.Holder != a.Stage || !h.Artifact.SameExact(ref) || run.InputActiveUntil == nil {
+		return empty, ErrInvalid
+	}
+	if h.LocalResume() {
+		if !spec.CanAskHuman() || h.Allocation != a.Allocation {
+			return empty, ErrInvalid
+		}
+	} else if spec.CanAskHuman() && h.Generation == "" && len(h.Parts) != 1 {
 		return empty, ErrInvalid
 	}
 	var receiver bool
-	if err := s.db.QueryRow(ctx, checkpointReceiverSQL, a.Run, a.Stage).Scan(&receiver); err != nil {
+	if err := s.db.QueryRow(ctx, checkpointReceiverSQL, a.Run, a.Stage, h.LocalResume(), a.Allocation, h.Artifact.Revision).Scan(&receiver); err != nil {
 		return empty, err
 	}
 	if !receiver {
@@ -472,6 +549,10 @@ func (s *PostgresStore) ReadWorkerCheckpoint(ctx context.Context, a CheckpointAs
 	if err != nil || len(suffix) > 4080 {
 		return empty, ErrInvalid
 	}
+	if h.LocalResume() {
+		result.Payload.Data = suffix
+		return result, nil
+	}
 	body := append([]byte(`{"snapshot":`), result.Payload.Data...)
 	body = append(body, ',')
 	body = append(body, suffix[1:]...)
@@ -495,6 +576,10 @@ func (s *PostgresTxStore) AcceptWorkerPause(ctx context.Context, run string, p E
 	}
 	if h.Phase == "accepted" {
 		return nil
+	}
+	if h.Phase == "holding" {
+		h.Phase = "accepted"
+		return s.saveCheckpointHold(ctx, run, *h)
 	}
 	if h.Phase != "uploaded" || p.ActiveDeadline.IsZero() {
 		return ErrInvalid
@@ -532,6 +617,7 @@ func (s *PostgresTxStore) AdvanceWorkerCheckpoint(ctx context.Context, run, from
 	switch h.Phase {
 	case "accepted":
 		h.Phase = "waiting"
+		h.HoldUntilUS = 0
 	case "waiting":
 		if r.InputActiveUntil == nil || r.InputAnsweredAt == nil {
 			return ErrInvalid

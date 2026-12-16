@@ -41,7 +41,7 @@ func (h *allocationRPCServer) checkCheckpointWriter(ctx context.Context, scope a
 	g := scope.grant
 	binding := contracts.CheckpointBinding(g.RunID, g.StageExecutionID)
 	if *input.Purpose != "checkpoint" || input.MediaType != runstore.CheckpointMediaType || input.CreateOnly == nil || *input.Size > runstore.MaxCheckpointBytes ||
-		input.Artifact.Namespace != binding.Namespace || input.Artifact.Name != binding.Name {
+		input.Artifact.Namespace != binding.Namespace || input.Artifact.Name == "" {
 		return errInvalidRequest
 	}
 	if !canWriteCheckpoint(g) || h.owner.dependencies.Checkpoints == nil {
@@ -49,10 +49,12 @@ func (h *allocationRPCServer) checkCheckpointWriter(ctx context.Context, scope a
 	}
 	bounded, cancel := artifacttransfer.StorageContext(ctx)
 	defer cancel()
-	return checkpointError(h.owner.dependencies.Checkpoints.CheckCheckpointWriter(bounded, assignment(g)))
+	a := assignment(g)
+	a.BindingName = input.Artifact.Name
+	return checkpointError(h.owner.dependencies.Checkpoints.CheckCheckpointWriter(bounded, a))
 }
 
-func (h *allocationRPCServer) writeCheckpoint(ctx context.Context, scope allocationRPCContext, data []byte) (artifacts.WriteResult, error) {
+func (h *allocationRPCServer) writeCheckpoint(ctx context.Context, scope allocationRPCContext, name string, data []byte) (artifacts.WriteResult, error) {
 	var result artifacts.WriteResult
 	err := h.withGrant(ctx, func(ctx context.Context, g controlplane.AllocationGrant) error {
 		if _, err := h.owner.runStoreForGrant(scope.grant.AllocationID, g, scope.identity, true); err != nil {
@@ -63,6 +65,7 @@ func (h *allocationRPCServer) writeCheckpoint(ctx context.Context, scope allocat
 		}
 		var err error
 		a := assignment(g)
+		a.BindingName = name
 		a.PlannerTimeout = h.owner.dependencies.PlannerTimeout
 		result, err = h.owner.dependencies.Checkpoints.WriteWorkerCheckpoint(ctx, a, data)
 		return checkpointError(err)
@@ -84,7 +87,7 @@ func (h *allocationRPCServer) readCheckpoint(ctx context.Context, scope allocati
 		if _, err := h.owner.runStoreForGrant(scope.grant.AllocationID, g, scope.identity, true); err != nil {
 			return err
 		}
-		if g.Lost || g.AskHuman == nil || g.Checkpoint == nil || !g.Checkpoint.Artifact.SameExact(input.Artifact) || h.owner.dependencies.Checkpoints == nil {
+		if g.Lost || g.AskHuman == nil || (g.Checkpoint == nil || !g.Checkpoint.Artifact.SameExact(input.Artifact)) && !canWriteCheckpoint(g) || h.owner.dependencies.Checkpoints == nil {
 			return errArtifactAccessDenied
 		}
 		var err error

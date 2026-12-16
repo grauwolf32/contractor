@@ -2076,38 +2076,58 @@ reader the accepted copy revision. Keep ordinary cancellation, cost,
 deadline, deletion and retention rules. Never allocate a child Run or wait
 inside a Server operation for a Worker.
 
-**SCH-R196.** For [WFL-R114](../configuration/workflows.md) accept a pause
-only with a matching admitted upload, invocation and remaining active time.
-Fence the producer. Commit acceptance with the physical candidate and
-transfer the private root and its holds with each ordinary `next` decision. The
-first edge has no Workflow output mapping. Release the slot before opening
-the owner request. A successful upload alone cannot open a question.
+**SCH-R196.** For [WFL-R114](../configuration/workflows.md), require a
+joined Worker pause, matching admitted upload, invocation and remaining
+active time. Upload alone cannot open a question. Use SCH-R195 for the
+request, encrypted decision, receipt and active allowance.
 
-Apply SCH-R195 using the earlier of the author and waiting operation
-deadlines. Bound placement and execution of the fresh receiver by the
-resumed deadline even when its own admission would allow more time. Keep
-the original StageContext pins. Never resolve a newer binding or transfer
-a workspace. The receiver can use a different Runtime. Neither transition
-consumes a failure retry. Only the finishing author publishes its report.
+With a positive hold, verify the exact snapshot and commit the question
+and hold together before finalizing the author. PostgreSQL samples opening
+time once. Subtract it from the active deadline and store the positive
+remainder in microseconds. The owner deadline is opening plus
+`timeoutSeconds`. The allocation deadline is opening plus the smaller of
+ServerConfig `scheduler.askHumanHold` and Workflow `timeoutSeconds`. Keep both absolute instants. Neither
+heartbeat, restart, Queue Pause nor answer changes them. Release the
+Scheduler claim, lane, model capacity and Gateway route. The Runtime slot
+stays occupied under its ordinary confirmed lease. No A2A call spans the wait.
 
-For a second pause keep the existing capacity reservation. Carry forward
-the earlier active deadline of the resumed author and its own admission.
-Verify the immediate producer's release again. Open a new request only for
-that wait. The prior answer is covered by the new encrypted generation.
-Never use a previous acceptance to advance the new wait. Apply SCH-R195
-independently at each wait within the same parent deadline.
+On the first eligible claim after an answer, resume the unspent clock once.
+While the original Worker and confirmed lease survive, reacquire model
+capacity and route admission. Under the Run lock check Queue Pause, claim,
+Stage, request, answer and both applicable deadlines. Admit one continuation
+on the same allocation only strictly before the hold and active deadlines.
+The original Stage admission no longer measures elapsed active time. A
+second question repeats the same calculation with the unspent remainder.
+Each question has its own identity and receipt. Preserve parent cancellation.
+Expiry of the hold alone never expires the question or resets active time.
 
-**SCH-R197.** Record the absolute source deadline at upload from the
-admitted Stage and its allowance. Never extend it at restart. Recovery
-requires a committed Planner completion with the matching pause, invocation
-and exact revision. An interrupted call follows the usual interruption
-policy. Before opening the question, check the exact producer's completed
-release marker. Defer while cleanup is pending. A confirmed answer survives
-Queue Pause. Reuse its receipt and the selected successor on lost replies.
-After a receiver completion, reconcile its saved result under the remaining
-active deadline without dispatching it again. These rules ensure one
-accepted decision and one logical continuation target per wait. They provide no
-exactly-once guarantee for a physical Gateway call.
+On expiry or loss before local admission, close the original Planner request,
+fence the producer and transfer its exact holds on ordinary `next` edges.
+The first edge publishes nothing. Materializing an already opened wait
+uses its reserved request ID even under Queue Pause. No new work starts
+there. Require completed release before admitting a fresh receiver. For
+zero hold, release before opening the question and use the earlier of the
+source and operation deadlines at opening. Bound placement and fresh
+execution by the resumed deadline. Keep the original StageContext pins.
+Never resolve a newer binding or transfer a workspace. Only the finishing
+author publishes the report. Neither path consumes a failure retry.
+
+**SCH-R197.** At upload record the absolute active deadline of the author.
+Use the resumed deadline on local continuation. Recovery requires the
+committed park or a completed Planner pause with the matching invocation
+and exact revision. Recover the same question and receipt after process
+loss. Reconcile a completed continuation from the saved result. Once local
+dispatch is admitted an interrupted invocation follows the ordinary
+interruption policy. Never redispatch it from the older snapshot.
+
+Use the indexed allocation deadline to claim one overdue parked or
+finalizing author at a time outside the lanes, including under Queue Pause.
+Exclude active local Runs, live claims and locked rows. Use ordinary claim
+renewal through finalization. Drain due work after success and poll again
+after an empty or failed pass. This pass cannot start a continuation clock
+or invoke a model. Local eligibility ends at the recorded instant even
+when poll, finalization, cleanup and heartbeat acknowledgements delay
+physical slot reuse. Retry incomplete release through terminal recovery.
 
 At each release-monitor poll, attempt one expired upload outside Workflow
 lanes, including during Queue Pause. Use the deadline index and exclude

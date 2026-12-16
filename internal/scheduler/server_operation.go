@@ -40,9 +40,10 @@ func (s *Scheduler) executeServerOperation(ctx context.Context, run runstore.Wor
 		return fail("server_operation_unavailable", "Server operation execution is unavailable", false)
 	}
 	// Terminal release may still be reconciling an unacknowledged edge.
-	// Its completion marker is monotone. Do not park a Run with a live slot.
-	if h := run.WorkerCheckpoint; h != nil && h.Phase == "waiting" && (run.InputStageID == nil || *run.InputStageID != execution.StageExecutionID) {
-		if !s.now().Before(time.UnixMicro(h.DeadlineUS)) {
+	// Its completion marker is monotone. A parked question keeps its
+	// original deadline while the fresh receiver waits for release.
+	if h := run.WorkerCheckpoint; h != nil && h.Phase == "waiting" {
+		if (run.InputStageID == nil || *run.InputStageID != execution.StageExecutionID) && !s.now().Before(time.UnixMicro(h.DeadlineUS)) {
 			return fail("stage_deadline_exceeded", "Stage execution deadline expired", false)
 		}
 		rows, err := s.store.ListStageAllocations(ctx, h.Source)
@@ -74,7 +75,9 @@ func (s *Scheduler) executeServerOperation(ctx context.Context, run runstore.Wor
 			return err
 		}
 		execution = admitted
-		deadline = s.stageDeadline(execution, workflow.stage)
+		if run.InputStageID == nil || *run.InputStageID != execution.StageExecutionID {
+			deadline = s.stageDeadline(execution, workflow.stage)
+		}
 	}
 	if !s.now().Before(deadline) {
 		return fail("stage_deadline_exceeded", "Stage execution deadline expired", true)

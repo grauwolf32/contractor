@@ -17,6 +17,9 @@ func (w executableWorkflow) resumedAuthor() bool {
 }
 
 func (w executableWorkflow) activeDeadline(run runstore.WorkflowRun, stage time.Time) time.Time {
+	if h := run.WorkerCheckpoint; h != nil && h.LocalResume() && run.InputActiveUntil != nil {
+		return *run.InputActiveUntil
+	}
 	if w.resumedAuthor() && run.InputActiveUntil != nil && run.InputActiveUntil.Before(stage) {
 		return *run.InputActiveUntil
 	}
@@ -37,9 +40,9 @@ func workerBindingRequirements(run runstore.WorkflowRun, w executableWorkflow, e
 		if h == nil || h.Phase != "resume" || h.Holder != e.StageExecutionID || run.InputActiveUntil == nil {
 			return nil, errInvalidRunState
 		}
-		source = h.Source
+		source = h.GenerationID()
 		mode := "resume"
-		if w.stage.CanAskHuman() {
+		if w.stage.CanAskHuman() && h.Generation == "" {
 			mode = contracts.ResumeAndAsk
 		}
 		bindings[0].Checkpoint = &contracts.WorkerCheckpoint{Mode: mode, Artifact: h.Artifact.Clone()}

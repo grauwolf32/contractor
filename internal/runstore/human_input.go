@@ -181,6 +181,11 @@ func (s *PostgresTxStore) WaitForInput(ctx context.Context, run, id, claim strin
 			return false, ErrInvalid
 		}
 	}
+	return s.openQuestion(ctx, run, id, claim, deadline, c, form)
+}
+
+func (s *PostgresTxStore) openQuestion(ctx context.Context, run, id, claim string, deadline time.Time, c InputCipher, form resolved.HumanInputForm) (bool, error) {
+	var err error
 	var previous *string
 	d := decision{run: run, id: id, key: c.KeyID(), body: inputBody{Form: form}}
 	if err = s.tx.QueryRow(ctx, `SELECT owner_id,input_stage_id FROM workflow_runs WHERE run_id=$1`, run).Scan(&d.owner, &previous); err != nil {

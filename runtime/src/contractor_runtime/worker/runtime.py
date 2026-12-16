@@ -487,7 +487,7 @@ class AdkWorkerRuntime:
         invocation_id = correlation_fields().get("invocationId") or f"worker-{uuid.uuid4().hex}"
         conversation = self._conversation
         if conversation is not None:
-            if self._conversation_used:
+            if self._conversation_used and conversation.pause is None:
                 return await self.failure_completion(
                     "worker_request_invalid", "Conversation already admitted"
                 ), {}
@@ -506,7 +506,11 @@ class AdkWorkerRuntime:
 
         try:
             async with self._invocation.own(
-                invocation_id, restore if self._context.checkpoint is not None else None
+                invocation_id,
+                restore
+                if self._context.checkpoint is not None
+                or (conversation is not None and conversation.pause is not None)
+                else None,
             ) as (session_id, budget):
                 with bind_correlation(invocationId=invocation_id):
                     completion, attributes = await self._execute_invocation(
@@ -555,8 +559,16 @@ class AdkWorkerRuntime:
             {key: ref.model_copy(deep=True) for key, ref in request.artifacts.items()}
         )
         try:
-            if self._conversation is not None and self._context.checkpoint is not None:
+            if self._conversation is not None and self._conversation.loaded is not None:
                 await self._conversation.install(self._session_lifecycle, budget)
+                if (
+                    self._conversation.live
+                    and self._conversation.base is None
+                    and self._agent is not None
+                ):
+                    self._agent.tools = [
+                        tool for tool in self._agent.tools if tool.name != "ask_human"
+                    ]
             budget.start()
             self._repeats.reset()
             if self._completion is not None:
@@ -728,7 +740,11 @@ class AdkWorkerRuntime:
             return _failure(
                 "worker_draining", "Worker is no longer accepting A2A work", True
             ), False
-        prompt = None if self._context.checkpoint is not None else _task_prompt(request)
+        prompt = (
+            None
+            if self._conversation is not None and self._conversation.loaded is not None
+            else _task_prompt(request)
+        )
         # Only an enabled terminal summarizer consumes the normal-loop
         # transcript (WRK-R147); without one no transcript is built.
         summary_secrets: tuple[str, ...] = ()
@@ -796,7 +812,7 @@ class AdkWorkerRuntime:
                     secrets=_summarizer_secrets(self._context),
                 )
             async with deadline.scope, invocation_deadline(deadline.when):
-                if self._conversation is not None and self._context.checkpoint is not None:
+                if self._conversation is not None and self._conversation.loaded is not None:
                     try:
                         await self._conversation.restore_events(
                             self._session_lifecycle, self._compaction

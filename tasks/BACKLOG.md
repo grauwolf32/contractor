@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-141 open tasks: 24 in progress, 95 pending, 4 partial, 18 deferred. 2416 finished: 2391 completed, 25 archived.
+142 open tasks: 25 in progress, 95 pending, 4 partial, 18 deferred. 2417 finished: 2392 completed, 25 archived.
 
 ## In progress
 
@@ -35,6 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V581-013](v581-013-hold-author-allocation.yml) | execution-core | feature | P1 | Hold the asking author's allocation for five minutes and resume from memory |
 
 ## Pending
 
@@ -216,7 +217,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V581-010](v581-010-conversation-reuse-acceptance.yml) | chore | P2 | V581-009 | Verify repeated waits, compacted history and independent reviewers under one slot |
+| [V581-010](v581-010-conversation-reuse-acceptance.yml) | chore | P2 | V581-009, V581-013 | Verify repeated waits, compacted history and independent reviewers under one slot |
 
 ## Partial (non-blocking)
 
@@ -259,7 +260,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 10 | 74 | 110 | 73 | 152 |
+| Run execution core (`execution-core`) | 11 | 75 | 110 | 73 | 153 |
 | Planners and the Worker model boundary (`planner-worker`) | 14 | 73 | 88 | 71 | 146 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
@@ -278,4 +279,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 57 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
-| Quality, CI and process (`quality`) | 16 | 2 | 42 | 188 | 35 |
+| Quality, CI and process (`quality`) | 16 | 2 | 42 | 189 | 35 |

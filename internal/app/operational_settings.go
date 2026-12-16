@@ -29,6 +29,7 @@ type OperationalSettings struct {
 // SchedulerSettings are the Workflow Scheduler's process budgets. A Runtime
 // batch is not a Scheduler operation: RuntimeLifecycleSettings bound it.
 type SchedulerSettings struct {
+	AskHumanHold        time.Duration
 	PollInterval        time.Duration
 	ClaimDuration       time.Duration
 	LeaseScanInterval   time.Duration
@@ -86,6 +87,7 @@ type operationalSpec struct {
 		OperationTimeout    *string `yaml:"operationTimeout"`
 		FinalizationTimeout *string `yaml:"finalizationTimeout"`
 		AbortTimeout        *string `yaml:"abortTimeout"`
+		AskHumanHold        *string `yaml:"askHumanHold"`
 	} `yaml:"scheduler"`
 	RuntimeLifecycle struct {
 		PrepareTimeout *string `yaml:"prepareTimeout"`
@@ -129,6 +131,7 @@ func defaultOperationalSettings() OperationalSettings {
 			OperationTimeout:    30 * time.Second,
 			FinalizationTimeout: 10 * time.Second,
 			AbortTimeout:        10 * time.Second,
+			AskHumanHold:        5 * time.Minute,
 		},
 		RuntimeLifecycle: RuntimeLifecycleSettings{
 			PrepareTimeout: 30 * time.Second,
@@ -175,6 +178,7 @@ func (s *OperationalSettings) durations(spec operationalSpec) []operationalDurat
 		{"llmRecovery.initialDelay", "llm-recovery-initial-delay", &s.LLMRecovery.InitialDelay, spec.LLMRecovery.InitialDelay},
 		{"llmRecovery.maxDelay", "llm-recovery-max-delay", &s.LLMRecovery.MaxDelay, spec.LLMRecovery.MaxDelay},
 		{"llmRecovery.automaticWindow", "llm-recovery-automatic-window", &s.LLMRecovery.AutomaticWindow, spec.LLMRecovery.AutomaticWindow},
+		{"scheduler.askHumanHold", "scheduler-ask-human-hold", &s.Scheduler.AskHumanHold, spec.Scheduler.AskHumanHold},
 		{"scheduler.pollInterval", "scheduler-poll-interval", &s.Scheduler.PollInterval, spec.Scheduler.PollInterval},
 		{"scheduler.claimDuration", "scheduler-claim-duration", &s.Scheduler.ClaimDuration, spec.Scheduler.ClaimDuration},
 		{"scheduler.leaseScanInterval", "scheduler-lease-scan-interval", &s.Scheduler.LeaseScanInterval, spec.Scheduler.LeaseScanInterval},
@@ -246,6 +250,12 @@ func (s *OperationalSettings) validate() error {
 		return err
 	}
 	for _, setting := range s.durations(operationalSpec{}) {
+		if setting.target == &s.Scheduler.AskHumanHold {
+			if *setting.target < 0 || *setting.target%time.Microsecond != 0 {
+				return fmt.Errorf("spec.scheduler.askHumanHold must be nonnegative with microsecond precision")
+			}
+			continue
+		}
 		if *setting.target <= 0 {
 			return fmt.Errorf("spec.%s must be positive", setting.path)
 		}

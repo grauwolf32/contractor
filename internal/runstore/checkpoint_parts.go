@@ -131,7 +131,7 @@ func (s *PostgresTxStore) sealParts(ctx context.Context, scope artifacts.Scope, 
 	m.Header.Events = nil
 	combined := e.Events
 	if old := run.WorkerCheckpoint; old != nil {
-		if old.Phase != "resume" || old.Holder != e.Source || len(old.Parts) != 1 || run.InputActiveUntil == nil || run.InputStageID == nil || e.CoveredReply != *run.InputStageID {
+		if old.Phase != "resume" || old.Holder != h.Source || len(old.Parts) != 1 || run.InputActiveUntil == nil || run.InputStageID == nil || e.CoveredReply != *run.InputStageID {
 			return nil, ErrInvalid
 		}
 		current := s.WithInputCipher(cipher)
@@ -197,8 +197,8 @@ func (s *PostgresTxStore) sealParts(ctx context.Context, scope artifacts.Scope, 
 
 func (s *PostgresStore) openParts(ctx context.Context, run string, h WorkerCheckpointHold, raw []byte) ([]byte, []checkpointPart, error) {
 	var m checkpointManifest
-	if strictjson.DecodeNonNull(raw, &m) != nil || m.Header.Source != h.Source || m.Header.Run != run || m.Header.Prefix != nil || m.Header.Events != nil ||
-		len(m.Parts) != len(h.Parts) || len(m.Parts) < 1 || len(m.Parts) > 2 || m.Parts[len(m.Parts)-1].Source != h.Source ||
+	if strictjson.DecodeNonNull(raw, &m) != nil || m.Header.Source != h.GenerationID() || m.Header.Run != run || m.Header.Prefix != nil || m.Header.Events != nil ||
+		len(m.Parts) != len(h.Parts) || len(m.Parts) < 1 || len(m.Parts) > 2 || m.Parts[len(m.Parts)-1].Source != h.GenerationID() ||
 		len(m.Parts) == 2 && m.Header.CoveredReply == "" {
 		return nil, nil, ErrInvalid
 	}

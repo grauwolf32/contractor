@@ -314,6 +314,9 @@ func (s *Scheduler) existingLiveReservations(
 	workflow executableWorkflow,
 	execution runstore.StageExecution,
 ) []controlplane.Reservation {
+	if h := run.WorkerCheckpoint; h != nil && (h.LocalResume() || h.HoldUntilUS != 0) && h.Source == execution.StageExecutionID && workflow.stage.CanAskHuman() {
+		return s.authorReservations(run)
+	}
 	requirements, err := workerBindingRequirements(run, workflow, execution)
 	if err != nil {
 		return nil
