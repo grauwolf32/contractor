@@ -6,7 +6,8 @@ epic: execution-core
 kind: defect
 introduced_by: V581-009
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 89c6e75f4fa6fe04debe558a7a11e69564ed78ba
 depends_on: [V581-009]
 languages: [go]
 goal: "Wait for confirmed source release before the first conversation branch."
@@ -33,3 +34,5 @@ acceptance_criteria:
 tests:
   - command: "go test -count=1 -tags=integration ./internal/scheduler ./internal/runstore -run '^Test(ConversationFork|LiveAuthor|WorkerCheckpoint|CheckpointRecovery)'"
     covers: [A1, A2, A3]
+verification: >-
+  The PostgreSQL regression originally dispatched a reader while the source grant was live. It now defers without reserving, recovers release and reads the exact excerpts once. Targeted Scheduler and RunStore cases passed.
