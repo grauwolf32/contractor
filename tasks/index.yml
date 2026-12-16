@@ -452,6 +452,12 @@ execution_policy:
     P3: Low-impact correction with no user-visible failure, such as documentation, dead code or test hygiene.
 
 milestones:
+  - id: independent-data-research-2026-12
+    exit_task: V585-001
+    outcome: >-
+      An owner starts a single Project Run with a question and a data
+      package. Agents propose, test and revisit hypotheses and return a
+      review and reusable working files without manual handoffs.
   - id: project-material-inputs-2026-12
     exit_task: V583-002
     outcome: >-
