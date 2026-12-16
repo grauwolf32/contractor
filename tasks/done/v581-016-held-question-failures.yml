@@ -6,7 +6,8 @@ epic: execution-core
 kind: defect
 introduced_by: V581-013
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 49400571ee99f8a686ad166a954eb05cf1f7f84f
 depends_on: [V581-013]
 languages: [go]
 goal: "Terminate overdue questions independently of release and preserve capacity failures."
@@ -33,3 +34,5 @@ acceptance_criteria:
 tests:
   - command: "go test -count=1 -tags=integration ./internal/scheduler ./internal/runstore -run '^Test(LiveAuthor|SharedLiveAuthor|WorkerCheckpoint|CheckpointRecovery|HumanInput)'"
     covers: [A1, A2, A3]
+verification: >-
+  All three new PostgreSQL scenarios failed before the fix. Targeted Scheduler and RunStore tests passed including outstanding source release, paused queue, resumed allowance and owner capacity.
