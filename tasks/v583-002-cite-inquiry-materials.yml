@@ -5,7 +5,7 @@ milestone: project-material-inputs-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V583-001, V564-160]
 languages: [python, go, yaml, markdown]
 goal: >-
