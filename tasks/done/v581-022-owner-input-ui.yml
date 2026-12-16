@@ -5,7 +5,14 @@ milestone: worker-conversation-branches-2026-12
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 262eaa1f5e0488c7f25b463142d7f1da2f0e2cba
+verification: >-
+  Passed 15 selected Go tests including the owner question filter on disposable
+  PostgreSQL 17 and shared draft contracts, 346 UI tests and 50 Chromium tests
+  against a production UI build with synthetic responses. Checked the reply flow at
+  390, 760 and 1440 px across black, light and dark. TypeScript, scoped ESLint,
+  layer boundaries and generated clients passed. No live execution or deployment.
 depends_on: [V581-021]
 languages: [go, sql, typescript, yaml, markdown]
 goal: >-
