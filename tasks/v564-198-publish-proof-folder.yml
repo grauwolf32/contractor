@@ -1,0 +1,38 @@
+schema_version: '1.0'
+id: V564-198
+title: Verify Worker delivery of a Lean proof folder from a pinned mathematics environment
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: in_progress
+depends_on: [V564-197, V474-013, V566-043]
+languages: [python]
+goal: Let one live Worker solve a fresh problem and deliver a reusable proof directory in the same Run.
+context:
+  authority: >-
+    User 2026-12-16 asks for a new mathematics problem on the updated demo
+    with gw-home placement and a Worker-produced folder in Run scope.
+    Keep the selection of storage scope out of the model's interface.
+  review: In G50 the Worker published JSON. Post-run packaging could not demonstrate directory delivery.
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R116
+    - docs/spec/tools/workspace.md#WSP-R187
+    - docs/spec/artifacts/artifact-store.md#ART-R31
+  design: docs/research/lean-sage-20261216/plan.md
+scope:
+  in:
+    - Pin a fresh statement, a separate local control and a checker for the returned proof.
+    - Record an ordinary Run with the established DeepSeek model, math@1 and a dedicated directory writer template.
+    - Verify the exact returned files independently and record traces, native verdict, cost and transfer limits.
+  out:
+    - No managed comparison, Project output publication, model changes, third-party workloads or cloud Runs.
+acceptance_criteria:
+  - {id: A1, text: "Freeze the plan and reject an empty or altered proof before the live attempt."}
+  - {id: A2, text: "Verify Worker tool and output revision provenance. Record delivery and independent Lean outcomes separately, preserving failed attempts."}
+  - {id: A3, text: "Publish a reproducible report and update the research map."}
+tests:
+  - command: Targeted proof controls and clean replay from the Run archive
+    covers: [A1, A2]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A3]
