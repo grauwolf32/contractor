@@ -375,13 +375,18 @@
     "project-assistant@1": {
       "tools": [
         "compare_activity",
+        "compare_review_projects",
         "find_materials",
         "find_projects",
         "get_checks",
         "get_eval_leaderboard",
         "get_review_activity",
         "get_runs",
-        "prepare_report"
+        "list_review_facts",
+        "list_review_findings",
+        "list_review_hypotheses",
+        "prepare_report",
+        "suggest_duplicates"
       ],
       "infrastructureChannels": {},
       "requiresWorkspace": false,

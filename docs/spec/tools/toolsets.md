@@ -839,15 +839,15 @@ unavailable snapshot yields `review_summary_unavailable` for the turn.
 Cancellation propagates. Discard the snapshot on release. Reconsider this
 boundary if a future consumer needs dated historical comparisons.
 
-**TLS-R53.** The `project-assistant@1` Toolset exposes eight independently
+**TLS-R53.** The `project-assistant@1` Toolset exposes independently
 selected read tools to the Assistant. The Worker supplies a tool and its
 filters to [CTL-R176](../execution/control-plane.md). Server checks the
 selected grant and derives the owner and active Project from the live
 allocation as in TLS-R52. Each call uses one read-only repeatable snapshot,
 including every component of a report. Propagate cancellation and apply the
 earlier of the caller deadline and ten seconds to storage. Domain stores
-own the figures and their coverage. No tool reads file contents, individual
-review records or secrets, or changes state.
+own the figures and their coverage. The eight business views below expose no individual review
+records. No tool reads evidence, file contents or secrets, or changes state.
 
 - `find_projects` searches active ordinary Projects by literal name substring
   and lists names and update times. A Project chat sees only that Project.
@@ -876,13 +876,44 @@ Invalid tool input yields `tool_input_invalid`. Denied, unavailable or
 malformed reads yield `assistant_view_unavailable` without automatic replay.
 Do not infer missing values.
 
+The following record views use the same live read authority and ordinary
+visibility rules as TLS-R52. In a Project chat every row belongs to that
+Project. Otherwise include all the owner's visible Projects. Never let a
+model pass an owner or Project selector.
+
+- `compare_review_projects` counts current hypotheses, findings, informational
+  facts and already marked duplicates for each Project, including empty ones.
+- `list_review_findings` and `list_review_facts` give names, titles, review
+  states and effective severities. Facts are the informational subset.
+- `list_review_hypotheses` gives current statements with check and revision.
+  Use only the first 200 characters of statements and titles, including a
+  truncation marker. Count shortened entries. Omit grounds and evidence.
+
+Read pages sequentially from one, 128 rows plus lookahead, six cells per
+row, at most 256 characters per cell including identifiers. Server accepts
+pages 1 through 64. Runtime's 16-call limit also bounds pages per turn.
+Subsequent pages must carry the first page's snapshot token. Reject changed
+visibility or revisions. Token equality detects drift and grants no authority.
+Use stable row numbers for model references. Preserve routing IDs separately.
+
+`suggest_duplicates` accepts the model's original, duplicates and plain-text
+reason for each suggested group. Use only numbered entries actually returned
+by list_review_findings in this invocation. Reject reuse within or across
+groups and already marked duplicates. Allow up to 64 groups, 2–64 rows per
+group, 128 rows per call and 1–240 characters per reason. An empty proposal
+is valid. Record the loaded count and partial coverage. The model decides
+similarity without prefiltering by Server candidates. This is independent of
+analyst review in FND-R256 through FND-R259. Revisit only for a separately
+authorized decision workflow.
+
 When this Toolset is selected, Runtime owns the terminal reply envelope.
 Capture up to 16 calls across TLS-R52 and TLS-R53 in invocation order.
 Refuse excess calls before storage. Encode the model's answer as a string
 beside the recorded calls and an omission flag. Each call contains the tool
 name, duration in milliseconds, applicable period and the validated view on
 success. A missing view means unavailable. Keep arguments and raw errors
-out of the cards. Drop trailing cards with an explicit omission flag to
+out of the cards. Shorten recorded directory previews first, flag partial
+coverage and preserve the original loaded count. Drop trailing cards with an explicit omission flag to
 fit the Worker result limit. If the answer alone cannot fit its envelope,
 fail with `worker_result_invalid`. Reset the trace on every invocation and
 release. This reuses Run retention and prevents the model from authoring

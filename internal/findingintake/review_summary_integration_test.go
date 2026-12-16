@@ -187,3 +187,81 @@ func TestReviewSummaryAllocationVisibility(t *testing.T) {
 		t.Fatal("deleting project counted as active")
 	}
 }
+
+func TestAssistantRecordPages(t *testing.T) {
+	ctx := t.Context()
+	pool := isolatedFindingPool(t, ctx)
+	intake, err := New(pool, artifactpgtest.NewStorage())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, fixture := range []struct {
+		owner, project string
+		count          int
+	}{{"owner", "one", 129}, {"owner", "two", 1}, {"other", "outside", 1}} {
+		owner, id := fixture.owner, fixture.project
+		createInboxProject(t, ctx, pool, owner, id)
+		createInboxAudit(t, ctx, pool, owner, id, "audit-"+id)
+		writer := quotaSubmissionGrant(t, ctx, pool, owner, id, "writer-"+id)
+		evidence := fixtureEvidence(t, ctx, pool, writer)
+		for i := range fixture.count {
+			sub := testSubmission("fixture-"+id, fmt.Sprintf("case-%d", i), evidence)
+			if i == 0 {
+				sub.Proposal.SeveritySuggestion = "informational"
+			}
+			if _, _, err := intake.Submit(ctx, writer, sub); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if _, err := pool.Exec(ctx, `INSERT INTO audit_hypotheses(hypothesis_id,audit_id,source_key,fixed,ordinal,current_bytes,current_revision)
+   VALUES($1,$2,'test',true,1,100,1)`, "h-"+id, "audit-"+id); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := pool.Exec(ctx, `INSERT INTO audit_hypothesis_revisions(hypothesis_id,audit_id,revision,document)
+   VALUES($1,$2,1,json_build_object('id',$1::text,'revision',1,'statement','Quarterly statement','grounds','hidden','origin',json_build_object('audit_id',$2::text)))`, "h-"+id, "audit-"+id); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := pool.Exec(ctx, `UPDATE audits SET hypothesis_count=1,hypothesis_revision_count=1 WHERE audit_id=$1`, "audit-"+id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	scope := AssistantScope{Owner: "owner"}
+	for _, local := range []bool{false, true} {
+		project := "one"
+		n := 2
+		if local {
+			scope.Project = &project
+			n = 1
+		}
+		for _, tool := range []string{contracts.AssistantFacts, contracts.AssistantFindings, contracts.AssistantHypotheses, contracts.AssistantBreakdown} {
+			p, err := scope.ReviewPage(ctx, pool, tool, 1, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			b, _ := json.Marshal(p)
+			if strings.Contains(string(b), "outside") || strings.Contains(string(b), "hidden") {
+				t.Fatal("foreign or private data")
+			}
+			if tool == contracts.AssistantFindings {
+				if len(p.Rows) != 128 || !p.More {
+					t.Fatal("missing lookahead")
+				}
+				tail, err := scope.ReviewPage(ctx, pool, tool, 2, p.Revision)
+				if err != nil || len(tail.Rows) != n || tail.More {
+					t.Fatalf("invalid tail %v %v", tail, err)
+				}
+				if _, err := scope.ReviewPage(ctx, pool, tool, 2, "bad"); !errors.Is(err, ErrAccessDenied) {
+					t.Fatal("stale continuation accepted")
+				}
+			} else if len(p.Rows) != n || p.More {
+				t.Fatalf("invalid page %v", p)
+			}
+			if tool == contracts.AssistantBreakdown && strings.Join(p.Rows[0][2:], ",") != "1,129,1,0" {
+				t.Fatal(p.Rows[0])
+			}
+			if tool == contracts.AssistantHypotheses && p.Rows[0][3] != "Quarterly statement" {
+				t.Fatal(p.Rows[0])
+			}
+		}
+	}
+}

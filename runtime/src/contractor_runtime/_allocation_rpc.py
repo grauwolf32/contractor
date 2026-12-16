@@ -197,7 +197,7 @@ class AllocationRPC:
             "ReadAssistantView",
             value,
             runtime_pb2.AssistantQuery,
-            16 << 10,
+            256 << 10,
             self._timeout,
         )
 

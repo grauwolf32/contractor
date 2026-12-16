@@ -2079,7 +2079,8 @@ only [selected aggregate counts](../tools/toolsets.md#tls-r52), a scope
 category and a UTC snapshot time. Unknown fields are invalid.
 
 ReadAssistantView accepts one selected [business tool](../tools/toolsets.md#tls-r53)
-and its typed period or directory filters. Reject unknown fields and invalid
+and its typed period or directory filters, including the record page and
+snapshot token for continuations. Reject unknown fields and invalid
 combinations. The live allocation determines owner, Project and read authority.
 Return one typed UTC snapshot with scope, note, partial flag, metrics, column
 names and matching rows. Apply LIM-CTL-29 and the same allocation checks as

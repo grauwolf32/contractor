@@ -1806,3 +1806,50 @@
     }
   }
 }
+
+.assistant-ui .as-directory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-height: min(390px, 48dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  > a,
+  .as-proposal a {
+    display: grid;
+    gap: 3px;
+    text-decoration: none;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+    &:hover,
+    &:focus-visible {
+      background: var(--surface-raised);
+    }
+  }
+  small {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  strong {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .as-reason {
+    background: var(--surface-raised);
+    padding: 9px 10px;
+    border-radius: 8px;
+    margin-top: 8px;
+    color: var(--text);
+    b {
+      color: var(--assistant);
+      margin-right: 6px;
+    }
+  }
+  .as-show-rows {
+    padding: 9px;
+    color: var(--assistant);
+    background: none;
+    border: none;
+    font: inherit;
+  }
+}

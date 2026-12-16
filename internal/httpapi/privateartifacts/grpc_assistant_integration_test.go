@@ -83,6 +83,19 @@ func TestAssistantViewsPostgres(t *testing.T) {
 		}
 	}
 	check(global, assistantQuery{Tool: contracts.AssistantEvals})
+	for _, tool := range []string{contracts.AssistantFacts, contracts.AssistantFindings, contracts.AssistantHypotheses, contracts.AssistantBreakdown} {
+		for _, scope := range []findingintake.AssistantScope{local, global} {
+			page := check(scope, assistantQuery{Tool: tool, Page: 1})
+			if len(page.Metrics) != 4 || len(page.Columns) != 6 {
+				t.Fatal(page)
+			}
+		}
+		for _, q := range []assistantQuery{{Tool: tool, Page: 0}, {Tool: tool, Page: 65}, {Tool: tool, Page: 1, Query: "outside"}, {Tool: tool, Page: 2}, {Tool: tool, Page: 1, Revision: "100"}} {
+			if q.valid() {
+				t.Fatal("invalid register query", q)
+			}
+		}
+	}
 	for _, pair := range []struct {
 		s    findingintake.AssistantScope
 		tool string

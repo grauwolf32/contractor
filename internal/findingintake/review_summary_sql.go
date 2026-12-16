@@ -19,7 +19,7 @@ const reviewSummaryScopeSQL = `SELECT r.owner_id, r.project_id, transaction_time
 // Share the visibility predicates of review analytics. No document, title,
 // evidence, identifier or user-authored text enters the aggregate result.
 const reviewSummaryProjectsSQL = `WITH visible AS (
- SELECT project_id FROM projects
+ SELECT project_id,name FROM projects
  WHERE owner_id=$1 AND ($2::text IS NULL OR project_id=$2)
    AND kind='project' AND lifecycle_state='active'
    AND NOT contractor_managed_eval_project(owner_id,project_id)
