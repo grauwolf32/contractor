@@ -5,11 +5,14 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: ecef1e4f5cc572bb1087718be9f8559c84797321
 depends_on: [V564-190]
 languages: [python]
 goal: "Measure which routing and launch conditions reuse a long shared prefix, at what cost and elapsed time."
 context:
+  verification: >-
+    Verified 12 excluded pilot and 672 main requests in 144 matched groups. Recomputed all 36 cells and both position orders offline, rejected five corrupted inputs and confirmed the 8-call peak. Ruff, map build check, all 21 targeted browser cases and nine evidence links passed.
   authority: >-
     User 2026-12-16 via parallel discussion requested an independent study after
     G45 of session_id, inference providers and sequential or parallel starts with
