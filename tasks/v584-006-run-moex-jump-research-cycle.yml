@@ -1,0 +1,142 @@
+schema_version: "1.0"
+id: V584-006
+title: Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks
+milestone: moex-jump-research-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: pending
+depends_on: [V584-005]
+languages: [python, markdown, json]
+goal: >-
+  Determine whether agents can generate competing indicator combinations,
+  use evidence to decide what to test next and find a probability forecast
+  that improves on simpler alternatives on later data.
+demonstration: >-
+  On the existing demo, trace two original hypotheses from the first
+  questions to executable Python, frozen predictions, contrary evidence
+  and a subsequent decision. Follow one selected version through clean
+  replay, a single evaluation on 2026 and independent review, or document
+  a justified abstention without opening the final period.
+context:
+  authority: >-
+    On 2026-12-17 the user requested a full Research Cycle in which agents
+    invent hypotheses and search for combinations of indicators predicting
+    price jumps. The user retained the original fixed strategy as a separate
+    experiment. The event, dates, model family, limits and decision rules
+    below are study proposals to freeze before observation.
+  proposal: docs/proposals/0067-research-cycle.md
+  design:
+    - docs/research/moex-strategy/jump-cycle.md
+    - docs/research/evals-map/README.md
+  specification:
+    - docs/spec/artifacts/projects.md#PRJ-R23
+    - docs/spec/artifacts/projects.md#PRJ-R56
+    - docs/spec/tools/code-execution.md#EXE-R23
+    - docs/spec/tools/code-execution.md#EXE-R29
+    - docs/spec/execution/runtime-agent.md#RTA-R119
+  boundary: >-
+    This measures autonomous search and time transfer of probability
+    forecasts. The fixed portfolio study measures code replay and costs.
+    They can run independently. Keep Projects, sessions, materials,
+    histories, budgets and reports separate. Never rank the two by one
+    score or give the search agents the portfolio or two-indicator recipe.
+  snapshot:
+    local_package: "~/Downloads/moex-equities-20261216/prices.zip"
+    sha256: 587387a7d72baadc29c73773afaa8e841980e3c47bcf4597f58055e6c31bb52c
+scope:
+  in:
+    - One research Project on the existing demo, separate synthetic trace calibration and one bounded historical cycle of ordinary Runs.
+    - Frozen plan, candidate lineage, forecasts, fact and evidence records, independent scoring, review, report and research map.
+  out:
+    - Strategy replay as the research objective, predefined indicator candidates, live orders, direction or return claims, Managed Eval, Audit, a new product service and model overrides.
+requirements:
+  - id: R1
+    text: >-
+      Follow research-cycles and its live protocol. Reconcile any existing
+      attempts first. Check authorized inputs and recipients, exact deployed
+      Workflow and Runtime identities, no-network math@2 pin, model snapshots,
+      admission policy, costs and delivered debug traces on synthetic data.
+      Keep local Qwen at one in flight. Freeze the time split, baseline,
+      budgets, decision rules and review reserve before the historical run.
+  - id: R2
+    text: >-
+      Use SBER, T, GAZP, TATN, PLZL, LKOH and GMKN from 2024-03-18 through
+      2026-12-16. Forecast at least one absolute close-to-close displacement
+      of 5 percent or more from the forecast close during the next five
+      trading dates. Follow the design for non-overlapping windows, ticker
+      history, as-of split adjustments, gaps and purged boundaries.
+      Agents start with 2024 only. Never upload the full package to their
+      Project. Keep future bars, derived fields and labels outside search.
+  - id: R3
+    text: >-
+      Two authors independently propose mechanisms, falsifiable contrasts,
+      indicator definitions and combinations, then implement and test them.
+      Freeze each version and its predictions before its measurements.
+      On the first two 2025 blocks preserve all facts and evidence and ask
+      an analyst to choose the next action. Record the observed gap, chosen
+      action, parent and changed prediction. Evaluate revisions only on
+      fresh blocks. Preserve failures, unknowns, duplicates and cost.
+      Neither the operator nor the driver supplies a replacement hypothesis.
+  - id: R4
+    text: >-
+      Lock the pool before the third 2025 block. Select at most one candidate
+      by the date-weighted Brier rule in the design against training frequency
+      and every constituent alone. Report the incremental contribution of
+      joint transformations separately. Replay the locked candidate on
+      revealed data in a clean environment. If no candidate qualifies,
+      leave 2026 unopened. Otherwise score the fixed choice and controls
+      once on 2026 without intermediate feedback or subsequent retuning.
+  - id: R5
+    text: >-
+      An independent Reviewer assesses whether evidence supports the
+      limited conclusion. Recount outside model sessions. Report native
+      statuses, which observations changed the search, exact denominators,
+      missing cases, paired errors by date, half-year stability, uncertainty,
+      all attempts, tokens, cost coverage, elapsed time and tool gaps.
+      Publish sanitized evidence and the research map together. Distinguish
+      finding a useful rule, exercising the cycle and obtaining a clean replay.
+failure_outcomes:
+  - operation: Run the study and release the next block
+    permanent: Stop on wrong model or pins, unverified rights, missing trace proof, leakage, inconsistent receipts or replay mismatch. Exposed final data cannot become unseen again.
+    retryable: Bound service reads and respect Retry-After. Preserve earlier outcomes and the original budget. Do not retry a disappointing forecast.
+    ambiguous: Recover existing Project and Run operations by key, exact receipts and ledger. Count uncertain attempts and stop release until reconciled.
+    cancelled: Reconcile terminal states and preserve partial evidence, spending and unreleased blocks. Never infer abstention from a crash.
+    timeout: Separate model, command, Run and client limits. Observe the same Run before considering any authorized continuation.
+cardinality:
+  - collection: One live search
+    expected: Two independent initial proposals, two feedback decisions, one common selection block, up to one finalist and one final review.
+    maximum: Six measured versions including revisions, ten historical Project Runs, one final evaluation on 48 dates and seven stocks. Synthetic calibration is separate.
+    bound: Record hard call, token, command, byte, cost and wall-time limits and calibration allowance before admission. Page history and traces. Include retries and failed calls.
+lifecycle:
+  - entity: Demo Project and study ledger
+    delete: Preserve existing business data. Record task-owned IDs and leave deletion to the owner.
+    cascade: Keep exact revision chains, manifests and redacted proofs before any approved cleanup.
+    retention: Keep market payloads, private traces and sensitive outputs out of Git. Preserve hashes, aggregates, comparisons, decisions and reproducible checks.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      A frozen plan, authorized inputs, calibration and actual historical
+      agent calls are traceable. At least two competing agent-authored
+      proposals and a decision driven by measured evidence can be inspected.
+      A scripted run or preflight alone does not satisfy this task.
+  - id: A2
+    text: >-
+      Recount verifies the complete chronology, ledger, scores and review,
+      including an actual fresh test of the chosen next action. Either a
+      locked finalist and its controls were scored once on the held-out
+      period or a documented no-candidate decision preserved that period.
+      A negative result is valid. Technical failure is not a research verdict.
+  - id: A3
+    text: >-
+      Report, cost and coverage ledger and map agree. The comparison
+      distinguishes joint prediction from its individual components,
+      identifies missing evidence and limits transfer claims. Links,
+      filters and cards work.
+tests:
+  - command: python3 docs/research/moex-strategy/verify_jump_cycle.py --offline
+    covers: [A1, A2, A3]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A3]
+  - command: node --test docs/research/evals-map/browser.test.cjs
+    covers: [A3]

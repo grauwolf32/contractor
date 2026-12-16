@@ -1,0 +1,146 @@
+schema_version: "1.0"
+id: V585-001
+title: Start autonomous hypothesis search and testing on user-provided files
+milestone: independent-data-research-2026-12
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+implementation_commit: 4194f807b04e77adaa73692ec498070a48e92cc3
+depends_on: [V584-002, V584-003, V564-114]
+languages: [yaml, markdown, go, json]
+goal: >-
+  Start one ordinary Project Run with a question and a dataset from any
+  subject. Have agents choose and run their own tests, revise competing
+  explanations, then deliver a review and the working notebook.
+demonstration: >-
+  Use the same immutable Workflow on two unrelated file collections.
+  Supply only a question and data. A real offline Worker measures a
+  prediction, another chooses a follow-up from the observed evidence,
+  and a fresh Reviewer returns the answer or explains what is missing.
+  Exercise early review and the final turn without operator handoffs.
+context:
+  authority: >-
+    On 2026-12-17 the user requested a self-service independent investigation
+    on arbitrary data with autonomous hypothesis generation and testing.
+    One ZIP, a question parameter, three bounded turns and a separate review
+    are implementation choices. Both earlier MOEX experiments stay available.
+  proposal: docs/proposals/0067-research-cycle.md
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R4
+    - docs/spec/configuration/workflows.md#WFL-R102
+    - docs/spec/configuration/workflows.md#WFL-R103
+    - docs/spec/configuration/workflows.md#WFL-R104
+    - docs/spec/configuration/workflows.md#WFL-R109
+    - docs/spec/configuration/workflows.md#WFL-R116
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/configuration/catalog.md#CAT-R91
+    - docs/spec/tools/workspace.md#WSP-R1
+    - docs/spec/tools/workspace.md#WSP-R187
+    - docs/spec/tools/code-execution.md#EXE-R23
+    - docs/spec/tools/code-execution.md#EXE-R29
+    - docs/spec/artifacts/projects.md#PRJ-R24
+  boundary: >-
+    The existing single-text inquiry and shared JSON example cannot
+    inspect a directory with Python. Use the existing Project form,
+    native repeat, exact artifact revisions, offline math@2 and directory
+    writer. This is exploratory analysis of visible data. A true hidden
+    period requires an external release and scoring protocol.
+scope:
+  in:
+    - New immutable Workflow, role templates and instructions, data image selector and catalog lock, self-service guide and targeted process coverage.
+  out:
+    - New tools, Server or UI changes, deployment, paid model calls, blind evaluation and any market-specific inputs or assumptions.
+requirements:
+  - id: R1
+    text: >-
+      Accept only a bounded question and a required ZIP of user files.
+      Let Runtime expand it into data before any model calls. All roles
+      get fresh direct local workspaces on math@2 with no network. Do
+      not expose generic artifact readers, memory or unrelated materials.
+  - id: R2
+    text: >-
+      Discover the schema and propose competing hypotheses. Commit
+      predictions and a discriminating check before its execution.
+      Carry exact notebook revisions with scripts, evidence and
+      limitations. Reassess, refine, challenge, or request review from
+      the prior result without the user choosing a next action.
+  - id: R3
+    text: >-
+      An independent review on both stop and exhaustion inspects the
+      original files and latest work. Deliver a Markdown report plus a
+      downloadable notebook. Distinguish insufficiency from execution
+      failure and budget exhaustion from proof. Document the launch,
+      limits, environment and evidence boundaries.
+failure_outcomes:
+  - operation: Admit a Run and advance the bounded cycle
+    permanent: Reject invalid or missing inputs, unsupported image, missing required publications and malformed gate via existing validation. Never synthesize successful reports after failure.
+    retryable: Use native bounded allocation and artifact retries only. Keep the same pins.
+    ambiguous: Recover by Run key and exact publication receipts before retrying.
+    cancelled: Native cancellation joins commands and releases private workspaces. Retain accepted versions only.
+    timeout: Keep command limits inside Stage budgets. Preserve native interruption and timeout states.
+cardinality:
+  - collection: One ordinary Run
+    expected: One opening Stage, one to three experiments and one independent review.
+    maximum: Three decision and test pairs plus opening and review. Two coexisting mounted directories and two final outputs.
+    bound: Existing workspace and artifact caps, finite question length, token grants and separate review reserve.
+lifecycle:
+  - entity: Input, intermediate notebooks and final review
+    delete: The Run owner controls deletion. Honor existing independent Project publication and retention.
+    cascade: Release removes only private files and containers. Purge follows ordinary Run artifact rules.
+    retention: Use accepted Run revisions to investigate later edits and Project name collisions.
+acceptance_criteria:
+  - id: A1
+    given: Two unrelated collections and two questions
+    when: One ordinary Project Run is admitted for each using the identical Workflow
+    then: >-
+      Scripted replies drive real Server, PostgreSQL, Runtime and Podman
+      without domain configuration. Check actual files, calculations and
+      role menus. Reuse the initial data pin across fresh workspaces.
+  - id: A2
+    given: Evidence sufficient for early review or unresolved after the last experiment
+    when: A new Worker chooses the next action
+    then: >-
+      Both exits receive the latest notebook including prior scripts and
+      observations. The final reports and bundles are individually
+      downloadable. No operator call advances the loop. Resources release.
+  - id: A3
+    given: The locked shipped catalog
+    when: The operator validates it and follows the launch guide
+    then: Required inputs, exact image, stop conditions, outputs and limits are explicit. Existing identities are unchanged.
+tests:
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestIndependentDataResearchAcrossProductionProcesses$'
+    covers: [A1, A2]
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+    covers: [A3]
+verification:
+  date: "2026-12-17"
+  guide: docs/guides/independent-data-research.md
+  workflow: configs/workflows/research_data.yaml
+  platform: gw-home, Linux amd64, rootless Podman, math@2, disposable PostgreSQL 17
+  results: >-
+    Both scripted Project process cases passed in 349.05 seconds. The
+    two-guide question took five fresh allocations including one
+    measurement and early review. The unrelated meter CSV took eight,
+    including three experiments with Python and pandas and final review.
+    Each downloaded notebook contained every expected plan, script and
+    observed result. Both Markdown answers matched. No retained private
+    workspaces or owned sandboxes. Confirmed source hashes with the
+    tested files, then removed the disposable database and scratch tree.
+  decision: >-
+    The ordinary repeat contract relays the entering notebook on early
+    stop and the third measurement on exhaustion. The plan role
+    republishes an unchanged copy when requesting review. A dedicated
+    scoring boundary would be needed to hide a control set. Download
+    the report and notebook from the selected
+    Run to preserve the association with the question and input. Revisit
+    publication if a subsequent Workflow needs Project-level reuse.
+  checks: >-
+    Locked catalog validation passed with 655 preserved identities and
+    ten additions. Twelve targeted configuration tests, four reachability
+    checks, the release graph guard, formatting and new guide links passed.
+  limits: >-
+    Production processes executed real commands using scripted model
+    responses. Quality of reasoning, real-model costs and generalization
+    remain unmeasured. Local files are writable. No demo deployment,
+    live research, market conclusions or full test run.

@@ -1,0 +1,143 @@
+schema_version: "1.0"
+id: V583-001
+title: Select several exact Project materials for one Workflow input
+milestone: project-material-inputs-2026-12
+epic: projects-artifacts
+kind: feature
+priority: P1
+status: pending
+depends_on: [V574-012]
+languages: [go, typescript, yaml, json, markdown]
+goal: >-
+  Let a Project owner choose several existing documents for one input,
+  inspect the revisions and repeat the Run without preparing a JSON file
+  or leaving a service document in Project materials.
+demonstration: >-
+  Open likec4-from-materials@2 on a Project, confirm one draft and two
+  references on different pages, then launch. Show both reference files in
+  the prepared workspace. Replace one Project binding and repeat from the
+  original selection. A1 and A2 cover this path.
+context:
+  authority: >-
+    On 2026-12-17 the user requested tasks for making Project materials
+    available to agents. Multi-selection and the request shape below are
+    proposals from 0067. The existing Project publication rules still apply.
+  proposal: docs/proposals/0067-research-cycle.md
+  specification:
+    - docs/spec/artifacts/projects.md#PRJ-R23
+    - docs/spec/artifacts/projects.md#PRJ-R28
+    - docs/spec/artifacts/projects.md#PRJ-R34
+    - docs/spec/artifacts/projects.md#PRJ-R39
+    - docs/spec/artifacts/artifact-store.md#ART-R143
+    - docs/spec/configuration/workflows.md#WFL-R96
+    - docs/spec/execution/runs.md#RUN-R17
+    - docs/spec/api/public-api.md#API-R3
+    - docs/spec/ui/ui.md#UI-R76
+    - docs/spec/platform/limits.md#LIM-ART-14
+  boundary: >-
+    The existing Project Run endpoint takes one ArtifactRef per slot.
+    A UI upload of a generated manifest would create an unwanted Project
+    material even if launch failed. Prefer explicit member refs in that
+    same create request. Server knows the Project, resolves metadata and
+    retains the selection privately with the Run. Revisit saved named sets
+    only if users need to manage collections independently of a Run.
+scope:
+  in:
+    - Project recommendations, Run setup, review, submit, recovery and repeat.
+    - Project Run contract, shared material checking, exact source lineage and generated clients.
+  out:
+    - New upload routes, saved collections, Project-wide Worker reads, Audit and Eval selection UI.
+    - Changing which outputs are published or adding a new workspace provider.
+requirements:
+  - id: R1
+    text: >-
+      For materialSet inputs match each candidate by its own media type.
+      Follow every inventory page before making suggestions. Keep selection
+      across pages, show selected revisions, allow removal and require explicit
+      review per slot and exact member. Apply PRJ-R40 and PRJ-R41 on refresh.
+      A failed or cyclic page gives an explicit retry and no partial suggestion.
+  - id: R2
+    text: >-
+      Add a bounded Project create selection by declared set slot and list
+      of exact refs. Derive scope, digest, size and media type on Server.
+      Reject dual binding of a slot, versionless members, unknown slots and
+      singleton misuse. Preserve required nonempty and optional absent or
+      empty semantics. Keep ordinary singletons and actual descriptor-based
+      callers working through the same ART-R143 check.
+  - id: R3
+    text: >-
+      Prepare all inputs atomically. Reuse ArtifactStore checking, member
+      handles, input forks and local set views. Retain the original exact
+      selection for restart and repeat without inventing a Project source
+      fork. Include it in Run request identity. Validate source correspondence
+      on read. Do not copy member payloads or reselect current revisions.
+  - id: R4
+    text: >-
+      Update the owning specs including the repeat and lineage rules, OpenAPI,
+      generated Go and TypeScript clients, draft validation and consumers
+      together. Add shared cases under api/testdata for request shape,
+      member bounds, deduplication and exact repeat. Use test-only fixtures.
+failure_outcomes:
+  - operation: Read Project inventory and submit the selected Project Run
+    permanent: >-
+      Reject malformed selection (400 invalid_request), unknown or foreign
+      Project (owner-safe 404) and changed request under the same key
+      (409 idempotency_conflict). Use existing input errors for unavailable,
+      incompatible or hidden members. No partial Run or helper Artifact.
+    retryable: Respect existing page and transaction retry bounds. Offer explicit retry on exhaustion.
+    ambiguous: Reconcile creation with the same request and Run idempotency key before any new launch.
+    cancelled: Abort stale page reads. Server joins pending writes and rolls back an uncommitted transaction.
+    timeout: Keep page deadlines separate from the create request deadline. Reconcile uncertain commits by key.
+cardinality:
+  - collection: Project inventory and reviewed inputs for one Run
+    expected: One draft and two references among at least 101 Project materials in the paging test.
+    maximum: >-
+      Follow bounded inventory pages. Apply LIM-ART-14 across slots including
+      singletons, at most 32 distinct materials, 32 set slots and 1 MiB of
+      descriptors. Bound raw submitted lists before deduplication.
+    bound: >-
+      Enforce the create body limit, propose at most 32 submitted refs per
+      set and the shared aggregate byte ceiling. Read metadata in batches
+      for selected refs only. No full Project scan in the create transaction.
+lifecycle:
+  - entity: Private selection and ordinary Run input bindings
+    delete: The owner can discard a draft. After admission the ordinary Run deletion rules apply.
+    cascade: Purging the Run releases its selection and member holds. Keep unrelated Project revisions intact.
+    retention: Retain the original lineage with the Run through rebinding and restart. Missing required inputs fail closed.
+acceptance_criteria:
+  - id: A1
+    given: A real Project with multiple pages and compatible, incompatible and unselected files
+    when: The owner submits the reviewed draft and two references through the browser
+    then: >-
+      Runtime prepares exactly those references before the first call. No
+      generated Project material appears. Verify removal, unconfirmed edits,
+      refresh and failed pages at 390 px and desktop in light, dark and black.
+  - id: A2
+    given: A committed creation with a lost reply and a later change to a Project material
+    when: The owner retries, restarts and opens repeat setup
+    then: >-
+      A duplicate returns the original Run. Repeat shows the original
+      members, a changed request conflicts under the old key and a fresh
+      selection can use the new revision. Purge releases retained inputs.
+  - id: A3
+    given: Required, optional, duplicate, hidden, foreign, stale, malformed and oversized cases
+    when: Real PostgreSQL admission checks the limit and one beyond it, including a singleton
+    then: >-
+      Only valid inputs materialize. Exact duplicates count once, different
+      revisions remain distinct and an invalid member leaves no writes.
+      Existing singleton and native descriptor consumers pass.
+tests:
+  - command: make generate-public-client-check ui-generate-check
+    covers: [A1, A3]
+  - command: go test -count=1 ./internal/httpapi/public -run 'TestProjectRunHandlersConformToOpenAPI|TestPublicOpenAPIContractIsValidAndPolicySafe'
+    covers: [A1, A3]
+  - command: go test -count=1 ./internal/runservice -run 'TestPostgres(ProjectMaterialSelection|MaterialSets)'
+    covers: [A2, A3]
+  - command: go test -tags=e2e -count=1 ./tests/e2e -run '^TestProjectMaterialSelectionAcrossProductionProcesses$'
+    covers: [A1, A2, A3]
+  - command: pnpm --dir ui exec vitest run src/run-drafts/validation.test.ts src/run-drafts/repeat.test.ts src/routes/projects/material-selection.test.tsx
+    covers: [A1, A2, A3]
+  - command: pnpm --dir ui exec playwright test e2e/project-material-selection.spec.ts
+    covers: [A1, A2]
+  - command: python3 scripts/check_spec.py
+    covers: [A1, A2, A3]

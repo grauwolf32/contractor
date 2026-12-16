@@ -7,6 +7,7 @@ import os
 import time
 import uuid
 import zipfile
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -71,6 +72,80 @@ async def _exercise(tmp_path):
             ],
         )
     )
+    async with installed_images(tmp_path, base, raw) as (service, state, cache, peers, models):
+        policy = cache.policy
+
+        async def exercise(key, trial, entry):
+            name = f"replay-{key}-{trial}"
+            if key == "math":
+                peer = replay_input(replay)
+                model = scripted_model(
+                    [
+                        tool_call(
+                            "exec_command",
+                            {
+                                "command": (
+                                    "python3 -B check.py --replay < report.json > verified.txt"
+                                ),
+                                "cwd": "",
+                                "timeout_seconds": 30,
+                            },
+                            call_id="verify",
+                        ),
+                        text_result("Check finished"),
+                    ]
+                )
+            else:
+                peer, model = ArtifactPeer(), sample_model()
+            peers[name], models[name] = peer, model
+            spec, request = sample_spec(peer)
+            spec.allocation_id = name
+            spec.run_id = "run-" + name
+            spec.stage_execution_id = "stage-" + name
+            spec.sandbox_image = entry.pin
+            await service.prepare(spec)
+            context = service._allocations[name]._context
+            peer.session = context.project_workspace
+            assert context.execution.pin == entry.pin
+            await both_ready.wait()
+            result = await context.worker.invoke(request)
+            assert result.failure is None, result.failure
+            assert context.worker_state.metrics.counters.get("sandbox.completed_zero") == 1
+            if key == "math":
+                output = await peer.session.read_text("verified.txt")
+                assert "Sage verified totals 2..100" in output and "'imo_1984_p2'" in output
+            else:
+                assert peer.writes == [(result.result.artifacts["report"], EXPECTED_REPORT)]
+            await service.finalize(
+                FinalizeAllocationRequest(
+                    apiVersion=API_VERSION,
+                    allocationId=name,
+                    finalizationId="finish-" + name,
+                    deadline=datetime.now(UTC) + timedelta(seconds=30),
+                )
+            )
+            await service.release(
+                ReleaseAllocationRequest(apiVersion=API_VERSION, allocationId=name)
+            )
+            await service.confirm_release(name)
+            assert context.execution.removed
+
+        cache.reconcile([])
+        await asyncio.gather(*cache.tasks.values())
+        cache.reconcile([policy.images[1].pin])
+        await asyncio.gather(*cache.tasks.values())
+        assert set(cache.states.values()) == {"ready"}, cache.states
+        for trial in range(2):
+            both_ready = asyncio.Barrier(2)
+            async with asyncio.timeout(120), asyncio.TaskGroup() as group:
+                group.create_task(exercise("python", trial, policy.images[0]))
+                group.create_task(exercise("math", trial, policy.images[1]))
+            assert (await state.snapshot()).process_state is ProcessState.IDLE
+
+
+@asynccontextmanager
+async def installed_images(tmp_path, base, raw):
+    """Run real allocations with local images, scripted Workers and no registry access."""
     policy = parse_policy(raw)
     lifecycle = PodmanLifecycle(
         PodmanSettings(
@@ -100,57 +175,6 @@ async def _exercise(tmp_path):
     )
     service = None
 
-    async def exercise(key, trial, entry):
-        name = f"replay-{key}-{trial}"
-        if key == "math":
-            peer = replay_input(replay)
-            model = scripted_model(
-                [
-                    tool_call(
-                        "exec_command",
-                        {
-                            "command": "python3 -B check.py --replay < report.json > verified.txt",
-                            "cwd": "",
-                            "timeout_seconds": 30,
-                        },
-                        call_id="verify",
-                    ),
-                    text_result("Check finished"),
-                ]
-            )
-        else:
-            peer, model = ArtifactPeer(), sample_model()
-        peers[name], models[name] = peer, model
-        spec, request = sample_spec(peer)
-        spec.allocation_id = name
-        spec.run_id = "run-" + name
-        spec.stage_execution_id = "stage-" + name
-        spec.sandbox_image = entry.pin
-        await service.prepare(spec)
-        context = service._allocations[name]._context
-        peer.session = context.project_workspace
-        assert context.execution.pin == entry.pin
-        await both_ready.wait()
-        result = await context.worker.invoke(request)
-        assert result.failure is None, result.failure
-        assert context.worker_state.metrics.counters.get("sandbox.completed_zero") == 1
-        if key == "math":
-            output = await peer.session.read_text("verified.txt")
-            assert "Sage verified totals 2..100" in output and "'imo_1984_p2'" in output
-        else:
-            assert peer.writes == [(result.result.artifacts["report"], EXPECTED_REPORT)]
-        await service.finalize(
-            FinalizeAllocationRequest(
-                apiVersion=API_VERSION,
-                allocationId=name,
-                finalizationId="finish-" + name,
-                deadline=datetime.now(UTC) + timedelta(seconds=30),
-            )
-        )
-        await service.release(ReleaseAllocationRequest(apiVersion=API_VERSION, allocationId=name))
-        await service.confirm_release(name)
-        assert context.execution.removed
-
     try:
         capabilities = await discover_capabilities(factories)
         assert "podman@1" in capabilities.sandbox_profiles
@@ -165,17 +189,7 @@ async def _exercise(tmp_path):
             a2a_base_url="https://runtime.example",
             force_exit=exits.append,
         )
-        cache.reconcile([])
-        await asyncio.gather(*cache.tasks.values())
-        cache.reconcile([policy.images[1].pin])
-        await asyncio.gather(*cache.tasks.values())
-        assert set(cache.states.values()) == {"ready"}, cache.states
-        for trial in range(2):
-            both_ready = asyncio.Barrier(2)
-            async with asyncio.timeout(120), asyncio.TaskGroup() as group:
-                group.create_task(exercise("python", trial, policy.images[0]))
-                group.create_task(exercise("math", trial, policy.images[1]))
-            assert (await state.snapshot()).process_state is ProcessState.IDLE
+        yield service, state, cache, peers, models
         assert not reads and not exits
     finally:
         await cache.close()

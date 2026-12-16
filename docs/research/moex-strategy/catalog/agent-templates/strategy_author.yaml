@@ -1,0 +1,13 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: strategy_author, version: "1"}
+spec:
+  description: Write and test a self-contained Python selector on prepared prices.
+  runtime: adk@1
+  instructions: {ref: instructions/strategy-author.md}
+  sandboxProfile: podman@1
+  toolsets:
+    - {ref: filesystem@1, tools: [read_file]}
+    - {ref: edit-files@1, tools: [mkdir, write_file, edit]}
+    - {ref: code-execution@1, tools: [exec_command]}
+    - {ref: run-artifacts@1, tools: [write_directory_artifact, write_artifact]}

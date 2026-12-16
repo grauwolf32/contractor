@@ -270,6 +270,16 @@ behind a barrier after preparation. The test checks the Python report and
 runs the theorem checker in replay mode twice. It fails on any registry
 request. No Server or model endpoint is required.
 
+### Offline Python data tools
+
+The [math@2 qualification](../docs/research/moex-strategy/math/README.md)
+adds a test-only operator mapping for the Linux amd64 data image.
+Set `CONTRACTOR_TEST_PODMAN_MATH_DATA_IMAGE` to the installed repository
+digest alongside the variables above. Run
+`uv run --locked pytest --capture=tee-sys tests/test_podman_math_data.py`
+from `runtime/` to check two isolated allocations and print their timings.
+The test refuses an unapproved digest before creating a workload.
+
 ## Workspace quota
 
 Without opt-in the project bind has no Runtime-enforced quota. To enable it,

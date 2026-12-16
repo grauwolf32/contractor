@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: math_check, version: "1"}
+spec:
+  description: Test a preinstalled Python data stack alongside Sage and Lean.
+  runtime: adk@1
+  instructions: {ref: instructions/math-check.md}
+  sandboxProfile: podman@1
+  toolsets:
+    - {ref: code-execution@1, tools: [exec_command]}
+    - {ref: run-artifacts@1, tools: [write_artifact]}
