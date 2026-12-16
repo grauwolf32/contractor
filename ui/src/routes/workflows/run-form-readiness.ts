@@ -44,13 +44,17 @@ export function runDraftReadiness({
       (name) => !parameterError(workflow.parameters[name]!, parameters[name]),
     ).length +
     requiredArtifactNames.filter(
-      (name) => (artifactSelections[name] ?? "") !== "",
+      (name) =>
+        (artifactSelections[name] ?? "") !== "" ||
+        !!draft.materialSets[name]?.length,
     ).length;
   const remaining = Math.max(
     0,
     requiredFieldCount - completedRequiredFieldCount,
   );
   const reviewRequired = Object.keys(workflow.inputs).filter((name) => {
+    if (draft.materialSets[name])
+      return draft.materialSets[name].some((m) => !m.reviewed);
     const selected = artifactSelections[name] ?? "";
     return selected !== "" && artifactReviews[name] !== selected;
   }).length;

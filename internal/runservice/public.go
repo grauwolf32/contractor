@@ -114,7 +114,7 @@ func (s *Service) CreatePublic(ctx context.Context, params PublicCreateParams) (
 				return validationErr
 			}
 			if target == nil {
-				if err := validateWorkflowInputs(workflow, normalized.Parameters, normalized.Inputs); err != nil {
+				if err := validateSelectedInputs(workflow, normalized.Parameters, normalized.Inputs, normalized.MaterialSets); err != nil {
 					return err
 				}
 			}
@@ -273,7 +273,7 @@ func (s *Service) CreatePublic(ctx context.Context, params PublicCreateParams) (
 				}
 				checked, err := checkWorkflowInputs(ctx, artifactService, workflow, inputs, artifacts.MaterialAuthority{OwnerID: normalized.OwnerID, ProjectID: projectID}, func(slot string) (artifacts.Scope, error) {
 					return inputSourceScope(normalized.OwnerID, normalized.ProjectID, workflow.Inputs[slot].SourceScope)
-				}, excluded, expected, budget)
+				}, excluded, expected, budget, normalized.MaterialSets)
 				if err != nil {
 					return err
 				}
@@ -353,6 +353,30 @@ func normalizePublicCreate(params PublicCreateParams) (PublicCreateParams, error
 	params.MetadataLabels = params.MetadataLabels.Clone()
 	params.Parameters = clone.Map(params.Parameters)
 	params.Inputs = contracts.CloneArtifactRefs(params.Inputs)
+	if params.MaterialSets != nil {
+		if params.ProjectID == nil || params.PinnedWorkflow != nil || params.FindingCheck != nil || len(params.MaterialSets) > contracts.MaxSelectedMaterials {
+			return PublicCreateParams{}, ErrInvalid
+		}
+		sets := make(map[string][]contracts.ArtifactRef, len(params.MaterialSets))
+		for slot, members := range params.MaterialSets {
+			if _, bound := params.Inputs[slot]; bound || members == nil || len(members) > contracts.MaxSelectedMaterials || contracts.ValidateArtifactName(slot) != nil {
+				return PublicCreateParams{}, ErrInvalid
+			}
+			unique := make(map[string]contracts.ArtifactRef, len(members))
+			for _, ref := range members {
+				if ref.ValidateExact() != nil {
+					return PublicCreateParams{}, ErrInvalid
+				}
+				unique[ref.Key()] = ref.Clone()
+			}
+			refs := make([]contracts.ArtifactRef, 0, len(unique))
+			for _, key := range sortedInputSlots(unique) {
+				refs = append(refs, unique[key])
+			}
+			sets[slot] = refs
+		}
+		params.MaterialSets = sets
+	}
 	if params.FindingCheck != nil {
 		if params.ProjectID == nil || params.FindingCheck.Validate() != nil {
 			return PublicCreateParams{}, fmt.Errorf("%w: Finding validation requires a valid Project selection", ErrInvalid)
@@ -383,6 +407,16 @@ func validateWorkflowInputs(
 	parameters map[string]string,
 	inputs map[string]contracts.ArtifactRef,
 ) error {
+	return validateSelectedInputs(workflow, parameters, inputs, nil)
+}
+
+func validateSelectedInputs(workflow resolved.ResolvedWorkflow, parameters map[string]string, inputs map[string]contracts.ArtifactRef, sets map[string][]contracts.ArtifactRef) error {
+	for name, refs := range sets {
+		slot := workflow.Inputs[name]
+		if !slot.MaterialSet || slot.Required && len(refs) == 0 {
+			return fmt.Errorf("%w: invalid material selection for %q", ErrInvalid, name)
+		}
+	}
 	if err := workflow.ValidateParameterValues(parameters); err != nil {
 		return fmt.Errorf("%w: %v", ErrInvalid, err)
 	}
@@ -433,7 +467,7 @@ func validateWorkflowInputs(
 		}
 	}
 	for name, slot := range workflow.Inputs {
-		if _, ok := inputs[name]; slot.Required && !ok {
+		if _, ok := inputs[name]; slot.Required && !ok && len(sets[name]) == 0 {
 			return fmt.Errorf("%w: required input artifact %q is missing", ErrInvalid, name)
 		}
 	}

@@ -104,10 +104,18 @@ func (b *MaterialBudget) AddSetDocument(m MaterialDescriptor, bytes int64) error
 	if b.documents[key] {
 		return nil
 	}
-	if err := b.CheckSetDocumentBytes(bytes); err != nil {
+	if err := b.ChargeSetDocument(bytes); err != nil {
 		return err
 	}
 	b.documents[key] = true
+	return nil
+}
+
+// ChargeSetDocument counts a new selection document with no external source.
+func (b *MaterialBudget) ChargeSetDocument(bytes int64) error {
+	if err := b.CheckSetDocumentBytes(bytes); err != nil {
+		return err
+	}
 	b.documentBytes += bytes
 	return nil
 }

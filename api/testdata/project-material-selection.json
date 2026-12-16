@@ -1,0 +1,13 @@
+[
+  {"name":"optional-empty","members":[],"optional":true,"valid":true,"count":0},
+  {"name":"required-empty","members":[],"valid":false},
+  {"name":"deduplicate","members":[2,1,2],"valid":true,"count":2},
+  {"name":"exact-repeat","members":[0,1],"valid":true,"count":2},
+  {"name":"versionless","members":[1],"versionless":true,"valid":false},
+  {"name":"wrong-slot","members":[1],"extra":"singleton","valid":false},
+  {"name":"unknown-slot","members":[1],"extra":"unknown","valid":false},
+  {"name":"dual","members":[1],"dual":true,"valid":false},
+  {"name":"at-limit","members":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31],"valid":true,"count":32},
+  {"name":"raw-overflow","members":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,0],"valid":false},
+  {"name":"singleton-overflow","members":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31],"singleton":true,"valid":false}
+]

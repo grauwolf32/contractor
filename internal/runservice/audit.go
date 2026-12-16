@@ -122,7 +122,7 @@ func (s *Service) CreateAudit(ctx context.Context, params AuditCreateParams) (Cr
 				excluded[slot] = mapping.Source == "task-context" || mapping.Source == "prior-results"
 			}
 			budget := &contracts.MaterialBudget{}
-			checked, e := checkWorkflowInputs(ctx, artifactService, normalized.Workflow, selected, artifacts.MaterialAuthority{OwnerID: intent.OwnerID, ProjectID: intent.ProjectID, AuditID: intent.Execution.AuditID}, func(string) (artifacts.Scope, error) { return artifacts.AuditScope(intent.Execution.AuditID) }, excluded, normalized.Inputs, budget)
+			checked, e := checkWorkflowInputs(ctx, artifactService, normalized.Workflow, selected, artifacts.MaterialAuthority{OwnerID: intent.OwnerID, ProjectID: intent.ProjectID, AuditID: intent.Execution.AuditID}, func(string) (artifacts.Scope, error) { return artifacts.AuditScope(intent.Execution.AuditID) }, excluded, normalized.Inputs, budget, nil)
 			if e != nil {
 				return e
 			}

@@ -62,10 +62,30 @@ query state.
 
 Choose [`document-compose-materials@2`](../../configs/workflows/document_compose_materials_v2.yaml)
 when you have an exact selection containing both Markdown and other files.
-Bind `materials` to an `application/json` revision of
-[`contractor.material-set.v1`](../spec/configuration/workflows.md). Include
-the full source descriptors for at most 32 distinct materials. A list of names
-or a reference to another Run cannot stand in for the selection.
+In the Project form, select the files under `materials`, check the revision
+of each file and confirm each one. The Run retains the selection privately.
+Opening repeat setup shows those same revisions even if a newer one exists.
+
+An API client can send the following field in the Project Run request.
+Replace the example revisions with exact values from the Project inventory.
+
+```json
+{
+  "materialSets": {
+    "materials": [
+      {"namespace":"docs","name":"02-notes","revision":"rev-notes"},
+      {"namespace":"docs","name":"01-introduction","revision":"rev-intro"},
+      {"namespace":"docs","name":"data.md","revision":"rev-data"}
+    ]
+  }
+}
+```
+
+Include at most 32 refs per list and 32 distinct materials across all inputs.
+Omit an unused optional set or pass `[]` to bind an empty set. A required
+set needs at least one member. If you already have an `application/json`
+revision of [`contractor.material-set.v1`](../spec/configuration/workflows.md),
+bind that descriptor through `artifacts.materials` and omit the list.
 
 For example, select `docs/02-notes` and `docs/01-introduction` as
 `text/markdown` and `docs/data.md` as `text/plain`. The resulting `document`

@@ -1,3 +1,4 @@
+import { useProjectArtifactInventory } from "../projects/inventory";
 import { useInfiniteQuery, type QueryKey } from "@tanstack/react-query";
 import { useMemo } from "react";
 
@@ -68,7 +69,10 @@ export function useRunFormInventories({
     (request) => listArtifacts(api, request),
     hasUserInputs,
   );
-  const projectArtifacts = usePickerPages(
+  const full =
+    hasProjectInputs && Object.values(inputs).some((slot) => slot.materialSet);
+  const inventory = useProjectArtifactInventory(projectId ?? "", full);
+  const pagedProjectArtifacts = usePickerPages(
     projectId === undefined
       ? queryKeys.artifacts.picker
       : queryKeys.projects.artifacts.picker(projectId),
@@ -76,8 +80,14 @@ export function useRunFormInventories({
       projectId === undefined
         ? listArtifacts(api, request)
         : listProjectArtifacts(api, { projectId, ...request }),
-    hasProjectInputs,
+    hasProjectInputs && !full,
   );
+  const projectArtifacts = full
+    ? {
+        items: inventory.isError ? [] : (inventory.data ?? []),
+        query: inventory,
+      }
+    : pagedProjectArtifacts;
   const runtimeLabels = usePickerPages(
     queryKeys.operations.runtimeLabels.picker,
     (request) => listRuntimeLabels(api, request),
@@ -158,7 +168,8 @@ export function useRunFormInventories({
         : []),
     ],
     artifactsPending:
-      (hasProjectInputs && projectArtifacts.query.isPending) ||
+      (hasProjectInputs &&
+        (projectArtifacts.query.isPending || (full && inventory.isError))) ||
       (hasUserInputs && userArtifacts.query.isPending),
     runtimeLabelInventory: runtimeLabels.query,
     runtimeLabels: explicitRuntimeLabels,

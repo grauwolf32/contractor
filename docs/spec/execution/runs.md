@@ -388,6 +388,11 @@ normalized metadata-label map. The digest includes the sorted explicit
 complete metadata-label map sorted by key. The pinned `default` RuntimeConfig
 binding is a resolved dependency rather than caller input.
 
+A Project request also binds the Project and any explicitly selected
+`materialSets` by slot (PRJ-R23). Sort and deduplicate exact refs by
+namespace, name and revision. An empty map adds no selection. A present
+empty slot and an absent slot are distinct.
+
 **RUN-R19.** An already committed `(owner, idempotency key)` is
 looked up and its digest compared before Server resolves any mutable Workflow
 dependency, such as a managed credential or a current Runtime-label binding,
@@ -1000,6 +1005,12 @@ treating RunScope refs as UserScope or ProjectScope inputs.
 for parameters, labels and Runtime-label selection.
 
 **RUN-R101.** A repeat requires a valid stored Workflow snapshot and exactly one original `input_fork` for each existing declared input binding. Missing required inputs, missing or ambiguous provenance for an existing input and a source outside the Run-authorized scope return the blocking `input_provenance_invalid` notice and no draft (FAIL-RUN-8). Optional absent inputs remain absent. Original-source selection never uses the current Project/User binding or an edited Run input revision.
+
+For a same-Run selection fork under ART-R143 the repeat draft supplies
+`members` with verified exact Project metadata, including an empty array
+for an explicitly empty set. Exclude the singleton `artifact` and
+`metadata` fields. A failed correspondence check blocks the draft under
+RUN-R101. Ordinary descriptor forks retain their exact original ref.
 
 **RUN-R102.** Repeat-draft reads never repair or rewrite Run or Artifact data. Original fork lookups select only the pinned Workflow input names, in LIM-ART-8 batches; unrelated artifacts do not increase lookup work. If the current Workflow selects a different source scope for an input, its repeat selection is unavailable with `input_source_scope_changed`.
 

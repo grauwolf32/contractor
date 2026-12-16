@@ -48,6 +48,7 @@ EXPECTED_PROCESS_TESTS = {
     "TestCollectedResearchStateAcrossProductionProcesses",
     "TestAuditResearchUIAcrossProductionProcesses",
     "TestWorkflowMaterialSetsAcrossProductionProcesses",
+    "TestProjectMaterialSelectionAcrossProductionProcesses",
     "TestAuditHypothesisContinuationAcrossProductionProcesses",
     "TestAuditBasicExactHandoffAcrossProductionProcesses",
     "TestAuditFixedHypothesesAcrossProductionProcesses",

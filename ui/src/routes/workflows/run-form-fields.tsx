@@ -10,8 +10,9 @@ import { formatBytes, formatTimestamp } from "../../app/format";
 import { Icon } from "../../app/icon";
 import { LoadMoreButton } from "../../app/load-more";
 import { parameterHint } from "../../run-drafts/parameters";
-import type { RunDraftState } from "../../run-drafts/memory";
+import type { RunDraftState, SelectedMaterial } from "../../run-drafts/memory";
 import {
+  MATERIAL_LIMIT,
   artifactAccepts,
   artifactOptionKey,
 } from "../../run-drafts/validation";
@@ -260,6 +261,7 @@ export function InputFields({
   inventories,
   isCurrent,
   onSelect,
+  onMembers,
   onConfirm,
   unresolvedStored,
   onStoredSelectionChanged,
@@ -276,6 +278,11 @@ export function InputFields({
     selected: string,
     metadata?: ArtifactMetadata,
     reviewed?: boolean,
+  ) => void;
+  onMembers: (
+    slot: string,
+    members: SelectedMaterial[] | undefined,
+    metadata: ArtifactMetadata[],
   ) => void;
   onConfirm: (slot: string) => void;
   unresolvedStored: ReadonlySet<string>;
@@ -357,6 +364,7 @@ export function InputFields({
     ([name, input]) =>
       !input.required &&
       !artifactSelections[name] &&
+      !draft.materialSets[name] &&
       !unresolvedStored.has(name),
   ).length;
   let slots: ReactNode;
@@ -375,6 +383,7 @@ export function InputFields({
               showOptional ||
               slot.required ||
               artifactSelections[name] ||
+              draft.materialSets[name] ||
               unresolvedStored.has(name),
           )
           .sort(
@@ -394,10 +403,143 @@ export function InputFields({
               inputProjectId === undefined ? "file" : "material";
             const inputNouns =
               inputProjectId === undefined ? "files" : "materials";
-            const compatible = artifacts.filter((metadata) =>
-              artifactAccepts(slot.mediaTypes, metadata),
-            );
             const selected = artifactSelections[name] ?? "";
+            const manual = draft.materialSets[name];
+            const descriptor =
+              slot.materialSet &&
+              (inputProjectId === undefined ||
+                (!!draft.repeat && !!selected && !manual));
+            const accepted = descriptor
+              ? ["application/json"]
+              : slot.mediaTypes;
+            const compatible = artifacts.filter((m) =>
+              artifactAccepts(accepted, m),
+            );
+            if (
+              slot.materialSet &&
+              inputProjectId !== undefined &&
+              !descriptor
+            ) {
+              const chosen =
+                manual ??
+                (selected
+                  ? [
+                      {
+                        key: selected,
+                        reviewed: artifactReviews[name] === selected,
+                      },
+                    ]
+                  : []);
+              const replace = (next: SelectedMaterial[] | undefined) =>
+                onMembers(
+                  name,
+                  next,
+                  next?.flatMap((m) => artifactMap.get(m.key) ?? []) ?? [],
+                );
+              return (
+                <div key={name} className="run-field">
+                  <Field
+                    id={`artifact-${name}`}
+                    label={<SlotLabel name={name} required={slot.required} />}
+                    hint={`Add materials one at a time and confirm each revision. ${chosen.length} selected. Up to ${MATERIAL_LIMIT} distinct materials across inputs.`}
+                    error={
+                      errors[`artifact:${name}`] ??
+                      errors[`artifactReview:${name}`]
+                    }
+                  >
+                    {(control) => (
+                      <select
+                        {...control}
+                        name={`artifact-${name}`}
+                        value=""
+                        disabled={
+                          artifactInventory.isPending ||
+                          artifactInventory.isError ||
+                          chosen.length >= MATERIAL_LIMIT
+                        }
+                        onChange={(event) => {
+                          const key = event.target.value;
+                          if (key)
+                            replace([...chosen, { key, reviewed: false }]);
+                        }}
+                      >
+                        <option value="">Add a material</option>
+                        {compatible
+                          .filter(
+                            (m) =>
+                              !chosen.some(
+                                (c) => c.key === artifactOptionKey(m.artifact),
+                              ),
+                          )
+                          .map((m) => (
+                            <option
+                              key={artifactOptionKey(m.artifact)}
+                              value={artifactOptionKey(m.artifact)}
+                            >
+                              {artifactLabel(m)}
+                            </option>
+                          ))}
+                      </select>
+                    )}
+                  </Field>
+                  {chosen.map(({ key, reviewed }) => {
+                    const metadata = artifactMap.get(key);
+                    return (
+                      <div className="run-material-member" key={key}>
+                        {metadata ? (
+                          <InputReview
+                            name={name}
+                            selected={key}
+                            metadata={metadata}
+                            reviewed={reviewed}
+                            suggested={artifactSuggestions[name] === key}
+                            projectId={inputProjectId}
+                            inputNoun="material"
+                            onConfirm={() => {
+                              if (!manual) onConfirm(name);
+                              else
+                                replace(
+                                  chosen.map((m) =>
+                                    m.key === key
+                                      ? { ...m, reviewed: true }
+                                      : m,
+                                  ),
+                                );
+                            }}
+                          />
+                        ) : (
+                          <p role="alert">Missing revision {key}</p>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            const remaining = chosen.filter(
+                              (m) => m.key !== key,
+                            );
+                            replace(remaining.length ? remaining : undefined);
+                          }}
+                        >
+                          Remove {key}
+                        </Button>
+                      </div>
+                    );
+                  })}
+                  {!slot.required && !chosen.length ? (
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={manual !== undefined}
+                        onChange={(e) =>
+                          replace(e.target.checked ? [] : undefined)
+                        }
+                      />{" "}
+                      Include an empty set
+                    </label>
+                  ) : null}
+                </div>
+              );
+            }
             const selectedMetadata = artifactMap.get(selected);
             return (
               <div className="run-field" key={name}>
@@ -406,9 +548,8 @@ export function InputFields({
                   label={<SlotLabel name={name} required={slot.required} />}
                   hint={
                     <>
-                      Slot <code>{name}</code> accepts{" "}
-                      {slot.mediaTypes.join(", ")}. A format match does not
-                      check what the {inputNoun} contains.
+                      Slot <code>{name}</code> accepts {accepted.join(", ")}. A
+                      format match does not check what the {inputNoun} contains.
                     </>
                   }
                   error={
@@ -585,7 +726,12 @@ export function InputFields({
       {inventories.artifactInventories.map(
         ({ projectId: scopeProjectId, query }) =>
           query.error === null ? null : (
-            <ErrorNotice key={scopeProjectId ?? "user"} error={query.error} />
+            <div key={scopeProjectId ?? "user"}>
+              <ErrorNotice error={query.error} />
+              <Button size="sm" onClick={() => void query.refetch()}>
+                Retry loading materials
+              </Button>
+            </div>
           ),
       )}
       {slots}
@@ -602,6 +748,7 @@ export function InputFields({
       )}
       {inventories.artifactInventories.map(
         ({ projectId: scopeProjectId, query }) => {
+          if (!("fetchNextPage" in query)) return null;
           const nouns = scopeProjectId === undefined ? "files" : "materials";
           return (
             <LoadMoreButton

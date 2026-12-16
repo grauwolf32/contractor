@@ -25,7 +25,12 @@ interface RepeatDraftContext {
   reviewed: boolean;
 }
 
+export interface SelectedMaterial {
+  key: string;
+  reviewed: boolean;
+}
 export interface RunDraftState {
+  materialSets: Record<string, SelectedMaterial[]>;
   parameters: Record<string, string | undefined>;
   runtimeLabels: string[];
   metadataLabels: RunMetadataLabelDraft[];
@@ -96,6 +101,7 @@ export function initialRunDraftState(
     metadataLabels: [],
     metadataLabelInput: "",
     artifactSelections: { ...artifactSelections },
+    materialSets: {},
     artifactSuggestions: { ...artifactSelections },
     artifactReviews: {},
     knownArtifacts: Object.fromEntries(
@@ -169,6 +175,11 @@ function reconcileSuggestions(
     const nextSuggestion = incoming.artifactSuggestions[slot];
     if (previousSuggestion === nextSuggestion) continue;
 
+    if (state.materialSets[slot] !== undefined) {
+      for (const member of state.materialSets[slot])
+        if (member.key === previousSuggestion) member.reviewed = false;
+      continue;
+    }
     const selected = state.artifactSelections[slot];
     const reviewed =
       selected !== undefined && state.artifactReviews[slot] === selected;

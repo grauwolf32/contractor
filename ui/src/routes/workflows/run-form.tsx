@@ -316,6 +316,9 @@ function WorkflowRunFormBody({
         metadataLabels: draft.metadataLabels,
         parameters: draft.parameters,
         artifacts: draft.artifactSelections,
+        project: projectId !== undefined,
+        repeat: draft.repeat !== undefined,
+        materialSets: draft.materialSets,
         artifactReviews: draft.artifactReviews,
       },
       (slot) => inventories.inputs[slot]?.artifactMap,
@@ -396,6 +399,7 @@ function WorkflowRunFormBody({
       !draftStore.isCurrent(draftEntry) ||
       draftEntry.submission === "pending" ||
       draftEntry.submission === "review" ||
+      (Object.keys(workflow.inputs).length > 0 && artifactsPending) ||
       previewBlocked
     )
       return;
@@ -550,14 +554,21 @@ function WorkflowRunFormBody({
       {launchMaterial &&
         Object.entries(initialArtifactSelections ?? {}).map(([name, value]) =>
           value === artifactOptionKey(launchMaterial.artifact) &&
-          draft.artifactSelections[name] !== value ? (
+          draft.artifactSelections[name] !== value &&
+          !draft.materialSets[name]?.some((m) => m.key === value) ? (
             <div key={name} className="run-draft-notice" role="status">
               <p>This draft uses a different selection for {name}.</p>
               <Button
                 size="sm"
                 disabled={pending || unresolvedStored.has(name)}
                 onClick={() =>
-                  state.selectArtifact(name, value, launchMaterial, false)
+                  workflow.inputs[name]?.materialSet
+                    ? state.selectMembers(
+                        name,
+                        [{ key: value, reviewed: false }],
+                        [launchMaterial],
+                      )
+                    : state.selectArtifact(name, value, launchMaterial, false)
                 }
               >
                 Use {value}
@@ -582,6 +593,7 @@ function WorkflowRunFormBody({
         inventories={inventories}
         isCurrent={() => draftStore.isCurrent(draftEntry)}
         onSelect={state.selectArtifact}
+        onMembers={state.selectMembers}
         unresolvedStored={unresolvedStored}
         onStoredSelectionChanged={storedSelectionChanged}
         onConfirm={state.confirmArtifact}

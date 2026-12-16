@@ -1,6 +1,11 @@
 import { parameterError } from "./parameters";
 import type { SharedConfig } from "../api/shared-config";
-import type { ArtifactMetadata, ExactArtifactRef } from "../api/artifacts";
+import {
+  ARTIFACT_REVISION_PATTERN,
+  ENGAGEMENT_MEDIA_TYPE,
+  type ArtifactMetadata,
+  type ExactArtifactRef,
+} from "../api/artifacts";
 import { labelPlacementError } from "../api/audit-labels";
 import {
   runMetadataLabelKeyError,
@@ -11,9 +16,17 @@ import {
   canonicalRuntimeLabels,
   RUNTIME_LABEL_LIMIT,
 } from "../api/runtime-configuration";
-import type { CreateRunRequest, WorkflowResource } from "../api/workflows";
+import type { SelectedMaterial } from "./memory";
+import type {
+  CreateProjectRunRequest,
+  WorkflowResource,
+} from "../api/workflows";
 
+export const MATERIAL_LIMIT = 32;
 interface RunDraftValues {
+  materialSets?: Readonly<Record<string, SelectedMaterial[]>>;
+  project?: boolean;
+  repeat?: boolean;
   runtimeLabels: string[];
   metadataLabels: readonly RunMetadataLabelDraft[];
   parameters: Record<string, string | undefined>;
@@ -22,7 +35,7 @@ interface RunDraftValues {
 }
 
 interface RunDraftValidation {
-  request?: CreateRunRequest;
+  request?: CreateProjectRunRequest;
   errors: Record<string, string>;
 }
 
@@ -96,8 +109,57 @@ export function validateRunDraft(
   }
 
   const inputRefs: Record<string, ExactArtifactRef> = {};
+  const sets: Record<string, ExactArtifactRef[]> = {};
+  const distinct = new Set<string>();
+  for (const name of Object.keys(values.materialSets ?? {})) {
+    if (!values.project || !workflow.inputs[name]?.materialSet)
+      errors[`artifact:${name}`] =
+        "This input cannot accept a Project selection.";
+  }
   for (const [name, slot] of Object.entries(workflow.inputs).sort()) {
     const key = values.artifacts[name] ?? "";
+    const members = values.materialSets?.[name];
+    if (
+      slot.materialSet &&
+      values.project &&
+      !(values.repeat && key && !members)
+    ) {
+      const selected =
+        members ??
+        (key ? [{ key, reviewed: values.artifactReviews[name] === key }] : []);
+      if (!selected.length && !slot.required && members === undefined) continue;
+      if (
+        (slot.required && !selected.length) ||
+        selected.length > MATERIAL_LIMIT ||
+        (members !== undefined && key)
+      ) {
+        errors[`artifact:${name}`] =
+          "Choose between one and 32 materials for this input.";
+        continue;
+      }
+      const refs = new Map<string, ExactArtifactRef>();
+      for (const member of selected) {
+        const meta = artifactsForSlot(name)?.get(member.key);
+        if (
+          !meta ||
+          !ARTIFACT_REVISION_PATTERN.test(meta.artifact.revision) ||
+          !artifactAccepts(slot.mediaTypes, meta) ||
+          artifactOptionKey(meta.artifact) !== member.key
+        ) {
+          errors[`artifact:${name}`] =
+            "A selected revision is unavailable or has an incompatible format.";
+          continue;
+        }
+        if (!member.reviewed)
+          errors[`artifactReview:${name}`] = "Confirm each selected revision.";
+        refs.set(member.key, meta.artifact);
+        distinct.add(member.key);
+      }
+      sets[name] = Array.from(refs.keys())
+        .sort()
+        .map((k) => refs.get(k)!);
+      continue;
+    }
     if (key === "") {
       if (slot.required) {
         errors[`artifact:${name}`] =
@@ -111,7 +173,12 @@ export function validateRunDraft(
         "The selected revision is no longer in the loaded list.";
       continue;
     }
-    if (!artifactAccepts(slot.mediaTypes, metadata)) {
+    if (
+      !artifactAccepts(
+        slot.materialSet ? ["application/json"] : slot.mediaTypes,
+        metadata,
+      )
+    ) {
       errors[`artifact:${name}`] =
         `Media type ${metadata.mediaType} is not accepted by this input.`;
       continue;
@@ -122,6 +189,18 @@ export function validateRunDraft(
       continue;
     }
     inputRefs[name] = metadata.artifact;
+    if (
+      !slot.materialSet &&
+      slot.sourceScope !== "user" &&
+      metadata.mediaType !== ENGAGEMENT_MEDIA_TYPE
+    )
+      distinct.add(key);
+  }
+  const setNames = Object.keys(sets);
+  if (distinct.size > MATERIAL_LIMIT || setNames.length > MATERIAL_LIMIT) {
+    for (const slot of setNames)
+      errors[`artifact:${slot}`] =
+        "Choose at most 32 distinct materials across all inputs.";
   }
 
   if (Object.keys(errors).length > 0 || runtimeLabels === undefined) {
@@ -137,6 +216,7 @@ export function validateRunDraft(
         : { labels: sortedMetadataLabels }),
       parameters,
       artifacts: inputRefs,
+      ...(Object.keys(sets).length ? { materialSets: sets } : {}),
     },
   };
 }

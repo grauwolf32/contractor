@@ -275,8 +275,8 @@ func (h *runHandlers) createRunFromProject(
 	}
 	credentialUser := runtimeCredentialUser(r.Context())
 	params := runservice.PublicCreateParams{
-		FindingCheck: request.FindingCheck,
-		OwnerID:      credentialUser.UserID, OperationsPrincipal: credentialUser.Operations,
+		FindingCheck: request.FindingCheck, MaterialSets: request.MaterialSets,
+		OwnerID: credentialUser.UserID, OperationsPrincipal: credentialUser.Operations,
 		ProjectID: projectID, Workflow: request.Workflow, RuntimeLabels: request.RuntimeLabels,
 		MetadataLabels: runstore.RunMetadataLabels(request.Labels), Parameters: request.Parameters, Inputs: request.Artifacts,
 		IdempotencyKey: idempotencyKey,

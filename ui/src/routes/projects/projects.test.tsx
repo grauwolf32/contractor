@@ -1048,6 +1048,16 @@ describe("Project routes", () => {
         if (url.pathname === "/v1/projects/project_example") {
           return json(project, 200, { ETag: '"1"' });
         }
+        if (url.pathname === "/v1/projects/project_example/model-selection") {
+          return json({
+            projectRevision: "1",
+            available: true,
+            source: "server",
+            modelLimits: { local: 1 },
+            profiles: { local: { base: ["worker.server"], alternatives: [] } },
+            digest: "sha256:" + "a".repeat(64),
+          });
+        }
         if (url.pathname === "/v1/projects/project_example/artifacts") {
           return json({ items: [source], page: { hasMore: false } });
         }
@@ -1158,6 +1168,7 @@ describe("Project routes", () => {
     )!;
     expect(create.headers.get("Idempotency-Key")).toMatch(/^run-ui-/);
     expect(await create.json()).toMatchObject({
+      expectedModelSelectionDigest: "sha256:" + "a".repeat(64),
       workflow: "openapi-from-source@1",
       artifacts: {
         source: source.artifact,
