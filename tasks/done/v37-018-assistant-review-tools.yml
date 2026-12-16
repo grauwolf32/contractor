@@ -1,0 +1,84 @@
+schema_version: "1.0"
+id: V37-018
+title: Let the Assistant compare existing project records and propose duplicate groups
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: completed
+implementation_commit: "0e3a7826655614d7bbfd5b9aa6ece7aaff851d13"
+depends_on: [V37-017]
+languages: [go, python, typescript, yaml, markdown]
+goal: >-
+  Ask about individual entries across visible Projects or within one Project and have the selected model decide
+  which existing findings look like duplicates. Inspect the proposal in chat.
+demonstration: >-
+  Ask for duplicates in a Project with 90 entries. The model sees their titles
+  and review metadata, chooses an original and related rows, and returns a
+  rationale. Follow the links in the saved turn without changing assessments.
+context:
+  authority: >-
+    User 2026-12-17 requested usable tools beyond counts and asked the LLM to
+    decide duplicates. User clarified that All projects covers every visible Project and a Project chat is strictly local. Implementation proposal uses paged administrative
+    registers and a local proposal tool. Server candidate heuristics would
+    exclude pairs before model review. Runtime binds references and leaves
+    analyst decisions unchanged. Revisit for an explicit delegated write policy.
+  specification: docs/spec/ui/ui.md#UI-R264
+scope:
+  in:
+    - Scoped record directories, breakdown by Project and LLM grouping, saved cards and project navigation.
+  out:
+    - Technical investigations, evidence and file reads, changes to analyst decisions, deployment.
+requirements:
+  - id: R1
+    text: Derive Project and owner from a live grant and return bounded pages with coverage.
+  - id: R2
+    text: Let the configured LLM choose duplicates using only records returned on this turn.
+  - id: R3
+    text: Show the proposal, reasons and links in both chat surfaces. Preserve earlier published chat history.
+failure_outcomes:
+  - operation: Read records and compose a proposal
+    permanent: Reject invalid pages, unavailable scopes, stale revisions and ungrounded groups.
+    retryable: No automatic retries of failed tool calls.
+    ambiguous: Read-only tools. A missing proposal is unknown.
+    cancelled: Propagate to storage and release invocation-local records.
+    timeout: Ten second read deadline bounded by the existing allocation.
+cardinality:
+  - collection: Project register
+    expected: Tens of entries
+    maximum: 128 rows per page plus lookahead, 16 tool calls and 64 KiB saved reply
+    bound: Paginate and expose partial coverage. Use compact result cards.
+lifecycle:
+  - entity: Assistant review proposals
+    delete: Delete the parent chat or Run
+    cascade: No decision, document or separate persistence
+    retention: The existing Run owns the recorded turn. Clear transient data after each invocation.
+acceptance_criteria:
+  - id: A1
+    given: An active Project and other owners or evaluation records
+    when: A selected directory tool reads a page
+    then: The exact chat scope controls each page, with evaluation data excluded.
+  - id: A2
+    given: An LLM group proposal
+    when: The model names missing, repeated or unrelated references
+    then: Reject invalid references and resolve valid references from this invocation only.
+  - id: A3
+    given: A saved project chat
+    when: Opening a suggestion in the drawer or full page
+    then: Present a model proposal with local links, clearly distinct from an analyst decision.
+tests:
+  - command: go test -tags=integration ./internal/httpapi/privateartifacts ./internal/findingintake ./internal/config/resolved ./internal/runtimewire ./internal/controlplane ./internal/persistence ./internal/archtest -run 'Assistant|ReviewSummar|TestSharedToolsetDescriptorParity|TestSharedAllocationProtobufShapes|TestSQLPlacementKeepsLongStatementsInSQLFiles|TestSQLAccessFollowsTableOwnership|TestLayerDependencies|TestLocalsDoNotShadowImportedPackages' -count=1 -v
+    covers: [A1, A2]
+  - command: cd runtime && uv run pytest tests/test_assistant_tools.py tests/test_review_summaries.py tests/test_capabilities.py tests/test_grpc_wire.py::test_shared_allocation_protobuf_shapes
+    covers: [A1, A2]
+  - command: runtime/.venv/bin/python scripts/generate_runtime_wire.py --check
+    covers: [A1]
+  - command: go run ./cmd/contractor-server config validate --root ./configs
+    covers: [A1, A3]
+  - command: cd ui && corepack pnpm test --run src/modules/assistant src/routes/assistant
+    covers: [A2, A3]
+  - command: cd ui && corepack pnpm test --run src/routes/runs/runs.test.tsx -t 'shows only the Assistant|renders terminal attempts'
+    covers: [A3]
+  - command: >-
+      cd ui && node --input-type=module -e 'import { runBrowserGate } from "./server/browser-gate.mjs";await runBrowserGate("assistant-review","Assistant review",["e2e/assistant.spec.ts"])'
+    covers: [A3]

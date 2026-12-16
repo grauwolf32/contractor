@@ -10369,6 +10369,7 @@ type AssistantQuery struct {
 	Category      *string                `protobuf:"bytes,4,opt,name=category,proto3,oneof" json:"category,omitempty"`
 	Revision      *string                `protobuf:"bytes,5,opt,name=revision,proto3,oneof" json:"revision,omitempty"`
 	Experiment    *string                `protobuf:"bytes,6,opt,name=experiment,proto3,oneof" json:"experiment,omitempty"`
+	Page          *int64                 `protobuf:"varint,7,opt,name=page,proto3,oneof" json:"page,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -10443,6 +10444,13 @@ func (x *AssistantQuery) GetExperiment() string {
 		return *x.Experiment
 	}
 	return ""
+}
+
+func (x *AssistantQuery) GetPage() int64 {
+	if x != nil && x.Page != nil {
+		return *x.Page
+	}
+	return 0
 }
 
 type AssistantView struct {
@@ -11907,7 +11915,7 @@ const file_runtime_proto_rawDesc = "" +
 	"\x04_lowB\x10\n" +
 	"\x0e_informationalB\n" +
 	"\n" +
-	"\b_unknown\"\x89\x02\n" +
+	"\b_unknown\"\xab\x02\n" +
 	"\x0eAssistantQuery\x12\x17\n" +
 	"\x04tool\x18\x01 \x01(\tH\x00R\x04tool\x88\x01\x01\x12\x17\n" +
 	"\x04days\x18\x02 \x01(\x03H\x01R\x04days\x88\x01\x01\x12\x19\n" +
@@ -11916,13 +11924,15 @@ const file_runtime_proto_rawDesc = "" +
 	"\brevision\x18\x05 \x01(\tH\x04R\brevision\x88\x01\x01\x12#\n" +
 	"\n" +
 	"experiment\x18\x06 \x01(\tH\x05R\n" +
-	"experiment\x88\x01\x01B\a\n" +
+	"experiment\x88\x01\x01\x12\x17\n" +
+	"\x04page\x18\a \x01(\x03H\x06R\x04page\x88\x01\x01B\a\n" +
 	"\x05_toolB\a\n" +
 	"\x05_daysB\b\n" +
 	"\x06_queryB\v\n" +
 	"\t_categoryB\v\n" +
 	"\t_revisionB\r\n" +
-	"\v_experiment\"\xf4\x02\n" +
+	"\v_experimentB\a\n" +
+	"\x05_page\"\xf4\x02\n" +
 	"\rAssistantView\x12\x18\n" +
 	"\x05as_of\x18\x01 \x01(\tH\x00R\x04asOf\x88\x01\x01\x12\x19\n" +
 	"\x05scope\x18\x02 \x01(\tH\x01R\x05scope\x88\x01\x01\x12\x17\n" +

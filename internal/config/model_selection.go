@@ -202,13 +202,22 @@ func isModelRole(role string) bool {
 	return false
 }
 
+// The Assistant is a consumer of existing Worker routes. A selection does
+// not introduce a new Gateway alias, inference budget or deployment policy.
+func policyRole(role string) string {
+	if role == "assistant" {
+		return "worker"
+	}
+	return role
+}
+
 func (m *deploymentModelSelection) selected(value settingsstore.ModelSelectionValue, role string) (ModelChoice, error) {
 	id := value.DefaultModel
 	if override, ok := value.Roles[role]; ok {
 		id = override
 	}
 	for _, model := range m.catalog.Models {
-		if model.ID == id && model.Policies[role] != "" {
+		if model.ID == id && model.Policies[policyRole(role)] != "" {
 			return model, nil
 		}
 	}
@@ -224,6 +233,11 @@ func (m *deploymentModelSelection) validate(value settingsstore.ModelSelectionVa
 		if model.ID == value.DefaultModel {
 			knownDefault = true
 			break
+		}
+	}
+	if value.Roles["assistant"] != "" {
+		if _, err := m.selected(value, "assistant"); err != nil {
+			return err
 		}
 	}
 	if !knownDefault {
@@ -339,7 +353,7 @@ type modelDefaults struct {
 	pin     settingsstore.ModelSelectionPin
 }
 
-func (selection *deploymentModelSelection) defaults(ctx context.Context, snapshot *Snapshot, id *string, modeled bool) (modelDefaults, error) {
+func (selection *deploymentModelSelection) defaults(ctx context.Context, snapshot *Snapshot, id *string, modeled bool, workflowName string) (modelDefaults, error) {
 	var d modelDefaults
 	if !modeled {
 		return d, nil
@@ -372,11 +386,16 @@ func (selection *deploymentModelSelection) defaults(ctx context.Context, snapsho
 		if role == "summarizer" && value.Roles[role] == "" {
 			continue
 		}
+		// Only Assistant messages capture this override. A pinned Project
+		// has an empty role map, so its explicit choice always wins.
+		if role == "worker" && workflowName == "assistant-chat" && value.Roles["assistant"] != "" {
+			role = "assistant"
+		}
 		model, err := selection.selected(value, role)
 		if err != nil {
 			return d, err
 		}
-		policy, err := snapshot.ModelPolicy(model.Policies[role])
+		policy, err := snapshot.ModelPolicy(model.Policies[policyRole(role)])
 		if err != nil {
 			return d, err
 		}
@@ -443,7 +462,7 @@ func (s *Snapshot) resolveProjectAuditProfile(ctx context.Context, raw string, i
 			break
 		}
 	}
-	defaults, err := selection.defaults(ctx, s, id, modeled)
+	defaults, err := selection.defaults(ctx, s, id, modeled, "")
 	if err != nil {
 		return profile, defaults.pin, err
 	}

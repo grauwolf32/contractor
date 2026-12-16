@@ -46,13 +46,21 @@ func TestSharedPostgresModelSelectionSeedCASRestartAndTransaction(t *testing.T) 
 			t.Fatalf("invalid value accepted: %v", err)
 		}
 	}
-	for _, roles := range []string{`{"worker":null}`, `{"worker":42}`, `{"unknown":"fixture-a"}`, `[]`} {
+	for _, roles := range []string{`{"assistant":null}`, `{"assistant":"bad/id"}`, `{"worker":null}`, `{"worker":42}`, `{"unknown":"fixture-a"}`, `[]`} {
 		_, err := pool.Exec(ctx, `UPDATE model_selection_settings SET role_models=$1::jsonb,revision=revision+1,updated_at=updated_at+interval '1 microsecond' WHERE singleton=true`, roles)
 		if pg.SQLState(err) != pg.SQLStateCheckViolation {
 			t.Fatalf("invalid SQL roles %s accepted: %v", roles, err)
 		}
 	}
 	cases := sharedModelProfileIDCases(t)
+	roles := make(map[string]string)
+	for _, role := range cases.SelectionRoles {
+		roles[role] = "fixture"
+	}
+	var allRoles bool
+	if err := pool.QueryRow(ctx, `SELECT contractor_valid_model_selection('fixture', $1::jsonb)`, roles).Scan(&allRoles); err != nil || !allRoles {
+		t.Fatalf("SQL selection roles rejected: %v", err)
+	}
 	for _, group := range []struct {
 		values []string
 		valid  bool
@@ -75,7 +83,7 @@ func TestSharedPostgresModelSelectionSeedCASRestartAndTransaction(t *testing.T) 
 		go func(i int, id string) {
 			defer group.Done()
 			<-start
-			results[i], failures[i] = store.UpdateModelSelection(ctx, ModelSelectionValue{DefaultModel: id, Roles: map[string]string{"summarizer": "fixture-a"}}, 1)
+			results[i], failures[i] = store.UpdateModelSelection(ctx, ModelSelectionValue{DefaultModel: id, Roles: map[string]string{"summarizer": "fixture-a", "assistant": "fixture-a"}}, 1)
 		}(i, id)
 	}
 	close(start)

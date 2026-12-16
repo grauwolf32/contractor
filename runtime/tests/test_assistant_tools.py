@@ -64,6 +64,9 @@ def test_shared_assistant_native_tools(pki):
                 == "chat-allocation"
             )
             self.queries.append(request)
+            if request.tool == "list_review_findings":
+                assert request.page == 1
+                return codec.encode(register(90), pb.AssistantView())
             return codec.encode(view(), pb.AssistantView())
 
     async def scenario():
@@ -76,13 +79,22 @@ def test_shared_assistant_native_tools(pki):
             tools = await build(
                 resources, MTLSArtifactTransport(origin, pool, bulk, 5, "runtime-1")
             )
-            assert len(tools) == 11
+            assert len(tools) == 16
             for key in sorted(ProjectAssistantFactory.exported_tools):
                 fn = ContractorFunctionTool(tools[key], logical_invocation_id=lambda _: "test-call")
                 declaration = fn._get_declaration()
                 assert declaration.name == key and declaration.description
                 with pytest.raises(ToolInputError):
                     await fn.run_async(args={"projectId": "foreign"}, tool_context=None)
+                if key == "list_review_findings":
+                    page = await fn.run_async(args={}, tool_context=None)
+                    assert len(page["rows"]) == 90 and page["rows"][-1][0] == 90
+                    continue
+                if key.startswith("list_review_") or key in {
+                    "compare_review_projects",
+                    "suggest_duplicates",
+                }:
+                    continue
                 args = {
                     "find_projects": {"query": "Daily"},
                     "find_materials": {"category": "docs"},
@@ -93,8 +105,8 @@ def test_shared_assistant_native_tools(pki):
                 assert service.queries[-1].tool == key
                 if "days" in args:
                     assert service.queries[-1].days == 30
-            assert len(service.queries) == 8
-            assert len(resources.assistant_trace.calls) == 8
+            assert len(service.queries) == 9
+            assert len(resources.assistant_trace.calls) == 9
         finally:
             await pool.aclose()
             await bulk.aclose()
@@ -204,5 +216,104 @@ def test_shared_limits_failure_and_no_cross_turn_data():
         assert trace.wrap("x" * 65536) is None
         await tools["get_runs"].close()
         assert not trace.calls
+
+    asyncio.run(scenario())
+
+
+def register(count, *, page=1, more=False, revision="44"):
+    return {
+        **view(),
+        "scope": "allProjects",
+        "columns": ["ID", "Project ID", "Project", "Title", "Review", "Severity"],
+        "metrics": [
+            {"label": k, "value": str(v)}
+            for k, v in (
+                ("Page", page),
+                ("Records", count),
+                ("Shortened", 0),
+                ("Snapshot", revision),
+            )
+        ],
+        "rows": [
+            {
+                "cells": [
+                    f"issue-{page}-{i}",
+                    f"project-{i % 2}",
+                    f"Team {i % 2}",
+                    f"Invoice {i}",
+                    "unassessed",
+                    "unknown",
+                ]
+            }
+            for i in range(count)
+        ],
+        "more": more,
+    }
+
+
+def test_shared_assistant_review_model_selects_actual_records():
+    async def scenario():
+        resources = ToolResources()
+        transport = AsyncMock()
+        tools = await build(resources, transport)
+        read = tools["list_review_findings"]
+        suggest = ContractorFunctionTool(
+            tools["suggest_duplicates"], logical_invocation_id=lambda _: "test-call"
+        )
+        proposal = {"groups": [{"original": 1, "duplicates": [90], "reason": "Same invoice."}]}
+        with pytest.raises(ToolInputError):
+            await suggest.run_async(args=proposal, tool_context=None)
+        with pytest.raises(ToolInputError):
+            await read(page=2)
+        transport.read_assistant_view.return_value = register(90)
+        result = await read()
+        assert len(result["rows"]) == 90 and result["rows"][-1][0] == 90
+        assert "issue-1-" not in str(result)
+        for numbers in ([1], [2, 2], [91], [0]):
+            with pytest.raises(ToolInputError):
+                await suggest.run_async(
+                    args={"groups": [{"original": 1, "duplicates": numbers, "reason": "x"}]},
+                    tool_context=None,
+                )
+        response = await suggest.run_async(args=proposal, tool_context=None)
+        assert response["possibleDuplicates"] == 1 and response["savedDecisions"] == 0
+        assert transport.read_assistant_view.await_count == 1
+        card = json.loads(resources.assistant_trace.wrap("One pair"))["calls"][-1]["view"]
+        assert card["rows"][1]["cells"][3:5] == ["project-1", "issue-1-89"]
+        with pytest.raises(ToolInputError):
+            await suggest.run_async(args=proposal, tool_context=None)
+        resources.assistant_trace.reset()
+        with pytest.raises(ToolInputError):
+            await suggest.run_async(args=proposal, tool_context=None)
+
+    asyncio.run(scenario())
+
+
+def test_shared_assistant_review_pages_pin_snapshot_and_bound_saved_preview():
+    async def scenario():
+        resources = ToolResources()
+        transport = AsyncMock()
+        tools = await build(resources, transport)
+        read = tools["list_review_findings"]
+        first = register(128, more=True)
+        for row in first["rows"]:
+            row["cells"][3] = "界" * 200
+        transport.read_assistant_view.side_effect = [
+            first,
+            register(2, page=2, revision="45"),
+            register(2, page=2),
+        ]
+        await read()
+        with pytest.raises(Unavailable):
+            await read(page=2)
+        assert transport.read_assistant_view.await_args.args[1]["revision"] == "44"
+        assert (await read(page=2))["rows"][-1][0] == 130
+        await tools["suggest_duplicates"](
+            [{"original": 130, "duplicates": [1], "reason": "Repeated label"}]
+        )
+        result = resources.assistant_trace.wrap("Read 130")
+        assert len(result.encode()) <= 65536
+        saved = json.loads(result)
+        assert saved["omitted"] and saved["calls"][-1]["view"]["rows"][0]["cells"][4] == "issue-2-1"
 
     asyncio.run(scenario())
