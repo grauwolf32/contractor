@@ -465,7 +465,8 @@ class WorkerCompletion(VersionedWireModel):
             if (
                 self.pause.namespace != CHECKPOINT_NAMESPACE
                 or self.result is None
-                or self.result.result != "Owner input requested"
+                or self.result.result
+                not in {"Owner input requested", "Conversation ready for branches"}
                 or self.result.summarized
                 or self.result.artifacts
             ):

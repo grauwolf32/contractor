@@ -414,7 +414,7 @@ func (p *passthroughPlanner) acceptPause(pause *contracts.WorkerPause) *Error {
 		source = p.invocation.CoveredReply
 	}
 	expected := contracts.CheckpointBinding(p.invocation.RunID, source)
-	if !p.invocation.Stage.CanAskHuman() || !pause.Valid() || pause.Artifact.Name != expected.Name {
+	if !p.invocation.Stage.CanCheckpoint() || !pause.Valid() || pause.Artifact.Name != expected.Name {
 		return NewError("invalid_worker_result", "Worker pause does not match the author", false, nil)
 	}
 	p.pause = pause.Clone()

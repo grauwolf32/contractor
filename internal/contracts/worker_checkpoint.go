@@ -3,6 +3,7 @@ package contracts
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"regexp"
 	"slices"
 
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
@@ -13,6 +14,45 @@ import (
 type HumanQuestionPolicy struct {
 	SourceStageExecutionID string   `json:"sourceStageExecutionId" strictjson:"required"`
 	Options                []string `json:"options" strictjson:"required"`
+}
+
+// The producer may only create its own versionless binding. Consumers
+// receive one immutable revision through the same private stream.
+const (
+	CaptureContext = "capture"
+	ForkContext    = "fork"
+	JoinContext    = "join"
+	ForkSummary    = "Conversation ready for branches"
+)
+
+var contextName = regexp.MustCompile("^conversation-[a-f0-9]{64}$")
+
+func (w *WorkerCheckpoint) IsBranch() bool { return w != nil && w.Mode == ForkContext }
+
+// ValidateForkWorker bounds the history that may cross template boundaries.
+// Branches can publish their own text, but cannot select other Run artifacts.
+func ValidateForkWorker(template ResolvedAgentTemplate, session WorkerSessionMode, management WorkerContextManagement, branch bool) error {
+	if session != WorkerSessionIsolated || management.Strategy != ContextStrategyNone ||
+		template.Runtime != (WorkerRuntimeRef{RuntimeID: "adk", Version: "1"}) || template.Summarizer != nil || len(template.Skills) != 0 {
+		return Invalidf("invalid context fork participant")
+	}
+	reader, writer := false, false
+	for _, set := range template.Toolsets {
+		for _, tool := range set.Tools {
+			switch {
+			case !branch && set.Ref.ToolsetID == "run-artifacts" && set.Ref.Version == "1" && tool == "read_artifact":
+				reader = true
+			case set.Ref.Version == "1" && (set.Ref.ToolsetID == "text-artifacts" && tool == "write_text_artifact" || set.Ref.ToolsetID == "run-artifacts" && tool == "write_artifact"):
+				writer = true
+			default:
+				return Invalidf("unsupported context fork tool")
+			}
+		}
+	}
+	if branch && !writer || !branch && !reader {
+		return Invalidf("missing context fork tool")
+	}
+	return nil
 }
 
 // ResumeAndAsk permits exactly the intermediate author to upload a successor.
@@ -59,6 +99,16 @@ func ValidHumanOptions(options []string) bool {
 func (p *HumanQuestionPolicy) Validate(run, stage string, resume *WorkerCheckpoint, template ResolvedAgentTemplate, session WorkerSessionMode, management WorkerContextManagement, incompatible bool) error {
 	if p == nil && resume == nil {
 		return nil
+	}
+	if p == nil && resume != nil && !incompatible && ValidResourceID(run) && ValidResourceID(stage) {
+		ref := resume.Artifact
+		own := CheckpointBinding(run, stage)
+		if ref.Validate() != nil || ref.Namespace != own.Namespace || !contextName.MatchString(ref.Name) ||
+			!(resume.Mode == CaptureContext && ref.Equal(own) ||
+				(resume.Mode == ForkContext || resume.Mode == JoinContext) && ref.Revision != nil && ref.Name != own.Name) {
+			return Invalidf("invalid fork assignment")
+		}
+		return ValidateForkWorker(template, session, management, resume.IsBranch())
 	}
 	if p == nil || !ValidResourceID(p.SourceStageExecutionID) || !ValidResourceID(run) || !ValidResourceID(stage) || incompatible {
 		return Invalidf("invalid author assignment")

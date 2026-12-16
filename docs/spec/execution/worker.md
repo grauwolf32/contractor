@@ -2449,3 +2449,20 @@ The sanitized event stream is the only stored history representation.
 The in-memory archive and a rebuilt archive must agree on pages, next model
 projection and next compactor plan. Revisit this choice if an additional
 tool or SDK revision needs a representation that cannot reproduce them.
+
+**WRK-R213.** For a conversation fork the source closes the ADK turn after
+one committed input read batch and joins the tools before upload. Only a
+complete model call with all read responses, unique paired calls and
+consecutive local operation numbers can be saved. Reject missing usage,
+writes, protected values, incomplete calls and unsupported Parts.
+Retain one portable snapshot, omitting reasoning. Report the exact
+pause reference and `Conversation ready for branches` after upload.
+
+A fork reader starts its own Session and invocation with its own
+instructions and tools. Add the authorized excerpts as quoted data with
+the position and total. Never load the author's tool events, citations,
+counters, selections or permissions into a branch. A resumed join
+recreates the author's logical identity and consumed budgets, reserves
+prior operation numbers and adds a new user turn with the join task
+and ordered exact references. A fresh join starts an ordinary Worker.
+Never merge branch transcripts or copy allocation-local files.

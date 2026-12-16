@@ -34,7 +34,7 @@ func (s *PostgresStore) ResumableStage(ctx context.Context, ownerID, runID strin
 	w, err := resolved.DecodeResolvedWorkflowSnapshot(snapshot)
 	// Terminal cleanup has released the single conversation pin. A fresh
 	// attempt cannot reconstruct a wait or its receiver from StageContext.
-	if err != nil || w.Stages[w.EntryStage].CanAskHuman() {
+	if err != nil || w.Stages[w.EntryStage].CanCheckpoint() {
 		return nil, nil
 	}
 	return &source, nil

@@ -37,14 +37,14 @@ func (s *Scheduler) recoverCompletedHandoff(ctx context.Context, run runstore.Wo
 	deadline := workflow.activeDeadline(run, s.stageDeadline(execution, workflow.stage))
 	if pause := started.Completion.Pause; pause != nil {
 		h := run.WorkerCheckpoint
-		if !workflow.stage.CanAskHuman() || !pause.Valid() || h == nil || h.Phase != "uploaded" || h.Source != execution.StageExecutionID || h.Invocation != pause.InvocationID || !h.Artifact.SameExact(pause.Artifact) {
+		if !workflow.stage.CanCheckpoint() || !pause.Valid() || h == nil || h.Phase != "uploaded" || h.Source != execution.StageExecutionID || h.Invocation != pause.InvocationID || !h.Artifact.SameExact(pause.Artifact) {
 			return true, s.failInvalidRunState(ctx, run.RunID, errInvalidRunState)
 		}
 		workflow.pause = pause.Clone()
 		if original := time.UnixMicro(h.DeadlineUS); original.Before(deadline) {
 			deadline = original
 		}
-	} else if !workflow.stage.CanAskHuman() && !workflow.resumedAuthor() && !started.Completion.Result.Summarized && (gate == nil || gate.Menu == nil) {
+	} else if workflow.stage.Fork == nil && !workflow.stage.CanCheckpoint() && !workflow.resumedAuthor() && !started.Completion.Result.Summarized && (gate == nil || gate.Menu == nil) {
 		return false, nil
 	}
 	if !s.now().Before(deadline) {

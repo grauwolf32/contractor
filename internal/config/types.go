@@ -194,6 +194,7 @@ type artifactBindingSource struct {
 }
 
 type stageSource struct {
+	Fork       yaml.Node `yaml:"fork,omitempty"`
 	AskHuman   yaml.Node `yaml:"askHuman,omitempty"`
 	TokenGrant yaml.Node `yaml:"tokenGrant,omitempty"`
 	Call       yaml.Node `yaml:"call,omitempty"`

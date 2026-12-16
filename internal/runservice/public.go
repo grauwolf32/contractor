@@ -101,12 +101,12 @@ func (s *Service) CreatePublic(ctx context.Context, params PublicCreateParams) (
 			if err := contentdigest.CheckPinnedSelection(normalized.ExpectedWorkflowSHA256, workflow); err != nil {
 				return err
 			}
-			if workflow.Stages[workflow.EntryStage].CanAskHuman() {
+			if workflow.Stages[workflow.EntryStage].CanCheckpoint() {
 				if normalized.PinnedWorkflow != nil || normalized.ExpectedWorkflowSHA256 != "" || normalized.FindingCheck != nil {
-					return fmt.Errorf("%w: owner questions require an ordinary Run", ErrInvalid)
+					return fmt.Errorf("%w: Worker checkpoints require an ordinary Run", ErrInvalid)
 				}
 				if !s.workerQuestionsAvailable {
-					return fmt.Errorf("%w: owner questions are unavailable", ErrNotConfigured)
+					return fmt.Errorf("%w: Worker checkpoints are unavailable", ErrNotConfigured)
 				}
 			}
 			target, validationErr := findingCompletionTarget(workflow, normalized)

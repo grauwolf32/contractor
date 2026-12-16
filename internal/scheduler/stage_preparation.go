@@ -94,7 +94,13 @@ func (s *Scheduler) buildStageCreation(
 		}
 		configuration.context = &original.StageContext
 	}
-	if configuration.context != nil {
+	if workflow.stage.Fork.Join() {
+		pins, err := forkInputs(run, workflow, configuration.previous)
+		if err != nil {
+			return NextStageCreation{}, err
+		}
+		contextSnapshot.Artifacts = pins
+	} else if configuration.context != nil {
 		contextSnapshot = configuration.context.Clone()
 	} else if err := s.pinActionContext(ctx, run, workflow, configuration, &contextSnapshot); err != nil {
 		return NextStageCreation{}, err
@@ -221,6 +227,9 @@ func (s *Scheduler) prepareAndPlan(ctx context.Context, run runstore.WorkflowRun
 	// A continued author's clock already started on its first eligible
 	// claim. Capacity and placement cannot extend that deadline.
 	if h := run.WorkerCheckpoint; h != nil && (h.Phase == "holding" || h.Phase == "resume") && run.InputActiveUntil != nil && !s.now().Before(*run.InputActiveUntil) {
+		return s.beginAbort(ctx, run, workflow, execution, nil, stageDeadlineFailure())
+	}
+	if workflow.stage.Fork != nil && !s.now().Before(deadline) {
 		return s.beginAbort(ctx, run, workflow, execution, nil, stageDeadlineFailure())
 	}
 	if resolved.StageLaneClass(workflow.stage) == resolved.LaneClassModel {

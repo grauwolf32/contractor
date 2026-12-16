@@ -698,3 +698,13 @@ unlinks. On restart seek again from the oldest closure. A complete
 scope purge removes all retirement records and may also remove live
 temporary data under DEL-R5. Apply [LIFE-ART-4](../platform/lifecycle.md)
 and [FAIL-ART-10](../platform/failure-model.md).
+
+**DEL-R71.** On accepted capture, the exact temporary revision has
+one strict holder per planned branch, plus one for the returning
+author if selected. The upload hold becomes one of these holders.
+Derive the outstanding count from the committed position, independent
+of allocation replacement. Consume one on each successful branch edge.
+Close at the last branch for a fresh join, or on author completion.
+Run cancellation, terminal failure and purge release all remaining
+readers. Apply DEL-R70 to the closed binding. Ordinary accepted results
+retain their existing lifecycle.

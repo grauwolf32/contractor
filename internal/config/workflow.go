@@ -121,6 +121,26 @@ func (l *loader) resolveWorkflow(selector resolved.Selector, spec *workflowSpecS
 		return resolved.ResolvedWorkflow{}, workflowField(err, "spec.actions", "Check the pinned workflows, bindings and expanded graph.")
 	}
 	for name, source := range *spec.Stages {
+		if node := source.Fork; node.Kind != 0 {
+			var f struct {
+				Count    yaml.Node `yaml:"count"`
+				Branches []string  `yaml:"branches"`
+				Join     struct {
+					Worker string    `yaml:"worker"`
+					Resume yaml.Node `yaml:"resume"`
+				} `yaml:"join"`
+			}
+			var count int
+			var resume bool
+			if node.Kind != yaml.MappingNode || node.Load(&f, yaml.WithKnownFields(), yaml.WithUniqueKeys()) != nil ||
+				f.Count.ShortTag() != "!!int" || f.Count.Decode(&count) != nil || f.Join.Resume.ShortTag() != "!!bool" || f.Join.Resume.Decode(&resume) != nil ||
+				source.AskHuman.Kind != 0 || name != workflow.EntryStage {
+				return resolved.ResolvedWorkflow{}, fmt.Errorf("invalid fork on %q", name)
+			}
+			if err := workflow.CompileFork(count, f.Branches, f.Join.Worker, resume); err != nil {
+				return resolved.ResolvedWorkflow{}, err
+			}
+		}
 		if source.AskHuman.Kind == 0 {
 			continue
 		}

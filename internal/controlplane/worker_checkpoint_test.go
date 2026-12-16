@@ -49,7 +49,7 @@ func TestSharedWorkerCheckpointArtifactRef(t *testing.T) {
 			if err := runtimewire.Decode(&wire, &decoded); err != nil || decoded.Validate() != nil {
 				t.Fatalf("allocation wire: %v / %v", err, decoded.Validate())
 			}
-			if (decoded.Checkpoint == nil) != (value.Checkpoint == nil) || value.Checkpoint != nil && !value.Checkpoint.Artifact.SameExact(decoded.Checkpoint.Artifact) {
+			if (decoded.Checkpoint == nil) != (value.Checkpoint == nil) || value.Checkpoint != nil && !value.Checkpoint.Artifact.Equal(decoded.Checkpoint.Artifact) {
 				t.Fatal("checkpoint changed")
 			}
 		})

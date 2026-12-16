@@ -1547,3 +1547,45 @@ Each author can finish early with the same required output contract.
 Only the private pause selects the next wait. No decision artifact, open
 arguments or handoff finalizer is needed.
 Expose `actionGate.askHuman` and the selected target in Workflow inspection.
+
+## Conversation branches
+
+**WFL-R115.** A standalone Workflow can declare `fork` on its entry Worker.
+For example, after a read batch, run two tasks in sequence and continue the author.
+
+```yaml
+fork:
+  count: 2
+  branches: [editor, architect]
+  join: {worker: finish, resume: true}
+```
+
+Use a literal integer from 1 to 8. List exactly that many distinct Stage
+names or name one Stage to repeat. The latter expands positions 2 through
+count with a numeric suffix (`_2`, ..., `_8`) on the Stage and its output
+namespace. Reject collisions, missing steps and unlisted Stages. Authored
+success edges follow the listed order through the join Worker. The compiler
+links repetitions and supplies the join's required inputs `branch_1` through
+`branch_8` in order, one per position. A declared `resume: false` supplies
+these inputs to a fresh Worker. For `resume: true`, require the original
+author's exact AgentTemplate, namespace and model selection. Keep the
+join objective and instructions specific to the next task. See the
+[executable example](../../../testdata/context-fork/fork.yaml).
+
+Compile once, retaining position, count and join policy in each immutable
+Stage. Validate on publication, Run override and snapshot read. These
+operations control the Workflow graph like an authored call. They require
+no independently dispatched Server operation, extra Run or allocation.
+Run each position with one isolated passthrough ADK Worker, context
+management none, one explicit token grant covering its model limit, and
+fail on failure or interruption. The sum of all grants must fit the
+ordinary Workflow token budget with zero verification reserve. Require
+an explicit stage timeout and apply the common ceiling in SCH-R198.
+
+The entry Stage reads required exact Run inputs and has no result slot.
+Each branch starts with an empty artifact map and produces one mandatory
+artifact in its own namespace. The join alone maps Workflow outputs.
+Disallow owner questions, compaction, nested calls, escalation, automatic
+retries, workspaces, document bindings and Audit execution in this graph.
+Reconsider multiple destinations when Workflow authorization can describe
+the permitted view for each destination separately.

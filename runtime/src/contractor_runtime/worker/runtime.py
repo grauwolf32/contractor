@@ -266,13 +266,15 @@ class AdkWorkerRuntime:
             self._correction_tools.append(adk_tools[-1])
         self._conversation: Conversation | None = None
         self._conversation_used = False
-        if context.ask_human is not None:
+        if context.ask_human is not None or context.checkpoint is not None:
             if feedback_client_factory is None:
                 raise ValueError("Missing conversation transport")
             self._conversation = Conversation(
                 context, feedback_client_factory(context.allocation_id, context.runtime_settings)
             )
-            if context.checkpoint is None or context.checkpoint.mode == "resume_and_ask":
+            if context.ask_human is not None and (
+                context.checkpoint is None or context.checkpoint.mode == "resume_and_ask"
+            ):
                 adk_tools.append(question_tool(context.ask_human.options))
         allowed_tool_names = frozenset(tool.name for tool in adk_tools)
         if self._agent_skills is not None:
@@ -487,7 +489,9 @@ class AdkWorkerRuntime:
         invocation_id = correlation_fields().get("invocationId") or f"worker-{uuid.uuid4().hex}"
         conversation = self._conversation
         if conversation is not None:
-            if self._conversation_used and conversation.pause is None:
+            if self._conversation_used and (
+                conversation.pause is None or self._context.ask_human is None
+            ):
                 return await self.failure_completion(
                     "worker_request_invalid", "Conversation already admitted"
                 ), {}
@@ -508,7 +512,10 @@ class AdkWorkerRuntime:
             async with self._invocation.own(
                 invocation_id,
                 restore
-                if self._context.checkpoint is not None
+                if (
+                    self._context.checkpoint is not None
+                    and self._context.checkpoint.mode not in {"capture", "fork"}
+                )
                 or (conversation is not None and conversation.pause is not None)
                 else None,
             ) as (session_id, budget):
@@ -740,6 +747,8 @@ class AdkWorkerRuntime:
             return _failure(
                 "worker_draining", "Worker is no longer accepting A2A work", True
             ), False
+        assignment = self._context.checkpoint
+        capture = assignment is not None and assignment.mode == "capture"
         prompt = (
             None
             if self._conversation is not None and self._conversation.loaded is not None
@@ -812,6 +821,17 @@ class AdkWorkerRuntime:
                     secrets=_summarizer_secrets(self._context),
                 )
             async with deadline.scope, invocation_deadline(deadline.when):
+                if (
+                    self._conversation is not None
+                    and assignment is not None
+                    and assignment.mode == "fork"
+                ):
+                    try:
+                        prompt = await self._conversation.branch_prompt(request)
+                    except (ValueError, ToolInputError):
+                        return _failure(
+                            "worker_checkpoint_failed", "Invalid branch input", False
+                        ), False
                 if self._conversation is not None and self._conversation.loaded is not None:
                     try:
                         await self._conversation.restore_events(
@@ -867,6 +887,8 @@ class AdkWorkerRuntime:
                                         # completion Workers can recover a rejected reply.
                                         turn_model_error = True
                                         continue
+                                    if capture and event.get_function_responses():
+                                        break
                                     text = candidate_text(event)
                                     if text is not None:
                                         candidate = text
@@ -982,7 +1004,7 @@ class AdkWorkerRuntime:
                     if completion is None:
                         # Reject late terminal text before validation or correction.
                         deadline.check()
-                    operation = self._tool_history.question_operation
+                    operation = 0 if capture else self._tool_history.question_operation
                     if operation is not None:
                         self._admit_semantic_work()
                         self._raise_observed_tool_failure()
@@ -1006,7 +1028,9 @@ class AdkWorkerRuntime:
                         self._admit_semantic_work()
                         return WorkerResult(
                             subtaskId=request.subtask_id,
-                            result="Owner input requested",
+                            result="Conversation ready for branches"
+                            if capture
+                            else "Owner input requested",
                             observations=WorkerObservations(
                                 profile="lean@1", tools={}, truncated=False
                             ),

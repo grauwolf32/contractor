@@ -29,6 +29,9 @@ func (s *Scheduler) enterFinalizing(ctx context.Context, run runstore.WorkflowRu
 		validation.stage.Result.Artifacts = map[string]resolved.ArtifactSlot{}
 		validation.stage.WorkflowOutputs = nil
 	}
+	if workflow.stage.Fork.Capture() && candidate.Outcome == stageresult.StageSucceeded && (workflow.pause == nil || candidate.Summary != contracts.ForkSummary) {
+		return s.beginAbort(ctx, run, workflow, execution, reservations, planner.Failure{Code: "invalid_worker_result", Message: "Missing settled conversation"})
+	}
 	err := s.validateCandidate(ctx, run.RunID, validation, candidate)
 	if err == nil {
 		gateTarget, err = s.resultGateTarget(ctx, run, execution, workflow.stage, candidate)
@@ -315,7 +318,7 @@ func (s *Scheduler) resumeFinalizing(
 		}
 		return s.failInvalidRunState(ctx, run.RunID, gateErr)
 	}
-	transfer := workflow.stage.Operation != nil && workflow.stage.Operation.Ref == contracts.HumanInputOperation && run.WorkerCheckpoint != nil && action.Kind == resolved.TransitionNext
+	transfer := action.Kind == resolved.TransitionNext && (workflow.stage.Fork != nil || workflow.stage.Operation != nil && workflow.stage.Operation.Ref == contracts.HumanInputOperation && run.WorkerCheckpoint != nil)
 	if gateTarget.Next != "" {
 		if workflow.stage.CanAskHuman() {
 			workflow.stage.WorkflowOutputs = nil
@@ -339,7 +342,7 @@ func (s *Scheduler) resumeFinalizing(
 		})
 	}
 	cancelCommit()
-	if errors.Is(err, errInvalidRunState) {
+	if errors.Is(err, errInvalidRunState) || (transfer && errors.Is(err, runstore.ErrInvalid)) {
 		// No replay can progress this candidate, such as an escalation
 		// history that the budget cannot count, a mapping onto an output
 		// the Run already bound at another revision, or an output source

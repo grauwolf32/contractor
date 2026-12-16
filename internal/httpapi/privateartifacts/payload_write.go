@@ -22,6 +22,10 @@ func (h *handler) writeArtifactPayload(ctx context.Context, allocationID string,
 		if err != nil {
 			return err
 		}
+		if grant.Checkpoint != nil && (grant.Checkpoint.IsBranch() || grant.Checkpoint.Mode == contracts.CaptureContext || grant.Checkpoint.Mode == contracts.JoinContext) &&
+			(ref.Namespace != grant.Namespace || grant.Checkpoint.Mode == contracts.CaptureContext) {
+			return errArtifactAccessDenied
+		}
 		if ref.Namespace == artifactpolicy.HTTPExchangeNamespace {
 			envelope, err := auditdomain.DecodeHTTPExchangeArtifact(payload)
 			if !grant.HTTPResultEvidence {

@@ -2255,3 +2255,22 @@ mismatches. Never follow a part as a manifest. The Server resolves only
 the held parts and returns the reconstructed snapshot plus ordered `parts`
 descriptors in the same private read. The receiver verifies these against
 the events before inference. No part grants an independent read.
+
+**CTL-R183.** A conversation fork uses the existing private checkpoint
+stream under CTL-R182 without an owner question. `checkpoint.mode` is
+`capture` with the producer's versionless create-only binding, `fork`
+with the exact accepted revision for a branch, or `join` with that
+revision only for the resumed author. All three are mutually exclusive
+with `askHuman`. A fresh join receives only ordinary Stage inputs.
+Give each position a distinct allocation grant. Verify the Run, current
+reader position, linked execution, exact reference and live deadline on
+read. Check the original model policy, Gateway and credential across
+the entire pinned graph. Reject incompatible destinations.
+
+The encrypted envelope uses `fork: true`, an empty question and zero
+operation selector. The Server emits only ordered text excerpts from
+successful reads of exact source pins, plus branch position and count.
+Refuse other data before transfer. A branch may publish only in its
+own namespace. It cannot list the Run or read sibling artifacts.
+Keep the WRK-R213 source invocation and original history private to the
+returning author. Use the same allocation stream limits as CTL-R182.

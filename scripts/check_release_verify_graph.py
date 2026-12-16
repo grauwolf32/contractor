@@ -30,6 +30,7 @@ EXPECTED_PROCESS_TESTS = {
     "TestWorkerAskHumanAcrossProductionProcesses",
     "TestCompactedWorkerResume",
     "TestLiveAuthor",
+    "TestConversationFork",
     "TestRepeatedHumanInput",
     "TestObservedPoolWorkerFixtures",
     "TestObservedPoolAcrossProductionProcesses",

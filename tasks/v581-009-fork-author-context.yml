@@ -1,11 +1,11 @@
 schema_version: "1.0"
 id: V581-009
-title: "Give two reviewers independent authorized views of one conversation"
+title: "Fork one read batch into 1–8 independent tasks and join exact results"
 milestone: worker-conversation-branches-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V581-007]
 languages: [go, python, yaml, markdown]
 goal: >-
@@ -26,8 +26,20 @@ context:
     ArtifactRef in AllocationSpec. On 2026-12-16 the user requested a separate general temporary
     artifact lifecycle. Reuse V581-011 for shared context.
     The agent proposes a shared revision only for identical approved views.
+    On 2026-12-16 the user accepted sequential independent review on one slot with
+    separate sessions, permissions, instructions and tools followed by one continuation
+    of the author with the two results. Share only an authorized quoted context.
+    The user requested a branch count parameter on 2026-12-16 and suggested fork
+    and join followed by a Worker. The user approved 1 through 8
+    declared branches or repetitions and the join receiver at Workflow publication.
+    The two-review case remains the control. A fresh receiver needs no author history.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
+    - docs/spec/configuration/workflows.md#WFL-R115
+    - docs/spec/execution/worker.md#WRK-R213
+    - docs/spec/execution/control-plane.md#CTL-R183
+    - docs/spec/execution/scheduler.md#SCH-R198
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R71
     - docs/spec/execution/worker.md#WRK-R66
     - docs/spec/tools/toolsets.md#TLS-R44
     - docs/spec/execution/scheduler.md#SCH-R114
@@ -38,8 +50,8 @@ context:
     - docs/spec/artifacts/retention-and-deletion.md#DEL-R65
     - docs/spec/platform/limits.md
     - docs/spec/platform/lifecycle.md
-  decision_needed: >-
-    For the first different-template fork prefer a quoted authorized context with a fresh identity.
+  decision: >-
+    Use quoted excerpts and a fresh identity in every branch. Compile fork and join into ordinary serial stages.
     Treat clone as a separate option only for proven compatible roles. Record how access to all
     shared content and model destinations is established before exposing fork.
   verification: >-
@@ -49,7 +61,7 @@ context:
 scope:
   in:
     - >-
-      Compile a fixed list of reviewers into the pinned Workflow using ordinary bounded stages and
+      Compile a bounded list of branch Workers into the pinned Workflow using ordinary bounded stages and
       existing output mapping. Validate all bindings, models, grants and budgets before admission.
       Reuse shared checkpoint parts only for compatible readers.
     - >-
@@ -76,7 +88,7 @@ requirements:
     text: >-
       Set AllocationSpec.checkpoint.mode=fork and pin checkpoint.artifact to the exact approved
       ArtifactStore revision. Identical authorized views share one reference with distinct holds
-      for both planned readers and separate allocation grants. Different views require their own
+      for all planned readers and separate allocation grants. Different views require their own
       approved revision or refusal before transfer. Keep the author's resume hold independent.
       Register each planned branch as a DEL-R65 holder using the V581-004 strict
       contractor_artifact_hold_apply path. Record each holder once even if its allocation changes.
@@ -100,7 +112,7 @@ cardinality:
     expected: >-
       Two distinct roles with one document each.
     maximum: >-
-      Two required positions, one level, one shared prefix and one result binding per position.
+      One to eight required positions, one level, one shared prefix and one result binding per position.
     bound: >-
       Apply the existing Workflow graph, manifest and total token limits. Validate all readers
       before issuing a grant.
@@ -135,12 +147,19 @@ acceptance_criteria:
     then: >-
       the operation fails closed or replays its own receipt. No new access, branch, charge grant or
       partial complete output is created.
+  - id: A3
+    text: >-
+      Expand one role to the declared count, validate one and eight, and reject larger
+      counts, underfunding and a changed recipient. Exercise both join modes and a
+      three-position repeat on a single Runtime slot.
 tests:
+  - command: "go test -count=1 -tags=integration ./internal/runstore ./internal/httpapi/privateartifacts ./internal/controlplane -run '^Test(ConversationFork|SharedWorkerCheckpoint)'"
+    covers: [A1, A2, A3]
   - command: "cd runtime && uv run python -m pytest -q tests/test_worker_context_fork.py tests/test_operation_sources.py"
     covers: [A1, A2]
   - command: "go test -count=1 ./internal/config -run '^TestConversationFork'"
-    covers: [A1, A2]
+    covers: [A1, A2, A3]
   - command: "make require-database"
     covers: [A1, A2]
   - command: "go test -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^TestConversationFork'"
-    covers: [A1, A2]
+    covers: [A1, A2, A3]

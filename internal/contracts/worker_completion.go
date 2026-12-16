@@ -205,7 +205,7 @@ func (c WorkerCompletion) Validate() error {
 	if err := ValidateAPIVersion(c.APIVersion); err != nil {
 		return err
 	}
-	if c.Pause != nil && (c.Pause.ValidateExact() != nil || c.Pause.Namespace != artifactpolicy.CheckpointNamespace || c.Result == nil || c.Result.Result != PauseSummary || c.Result.Summarized || len(c.Result.Artifacts) != 0) {
+	if c.Pause != nil && (c.Pause.ValidateExact() != nil || c.Pause.Namespace != artifactpolicy.CheckpointNamespace || c.Result == nil || c.Result.Result != PauseSummary && c.Result.Result != ForkSummary || c.Result.Summarized || len(c.Result.Artifacts) != 0) {
 		return Invalidf("invalid Worker pause")
 	}
 	if (c.Result == nil) == (c.Failure == nil) {

@@ -166,12 +166,16 @@ class HumanQuestionPolicy(WireModel):
 
 
 class WorkerCheckpoint(WireModel):
-    mode: Literal["resume", "resume_and_ask"]
+    mode: Literal["resume", "resume_and_ask", "capture", "fork", "join"]
     artifact: ArtifactRef
 
     @model_validator(mode="after")
     def check_ref(self) -> Self:
-        self.artifact.require_exact()
+        if self.mode == "capture":
+            if self.artifact.revision is not None:
+                raise ValueError("Only a new checkpoint can be captured")
+        else:
+            self.artifact.require_exact()
         if self.artifact.namespace != CHECKPOINT_NAMESPACE:
             raise ValueError("Expected checkpoint namespace")
         return self
@@ -309,8 +313,32 @@ class AllocationSpec(VersionedWireModel):
             "run-artifacts": {"read_artifact", "list_artifacts", "write_artifact"},
             "text-artifacts": {"write_text_artifact"},
         }
+        assignment = self.checkpoint
+        fork = assignment is not None and assignment.mode in {"capture", "fork", "join"}
+        if fork and assignment is not None:
+            digest = hashlib.sha256(
+                (self.run_id + chr(0) + self.stage_execution_id).encode()
+            ).hexdigest()
+            name = assignment.artifact.name
+            allowed = {
+                "text-artifacts": {"write_text_artifact"},
+                "run-artifacts": {"write_artifact"},
+            }
+            branch = assignment.mode == "fork"
+            if not branch:
+                allowed["run-artifacts"].add("read_artifact")
+            required = {"write_text_artifact", "write_artifact"} if branch else {"read_artifact"}
+            if (
+                self.context_management.strategy != "none"
+                or len(name) != 77
+                or not name.startswith("conversation-")
+                or not set(name[13:]) <= set("0123456789abcdef")
+                or (assignment.mode == "capture") != (name == "conversation-" + digest)
+                or not any(required.intersection(selection.tools) for selection in t.toolsets)
+            ):
+                raise ValueError("Invalid fork assignment")
         if (
-            self.ask_human is None
+            (self.ask_human is None) != fork
             or self.worker_session_mode != "isolated"
             or not (
                 self.context_management.strategy == "none"
@@ -333,6 +361,8 @@ class AllocationSpec(VersionedWireModel):
             )
         ):
             raise ValueError("Invalid isolated author question policy")
+        if self.ask_human is None:
+            return
         if (self.stage_execution_id == self.ask_human.source_stage_execution_id) != (
             self.checkpoint is None
         ):

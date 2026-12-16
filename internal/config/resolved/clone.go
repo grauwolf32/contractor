@@ -59,6 +59,9 @@ func CloneArtifactSlots(source map[string]ArtifactSlot) map[string]ArtifactSlot 
 
 func cloneStage(source ResolvedStage) ResolvedStage {
 	result := source
+	if source.Fork != nil {
+		result.Fork = new(*source.Fork)
+	}
 	if source.TokenGrant != nil {
 		g := *source.TokenGrant
 		g.Agents = maps.Clone(g.Agents)

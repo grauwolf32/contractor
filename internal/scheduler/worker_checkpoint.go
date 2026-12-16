@@ -17,6 +17,16 @@ func (w executableWorkflow) resumedAuthor() bool {
 }
 
 func (w executableWorkflow) activeDeadline(run runstore.WorkflowRun, stage time.Time) time.Time {
+	if w.stage.Fork != nil && run.StartedAt != nil {
+		if until := run.StartedAt.Add(w.stage.StageTimeoutSeconds.Duration(0)); until.Before(stage) {
+			stage = until
+		}
+	}
+	if h := run.WorkerCheckpoint; h != nil && h.Fork != nil && w.stage.Fork != nil && !w.stage.Fork.Capture() {
+		if until := time.UnixMicro(h.DeadlineUS); until.Before(stage) {
+			return until
+		}
+	}
 	if h := run.WorkerCheckpoint; h != nil && h.LocalResume() && run.InputActiveUntil != nil {
 		return *run.InputActiveUntil
 	}
@@ -28,6 +38,25 @@ func (w executableWorkflow) activeDeadline(run runstore.WorkflowRun, stage time.
 
 func workerBindingRequirements(run runstore.WorkflowRun, w executableWorkflow, e runstore.StageExecution) ([]controlplane.BindingRequirement, error) {
 	bindings, err := auditBindingRequirements(run, w, e.StageContext)
+	if step := w.stage.Fork; err == nil && step != nil {
+		if len(bindings) != 1 {
+			return nil, errInvalidRunState
+		}
+		if step.Capture() {
+			bindings[0].Checkpoint = &contracts.WorkerCheckpoint{Mode: contracts.CaptureContext, Artifact: contracts.CheckpointBinding(run.RunID, e.StageExecutionID)}
+		} else if !step.Join() || step.Resume {
+			h := run.WorkerCheckpoint
+			if h == nil || h.Fork == nil || *h.Fork != *step || h.Holder != e.StageExecutionID || h.Phase != "accepted" {
+				return nil, errInvalidRunState
+			}
+			mode := contracts.ForkContext
+			if step.Join() {
+				mode = contracts.JoinContext
+			}
+			bindings[0].Checkpoint = &contracts.WorkerCheckpoint{Mode: mode, Artifact: h.Artifact.Clone()}
+		}
+		return bindings, nil
+	}
 	if err != nil || !w.resumedAuthor() && !w.stage.CanAskHuman() {
 		return bindings, err
 	}
@@ -104,4 +133,36 @@ func (p *PostgresPersistence) expireUpload(ctx context.Context, claim string, du
 		return p.finishUnrecoverable(ctx, tx, store, run, runstore.RunRunning, runstore.RunFailed, runstore.Reason{Code: f.Code}, term, "abort_"+claim)
 	})
 	return run, err
+}
+
+// The last result is still a fenced candidate. Its acceptance, the pins and
+// the last reader's release are committed by the same progression transaction.
+func forkInputs(run runstore.WorkflowRun, w executableWorkflow, prior *runstore.StageExecution) (map[string]runstore.PinnedContextArtifact, error) {
+	h := run.WorkerCheckpoint
+	count := w.stage.Fork.Count
+	if h == nil || h.Fork == nil || h.Fork.Position != count || len(h.ForkRevisions) != count-1 || prior == nil || h.Holder != prior.StageExecutionID ||
+		prior.CandidateResult == nil || len(prior.CandidateResult.Artifacts) != 1 {
+		return nil, errInvalidRunState
+	}
+	inputs := make(map[string]runstore.PinnedContextArtifact, count)
+	for i := 1; i <= count; i++ {
+		key := resolved.ForkInput(i)
+		decl := w.stage.Context.Artifacts[key]
+		ref := contracts.ArtifactRef{Namespace: decl.Namespace, Name: decl.Name}
+		if i < count {
+			ref.Revision = new(h.ForkRevisions[i-1])
+		} else {
+			for _, value := range prior.CandidateResult.Artifacts {
+				if value.Namespace != decl.Namespace || value.Name != decl.Name {
+					return nil, errInvalidRunState
+				}
+				ref = value.Clone()
+			}
+		}
+		if ref.ValidateExact() != nil {
+			return nil, errInvalidRunState
+		}
+		inputs[key] = runstore.PinnedContextArtifact{Required: true, Artifact: &ref}
+	}
+	return inputs, nil
 }

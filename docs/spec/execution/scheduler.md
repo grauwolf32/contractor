@@ -2139,3 +2139,20 @@ terminal release monitor to reconcile grants independently. Apply
 [LIM-WRK-42](../platform/limits.md), [LIFE-WRK-7](../platform/lifecycle.md)
 and [FAIL-SCH-21](../platform/failure-model.md). Reconsider the pass size
 if observed expiry throughput cannot sustain admitted uploads.
+
+**SCH-R198.** For [WFL-R115](../configuration/workflows.md), start the
+common deadline at Run start. Cap all allocations and model work by the
+same explicit Workflow stage timeout measured from that instant. An
+admission, restart or release cannot extend it. Each Stage still uses its
+own normal grant, admission and finalization protocol. A joined capture
+with a matching private upload authorizes the first branch. Fence and
+release the original allocation before starting it. No lane or model
+reservation spans the sequence. Use SCH-R78 for each ordinary success
+edge, including the last branch. Advance the reader position, accept
+one exact output and release the finished reader in that transaction.
+Use the accepted revisions and final fenced candidate for the join.
+Never select a newer current revision. On a lost acknowledgement,
+recover the committed successor or retry the pending progression.
+A missing or mismatched required result fails the Run. Do not retry
+a permanently invalid progression. Preserve cancellation and Queue
+Pause. Permit no partial join, branch replay or second continuation.

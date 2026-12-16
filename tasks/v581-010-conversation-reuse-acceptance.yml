@@ -27,6 +27,8 @@ context:
     On 2026-12-16 the user chose an immediate checkpoint and a default five-minute hold
     in ServerConfig for each ask_human. Compare prompt local continuation and expiry on one slot. Include
     time until release acknowledgement separately from the configured hold, which defaults to 300 seconds.
+    On 2026-12-16 the user requested a parameterized fork and a Worker after join.
+    The user approved 1 to 8 branches, repeated or separate roles and a choice of new Worker or resumed author.
   proposal: docs/proposals/0073-worker-conversation-checkpoints.md
   specification:
     - docs/spec/execution/worker.md#WRK-R192

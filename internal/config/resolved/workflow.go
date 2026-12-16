@@ -319,6 +319,9 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 			}
 		}
 	}
+	if err := workflow.validateFork(); err != nil {
+		return err
+	}
 	if err := workflow.validateHumanQuestion(); err != nil {
 		return err
 	}

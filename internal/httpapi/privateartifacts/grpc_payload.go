@@ -122,6 +122,9 @@ func (h *allocationRPCServer) ReadPrefixBatch(request *pb.ArtifactListRequest, s
 		input.Namespace == nil || input.NamePrefix == nil || input.Cursor != nil {
 		return allocationDomainError(ctx, errInvalidRequest)
 	}
+	if scope.grant.Checkpoint.IsBranch() {
+		return allocationDomainError(ctx, errArtifactAccessDenied)
+	}
 	store, err := h.owner.runStoreForGrant(scope.grant.AllocationID, scope.grant, scope.identity, false)
 	if err != nil {
 		return allocationDomainError(ctx, err)

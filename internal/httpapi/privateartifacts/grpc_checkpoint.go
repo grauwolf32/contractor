@@ -28,6 +28,9 @@ func checkpointError(err error) error {
 }
 
 func canWriteCheckpoint(g controlplane.AllocationGrant) bool {
+	if !g.Lost && g.Checkpoint != nil && g.Checkpoint.Mode == contracts.CaptureContext {
+		return g.AskHuman == nil && g.Checkpoint.Artifact.Equal(contracts.CheckpointBinding(g.RunID, g.StageExecutionID))
+	}
 	if g.Lost || g.AskHuman == nil {
 		return false
 	}
@@ -87,7 +90,7 @@ func (h *allocationRPCServer) readCheckpoint(ctx context.Context, scope allocati
 		if _, err := h.owner.runStoreForGrant(scope.grant.AllocationID, g, scope.identity, true); err != nil {
 			return err
 		}
-		if g.Lost || g.AskHuman == nil || (g.Checkpoint == nil || !g.Checkpoint.Artifact.SameExact(input.Artifact)) && !canWriteCheckpoint(g) || h.owner.dependencies.Checkpoints == nil {
+		if g.Lost || (g.Checkpoint == nil || !g.Checkpoint.Artifact.SameExact(input.Artifact)) && !(g.AskHuman != nil && canWriteCheckpoint(g)) || h.owner.dependencies.Checkpoints == nil {
 			return errArtifactAccessDenied
 		}
 		var err error
