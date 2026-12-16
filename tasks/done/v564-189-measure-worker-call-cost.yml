@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: c212e4ddcb811c2971565f9c82bf45216039594c
 depends_on: []
 languages: [python]
 goal: "Measure first-call cost independently of subsequent turns during a fork."
@@ -14,6 +15,8 @@ demonstration: >-
   single-attempt Worker model span, compare the USD amount and provenance
   to the existing allocation collector and ensure no prompt content is needed.
 context:
+  verification: >-
+    Targeted cost, OTLP, shared GenAI, ADK and fork checks passed, including distinct prices through the gateway and missing prices. Verified imports, Ruff, specifications and whitespace.
   authority: >-
     The user requested first-call cost on 2026-12-16. Both versions will
     carry this instrumentation. The existing aggregate is insufficient to
