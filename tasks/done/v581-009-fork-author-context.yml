@@ -5,7 +5,7 @@ milestone: worker-conversation-branches-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V581-007]
 languages: [go, python, yaml, markdown]
 goal: >-
@@ -163,3 +163,21 @@ tests:
     covers: [A1, A2]
   - command: "go test -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^TestConversationFork'"
     covers: [A1, A2, A3]
+
+implementation_commit: 6fc765de215f59244735f4d5d34ba240e79fee77
+verification: >-
+  2026-12-16. The listed selections passed on macOS, with pytest -o addopts=''
+  and TestConversationFork split into author/fresh and missing/cancel.
+  Real one-slot Server and Runtime processes, a scripted Gateway and disposable
+  PostgreSQL verified two distinct roles and author resume (nine calls), three
+  repeats with a fresh receiver (twelve calls), rejection of missing results,
+  cancellation and duplicate Run replay. The observed root hold counts were
+  3/2/1/0 with an author and 3/2/1/0 without one across three repeated branches.
+  The checked Worker snapshots retained the original session only on join.
+  33 fork and operation source tests and 94 checkpoint, history and compaction
+  tests passed. Additional targeted Go selections covered twelve packages
+  including session recovery, strict receipts, grants, private reads, migration
+  ownership and Run creation. The race selection passed in config, scheduler,
+  controlplane, runstore and privateartifacts. Ruff, import-linter, release
+  graph, specification, ERD, task and shipped catalog checks passed.
+  Test-only model scripts establish sequencing and accounting. No live model.
