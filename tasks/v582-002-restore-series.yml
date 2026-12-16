@@ -1,0 +1,32 @@
+schema_version: "1.0"
+id: V582-002
+title: Exercise generated Eval series keys in the backup rehearsal
+milestone: hub-audit-defects-2026-10
+epic: persistence
+kind: defect
+introduced_by: V497-060
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go]
+goal: Check that a populated frozen plan restores with an identical generated series ID.
+context:
+  authority: User 2026-12-17 requested release review and testing.
+  severity: high
+  finding: >-
+    tests/integration/restore/restore_test.go:85 aborts before pg_dump because
+    eval_experiments has no row after the series_id generated column was added.
+  siblings: Both PostgreSQL and filesystem restore cases use the same schema function inventory.
+scope:
+  in:
+    - Populate a non-null generated series and its required member in the real restore transaction.
+  out:
+    - No migration, live Eval, export filter or restore guard change.
+acceptance_criteria:
+  - id: A1
+    text: Both backends complete the dump and restore and compare the generated value via the existing row digest.
+  - id: A2
+    text: The original missing-row check failed on both backends and remains enforced.
+tests:
+  - command: make test-backup-restore
+    covers: [A1, A2]

@@ -1,0 +1,40 @@
+schema_version: "1.0"
+id: V582-001
+title: Consolidate the release schema and retire one-time data converters
+milestone: hub-audit-defects-2026-10
+epic: persistence
+kind: chore
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go, sql, markdown]
+goal: Install the release schema once on a fresh database and preserve strict ledger verification.
+context:
+  authority: User 2026-12-17 requested a migration fold, legacy cleanup and release checks.
+  review: main at 6704e5bf3e532b180898f5eeb362d607248c6c26
+  finding: The 16-file chain still ships staging paths needed only by retired upgrades.
+  decision: >-
+    Reconstruct final objects in dependency order from PostgreSQL 17 and compare with
+    the old installation. Concatenation would keep transient backfills. Existing
+    installations require offline transfer with the old binary under PER-R30.
+    Reopen before any in-place upgrade requirement.
+scope:
+  in:
+    - Replace 000001 through 000016, retire upgrade fixtures and hooks, retain current store checks.
+    - Refresh the ERD, operator procedure and persistence contract.
+  out:
+    - Live databases, ledger rewriting, deployment and catalog changes.
+acceptance_criteria:
+  - id: A1
+    text: Fresh and replayed installs match the old schema and seed rows except installation time and ledger. Old ledger is refused unchanged.
+  - id: A2
+    text: Current constraints, offline model replacement, series paging, restore and diagram checks remain executable.
+tests:
+  - command: go test -count=1 ./internal/persistence ./internal/persistence/postgres ./internal/app -run 'Migration|Migrate|EvalSeries|HumanInput|ERD|Ownership'
+    covers: [A1, A2]
+  - command: make test-backup-restore
+    covers: [A2]
+  - command: make docs-erd
+    covers: [A2]
+  - command: go test -tags=e2e -count=1 ./tests/e2e -run '^TestModelCapacityOfflineTransfer$'
+    covers: [A2]

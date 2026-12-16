@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-148 open tasks: 24 in progress, 102 pending, 4 partial, 18 deferred. 2449 finished: 2424 completed, 25 archived.
+150 open tasks: 26 in progress, 102 pending, 4 partial, 18 deferred. 2449 finished: 2424 completed, 25 archived.
 
 ## In progress
 
@@ -35,6 +35,8 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V582-001](v582-001-release-baseline.yml) | persistence | chore | P1 | Consolidate the release schema and retire one-time data converters |
+| [V582-002](v582-002-restore-series.yml) | persistence | defect | P1 | Exercise generated Eval series keys in the backup rehearsal |
 
 ## Pending
 
@@ -281,8 +283,8 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 43 | 67 | 74 | 143 | 102 |
 | Podman sandbox (`sandbox`) | 6 | 18 | 2 | 6 | 7 |
-| Web UI (`ui`) | 2 | 94 | 108 | 58 | 116 |
+| Web UI (`ui`) | 2 | 94 | 108 | 58 | 117 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 57 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
-| PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
+| PostgreSQL persistence and schema (`persistence`) | 6 | 0 | 32 | 58 | 24 |
 | Quality, CI and process (`quality`) | 15 | 2 | 42 | 189 | 35 |
