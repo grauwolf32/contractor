@@ -132,12 +132,20 @@ func TestCatalogProjectMaterials(t *testing.T) {
 		"frontend-route-map@2":                 {"frontend-route-map@1", []string{"route-map"}},
 		"likec4-from-analysis@5":               {"", []string{"likec4", "likec4_change_patch", "likec4_validation_report"}},
 		"likec4-from-materials@2":              {"likec4-from-materials@1", []string{"architecture", "revised"}},
+		"likec4-from-workspace@9":              {"", []string{"likec4", "draft_likec4"}},
+		"likec4-from-workspace@10":             {"", []string{"likec4", "draft_likec4"}},
+		"likec4-with-groups@2":                 {"", []string{"likec4", "draft_likec4"}},
+		"likec4-with-reminder@2":               {"", []string{"likec4", "draft_likec4"}},
 		"likec4-from-workspace-streamline@5":   {"likec4-from-workspace-streamline@4", []string{"analysis_manifest", "dependency_report", "project_report", "likec4", "likec4_change_patch", "likec4_validation_report"}},
 		"likec4-from-workspace@7":              {"likec4-from-workspace@5", []string{"analysis_manifest", "dependency_report", "project_report", "likec4", "likec4_change_patch", "likec4_validation_report"}},
 		"likec4-from-workspace@8":              {"likec4-from-workspace@6", []string{"likec4", "likec4_change_patch", "likec4_validation_report"}},
 		"openapi-diff@2":                       {"openapi-diff@1", []string{"diff", "report"}},
 		"openapi-from-analysis@5":              {"", []string{"openapi", "openapi_change_diff", "openapi_change_report", "openapi_validation_report"}},
 		"openapi-from-materials@2":             {"openapi-from-materials@1", []string{"openapi"}},
+		"openapi-from-workspace@10":            {"", []string{"openapi", "draft_openapi"}},
+		"openapi-from-workspace@11":            {"", []string{"openapi", "draft_openapi"}},
+		"openapi-with-groups@2":                {"", []string{"openapi", "draft_openapi"}},
+		"openapi-with-reminder@2":              {"", []string{"openapi", "draft_openapi"}},
 		"openapi-from-workspace-streamline@5":  {"openapi-from-workspace-streamline@4", []string{"analysis_manifest", "dependency_report", "project_report", "openapi", "openapi_change_diff", "openapi_change_report", "openapi_validation_report"}},
 		"openapi-from-workspace@8":             {"openapi-from-workspace@5", []string{"analysis_manifest", "dependency_report", "project_report", "openapi", "openapi_change_diff", "openapi_change_report", "openapi_validation_report"}},
 		"openapi-from-workspace@9":             {"openapi-from-workspace@7", []string{"openapi", "openapi_change_diff", "openapi_change_report", "openapi_validation_report"}},
@@ -169,6 +177,11 @@ func TestCatalogProjectMaterials(t *testing.T) {
 		}
 		if !changed {
 			continue
+		}
+		for _, name := range release.materials {
+			if _, ok := workflow.Outputs[name]; !ok {
+				t.Errorf("%s missing project output %s", ref, name)
+			}
 		}
 		delete(expected, ref)
 		// Checked pipelines introduce stages in addition to material eligibility.
