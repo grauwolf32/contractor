@@ -5,7 +5,7 @@ milestone: worker-conversation-branches-2026-12
 epic: planner-worker
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V581-006]
 languages: [python, markdown]
 goal: >-
@@ -56,3 +56,13 @@ tests:
     covers: [A1, A2]
   - command: "cd runtime && uv run ruff check tests/test_worker_live_wait.py"
     covers: [A1, A2]
+
+implementation_commit: 24b611281b9f28ab0bf8514e07c9c8a97f2b69dc
+verification: >-
+  On 2026-12-16 both listed commands passed, including 59 pytest cases without skips.
+  With injected elapsed times of 299 and 300 seconds the same-Runner and fresh-Worker
+  paths had identical next messages and tool declarations, one document read and one
+  accepted reply. The live path made zero checkpoint reads, the expiry path one.
+  Only the eager upload left a usable snapshot after the source Session disappeared.
+  The probe uses a test-only grant for the active SDK ID after the ordinary guard rejected
+  its reuse. See proposal 0073. No Server or lease behavior was changed or tested here.
