@@ -1,0 +1,43 @@
+schema_version: "1.0"
+id: V564-190
+title: "Share the quoted source prefix between fork readers"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V564-189]
+languages: [python]
+goal: "Give fork readers with the same model, tools and template a common source prefix and measure its effect on first calls."
+demonstration: >-
+  Exercise a capture, two isolated readers and join on the existing demo
+  using neutral documents and the same route as G43. Compare cost, cache
+  and first-call latency on the same input revision for each reader.
+context:
+  authority: >-
+    User 2026-12-16 requested a prefix optimization and live measurement.
+    Proposed implementation changes only the order of the reader prompt.
+    Preserve the distinction between quoted data and trusted instructions.
+  specification: "docs/spec/execution/worker.md#WRK-R213"
+  design: "docs/research/paired-intervention-20261216/cache.md"
+scope:
+  in:
+    - "One bounded validated view, shared guard and JSON quotations before local position, subtask, objective and parameters. Same template, tool boundaries and per-reader grants."
+    - "Reject malformed views before inference. No new store or checkpoint. Confirm privacy, isolated sessions and ordered author join."
+    - "Temporary paired demo Runtime experiment on existing local slots. Record separately priced calls, first-call coverage, duration, delivery and answer quality. Restore temporary placement on completion."
+  out:
+    - "No warming request, prompt padding, tool permission changes, fabricated prices, model switch, Server migration or application of per-call results to invoices."
+acceptance_criteria:
+  - id: A1
+    given: "Different reader tasks over the same bounded material"
+    when: "Comparing actual first model prompts"
+    then: "The prefix through the last quote is identical, the position and instructions remain distinct, and the original author and join retain their contracts."
+  - id: A2
+    given: "Frozen paired materials on the existing demo"
+    when: "Comparing first calls by branch position"
+    then: "Account for order, coverage, cost, clock boundaries and missing outcomes. Preserve original denominators, results and research map."
+tests:
+  - command: "Targeted fork, checkpoint, telemetry and import checks, Ruff and spec validation."
+    covers: [A1]
+  - command: "Replay paired measures offline and verify the source report and research map."
+    covers: [A2]

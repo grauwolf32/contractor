@@ -2459,8 +2459,12 @@ Retain one portable snapshot, omitting reasoning. Report the exact
 pause reference and `Conversation ready for branches` after upload.
 
 A fork reader starts its own Session and invocation with its own
-instructions and tools. Add the authorized excerpts as quoted data with
-the position and total. Never load the author's tool events, citations,
+instructions and tools. Start its user message with the fixed data-only
+notice and the ordered JSON array of authorized excerpts. Only after the
+quotation append the branch position, total and complete local task. This
+keeps the quoted prefix identical for readers of the same view without
+moving untrusted data into system instructions. Prefix reuse by a Gateway
+depends on the preceding instructions, model, tools and routing. Never load the author's tool events, citations,
 counters, selections or permissions into a branch. A resumed join
 recreates the author's logical identity and consumed budgets, reserves
 prior operation numbers and adds a new user turn with the join task
