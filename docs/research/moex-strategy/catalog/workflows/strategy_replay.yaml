@@ -1,0 +1,74 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: strategy-replay, version: "1"}
+spec:
+  parameters: {}
+  inputs:
+    prices: {required: true, mediaTypes: [application/zip]}
+    kit: {required: true, mediaTypes: [application/zip]}
+  outputs:
+    strategy: {required: true, mediaTypes: [application/zip]}
+    author_trades: {required: true, mediaTypes: [text/csv]}
+    author_metrics: {required: true, mediaTypes: [application/json]}
+    replay_trades: {required: true, mediaTypes: [text/csv]}
+    replay_metrics: {required: true, mediaTypes: [application/json]}
+  executionConfig:
+    workers:
+      llmGateway: local-litellm@1
+      credential: development-worker
+      modelPolicy: worker@1
+  entryStage: author
+  stages:
+    author:
+      objective: Implement the selector defined in lab/PROTOCOL.md and save its source, tests, parameters and reports.
+      instructions: {ref: instructions/strategy-author.md}
+      planner: passthrough@1
+      sandboxEnvironment: math@2
+      agents:
+        author: {template: strategy_author@1, namespace: author}
+      context:
+        artifacts:
+          prices: {namespace: inputs, name: prices, required: true}
+          kit: {namespace: inputs, name: kit, required: true}
+        workspace:
+          mode: direct
+          sources:
+            - {artifact: prices, target: data}
+            - {artifact: kit, target: lab}
+      result:
+        artifacts:
+          strategy: {required: true, mediaTypes: [application/zip], from: {namespace: author, name: strategy}}
+          trades: {required: true, mediaTypes: [text/csv], from: {namespace: author, name: trades}}
+          metrics: {required: true, mediaTypes: [application/json], from: {namespace: author, name: metrics}}
+      workflowOutputs: {strategy: strategy, author_trades: trades, author_metrics: metrics}
+      on:
+        succeeded: {next: replay}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    replay:
+      objective: Execute the delivered strategy unchanged on the prepared inputs and save fresh reports.
+      instructions: {ref: instructions/strategy-replay.md}
+      planner: passthrough@1
+      sandboxEnvironment: math@2
+      agents:
+        replay: {template: strategy_replay@1, namespace: replay}
+      context:
+        artifacts:
+          prices: {namespace: inputs, name: prices, required: true}
+          kit: {namespace: inputs, name: kit, required: true}
+          strategy: {namespace: author, name: strategy, required: true}
+        workspace:
+          mode: direct
+          sources:
+            - {artifact: prices, target: data}
+            - {artifact: kit, target: lab}
+            - {artifact: strategy, target: strategy}
+      result:
+        artifacts:
+          trades: {required: true, mediaTypes: [text/csv], from: {namespace: replay, name: trades}}
+          metrics: {required: true, mediaTypes: [application/json], from: {namespace: replay, name: metrics}}
+      workflowOutputs: {replay_trades: trades, replay_metrics: metrics}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
