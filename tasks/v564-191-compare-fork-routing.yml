@@ -1,0 +1,40 @@
+schema_version: "1.0"
+id: V564-191
+title: "Measure session routing, provider choice and concurrent reader starts"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: in_progress
+depends_on: [V564-190]
+languages: [python]
+goal: "Measure which routing and launch conditions reuse a long shared prefix, at what cost and elapsed time."
+context:
+  authority: >-
+    User 2026-12-16 via parallel discussion requested an independent study after
+    G45 of session_id, inference providers and sequential or parallel starts with
+    two, four and eight branches. Keep DeepSeek v4.1 Flash 1214 on the demo.
+  specification: docs/spec/configuration/workflows.md#WFL-R115
+  design: docs/research/fork-prefix-20261216/README.md
+  finding: >-
+    Native fork compiles ordered stages. Three large second-reader hits in sixteen
+    G45 pairs leave replica routing, common keys and simultaneous starts unresolved.
+scope:
+  in:
+    - "Isolated replay of first requests at the demo inference gateway. Freeze fresh neutral inputs, fixed model, order and limits after pilots. Use at most eight simultaneous calls."
+    - "Compare no explicit key to one opaque key per group. Qualify available routes without changing shared model configuration. Separate observed providers from requested routes or unverified forwarding."
+    - "Preserve failed calls and missing metrics. Report elapsed overlap, cache by start position, provider charges, output checks, uncertainty and next steps."
+  out:
+    - "No native parallel scheduler, product routing change, live deployment, artificial cache warmup or claims of end-to-end Run quality."
+acceptance_criteria:
+  - id: A1
+    given: "Fresh prefixes, independent requests and matched assignments"
+    when: "Comparing two, four and eight readers in both modes"
+    then: "Distinguish scheduled and observed overlap and verify routing to the extent exposed, documenting unsupported conditions separately."
+  - id: A2
+    given: "All successful, failed and ambiguous attempts"
+    when: "Replaying the retained data offline"
+    then: "Reproduce per-position and group cost, timing, cache and answer metrics. Document G45 differences and update the research map."
+tests:
+  - command: "Offline protocol, trace, timing and accounting checks on the measured panel plus targeted research-map checks."
+    covers: [A1, A2]
