@@ -1,8 +1,10 @@
 import {
   isTerminalRunState,
+  listRuns,
   type RunStatus,
   type RunSummary,
 } from "../../api/runs";
+import type { PublicAPI } from "../../api/client";
 import type { ArtifactMetadata } from "../../api/artifacts";
 import type { Activity } from "./activity";
 import { createMutationIdempotencyKey } from "../../mutations/idempotency";
@@ -73,6 +75,8 @@ export interface Conversation {
   turns: Turn[];
   pinned: boolean;
   restored?: boolean;
+  // A dismissed create error can still have committed on the Server.
+  deliveryUnconfirmed?: boolean;
   sending: boolean;
   retry?: Submission | undefined;
   problem?: string | undefined;
@@ -97,13 +101,42 @@ export function conversationKey(projectId: string, id: string) {
   return projectId + "/" + id;
 }
 
-function belongs(run: RunSummary | RunStatus, chat: Conversation) {
+export type ChatRef = Pick<Conversation, "projectId" | "id">;
+export const hasContent = (c: Conversation) =>
+  !!(
+    c.turns.length ||
+    c.draft ||
+    c.files.length ||
+    c.pinned ||
+    c.sending ||
+    c.retry
+  );
+
+function belongs(run: RunSummary | RunStatus, chat: ChatRef) {
   return (
     run.workflow === workflow &&
     (run.projectId ?? "") === chat.projectId &&
     run.labels[label.key] === label.value &&
     run.labels["assistant.chat"] === chat.id
   );
+}
+// Chat labels are owner-wide. Keep both reads and removal within the exact
+// workflow and scope, even if another Project has the same conversation ID.
+export async function chatRunPage(
+  api: PublicAPI,
+  chat: ChatRef,
+  cursor: string | undefined,
+  signal: AbortSignal,
+) {
+  const page = await listRuns(
+    api,
+    {
+      labelSelectors: [label, { key: "assistant.chat", value: chat.id }],
+      ...(cursor ? { cursor } : {}),
+    },
+    signal,
+  );
+  return { ...page, items: page.items.filter((r) => belongs(r, chat)) };
 }
 export function readTurn(run: RunStatus, chat: Conversation): Turn {
   if (!belongs(run, chat) || !run.parameters?.question)

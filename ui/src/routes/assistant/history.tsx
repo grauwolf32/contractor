@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { usePublicAPI } from "../../api/context";
+import { useProjectsIndex } from "../../api/cross-project";
 import { nextPageCursor } from "../../api/pages";
 import { getRun, listRuns, type RunSummary } from "../../api/runs";
 import { formatShortDateTime, plural } from "../../app/format";
@@ -8,13 +9,16 @@ import { Icon } from "../../app/icon";
 import {
   titleOf,
   blank,
+  chatRunPage,
   conversationKey,
+  hasContent,
   label,
   prompts,
   readTurn,
   workflow,
   type Conversation,
 } from "../../modules/assistant/conversation";
+import { DeleteChatButton } from "./delete-chat";
 import type { ChatModel } from "./use-conversation";
 
 const keyOf = (c: Conversation) => conversationKey(c.projectId, c.id);
@@ -36,6 +40,12 @@ export function History({
   const { store, chats, chat } = model,
     api = usePublicAPI();
   const [search, setSearch] = useState("");
+  const { projects } = useProjectsIndex({ enabled: false });
+  const names = new Map(projects.map((p) => [p.projectId, p.name]));
+  const scope = (r: RunSummary) =>
+    r.projectId
+      ? (names.get(r.projectId) ?? "Project …" + r.projectId.slice(-6))
+      : "All projects";
   const query = useInfiniteQuery({
     queryKey: ["assistant", "history"],
     initialPageParam: "",
@@ -54,7 +64,7 @@ export function History({
   const open = useMutation({
     retry: false,
     mutationFn: async (r: RunSummary) => {
-      const c = blank(r.projectId, "", r.labels["assistant.chat"]);
+      const c = blank(r.projectId, scope(r), r.labels["assistant.chat"]);
       const job = store.start();
       try {
         const detail = await getRun(api, r.runId, job.signal);
@@ -85,14 +95,7 @@ export function History({
   const matches = (text: string) =>
     text.toLowerCase().includes(search.trim().toLowerCase());
   const local = chats.filter(
-    (c) =>
-      (c.turns.length ||
-        c.draft ||
-        c.files.length ||
-        c.pinned ||
-        c.sending ||
-        c.retry) &&
-      matches(titleOf(c) + " " + c.name),
+    (c) => hasContent(c) && matches(titleOf(c) + " " + c.name),
   );
   return (
     <aside className="sidebar" aria-label="Assistant history">
@@ -127,50 +130,65 @@ export function History({
                 {pin ? "Pinned" : "This session"}
               </div>
               {group.map((c) => (
-                <button
-                  className={
-                    "chatRow" + (keyOf(c) === keyOf(chat) ? " active" : "")
-                  }
-                  aria-current={keyOf(c) === keyOf(chat)}
-                  key={keyOf(c)}
-                  onClick={() => choose(c)}
-                >
-                  <Icon name={pin ? "pin" : "chat"} size={16} />
-                  <span>
-                    <b>{titleOf(c)}</b>
-                    <small>
-                      {c.projectId ? c.name || "Project" : "All projects"} ·{" "}
-                      {c.turns.length
-                        ? plural(c.turns.length, "message")
-                        : "Draft"}
-                    </small>
-                  </span>
-                </button>
+                <div className="chatEntry" key={keyOf(c)}>
+                  <button
+                    className={
+                      "chatRow" + (keyOf(c) === keyOf(chat) ? " active" : "")
+                    }
+                    aria-current={keyOf(c) === keyOf(chat)}
+                    onClick={() => choose(c)}
+                  >
+                    <Icon name={pin ? "pin" : "chat"} size={16} />
+                    <span>
+                      <b>{titleOf(c)}</b>
+                      <small>
+                        {c.projectId ? c.name || "Project" : "All projects"} ·{" "}
+                        {c.turns.length
+                          ? plural(c.turns.length, "message")
+                          : "Draft"}
+                      </small>
+                    </span>
+                  </button>
+                  <DeleteChatButton model={model} chat={c} row />
+                </div>
               ))}
             </section>
           );
         })}
         <div className="sectionLabel">Run history</div>
         {saved
-          .filter((r) => matches(summaryOf(r) + " " + (r.projectId ?? "")))
+          .filter((r) =>
+            matches(summaryOf(r) + " " + scope(r) + " " + (r.projectId ?? "")),
+          )
           .map((r) => (
-            <button
-              key={r.runId}
-              className="chatRow"
-              disabled={open.isPending}
-              onClick={() => open.mutate(r, { onSuccess: choose })}
-            >
-              <Icon name="history" size={16} />
-              <span>
-                <b>{summaryOf(r)}</b>
-                <small>
-                  {r.projectId
-                    ? "Project …" + r.projectId.slice(-6)
-                    : "All projects"}{" "}
-                  · {r.state}
-                </small>
-              </span>
-            </button>
+            <div className="chatEntry" key={r.runId}>
+              <button
+                className="chatRow"
+                disabled={open.isPending}
+                onClick={() => open.mutate(r, { onSuccess: choose })}
+              >
+                <Icon name="history" size={16} />
+                <span>
+                  <b>{summaryOf(r)}</b>
+                  <small>
+                    {scope(r)} · {r.state}
+                  </small>
+                </span>
+              </button>
+              {r.deletable && !open.isPending && (
+                <DeleteChatButton
+                  model={model}
+                  row
+                  chat={{
+                    id: r.labels["assistant.chat"]!,
+                    projectId: r.projectId ?? "",
+                    saved: true,
+                    title: summaryOf(r),
+                    scope: scope(r),
+                  }}
+                />
+              )}
+            </div>
           ))}
         {open.error && <p role="alert">Could not open this conversation.</p>}
         {query.isError ? (
@@ -205,25 +223,13 @@ export function Earlier({ model }: { model: ChatModel }) {
     queryKey: ["assistant", "history", chat.id, chat.projectId],
     initialPageParam: "",
     queryFn: ({ signal, pageParam }) =>
-      listRuns(
-        api,
-        {
-          labelSelectors: [label, { key: "assistant.chat", value: chat.id }],
-          ...(pageParam ? { cursor: pageParam } : {}),
-        },
-        signal,
-      ),
+      chatRunPage(api, chat, pageParam, signal),
     getNextPageParam: (p) => nextPageCursor(p.page),
     retry: false,
   });
   const earlier = list.data?.pages
     .flatMap((p) => p.items)
-    .find(
-      (r) =>
-        r.workflow === workflow &&
-        (r.projectId ?? "") === chat.projectId &&
-        !chat.turns.some((t) => t.runId === r.runId),
-    );
+    .find((r) => !chat.turns.some((t) => t.runId === r.runId));
   const read = useMutation({
     retry: false,
     mutationFn: async (r: RunSummary) =>

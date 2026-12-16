@@ -246,9 +246,23 @@
     color: var(--faint);
     font-weight: 650;
   }
+  .chatEntry {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .chatEntry .deleteChat {
+    position: absolute;
+    right: 6px;
+  }
+  .ib.deleteChat:not(:disabled):is(:hover, :focus-visible) {
+    color: var(--danger);
+    background: var(--danger-bg);
+  }
   .chatRow {
     width: 100%;
-    padding: 11px 10px 11px 12px;
+    min-width: 0;
+    padding: 11px 42px 11px 12px;
     justify-content: flex-start;
     align-items: flex-start;
     gap: 11px;
@@ -1355,6 +1369,14 @@
 }
 .assistant-ui .conversation.drawer {
   flex: 1;
+}
+.assistant-delete-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 @media (max-width: 980px) {
   .assistant-page > .sidebar {

@@ -333,7 +333,9 @@ describe("Assistant", () => {
     });
     expect(sent("GET", "/runs/run_chat")).toHaveLength(0);
     await user.click(saved);
-    await user.click(await button("Stop response"));
+    const stop = await button("Stop response");
+    expect(await button("Delete chat")).toBeDisabled();
+    await user.click(stop);
     expect(await screen.findByText("Accepted answer")).toBeVisible();
     expect(screen.queryByText("Cancelled")).toBeNull();
     expect(sent("GET", "/runs/run_other")).toHaveLength(0);

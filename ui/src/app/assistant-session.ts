@@ -2,6 +2,7 @@ import { createContext } from "react";
 import {
   blank,
   conversationKey,
+  type ChatRef,
   type Conversation,
 } from "../modules/assistant/conversation";
 
@@ -12,7 +13,7 @@ export class AssistantSession {
   private listeners = new Set<() => void>();
   private active = "";
   private jobs = new Set<AbortController>();
-  private key(chat: Conversation) {
+  private key(chat: ChatRef) {
     return conversationKey(chat.projectId, chat.id);
   }
   subscribe = (listener: () => void) => {
@@ -56,6 +57,14 @@ export class AssistantSession {
       this.key(c) === this.key(chat) ? { ...c, ...change } : c,
     );
     this.notify();
+  }
+  remove(chat: ChatRef) {
+    const key = this.key(chat);
+    const previous = this.chats.find((c) => this.key(c) === key);
+    if (!previous) return;
+    this.chats = this.chats.filter((c) => this.key(c) !== key);
+    if (this.active === key) this.select(blank(chat.projectId, previous.name));
+    else this.notify();
   }
   start() {
     const job = new AbortController();
