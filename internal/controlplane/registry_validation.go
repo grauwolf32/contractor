@@ -154,6 +154,9 @@ func normalizeReservationRequest(request ReservationRequest) (string, []BindingR
 		if request.ModelFree && !binding.AgentTemplate.IsToolWorker() {
 			return "", nil, fmt.Errorf("%w: a model-free Stage binds only tool Workers", ErrInvalidRequest)
 		}
+		if err := binding.AskHuman.Validate(request.RunID, request.StageExecutionID, binding.Checkpoint, binding.AgentTemplate, binding.WorkerSessionMode, binding.ContextManagement, binding.Workspace != nil || binding.ActionMenu != nil || binding.CompletionContract != nil || binding.PreparedDocument != nil || len(request.Bindings) != 1); err != nil {
+			return "", nil, fmt.Errorf("%w: %v", ErrInvalidRequest, err)
+		}
 		if err := binding.ActionMenu.Validate(binding.AgentTemplate); err != nil {
 			return "", nil, fmt.Errorf("%w: %v", ErrInvalidRequest, err)
 		}
@@ -178,6 +181,7 @@ func normalizeReservationRequest(request ReservationRequest) (string, []BindingR
 		}
 		seen[binding.LogicalAgentName] = struct{}{}
 		bindings[index] = BindingRequirement{
+			AskHuman: binding.AskHuman.Clone(), Checkpoint: binding.Checkpoint.Clone(),
 			ResultFeedback:     binding.ResultFeedback,
 			CompletionContract: contracts.CloneWorkerCompletionContract(binding.CompletionContract),
 			LogicalAgentName:   binding.LogicalAgentName, Namespace: binding.Namespace,

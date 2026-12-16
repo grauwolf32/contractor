@@ -83,7 +83,10 @@ function EvaluationRuns({ runs }: { runs: readonly RunSummary[] }) {
                       <code>{run.workflow}</code>
                     </td>
                     <td data-label="State">
-                      <RunStateChip state={run.state} />
+                      <RunStateChip
+                        state={run.state}
+                        awaitingInput={run.awaiting_input}
+                      />
                     </td>
                     <td data-label="Updated">
                       {formatTimestamp(run.updatedAt)}

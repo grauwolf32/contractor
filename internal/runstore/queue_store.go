@@ -46,7 +46,7 @@ func (s *PostgresStore) ListRunQueue(
 			&item.RunID, &item.ProjectID, &projectName, &projectKind,
 			&item.WorkflowName, &item.WorkflowVersion, &state,
 			&item.EventCursor.Generation, &item.EventCursor.Sequence,
-			&item.CreatedAt, &item.UpdatedAt, &encodedLabels,
+			&item.CreatedAt, &item.UpdatedAt, &encodedLabels, &item.AwaitingInput,
 		); err != nil {
 			return nil, fmt.Errorf("scan WorkflowRun queue page: %w", err)
 		}

@@ -69,6 +69,8 @@ DIAGNOSTIC_COUNT_FIELDS = frozenset(
         "cancellationCount",
         "pendingOperations",
         "inputBytes",
+        "checkpointParts",
+        "reusedBytes",
         "messageCount",
         "framingTokens",
         "outputReserve",

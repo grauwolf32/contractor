@@ -21,6 +21,7 @@ import (
 // snapshot has a later sequence, so a subscription from EventCursor delivers
 // it instead of skipping it.
 type RunDetail struct {
+	HumanInput             *runstore.HumanInput
 	Run                    runstore.WorkflowRun
 	DeletionBlocker        *rundeletion.Reason
 	Executions             []runstore.StageExecution
@@ -69,10 +70,11 @@ type AllocationResourceReader interface {
 // RunDetailStores are the readers of one Run detail. A RunDetailTransaction
 // binds all of them to the same snapshot.
 type RunDetailStores struct {
-	Runs      RunDetailRunReader
-	Deletion  RunDeletionReader
-	Artifacts *artifacts.Service
-	Plans     PlannerPlanReader
+	PendingInput func(context.Context, string, string) (*runstore.HumanInput, error)
+	Runs         RunDetailRunReader
+	Deletion     RunDeletionReader
+	Artifacts    *artifacts.Service
+	Plans        PlannerPlanReader
 	// Metrics must leave the snapshot usable when it fails; the other reads
 	// still complete.
 	Metrics   StageMetricsReader
@@ -127,6 +129,15 @@ func readRunDetail(ctx context.Context, stores RunDetailStores, ownerID, runID s
 		return RunDetail{}, runstore.ErrNotFound
 	}
 	detail := RunDetail{Run: run}
+	if run.AwaitingInput {
+		if stores.PendingInput == nil {
+			return RunDetail{}, ErrNotConfigured
+		}
+		detail.HumanInput, err = stores.PendingInput(ctx, ownerID, runID)
+		if err != nil {
+			return RunDetail{}, err
+		}
+	}
 	if detail.DeletionBlocker, err = stores.Deletion.RunDeletionBlocker(ctx, ownerID, runID); err != nil {
 		return RunDetail{}, err
 	}

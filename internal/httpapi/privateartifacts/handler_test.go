@@ -1096,3 +1096,35 @@ func testRunScope(runID string) artifacts.Scope {
 	}
 	return scope
 }
+
+func TestConversationForkPrivateAccess(t *testing.T) {
+	repository := newMemoryRepository()
+	repository.seed("run-a", "editor", "notes", "revision-a", []byte("sibling text"))
+	repository.seed("run-a", "builder", "report", "revision-b", []byte("own report"))
+	grant := testGrant("run-a")
+	ref := contracts.CheckpointBinding(grant.RunID, "source")
+	rev := "rev-123"
+	ref.Revision = &rev
+	grant.Checkpoint = &contracts.WorkerCheckpoint{Mode: contracts.ForkContext, Artifact: ref}
+	if canWriteCheckpoint(grant) {
+		t.Fatal("branch can replace the snapshot")
+	}
+	registry := &fakeRegistry{grant: grant}
+	fixture := newAllocationNativeHarness(t, &handler{dependencies: Dependencies{Registry: registry, Artifacts: artifacts.NewService(repository)}})
+	const base = "/private/v1/allocations/allocation-1/artifacts"
+	for _, path := range []string{"/editor/notes", "/editor/notes?revision=revision-a", "/builder/report"} {
+		response := fixture.payloadRequest(t, http.MethodGet, "/artifacts"+path)
+		if path == "/builder/report" {
+			if response.Code != http.StatusOK || response.Body.String() != "own report" {
+				t.Fatal("own result unavailable", response.Code)
+			}
+		} else if response.Code != http.StatusForbidden || bytes.Contains(response.Body.Bytes(), []byte("sibling text")) {
+			t.Fatal("unexpected branch access", path, response.Code)
+		}
+	}
+	for _, path := range []string{"/editor/notes/metadata", "?limit=10"} {
+		if result := fixture.artifactRequest(t, base+path); result.Code != http.StatusForbidden {
+			t.Fatalf("branch request %s got %d", path, result.Code)
+		}
+	}
+}

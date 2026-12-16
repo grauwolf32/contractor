@@ -40,6 +40,9 @@ func (s *Service) CreateAudit(ctx context.Context, params AuditCreateParams) (Cr
 			if loadErr != nil {
 				return loadErr
 			}
+			if normalized.Workflow.Stages[normalized.Workflow.EntryStage].CanCheckpoint() {
+				return fmt.Errorf("%w: Worker checkpoints require an ordinary Run", ErrInvalid)
+			}
 			if intent.Execution.RunID != nil {
 				run, getErr := runs.GetRun(ctx, *intent.Execution.RunID)
 				if getErr != nil {

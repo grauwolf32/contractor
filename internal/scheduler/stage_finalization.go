@@ -24,7 +24,15 @@ import (
 func (s *Scheduler) enterFinalizing(ctx context.Context, run runstore.WorkflowRun, workflow executableWorkflow, execution runstore.StageExecution, reservations []controlplane.Reservation, candidate stageresult.StageContentResult) error {
 	s.endModelRoutes(run.RunID, execution.StageExecutionID)
 	var gateTarget resolved.Selection
-	err := s.validateCandidate(ctx, run.RunID, workflow, candidate)
+	validation := workflow
+	if workflow.pause != nil && workflow.stage.CanAskHuman() && candidate.Summary == contracts.PauseSummary && candidate.Outcome == stageresult.StageSucceeded && !candidate.Summarized && len(candidate.Artifacts) == 0 {
+		validation.stage.Result.Artifacts = map[string]resolved.ArtifactSlot{}
+		validation.stage.WorkflowOutputs = nil
+	}
+	if workflow.stage.Fork.Capture() && candidate.Outcome == stageresult.StageSucceeded && (workflow.pause == nil || candidate.Summary != contracts.ForkSummary) {
+		return s.beginAbort(ctx, run, workflow, execution, reservations, planner.Failure{Code: "invalid_worker_result", Message: "Missing settled conversation"})
+	}
+	err := s.validateCandidate(ctx, run.RunID, validation, candidate)
 	if err == nil {
 		gateTarget, err = s.resultGateTarget(ctx, run, execution, workflow.stage, candidate)
 	}
@@ -84,6 +92,7 @@ func (s *Scheduler) enterFinalizing(ctx context.Context, run runstore.WorkflowRu
 		completionCode = "server_operation_completed"
 	}
 	err = s.persistence.EnterFinalizingWithResult(transitionContext, runstore.EnterFinalizingParams{
+		Pause: workflow.pause, ActiveDeadline: s.stageDeadline(execution, workflow.stage),
 		StageExecutionID:    execution.StageExecutionID,
 		ResultSchemaVersion: contracts.APIVersion,
 		Candidate:           candidate,
@@ -212,6 +221,12 @@ func (s *Scheduler) resultGateTarget(ctx context.Context, run runstore.WorkflowR
 	if (stage.ResultGate == nil && stage.ActionGate == nil) || result.Outcome != stageresult.StageSucceeded || result.Summarized {
 		return resolved.Selection{}, nil
 	}
+	if stage.CanAskHuman() {
+		if len(result.Artifacts) == 0 && result.Summary == contracts.PauseSummary {
+			return stage.SelectQuestion()
+		}
+		return resolved.Selection{}, nil
+	}
 	var slot string
 	if stage.ActionGate != nil {
 		slot = stage.ActionGate.Artifact
@@ -303,7 +318,12 @@ func (s *Scheduler) resumeFinalizing(
 		}
 		return s.failInvalidRunState(ctx, run.RunID, gateErr)
 	}
+	transfer := action.Kind == resolved.TransitionNext && (workflow.stage.Fork != nil || workflow.stage.Operation != nil && workflow.stage.Operation.Ref == contracts.HumanInputOperation && run.WorkerCheckpoint != nil)
 	if gateTarget.Next != "" {
+		if workflow.stage.CanAskHuman() {
+			workflow.stage.WorkflowOutputs = nil
+			transfer = true
+		}
 		workflow.selection = gateTarget
 		action = resolved.TransitionAction{Kind: resolved.TransitionNext, NextStage: gateTarget.Next}
 	}
@@ -313,8 +333,8 @@ func (s *Scheduler) resumeFinalizing(
 	if err == nil {
 		outputs, checkpoint := documentPublication(run, workflow, execution)
 		err = s.persistence.CommitResultProgression(commitContext, ResultProgression{
-			checkpoint: checkpoint,
-			RunID:      run.RunID, StageExecutionID: execution.StageExecutionID,
+			checkpoint: checkpoint, workerTransfer: transfer,
+			RunID: run.RunID, StageExecutionID: execution.StageExecutionID,
 			Result:          execution.CandidateResult.Clone(),
 			WorkflowOutputs: clone.Map(workflow.stage.WorkflowOutputs),
 			OutputContracts: outputs,
@@ -322,7 +342,7 @@ func (s *Scheduler) resumeFinalizing(
 		})
 	}
 	cancelCommit()
-	if errors.Is(err, errInvalidRunState) {
+	if errors.Is(err, errInvalidRunState) || (transfer && errors.Is(err, runstore.ErrInvalid)) {
 		// No replay can progress this candidate, such as an escalation
 		// history that the budget cannot count, a mapping onto an output
 		// the Run already bound at another revision, or an output source

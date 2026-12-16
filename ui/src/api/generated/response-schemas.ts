@@ -452,6 +452,10 @@ export type PublicSchemaName =
   | "EventCursor"
   | "OutputPublication"
   | "RunRecovery"
+  | "HumanInputChoice"
+  | "HumanInput"
+  | "HumanInputReply"
+  | "HumanInputAcceptance"
   | "RunStatus"
   | "RunRepeatDraftNotice"
   | "RunRepeatInput"
@@ -1855,6 +1859,17 @@ export const RESPONSE_SCHEMAS = {
     "500": "Error",
     "503": "Error",
   },
+  "POST /v1/runs/{runId}/input": {
+    "200": "HumanInputAcceptance",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "404": "Error",
+    "409": "Error",
+    "413": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
   "POST /v1/runs/{runId}/resume": {
     "202": "resumeRunResponse202",
     "400": "Error",
@@ -2662,6 +2677,11 @@ export const REQUEST_HEADER_SCHEMAS = {
   "POST /v1/runs/{runId}/retry-gateway": {
     Origin: "OptionalOriginHeader",
     "X-CSRF-Token": "OptionalCSRFTokenHeader",
+  },
+  "POST /v1/runs/{runId}/input": {
+    Origin: "OptionalOriginHeader",
+    "X-CSRF-Token": "OptionalCSRFTokenHeader",
+    "Idempotency-Key": "IdempotencyKeyHeader",
   },
   "POST /v1/runs/{runId}/resume": {
     Origin: "OptionalOriginHeader",

@@ -165,7 +165,7 @@ func (h *queueHandlers) listRunQueue(w http.ResponseWriter, r *http.Request) err
 	for _, run := range runs {
 		item := queueItemResponse{
 			RunID: run.RunID, Workflow: run.WorkflowName + "@" + run.WorkflowVersion,
-			State: run.State, Labels: run.MetadataLabels.Clone(),
+			AwaitingInput: run.AwaitingInput, State: run.State, Labels: run.MetadataLabels.Clone(),
 			EventCursor: eventCursorResponse{
 				Generation: run.EventCursor.Generation,
 				Sequence:   strconv.FormatInt(run.EventCursor.Sequence, 10),

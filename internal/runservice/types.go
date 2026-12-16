@@ -100,6 +100,7 @@ type Options struct {
 	PublicTransaction            PublicTransaction
 	AuditTransaction             AuditTransaction
 	SkillInitializationAvailable bool
+	WorkerQuestionsAvailable     bool
 }
 
 type Service struct {
@@ -112,6 +113,7 @@ type Service struct {
 	publicTransaction            PublicTransaction
 	auditTransaction             AuditTransaction
 	skillInitializationAvailable bool
+	workerQuestionsAvailable     bool
 }
 
 type PublicCreateParams struct {

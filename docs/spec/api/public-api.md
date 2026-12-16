@@ -425,6 +425,21 @@ Runtime administrative commands retain their audit actor. Configuration
 publication uses one durable global key binding (CAT-R59); it requires the
 existing administrative authorization but does not write an audit record.
 
+**API-R115.** Run lists, Queue and detail include `awaiting_input: true`
+only for a pending question ([RUN-R119](../execution/runs.md)). Only
+owner detail includes `humanInput` with request ID, question, options and
+absolute expiry in the same snapshot as the event cursor. After a successful
+reply, `inputAcceptance` replaces `humanInput` on detail until another question
+or deletion. It reports only request ID and acceptance time, including while
+the Queue is paused. Opening and
+answering append ordinary lifecycle invalidations without private content.
+The owner submits `requestId` and `choice` to `POST /v1/runs/{runId}/input`
+with an API-R69 key. Return the original request ID and acceptance timestamp
+on success or replay. A foreign Run returns 404, invalid choices return 400,
+closed, stale and expired requests return 409. A competing key cannot
+replace an answer. After uncertain delivery retry the unchanged request
+with the same key. See [PER-R24](../platform/persistence.md).
+
 **API-R69.** Every operation that binds an `Idempotency-Key` (the OpenAPI
 `IdempotencyKey` parameter) takes exactly one such header of 1 to 128
 characters in `[A-Za-z0-9][A-Za-z0-9._:-]*` (LIM-API-26). The Server has one

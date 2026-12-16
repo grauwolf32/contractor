@@ -12,7 +12,7 @@ SELECT revision.revision, version.media_type, blob.backend, blob.object_key, blo
        binding.created_at, revision.created_at
 FROM artifact_bindings AS binding
 JOIN artifact_binding_revisions AS revision
-  ON revision.scope_kind = binding.scope_kind
+  ON revision.closed_at IS NULL AND revision.scope_kind = binding.scope_kind
  AND revision.scope_id = binding.scope_id
  AND revision.namespace = binding.namespace
  AND revision.name = binding.name
@@ -36,5 +36,5 @@ JOIN artifact_bindings AS binding
  AND binding.name = revision.name
 JOIN artifact_versions AS version ON version.version_id = revision.version_id
 JOIN artifact_blobs AS blob ON blob.sha256 = version.blob_sha256
-WHERE revision.scope_kind = $1 AND revision.scope_id = $2
+WHERE revision.closed_at IS NULL AND revision.scope_kind = $1 AND revision.scope_id = $2
   AND revision.namespace = $3 AND revision.name = $4 AND revision.revision = $5`

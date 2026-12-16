@@ -19,7 +19,7 @@ workspace and shared Worker sessions are rejected.
 **SOP-R2.** Stage context resolution pins exact current-Run artifacts before
 execution through existing Artifact mechanisms. Scheduler binds arguments from
 the immutable Run parameters and configuration. An operation receives only its
-Run/Stage identity, current Scheduler claim, resolved arguments, declared
+Run/Stage identity, current Scheduler claim, deadline, resolved arguments, declared
 exact inputs and output bindings. For rebase and apply the operation resolves
 the source Run output under SOP-R26. Configuration cannot select a foreign
 owner or arbitrary artifact scope.
@@ -204,8 +204,9 @@ through ordinary Stage bindings.
 **SOP-R14.** The operations in this table take ordinary visible exact Stage
 inputs, except for the parameter-only prelude in SOP-R38. Arguments are empty
 except for the document parameters in SOP-R26, literal strategy in SOP-R29,
-policy in SOP-R37 and SOP-R43, private input in SOP-R38 and manifest mode in SOP-R39.
-Results are required, use the media types below and
+policy in SOP-R37 and SOP-R43, private input in SOP-R38, manifest mode in SOP-R39
+and the owner-selected format in SOP-R47.
+Results are required except under SOP-R47, use the media types below and
 have distinct explicit bindings. The Server verifies input selection, result
 bindings, operation and claim against the persisted Stage. It calculates results
 outside write transactions. The operation publishes its complete output set in a
@@ -243,6 +244,28 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `material-set-merge@1` | `left`, `right` from distinct declared material-set inputs | JSON `materials` |
 | `artifact-archive@1` | Named artifacts | ZIP `archive` |
 | `workspace-overlay-merge@1` | `source` managed text ZIP, `left`, `right` overlay states | Canonical workspace overlay `state` |
+
+**SOP-R47.** A direct `human-input@1` operation binds three literal strings.
+The public Workflow template supplies `question`, comma-separated distinct
+`options` and canonical decimal `timeout_seconds`. Validate the closed form
+on publication and read ([LIM-RUN-12](../platform/limits.md)).
+It has no input files or results, fails on failure or interruption and
+names a single success edge. Its first call parks the admitted execution
+under its claim ([SCH-R195](scheduler.md)). An already committed request
+for the same execution keeps its identity and expiry. It can return success
+only after a valid owner decision. No default, answer Artifact or dynamic
+choice of reader is allowed.
+
+The first reader is `openapi-diff@1` with literal `format_from` naming its
+sole direct predecessor. It accepts a subset of `markdown,json,both`. Both
+result slots and any mapped Workflow outputs must be optional. After the
+answer the reader verifies the exact source transition, Run and target
+attempt lineage, reads the protected choice, computes the comparison as
+in SOP-R15 and atomically publishes just `report`, just `diff` or both.
+The output formats reveal the effect of this decision. Without that argument
+both results remain mandatory. Reusing the existing comparison preserves
+its input and replay checks. Revisit the set of consumers when a new one
+can enforce the same authority and explicit input contract.
 
 **SOP-R15.** OpenAPI comparison uses the same bounded parser and resolver as
 SOP-R10 on single documents. Match method and literal path across revisions,

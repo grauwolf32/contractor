@@ -24,6 +24,7 @@ const (
 	// AuditContextNamespace holds frozen, authorized Run-local Audit context.
 	// Models may read its exact refs; only the trusted materializer writes it.
 	AuditContextNamespace = "audit-context"
+	CheckpointNamespace   = "checkpoints"
 )
 
 func IsAuditManagedProjectNamespace(namespace string) bool {
@@ -49,7 +50,7 @@ func IsAuditStandardCatalogNamespace(namespace string) bool {
 // Runtime's contracts.artifacts.PURPOSE_RESERVED_NAMESPACES is the same list;
 // api/testdata/v1alpha1/memory-reservation-cases.json pins both.
 func PurposeReservedNamespaces() []string {
-	return []string{"inputs", "outputs", "skills", FindingProposalNamespace, AuditContextNamespace, HTTPExchangeNamespace}
+	return []string{"inputs", "outputs", "skills", FindingProposalNamespace, AuditContextNamespace, HTTPExchangeNamespace, CheckpointNamespace}
 }
 
 // IsPurposeReservedNamespace reports whether a Run Namespace is one of
@@ -65,6 +66,10 @@ func IsReservedMemoryBinding(namespace, name string) bool {
 	return strings.HasPrefix(name, MemoryArtifactPrefix)
 }
 
+// IsPrivateRunNamespace identifies bindings excluded from ordinary Run
+// artifact access. Retention is always chosen explicitly by the writer.
+func IsPrivateRunNamespace(namespace string) bool { return namespace == CheckpointNamespace }
+
 // Model visibility (ART-R19, ART-R24, ART-R109): the generic
 // model-visible Artifact tools (run-artifacts@1) never disclose these
 // bindings. The private paged listing excludes them in storage before its
@@ -74,7 +79,7 @@ func IsReservedMemoryBinding(namespace, name string) bool {
 // ModelHiddenNamespaces returns the Run Namespaces hidden from model tools
 // entirely.
 func ModelHiddenNamespaces() []string {
-	return []string{"skills"}
+	return []string{"skills", CheckpointNamespace}
 }
 
 // ModelHiddenNamePrefixes returns the binding-name prefixes hidden from model

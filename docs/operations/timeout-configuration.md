@@ -17,6 +17,7 @@ resolved durations and the Audit claim batch; it excludes URLs, paths and secret
 | `llmRecovery.initialDelay` | `1s` | First delay between model recovery probes |
 | `llmRecovery.maxDelay` | `30s` | Largest delay between model recovery probes |
 | `llmRecovery.automaticWindow` | `5m` | Initial backoff window before automatic checks continue once a minute while work is waiting |
+| `scheduler.askHumanHold` | `5m` | Maximum time to keep the asking Worker allocation from question opening. Capped by the owner response deadline. Set `0s` for immediate release. Stored deadlines survive changes. |
 | `scheduler.pollInterval` | `1s` | Delay between Scheduler lane refills and terminal release recovery passes; retry delay after a failed claim renewal |
 | `scheduler.claimDuration` | `2m` | Run claim lease, renewed every third of it (LIM-SCH-15); at least 1us and at least twice `scheduler.operationTimeout` |
 | `scheduler.leaseScanInterval` | `1s` | Delay between scans for lost Runtime allocations |
@@ -42,8 +43,14 @@ resolved durations and the Audit claim batch; it excludes URLs, paths and secret
 | `credentialManagement.connectTimeout` | `3s` | LiteLLM virtual-key API connect/TLS timeout, at most 1m |
 | `credentialManagement.requestTimeout` | `15s` | One LiteLLM virtual-key management request, at most 2m |
 
-Explicit durations must be positive and parse as Go durations (for example
-`250ms`, `10s`, `2m`). Database operation budgets must be 1ms..24h and satisfy
+Use positive Go durations such as `250ms`, `10s` or `2m`.
+The optional `scheduler.askHumanHold` also accepts zero. Use whole
+microseconds for this setting. Override it with
+`CONTRACTOR_SCHEDULER_ASK_HUMAN_HOLD` or `--scheduler-ask-human-hold`.
+The owner wait consumes no active execution time. A2A requests end at
+the question and resume after admission. Their timeouts need no increase.
+
+Database operation budgets must be 1ms..24h and satisfy
 `lockTimeout < statementTimeout < queryTimeout`. Duration overflow is rejected.
 A larger inner timeout is permitted where an outer deadline already bounds it:
 for example, an HTTP request with a 30s timeout inside 10s finalization still ends

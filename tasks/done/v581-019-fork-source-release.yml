@@ -1,0 +1,38 @@
+schema_version: "1.0"
+id: V581-019
+title: "Wait for confirmed source release before the first conversation branch"
+milestone: worker-conversation-branches-2026-12
+epic: execution-core
+kind: defect
+introduced_by: V581-009
+priority: P2
+status: completed
+implementation_commit: 89c6e75f4fa6fe04debe558a7a11e69564ed78ba
+depends_on: [V581-009]
+languages: [go]
+goal: "Wait for confirmed source release before the first conversation branch."
+context:
+  authority: User request on 2026-12-16 to fix the eight checkpoint review findings and repeat the review.
+  severity: medium
+  finding: >-
+    internal/scheduler/stage_preparation.go:232 allows the first reader to start on a second slot after an incomplete release of the original author.
+  siblings: >-
+    Reuse the same recorded allocation identity and terminal release marker as a cold owner wait. Preserve cancellation, the common deadline and the existing release monitor.
+scope:
+  in:
+    - "A failed release defers the first branch before reserving another slot or dispatching model work."
+    - "A completed release lets the first branch read its exact checkpoint once. Remaining branches use the ordinary progression path."
+  out:
+    - Changing the public wire shape, configured models, allocation hold duration or user data.
+acceptance_criteria:
+  - id: A1
+    text: "A failed release defers the first branch before reserving another slot or dispatching model work."
+  - id: A2
+    text: "A completed release lets the first branch read its exact checkpoint once. Remaining branches use the ordinary progression path."
+  - id: A3
+    text: The targeted regression fails on the original behavior and passes with the fix.
+tests:
+  - command: "go test -count=1 -tags=integration ./internal/scheduler ./internal/runstore -run '^Test(ConversationFork|LiveAuthor|WorkerCheckpoint|CheckpointRecovery)'"
+    covers: [A1, A2, A3]
+verification: >-
+  The PostgreSQL regression originally dispatched a reader while the source grant was live. It now defers without reserving, recovers release and reads the exact excerpts once. Targeted Scheduler and RunStore cases passed.

@@ -106,7 +106,7 @@ func runPageSQL(projectPredicate string) string {
 	return `
 WITH page AS (
     SELECT run_id, project_id, workflow_name, workflow_version, state, created_at, updated_at, finished_at,
-           metadata_labels
+           metadata_labels, awaiting_input
     FROM workflow_runs
     WHERE owner_id = $1
       AND ($2::text IS NULL OR state = $2)
@@ -133,7 +133,7 @@ WITH page AS (
     LIMIT $5
 )
 SELECT run_id, project_id, workflow_name, workflow_version, state,
-       created_at, updated_at, finished_at, metadata_labels
+       created_at, updated_at, finished_at, metadata_labels, awaiting_input
 FROM page
 ORDER BY created_at DESC, run_id DESC`
 }
@@ -188,6 +188,8 @@ RETURNING `
 // not completed, the release work that continues while paused (SCH-R148,
 // SCH-R152).
 //
+// Cancelling Runs retain priority. A due question follows, by indexed expiry.
+// Both probes stop at one row. Other probes exclude all unanswered Runs.
 // The ready probe reads claim order from workflow_runs_claim_idx and stops at
 // the first Run it can lock; the deferred probe, read from
 // workflow_runs_deferred_claim_idx, runs only when the ready probe found
@@ -199,10 +201,28 @@ RETURNING `
 // suspension expired their SQL lease before renewal resumed. The list is bounded
 // by the lanes of both Scheduler pools. Used by PostgresStore.ClaimRunnableRun.
 var claimRunnableRunSQL = `
-WITH ready AS (
+WITH cancelling AS (
+    SELECT run.run_id FROM workflow_runs AS run
+    WHERE run.scheduler_lane_class=$5 AND run.scheduler_claim_tier=0 AND NOT run.awaiting_input
+      AND (run.scheduler_claim_id IS NULL OR run.scheduler_claim_expires_at<=clock_timestamp())
+      AND NOT (run.run_id = ANY(COALESCE($4::text[], '{}'::text[])))
+    ORDER BY run.updated_at,run.created_at,run.run_id
+    LIMIT 1 FOR UPDATE OF run SKIP LOCKED
+), due AS (
+    SELECT run.run_id FROM workflow_runs AS run
+    WHERE run.scheduler_lane_class=$5 AND run.awaiting_input
+      AND run.input_expires_at<=statement_timestamp()
+      AND (run.scheduler_claim_id IS NULL OR run.scheduler_claim_expires_at<=clock_timestamp())
+      AND NOT (run.run_id = ANY(COALESCE($4::text[], '{}'::text[])))
+    ORDER BY run.input_expires_at,run.run_id
+    LIMIT 1 FOR UPDATE OF run SKIP LOCKED
+), ready AS (
     SELECT run.run_id
     FROM workflow_runs AS run
     WHERE run.scheduler_lane_class = $5
+      AND NOT run.awaiting_input
+      AND NOT (run.input_answered_at IS NOT NULL AND run.input_active_until IS NULL AND run.state='running'
+               AND run.owner_id IN (SELECT owner_id FROM owner_queue_controls WHERE paused))
       AND run.scheduler_claim_tier IS NOT NULL
       AND (run.scheduler_claim_id IS NULL OR run.scheduler_claim_expires_at <= clock_timestamp())
       AND NOT (run.run_id = ANY(COALESCE($4::text[], '{}'::text[])))
@@ -227,6 +247,9 @@ WITH ready AS (
     SELECT run.run_id
     FROM workflow_runs AS run
     WHERE run.scheduler_lane_class = $5
+      AND NOT run.awaiting_input
+      AND NOT (run.input_answered_at IS NOT NULL AND run.input_active_until IS NULL AND run.state='running'
+               AND run.owner_id IN (SELECT owner_id FROM owner_queue_controls WHERE paused))
       AND run.scheduler_deferred AND run.scheduler_claim_tier > 0
       AND run.updated_at > statement_timestamp() - ($3::bigint * interval '1 microsecond')
       AND (run.scheduler_claim_id IS NULL OR run.scheduler_claim_expires_at <= clock_timestamp())
@@ -247,13 +270,20 @@ WITH ready AS (
     LIMIT 1
     FOR UPDATE OF run SKIP LOCKED
 ), candidate AS (
+    SELECT run_id FROM cancelling
+    UNION ALL
+    SELECT run_id FROM due
+    UNION ALL
     SELECT run_id FROM ready
     UNION ALL
     SELECT run_id FROM deferred
     LIMIT 1
 )
 UPDATE workflow_runs AS run
-SET scheduler_claim_id = $1,
+SET input_active_until = CASE WHEN run.input_answered_at IS NOT NULL AND run.input_active_until IS NULL
+          THEN clock_timestamp() + run.input_remaining_us * interval '1 microsecond'
+          ELSE run.input_active_until END,
+    scheduler_claim_id = $1,
     scheduler_claimed_at = clock_timestamp(),
     scheduler_claim_expires_at = clock_timestamp() + ($2::bigint * interval '1 microsecond'),
     updated_at = clock_timestamp()

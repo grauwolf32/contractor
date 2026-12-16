@@ -228,6 +228,8 @@ class AllocationPreparation:
                 logical_agent_name=spec.logical_agent_name,
                 namespace=spec.namespace,
                 worker_session_mode=spec.worker_session_mode,
+                ask_human=spec.ask_human,
+                checkpoint=spec.checkpoint,
                 description=spec.agent_template.description,
                 instruction=(
                     spec.agent_template.instructions.text

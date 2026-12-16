@@ -79,11 +79,12 @@ type uiStack struct {
 	serverInternalURL string
 	uiInternalURL     string
 
-	processMu sync.Mutex
-	server    *childProcess
-	ui        *childProcess
-	runtime   *childProcess
-	processes []*childProcess
+	processMu            sync.Mutex
+	server               *childProcess
+	ui                   *childProcess
+	runtime              *childProcess
+	replaceAuthorRuntime func() error
+	processes            []*childProcess
 
 	modelGateway          *modelGateway
 	credentialManager     *credentialManagerFixture
@@ -101,6 +102,8 @@ type uiStack struct {
 func TestBrowserOperationsStack(t *testing.T) {
 	runBrowserStack(t, "")
 }
+
+func TestBrowserHumanInput(t *testing.T) { runBrowserStack(t, "human-input") }
 
 func TestBrowserProjectModelSelection(t *testing.T) { runBrowserStack(t, "project-model") }
 
@@ -123,6 +126,8 @@ func TestManagedEvalsExternalStack(t *testing.T) {
 }
 
 func runBrowserStack(t *testing.T, evalMode string) {
+	heldAuthor := evalMode == "ask-human-held"
+	questionAuthor := heldAuthor || evalMode == "ask-human"
 	managedEvals := evalMode == "native" || evalMode == "external"
 	widgets := evalMode == "widgets"
 	materials := evalMode == "materials"
@@ -152,6 +157,9 @@ func runBrowserStack(t *testing.T, evalMode string) {
 
 	modelGateway := newModelGateway(modelGatewayCanary)
 	modelGateway.managedEvals = managedEvals
+	if questionAuthor {
+		modelGateway.domainStages = authorStages(heldAuthor)
+	}
 	credentialManager := newCredentialManagerFixture(managerAdminCanary, generatedKeyCanary)
 	t.Cleanup(modelGateway.close)
 	t.Cleanup(credentialManager.close)
@@ -160,6 +168,18 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		t, repositoryRoot, filepath.Join(temporaryRoot, "configs"),
 		modelGateway.URL(), credentialManager.URL(),
 	)
+	if questionAuthor {
+		stageQuestionAuthor(t, repositoryRoot, configRoot)
+	}
+	if evalMode == "human-input" {
+		fixture, err := os.ReadFile(filepath.Join(repositoryRoot, "testdata/human-input/workflow.yaml"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = os.WriteFile(filepath.Join(configRoot, "workflows", "question.yaml"), fixture, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if materials {
 		profile, err := os.ReadFile(filepath.Join(repositoryRoot, "tests", "ui-stack", "testdata", "document_review.yaml"))
 		if err != nil {
@@ -253,6 +273,13 @@ func runBrowserStack(t *testing.T, evalMode string) {
 	}
 	// Credential file options intentionally have no environment alias in the
 	// production parser; startServerOrFatal passes their explicit flags.
+	if heldAuthor {
+		// Use the Server default even when the shell overrides the hold.
+		serverOverrides["CONTRACTOR_SCHEDULER_ASK_HUMAN_HOLD"] = ""
+	} else if evalMode == "ask-human" {
+		// This scenario proves another Run uses the same slot before the reply.
+		serverOverrides["CONTRACTOR_SCHEDULER_ASK_HUMAN_HOLD"] = "0s"
+	}
 	serverEnvironment := inheritedEnvironment(serverOverrides)
 	uiDist := buildBrowserUI(t, filepath.Join(repositoryRoot, "ui"), temporaryRoot)
 	uiEnvironment := cleanEnvironment(map[string]string{
@@ -289,13 +316,11 @@ func runBrowserStack(t *testing.T, evalMode string) {
 	validatorBin, _ := installValidators(t, temporaryRoot)
 	workRoot := filepath.Join(temporaryRoot, "runtime-work")
 	workspaceRoot := filepath.Join(temporaryRoot, "runtime-project-workspaces")
-	runtimeProcess := startProcess(
-		t, "Python Runtime Agent", filepath.Join(repositoryRoot, "runtime"),
-		inheritedEnvironment(map[string]string{
-			"PATH":             validatorBin + string(os.PathListSeparator) + os.Getenv("PATH"),
-			"PYTHONUNBUFFERED": "1",
-		}),
-		python, "-m", "contractor_runtime",
+	runtimeEnv := inheritedEnvironment(map[string]string{
+		"PATH":             validatorBin + string(os.PathListSeparator) + os.Getenv("PATH"),
+		"PYTHONUNBUFFERED": "1",
+	})
+	runtimeArgs := []string{"-m", "contractor_runtime",
 		"--control-plane-url", privateURL,
 		"--advertised-control-url", runtimeURL,
 		"--advertised-a2a-url", runtimeURL,
@@ -308,7 +333,11 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		"--workspace-work-root", workspaceRoot,
 		"--request-timeout-seconds", "90",
 		"--shutdown-grace-seconds", "5",
-	)
+	}
+	if questionAuthor {
+		runtimeArgs = append(runtimeArgs, "--allocation-slots", "1")
+	}
+	runtimeProcess := startProcess(t, "Python Runtime Agent", filepath.Join(repositoryRoot, "runtime"), runtimeEnv, python, runtimeArgs...)
 	stack.processMu.Lock()
 	stack.runtime = runtimeProcess
 	stack.processes = append(stack.processes, runtimeProcess)
@@ -317,6 +346,26 @@ func runBrowserStack(t *testing.T, evalMode string) {
 	waitForHTTP(t, ctx, runtimeProcess, controlClient, runtimeURL+"/healthz", http.StatusOK, secrets)
 	waitForProcessLog(t, ctx, runtimeProcess, "runtime agent registered", secrets)
 
+	if evalMode == "ask-human" {
+		stack.replaceAuthorRuntime = func() error {
+			stack.processMu.Lock()
+			defer stack.processMu.Unlock()
+			stack.runtime.stop(t)
+			args := slices.Clone(runtimeArgs)
+			for i, arg := range args {
+				if arg == "--work-root" || arg == "--workspace-work-root" {
+					args[i+1] += "-fresh"
+				}
+			}
+			replacement, err := launchProcess("Replacement Runtime", filepath.Join(repositoryRoot, "runtime"), runtimeEnv, python, args...)
+			if err != nil {
+				return err
+			}
+			stack.runtime = replacement
+			stack.processes = append(stack.processes, replacement)
+			return waitForHTTPError(ctx, replacement, controlClient, runtimeURL+"/healthz", http.StatusOK)
+		}
+	}
 	stack.startUIOrFatal()
 	stack.startControlServer()
 	if managedEvals {
@@ -351,7 +400,11 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		"e2e/performance.spec.ts",
 		"e2e/studio-catalog.spec.ts",
 	}
-	if evalMode == "project-model" {
+	if questionAuthor {
+		requiredBrowserSpecs = []string{"e2e/ask-human-stack.spec.ts"}
+	} else if evalMode == "human-input" {
+		requiredBrowserSpecs = []string{"e2e/human-input-stack.spec.ts"}
+	} else if evalMode == "project-model" {
 		requiredBrowserSpecs = []string{"e2e/project-model-stack.spec.ts"}
 	} else if evalMode == "models" {
 		requiredBrowserSpecs = []string{"e2e/model-settings-stack.spec.ts"}
@@ -393,6 +446,9 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		"CONTRACTOR_UI_E2E_OUTPUT_DIR":            playwrightOutput,
 		"PLAYWRIGHT_JSON_OUTPUT_FILE":             browserReport,
 	}, "PATH", "HOME", "XDG_CACHE_HOME", "COREPACK_HOME", "TMPDIR", "LANG", "LC_ALL", "TZ")
+	if heldAuthor {
+		playwrightEnvironment = append(playwrightEnvironment, "CONTRACTOR_UI_E2E_HELD_AUTHOR=1")
+	}
 	assertEnvironmentHasNoSecrets(t, playwrightEnvironment, secrets)
 	browserArgs := append([]string{"pnpm", "exec", "playwright", "test", "--reporter=line,json"}, requiredBrowserSpecs...)
 	if widgets {
@@ -416,7 +472,12 @@ func runBrowserStack(t *testing.T, evalMode string) {
 			t.Fatalf("Project bindings = %v, want %v", bindings, want)
 		}
 	}
-	if widgets || materials || evalMode == "models" || evalMode == "project-model" {
+	if questionAuthor {
+		stack.verifyQuestionAuthor(heldAuthor)
+		stack.assertRunOwnerBoundaries(userID, 2)
+		return
+	}
+	if widgets || materials || evalMode == "human-input" || evalMode == "models" || evalMode == "project-model" {
 		calls, completedStages, failures := modelGateway.snapshot()
 		if calls != 0 || completedStages != 0 || len(failures) != 0 {
 			t.Fatalf("model-free %s called the model: calls=%d completed=%d failures=%v", evalMode, calls, completedStages, failures)
@@ -425,7 +486,7 @@ func runBrowserStack(t *testing.T, evalMode string) {
 	}
 	tracePaths := filesNamed(t, playwrightOutput, "trace.zip")
 
-	stack.assertRunOwnerBoundaries(userID)
+	stack.assertRunOwnerBoundaries(userID, 6)
 	stack.assertCredentialLifecycle()
 	stack.assertSecretBoundaries(evidencePath, tracePaths, screenshotPath)
 	calls, completedStages, gatewayFailures := modelGateway.snapshot()
@@ -439,10 +500,10 @@ func runBrowserStack(t *testing.T, evalMode string) {
 	}
 }
 
-// After the browser signs out, restart the isolated Server with a different
+// After the browser journey, restart the isolated Server with a different
 // local-auth owner and verify that the same database does not expose the first
 // owner's Runs or repeat drafts. No alternate credential enters the browser.
-func (s *uiStack) assertRunOwnerBoundaries(ownerID string) {
+func (s *uiStack) assertRunOwnerBoundaries(ownerID string, expectedRuns int) {
 	s.t.Helper()
 	otherOwner := ownerID + "-other-owner"
 	writeLocalAuth(s.t, s.temporaryRoot, otherOwner)
@@ -492,8 +553,8 @@ func (s *uiStack) assertRunOwnerBoundaries(ownerID string) {
 	if err := rows.Err(); err != nil {
 		s.t.Fatal(err)
 	}
-	if count != 6 {
-		s.t.Fatalf("retained %d Runs, want 6 (two original, two source observations and HTTP/source retests; both validations were purged)", count)
+	if count != expectedRuns {
+		s.t.Fatalf("retained %d Runs, want %d", count, expectedRuns)
 	}
 	var list struct {
 		Items []json.RawMessage `json:"items"`
@@ -698,6 +759,12 @@ func (s *uiStack) startControlServer() {
 			s.modelGateway.release()
 		case "restart-ui":
 			actionErr = s.restartUI()
+		case "replace-author-runtime":
+			if s.replaceAuthorRuntime == nil {
+				http.NotFound(w, r)
+				return
+			}
+			actionErr = s.replaceAuthorRuntime()
 		case "restart-server":
 			actionErr = s.restartServer()
 		case "interrupt-events", "resume-events":

@@ -101,6 +101,14 @@ func (s *Service) CreatePublic(ctx context.Context, params PublicCreateParams) (
 			if err := contentdigest.CheckPinnedSelection(normalized.ExpectedWorkflowSHA256, workflow); err != nil {
 				return err
 			}
+			if workflow.Stages[workflow.EntryStage].CanCheckpoint() {
+				if normalized.PinnedWorkflow != nil || normalized.ExpectedWorkflowSHA256 != "" || normalized.FindingCheck != nil {
+					return fmt.Errorf("%w: Worker checkpoints require an ordinary Run", ErrInvalid)
+				}
+				if !s.workerQuestionsAvailable {
+					return fmt.Errorf("%w: Worker checkpoints are unavailable", ErrNotConfigured)
+				}
+			}
 			target, validationErr := findingCompletionTarget(workflow, normalized)
 			if validationErr != nil {
 				return validationErr

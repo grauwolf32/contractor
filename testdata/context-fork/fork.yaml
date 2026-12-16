@@ -1,0 +1,56 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: document-branches, version: "1"}
+spec:
+  parameters: {}
+  inputs:
+    source: {required: true, mediaTypes: [text/plain]}
+  outputs:
+    result: {required: true, mediaTypes: [text/plain]}
+  stageTimeoutSeconds: 600
+  tokenBudget: {maxTotalTokens: 327680}
+  executionConfig:
+    workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
+  entryStage: author
+  stages:
+    author:
+      fork: {count: 2, branches: [editor, architect], join: {worker: finish, resume: true}}
+      objective: Read the source before review.
+      instructions: {ref: instructions/fork-writer.md}
+      planner: passthrough@1
+      agents: {writer: {template: fork_writer@1}}
+      tokenGrant: {planner: 0, agents: {writer: 32768}, verification: false}
+      context:
+        artifacts: {source: {namespace: inputs, name: source, required: true}}
+      on: {succeeded: {next: editor}, failed: {fail: {}}, interrupted: {fail: {}}}
+    editor:
+      objective: Review clarity and write the text to notes.
+      instructions: {ref: instructions/fork-editor.md}
+      planner: passthrough@1
+      agents: {editor: {template: fork_editor@1}}
+      tokenGrant: {planner: 0, agents: {editor: 32768}, verification: false}
+      result:
+        artifacts:
+          notes: {required: true, mediaTypes: [text/plain], from: {namespace: editor, name: notes}}
+      on: {succeeded: {next: architect}, failed: {fail: {}}, interrupted: {fail: {}}}
+    architect:
+      objective: Review structure and write the text to notes.
+      instructions: {ref: instructions/fork-architect.md}
+      planner: passthrough@1
+      agents: {architect: {template: fork_architect@1}}
+      tokenGrant: {planner: 0, agents: {architect: 32768}, verification: false}
+      result:
+        artifacts:
+          notes: {required: true, mediaTypes: [text/plain], from: {namespace: architect, name: notes}}
+      on: {succeeded: {next: finish}, failed: {fail: {}}, interrupted: {fail: {}}}
+    finish:
+      objective: Read the named reviews in order and write the revised document to report.
+      instructions: {ref: instructions/fork-writer.md}
+      planner: passthrough@1
+      agents: {writer: {template: fork_writer@1}}
+      tokenGrant: {planner: 0, agents: {writer: 32768}, verification: false}
+      result:
+        artifacts:
+          report: {required: true, mediaTypes: [text/plain], from: {namespace: writer, name: report}}
+      workflowOutputs: {result: report}
+      on: {succeeded: {succeed: {}}, failed: {fail: {}}, interrupted: {fail: {}}}

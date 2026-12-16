@@ -29,7 +29,7 @@ func (s *Scheduler) liveOrNewReservations(
 	workflow executableWorkflow,
 	execution runstore.StageExecution,
 ) (reservedStage, error) {
-	requirements, err := auditBindingRequirements(run, workflow, execution.StageContext)
+	requirements, err := workerBindingRequirements(run, workflow, execution)
 	if err != nil {
 		return reservedStage{}, err
 	}
@@ -234,6 +234,8 @@ func verifyReservations(
 			reservation.AgentTemplate.IsToolWorker() != binding.AgentTemplate.IsToolWorker() ||
 			agentUsesHTTPRequest(reservation.AgentTemplate) != agentUsesHTTPRequest(binding.AgentTemplate) ||
 			!reflect.DeepEqual(reservation.Workspace, binding.Workspace) ||
+			!reflect.DeepEqual(reservation.Grant.AskHuman, binding.AskHuman) ||
+			!reflect.DeepEqual(reservation.Grant.Checkpoint, binding.Checkpoint) ||
 			!reflect.DeepEqual(reservation.ActionMenu, binding.ActionMenu) ||
 			!reflect.DeepEqual(reservation.PreparedDocument, binding.PreparedDocument) ||
 			!equalRunMetadataLabels(reservation.RunMetadataLabels, run.MetadataLabels) ||
@@ -312,7 +314,10 @@ func (s *Scheduler) existingLiveReservations(
 	workflow executableWorkflow,
 	execution runstore.StageExecution,
 ) []controlplane.Reservation {
-	requirements, err := auditBindingRequirements(run, workflow, execution.StageContext)
+	if h := run.WorkerCheckpoint; h != nil && (h.LocalResume() || h.HoldUntilUS != 0) && h.Source == execution.StageExecutionID && workflow.stage.CanAskHuman() {
+		return s.authorReservations(run)
+	}
+	requirements, err := workerBindingRequirements(run, workflow, execution)
 	if err != nil {
 		return nil
 	}

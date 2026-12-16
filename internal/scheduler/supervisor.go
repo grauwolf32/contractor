@@ -54,6 +54,10 @@ func (s *Scheduler) Run(ctx context.Context) error {
 	}
 	monitorContext, cancelMonitor := context.WithCancel(context.WithoutCancel(ctx))
 	var monitor sync.WaitGroup
+	if s.options.AuthorWaits != nil {
+		monitor.Add(1)
+		go func() { defer monitor.Done(); s.monitorAuthorHolds(monitorContext) }()
+	}
 	monitor.Add(2)
 	go func() { defer monitor.Done(); s.monitorAllocationLosses(monitorContext) }()
 	go func() { defer monitor.Done(); s.monitorTerminalRelease(monitorContext) }()
@@ -162,6 +166,10 @@ func (s *Scheduler) Run(ctx context.Context) error {
 func (s *Scheduler) progressOneClaim(
 	ctx context.Context, class resolved.LaneClass, admitted func(),
 ) (bool, error) {
+	return s.progressClaim(ctx, class, admitted, false)
+}
+
+func (s *Scheduler) progressClaim(ctx context.Context, class resolved.LaneClass, admitted func(), expiryOnly bool) (bool, error) {
 	claimID, err := s.newID("claim_")
 	if err != nil {
 		return false, fmt.Errorf("generate Scheduler claim ID: %w", err)
@@ -173,7 +181,7 @@ func (s *Scheduler) progressOneClaim(
 	defer cancelExecution(nil)
 	claimContext, cancelClaim := context.WithTimeout(ctx, s.options.OperationTimeout)
 	leaseExpiresAt := s.now().Add(s.options.ClaimDuration)
-	run, err := s.claimRun(claimContext, claimID, cancelExecution, class)
+	run, err := s.claimRun(claimContext, claimID, cancelExecution, class, expiryOnly)
 	cancelClaim()
 	if errors.Is(err, runstore.ErrNoWork) {
 		return false, nil
@@ -206,7 +214,7 @@ func (s *Scheduler) progressOneClaim(
 		s.renewClaim(renewalContext, cancelOwnership, cancelExecution, stopRenewal, run.RunID, claimID, run.State, leaseExpiresAt)
 	}()
 
-	err = s.executeRun(executionContext, run, claimID, class)
+	err = s.executeRun(executionContext, run, claimID, class, expiryOnly)
 	if errors.Is(err, runstore.ErrQueuePaused) {
 		err = ErrDeferred
 	}
@@ -225,7 +233,7 @@ func (s *Scheduler) progressOneClaim(
 			err = nil
 		} else if current.State == runstore.RunCancelling ||
 			(errors.Is(cause, ErrAllocationLeaseLost) && (current.State == runstore.RunRunning || current.State == runstore.RunWaiting)) {
-			err = s.executeRun(ownershipContext, current, claimID, class)
+			err = s.executeRun(ownershipContext, current, claimID, class, expiryOnly)
 		} else {
 			err = nil
 		}
@@ -267,24 +275,36 @@ func (s *Scheduler) progressOneClaim(
 // returned-but-not-yet-registered owner. Cancellation and renewal never take
 // claimMu, and activeMu is held only while copying the bounded lane registry.
 func (s *Scheduler) claimRun(
-	ctx context.Context, claimID string, cancel context.CancelCauseFunc, class resolved.LaneClass,
+	ctx context.Context, claimID string, cancel context.CancelCauseFunc, class resolved.LaneClass, expiryOnly bool,
 ) (runstore.WorkflowRun, error) {
 	s.claimMu.Lock()
 	defer s.claimMu.Unlock()
 	if err := ctx.Err(); err != nil {
 		return runstore.WorkflowRun{}, err
 	}
-	s.activeMu.Lock()
-	excluded := make([]string, 0, len(s.active))
-	for runID := range s.active {
-		excluded = append(excluded, runID)
+	excluded := s.activeRunIDs()
+	var run runstore.WorkflowRun
+	var err error
+	if expiryOnly {
+		run, err = s.options.AuthorWaits.ClaimExpiredAuthor(ctx, claimID, s.options.ClaimDuration, excluded)
+	} else {
+		run, err = s.store.ClaimRunnableRun(ctx, claimID, s.options.ClaimDuration, excluded, class)
 	}
-	s.activeMu.Unlock()
-	run, err := s.store.ClaimRunnableRun(ctx, claimID, s.options.ClaimDuration, excluded, class)
 	if err == nil {
 		s.registerActiveRun(run.RunID, claimID, cancel)
 	}
 	return run, err
+}
+
+// All callers serialize with claim selection and registration.
+func (s *Scheduler) activeRunIDs() []string {
+	s.activeMu.Lock()
+	defer s.activeMu.Unlock()
+	excluded := make([]string, 0, len(s.active))
+	for id := range s.active {
+		excluded = append(excluded, id)
+	}
+	return excluded
 }
 
 // readLaneLimits reads the size of each lane pool from the one durable
@@ -355,6 +375,11 @@ func (s *Scheduler) monitorTerminalRelease(ctx context.Context) {
 	inFlight, list := 0, true
 	var poll <-chan time.Time
 	for {
+		if poll == nil {
+			if err := s.expireWorkerUpload(ctx); err != nil && ctx.Err() == nil {
+				s.options.Logger.Warn("checkpoint expiry pass failed")
+			}
+		}
 		if list && inFlight < terminalReleaseRecoveryConcurrency {
 			list = false
 			started, err := s.startTerminalReleaseRecovery(ctx, terminalReleaseRecoveryConcurrency-inFlight, start)

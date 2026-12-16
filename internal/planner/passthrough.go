@@ -57,6 +57,7 @@ func (f *PassthroughFactory) Create(invocation Invocation) (Planner, error) {
 }
 
 type passthroughPlanner struct {
+	pause      *contracts.WorkerPause
 	invocation Invocation
 	binding    string
 	handle     contracts.WorkerHandle
@@ -87,14 +88,21 @@ func (p *passthroughPlanner) Run(
 	}()
 
 	instrumentation := InvocationInstrumentation(p.invocation)
-	started, err := StartSession(ctx, p.sessions, instrumentation, p.invocation.StageExecutionID)
+	started, err := p.start(ctx, instrumentation)
 	identity = started.Identity
 	if err != nil {
 		return stageresult.StageContentResult{}, err
 	}
+	slots := p.invocation.Stage.Result.Artifacts
 	if started.Completion != nil {
+		if started.Completion.Pause != nil {
+			if err := p.acceptPause(started.Completion.Pause); err != nil {
+				return stageresult.StageContentResult{}, err
+			}
+			slots = map[string]resolved.ArtifactSlot{}
+		}
 		return RecoverCompletion(
-			ctx, p.invocation.RunID, p.invocation.Stage.Result.Artifacts, *started.Completion, p.inspector,
+			ctx, p.invocation.RunID, slots, *started.Completion, p.inspector,
 		)
 	}
 
@@ -126,7 +134,7 @@ func (p *passthroughPlanner) Run(
 		invokeContext, p.binding, p.handle.Clone(), p.request.Clone(),
 	)
 	telemetry.CapturePlannerInput(workerSpan, func() any { return p.request })
-	if err == nil {
+	if err == nil && workerCompletion.Pause == nil {
 		telemetry.CapturePlannerOutput(workerSpan, func() any { return workerCompletion })
 	}
 	invokeDurationMS = max(0, time.Since(invokeStarted).Milliseconds())
@@ -138,7 +146,12 @@ func (p *passthroughPlanner) Run(
 			ctx, started.Identity, NewErrorFromFailure(FailureFrom(err), err),
 		)
 	}
-	if validation := ValidateWorkerCompletion(workerCompletion, p.request.SubtaskID); validation != nil {
+	validation := ValidateInvokedWorker(workerCompletion, p.request.SubtaskID)
+	if validation == nil && workerCompletion.Pause != nil {
+		validation = p.acceptPause(&contracts.WorkerPause{Artifact: workerCompletion.Pause.Clone(), InvocationID: workerCompletion.InvocationID})
+		slots = map[string]resolved.ArtifactSlot{}
+	}
+	if validation != nil {
 		failure := FailureFrom(validation)
 		invokeFailure = &failure
 		workerSpan.End("rejected", telemetry.PlannerSpanAttributes{ErrorCode: failure.Code})
@@ -155,7 +168,7 @@ func (p *passthroughPlanner) Run(
 		return stageresult.StageContentResult{}, p.fail(ctx, started.Identity, validation)
 	}
 	if err := validateCandidate(
-		invokeContext, p.invocation.RunID, p.invocation.Stage.Result.Artifacts, result, p.inspector,
+		invokeContext, p.invocation.RunID, slots, result, p.inspector,
 	); err != nil {
 		// A rejected candidate fails the invocation that produced it, as a
 		// rejected completion does (PLN-R119).
@@ -174,8 +187,13 @@ func (p *passthroughPlanner) Run(
 	} else {
 		workerSpan.End("succeeded", telemetry.PlannerSpanAttributes{})
 	}
+	// A held question is an intermediate stop of this Planner request.
+	// Only the release path or the finished report closes the session.
+	if p.pause != nil && p.invocation.HoldAuthor {
+		return result.Clone(), nil
+	}
 	recorded := result.Clone()
-	completion := Completion{Result: &recorded}
+	completion := Completion{Result: &recorded, Pause: p.pause.Clone()}
 	if err := CompleteSession(ctx, p.sessions, started.Identity, completion); err != nil {
 		return stageresult.StageContentResult{}, CompletionWriteError(completion, err)
 	}
@@ -386,4 +404,29 @@ func validateInvocation(invocation Invocation) (string, contracts.WorkerHandle, 
 		}
 	}
 	return binding, handle.Clone(), nil
+}
+
+func (p *passthroughPlanner) WorkerPause() *contracts.WorkerPause { return p.pause.Clone() }
+
+func (p *passthroughPlanner) acceptPause(pause *contracts.WorkerPause) *Error {
+	source := p.invocation.StageExecutionID
+	if p.invocation.LiveAuthor != nil {
+		source = p.invocation.CoveredReply
+	}
+	expected := contracts.CheckpointBinding(p.invocation.RunID, source)
+	if !p.invocation.Stage.CanCheckpoint() || !pause.Valid() || pause.Artifact.Name != expected.Name {
+		return NewError("invalid_worker_result", "Worker pause does not match the author", false, nil)
+	}
+	p.pause = pause.Clone()
+	return nil
+}
+
+func (p *passthroughPlanner) start(ctx context.Context, instrumentation telemetry.PlannerInstrumentation) (SessionStart, error) {
+	if prior := p.invocation.LiveAuthor; prior != nil {
+		if prior.StageExecutionID != p.invocation.StageExecutionID || !p.invocation.Stage.CanAskHuman() || !contracts.ValidResourceID(p.invocation.CoveredReply) {
+			return SessionStart{}, fmt.Errorf("invalid author continuation")
+		}
+		return SessionStart{Identity: *prior, Invoke: true}, nil
+	}
+	return StartSession(ctx, p.sessions, instrumentation, p.invocation.StageExecutionID)
 }

@@ -318,6 +318,14 @@ Unknown measurements stay absent. Do not retain prompts, content, arbitrary
 labels or provider text. Successful admission, optional history truncation
 and provider failures produce no such event.
 
+For explicit author pause uploads under [WRK-R211](../execution/worker.md),
+emit a separate DEBUG event at `worker_checkpoint_admission` with outcome
+`encoded`. Record `inputBytes` and `messageCount` for the actual upload,
+`checkpointParts` for the resulting event arrays and `reusedBytes` for
+a retained array (zero on replacement). This measures the encoded payload
+before transport. It cannot establish storage use or successful admission.
+Omit hashes, question text, answers, artifact references and events.
+
 **OBS-R131.** Before controlled fencing/exit, Runtime makes a best-effort bounded
 sample of registered pending operations (LIM-OBS-29). `snapshotTruncated` marks
 a capped sample; this does not certify unregistered process tasks or native/

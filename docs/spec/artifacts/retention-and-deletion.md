@@ -113,7 +113,8 @@ publication may therefore remove the unheld former current in the same
 transaction (ART-R124); a maintenance pass without publication preserves the
 unchanged current (ART-R127). Retention never cuts
 lineage, never removes a revision of a frozen binding's current pointer, and
-grants no write or delete authority.
+grants no write or delete authority. Early retirement of an entire
+closed temporary binding follows DEL-R70 separately.
 
 **DEL-R63.** These holders protect the exact revisions they name, from the
 transaction that records the reference until the holder's own lifecycle
@@ -165,6 +166,7 @@ scope purge removes the revisions of its own scope whatever their holds
 | Run output publication, both ends | `workflow_run_output_publications` | Scheduler output publication | foreign keys and a counted hold | Run purge |
 | StageExecution context snapshot with its continuation, candidate StageResult and accepted StageResult | `stage_executions` | Scheduler and Stage finalization | strict | Run purge |
 | Planner session completed result, scan plan, scan inputs and reports | `planner_sessions.state` | Planner session store | lenient; the StageExecution's candidate proves what it accepts | the state that replaces them, or Run purge |
+| Private author root and distinct event parts | `workflow_runs.worker_checkpoint` | Scheduler and private upload | strict, DEL-R69 | atomic replacement or Run termination |
 | Run Skill sources | `workflow_runs.skill_snapshot` | Run creation | lenient; Run initialization reports a missing source | Run deletion |
 | Audit-owned input materialization exact local closure | `workflow_runs.audit_input_materialization.refs` | Audit materializer while the child remains initializing | strict; acquired atomically with progress | Run purge |
 | Settled-Round source pages/root and selected result/attachment copies | Protected frozen AuditScope bindings and existing retained ArtifactLinks | Audit capture/publication; ordinary collection/import retains selected sources | existing protected current pointers and source/target lineage; JSON source provenance is inert | Existing AuditScope and row purge after drain |
@@ -190,14 +192,12 @@ registered dataset to stay runnable without re-upload.
 ### Controlled scope purge
 
 **DEL-R4.** Normal Artifact APIs, which are create-only and immutable, never
-delete committed versions. There are two exceptions, both trusted Server code
-and neither reachable through an API that names what to delete: the
-controlled scope purge performed by lifecycle cleanup, and automatic history
-retention (DEL-R62), which removes only an unheld historical revision that is
-not its binding's current revision. The database enforces both: a revision
-row can be deleted only inside the purge or the retention exception of the
-deleting transaction, and the retention exception refuses a held or current
-revision.
+delete committed versions. Only trusted Server code performs controlled
+scope purge, history retention (DEL-R62) or temporary binding retirement
+(DEL-R70). No public API selects an individual object to delete.
+PostgreSQL requires the purge or retention exception in the deleting
+transaction. Retention refuses a held revision or a surviving current
+pointer. DEL-R70 removes the closed binding before its sole revision.
 
 **DEL-R5.** The controlled scope purge may run only after its gate, the Run
 release gate of terminal Run hard deletion (DEL-R16, DEL-R17) or the Project
@@ -668,3 +668,43 @@ identity is historical provenance; strict source validation applies at creation,
 and a later read of deleted source bytes reports unavailable. The target edge
 leaves when its own destination is purged. Independent Project publication and
 Run input bytes survive until their owning lifecycles release them.
+
+**DEL-R69.** The Run holds one exact private root and every distinct
+referenced event part through upload, acceptance, wait and continuation.
+Only the designated intermediate receiver may replace this set on its own
+upload for the same invocation. A shared revision keeps its single hold,
+including after replay or rollback. Close superseded bindings at commit.
+The PostgreSQL trigger applies acquired
+and released keys under DEL-R63 and DEL-R65 in the owning transaction,
+verifying the held revision even when the change nets to zero. Do not
+count Planner copies, allocation specs or grants. Cancel or terminate
+the Run to release the hold. Apply DEL-R70 to the closed generation.
+
+**DEL-R70.** The Server starts ArtifactStore maintenance on startup outside
+Workflow lanes under [SCH-R159](../execution/scheduler.md). Seek by closure
+time and binding identity. Inspect at most 64 candidates before joining
+and locking. Skip busy scopes and rows. Under lock verify temporary policy,
+closure, frozen current revision and zero exact holders. A concurrent
+acquisition either commits before final release or fails as a missing
+exact revision. Never expire a holder by age.
+
+Retire the binding and its revision in the same transaction. Record only
+the retired name in its scope. Enforce paired removal at commit. Use
+ordinary history authorization for the now unbound zero-hold revision
+and the existing unreferenced version and blob collection of DEL-R9.
+Apply [ART-R125](artifact-store.md), including the first-removal exception,
+and [BLB-R72](blob-storage.md). A failed or ambiguous transaction never
+unlinks. On restart seek again from the oldest closure. A complete
+scope purge removes all retirement records and may also remove live
+temporary data under DEL-R5. Apply [LIFE-ART-4](../platform/lifecycle.md)
+and [FAIL-ART-10](../platform/failure-model.md).
+
+**DEL-R71.** On accepted capture, the exact temporary revision has
+one strict holder per planned branch, plus one for the returning
+author if selected. The upload hold becomes one of these holders.
+Derive the outstanding count from the committed position, independent
+of allocation replacement. Consume one on each successful branch edge.
+Close at the last branch for a fresh join, or on author completion.
+Run cancellation, terminal failure and purge release all remaining
+readers. Apply DEL-R70 to the closed binding. Ordinary accepted results
+retain their existing lifecycle.

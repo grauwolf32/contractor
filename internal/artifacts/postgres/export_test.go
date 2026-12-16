@@ -1,9 +1,11 @@
 package postgres
 
 import (
+	"context"
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
+	"github.com/jackc/pgx/v5"
 )
 
 // ListProjectMetadataSQL lets external tests explain the generic Project
@@ -37,3 +39,11 @@ func NewTestHistoryPolicy(maxRevisions, maxBytes int64) HistoryPolicy {
 
 // RuntimeForTest lets external registry tests recompose a process policy with the same physical adapter.
 func RuntimeForTest(s *Storage) *blob.Runtime { return s.runtime }
+
+// CollectTemporaryPage runs one production page in the test-owned transaction.
+func CollectTemporaryPage(ctx context.Context, s *Storage, tx pgx.Tx) (int, error) {
+	_, n, err := s.collectTemporary(ctx, tx, temporaryCursor{})
+	return n, err
+}
+
+var ClosedTemporarySQL = closedTemporarySQL

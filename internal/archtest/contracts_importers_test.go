@@ -34,6 +34,8 @@ var contractsImporters = map[string][]string{
 	"internal/configtest":                         {"ValidIdempotencyKey", "ErrIdempotencyConflict", "ErrValidation"},
 	"internal/contracts/memorycontract":           {"ValidName", "Invalidf"},
 	"internal/memory":                             {"ArtifactRef"},
+	"internal/operations/humaninput":              {"HumanInputOperation", "APIVersion", "ArtifactRef"},
+	"tools/operationcatalog":                      {"HumanInputOperation", "ArtifactCopyOperation", "ParameterArtifactArgument"},
 	"internal/operations/memorysnapshot":          {"ArtifactRef", "APIVersion"},
 	"internal/operations/publishfindings":         {"ArtifactRef", "APIVersion", "TerminationError"},
 	"internal/operations/openapiwork":             {"ArtifactRef", "APIVersion"},

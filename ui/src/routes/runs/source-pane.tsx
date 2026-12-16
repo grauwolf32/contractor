@@ -157,6 +157,9 @@ function SourceRunList({
                         <RunStateChip
                           key="state"
                           state={"code" in run ? "failed" : run.state}
+                          awaitingInput={
+                            "awaiting_input" in run ? run.awaiting_input : false
+                          }
                           size="sm"
                         />,
                         <code key="id" title={run.runId}>

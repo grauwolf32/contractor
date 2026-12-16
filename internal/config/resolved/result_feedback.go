@@ -9,6 +9,27 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts"
 )
 
+// The Stage owns the result contract, including a fresh join that receives no
+// checkpoint assignment. These workflows have no workspace for write_artifact.
+func validateCheckpointOutputs(s ResolvedStage) error {
+	if !s.CanAskHuman() && s.Fork == nil {
+		return nil
+	}
+	for _, agent := range s.Agents {
+		for _, set := range agent.Template.Toolsets {
+			if set.Ref == (contracts.ToolsetRef{ToolsetID: "text-artifacts", Version: "1"}) && slices.Contains(set.Tools, "write_text_artifact") {
+				return nil
+			}
+		}
+	}
+	for name, slot := range s.Result.Artifacts {
+		if slot.Required {
+			return fmt.Errorf("required checkpoint result %q needs text-artifacts@1.write_text_artifact", name)
+		}
+	}
+	return nil
+}
+
 // ChecksWorkerResults selects terminal publications or explicitly checked call handoffs.
 // Audit completion is additionally excluded by its allocation owner.
 func (s ResolvedStage) ChecksWorkerResults() bool {

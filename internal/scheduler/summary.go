@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"time"
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
@@ -28,10 +29,25 @@ func (s *Scheduler) recoverCompletedHandoff(ctx context.Context, run runstore.Wo
 		return true, s.failInvalidRunState(ctx, run.RunID, err)
 	}
 	gate := workflow.stage.ActionGate
-	if started.Completion == nil || started.Completion.Result == nil || (!started.Completion.Result.Summarized && (gate == nil || gate.Menu == nil)) {
+	if started.Completion == nil || started.Completion.Result == nil {
 		return false, nil
 	}
-	if !s.now().Before(s.stageDeadline(execution, workflow.stage)) {
+	// A checkpoint is data, never proof that the Worker requested a pause.
+	// Only the Planner completion can supply that decision after process loss.
+	deadline := workflow.activeDeadline(run, s.stageDeadline(execution, workflow.stage))
+	if pause := started.Completion.Pause; pause != nil {
+		h := run.WorkerCheckpoint
+		if !workflow.stage.CanCheckpoint() || !pause.Valid() || h == nil || h.Phase != "uploaded" || h.Source != execution.StageExecutionID || h.Invocation != pause.InvocationID || !h.Artifact.SameExact(pause.Artifact) {
+			return true, s.failInvalidRunState(ctx, run.RunID, errInvalidRunState)
+		}
+		workflow.pause = pause.Clone()
+		if original := time.UnixMicro(h.DeadlineUS); original.Before(deadline) {
+			deadline = original
+		}
+	} else if workflow.stage.Fork == nil && !workflow.stage.CanCheckpoint() && !workflow.resumedAuthor() && !started.Completion.Result.Summarized && (gate == nil || gate.Menu == nil) {
+		return false, nil
+	}
+	if !s.now().Before(deadline) {
 		return true, s.beginAbort(ctx, run, workflow, execution, nil, stageDeadlineFailure())
 	}
 	// Read the trusted completion before checking old live grants. A restart

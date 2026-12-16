@@ -169,7 +169,7 @@ own the rules of particular state are indexed in the next section.
 | Owner package | Tables and views |
 | --- | --- |
 | `internal/agentprincipal` | `runtime_agent_principals` |
-| `internal/artifacts/postgres` | `artifact_binding_revisions`, `artifact_bindings`, `artifact_blobs`, `artifact_lineage`, `artifact_scopes`, `artifact_versions` |
+| `internal/artifacts/postgres` | `artifact_binding_revisions`, `artifact_bindings`, `artifact_blobs`, `artifact_lineage`, `artifact_retired_bindings`, `artifact_scopes`, `artifact_versions` |
 | `internal/auditstore/internal/pgstore` | `audit_artifact_links`, `audit_controller_claims`, `audit_events`, `audit_execution_items`, `audit_executions`, `audit_report_pages`, `audit_tasks`, `audit_hypotheses`, `audit_hypothesis_revisions`, `audits`, `finding_correlation_fences`, `project_findings`, `project_finding_sources`, `project_finding_audits` |
 | `internal/credentials` | `credential_operations`, `git_ssh_keys`, `llm_credentials`, `runtime_credentials` |
 | `internal/evalstore` | `eval_collections`, `eval_commands`, `eval_controller_claims`, `eval_dataset_revisions`, `eval_evidence_refs`, `eval_execution_tombstones`, `eval_experiments`, `eval_member_projections`, `eval_members`, `eval_plan_resources`, `eval_progress_observations`, `eval_projection_queue`, `eval_records`, `eval_submissions`, `eval_suboperations`, `eval_view_charts`, `eval_view_pairs` |
@@ -942,7 +942,7 @@ must still restore with an empty search path.
 
 **PER-R24.** A keyed mutation is a request its caller may repeat under an
 idempotency key and whose receipt is kept apart from the entity it changes:
-an owner's Audit mutation (create, start, pause, cancel, resume and delete),
+an owner's Run input answer, an Audit mutation (create, start, pause, cancel, resume and delete),
 a Project-scoped domain mutation,
 a managed Eval mutation, a Runtime label binding or Agent label set
 operation, and configuration publication intent. Each records one receipt in
@@ -954,6 +954,12 @@ operation, and configuration publication intent. Each records one receipt in
    replays, and a receipt of another request is the idempotency conflict
    ([API-R69](../api/public-api.md)); neither runs the mutation again;
 3. otherwise it runs the mutation and claims the key with the new receipt.
+
+A Run answer locks the owner Run before the receipt flow. Its key is scoped
+to owner, Run and operation. Only a keyed digest, request ID and acceptance
+time are needed for replay. A generated Run foreign key removes its receipts
+on purge. Keep the single current encrypted body on the Run and validate
+the installed key on startup ([SEC-R90](security.md)).
 
 A key is unique within the scope of its family: an Audit key per owner and
 operation, an Eval key per owner, Project, resource and operation, and a

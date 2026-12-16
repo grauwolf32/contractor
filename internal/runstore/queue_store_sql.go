@@ -13,7 +13,7 @@ WITH page AS (
            project.kind AS project_kind, run.workflow_name,
            run.workflow_version, run.state, run.run_event_generation,
            run.next_run_event_sequence - 1 AS event_sequence,
-           run.created_at, run.updated_at, run.metadata_labels
+           run.created_at, run.updated_at, run.metadata_labels, run.awaiting_input
     FROM workflow_runs AS run
     LEFT JOIN projects AS project
       ON project.project_id = run.project_id
@@ -34,6 +34,6 @@ WITH page AS (
 SELECT run_id, project_id, project_name, project_kind,
        workflow_name, workflow_version, state,
        run_event_generation, event_sequence,
-       created_at, updated_at, metadata_labels
+       created_at, updated_at, metadata_labels, awaiting_input
 FROM page
 ORDER BY created_at, run_id`

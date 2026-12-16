@@ -1894,6 +1894,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/runs/{runId}/input": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: components["parameters"]["RunId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer the current question as the Run owner
+         * @description Accept one of the displayed choices before expiry. Reuse the same key and body after an uncertain response. A competing, expired or closed request conflicts. A paused Queue accepts the reply and defers execution.
+         */
+        post: operations["answerHumanInput"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/runs/{runId}/resume": {
         parameters: {
             query?: never;
@@ -6250,7 +6272,29 @@ export interface components {
              */
             nextRetryAt?: string;
         };
+        HumanInputChoice: string;
+        HumanInput: {
+            requestId: components["schemas"]["ResourceId"];
+            /** @description At most 2048 UTF-8 bytes */
+            question: string;
+            options: components["schemas"]["HumanInputChoice"][];
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        HumanInputReply: {
+            requestId: components["schemas"]["ResourceId"];
+            choice: components["schemas"]["HumanInputChoice"];
+        };
+        HumanInputAcceptance: {
+            requestId: components["schemas"]["ResourceId"];
+            /** Format: date-time */
+            acceptedAt: string;
+        };
         RunStatus: {
+            /** @description Present and true while this running check awaits its owner. */
+            awaiting_input?: boolean;
+            humanInput?: components["schemas"]["HumanInput"];
+            inputAcceptance?: components["schemas"]["HumanInputAcceptance"];
             requiredPlacementLabels?: components["schemas"]["PlacementLabels"];
             recovery?: components["schemas"]["RunRecovery"];
             /** @description Present only when this failed attempt can be manually continued after cleanup. */
@@ -6670,6 +6714,8 @@ export interface components {
             page: components["schemas"]["PageInfo"];
         };
         RunSummary: {
+            /** @description Present and true while this running check awaits its owner. */
+            awaiting_input?: boolean;
             runId: components["schemas"]["ResourceId"];
             projectId?: components["schemas"]["ResourceId"];
             workflow: components["schemas"]["Selector"];
@@ -6694,6 +6740,8 @@ export interface components {
             kind: components["schemas"]["ProjectKind"];
         };
         RunQueueItem: {
+            /** @description Present and true while this running check awaits its owner. */
+            awaiting_input?: boolean;
             runId: components["schemas"]["ResourceId"];
             project?: components["schemas"]["RunQueueProject"];
             workflow: components["schemas"]["Selector"];
@@ -6996,10 +7044,12 @@ export interface components {
             /** @constant */
             session?: "isolated";
         });
-        /** @description After the optional repeat stop check, select one pinned branch from the same exact JSON result. An unknown alias fails before dispatch. */
+        /** @description A verified JSON decision selects one pinned branch. For an isolated author, only a confirmed private question can select the ask_human branch. Ordinary completion follows on.succeeded. */
         WorkflowActionGate: {
-            artifact: components["schemas"]["ArtifactName"];
-            field: string;
+            /** @enum {boolean} */
+            askHuman?: true;
+            artifact?: components["schemas"]["ArtifactName"];
+            field?: string;
             choices: {
                 [key: string]: {
                     agent?: components["schemas"]["Selector"];
@@ -7011,7 +7061,7 @@ export interface components {
                     nextStage: components["schemas"]["ConfigId"];
                 } & (unknown | unknown);
             };
-        };
+        } & (unknown | unknown);
         /** @description Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise actionGate applies when present, then the ordinary on.succeeded path for a Stage without actionGate. */
         WorkflowResultGate: {
             artifact: components["schemas"]["ArtifactName"];
@@ -7022,13 +7072,14 @@ export interface components {
         /**
          * @description - `artifact-text-diff@1` Compare two UTF-8 documents. Without a baseline the patch explains why comparison was skipped.
          *     - `source-diff@1` Compare two source ZIPs by path and digest. Only text changes produce patch lines.
-         *     - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.
+         *     - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Set format_from to the preceding question and make both outputs optional to let the owner choose the formats.
          *     - `document-merge@2` Merge edits to one document type. A conflict leaves only the Run report.
          *     - `json-merge@1` Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.
          *     - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
          *     - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.
          *     - `document-validate@1` Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.
          *     - `document-compose@3` Combine named Markdown sections in slot order or use one verified materials set. Filter the set by text/markdown and cite the original revisions.
+         *     - `human-input@1` Wait for one choice. Use comma-separated report formats and a reply timeout of 1 to 86400 seconds.
          *     - `artifact-copy@1` Fork one visible artifact in this Run. The copy keeps its source media type.
          *     - `memory-snapshot@1` Export selected notes from the Run as JSON.
          *     - `artifact-manifest@1` List exact revisions, sizes, media types and digests for named files.
@@ -7053,7 +7104,7 @@ export interface components {
          *     - `apply-action-result@1` Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.
          * @enum {string}
          */
-        ServerOperationConfigRef: "artifact-text-diff@1" | "source-diff@1" | "openapi-diff@1" | "document-merge@2" | "json-merge@1" | "document-rebase@1" | "document-apply@1" | "document-validate@1" | "document-compose@3" | "artifact-copy@1" | "memory-snapshot@1" | "artifact-manifest@1" | "manifest-check@1" | "artifact-archive@1" | "material-set-merge@1" | "workspace-overlay-merge@1" | "sitemap-reconcile@1" | "sitemap-apply@1" | "openapi-prepare-work@1" | "publish-findings@1" | "registry-snapshot@1" | "evaluate-rules@1" | "compare-predictions@1" | "select-question@1" | "select-check@1" | "record-observation@1" | "resolve-observations@1" | "rank-candidates@1" | "parameter-to-artifact@1" | "select-action@1" | "apply-action-result@1";
+        ServerOperationConfigRef: "artifact-text-diff@1" | "source-diff@1" | "openapi-diff@1" | "document-merge@2" | "json-merge@1" | "document-rebase@1" | "document-apply@1" | "document-validate@1" | "document-compose@3" | "human-input@1" | "artifact-copy@1" | "memory-snapshot@1" | "artifact-manifest@1" | "manifest-check@1" | "artifact-archive@1" | "material-set-merge@1" | "workspace-overlay-merge@1" | "sitemap-reconcile@1" | "sitemap-apply@1" | "openapi-prepare-work@1" | "publish-findings@1" | "registry-snapshot@1" | "evaluate-rules@1" | "compare-predictions@1" | "select-question@1" | "select-check@1" | "record-observation@1" | "resolve-observations@1" | "rank-candidates@1" | "parameter-to-artifact@1" | "select-action@1" | "apply-action-result@1";
         PerformanceOperationRows: components["schemas"]["PerformanceOperationTotals"][];
         /** @description A model-free Stage selected by an exact operation reference. parameter-to-artifact@1 binds collected to one required string parameter. The value is a JSON array or object of at most 65536 UTF-8 bytes. The entry Stage keeps those exact bytes as handoff/collected in the Run without publishing an output. */
         ServerOperationConfig: {
@@ -13441,6 +13492,56 @@ export interface operations {
             413: components["responses"]["PayloadTooLarge"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["StorageTransactionConflict"];
+        };
+    };
+    answerHumanInput: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required with exact allowlist match when sessionCookie authenticates an unsafe request. */
+                Origin?: components["parameters"]["OptionalOrigin"];
+                /** @description Required for sessionCookie authentication; omitted for bearerAuth. */
+                "X-CSRF-Token"?: components["parameters"]["OptionalCSRFToken"];
+                /** @description Binds this exact request. Repeating it with the same key replays the original result; sending a different request with the key is the permanent 409 `idempotency_conflict` (retryable false), and only a new key can carry the changed request. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                runId: components["parameters"]["RunId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HumanInputReply"];
+            };
+        };
+        responses: {
+            /** @description The original acceptance, including on replay */
+            200: {
+                headers: {
+                    "Idempotency-Replayed": components["headers"]["IdempotencyReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HumanInputAcceptance"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["PayloadTooLarge"];
+            500: components["responses"]["InternalError"];
+            /** @description A database transaction conflict exhausted retries or the private decision key is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     resumeRun: {

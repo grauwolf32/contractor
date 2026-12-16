@@ -6203,6 +6203,47 @@ paths:
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/StorageTransactionConflict'}
 
+  /v1/runs/{runId}/input:
+    parameters:
+      - $ref: '#/components/parameters/RunId'
+    post:
+      operationId: answerHumanInput
+      tags: [Runs]
+      x-max-request-body-bytes: 1048576
+      parameters:
+        - $ref: '#/components/parameters/OptionalOrigin'
+        - $ref: '#/components/parameters/OptionalCSRFToken'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      summary: Answer the current question as the Run owner
+      description: >-
+        Accept one of the displayed choices before expiry. Reuse the same key and body
+        after an uncertain response. A competing, expired or closed request conflicts.
+        A paused Queue accepts the reply and defers execution.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/HumanInputReply'}
+      responses:
+        '200':
+          description: The original acceptance, including on replay
+          headers:
+            Idempotency-Replayed: {$ref: '#/components/headers/IdempotencyReplayed'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/HumanInputAcceptance'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '413': {$ref: '#/components/responses/PayloadTooLarge'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503':
+          description: A database transaction conflict exhausted retries or the private decision key is unavailable
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
   /v1/runs/{runId}/resume:
     parameters:
       - $ref: '#/components/parameters/RunId'
@@ -18702,11 +18743,49 @@ components:
           description: >-
             Earliest future retry eligibility. Omitted while a probe is
             reserved or in progress, or retry is already due. Not a lease expiry.
+    HumanInputChoice:
+      type: string
+      minLength: 1
+      maxLength: 64
+      pattern: '^[A-Za-z0-9][A-Za-z0-9_.-]*$'
+    HumanInput:
+      type: object
+      additionalProperties: false
+      required: [requestId, question, options, expiresAt]
+      properties:
+        requestId: {$ref: '#/components/schemas/ResourceId'}
+        question: {type: string, minLength: 1, maxLength: 2048, description: At most 2048 UTF-8 bytes}
+        options:
+          type: array
+          minItems: 2
+          maxItems: 8
+          uniqueItems: true
+          items: {$ref: '#/components/schemas/HumanInputChoice'}
+        expiresAt: {type: string, format: date-time}
+    HumanInputReply:
+      type: object
+      additionalProperties: false
+      required: [requestId, choice]
+      properties:
+        requestId: {$ref: '#/components/schemas/ResourceId'}
+        choice: {$ref: '#/components/schemas/HumanInputChoice'}
+    HumanInputAcceptance:
+      type: object
+      additionalProperties: false
+      required: [requestId, acceptedAt]
+      properties:
+        requestId: {$ref: '#/components/schemas/ResourceId'}
+        acceptedAt: {type: string, format: date-time}
     RunStatus:
       type: object
       additionalProperties: false
       required: [runId, workflow, state, deletable, runtimeLabels, labels, runtimeConfiguration, attempts, transitions, outputs, outputPublications]
       properties:
+        awaiting_input:
+          type: boolean
+          description: Present and true while this running check awaits its owner.
+        humanInput: {$ref: '#/components/schemas/HumanInput'}
+        inputAcceptance: {$ref: '#/components/schemas/HumanInputAcceptance'}
         requiredPlacementLabels: {$ref: '#/components/schemas/PlacementLabels'}
         recovery: {$ref: '#/components/schemas/RunRecovery'}
         resumeStageExecutionId:
@@ -19220,6 +19299,9 @@ components:
       additionalProperties: false
       required: [runId, workflow, state, deletable, labels, createdAt, updatedAt]
       properties:
+        awaiting_input:
+          type: boolean
+          description: Present and true while this running check awaits its owner.
         runId: {$ref: '#/components/schemas/ResourceId'}
         projectId: {$ref: '#/components/schemas/ResourceId'}
         workflow: {$ref: '#/components/schemas/Selector'}
@@ -19251,6 +19333,9 @@ components:
       additionalProperties: false
       required: [runId, workflow, state, labels, eventCursor, createdAt, updatedAt]
       properties:
+        awaiting_input:
+          type: boolean
+          description: Present and true while this running check awaits its owner.
         runId: {$ref: '#/components/schemas/ResourceId'}
         project: {$ref: '#/components/schemas/RunQueueProject'}
         workflow: {$ref: '#/components/schemas/Selector'}
@@ -19711,9 +19796,18 @@ components:
     WorkflowActionGate:
       type: object
       additionalProperties: false
-      description: After the optional repeat stop check, select one pinned branch from the same exact JSON result. An unknown alias fails before dispatch.
-      required: [artifact, field, choices]
+      description: A verified JSON decision selects one pinned branch. For an isolated author, only a confirmed private question can select the ask_human branch. Ordinary completion follows on.succeeded.
+      required: [choices]
+      oneOf:
+        - required: [artifact, field]
+          not: {required: [askHuman]}
+        - required: [askHuman]
+          not:
+            anyOf:
+              - required: [artifact]
+              - required: [field]
       properties:
+        askHuman: {type: boolean, enum: [true]}
         artifact: {$ref: '#/components/schemas/ArtifactName'}
         field: {type: string, minLength: 1, maxLength: 64, pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$'}
         choices:
@@ -19747,17 +19841,18 @@ components:
     ServerOperationConfigRef:
       # Generated by make operation-catalog.
       type: string
-      enum: [artifact-text-diff@1, source-diff@1, openapi-diff@1, document-merge@2, json-merge@1, document-rebase@1, document-apply@1, document-validate@1, document-compose@3, artifact-copy@1, memory-snapshot@1, artifact-manifest@1, manifest-check@1, artifact-archive@1, material-set-merge@1, workspace-overlay-merge@1, sitemap-reconcile@1, sitemap-apply@1, openapi-prepare-work@1, publish-findings@1, registry-snapshot@1, evaluate-rules@1, compare-predictions@1, select-question@1, select-check@1, record-observation@1, resolve-observations@1, rank-candidates@1, parameter-to-artifact@1, select-action@1, apply-action-result@1]
+      enum: [artifact-text-diff@1, source-diff@1, openapi-diff@1, document-merge@2, json-merge@1, document-rebase@1, document-apply@1, document-validate@1, document-compose@3, human-input@1, artifact-copy@1, memory-snapshot@1, artifact-manifest@1, manifest-check@1, artifact-archive@1, material-set-merge@1, workspace-overlay-merge@1, sitemap-reconcile@1, sitemap-apply@1, openapi-prepare-work@1, publish-findings@1, registry-snapshot@1, evaluate-rules@1, compare-predictions@1, select-question@1, select-check@1, record-observation@1, resolve-observations@1, rank-candidates@1, parameter-to-artifact@1, select-action@1, apply-action-result@1]
       description: |
         - `artifact-text-diff@1` Compare two UTF-8 documents. Without a baseline the patch explains why comparison was skipped.
         - `source-diff@1` Compare two source ZIPs by path and digest. Only text changes produce patch lines.
-        - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.
+        - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Set format_from to the preceding question and make both outputs optional to let the owner choose the formats.
         - `document-merge@2` Merge edits to one document type. A conflict leaves only the Run report.
         - `json-merge@1` Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.
         - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
         - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.
         - `document-validate@1` Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.
         - `document-compose@3` Combine named Markdown sections in slot order or use one verified materials set. Filter the set by text/markdown and cite the original revisions.
+        - `human-input@1` Wait for one choice. Use comma-separated report formats and a reply timeout of 1 to 86400 seconds.
         - `artifact-copy@1` Fork one visible artifact in this Run. The copy keeps its source media type.
         - `memory-snapshot@1` Export selected notes from the Run as JSON.
         - `artifact-manifest@1` List exact revisions, sizes, media types and digests for named files.
@@ -19783,13 +19878,14 @@ components:
       x-server-operations:
         - {"ref":"artifact-text-diff@1","group":"Compare","title":"Text","purpose":"Compare two UTF-8 documents. Without a baseline the patch explains why comparison was skipped.","inputs":[[{"name":"after","required":true},{"name":"before","required":false}]],"binding":"string","arguments":[],"outputs":[{"name":"patch","required":true,"types":["text/x-diff"]}],"project":false,"write":"","conflict":""}
         - {"ref":"source-diff@1","group":"Compare","title":"Source","purpose":"Compare two source ZIPs by path and digest. Only text changes produce patch lines.","inputs":[[{"name":"after","required":true},{"name":"before","required":true}]],"binding":"string","arguments":[],"outputs":[{"name":"diff","required":true,"types":["application/json"]},{"name":"patch","required":true,"types":["text/x-diff"]}],"project":false,"write":"","conflict":""}
-        - {"ref":"openapi-diff@1","group":"Compare","title":"OpenAPI","purpose":"Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.","inputs":[[{"name":"after","required":true},{"name":"before","required":false}]],"binding":"string","arguments":[],"outputs":[{"name":"diff","required":true,"types":["application/json"]},{"name":"report","required":true,"types":["text/markdown"]}],"project":false,"write":"","conflict":""}
+        - {"ref":"openapi-diff@1","group":"Compare","title":"OpenAPI","purpose":"Compare YAML or JSON contracts by method and path. Set format_from to the preceding question and make both outputs optional to let the owner choose the formats.","inputs":[[{"name":"after","required":true},{"name":"before","required":false}]],"binding":"literal","arguments":[{"name":"format_from","required":false}],"outputs":[{"name":"diff","required":true,"types":["application/json"]},{"name":"report","required":true,"types":["text/markdown"]}],"project":false,"write":"","conflict":""}
         - {"ref":"document-merge@2","group":"Documents","title":"Merge with review","purpose":"Merge edits to one document type. A conflict leaves only the Run report.","inputs":[[{"name":"base","required":true},{"name":"left","required":true},{"name":"right","required":true}]],"binding":"string","arguments":[],"outputs":[{"name":"document","required":true,"types":["text/markdown","text/plain","text/vnd.likec4","application/yaml","application/json"]},{"name":"report","required":true,"types":["application/json"]}],"project":false,"write":"","conflict":"report"}
         - {"ref":"json-merge@1","group":"Documents","title":"Merge JSON by field","purpose":"Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.","inputs":[[{"name":"base","required":true},{"name":"left","required":true},{"name":"right","required":true}]],"binding":"string","arguments":[],"outputs":[{"name":"document","required":true,"types":["application/json"]}],"project":false,"write":"","conflict":""}
         - {"ref":"document-rebase@1","group":"Documents","title":"Rebase","purpose":"Rebase a Run output on the current Project document. A conflict leaves only the Run report.","inputs":[[{"name":"current","required":true}]],"binding":"parameter","arguments":[{"name":"source_run","required":true},{"name":"source_output","required":true},{"name":"source_revision","required":true},{"name":"base_input","required":true}],"outputs":[{"name":"document","required":true,"types":["text/markdown","text/plain","text/vnd.likec4","application/yaml","application/json"]},{"name":"report","required":true,"types":["application/json"]}],"project":true,"write":"","conflict":"report"}
         - {"ref":"document-apply@1","group":"Documents","title":"Apply","purpose":"Adopt the reviewed Run output only at the selected revision. A conflict leaves no report.","inputs":[[{"name":"current","required":true}]],"binding":"parameter","arguments":[{"name":"source_run","required":true},{"name":"source_output","required":true},{"name":"source_revision","required":true},{"name":"base_input","required":true}],"outputs":[{"name":"report","required":true,"types":["application/json"]}],"project":true,"write":"Replaces the current Project document with a new revision.","conflict":"fail"}
         - {"ref":"document-validate@1","group":"Documents","title":"Validate document","purpose":"Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.","inputs":[[{"name":"document","required":true}]],"binding":"string","arguments":[],"outputs":[{"name":"report","required":true,"types":["application/json"]}],"project":false,"write":"","conflict":""}
         - {"ref":"document-compose@3","group":"Documents","title":"Compose Markdown","purpose":"Combine named Markdown sections in slot order or use one verified materials set. Filter the set by text/markdown and cite the original revisions.","inputs":[[{"name":"materials","required":true}],[{"name":"*","required":true}]],"binding":"string","arguments":[],"outputs":[{"name":"document","required":true,"types":["text/markdown"]}],"project":false,"write":"","conflict":""}
+        - {"ref":"human-input@1","group":"Documents","title":"Ask the owner","purpose":"Wait for one choice. Use comma-separated report formats and a reply timeout of 1 to 86400 seconds.","inputs":[[]],"binding":"literal","arguments":[{"name":"question","required":true},{"name":"options","required":true},{"name":"timeout_seconds","required":true}],"outputs":[],"project":false,"write":"","conflict":""}
         - {"ref":"artifact-copy@1","group":"Files and memory","title":"Copy","purpose":"Fork one visible artifact in this Run. The copy keeps its source media type.","inputs":[[{"name":"source","required":true}]],"binding":"string","arguments":[],"outputs":[{"name":"copied","required":true}],"project":false,"write":"","conflict":""}
         - {"ref":"memory-snapshot@1","group":"Files and memory","title":"Memory snapshot","purpose":"Export selected notes from the Run as JSON.","inputs":[[]],"binding":"string","arguments":[{"name":"namespace","required":true},{"name":"notes","required":true}],"outputs":[{"name":"snapshot","required":true,"types":["application/json"]}],"project":false,"write":"","conflict":""}
         - {"ref":"artifact-manifest@1","group":"Files and memory","title":"Manifest","purpose":"List exact revisions, sizes, media types and digests for named files.","inputs":[[{"name":"*","required":true}]],"binding":"string","arguments":[],"outputs":[{"name":"manifest","required":true,"types":["application/json"]}],"project":false,"write":"","conflict":""}
@@ -19815,7 +19911,7 @@ components:
     PerformanceOperationRows:
       type: array
       minItems: 1
-      maxItems: 31
+      maxItems: 32
       items: {$ref: '#/components/schemas/PerformanceOperationTotals'}
     ServerOperationConfig:
       description: >-

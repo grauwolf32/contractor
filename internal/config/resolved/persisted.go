@@ -107,6 +107,9 @@ func decodeStageRecord(data []byte) (ResolvedStage, error) {
 	if err := validateResultGate(stage); err != nil {
 		return ResolvedStage{}, err
 	}
+	if err := validateCheckpointOutputs(stage); err != nil {
+		return ResolvedStage{}, err
+	}
 	if err := stage.StageTimeoutSeconds.Validate(); err != nil {
 		return ResolvedStage{}, err
 	}

@@ -79,8 +79,8 @@ func configureHTTP(
 	if err != nil {
 		return serverHandlers{}, fmt.Errorf("configure finding collection publisher: %w", err)
 	}
-	runStore := runstore.NewPostgresStore(pool, storage)
-	runDetails, err := runservice.NewRunDetailReader(runservice.PostgresRunDetailTransaction(pool, storage, workflows.gatewayRecovery))
+	runStore := runstore.NewPostgresStore(pool, storage).WithInputCipher(credentialSet.inputCipher)
+	runDetails, err := runservice.NewRunDetailReader(runservice.PostgresRunDetailTransaction(pool, storage, workflows.gatewayRecovery, credentialSet.inputCipher))
 	if err != nil {
 		return serverHandlers{}, fmt.Errorf("configure Run detail reader: %w", err)
 	}
@@ -159,7 +159,7 @@ func configureHTTP(
 		return serverHandlers{}, fmt.Errorf("configure public API: %w", err)
 	}
 
-	allocationDependencies := privateartifacts.Dependencies{Transfers: storage,
+	allocationDependencies := privateartifacts.Dependencies{Transfers: storage, Checkpoints: runStore, PlannerTimeout: cfg.PlannerTimeout,
 		PlannerOperations: workflows.plannerOperations,
 		Registry:          control.registry, Artifacts: catalogs.artifacts, AuditEvidence: audits.service, AuditJudgments: audits.service, Findings: catalogs.findings, ProjectFindings: collectionPublisher, GatewayRecovery: workflows.gatewayRecovery, Logger: logger,
 		Sitemap:     projectsitemap.NewService(pool, storage),
@@ -187,6 +187,7 @@ func configureHTTP(
 	)
 	runners := backgroundRunnerGroup{
 		workflows.scheduler, workflows.telemetryRetention, audits.controller, workflows.projectDeletion,
+		storage.TemporaryMaintenance(pool, logger),
 	}
 	if performanceCollector != nil {
 		runners = append(runners, performanceCollector)

@@ -213,6 +213,7 @@ var layers = []layerSpec{
 			"internal/operations/sitemapjoin",
 			"internal/operations/openapiwork",
 			"internal/operations/artifactcopy",
+			"internal/operations/humaninput",
 			"internal/operations/transform",
 			"internal/operations/memorysnapshot",
 			"internal/operations/publishfindings",

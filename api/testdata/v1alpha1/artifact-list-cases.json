@@ -22,6 +22,7 @@
     ]
   },
   "bindings": [
+    {"namespace": "checkpoints", "name": "conversation", "hidden": true},
     {
       "namespace": "builder",
       "name": "report",

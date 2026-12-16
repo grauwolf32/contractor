@@ -1,0 +1,34 @@
+schema_version: "1.0"
+id: V581-021
+title: "Exercise the default author hold in the browser regression"
+milestone: worker-conversation-branches-2026-12
+epic: ui
+kind: chore
+introduced_by: V581-013
+priority: P2
+status: completed
+implementation_commit: 37de9a8d5cb62ad6325a5ea0b53c9a2c176b084e
+depends_on: [V581-015, V581-013]
+languages: [go, typescript]
+goal: "Catch regressions in owner replies during the default hold through the real browser and Server."
+context:
+  authority: User request on 2026-12-16 to add regressions and repeat the checkpoint review.
+  finding: >-
+    tests/ui-stack/stack_test.go:276 forces zero hold. That only exercises the immediate transfer
+    where the active execution and request share an ID. The default positive hold has distinct IDs.
+scope:
+  in:
+    - Exercise both policies under the registered browser gate with a scripted Gateway.
+    - Check distinct IDs during a hold, exact receipt and report, and allocation count in PostgreSQL.
+  out:
+    - Changing production defaults or running a live model.
+acceptance_criteria:
+  - id: A1
+    text: The browser answers while the original allocation is held and the same Worker completes the report.
+  - id: A2
+    text: The zero-hold replacement path still releases its only slot for another Run before answering.
+tests:
+  - command: "go test -count=1 -tags=e2e -timeout=15m ./tests/ui-stack -run '^TestBrowserAskHumanResume$'"
+    covers: [A1, A2]
+verification: >-
+  Both real browser cases passed with the scripted Gateway. The default hold used one author allocation for all four calls. The zero-hold case completed another Run before answering on a replacement Runtime. TypeScript, Prettier and ESLint passed.

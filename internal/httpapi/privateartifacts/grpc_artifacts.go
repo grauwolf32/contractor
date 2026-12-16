@@ -35,6 +35,9 @@ func (h *allocationRPCServer) ListArtifacts(ctx context.Context, request *pb.Art
 		query.AfterNamespace, query.AfterName = cursor.Namespace, cursor.Name
 	}
 	scope := ctx.Value(allocationRPCContextKey{}).(allocationRPCContext)
+	if scope.grant.Checkpoint.IsBranch() {
+		return nil, allocationDomainError(ctx, errArtifactAccessDenied)
+	}
 	store, err := h.owner.runStoreForGrant(scope.grant.AllocationID, scope.grant, scope.identity, false)
 	if err != nil {
 		return nil, allocationDomainError(ctx, err)

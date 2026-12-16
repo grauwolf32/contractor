@@ -277,9 +277,11 @@ export function WorkflowOverview({
                           Object.entries(stage.actionGate.choices).map(
                             ([alias, target]) => (
                               <span key={alias}>
-                                {alias} ·{" "}
-                                <code>{target.agent ?? target.workflow}</code> →{" "}
-                                <code>{target.nextStage}</code>
+                                {stage.actionGate?.askHuman
+                                  ? "Ask the Run owner"
+                                  : alias}{" "}
+                                · <code>{target.agent ?? target.workflow}</code>{" "}
+                                → <code>{target.nextStage}</code>
                               </span>
                             ),
                           )}

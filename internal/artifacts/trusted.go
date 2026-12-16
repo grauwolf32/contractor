@@ -122,6 +122,9 @@ func (s *Service) Fork(ctx context.Context, fork Fork) (ForkResult, error) {
 	if err := ValidateScope(fork.Target); err != nil {
 		return ForkResult{}, err
 	}
+	if fork.Source.kind == ScopeRun && artifactpolicy.IsPrivateRunNamespace(fork.SourceRef.Namespace) || fork.Target.kind == ScopeRun && artifactpolicy.IsPrivateRunNamespace(fork.TargetRef.Namespace) {
+		return ForkResult{}, ErrReservedNamespace
+	}
 	if !forkRouteAllowed(fork) {
 		return ForkResult{}, ErrInvalidScope
 	}

@@ -1,0 +1,38 @@
+schema_version: "1.0"
+id: V581-015
+title: "Keep held questions visible and distinguish exact answer choices"
+milestone: worker-conversation-branches-2026-12
+epic: ui
+kind: defect
+introduced_by: V581-003
+priority: P1
+status: completed
+implementation_commit: c06f5ad6baad0de104899380702b20b7736b8eb8
+depends_on: [V581-003]
+languages: [typescript]
+goal: "Keep held questions visible and distinguish exact answer choices."
+context:
+  authority: User request on 2026-12-16 to fix the eight checkpoint review findings and repeat the review.
+  severity: high
+  finding: >-
+    ui/src/api/runs.ts:228 rejects a reserved question while its author is still running under V581-013. ui/src/routes/runs/human-input.tsx:177 gives json and JSON the same label.
+  siblings: >-
+    Use the independent request ID on the first and follow-up question, including when both use one active Stage. Keep direct waits, stale reads, conflicting receipts and formatting of unambiguous options intact.
+scope:
+  in:
+    - "A held question renders and submits the reserved ID. A new request on the same Stage requires a new answer."
+    - "Distinct case-sensitive options have distinct labels and the original choice reaches the API."
+  out:
+    - Changing the public wire shape, configured models, allocation hold duration or user data.
+acceptance_criteria:
+  - id: A1
+    text: "A held question renders and submits the reserved ID. A new request on the same Stage requires a new answer."
+  - id: A2
+    text: "Distinct case-sensitive options have distinct labels and the original choice reaches the API."
+  - id: A3
+    text: The targeted regression fails on the original behavior and passes with the fix.
+tests:
+  - command: "cd ui && corepack pnpm exec vitest run src/routes/runs/HumanInput.test.tsx src/api/runs.test.ts"
+    covers: [A1, A2, A3]
+verification: >-
+  Both new cases failed before the change. All 33 focused UI tests passed, including repeated replies on one active Stage and exact label collisions. TypeScript and targeted ESLint passed.

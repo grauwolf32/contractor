@@ -172,7 +172,7 @@ func runResearchStages(t *testing.T, f judgmentFixture, wf resolved.ResolvedWork
 	ctx := t.Context()
 	storage := artifactpgtest.NewStorage()
 	service := artifacts.NewService(storage.Repository(f.pool))
-	registry, err := operations.NewRegistry(transform.Modules(f.pool, storage)...)
+	registry, err := operations.NewRegistry(transform.Modules(f.pool, storage, nil)...)
 	if err != nil {
 		t.Fatal(err)
 	}

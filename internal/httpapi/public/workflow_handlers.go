@@ -263,7 +263,7 @@ func publicActionGate(g *resolved.ActionGate) *resolved.ActionGate {
 	if g == nil {
 		return nil
 	}
-	out := &resolved.ActionGate{Artifact: g.Artifact, Field: g.Field, Choices: make(map[string]resolved.ActionTarget, len(g.Choices))}
+	out := &resolved.ActionGate{AskHuman: g.AskHuman, Artifact: g.Artifact, Field: g.Field, Choices: make(map[string]resolved.ActionTarget, len(g.Choices))}
 	for k, t := range g.Choices {
 		t.Parameters = nil
 		out.Choices[k] = t

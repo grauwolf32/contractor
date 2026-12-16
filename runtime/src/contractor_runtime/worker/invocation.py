@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-from collections.abc import AsyncGenerator, Callable
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from datetime import UTC, datetime
 from typing import Any, Literal
 
@@ -75,6 +75,7 @@ class InvocationLifecycle:
     async def own(
         self,
         invocation_id: str,
+        resume: Callable[[], Awaitable[tuple[str, str]]] | None = None,
     ) -> AsyncGenerator[tuple[str, _InvocationBudget]]:
         """Own the lock, task, session and budget across every acquisition/exit."""
 
@@ -93,8 +94,11 @@ class InvocationLifecycle:
         try:
             self.task = asyncio.current_task()
             try:
+                options = {}
+                if resume is not None:
+                    invocation_id, options["restored_id"] = await resume()
                 session_id = await self._session_lifecycle.begin_invocation(
-                    await self._worker_state.snapshot()
+                    await self._worker_state.snapshot(), **options
                 )
             except asyncio.CancelledError:
                 if self._session_lifecycle.failed:

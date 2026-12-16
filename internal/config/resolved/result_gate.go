@@ -33,11 +33,12 @@ type ResultGate struct {
 // ActionGate is compiled into the producing Stage. Each choice points to
 // a disjoint pinned subgraph in this Run. No runtime catalog lookup is allowed.
 type ActionGate struct {
+	AskHuman          bool                       `json:"askHuman,omitempty"`
 	Menu              *contracts.ActionMenu      `json:"menu,omitempty"`
 	VisibleParameters []string                   `json:"visibleParameters,omitempty"`
 	Sources           map[string]ContextArtifact `json:"sources,omitempty"`
-	Artifact          string                     `json:"artifact" strictjson:"required"`
-	Field             string                     `json:"field" strictjson:"required"`
+	Artifact          string                     `json:"artifact,omitempty"`
+	Field             string                     `json:"field,omitempty"`
 	Choices           map[string]ActionTarget    `json:"choices" strictjson:"required"`
 }
 
@@ -82,6 +83,9 @@ func (w ResolvedWorkflow) callPath(target ActionTarget) ([]string, ResolvedStage
 func validateResultGate(stage ResolvedStage) error {
 	if stage.CheckBeforeNext && !stage.ChecksWorkerResults() {
 		return fmt.Errorf("checkBeforeNext requires an isolated single-output Worker handoff")
+	}
+	if stage.CanAskHuman() {
+		return validateAuthor(stage)
 	}
 	if a := stage.ActionGate; a != nil {
 		slot, ok := stage.Result.Artifacts[a.Artifact]

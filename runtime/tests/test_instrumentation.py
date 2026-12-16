@@ -726,7 +726,9 @@ def test_compacted_error_response_survives_optional_prompt_publication_failure(
             model_alias="model",
             observe_artifacts=lambda _owner, _cursor: None,
             allowed_tool_names=ALLOWED_TOOL_NAMES,
-            compaction=SimpleNamespace(generation=1, should_compact=lambda _: False),
+            compaction=SimpleNamespace(
+                generation=1, restored_progress=None, should_compact=lambda _: False
+            ),
         )
         context = FakeContext("worker-model-error")
         plugin.prepare_invocation(invocation_id=context.invocation_id, subtask_id="0")

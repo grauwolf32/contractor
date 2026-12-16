@@ -1,0 +1,194 @@
+schema_version: "1.0"
+id: V581-011
+title: "Reclaim temporary Run artifacts after their last exact holder finishes"
+milestone: worker-human-input-2026-12
+epic: projects-artifacts
+kind: feature
+priority: P1
+status: completed
+depends_on: [V581-004]
+languages: [go, sql, markdown]
+goal: >-
+  Release storage for private intermediate data as soon as its consumers finish, while the
+  Run, its published results and independent evidence remain available. A waiting consumer
+  must still be able to read its exact revision after Server restarts.
+demonstration: >-
+  Use the V581-004 one-question document Workflow on a disposable PostgreSQL database.
+  Keep the encrypted snapshot through a change of allocation. Finish the author, pause
+  admission and restart Server before the next maintenance pass. Observe that the snapshot
+  is inaccessible and then reclaimed without another write. Read the ordinary result again.
+context:
+  authority: >-
+    On 2026-12-16 the user chose ArtifactStore, exact ArtifactRefs in AllocationSpec and reuse
+    of the existing revision holds. The user then requested a separate task for a general
+    temporary artifact lifecycle within ArtifactStore. The agent proposes an internal policy
+    for single-revision private RunScope bindings with checkpoints as its first caller.
+  proposal: docs/proposals/0073-worker-conversation-checkpoints.md
+  specification:
+    - docs/spec/artifacts/artifact-store.md#ART-R114
+    - docs/spec/artifacts/artifact-store.md#ART-R118
+    - docs/spec/artifacts/artifact-store.md#ART-R122
+    - docs/spec/artifacts/artifact-store.md#ART-R124
+    - docs/spec/artifacts/artifact-store.md#ART-R125
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R4
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R5
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R9
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R62
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R63
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R65
+    - docs/spec/artifacts/blob-storage.md#BLB-R49
+    - docs/spec/artifacts/blob-storage.md#BLB-R50
+    - docs/spec/artifacts/blob-storage.md#BLB-R51
+    - docs/spec/artifacts/blob-storage.md#BLB-R72
+    - docs/spec/artifacts/blob-storage.md#BLB-R55
+    - docs/spec/execution/scheduler.md#SCH-R159
+    - docs/spec/platform/persistence.md
+    - docs/spec/platform/lifecycle.md
+    - docs/spec/platform/limits.md
+  verification: >-
+    Add the named focused regressions where missing. Use disposable PostgreSQL, actual Server
+    maintenance and both blob backends. Verify every selection is nonempty and record results.
+    No live migration, deployment or full suite is requested.
+scope:
+  in:
+    - >-
+      Extend ArtifactStore, its database guards and bounded Server maintenance. Update ART, DEL,
+      lifecycle, limits and failure contracts together. Wire the V581-004 private snapshot writer
+      into the policy in this change. Checkpoint-specific authorization stays with the caller.
+    - >-
+      Reuse the existing hold, version and blob reclamation paths. Make cleanup independent
+      of history pressure, further writes, Scheduler claims and Run deletion.
+  out:
+    - >-
+      No public delete or policy selector, general TTL, new storage backend, second reference
+      counter, online orphan sweep, arbitrary history eviction or migration of other producers.
+      V581-005 owns consumer deadlines, abandoned upload reconciliation and grant revocation.
+requirements:
+  - id: R1
+    text: >-
+      Assign an immutable persistent or temporary retention policy at binding creation. Only a
+      trusted Server writer may choose temporary for a private create-only RunScope binding with
+      one immutable revision. Never infer policy from names, payloads, Workflow or producer.
+      Preserve ordinary history, current pointers, frozen bindings, outputs and scope purge.
+  - id: R2
+    text: >-
+      Commit creation with the first strict exact hold. Use contractor_artifact_hold_apply and
+      artifact_binding_revisions.hold_count. Transfer holds atomically so a change of consumer
+      cannot cause a transient close. Releasing the last holder durably closes the binding in
+      the same transaction. Serialize competing acquisitions and closure. Reject new reads,
+      writes and holds after closure, including on replay. Never reuse a retired identity.
+  - id: R3
+    text: >-
+      Under lock recheck temporary policy, closed state, exact current revision, zero holds and
+      absence of protected dependencies. Retire the binding and its revision together with a
+      narrow database guard. Keep current_revision non-null for surviving bindings. Never use
+      a blanket scope purge bypass, create an empty revision or refund ART-R118 inserts.
+  - id: R4
+    text: >-
+      Select closed bindings through an index in bounded Server maintenance under SCH-R159.
+      Resume after restart even during Queue Pause without a Workflow lane. Reuse
+      collectUnreferencedVersions and downstream blob cleanup. Preserve all shared content.
+      Unlink exact filesystem generations only after a definite commit under BLB-R72.
+failure_outcomes:
+  - operation: "Create, transfer or release an exact holder"
+    permanent: >-
+      Reject unauthorized policy, invalid scope, replacement or closed target before publication.
+      Preserve existing access, conflict and missing-revision outcomes for the private caller.
+      Roll back the entire transition on a missing strict reference in a live scope.
+    retryable: >-
+      Use the owning operation's bounded transaction retries and deadline for transient failures.
+    ambiguous: >-
+      Reconcile the original binding and owning transition by generation before retry. A receipt
+      cannot resurrect a closed object, grant access or increment the counter twice.
+    cancelled: "Roll back uncommitted changes. The owner resolves committed uploads under V581-005."
+    timeout: "Honor the caller's storage deadline. Never expire a live holder by elapsed age."
+  - operation: "Reclaim a bounded batch of closed bindings"
+    permanent: >-
+      Preserve protected data on invariant failure. Report a bounded diagnostic and allow
+      unrelated eligible work to progress. A postcommit unlink failure follows BLB-R72.
+    retryable: "Retry transient storage failures with bounded maintenance backoff and no busy loop."
+    ambiguous: >-
+      Recheck durable eligibility on the next pass. Skip already removed identities. Never
+      unlink on an ambiguous commit. Leftover physical orphans follow BLB-R55.
+    cancelled: "Stop scheduling work, roll back uncommitted batches and join maintenance on shutdown."
+    timeout: "Bound each pass independently of Workflow execution and postcommit unlink budgets."
+cardinality:
+  - collection: "Service bindings across Runs, their revisions and unreferenced payloads"
+    expected: "One initial binding per paused author, many Runs and few eligible rows per pass."
+    maximum: >-
+      One revision per temporary binding within the 50,000 lifetime inserts per Run (ART-R118).
+      Apply ART-R125 and LIM-ART-10/11, including the first-removal rule. Examine at most 64
+      candidates and remove at most 64 revisions per transaction. Bound version and blob work
+      to 64 candidates and 64 MiB per pass under the same policy.
+    bound: >-
+      Index eligibility across Runs. Never scan all Runs or decode bodies. Exercise multiple
+      full pages, the byte boundary and a large unrelated set of live and ordinary bindings.
+lifecycle:
+  - entity: "Private temporary RunScope binding"
+    delete: >-
+      ArtifactStore alone reclaims closed bindings early. Controlled Run purge retains its
+      existing authority and release gate. Holder expiry belongs to the domain owner.
+    cascade: "Reclaim only unreferenced revisions, versions and blobs. Keep independent evidence."
+    retention: >-
+      Protect live consumers across retries and restart. Keep closed state until reclamation
+      commits. The owner retains only its allowed receipt and identity under Run retention.
+acceptance_criteria:
+  - id: A1
+    given: "A temporary binding with two holders and a persistent current revision at zero holds"
+    when: "Consumers transfer and release, a new acquisition races closure and a transaction rolls back"
+    then: >-
+      PostgreSQL hold_count matches committed holders. A surviving holder prevents closure.
+      Zero closes only the temporary binding. Failed creation leaves no unheld visible object.
+      Closed identities cannot be reopened, reused or selected through an ordinary caller.
+  - id: A2
+    given: "More than two pages of closed bindings, shared payloads, live neighbors and a paused queue"
+    when: "Server restarts between closure and collection and no further artifacts are written"
+    then: >-
+      Indexed passes finish within row and byte bounds. Verify idempotent retry, scope purge races,
+      unchanged lifetime usage and ordinary history. Shared bytes and current persistent refs survive.
+  - id: A3
+    given: "PostgreSQL and filesystem payloads, including shared versions and an injected unlink failure"
+    when: "Cleanup commits, rolls back or loses commit confirmation"
+    then: >-
+      Only unreferenced generations are reclaimed. No early unlink occurs. Postcommit failures
+      leave only the documented physical orphans. Retrying maintenance cannot remove live data.
+  - id: A4
+    given: "A real V581-004 author and one encrypted private snapshot"
+    when: "The receiver resumes and finishes while the Run is retained"
+    then: >-
+      The first caller uses the common policy. Its snapshot survives the transfer and is reclaimed
+      after the last release. Ordinary results remain readable. ArtifactStore has no ADK-specific rules.
+tests:
+  - command: "make require-database"
+    covers: [A1, A2, A3, A4]
+  - command: "go test -race -tags=integration -count=1 ./internal/artifacts/postgres -run '^TestPostgresTemporaryArtifact'"
+    covers: [A1, A2, A3]
+  - command: "go test -tags=integration -count=1 ./internal/artifacts/postgres -run '^(TestPostgresHistory|TestPostgresRunRevisionLimit|TestPostgresConcurrentPurgeSharedBlob|TestFilesystemFailedUnlink|TestFilesystemPurgeSharesPostcommit)'"
+    covers: [A1, A2, A3]
+  - command: "go test -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^TestTemporaryArtifactMaintenance'"
+    covers: [A2, A4]
+  - command: "python3 scripts/check_spec.py"
+    covers: [A1, A2, A3, A4]
+
+implementation_commit: dd3f0c3890a207ed209253c07d689d65db666382
+verification: >-
+  2026-12-16 on isolated PostgreSQL 17.11. make require-database and the listed
+  TestPostgresTemporaryArtifact race and TestTemporaryArtifactMaintenance process
+  commands passed. The one-slot process used real Server and Runtime processes,
+  locked the binding through closure, paused admission, replaced Server, then
+  observed collection and read the output. PostgreSQL tests covered no holder,
+  competing acquisition and release, rollback, closed access, identity replay,
+  preserved lifetime count, concurrent purge, shared versions and blobs, failed
+  filesystem unlink and its offline cleanup. EXPLAIN selected the partial index.
+  Three passes retired 64, 64 and 9 revisions beside 8,000 ordinary bindings.
+  A 96 MiB metadata fixture admitted exactly two 32 MiB victims before purge.
+  The common transaction tests TestCommitEffectsNeverRunAfterRollbackOrAmbiguousFailure
+  and TestCommitCleanup verified ambiguous-commit behavior and cleanup budgets.
+  The listed history/purge selection passed apart from two explicitly opt-in
+  TestPostgresRunRevisionLimit disk fixtures skipped by policy. An additional
+  TestPostgresArtifactSelectiveQueryPlans fixture has the same disabled gate.
+  These skips are not counted as coverage. Re-ran focused history, concurrent purge,
+  filesystem, fork, read, admission, Scheduler, RunStore, SQL ownership and
+  migration tests without those fixtures. All selected tests passed.
+  scripts/check_spec.py, check_release_verify_graph.py, check_database_erd.py,
+  make docs-erd and runtime-wire-check passed. No deployment or full suite.

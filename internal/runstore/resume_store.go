@@ -31,7 +31,10 @@ func (s *PostgresStore) ResumableStage(ctx context.Context, ownerID, runID strin
 	// Even a successful earlier Stage may name a withdrawn operation.
 	// Check the whole immutable Workflow before offering or admitting a new
 	// attempt. ResumeFailedRun replays existing receipts before this check.
-	if _, err := resolved.DecodeResolvedWorkflowSnapshot(snapshot); err != nil {
+	w, err := resolved.DecodeResolvedWorkflowSnapshot(snapshot)
+	// Terminal cleanup has released the single conversation pin. A fresh
+	// attempt cannot reconstruct a wait or its receiver from StageContext.
+	if err != nil || w.Stages[w.EntryStage].CanCheckpoint() {
 		return nil, nil
 	}
 	return &source, nil

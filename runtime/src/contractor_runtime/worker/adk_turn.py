@@ -53,7 +53,7 @@ class AdkTurnRunner:
         self._fence = fence
 
     async def events(
-        self, logical_id: str, sdk_id: str, session_id: str, prompt: str
+        self, logical_id: str, sdk_id: str, session_id: str, prompt: str | None
     ) -> AsyncGenerator[Event]:
         cancelled = False
         try:
@@ -64,7 +64,9 @@ class AdkTurnRunner:
                     session_id=session_id,
                     invocation_id=sdk_id,
                     run_config=RunConfig(max_llm_calls=self._max_model_calls),
-                    new_message=types.Content(role="user", parts=[types.Part(text=prompt)]),
+                    new_message=None
+                    if prompt is None
+                    else types.Content(role="user", parts=[types.Part(text=prompt)]),
                 )
             ) as events:
                 async for event in events:
@@ -77,6 +79,7 @@ class AdkTurnRunner:
             # Some SDK node runners absorb a child's CancelledError and end
             # normally. Observe it before selecting a result or entering cleanup.
             self._raise_observed_tool_cancellation()
+            self._tool_history.joined()
         except asyncio.CancelledError:
             cancelled = True
             raise

@@ -22,6 +22,7 @@ import (
 // Project, artifact scope or implementation path. Domain arguments may include
 // an explicit target origin without authorizing target network calls.
 type Call struct {
+	Deadline         time.Time
 	TokenBudget      *reporting.RunTokenBalance
 	RunID            string
 	StageExecutionID string
@@ -30,6 +31,10 @@ type Call struct {
 	Inputs           map[string]contracts.ArtifactRef
 	Outputs          map[string]contracts.ArtifactRef
 }
+
+// ErrAwaitingInput means the module committed a durable wait. There is no
+// result, failure, allocation or live goroutine to retain on this lane.
+var ErrAwaitingInput = errors.New("operation awaiting owner input")
 
 type Operation interface {
 	Ref() string
@@ -94,6 +99,9 @@ func (r *Registry) Run(ctx context.Context, ref string, call Call) (returned sta
 	if r.usage != nil {
 		start := r.now()
 		defer func() {
+			if errors.Is(returnErr, ErrAwaitingInput) {
+				return
+			}
 			r.usage.Observe(ref, r.now().Sub(start), returned.Outcome == stageresult.StageFailed, returnErr)
 		}()
 	}

@@ -384,6 +384,10 @@ readers reject drift. Published changes need a new Workflow identity.
 
 The Scheduler computes the absolute deadline from that attempt's `admitted_at`;
 queue waiting consumes no execution allowance and recovery does not reset it.
+A durable owner wait freezes the remaining allowance under
+[SCH-R195](../execution/scheduler.md). The closed form and its immediate
+reader are validated together under [SOP-R47](../execution/server-operations.md),
+including after expansion of calls.
 Summary continuation applies the smaller of this allowance and its own explicit
 `deadlineSeconds`. Modeled Planners and Server operation Stages honor the same
 selection. Individual model requests, call/token limits, cleanup, heartbeats,
@@ -1514,3 +1518,78 @@ requires both sets of media constraints and treats either required flag as
 required. Final publication still applies WFL-R75 independently. Generic
 artifact writes retain their existing semantics, including intermediate
 revisions with different media types.
+
+### Optional owner question
+
+**WFL-R114.** A single terminal passthrough author can declare an
+`askHuman` form with `question`, `options` and `timeoutSeconds` under the
+owner input limits. The declared question describes the intended decision.
+The Worker supplies the actual question to display. The choices and timeout
+are immutable. Require one isolated ADK author with effective context strategy `none` or
+`compact@1` with `includeReasoning: false`,
+one required report and output, `text-artifacts@1.write_text_artifact`,
+required input pins only, no workspace,
+documents, Skills, terminal summary, nested action menu, Audit or Run token
+grant. Pin the same context policy and compactor model on the continuation.
+Only ordinary Run creation with the encryption key configured is eligible.
+
+The Server controls allocation retention with `scheduler.askHumanHold`
+under [SCH-R196](../execution/scheduler.md). The compiled wait and receiver
+are used if the original allocation cannot continue. The Workflow owns
+the owner response deadline independently of allocation retention.
+
+`askHuman.maxQuestions` is an optional integer, either 1 (the default) or 2.
+Two questions require strategy `none`. For each permitted pause compile one
+pinned `ask_human` action to an ordinary `human-input@1` Stage followed by
+a copy of the exact author. Each wait reserves a distinct execution ID, the same
+choices and the same timeout duration. The final copy has no question tool.
+Validate the three or five positions and all edges on snapshot read.
+Each author can finish early with the same required output contract.
+Only the private pause selects the next wait. No decision artifact, open
+arguments or handoff finalizer is needed.
+Expose `actionGate.askHuman` and the selected target in Workflow inspection.
+
+## Conversation branches
+
+**WFL-R115.** A standalone Workflow can declare `fork` on its entry Worker.
+For example, after a read batch, run two tasks in sequence and continue the author.
+
+```yaml
+fork:
+  count: 2
+  branches: [editor, architect]
+  join: {worker: finish, resume: true}
+```
+
+Use a literal integer from 1 to 8. List exactly that many distinct Stage
+names or name one Stage to repeat. The latter expands positions 2 through
+count with a numeric suffix (`_2`, ..., `_8`) on the Stage and its output
+namespace. Reject collisions, missing steps and unlisted Stages. Authored
+success edges follow the listed order through the join Worker. The compiler
+links repetitions and supplies the join's required inputs `branch_1` through
+`branch_8` in order, one per position. A declared `resume: false` supplies
+these inputs to a fresh Worker. For `resume: true`, require the original
+author's exact AgentTemplate, namespace and model selection. Keep the
+join objective and instructions specific to the next task. See the
+[executable example](../../../testdata/context-fork/fork.yaml).
+
+Compile once, retaining position, count and join policy in each immutable
+Stage. Validate on publication, Run override and snapshot read. These
+operations control the Workflow graph like an authored call. They require
+no independently dispatched Server operation, extra Run or allocation.
+Run each position with one isolated passthrough ADK Worker, context
+management none, one explicit token grant covering its model limit, and
+fail on failure or interruption. The sum of all grants must fit the
+ordinary Workflow token budget with zero verification reserve. Require
+an explicit stage timeout and apply the common ceiling in SCH-R198.
+
+The entry Stage reads required exact Run inputs and has no result slot.
+Each branch starts with an empty artifact map and produces one mandatory
+artifact in its own namespace. The join alone maps Workflow outputs.
+Each branch and any join with a mandatory result must select
+`text-artifacts@1.write_text_artifact`. A file publisher requires a workspace
+and cannot satisfy this requirement. A capture without a result can be read-only.
+Disallow owner questions, compaction, nested calls, escalation, automatic
+retries, workspaces, document bindings and Audit execution in this graph.
+Reconsider multiple destinations when Workflow authorization can describe
+the permitted view for each destination separately.

@@ -535,8 +535,8 @@ private A2A union in which exactly one of `result` and `failure` is present.
 correlation and never enter a model-facing Planner tool result.
 
 **WRK-R35.** `WorkerResult` has no outcome or error field:
-receiving it means that the Worker model produced one valid semantic
-completion. Runtime, tool, provider, budget and contract failures use
+ordinary success represents one valid semantic completion. WRK-R211
+defines the private physical success for an owner wait. Runtime, tool, provider, budget and contract failures use
 `WorkerFailure`.
 
 **WRK-R36.** `WorkerFailure.code` matches
@@ -1763,6 +1763,8 @@ only the bounded cause, never content.
 known to the invocation and selection cursors) lives only in the allocation's
 memory for the active invocation and is cleared when it ends; only the
 allocation-wide checkpoint count survives until release (LIFE-WRK-6).
+An explicit pause under WRK-R212 can retain the portable projection
+temporarily under LIFE-WRK-7. The in-memory index and cursors stay local.
 Besides the session's own events, which are not copied, one invocation holds
 at most the retained projection (LIM-WRK-34), one compactor input document
 (LIM-WRK-32; it is assembled off the event loop from per-group strings, so
@@ -1807,6 +1809,7 @@ class WorkerFailure(BaseModel):
 class WorkerCompletion(BaseModel):
     api_version: Literal["contractor/v1alpha1"]
     result: WorkerResult | None = None
+    pause: ArtifactRef | None = None
     failure: WorkerFailure | None = None
     invocation_id: str
     state_revision: int
@@ -2078,10 +2081,10 @@ These properties follow from the cited requirements, which are authoritative.
   model-visible file reading.
 - ADK native compaction: Contractor neither enables nor wraps ADK
   `EventsCompactionConfig`, token-triggered or post-invocation compaction, or
-  SDK resumability. `compact@1` (WRK-R184) is Runtime-owned, selected by a
-  Workflow binding and separate from the terminal path; compaction of shared
-  sessions, of Audit completion Workers, cumulative-spend triggers and durable
-  checkpoint recovery after a process restart are not supported.
+  automatic SDK persistence. `compact@1` (WRK-R184) is Runtime-owned. Only
+  WRK-R211 and WRK-R212 opt in to ADK resumability across allocations.
+  Shared sessions, Audit completion Workers, cumulative-spend triggers and
+  general recovery from arbitrary process loss remain outside this contract.
 - Rolling, hierarchical, extractive and artifact-backed summarization
   strategies; introducing one requires an explicit discriminator rather than
   changing `terminal@1` semantics.
@@ -2372,3 +2375,94 @@ rejection by the requested deliverable check fails permanently with
 receipt. Preserve cancellation, the deadline and actual model and tool usage.
 Apply WRK-R43 through WRK-R55 to the fixed receipt even on the last allowed
 call. The ordinary Planner and Scheduler checks still apply.
+
+### Isolated author questions
+
+**WRK-R211.** With [TLS-R51](../tools/toolsets.md), enable ADK resumability.
+After Runner joins the tools, require exactly one persisted, admitted,
+unanswered long-running call. Leave it open in the Session. Bypass synthetic
+sealing, output correction, finalizers and inference on this branch. Snapshot
+only on this explicit path. WorkerCompletion carries an optional exact
+`pause` ref alongside the physical success described in [PLN-R139](planners.md).
+Do not include it in WorkerResult, Stage results or user-facing history.
+
+Retain only text and approved tool calls and responses, stable event,
+Session, logical and SDK identities, question operation number, source,
+template and model digests and cumulative usage. These tools require no
+portable application State. Rebuild Contractor State locally. Exclude State
+deltas, thoughts, signatures, credentials, private cursors, duplicate tool
+history, observation authority, workspace data and process state.
+
+Before inference, validate the envelope, original task prompt, event pairing,
+one open question, identity, answer, operation numbers and unspent model, token
+and tool budgets. Fail closed on any mismatch or missing target. Rebuild the
+isolated Session, continue numbering without restoring
+citation authority, append one user FunctionResponse with a stable event ID
+derived from the accepted request and resume with `new_message=None`. Admit
+one logical invocation per such allocation. LIM-WRK-42 applies.
+
+Retain one bounded projection in allocation memory after a confirmed upload.
+End the A2A Task and discard the SDK session as usual. On a subsequent
+authorized Task on this same Worker, consume the cached projection once
+with the answer-only delivery under [CTL-R182](control-plane.md). Restore
+the same logical Session and invocation IDs, preserving the local tool
+number sequence. A fresh Worker receives the projection with the answer.
+Both paths use the same validation, event assembly and budgets. Remove
+the question tool before inference when no follow-up remains. Release,
+cancellation and loss discard local state. No background model call or
+workspace copy is needed.
+
+On `resume_and_ask` or its local equivalent, keep the first part descriptor and
+request ID. At a second pause, project the complete history and verify
+the original question was answered once before the new one. Compare
+the first array by count, encoded byte length and SHA-256. For an exact
+match send its descriptor, the new events beginning with the first answer
+and replacement header. Otherwise emit the whole projection as one part.
+Always carry the prior request ID in `coveredReply`. The current request ID
+must differ. Preserve the final counters directly, without replaying deltas.
+Record only aggregate part, event, upload and reused byte counts for transfer
+diagnostics. Reconsider combining repeat with compaction once marker changes
+and an intervening compaction have an equivalent verified replay path.
+
+**WRK-R212.** For an isolated author using `compact@1`, persist the original
+task, sanitized ADK events in order, active SDK turn, summary, exact marker
+IDs and boundaries, latest measured prompt, call-window bases and numeric
+progress only on the WRK-R211 path. Omit the SDK's content-free stop event
+only immediately before a committed marker. Count markers and history against
+LIM-WRK-42. Keep LIM-WRK-34 through LIM-WRK-36 in force. Refuse export of
+reasoning, local cursors, private material or an incomplete compaction.
+Never trim a required group to fit.
+
+Rebuild the archive once from the same portable events. Verify the SHA-256
+of the ordered group projections, event identities, markers and summary
+before inference. Recover issued history positions by checking completed
+page replies against the archive at their original boundary. A user-authored
+FunctionResponse closes its pending call exactly once and stays in the main
+projection until its whole group is compacted. No group boundary may cut
+an unresolved call. Reject missing, foreign, inconsistent or excessive
+history without a compactor call. Renew neither call window on restore.
+Preserve the logical invocation's aggregate spend and compaction count.
+Charge new physical model calls only to the new allocation. An operation
+number in historical text never restores observation authority.
+
+The sanitized event stream is the only stored history representation.
+The in-memory archive and a rebuilt archive must agree on pages, next model
+projection and next compactor plan. Revisit this choice if an additional
+tool or SDK revision needs a representation that cannot reproduce them.
+
+**WRK-R213.** For a conversation fork the source closes the ADK turn after
+one committed input read batch and joins the tools before upload. Only a
+complete model call with all read responses, unique paired calls and
+consecutive local operation numbers can be saved. Reject missing usage,
+writes, protected values, incomplete calls and unsupported Parts.
+Retain one portable snapshot, omitting reasoning. Report the exact
+pause reference and `Conversation ready for branches` after upload.
+
+A fork reader starts its own Session and invocation with its own
+instructions and tools. Add the authorized excerpts as quoted data with
+the position and total. Never load the author's tool events, citations,
+counters, selections or permissions into a branch. A resumed join
+recreates the author's logical identity and consumed budgets, reserves
+prior operation numbers and adds a new user turn with the join task
+and ordered exact references. A fresh join starts an ordinary Worker.
+Never merge branch transcripts or copy allocation-local files.

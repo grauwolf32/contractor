@@ -151,7 +151,7 @@ func storedOperationRun(t *testing.T, workflow resolved.ResolvedWorkflow) (*runs
 	}); err != nil {
 		t.Fatal(err)
 	}
-	details, err := runservice.NewRunDetailReader(runservice.PostgresRunDetailTransaction(pool, storage, nil))
+	details, err := runservice.NewRunDetailReader(runservice.PostgresRunDetailTransaction(pool, storage, nil, nil))
 	if err != nil {
 		t.Fatal(err)
 	}

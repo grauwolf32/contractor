@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 	"github.com/grauwolf32/contractor/internal/helpers/pagelimit"
@@ -38,6 +39,7 @@ type RunDetailReader interface {
 }
 
 type RunLifecycle interface {
+	AnswerHumanInput(context.Context, string, string, string, runstore.InputReply) (runstore.InputAcceptance, error)
 	ResumeFailedRun(context.Context, string, string, string, string) (runstore.ResumeRunResult, error)
 	RequestRunCancellation(context.Context, string, runstore.WorkflowRunCancellation) (runstore.WorkflowRun, error)
 }
@@ -179,8 +181,8 @@ func (h *runHandlers) listRunsFromProject(w http.ResponseWriter, r *http.Request
 	for _, run := range runs {
 		items = append(items, runSummaryResponse{
 			RunID: run.RunID, ProjectID: run.ProjectID,
-			Workflow: run.WorkflowName + "@" + run.WorkflowVersion,
-			State:    run.State, Deletable: deletable[run.RunID],
+			Workflow:      run.WorkflowName + "@" + run.WorkflowVersion,
+			AwaitingInput: run.AwaitingInput, State: run.State, Deletable: deletable[run.RunID],
 			CreatedAt: run.CreatedAt, UpdatedAt: run.UpdatedAt,
 			Labels: run.MetadataLabels.Clone(), FinishedAt: run.FinishedAt,
 		})
@@ -395,6 +397,30 @@ func (h *runHandlers) resumeRun(w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
 
+func (h *runHandlers) answerHumanInput(w http.ResponseWriter, r *http.Request) error {
+	key, err := runCreationKey(r)
+	if err != nil {
+		return err
+	}
+	var reply runstore.InputReply
+	if err := decodeJSON(w, r, &reply); err != nil {
+		return err
+	}
+	if !contracts.ValidResourceID(reply.RequestID) || !contracts.ValidName(reply.Choice) || len(reply.Choice) > 64 {
+		return errInvalidRequest
+	}
+	acceptance, err := h.RunLifecycle.AnswerHumanInput(r.Context(), principalUserID(r.Context()), r.PathValue("runId"), key, reply)
+	if err != nil {
+		return err
+	}
+	h.RunNotifier.Wake()
+	if acceptance.Replayed {
+		w.Header().Set("Idempotency-Replayed", "true")
+	}
+	writeJSON(w, http.StatusOK, acceptance)
+	return nil
+}
+
 func (h *runHandlers) deleteRun(w http.ResponseWriter, r *http.Request) error {
 	if _, err := exactQuery(r.URL.RawQuery); err != nil ||
 		r.ContentLength > 0 || len(r.TransferEncoding) != 0 {
@@ -424,8 +450,13 @@ func (h *runHandlers) getRun(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	run := detail.Run
+	var acceptance *runstore.InputAcceptance
+	if run.InputAnsweredAt != nil && run.InputStageID != nil {
+		acceptance = &runstore.InputAcceptance{RequestID: *run.InputStageID, AcceptedAt: *run.InputAnsweredAt}
+	}
 	writeJSON(w, http.StatusOK, runStatusResponse{
-		Recovery:               detail.Recovery,
+		InputAcceptance: acceptance,
+		AwaitingInput:   run.AwaitingInput, HumanInput: detail.HumanInput, Recovery: detail.Recovery,
 		ResumeStageExecutionID: detail.ResumeStageExecutionID,
 		RunID:                  run.RunID, ProjectID: run.ProjectID,
 		Workflow: run.WorkflowName + "@" + run.WorkflowVersion,

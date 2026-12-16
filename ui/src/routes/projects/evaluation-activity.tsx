@@ -27,7 +27,10 @@ export function EvaluationActivity({ projectId }: { projectId: string }) {
         <>
           <div>
             <span>Last execution</span>
-            <RunStateChip state={run.state} />
+            <RunStateChip
+              state={run.state}
+              awaitingInput={run.awaiting_input}
+            />
           </div>
           <ContextLink
             to={`/runs/${encodeURIComponent(run.runId)}`}

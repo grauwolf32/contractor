@@ -30,12 +30,15 @@ func TestNewAdvisoryKeyNeverJoinsTwoPartListsIntoOneKey(t *testing.T) {
 }
 
 // TestReceiptKeysOfTheFamiliesNeverShareALock checks that the receipt keys of
-// the three keyed mutation families serialize only requests under the same
+// the keyed mutation families serialize only requests under the same
 // key: the same caller key in two families, two owners or two operations
 // takes two locks.
 func TestReceiptKeysOfTheFamiliesNeverShareALock(t *testing.T) {
 	digest := "sha256:" + strings.Repeat("a", 64)
 	keys := map[string]ReceiptKey{
+		"run":              HumanInputReceiptKey("owner", "run", "key"),
+		"other run":        HumanInputReceiptKey("owner", "another", "key"),
+		"other owner":      HumanInputReceiptKey("another", "run", "key"),
 		"audit create":     AuditReceiptKey("owner", "audit.create", "key"),
 		"audit start":      AuditReceiptKey("owner", "audit.start", "key"),
 		"audit other":      AuditReceiptKey("other", "audit.create", "key"),

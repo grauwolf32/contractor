@@ -34,6 +34,7 @@ type allocationRPCContext struct {
 type allocationRPCContextKey struct{}
 
 type allocationRPCServer struct {
+	checkpoints sync.Map
 	pb.UnimplementedAllocationServer
 	pb.UnimplementedArtifactServer
 	owner *handler

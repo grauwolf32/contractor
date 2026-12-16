@@ -1,0 +1,73 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: checkpoint-stages, version: "1"}
+spec:
+  parameters:
+    objective: {required: false}
+  inputs:
+    source: {required: true, mediaTypes: [text/plain]}
+  outputs:
+    result: {required: true, mediaTypes: [text/plain]}
+  executionConfig:
+    workers:
+      llmGateway: local-litellm@1
+      credential: development-worker
+      modelPolicy: worker@1
+  entryStage: author
+  stages:
+    author:
+      objective: Draft the document
+      instructions: {ref: instructions/copy-planner.md}
+      planner: passthrough@1
+      agents:
+        builder: {template: artifact_builder@1}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+      result:
+        artifacts:
+          copied:
+            required: true
+            mediaTypes: [text/plain]
+            from: {namespace: builder, name: copied}
+      on:
+        succeeded: {next: decision}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    # Ordinary model-free operation stands in for the future wait.
+    decision:
+      operation: {ref: artifact-copy@1, arguments: {}}
+      context:
+        artifacts:
+          source: {namespace: builder, name: copied, required: true}
+      result:
+        artifacts:
+          copied:
+            required: true
+            mediaTypes: [text/plain]
+            from: {namespace: choice, name: copied}
+      on:
+        succeeded: {next: finish}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    finish:
+      objective: Finish the document
+      instructions: {ref: instructions/copy-planner.md}
+      planner: passthrough@1
+      agents:
+        builder: {template: artifact_builder@1}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+          choice: {namespace: choice, name: copied, required: true}
+      result:
+        artifacts:
+          copied:
+            required: true
+            mediaTypes: [text/plain]
+            from: {namespace: builder, name: report}
+      workflowOutputs: {result: copied}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

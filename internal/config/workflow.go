@@ -120,6 +120,45 @@ func (l *loader) resolveWorkflow(selector resolved.Selector, spec *workflowSpecS
 	if err := l.expandWorkflowCalls(spec, &workflow); err != nil {
 		return resolved.ResolvedWorkflow{}, workflowField(err, "spec.actions", "Check the pinned workflows, bindings and expanded graph.")
 	}
+	for name, source := range *spec.Stages {
+		if node := source.Fork; node.Kind != 0 {
+			var f struct {
+				Count    yaml.Node `yaml:"count"`
+				Branches []string  `yaml:"branches"`
+				Join     struct {
+					Worker string    `yaml:"worker"`
+					Resume yaml.Node `yaml:"resume"`
+				} `yaml:"join"`
+			}
+			var count int
+			var resume bool
+			if node.Kind != yaml.MappingNode || node.Load(&f, yaml.WithKnownFields(), yaml.WithUniqueKeys()) != nil ||
+				f.Count.ShortTag() != "!!int" || f.Count.Decode(&count) != nil || f.Join.Resume.ShortTag() != "!!bool" || f.Join.Resume.Decode(&resume) != nil ||
+				source.AskHuman.Kind != 0 || name != workflow.EntryStage {
+				return resolved.ResolvedWorkflow{}, fmt.Errorf("invalid fork on %q", name)
+			}
+			if err := workflow.CompileFork(count, f.Branches, f.Join.Worker, resume); err != nil {
+				return resolved.ResolvedWorkflow{}, err
+			}
+		}
+		if source.AskHuman.Kind == 0 {
+			continue
+		}
+		var form struct {
+			resolved.HumanInputForm `yaml:",inline"`
+			MaxQuestions            yaml.Node `yaml:"maxQuestions,omitempty"`
+		}
+		if source.AskHuman.Kind != yaml.MappingNode || source.AskHuman.Load(&form, yaml.WithKnownFields(), yaml.WithUniqueKeys()) != nil || form.Validate() != nil {
+			return resolved.ResolvedWorkflow{}, fmt.Errorf("invalid askHuman form on %q", name)
+		}
+		limit := 1
+		if n := form.MaxQuestions; n.Kind != 0 && (n.ShortTag() != "!!int" || n.Decode(&limit) != nil || limit < 1 || limit > 2) {
+			return resolved.ResolvedWorkflow{}, fmt.Errorf("askHuman.maxQuestions must be 1 or 2")
+		}
+		if err := workflow.CompileHumanQuestion(name, form.HumanInputForm, limit); err != nil {
+			return resolved.ResolvedWorkflow{}, err
+		}
+	}
 	if err := resolved.ValidateWorkflowGraph(workflow); err != nil {
 		return resolved.ResolvedWorkflow{}, workflowField(err, "spec.stages", "Check transitions, required artifacts on every incoming path and output media types.")
 	}

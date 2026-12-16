@@ -21,6 +21,8 @@ type ArtifactWritePolicy string
 const WriteInputsAndIntermediates ArtifactWritePolicy = "inputs_and_intermediates"
 
 type BindingRequirement struct {
+	AskHuman           *contracts.HumanQuestionPolicy     `json:"askHuman,omitempty"`
+	Checkpoint         *contracts.WorkerCheckpoint        `json:"checkpoint,omitempty"`
 	ResultFeedback     *resolved.WorkerResultRequirements `json:"resultFeedback,omitempty"`
 	CompletionContract *contracts.WorkerCompletionContract
 	LogicalAgentName   string
@@ -85,6 +87,8 @@ type PinnedReservationConfig struct {
 }
 
 type AllocationGrant struct {
+	AskHuman             *contracts.HumanQuestionPolicy `json:"askHuman,omitempty"`
+	Checkpoint           *contracts.WorkerCheckpoint    `json:"checkpoint,omitempty"`
 	ResultFeedback       *resolved.WorkerResultRequirements
 	AllocationID         string
 	RuntimeAgentID       string

@@ -146,3 +146,17 @@ func TestRegistryOperationUsage(t *testing.T) {
 		t.Fatalf("attempts: %+v", rows)
 	}
 }
+
+func TestHumanInputWaitIsNotAResult(t *testing.T) {
+	registry, err := NewRegistry(testOperation{body: func(context.Context, Call) (stageresult.StageContentResult, error) {
+		return stageresult.StageContentResult{}, ErrAwaitingInput
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry.EnableUsage(time.Now)
+	result, err := registry.Run(t.Context(), "test@1", Call{RunID: "run", StageExecutionID: "stage", ClaimID: "claim"})
+	if !errors.Is(err, ErrAwaitingInput) || result.Outcome != "" {
+		t.Fatal(result, err)
+	}
+}

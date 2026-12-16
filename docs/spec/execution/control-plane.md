@@ -2206,3 +2206,71 @@ on both peers, including the permitted read-only selections in TLS-R50.
 Clone the menu with its reservation and compare it on replay.
 Only the pinned template and Stage determine authority. Omit configuration
 selectors, hidden parameters and input mappings from this document.
+
+**CTL-R182.** The private allocation policy `askHuman` pins the source
+StageExecution and choices. Omit `checkpoint` for the first producer.
+Require one exact `checkpoint.artifact` in the same Run on each fresh
+receiver. Use mode `resume_and_ask` only at the intermediate author of a
+two-question Workflow and `resume` at the final author. Pin the immediate
+producer for each read. Include mode and artifact in reservation identity,
+clones and preparation replay. Reject foreign, versionless, stale and
+unsupported targets. Derive the assigned name as `conversation-` plus the
+lowercase SHA-256 hex of Run ID, one NUL byte and source execution ID.
+
+Reuse admitted allocation Artifact streams, mTLS, existing transfer limits,
+deadlines and CTL-R177 framing. Require `purpose=checkpoint`, create-only
+and no revision on Write. Read after Task admission requires
+`operation=checkpoint`, implicit Run scope and the exact assigned revision.
+Use `application/vnd.contractor.worker-checkpoint+json`. Attach the accepted
+answer and request ID only to the authenticated read. Never include these,
+payloads, storage locators or keys in allocation configuration. Recheck
+the current grant and durable running assignment before storage access.
+
+For a locally resumed author keep the original grant and exact uploaded
+revision. Validate the admitted local holder, source allocation, active
+claim, remaining time and committed answer on the private read. Send only
+`answer`, `requestId` and any authenticated `parts` descriptors within 4 KiB.
+The second upload on one physical Stage uses the prior request ID as
+the source for artifact names and the envelope. Require it to equal
+`coveredReply` for that same holder. A replacement after this second
+question receives that exact generation in `resume` mode. No new grant
+inherits local state or authority.
+
+For a compacted author the private JSON envelope has a required `compact`
+object with the WRK-R212 fields. Validate the numeric progress, increasing
+marker offsets and group boundaries, unique marker IDs, SDK continuation
+turns, pinned policy and remaining call windows. Require omission for the
+ordinary context strategy. Archive, summary and response use the same
+encrypted revision and lifetime. No additional Artifact read is needed.
+
+For the repeated form the single assigned root is a flat manifest. Each
+ordered descriptor pins an exact `artifact`, source execution ID, positive
+event count, UTF-8 byte size and lowercase SHA-256 digest of one compact JSON
+array of events in wire order. Derive part names like the root with prefix
+`events-`. On a second upload accept an optional `prefix` only if all fields
+equal the sole prior descriptor of the same consumer. Check the first reply's
+identity, choice, operation and call against the accepted decision before
+replacing the root. Reject version, identity, ordering, count, size or digest
+mismatches. Never follow a part as a manifest. The Server resolves only
+the held parts and returns the reconstructed snapshot plus ordered `parts`
+descriptors in the same private read. The receiver verifies these against
+the events before inference. No part grants an independent read.
+
+**CTL-R183.** A conversation fork uses the existing private checkpoint
+stream under CTL-R182 without an owner question. `checkpoint.mode` is
+`capture` with the producer's versionless create-only binding, `fork`
+with the exact accepted revision for a branch, or `join` with that
+revision only for the resumed author. All three are mutually exclusive
+with `askHuman`. A fresh join receives only ordinary Stage inputs.
+Give each position a distinct allocation grant. Verify the Run, current
+reader position, linked execution, exact reference and live deadline on
+read. Check the original model policy, Gateway and credential across
+the entire pinned graph. Reject incompatible destinations.
+
+The encrypted envelope uses `fork: true`, an empty question and zero
+operation selector. The Server emits only ordered text excerpts from
+successful reads of exact source pins, plus branch position and count.
+Refuse other data before transfer. A branch may publish only in its
+own namespace. It cannot list the Run or read sibling artifacts.
+Keep the WRK-R213 source invocation and original history private to the
+returning author. Use the same allocation stream limits as CTL-R182.

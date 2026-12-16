@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 
 from a2a.server.request_handlers.grpc_handler import GrpcHandler
 from google.adk.agents import LlmAgent
-from google.adk.apps import App
+from google.adk.apps import App, ResumabilityConfig
 from google.adk.events import Event, EventActions
 from google.adk.models.base_llm import BaseLlm
 from google.adk.runners import Runner
@@ -51,6 +51,7 @@ from contractor_runtime.contracts.worker import (
     StageContentRequest,
     WorkerCompletion,
     WorkerFailure,
+    WorkerObservations,
     WorkerResult,
 )
 from contractor_runtime.core.async_tasks import join_owned_task
@@ -92,6 +93,7 @@ from contractor_runtime.redaction import runtime_setting_values
 from contractor_runtime.worker.adk_features import require_supported_adk_features
 from contractor_runtime.worker.adk_turn import AdkTurnRunner
 from contractor_runtime.worker.budget import WorkerBudgetExceeded, _InvocationBudget
+from contractor_runtime.worker.checkpoint import Conversation, question_tool
 from contractor_runtime.worker.compaction import (
     CheckpointPlan,
     CompactionCoordinator,
@@ -262,6 +264,18 @@ class AdkWorkerRuntime:
                 )
             )
             self._correction_tools.append(adk_tools[-1])
+        self._conversation: Conversation | None = None
+        self._conversation_used = False
+        if context.ask_human is not None or context.checkpoint is not None:
+            if feedback_client_factory is None:
+                raise ValueError("Missing conversation transport")
+            self._conversation = Conversation(
+                context, feedback_client_factory(context.allocation_id, context.runtime_settings)
+            )
+            if context.ask_human is not None and (
+                context.checkpoint is None or context.checkpoint.mode == "resume_and_ask"
+            ):
+                adk_tools.append(question_tool(context.ask_human.options))
         allowed_tool_names = frozenset(tool.name for tool in adk_tools)
         if self._agent_skills is not None:
             allowed_tool_names |= frozenset(EXACT_SKILL_TOOL_NAMES)
@@ -295,6 +309,7 @@ class AdkWorkerRuntime:
             workspace_observation_source=context.project_workspace,
             summarizer_enabled=context.summarizer is not None,
             allowed_tool_names=allowed_tool_names,
+            private_conversation=self._conversation is not None,
             check_admission=self._admit_semantic_work,
             history=self._tool_history,
             compaction=self._compaction,
@@ -344,6 +359,8 @@ class AdkWorkerRuntime:
             app=self._app,
             session_service=self._session_service,
         )
+        if self._conversation is not None:
+            self._runner.resumability_config = ResumabilityConfig(is_resumable=True)
         self._turns = AdkTurnRunner(
             runner=self._runner,
             sessions=self._session_lifecycle,
@@ -470,11 +487,42 @@ class AdkWorkerRuntime:
             )
         completion: WorkerCompletion | None = None
         invocation_id = correlation_fields().get("invocationId") or f"worker-{uuid.uuid4().hex}"
+        conversation = self._conversation
+        if conversation is not None:
+            if self._conversation_used and (
+                conversation.pause is None or self._context.ask_human is None
+            ):
+                return await self.failure_completion(
+                    "worker_request_invalid", "Conversation already admitted"
+                ), {}
+            self._conversation_used = True
+
+        async def restore() -> tuple[str, str]:
+            nonlocal invocation_id
+            if conversation is None:
+                raise ValueError("Missing checkpoint")
+            deadline = InvocationDeadline(request.deadline)
+            async with deadline.scope:
+                deadline.check()
+                saved = await conversation.load(request)
+                invocation_id = saved.invocation_id
+                return invocation_id, saved.session_id
+
         try:
-            async with self._invocation.own(invocation_id) as (session_id, budget):
-                completion, attributes = await self._execute_invocation(
-                    request, invocation_id, session_id, budget
+            async with self._invocation.own(
+                invocation_id,
+                restore
+                if (
+                    self._context.checkpoint is not None
+                    and self._context.checkpoint.mode not in {"capture", "fork"}
                 )
+                or (conversation is not None and conversation.pause is not None)
+                else None,
+            ) as (session_id, budget):
+                with bind_correlation(invocationId=invocation_id):
+                    completion, attributes = await self._execute_invocation(
+                        request, invocation_id, session_id, budget
+                    )
             return completion, attributes
         except WorkerSessionLifecycleError as error:
             self._accepting = False
@@ -488,6 +536,7 @@ class AdkWorkerRuntime:
                 completion.model_copy(
                     update={
                         "result": None,
+                        "pause": None,
                         "failure": failure,
                         "state_revision": snapshot["stateRevision"],
                     }
@@ -517,11 +566,22 @@ class AdkWorkerRuntime:
             {key: ref.model_copy(deep=True) for key, ref in request.artifacts.items()}
         )
         try:
+            if self._conversation is not None and self._conversation.loaded is not None:
+                await self._conversation.install(self._session_lifecycle, budget)
+                if (
+                    self._conversation.live
+                    and self._conversation.base is None
+                    and self._agent is not None
+                ):
+                    self._agent.tools = [
+                        tool for tool in self._agent.tools if tool.name != "ask_human"
+                    ]
             budget.start()
             self._repeats.reset()
             if self._completion is not None:
                 self._completion.reset_diagnostics()
             self._plugin.prepare_invocation(
+                sdk_id=self._conversation.sdk_id if self._conversation else None,
                 invocation_id=invocation_id,
                 subtask_id=request.subtask_id,
             )
@@ -640,6 +700,13 @@ class AdkWorkerRuntime:
             )
         completion = WorkerCompletion(
             apiVersion=API_VERSION,
+            **(
+                {"pause": self._conversation.pause}
+                if isinstance(outcome, WorkerResult)
+                and self._conversation is not None
+                and self._conversation.pause is not None
+                else {}
+            ),
             **({"result": outcome} if isinstance(outcome, WorkerResult) else {"failure": outcome}),
             invocationId=invocation_id,
             stateRevision=state_snapshot["stateRevision"],
@@ -680,7 +747,13 @@ class AdkWorkerRuntime:
             return _failure(
                 "worker_draining", "Worker is no longer accepting A2A work", True
             ), False
-        prompt = _task_prompt(request)
+        assignment = self._context.checkpoint
+        capture = assignment is not None and assignment.mode == "capture"
+        prompt = (
+            None
+            if self._conversation is not None and self._conversation.loaded is not None
+            else _task_prompt(request)
+        )
         # Only an enabled terminal summarizer consumes the normal-loop
         # transcript (WRK-R147); without one no transcript is built.
         summary_secrets: tuple[str, ...] = ()
@@ -706,7 +779,9 @@ class AdkWorkerRuntime:
                 0, int((deadline.when - asyncio.get_running_loop().time()) * 1000)
             ),
         )
-        sdk_invocation_id = invocation_id
+        sdk_invocation_id = (
+            self._conversation.sdk_id if self._conversation else None
+        ) or invocation_id
         can_check = (
             request.check_result_artifacts
             and completion is None
@@ -742,10 +817,30 @@ class AdkWorkerRuntime:
             if self._compaction is not None:
                 self._compaction.begin(
                     invocation_id=invocation_id,
-                    task_prompt=prompt,
+                    task_prompt=_task_prompt(request),
                     secrets=_summarizer_secrets(self._context),
                 )
             async with deadline.scope, invocation_deadline(deadline.when):
+                if (
+                    self._conversation is not None
+                    and assignment is not None
+                    and assignment.mode == "fork"
+                ):
+                    try:
+                        prompt = await self._conversation.branch_prompt(request)
+                    except (ValueError, ToolInputError):
+                        return _failure(
+                            "worker_checkpoint_failed", "Invalid branch input", False
+                        ), False
+                if self._conversation is not None and self._conversation.loaded is not None:
+                    try:
+                        await self._conversation.restore_events(
+                            self._session_lifecycle, self._compaction
+                        )
+                    except (ValueError, WorkerCompactionError, ToolInputError):
+                        return _failure(
+                            "worker_checkpoint_failed", "Conversation could not be restored", False
+                        ), False
                 # An expired request starts no model or tool work.
                 deadline.check()
                 while True:
@@ -792,6 +887,8 @@ class AdkWorkerRuntime:
                                         # completion Workers can recover a rejected reply.
                                         turn_model_error = True
                                         continue
+                                    if capture and event.get_function_responses():
+                                        break
                                     text = candidate_text(event)
                                     if text is not None:
                                         candidate = text
@@ -907,6 +1004,39 @@ class AdkWorkerRuntime:
                     if completion is None:
                         # Reject late terminal text before validation or correction.
                         deadline.check()
+                    operation = 0 if capture else self._tool_history.question_operation
+                    if operation is not None:
+                        self._admit_semantic_work()
+                        self._raise_observed_tool_failure()
+                        if self._conversation is None or self._invocation.budget is None:
+                            return _failure(
+                                "worker_request_invalid", "Question not authorized", False
+                            ), False
+                        try:
+                            await self._conversation.upload(
+                                await self._session_lifecycle.active_session(),
+                                request,
+                                self._invocation.budget,
+                                invocation_id,
+                                operation,
+                                self._compaction,
+                            )
+                        except Exception:
+                            return _failure(
+                                "worker_checkpoint_failed", "Conversation could not be saved", False
+                            ), False
+                        self._admit_semantic_work()
+                        return WorkerResult(
+                            subtaskId=request.subtask_id,
+                            result="Conversation ready for branches"
+                            if capture
+                            else "Owner input requested",
+                            observations=WorkerObservations(
+                                profile="lean@1", tools={}, truncated=False
+                            ),
+                            artifacts={},
+                            summarized=False,
+                        ), False
                     if terminal is not None:
                         # The trusted callback has settled and the SDK turn has joined.
                         # Neither model text nor an earlier read can stand in for a write.
@@ -1135,7 +1265,7 @@ class AdkWorkerRuntime:
             correction = self._plugin.handoff_correction
             config.response_json_schema = correction.schema if correction else self._handoff.schema
             instruction = correction.prompt if correction else FINALIZE_HANDOFF
-            # A checkpoint projection omits later user messages. Put the
+            # A checkpoint projection omits later user prompts. Put the
             # final task after the effective history in either representation.
             if (
                 not contents
@@ -1473,6 +1603,7 @@ class AdkWorkerRuntime:
                     failures.append(error)
             self._agent = None
             self._feedback_client_factory = None
+            self._conversation = None
             self._handoff = None
             self._initial_tools.clear()
             self._correction_tools.clear()

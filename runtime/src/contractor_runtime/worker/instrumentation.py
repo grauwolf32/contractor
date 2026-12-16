@@ -19,6 +19,7 @@ from contractor_runtime.adapters.content import capture_span_content
 from contractor_runtime.adapters.genai import usage_attributes
 from contractor_runtime.adapters.instrumentation import end_isolated_span, start_isolated_span
 from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.compaction import WorkerCompactionProgress
 from contractor_runtime.contracts.llm_cost import CostPhase
 from contractor_runtime.core.diagnostics import phase as diagnostic_phase
 from contractor_runtime.core.input_errors import ToolInputError
@@ -77,6 +78,8 @@ class ToolHistory(Protocol):
 
     def admitted(self, tool_context: Any) -> None: ...
 
+    def defer_question(self, tool_context: Any, operation: int) -> None: ...
+
     def reserve_action(self, tool_context: Any, *, recovering: bool) -> bool: ...
 
     async def completed(self, tool_context: Any, result: Any) -> None: ...
@@ -86,6 +89,7 @@ class ToolHistory(Protocol):
 
 class CompactionTrigger(Protocol):
     generation: int
+    restored_progress: WorkerCompactionProgress | None
 
     def should_compact(self, latest_prompt_tokens: int | None) -> bool: ...
 
@@ -156,6 +160,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         allowed_tool_names: frozenset[str],
         check_admission: Callable[[], None] | None = None,
         history: ToolHistory | None = None,
+        private_conversation: bool = False,
         operation_sources: OperationSources | None = None,
         allocation_id: str = "",
         observation_private: tuple[str, ...] = (),
@@ -183,6 +188,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self.correction_tool_ids: frozenset[int] | None = None
         self._check_admission = check_admission
         self._history = history
+        self._private_conversation = private_conversation
         self._operations = operation_sources or OperationSources()
         self._allocation_id = allocation_id
         self._observation_private = observation_private
@@ -203,7 +209,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._clock = clock
         self._compactor_model_alias = compactor_model_alias
         self._lock = asyncio.Lock()
-        self._prepared: tuple[str, str] | None = None
+        self._prepared: tuple[str, str, str] | None = None
         self._continuation: tuple[str, str] | None = None
         self._active_session_identity: tuple[Any, ...] | None = None
         self._active_invocation_id: str | None = None
@@ -224,7 +230,9 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._tool_execution_error_code: str | None = None
         self._closed = False
 
-    def prepare_invocation(self, *, invocation_id: str, subtask_id: str) -> None:
+    def prepare_invocation(
+        self, *, invocation_id: str, subtask_id: str, sdk_id: str | None = None
+    ) -> None:
         if self._closed:
             raise RuntimeError("Worker instrumentation is closed")
         if self._prepared is not None or self._active_invocation_id is not None:
@@ -239,7 +247,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._handoff_requested = False
         self.terminal_settled = False
         self.terminal_ref = None
-        self._prepared = (invocation_id, subtask_id)
+        self._prepared = (invocation_id, subtask_id, sdk_id or invocation_id)
 
     def prepare_continuation(self, *, invocation_id: str, sdk_invocation_id: str) -> None:
         """Authorize one more Runner turn of the active logical invocation.
@@ -302,7 +310,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 workspace_projection_failed = True
         async with self._lock:
             prepared = self._prepared
-            if prepared is None or prepared[0] != invocation_context.invocation_id:
+            if prepared is None or prepared[2] != invocation_context.invocation_id:
                 raise RuntimeError("Worker instrumentation invocation is not prepared")
             self._prepared = None
             self._response_recovery_used = False
@@ -329,6 +337,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 workspace=self._workspace_snapshot(),
                 summarizer_enabled=self._summarizer_enabled,
                 compaction_enabled=self._compaction is not None,
+                restored_progress=self._compaction.restored_progress if self._compaction else None,
             )
             _install_session_snapshot(invocation_context, snapshot)
 
@@ -403,7 +412,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
             await self._publish_locked(callback_context)
 
     def capture_model_input(self, content: Callable[[], dict[str, Any]]) -> None:
-        if self._pending_models:
+        if self._pending_models and not self._private_conversation:
             capture_span_content(self._pending_models[0], input=content)
 
     def capture_model_finish_reason(self, reason: str, *, known: bool) -> None:
@@ -437,7 +446,8 @@ class WorkerInstrumentationPlugin(BasePlugin):
             span = self._pending_models.pop(0)
             response_generation = self._finish_main_observation()
             usage = llm_response.usage_metadata
-            capture_span_content(span, output=lambda: llm_response.content)
+            if not self._private_conversation:
+                capture_span_content(span, output=lambda: llm_response.content)
             with diagnostic_phase("usage_recording"):
                 self._metrics.record_model_usage(usage, phase=self.model_phase)
                 self._require_reducer().record_model_usage(usage)
@@ -731,7 +741,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
             self._pending_tools[id(tool_context)] = pending
             if self._history is not None:
                 self._history.admitted(tool_context)
-            if known:
+            if known and not self._private_conversation:
                 capture_span_content(pending.span, input=lambda: tool_args)
             rejection = None
             validators = (owner, tool) if tool is not owner else (owner,)
@@ -828,6 +838,14 @@ class WorkerInstrumentationPlugin(BasePlugin):
             # Large result copies belong to the history owner. Its asynchronous
             # serialization must never hold the plugin's accounting lock.
             if self._history is not None:
+                if (
+                    self._private_conversation
+                    and pending.name == "ask_human"
+                    and result is None
+                    and pending.error is None
+                ):
+                    self._history.defer_question(tool_context, pending.operation_id)
+                    return None
                 await self._history.completed(tool_context, response)
         finally:
             async with self._lock:
@@ -842,7 +860,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                             else "tool_failed",
                             retryable=bool(detail.get("retryable")),
                         )
-                if pending.known:
+                if pending.known and not self._private_conversation:
                     capture_span_content(
                         pending.span, output=lambda: image_result_metadata(result, replay=False)
                     )

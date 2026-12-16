@@ -20,8 +20,15 @@ func validateTransform(stage ResolvedStage, shape contracts.TransformShape) erro
 			return fmt.Errorf("evaluate-rules requires a mandatory vocabulary for typed rules")
 		}
 	}
+	formatChoice := stage.Operation.Ref == contracts.OpenAPIDiff && len(stage.Operation.Arguments) > 0
 	manifestCheck := stage.Operation.Ref == contracts.ManifestCheck
-	if manifestCheck {
+	if formatChoice {
+		from := stage.Operation.Arguments["format_from"]
+		name, ok := from.Value.(string)
+		if len(stage.Operation.Arguments) != 1 || from.Source != "literal" || !ok || !contracts.ValidName(name) {
+			return fmt.Errorf("comparison format requires a literal source stage")
+		}
+	} else if manifestCheck {
 		binding := stage.Operation.Arguments["mode"]
 		mode, ok := binding.Value.(string)
 		manifest, present := inputs["manifest"]
@@ -115,7 +122,7 @@ func validateTransform(stage ResolvedStage, shape contracts.TransformShape) erro
 	seen := map[string]bool{}
 	for name, allowed := range shape.Outputs {
 		slot := outputs[name]
-		if !slot.Required || slot.From == nil || len(slot.MediaTypes) == 0 || len(slot.MediaTypes) > len(allowed) || artifactpolicy.IsModelHiddenBinding(slot.From.Namespace, slot.From.Name) {
+		if slot.Required == formatChoice || slot.From == nil || len(slot.MediaTypes) == 0 || len(slot.MediaTypes) > len(allowed) || artifactpolicy.IsModelHiddenBinding(slot.From.Namespace, slot.From.Name) {
 			return fmt.Errorf("artifact operation requires ordinary result %q", name)
 		}
 		for i, media := range slot.MediaTypes {

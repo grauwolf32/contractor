@@ -9,6 +9,7 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
+	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	"github.com/grauwolf32/contractor/internal/helpers/clone"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/jackc/pgx/v5"
@@ -21,17 +22,38 @@ func (r *Repository) Write(
 	payload artifacts.Payload,
 	expectedRevision *string,
 ) (artifacts.WriteResult, error) {
-	return r.write(ctx, scope, target, payload, expectedRevision, false)
+	return r.write(ctx, scope, target, payload, expectedRevision, mutableBinding)
 }
 
 func (r *Repository) CreateFrozen(
 	ctx context.Context, scope artifacts.Scope, target artifacts.ArtifactRef, payload artifacts.Payload,
 ) (artifacts.WriteResult, error) {
-	return r.write(ctx, scope, target, payload, nil, true)
+	return r.write(ctx, scope, target, payload, nil, frozenBinding)
+}
+
+type bindingPolicy uint8
+
+const (
+	mutableBinding bindingPolicy = iota
+	frozenBinding
+	temporaryBinding
+)
+
+// CreateTemporary requires the transaction that creates the first holder.
+// The domain owns idempotent replay and authorization. A closed generation
+// cannot be published again, even with identical bytes.
+func (r *TxRepository) CreateTemporary(ctx context.Context, scope artifacts.Scope, target artifacts.ArtifactRef, payload artifacts.Payload) (artifacts.WriteResult, error) {
+	if err := artifacts.ValidateCreate(scope, target, payload); err != nil {
+		return artifacts.WriteResult{}, err
+	}
+	if scope.Kind() != artifacts.ScopeRun || !artifactpolicy.IsPrivateRunNamespace(target.Namespace) {
+		return artifacts.WriteResult{}, artifacts.ErrReservedNamespace
+	}
+	return r.write(ctx, scope, target, payload, nil, temporaryBinding)
 }
 
 // write stores payload as a new revision of target. With expectedRevision nil
-// it creates the binding, frozen when frozen is set; otherwise it advances the
+// it creates the binding, frozen for both immutable policies; otherwise it advances the
 // unfrozen binding whose current revision is expectedRevision.
 func (r *Repository) write(
 	ctx context.Context,
@@ -39,7 +61,7 @@ func (r *Repository) write(
 	target artifacts.ArtifactRef,
 	payload artifacts.Payload,
 	expectedRevision *string,
-	frozen bool,
+	policy bindingPolicy,
 ) (artifacts.WriteResult, error) {
 	revision, err := r.newID("rev_")
 	if err != nil {
@@ -92,11 +114,11 @@ func (r *Repository) write(
 		}
 	}
 	write := writeStatement{
-		origin: origin,
+		origin: origin, temporary: policy == temporaryBinding,
 		arguments: []any{
 			scope.Kind(), scope.ID(), target.Namespace, target.Name, revision, expectedRevision,
 			versionID, candidate.Digest, candidate.Inline, candidate.Size, payload.MediaType, string(candidate.Backend),
-			nullableBlobKey(candidate.Key), reusableKey, frozen,
+			nullableBlobKey(candidate.Key), reusableKey, policy != mutableBinding,
 		},
 		size:   candidate.Size,
 		policy: r.history,
@@ -138,6 +160,7 @@ func (r *Repository) write(
 
 // writeStatement is one execution of writeSQL with its arguments.
 type writeStatement struct {
+	temporary bool
 	origin    []byte
 	arguments []any
 	size      int64
@@ -166,7 +189,7 @@ func (w writeStatement) exec(
 	}
 	var row writeRow
 	arguments := append(append([]any(nil), w.arguments...),
-		w.policy.MaxRevisions(), w.policy.MaxBytes(), removedRevisions, removedBytes, w.origin)
+		w.policy.MaxRevisions(), w.policy.MaxBytes(), removedRevisions, removedBytes, w.origin, w.temporary)
 	err := db.QueryRow(ctx, writeSQL, arguments...).Scan(
 		&row.revision, &row.mediaType, &row.size, &row.bindingCreatedAt, &row.revisionCreatedAt, &row.objectKey)
 	return row, err

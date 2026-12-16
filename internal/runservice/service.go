@@ -14,5 +14,6 @@ func New(options Options) (*Service, error) {
 		runtimeCredentials: options.RuntimeCredentials, projects: options.Projects,
 		publicTransaction: options.PublicTransaction, auditTransaction: options.AuditTransaction,
 		skillInitializationAvailable: options.SkillInitializationAvailable,
+		workerQuestionsAvailable:     options.WorkerQuestionsAvailable,
 	}, nil
 }

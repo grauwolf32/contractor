@@ -261,7 +261,7 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 	}
 	scoped, _ := service.Run("transform-run")
 
-	registry, err := operations.NewRegistry(Modules(pool, storage)...)
+	registry, err := operations.NewRegistry(Modules(pool, storage, nil)...)
 	if err != nil {
 		t.Fatal(err)
 	}

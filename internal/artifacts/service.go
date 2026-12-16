@@ -108,7 +108,16 @@ func genericWriteReserved(scope Scope, namespace string, advancing bool) bool {
 	return true
 }
 
+// Only the private handoff may resolve these Run-local bindings. Treat an
+// explicit request exactly like a missing artifact, including metadata probes.
+func (s ScopedStore) hidden(namespace string) bool {
+	return s.scope.kind == ScopeRun && artifactpolicy.IsPrivateRunNamespace(namespace)
+}
+
 func (s ScopedStore) Read(ctx context.Context, ref ArtifactRef) (ReadResult, error) {
+	if s.hidden(ref.Namespace) {
+		return ReadResult{}, ErrArtifactNotFound
+	}
 	if err := ValidateRef(ref); err != nil {
 		return ReadResult{}, err
 	}
@@ -148,6 +157,11 @@ func validateExactRefs(refs []ArtifactRef) error {
 // ExactMetadata returns full metadata in input order without reading payloads.
 // A missing revision only affects its own position. Store faults fail the read.
 func (s ScopedStore) ExactMetadata(ctx context.Context, refs []ArtifactRef) ([]*Metadata, error) {
+	for _, ref := range refs {
+		if s.hidden(ref.Namespace) {
+			return nil, ErrArtifactNotFound
+		}
+	}
 	if err := validateExactRefs(refs); err != nil {
 		return nil, err
 	}
@@ -175,6 +189,11 @@ func (s ScopedStore) ExactMetadata(ctx context.Context, refs []ArtifactRef) ([]*
 // a database failure or a cancelled context, leaves the references
 // unverified.
 func (s ScopedStore) DescribeExact(ctx context.Context, refs []ArtifactRef) ([]contracts.ExactArtifact, error) {
+	for _, ref := range refs {
+		if s.hidden(ref.Namespace) {
+			return nil, ErrArtifactNotFound
+		}
+	}
 	if err := validateExactRefs(refs); err != nil {
 		return nil, err
 	}
@@ -195,6 +214,9 @@ func (s ScopedStore) DescribeExact(ctx context.Context, refs []ArtifactRef) ([]c
 // missing references empty so callers can apply their own requiredness rules.
 func (s ScopedStore) ResolveBindings(ctx context.Context, refs []ArtifactRef) ([]contracts.ExactArtifact, error) {
 	for _, ref := range refs {
+		if s.hidden(ref.Namespace) {
+			return nil, ErrArtifactNotFound
+		}
 		if err := ValidateRef(ref); err != nil {
 			return nil, err
 		}
@@ -214,6 +236,9 @@ func (s ScopedStore) ResolveBindings(ctx context.Context, refs []ArtifactRef) ([
 }
 
 func (s ScopedStore) Metadata(ctx context.Context, ref ArtifactRef) (Metadata, error) {
+	if s.hidden(ref.Namespace) {
+		return Metadata{}, ErrArtifactNotFound
+	}
 	if err := ValidateRef(ref); err != nil {
 		return Metadata{}, err
 	}
@@ -229,12 +254,21 @@ func (s ScopedStore) ListMetadata(
 	if (query.NamePrefix != "" || query.MaterialOrder) && s.scope.kind != ScopeProject {
 		return nil, ErrInvalidScope
 	}
+	if s.scope.kind == ScopeRun {
+		if query.HiddenNamespace != "" && query.HiddenNamespace != artifactpolicy.CheckpointNamespace {
+			return nil, ErrInvalidScope
+		}
+		query.HiddenNamespace = artifactpolicy.CheckpointNamespace
+	}
 	return s.service.repository.ListMetadata(ctx, s.scope, query)
 }
 
 func (s ScopedStore) ListVersions(
 	ctx context.Context, ref ArtifactRef, query VersionPageQuery,
 ) ([]Metadata, error) {
+	if s.hidden(ref.Namespace) {
+		return nil, ErrArtifactNotFound
+	}
 	if err := validateTarget(ref); err != nil {
 		return nil, err
 	}
@@ -251,6 +285,9 @@ func (s ScopedStore) ListVersions(
 func (s ScopedStore) ListLineage(
 	ctx context.Context, ref ArtifactRef, query LineagePageQuery,
 ) ([]LineageEdge, error) {
+	if s.hidden(ref.Namespace) {
+		return nil, ErrArtifactNotFound
+	}
 	if err := ValidateRef(ref); err != nil {
 		return nil, err
 	}

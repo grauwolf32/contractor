@@ -178,7 +178,7 @@ export function ProjectRunHistory({ projectId }: { projectId: string }) {
             <ul role="list" className="projects-run-list">
               {runsData.items.map((run) => {
                 const auditId = run.labels["audit.id"];
-                const runState = runStateLabel(run.state);
+                const runState = runStateLabel(run.state, run.awaiting_input);
                 const labelCount = Object.keys(run.labels).length;
                 return (
                   <li className="projects-run" key={run.runId}>

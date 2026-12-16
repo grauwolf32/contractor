@@ -26,9 +26,11 @@ import (
 type findingsHarness struct {
 	browser                          *researchBrowserTransport
 	runtimeExtraArguments            []string
+	checkpointProbePath              string
 	runtimeControlPlaneURL           string
 	proxyPrivateAPI                  func(func(*http.Response) error) string
 	restartServer                    func()
+	restartRuntime                   func()
 	ctx                              context.Context
 	server, runtimeProcess           *childProcess
 	gateway                          *domainGateway
@@ -56,6 +58,10 @@ func startFindingsHarnessForBrowser(t *testing.T, stages []domainGatewayStage, b
 }
 
 func startFindingsHarnessWithBudget(t *testing.T, stages []domainGatewayStage, browser bool, budget time.Duration, configure func(string), beforeRuntime ...func(*findingsHarness)) *findingsHarness {
+	t.Helper()
+	return startDocumentHarness(t, stages, browser, budget, "", configure, beforeRuntime...)
+}
+func startDocumentHarness(t *testing.T, stages []domainGatewayStage, browser bool, budget time.Duration, master string, configure func(string), beforeRuntime ...func(*findingsHarness)) *findingsHarness {
 	t.Helper()
 	if testing.Short() {
 		t.Fatal("findings process checks cannot run in short mode")
@@ -123,6 +129,9 @@ func startFindingsHarnessWithBudget(t *testing.T, stages []domainGatewayStage, b
 		"CONTRACTOR_LOCAL_AUTH_FILE":         localAuthFile,
 		"CONTRACTOR_BROWSER_ORIGINS":         "https://ui.contractor.invalid",
 	}
+	if master != "" {
+		serverEnvironment["CONTRACTOR_CREDENTIAL_MASTER_KEY_FILE"] = master
+	}
 	var transport *researchBrowserTransport
 	if browser {
 		transport = configureResearchBrowser(t, publicBaseURL, temporaryRoot)
@@ -171,8 +180,15 @@ func startFindingsHarnessWithBudget(t *testing.T, stages []domainGatewayStage, b
 		"--request-timeout-seconds", "12",
 		"--shutdown-grace-seconds", "5",
 	}
+	if prepared.checkpointProbePath != "" {
+		runtimeArguments[0] = filepath.Join(repositoryRoot, "tests/e2e/testdata/checkpoint_probe.py")
+		runtimeArguments[1] = prepared.checkpointProbePath
+	}
 	runtimeArguments = append(runtimeArguments, prepared.runtimeExtraArguments...)
-	runtimeProcess := startProcess(t, "Python Runtime Agent", filepath.Join(repositoryRoot, "runtime"), map[string]string{"PYTHONUNBUFFERED": "1"}, python, runtimeArguments...)
+	launch := func() *childProcess {
+		return startProcess(t, "Python Runtime Agent", filepath.Join(repositoryRoot, "runtime"), map[string]string{"PYTHONUNBUFFERED": "1"}, python, runtimeArguments...)
+	}
+	runtimeProcess := launch()
 	controlClient := newMTLSClient(t, caPaths.Certificate, controlPlanePaths)
 	waitForHTTP(t, ctx, runtimeProcess, controlClient, runtimeBaseURL+"/healthz", http.StatusOK)
 	waitForProcessLog(t, ctx, runtimeProcess, "runtime agent registered")
@@ -185,6 +201,18 @@ func startFindingsHarnessWithBudget(t *testing.T, stages []domainGatewayStage, b
 	gateway.releaseBlockedRequest()
 	harness := &findingsHarness{browser: transport, ctx: ctx, server: server, runtimeProcess: runtimeProcess,
 		gateway: gateway, client: client, baseURL: publicBaseURL, databaseURL: isolateURL, configRoot: configRoot,
+	}
+	harness.restartRuntime = func() {
+		runtimeProcess.stop(t)
+		for i, arg := range runtimeArguments {
+			if arg == "--work-root" || arg == "--workspace-work-root" {
+				runtimeArguments[i+1] = filepath.Join(t.TempDir(), "fresh")
+			}
+		}
+		runtimeProcess = launch()
+		harness.runtimeProcess = runtimeProcess
+		waitForHTTP(t, ctx, runtimeProcess, controlClient, runtimeBaseURL+"/healthz", http.StatusOK)
+		waitForProcessLog(t, ctx, runtimeProcess, "runtime agent registered")
 	}
 	harness.restartServer = func() {
 		server.stop(t)

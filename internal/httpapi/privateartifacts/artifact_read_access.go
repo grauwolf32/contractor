@@ -29,6 +29,9 @@ func (h *handler) withArtifactTarget(ctx context.Context, allocationID string, i
 		if err != nil {
 			return err
 		}
+		if grant.Checkpoint.IsBranch() && ref.Namespace != grant.Namespace {
+			return errArtifactAccessDenied
+		}
 		store, err := h.runStoreForGrant(allocationID, grant, identity, false)
 		if err != nil {
 			return err

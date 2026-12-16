@@ -24,6 +24,10 @@ type StageContext struct {
 // Invocation contains only Stage-local semantic input and already prepared
 // Workers. It deliberately has no capacity or Runtime Agent selection API.
 type Invocation struct {
+	// A live owner reply continues the recorded passthrough request once.
+	HoldAuthor       bool
+	LiveAuthor       *SessionIdentity
+	CoveredReply     string
 	RuntimeExecutor  *contracts.WorkerHandle
 	StageExecutionID string
 	// SchedulerClaimID fences scan job intents against durable Run ownership.
@@ -93,6 +97,7 @@ type SessionIdentity struct {
 }
 
 type Completion struct {
+	Pause   *contracts.WorkerPause          `json:"pause,omitempty"`
 	Result  *stageresult.StageContentResult `json:"result,omitempty"`
 	Failure *Failure                        `json:"failure,omitempty"`
 }

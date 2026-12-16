@@ -187,7 +187,7 @@ func (i *Invoker) Invoke(
 	if resolveErr != nil {
 		return contracts.WorkerCompletion{}, resolveErr
 	}
-	if validation := planner.ValidateWorkerCompletion(completion, request.SubtaskID); validation != nil {
+	if validation := planner.ValidateInvokedWorker(completion, request.SubtaskID); validation != nil {
 		return contracts.WorkerCompletion{}, validation
 	}
 	return completion, nil

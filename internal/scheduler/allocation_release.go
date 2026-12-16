@@ -16,6 +16,7 @@ func (s *Scheduler) releaseTerminal(
 	// Every caller has committed the Stage's terminal outcome (or its Queue
 	// Pause exception, SCH-R68) after persisting its reports, so the Stage's
 	// preparation secrets have no further reader (SCH-R178).
+	s.heldAuthors.Delete(stageExecutionID)
 	s.preparedSecrets.forget(stageExecutionID)
 	if len(reservations) == 0 {
 		return nil
@@ -173,6 +174,7 @@ func (s *Scheduler) recoverTerminalExecution(
 ) (bool, error) {
 	// A terminal Stage persists no further report, including one that ended
 	// without reaching its own release (SCH-R102, SCH-R178).
+	s.heldAuthors.Delete(execution.StageExecutionID)
 	s.preparedSecrets.forget(execution.StageExecutionID)
 	allocationContext, cancelAllocations := context.WithTimeout(ctx, s.options.OperationTimeout)
 	allocations, err := s.store.ListStageAllocations(

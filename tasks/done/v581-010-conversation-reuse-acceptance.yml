@@ -1,0 +1,118 @@
+schema_version: "1.0"
+id: V581-010
+title: "Verify repeated waits, compacted history and independent reviewers under one slot"
+milestone: worker-conversation-branches-2026-12
+epic: quality
+kind: chore
+priority: P2
+status: completed
+depends_on: [V581-007, V581-008, V581-009, V581-013]
+languages: [go, python, markdown]
+goal: >-
+  Demonstrate the actual resource cost and safe composition of advanced checkpoint consumers without
+  weakening single-question behavior.
+demonstration: >-
+  Run one deterministic document scenario per supported path, exercising two pauses, compaction
+  before resume and distinct reviewers on the same limited Runtime. Test allowed combinations and
+  explicit rejection of unsupported ones.
+context:
+  authority: >-
+    On 2026-12-15 and 2026-12-16 the user requested on-demand ADK checkpoints, encryption, suspend
+    and resume, fork and ask_human, with evidence kept separate. The user asked to plan the work and
+    maximize reuse. The agent proposes a separate acceptance decision after the first
+    single-question delivery. Approval for a live Eval or deployment is outside this plan.
+    On 2026-12-16 the user chose ArtifactStore, its existing exact revision holds and an exact
+    ArtifactRef in AllocationSpec. On 2026-12-16 the user requested a separate general temporary
+    artifact lifecycle. Verify V581-011 with multiple consumers and shared parts.
+    On 2026-12-16 the user chose an immediate checkpoint and a default five-minute hold
+    in ServerConfig for each ask_human. Compare prompt local continuation and expiry on one slot. Include
+    time until release acknowledgement separately from the configured hold, which defaults to 300 seconds.
+    On 2026-12-16 the user requested a parameterized fork and a Worker after join.
+    The user approved 1 to 8 branches, repeated or separate roles and a choice of new Worker or resumed author.
+  proposal: docs/proposals/0073-worker-conversation-checkpoints.md
+  specification:
+    - docs/spec/execution/worker.md#WRK-R192
+    - docs/spec/tools/toolsets.md#TLS-R44
+    - docs/spec/execution/scheduler.md#SCH-R192
+    - docs/spec/execution/scheduler.md#SCH-R78
+    - docs/spec/execution/control-plane.md#CTL-R177
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R65
+    - docs/spec/platform/lifecycle.md
+  review: >-
+    Acceptance for the follow-up scope of proposal 0073.
+  finding: >-
+    Extrapolating the synthetic ADK JSON sizes cannot prove storage use, recovery, isolation, memory
+    cost or bounded cleanup on the real Server.
+  verification: >-
+    Add the named focused regressions with this task where missing. Verify nonempty selections. Use
+    real PostgreSQL in a disposable database. Missing database or process coverage is a gap. Record
+    actual commands, results and remaining gaps. No live deployment or full suite is requested.
+scope:
+  in:
+    - >-
+      Measure logical input, transferred bytes, encrypted live and orphaned bytes, peak memory,
+      bounded cleanup, model usage and slot occupancy. Compare to the same scripted control and
+      separate traffic from retained storage.
+    - >-
+      Inject restart, partial writes, cancellation, stale sender and loss of a branch. Confirm
+      non-checkpoint Runs remain unchanged. Record scope, limits and a release decision.
+  out:
+    - >-
+      No performance claim based on wall time assertions, live campaign, deployment, distributed
+      scheduling, or claim of generic crash recovery.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Run the single-question control, repeated, compacted and forked cases on real processes and
+      disposable PostgreSQL. Verify the supported composition matrix and refusals.
+  - id: A2
+    text: >-
+      Show one authorized prefix, bounded replacement and reclaim after the last reader. Account for
+      all admitted resources, independent budgets, output order, protected content and receipt
+      replay. Check each AllocationSpec against its approved ArtifactStore revision and mode.
+      Compare ArtifactStore hold_count with the distinct active holders per revision. Verify
+      shared parts survive replacement and the first branch release, then close after the last
+      hold and are reclaimed by V581-011 maintenance while the Run is retained.
+  - id: A3
+    text: >-
+      Record a ready or blocked outcome with concrete evidence, command selections, resource
+      measurements and exclusions. No skipped required case counts.
+tests:
+  - command: "make require-database"
+    covers: [A1, A2, A3]
+  - command: "go test -tags=e2e -count=1 -timeout=15m -v ./tests/e2e -run '^Test(WorkerAskHumanAcrossProductionProcesses|RepeatedHumanInput|CompactedWorkerResume|CheckpointFaults|TemporaryArtifactMaintenance)$'"
+    covers: [A1, A2, A3]
+  - command: "go test -tags=e2e -count=1 -timeout=15m -v ./tests/e2e -run '^Test(ConversationFork|ConversationCheckpointMatrix)$'"
+    covers: [A1, A2, A3]
+  - command: "go test -tags=e2e -count=1 -timeout=15m -v ./tests/e2e -run '^TestLiveAuthor$/^(live-queue|live-restart|live-runtime)$'"
+    covers: [A1, A2]
+  - command: "go test -count=1 -tags=integration -timeout=6m ./internal/config ./internal/runstore ./internal/scheduler ./internal/controlplane ./internal/httpapi/privateartifacts -run '^Test(ConversationFork|WorkerCheckpoint|LiveAuthor|SharedWorkerCheckpoint|SharedLiveAuthorReply|CheckpointRecovery|CheckpointParts|PostgresNativeArtifactReplyLoss)'"
+    covers: [A1, A2]
+  - command: "go test -tags=integration -count=1 -timeout=4m -v ./internal/artifacts/postgres -run '^TestPostgresTemporaryArtifact'"
+    covers: [A1, A2, A3]
+  - command: "cd runtime && uv run python -m pytest -o addopts='' -q --tb=short tests/test_checkpoint_parts.py tests/test_checkpoint_compaction.py tests/test_worker_context_fork.py"
+    covers: [A1, A2]
+  - command: "python3 scripts/check_release_verify_graph.py"
+    covers: [A3]
+  - command: "python3 scripts/check_spec.py"
+    covers: [A3]
+
+implementation_commit: 15bc747148bdeb48c4a4ae152e151bf5a19390c0
+verification: >-
+  Ready on 2026-12-16 for the single-slot document paths measured in proposal
+  0073, section "Итоги проверки на одном слоте". All listed selections passed
+  with PostgreSQL 17.11, Go 1.26.10, Python 3.13.16 and the scripted Gateway.
+  The process selections ran as separate groups for cold questions, fault
+  recovery and collection, live restarts and Queue Pause, author/fresh joins,
+  missing/loss/cancel and the seven measured cases. All 20 process scenarios
+  and 38 Python cases passed without required skips. Eight branches and an
+  author used ten serial allocations and one encrypted root, with nine readers
+  and zero remaining payload after online collection. A fresh join did not
+  read the author checkpoint. Tested control, replacement, exact holds and
+  ciphertext collection with the Run retained. The second local question
+  uploaded 1700 bytes for a full history of 3310 bytes. The forced hold
+  expirations took 759 and 513 ms until release confirmation in this sample.
+  The actual default of 300 seconds was verified through database timestamps.
+  Additional targeted checks passed for ServerConfig defaults and precedence,
+  deadlines, go vet on tests/e2e, Ruff on the probe and the task tracker.
+  No performance threshold, live model qualification, deployment or full run.

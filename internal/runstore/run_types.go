@@ -93,6 +93,11 @@ type SchedulerClaim struct {
 }
 
 type WorkflowRun struct {
+	WorkerCheckpoint          *WorkerCheckpointHold `json:"-"`
+	AwaitingInput             bool
+	InputStageID              *string
+	InputActiveUntil          *time.Time
+	InputAnsweredAt           *time.Time
 	RequiredPlacementLabels   []string
 	RunID                     string
 	OwnerID                   string
@@ -129,6 +134,7 @@ type WorkflowRun struct {
 // WorkflowRunSummary is the bounded owner-list projection. In particular it
 // excludes the immutable Workflow snapshot and user parameter values.
 type WorkflowRunSummary struct {
+	AwaitingInput   bool
 	RunID           string
 	ProjectID       *string
 	WorkflowName    string
@@ -158,6 +164,7 @@ func (m RunQueueMembership) Valid() bool {
 // non-terminal Run. Project metadata is safe display data and event cursor is
 // the exact starting point for an optional read-only UI subscription.
 type WorkflowRunQueueItem struct {
+	AwaitingInput   bool
 	RunID           string
 	ProjectID       *string
 	ProjectName     string

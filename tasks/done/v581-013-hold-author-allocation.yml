@@ -1,0 +1,125 @@
+schema_version: "1.0"
+id: V581-013
+title: "Hold the asking author's allocation for five minutes and resume from memory"
+milestone: worker-conversation-branches-2026-12
+epic: execution-core
+kind: feature
+priority: P1
+status: completed
+depends_on: [V581-012, V581-007, V581-008, V581-011]
+languages: [go, python, sql, yaml, markdown]
+goal: >-
+  Preserve the same Worker allocation for a prompt answer. Keep an already visible question
+  usable after the allocation is released or lost.
+demonstration: >-
+  A document author asks on a single-slot Runtime. Confirm the snapshot and occupied slot.
+  Answer promptly and verify the same allocation writes the document. Force the hold deadline
+  in an independent run and check that another Run can use the slot while the question stays
+  open. Answer later on a fresh Worker.
+context:
+  authority: >-
+    On 2026-12-16 the user chose an immediate checkpoint and a five-minute hold by default
+    for every ask_human, continuation from memory on a fast reply and consistent timing
+    throughout. This updates the immediate-release choice for the default Worker path. Keep
+    owner wait time separate from unspent work, the overall deadline and no workspace copying.
+    On 2026-12-16 the user placed the hold duration in ServerConfig. Read the Scheduler
+    setting when opening each question and preserve the stored deadline across changes.
+    The agent selected zero to request immediate release. Direct human-input has no allocation.
+  proposal: docs/proposals/0073-worker-conversation-checkpoints.md
+  specification:
+    - docs/spec/execution/worker.md#WRK-R211
+    - docs/spec/execution/control-plane.md#CTL-R102
+    - docs/spec/execution/scheduler.md#SCH-R195
+    - docs/spec/execution/scheduler.md#SCH-R196
+    - docs/spec/configuration/workflows.md#WFL-R114
+    - docs/spec/operations/operations.md#OPS-R15
+    - docs/spec/platform/persistence.md#PER-R24
+  boundary: >-
+    Park the joined author before finalization. Keep the assigned allocation and a bounded
+    local projection with the same logical Session. End the physical A2A call to avoid a
+    five-minute transport timeout. On reply re-admit the same grant once or use ordinary
+    compiled progression after expiry or loss. Never reassign a released allocation ID.
+    Reconsider the approach if a tool needs local state that cannot survive a cold restart.
+scope:
+  in:
+    - >-
+      Keep one request and receipt, encrypted checkpoint, claim-free wait and original
+      accounting. Bound retention by the owner expiry. Include repeated and compacted authors.
+      Use the existing owner API, allocation grants, Artifact streams and release recovery.
+  out:
+    - >-
+      No new UI, workspace transfer, reviewer fork, periodic history, live model or deployment.
+requirements:
+  - id: R1
+    text: >-
+      Default to 300 seconds. A short owner timeout wins. Keep absolute database instants
+      through restart, pause the active budget once and continue only with the unspent time.
+      Preserve cancellation, Queue Pause, confirmed lease and terminal cleanup boundaries.
+  - id: R2
+    text: >-
+      Verify the joined Worker pause before opening a question. Give the authorized local
+      consumer only the decision and bounded metadata. No second continuation after admission.
+failure_outcomes:
+  - operation: "Hold, answer, expire or lose an allocation"
+    permanent: "Reject stale identity, invalid snapshot, exhausted budget or a second dispatch."
+    retryable: "Reclaim parked work under existing poll and claim bounds, even during Queue Pause."
+    ambiguous: "Reconcile with the durable generation, Planner completion and decision receipt."
+    cancelled: "Abort and join the retained Worker and remove its holds."
+    timeout: "End local eligibility at the earlier deadline. Expire the question only on its own deadline."
+cardinality:
+  - collection: "Held Worker allocations"
+    expected: "One per parked Run"
+    maximum: "One per Run, bounded by existing allocation slots and 32 per owner and 1024 overall."
+    bound: "Indexed due work and one bounded local projection per allocated Worker."
+lifecycle:
+  - entity: "Live owner wait"
+    delete: "Run cancellation or existing expiry and release recovery."
+    cascade: "Terminal transition releases the holder and erases protected content."
+    retention: "Preserve the exact snapshot for cold recovery and the receipt until Run purge."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Fast and cold process cases produce the same result only after the answer. Confirm the
+      actual allocation IDs and that live continuation receives no history download.
+  - id: A2
+    text: >-
+      Check timing, expiry, cancellation, restart, original receipt, repeated and compacted
+      continuations and unchanged direct operation. Keep every supported mode bounded.
+tests:
+  - command: "go test -count=1 ./internal/app -run '^Test(Operational|SchedulerAndRuntimeBatch|TimeoutReference)'"
+    covers: [A2]
+  - command: "make require-database"
+    covers: [A1, A2]
+  - command: "go test -tags=integration -count=1 ./internal/config ./internal/runstore ./internal/scheduler -run '^Test(WorkerCheckpoint|LiveAuthor|SharedLiveAuthor|CheckpointParts|CheckpointRecovery)'"
+    covers: [A1, A2]
+  - command: "go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^Test(LiveAuthor|WorkerAskHuman|RepeatedHumanInput|CompactedWorkerResume|CheckpointFaults|HumanInputOperation|TemporaryArtifactMaintenance)'"
+    covers: [A1, A2]
+  - command: "cd runtime && uv run python -m pytest -o addopts='' -q tests/test_worker_live_wait.py tests/test_worker_checkpoint.py tests/test_checkpoint_parts.py tests/test_checkpoint_compaction.py"
+    covers: [A1, A2]
+  - command: "go test -race -count=1 -tags=integration -timeout=6m ./internal/scheduler ./internal/runstore -run '^Test(WorkerCheckpointReplayAndTransfer|SharedLiveAuthorReply|LiveAuthor|HumanInputDormantIndexAndBounds|CheckpointRecoveryCapacity|HumanInputProgression)$'"
+    covers: [A1, A2]
+  - command: "go test -count=1 -tags=integration ./internal/planner/a2a ./internal/config/resolved ./internal/scheduler ./internal/runstore -run '^Test(InvokerMaps|ResultGate|PostgresCancellationCleanupRetainsRunClaim|PostgresQueuePause|PostgresSchedulerPinsWorkflowStageTimeout|SchedulerOwnerQueuePause|HumanInput|LiveAuthor|SharedLiveAuthor)'"
+    covers: [A2]
+  - command: "cd runtime && uv run python -m pytest -o addopts='' -q tests/test_adk_runtime.py tests/test_gateway_recovery.py -k 'deadline or timeout'"
+    covers: [A2]
+  - command: "go test -tags=e2e -timeout=20m -count=1 ./tests/ui-stack -run '^TestBrowserAskHumanResume'"
+    covers: [A1, A2]
+  - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
+    covers: [A2]
+
+implementation_commit: ae8ab4024029820b95e035029f3bd6d86139c8af
+verification: >-
+  On 2026-12-16 focused PostgreSQL and process checks passed. The nine LiveAuthor cases
+  covered allocation identity, repeated pauses, compaction, Queue Pause, expiry, Server
+  restart with a changed default and loss of the Runtime. Forced expiry used the database
+  deadline. The default and overridden deadlines were checked to the microsecond.
+  The ordinary cold, repeated, compacted, direct, fault and cleanup cases passed in the
+  same four process selections. BrowserAskHumanResume verified immediate release.
+  The targeted Go checks included real-store race tests, ServerConfig precedence and
+  validation, timeouts, admission, recovery, lease, SQL, migration and artifact consumers.
+  The Runtime checks passed 87 cases including test_adk_runtime_history.py and 35
+  deadline or timeout cases, plus Ruff and import-linter. Shipped config validation,
+  spec, ERD, release graph and task checks passed. No live model or full suite was run.
+  Two separate checks also failed on the unchanged branch base. The session registry
+  reader stops at the malformed LIM-ART-17 row. The shared fixture source checker flags
+  four existing paths unrelated to the added Go and Python live reply fixture.

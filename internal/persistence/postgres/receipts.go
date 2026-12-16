@@ -32,6 +32,11 @@ type ReceiptKey struct {
 	key   string
 }
 
+// HumanInputReceiptKey scopes one accepted reply to the owner and Run until purge.
+func HumanInputReceiptKey(ownerID, runID, key string) ReceiptKey {
+	return ReceiptKey{scope: []string{"run", ownerID, runID, "input.answer"}, key: key}
+}
+
 // AuditReceiptKey is the receipt key of an owner's Audit mutation. A key is
 // unique per owner and operation; the receipt leaves with its Audit.
 func AuditReceiptKey(ownerID, operation, idempotencyKey string) ReceiptKey {
@@ -229,7 +234,7 @@ SELECT project_id
 const receiptRowBytes = `pg_column_size(key_scope) + pg_column_size(idempotency_key) + pg_column_size(operation)
     + pg_column_size(request_digest) + pg_column_size(resource_id) + pg_column_size(response)
     + COALESCE(pg_column_size(owner_id), 0) + COALESCE(pg_column_size(project_id), 0)
-    + COALESCE(pg_column_size(audit_id), 0) + pg_column_size(created_at)`
+    + COALESCE(pg_column_size(audit_id), 0) + COALESCE(pg_column_size(run_id), 0) + pg_column_size(created_at)`
 
 // DeleteEvalReceiptsWithinBudget deletes the next Eval receipts of the
 // owner's Project that fit the Project purge pass's budget (EVM-R243). The

@@ -264,6 +264,16 @@ through `RuntimeSettings`; Workflow parameters are not a secret channel
 
 ### Credential-encryption master key
 
+**SEC-R90.** Owner input uses the SEC-R15 key loader. Derive separate
+AES-256-GCM and receipt MAC keys with HMAC-SHA-256 and distinct versioned
+purpose strings. Use a fresh 96-bit nonce on each write. Authenticate owner,
+Run, source execution, key ID, expiry, remaining allowance and decision
+state. Reject invalid or substituted bodies and fail startup on a missing
+or mismatched key for retained decisions. The static Workflow template and
+output formats are public configuration and effects. Never put private
+question instances, accepted values or unkeyed answer digests into receipts,
+Stage results, events, telemetry or logs.
+
 **SEC-R15.** The Contractor credential-encryption master key is a 256-bit
 bootstrap secret (LIM-SEC-1) kept outside PostgreSQL.
 
@@ -801,3 +811,11 @@ These properties follow from the cited requirements, which are authoritative.
 - A closed network boundary beyond the target policy: what remains outside it
   on proxied and scanner paths is described in
   [HTTP and Caido tools](../tools/http-caido.md).
+
+**SEC-R91.** For [ART-R162](../artifacts/artifact-store.md) derive a
+separate authenticated-encryption key from the configured master key.
+Seal the body before any staging with the Run, source execution,
+allocation, invocation, key identity and keyed content digest bound as
+associated data. Check active key compatibility on startup and authenticate
+before showing the question and again before delivery. Suppress model and
+tool content capture on this path. Retain content-free usage counters.

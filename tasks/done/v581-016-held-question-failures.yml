@@ -1,0 +1,38 @@
+schema_version: "1.0"
+id: V581-016
+title: "Terminate overdue questions independently of release and preserve capacity failures"
+milestone: worker-conversation-branches-2026-12
+epic: execution-core
+kind: defect
+introduced_by: V581-013
+priority: P1
+status: completed
+implementation_commit: 49400571ee99f8a686ad166a954eb05cf1f7f84f
+depends_on: [V581-013]
+languages: [go]
+goal: "Terminate overdue questions independently of release and preserve capacity failures."
+context:
+  authority: User request on 2026-12-16 to fix the eight checkpoint review findings and repeat the review.
+  severity: high
+  finding: >-
+    internal/scheduler/server_operation.go:56 defers expired questions while the release marker is outstanding. internal/scheduler/live_author.go:54 loses the owner capacity error when parking a live author.
+  siblings: >-
+    Check the answer and active deadlines before gating continuation. Preserve cold opening deadlines, the independent release monitor and the existing per-owner and global input limits.
+scope:
+  in:
+    - "An overdue question and an expired active continuation end with their respective deadline codes even if the source release is incomplete."
+    - "The 33rd pending question fails with human_input_capacity on the held path as it does on the direct operation."
+  out:
+    - Changing the public wire shape, configured models, allocation hold duration or user data.
+acceptance_criteria:
+  - id: A1
+    text: "An overdue question and an expired active continuation end with their respective deadline codes even if the source release is incomplete."
+  - id: A2
+    text: "The 33rd pending question fails with human_input_capacity on the held path as it does on the direct operation."
+  - id: A3
+    text: The targeted regression fails on the original behavior and passes with the fix.
+tests:
+  - command: "go test -count=1 -tags=integration ./internal/scheduler ./internal/runstore -run '^Test(LiveAuthor|SharedLiveAuthor|WorkerCheckpoint|CheckpointRecovery|HumanInput)'"
+    covers: [A1, A2, A3]
+verification: >-
+  All three new PostgreSQL scenarios failed before the fix. Targeted Scheduler and RunStore tests passed including outstanding source release, paused queue, resumed allowance and owner capacity.

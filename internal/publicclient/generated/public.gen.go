@@ -5691,6 +5691,7 @@ const (
 	ServerOperationConfigRefDocumentRebase1        ServerOperationConfigRef = "document-rebase@1"
 	ServerOperationConfigRefDocumentValidate1      ServerOperationConfigRef = "document-validate@1"
 	ServerOperationConfigRefEvaluateRules1         ServerOperationConfigRef = "evaluate-rules@1"
+	ServerOperationConfigRefHumanInput1            ServerOperationConfigRef = "human-input@1"
 	ServerOperationConfigRefJsonMerge1             ServerOperationConfigRef = "json-merge@1"
 	ServerOperationConfigRefManifestCheck1         ServerOperationConfigRef = "manifest-check@1"
 	ServerOperationConfigRefMaterialSetMerge1      ServerOperationConfigRef = "material-set-merge@1"
@@ -5738,6 +5739,8 @@ func (e ServerOperationConfigRef) Valid() bool {
 	case ServerOperationConfigRefDocumentValidate1:
 		return true
 	case ServerOperationConfigRefEvaluateRules1:
+		return true
+	case ServerOperationConfigRefHumanInput1:
 		return true
 	case ServerOperationConfigRefJsonMerge1:
 		return true
@@ -6277,6 +6280,21 @@ func (e WorkerCompletionDiagnosticsPhase) Valid() bool {
 	case WorkerCompletionDiagnosticsPhasePublishing:
 		return true
 	case WorkerCompletionDiagnosticsPhaseSealed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WorkflowActionGateAskHuman.
+const (
+	WorkflowActionGateAskHumanTrue WorkflowActionGateAskHuman = true
+)
+
+// Valid indicates whether the value is a known member of the WorkflowActionGateAskHuman enum.
+func (e WorkflowActionGateAskHuman) Valid() bool {
+	switch e {
+	case WorkflowActionGateAskHumanTrue:
 		return true
 	default:
 		return false
@@ -11463,6 +11481,31 @@ type HTTPProxyBearerMaterial struct {
 	Token *string `json:"token,omitempty"`
 }
 
+// HumanInput defines model for HumanInput.
+type HumanInput struct {
+	ExpiresAt time.Time          `json:"expiresAt"`
+	Options   []HumanInputChoice `json:"options"`
+
+	// Question At most 2048 UTF-8 bytes
+	Question  string     `json:"question"`
+	RequestId ResourceId `json:"requestId"`
+}
+
+// HumanInputAcceptance defines model for HumanInputAcceptance.
+type HumanInputAcceptance struct {
+	AcceptedAt time.Time  `json:"acceptedAt"`
+	RequestId  ResourceId `json:"requestId"`
+}
+
+// HumanInputChoice defines model for HumanInputChoice.
+type HumanInputChoice = string
+
+// HumanInputReply defines model for HumanInputReply.
+type HumanInputReply struct {
+	Choice    HumanInputChoice `json:"choice"`
+	RequestId ResourceId       `json:"requestId"`
+}
+
 // ImportFindingProposalRequest defines model for ImportFindingProposalRequest.
 type ImportFindingProposalRequest struct {
 	Proposal ExactArtifactRef `json:"proposal"`
@@ -12047,13 +12090,14 @@ type PerformanceOperationTotals struct {
 
 	// Ref - `artifact-text-diff@1` Compare two UTF-8 documents. Without a baseline the patch explains why comparison was skipped.
 	// - `source-diff@1` Compare two source ZIPs by path and digest. Only text changes produce patch lines.
-	// - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.
+	// - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Set format_from to the preceding question and make both outputs optional to let the owner choose the formats.
 	// - `document-merge@2` Merge edits to one document type. A conflict leaves only the Run report.
 	// - `json-merge@1` Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.
 	// - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
 	// - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.
 	// - `document-validate@1` Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.
 	// - `document-compose@3` Combine named Markdown sections in slot order or use one verified materials set. Filter the set by text/markdown and cite the original revisions.
+	// - `human-input@1` Wait for one choice. Use comma-separated report formats and a reply timeout of 1 to 86400 seconds.
 	// - `artifact-copy@1` Fork one visible artifact in this Run. The copy keeps its source media type.
 	// - `memory-snapshot@1` Export selected notes from the Run as JSON.
 	// - `artifact-manifest@1` List exact revisions, sizes, media types and digests for named files.
@@ -12763,8 +12807,10 @@ type RunPerformance struct {
 
 // RunQueueItem defines model for RunQueueItem.
 type RunQueueItem struct {
-	CreatedAt   time.Time   `json:"createdAt"`
-	EventCursor EventCursor `json:"eventCursor"`
+	// AwaitingInput Present and true while this running check awaits its owner.
+	AwaitingInput *bool       `json:"awaiting_input,omitempty"`
+	CreatedAt     time.Time   `json:"createdAt"`
+	EventCursor   EventCursor `json:"eventCursor"`
 
 	// Labels Immutable ordinary key/value labels. cloud and local derive Runtime placement; an empty value selects the namespace and a non-empty value selects its provider/site child path. Other keys are descriptive.
 	Labels    RunMetadataLabels           `json:"labels"`
@@ -12986,15 +13032,20 @@ type RunStatus struct {
 	ActiveStageExecutionId *ResourceId `json:"activeStageExecutionId,omitempty"`
 
 	// Attempts Complete retained attempt history, including automatic retries. No fixed item cap or truncation is applied by this endpoint.
-	Attempts     []StageAttempt `json:"attempts"`
-	Cancellation *Cancellation  `json:"cancellation,omitempty"`
-	CreatedAt    *time.Time     `json:"createdAt,omitempty"`
+	Attempts []StageAttempt `json:"attempts"`
+
+	// AwaitingInput Present and true while this running check awaits its owner.
+	AwaitingInput *bool         `json:"awaiting_input,omitempty"`
+	Cancellation  *Cancellation `json:"cancellation,omitempty"`
+	CreatedAt     *time.Time    `json:"createdAt,omitempty"`
 
 	// Deletable True only when terminal release and every applicable retention receipt are durable.
-	Deletable   bool                         `json:"deletable"`
-	EventCursor *EventCursor                 `json:"eventCursor,omitempty"`
-	FinishedAt  *time.Time                   `json:"finishedAt,omitempty"`
-	Inputs      *map[string]ExactArtifactRef `json:"inputs,omitempty"`
+	Deletable       bool                         `json:"deletable"`
+	EventCursor     *EventCursor                 `json:"eventCursor,omitempty"`
+	FinishedAt      *time.Time                   `json:"finishedAt,omitempty"`
+	HumanInput      *HumanInput                  `json:"humanInput,omitempty"`
+	InputAcceptance *HumanInputAcceptance        `json:"inputAcceptance,omitempty"`
+	Inputs          *map[string]ExactArtifactRef `json:"inputs,omitempty"`
 
 	// Labels Immutable ordinary key/value labels. cloud and local derive Runtime placement; an empty value selects the namespace and a non-empty value selects its provider/site child path. Other keys are descriptive.
 	Labels             RunMetadataLabels           `json:"labels"`
@@ -13028,7 +13079,9 @@ type RunStatus struct {
 
 // RunSummary defines model for RunSummary.
 type RunSummary struct {
-	CreatedAt time.Time `json:"createdAt"`
+	// AwaitingInput Present and true while this running check awaits its owner.
+	AwaitingInput *bool     `json:"awaiting_input,omitempty"`
+	CreatedAt     time.Time `json:"createdAt"`
 
 	// Deletable True only when terminal release and every applicable retention receipt are durable.
 	Deletable  bool       `json:"deletable"`
@@ -13582,13 +13635,14 @@ type ServerOperationConfig struct {
 
 	// Ref - `artifact-text-diff@1` Compare two UTF-8 documents. Without a baseline the patch explains why comparison was skipped.
 	// - `source-diff@1` Compare two source ZIPs by path and digest. Only text changes produce patch lines.
-	// - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.
+	// - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Set format_from to the preceding question and make both outputs optional to let the owner choose the formats.
 	// - `document-merge@2` Merge edits to one document type. A conflict leaves only the Run report.
 	// - `json-merge@1` Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.
 	// - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
 	// - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.
 	// - `document-validate@1` Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.
 	// - `document-compose@3` Combine named Markdown sections in slot order or use one verified materials set. Filter the set by text/markdown and cite the original revisions.
+	// - `human-input@1` Wait for one choice. Use comma-separated report formats and a reply timeout of 1 to 86400 seconds.
 	// - `artifact-copy@1` Fork one visible artifact in this Run. The copy keeps its source media type.
 	// - `memory-snapshot@1` Export selected notes from the Run as JSON.
 	// - `artifact-manifest@1` List exact revisions, sizes, media types and digests for named files.
@@ -13689,13 +13743,14 @@ type ServerOperationConfig_Arguments_AdditionalProperties struct {
 
 // ServerOperationConfigRef - `artifact-text-diff@1` Compare two UTF-8 documents. Without a baseline the patch explains why comparison was skipped.
 // - `source-diff@1` Compare two source ZIPs by path and digest. Only text changes produce patch lines.
-// - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.
+// - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Set format_from to the preceding question and make both outputs optional to let the owner choose the formats.
 // - `document-merge@2` Merge edits to one document type. A conflict leaves only the Run report.
 // - `json-merge@1` Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.
 // - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
 // - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.
 // - `document-validate@1` Check the syntax of one JSON or YAML document. Return a report tied to its exact revision.
 // - `document-compose@3` Combine named Markdown sections in slot order or use one verified materials set. Filter the set by text/markdown and cite the original revisions.
+// - `human-input@1` Wait for one choice. Use comma-separated report formats and a reply timeout of 1 to 86400 seconds.
 // - `artifact-copy@1` Fork one visible artifact in this Run. The copy keeps its source media type.
 // - `memory-snapshot@1` Export selected notes from the Run as JSON.
 // - `artifact-manifest@1` List exact revisions, sizes, media types and digests for named files.
@@ -14228,12 +14283,17 @@ type WorkerTelemetryRetryConfig struct {
 	MaxBackoffMilliseconds *int `json:"maxBackoffMilliseconds,omitempty"`
 }
 
-// WorkflowActionGate After the optional repeat stop check, select one pinned branch from the same exact JSON result. An unknown alias fails before dispatch.
+// WorkflowActionGate A verified JSON decision selects one pinned branch. For an isolated author, only a confirmed private question can select the ask_human branch. Ordinary completion follows on.succeeded.
 type WorkflowActionGate struct {
-	Artifact ArtifactName                                               `json:"artifact"`
+	Artifact *ArtifactName                                              `json:"artifact,omitempty"`
+	AskHuman *WorkflowActionGateAskHuman                                `json:"askHuman,omitempty"`
 	Choices  map[string]WorkflowActionGate_Choices_AdditionalProperties `json:"choices"`
-	Field    string                                                     `json:"field"`
+	Field    *string                                                    `json:"field,omitempty"`
+	union    json.RawMessage
 }
+
+// WorkflowActionGateAskHuman defines model for WorkflowActionGate.AskHuman.
+type WorkflowActionGateAskHuman bool
 
 // WorkflowActionGateChoicesKind defines model for WorkflowActionGate.Choices.Kind.
 type WorkflowActionGateChoicesKind string
@@ -14254,6 +14314,12 @@ type WorkflowActionGate_Choices_AdditionalProperties struct {
 	Workflow  *Selector                      `json:"workflow,omitempty"`
 	union     json.RawMessage
 }
+
+// WorkflowActionGate0 defines model for WorkflowActionGate.0.
+type WorkflowActionGate0 = interface{}
+
+// WorkflowActionGate1 defines model for WorkflowActionGate.1.
+type WorkflowActionGate1 = interface{}
 
 // WorkflowAgentBinding defines model for WorkflowAgentBinding.
 type WorkflowAgentBinding struct {
@@ -14439,7 +14505,7 @@ type WorkflowRunState string
 
 // WorkflowStageContract defines model for WorkflowStageContract.
 type WorkflowStageContract struct {
-	// ActionGate After the optional repeat stop check, select one pinned branch from the same exact JSON result. An unknown alias fails before dispatch.
+	// ActionGate A verified JSON decision selects one pinned branch. For an isolated author, only a confirmed private question can select the ask_human branch. Ordinary completion follows on.succeeded.
 	ActionGate *WorkflowActionGate             `json:"actionGate,omitempty"`
 	Agents     map[string]WorkflowAgentBinding `json:"agents"`
 
@@ -16108,6 +16174,18 @@ type ListRunFindingProposalsParams struct {
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
+// AnswerHumanInputParams defines parameters for AnswerHumanInput.
+type AnswerHumanInputParams struct {
+	// Origin Required with exact allowlist match when sessionCookie authenticates an unsafe request.
+	Origin *OptionalOrigin `json:"Origin,omitempty"`
+
+	// XCSRFToken Required for sessionCookie authentication; omitted for bearerAuth.
+	XCSRFToken *OptionalCSRFToken `json:"X-CSRF-Token,omitempty"`
+
+	// IdempotencyKey Binds this exact request. Repeating it with the same key replays the original result; sending a different request with the key is the permanent 409 `idempotency_conflict` (retryable false), and only a new key can carry the changed request.
+	IdempotencyKey IdempotencyKey `json:"Idempotency-Key"`
+}
+
 // ResumeRunJSONBody defines parameters for ResumeRun.
 type ResumeRunJSONBody struct {
 	StageExecutionId ResourceId `json:"stageExecutionId"`
@@ -16310,6 +16388,9 @@ type CreateRunJSONRequestBody = CreateRunRequest
 
 // CancelRunJSONRequestBody defines body for CancelRun for application/json ContentType.
 type CancelRunJSONRequestBody = CancelRunRequest
+
+// AnswerHumanInputJSONRequestBody defines body for AnswerHumanInput for application/json ContentType.
+type AnswerHumanInputJSONRequestBody = HumanInputReply
 
 // ResumeRunJSONRequestBody defines body for ResumeRun for application/json ContentType.
 type ResumeRunJSONRequestBody ResumeRunJSONBody
@@ -20054,6 +20135,144 @@ func (t *StageContentResult) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsWorkflowActionGate0 returns the union data inside the WorkflowActionGate as a WorkflowActionGate0
+func (t WorkflowActionGate) AsWorkflowActionGate0() (WorkflowActionGate0, error) {
+	var body WorkflowActionGate0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWorkflowActionGate0 overwrites any union data inside the WorkflowActionGate as the provided WorkflowActionGate0
+func (t *WorkflowActionGate) FromWorkflowActionGate0(v WorkflowActionGate0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWorkflowActionGate0 performs a merge with any union data inside the WorkflowActionGate, using the provided WorkflowActionGate0
+func (t *WorkflowActionGate) MergeWorkflowActionGate0(v WorkflowActionGate0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsWorkflowActionGate1 returns the union data inside the WorkflowActionGate as a WorkflowActionGate1
+func (t WorkflowActionGate) AsWorkflowActionGate1() (WorkflowActionGate1, error) {
+	var body WorkflowActionGate1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWorkflowActionGate1 overwrites any union data inside the WorkflowActionGate as the provided WorkflowActionGate1
+func (t *WorkflowActionGate) FromWorkflowActionGate1(v WorkflowActionGate1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWorkflowActionGate1 performs a merge with any union data inside the WorkflowActionGate, using the provided WorkflowActionGate1
+func (t *WorkflowActionGate) MergeWorkflowActionGate1(v WorkflowActionGate1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WorkflowActionGate) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	object := make(map[string]json.RawMessage)
+	if t.union != nil {
+		err = json.Unmarshal(b, &object)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	if t.Artifact != nil {
+		object["artifact"], err = json.Marshal(t.Artifact)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'artifact': %w", err)
+		}
+	}
+
+	if t.AskHuman != nil {
+		object["askHuman"], err = json.Marshal(t.AskHuman)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'askHuman': %w", err)
+		}
+	}
+
+	if t.Choices != nil {
+		object["choices"], err = json.Marshal(t.Choices)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'choices': %w", err)
+		}
+	}
+
+	if t.Field != nil {
+		object["field"], err = json.Marshal(t.Field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'field': %w", err)
+		}
+	}
+	b, err = json.Marshal(object)
+	return b, err
+}
+
+func (t *WorkflowActionGate) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	if err != nil {
+		return err
+	}
+	object := make(map[string]json.RawMessage)
+	err = json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["artifact"]; found {
+		err = json.Unmarshal(raw, &t.Artifact)
+		if err != nil {
+			return fmt.Errorf("error reading 'artifact': %w", err)
+		}
+	}
+
+	if raw, found := object["askHuman"]; found {
+		err = json.Unmarshal(raw, &t.AskHuman)
+		if err != nil {
+			return fmt.Errorf("error reading 'askHuman': %w", err)
+		}
+	}
+
+	if raw, found := object["choices"]; found {
+		err = json.Unmarshal(raw, &t.Choices)
+		if err != nil {
+			return fmt.Errorf("error reading 'choices': %w", err)
+		}
+	}
+
+	if raw, found := object["field"]; found {
+		err = json.Unmarshal(raw, &t.Field)
+		if err != nil {
+			return fmt.Errorf("error reading 'field': %w", err)
+		}
+	}
+
+	return err
+}
+
 // AsWorkflowActionGateChoices0 returns the union data inside the WorkflowActionGate_Choices_AdditionalProperties as a WorkflowActionGateChoices0
 func (t WorkflowActionGate_Choices_AdditionalProperties) AsWorkflowActionGateChoices0() (WorkflowActionGateChoices0, error) {
 	var body WorkflowActionGateChoices0
@@ -22400,6 +22619,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /v1/runs/{runId}/finding-proposals (the `ListRunFindingProposals` operationId).
 	ListRunFindingProposals(ctx context.Context, runId RunId, params *ListRunFindingProposalsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AnswerHumanInputWithBody Answer the current question as the Run owner
+	//
+	// Accept one of the displayed choices before expiry. Reuse the same key and body after an uncertain response. A competing, expired or closed request conflicts. A paused Queue accepts the reply and defers execution.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/runs/{runId}/input (the `AnswerHumanInput` operationId).
+	AnswerHumanInputWithBody(ctx context.Context, runId RunId, params *AnswerHumanInputParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AnswerHumanInput Answer the current question as the Run owner
+	//
+	// Accept one of the displayed choices before expiry. Reuse the same key and body after an uncertain response. A competing, expired or closed request conflicts. A paused Queue accepts the reply and defers execution.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/runs/{runId}/input (the `AnswerHumanInput` operationId).
+	AnswerHumanInput(ctx context.Context, runId RunId, params *AnswerHumanInputParams, body AnswerHumanInputJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetRunLLMCost Read retained LLM cost for one owned Run
 	//
@@ -25966,6 +26203,44 @@ func (c *Client) CancelRun(ctx context.Context, runId RunId, params *CancelRunPa
 // Corresponds with GET /v1/runs/{runId}/finding-proposals (the `ListRunFindingProposals` operationId).
 func (c *Client) ListRunFindingProposals(ctx context.Context, runId RunId, params *ListRunFindingProposalsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListRunFindingProposalsRequest(c.Server, runId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AnswerHumanInputWithBody Answer the current question as the Run owner
+//
+// Accept one of the displayed choices before expiry. Reuse the same key and body after an uncertain response. A competing, expired or closed request conflicts. A paused Queue accepts the reply and defers execution.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/runs/{runId}/input (the `AnswerHumanInput` operationId).
+func (c *Client) AnswerHumanInputWithBody(ctx context.Context, runId RunId, params *AnswerHumanInputParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAnswerHumanInputRequestWithBody(c.Server, runId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// AnswerHumanInput Answer the current question as the Run owner
+//
+// Accept one of the displayed choices before expiry. Reuse the same key and body after an uncertain response. A competing, expired or closed request conflicts. A paused Queue accepts the reply and defers execution.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/runs/{runId}/input (the `AnswerHumanInput` operationId).
+func (c *Client) AnswerHumanInput(ctx context.Context, runId RunId, params *AnswerHumanInputParams, body AnswerHumanInputJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAnswerHumanInputRequest(c.Server, runId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -38346,6 +38621,88 @@ func NewListRunFindingProposalsRequest(server string, runId RunId, params *ListR
 	return req, nil
 }
 
+// NewAnswerHumanInputRequest calls the generic AnswerHumanInput builder with application/json body
+func NewAnswerHumanInputRequest(server string, runId RunId, params *AnswerHumanInputParams, body AnswerHumanInputJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAnswerHumanInputRequestWithBody(server, runId, params, "application/json", bodyReader)
+}
+
+// NewAnswerHumanInputRequestWithBody constructs an http.Request for the AnswerHumanInput method, with any body, and a specified content type
+func NewAnswerHumanInputRequestWithBody(server string, runId RunId, params *AnswerHumanInputParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "runId", runId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/runs/%s/input", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.Origin != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Origin", *params.Origin, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uri"})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Origin", headerParam0)
+		}
+
+		if params.XCSRFToken != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-CSRF-Token", *params.XCSRFToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-CSRF-Token", headerParam1)
+		}
+
+		var headerParam2 string
+
+		headerParam2, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam2)
+
+	}
+
+	return req, nil
+}
+
 // NewGetRunLLMCostRequest constructs an http.Request for the GetRunLLMCost method
 func NewGetRunLLMCostRequest(server string, runId RunId) (*http.Request, error) {
 	var err error
@@ -40717,6 +41074,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v1/runs/{runId}/finding-proposals (the `ListRunFindingProposals` operationId).
 	ListRunFindingProposalsWithResponse(ctx context.Context, runId RunId, params *ListRunFindingProposalsParams, reqEditors ...RequestEditorFn) (*ListRunFindingProposalsResponse, error)
+
+	// AnswerHumanInputWithBodyWithResponse Answer the current question as the Run owner
+	//
+	// Accept one of the displayed choices before expiry. Reuse the same key and body after an uncertain response. A competing, expired or closed request conflicts. A paused Queue accepts the reply and defers execution.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/runs/{runId}/input (the `AnswerHumanInput` operationId).
+	AnswerHumanInputWithBodyWithResponse(ctx context.Context, runId RunId, params *AnswerHumanInputParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AnswerHumanInputResponse, error)
+
+	// AnswerHumanInputWithResponse Answer the current question as the Run owner
+	//
+	// Accept one of the displayed choices before expiry. Reuse the same key and body after an uncertain response. A competing, expired or closed request conflicts. A paused Queue accepts the reply and defers execution.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/runs/{runId}/input (the `AnswerHumanInput` operationId).
+	AnswerHumanInputWithResponse(ctx context.Context, runId RunId, params *AnswerHumanInputParams, body AnswerHumanInputJSONRequestBody, reqEditors ...RequestEditorFn) (*AnswerHumanInputResponse, error)
 
 	// GetRunLLMCostWithResponse Read retained LLM cost for one owned Run
 	//
@@ -64573,6 +64948,161 @@ func (r ListRunFindingProposalsResponse) ContentType() string {
 	return ""
 }
 
+// AnswerHumanInputResponse200Headers the declared response headers of an HTTP 200 response for AnswerHumanInput
+type AnswerHumanInputResponse200Headers struct {
+	IdempotencyReplayed *string
+}
+
+// AnswerHumanInputResponse400Headers the declared response headers of an HTTP 400 response for AnswerHumanInput
+type AnswerHumanInputResponse400Headers struct {
+	XRequestID RequestId
+}
+
+// AnswerHumanInputResponse401Headers the declared response headers of an HTTP 401 response for AnswerHumanInput
+type AnswerHumanInputResponse401Headers struct {
+	WWWAuthenticate       *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// AnswerHumanInputResponse403Headers the declared response headers of an HTTP 403 response for AnswerHumanInput
+type AnswerHumanInputResponse403Headers struct {
+	XRequestID RequestId
+}
+
+// AnswerHumanInputResponse404Headers the declared response headers of an HTTP 404 response for AnswerHumanInput
+type AnswerHumanInputResponse404Headers struct {
+	XRequestID RequestId
+}
+
+// AnswerHumanInputResponse409Headers the declared response headers of an HTTP 409 response for AnswerHumanInput
+type AnswerHumanInputResponse409Headers struct {
+	XRequestID RequestId
+}
+
+// AnswerHumanInputResponse413Headers the declared response headers of an HTTP 413 response for AnswerHumanInput
+type AnswerHumanInputResponse413Headers struct {
+	XRequestID RequestId
+}
+
+// AnswerHumanInputResponse500Headers the declared response headers of an HTTP 500 response for AnswerHumanInput
+type AnswerHumanInputResponse500Headers struct {
+	XRequestID RequestId
+}
+
+type AnswerHumanInputResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *HumanInputAcceptance
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFound
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Conflict
+	// JSON413 the response for an HTTP 413 `application/json` response
+	JSON413 *PayloadTooLarge
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *AnswerHumanInputResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *AnswerHumanInputResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *AnswerHumanInputResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *AnswerHumanInputResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *AnswerHumanInputResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *AnswerHumanInputResponse409Headers
+	// Headers413 the parsed response headers for an HTTP 413 response
+	Headers413 *AnswerHumanInputResponse413Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *AnswerHumanInputResponse500Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r AnswerHumanInputResponse) GetJSON200() *HumanInputAcceptance {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r AnswerHumanInputResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r AnswerHumanInputResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r AnswerHumanInputResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r AnswerHumanInputResponse) GetJSON404() *NotFound {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r AnswerHumanInputResponse) GetJSON409() *Conflict {
+	return r.JSON409
+}
+
+// GetJSON413 returns the response for an HTTP 413 `application/json` response
+func (r AnswerHumanInputResponse) GetJSON413() *PayloadTooLarge {
+	return r.JSON413
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r AnswerHumanInputResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r AnswerHumanInputResponse) GetJSON503() *Error {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r AnswerHumanInputResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r AnswerHumanInputResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AnswerHumanInputResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AnswerHumanInputResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // GetRunLLMCostResponse200Headers the declared response headers of an HTTP 200 response for GetRunLLMCost
 type GetRunLLMCostResponse200Headers struct {
 	CacheControl string
@@ -68965,6 +69495,36 @@ func (c *ClientWithResponses) ListRunFindingProposalsWithResponse(ctx context.Co
 		return nil, err
 	}
 	return ParseListRunFindingProposalsResponse(rsp)
+}
+
+// AnswerHumanInputWithBodyWithResponse Answer the current question as the Run owner
+//
+// Accept one of the displayed choices before expiry. Reuse the same key and body after an uncertain response. A competing, expired or closed request conflicts. A paused Queue accepts the reply and defers execution.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/runs/{runId}/input (the `AnswerHumanInput` operationId).
+func (c *ClientWithResponses) AnswerHumanInputWithBodyWithResponse(ctx context.Context, runId RunId, params *AnswerHumanInputParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AnswerHumanInputResponse, error) {
+	rsp, err := c.AnswerHumanInputWithBody(ctx, runId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAnswerHumanInputResponse(rsp)
+}
+
+// AnswerHumanInputWithResponse Answer the current question as the Run owner
+//
+// Accept one of the displayed choices before expiry. Reuse the same key and body after an uncertain response. A competing, expired or closed request conflicts. A paused Queue accepts the reply and defers execution.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/runs/{runId}/input (the `AnswerHumanInput` operationId).
+func (c *ClientWithResponses) AnswerHumanInputWithResponse(ctx context.Context, runId RunId, params *AnswerHumanInputParams, body AnswerHumanInputJSONRequestBody, reqEditors ...RequestEditorFn) (*AnswerHumanInputResponse, error) {
+	rsp, err := c.AnswerHumanInput(ctx, runId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAnswerHumanInputResponse(rsp)
 }
 
 // GetRunLLMCostWithResponse Read retained LLM cost for one owned Run
@@ -98306,6 +98866,185 @@ func ParseListRunFindingProposalsResponse(rsp *http.Response) (*ListRunFindingPr
 			headers.XRequestID = value
 		}
 		response.Headers503 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseAnswerHumanInputResponse parses an HTTP response from a AnswerHumanInputWithResponse call
+func ParseAnswerHumanInputResponse(rsp *http.Response) (*AnswerHumanInputResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AnswerHumanInputResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest HumanInputAcceptance
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
+		var dest PayloadTooLarge
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON413 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers AnswerHumanInputResponse200Headers
+		if values := rsp.Header.Values("Idempotency-Replayed"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Idempotency-Replayed", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.IdempotencyReplayed = &value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers AnswerHumanInputResponse400Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers AnswerHumanInputResponse401Headers
+		if values := rsp.Header.Values("WWW-Authenticate"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "WWW-Authenticate", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.WWWAuthenticate = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers AnswerHumanInputResponse403Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers AnswerHumanInputResponse404Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers AnswerHumanInputResponse409Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 413:
+		var headers AnswerHumanInputResponse413Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers413 = &headers
+	case rsp.StatusCode == 500:
+		var headers AnswerHumanInputResponse500Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers500 = &headers
 	}
 
 	return response, nil

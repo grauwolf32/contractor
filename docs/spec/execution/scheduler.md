@@ -1470,8 +1470,8 @@ in [PRJ-R90 to PRJ-R92](../artifacts/projects.md).
 order from indexes that lead with the class, and locks the first one it can
 claim; it never sorts the candidates. Its work grows only with the Runs of
 that class it skips ahead of that one: Runs claimed by a lane (at most that
-pool's size), Runs deferred within their window and pending Runs of paused
-owners (SCH-R163). A progression attempt reads the Run's lifecycle
+pool's size), Runs deferred within their window and pending Runs or unstarted owner replies of paused
+owners (SCH-R163, SCH-R194). A progression attempt reads the Run's lifecycle
 state and its one active StageExecution (SCH-R114), not the Run's Stage
 history of up to 1,024 attempts (LIM-RUN-2); it reads the whole Run again only
 when its state changed since the claim. The bounded action provenance check
@@ -2000,13 +2000,31 @@ Worker pool expansion and concurrent Tasks inside one allocation, are listed in
 
 **SCH-R186.** Every ordinary Stage attempt uses the Workflow's pinned
 `stageTimeoutSeconds` (WFL-R98), or the Server `PlannerTimeout` when omitted,
-from its own admission. Recovery keeps that admission and absolute deadline;
-retries and explicit resumptions receive a fresh allowance at their own admission.
+from its own admission. Recovery keeps that admission and absolute deadline
+except for an explicit durable wait under SCH-R195. Retries and explicit
+new attempts receive their own allowance at admission.
 The same bound reaches model-free Planners, modeled Planners, Server operations
 and Runtime invocations through the existing absolute deadline. A modeled
 Planner must not reapply a smaller process-default wall allowance to an explicit
 Workflow selection. Summary continuation also applies SCH-R172. Physical model
 request, finalization, abort and joined cleanup budgets stay separate.
+
+**SCH-R195.** A parked operation commits its owner question and returns
+without a result. Release the claim and lane. Exclude dormant Runs from
+both ordinary claim indexes. Probe cancellations first, then expired
+questions by lane and expiry, then ordinary and deferred work. Each probe
+locks at most one candidate and skips live claims. Use the existing polling
+loop even if a wakeup is lost. No separate controller is needed.
+
+Record the unspent admitted allowance at opening in microseconds. Waiting
+has its own absolute database deadline. A reply received during Queue Pause
+is durable but cannot start the continuation. The first eligible claim
+sets the resumed deadline once from the remaining allowance. Recovery
+cannot extend either deadline. The existing Audit and Eval deadlines still
+bound their children through cancellation. An expired unanswered request
+terminates with `human_input_expired`. A separate subsequent Stage has
+its own admission under SCH-R186. The same author's continued work must
+retain its remaining allowance across any change of allocation.
 
 ### Exact-result repeat progression
 
@@ -2057,3 +2075,84 @@ Run state. Passing the join restores caller parameters and hands the next
 reader the accepted copy revision. Keep ordinary cancellation, cost,
 deadline, deletion and retention rules. Never allocate a child Run or wait
 inside a Server operation for a Worker.
+
+**SCH-R196.** For [WFL-R114](../configuration/workflows.md), require a
+joined Worker pause, matching admitted upload, invocation and remaining
+active time. Upload alone cannot open a question. Use SCH-R195 for the
+request, encrypted decision, receipt and active allowance.
+
+With a positive hold, verify the exact snapshot and commit the question
+and hold together before finalizing the author. PostgreSQL samples opening
+time once. Subtract it from the active deadline and store the positive
+remainder in microseconds. The owner deadline is opening plus
+`timeoutSeconds`. The allocation deadline is opening plus the smaller of
+ServerConfig `scheduler.askHumanHold` and Workflow `timeoutSeconds`. Keep both absolute instants. Neither
+heartbeat, restart, Queue Pause nor answer changes them. Release the
+Scheduler claim, lane, model capacity and Gateway route. The Runtime slot
+stays occupied under its ordinary confirmed lease. No A2A call spans the wait.
+
+On the first eligible claim after an answer, resume the unspent clock once.
+While the original Worker and confirmed lease survive, reacquire model
+capacity and route admission. Under the Run lock check Queue Pause, claim,
+Stage, request, answer and both applicable deadlines. Admit one continuation
+on the same allocation only strictly before the hold and active deadlines.
+The original Stage admission no longer measures elapsed active time. A
+second question repeats the same calculation with the unspent remainder.
+Each question has its own identity and receipt. Preserve parent cancellation.
+Expiry of the hold alone never expires the question or resets active time.
+
+On expiry or loss before local admission, close the original Planner request,
+fence the producer and transfer its exact holds on ordinary `next` edges.
+The first edge publishes nothing. Materializing an already opened wait
+uses its reserved request ID even under Queue Pause. No new work starts
+there. Require completed release before admitting a fresh receiver. For
+zero hold, release before opening the question and use the earlier of the
+source and operation deadlines at opening. Bound placement and fresh
+execution by the resumed deadline. Keep the original StageContext pins.
+Never resolve a newer binding or transfer a workspace. Only the finishing
+author publishes the report. Neither path consumes a failure retry.
+
+**SCH-R197.** At upload record the absolute active deadline of the author.
+Use the resumed deadline on local continuation. Recovery requires the
+committed park or a completed Planner pause with the matching invocation
+and exact revision. Recover the same question and receipt after process
+loss. Reconcile a completed continuation from the saved result. Once local
+dispatch is admitted an interrupted invocation follows the ordinary
+interruption policy. Never redispatch it from the older snapshot.
+
+Use the indexed allocation deadline to claim one overdue parked or
+finalizing author at a time outside the lanes, including under Queue Pause.
+Exclude active local Runs, live claims and locked rows. Use ordinary claim
+renewal through finalization. Drain due work after success and poll again
+after an empty or failed pass. This pass cannot start a continuation clock
+or invoke a model. Local eligibility ends at the recorded instant even
+when poll, finalization, cleanup and heartbeat acknowledgements delay
+physical slot reuse. Retry incomplete release through terminal recovery.
+
+At each release-monitor poll, attempt one expired upload outside Workflow
+lanes, including during Queue Pause. Use the deadline index and exclude
+active local Runs, live claims and locked rows. Under the Run lock claim
+and end the expired unaccepted generation with `stage_deadline_exceeded`
+in one transaction. Acceptance checks the database clock under that same
+lock. A phase change removes the upload from this pass. Use the existing
+terminal release monitor to reconcile grants independently. Apply
+[LIM-WRK-42](../platform/limits.md), [LIFE-WRK-7](../platform/lifecycle.md)
+and [FAIL-SCH-21](../platform/failure-model.md). Reconsider the pass size
+if observed expiry throughput cannot sustain admitted uploads.
+
+**SCH-R198.** For [WFL-R115](../configuration/workflows.md), start the
+common deadline at Run start. Cap all allocations and model work by the
+same explicit Workflow stage timeout measured from that instant. An
+admission, restart or release cannot extend it. Each Stage still uses its
+own normal grant, admission and finalization protocol. A joined capture
+with a matching private upload authorizes the first branch. Fence and
+release the original allocation before starting it. No lane or model
+reservation spans the sequence. Use SCH-R78 for each ordinary success
+edge, including the last branch. Advance the reader position, accept
+one exact output and release the finished reader in that transaction.
+Use the accepted revisions and final fenced candidate for the join.
+Never select a newer current revision. On a lost acknowledgement,
+recover the committed successor or retry the pending progression.
+A missing or mismatched required result fails the Run. Do not retry
+a permanently invalid progression. Preserve cancellation and Queue
+Pause. Permit no partial join, branch replay or second continuation.

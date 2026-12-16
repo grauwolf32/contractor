@@ -535,6 +535,20 @@ outcomes (SCH-R107). `waiting` is an active state: leases, cancellation,
 retention, credentials, queue and Audit and eval reconciliation must treat it
 as non-terminal.
 
+**RUN-R119.** An owner question keeps the Run `running`. The asking
+Stage remains `running` while its allocation is held. On transfer, the
+compiled wait can stay prepared until the answer or expiry.
+Only one request can be pending. The Run lock orders opening, answer,
+expiry and cancellation. The wait StageExecution ID identifies the immutable
+question. Reserve it at opening for a held author even if local continuation
+later makes that Stage unnecessary. Cancellation closes an unanswered request and prevents admission
+of its successor. A winning reply remains replayable under its original
+key even if cancellation or completion follows. A new attempt has a new
+identity. Apply [LIM-RUN-12](../platform/limits.md),
+[LIFE-RUN-3](../platform/lifecycle.md) and [FAIL-RUN-10](../platform/failure-model.md).
+The separate indication avoids reusing live Gateway recovery or adding a
+new lifecycle state. Revisit if waiting changes Run terminality or ownership.
+
 **RUN-R31.** While the Run is `waiting`, the StageExecution
 retains its existing lifecycle state and invocation identity. Runtime and
 modeled Planner clients retry only the interrupted model request, with the
@@ -695,7 +709,9 @@ owner's Queue pause and the normal Scheduler capacity limits
 eligibility; a client must take eligibility from it, not infer it from `state`
 alone. A new continuation requires a valid executable pinned Workflow
 ([CAT-R78](../configuration/catalog.md)). Check this before offering the
-action and under the existing continuation locks. An already committed
+action and under the existing continuation locks. Failed
+[WFL-R114](../configuration/workflows.md) Runs release their conversation
+and cannot be manually continued. An already committed
 continuation still replays its receipt.
 
 **RUN-R56.** `POST /v1/runs/{runId}/resume` takes the expected

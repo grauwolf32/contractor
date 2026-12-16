@@ -66,7 +66,7 @@ func publicRequestBodyBounds() map[string]requestBodyBound {
 	for _, operation := range []string{
 		"publishFindingCollection", "publishAuditFindingExport", "createProject", "updateProject", "createProjectRun", "createAudit",
 		"importAuditFindingProposal", "editProjectFinding", "reviewFindingDuplicates", "confirmFindingDuplicates", "putOwnerQueueControl",
-		"createRun", "retryRunGateway", "resumeRun", "cancelRun", "publishConfiguration", "publishWorkflow", "validateWorkflowDraft", "putRuntimeLabel",
+		"createRun", "retryRunGateway", "answerHumanInput", "resumeRun", "cancelRun", "publishConfiguration", "publishWorkflow", "validateWorkflowDraft", "putRuntimeLabel",
 		"createRuntimeCredential", "replaceRuntimeAgentPrincipalLabels", "createCredential", "putModelSelection",
 		"putSchedulerSettings",
 	} {

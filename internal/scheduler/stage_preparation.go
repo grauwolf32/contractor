@@ -69,11 +69,38 @@ func (s *Scheduler) buildStageCreation(
 	if err != nil {
 		return NextStageCreation{}, fmt.Errorf("generate StageExecution ID: %w", err)
 	}
+	if h := run.WorkerCheckpoint; h != nil && h.HoldUntilUS != 0 && workflow.stage.Operation != nil && workflow.stage.Operation.Ref == contracts.HumanInputOperation {
+		if run.InputStageID == nil {
+			return NextStageCreation{}, errInvalidRunState
+		}
+		stageExecutionID = *run.InputStageID
+	}
 	contextSnapshot := runstore.StageContextSnapshot{
 		Parameters: clone.Map(workflow.stageParameters(run.Parameters)),
 		Artifacts:  make(map[string]runstore.PinnedContextArtifact, len(workflow.stage.Context.Artifacts)),
 	}
-	if configuration.context != nil {
+	if workflow.resumedAuthor() {
+		h := run.WorkerCheckpoint
+		if h == nil || h.Phase != "waiting" || configuration.previous == nil || h.Holder != configuration.previous.StageExecutionID || run.InputActiveUntil == nil {
+			return NextStageCreation{}, errInvalidRunState
+		}
+		original, err := s.store.GetStageExecution(ctx, h.Source)
+		if err != nil {
+			return NextStageCreation{}, err
+		}
+		target, err := workflow.workflow.Stages[original.StageName].SelectQuestion()
+		if err != nil || original.RunID != run.RunID || target.Next != configuration.previous.StageName || workflow.workflow.Stages[target.Next].On.Succeeded.NextStage != workflow.stageName {
+			return NextStageCreation{}, errInvalidRunState
+		}
+		configuration.context = &original.StageContext
+	}
+	if workflow.stage.Fork.Join() {
+		pins, err := forkInputs(run, workflow, configuration.previous)
+		if err != nil {
+			return NextStageCreation{}, err
+		}
+		contextSnapshot.Artifacts = pins
+	} else if configuration.context != nil {
 		contextSnapshot = configuration.context.Clone()
 	} else if err := s.pinActionContext(ctx, run, workflow, configuration, &contextSnapshot); err != nil {
 		return NextStageCreation{}, err
@@ -193,9 +220,24 @@ func missingRequiredContext(execution runstore.StageExecution) string {
 
 // prepareAndPlan retains one Stage deadline across allocation and Planner phases.
 func (s *Scheduler) prepareAndPlan(ctx context.Context, run runstore.WorkflowRun, workflow executableWorkflow, execution runstore.StageExecution) error {
-	deadline := s.stageDeadline(execution, workflow.stage)
+	deadline := workflow.activeDeadline(run, s.stageDeadline(execution, workflow.stage))
 	if workflow.stage.Operation != nil {
 		return s.executeServerOperation(ctx, run, workflow, execution, deadline)
+	}
+	// A continued author's clock already started on its first eligible
+	// claim. Capacity and placement cannot extend that deadline.
+	if h := run.WorkerCheckpoint; h != nil && (h.Phase == "holding" || h.Phase == "resume") && run.InputActiveUntil != nil && !s.now().Before(*run.InputActiveUntil) {
+		return s.beginAbort(ctx, run, workflow, execution, nil, stageDeadlineFailure())
+	}
+	if workflow.stage.Fork != nil && !s.now().Before(deadline) {
+		return s.beginAbort(ctx, run, workflow, execution, nil, stageDeadlineFailure())
+	}
+	if step := workflow.stage.Fork; step != nil && step.Position == 1 {
+		if err := s.requireCheckpointRelease(ctx, run.WorkerCheckpoint); errors.Is(err, errInvalidRunState) {
+			return s.failInvalidRunState(ctx, run.RunID, err)
+		} else if err != nil {
+			return err
+		}
 	}
 	if resolved.StageLaneClass(workflow.stage) == resolved.LaneClassModel {
 		profiles, err := stageProfiles(workflow.stage.ExecutionConfig, s.options.Inventory)
@@ -222,6 +264,9 @@ func (s *Scheduler) prepareAndPlan(ctx context.Context, run runstore.WorkflowRun
 		// is joined before returning control to the lane and releasing its claim.
 		defer s.capacity.release(grant)
 	}
+	if h := run.WorkerCheckpoint; h != nil && h.Phase == "holding" {
+		return s.dispatchHeldAuthor(ctx, run, workflow, execution)
+	}
 	prepared, err := s.prepareStageWorkers(ctx, run, workflow, execution, deadline)
 	if err != nil || prepared == nil {
 		return err
@@ -231,6 +276,8 @@ func (s *Scheduler) prepareAndPlan(ctx context.Context, run runstore.WorkflowRun
 
 // A nil prepared Stage means a durable abort/defer path has already handled it.
 type preparedStageWorkers struct {
+	liveAuthor   *planner.SessionIdentity
+	coveredReply string
 	deadline     time.Time
 	reservations []controlplane.Reservation
 	workers      map[string]contracts.WorkerHandle
@@ -297,7 +344,7 @@ func (s *Scheduler) prepareStageWorkers(ctx context.Context, run runstore.Workfl
 			return nil, err
 		}
 		execution = admitted
-		stageDeadline = s.stageDeadline(execution, workflow.stage)
+		stageDeadline = workflow.activeDeadline(run, s.stageDeadline(execution, workflow.stage))
 	}
 
 	modelAccess, err := plannerModelAccess(workflow.stage, placed.executor)

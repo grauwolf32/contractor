@@ -53,7 +53,8 @@ func configureAudits(
 		return auditServices{}, fmt.Errorf("configure Audit service: %w", err)
 	}
 	runCreationService, err := configureRunCreation(pool, configurationManager, runCreationCredentials{
-		provider: credentialSet.provider, guard: credentialSet.lifecycle,
+		workerQuestions: credentialSet.inputCipher != nil && credentialSet.inputCipher.KeyID() != "",
+		provider:        credentialSet.provider, guard: credentialSet.lifecycle,
 		runtime: credentialSet.runtime, transactionLookup: credentialSet.transactionLookup,
 	}, storage)
 	if err != nil {
@@ -92,6 +93,7 @@ func configureAudits(
 }
 
 type runCreationCredentials struct {
+	workerQuestions   bool
 	provider          resolved.CredentialLookup
 	guard             runservice.CredentialGuard
 	runtime           runservice.RuntimeCredentialValidator
@@ -104,6 +106,7 @@ func configureRunCreation(pool *pgxpool.Pool, configurationManager *workflowconf
 		LLMCredentials: credentialSet.provider, CredentialGuard: credentialSet.guard,
 		RuntimeCredentials: credentialSet.runtime, Projects: projectstore.NewPostgresStore(pool),
 		SkillInitializationAvailable: true,
+		WorkerQuestionsAvailable:     credentialSet.workerQuestions,
 		PublicTransaction: postgresPublicUnitOfWork{storage: storage,
 			pool: pool, transactionLLMCredentials: credentialSet.transactionLookup,
 		}.Do,

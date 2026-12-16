@@ -1,0 +1,10 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: fork_architect, version: "1"}
+spec:
+  description: Work on the document as architect.
+  runtime: adk@1
+  instructions: {ref: instructions/fork-architect.md}
+  toolsets:
+    - {ref: text-artifacts@1, tools: [write_text_artifact]}
+  sandboxProfile: local-workdir@1

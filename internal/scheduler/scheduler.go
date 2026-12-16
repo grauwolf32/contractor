@@ -15,6 +15,7 @@ import (
 )
 
 type Scheduler struct {
+	heldAuthors sync.Map // stage ID -> prepared WorkerHandle, until transfer or terminal release
 	capacity    modelCapacity
 	store       Store
 	persistence AtomicPersistence
@@ -63,6 +64,9 @@ func New(
 	}
 	applyOptionDefaults(&options)
 	// RunStore leases are stored with microsecond precision.
+	if options.AskHumanHold < 0 || options.AskHumanHold%time.Microsecond != 0 || options.AskHumanHold > 0 && (options.AuthorWaits == nil || options.ConfirmAuthorLease == nil) {
+		return nil, errors.New("invalid author hold settings")
+	}
 	if options.PollInterval <= 0 || options.ClaimDuration.Microseconds() <= 0 || options.OperationTimeout <= 0 ||
 		options.PlannerTimeout <= 0 || options.FinalizationTimeout <= 0 || options.AbortTimeout <= 0 ||
 		options.LeaseScanInterval <= 0 {

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import hashlib
 import json
 import math
 import uuid
@@ -24,9 +25,12 @@ from google.adk.models.base_llm import BaseLlm
 from google.adk.sessions import BaseSessionService
 from google.adk.sessions.base_session_service import GetSessionConfig
 from google.genai import types
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
+from contractor_runtime.contracts.base import WireModel
+from contractor_runtime.contracts.compaction import WorkerCompactionProgress
 from contractor_runtime.contracts.settings import (
+    MAX_WORKER_COMPACTIONS,
     CompactWorkerContextManagement,
     ResolvedModelPolicy,
 )
@@ -231,8 +235,19 @@ class ContextArchive:
             self._bytes += group.size - self._groups[index].size
             self._groups[index] = group
 
+    def fingerprint(self, markers: list[CompactMarker], summary: str) -> str:
+        # Bind the entire ordered projection and every group boundary. Only
+        # the sanitized events need to travel, never a second history copy.
+        digest = hashlib.sha256()
+        digest.update(_dump([m.model_dump() for m in markers]).encode())
+        digest.update(_dump(summary).encode())
+        for group in self._groups:
+            digest.update(_dump(group.event_ids).encode())
+            digest.update(group.projection.encode())
+        return digest.hexdigest()
+
     async def observe(self, event: Event) -> None:
-        if event.author in {"user", MARKER_AUTHOR} or event.content is None:
+        if _is_prompt(event) or event.author == MARKER_AUTHOR or event.content is None:
             return
         if self.unsafe is not None:
             return
@@ -251,7 +266,11 @@ class ContextArchive:
             self._active, self._pending_calls = [event], identifiers
             return
         if replies:
-            if not self._active or any(reply.id not in self._pending_calls for reply in replies):
+            if (
+                not self._active
+                or len({reply.id for reply in replies}) != len(replies)
+                or any(reply.id not in self._pending_calls for reply in replies)
+            ):
                 self.unsafe = "foreign_response"
                 return
             self._pending_calls -= {reply.id for reply in replies}
@@ -297,6 +316,11 @@ class ContextArchive:
         )
 
 
+def _is_prompt(event: Event) -> bool:
+    # ADK authors external long-running tool replies as user messages too.
+    return event.author == "user" and not event.get_function_responses()
+
+
 def _unsafe_reason(event: Event, seen: set[str]) -> str | None:
     if not event.id or event.id in seen:
         return "duplicate_event"
@@ -328,6 +352,23 @@ class CheckpointPlan:
     reasoning_truncated: int = 0
 
 
+class CompactMarker(WireModel):
+    offset: int = Field(gt=0, lt=512)
+    id: str = Field(pattern=r"^contractor-compaction-[a-f0-9]{32}$")
+    timestamp: float = Field(ge=0)
+    last_group: int = Field(gt=0, le=MAX_RETAINED_HISTORY_GROUPS)
+
+
+class CompactResume(WireModel):
+    progress: WorkerCompactionProgress
+    markers: list[CompactMarker] = Field(max_length=MAX_WORKER_COMPACTIONS)
+    summary: str
+    archive_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    latest_prompt: int = Field(ge=0)
+    model_base: int = Field(ge=0)
+    tool_base: int = Field(ge=0)
+
+
 class CompactionCoordinator:
     """Allocation-scoped compact@1 owner; invocation state is cleared at end."""
 
@@ -351,6 +392,7 @@ class CompactionCoordinator:
         self.generation = 0
         self._compacted_groups = 0
         self._compacted_ids: frozenset[str] = frozenset()
+        self.restored_progress: WorkerCompactionProgress | None = None
         self._markers: set[str] = set()
         self._memory = ""
         self._awaiting_measurement = False
@@ -580,7 +622,140 @@ class CompactionCoordinator:
         self._allocation_cycles += 1
         self._awaiting_measurement = True
 
-    def continuation_prompt(self) -> str:
+    def snapshot(
+        self,
+        events: list[Event],
+        progress: WorkerCompactionProgress,
+        *,
+        model_base: int,
+        tool_base: int,
+        latest_prompt: int,
+    ) -> CompactResume:
+        archive = self._archive
+        if (
+            archive is None
+            or archive.unsafe
+            or self.config.include_reasoning
+            or progress.generation != self.generation
+            or self._awaiting_measurement
+        ):
+            raise ValueError("Unsettled compacted history")
+        markers = []
+        offset = 0
+        for event in events:
+            if event.author == MARKER_AUTHOR:
+                meta = (event.custom_metadata or {}).get(MARKER_METADATA_KEY)
+                if (
+                    not isinstance(meta, dict)
+                    or event.id not in self._markers
+                    or meta
+                    != {
+                        "generation": len(markers) + 1,
+                        "firstGroup": 1 + (markers[-1].last_group if markers else 0),
+                        "lastGroup": meta.get("lastGroup"),
+                    }
+                ):
+                    raise ValueError("Invalid compaction marker")
+                markers.append(
+                    CompactMarker(
+                        offset=offset,
+                        id=event.id,
+                        timestamp=event.timestamp,
+                        lastGroup=meta["lastGroup"],
+                    )
+                )
+            elif event.content and any(not part.thought for part in event.content.parts or []):
+                offset += 1
+        return CompactResume(
+            progress=progress,
+            markers=markers,
+            summary=self._memory,
+            archiveDigest=archive.fingerprint(markers, self._memory),
+            latestPrompt=latest_prompt,
+            modelBase=model_base,
+            toolBase=tool_base,
+        )
+
+    async def restore(self, saved: CompactResume, events: list[Event]) -> list[Event]:
+        """Replay the portable projection locally without executing any tools."""
+        archive = self._archive
+        if archive is None or not self._invocation_id or self.config.include_reasoning:
+            raise ValueError("Missing compacted history")
+        restored = []
+        queries = {}
+        reads = 0
+        for index, event in enumerate(events[:-1]):
+            if self.generation < len(saved.markers):
+                marker = saved.markers[self.generation]
+                if marker.offset == index:
+                    if not archive.complete or not (
+                        self._compacted_groups
+                        < marker.last_group
+                        <= len(archive.groups) - self.config.keep_recent_groups
+                    ):
+                        raise ValueError("Invalid compacted group boundary")
+                    restored.append(
+                        Event(
+                            id=marker.id,
+                            author=MARKER_AUTHOR,
+                            timestamp=marker.timestamp,
+                            invocation_id=events[index - 1].invocation_id,
+                            custom_metadata={
+                                MARKER_METADATA_KEY: {
+                                    "generation": self.generation + 1,
+                                    "firstGroup": self._compacted_groups + 1,
+                                    "lastGroup": marker.last_group,
+                                }
+                            },
+                        )
+                    )
+                    self._markers.add(marker.id)
+                    self._compacted_groups = marker.last_group
+                    self.generation += 1
+            for call in event.get_function_calls():
+                if call.name == HISTORY_TOOL_NAME:
+                    queries[call.id] = call.args or {}
+            for response in event.get_function_responses():
+                if response.name != HISTORY_TOOL_NAME:
+                    continue
+                args = queries.pop(response.id)
+                body = dict(response.response or {})
+                body.pop("operationId", None)
+                if body.get("historical") is True:
+                    page = self.history_page(
+                        self._invocation_id, args.get("group"), args.get("position", 0)
+                    )
+                    if body != page:
+                        raise ValueError("History page changed")
+                    reads += 1
+            await archive.observe(event)
+            restored.append(event)
+        if (
+            self.generation != saved.progress.generation
+            or archive.unsafe
+            or archive.complete
+            or queries
+            or reads != saved.progress.archive_reads
+            or await to_thread_until_done(
+                archive.fingerprint, saved.markers, saved.summary, name="worker-archive-identity"
+            )
+            != saved.archive_digest
+        ):
+            raise ValueError("History archive changed")
+        self._compacted_ids = frozenset(
+            key for group in archive.groups[: self._compacted_groups] for key in group.event_ids
+        )
+        self._memory = saved.summary
+        self._allocation_cycles = self.generation
+        self.restored_progress = saved.progress
+        await archive.observe(events[-1])
+        if archive.unsafe or not archive.complete:
+            raise ValueError("Invalid external reply")
+        restored.append(events[-1])
+        return restored
+
+    @staticmethod
+    def continuation_prompt() -> str:
         return (
             "Continue the same subtask from the context checkpoint above. "
             f"Use {HISTORY_TOOL_NAME} only when an exact earlier detail is needed."
@@ -599,7 +774,7 @@ class CompactionCoordinator:
             return None
         contents = [types.Content(role="user", parts=[types.Part(text=self._checkpoint_text())])]
         for event in events:
-            if event.author == "user" or event.id in self._markers:
+            if _is_prompt(event) or event.id in self._markers:
                 continue
             if event.id in self._compacted_ids or event.content is None:
                 continue

@@ -267,7 +267,10 @@ export function QueuePanel() {
                           returnLabel="Queue"
                         />
                         <td className="run-list-state-cell">
-                          <RunStateChip state={item.state} />
+                          <RunStateChip
+                            state={item.state}
+                            awaitingInput={item.awaiting_input}
+                          />
                         </td>
                         <td className="queue-context-cell">
                           <span className="runs-cell-label">Context</span>

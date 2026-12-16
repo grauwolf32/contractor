@@ -98,6 +98,11 @@ func (p *PostgresPersistence) EnterFinalizingWithResult(
 		if _, err := p.storage.TxRepository(tx).RequireRevisions(ctx, scope, refs); err != nil {
 			return fmt.Errorf("require StageResult artifacts: %w", err)
 		}
+		if params.Pause != nil {
+			if err := store.AcceptWorkerPause(ctx, execution.RunID, params); err != nil {
+				return err
+			}
+		}
 		return store.EnterFinalizing(ctx, params)
 	})
 }
@@ -140,9 +145,22 @@ func (p *PostgresPersistence) CommitResultProgression(
 		if _, err := txStore.LockStageState(ctx, value.RunID, value.StageExecutionID); err != nil {
 			return err
 		}
-		if value.Progression.NextStage != nil {
-			if err := txStore.LockRunQueueAdmission(ctx, value.RunID); err != nil {
-				return err
+		if next := value.Progression.NextStage; next != nil {
+			// A parked question is already open. Recording that same wait on
+			// release admits no work and must also finish under Queue Pause.
+			parked := false
+			if value.workerTransfer && value.Result.Summary == contracts.PauseSummary {
+				r, err := store.GetRun(ctx, value.RunID)
+				if err != nil {
+					return err
+				}
+				h := r.WorkerCheckpoint
+				parked = h != nil && h.Phase == "accepted" && h.HoldUntilUS > 0 && r.InputStageID != nil && *r.InputStageID == next.Params.StageExecutionID
+			}
+			if !parked {
+				if err := txStore.LockRunQueueAdmission(ctx, value.RunID); err != nil {
+					return err
+				}
 			}
 		}
 		if err := store.CompleteStageResult(
@@ -209,6 +227,14 @@ func (p *PostgresPersistence) CommitResultProgression(
 
 		if err := commitNextStage(ctx, tx, store, value.Progression, p.storage); err != nil {
 			return err
+		}
+		if value.workerTransfer {
+			if value.Progression.NextStage == nil {
+				return errInvalidRunState
+			}
+			if err := txStore.AdvanceWorkerCheckpoint(ctx, value.RunID, value.StageExecutionID, value.Progression.NextStage.Params.StageExecutionID); err != nil {
+				return err
+			}
 		}
 		if _, err := store.RecordStageTransitionDecision(ctx, value.Progression.Decision); err != nil {
 			return err
@@ -362,18 +388,22 @@ func (p *PostgresPersistence) FailRunWithActiveStages(
 		if _, err := lockClaimedRun(ctx, store, runID, expectedRunState); err != nil {
 			return err
 		}
-		if err := store.FailRunWithActiveStages(ctx, runstore.FailRunWithActiveStagesParams{
-			RunID: runID, ExpectedState: expectedRunState, NextState: nextRunState, Reason: reason,
-			TerminationSchemaVersion: contracts.APIVersion, Termination: termination, AbortID: abortID,
-		}); err != nil {
-			return err
-		}
-		// The Run row is locked above, as before every other terminal freeze.
-		if err := freezeOutputs(ctx, artifacts.NewService(p.storage.Repository(tx)), runID); err != nil {
-			return fmt.Errorf("freeze Workflow outputs: %w", err)
-		}
-		return nil
+		return p.finishUnrecoverable(ctx, tx, store, runID, expectedRunState, nextRunState, reason, termination, abortID)
 	})
+}
+
+func (p *PostgresPersistence) finishUnrecoverable(ctx context.Context, tx pgx.Tx, store *runstore.PostgresTxStore, runID string, expectedRunState, nextRunState runstore.WorkflowRunState, reason runstore.Reason, termination runstore.StageTermination, abortID string) error {
+	if err := store.FailRunWithActiveStages(ctx, runstore.FailRunWithActiveStagesParams{
+		RunID: runID, ExpectedState: expectedRunState, NextState: nextRunState, Reason: reason,
+		TerminationSchemaVersion: contracts.APIVersion, Termination: termination, AbortID: abortID,
+	}); err != nil {
+		return err
+	}
+	// The Run row is locked above, as before every other terminal freeze.
+	if err := freezeOutputs(ctx, artifacts.NewService(p.storage.Repository(tx)), runID); err != nil {
+		return fmt.Errorf("freeze Workflow outputs: %w", err)
+	}
+	return nil
 }
 
 // FinishCancelledRun ends a cancelling Run that has no active StageExecution

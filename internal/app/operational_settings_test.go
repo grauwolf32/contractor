@@ -20,7 +20,7 @@ func TestOperationalDefaultsAreIndependentOfHTTPTimeout(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.RuntimeRequestTimeout != 7*time.Second || cfg.Operations != defaultOperationalSettings() {
+	if cfg.Operations.Scheduler.AskHumanHold != 5*time.Minute || cfg.RuntimeRequestTimeout != 7*time.Second || cfg.Operations != defaultOperationalSettings() {
 		t.Fatalf("HTTP override changed operation settings: %+v", cfg.Operations)
 	}
 }
@@ -30,7 +30,7 @@ func TestOperationalSettingsFromFileReachDatabaseAndEffectiveLog(t *testing.T) {
 	writeServerConfigTestFile(t, path, `apiVersion: contractor/v1alpha1
 kind: ServerConfig
 spec:
-  scheduler: {pollInterval: 3s, claimDuration: 5m, leaseScanInterval: 2s, operationTimeout: 37s, finalizationTimeout: 13s, abortTimeout: 11s}
+  scheduler: {askHumanHold: 8m, pollInterval: 3s, claimDuration: 5m, leaseScanInterval: 2s, operationTimeout: 37s, finalizationTimeout: 13s, abortTimeout: 11s}
   runtimeLifecycle: {prepareTimeout: 21s, cleanupTimeout: 17s}
   projectLifecycle: {operationTimeout: 19s, claimDuration: 71s, purgeTimeout: 5m}
   auditController: {pollInterval: 3s, claimLease: 45s, operationTimeout: 12s, claimBatch: 9}
@@ -46,6 +46,7 @@ spec:
 	want := OperationalSettings{
 		LLMRecovery: gatewayrecovery.Policy{InitialDelay: 2 * time.Second, MaxDelay: 40 * time.Second, AutomaticWindow: 6 * time.Minute},
 		Scheduler: SchedulerSettings{
+			AskHumanHold: 8 * time.Minute,
 			PollInterval: 3 * time.Second, ClaimDuration: 5 * time.Minute, LeaseScanInterval: 2 * time.Second,
 			OperationTimeout: 37 * time.Second, FinalizationTimeout: 13 * time.Second, AbortTimeout: 11 * time.Second,
 		},
@@ -72,7 +73,7 @@ spec:
 	var output bytes.Buffer
 	cfg.Operations.logEffective(slog.New(slog.NewJSONHandler(&output, nil)), cfg.RuntimeRequestTimeout)
 	for _, effective := range []string{
-		`"scheduler.operationTimeout":"37s"`, `"scheduler.claimDuration":"5m0s"`,
+		`"scheduler.askHumanHold":"8m0s"`, `"scheduler.operationTimeout":"37s"`, `"scheduler.claimDuration":"5m0s"`,
 		`"runtimeLifecycle.prepareTimeout":"21s"`, `"runtimeLifecycle.cleanupTimeout":"17s"`,
 	} {
 		if !strings.Contains(output.String(), effective) {
@@ -89,24 +90,26 @@ func TestOperationalPrecedenceAndStrictValidation(t *testing.T) {
 	writeServerConfigTestFile(t, path, `apiVersion: contractor/v1alpha1
 kind: ServerConfig
 spec:
-  scheduler: {operationTimeout: 41s}
+  scheduler: {operationTimeout: 41s, askHumanHold: 8m}
   auditController: {claimBatch: 11}
 `)
 	env := func(key string) string {
 		return map[string]string{
 			"CONTRACTOR_SCHEDULER_OPERATION_TIMEOUT":  "43s",
+			"CONTRACTOR_SCHEDULER_ASK_HUMAN_HOLD":     "250ms",
 			"CONTRACTOR_AUDIT_CONTROLLER_CLAIM_BATCH": "12",
 		}[key]
 	}
 	cfg, err := ParseConfig([]string{"--config", path}, env)
-	if err != nil || cfg.Operations.Scheduler.OperationTimeout != 43*time.Second || cfg.Operations.AuditController.ClaimBatch != 12 {
+	if err != nil || cfg.Operations.Scheduler.AskHumanHold != 250*time.Millisecond || cfg.Operations.Scheduler.OperationTimeout != 43*time.Second || cfg.Operations.AuditController.ClaimBatch != 12 {
 		t.Fatalf("environment did not override file: %+v, %v", cfg.Operations, err)
 	}
-	cfg, err = ParseConfig([]string{"--config", path, "--scheduler-operation-timeout", "47s", "--audit-controller-claim-batch", "13"}, env)
-	if err != nil || cfg.Operations.Scheduler.OperationTimeout != 47*time.Second || cfg.Operations.AuditController.ClaimBatch != 13 {
+	cfg, err = ParseConfig([]string{"--config", path, "--scheduler-ask-human-hold", "0s", "--scheduler-operation-timeout", "47s", "--audit-controller-claim-batch", "13"}, env)
+	if err != nil || cfg.Operations.Scheduler.AskHumanHold != 0 || cfg.Operations.Scheduler.OperationTimeout != 47*time.Second || cfg.Operations.AuditController.ClaimBatch != 13 {
 		t.Fatalf("flag did not override environment: %+v, %v", cfg.Operations, err)
 	}
 	for _, spec := range []string{
+		"scheduler: {askHumanHold: -1s}", "scheduler: {askHumanHold: 1ns}", "scheduler: {askHumanHold: not-time}",
 		"scheduler: {operationTimeout: 0s}", "runtimeLifecycle: {cleanupTimeout: -1s}",
 		"runtimeLifecycle: {prepareTimeout: 0s}", "scheduler: {pollInterval: 0s}",
 		"scheduler: {leaseScanInterval: -1s}",

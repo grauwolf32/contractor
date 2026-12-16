@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"strings"
+	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
@@ -27,6 +28,8 @@ type AllocationRegistry interface {
 }
 
 type Dependencies struct {
+	Checkpoints       *runstore.PostgresStore
+	PlannerTimeout    time.Duration
 	PlannerOperations PlannerOperations
 	Transfers         artifacttransfer.Admission
 	GatewayRecovery   *gatewayrecovery.Service

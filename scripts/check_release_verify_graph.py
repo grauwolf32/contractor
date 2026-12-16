@@ -24,6 +24,15 @@ MODULE = "github.com/grauwolf32/contractor/"
 # Process e2e roots selected by release-verify, including the real Audit
 # browser journey in the browser stage (it shares the e2e process harness).
 EXPECTED_PROCESS_TESTS = {
+    "TestHumanInputOperation",
+    "TestTemporaryArtifactMaintenance",
+    "TestCheckpointFaults",
+    "TestWorkerAskHumanAcrossProductionProcesses",
+    "TestCompactedWorkerResume",
+    "TestLiveAuthor",
+    "TestConversationFork",
+    "TestConversationCheckpointMatrix",
+    "TestRepeatedHumanInput",
     "TestObservedPoolWorkerFixtures",
     "TestObservedPoolAcrossProductionProcesses",
     "TestOpenMenuAcrossProductionProcesses",
@@ -110,6 +119,8 @@ EXPECTED_BROWSER_STACK_TESTS = {
     "TestUIProcessDatabaseIsolation",
     "TestBrowserUIBuildSurvivesSiblingRebuild",
     "TestBrowserGatewayGeneratedModelRoutes",
+    "TestBrowserAskHumanResume",
+    "TestBrowserHumanInput",
     "TestBrowserOperationsStack",
     "TestBrowserProjectModelSelection",
     "TestBrowserModelSettings",
