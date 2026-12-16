@@ -5,7 +5,7 @@ milestone: hub-audit-defects-2026-10
 epic: quality
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [markdown, python]
 goal: Keep the specification, operating and development guides, proposals and diagrams discoverable on a clean checkout.
@@ -32,3 +32,6 @@ tests:
     covers: [A2]
   - command: cd runtime && uv run python ../scripts/check_tasks.py
     covers: [A2]
+implementation_commit: e4d2b3fa20a0716699abdb88df305dd3f3cb66a5
+verification: >-
+  Verified the original bytes of 1280 files before updating local map paths. Rebuilt and verified all 394 map sources, ran 21 map browser and six trace replay checks. On a fresh checkout without the archive, the specification and tracker checks passed.
