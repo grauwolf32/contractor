@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-152 open tasks: 25 in progress, 105 pending, 4 partial, 18 deferred. 2459 finished: 2434 completed, 25 archived.
+152 open tasks: 26 in progress, 104 pending, 4 partial, 18 deferred. 2459 finished: 2434 completed, 25 archived.
 
 ## In progress
 
@@ -36,6 +36,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-004](v584-004-run-moex-strategy-pilot.yml) | evals | chore | P1 | Replay the fixed seven-stock momentum rule and measure costs on the demo |
+| [V584-005](v584-005-qualify-jump-research-cycle.yml) | workflows | feature | P1 | Qualify an open cycle for agent-written jump hypotheses on synthetic bars |
 
 ## Pending
 
@@ -106,7 +107,6 @@ the epics are in [epics.yml](epics.yml).
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V563-112](v563-112-compare-full-document-passes.yml) | chore | P2 | — | Separate one-pass quality from stopping and handoff quality on new documentation projects |
 | [V583-002](v583-002-cite-inquiry-materials.yml) | feature | P1 | — | Trace open inquiry observations to the exact selected Project documents |
-| [V584-005](v584-005-qualify-jump-research-cycle.yml) | feature | P1 | — | Qualify an open cycle for agent-written jump hypotheses on synthetic bars |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
