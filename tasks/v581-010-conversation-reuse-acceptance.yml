@@ -5,7 +5,7 @@ milestone: worker-conversation-branches-2026-12
 epic: quality
 kind: chore
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V581-007, V581-008, V581-009, V581-013]
 languages: [go, python, markdown]
 goal: >-
@@ -80,9 +80,19 @@ acceptance_criteria:
 tests:
   - command: "make require-database"
     covers: [A1, A2, A3]
-  - command: "go test -tags=e2e -count=1 -timeout=25m ./tests/e2e -run '^(TestWorkerAskHuman|TestRepeatedHumanInput|TestCompactedWorkerResume|TestConversationFork|TestConversationCheckpointMatrix)'"
+  - command: "go test -tags=e2e -count=1 -timeout=15m -v ./tests/e2e -run '^Test(WorkerAskHumanAcrossProductionProcesses|RepeatedHumanInput|CompactedWorkerResume|CheckpointFaults|TemporaryArtifactMaintenance)$'"
     covers: [A1, A2, A3]
-  - command: "cd runtime && uv run python -m pytest -q tests/test_checkpoint_parts.py tests/test_checkpoint_compaction.py tests/test_worker_context_fork.py"
+  - command: "go test -tags=e2e -count=1 -timeout=15m -v ./tests/e2e -run '^Test(ConversationFork|ConversationCheckpointMatrix)$'"
+    covers: [A1, A2, A3]
+  - command: "go test -tags=e2e -count=1 -timeout=15m -v ./tests/e2e -run '^TestLiveAuthor$/^(live-queue|live-restart|live-runtime)$'"
     covers: [A1, A2]
+  - command: "go test -count=1 -tags=integration -timeout=6m ./internal/config ./internal/runstore ./internal/scheduler ./internal/controlplane ./internal/httpapi/privateartifacts -run '^Test(ConversationFork|WorkerCheckpoint|LiveAuthor|SharedWorkerCheckpoint|SharedLiveAuthorReply|CheckpointRecovery|CheckpointParts|PostgresNativeArtifactReplyLoss)'"
+    covers: [A1, A2]
+  - command: "go test -tags=integration -count=1 -timeout=4m -v ./internal/artifacts/postgres -run '^TestPostgresTemporaryArtifact'"
+    covers: [A1, A2, A3]
+  - command: "cd runtime && uv run python -m pytest -o addopts='' -q --tb=short tests/test_checkpoint_parts.py tests/test_checkpoint_compaction.py tests/test_worker_context_fork.py"
+    covers: [A1, A2]
+  - command: "python3 scripts/check_release_verify_graph.py"
+    covers: [A3]
   - command: "python3 scripts/check_spec.py"
     covers: [A3]

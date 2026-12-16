@@ -20,6 +20,7 @@ func TestConversationFork(t *testing.T) {
 	t.Run("author", func(t *testing.T) { exerciseFork(t, 2, true, "") })
 	t.Run("fresh", func(t *testing.T) { exerciseFork(t, 3, false, "") })
 	t.Run("missing", func(t *testing.T) { exerciseFork(t, 2, true, "missing") })
+	t.Run("loss", func(t *testing.T) { exerciseFork(t, 2, true, "loss") })
 	t.Run("cancel", func(t *testing.T) { exerciseFork(t, 2, true, "cancel") })
 }
 
@@ -59,6 +60,10 @@ func forkDocumentFixture(t *testing.T, root string, n int, resume bool) {
 }
 
 func exerciseFork(t *testing.T, n int, resume bool, fault string) {
+	measureFork(t, n, resume, fault, nil)
+}
+
+func measureFork(t *testing.T, n int, resume bool, fault string, probe *checkpointProbe) {
 	t.Helper()
 	master := filepath.Join(t.TempDir(), "master")
 	key := make([]byte, 32)
@@ -125,12 +130,12 @@ func exerciseFork(t *testing.T, n int, resume bool, fault string) {
 		if first == "" {
 			first = rev
 		}
-		if fault == "cancel" && i == 1 {
+		if (fault == "cancel" || fault == "loss") && i == 1 {
 			close(entered)
 			select {
 			case <-proceed:
 			case <-time.After(30 * time.Second):
-				return fmt.Errorf("cancellation not sent")
+				return fmt.Errorf("branch interruption not sent")
 			}
 		}
 		if position != i || rev != first || held != want {
@@ -176,7 +181,7 @@ func exerciseFork(t *testing.T, n int, resume bool, fault string) {
 		ns = "final"
 	}
 	scripts = append(scripts, domainGatewayStage{name: "finish", tools: author, steps: append(steps, report, finish(ns, "report"))})
-	h := startDocumentHarness(t, scripts, false, 5*time.Minute, master, func(root string) { forkDocumentFixture(t, root, n, resume) })
+	h := startDocumentHarness(t, scripts, false, 5*time.Minute, master, func(root string) { forkDocumentFixture(t, root, n, resume) }, func(h *findingsHarness) { probe.prepare(t, h) })
 	var err error
 	pool, err = pgxpool.New(h.ctx, h.databaseURL)
 	if err != nil {
@@ -200,15 +205,24 @@ func exerciseFork(t *testing.T, n int, resume bool, fault string) {
 	}()
 	op := runtimeOperations{t: t, client: h.client, baseURL: h.baseURL}
 	wanted := "succeeded"
-	if fault == "cancel" {
+	if fault == "cancel" || fault == "loss" {
 		select {
 		case <-entered:
 		case <-h.ctx.Done():
-			t.Fatal("missing cancellation point")
+			t.Fatal("missing interruption point")
 		}
-		op.request("POST", "/v1/runs/"+id+"/cancel", map[string]string{"reason": "cancel independent work"}, 202, nil)
-		close(proceed)
-		wanted = "cancelled"
+		if fault == "loss" {
+			if err := h.runtimeProcess.cmd.Process.Kill(); err != nil {
+				t.Fatal(err)
+			}
+			close(proceed)
+			h.restartRuntime()
+			wanted = "failed"
+		} else {
+			op.request("POST", "/v1/runs/"+id+"/cancel", map[string]string{"reason": "cancel independent work"}, 202, nil)
+			close(proceed)
+			wanted = "cancelled"
+		}
 	} else if fault == "missing" {
 		wanted = "failed"
 	}
@@ -229,6 +243,9 @@ func exerciseFork(t *testing.T, n int, resume bool, fault string) {
 	var released bool
 	if err := pool.QueryRow(h.ctx, `SELECT worker_checkpoint IS NULL AND NOT EXISTS (SELECT FROM artifact_binding_revisions WHERE scope_id=$1 AND namespace='checkpoints' AND hold_count>0) FROM workflow_runs WHERE run_id=$1`, id).Scan(&released); err != nil || !released {
 		t.Fatal("remaining checkpoint", err)
+	}
+	if probe != nil {
+		probe.finish(t, h, pool, id, "")
 	}
 	t.Logf("branches=%d resume=%v slot=1 calls=%d metadata bytes=%v", n, resume, h.gateway.Calls(), sizes)
 }

@@ -117,7 +117,7 @@ func (w ResolvedWorkflow) validateFork() error {
 		return nil
 	}
 	if !f.Capture() || f.Count < 1 || f.Count > MaxForkBranches || len(w.Stages) != f.Count+2 ||
-		w.AuditTask != nil || w.StageTimeoutSeconds==0 || w.TokenBudget == nil || w.TokenBudget.VerificationReserve != 0 ||
+		w.AuditTask != nil || w.StageTimeoutSeconds == 0 || w.TokenBudget == nil || w.TokenBudget.VerificationReserve != 0 ||
 		len(entry.Context.Artifacts) == 0 || len(entry.Result.Artifacts) != 0 {
 		return fmt.Errorf("fork requires a standalone source, ordinary token budget and exact inputs")
 	}

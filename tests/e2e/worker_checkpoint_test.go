@@ -50,6 +50,10 @@ func TestTemporaryArtifactMaintenance(t *testing.T) {
 }
 
 func workerQuestionProcess(t *testing.T, mode string) {
+	measureQuestion(t, mode, nil)
+}
+
+func measureQuestion(t *testing.T, mode string, probe *checkpointProbe) {
 	faults := mode == "faults"
 	live := strings.HasPrefix(mode, "live")
 	twice := strings.Contains(mode, "twice")
@@ -214,6 +218,7 @@ func workerQuestionProcess(t *testing.T, mode string) {
 			}
 		}
 	}, func(h *findingsHarness) {
+		probe.prepare(t, h)
 		if compact {
 			h.gateway.mu.Lock()
 			h.gateway.compactSummary = "Retain the source."
@@ -280,8 +285,14 @@ func workerQuestionProcess(t *testing.T, mode string) {
 	}
 	expire := func() {
 		t.Helper()
-		if tag, err := pool.Exec(h.ctx, `UPDATE workflow_runs SET worker_checkpoint=jsonb_set(worker_checkpoint,'{holdUntilUs}','1'::jsonb) WHERE run_id=$1 AND worker_checkpoint->>'phase'='holding'`, id); err != nil || tag.RowsAffected() != 1 {
+		var forced time.Time
+		err := pool.QueryRow(h.ctx, `UPDATE workflow_runs SET worker_checkpoint=jsonb_set(worker_checkpoint,'{holdUntilUs}','1'::jsonb)
+            WHERE run_id=$1 AND worker_checkpoint->>'phase'='holding' RETURNING statement_timestamp()`, id).Scan(&forced)
+		if err != nil {
 			t.Fatal("missing held author", err)
+		}
+		if probe != nil {
+			probe.expired = forced
 		}
 	}
 	var original string
@@ -518,6 +529,9 @@ func workerQuestionProcess(t *testing.T, mode string) {
 		if string(preserved) != "Direct report" {
 			t.Fatal("unrelated report changed")
 		}
+	}
+	if probe != nil {
+		probe.finish(t, h, pool, id, other)
 	}
 }
 

@@ -26,6 +26,7 @@ import (
 type findingsHarness struct {
 	browser                          *researchBrowserTransport
 	runtimeExtraArguments            []string
+	checkpointProbePath              string
 	runtimeControlPlaneURL           string
 	proxyPrivateAPI                  func(func(*http.Response) error) string
 	restartServer                    func()
@@ -178,6 +179,10 @@ func startDocumentHarness(t *testing.T, stages []domainGatewayStage, browser boo
 		"--workspace-work-root", filepath.Join(temporaryRoot, "workspace"),
 		"--request-timeout-seconds", "12",
 		"--shutdown-grace-seconds", "5",
+	}
+	if prepared.checkpointProbePath != "" {
+		runtimeArguments[0] = filepath.Join(repositoryRoot, "tests/e2e/testdata/checkpoint_probe.py")
+		runtimeArguments[1] = prepared.checkpointProbePath
 	}
 	runtimeArguments = append(runtimeArguments, prepared.runtimeExtraArguments...)
 	launch := func() *childProcess {

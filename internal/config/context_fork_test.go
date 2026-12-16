@@ -1,11 +1,13 @@
 package config
 
 import (
-	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/contracts"
 )
 
 func TestConversationFork(t *testing.T) {
@@ -23,7 +25,22 @@ func TestConversationFork(t *testing.T) {
 	}
 	raw := string(readFile(t, "../../testdata/context-fork/fork.yaml"))
 	for _, tc := range []struct{ from, to string }{
-		{"count: 2", "count: 0"}, {"count: 2", "count: 9"}, {"count: 2", "count: 3"}, {"count: 2", "count: null"}, {"count: 2", "count: '2'"}, {"editor, architect", "architect, editor"}, {"editor, architect", "editor, editor"}, {"327680", "90000"}, {"32768}", "128}"}, {"fork_editor@1", "fork_writer@1"}, {"resume: true", "resume: null"}, {"required: true, mediaTypes: [text/plain], from: {namespace: editor", "required: false, mediaTypes: [text/plain], from: {namespace: editor"},
+		{"count: 2", "count: 0"},
+		{"count: 2", "count: 9"},
+		{"count: 2", "count: 3"},
+		{"count: 2", "count: null"},
+		{"count: 2", "count: '2'"},
+		{"editor, architect", "architect, editor"},
+		{"editor, architect", "editor, editor"},
+		{"327680", "90000"},
+		{"32768}", "128}"},
+		{"fork_editor@1", "fork_writer@1"},
+		{"resume: true", "resume: null"},
+		{"required: true, mediaTypes: [text/plain], from: {namespace: editor", "required: false, mediaTypes: [text/plain], from: {namespace: editor"},
+		{"    editor:\n", "    editor:\n      fork: {count: 1, branches: [architect], join: {worker: finish, resume: false}}\n"},
+		{"    author:\n", "    author:\n      askHuman: {question: Format, options: [markdown, json], timeoutSeconds: 300}\n"},
+		{"stageTimeoutSeconds: 600", ""},
+		{"resume: true", "resume: false"}, // A fresh recipient cannot reuse the author's namespace.
 	} {
 		if _, err := catalog.prepareWorkflowDocument(strings.Replace(raw, tc.from, tc.to, 1)); err == nil {
 			t.Errorf("accepted %v", tc)
@@ -48,6 +65,15 @@ func TestConversationFork(t *testing.T) {
 			t.Fatal("missing join inputs")
 		}
 		bad := w.Clone()
+		agents := bad.Stages["editor"].Agents
+		editor := agents["editor"]
+		editor.ContextManagement = contracts.WorkerContextManagement{Strategy: contracts.ContextStrategyCompact, WorkerCompaction: &contracts.WorkerCompaction{}}
+		agents["editor"] = editor
+		if resolved.ValidateWorkflowGraph(bad) == nil {
+			t.Fatal("accepted compacting branch")
+		}
+
+		bad = w.Clone()
 		bad.Stages["editor"].Fork.Position++
 		if resolved.ValidateWorkflowGraph(bad) == nil {
 			t.Fatal("accepted changed branch")
