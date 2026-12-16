@@ -6,7 +6,8 @@ epic: ui
 kind: defect
 introduced_by: V37-013
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: "75d7879271f39a8f1185b38c70884662f7539bfa"
 depends_on: [V37-013]
 languages: [javascript]
 goal: Opening or reloading the Assistant URL loads the app on the deployed UI.
