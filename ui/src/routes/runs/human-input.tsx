@@ -43,6 +43,18 @@ const feedback: Partial<Record<Phase, string>> = {
   invalid: "The server rejected this choice. Check the available options.",
 };
 
+function optionLabel(option: string, options: string[]) {
+  const label =
+    option === "markdown"
+      ? "Markdown"
+      : option === "json"
+        ? "JSON"
+        : option === "both"
+          ? "Both"
+          : option;
+  return options.includes(label) ? option : label;
+}
+
 // The owner, Run and request key the component. Neither the submission nor
 // its key enters the mutation cache, browser storage or a URL.
 function AnswerForm({
@@ -173,15 +185,7 @@ function AnswerForm({
                   setPhase("ready");
                 }}
               />
-              <span>
-                {option === "markdown"
-                  ? "Markdown"
-                  : option === "json"
-                    ? "JSON"
-                    : option === "both"
-                      ? "Both"
-                      : option}
-              </span>
+              <span>{optionLabel(option, question.options)}</span>
             </label>
           ))}
         </fieldset>

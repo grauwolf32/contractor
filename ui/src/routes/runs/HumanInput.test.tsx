@@ -17,15 +17,19 @@ const accepted = {
   acceptedAt: "2026-12-16T18:00:00Z",
 };
 
-function setup(answer: Route) {
-  let current = runStatus("report", {
-    state: "running",
-    deletable: false,
-    awaiting_input: true,
-    humanInput: question,
-    activeStageExecutionId: question.requestId,
-    attempts: [stageAttempt(question.requestId, { state: "running" })],
-  });
+function setup(answer: Route, initial = question, heldStage?: string) {
+  function waiting(form: typeof question) {
+    const stage = heldStage ?? form.requestId;
+    return runStatus("report", {
+      state: "running",
+      deletable: false,
+      awaiting_input: true,
+      humanInput: form,
+      activeStageExecutionId: stage,
+      attempts: [stageAttempt(stage, { state: "running" })],
+    });
+  }
+  let current = waiting(initial);
   const server = fakeServer({
     "GET /v1/runs/{runId}": () => json(current),
     "GET /v1/runs/{runId}/artifacts": () => json(page([])),
@@ -36,14 +40,7 @@ function setup(answer: Route) {
     user: view.user,
     server,
     next: (form: typeof question) => {
-      current = runStatus("report", {
-        state: "running",
-        deletable: false,
-        awaiting_input: true,
-        humanInput: form,
-        activeStageExecutionId: form.requestId,
-        attempts: [stageAttempt(form.requestId, { state: "running" })],
-      });
+      current = waiting(form);
     },
     finish: (receipt = accepted) => {
       current = runStatus("report", { inputAcceptance: receipt });
@@ -171,37 +168,68 @@ it("shows only the confirmed receipt when the other tab wins", async () => {
   expect(screen.queryByText(question.question)).toBeNull();
 });
 
-it("requires a fresh choice and a separate receipt for a follow-up", async () => {
-  const followUp = {
-    ...question,
-    requestId: "question-two",
-    question: "Which appendix format?",
-  };
+it("keeps case-sensitive choices distinguishable and submits the exact value", async () => {
   const writes: Request[] = [];
-  const h = setup(({ request }) => {
-    writes.push(request.clone());
-    if (writes.length === 1) {
-      h.next(followUp);
+  const h = setup(
+    ({ request }) => {
+      writes.push(request.clone());
+      h.finish();
       return json(accepted);
-    }
-    const receipt = { ...accepted, requestId: followUp.requestId };
-    h.finish(receipt);
-    return json(receipt);
-  });
-  await h.user.click(await select());
-  await h.user.click(submit());
-  await screen.findByText(followUp.question);
-  expect(await select()).not.toBeChecked();
-  expect(submit()).toBeDisabled();
-  await h.user.click(await select("Markdown"));
+    },
+    {
+      ...question,
+      options: ["json", "JSON", "both", "Both", "markdown", "Markdown"],
+    },
+  );
+  for (const name of ["json", "JSON", "both", "Both", "markdown", "Markdown"])
+    expect(await select(name)).toBeVisible();
+  await h.user.click(await select("json"));
   await h.user.click(submit());
   await screen.findByText(/Answer accepted/);
-  expect(writes).toHaveLength(2);
-  const keys = writes.map((req) => req.headers.get("Idempotency-Key"));
-  expect(keys.every(Boolean)).toBe(true);
-  expect(keys[0]).not.toBe(keys[1]);
-  expect(await Promise.all(writes.map((req) => req.json()))).toEqual([
-    { requestId: question.requestId, choice: "both" },
-    { requestId: followUp.requestId, choice: "markdown" },
-  ]);
+  expect(await writes[0]!.json()).toEqual({
+    requestId: question.requestId,
+    choice: "json",
+  });
 });
+
+it.each([undefined, "active-author"])(
+  "requires a new receipt for a follow-up with held stage %s",
+  async (heldStage) => {
+    const followUp = {
+      ...question,
+      requestId: "question-two",
+      question: "Which appendix format?",
+    };
+    const writes: Request[] = [];
+    const h = setup(
+      ({ request }) => {
+        writes.push(request.clone());
+        if (writes.length === 1) {
+          h.next(followUp);
+          return json(accepted);
+        }
+        const receipt = { ...accepted, requestId: followUp.requestId };
+        h.finish(receipt);
+        return json(receipt);
+      },
+      question,
+      heldStage,
+    );
+    await h.user.click(await select());
+    await h.user.click(submit());
+    await screen.findByText(followUp.question);
+    expect(await select()).not.toBeChecked();
+    expect(submit()).toBeDisabled();
+    await h.user.click(await select("Markdown"));
+    await h.user.click(submit());
+    await screen.findByText(/Answer accepted/);
+    expect(writes).toHaveLength(2);
+    const keys = writes.map((req) => req.headers.get("Idempotency-Key"));
+    expect(keys.every(Boolean)).toBe(true);
+    expect(keys[0]).not.toBe(keys[1]);
+    expect(await Promise.all(writes.map((req) => req.json()))).toEqual([
+      { requestId: question.requestId, choice: "both" },
+      { requestId: followUp.requestId, choice: "markdown" },
+    ]);
+  },
+);

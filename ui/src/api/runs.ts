@@ -225,7 +225,9 @@ export async function getRun(
     (run.humanInput !== undefined &&
       (run.state !== "running" ||
         run.inputAcceptance !== undefined ||
-        run.activeStageExecutionId !== run.humanInput.requestId)) ||
+        // A held author remains active while the request reserves a future wait ID.
+        !run.activeStageExecutionId ||
+        !run.humanInput.requestId)) ||
     // Runtime labels and pins are in the Server's canonical order.
     !canonicalOrder(run.runtimeLabels) ||
     !canonicalRunRuntimeConfiguration(run.runtimeConfiguration) ||
