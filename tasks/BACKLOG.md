@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-150 open tasks: 26 in progress, 102 pending, 4 partial, 18 deferred. 2451 finished: 2426 completed, 25 archived.
+152 open tasks: 28 in progress, 102 pending, 4 partial, 18 deferred. 2451 finished: 2426 completed, 25 archived.
 
 ## In progress
 
@@ -37,6 +37,8 @@ the epics are in [epics.yml](epics.yml).
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V582-003](v582-003-catalog-selection.yml) | workflows | chore | P1 | Remove the agreed pilot and test selections from the shipped catalog |
 | [V582-004](v582-004-local-docs.yml) | quality | chore | P1 | Archive research and historical notes outside the release documentation |
+| [V582-005](v582-005-materials-inventory.yml) | workflows | defect | P1 | Verify the project outputs of incremental document builders |
+| [V582-006](v582-006-catalog-fixtures.yml) | quality | defect | P1 | Match the scripted Gateway fixtures to the current catalog |
 
 ## Pending
 
@@ -269,7 +271,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 11 | 75 | 114 | 73 | 156 |
-| Planners and the Worker model boundary (`planner-worker`) | 13 | 73 | 90 | 71 | 148 |
+| Planners and the Worker model boundary (`planner-worker`) | 13 | 73 | 90 | 71 | 149 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
@@ -278,7 +280,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 43 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 10 | 92 | 47 | 41 | 71 |
+| Workflow catalog and document workflows (`workflows`) | 11 | 92 | 48 | 41 | 72 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 56 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 43 | 67 | 74 | 143 | 102 |
@@ -287,4 +289,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 57 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 32 | 58 | 24 |
-| Quality, CI and process (`quality`) | 16 | 2 | 42 | 190 | 35 |
+| Quality, CI and process (`quality`) | 17 | 2 | 43 | 190 | 35 |
