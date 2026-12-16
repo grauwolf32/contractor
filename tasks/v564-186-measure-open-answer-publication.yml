@@ -1,0 +1,46 @@
+schema_version: "1.0"
+id: V564-186
+title: "Compare typed answer and abstention decisions against the long reading text format"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: pending
+depends_on: [V564-184]
+languages: [python]
+goal: >-
+  Separate failure to mark a decision as unresolved from reasoning errors
+  and cosmetic spacing changes before choosing a reusable publication method.
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-16 under the user's request to track
+    research issues. Offline protocol and contract review only. A product
+    tool or Server change needs a separate decision and task.
+  design: docs/research/long-reading-20261216/README.md
+  finding: >-
+    G43 d2b-C has an extra blank line before the evidence. Both readers and
+    the final author of d6b-I used an answer label with a missing value
+    even though the prose explains why a unique answer is impossible.
+    The frozen scorer rejects both forms. Neither indicates failure of
+    the ordinary Worker text artifact contract.
+scope:
+  in:
+    - "Use the archived results to classify literal layout differences, missing values, contradictory status, genuine wrong answers, credible abstention and delivery failure."
+    - "Inventory existing model-facing tools and deterministic result assembly. Specify an offline control using an explicit decision, an answer or a missing premise and shared evidence references."
+    - "For later testing preserve the same task inputs and charge unsuccessful attempts and repairs. Compare common formatting across arms separately from factual correctness."
+  out:
+    - "Do not modify historical scores, accept malformed legacy formats, infer status from a dash or assign a winner without the required evidence."
+acceptance_criteria:
+  - id: A1
+    given: "Every G43 publication and intermediate note"
+    when: "Classifying format and meaning separately"
+    then: "The audit reproduces strict totals and whitespace sensitivity. It identifies copied invalid statuses and distinguishes them from unsupported content."
+  - id: A2
+    given: "A possible typed decision path and the existing plain text path"
+    when: "Reviewing neutral fixtures for a future matched experiment"
+    then: "A missing answer, a malformed reference, a supported value and an unresolved case have explicit outcomes. Preserve model judgment of sufficiency and report the decision required for any product change."
+tests:
+  - command: "python3 -B docs/research/long-reading-20261216/check.py"
+    covers: [A1]
+  - command: "Verify the draft publication matrix on targeted neutral fixtures, including intentional rejection cases."
+    covers: [A1, A2]

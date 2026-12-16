@@ -8,6 +8,8 @@
 
 [Целевой исследовательский цикл и задачи](../proposals/0067-research-cycle.md) · [Реализованный выбор проверки](../spec/execution/server-operations.md#sop-r29)
 
+[G43 · Нужен ли второй читатель на длинном документе](long-reading-20261216/README.md) · [Результаты](long-reading-20261216/results.json)
+
 [G42 · Две независимые рецензии и Full LLM](branch-inquiry-20261216/README.md) · [Результаты](branch-inquiry-20261216/results.json)
 
 [G41F · Исключение и недостающее свидетельство](open-inquiry-20261215/exception/README.md) · [Проверка Skills](open-inquiry-20261215/exception/skills.md)
