@@ -1,0 +1,53 @@
+schema_version: '1.0'
+id: V474-013
+title: Publish a selected workspace directory as one Run artifact
+milestone: artifact-transfer-reliability-2026-10
+epic: projects-artifacts
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V474-003, V479-001]
+languages: [python, go]
+goal: Let a Worker deliver a folder of proof files by relative path, retaining it in a Project when the Workflow explicitly requests that.
+demonstration: >-
+  Select write_directory_artifact from run-artifacts@1 on a Worker with an ordinary
+  workspace. Publish a proofs subdirectory, inspect the exact receipt and rehydrate
+  the bytes. A projectMaterial output uses the existing Project publication path.
+context:
+  authority: >-
+    User 2026-12-16 asks for a separate directory tool alongside the existing
+    path-based file writer. Proposed contract publishes the selected directory
+    contents as one deterministic application/zip, never the entire workspace.
+  specification:
+    - docs/spec/artifacts/artifact-store.md#ART-R31
+    - docs/spec/tools/workspace.md#WSP-R13
+    - docs/spec/artifacts/projects.md#PRJ-R52
+    - docs/spec/configuration/workflows.md#WFL-R68
+scope:
+  in:
+    - Runtime directory read, bounded packaging, explicit tool selection and ordinary binding writes.
+    - Server catalog and scoped publication example with test fixtures.
+  out:
+    - "No new Project authority, new transport, implicit tool enablement, checkpoint or fork policy change, or expansion of existing published templates."
+requirements:
+  - {id: R1, text: "Take namespace, name and a non-root relative source_path only. Keep write_artifact path-only and write_text_artifact unchanged."}
+  - {id: R2, text: "Pack ordinary files and child directories deterministically with no parent prefix, siblings, links, special files, inaccessible files or silently dropped entries."}
+  - {id: R3, text: "Require the usual destination authorization, exact revision precondition, response reconciliation and projectMaterial eligibility."}
+failure_outcomes:
+  - operation: Read and publish
+    permanent: "Reject invalid, empty, changed, opaque or oversize sources before any write. Preserve normal artifact errors."
+    retryable: Use existing artifact transport bounds.
+    ambiguous: Reconcile the captured bytes and original expected revision through write_artifact_exact.
+    cancelled: "Join filesystem work before release, never publish an incomplete archive."
+    timeout: Use the existing workspace and artifact operation deadlines.
+cardinality:
+  - {collection: Directory, expected: "One small results tree", maximum: "One subtree per call", bound: "Workspace path, entry, per-file and expanded limits, plus the Artifact payload bound including metadata."}
+lifecycle:
+  - {entity: Published directory, delete: Existing Artifact owner, cascade: Ordinary Run and Project bindings, retention: Standard artifact history and cleanup}
+acceptance_criteria:
+  - {id: A1, given: A selected tree, when: Published from memory and local storage, then: "A stable ZIP rehydrates with exact files and no outside paths."}
+  - {id: A2, given: "Invalid paths, links, empty directory, unsupported source, missing authority or excess bytes", when: Invoked, then: No partial binding or hidden omission.}
+  - {id: A3, given: A Worker selecting only the directory tool, when: Invoked through the tool registry, then: "Its schema, metadata and write conflicts follow the contract. Server accepts an eligible output."}
+tests:
+  - command: "Targeted runtime directory and run-artifacts tests plus affected publication and descriptor checks."
+    covers: [A1, A2, A3]
