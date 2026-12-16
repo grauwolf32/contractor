@@ -8,31 +8,41 @@ priority: P1
 status: in_progress
 depends_on: [V474-003, V479-001]
 languages: [python, go]
-goal: Let a Worker deliver a folder of proof files by relative path, retaining it in a Project when the Workflow explicitly requests that.
+goal: Let a Worker deliver a folder of proof files by relative path as an ordinary Run artifact.
 demonstration: >-
   Select write_directory_artifact from run-artifacts@1 on a Worker with an ordinary
   workspace. Publish a proofs subdirectory, inspect the exact receipt and rehydrate
-  the bytes. A projectMaterial output uses the existing Project publication path.
+  the bytes. The Workflow retains a Run result without enabling Project publication.
 context:
   authority: >-
     User 2026-12-16 asks for a separate directory tool alongside the existing
-    path-based file writer. Proposed contract publishes the selected directory
+    path-based file writer. User 2026-12-16 chose an ordinary Run artifact only,
+    without opting the result into Project publication. The user also asked to
+    hide scope selection from the model. Runtime binds the directory writer
+    to the Worker namespace. Proposed contract publishes the selected directory
     contents as one deterministic application/zip, never the entire workspace.
+  implementation_choice: >-
+    Keep generic write_artifact available for explicit file destinations.
+    A directory has no need for a model-selected namespace or media type.
+    The existing allocation reader owns capture, Runtime retains the trusted
+    reference and the existing Artifact client reconciles writes. Revisit
+    only if a concrete caller requires a different destination or package.
   specification:
     - docs/spec/artifacts/artifact-store.md#ART-R31
     - docs/spec/tools/workspace.md#WSP-R13
+    - docs/spec/tools/workspace.md#WSP-R187
     - docs/spec/artifacts/projects.md#PRJ-R52
     - docs/spec/configuration/workflows.md#WFL-R68
 scope:
   in:
     - Runtime directory read, bounded packaging, explicit tool selection and ordinary binding writes.
-    - Server catalog and scoped publication example with test fixtures.
+    - Server catalog and ordinary Run output example with test fixtures.
   out:
     - "No new Project authority, new transport, implicit tool enablement, checkpoint or fork policy change, or expansion of existing published templates."
 requirements:
-  - {id: R1, text: "Take namespace, name and a non-root relative source_path only. Keep write_artifact path-only and write_text_artifact unchanged."}
+  - {id: R1, text: "Take name and a non-root relative source_path only. Keep the destination and exact binding in Runtime. Keep write_artifact path-only and write_text_artifact unchanged."}
   - {id: R2, text: "Pack ordinary files and child directories deterministically with no parent prefix, siblings, links, special files, inaccessible files or silently dropped entries."}
-  - {id: R3, text: "Require the usual destination authorization, exact revision precondition, response reconciliation and projectMaterial eligibility."}
+  - {id: R3, text: "Require the usual destination authorization, exact revision precondition, response reconciliation and Run output lifecycle."}
 failure_outcomes:
   - operation: Read and publish
     permanent: "Reject invalid, empty, changed, opaque or oversize sources before any write. Preserve normal artifact errors."
@@ -43,11 +53,26 @@ failure_outcomes:
 cardinality:
   - {collection: Directory, expected: "One small results tree", maximum: "One subtree per call", bound: "Workspace path, entry, per-file and expanded limits, plus the Artifact payload bound including metadata."}
 lifecycle:
-  - {entity: Published directory, delete: Existing Artifact owner, cascade: Ordinary Run and Project bindings, retention: Standard artifact history and cleanup}
+  - {entity: Published directory, delete: Existing Artifact owner, cascade: Ordinary Run bindings, retention: Standard artifact history and cleanup}
 acceptance_criteria:
   - {id: A1, given: A selected tree, when: Published from memory and local storage, then: "A stable ZIP rehydrates with exact files and no outside paths."}
   - {id: A2, given: "Invalid paths, links, empty directory, unsupported source, missing authority or excess bytes", when: Invoked, then: No partial binding or hidden omission.}
-  - {id: A3, given: A Worker selecting only the directory tool, when: Invoked through the tool registry, then: "Its schema, metadata and write conflicts follow the contract. Server accepts an eligible output."}
+  - {id: A3, given: A Worker selecting only the directory tool, when: Invoked through the tool registry, then: "Its schema, metadata and write conflicts follow the contract. Server accepts an ordinary Run output without Project eligibility."}
 tests:
-  - command: "Targeted runtime directory and run-artifacts tests plus affected publication and descriptor checks."
+  - command: >-
+      cd runtime && uv run pytest tests/test_directory_artifact.py
+      tests/test_run_artifacts_toolset.py tests/test_projectfs_zip.py
+      tests/test_projectfs_storage.py tests/test_workspace_materials.py::test_reference_tools_only_see_exact_mounts
+      tests/test_adk_runtime.py::test_adk_worker_builds_typed_result_with_trusted_artifacts
+      tests/test_capabilities.py::test_shared_toolset_descriptor_parity
+      tests/test_text_artifacts_toolset.py::test_worker_corrects_write_arguments_before_io
     covers: [A1, A2, A3]
+  - command: >-
+      cd runtime && uv run pytest tests/test_podman_command_coordination.py::test_selected_execution_changes_analysis_and_explicit_artifact_publication
+      tests/test_directory_artifact.py tests/test_run_artifacts_toolset.py
+    covers: [A1, A2, A3]
+  - command: >-
+      go test ./internal/config/resolved ./internal/config -run
+      'TestSharedToolsetDescriptorParity|TestWorkspaceDirectoryRunOutput|TestSharedProjectMaterial|TestProjectMaterialSourceRoles|TestSharedWorkflowProjectMaterial|TestWorkerCheckpointReportTools|TestRegisteredDescriptorsNormalize|TestPodmanAuthoringChecksWithoutFleetLookup|TestWorkflowProjectMaterialRejectsConflictingMappings'
+      -count=1
+    covers: [A3]

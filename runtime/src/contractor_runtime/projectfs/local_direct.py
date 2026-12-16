@@ -88,6 +88,14 @@ class LocalDirectWorkspace:
         path = _normalized_path(path)
         return await self._run(lambda fs, deadline: fs.read(path, deadline=deadline))
 
+    async def read_directory_archive(self, path: str, *, max_bytes: int) -> bytes:
+        path = _normalized_path(path)
+        return await self._run(
+            lambda fs, deadline: fs.read_directory_archive(
+                path, max_bytes=max_bytes, deadline=deadline
+            )
+        )
+
     async def read_text(self, path: str) -> str:
         path = _normalized_path(path)
 

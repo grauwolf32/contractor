@@ -312,6 +312,8 @@ def test_deadline_waiting_for_guard_launches_nothing_and_cannot_revive(tmp_path)
 
 
 def test_selected_execution_changes_analysis_and_explicit_artifact_publication(tmp_path):
+    import io
+    import zipfile
     from dataclasses import replace
 
     from test_code_analysis_shallow import _tools as analysis_tools
@@ -344,7 +346,8 @@ def test_selected_execution_changes_analysis_and_explicit_artifact_publication(t
             )
             spec.agent_template.toolsets = [
                 ToolsetSelection(
-                    ref=ToolsetRef(toolsetId="run-artifacts", version="1"), tools=["write_artifact"]
+                    ref=ToolsetRef(toolsetId="run-artifacts", version="1"),
+                    tools=["write_artifact", "write_directory_artifact"],
                 ),
                 ToolsetSelection(
                     ref=ToolsetRef(toolsetId="code-execution", version="1"), tools=["exec_command"]
@@ -374,6 +377,11 @@ def test_selected_execution_changes_analysis_and_explicit_artifact_publication(t
                     "builder", "report", "src/main.py", "text/plain"
                 )
                 assert written["artifact"]["revision"]
+                directory = context.tools["write_directory_artifact"]
+                bundle = await directory("bundle", "src")
+                assert bundle["mediaType"] == "application/zip"
+                with zipfile.ZipFile(io.BytesIO(client.written_data)) as contents:
+                    assert contents.read("main.py") == b"def generated():\n    return 42\n"
                 # The existing client, not the sandbox, owns the write fence.
                 write_artifact = context.tools["write_artifact"]
                 client.write_error = ArtifactAPIError(
@@ -381,6 +389,8 @@ def test_selected_execution_changes_analysis_and_explicit_artifact_publication(t
                 )
                 with pytest.raises(ArtifactAPIError, match="allocation_write_fenced"):
                     await write_artifact("builder", "report", "src/main.py", "text/plain")
+                with pytest.raises(ArtifactAPIError, match="allocation_write_fenced"):
+                    await directory("bundle", "src")
             finally:
                 for tool in analyses.values():
                     await tool.close()

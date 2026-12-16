@@ -395,22 +395,36 @@ model-visible artifact tools:
    `openapi_tools(namespace)` or the purpose-specific `memory-tools@1` wrapper
    ([Memory](../tools/memory.md));
 2. selected members of the built-in current-Run Artifact Toolset
-   `run-artifacts@1`, which exports exactly `list_artifacts`, `read_artifact`
-   and `write_artifact` for explicit current-Run refs.
+   `run-artifacts@1`, which exports exactly `list_artifacts`, `read_artifact`,
+   `write_artifact` and `write_directory_artifact`.
 
-`write_artifact(namespace, name, source_path, media_type)`
-reads an existing file through the Worker's project-workspace owner and publishes
-its actual bytes. The sole model-supplied source is a relative local path.
-Inline content, including encoded bytes alongside a path, is rejected before
-publication. Existing workspace path, file-kind, size and cancellation bounds
-apply. Missing workspace/files and inaccessible sources give an explicit source
-error. Destination authority and CAS remain governed by ART-R35, ART-R37 and
-ART-R58; the existing exact-byte publication reconciliation handles a lost reply.
-Model-authored text remains available through `write_text_artifact`.
-Both writers describe the portable binding and parameter-free media type
-formats. After the visibility check, invalid destination names, namespaces
-or media types return `tool_input_invalid` with a field-specific hint before
-any source read, write reservation or publication. Hints contain no supplied values.
+`write_artifact(namespace, name, source_path, media_type)` publishes the bytes
+of one existing file. For a sandbox path `/workspace/out/Main.lean`, pass
+`source_path="out/Main.lean"`. Model-authored text uses `write_text_artifact`.
+
+`write_directory_artifact(name, source_path)` saves one directory's contents
+as one `application/zip` artifact under the Worker's assigned Namespace.
+[WSP-R187](../tools/workspace.md#WSP-R187) defines the source and packaging.
+The model supplies only a name and a directory path and receives only `name`,
+`revision`, `mediaType` and `size`. Runtime keeps the full observed exact ref
+for result assembly. The model never chooses a storage scope.
+
+For example, select `write_directory_artifact` explicitly for Worker `builder`
+and call `write_directory_artifact(name="bundle", source_path="out")`.
+A Stage can declare `bundle` from `{namespace: builder, name: bundle}` with
+`mediaTypes: [application/zip]` and map it with `workflowOutputs: {bundle: bundle}`.
+A matching Workflow output `bundle: {required: true, mediaTypes: [application/zip]}`
+retains an ordinary Run result. Neither workspace writer publishes to a Project.
+
+Both workspace writers accept only relative paths through the workspace owner.
+Reject inline content, encoded bytes, missing workspace, unavailable sources and
+undeclared arguments before publication. Apply destination authority and CAS
+under ART-R35, ART-R37 and ART-R58. Reconcile lost replies with the captured
+bytes and original precondition without rereading the workspace.
+Writers describe portable binding names and any supplied media type format.
+After the visibility check, invalid destination names, namespaces or media
+types return `tool_input_invalid` with a field-specific hint before any source
+read, write reservation or publication. Hints contain no supplied values.
 
 **ART-R32.** No generic Artifact tool is injected implicitly: an
 AgentTemplate must select `run-artifacts@1` and list each operation it wants

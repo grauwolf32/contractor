@@ -797,7 +797,7 @@ including duplicate calls in one response.
 only at an author position with a remaining wait under
 [WFL-R114](../configuration/workflows.md).
 Document the pinned choices in its declaration. Limit template tools to
-`run-artifacts@1` listing, reading and writing and
+`run-artifacts@1` (`list_artifacts`, `read_artifact`, `write_artifact`) and
 `text-artifacts@1.write_text_artifact`. A question may accompany completed
 reads. Reject a checkpoint after a write or with multiple open questions
 or an unsettled sibling. The answer is a single tool response with

@@ -904,7 +904,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Run snapshot** — The complete validated and dependency-resolved Workflow snapshot stored with a Run, which is the execution authority for that Run. Owner: [Runs](execution/runs.md).
 
-**`run-artifacts@1`** — The built-in current-Run Artifact Toolset that exports exactly `list_artifacts`, `read_artifact` and `write_artifact`; each operation must be explicitly selected. Owner: [Artifact store](artifacts/artifact-store.md).
+**`run-artifacts@1`** — The built-in current-Run Artifact Toolset that exports exactly `list_artifacts`, `read_artifact`, `write_artifact` and `write_directory_artifact`. Select each operation explicitly. Owner: [Artifact store](artifacts/artifact-store.md).
 
 **`run_workdir`** — The single logical root of a project workspace, to which every workspace path is relative. Owner: [Run workspaces and filesystem tools](tools/workspace.md).
 
