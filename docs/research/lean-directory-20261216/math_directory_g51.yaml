@@ -1,0 +1,29 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata:
+  name: math_directory_g51
+  version: '1'
+spec:
+  description: Solve an offline mathematics problem and save the checked proof folder
+  runtime: adk@1
+  instructions:
+    ref: instructions/math-directory-g51.md
+  summarizer:
+    instructions:
+      ref: instructions/terminal-summarizer.md
+    contextWindowRatio: 0.8
+  toolsets:
+  - ref: filesystem@1
+    tools:
+    - read_file
+  - ref: edit-files@1
+    tools:
+    - edit
+    - write_file
+  - ref: code-execution@1
+    tools:
+    - exec_command
+  - ref: run-artifacts@1
+    tools:
+    - write_directory_artifact
+  sandboxProfile: podman@1

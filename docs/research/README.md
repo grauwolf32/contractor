@@ -8,6 +8,8 @@
 
 [Целевой исследовательский цикл и задачи](../proposals/0067-research-cycle.md) · [Реализованный выбор проверки](../spec/execution/server-operations.md#sop-r29)
 
+[G51 · Папка с доказательством](lean-directory-20261216/README.md) · [Условия](lean-directory-20261216/plan.md) · [Метрики](lean-directory-20261216/metrics.json)
+
 [G50 · Доказательство в Lean](lean-sage-20261216/README.md) · [Условия](lean-sage-20261216/plan.md) · [Метрики](lean-sage-20261216/metrics.json)
 
 [G49 · Выбор портфеля](portfolio-search-20261216/README.md) · [Условия](portfolio-search-20261216/plan.md) · [Метрики](portfolio-search-20261216/metrics.json)

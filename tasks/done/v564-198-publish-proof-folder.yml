@@ -1,0 +1,49 @@
+schema_version: '1.0'
+id: V564-198
+title: Verify Worker delivery of a Lean proof folder from a pinned mathematics environment
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: completed
+implementation_commit: 688c109e2761436fb5eb90053885552bb97b3e1e
+depends_on: [V564-197, V474-013, V566-043]
+languages: [python]
+goal: Let one live Worker solve a fresh problem and deliver a reusable proof directory in the same Run.
+context:
+  report: docs/research/lean-directory-20261216/README.md
+  verification: >-
+    Controls accepted the reference and rejected the altered statement,
+    placeholder and wrong gap before G51A. A failed before delivery. B called
+    write_directory_artifact once. Exact revisions and the Run output matched.
+    The clean checker and Lean accepted last_gap. A residue calculation and
+    all thirteen README witnesses confirmed the result. The README command
+    depends on the input checker, so use lean Proof.lean in the folder.
+    Confirmed input hash, archive, map build, 21 browser checks, 15 drawer
+    links, focused Ruff checks and task validation.
+  authority: >-
+    User 2026-12-16 asks for a new mathematics problem on the updated demo
+    with gw-home placement and a Worker-produced folder in Run scope.
+    Keep the selection of storage scope out of the model's interface.
+  review: In G50 the Worker published JSON. Post-run packaging could not demonstrate directory delivery.
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R116
+    - docs/spec/tools/workspace.md#WSP-R187
+    - docs/spec/artifacts/artifact-store.md#ART-R31
+  design: docs/research/lean-sage-20261216/plan.md
+scope:
+  in:
+    - Pin a fresh statement, a separate local control and a checker for the returned proof.
+    - Record an ordinary Run with the established DeepSeek model, math@1 and a dedicated directory writer template.
+    - Verify the exact returned files independently and record traces, native verdict, cost and transfer limits.
+  out:
+    - No managed comparison, Project output publication, model changes, third-party workloads or cloud Runs.
+acceptance_criteria:
+  - {id: A1, text: "Freeze the plan and reject an empty or altered proof before the live attempt."}
+  - {id: A2, text: "Verify Worker tool and output revision provenance. Record delivery and independent Lean outcomes separately, preserving failed attempts."}
+  - {id: A3, text: "Publish a reproducible report and update the research map."}
+tests:
+  - command: Targeted proof controls and clean replay from the Run archive
+    covers: [A1, A2]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A3]
