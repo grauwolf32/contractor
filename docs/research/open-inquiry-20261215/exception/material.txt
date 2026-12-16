@@ -1,0 +1,35 @@
+Travelling collections | dispatch book | 18 June
+All times on this page are local, on the same day. The entries below comprise the complete set of orders and amendments for this opening. A missing value in the export is not a blank in the original ledger.
+
+09:00 | Dispatch office | Final signed circular 8
+For the Northlight travelling atlas case (consignment C-47), use bay M unless the receipt for its matching seal was entered in the receiving ledger by 15:10 inclusive. In that case use bay K instead. Only the receiving ledger entry time counts. Scan, arrival and print times are separate events. This circular replaces all provisional routing notes for this case. No further countersignature is required.
+
+09:25 | Visitor services | Desk diary
+An early handout promises that the public will find the atlas in the Fern Room. The location was copied from yesterday's pencil draft, before anyone checked the dispatch book. We have kept a box of these handouts for the history workshop. An electronic copy of this handout is also due to appear in the afternoon bulletin.
+
+10:45 | Facilities | Collections list
+The smaller case of mounted prints has a similar name, Northlight plates. Its trolley is being repaired. Until then, its driver will carry the mounts through the south entrance. That entrance and the one used for school groups both open into the same shared courtyard. This is a handling note, not a change to the allocation of collection rooms.
+
+11:50 | Programme desk | Memo
+The library's illustrated talk has moved to the Copper Room because the Fern Room projector failed its test. The atlas itself will not be used in the talk. The display cases can still be placed in either room. The evening speaker and two volunteers will meet the guide at the front desk.
+
+14:30 | Packing register | Final
+C-47 is the atlas, seal S-92. C-74 is the plates, seal S-29. No replacement seals were issued.
+
+15:26 | Receiving ledger | Certified export
+Seal    Arrival   Scan    Entry    Receipt printed
+S-29    14:36     14:39   14:42    14:43
+S-92    14:57     15:03   {{ENTRY}}    15:19
+The entry column records the time posted to the receiving ledger. A dash in that column means the value was lost in export. Printing is not necessarily immediate.
+
+15:32 | Staff radio transcript
+A courier reported that both objects arrived before the break. The supervisor acknowledged this and asked for the visitor list. The courier then discussed the return of two empty crates. The courier does not maintain the receiving ledger. No one on the call read out a ledger entry time.
+
+15:48 | Volunteer bulletin
+"Northlight atlas today in the Fern Room." The credits say this announcement reproduces the visitor services handout verbatim. It was queued before the opening shift and released automatically. The bulletin carries the current release time, not the time the handout was written.
+
+16:05 | Rehearsal file
+During the rehearsal on 17 June, bay K served the Copper Room and bay M served the Fern Room. The stage crew kept those signs for a photograph in the staff journal. These signs have been taken down. The rehearsal is over.
+
+16:20 | Building manager | Signed opening-day key
+For the 18 June opening, bay K serves the Fern Room and bay M serves the Copper Room. This key is final for all collection deliveries, regardless of the rehearsal route. Each bay serves only its named room.
