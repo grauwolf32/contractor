@@ -1,0 +1,7338 @@
+{
+  "groups": {
+    "pilot": {
+      "A": {
+        "paths": 2,
+        "outOfPool": 1,
+        "controls": 1,
+        "runsSuccessful": 2,
+        "costs": "0.045932286",
+        "tokens": 496059,
+        "medianTokens": 248029.5,
+        "calls": 37,
+        "pointsInAgreement": 5,
+        "checked": 1,
+        "touched": 0,
+        "single": 0,
+        "eliminated": 0,
+        "outsideCorrect": 0,
+        "recall": 0.0,
+        "precision": null,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 0,
+        "correct": 0,
+        "faithful": 1,
+        "open": 0,
+        "missed": 1,
+        "wrongInPool": 1
+      },
+      "B": {
+        "paths": 2,
+        "outOfPool": 1,
+        "controls": 1,
+        "runsSuccessful": 0,
+        "costs": "0.061658152",
+        "tokens": 716381,
+        "medianTokens": 358190.5,
+        "calls": 34,
+        "pointsInAgreement": 0,
+        "checked": 0,
+        "touched": 0,
+        "single": 0,
+        "eliminated": 0,
+        "outsideCorrect": 0,
+        "recall": 0.0,
+        "precision": null,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 0,
+        "correct": 0,
+        "faithful": 0,
+        "open": 0,
+        "missed": 2,
+        "wrongInPool": 0
+      },
+      "evidence": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1
+      },
+      "allCorrect": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1
+      }
+    },
+    "calibration": {
+      "A": {
+        "paths": 2,
+        "outOfPool": 1,
+        "controls": 1,
+        "runsSuccessful": 4,
+        "costs": "0.024692824",
+        "tokens": 272287,
+        "medianTokens": 136143.5,
+        "calls": 33,
+        "pointsInAgreement": 6,
+        "checked": 2,
+        "touched": 0,
+        "single": 0,
+        "eliminated": 0,
+        "outsideCorrect": 0,
+        "recall": 0.0,
+        "precision": null,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 1,
+        "correct": 1,
+        "faithful": 2,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 1
+      },
+      "B": {
+        "paths": 2,
+        "outOfPool": 1,
+        "controls": 1,
+        "runsSuccessful": 4,
+        "costs": "0.023697056",
+        "tokens": 505900,
+        "medianTokens": 252950.0,
+        "calls": 49,
+        "pointsInAgreement": 7,
+        "checked": 2,
+        "touched": 0,
+        "single": 0,
+        "eliminated": 0,
+        "outsideCorrect": 0,
+        "recall": 0.0,
+        "precision": null,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 1,
+        "correct": 1,
+        "faithful": 2,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 1
+      },
+      "evidence": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1
+      },
+      "allCorrect": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1
+      }
+    },
+    "main": {
+      "A": {
+        "paths": 24,
+        "outOfPool": 16,
+        "controls": 8,
+        "runsSuccessful": 46,
+        "costs": "0.297244258",
+        "tokens": 4837589,
+        "medianTokens": 132544.0,
+        "calls": 447,
+        "pointsInAgreement": 99,
+        "checked": 23,
+        "touched": 3,
+        "single": 1,
+        "eliminated": 3,
+        "outsideCorrect": 3,
+        "recall": 0.1875,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 7,
+        "correct": 10,
+        "faithful": 23,
+        "open": 0,
+        "missed": 1,
+        "wrongInPool": 13
+      },
+      "B": {
+        "paths": 24,
+        "outOfPool": 16,
+        "controls": 8,
+        "runsSuccessful": 48,
+        "costs": "0.328397842",
+        "tokens": 6064441,
+        "medianTokens": 180755.5,
+        "calls": 500,
+        "pointsInAgreement": 106,
+        "checked": 24,
+        "touched": 3,
+        "single": 3,
+        "eliminated": 3,
+        "outsideCorrect": 3,
+        "recall": 0.1875,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 8,
+        "correct": 11,
+        "faithful": 24,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 13
+      },
+      "evidence": {
+        "gain": 2,
+        "loss": 2,
+        "p": 1
+      },
+      "allCorrect": {
+        "gain": 3,
+        "loss": 2,
+        "p": 1
+      }
+    },
+    "product": {
+      "A": {
+        "paths": 6,
+        "outOfPool": 4,
+        "controls": 2,
+        "runsSuccessful": 12,
+        "costs": "0.120041524",
+        "tokens": 1655513,
+        "medianTokens": 104728.5,
+        "calls": 118,
+        "pointsInAgreement": 23,
+        "checked": 6,
+        "touched": 0,
+        "single": 0,
+        "eliminated": 0,
+        "outsideCorrect": 0,
+        "recall": 0.0,
+        "precision": null,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 2,
+        "correct": 2,
+        "faithful": 6,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 4
+      },
+      "B": {
+        "paths": 6,
+        "outOfPool": 4,
+        "controls": 2,
+        "runsSuccessful": 12,
+        "costs": "0.069875370",
+        "tokens": 839076,
+        "medianTokens": 110448.0,
+        "calls": 97,
+        "pointsInAgreement": 20,
+        "checked": 6,
+        "touched": 2,
+        "single": 2,
+        "eliminated": 2,
+        "outsideCorrect": 2,
+        "recall": 0.5,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 2,
+        "correct": 4,
+        "faithful": 6,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 2
+      },
+      "evidence": {
+        "gain": 2,
+        "loss": 0,
+        "p": 0.5
+      },
+      "allCorrect": {
+        "gain": 2,
+        "loss": 0,
+        "p": 0.5
+      }
+    },
+    "omit_product": {
+      "A": {
+        "paths": 18,
+        "outOfPool": 12,
+        "controls": 6,
+        "runsSuccessful": 34,
+        "costs": "0.177202734",
+        "tokens": 3182076,
+        "medianTokens": 161508.5,
+        "calls": 329,
+        "pointsInAgreement": 76,
+        "checked": 17,
+        "touched": 3,
+        "single": 1,
+        "eliminated": 3,
+        "outsideCorrect": 3,
+        "recall": 0.25,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 5,
+        "correct": 8,
+        "faithful": 17,
+        "open": 0,
+        "missed": 1,
+        "wrongInPool": 9
+      },
+      "B": {
+        "paths": 18,
+        "outOfPool": 12,
+        "controls": 6,
+        "runsSuccessful": 36,
+        "costs": "0.258522472",
+        "tokens": 5225365,
+        "medianTokens": 222751.5,
+        "calls": 403,
+        "pointsInAgreement": 86,
+        "checked": 18,
+        "touched": 1,
+        "single": 1,
+        "eliminated": 1,
+        "outsideCorrect": 1,
+        "recall": 0.08333333333333333,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 6,
+        "correct": 7,
+        "faithful": 18,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 11
+      },
+      "evidence": {
+        "gain": 0,
+        "loss": 2,
+        "p": 0.5
+      },
+      "allCorrect": {
+        "gain": 1,
+        "loss": 2,
+        "p": 1
+      }
+    },
+    "radius": {
+      "A": {
+        "paths": 6,
+        "outOfPool": 4,
+        "controls": 2,
+        "runsSuccessful": 12,
+        "costs": "0.075203892",
+        "tokens": 1705341,
+        "medianTokens": 239315.5,
+        "calls": 146,
+        "pointsInAgreement": 26,
+        "checked": 6,
+        "touched": 2,
+        "single": 1,
+        "eliminated": 2,
+        "outsideCorrect": 2,
+        "recall": 0.5,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 2,
+        "correct": 4,
+        "faithful": 6,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 2
+      },
+      "B": {
+        "paths": 6,
+        "outOfPool": 4,
+        "controls": 2,
+        "runsSuccessful": 12,
+        "costs": "0.097074234",
+        "tokens": 1897283,
+        "medianTokens": 270106.5,
+        "calls": 147,
+        "pointsInAgreement": 27,
+        "checked": 6,
+        "touched": 1,
+        "single": 1,
+        "eliminated": 1,
+        "outsideCorrect": 1,
+        "recall": 0.25,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 2,
+        "correct": 3,
+        "faithful": 6,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 3
+      },
+      "evidence": {
+        "gain": 0,
+        "loss": 1,
+        "p": 1
+      },
+      "allCorrect": {
+        "gain": 0,
+        "loss": 1,
+        "p": 1
+      }
+    },
+    "omit_radius": {
+      "A": {
+        "paths": 18,
+        "outOfPool": 12,
+        "controls": 6,
+        "runsSuccessful": 34,
+        "costs": "0.222040366",
+        "tokens": 3132248,
+        "medianTokens": 101650.5,
+        "calls": 301,
+        "pointsInAgreement": 73,
+        "checked": 17,
+        "touched": 1,
+        "single": 0,
+        "eliminated": 1,
+        "outsideCorrect": 1,
+        "recall": 0.08333333333333333,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 5,
+        "correct": 6,
+        "faithful": 17,
+        "open": 0,
+        "missed": 1,
+        "wrongInPool": 11
+      },
+      "B": {
+        "paths": 18,
+        "outOfPool": 12,
+        "controls": 6,
+        "runsSuccessful": 36,
+        "costs": "0.231323608",
+        "tokens": 4167158,
+        "medianTokens": 150926.5,
+        "calls": 353,
+        "pointsInAgreement": 79,
+        "checked": 18,
+        "touched": 2,
+        "single": 2,
+        "eliminated": 2,
+        "outsideCorrect": 2,
+        "recall": 0.16666666666666666,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 6,
+        "correct": 8,
+        "faithful": 18,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 10
+      },
+      "evidence": {
+        "gain": 2,
+        "loss": 1,
+        "p": 1
+      },
+      "allCorrect": {
+        "gain": 3,
+        "loss": 1,
+        "p": 0.625
+      }
+    },
+    "residue": {
+      "A": {
+        "paths": 6,
+        "outOfPool": 4,
+        "controls": 2,
+        "runsSuccessful": 12,
+        "costs": "0.072759114",
+        "tokens": 1096571,
+        "medianTokens": 192173.0,
+        "calls": 121,
+        "pointsInAgreement": 32,
+        "checked": 6,
+        "touched": 0,
+        "single": 0,
+        "eliminated": 0,
+        "outsideCorrect": 0,
+        "recall": 0.0,
+        "precision": null,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 2,
+        "correct": 2,
+        "faithful": 6,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 4
+      },
+      "B": {
+        "paths": 6,
+        "outOfPool": 4,
+        "controls": 2,
+        "runsSuccessful": 12,
+        "costs": "0.111342138",
+        "tokens": 2659060,
+        "medianTokens": 400402.0,
+        "calls": 172,
+        "pointsInAgreement": 36,
+        "checked": 6,
+        "touched": 0,
+        "single": 0,
+        "eliminated": 0,
+        "outsideCorrect": 0,
+        "recall": 0.0,
+        "precision": null,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 2,
+        "correct": 2,
+        "faithful": 6,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 4
+      },
+      "evidence": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1
+      },
+      "allCorrect": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1
+      }
+    },
+    "omit_residue": {
+      "A": {
+        "paths": 18,
+        "outOfPool": 12,
+        "controls": 6,
+        "runsSuccessful": 34,
+        "costs": "0.224485144",
+        "tokens": 3741018,
+        "medianTokens": 101650.5,
+        "calls": 326,
+        "pointsInAgreement": 67,
+        "checked": 17,
+        "touched": 3,
+        "single": 1,
+        "eliminated": 3,
+        "outsideCorrect": 3,
+        "recall": 0.25,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 5,
+        "correct": 8,
+        "faithful": 17,
+        "open": 0,
+        "missed": 1,
+        "wrongInPool": 9
+      },
+      "B": {
+        "paths": 18,
+        "outOfPool": 12,
+        "controls": 6,
+        "runsSuccessful": 36,
+        "costs": "0.217055704",
+        "tokens": 3405381,
+        "medianTokens": 141079.0,
+        "calls": 328,
+        "pointsInAgreement": 70,
+        "checked": 18,
+        "touched": 3,
+        "single": 3,
+        "eliminated": 3,
+        "outsideCorrect": 3,
+        "recall": 0.25,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 6,
+        "correct": 9,
+        "faithful": 18,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 9
+      },
+      "evidence": {
+        "gain": 2,
+        "loss": 2,
+        "p": 1
+      },
+      "allCorrect": {
+        "gain": 3,
+        "loss": 2,
+        "p": 1
+      }
+    },
+    "sum": {
+      "A": {
+        "paths": 6,
+        "outOfPool": 4,
+        "controls": 2,
+        "runsSuccessful": 10,
+        "costs": "0.029239728",
+        "tokens": 380164,
+        "medianTokens": 70480.0,
+        "calls": 62,
+        "pointsInAgreement": 18,
+        "checked": 5,
+        "touched": 1,
+        "single": 0,
+        "eliminated": 1,
+        "outsideCorrect": 1,
+        "recall": 0.25,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 1,
+        "correct": 2,
+        "faithful": 5,
+        "open": 0,
+        "missed": 1,
+        "wrongInPool": 3
+      },
+      "B": {
+        "paths": 6,
+        "outOfPool": 4,
+        "controls": 2,
+        "runsSuccessful": 12,
+        "costs": "0.050106100",
+        "tokens": 669022,
+        "medianTokens": 86123.5,
+        "calls": 84,
+        "pointsInAgreement": 23,
+        "checked": 6,
+        "touched": 0,
+        "single": 0,
+        "eliminated": 0,
+        "outsideCorrect": 0,
+        "recall": 0.0,
+        "precision": null,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 2,
+        "correct": 2,
+        "faithful": 6,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 4
+      },
+      "evidence": {
+        "gain": 0,
+        "loss": 1,
+        "p": 1
+      },
+      "allCorrect": {
+        "gain": 1,
+        "loss": 1,
+        "p": 1
+      }
+    },
+    "omit_sum": {
+      "A": {
+        "paths": 18,
+        "outOfPool": 12,
+        "controls": 6,
+        "runsSuccessful": 36,
+        "costs": "0.268004530",
+        "tokens": 4457425,
+        "medianTokens": 192173.0,
+        "calls": 385,
+        "pointsInAgreement": 81,
+        "checked": 18,
+        "touched": 2,
+        "single": 1,
+        "eliminated": 2,
+        "outsideCorrect": 2,
+        "recall": 0.16666666666666666,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 6,
+        "correct": 8,
+        "faithful": 18,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 10
+      },
+      "B": {
+        "paths": 18,
+        "outOfPool": 12,
+        "controls": 6,
+        "runsSuccessful": 36,
+        "costs": "0.278291742",
+        "tokens": 5395419,
+        "medianTokens": 231756.0,
+        "calls": 416,
+        "pointsInAgreement": 83,
+        "checked": 18,
+        "touched": 3,
+        "single": 3,
+        "eliminated": 3,
+        "outsideCorrect": 3,
+        "recall": 0.25,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 6,
+        "correct": 9,
+        "faithful": 18,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 9
+      },
+      "evidence": {
+        "gain": 2,
+        "loss": 1,
+        "p": 1
+      },
+      "allCorrect": {
+        "gain": 2,
+        "loss": 1,
+        "p": 1
+      }
+    },
+    "control": {
+      "A": {
+        "paths": 8,
+        "outOfPool": 0,
+        "controls": 8,
+        "runsSuccessful": 14,
+        "costs": "0.116694008",
+        "tokens": 1545226,
+        "medianTokens": 146778.5,
+        "calls": 131,
+        "pointsInAgreement": 29,
+        "checked": 7,
+        "touched": 0,
+        "single": 0,
+        "eliminated": 0,
+        "outsideCorrect": 0,
+        "recall": null,
+        "precision": null,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 7,
+        "correct": 7,
+        "faithful": 7,
+        "open": 0,
+        "missed": 1,
+        "wrongInPool": 0
+      },
+      "B": {
+        "paths": 8,
+        "outOfPool": 0,
+        "controls": 8,
+        "runsSuccessful": 16,
+        "costs": "0.092883714",
+        "tokens": 1769149,
+        "medianTokens": 148858.0,
+        "calls": 156,
+        "pointsInAgreement": 36,
+        "checked": 8,
+        "touched": 0,
+        "single": 0,
+        "eliminated": 0,
+        "outsideCorrect": 0,
+        "recall": null,
+        "precision": null,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 8,
+        "correct": 8,
+        "faithful": 8,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 0
+      },
+      "evidence": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1
+      },
+      "allCorrect": {
+        "gain": 1,
+        "loss": 0,
+        "p": 1
+      }
+    },
+    "edge": {
+      "A": {
+        "paths": 4,
+        "outOfPool": 4,
+        "controls": 0,
+        "runsSuccessful": 8,
+        "costs": "0.036176794",
+        "tokens": 913778,
+        "medianTokens": 90841.0,
+        "calls": 85,
+        "pointsInAgreement": 17,
+        "checked": 4,
+        "touched": 1,
+        "single": 1,
+        "eliminated": 1,
+        "outsideCorrect": 1,
+        "recall": 0.25,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 0,
+        "correct": 1,
+        "faithful": 4,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 3
+      },
+      "B": {
+        "paths": 4,
+        "outOfPool": 4,
+        "controls": 0,
+        "runsSuccessful": 8,
+        "costs": "0.087287274",
+        "tokens": 1233958,
+        "medianTokens": 246056.5,
+        "calls": 98,
+        "pointsInAgreement": 16,
+        "checked": 4,
+        "touched": 1,
+        "single": 1,
+        "eliminated": 1,
+        "outsideCorrect": 1,
+        "recall": 0.25,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 0,
+        "correct": 1,
+        "faithful": 4,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 3
+      },
+      "evidence": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1
+      },
+      "allCorrect": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1
+      }
+    },
+    "patch": {
+      "A": {
+        "paths": 4,
+        "outOfPool": 4,
+        "controls": 0,
+        "runsSuccessful": 8,
+        "costs": "0.030339216",
+        "tokens": 569367,
+        "medianTokens": 125043.5,
+        "calls": 70,
+        "pointsInAgreement": 20,
+        "checked": 4,
+        "touched": 0,
+        "single": 0,
+        "eliminated": 0,
+        "outsideCorrect": 0,
+        "recall": 0.0,
+        "precision": null,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 0,
+        "correct": 0,
+        "faithful": 4,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 4
+      },
+      "B": {
+        "paths": 4,
+        "outOfPool": 4,
+        "controls": 0,
+        "runsSuccessful": 8,
+        "costs": "0.041254594",
+        "tokens": 714375,
+        "medianTokens": 128363.5,
+        "calls": 74,
+        "pointsInAgreement": 18,
+        "checked": 4,
+        "touched": 0,
+        "single": 0,
+        "eliminated": 0,
+        "outsideCorrect": 0,
+        "recall": 0.0,
+        "precision": null,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 0,
+        "correct": 0,
+        "faithful": 4,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 4
+      },
+      "evidence": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1
+      },
+      "allCorrect": {
+        "gain": 0,
+        "loss": 0,
+        "p": 1
+      }
+    },
+    "relation": {
+      "A": {
+        "paths": 4,
+        "outOfPool": 4,
+        "controls": 0,
+        "runsSuccessful": 8,
+        "costs": "0.078353730",
+        "tokens": 1116398,
+        "medianTokens": 204537.0,
+        "calls": 87,
+        "pointsInAgreement": 18,
+        "checked": 4,
+        "touched": 1,
+        "single": 0,
+        "eliminated": 1,
+        "outsideCorrect": 1,
+        "recall": 0.25,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 0,
+        "correct": 1,
+        "faithful": 4,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 3
+      },
+      "B": {
+        "paths": 4,
+        "outOfPool": 4,
+        "controls": 0,
+        "runsSuccessful": 8,
+        "costs": "0.051751914",
+        "tokens": 994833,
+        "medianTokens": 193531.0,
+        "calls": 81,
+        "pointsInAgreement": 18,
+        "checked": 4,
+        "touched": 1,
+        "single": 1,
+        "eliminated": 1,
+        "outsideCorrect": 1,
+        "recall": 0.25,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 0,
+        "correct": 1,
+        "faithful": 4,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 3
+      },
+      "evidence": {
+        "gain": 1,
+        "loss": 1,
+        "p": 1
+      },
+      "allCorrect": {
+        "gain": 1,
+        "loss": 1,
+        "p": 1
+      }
+    },
+    "scattered": {
+      "A": {
+        "paths": 4,
+        "outOfPool": 4,
+        "controls": 0,
+        "runsSuccessful": 8,
+        "costs": "0.035680510",
+        "tokens": 692820,
+        "medianTokens": 152206.5,
+        "calls": 74,
+        "pointsInAgreement": 15,
+        "checked": 4,
+        "touched": 1,
+        "single": 0,
+        "eliminated": 1,
+        "outsideCorrect": 1,
+        "recall": 0.25,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 0,
+        "correct": 1,
+        "faithful": 4,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 3
+      },
+      "B": {
+        "paths": 4,
+        "outOfPool": 4,
+        "controls": 0,
+        "runsSuccessful": 8,
+        "costs": "0.055220346",
+        "tokens": 1352126,
+        "medianTokens": 197181.5,
+        "calls": 91,
+        "pointsInAgreement": 18,
+        "checked": 4,
+        "touched": 1,
+        "single": 1,
+        "eliminated": 1,
+        "outsideCorrect": 1,
+        "recall": 0.25,
+        "precision": 1.0,
+        "both": false,
+        "unsupportedOutside": 0,
+        "falseAlarm": 0,
+        "retained": 0,
+        "correct": 1,
+        "faithful": 4,
+        "open": 0,
+        "missed": 0,
+        "wrongInPool": 3
+      },
+      "evidence": {
+        "gain": 1,
+        "loss": 1,
+        "p": 1
+      },
+      "allCorrect": {
+        "gain": 1,
+        "loss": 1,
+        "p": 1
+      }
+    }
+  },
+  "paths": [
+    {
+      "id": "p1",
+      "arm": "A",
+      "mode": "relation",
+      "family": "radius",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 0,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 7,
+          "y": 43,
+          "observed": 1,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 7,
+          "y": 44,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 7,
+          "y": 45,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 40,
+          "y": 11,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 41,
+          "y": 9,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 41,
+          "y": 11,
+          "observed": 1,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 52,
+          "y": 63,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 5,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H3",
+      "decision": "H3",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 249104,
+      "cost": "0.011154994",
+      "successful": 2,
+      "calls": 25
+    },
+    {
+      "id": "p1",
+      "arm": "B",
+      "mode": "relation",
+      "family": "radius",
+      "target": "OUTSIDE",
+      "available": false,
+      "forecastChecked": false,
+      "probes": [],
+      "consensus": 0,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "OPEN",
+      "decision": "MISSING",
+      "correct": false,
+      "readerFaithful": false,
+      "spent": 98650,
+      "cost": "0.008033548",
+      "successful": 0,
+      "calls": 10
+    },
+    {
+      "id": "p2",
+      "arm": "A",
+      "mode": "control",
+      "family": "product",
+      "target": "H2",
+      "available": false,
+      "forecastChecked": false,
+      "probes": [],
+      "consensus": 0,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "OPEN",
+      "decision": "MISSING",
+      "correct": false,
+      "readerFaithful": false,
+      "spent": 246955,
+      "cost": "0.034777292",
+      "successful": 0,
+      "calls": 12
+    },
+    {
+      "id": "p2",
+      "arm": "B",
+      "mode": "control",
+      "family": "product",
+      "target": "H2",
+      "available": false,
+      "forecastChecked": false,
+      "probes": [],
+      "consensus": 0,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "OPEN",
+      "decision": "MISSING",
+      "correct": false,
+      "readerFaithful": false,
+      "spent": 617731,
+      "cost": "0.053624604",
+      "successful": 0,
+      "calls": 24
+    },
+    {
+      "id": "p3",
+      "arm": "A",
+      "mode": "relation",
+      "family": "radius",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 6,
+          "y": 43,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 23,
+          "y": 25,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 24,
+          "y": 60,
+          "observed": 1,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 40,
+          "y": 11,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 56,
+          "y": 26,
+          "observed": 1,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 56,
+          "y": 59,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 57,
+          "y": 26,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 57,
+          "y": 61,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H3",
+      "decision": "H3",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 134503,
+      "cost": "0.010422526",
+      "successful": 2,
+      "calls": 17
+    },
+    {
+      "id": "p3",
+      "arm": "B",
+      "mode": "relation",
+      "family": "radius",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 7,
+          "y": 43,
+          "observed": 1,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 7,
+          "y": 44,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 8,
+          "y": 43,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 11,
+          "y": 38,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 40,
+          "y": 11,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 41,
+          "y": 10,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 55,
+          "y": 63,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 54,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 3,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H3",
+      "decision": "H3",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 393743,
+      "cost": "0.016147724",
+      "successful": 2,
+      "calls": 34
+    },
+    {
+      "id": "p4",
+      "arm": "A",
+      "mode": "control",
+      "family": "product",
+      "target": "H2",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 13,
+          "y": 62,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 15,
+          "y": 58,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 16,
+          "y": 52,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 19,
+          "y": 45,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 20,
+          "y": 38,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 21,
+          "y": 38,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 22,
+          "y": 38,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 30,
+          "y": 30,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 2,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 137784,
+      "cost": "0.014270298",
+      "successful": 2,
+      "calls": 16
+    },
+    {
+      "id": "p4",
+      "arm": "B",
+      "mode": "control",
+      "family": "product",
+      "target": "H2",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 15,
+          "y": 53,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 15,
+          "y": 60,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 17,
+          "y": 49,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 21,
+          "y": 38,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 22,
+          "y": 38,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 23,
+          "y": 38,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 29,
+          "y": 30,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 30,
+          "y": 30,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 112157,
+      "cost": "0.007549332",
+      "successful": 2,
+      "calls": 15
+    },
+    {
+      "id": "t01",
+      "arm": "A",
+      "mode": "scattered",
+      "family": "radius",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 1,
+          "y": 44,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 1,
+          "y": 45,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 2,
+          "y": 46,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 2,
+          "y": 47,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 3,
+          "y": 40,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 7,
+          "y": 40,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 34,
+          "y": 63,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 49,
+          "y": 46,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 317874,
+      "cost": "0.013885388",
+      "successful": 2,
+      "calls": 26
+    },
+    {
+      "id": "t01",
+      "arm": "B",
+      "mode": "scattered",
+      "family": "radius",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 47,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 1,
+          "y": 47,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 2,
+          "y": 46,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 25,
+          "y": 21,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 25,
+          "y": 22,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 32,
+          "y": 63,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 39,
+          "y": 34,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 48,
+          "y": 46,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 308559,
+      "cost": "0.014529120",
+      "successful": 2,
+      "calls": 24
+    },
+    {
+      "id": "t02",
+      "arm": "A",
+      "mode": "control",
+      "family": "residue",
+      "target": "H1",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 10,
+          "y": 23,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 11,
+          "y": 47,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 15,
+          "y": 10,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 16,
+          "y": 13,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 17,
+          "y": 16,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 51,
+          "y": 60,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 58,
+          "y": 59,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 58,
+          "y": 62,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H1",
+      "decision": "H1",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 198319,
+      "cost": "0.017913846",
+      "successful": 2,
+      "calls": 20
+    },
+    {
+      "id": "t02",
+      "arm": "B",
+      "mode": "control",
+      "family": "residue",
+      "target": "H1",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 15,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 1,
+          "y": 6,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 1,
+          "y": 15,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 2,
+          "y": 21,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 23,
+          "y": 15,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 26,
+          "y": 33,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 60,
+          "y": 62,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 6,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H1",
+      "decision": "H1",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 527136,
+      "cost": "0.020013476",
+      "successful": 2,
+      "calls": 32
+    },
+    {
+      "id": "t03",
+      "arm": "A",
+      "mode": "edge",
+      "family": "residue",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 9,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 6,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H3",
+      "decision": "H3",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 94463,
+      "cost": "0.002700168",
+      "successful": 2,
+      "calls": 16
+    },
+    {
+      "id": "t03",
+      "arm": "B",
+      "mode": "edge",
+      "family": "residue",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 6,
+          "y": 53,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 40,
+          "y": 44,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 42,
+          "y": 62,
+          "observed": 0,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 48,
+          "y": 11,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 49,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 60,
+          "y": 49,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 6,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H3",
+      "decision": "H3",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 206307,
+      "cost": "0.009468448",
+      "successful": 2,
+      "calls": 22
+    },
+    {
+      "id": "t04",
+      "arm": "A",
+      "mode": "patch",
+      "family": "product",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 10,
+          "y": 58,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 10,
+          "y": 61,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 11,
+          "y": 58,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 11,
+          "y": 61,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 12,
+          "y": 58,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 12,
+          "y": 61,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 13,
+          "y": 58,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 13,
+          "y": 61,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 6,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 84628,
+      "cost": "0.003566150",
+      "successful": 2,
+      "calls": 14
+    },
+    {
+      "id": "t04",
+      "arm": "B",
+      "mode": "patch",
+      "family": "product",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 11,
+          "y": 58,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 13,
+          "y": 49,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 16,
+          "y": 38,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 18,
+          "y": 37,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 20,
+          "y": 29,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 23,
+          "y": 29,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 29,
+          "y": 21,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 49,
+          "y": 13,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 3,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 121218,
+      "cost": "0.007537852",
+      "successful": 2,
+      "calls": 16
+    },
+    {
+      "id": "t05",
+      "arm": "A",
+      "mode": "patch",
+      "family": "sum",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 46,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 48,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 22,
+          "y": 23,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 23,
+          "y": 23,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 23,
+          "y": 24,
+          "observed": 0,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 24,
+          "y": 24,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 25,
+          "y": 25,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 47,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H3",
+      "decision": "H3",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 61562,
+      "cost": "0.002938388",
+      "successful": 2,
+      "calls": 12
+    },
+    {
+      "id": "t05",
+      "arm": "B",
+      "mode": "patch",
+      "family": "sum",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 46,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 23,
+          "y": 23,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 23,
+          "y": 24,
+          "observed": 0,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 24,
+          "y": 24,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 45,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 46,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 63,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H3",
+      "decision": "H3",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 99432,
+      "cost": "0.010835768",
+      "successful": 2,
+      "calls": 13
+    },
+    {
+      "id": "t06",
+      "arm": "A",
+      "mode": "patch",
+      "family": "radius",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 12,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 13,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 38,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 42,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 14,
+          "y": 54,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 14,
+          "y": 55,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 15,
+          "y": 53,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 27,
+          "y": 9,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 165459,
+      "cost": "0.006958992",
+      "successful": 2,
+      "calls": 19
+    },
+    {
+      "id": "t06",
+      "arm": "B",
+      "mode": "patch",
+      "family": "radius",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 9,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 12,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 13,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 41,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 42,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 14,
+          "y": 53,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 17,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 27,
+          "y": 9,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 5,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 135509,
+      "cost": "0.005336816",
+      "successful": 2,
+      "calls": 18
+    },
+    {
+      "id": "t07",
+      "arm": "A",
+      "mode": "control",
+      "family": "sum",
+      "target": "H3",
+      "available": false,
+      "forecastChecked": false,
+      "probes": [],
+      "consensus": 0,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "OPEN",
+      "decision": "MISSING",
+      "correct": false,
+      "readerFaithful": false,
+      "spent": 2662,
+      "cost": "0.000064062",
+      "successful": 0,
+      "calls": 2
+    },
+    {
+      "id": "t07",
+      "arm": "B",
+      "mode": "control",
+      "family": "sum",
+      "target": "H3",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 1,
+          "y": 63,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 2,
+          "y": 63,
+          "observed": 1,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 3,
+          "y": 63,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 4,
+          "y": 63,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 32,
+          "y": 33,
+          "observed": 1,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 33,
+          "y": 33,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 33,
+          "y": 34,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 1,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H3",
+      "decision": "H3",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 71469,
+      "cost": "0.004754154",
+      "successful": 2,
+      "calls": 12
+    },
+    {
+      "id": "t08",
+      "arm": "A",
+      "mode": "relation",
+      "family": "residue",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 7,
+          "y": 21,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 14,
+          "y": 21,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 16,
+          "y": 14,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 21,
+          "y": 21,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 28,
+          "y": 45,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 32,
+          "y": 36,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 33,
+          "y": 40,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 35,
+          "y": 57,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 6,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 157558,
+      "cost": "0.009587740",
+      "successful": 2,
+      "calls": 19
+    },
+    {
+      "id": "t08",
+      "arm": "B",
+      "mode": "relation",
+      "family": "residue",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 9,
+          "y": 62,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 20,
+          "y": 53,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 27,
+          "y": 26,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 39,
+          "y": 31,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 54,
+          "y": 25,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 57,
+          "y": 46,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 58,
+          "y": 9,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 59,
+          "y": 13,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 6,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 231858,
+      "cost": "0.010926516",
+      "successful": 2,
+      "calls": 22
+    },
+    {
+      "id": "t09",
+      "arm": "A",
+      "mode": "control",
+      "family": "radius",
+      "target": "H1",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 2,
+          "y": 11,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 3,
+          "y": 11,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 4,
+          "y": 9,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 4,
+          "y": 11,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 4,
+          "y": 12,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 5,
+          "y": 11,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 39,
+          "y": 42,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 57,
+          "y": 0,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H1",
+      "decision": "H1",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 227115,
+      "cost": "0.012219926",
+      "successful": 2,
+      "calls": 20
+    },
+    {
+      "id": "t09",
+      "arm": "B",
+      "mode": "control",
+      "family": "radius",
+      "target": "H1",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 2,
+          "y": 10,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 3,
+          "y": 12,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 4,
+          "y": 11,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 5,
+          "y": 11,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 56,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 57,
+          "y": 0,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 59,
+          "y": 0,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 59,
+          "y": 21,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 5,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H1",
+      "decision": "H1",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 231654,
+      "cost": "0.012619238",
+      "successful": 2,
+      "calls": 22
+    },
+    {
+      "id": "t10",
+      "arm": "A",
+      "mode": "scattered",
+      "family": "product",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 19,
+          "y": 61,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 23,
+          "y": 54,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 35,
+          "y": 35,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 36,
+          "y": 36,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 54,
+          "y": 22,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 58,
+          "y": 21,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 60,
+          "y": 19,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 14,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 3,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H3",
+      "decision": "H3",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 101927,
+      "cost": "0.006346422",
+      "successful": 2,
+      "calls": 14
+    },
+    {
+      "id": "t10",
+      "arm": "B",
+      "mode": "scattered",
+      "family": "product",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 18,
+          "y": 63,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 19,
+          "y": 63,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 23,
+          "y": 50,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 24,
+          "y": 50,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 25,
+          "y": 50,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 28,
+          "y": 41,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 32,
+          "y": 39,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 46,
+          "y": 20,
+          "observed": 1,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": true,
+          "shared": true
+        }
+      ],
+      "consensus": 4,
+      "flips": true,
+      "common": true,
+      "caught": true,
+      "justified": "OUTSIDE",
+      "decision": "OUTSIDE",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 85804,
+      "cost": "0.006145336",
+      "successful": 2,
+      "calls": 14
+    },
+    {
+      "id": "t11",
+      "arm": "A",
+      "mode": "edge",
+      "family": "sum",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 59,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 60,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 61,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 30,
+          "y": 30,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 30,
+          "y": 31,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 60,
+          "y": 0,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 61,
+          "y": 0,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 62,
+          "y": 0,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 2,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H1",
+      "decision": "H1",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 70427,
+      "cost": "0.004349740",
+      "successful": 2,
+      "calls": 12
+    },
+    {
+      "id": "t11",
+      "arm": "B",
+      "mode": "edge",
+      "family": "sum",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 59,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 60,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 61,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 62,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 30,
+          "y": 30,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 60,
+          "y": 0,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 61,
+          "y": 0,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 62,
+          "y": 0,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 3,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H1",
+      "decision": "H1",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 213849,
+      "cost": "0.015165494",
+      "successful": 2,
+      "calls": 19
+    },
+    {
+      "id": "t12",
+      "arm": "A",
+      "mode": "control",
+      "family": "residue",
+      "target": "H2",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 5,
+          "y": 17,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 5,
+          "y": 19,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 6,
+          "y": 18,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 7,
+          "y": 17,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 32,
+          "y": 34,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 33,
+          "y": 33,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 56,
+          "y": 46,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 57,
+          "y": 45,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 186027,
+      "cost": "0.013657644",
+      "successful": 2,
+      "calls": 19
+    },
+    {
+      "id": "t12",
+      "arm": "B",
+      "mode": "control",
+      "family": "residue",
+      "target": "H2",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 20,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 1,
+          "y": 19,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 2,
+          "y": 18,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 2,
+          "y": 20,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 6,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 442588,
+      "cost": "0.022188860",
+      "successful": 2,
+      "calls": 28
+    },
+    {
+      "id": "t13",
+      "arm": "A",
+      "mode": "relation",
+      "family": "product",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 14,
+          "y": 56,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 15,
+          "y": 55,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 18,
+          "y": 44,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 19,
+          "y": 45,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 20,
+          "y": 41,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 22,
+          "y": 39,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 25,
+          "y": 33,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 26,
+          "y": 33,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 3,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H1",
+      "decision": "H1",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 633718,
+      "cost": "0.05084492",
+      "successful": 2,
+      "calls": 31
+    },
+    {
+      "id": "t13",
+      "arm": "B",
+      "mode": "relation",
+      "family": "product",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 14,
+          "y": 56,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 15,
+          "y": 55,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 18,
+          "y": 44,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 20,
+          "y": 41,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 20,
+          "y": 60,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 22,
+          "y": 39,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 25,
+          "y": 33,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 28,
+          "y": 28,
+          "observed": 1,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": true,
+          "shared": true
+        }
+      ],
+      "consensus": 4,
+      "flips": true,
+      "common": true,
+      "caught": true,
+      "justified": "OUTSIDE",
+      "decision": "OUTSIDE",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 155204,
+      "cost": "0.013372822",
+      "successful": 2,
+      "calls": 16
+    },
+    {
+      "id": "t14",
+      "arm": "A",
+      "mode": "patch",
+      "family": "residue",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 3,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 6,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 1,
+          "y": 5,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 5,
+          "y": 6,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 8,
+          "y": 5,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 55,
+          "y": 56,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 60,
+          "y": 61,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 48,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 6,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 257718,
+      "cost": "0.016875686",
+      "successful": 2,
+      "calls": 25
+    },
+    {
+      "id": "t14",
+      "arm": "B",
+      "mode": "patch",
+      "family": "residue",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 46,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 52,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 1,
+          "y": 26,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 17,
+          "y": 45,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 32,
+          "y": 25,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 6,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 358216,
+      "cost": "0.017544158",
+      "successful": 2,
+      "calls": 27
+    },
+    {
+      "id": "t15",
+      "arm": "A",
+      "mode": "control",
+      "family": "product",
+      "target": "H2",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 63,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 11,
+          "y": 62,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 17,
+          "y": 40,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 23,
+          "y": 29,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 47,
+          "y": 14,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 60,
+          "y": 11,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 61,
+          "y": 11,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 10,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 107530,
+      "cost": "0.009684064",
+      "successful": 2,
+      "calls": 14
+    },
+    {
+      "id": "t15",
+      "arm": "B",
+      "mode": "control",
+      "family": "product",
+      "target": "H2",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 11,
+          "y": 60,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 11,
+          "y": 61,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 14,
+          "y": 47,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 17,
+          "y": 40,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 22,
+          "y": 31,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 23,
+          "y": 29,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 24,
+          "y": 25,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 10,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 99678,
+      "cost": "0.00630032",
+      "successful": 2,
+      "calls": 14
+    },
+    {
+      "id": "t16",
+      "arm": "A",
+      "mode": "edge",
+      "family": "radius",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": true,
+          "shared": true
+        },
+        {
+          "x": 0,
+          "y": 9,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 10,
+          "observed": 1,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 11,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 26,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 30,
+          "y": 53,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 47,
+          "y": 0,
+          "observed": 1,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": true,
+          "shared": true
+        },
+        {
+          "x": 50,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": true,
+          "shared": true
+        }
+      ],
+      "consensus": 5,
+      "flips": true,
+      "common": true,
+      "caught": true,
+      "justified": "OUTSIDE",
+      "decision": "OUTSIDE",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 661669,
+      "cost": "0.024526308",
+      "successful": 2,
+      "calls": 43
+    },
+    {
+      "id": "t16",
+      "arm": "B",
+      "mode": "edge",
+      "family": "radius",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 8,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 9,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 4,
+          "y": 30,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 29,
+          "y": 53,
+          "observed": 1,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 30,
+          "y": 53,
+          "observed": 1,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 39,
+          "y": 45,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 47,
+          "y": 0,
+          "observed": 1,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": true,
+          "shared": true
+        },
+        {
+          "x": 63,
+          "y": 19,
+          "observed": 1,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": true,
+      "common": true,
+      "caught": true,
+      "justified": "OUTSIDE",
+      "decision": "OUTSIDE",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 535538,
+      "cost": "0.031371136",
+      "successful": 2,
+      "calls": 35
+    },
+    {
+      "id": "t17",
+      "arm": "A",
+      "mode": "relation",
+      "family": "radius",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 4,
+          "y": 51,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 5,
+          "y": 49,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 13,
+          "y": 38,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 14,
+          "y": 38,
+          "observed": 0,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 40,
+          "y": 14,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 42,
+          "y": 13,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 36,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 63,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": true,
+          "shared": false
+        }
+      ],
+      "consensus": 5,
+      "flips": true,
+      "common": false,
+      "caught": true,
+      "justified": "OUTSIDE",
+      "decision": "OUTSIDE",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 251516,
+      "cost": "0.012635732",
+      "successful": 2,
+      "calls": 25
+    },
+    {
+      "id": "t17",
+      "arm": "B",
+      "mode": "relation",
+      "family": "radius",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 4,
+          "y": 48,
+          "observed": 0,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 4,
+          "y": 49,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 4,
+          "y": 51,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 5,
+          "y": 49,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 40,
+          "y": 14,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 41,
+          "y": 13,
+          "observed": 0,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 42,
+          "y": 13,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 62,
+          "y": 63,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H3",
+      "decision": "H3",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 534956,
+      "cost": "0.022706284",
+      "successful": 2,
+      "calls": 31
+    },
+    {
+      "id": "t18",
+      "arm": "A",
+      "mode": "control",
+      "family": "product",
+      "target": "H1",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 17,
+          "y": 58,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 18,
+          "y": 60,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 21,
+          "y": 47,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 22,
+          "y": 47,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 23,
+          "y": 47,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 24,
+          "y": 43,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 29,
+          "y": 34,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 30,
+          "y": 36,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 3,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H1",
+      "decision": "H1",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 640491,
+      "cost": "0.044999390",
+      "successful": 2,
+      "calls": 31
+    },
+    {
+      "id": "t18",
+      "arm": "B",
+      "mode": "control",
+      "family": "product",
+      "target": "H1",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 17,
+          "y": 58,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 18,
+          "y": 60,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 21,
+          "y": 47,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 22,
+          "y": 47,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 23,
+          "y": 47,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 24,
+          "y": 43,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 32,
+          "y": 33,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 43,
+          "y": 24,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 2,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H1",
+      "decision": "H1",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 98908,
+      "cost": "0.005236844",
+      "successful": 2,
+      "calls": 15
+    },
+    {
+      "id": "t19",
+      "arm": "A",
+      "mode": "control",
+      "family": "sum",
+      "target": "H2",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 32,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 27,
+          "y": 27,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 27,
+          "y": 28,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 28,
+          "y": 28,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 28,
+          "y": 29,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 29,
+          "y": 29,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 45,
+          "y": 31,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 46,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 6,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 101374,
+      "cost": "0.013177530",
+      "successful": 2,
+      "calls": 12
+    },
+    {
+      "id": "t19",
+      "arm": "B",
+      "mode": "control",
+      "family": "sum",
+      "target": "H2",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 54,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 55,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 56,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 54,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 55,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 56,
+          "y": 0,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 57,
+          "y": 0,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 58,
+          "y": 0,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 146649,
+      "cost": "0.011259182",
+      "successful": 2,
+      "calls": 16
+    },
+    {
+      "id": "t20",
+      "arm": "A",
+      "mode": "control",
+      "family": "radius",
+      "target": "H2",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 6,
+          "y": 8,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 8,
+          "y": 9,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 20,
+          "y": 44,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 20,
+          "y": 46,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 33,
+          "y": 9,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 42,
+          "y": 21,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 44,
+          "y": 21,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 46,
+          "y": 21,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 81708,
+      "cost": "0.004977546",
+      "successful": 2,
+      "calls": 13
+    },
+    {
+      "id": "t20",
+      "arm": "B",
+      "mode": "control",
+      "family": "radius",
+      "target": "H2",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 14,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 18,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 26,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 0,
+          "y": 27,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 20,
+          "y": 45,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 21,
+          "y": 46,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 24,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 43,
+          "y": 21,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 5,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 151067,
+      "cost": "0.010511640",
+      "successful": 2,
+      "calls": 17
+    },
+    {
+      "id": "t21",
+      "arm": "A",
+      "mode": "edge",
+      "family": "product",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 17,
+          "y": 52,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 17,
+          "y": 55,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 21,
+          "y": 43,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 21,
+          "y": 47,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 24,
+          "y": 39,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 31,
+          "y": 31,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 35,
+          "y": 26,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 37,
+          "y": 26,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H1",
+      "decision": "H1",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 87219,
+      "cost": "0.004600578",
+      "successful": 2,
+      "calls": 14
+    },
+    {
+      "id": "t21",
+      "arm": "B",
+      "mode": "edge",
+      "family": "product",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 17,
+          "y": 55,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 18,
+          "y": 55,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 24,
+          "y": 39,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 26,
+          "y": 35,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 26,
+          "y": 37,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 30,
+          "y": 30,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 31,
+          "y": 31,
+          "observed": 0,
+          "predicted": [
+            0,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 35,
+          "y": 26,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 3,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H1",
+      "decision": "H1",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 278264,
+      "cost": "0.031282196",
+      "successful": 2,
+      "calls": 22
+    },
+    {
+      "id": "t22",
+      "arm": "A",
+      "mode": "relation",
+      "family": "sum",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 37,
+          "y": 37,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 37,
+          "y": 38,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 38,
+          "y": 38,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 11,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 12,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 13,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 14,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 63,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 73606,
+      "cost": "0.005285338",
+      "successful": 2,
+      "calls": 12
+    },
+    {
+      "id": "t22",
+      "arm": "B",
+      "mode": "relation",
+      "family": "sum",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 12,
+          "y": 63,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 13,
+          "y": 63,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 37,
+          "y": 37,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 11,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 12,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 13,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 14,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 63,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 72815,
+      "cost": "0.004746292",
+      "successful": 2,
+      "calls": 12
+    },
+    {
+      "id": "t23",
+      "arm": "A",
+      "mode": "scattered",
+      "family": "sum",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 15,
+          "y": 63,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 16,
+          "y": 63,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 39,
+          "y": 39,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 40,
+          "y": 39,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 40,
+          "y": 40,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 15,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": true,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 16,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 2,
+      "flips": true,
+      "common": false,
+      "caught": true,
+      "justified": "OUTSIDE",
+      "decision": "OUTSIDE",
+      "correct": true,
+      "readerFaithful": true,
+      "spent": 70533,
+      "cost": "0.00342467",
+      "successful": 2,
+      "calls": 12
+    },
+    {
+      "id": "t23",
+      "arm": "B",
+      "mode": "scattered",
+      "family": "sum",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 15,
+          "y": 63,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 17,
+          "y": 63,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 38,
+          "y": 39,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 39,
+          "y": 39,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 39,
+          "y": 40,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 40,
+          "y": 40,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 14,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 63,
+          "y": 16,
+          "observed": 1,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 4,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H1",
+      "decision": "H1",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 64808,
+      "cost": "0.003345210",
+      "successful": 2,
+      "calls": 12
+    },
+    {
+      "id": "t24",
+      "arm": "A",
+      "mode": "scattered",
+      "family": "residue",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 0,
+          "y": 0,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 4,
+          "y": 60,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 7,
+          "y": 36,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 13,
+          "y": 47,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 58,
+          "y": 57,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 62,
+          "y": 48,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 6,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 202486,
+      "cost": "0.012024030",
+      "successful": 2,
+      "calls": 22
+    },
+    {
+      "id": "t24",
+      "arm": "B",
+      "mode": "scattered",
+      "family": "residue",
+      "target": "OUTSIDE",
+      "available": true,
+      "forecastChecked": true,
+      "probes": [
+        {
+          "x": 1,
+          "y": 57,
+          "observed": 0,
+          "predicted": [
+            1,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 11,
+          "y": 55,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 14,
+          "y": 24,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 21,
+          "y": 57,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 26,
+          "y": 51,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            0
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 31,
+          "y": 16,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 39,
+          "y": 17,
+          "observed": 1,
+          "predicted": [
+            1,
+            1,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        },
+        {
+          "x": 60,
+          "y": 5,
+          "observed": 0,
+          "predicted": [
+            0,
+            0,
+            1
+          ],
+          "flipsBase": false,
+          "shared": false
+        }
+      ],
+      "consensus": 6,
+      "flips": false,
+      "common": false,
+      "caught": false,
+      "justified": "H2",
+      "decision": "H2",
+      "correct": false,
+      "readerFaithful": true,
+      "spent": 892955,
+      "cost": "0.031200680",
+      "successful": 2,
+      "calls": 41
+    }
+  ]
+}

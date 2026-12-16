@@ -11,7 +11,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from types import MappingProxyType
 
-from contractor_runtime.sandbox.contracts import SandboxContractError, SandboxErrorCode
+from contractor_runtime.sandbox.contracts import (
+    DEFAULT_COMMAND_SECONDS,
+    SandboxContractError,
+    SandboxErrorCode,
+)
 from contractor_runtime.strict_json import strict_json_loads
 
 NETWORKED_MODE = "pasta"
@@ -86,8 +90,10 @@ class PodmanSettings:
             policy = parse_policy(self.image_policy)
             if not self.enabled or len({self.image, *(item.image for item in policy.images)}) > 8:
                 raise ValueError("image policy requires enabled Podman and at most eight images")
-        if self.command_max_seconds < 60:
-            raise ValueError("podman command maximum must accommodate the 60 second default")
+        if self.command_max_seconds < DEFAULT_COMMAND_SECONDS:
+            raise ValueError(
+                f"podman command maximum must be at least {DEFAULT_COMMAND_SECONDS} seconds"
+            )
         if 2 * self.preview_bytes > self.output_max_bytes:
             raise ValueError("podman combined output maximum must cover both previews")
         if self.tmpfs_bytes > self.memory_bytes:

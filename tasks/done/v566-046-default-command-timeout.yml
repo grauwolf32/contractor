@@ -1,0 +1,58 @@
+schema_version: '1.0'
+id: V566-046
+title: Default a sandbox command to five minutes
+milestone: podman-allocation-execution
+epic: sandbox
+kind: feature
+priority: P1
+status: completed
+implementation_commit: 1eb1221db2e11379e9a5c8850b18b47e1a4205b7
+depends_on: [V566-045]
+languages: [python]
+goal: Give an ordinary or interactive command 300 seconds unless the Worker sets another duration.
+demonstration: >-
+  With a 600 second maximum, omit timeout_seconds and check the advertised
+  and effective deadline. Pass 120 then 600 explicitly and verify both.
+context:
+  validation: >-
+    The five focused suites passed 201 tests on gw-home. On macOS
+    185 passed and 16 Linux-only tests skipped. ADK default and
+    description, deterministic run and start deadlines (omitted, 120,
+    600), session validation and operator boundaries were checked.
+    Scoped Ruff, specification and task validators passed.
+  authority: >-
+    User 2026-12-17 selects a 300 second default. Keep the existing 600
+    second gw-home maximum and explicit per-command overrides. The G53
+    120 second examples were explicit choices, not defaults.
+  specification:
+    - docs/spec/tools/code-execution.md#EXE-R18
+    - docs/spec/tools/code-execution.md#EXE-R56
+    - docs/spec/tools/code-execution.md#EXE-R57
+scope:
+  in:
+    - Runtime request, tool declaration, Podman startup validation, deadlines, tests and limits documentation.
+  out:
+    - Scanner deadlines, other toolsets, stage budgets, immutable live experiment inputs and automatic retries.
+requirements:
+  - {id: R1, text: "One default for declaration, request, tool description and deadline. Keep the operator maximum able to accommodate the default."}
+  - {id: R2, text: "Use the same timeout contract on run and start. Session updates never renew the original process deadline."}
+failure_outcomes:
+  - operation: Validate a command timeout
+    permanent: Reject invalid operator settings before startup and oversized requests before dispatch.
+    retryable: No automatic command retry.
+    ambiguous: Preserve the existing cleanup and fencing contract.
+    cancelled: Keep existing allocation revocation.
+    timeout: Keep the cleanup reserve and only allow confirmed recovery.
+scale:
+  cardinality: One deadline per command, shared across the interactive session.
+  work: Constant validation before launch.
+lifecycle:
+  - No new persistent state. Existing sessions keep their deadlines.
+acceptance_criteria:
+  - {id: A1, given: An omitted timeout on run or start, when: ADK declares and invokes the tool, then: The effective command deadline and declared default are 300 seconds.}
+  - {id: A2, given: An explicit timeout or a restricted maximum, when: The request or settings are validated, then: Honor valid choices and reject incompatible settings or arguments.}
+tests:
+  - command: Focused code execution toolset, Podman contracts, settings, session and coordination tests
+    covers: [A1, A2]
+  - command: python3 scripts/check_spec.py
+    covers: [A1, A2]

@@ -111,8 +111,9 @@ flowchart LR
 
 ### Allocation phases
 
-The container lives for the allocation. Finalization stops it; release removes
-it before the mounted project files:
+An allocation owns at most one container at a time. A confirmed command
+timeout can replace it before finalization. Finalization stops the current
+container and release removes it before disposing of mounted project files.
 
 ```text
 prepare:  hydrate project → start container → construct tools/Worker → ready
@@ -126,7 +127,10 @@ stateDiagram-v2
     [*] --> Running: prepare creates and starts the container after hydration
     Running --> Running: exec_command, one at a time
     Running --> Stopped: finalize, abort or lease loss
-    Running --> Stopped: timeout, cancellation, output limit, uncertain engine communication or unconfirmed descendant cleanup
+    Running --> Replacing: confirmed workload timeout and stop
+    Replacing --> Running: removal proved and fresh sandbox ready
+    Replacing --> Stopped: failure or loss of authority
+    Running --> Stopped: cancellation, output limit, uncertain engine communication or unconfirmed descendant cleanup
     Running --> Stopped: host guardian liveness deadline expires
     Stopped --> Removed: release confirms removal
     Stopped --> Removed: startup recovery removes a predecessor container
@@ -163,7 +167,8 @@ sequenceDiagram
 (LIM-EXE-1) when preparing an allocation that selects either Podman profile. The
 container shares that allocation's local direct project directory. Explicit
 execution tools run commands inside it; finalization stops it, and release
-removes it before deleting mounted files.
+removes it before deleting mounted files. EXE-R135 permits sequential
+replacement with no overlap in container ownership.
 
 **EXE-R2.** The ADK Worker, the A2A listener, the Artifact client and the
 existing trusted Toolsets continue to run in the Runtime process. Both Podman
@@ -268,7 +273,7 @@ environment spelling and the implementation ceilings are documented in the
 | Workspace quota | Disabled unless explicitly enabled. Each enabled slot has its own filesystem capped at 2 GiB by default (LIM-EXE-19) |
 | network | `none` in `podman@1`; fixed rootless `pasta` in operator-enabled `podman-network@1` |
 | network profile enabled | False unless explicitly enabled with immutable Runtime startup policy |
-| command timeout | 60 seconds default (LIM-EXE-6), 300 seconds operator maximum by default (LIM-EXE-7) |
+| command timeout | 300 seconds default (LIM-EXE-6), 300 seconds operator maximum by default (LIM-EXE-7) |
 | stdout/stderr previews | 32 KiB each (LIM-EXE-8) |
 | combined output limit | 1 MiB per command (LIM-EXE-9); exceeding it terminates execution |
 | preparation timeout | 30 seconds maximum by default (LIM-EXE-10), bounded by allocation prepare/lease deadlines |
@@ -518,7 +523,7 @@ files; cleanup uncertainty fences the slot (FAIL-EXE-1, LIFE-EXE-1).
 **EXE-R53.** `code-execution@1` exports only `exec_command`:
 
 ```text
-exec_command(command: string = "", cwd: string = "", timeout_seconds: integer = 60,
+exec_command(command: string = "", cwd: string = "", timeout_seconds: integer = 300,
              action: string = "run", session_id: string = "", stdin: string = "")
 ```
 
@@ -530,13 +535,15 @@ container. Podman itself is invoked with structured argv and no host shell.
 grammar ([Workspace](workspace.md)); `""` selects `/workspace`. It cannot
 select a host path, or a directory outside the mounted project through a link.
 
-**EXE-R56.** `timeout_seconds` ranges from 1 second (LIM-EXE-13) to the
+**EXE-R56.** Omitting `timeout_seconds` on `run` or `start` selects 300 seconds
+(LIM-EXE-6). The operator maximum must accommodate this default at startup.
+Session updates keep the original deadline. An explicit `timeout_seconds` ranges from 1 second (LIM-EXE-13) to the
 operator command maximum: 300 seconds by default (LIM-EXE-7), at most 3600
 seconds (LIM-EXE-14). A larger value is rejected as `sandbox_invalid_command`
 before launch; it is neither clamped silently nor fatal to the allocation
 (FAIL-EXE-2).
 
-**EXE-R57.** The tool description advertises the operator command maximum and
+**EXE-R57.** The tool description advertises the default, the operator command maximum and
 the cleanup reserve (LIM-EXE-15): the stop grace plus one second, at most half
 the budget, taken from the same budget. It names the allocation's actual
 network mode, user install location, temporary storage limit (LIM-EXE-5),
@@ -626,6 +633,7 @@ stderr: string
 stdoutTruncated: boolean
 stderrTruncated: boolean
 durationMs: nonnegative integer
+sandboxRestarted: true only after confirmed replacement, otherwise omitted
 errorCode: stable code | null
 ```
 
@@ -708,10 +716,29 @@ workspace ownership and continuing (FAIL-EXE-3).
 **EXE-R84.** The supervisor protocol and the descendant guarantee must be
 tested with adversarial fork/detach cases on the supported Podman environment.
 
-**EXE-R85.** On timeout, cancellation, a hard output-limit violation or
-uncertain engine communication after launch, the Runtime conservatively stops
-the whole container. It does not restart it or run another command in that
-allocation (FAIL-EXE-2).
+**EXE-R85.** Timeout, cancellation, hard output overflow or uncertain engine
+communication stops the whole container (FAIL-EXE-2). Only an observed
+workload timeout with the proof in EXE-R135 permits continued execution.
+
+**EXE-R135.** When the command transport reports its own elapsed time limit,
+the owner must confirm container stop and an empty workload scope while
+the allocation is still live. The workspace remains locked. Under the existing
+preparation limit (LIM-EXE-10), confirm removal of the exact old container,
+retire its guardian and prepare one fresh container and guardian on the same
+allocation lane. Preserve the workspace, network policy and image selection.
+Do not reset a revocation. No command, session input or stage is replayed.
+A timeout waiting for ownership, an uncertain response, loss of authority,
+cancellation or failure during replacement retains fatal fencing and ordinary
+release cleanup. The replacement allowance never extends command execution.
+
+**EXE-R136.** Only after successful replacement, return `timed_out` with
+`sandbox_timeout`, `sandboxRestarted: true`, no session ID and no exit code
+to the same Worker. The description explains that workspace changes may be
+partial and processes, temporary files and user installations are gone. The
+agent decides how to proceed. This also applies to an expired interactive
+session whose terminal result is collected later. Keep the failed command in
+diagnostics. Hard output overflow and explicit session stop retain their own
+outcomes.
 
 **EXE-R86.** After a normal nonzero program exit, the allocation can continue
 if cleanup is confirmed.
@@ -741,9 +768,9 @@ late export window.
 
 ### Finalization, abort and release
 
-**EXE-R91.** The container lives for the allocation, including sequential A2A
-invocations and `INPUT_REQUIRED`. An individual tool return or the completion
-of an A2A invocation does not remove it (LIFE-EXE-1).
+**EXE-R91.** Container ownership persists across tools, sequential A2A
+invocations and `INPUT_REQUIRED`. EXE-R135 replaces the container during
+the allocation without releasing its workspace (LIFE-EXE-1).
 
 **EXE-R92.** Allocation finalization and release remain distinct: finalization
 stops the container and release removes it ([Allocation
@@ -901,12 +928,12 @@ on are:
 
 Limits ([registry](../platform/limits.md)):
 
-- LIM-EXE-1 — one container per `podman@1` allocation (EXE-R1).
+- LIM-EXE-1 — one container at a time per `podman@1` allocation (EXE-R1).
 - LIM-EXE-2 — 2 vCPU default CPU limit (EXE-R18).
 - LIM-EXE-3 — 2 GiB default memory hard limit (EXE-R18).
 - LIM-EXE-4 — 256 default process limit (EXE-R18).
 - LIM-EXE-5 — 256 MiB default `/tmp` tmpfs (EXE-R18).
-- LIM-EXE-6 — 60 seconds default command timeout (EXE-R18).
+- LIM-EXE-6 — 300 seconds default command timeout (EXE-R18).
 - LIM-EXE-7 — 300 seconds default operator command maximum (EXE-R18, EXE-R56).
 - LIM-EXE-8 — 32 KiB per stdout or stderr preview (EXE-R18).
 - LIM-EXE-9 — 1 MiB combined output per command (EXE-R18, EXE-R70).
