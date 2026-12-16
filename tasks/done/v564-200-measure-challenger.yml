@@ -5,11 +5,17 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 41c369ed64b4b9b0bf8200722944c036ad2605bf
 depends_on: [V564-199]
 languages: [python]
 goal: Test whether challenging the whole initial pool provides observable counterexamples without spoiling correct alternatives.
 context:
+  report: docs/research/challenger-20261217/README.md
+  verification: >-
+    108 ordinary Runs over pilots and main, 216 trace files. Retained all failures and one missing usage interval.
+    Offline recount, research map build and link validation, focused
+    browser checks (21 tests) and task validation passed.
   authority: >-
     User 2026-12-17 requests a live DeepSeek comparison on gw-home at
     1200000 tokens per path when every initial hypothesis is wrong.
