@@ -82,6 +82,12 @@ describe("Assistant requests", () => {
       ],
     });
     expect(readTurn(run, c).answer).toBe("Hello there.");
+    expect(readTurn({ ...run, workflow: "assistant-chat@1" }, c).answer).toBe(
+      "Hello there.",
+    );
+    expect(() =>
+      readTurn({ ...run, workflow: "assistant-chat@3" }, c),
+    ).toThrow();
     for (const state of ["failed", "cancelled", "running"] as const)
       expect(readTurn({ ...run, state }, c).answer).toBeUndefined();
     expect(() => readTurn(run, { ...c, projectId: "other" })).toThrow();

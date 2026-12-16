@@ -372,6 +372,21 @@
       "findingProposalTools": [],
       "requiredWorkflowInputs": {}
     },
+    "review-summaries@1": {
+      "tools": [
+        "get_facts_summary",
+        "get_findings_summary",
+        "get_hypotheses_summary"
+      ],
+      "infrastructureChannels": {},
+      "requiresWorkspace": false,
+      "workspaceObservationTools": [],
+      "requiredSandboxProfiles": [],
+      "activeCheckTools": [],
+      "sandboxActiveCheckTools": {},
+      "findingProposalTools": [],
+      "requiredWorkflowInputs": {}
+    },
     "run-artifacts@1": {
       "tools": [
         "list_artifacts",

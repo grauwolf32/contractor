@@ -11,7 +11,10 @@ import { createMutationIdempotencyKey } from "../../mutations/idempotency";
 
 export const maxTurns = 32;
 export const maxQuestion = 4000;
-export const workflow = "assistant-chat@1";
+export const workflow = "assistant-chat@2";
+// History and deletion cover only exact, published Assistant workflows.
+export const isChatWorkflow = (ref: string) =>
+  ref === workflow || ref === "assistant-chat@1";
 export const label = { key: "assistant.ui", value: "chat" };
 export const prompts = {
   brief: [
@@ -25,9 +28,9 @@ export const prompts = {
     "Explain changes in LLM spend compared with the previous period. Mention missing costs.",
   ],
   review: [
-    "Review queue",
-    "What needs my attention?",
-    "Summarize the review backlog and suggest the next steps for the team.",
+    "Review summary",
+    "Hypotheses, facts and findings",
+    "Get the current summaries for hypotheses, facts and findings. Show the review backlog and severity breakdown. Include scope and snapshot time, and count facts within findings.",
   ],
   handoff: [
     "Draft a handoff",
@@ -114,7 +117,7 @@ export const hasContent = (c: Conversation) =>
 
 function belongs(run: RunSummary | RunStatus, chat: ChatRef) {
   return (
-    run.workflow === workflow &&
+    isChatWorkflow(run.workflow) &&
     (run.projectId ?? "") === chat.projectId &&
     run.labels[label.key] === label.value &&
     run.labels["assistant.chat"] === chat.id

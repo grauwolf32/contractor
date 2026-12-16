@@ -77,6 +77,49 @@ function completed(
 }
 
 describe("Assistant", () => {
+  it("requests current summaries without loading records or mixing in weekly analytics", async () => {
+    let payload = { parameters: {}, labels: {} };
+    const requested: string[] = [];
+    const { user } = renderApplication("/assistant", {
+      server: async (req, url) => {
+        // The global Inbox badge reads only the needs_review queue.
+        if (
+          url.pathname !== "/v1/findings" ||
+          url.searchParams.get("verdict") !== "needs_review"
+        )
+          requested.push(url.pathname);
+        if (req.method === "POST" && url.pathname === "/v1/runs") {
+          payload = await req.json();
+          return created();
+        }
+        if (url.pathname === "/v1/runs/run_chat")
+          return completed(payload.parameters, payload.labels);
+        return emptyPageOrNotFound(req, url);
+      },
+    });
+    const action = await screen.findByRole("button", {
+      name: /Review summary/,
+    });
+    await user.click(action);
+    expect(await screen.findByText("Accepted answer")).toBeVisible();
+    expect(payload).toMatchObject({
+      workflow: "assistant-chat@2",
+      labels: { "assistant.intent": "review" },
+      parameters: {
+        scope: "All projects",
+        question: expect.stringContaining("hypotheses, facts and findings"),
+      },
+    });
+    expect(payload.parameters).not.toHaveProperty("activity");
+    expect(
+      requested.filter((path) =>
+        /\/(?:review-analytics|findings|hypotheses|run-spend|check-efficiency)$/.test(
+          path,
+        ),
+      ),
+    ).toEqual([]);
+  });
+
   it("reuses the exact request on uncertain delivery and uses only the accepted answer", async () => {
     const writes: Request[] = [];
     let payload = { parameters: {}, labels: {} };

@@ -271,6 +271,9 @@ func builtInDescriptors() descriptorTable {
 					"validate_openapi",
 				},
 			},
+			"review-summaries@1": {
+				Tools: []string{contracts.FactsSummaryTool, contracts.FindingsSummaryTool, contracts.HypothesesSummaryTool},
+			},
 			"run-artifacts@1": {
 				Tools: []string{"list_artifacts", "read_artifact", "write_artifact", "write_directory_artifact"},
 			},

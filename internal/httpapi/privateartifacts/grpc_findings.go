@@ -80,3 +80,21 @@ func (h *allocationRPCServer) SelectFindings(ctx context.Context, request *pb.Fi
 	}
 	return encodeAllocationResponse(ctx, result, new(pb.FindingSelectionResponse), 256<<10)
 }
+
+const maxReviewSummaryBytes = 4 << 10
+
+func (h *allocationRPCServer) ReadReviewSummary(ctx context.Context, request *pb.ReviewSummaryRequest) (*pb.ReviewSummaryResponse, error) {
+	if runtimewire.DecodeDomain(request, &struct{}{}, maxReviewSummaryBytes, maxReviewSummaryBytes+rpcEnvelopeBytes) != nil {
+		return nil, allocationDomainError(ctx, errInvalidRequest)
+	}
+	var result findingintake.ReviewSummary
+	err := h.withFindings(ctx, func(ctx context.Context, grant controlplane.AllocationGrant) error {
+		var err error
+		result, err = h.owner.dependencies.ProjectFindings.ReadReviewSummary(ctx, grant)
+		return err
+	})
+	if err != nil {
+		return nil, allocationDomainError(ctx, err)
+	}
+	return encodeAllocationResponse(ctx, result, new(pb.ReviewSummaryResponse), maxReviewSummaryBytes)
+}

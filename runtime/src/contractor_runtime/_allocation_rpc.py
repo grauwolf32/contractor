@@ -191,6 +191,16 @@ class AllocationRPC:
             1 << 20,
         )
 
+    async def read_review_summary(self, allocation_id):
+        return await self._call(
+            allocation_id,
+            "ReadReviewSummary",
+            {},
+            runtime_pb2.ReviewSummaryRequest,
+            4096,
+            self._timeout,
+        )
+
     async def list_findings(self, allocation_id, value):
         return await self._call(
             allocation_id,

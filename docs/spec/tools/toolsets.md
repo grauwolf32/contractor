@@ -806,3 +806,35 @@ question can ask again after that response, on the same Worker or the
 designated intermediate receiver.
 For `compact@1` the Runtime-owned `read_context_history` is available on both
 sides of the wait under [WRK-R212](../execution/worker.md).
+
+### Read-only review summaries
+
+**TLS-R52.** The `review-summaries@1` Toolset exposes three independently
+selected functions without arguments. Server derives the owner and optional
+Project from the ordinary Run bound to the exact live allocation. A Project
+Run sees only that active Project. A standalone Run sees the owner's active
+Projects. A missing or inactive selected Project denies access. Exclude managed
+evaluation Projects, evaluation Runs and checks, deleting checks and records
+without a non-evaluation source. Recheck the read policy, selected tools,
+fences, process identity and durable allocation before serving any counts.
+No selection grants access to individual records or writes.
+
+- `get_hypotheses_summary` reports current hypotheses, total revisions
+  including originals, checks with hypotheses and the subset of hypotheses
+  in completed, failed or cancelled checks. These are check states only.
+- `get_findings_summary` counts canonical records once by current review state
+  and effective severity, including unknown. Apply
+  [FND-R235](../findings/findings.md). Unassessed informational records are a
+  separate bucket from needs review. The analyst-rated count overlaps states.
+- `get_facts_summary` reports the same review buckets for the informational
+  subset. It contributes no extra records to the findings total.
+
+On first use, request all granted sections through
+[CTL-R176](../execution/control-plane.md) in one read-only repeatable snapshot.
+Return only the requested section, its scope and UTC observation time to the
+model. This keeps simultaneous counts consistent and avoids passing lists
+through chat. Reuse the snapshot only within that allocation. Apply a ten-second
+storage deadline and the existing caller deadline. A rejected, malformed or
+unavailable snapshot yields `review_summary_unavailable` for the turn.
+Cancellation propagates. Discard the snapshot on release. Reconsider this
+boundary if a future consumer needs dated historical comparisons.

@@ -63,6 +63,7 @@ from contractor_runtime.toolsets.interactsh.tools import InteractshToolsetFactor
 from contractor_runtime.toolsets.likec4.tools import LikeC4ToolsetFactory
 from contractor_runtime.toolsets.memory.tools import MemoryToolsetFactory
 from contractor_runtime.toolsets.openapi.tools import OpenAPIToolsetFactory
+from contractor_runtime.toolsets.review_summaries.tools import ReviewSummaryFactory
 from contractor_runtime.toolsets.run_artifacts.tools import RunArtifactsToolsetFactory
 from contractor_runtime.toolsets.scan.tools import ScanToolsetFactory
 from contractor_runtime.toolsets.security_findings.facades import (
@@ -344,6 +345,7 @@ def built_in_factories(
             ),
             BrowserToolsetFactory.ref: BrowserToolsetFactory(artifact_client_factory),
             artifact_toolset.ref: artifact_toolset,
+            ReviewSummaryFactory.ref: ReviewSummaryFactory(artifact_client_factory),
             sitemap_toolset.ref: sitemap_toolset,
             audit_results_toolset.ref: audit_results_toolset,
             AuditProposalsToolsetFactory.ref: AuditProposalsToolsetFactory(artifact_client_factory),

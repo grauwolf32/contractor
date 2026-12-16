@@ -353,7 +353,7 @@ bottom) with the destinations and routes shown in [Navigation](#navigation).
 Expanding a panel keeps the same Project, draft, attachments and pending Run.
 A scope change opens a separate conversation. The signed-in shell owns drafts
 and pins in memory only. Persist a submitted turn as an ordinary owner or
-Project Run of `assistant-chat@1`. Its labels identify a conversation and intent
+Project Run of `assistant-chat@2`. Its labels identify a conversation and intent
 without question text. Messages and submitted files inherit Run visibility,
 cost and retention. Use paged Run history and load one selected response at a
 time. Only a successful reply with matching scope and conversation can be
@@ -370,7 +370,17 @@ evaluation Runs. The browser has no Gateway credentials. The ordinary Worker
 uses configured model selection and scheduling. Retry an unconfirmed request
 with the same key and payload. Observe cancellation through the terminal state.
 
-The chat Worker has no tools. Only an explicit UI confirmation may save
+The chat Worker may call only the three read-only summary tools from
+[TLS-R52](../tools/toolsets.md). Both entry points offer **Review summary**
+for the current scope. This shortcut requests all three views without
+attaching seven-day activity. Free-form questions can also use these tools.
+Current records and seven-day activity have independent dates and counts.
+An unavailable summary leaves its counts unknown. History and confirmed
+deletion recognize only the exact published chat identities
+`assistant-chat@1` and `assistant-chat@2` within the same conversation and
+scope. A new message always uses the current Workflow and model preview.
+
+Only an explicit UI confirmation may save
 reviewed Markdown as a new Project material or launch a separate operation.
 Offer the Project overview check and the document composition, text comparison
 and architecture drafting Workflows. Show Project, selected action and exact

@@ -104,6 +104,7 @@ type AllocationGrant struct {
 	Lost                 bool
 	SitemapPolicy        *contracts.ProjectSitemapPolicy
 	SitemapTools         []string
+	ReviewSummaryTools   []string
 	FindingTools         []string
 	HTTPResultEvidence   bool
 	ProjectArtifactReads []ProjectArtifactReadTarget

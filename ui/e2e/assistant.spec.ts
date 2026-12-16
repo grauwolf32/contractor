@@ -47,7 +47,7 @@ for (const [theme, width] of [
       if (url.pathname === "/v1/runs") {
         const row = {
           runId,
-          workflow: "assistant-chat@1",
+          workflow: "assistant-chat@2",
           projectId: "project_shop",
           labels,
           state: "succeeded",
@@ -90,7 +90,7 @@ for (const [theme, width] of [
           route,
           runStatus(runId, {
             projectId: "project_shop",
-            workflow: "assistant-chat@1",
+            workflow: "assistant-chat@2",
             labels,
             parameters,
             state: "pending",
@@ -104,7 +104,7 @@ for (const [theme, width] of [
             projectId: "project_shop",
             labels,
             parameters,
-            workflow: "assistant-chat@1",
+            workflow: "assistant-chat@2",
             attempts: [
               stageAttempt("reply_1", {
                 stage: "reply",
@@ -259,10 +259,14 @@ for (const [theme, width] of [
     }
     await page.goto("/assistant");
     await expect(page.getByText("What can I help with?")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Review summary/ }),
+    ).toBeVisible();
     await capture("new");
     await page.goto("/projects/project_shop/artifacts");
     await button("Ask Assistant").click();
     await expect(page.getByText("Ask about Invoice Lab")).toBeVisible();
+    await expect(button("Review summary")).toBeVisible();
     await input.fill("Draft a weekly update");
     await expect(button("Send message")).toBeEnabled();
     await capture("drawer");
@@ -287,7 +291,7 @@ for (const [theme, width] of [
     await expect(
       page.getByText("The draft is ready for review."),
     ).toBeVisible();
-    expect(writes).toEqual(["assistant-chat@1"]);
+    expect(writes).toEqual(["assistant-chat@2"]);
     expect(parameters).toMatchObject({
       scope: "Invoice Lab",
       question: "Draft a weekly update",
@@ -352,6 +356,17 @@ for (const [theme, width] of [
         .filter({ visible: true }),
     ).toBeVisible();
     expect(writes).toHaveLength(1);
+    await page.goto("/projects/project_shop/artifacts");
+    await button("Ask Assistant").click();
+    await button("Review summary").click();
+    await expect(
+      page.getByText("The draft is ready for review."),
+    ).toBeVisible();
+    expect(writes).toEqual(["assistant-chat@2", "assistant-chat@2"]);
+    expect(parameters).toEqual({
+      scope: "Invoice Lab",
+      question: expect.stringContaining("hypotheses, facts and findings"),
+    });
     expect(errors).toEqual([]);
   });
 }

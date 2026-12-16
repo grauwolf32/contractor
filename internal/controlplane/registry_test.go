@@ -1588,3 +1588,25 @@ func TestPlacementChecksTimeInsideRegistryLock(t *testing.T) {
 		t.Fatalf("expired assignment: %v", err)
 	}
 }
+
+func TestReviewSummaryGrantIsDetachedAndNarrow(t *testing.T) {
+	registry := newTestRegistry(t, newTestClock())
+	reg := testRegistration("summary-agent")
+	reg.SupportedToolsets = append(reg.SupportedToolsets, control.ToolsetCapability{Ref: "review-summaries@1", Tools: []string{contracts.FactsSummaryTool, contracts.FindingsSummaryTool}})
+	registerReadyWith(t, registry, reg)
+	template := testTemplate(t)
+	template.Toolsets = []contracts.ToolsetSelection{{Ref: contracts.ToolsetRef{ToolsetID: "review-summaries", Version: "1"}, Tools: []string{contracts.FactsSummaryTool}}}
+	reservations, err := registry.ReserveAll(ReservationRequest{RunID: "summary-run", StageExecutionID: "summary-stage", Bindings: []BindingRequirement{testBinding(t, "builder", "builder", template)}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	grant := reservations[0].Grant
+	if len(grant.ReviewSummaryTools) != 1 || grant.ReviewSummaryTools[0] != contracts.FactsSummaryTool || len(grant.FindingTools) != 0 {
+		t.Fatal("incorrect summary grant")
+	}
+	grant.ReviewSummaryTools[0] = contracts.FindingsSummaryTool
+	current, err := registry.GetGrant(grant.AllocationID)
+	if err != nil || current.ReviewSummaryTools[0] != contracts.FactsSummaryTool {
+		t.Fatal("grant aliases the returned selection")
+	}
+}

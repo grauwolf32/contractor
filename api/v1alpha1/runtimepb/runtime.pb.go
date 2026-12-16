@@ -9987,6 +9987,379 @@ func (x *ListOfSandboxImage) GetValues() []*SandboxImage {
 	return nil
 }
 
+// Scope and available sections are derived from the allocation alone.
+type ReviewSummaryRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReviewSummaryRequest) Reset() {
+	*x = ReviewSummaryRequest{}
+	mi := &file_runtime_proto_msgTypes[152]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReviewSummaryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReviewSummaryRequest) ProtoMessage() {}
+
+func (x *ReviewSummaryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_runtime_proto_msgTypes[152]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReviewSummaryRequest.ProtoReflect.Descriptor instead.
+func (*ReviewSummaryRequest) Descriptor() ([]byte, []int) {
+	return file_runtime_proto_rawDescGZIP(), []int{152}
+}
+
+type ReviewSummaryResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AsOf          *string                `protobuf:"bytes,1,opt,name=as_of,json=asOf,proto3,oneof" json:"as_of,omitempty"`
+	Scope         *string                `protobuf:"bytes,2,opt,name=scope,proto3,oneof" json:"scope,omitempty"`
+	Hypotheses    *HypothesisCounts      `protobuf:"bytes,3,opt,name=hypotheses,proto3" json:"hypotheses,omitempty"`
+	Facts         *ReviewCounts          `protobuf:"bytes,4,opt,name=facts,proto3" json:"facts,omitempty"`
+	Findings      *ReviewCounts          `protobuf:"bytes,5,opt,name=findings,proto3" json:"findings,omitempty"`
+	Severity      *SeverityCounts        `protobuf:"bytes,6,opt,name=severity,proto3" json:"severity,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReviewSummaryResponse) Reset() {
+	*x = ReviewSummaryResponse{}
+	mi := &file_runtime_proto_msgTypes[153]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReviewSummaryResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReviewSummaryResponse) ProtoMessage() {}
+
+func (x *ReviewSummaryResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_runtime_proto_msgTypes[153]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReviewSummaryResponse.ProtoReflect.Descriptor instead.
+func (*ReviewSummaryResponse) Descriptor() ([]byte, []int) {
+	return file_runtime_proto_rawDescGZIP(), []int{153}
+}
+
+func (x *ReviewSummaryResponse) GetAsOf() string {
+	if x != nil && x.AsOf != nil {
+		return *x.AsOf
+	}
+	return ""
+}
+
+func (x *ReviewSummaryResponse) GetScope() string {
+	if x != nil && x.Scope != nil {
+		return *x.Scope
+	}
+	return ""
+}
+
+func (x *ReviewSummaryResponse) GetHypotheses() *HypothesisCounts {
+	if x != nil {
+		return x.Hypotheses
+	}
+	return nil
+}
+
+func (x *ReviewSummaryResponse) GetFacts() *ReviewCounts {
+	if x != nil {
+		return x.Facts
+	}
+	return nil
+}
+
+func (x *ReviewSummaryResponse) GetFindings() *ReviewCounts {
+	if x != nil {
+		return x.Findings
+	}
+	return nil
+}
+
+func (x *ReviewSummaryResponse) GetSeverity() *SeverityCounts {
+	if x != nil {
+		return x.Severity
+	}
+	return nil
+}
+
+type HypothesisCounts struct {
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	Total                *uint64                `protobuf:"varint,1,opt,name=total,proto3,oneof" json:"total,omitempty"`
+	Revisions            *uint64                `protobuf:"varint,2,opt,name=revisions,proto3,oneof" json:"revisions,omitempty"`
+	ChecksWithHypotheses *uint64                `protobuf:"varint,3,opt,name=checks_with_hypotheses,json=checksWithHypotheses,proto3,oneof" json:"checks_with_hypotheses,omitempty"`
+	InFinishedChecks     *uint64                `protobuf:"varint,4,opt,name=in_finished_checks,json=inFinishedChecks,proto3,oneof" json:"in_finished_checks,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *HypothesisCounts) Reset() {
+	*x = HypothesisCounts{}
+	mi := &file_runtime_proto_msgTypes[154]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HypothesisCounts) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HypothesisCounts) ProtoMessage() {}
+
+func (x *HypothesisCounts) ProtoReflect() protoreflect.Message {
+	mi := &file_runtime_proto_msgTypes[154]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HypothesisCounts.ProtoReflect.Descriptor instead.
+func (*HypothesisCounts) Descriptor() ([]byte, []int) {
+	return file_runtime_proto_rawDescGZIP(), []int{154}
+}
+
+func (x *HypothesisCounts) GetTotal() uint64 {
+	if x != nil && x.Total != nil {
+		return *x.Total
+	}
+	return 0
+}
+
+func (x *HypothesisCounts) GetRevisions() uint64 {
+	if x != nil && x.Revisions != nil {
+		return *x.Revisions
+	}
+	return 0
+}
+
+func (x *HypothesisCounts) GetChecksWithHypotheses() uint64 {
+	if x != nil && x.ChecksWithHypotheses != nil {
+		return *x.ChecksWithHypotheses
+	}
+	return 0
+}
+
+func (x *HypothesisCounts) GetInFinishedChecks() uint64 {
+	if x != nil && x.InFinishedChecks != nil {
+		return *x.InFinishedChecks
+	}
+	return 0
+}
+
+type ReviewCounts struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Total          *uint64                `protobuf:"varint,1,opt,name=total,proto3,oneof" json:"total,omitempty"`
+	NeedsReview    *uint64                `protobuf:"varint,2,opt,name=needs_review,json=needsReview,proto3,oneof" json:"needs_review,omitempty"`
+	UnassessedInfo *uint64                `protobuf:"varint,3,opt,name=unassessed_info,json=unassessedInfo,proto3,oneof" json:"unassessed_info,omitempty"`
+	NeedsEvidence  *uint64                `protobuf:"varint,4,opt,name=needs_evidence,json=needsEvidence,proto3,oneof" json:"needs_evidence,omitempty"`
+	Confirmed      *uint64                `protobuf:"varint,5,opt,name=confirmed,proto3,oneof" json:"confirmed,omitempty"`
+	Rejected       *uint64                `protobuf:"varint,6,opt,name=rejected,proto3,oneof" json:"rejected,omitempty"`
+	Duplicate      *uint64                `protobuf:"varint,7,opt,name=duplicate,proto3,oneof" json:"duplicate,omitempty"`
+	AnalystRated   *uint64                `protobuf:"varint,8,opt,name=analyst_rated,json=analystRated,proto3,oneof" json:"analyst_rated,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *ReviewCounts) Reset() {
+	*x = ReviewCounts{}
+	mi := &file_runtime_proto_msgTypes[155]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReviewCounts) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReviewCounts) ProtoMessage() {}
+
+func (x *ReviewCounts) ProtoReflect() protoreflect.Message {
+	mi := &file_runtime_proto_msgTypes[155]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReviewCounts.ProtoReflect.Descriptor instead.
+func (*ReviewCounts) Descriptor() ([]byte, []int) {
+	return file_runtime_proto_rawDescGZIP(), []int{155}
+}
+
+func (x *ReviewCounts) GetTotal() uint64 {
+	if x != nil && x.Total != nil {
+		return *x.Total
+	}
+	return 0
+}
+
+func (x *ReviewCounts) GetNeedsReview() uint64 {
+	if x != nil && x.NeedsReview != nil {
+		return *x.NeedsReview
+	}
+	return 0
+}
+
+func (x *ReviewCounts) GetUnassessedInfo() uint64 {
+	if x != nil && x.UnassessedInfo != nil {
+		return *x.UnassessedInfo
+	}
+	return 0
+}
+
+func (x *ReviewCounts) GetNeedsEvidence() uint64 {
+	if x != nil && x.NeedsEvidence != nil {
+		return *x.NeedsEvidence
+	}
+	return 0
+}
+
+func (x *ReviewCounts) GetConfirmed() uint64 {
+	if x != nil && x.Confirmed != nil {
+		return *x.Confirmed
+	}
+	return 0
+}
+
+func (x *ReviewCounts) GetRejected() uint64 {
+	if x != nil && x.Rejected != nil {
+		return *x.Rejected
+	}
+	return 0
+}
+
+func (x *ReviewCounts) GetDuplicate() uint64 {
+	if x != nil && x.Duplicate != nil {
+		return *x.Duplicate
+	}
+	return 0
+}
+
+func (x *ReviewCounts) GetAnalystRated() uint64 {
+	if x != nil && x.AnalystRated != nil {
+		return *x.AnalystRated
+	}
+	return 0
+}
+
+type SeverityCounts struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Critical      *uint64                `protobuf:"varint,1,opt,name=critical,proto3,oneof" json:"critical,omitempty"`
+	High          *uint64                `protobuf:"varint,2,opt,name=high,proto3,oneof" json:"high,omitempty"`
+	Medium        *uint64                `protobuf:"varint,3,opt,name=medium,proto3,oneof" json:"medium,omitempty"`
+	Low           *uint64                `protobuf:"varint,4,opt,name=low,proto3,oneof" json:"low,omitempty"`
+	Informational *uint64                `protobuf:"varint,5,opt,name=informational,proto3,oneof" json:"informational,omitempty"`
+	Unknown       *uint64                `protobuf:"varint,6,opt,name=unknown,proto3,oneof" json:"unknown,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SeverityCounts) Reset() {
+	*x = SeverityCounts{}
+	mi := &file_runtime_proto_msgTypes[156]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SeverityCounts) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SeverityCounts) ProtoMessage() {}
+
+func (x *SeverityCounts) ProtoReflect() protoreflect.Message {
+	mi := &file_runtime_proto_msgTypes[156]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SeverityCounts.ProtoReflect.Descriptor instead.
+func (*SeverityCounts) Descriptor() ([]byte, []int) {
+	return file_runtime_proto_rawDescGZIP(), []int{156}
+}
+
+func (x *SeverityCounts) GetCritical() uint64 {
+	if x != nil && x.Critical != nil {
+		return *x.Critical
+	}
+	return 0
+}
+
+func (x *SeverityCounts) GetHigh() uint64 {
+	if x != nil && x.High != nil {
+		return *x.High
+	}
+	return 0
+}
+
+func (x *SeverityCounts) GetMedium() uint64 {
+	if x != nil && x.Medium != nil {
+		return *x.Medium
+	}
+	return 0
+}
+
+func (x *SeverityCounts) GetLow() uint64 {
+	if x != nil && x.Low != nil {
+		return *x.Low
+	}
+	return 0
+}
+
+func (x *SeverityCounts) GetInformational() uint64 {
+	if x != nil && x.Informational != nil {
+		return *x.Informational
+	}
+	return 0
+}
+
+func (x *SeverityCounts) GetUnknown() uint64 {
+	if x != nil && x.Unknown != nil {
+		return *x.Unknown
+	}
+	return 0
+}
+
 var File_runtime_proto protoreflect.FileDescriptor
 
 const file_runtime_proto_rawDesc = "" +
@@ -11118,7 +11491,62 @@ const file_runtime_proto_rawDesc = "" +
 	"\x04_pinB\b\n" +
 	"\x06_state\"W\n" +
 	"\x12ListOfSandboxImage\x12A\n" +
-	"\x06values\x18\x01 \x03(\v2).contractor.runtime.v1alpha1.SandboxImageR\x06values*\xa0\x01\n" +
+	"\x06values\x18\x01 \x03(\v2).contractor.runtime.v1alpha1.SandboxImageR\x06values\"\x16\n" +
+	"\x14ReviewSummaryRequest\"\x80\x03\n" +
+	"\x15ReviewSummaryResponse\x12\x18\n" +
+	"\x05as_of\x18\x01 \x01(\tH\x00R\x04asOf\x88\x01\x01\x12\x19\n" +
+	"\x05scope\x18\x02 \x01(\tH\x01R\x05scope\x88\x01\x01\x12M\n" +
+	"\n" +
+	"hypotheses\x18\x03 \x01(\v2-.contractor.runtime.v1alpha1.HypothesisCountsR\n" +
+	"hypotheses\x12?\n" +
+	"\x05facts\x18\x04 \x01(\v2).contractor.runtime.v1alpha1.ReviewCountsR\x05facts\x12E\n" +
+	"\bfindings\x18\x05 \x01(\v2).contractor.runtime.v1alpha1.ReviewCountsR\bfindings\x12G\n" +
+	"\bseverity\x18\x06 \x01(\v2+.contractor.runtime.v1alpha1.SeverityCountsR\bseverityB\b\n" +
+	"\x06_as_ofB\b\n" +
+	"\x06_scope\"\x88\x02\n" +
+	"\x10HypothesisCounts\x12\x19\n" +
+	"\x05total\x18\x01 \x01(\x04H\x00R\x05total\x88\x01\x01\x12!\n" +
+	"\trevisions\x18\x02 \x01(\x04H\x01R\trevisions\x88\x01\x01\x129\n" +
+	"\x16checks_with_hypotheses\x18\x03 \x01(\x04H\x02R\x14checksWithHypotheses\x88\x01\x01\x121\n" +
+	"\x12in_finished_checks\x18\x04 \x01(\x04H\x03R\x10inFinishedChecks\x88\x01\x01B\b\n" +
+	"\x06_totalB\f\n" +
+	"\n" +
+	"_revisionsB\x19\n" +
+	"\x17_checks_with_hypothesesB\x15\n" +
+	"\x13_in_finished_checks\"\xb9\x03\n" +
+	"\fReviewCounts\x12\x19\n" +
+	"\x05total\x18\x01 \x01(\x04H\x00R\x05total\x88\x01\x01\x12&\n" +
+	"\fneeds_review\x18\x02 \x01(\x04H\x01R\vneedsReview\x88\x01\x01\x12,\n" +
+	"\x0funassessed_info\x18\x03 \x01(\x04H\x02R\x0eunassessedInfo\x88\x01\x01\x12*\n" +
+	"\x0eneeds_evidence\x18\x04 \x01(\x04H\x03R\rneedsEvidence\x88\x01\x01\x12!\n" +
+	"\tconfirmed\x18\x05 \x01(\x04H\x04R\tconfirmed\x88\x01\x01\x12\x1f\n" +
+	"\brejected\x18\x06 \x01(\x04H\x05R\brejected\x88\x01\x01\x12!\n" +
+	"\tduplicate\x18\a \x01(\x04H\x06R\tduplicate\x88\x01\x01\x12(\n" +
+	"\ranalyst_rated\x18\b \x01(\x04H\aR\fanalystRated\x88\x01\x01B\b\n" +
+	"\x06_totalB\x0f\n" +
+	"\r_needs_reviewB\x12\n" +
+	"\x10_unassessed_infoB\x11\n" +
+	"\x0f_needs_evidenceB\f\n" +
+	"\n" +
+	"_confirmedB\v\n" +
+	"\t_rejectedB\f\n" +
+	"\n" +
+	"_duplicateB\x10\n" +
+	"\x0e_analyst_rated\"\x8f\x02\n" +
+	"\x0eSeverityCounts\x12\x1f\n" +
+	"\bcritical\x18\x01 \x01(\x04H\x00R\bcritical\x88\x01\x01\x12\x17\n" +
+	"\x04high\x18\x02 \x01(\x04H\x01R\x04high\x88\x01\x01\x12\x1b\n" +
+	"\x06medium\x18\x03 \x01(\x04H\x02R\x06medium\x88\x01\x01\x12\x15\n" +
+	"\x03low\x18\x04 \x01(\x04H\x03R\x03low\x88\x01\x01\x12)\n" +
+	"\rinformational\x18\x05 \x01(\x04H\x04R\rinformational\x88\x01\x01\x12\x1d\n" +
+	"\aunknown\x18\x06 \x01(\x04H\x05R\aunknown\x88\x01\x01B\v\n" +
+	"\t_criticalB\a\n" +
+	"\x05_highB\t\n" +
+	"\a_mediumB\x06\n" +
+	"\x04_lowB\x10\n" +
+	"\x0e_informationalB\n" +
+	"\n" +
+	"\b_unknown*\xa0\x01\n" +
 	"\x13FindingDocumentKind\x12 \n" +
 	"\x1cFINDING_DOCUMENT_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19FINDING_DOCUMENT_PROPOSAL\x10\x01\x12$\n" +
@@ -11127,7 +11555,7 @@ const file_runtime_proto_rawDesc = "" +
 	"\fControlPlane\x12e\n" +
 	"\tBootstrap\x12-.contractor.runtime.v1alpha1.BootstrapRequest\x1a).contractor.runtime.v1alpha1.SharedConfig\x12r\n" +
 	"\bRegister\x12..contractor.runtime.v1alpha1.AgentRegistration\x1a6.contractor.runtime.v1alpha1.AgentRegistrationResponse\x12h\n" +
-	"\tHeartbeat\x12+.contractor.runtime.v1alpha1.AgentHeartbeat\x1a..contractor.runtime.v1alpha1.HeartbeatResponse2\xd3\r\n" +
+	"\tHeartbeat\x12+.contractor.runtime.v1alpha1.AgentHeartbeat\x1a..contractor.runtime.v1alpha1.HeartbeatResponse2\xcf\x0e\n" +
 	"\n" +
 	"Allocation\x12\x7f\n" +
 	"\x10PlannerOperation\x124.contractor.runtime.v1alpha1.PlannerOperationRequest\x1a5.contractor.runtime.v1alpha1.PlannerOperationResponse\x12|\n" +
@@ -11143,7 +11571,8 @@ const file_runtime_proto_rawDesc = "" +
 	"\fListFindings\x12/.contractor.runtime.v1alpha1.FindingListRequest\x1a0.contractor.runtime.v1alpha1.FindingListResponse\x12k\n" +
 	"\vReadFinding\x12/.contractor.runtime.v1alpha1.FindingReadRequest\x1a+.contractor.runtime.v1alpha1.ProjectFinding\x12}\n" +
 	"\x0eSelectFindings\x124.contractor.runtime.v1alpha1.FindingSelectionRequest\x1a5.contractor.runtime.v1alpha1.FindingSelectionResponse\x12}\n" +
-	"\x14CheckResultArtifacts\x120.contractor.runtime.v1alpha1.ResultArtifactCheck\x1a3.contractor.runtime.v1alpha1.ResultArtifactFeedback2\xe0\x04\n" +
+	"\x14CheckResultArtifacts\x120.contractor.runtime.v1alpha1.ResultArtifactCheck\x1a3.contractor.runtime.v1alpha1.ResultArtifactFeedback\x12z\n" +
+	"\x11ReadReviewSummary\x121.contractor.runtime.v1alpha1.ReviewSummaryRequest\x1a2.contractor.runtime.v1alpha1.ReviewSummaryResponse2\xe0\x04\n" +
 	"\x10RuntimeLifecycle\x12x\n" +
 	"\aPrepare\x125.contractor.runtime.v1alpha1.PrepareAllocationRequest\x1a6.contractor.runtime.v1alpha1.PrepareAllocationResponse\x12x\n" +
 	"\bFinalize\x126.contractor.runtime.v1alpha1.FinalizeAllocationRequest\x1a4.contractor.runtime.v1alpha1.AllocationFinalResponse\x12r\n" +
@@ -11169,7 +11598,7 @@ func file_runtime_proto_rawDescGZIP() []byte {
 }
 
 var file_runtime_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_runtime_proto_msgTypes = make([]protoimpl.MessageInfo, 153)
+var file_runtime_proto_msgTypes = make([]protoimpl.MessageInfo, 158)
 var file_runtime_proto_goTypes = []any{
 	(FindingDocumentKind)(0),                  // 0: contractor.runtime.v1alpha1.FindingDocumentKind
 	(*BootstrapRequest)(nil),                  // 1: contractor.runtime.v1alpha1.BootstrapRequest
@@ -11324,8 +11753,13 @@ var file_runtime_proto_goTypes = []any{
 	(*ResultArtifactFeedback)(nil),            // 150: contractor.runtime.v1alpha1.ResultArtifactFeedback
 	(*SandboxImage)(nil),                      // 151: contractor.runtime.v1alpha1.SandboxImage
 	(*ListOfSandboxImage)(nil),                // 152: contractor.runtime.v1alpha1.ListOfSandboxImage
-	nil,                                       // 153: contractor.runtime.v1alpha1.MapOfString.ValuesEntry
-	(structpb.NullValue)(0),                   // 154: google.protobuf.NullValue
+	(*ReviewSummaryRequest)(nil),              // 153: contractor.runtime.v1alpha1.ReviewSummaryRequest
+	(*ReviewSummaryResponse)(nil),             // 154: contractor.runtime.v1alpha1.ReviewSummaryResponse
+	(*HypothesisCounts)(nil),                  // 155: contractor.runtime.v1alpha1.HypothesisCounts
+	(*ReviewCounts)(nil),                      // 156: contractor.runtime.v1alpha1.ReviewCounts
+	(*SeverityCounts)(nil),                    // 157: contractor.runtime.v1alpha1.SeverityCounts
+	nil,                                       // 158: contractor.runtime.v1alpha1.MapOfString.ValuesEntry
+	(structpb.NullValue)(0),                   // 159: google.protobuf.NullValue
 }
 var file_runtime_proto_depIdxs = []int32{
 	3,   // 0: contractor.runtime.v1alpha1.SharedConfig.limits:type_name -> contractor.runtime.v1alpha1.SharedLimits
@@ -11348,11 +11782,11 @@ var file_runtime_proto_depIdxs = []int32{
 	8,   // 17: contractor.runtime.v1alpha1.ToolsetCapability.tools:type_name -> contractor.runtime.v1alpha1.ListOfString
 	8,   // 18: contractor.runtime.v1alpha1.CompletionCapabilities.completion_contracts:type_name -> contractor.runtime.v1alpha1.ListOfString
 	16,  // 19: contractor.runtime.v1alpha1.NullableCompletionCapabilities.value:type_name -> contractor.runtime.v1alpha1.CompletionCapabilities
-	154, // 20: contractor.runtime.v1alpha1.NullableCompletionCapabilities.null:type_name -> google.protobuf.NullValue
+	159, // 20: contractor.runtime.v1alpha1.NullableCompletionCapabilities.null:type_name -> google.protobuf.NullValue
 	8,   // 21: contractor.runtime.v1alpha1.WorkspaceCapabilities.modes:type_name -> contractor.runtime.v1alpha1.ListOfString
 	19,  // 22: contractor.runtime.v1alpha1.WorkspaceCapabilities.limits:type_name -> contractor.runtime.v1alpha1.WorkspaceLimits
 	18,  // 23: contractor.runtime.v1alpha1.NullableWorkspaceCapabilities.value:type_name -> contractor.runtime.v1alpha1.WorkspaceCapabilities
-	154, // 24: contractor.runtime.v1alpha1.NullableWorkspaceCapabilities.null:type_name -> google.protobuf.NullValue
+	159, // 24: contractor.runtime.v1alpha1.NullableWorkspaceCapabilities.null:type_name -> google.protobuf.NullValue
 	24,  // 25: contractor.runtime.v1alpha1.PlannerOperationRequest.arguments:type_name -> contractor.runtime.v1alpha1.PlannerArgumentsDocument
 	25,  // 26: contractor.runtime.v1alpha1.PlannerOperationResponse.result:type_name -> contractor.runtime.v1alpha1.PlannerResultDocument
 	38,  // 27: contractor.runtime.v1alpha1.PlannerOperationResponse.failure:type_name -> contractor.runtime.v1alpha1.TerminationError
@@ -11382,7 +11816,7 @@ var file_runtime_proto_depIdxs = []int32{
 	54,  // 51: contractor.runtime.v1alpha1.WorkerCheckpoint.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
 	54,  // 52: contractor.runtime.v1alpha1.PreparedDocumentSpec.seed:type_name -> contractor.runtime.v1alpha1.ArtifactRef
 	54,  // 53: contractor.runtime.v1alpha1.PreparedDocumentSpec.progress:type_name -> contractor.runtime.v1alpha1.ArtifactRef
-	153, // 54: contractor.runtime.v1alpha1.MapOfString.values:type_name -> contractor.runtime.v1alpha1.MapOfString.ValuesEntry
+	158, // 54: contractor.runtime.v1alpha1.MapOfString.values:type_name -> contractor.runtime.v1alpha1.MapOfString.ValuesEntry
 	52,  // 55: contractor.runtime.v1alpha1.WorkerContextManagement.instructions:type_name -> contractor.runtime.v1alpha1.ResolvedInstructions
 	54,  // 56: contractor.runtime.v1alpha1.ResolvedSkill.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
 	55,  // 57: contractor.runtime.v1alpha1.ListOfResolvedSkill.values:type_name -> contractor.runtime.v1alpha1.ResolvedSkill
@@ -11402,13 +11836,13 @@ var file_runtime_proto_depIdxs = []int32{
 	64,  // 71: contractor.runtime.v1alpha1.ListOfWorkspaceSource.values:type_name -> contractor.runtime.v1alpha1.WorkspaceSource
 	54,  // 72: contractor.runtime.v1alpha1.WorkspaceState.artifact:type_name -> contractor.runtime.v1alpha1.ArtifactRef
 	61,  // 73: contractor.runtime.v1alpha1.NullableAllocationWorkspace.value:type_name -> contractor.runtime.v1alpha1.AllocationWorkspace
-	154, // 74: contractor.runtime.v1alpha1.NullableAllocationWorkspace.null:type_name -> google.protobuf.NullValue
+	159, // 74: contractor.runtime.v1alpha1.NullableAllocationWorkspace.null:type_name -> google.protobuf.NullValue
 	66,  // 75: contractor.runtime.v1alpha1.NullableWorkspaceState.value:type_name -> contractor.runtime.v1alpha1.WorkspaceState
-	154, // 76: contractor.runtime.v1alpha1.NullableWorkspaceState.null:type_name -> google.protobuf.NullValue
+	159, // 76: contractor.runtime.v1alpha1.NullableWorkspaceState.null:type_name -> google.protobuf.NullValue
 	67,  // 77: contractor.runtime.v1alpha1.NullableWorkspaceExport.value:type_name -> contractor.runtime.v1alpha1.WorkspaceExport
-	154, // 78: contractor.runtime.v1alpha1.NullableWorkspaceExport.null:type_name -> google.protobuf.NullValue
+	159, // 78: contractor.runtime.v1alpha1.NullableWorkspaceExport.null:type_name -> google.protobuf.NullValue
 	71,  // 79: contractor.runtime.v1alpha1.NullablePerformanceMetricsRequest.value:type_name -> contractor.runtime.v1alpha1.PerformanceMetricsRequest
-	154, // 80: contractor.runtime.v1alpha1.NullablePerformanceMetricsRequest.null:type_name -> google.protobuf.NullValue
+	159, // 80: contractor.runtime.v1alpha1.NullablePerformanceMetricsRequest.null:type_name -> google.protobuf.NullValue
 	54,  // 81: contractor.runtime.v1alpha1.EngagementAllocation.engagement:type_name -> contractor.runtime.v1alpha1.ArtifactRef
 	74,  // 82: contractor.runtime.v1alpha1.EngagementAllocation.http:type_name -> contractor.runtime.v1alpha1.HTTPAssignment
 	75,  // 83: contractor.runtime.v1alpha1.HTTPAssignment.limits:type_name -> contractor.runtime.v1alpha1.HTTPLimits
@@ -11428,7 +11862,7 @@ var file_runtime_proto_depIdxs = []int32{
 	84,  // 97: contractor.runtime.v1alpha1.AllocationFinalResponse.report:type_name -> contractor.runtime.v1alpha1.AllocationFinalReport
 	49,  // 98: contractor.runtime.v1alpha1.AllocationFinalReport.worker:type_name -> contractor.runtime.v1alpha1.ExecutionReportDocument
 	50,  // 99: contractor.runtime.v1alpha1.AllocationFinalReport.runtime:type_name -> contractor.runtime.v1alpha1.RuntimeReportDocument
-	154, // 100: contractor.runtime.v1alpha1.NullableString.null:type_name -> google.protobuf.NullValue
+	159, // 100: contractor.runtime.v1alpha1.NullableString.null:type_name -> google.protobuf.NullValue
 	54,  // 101: contractor.runtime.v1alpha1.ExactArtifact.ref:type_name -> contractor.runtime.v1alpha1.ArtifactRef
 	54,  // 102: contractor.runtime.v1alpha1.Material.ref:type_name -> contractor.runtime.v1alpha1.ArtifactRef
 	87,  // 103: contractor.runtime.v1alpha1.ListOfMaterial.values:type_name -> contractor.runtime.v1alpha1.Material
@@ -11518,63 +11952,69 @@ var file_runtime_proto_depIdxs = []int32{
 	147, // 187: contractor.runtime.v1alpha1.ListOfNamedResultArtifact.values:type_name -> contractor.runtime.v1alpha1.NamedResultArtifact
 	148, // 188: contractor.runtime.v1alpha1.ResultArtifactCheck.artifacts:type_name -> contractor.runtime.v1alpha1.ListOfNamedResultArtifact
 	151, // 189: contractor.runtime.v1alpha1.ListOfSandboxImage.values:type_name -> contractor.runtime.v1alpha1.SandboxImage
-	1,   // 190: contractor.runtime.v1alpha1.ControlPlane.Bootstrap:input_type -> contractor.runtime.v1alpha1.BootstrapRequest
-	12,  // 191: contractor.runtime.v1alpha1.ControlPlane.Register:input_type -> contractor.runtime.v1alpha1.AgentRegistration
-	4,   // 192: contractor.runtime.v1alpha1.ControlPlane.Heartbeat:input_type -> contractor.runtime.v1alpha1.AgentHeartbeat
-	22,  // 193: contractor.runtime.v1alpha1.Allocation.PlannerOperation:input_type -> contractor.runtime.v1alpha1.PlannerOperationRequest
-	26,  // 194: contractor.runtime.v1alpha1.Allocation.GatewayRecovery:input_type -> contractor.runtime.v1alpha1.GatewayRecoveryRequest
-	90,  // 195: contractor.runtime.v1alpha1.Allocation.SubmitAuditEvidence:input_type -> contractor.runtime.v1alpha1.AuditEvidenceRequest
-	95,  // 196: contractor.runtime.v1alpha1.Allocation.SubmitAuditJudgments:input_type -> contractor.runtime.v1alpha1.AuditJudgmentsRequest
-	109, // 197: contractor.runtime.v1alpha1.Allocation.MutateSitemap:input_type -> contractor.runtime.v1alpha1.SitemapMutationRequest
-	113, // 198: contractor.runtime.v1alpha1.Allocation.SnapshotSitemap:input_type -> contractor.runtime.v1alpha1.SitemapSnapshotRequest
-	121, // 199: contractor.runtime.v1alpha1.Allocation.CollectSitemap:input_type -> contractor.runtime.v1alpha1.SitemapCollectionRequest
-	122, // 200: contractor.runtime.v1alpha1.Allocation.ListArtifacts:input_type -> contractor.runtime.v1alpha1.ArtifactListRequest
-	124, // 201: contractor.runtime.v1alpha1.Allocation.ReadArtifactMetadata:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
-	124, // 202: contractor.runtime.v1alpha1.Allocation.CheckArtifactAccess:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
-	127, // 203: contractor.runtime.v1alpha1.Allocation.ListFindings:input_type -> contractor.runtime.v1alpha1.FindingListRequest
-	131, // 204: contractor.runtime.v1alpha1.Allocation.ReadFinding:input_type -> contractor.runtime.v1alpha1.FindingReadRequest
-	136, // 205: contractor.runtime.v1alpha1.Allocation.SelectFindings:input_type -> contractor.runtime.v1alpha1.FindingSelectionRequest
-	149, // 206: contractor.runtime.v1alpha1.Allocation.CheckResultArtifacts:input_type -> contractor.runtime.v1alpha1.ResultArtifactCheck
-	32,  // 207: contractor.runtime.v1alpha1.RuntimeLifecycle.Prepare:input_type -> contractor.runtime.v1alpha1.PrepareAllocationRequest
-	34,  // 208: contractor.runtime.v1alpha1.RuntimeLifecycle.Finalize:input_type -> contractor.runtime.v1alpha1.FinalizeAllocationRequest
-	35,  // 209: contractor.runtime.v1alpha1.RuntimeLifecycle.Abort:input_type -> contractor.runtime.v1alpha1.AbortAllocationRequest
-	36,  // 210: contractor.runtime.v1alpha1.RuntimeLifecycle.Release:input_type -> contractor.runtime.v1alpha1.ReleaseAllocationRequest
-	28,  // 211: contractor.runtime.v1alpha1.RuntimeLifecycle.ReadState:input_type -> contractor.runtime.v1alpha1.StateReadRequest
-	124, // 212: contractor.runtime.v1alpha1.Artifact.Read:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
-	122, // 213: contractor.runtime.v1alpha1.Artifact.ReadPrefixBatch:input_type -> contractor.runtime.v1alpha1.ArtifactListRequest
-	141, // 214: contractor.runtime.v1alpha1.Artifact.Write:input_type -> contractor.runtime.v1alpha1.ArtifactWriteFrame
-	144, // 215: contractor.runtime.v1alpha1.Artifact.SubmitFinding:input_type -> contractor.runtime.v1alpha1.FindingSubmissionFrame
-	2,   // 216: contractor.runtime.v1alpha1.ControlPlane.Bootstrap:output_type -> contractor.runtime.v1alpha1.SharedConfig
-	13,  // 217: contractor.runtime.v1alpha1.ControlPlane.Register:output_type -> contractor.runtime.v1alpha1.AgentRegistrationResponse
-	5,   // 218: contractor.runtime.v1alpha1.ControlPlane.Heartbeat:output_type -> contractor.runtime.v1alpha1.HeartbeatResponse
-	23,  // 219: contractor.runtime.v1alpha1.Allocation.PlannerOperation:output_type -> contractor.runtime.v1alpha1.PlannerOperationResponse
-	27,  // 220: contractor.runtime.v1alpha1.Allocation.GatewayRecovery:output_type -> contractor.runtime.v1alpha1.GatewayRecoveryResponse
-	91,  // 221: contractor.runtime.v1alpha1.Allocation.SubmitAuditEvidence:output_type -> contractor.runtime.v1alpha1.AuditEvidenceReceipt
-	100, // 222: contractor.runtime.v1alpha1.Allocation.SubmitAuditJudgments:output_type -> contractor.runtime.v1alpha1.AuditJudgmentsResponse
-	111, // 223: contractor.runtime.v1alpha1.Allocation.MutateSitemap:output_type -> contractor.runtime.v1alpha1.SitemapMutationResponse
-	115, // 224: contractor.runtime.v1alpha1.Allocation.SnapshotSitemap:output_type -> contractor.runtime.v1alpha1.SitemapSnapshotResponse
-	111, // 225: contractor.runtime.v1alpha1.Allocation.CollectSitemap:output_type -> contractor.runtime.v1alpha1.SitemapMutationResponse
-	123, // 226: contractor.runtime.v1alpha1.Allocation.ListArtifacts:output_type -> contractor.runtime.v1alpha1.ArtifactListResponse
-	125, // 227: contractor.runtime.v1alpha1.Allocation.ReadArtifactMetadata:output_type -> contractor.runtime.v1alpha1.ArtifactMetadataResponse
-	126, // 228: contractor.runtime.v1alpha1.Allocation.CheckArtifactAccess:output_type -> contractor.runtime.v1alpha1.ArtifactAccessResponse
-	130, // 229: contractor.runtime.v1alpha1.Allocation.ListFindings:output_type -> contractor.runtime.v1alpha1.FindingListResponse
-	132, // 230: contractor.runtime.v1alpha1.Allocation.ReadFinding:output_type -> contractor.runtime.v1alpha1.ProjectFinding
-	137, // 231: contractor.runtime.v1alpha1.Allocation.SelectFindings:output_type -> contractor.runtime.v1alpha1.FindingSelectionResponse
-	150, // 232: contractor.runtime.v1alpha1.Allocation.CheckResultArtifacts:output_type -> contractor.runtime.v1alpha1.ResultArtifactFeedback
-	33,  // 233: contractor.runtime.v1alpha1.RuntimeLifecycle.Prepare:output_type -> contractor.runtime.v1alpha1.PrepareAllocationResponse
-	83,  // 234: contractor.runtime.v1alpha1.RuntimeLifecycle.Finalize:output_type -> contractor.runtime.v1alpha1.AllocationFinalResponse
-	83,  // 235: contractor.runtime.v1alpha1.RuntimeLifecycle.Abort:output_type -> contractor.runtime.v1alpha1.AllocationFinalResponse
-	37,  // 236: contractor.runtime.v1alpha1.RuntimeLifecycle.Release:output_type -> contractor.runtime.v1alpha1.ReleaseAllocationResponse
-	29,  // 237: contractor.runtime.v1alpha1.RuntimeLifecycle.ReadState:output_type -> contractor.runtime.v1alpha1.StateReadResponse
-	139, // 238: contractor.runtime.v1alpha1.Artifact.Read:output_type -> contractor.runtime.v1alpha1.ArtifactReadFrame
-	139, // 239: contractor.runtime.v1alpha1.Artifact.ReadPrefixBatch:output_type -> contractor.runtime.v1alpha1.ArtifactReadFrame
-	138, // 240: contractor.runtime.v1alpha1.Artifact.Write:output_type -> contractor.runtime.v1alpha1.ArtifactPayloadMetadata
-	146, // 241: contractor.runtime.v1alpha1.Artifact.SubmitFinding:output_type -> contractor.runtime.v1alpha1.FindingSubmissionReceipt
-	216, // [216:242] is the sub-list for method output_type
-	190, // [190:216] is the sub-list for method input_type
-	190, // [190:190] is the sub-list for extension type_name
-	190, // [190:190] is the sub-list for extension extendee
-	0,   // [0:190] is the sub-list for field type_name
+	155, // 190: contractor.runtime.v1alpha1.ReviewSummaryResponse.hypotheses:type_name -> contractor.runtime.v1alpha1.HypothesisCounts
+	156, // 191: contractor.runtime.v1alpha1.ReviewSummaryResponse.facts:type_name -> contractor.runtime.v1alpha1.ReviewCounts
+	156, // 192: contractor.runtime.v1alpha1.ReviewSummaryResponse.findings:type_name -> contractor.runtime.v1alpha1.ReviewCounts
+	157, // 193: contractor.runtime.v1alpha1.ReviewSummaryResponse.severity:type_name -> contractor.runtime.v1alpha1.SeverityCounts
+	1,   // 194: contractor.runtime.v1alpha1.ControlPlane.Bootstrap:input_type -> contractor.runtime.v1alpha1.BootstrapRequest
+	12,  // 195: contractor.runtime.v1alpha1.ControlPlane.Register:input_type -> contractor.runtime.v1alpha1.AgentRegistration
+	4,   // 196: contractor.runtime.v1alpha1.ControlPlane.Heartbeat:input_type -> contractor.runtime.v1alpha1.AgentHeartbeat
+	22,  // 197: contractor.runtime.v1alpha1.Allocation.PlannerOperation:input_type -> contractor.runtime.v1alpha1.PlannerOperationRequest
+	26,  // 198: contractor.runtime.v1alpha1.Allocation.GatewayRecovery:input_type -> contractor.runtime.v1alpha1.GatewayRecoveryRequest
+	90,  // 199: contractor.runtime.v1alpha1.Allocation.SubmitAuditEvidence:input_type -> contractor.runtime.v1alpha1.AuditEvidenceRequest
+	95,  // 200: contractor.runtime.v1alpha1.Allocation.SubmitAuditJudgments:input_type -> contractor.runtime.v1alpha1.AuditJudgmentsRequest
+	109, // 201: contractor.runtime.v1alpha1.Allocation.MutateSitemap:input_type -> contractor.runtime.v1alpha1.SitemapMutationRequest
+	113, // 202: contractor.runtime.v1alpha1.Allocation.SnapshotSitemap:input_type -> contractor.runtime.v1alpha1.SitemapSnapshotRequest
+	121, // 203: contractor.runtime.v1alpha1.Allocation.CollectSitemap:input_type -> contractor.runtime.v1alpha1.SitemapCollectionRequest
+	122, // 204: contractor.runtime.v1alpha1.Allocation.ListArtifacts:input_type -> contractor.runtime.v1alpha1.ArtifactListRequest
+	124, // 205: contractor.runtime.v1alpha1.Allocation.ReadArtifactMetadata:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
+	124, // 206: contractor.runtime.v1alpha1.Allocation.CheckArtifactAccess:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
+	127, // 207: contractor.runtime.v1alpha1.Allocation.ListFindings:input_type -> contractor.runtime.v1alpha1.FindingListRequest
+	131, // 208: contractor.runtime.v1alpha1.Allocation.ReadFinding:input_type -> contractor.runtime.v1alpha1.FindingReadRequest
+	136, // 209: contractor.runtime.v1alpha1.Allocation.SelectFindings:input_type -> contractor.runtime.v1alpha1.FindingSelectionRequest
+	149, // 210: contractor.runtime.v1alpha1.Allocation.CheckResultArtifacts:input_type -> contractor.runtime.v1alpha1.ResultArtifactCheck
+	153, // 211: contractor.runtime.v1alpha1.Allocation.ReadReviewSummary:input_type -> contractor.runtime.v1alpha1.ReviewSummaryRequest
+	32,  // 212: contractor.runtime.v1alpha1.RuntimeLifecycle.Prepare:input_type -> contractor.runtime.v1alpha1.PrepareAllocationRequest
+	34,  // 213: contractor.runtime.v1alpha1.RuntimeLifecycle.Finalize:input_type -> contractor.runtime.v1alpha1.FinalizeAllocationRequest
+	35,  // 214: contractor.runtime.v1alpha1.RuntimeLifecycle.Abort:input_type -> contractor.runtime.v1alpha1.AbortAllocationRequest
+	36,  // 215: contractor.runtime.v1alpha1.RuntimeLifecycle.Release:input_type -> contractor.runtime.v1alpha1.ReleaseAllocationRequest
+	28,  // 216: contractor.runtime.v1alpha1.RuntimeLifecycle.ReadState:input_type -> contractor.runtime.v1alpha1.StateReadRequest
+	124, // 217: contractor.runtime.v1alpha1.Artifact.Read:input_type -> contractor.runtime.v1alpha1.ArtifactReadTarget
+	122, // 218: contractor.runtime.v1alpha1.Artifact.ReadPrefixBatch:input_type -> contractor.runtime.v1alpha1.ArtifactListRequest
+	141, // 219: contractor.runtime.v1alpha1.Artifact.Write:input_type -> contractor.runtime.v1alpha1.ArtifactWriteFrame
+	144, // 220: contractor.runtime.v1alpha1.Artifact.SubmitFinding:input_type -> contractor.runtime.v1alpha1.FindingSubmissionFrame
+	2,   // 221: contractor.runtime.v1alpha1.ControlPlane.Bootstrap:output_type -> contractor.runtime.v1alpha1.SharedConfig
+	13,  // 222: contractor.runtime.v1alpha1.ControlPlane.Register:output_type -> contractor.runtime.v1alpha1.AgentRegistrationResponse
+	5,   // 223: contractor.runtime.v1alpha1.ControlPlane.Heartbeat:output_type -> contractor.runtime.v1alpha1.HeartbeatResponse
+	23,  // 224: contractor.runtime.v1alpha1.Allocation.PlannerOperation:output_type -> contractor.runtime.v1alpha1.PlannerOperationResponse
+	27,  // 225: contractor.runtime.v1alpha1.Allocation.GatewayRecovery:output_type -> contractor.runtime.v1alpha1.GatewayRecoveryResponse
+	91,  // 226: contractor.runtime.v1alpha1.Allocation.SubmitAuditEvidence:output_type -> contractor.runtime.v1alpha1.AuditEvidenceReceipt
+	100, // 227: contractor.runtime.v1alpha1.Allocation.SubmitAuditJudgments:output_type -> contractor.runtime.v1alpha1.AuditJudgmentsResponse
+	111, // 228: contractor.runtime.v1alpha1.Allocation.MutateSitemap:output_type -> contractor.runtime.v1alpha1.SitemapMutationResponse
+	115, // 229: contractor.runtime.v1alpha1.Allocation.SnapshotSitemap:output_type -> contractor.runtime.v1alpha1.SitemapSnapshotResponse
+	111, // 230: contractor.runtime.v1alpha1.Allocation.CollectSitemap:output_type -> contractor.runtime.v1alpha1.SitemapMutationResponse
+	123, // 231: contractor.runtime.v1alpha1.Allocation.ListArtifacts:output_type -> contractor.runtime.v1alpha1.ArtifactListResponse
+	125, // 232: contractor.runtime.v1alpha1.Allocation.ReadArtifactMetadata:output_type -> contractor.runtime.v1alpha1.ArtifactMetadataResponse
+	126, // 233: contractor.runtime.v1alpha1.Allocation.CheckArtifactAccess:output_type -> contractor.runtime.v1alpha1.ArtifactAccessResponse
+	130, // 234: contractor.runtime.v1alpha1.Allocation.ListFindings:output_type -> contractor.runtime.v1alpha1.FindingListResponse
+	132, // 235: contractor.runtime.v1alpha1.Allocation.ReadFinding:output_type -> contractor.runtime.v1alpha1.ProjectFinding
+	137, // 236: contractor.runtime.v1alpha1.Allocation.SelectFindings:output_type -> contractor.runtime.v1alpha1.FindingSelectionResponse
+	150, // 237: contractor.runtime.v1alpha1.Allocation.CheckResultArtifacts:output_type -> contractor.runtime.v1alpha1.ResultArtifactFeedback
+	154, // 238: contractor.runtime.v1alpha1.Allocation.ReadReviewSummary:output_type -> contractor.runtime.v1alpha1.ReviewSummaryResponse
+	33,  // 239: contractor.runtime.v1alpha1.RuntimeLifecycle.Prepare:output_type -> contractor.runtime.v1alpha1.PrepareAllocationResponse
+	83,  // 240: contractor.runtime.v1alpha1.RuntimeLifecycle.Finalize:output_type -> contractor.runtime.v1alpha1.AllocationFinalResponse
+	83,  // 241: contractor.runtime.v1alpha1.RuntimeLifecycle.Abort:output_type -> contractor.runtime.v1alpha1.AllocationFinalResponse
+	37,  // 242: contractor.runtime.v1alpha1.RuntimeLifecycle.Release:output_type -> contractor.runtime.v1alpha1.ReleaseAllocationResponse
+	29,  // 243: contractor.runtime.v1alpha1.RuntimeLifecycle.ReadState:output_type -> contractor.runtime.v1alpha1.StateReadResponse
+	139, // 244: contractor.runtime.v1alpha1.Artifact.Read:output_type -> contractor.runtime.v1alpha1.ArtifactReadFrame
+	139, // 245: contractor.runtime.v1alpha1.Artifact.ReadPrefixBatch:output_type -> contractor.runtime.v1alpha1.ArtifactReadFrame
+	138, // 246: contractor.runtime.v1alpha1.Artifact.Write:output_type -> contractor.runtime.v1alpha1.ArtifactPayloadMetadata
+	146, // 247: contractor.runtime.v1alpha1.Artifact.SubmitFinding:output_type -> contractor.runtime.v1alpha1.FindingSubmissionReceipt
+	221, // [221:248] is the sub-list for method output_type
+	194, // [194:221] is the sub-list for method input_type
+	194, // [194:194] is the sub-list for extension type_name
+	194, // [194:194] is the sub-list for extension extendee
+	0,   // [0:194] is the sub-list for field type_name
 }
 
 func init() { file_runtime_proto_init() }
@@ -11741,13 +12181,17 @@ func file_runtime_proto_init() {
 	file_runtime_proto_msgTypes[146].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[149].OneofWrappers = []any{}
 	file_runtime_proto_msgTypes[150].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[153].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[154].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[155].OneofWrappers = []any{}
+	file_runtime_proto_msgTypes[156].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_runtime_proto_rawDesc), len(file_runtime_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   153,
+			NumMessages:   158,
 			NumExtensions: 0,
 			NumServices:   4,
 		},

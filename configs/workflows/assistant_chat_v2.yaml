@@ -1,0 +1,29 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: assistant-chat, version: '2'}
+spec:
+  parameters:
+    question: {required: true, minLength: 1, maxLength: 4000}
+    history: {required: false}
+    documents: {required: false}
+    activity: {required: false}
+    scope: {required: true}
+  inputs: {}
+  outputs: {}
+  executionConfig:
+    workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
+  entryStage: reply
+  stages:
+    reply:
+      objective: Answer the current question using the supplied context and requested review counts.
+      instructions: {ref: instructions/assistant-reply.md}
+      planner: passthrough@1
+      agents:
+        assistant: {template: assistant_chat@2, namespace: assistant}
+      context: {artifacts: {}}
+      result: {artifacts: {}}
+      workflowOutputs: {}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
