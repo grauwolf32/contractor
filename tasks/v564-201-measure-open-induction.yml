@@ -1,0 +1,40 @@
+schema_version: '1.0'
+id: V564-201
+title: Compare independent hypothesis revision from a common model-generated pool
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: in_progress
+depends_on: [V564-199]
+languages: [python]
+goal: Measure recovery from missing mathematical explanations when DeepSeek must construct all rules from observations.
+context:
+  authority: >-
+    User 2026-12-17 asks for a full cycle with self-generated hypotheses,
+    two rounds of questions and both strategies on new problems after
+    calibration. The limit is 1200000 per Worker. Use the existing demo,
+    gw-home and its configured DeepSeek route.
+  review: >-
+    G53 supplied a pool. Generate one common state, branch only for
+    revision and query design, freeze predictions before each answer and
+    give identical selection instructions to separate final readers.
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R116
+    - docs/spec/tools/workspace.md#WSP-R187
+scope:
+  in:
+    - Freeze calibration, transfer cases, hidden truth, role inputs and scoring.
+    - Run the ordinary traced paths, measure intermediate predictions and final choices.
+    - Record cost and keep failures in the original denominators.
+  out:
+    - No managed leaderboard claims, production scoring rules, new server operations or host execution of model code.
+acceptance_criteria:
+  - {id: A1, text: "Verify the supplied evidence is free of hypothesis hints, both arms share the same initial state, and held-out truth stays out of Worker inputs."}
+  - {id: A2, text: "Qualify mechanics separately, then run both arms on fresh transfer cases. Score generation, revision, questions and selection against hidden truth."}
+  - {id: A3, text: "Record the outcomes, limitations, traces, costs and a reproducible recount in the report and research map."}
+tests:
+  - command: Focused G54 input and scoring controls, offline replay of committed forecasts
+    covers: [A1, A2]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A3]
