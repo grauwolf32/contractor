@@ -6,7 +6,8 @@ epic: execution-core
 kind: defect
 introduced_by: V581-005
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 8df37d7545c47e609087008c26c3330547065170
 depends_on: [V581-005]
 languages: [go, sql]
 goal: "Reconcile checkpoint operations with asynchronous model waits."
@@ -33,3 +34,5 @@ acceptance_criteria:
 tests:
   - command: "go test -tags=integration -count=1 ./internal/scheduler ./internal/runstore ./internal/httpapi/privateartifacts -run '^Test(PostgresModel|LiveAuthor|SharedLiveAuthor|WorkerCheckpoint|CheckpointRecovery|ConversationFork|HumanInput)'"
     covers: [A1, A2, A3]
+verification: >-
+  The three new real-store cases originally failed at header validation. Targeted Scheduler, RunStore and private artifact checks passed for held and transferred replies, replay and abandoned upload expiry. The test that consumes the live reply fixture follows the shared wire selection.
