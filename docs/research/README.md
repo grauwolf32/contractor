@@ -8,6 +8,8 @@
 
 [Целевой исследовательский цикл и задачи](../proposals/0067-research-cycle.md) · [Реализованный выбор проверки](../spec/execution/server-operations.md#sop-r29)
 
+[G44 · Как перепроверять один и тот же ответ](paired-intervention-20261216/README.md) · [G44](paired-intervention-20261216/metrics.json) · [G44B](paired-intervention-20261216/weighted-metrics.json)
+
 [G43 · Нужен ли второй читатель на длинном документе](long-reading-20261216/README.md) · [Результаты](long-reading-20261216/results.json)
 
 [G42 · Две независимые рецензии и Full LLM](branch-inquiry-20261216/README.md) · [Результаты](branch-inquiry-20261216/results.json)
