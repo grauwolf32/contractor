@@ -1,0 +1,286 @@
+{
+  "H": {
+    "before": {
+      "run": "run_de34b095b21b8059d844000b20598b48",
+      "initialRequest": {
+        "system": "f577927865d98e0380225823c33f33844a079346c1dd2d9de5239a8b9c4f4f97",
+        "initial": "a277a75166c4c8522345fe0f66c864ff811407eb1c711e318517b56babfc61f9",
+        "otherTools": "6f75f5d955548c2c1f659b9d5e18e16399b0ff8e581057bdf25825f611ddf01b"
+      },
+      "steps": [
+        {
+          "stage": "r1_ask",
+          "kind": "menu",
+          "modelCalls": 4,
+          "proposals": 2,
+          "sameArguments": true,
+          "exactSavedMenu": true,
+          "questions": {
+            "count": 4,
+            "oneChar": 4,
+            "min": 1,
+            "max": 1
+          },
+          "expected": {
+            "count": 0,
+            "oneChar": 0,
+            "min": null,
+            "max": null
+          }
+        },
+        {
+          "stage": "r2_ask",
+          "kind": "menu",
+          "modelCalls": 4,
+          "proposals": 3,
+          "sameArguments": true,
+          "exactSavedMenu": true,
+          "questions": {
+            "count": 7,
+            "oneChar": 7,
+            "min": 1,
+            "max": 1
+          },
+          "expected": {
+            "count": 0,
+            "oneChar": 0,
+            "min": null,
+            "max": null
+          }
+        },
+        {
+          "stage": "r3_ask",
+          "kind": "menu",
+          "modelCalls": 2,
+          "proposals": 1,
+          "sameArguments": true,
+          "exactSavedMenu": true,
+          "questions": {
+            "count": 3,
+            "oneChar": 3,
+            "min": 1,
+            "max": 1
+          },
+          "expected": {
+            "count": 0,
+            "oneChar": 0,
+            "min": null,
+            "max": null
+          }
+        }
+      ]
+    },
+    "after": {
+      "run": "run_55ad4ef201d091be2fde9796923d55a6",
+      "initialRequest": {
+        "system": "f577927865d98e0380225823c33f33844a079346c1dd2d9de5239a8b9c4f4f97",
+        "initial": "a277a75166c4c8522345fe0f66c864ff811407eb1c711e318517b56babfc61f9",
+        "otherTools": "6f75f5d955548c2c1f659b9d5e18e16399b0ff8e581057bdf25825f611ddf01b"
+      },
+      "steps": [
+        {
+          "stage": "r1_ask",
+          "kind": "menu",
+          "modelCalls": 2,
+          "proposals": 1,
+          "sameArguments": true,
+          "exactSavedMenu": true,
+          "questions": {
+            "count": 3,
+            "oneChar": 0,
+            "min": 187,
+            "max": 204
+          },
+          "expected": {
+            "count": 0,
+            "oneChar": 0,
+            "min": null,
+            "max": null
+          }
+        },
+        {
+          "stage": "r2_ask",
+          "kind": "menu",
+          "modelCalls": 2,
+          "proposals": 1,
+          "sameArguments": true,
+          "exactSavedMenu": true,
+          "questions": {
+            "count": 3,
+            "oneChar": 0,
+            "min": 137,
+            "max": 302
+          },
+          "expected": {
+            "count": 9,
+            "oneChar": 0,
+            "min": 55,
+            "max": 114
+          }
+        },
+        {
+          "stage": "r3_ask",
+          "kind": "menu",
+          "modelCalls": 2,
+          "proposals": 1,
+          "sameArguments": true,
+          "exactSavedMenu": true,
+          "questions": {
+            "count": 3,
+            "oneChar": 0,
+            "min": 393,
+            "max": 416
+          },
+          "expected": {
+            "count": 9,
+            "oneChar": 0,
+            "min": 69,
+            "max": 113
+          }
+        }
+      ]
+    }
+  },
+  "L": {
+    "before": {
+      "run": "run_df64669664dc5302c8fe02217975dd10",
+      "initialRequest": {
+        "system": "f577927865d98e0380225823c33f33844a079346c1dd2d9de5239a8b9c4f4f97",
+        "initial": "a277a75166c4c8522345fe0f66c864ff811407eb1c711e318517b56babfc61f9",
+        "otherTools": "6f75f5d955548c2c1f659b9d5e18e16399b0ff8e581057bdf25825f611ddf01b"
+      },
+      "steps": [
+        {
+          "stage": "r1_ask",
+          "kind": "menu",
+          "modelCalls": 3,
+          "proposals": 1,
+          "sameArguments": true,
+          "exactSavedMenu": true,
+          "questions": {
+            "count": 3,
+            "oneChar": 3,
+            "min": 1,
+            "max": 1
+          },
+          "expected": {
+            "count": 0,
+            "oneChar": 0,
+            "min": null,
+            "max": null
+          }
+        },
+        {
+          "stage": "r2_ask",
+          "kind": "menu",
+          "modelCalls": 4,
+          "proposals": 2,
+          "sameArguments": true,
+          "exactSavedMenu": true,
+          "questions": {
+            "count": 4,
+            "oneChar": 4,
+            "min": 1,
+            "max": 1
+          },
+          "expected": {
+            "count": 0,
+            "oneChar": 0,
+            "min": null,
+            "max": null
+          }
+        },
+        {
+          "stage": "r3_ask",
+          "kind": "menu",
+          "modelCalls": 2,
+          "proposals": 1,
+          "sameArguments": true,
+          "exactSavedMenu": true,
+          "questions": {
+            "count": 2,
+            "oneChar": 2,
+            "min": 1,
+            "max": 1
+          },
+          "expected": {
+            "count": 0,
+            "oneChar": 0,
+            "min": null,
+            "max": null
+          }
+        }
+      ]
+    },
+    "after": {
+      "run": "run_46657262c2f2a21a3ca5a2041a92b9e1",
+      "initialRequest": {
+        "system": "f577927865d98e0380225823c33f33844a079346c1dd2d9de5239a8b9c4f4f97",
+        "initial": "a277a75166c4c8522345fe0f66c864ff811407eb1c711e318517b56babfc61f9",
+        "otherTools": "6f75f5d955548c2c1f659b9d5e18e16399b0ff8e581057bdf25825f611ddf01b"
+      },
+      "steps": [
+        {
+          "stage": "r1_ask",
+          "kind": "menu",
+          "modelCalls": 3,
+          "proposals": 1,
+          "sameArguments": true,
+          "exactSavedMenu": true,
+          "questions": {
+            "count": 3,
+            "oneChar": 0,
+            "min": 155,
+            "max": 211
+          },
+          "expected": {
+            "count": 0,
+            "oneChar": 0,
+            "min": null,
+            "max": null
+          }
+        },
+        {
+          "stage": "r2_ask",
+          "kind": "menu",
+          "modelCalls": 2,
+          "proposals": 1,
+          "sameArguments": true,
+          "exactSavedMenu": true,
+          "questions": {
+            "count": 3,
+            "oneChar": 0,
+            "min": 212,
+            "max": 228
+          },
+          "expected": {
+            "count": 6,
+            "oneChar": 0,
+            "min": 85,
+            "max": 148
+          }
+        },
+        {
+          "stage": "r3_ask",
+          "kind": "menu",
+          "modelCalls": 2,
+          "proposals": 1,
+          "sameArguments": true,
+          "exactSavedMenu": true,
+          "questions": {
+            "count": 3,
+            "oneChar": 0,
+            "min": 129,
+            "max": 163
+          },
+          "expected": {
+            "count": 6,
+            "oneChar": 0,
+            "min": 89,
+            "max": 243
+          }
+        }
+      ]
+    }
+  }
+}

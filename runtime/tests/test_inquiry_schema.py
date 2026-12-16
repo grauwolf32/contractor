@@ -5,7 +5,6 @@ import json
 import re
 
 import pytest
-from google.adk.tools import FunctionTool
 from google.genai import types
 from test_inquiry import Session
 from test_inquiry_completion import prepare
@@ -13,10 +12,13 @@ from test_inquiry_completion import prepare
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.llm.request import _tools
 from contractor_runtime.toolsets.text_artifacts.inquiry import MAX_TEXT
+from contractor_runtime.worker.function_tools import ContractorFunctionTool
 
 
 def declaration(tool):
-    function = FunctionTool(tool)._get_declaration()
+    function = ContractorFunctionTool(
+        tool, logical_invocation_id=lambda _: "test"
+    )._get_declaration()
     wire = _tools([types.Tool(function_declarations=[function])])
     return json.loads(json.dumps(wire))[0]["function"]["parameters"]
 
@@ -29,6 +31,7 @@ def test_nested_inquiry_strings_keep_length_without_decoder_pattern(tmp_path):
         _, _, terminal, _ = await prepare(tmp_path, design=True)
         menu = declaration(propose)
         assert declaration(terminal["propose_questions"]) == menu
+        assert menu["additionalProperties"] is False
         props = menu["properties"]
         assert props["hypotheses"]["items"] == {"type": "string"}
         question = menu["$defs"]["MenuQuestion"]["properties"]

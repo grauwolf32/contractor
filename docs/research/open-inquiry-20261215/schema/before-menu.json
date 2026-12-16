@@ -83,7 +83,8 @@
           "questions"
         ],
         "title": "propose_questionsParams",
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false
       }
     }
   }
