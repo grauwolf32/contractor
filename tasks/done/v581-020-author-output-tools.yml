@@ -6,7 +6,8 @@ epic: workflows
 kind: defect
 introduced_by: V581-004
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 4e506d0552443f8a8e17a15231be2a78f26c8b8e
 depends_on: [V581-004]
 languages: [go, markdown]
 goal: "Require an artifact writer for mandatory author and join results."
@@ -33,3 +34,5 @@ acceptance_criteria:
 tests:
   - command: "go test -count=1 -tags=integration ./internal/config ./internal/controlplane -run '^Test(ConversationFork|WorkerCheckpoint|HumanInput|SharedWorkerCheckpoint)'"
     covers: [A1, A2, A3]
+verification: >-
+  Catalog and snapshot tests reproduced the invalid graphs before the fix. Single and repeated questions, read-only capture, branches, both join modes and allocation checks passed. The specification and shipped catalog with its lock passed validation.

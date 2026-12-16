@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-141 open tasks: 25 in progress, 94 pending, 4 partial, 18 deferred. 2428 finished: 2403 completed, 25 archived.
+140 open tasks: 24 in progress, 94 pending, 4 partial, 18 deferred. 2429 finished: 2404 completed, 25 archived.
 
 ## In progress
 
@@ -35,7 +35,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V581-020](v581-020-author-output-tools.yml) | workflows | defect | P2 | Require an artifact writer for mandatory author and join results |
 
 ## Pending
 
@@ -269,7 +268,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 43 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 10 | 92 | 47 | 40 | 71 |
+| Workflow catalog and document workflows (`workflows`) | 9 | 92 | 47 | 40 | 71 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 55 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 37 | 65 | 74 | 127 | 102 |
