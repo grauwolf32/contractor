@@ -9,18 +9,21 @@ import pytest
 from fakes.model import text_result, tool_call
 from fakes.worker_state import WorkerState
 from test_adk_runtime import AdkWorkerRuntime, CapturingScriptedLlm, agent_template, stage_request
+from test_run_artifacts_toolset import FakeArtifactClient, RunArtifactsToolsetFactory, create_tools
 from test_worker_checkpoint import Transfer, _ask
 from test_worker_compaction import compact_context, summary, usage
 
 from contractor_runtime.contracts.allocation import HumanQuestionPolicy, WorkerCheckpoint
 
 
-async def _run(path, transfer, script, effects):
+async def _run(path, transfer, script, effects, *, tools=None):
     async def read_artifact(tag: str):
         effects.append(tag)
         return {"result": "source-" + tag}
 
-    context = compact_context(path, WorkerState(), {"read_artifact": read_artifact})
+    context = compact_context(
+        path, WorkerState(), {"read_artifact": read_artifact, **(tools or {})}
+    )
     resume = transfer.snapshot is not None
     context = replace(
         context,
@@ -59,6 +62,56 @@ def _history(group, prompt):
     return usage(
         tool_call("read_context_history", {"group": group}, call_id=f"history-{group}"), prompt
     )
+
+
+@pytest.mark.parametrize("args", [{"namespace": "inputs"}, {"namespace": "inputs", "cursor": None}])
+def test_last_artifact_page_survives_compaction_and_restore(tmp_path, args):
+    async def scenario():
+        client = FakeArtifactClient()
+        factory = RunArtifactsToolsetFactory(lambda _allocation, _settings: client)
+        tools = await create_tools(factory, WorkerState(), ["list_artifacts"])
+        store = Transfer()
+        result, _, summaries, _ = await _run(
+            tmp_path / "pause",
+            store,
+            [
+                usage(tool_call("list_artifacts", args, call_id="page"), 10),
+                _read("b"),
+                _read("c", 520),
+                usage(_ask(), 12),
+            ],
+            [],
+            tools=tools,
+        )
+        assert result.pause == store.ref and len(summaries) == 1
+        result, calls, _, progress = await _run(
+            tmp_path / "resume", store, [_history(1, 20), text_result("Done")], [], tools=tools
+        )
+        assert not result.failure and progress.archive_reads == 1 and client.list_calls == 1
+        assert "memory.allowed_input" in json.dumps(calls[-1]["messages"])
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("incoming", [True, False])
+def test_compacted_pause_refuses_private_artifact_cursors(tmp_path, incoming):
+    async def list_artifacts(cursor: str | None = None):
+        return {"artifacts": [], "nextCursor": None if cursor else "private"}
+
+    async def scenario():
+        store = Transfer()
+        args = {"cursor": "private"} if incoming else {}
+        result, _, _, _ = await _run(
+            tmp_path,
+            store,
+            [usage(tool_call("list_artifacts", args, call_id="page"), 10), usage(_ask(), 12)],
+            [],
+            tools={"list_artifacts": list_artifacts},
+        )
+        assert result.failure and result.failure.code == "worker_checkpoint_failed"
+        assert store.snapshot is None
+
+    asyncio.run(scenario())
 
 
 async def _pause(path):

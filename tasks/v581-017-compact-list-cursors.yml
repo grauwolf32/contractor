@@ -1,0 +1,35 @@
+schema_version: "1.0"
+id: V581-017
+title: "Preserve cursor-free artifact listings across compacted pauses"
+milestone: worker-conversation-branches-2026-12
+epic: planner-worker
+kind: defect
+introduced_by: V581-008
+priority: P2
+status: in_progress
+depends_on: [V581-008]
+languages: [python]
+goal: "Preserve cursor-free artifact listings across compacted pauses."
+context:
+  authority: User request on 2026-12-16 to fix the eight checkpoint review findings and repeat the review.
+  severity: medium
+  finding: >-
+    runtime/src/contractor_runtime/worker/checkpoint.py:467 rejects a last page containing nextCursor equal to null, including a one-page read.
+  siblings: >-
+    Keep the ADK projection and reconstituted history consistent for null fields. Retain refusal of real cursors in compact history and sanitization in ordinary pauses.
+scope:
+  in:
+    - "A successful last page can precede a question and the resulting checkpoint resumes with matching history."
+    - "A nonempty cursor in a call or response still prevents compact export."
+  out:
+    - Changing the public wire shape, configured models, allocation hold duration or user data.
+acceptance_criteria:
+  - id: A1
+    text: "A successful last page can precede a question and the resulting checkpoint resumes with matching history."
+  - id: A2
+    text: "A nonempty cursor in a call or response still prevents compact export."
+  - id: A3
+    text: The targeted regression fails on the original behavior and passes with the fix.
+tests:
+  - command: "cd runtime && uv run --locked python -m pytest -o addopts='' -q tests/test_checkpoint_compaction.py tests/test_worker_checkpoint.py tests/test_checkpoint_parts.py"
+    covers: [A1, A2, A3]

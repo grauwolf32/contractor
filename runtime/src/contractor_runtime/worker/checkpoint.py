@@ -128,7 +128,15 @@ class Delivery(Reply):
     snapshot: Snapshot
 
 
-def _project(event: Event) -> dict[str, Any] | None:
+def _project_cursor(fields: dict[str, Any], key: str, compact: bool) -> None:
+    # Explicit nulls on the first or last page belong to the archive fingerprint.
+    if not compact:
+        fields.pop(key, None)
+    elif fields.get(key) is not None:
+        raise ValueError("Cannot transfer a private history cursor")
+
+
+def _project(event: Event, *, compact: bool) -> dict[str, Any] | None:
     if event.partial or event.error_code or event.author not in {"user", "contractor_worker"}:
         raise ValueError("Unsettled checkpoint event")
     if not event.content:
@@ -149,13 +157,13 @@ def _project(event: Event) -> dict[str, Any] | None:
                 raise ValueError("Cannot pause after an effect")
             args = dict(call.args or {})
             if call.name == "list_artifacts":
-                args.pop("cursor", None)
+                _project_cursor(args, "cursor", compact)
             parts.append({"function_call": {"id": call.id, "name": call.name, "args": args}})
         elif part.function_response is not None:
             result = part.function_response
             response = dict(result.response or {})
             if result.name == "list_artifacts":
-                response.pop("nextCursor", None)
+                _project_cursor(response, "nextCursor", compact)
             parts.append(
                 {
                     "function_response": {
@@ -341,7 +349,7 @@ def _validate(
             not event.id
             or event.id in seen
             or event.invocation_id != sdk_id
-            or _project(event) != data
+            or _project(event, compact=s.compact is not None) != data
         ):
             raise ValueError("Invalid event identity")
         if fork and (
@@ -464,18 +472,7 @@ def _encode(
             continue
         if compaction and event.author == MARKER_AUTHOR:
             continue
-        if compaction and (
-            any(
-                call.name == "list_artifacts" and "cursor" in (call.args or {})
-                for call in event.get_function_calls()
-            )
-            or any(
-                reply.name == "list_artifacts" and "nextCursor" in (reply.response or {})
-                for reply in event.get_function_responses()
-            )
-        ):
-            raise ValueError("Cannot transfer a private history cursor")
-        item = _project(event)
+        item = _project(event, compact=compaction is not None)
         if item is not None:
             size += len(
                 json.dumps(
