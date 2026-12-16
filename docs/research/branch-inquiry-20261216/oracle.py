@@ -1,8 +1,8 @@
 """Independent checks for the eight frozen cases and one disputed counterfactual."""
 
+from collections import Counter
 from itertools import permutations
 from statistics import median
-from collections import Counter
 
 
 def check(ok, label):

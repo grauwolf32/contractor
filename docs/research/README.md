@@ -8,6 +8,8 @@
 
 [Целевой исследовательский цикл и задачи](../proposals/0067-research-cycle.md) · [Реализованный выбор проверки](../spec/execution/server-operations.md#sop-r29)
 
+[G42 · Две независимые рецензии и Full LLM](branch-inquiry-20261216/README.md) · [Результаты](branch-inquiry-20261216/results.json)
+
 [G41F · Исключение и недостающее свидетельство](open-inquiry-20261215/exception/README.md) · [Проверка Skills](open-inquiry-20261215/exception/skills.md)
 
 [G41E · Схема вопросов и прогнозов](open-inquiry-20261215/schema/README.md) · [G41D · Остановка генератора на DeepSeek](open-inquiry-20261215/designer/README.md) · [G41 · Открытый выбор вопроса и доставка ответа](open-inquiry-20261215/README.md) · [Где ещё убрать копирование](open-inquiry-20261215/assembly.md) · [Счётчики и меню](open-inquiry-20261215/results.json)
