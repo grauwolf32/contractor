@@ -444,3 +444,12 @@
     padding-top: var(--space-2);
   }
 }
+.inbox-question-count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--warning);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  margin-block: var(--space-2);
+}

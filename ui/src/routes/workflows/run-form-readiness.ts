@@ -1,3 +1,4 @@
+import { parameterError } from "../../run-drafts/parameters";
 import type { WorkflowResource } from "../../api/workflows";
 import { plural } from "../../app/format";
 import type { StatusTone } from "../../app/status-tone";
@@ -39,8 +40,9 @@ export function runDraftReadiness({
   const requiredFieldCount =
     requiredParameterNames.length + requiredArtifactNames.length;
   const completedRequiredFieldCount =
-    requiredParameterNames.filter((name) => parameters[name] !== undefined)
-      .length +
+    requiredParameterNames.filter(
+      (name) => !parameterError(workflow.parameters[name]!, parameters[name]),
+    ).length +
     requiredArtifactNames.filter(
       (name) => (artifactSelections[name] ?? "") !== "",
     ).length;

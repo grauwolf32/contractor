@@ -375,15 +375,16 @@ type queueProjectResponse struct {
 }
 
 type queueItemResponse struct {
-	AwaitingInput bool                       `json:"awaiting_input,omitempty"`
-	RunID         string                     `json:"runId"`
-	Project       *queueProjectResponse      `json:"project,omitempty"`
-	Workflow      string                     `json:"workflow"`
-	State         runstore.WorkflowRunState  `json:"state"`
-	Labels        runstore.RunMetadataLabels `json:"labels"`
-	EventCursor   eventCursorResponse        `json:"eventCursor"`
-	CreatedAt     time.Time                  `json:"createdAt"`
-	UpdatedAt     time.Time                  `json:"updatedAt"`
+	InputExpiresAt *time.Time                 `json:"inputExpiresAt,omitempty"`
+	AwaitingInput  bool                       `json:"awaiting_input,omitempty"`
+	RunID          string                     `json:"runId"`
+	Project        *queueProjectResponse      `json:"project,omitempty"`
+	Workflow       string                     `json:"workflow"`
+	State          runstore.WorkflowRunState  `json:"state"`
+	Labels         runstore.RunMetadataLabels `json:"labels"`
+	EventCursor    eventCursorResponse        `json:"eventCursor"`
+	CreatedAt      time.Time                  `json:"createdAt"`
+	UpdatedAt      time.Time                  `json:"updatedAt"`
 }
 
 type queuePageResponse struct {

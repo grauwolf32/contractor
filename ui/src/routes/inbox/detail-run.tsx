@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
 import { usePublicAPI } from "../../api/context";
@@ -12,6 +12,7 @@ import { runRecoveryReason, runStateLabel } from "../../app/vocabulary";
 import { useSession } from "../../auth/session";
 import { DetailPane, Facts, IdChip, TechnicalDetails } from "../../ui";
 import { artifactDetailPath } from "../../app/artifact-path";
+import { HumanInput } from "../runs/human-input";
 import { recoveryProgress, useRetryModelConnection } from "../runs/recovery";
 import { runStatusQuery } from "../runs/status";
 import { deriveRunTriage } from "../runs/triage";
@@ -123,11 +124,13 @@ function RunPrimaryOutput({ run, data }: { run: RunStatus; data: InboxData }) {
 }
 
 function LoadedRun({
+  readError,
   run,
   context,
   canOperate,
 }: {
   run: RunStatus;
+  readError: Error | null;
   context: DetailContext;
   canOperate: boolean;
 }) {
@@ -136,10 +139,12 @@ function LoadedRun({
       ? undefined
       : context.data.projectNames.get(run.projectId);
   const triage = deriveRunTriage(run);
-  const state = runStateLabel(run.state);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const state = runStateLabel(run.state, run.awaiting_input);
   return (
     <>
       <Head
+        heading={heading}
         tone={state.tone}
         state={state.label}
         title={run.workflow}
@@ -159,9 +164,10 @@ function LoadedRun({
           </>
         }
       />
+      <HumanInput run={run} readError={readError} heading={heading} />
       <RunCause run={run} />
       <RunRecovery run={run} />
-      {run.state === "succeeded" ? (
+      {run.awaiting_input ? null : run.state === "succeeded" ? (
         // A finished Run's next step is its result.
         <RunPrimaryOutput run={run} data={context.data} />
       ) : (
@@ -240,14 +246,26 @@ export function RunDetail({
   const canOperate =
     session?.principal.capabilities.includes("operations") === true;
   const query = useQuery(runStatusQuery(api, runId));
+  // The next question may arrive after an accepted reply, while this
+  // reader stays open. Reconcile only the selected Run on a new deadline.
+  const deadline = row?.expiresAt;
+  const previous = useRef(deadline);
+  const { refetch } = query;
+  useEffect(() => {
+    if (previous.current !== deadline && deadline)
+      void refetch({ cancelRefetch: false });
+    previous.current = deadline;
+  }, [deadline, refetch]);
   const label =
-    row?.reason === "model"
-      ? "Waiting for the model"
-      : row?.reason === "failed"
-        ? "Failed Run"
-        : row?.reason === "finished"
-          ? "Finished Run"
-          : "Run";
+    row?.reason === "answer" && (query.data?.awaiting_input ?? true)
+      ? "Needs answer"
+      : row?.reason === "model"
+        ? "Waiting for the model"
+        : row?.reason === "failed"
+          ? "Failed Run"
+          : row?.reason === "finished"
+            ? "Finished Run"
+            : "Run";
   return (
     <DetailPane
       header={
@@ -271,7 +289,12 @@ export function RunDetail({
         }
       >
         {(run) => (
-          <LoadedRun run={run} context={context} canOperate={canOperate} />
+          <LoadedRun
+            readError={query.error}
+            run={run}
+            context={context}
+            canOperate={canOperate}
+          />
         )}
       </QueryView>
     </DetailPane>

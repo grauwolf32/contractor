@@ -8,6 +8,8 @@ import { formatTimestamp } from "../../app/format";
 import { useSession } from "../../auth/session";
 import { MutationDraftKeyring } from "../../mutations/idempotency";
 import { Button, StatusGlyph } from "../../ui";
+import { AnswerDeadline } from "../../app/answer-deadline";
+import "./human-input.css";
 
 type Question = NonNullable<RunStatus["humanInput"]>;
 type Heading = RefObject<HTMLHeadingElement | null>;
@@ -145,30 +147,31 @@ function AnswerForm({
     );
   return (
     <form
-      className="runs-triage runs-owner-input"
+      className="runs-owner-input"
       aria-labelledby="owner-question"
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
       }}
     >
-      <div className="runs-triage-head">
+      <div className="owner-input-head">
         <StatusGlyph tone="review" size={20} />
-        <div className="runs-triage-heading">
-          <h2 className="runs-h2" id="owner-question">
-            {question.question}
-          </h2>
+        <div>
+          <h2 id="owner-question">{question.question}</h2>
           <p className="ui-caption">
-            Reply by{" "}
-            <time dateTime={question.expiresAt}>
-              {formatTimestamp(question.expiresAt)}
-            </time>
+            <AnswerDeadline expiresAt={question.expiresAt} full />
           </p>
         </div>
       </div>
       <div className="runs-answer-actions">
         <fieldset
           className="runs-answer-options"
+          data-long={
+            question.options.length > 3 ||
+            question.options.some((option) => option.length > 12)
+              ? ""
+              : undefined
+          }
           disabled={busy || stale || phase === "uncertain"}
         >
           <legend className="ui-visually-hidden">Your answer</legend>
@@ -235,6 +238,7 @@ export function HumanInput({
   if (run.humanInput) {
     return (
       <div
+        className="owner-input-shell"
         ref={region}
         onFocusCapture={() => {
           hadFocus.current = true;

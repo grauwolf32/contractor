@@ -1,3 +1,4 @@
+import { AnswerDeadline } from "../../app/answer-deadline";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
@@ -255,7 +256,15 @@ function RunRow({ row, selected, onChoose, data }: RowProps<"run">) {
   let tone: StatusTone;
   let detail: ReactNode[];
   let note: string | undefined;
-  if (row.reason === "model") {
+  if (row.reason === "answer") {
+    tone = "review";
+    detail = [
+      <State key="state">Needs answer</State>,
+      row.expiresAt && (
+        <AnswerDeadline key="deadline" expiresAt={row.expiresAt} />
+      ),
+    ];
+  } else if (row.reason === "model") {
     tone = "warning";
     detail = [<State key="state">Retrying the model connection</State>];
   } else if (row.reason === "failed") {
@@ -288,8 +297,8 @@ function RunRow({ row, selected, onChoose, data }: RowProps<"run">) {
       clamp={1}
       meta={[
         ...detail,
-        project,
-        <RecordedTime key="time" value={runTime(run)} />,
+        project ?? row.projectName,
+        !row.expiresAt && <RecordedTime key="time" value={runTime(run)} />,
       ]}
     >
       {note === undefined ? null : <p className="inbox-row-note">{note}</p>}
@@ -498,6 +507,7 @@ export function InboxList({
   const [retrying, setRetrying] = useState(false);
   const paused = data.queue.data?.paused === true;
   const activeRuns = data.active.length;
+  const firstQuestion = model.questions[0];
   const selection: Selection = { selected, onChoose };
   function retry() {
     setRetrying(true);
@@ -524,6 +534,18 @@ export function InboxList({
             !data.scope.query &&
             !data.scope.project &&
             !data.scope.group && <p>{subtitle}</p>}
+          {firstQuestion && (
+            <Link
+              className="inbox-question-count"
+              to={scopedSearch(data.scope, firstQuestion)}
+              onClick={() => onChoose(firstQuestion)}
+            >
+              <StatusGlyph tone="review" />
+              {model.questions.length === 1
+                ? "1 Run needs an answer"
+                : model.questions.length + " Runs need answers"}
+            </Link>
+          )}
           <QueueTools data={data} change={change} selected={!!selected} />
         </div>
       }

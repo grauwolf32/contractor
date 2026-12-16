@@ -1,3 +1,4 @@
+import { parameterError } from "./parameters";
 import type { SharedConfig } from "../api/shared-config";
 import type { ArtifactMetadata, ExactArtifactRef } from "../api/artifacts";
 import { labelPlacementError } from "../api/audit-labels";
@@ -89,13 +90,9 @@ export function validateRunDraft(
   const parameters: Record<string, string> = {};
   for (const [name, slot] of Object.entries(workflow.parameters).sort()) {
     const value = values.parameters[name];
-    if (value === undefined) {
-      if (slot.required) {
-        errors[`parameter:${name}`] = "Required string parameter is missing.";
-      }
-      continue;
-    }
-    parameters[name] = value;
+    const problem = parameterError(slot, value);
+    if (problem) errors[`parameter:${name}`] = problem;
+    else if (value !== undefined) parameters[name] = value;
   }
 
   const inputRefs: Record<string, ExactArtifactRef> = {};

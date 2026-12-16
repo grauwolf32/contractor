@@ -13,6 +13,7 @@ import {
   type Operation,
   type Slot,
 } from "../../api/operation-catalog";
+import { QuestionEditor, FormatSource } from "./question-editor";
 import { argumentFor, operationIssues } from "./operations";
 
 function names(slots: Slot[]) {
@@ -28,7 +29,13 @@ function names(slots: Slot[]) {
       .join(", ") || "None"
   );
 }
-function Details({ op }: { op: Operation }) {
+function Details({
+  op,
+  conditional = false,
+}: {
+  op: Operation;
+  conditional?: boolean;
+}) {
   return (
     <section className="studio-operation">
       <strong>{op.ref}</strong>
@@ -42,7 +49,13 @@ function Details({ op }: { op: Operation }) {
         </dt>
         <dd>{names(op.arguments)}</dd>
         <dt>Results</dt>
-        <dd>{names(op.outputs)}</dd>
+        <dd>
+          {names(
+            conditional
+              ? op.outputs.map((slot) => ({ ...slot, required: false }))
+              : op.outputs,
+          )}
+        </dd>
         <dt>{op.project ? "Project required" : "No Project required"}</dt>
         <dd>
           {op.write ? (
@@ -216,7 +229,16 @@ export function OperationInspector({
   return (
     <>
       <h3>Server operation</h3>
-      {op ? <Details op={op} /> : <p>{ref}</p>}
+      {op ? (
+        <Details
+          op={op}
+          conditional={
+            ref === "openapi-diff@1" && Object.hasOwn(args, "format_from")
+          }
+        />
+      ) : (
+        <p>{ref}</p>
+      )}
       <OperationPicker
         current={ref}
         choose={(next) =>
@@ -235,49 +257,58 @@ export function OperationInspector({
         </div>
       )}
       {error && <p role="alert">{error}</p>}
-      {op?.arguments.map(({ name }) => {
-        const p = [...path, "operation", "arguments", name];
-        if (!Object.hasOwn(args, name))
+      {ref === "human-input@1" &&
+      op?.arguments.every(
+        ({ name }) => record(args[name]).source === "literal",
+      ) ? (
+        <QuestionEditor direct editor={editor} path={path} />
+      ) : ref === "openapi-diff@1" ? (
+        <FormatSource editor={editor} path={path} />
+      ) : (
+        op?.arguments.map(({ name }) => {
+          const p = [...path, "operation", "arguments", name];
+          if (!Object.hasOwn(args, name))
+            return (
+              <Button
+                key={name}
+                onClick={() => editor.onPatch(p, argumentFor(op, name))}
+              >
+                Add argument {name}
+              </Button>
+            );
+          const parameter = record(args[name]).source === "parameter";
           return (
-            <Button
-              key={name}
-              onClick={() => editor.onPatch(p, argumentFor(op, name))}
-            >
-              Add argument {name}
-            </Button>
+            <div key={name} className="studio-group">
+              {op.binding === "string" && (
+                <Field label={name + " source"} className="studio-field">
+                  {(control) => (
+                    <select
+                      {...control}
+                      value={textValue(record(args[name]).source)}
+                      onChange={(event) =>
+                        edit((doc) =>
+                          setArgumentSource(doc, p, event.target.value),
+                        )
+                      }
+                    >
+                      <option value="parameter">Parameter</option>
+                      <option value="literal">Literal</option>
+                    </select>
+                  )}
+                </Field>
+              )}
+              <DraftField
+                editor={editor}
+                path={[...p, parameter ? "name" : "value"]}
+                label={name + (parameter ? " parameter" : " literal")}
+              />
+              <Button onClick={() => editor.onRemove(p, "argument " + name)}>
+                Remove argument {name}
+              </Button>
+            </div>
           );
-        const parameter = record(args[name]).source === "parameter";
-        return (
-          <div key={name} className="studio-group">
-            {op.binding === "string" && (
-              <Field label={name + " source"} className="studio-field">
-                {(control) => (
-                  <select
-                    {...control}
-                    value={textValue(record(args[name]).source)}
-                    onChange={(event) =>
-                      edit((doc) =>
-                        setArgumentSource(doc, p, event.target.value),
-                      )
-                    }
-                  >
-                    <option value="parameter">Parameter</option>
-                    <option value="literal">Literal</option>
-                  </select>
-                )}
-              </Field>
-            )}
-            <DraftField
-              editor={editor}
-              path={[...p, parameter ? "name" : "value"]}
-              label={name + (parameter ? " parameter" : " literal")}
-            />
-            <Button onClick={() => editor.onRemove(p, "argument " + name)}>
-              Remove argument {name}
-            </Button>
-          </div>
-        );
-      })}
+        })
+      )}
     </>
   );
 }

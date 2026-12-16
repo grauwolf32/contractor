@@ -214,6 +214,7 @@ export const queryKeys = {
       state: string | undefined,
       membership: string | undefined,
       cursor: string | undefined,
+      awaitingInput = false,
     ) =>
       [
         "queue",
@@ -221,6 +222,7 @@ export const queryKeys = {
         state ?? null,
         membership ?? null,
         cursor ?? null,
+        ...(awaitingInput ? ["needs-answer"] : []),
       ] as const,
   },
   artifacts: {

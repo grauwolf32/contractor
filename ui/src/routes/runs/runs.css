@@ -720,7 +720,28 @@
   }
   .runs-queue .runs-filter:first-child .ui-filter-chips {
     display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .runs-queue .runs-filter:first-child .ui-filter-chip {
+    grid-column: span 3;
+  }
+  .runs-queue .runs-filter:first-child .ui-filter-chip:nth-child(-n + 3) {
+    grid-column: span 4;
+  }
+}
+@container (max-width:22rem) {
+  .runs-queue .runs-filter:first-child .ui-filter-chips {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .runs-queue .runs-filter:first-child .ui-filter-chip,
+  .runs-queue .runs-filter:first-child .ui-filter-chip:nth-child(-n + 3) {
+    grid-column: span 1;
+  }
+  .runs-queue .runs-filter:first-child .ui-filter-chip:nth-child(2) {
+    grid-column: span 2;
+  }
+  .runs-queue .runs-filter:first-child .ui-filter-chip:last-child {
+    grid-column: span 2;
   }
 }
 @container (max-width: 22rem) {
@@ -2322,69 +2343,5 @@ a.runs-publication-ref {
 @media (min-width: 1100px) and (pointer: fine) {
   #analytics .spend-date-select {
     display: none;
-  }
-}
-
-.runs-owner-input {
-  border-inline-start: 3px solid var(--warning);
-}
-.runs-owner-input .runs-triage-heading {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.runs-answer-actions {
-  display: grid;
-  align-items: end;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-3);
-}
-.runs-answer-actions > * {
-  min-width: 0;
-}
-.runs-answer-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.runs-answer-options label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  min-height: 2.5rem;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  cursor: pointer;
-  overflow-wrap: anywhere;
-}
-.runs-answer-options label:has(:checked) {
-  border-color: var(--accent-line);
-  background: var(--sel);
-}
-.runs-answer-options label:has(:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.runs-answer-options input {
-  flex: none;
-  margin: 0;
-  accent-color: var(--accent);
-}
-.runs-answer-options:disabled label {
-  cursor: default;
-}
-.runs-answer-confirmation {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-}
-@container (max-width: 28rem) {
-  .runs-answer-actions {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

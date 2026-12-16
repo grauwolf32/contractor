@@ -320,6 +320,86 @@ async function openRunSetup() {
 }
 
 describe("Workflow overview and Run drawer", () => {
+  it("shows a published question template and its reply limit before starting", async () => {
+    const wait = {
+      objective: "Wait for the Run owner",
+      session: "isolated",
+      agents: {},
+      executionConfig: { agents: {} },
+      contextArtifacts: {},
+      resultArtifacts: {},
+      workflowOutputs: {},
+      operation: {
+        ref: "human-input@1",
+        arguments: {
+          question: { source: "literal", value: "Which report format?" },
+          options: { source: "literal", value: "markdown,json" },
+          timeout_seconds: { source: "literal", value: "3600" },
+        },
+      },
+      on: {
+        succeeded: { kind: "next", nextStage: "build" },
+        failed: { kind: "fail" },
+        interrupted: { kind: "fail" },
+      },
+    };
+    renderApplication(workflowRoute, {
+      server: workflowRoutes({
+        [WORKFLOW]: () =>
+          json({
+            ...workflow,
+            entryStage: "decide",
+            stages: { decide: wait, ...workflow.stages },
+          }),
+      }),
+    });
+    expect(await screen.findByText("Which report format?")).toBeVisible();
+    expect(screen.getByText("Reply within 1 hour")).toBeVisible();
+    expect(screen.getByText("Owner question")).toBeVisible();
+  });
+
+  it("describes choices and validates bounds while editing the Run", async () => {
+    const constrained = {
+      ...workflow,
+      inputs: {},
+      parameters: {
+        format: {
+          required: true,
+          enum: ["markdown", "json"],
+          description: "Report format",
+        },
+        title: { required: true, minLength: 2, maxLength: 5 },
+      },
+    };
+    const { user, sent } = renderApplication(workflowRoute, {
+      server: workflowRoutes({ [WORKFLOW]: () => json(constrained) }),
+    });
+    await screen.findByText(/Report format · markdown \/ json/);
+    await openRunSetup();
+    const drawer = within(
+      screen.getByRole("dialog", { name: "Configure Run" }),
+    );
+    const format = drawer.getByRole("combobox", { name: /format required/ });
+    expect(
+      within(format)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["Choose a value", "markdown", "json"]);
+    await user.selectOptions(
+      format,
+      within(format).getByRole("option", { name: "json" }),
+    );
+    const title = drawer.getByRole("textbox", { name: /title required/ });
+    await user.type(title, "a");
+    expect(drawer.getByText(/Enter at least 2 characters/)).toBeVisible();
+    const submit = drawer.getByRole("button", { name: "Start Workflow Run" });
+    expect(submit).toBeDisabled();
+    expect(sent("POST", "/v1/runs")).toHaveLength(0);
+    await user.type(title, "b");
+    expect(submit).toBeEnabled();
+    expect(drawer.getByText("Ready to start")).toBeVisible();
+  });
+
   const first = { ...workflow, ref: { ...workflow.ref, version: "1" } };
   const second = {
     ...workflow,

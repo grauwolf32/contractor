@@ -1,3 +1,4 @@
+import { questionDefaults, questionIssues } from "./questions";
 import {
   editDraft,
   record,
@@ -13,6 +14,18 @@ import {
 } from "../../api/operation-catalog";
 
 export function argumentFor(op: Operation, name: string) {
+  if (op.ref === "human-input@1") {
+    const { question, options, timeoutSeconds } = questionDefaults;
+    return {
+      source: "literal",
+      value:
+        name === "question"
+          ? question
+          : name === "options"
+            ? options.join(",")
+            : String(timeoutSeconds),
+    };
+  }
   if (op.ref === "manifest-check@1" && name === "mode")
     return { source: "literal", value: "exact" };
   return op.binding === "literal"
@@ -32,7 +45,12 @@ export function resultFor(slot: Slot, stage: string) {
 export function addOperation(draft: Draft, op: Operation, alternative: number) {
   const spec = record(draft.value.spec);
   const stages = record(spec.stages);
-  const base = op.ref === "parameter-to-artifact@1" ? "handoff" : "transform";
+  const base =
+    op.ref === "human-input@1"
+      ? "question"
+      : op.ref === "parameter-to-artifact@1"
+        ? "handoff"
+        : "transform";
   const name = Object.hasOwn(stages, base) ? uniqueName(stages, base) : base;
   const path: Path = ["spec", "stages", name];
   const inputs = record(spec.inputs);
@@ -180,10 +198,29 @@ export function operationIssues(stage: Record<string, unknown>): string[] {
     })
   )
     issues.push("Check argument names, values and binding sources.");
+  if (op.ref === "human-input@1") {
+    const timeout = textValue(record(args.timeout_seconds).value);
+    issues.push(
+      ...questionIssues(
+        {
+          question: record(args.question).value,
+          options: textValue(record(args.options).value).split(","),
+          timeoutSeconds:
+            String(Number(timeout)) === timeout ? Number(timeout) : undefined,
+        },
+        true,
+      ),
+    );
+  }
   const outputs = record(record(stage.result).artifacts);
+  const conditional =
+    op.ref === "openapi-diff@1" && Object.hasOwn(args, "format_from");
   if (
     record(stage.result).artifacts == null ||
-    !matches(op.outputs, outputs) ||
+    (conditional
+      ? Object.keys(outputs).length !== op.outputs.length ||
+        op.outputs.some((slot) => record(outputs[slot.name]).required !== false)
+      : !matches(op.outputs, outputs)) ||
     op.outputs.some((slot: Slot) => {
       if (!Object.hasOwn(outputs, slot.name)) return false;
       const row = record(outputs[slot.name]);

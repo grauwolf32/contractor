@@ -92,6 +92,40 @@ async function subscribed() {
 }
 
 describe("Runs Queue view", () => {
+  it("finds questions before paging, keeps context and restores the ordinary queue", async () => {
+    const { user, queueReads, router } = renderQueue(
+      ({ url }) =>
+        json(
+          page([
+            url.searchParams.has("awaiting_input")
+              ? queueItem("question", "running", {
+                  project: PAYMENT,
+                  awaiting_input: true,
+                  inputExpiresAt: "2026-12-16T18:00:00Z",
+                })
+              : queueItem("working", "running", { project: PAYMENT }),
+          ]),
+        ),
+      "/runs?membership=project&cursor=older",
+    );
+    await screen.findByRole("link", { name: "working" });
+    const state = within(screen.getByRole("group", { name: "State" }));
+    await user.click(state.getByRole("button", { name: "Needs answer" }));
+    const link = await screen.findByRole("link", { name: "question" });
+    const params = queueReads().at(-1)!.searchParams;
+    expect(params.get("awaiting_input")).toBe("true");
+    expect(params.get("membership")).toBe("project");
+    expect(params.has("state")).toBe(false);
+    expect(params.has("cursor")).toBe(false);
+    expect(router.state.location.search).toContain("state=needs-answer");
+    expect(
+      link.closest("tr")?.querySelector("time.answer-deadline"),
+    ).toHaveAttribute("datetime", "2026-12-16T18:00:00Z");
+    await user.click(state.getByRole("button", { name: "All" }));
+    await screen.findByRole("link", { name: "working" });
+    expect(queueReads().at(-1)?.searchParams.has("awaiting_input")).toBe(false);
+  });
+
   it("groups all active Run contexts and keeps filters across stable pages", async () => {
     const { router, user, queueReads } = renderQueue(({ url }) => {
       if (url.searchParams.get("cursor") === "next-queue") {

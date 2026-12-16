@@ -91,7 +91,7 @@ export function InboxRoute() {
           choice?.key === selectedKey ? choice.section : undefined,
         );
   const row = index < 0 ? undefined : model.order[index];
-  const position = row?.type === "issue" ? model.decide.indexOf(row) : -1;
+  const position = row?.type === "issue" ? model.reviews.indexOf(row) : -1;
 
   // Where the page is: the selected item, or the overview.
   const place = selectedKey ?? OVERVIEW;
@@ -120,14 +120,14 @@ export function InboxRoute() {
   // Inbox: pageNow() says where they are when it comes, and these hold the
   // Decide rows the page last showed.
   const pageNow = usePageLocationNow();
-  const decideRows = useRef(model.decide);
+  const decideRows = useRef(model.reviews);
   // Where the selected decision sat in Decide: a refresh can remove it
   // before the Server answers, and the item after it moved into its place.
   const decisionPosition = useRef<{ key: string; index: number } | undefined>(
     undefined,
   );
   useLayoutEffect(() => {
-    decideRows.current = model.decide;
+    decideRows.current = model.reviews;
     if (selectedKey !== undefined && position >= 0)
       decisionPosition.current = { key: selectedKey, index: position };
   });
@@ -239,13 +239,18 @@ export function InboxRoute() {
   const filtered = !!(scope.project || scope.query || scope.group);
   const decideCount = filtered
     ? model.decide.length
-    : (data.summary.needsDecision ?? model.decide.length);
+    : (data.summary.needsDecision ?? model.reviews.length) +
+      model.questions.length;
   const settled =
     model.order.length > 0 || !Object.values(data.pending).some(Boolean);
   const subtitle = settled
     ? inboxSubtitle({
         decide: decideCount,
-        decideIncomplete: data.summary.partial || data.summary.truncated,
+        decideIncomplete:
+          data.summary.partial ||
+          data.limited.decide ||
+          data.unavailable.decide ||
+          data.pending.decide,
         limited:
           data.unavailable.unblock ||
           data.unavailable.ready ||
@@ -261,7 +266,7 @@ export function InboxRoute() {
     data,
     previous: index > 0 ? model.order[index - 1] : undefined,
     next: index < 0 ? undefined : model.order[index + 1],
-    nextDecision: position < 0 ? undefined : model.decide[position + 1],
+    nextDecision: position < 0 ? undefined : model.reviews[position + 1],
     onSelect: move,
     onDecided,
     focusKey,

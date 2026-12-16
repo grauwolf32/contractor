@@ -1233,7 +1233,7 @@ func (f *fakeRunStore) ListRunQueue(
 	result := make([]runstore.WorkflowRunQueueItem, 0)
 	for _, run := range f.runs {
 		if run.OwnerID != params.OwnerID ||
-			(run.State != runstore.RunInitializing && run.State != runstore.RunRunning && run.State != runstore.RunCancelling) ||
+			!runstore.RunLifecycleActive.Includes(run.State) || (params.AwaitingInput && !run.AwaitingInput) ||
 			params.State != nil && run.State != *params.State {
 			continue
 		}
@@ -1242,13 +1242,18 @@ func (f *fakeRunStore) ListRunQueue(
 			continue
 		}
 		item := runstore.WorkflowRunQueueItem{
-			RunID: run.RunID, ProjectID: run.ProjectID,
+			AwaitingInput: run.AwaitingInput,
+			RunID:         run.RunID, ProjectID: run.ProjectID,
 			WorkflowName: run.WorkflowName, WorkflowVersion: run.WorkflowVersion,
 			MetadataLabels: run.MetadataLabels.Clone(), State: run.State,
 			EventCursor: runstore.WorkflowRunEventCursor{
 				Generation: "events-" + run.RunID,
 			},
 			CreatedAt: run.CreatedAt, UpdatedAt: run.UpdatedAt,
+		}
+		if run.AwaitingInput {
+			expires := run.UpdatedAt.Add(time.Hour)
+			item.InputExpiresAt = &expires
 		}
 		if cursor, ok := f.eventCursors[run.RunID]; ok {
 			item.EventCursor = cursor

@@ -12442,6 +12442,7 @@
         "updatedAt"
       ],
       "properties": {
+        "inputExpiresAt": { "type": "string", "format": "date-time" },
         "awaiting_input": { "type": "boolean" },
         "runId": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"

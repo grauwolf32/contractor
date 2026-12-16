@@ -1,3 +1,4 @@
+import { AnswerDeadline } from "../../app/answer-deadline";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Icon, type IconName } from "../../app/icon";
@@ -290,7 +291,13 @@ function Results({
           {row.type === "issue" ? (
             <RatingTag row={row} />
           ) : (
-            <b>{rowStatus(row)}</b>
+            <b>
+              {row.type === "run" && row.expiresAt ? (
+                <AnswerDeadline expiresAt={row.expiresAt} />
+              ) : (
+                rowStatus(row)
+              )}
+            </b>
           )}
           <Icon name="chevron-right" size={15} />
         </button>
@@ -387,7 +394,7 @@ export function Today({
       ? "Only loaded items are shown."
       : null
     : message;
-  const reviews = model.decide.length;
+  const reviews = model.reviews.length;
   return (
     <div className="td-main">
       <Recorded text={context.recorded} />
@@ -489,14 +496,18 @@ export function Today({
               <h2>{rowTitle(first)}</h2>
               <p>
                 {projectLabel(first, projectNames)} ·{" "}
-                {first.type === "issue"
-                  ? "Waiting " +
-                    age(Math.max(0, now - Date.parse(rowTime(first)))) +
-                    " · " +
-                    (scope.oldest
-                      ? "Oldest first"
-                      : "Severity first, then oldest")
-                  : rowStatus(first) + " · " + formatAge(rowTime(first), now)}
+                {first.type === "issue" ? (
+                  "Waiting " +
+                  age(Math.max(0, now - Date.parse(rowTime(first)))) +
+                  " · " +
+                  (scope.oldest
+                    ? "Oldest first"
+                    : "Severity first, then oldest")
+                ) : first.type === "run" && first.expiresAt ? (
+                  <AnswerDeadline expiresAt={first.expiresAt} full />
+                ) : (
+                  rowStatus(first) + " · " + formatAge(rowTime(first), now)
+                )}
               </p>
               <button className="td-primary" onClick={() => open(first)}>
                 {first.type === "issue"
@@ -504,7 +515,9 @@ export function Today({
                   : first.type === "report"
                     ? "Read report"
                     : first.type === "run"
-                      ? "Open Run"
+                      ? first.reason === "answer"
+                        ? "Answer question"
+                        : "Open Run"
                       : "Open check"}
                 <Icon name="arrow-right" size={16} />
               </button>
