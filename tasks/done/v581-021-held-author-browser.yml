@@ -6,7 +6,8 @@ epic: ui
 kind: chore
 introduced_by: V581-013
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 37de9a8d5cb62ad6325a5ea0b53c9a2c176b084e
 depends_on: [V581-015, V581-013]
 languages: [go, typescript]
 goal: "Catch regressions in owner replies during the default hold through the real browser and Server."
@@ -29,3 +30,5 @@ acceptance_criteria:
 tests:
   - command: "go test -count=1 -tags=e2e -timeout=15m ./tests/ui-stack -run '^TestBrowserAskHumanResume$'"
     covers: [A1, A2]
+verification: >-
+  Both real browser cases passed with the scripted Gateway. The default hold used one author allocation for all four calls. The zero-hold case completed another Run before answering on a replacement Runtime. TypeScript, Prettier and ESLint passed.
