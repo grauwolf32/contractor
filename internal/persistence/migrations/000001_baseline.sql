@@ -1,5 +1,5 @@
--- Contractor schema baseline, folded on 2026-12-13.
--- Final objects and bootstrap rows from migrations 000001-000010.
+-- Contractor schema baseline, folded on 2026-12-17.
+-- Final objects and bootstrap rows from migrations 000001-000016.
 -- Retired ledgers fail the unchanged strict drift check.
 -- Objects follow PostgreSQL dependency order.
 SET LOCAL check_function_bodies = false;
@@ -339,6 +339,55 @@ BEGIN
     RETURN NEW;
 END;
 $$;
+
+-- Function: contractor_close_run_input()
+
+CREATE FUNCTION contractor_close_run_input() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+ NEW.input_stage_id := NULL;
+ NEW.input_expires_at := NULL;
+ NEW.input_remaining_us := NULL;
+ NEW.input_key_id := NULL;
+ NEW.input_body := NULL;
+ RETURN NEW;
+END $$;
+
+-- Function: contractor_close_temporary_revision()
+
+CREATE FUNCTION contractor_close_temporary_revision() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+ IF NEW.temporary IS DISTINCT FROM OLD.temporary OR NEW.closed_at IS DISTINCT FROM OLD.closed_at THEN
+   RAISE EXCEPTION 'immutable artifact policy' USING ERRCODE='23514';
+ END IF;
+ IF OLD.closed_at IS NOT NULL THEN
+   RAISE EXCEPTION 'closed artifact' USING ERRCODE='23503', CONSTRAINT='artifact_exact_hold';
+ END IF;
+ IF OLD.temporary AND OLD.hold_count>0 AND NEW.hold_count=0 THEN
+   NEW.closed_at:=clock_timestamp();
+ END IF;
+ RETURN NEW;
+END $$;
+
+-- Function: contractor_close_worker_checkpoint()
+
+CREATE FUNCTION contractor_close_worker_checkpoint() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+ NEW.worker_checkpoint := NULL;
+ IF NEW.input_answered_at IS NOT NULL THEN
+  NEW.input_body := NULL;
+  NEW.input_key_id := NULL;
+  NEW.input_expires_at := NULL;
+  NEW.input_active_until := NULL;
+  NEW.input_remaining_us := NULL;
+ END IF;
+ RETURN NEW;
+END $$;
 
 -- Function: contractor_copy_finding_hold_receipt_time()
 
@@ -801,6 +850,27 @@ CREATE FUNCTION contractor_eval_run_members(selected_run text) RETURNS TABLE(exp
      WHERE x.run_id = selected_run
 $$;
 
+-- Function: contractor_eval_series_id(text, text, text, integer, bytea)
+
+CREATE FUNCTION contractor_eval_series_id(experiment_id text, project_id text, control_mode text, expected_count integer, plan_setup bytea) RETURNS text
+    LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
+    AS $$
+    WITH frozen AS MATERIALIZED (SELECT convert_from(plan_setup,'UTF8')::jsonb AS setup)
+    SELECT
+   'sha256:' || encode(sha256(convert_to((CASE
+     WHEN setup->'dataset'->>'revision' IS NULL OR setup ? 'source' OR NOT setup ? 'repetitions'
+       OR coalesce(jsonb_array_length(setup->'caseIds'),0)=0
+     THEN jsonb_build_array('single',experiment_id)
+     ELSE jsonb_build_array('series',project_id,control_mode,expected_count,
+       setup->'variants'->0->'kind',setup->'dataset',
+       (SELECT jsonb_agg(c ORDER BY c) FROM jsonb_array_elements(setup->'caseIds') c),
+       setup->'repetitions',setup->'checks',setup->'budgets',
+       setup->'comparison'->'gates',setup->'comparison'->'requiredEqual',
+       setup->'comparison'->'allowedDifferences')
+     END)::text,'UTF8')),'hex')
+    FROM frozen
+$$;
+
 -- Function: contractor_eval_view_immutable()
 
 CREATE FUNCTION contractor_eval_view_immutable() RETURNS trigger
@@ -969,6 +1039,17 @@ SELECT contractor_artifact_key_set(ARRAY(
 ))
 $$;
 
+-- Function: contractor_fork_extra_holds(jsonb)
+
+CREATE FUNCTION contractor_fork_extra_holds(h jsonb) RETURNS integer
+    LANGUAGE sql IMMUTABLE
+    AS $$
+ SELECT CASE WHEN h ? 'fork' AND h->>'phase'='accepted' THEN
+  (h#>>'{fork,count}')::int + (h#>>'{fork,resume}')::boolean::int -
+   greatest(1,(h#>>'{fork,position}')::int)
+ ELSE 0 END
+$$;
+
 -- Function: contractor_guard_audit_admission()
 
 CREATE FUNCTION contractor_guard_audit_admission() RETURNS trigger
@@ -1035,67 +1116,44 @@ BEGIN
 END;
 $$;
 
--- Function: contractor_guard_project_artifact_binding_admission()
+-- Function: contractor_guard_retired_identity()
 
-CREATE FUNCTION contractor_guard_project_artifact_binding_admission() RETURNS trigger
+CREATE FUNCTION contractor_guard_retired_identity() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
-DECLARE
-    current_lifecycle text;
 BEGIN
-    IF NEW.scope_kind <> 'project' THEN
-        RETURN NEW;
-    END IF;
-    SELECT lifecycle_state INTO current_lifecycle
-      FROM projects WHERE project_id = NEW.scope_id
-      FOR SHARE;
-    IF current_lifecycle = 'deleting' AND NOT (
-        EXISTS (
-            SELECT 1 FROM audits
-             WHERE project_id = NEW.scope_id
-               AND deletion_requested_at IS NOT NULL
-               AND state IN ('cancelling', 'deleting')
-               AND NEW.namespace = 'audit-' || encode(
-                   pg_catalog.sha256(
-                       convert_to('contractor.audit.identity.v1', 'UTF8') || decode('00', 'hex') ||
-                       convert_to('audit', 'UTF8') || decode('00', 'hex') ||
-                       convert_to(audit_id, 'UTF8')
-                   ),
-                   'hex'
-               )
-        )
-    ) THEN
-        RAISE EXCEPTION 'Project is deleting' USING ERRCODE = '55000';
-    END IF;
-    RETURN NEW;
-END;
-$$;
+ IF EXISTS (SELECT 1 FROM inserted i JOIN artifact_retired_bindings t
+     USING(scope_kind,scope_id,namespace,name) WHERE i.scope_kind='run') THEN
+   RAISE EXCEPTION 'retired artifact identity' USING ERRCODE='23505', CONSTRAINT='artifact_retired_identity';
+ END IF;
+ IF EXISTS (SELECT 1 FROM inserted i JOIN artifact_binding_revisions t
+     USING(scope_kind,scope_id,namespace,name) WHERE i.scope_kind='run' AND t.temporary AND i.revision<>t.revision) THEN
+   RAISE EXCEPTION 'temporary artifact cannot have history' USING ERRCODE='23514';
+ END IF;
+ RETURN NULL;
+END $$;
 
--- Function: contractor_guard_project_artifact_scope_admission()
+-- Function: contractor_guard_temporary_creation()
 
-CREATE FUNCTION contractor_guard_project_artifact_scope_admission() RETURNS trigger
+CREATE FUNCTION contractor_guard_temporary_creation() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
-DECLARE
-    current_lifecycle text;
 BEGIN
-    IF NEW.scope_kind <> 'project' THEN
-        RETURN NEW;
-    END IF;
-    SELECT lifecycle_state INTO current_lifecycle
-      FROM projects WHERE project_id = NEW.scope_id
-      FOR SHARE;
-    IF current_lifecycle = 'deleting' AND NOT EXISTS (
-        SELECT 1 FROM audits
-         WHERE project_id = NEW.scope_id
-           AND deletion_requested_at IS NOT NULL
-           AND state IN ('cancelling', 'deleting')
-    ) THEN
-        RAISE EXCEPTION 'Project is deleting' USING ERRCODE = '55000';
-    END IF;
-    RETURN NEW;
-END;
-$$;
+ IF NEW.hold_count<>0 OR NEW.closed_at IS NOT NULL OR NOT EXISTS (
+   SELECT 1 FROM artifact_bindings b JOIN artifact_binding_revisions r
+     ON (r.scope_kind,r.scope_id,r.namespace,r.name,r.revision)=
+        (b.scope_kind,b.scope_id,b.namespace,b.name,b.current_revision)
+   WHERE (b.scope_kind,b.scope_id,b.namespace,b.name,b.current_revision)=
+         (NEW.scope_kind,NEW.scope_id,NEW.namespace,NEW.name,NEW.revision)
+     AND b.frozen AND b.retained_revisions=1 AND r.temporary AND r.hold_count>0
+     AND NOT EXISTS (SELECT 1 FROM artifact_binding_revisions extra
+      WHERE (extra.scope_kind,extra.scope_id,extra.namespace,extra.name)=
+        (NEW.scope_kind,NEW.scope_id,NEW.namespace,NEW.name) AND extra.revision<>NEW.revision)
+ ) THEN
+   RAISE EXCEPTION 'temporary binding requires its first exact holder' USING ERRCODE='23514';
+ END IF;
+ RETURN NULL;
+END $$;
 
 -- Function: contractor_guard_workflow_run_project_admission()
 
@@ -1162,6 +1220,29 @@ BEGIN
     RETURN NULL;
 END;
 $$;
+
+-- Function: contractor_hold_fork_readers()
+
+CREATE FUNCTION contractor_hold_fork_readers() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE delta int; ref jsonb; change_keys jsonb;
+BEGIN
+ delta:=contractor_fork_extra_holds(OLD.worker_checkpoint);
+ IF TG_OP<>'DELETE' THEN
+  delta:=delta-contractor_fork_extra_holds(NEW.worker_checkpoint);
+ END IF;
+ IF delta=0 THEN RETURN NULL; END IF;
+ ref:=OLD.worker_checkpoint->'artifact';
+ SELECT jsonb_agg(jsonb_build_array('run',OLD.run_id,ref->>'namespace',ref->>'name',ref->>'revision'))
+ INTO change_keys FROM generate_series(1,abs(delta));
+ IF delta>0 THEN
+  PERFORM contractor_artifact_hold_apply('[]',change_keys,true);
+ ELSE
+  PERFORM contractor_artifact_hold_apply(change_keys,'[]',true);
+ END IF;
+ RETURN NULL;
+END $$;
 
 -- Function: contractor_hold_lineage_artifacts()
 
@@ -1294,6 +1375,50 @@ BEGIN
 END;
 $$;
 
+-- Function: contractor_hold_worker_checkpoint()
+
+CREATE FUNCTION contractor_hold_worker_checkpoint() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE acquired jsonb:='[]'; released jsonb:='[]'; ref jsonb; k jsonb;
+BEGIN
+ IF OLD.worker_checkpoint IS NOT NULL THEN
+  FOR ref IN SELECT value FROM jsonb_array_elements(
+     jsonb_build_array(OLD.worker_checkpoint->'artifact') || coalesce(OLD.worker_checkpoint->'parts','[]')) LOOP
+   released:=released || jsonb_build_array(jsonb_build_array('run',OLD.run_id,ref->>'namespace',ref->>'name',ref->>'revision'));
+  END LOOP;
+ END IF;
+ IF TG_OP<>'DELETE' AND NEW.worker_checkpoint IS NOT NULL THEN
+  IF OLD.worker_checkpoint IS NOT NULL AND
+    (NEW.worker_checkpoint->'artifact', NEW.worker_checkpoint->'parts', NEW.worker_checkpoint->>'source')
+      IS DISTINCT FROM
+    (OLD.worker_checkpoint->'artifact', OLD.worker_checkpoint->'parts', OLD.worker_checkpoint->>'source')
+    AND NOT (OLD.worker_checkpoint->>'phase'='resume' AND NEW.worker_checkpoint->>'phase'='uploaded'
+      AND OLD.worker_checkpoint->>'holder'=NEW.worker_checkpoint->>'source'
+      AND OLD.worker_checkpoint->>'invocation'=NEW.worker_checkpoint->>'invocation'
+      AND OLD.worker_checkpoint ? 'parts' AND NEW.worker_checkpoint ? 'parts'
+      AND OLD.worker_checkpoint->'artifact'<>NEW.worker_checkpoint->'artifact') THEN
+   RAISE EXCEPTION 'immutable checkpoint identity' USING ERRCODE='23514';
+  END IF;
+  FOR ref IN SELECT value FROM jsonb_array_elements(
+     jsonb_build_array(NEW.worker_checkpoint->'artifact') || coalesce(NEW.worker_checkpoint->'parts','[]')) LOOP
+   k:=jsonb_build_array('run',NEW.run_id,ref->>'namespace',ref->>'name',ref->>'revision');
+   IF ref->>'namespace' IS DISTINCT FROM 'checkpoints' OR EXISTS(SELECT FROM jsonb_array_elements(acquired) WHERE value=k) THEN
+    RAISE EXCEPTION 'invalid checkpoint pin' USING ERRCODE='23514';
+   END IF;
+   IF EXISTS(SELECT FROM jsonb_array_elements(released) WHERE value=k) THEN
+    PERFORM 1 FROM artifact_binding_revisions WHERE scope_kind='run' AND scope_id=NEW.run_id
+     AND namespace=ref->>'namespace' AND name=ref->>'name' AND revision=ref->>'revision'
+     AND hold_count>0 AND closed_at IS NULL FOR KEY SHARE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'missing held revision' USING ERRCODE='23503', CONSTRAINT='artifact_exact_hold'; END IF;
+   END IF;
+   acquired:=acquired || jsonb_build_array(k);
+  END LOOP;
+ END IF;
+ PERFORM contractor_artifact_hold_apply(acquired,released,true);
+ RETURN NULL;
+END $$;
+
 -- Function: contractor_initialize_finding_comparison_projection()
 
 CREATE FUNCTION contractor_initialize_finding_comparison_projection() RETURNS trigger
@@ -1419,6 +1544,16 @@ CREATE FUNCTION contractor_material_rank(namespace text, media_type text, git_so
         ELSE 6
     END::smallint
 $$;
+
+-- Function: contractor_notify_run_input()
+
+CREATE FUNCTION contractor_notify_run_input() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+ PERFORM contractor_append_workflow_run_lifecycle_event(NEW.run_id, 'run', NULL, NEW.state);
+ RETURN NEW;
+END $$;
 
 -- Function: contractor_notify_workflow_run_event()
 
@@ -1864,6 +1999,7 @@ CREATE FUNCTION contractor_protect_mutation_receipt() RETURNS trigger
 BEGIN
  IF TG_OP = 'DELETE' AND (
   OLD.key_scope[1] = 'audit'
+  OR (OLD.key_scope[1] = 'run' AND NOT EXISTS (SELECT 1 FROM workflow_runs WHERE run_id=OLD.run_id))
   OR (OLD.key_scope[1] = 'eval' AND current_setting('contractor.eval_purge', true) = 'on')
   OR (OLD.key_scope[1] = 'project' AND current_setting('contractor.lifecycle_purge', true) = 'project'
    AND EXISTS (SELECT 1 FROM projects WHERE project_id=OLD.project_id AND lifecycle_state='deleting'))
@@ -1923,6 +2059,7 @@ BEGIN
             NEW.name IS DISTINCT FROM OLD.name
             OR NEW.description IS DISTINCT FROM OLD.description
             OR NEW.active_checks IS DISTINCT FROM OLD.active_checks
+            OR NEW.model_id IS DISTINCT FROM OLD.model_id
             OR NEW.http_target_url IS DISTINCT FROM OLD.http_target_url
             OR NEW.http_target_credential_id IS DISTINCT FROM OLD.http_target_credential_id
             OR NEW.http_target_credential_kind IS DISTINCT FROM OLD.http_target_credential_kind
@@ -1964,11 +2101,11 @@ BEGIN
     END IF;
 
     public_change := ROW(
-        NEW.name, NEW.description, NEW.active_checks,
+        NEW.name, NEW.description, NEW.active_checks, NEW.model_id,
         NEW.http_target_url, NEW.http_target_credential_id, NEW.http_target_credential_kind,
         NEW.lifecycle_state, NEW.deletion_phase, NEW.deletion_requested_at
     ) IS DISTINCT FROM ROW(
-        OLD.name, OLD.description, OLD.active_checks,
+        OLD.name, OLD.description, OLD.active_checks, OLD.model_id,
         OLD.http_target_url, OLD.http_target_credential_id, OLD.http_target_credential_kind,
         OLD.lifecycle_state, OLD.deletion_phase, OLD.deletion_requested_at
     );
@@ -2100,22 +2237,21 @@ CREATE FUNCTION contractor_protect_scheduler_settings() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
 BEGIN
-    IF TG_OP = 'DELETE' THEN
-        RAISE EXCEPTION 'Scheduler settings singleton cannot be deleted'
-            USING ERRCODE = '23514';
+    IF TG_OP='DELETE' OR NOT NEW.catalog_bound OR NEW.singleton IS DISTINCT FROM OLD.singleton THEN
+        RAISE EXCEPTION 'Scheduler settings require a bound singleton' USING ERRCODE='23514';
     END IF;
-    IF NEW.singleton IS DISTINCT FROM OLD.singleton
-        OR (NEW.max_concurrent_runs IS NOT DISTINCT FROM OLD.max_concurrent_runs
-            AND NEW.max_concurrent_tool_runs IS NOT DISTINCT FROM OLD.max_concurrent_tool_runs)
-        OR NEW.revision IS DISTINCT FROM OLD.revision + 1
-        OR NEW.updated_at <= OLD.updated_at
-    THEN
-        RAISE EXCEPTION 'Scheduler settings update must be one semantic revision'
-            USING ERRCODE = '23514';
+    IF NOT OLD.catalog_bound AND NEW.revision=1 AND NEW.max_concurrent_tool_runs=2
+       AND NEW.updated_at=OLD.updated_at AND NOT EXISTS (
+         SELECT FROM jsonb_each_text(NEW.model_limits) WHERE value <> '1') THEN
+        RETURN NEW;
+    END IF;
+    IF (NEW.model_limits, NEW.catalog_digest, NEW.max_concurrent_tool_runs)
+            IS NOT DISTINCT FROM (OLD.model_limits, OLD.catalog_digest, OLD.max_concurrent_tool_runs)
+       OR NEW.revision <> OLD.revision+1 OR NEW.updated_at<=OLD.updated_at THEN
+        RAISE EXCEPTION 'Scheduler settings update must be one semantic revision' USING ERRCODE='23514';
     END IF;
     RETURN NEW;
-END;
-$$;
+END $$;
 
 -- Function: contractor_protect_stage_allocation_identity()
 
@@ -2449,6 +2585,20 @@ BEGIN
 END;
 $$;
 
+-- Function: contractor_require_temporary_removal()
+
+CREATE FUNCTION contractor_require_temporary_removal() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+ IF EXISTS (SELECT 1 FROM artifact_binding_revisions r
+   WHERE (r.scope_kind,r.scope_id,r.namespace,r.name)=
+         (NEW.scope_kind,NEW.scope_id,NEW.namespace,NEW.name)) THEN
+   RAISE EXCEPTION 'retired binding still has revisions' USING ERRCODE='23514';
+ END IF;
+ RETURN NULL;
+END $$;
+
 -- Function: contractor_retain_finding_correlation_fence()
 
 CREATE FUNCTION contractor_retain_finding_correlation_fence() RETURNS trigger
@@ -2461,6 +2611,26 @@ BEGIN
  RETURN OLD;
 END;
 $$;
+
+-- Function: contractor_retire_temporary_binding()
+
+CREATE FUNCTION contractor_retire_temporary_binding() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+ IF contractor_lifecycle_purge_enabled() THEN RETURN OLD; END IF;
+ IF NOT contractor_artifact_retention_enabled() OR NOT OLD.frozen OR OLD.retained_revisions<>1
+ OR NOT EXISTS (
+   SELECT 1 FROM artifact_binding_revisions r
+   WHERE (r.scope_kind,r.scope_id,r.namespace,r.name,r.revision)=
+         (OLD.scope_kind,OLD.scope_id,OLD.namespace,OLD.name,OLD.current_revision)
+     AND r.temporary AND r.closed_at IS NOT NULL AND r.hold_count=0 FOR UPDATE
+ ) THEN
+   RAISE EXCEPTION 'protected artifact binding' USING ERRCODE='23514';
+ END IF;
+ INSERT INTO artifact_retired_bindings VALUES (OLD.scope_kind,OLD.scope_id,OLD.namespace,OLD.name);
+ RETURN OLD;
+END $$;
 
 -- Function: contractor_round_results_descriptor_bytes(text, jsonb, text, text, bigint, jsonb, text)
 
@@ -2535,18 +2705,14 @@ $$;
 -- Function: contractor_stage_known_tokens(jsonb, jsonb)
 
 CREATE FUNCTION contractor_stage_known_tokens(jsonb, jsonb) RETURNS bigint
-LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
-BEGIN ATOMIC
-    SELECT LEAST(
-        COALESCE(($1 ->> 'totalTokens')::numeric, 0)
-        + COALESCE(($2 #>> '{planner,metrics,summarizer,totalTokens}')::numeric, 0)
-        + COALESCE((
-            SELECT sum((worker.value #>> '{metrics,summarizer,totalTokens}')::numeric)
-            FROM jsonb_each(CASE WHEN jsonb_typeof($2 -> 'workers') = 'object'
-                THEN $2 -> 'workers' END) worker
-        ), 0),
-        9223372036854775807
-    )::bigint;
+    LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
+    BEGIN ATOMIC
+ SELECT (LEAST(((COALESCE((($1 ->> 'totalTokens'::text))::numeric, (0)::numeric) + COALESCE((($2 #>> '{planner,metrics,summarizer,totalTokens}'::text[]))::numeric, (0)::numeric)) + COALESCE(( SELECT sum(((worker.value #>> '{metrics,summarizer,totalTokens}'::text[]))::numeric) AS sum
+            FROM jsonb_each(
+                 CASE
+                     WHEN (jsonb_typeof(($2 -> 'workers'::text)) = 'object'::text) THEN ($2 -> 'workers'::text)
+                     ELSE NULL::jsonb
+                 END) worker(key, value)), (0)::numeric)), ('9223372036854775807'::bigint)::numeric))::bigint AS "least";
 END;
 
 -- Function: contractor_valid_allocation_runtime_configuration(jsonb)
@@ -2634,6 +2800,18 @@ CREATE FUNCTION contractor_valid_engagement_credential_ids(ids text[]) RETURNS b
            WHERE ((ordered.id IS NULL) OR ((ordered.id COLLATE "C") !~ '^[a-z][a-z0-9_-]*$'::text) OR (octet_length(ordered.id) > 128) OR ((ordered.id COLLATE "C") <= (ordered.previous COLLATE "C")))))));
 END;
 
+-- Function: contractor_valid_model_limits(jsonb)
+
+CREATE FUNCTION contractor_valid_model_limits(limits jsonb) RETURNS boolean
+    LANGUAGE sql IMMUTABLE STRICT
+    AS $_$
+  SELECT CASE WHEN jsonb_typeof(limits) <> 'object' OR octet_length(limits::text)>4096 THEN false
+    ELSE (SELECT count(*) BETWEEN 1 AND 32
+      AND bool_and((key ~ '^[a-z0-9][a-z0-9.-]{0,74}$' OR key='*')
+        AND jsonb_typeof(value)='number' AND value::text ~ '^([1-9]|[12][0-9]|3[0-2])$')
+      AND (count(*)=1 OR NOT limits ? '*') FROM jsonb_each(limits)) END
+$_$;
+
 -- Function: contractor_valid_model_selection(text, jsonb)
 
 CREATE FUNCTION contractor_valid_model_selection(default_model text, roles jsonb) RETURNS boolean
@@ -2695,18 +2873,12 @@ END;
 -- Function: contractor_valid_run_metadata_labels(jsonb)
 
 CREATE FUNCTION contractor_valid_run_metadata_labels(labels jsonb) RETURNS boolean
-LANGUAGE sql IMMUTABLE
-BEGIN ATOMIC
-    SELECT jsonb_typeof(labels) = 'object'
-       AND (SELECT count(*) FROM jsonb_object_keys(labels)) <= 32
-       AND NOT EXISTS (
-           SELECT 1 FROM jsonb_each(labels) AS entry
-           WHERE jsonb_typeof(entry.value) <> 'string'
-              OR octet_length(entry.key) NOT BETWEEN 1 AND 63
-              OR entry.key !~ '^[a-z][a-z0-9]*([._-][a-z0-9]+)*$'
-              OR entry.key ~ '^contractor\.'
-              OR octet_length(entry.value #>> '{}') > 256
-       );
+    LANGUAGE sql IMMUTABLE
+    BEGIN ATOMIC
+ SELECT ((jsonb_typeof(labels) = 'object'::text) AND (( SELECT count(*) AS count
+            FROM jsonb_object_keys(contractor_valid_run_metadata_labels.labels) jsonb_object_keys(jsonb_object_keys)) <= 32) AND (NOT (EXISTS ( SELECT 1
+            FROM jsonb_each(contractor_valid_run_metadata_labels.labels) entry(key, value)
+           WHERE ((jsonb_typeof(entry.value) <> 'string'::text) OR ((octet_length(entry.key) < 1) OR (octet_length(entry.key) > 63)) OR (entry.key !~ '^[a-z][a-z0-9]*([._-][a-z0-9]+)*$'::text) OR (entry.key ~ '^contractor\.'::text) OR (octet_length((entry.value #>> '{}'::text[])) > 256))))));
 END;
 
 -- Function: contractor_valid_run_runtime_snapshot(jsonb, text[])
@@ -2807,6 +2979,7 @@ END;
 $$;
 
 SET LOCAL default_tablespace = '';
+
 SET LOCAL default_table_access_method = heap;
 
 -- Table: allocation_execution_reports
@@ -2836,10 +3009,13 @@ CREATE TABLE artifact_binding_revisions (
     version_id text NOT NULL,
     created_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
     hold_count integer DEFAULT 0 NOT NULL,
+    temporary boolean DEFAULT false NOT NULL,
+    closed_at timestamp with time zone,
     CONSTRAINT artifact_binding_revisions_hold_count_check CHECK ((hold_count >= 0)),
     CONSTRAINT artifact_binding_revisions_name_check CHECK (((btrim(name) <> ''::text) AND (POSITION(('/'::text) IN (name)) = 0))),
     CONSTRAINT artifact_binding_revisions_namespace_check CHECK (((btrim(namespace) <> ''::text) AND (POSITION(('/'::text) IN (namespace)) = 0))),
-    CONSTRAINT artifact_binding_revisions_revision_check CHECK ((btrim(revision) <> ''::text))
+    CONSTRAINT artifact_binding_revisions_revision_check CHECK ((btrim(revision) <> ''::text)),
+    CONSTRAINT artifact_temporary_shape CHECK ((((NOT temporary) AND (closed_at IS NULL)) OR (temporary AND (scope_kind = 'run'::text) AND ((closed_at IS NULL) OR ((hold_count = 0) AND isfinite(closed_at))))))
 );
 
 -- Table: artifact_bindings
@@ -2861,7 +3037,8 @@ CREATE TABLE artifact_bindings (
     CONSTRAINT artifact_bindings_name_check CHECK (((btrim(name) <> ''::text) AND (POSITION(('/'::text) IN (name)) = 0))),
     CONSTRAINT artifact_bindings_namespace_check CHECK (((btrim(namespace) <> ''::text) AND (POSITION(('/'::text) IN (namespace)) = 0))),
     CONSTRAINT artifact_bindings_retained_bytes_check CHECK ((retained_bytes >= 0)),
-    CONSTRAINT artifact_bindings_retained_revisions_check CHECK ((retained_revisions >= 1))
+    CONSTRAINT artifact_bindings_retained_revisions_check CHECK ((retained_revisions >= 1)),
+    CONSTRAINT project_no_private_audit_documents CHECK (((scope_kind <> 'project'::text) OR (namespace !~~ 'audit-%'::text)))
 );
 
 -- Table: artifact_blobs
@@ -2894,6 +3071,16 @@ CREATE TABLE artifact_lineage (
     lineage_kind text NOT NULL,
     created_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
     CONSTRAINT artifact_lineage_lineage_kind_check CHECK ((lineage_kind = ANY (ARRAY['input_fork'::text, 'output_bind'::text, 'project_output_publish'::text, 'audit_import'::text, 'context_projection'::text, 'audit_output'::text, 'audit_input'::text, 'audit_publish'::text])))
+);
+
+-- Table: artifact_retired_bindings
+
+CREATE TABLE artifact_retired_bindings (
+    scope_kind text NOT NULL,
+    scope_id text NOT NULL,
+    namespace text NOT NULL,
+    name text NOT NULL,
+    CONSTRAINT artifact_retired_bindings_scope_kind_check CHECK ((scope_kind = 'run'::text))
 );
 
 -- Table: artifact_scopes
@@ -2969,7 +3156,8 @@ CREATE TABLE audit_artifact_links (
     CONSTRAINT audit_artifact_links_logical_key_check CHECK (((btrim(logical_key) <> ''::text) AND (octet_length(logical_key) <= 512))),
     CONSTRAINT audit_artifact_links_media_type_check CHECK (((btrim(media_type) <> ''::text) AND (octet_length(media_type) <= 256))),
     CONSTRAINT audit_artifact_links_size_bytes_check CHECK ((size_bytes >= 0)),
-    CONSTRAINT audit_artifact_links_source_provenance_check CHECK (((jsonb_typeof(source_provenance) = 'object'::text) AND (octet_length((source_provenance)::text) <= 1048576)))
+    CONSTRAINT audit_artifact_links_source_provenance_check CHECK (((jsonb_typeof(source_provenance) = 'object'::text) AND (octet_length((source_provenance)::text) <= 1048576))),
+    CONSTRAINT audit_private_document_owner CHECK (((artifact_scope = 'audit'::text) OR ((logical_key <> ALL (ARRAY['report/machine'::text, 'report/summary'::text, 'assertion-source'::text])) AND (logical_key !~~ 'finding-export/%'::text))))
 );
 
 -- Sequence: audit_artifact_links_material_ordinal_seq
@@ -3130,6 +3318,22 @@ CREATE TABLE audit_hypothesis_revisions (
     CONSTRAINT audit_hypothesis_revisions_document_check CHECK (((json_typeof(document) = 'object'::text) AND (octet_length((document)::text) <= 32768))),
     CONSTRAINT audit_hypothesis_revisions_document_check1 CHECK (((document ->> 'schema'::text) = 'contractor.audit.hypothesis.v1'::text)),
     CONSTRAINT audit_hypothesis_revisions_revision_check CHECK (((revision >= 1) AND (revision <= '9007199254740991'::bigint)))
+);
+
+-- Table: audit_report_pages
+
+CREATE TABLE audit_report_pages (
+    audit_id text NOT NULL,
+    audit_revision bigint NOT NULL,
+    project_revision bigint NOT NULL,
+    ordinal integer NOT NULL,
+    payload bytea NOT NULL,
+    size_bytes integer NOT NULL,
+    sha256 bytea NOT NULL,
+    CONSTRAINT audit_report_pages_audit_revision_check CHECK ((audit_revision > 0)),
+    CONSTRAINT audit_report_pages_ordinal_check CHECK (((ordinal >= 0) AND (ordinal <= 4095))),
+    CONSTRAINT audit_report_pages_payload_check CHECK (size_bytes BETWEEN 1 AND 8388608 AND size_bytes = octet_length(payload) AND sha256 = sha256(payload)),
+    CONSTRAINT audit_report_pages_project_revision_check CHECK ((project_revision > 0))
 );
 
 -- Table: audit_tasks
@@ -3406,6 +3610,7 @@ END) STORED,
     plan_setup bytea,
     plan_created_at timestamp with time zone,
     plan_readiness bytea,
+    series_id text GENERATED ALWAYS AS (contractor_eval_series_id(experiment_id, project_id, control_mode, expected_count, plan_setup)) STORED,
     CONSTRAINT eval_experiments_check CHECK (((outstanding_count >= 0) AND (outstanding_count <= expected_count))),
     CONSTRAINT eval_experiments_check1 CHECK (((dataset_id IS NULL) = (dataset_revision IS NULL))),
     CONSTRAINT eval_experiments_check2 CHECK ((((started_at IS NULL) AND (deadline_at IS NULL)) OR ((started_at IS NOT NULL) AND (deadline_at > started_at)))),
@@ -3739,6 +3944,53 @@ CREATE TABLE finding_proposal_receipts (
     CONSTRAINT finding_receipt_execution_lane CHECK ((((operation_ref = ''::text) AND (scan_origin IS NULL) AND (allocation_id IS NOT NULL) AND (runtime_agent_id IS NOT NULL) AND (runtime_instance_id IS NOT NULL) AND (logical_agent_name IS NOT NULL)) OR ((operation_ref = 'publish-findings@1'::text) AND (scan_origin IS NOT NULL) AND (jsonb_typeof(scan_origin) = 'object'::text) AND (octet_length((scan_origin)::text) <= 2048) AND (allocation_id IS NULL) AND (runtime_agent_id IS NULL) AND (runtime_instance_id IS NULL) AND (logical_agent_name IS NULL))))
 );
 
+-- Table: finding_source_history
+
+CREATE TABLE finding_source_history (
+    project_id text NOT NULL,
+    receipt_id text NOT NULL,
+    history_id text NOT NULL COLLATE pg_catalog."C",
+    kind text NOT NULL,
+    run_id text,
+    audit_id text,
+    created_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    launch jsonb,
+    workflow bytea,
+    execution jsonb,
+    operations jsonb,
+    imported jsonb,
+    direct jsonb,
+    edit jsonb,
+    artifact jsonb,
+    logical_key text,
+    provenance bytea,
+    source_count integer DEFAULT 0 NOT NULL,
+    source_bytes bigint DEFAULT 0 NOT NULL,
+    detail_bytes integer GENERATED ALWAYS AS (octet_length((COALESCE(launch, execution, operations, imported, direct, edit, artifact))::text)) STORED,
+    CONSTRAINT finding_source_history_artifact_check CHECK (((artifact IS NULL) OR (((((artifact -> 'ref'::text) ->> 'namespace'::text) = 'finding-materials'::text) AND ((artifact ->> 'mediaType'::text) = 'application/json'::text) AND (((artifact -> 'ref'::text) ->> 'revision'::text) IS NOT NULL)) IS TRUE))),
+    CONSTRAINT finding_source_history_check CHECK (((run_id IS NOT NULL) = (kind <> ALL (ARRAY['direct-verification'::text, 'analyst-edit'::text])))),
+    CONSTRAINT finding_source_history_check1 CHECK (((audit_id IS NOT NULL) = (kind = ANY (ARRAY['direct-verification'::text, 'audit-import'::text])))),
+    CONSTRAINT finding_source_history_check10 CHECK (((logical_key IS NOT NULL) = (artifact IS NOT NULL))),
+    CONSTRAINT finding_source_history_check11 CHECK (((provenance IS NOT NULL) = (artifact IS NOT NULL))),
+    CONSTRAINT finding_source_history_check12 CHECK (((kind = 'evidence'::text) OR ((source_count = 0) AND (source_bytes = 0)))),
+    CONSTRAINT finding_source_history_check2 CHECK (((launch IS NOT NULL) = (kind = ANY (ARRAY['source-discovery'::text, 'validation'::text, 'retest'::text])))),
+    CONSTRAINT finding_source_history_check3 CHECK (((workflow IS NOT NULL) = (launch IS NOT NULL))),
+    CONSTRAINT finding_source_history_check4 CHECK (((execution IS NOT NULL) = (kind = 'execution'::text))),
+    CONSTRAINT finding_source_history_check5 CHECK (((operations IS NOT NULL) = (kind = 'operations'::text))),
+    CONSTRAINT finding_source_history_check6 CHECK (((imported IS NOT NULL) = (kind = 'audit-import'::text))),
+    CONSTRAINT finding_source_history_check7 CHECK (((direct IS NOT NULL) = (kind = 'direct-verification'::text))),
+    CONSTRAINT finding_source_history_check8 CHECK (((edit IS NOT NULL) = (kind = 'analyst-edit'::text))),
+    CONSTRAINT finding_source_history_check9 CHECK (((artifact IS NOT NULL) = (kind = ANY (ARRAY['evidence'::text, 'judgment'::text])))),
+    CONSTRAINT finding_source_history_detail_bytes_check CHECK (((detail_bytes >= 1) AND (detail_bytes <= 1043456))),
+    CONSTRAINT finding_source_history_history_id_check CHECK (((octet_length(history_id) >= 1) AND (octet_length(history_id) <= 128))),
+    CONSTRAINT finding_source_history_kind_check CHECK ((kind = ANY (ARRAY['validation'::text, 'retest'::text, 'source-discovery'::text, 'execution'::text, 'operations'::text, 'audit-import'::text, 'direct-verification'::text, 'analyst-edit'::text, 'evidence'::text, 'judgment'::text]))),
+    CONSTRAINT finding_source_history_logical_key_check CHECK (((octet_length(logical_key) >= 1) AND (octet_length(logical_key) <= 512))),
+    CONSTRAINT finding_source_history_provenance_check CHECK (((octet_length(provenance) >= 1) AND (octet_length(provenance) <= 1048576))),
+    CONSTRAINT finding_source_history_source_bytes_check CHECK (((source_bytes >= 0) AND (source_bytes <= 8388608))),
+    CONSTRAINT finding_source_history_source_count_check CHECK (((source_count >= 0) AND (source_count <= 256))),
+    CONSTRAINT finding_source_history_workflow_check CHECK (((octet_length(workflow) >= 1) AND (octet_length(workflow) <= 1048576)))
+);
+
 -- Table: git_ssh_keys
 
 CREATE TABLE git_ssh_keys (
@@ -3812,6 +4064,11 @@ CREATE TABLE mutation_receipts (
     project_id text,
     audit_id text,
     created_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    run_id text GENERATED ALWAYS AS (
+CASE
+    WHEN (key_scope[1] = 'run'::text) THEN resource_id
+    ELSE NULL::text
+END) STORED,
     CONSTRAINT mutation_receipts_family_check CHECK (
 CASE key_scope[1]
     WHEN 'audit'::text THEN ((owner_id IS NOT NULL) AND (audit_id IS NOT NULL) AND (project_id IS NULL) AND (key_scope = ARRAY['audit'::text, owner_id, operation]) AND (idempotency_key ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$'::text))
@@ -3819,6 +4076,7 @@ CASE key_scope[1]
     WHEN 'runtime-management'::text THEN ((owner_id IS NULL) AND (project_id IS NULL) AND (audit_id IS NULL) AND (key_scope = ARRAY['runtime-management'::text]) AND (idempotency_key ~ '^sha256:[0-9a-f]{64}$'::text))
     WHEN 'project'::text THEN ((owner_id IS NOT NULL) AND (project_id IS NOT NULL) AND (audit_id IS NULL) AND (key_scope = ARRAY['project'::text, owner_id, project_id, resource_id, operation]) AND (idempotency_key ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$'::text))
     WHEN 'configuration'::text THEN ((owner_id IS NULL) AND (project_id IS NULL) AND (audit_id IS NULL) AND (key_scope = ARRAY['configuration'::text]) AND (operation = 'configuration.publish'::text) AND (resource_id = 'managed-catalog'::text) AND (response = convert_to('{}'::text, 'UTF8'::name)) AND (idempotency_key ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$'::text))
+    WHEN 'run'::text THEN ((owner_id IS NOT NULL) AND (project_id IS NULL) AND (audit_id IS NULL) AND (operation = 'input.answer'::text) AND (key_scope = ARRAY['run'::text, owner_id, resource_id, operation]) AND (idempotency_key ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$'::text))
     ELSE false
 END),
     CONSTRAINT mutation_receipts_idempotency_key_check CHECK (((octet_length(idempotency_key) >= 1) AND (octet_length(idempotency_key) <= 128))),
@@ -3996,6 +4254,8 @@ CREATE TABLE projects (
     deletion_claim_expires_at timestamp with time zone,
     active_checks text DEFAULT 'automatic'::text NOT NULL,
     llm_cost jsonb DEFAULT '{}'::jsonb,
+    model_id text,
+    CONSTRAINT project_model_valid CHECK (((model_id IS NULL) OR ((kind = 'project'::text) AND (model_id ~ '^[a-z0-9][a-z0-9.-]{0,74}$'::text)))),
     CONSTRAINT projects_active_checks_policy CHECK ((active_checks = ANY (ARRAY['automatic'::text, 'prohibited'::text]))),
     CONSTRAINT projects_deletion_claim_shape CHECK ((((deletion_claim_id IS NULL) AND (deletion_claimed_at IS NULL) AND (deletion_claim_expires_at IS NULL)) OR ((deletion_claim_id IS NOT NULL) AND (deletion_claimed_at IS NOT NULL) AND (deletion_claim_expires_at IS NOT NULL) AND (deletion_claim_expires_at > deletion_claimed_at)))),
     CONSTRAINT projects_deletion_phase_check CHECK ((deletion_phase = ANY (ARRAY['cancelling'::text, 'draining'::text, 'purging_runs'::text, 'purging_artifacts'::text]))),
@@ -4104,12 +4364,14 @@ CREATE TABLE runtime_label_bindings (
 
 CREATE TABLE scheduler_settings (
     singleton boolean DEFAULT true NOT NULL,
-    max_concurrent_runs integer NOT NULL,
     revision numeric(20,0) NOT NULL,
     updated_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
     max_concurrent_tool_runs integer NOT NULL,
-    CONSTRAINT scheduler_settings_max_concurrent_runs_check CHECK (((max_concurrent_runs >= 1) AND (max_concurrent_runs <= 32))),
+    model_limits jsonb NOT NULL,
+    catalog_digest text NOT NULL,
+    catalog_bound boolean DEFAULT false NOT NULL,
     CONSTRAINT scheduler_settings_max_concurrent_tool_runs_check CHECK (((max_concurrent_tool_runs >= 1) AND (max_concurrent_tool_runs <= 32))),
+    CONSTRAINT scheduler_settings_models_check CHECK ((contractor_valid_model_limits(model_limits) AND (catalog_digest ~ '^sha256:[a-f0-9]{64}$'::text) AND ((model_limits ? '*'::text) = (catalog_digest = 'sha256:3118e25af6483bcdd3cf7e932c5e68f9c369bdfe13f44047402f8ce2435956e1'::text)) AND (catalog_bound OR ((revision = (1)::numeric) AND (model_limits = '{"*": 1}'::jsonb) AND (max_concurrent_tool_runs = 2))))),
     CONSTRAINT scheduler_settings_revision_check CHECK (((revision >= (1)::numeric) AND (revision <= '18446744073709551615'::numeric))),
     CONSTRAINT scheduler_settings_singleton_check CHECK (singleton)
 );
@@ -4136,6 +4398,7 @@ CREATE TABLE stage_allocations (
     execution_report_received boolean DEFAULT false NOT NULL,
     runtime_placement_labels text[] DEFAULT '{}'::text[] NOT NULL,
     llm_cost jsonb,
+    token_reservation jsonb,
     CONSTRAINT stage_allocation_performance_collection_policy CHECK (((performance_collection_policy IS NULL) OR (performance_collection_policy = ANY (ARRAY['requested'::text, 'disabled'::text, 'unsupported'::text])))),
     CONSTRAINT stage_allocation_release_timestamps CHECK (((release_completed_at IS NULL) OR ((release_attempted_at IS NOT NULL) AND (release_completed_at >= release_attempted_at)))),
     CONSTRAINT stage_allocation_runtime_configuration_shape CHECK ((((runtime_agent_id IS NULL) AND (runtime_agent_label_revision IS NULL) AND (runtime_configuration_schema_version IS NULL) AND (runtime_configuration IS NULL)) OR ((runtime_agent_id ~ '^[0-9a-f]{64}$'::text) AND (runtime_agent_label_revision >= (1)::numeric) AND (runtime_agent_label_revision <= '18446744073709551615'::numeric) AND (runtime_configuration_schema_version = 'contractor.runtime-config-provenance/v2'::text) AND contractor_valid_allocation_runtime_configuration(runtime_configuration)))),
@@ -4147,6 +4410,7 @@ CREATE TABLE stage_allocations (
     CONSTRAINT stage_allocations_namespace_check CHECK (((btrim(namespace) <> ''::text) AND (POSITION(('/'::text) IN (namespace)) = 0))),
     CONSTRAINT stage_allocations_placement_labels_valid CHECK (contractor_valid_placement_labels(runtime_placement_labels)),
     CONSTRAINT stage_allocations_runtime_agent_instance_id_check CHECK ((btrim(runtime_agent_instance_id) <> ''::text)),
+    CONSTRAINT stage_allocations_token_reservation_check CHECK (((token_reservation IS NULL) OR (jsonb_typeof(token_reservation) = 'object'::text))),
     CONSTRAINT stage_allocations_worker_runtime_ref_check CHECK ((jsonb_typeof(worker_runtime_ref) = 'object'::text))
 );
 
@@ -4196,6 +4460,7 @@ CREATE TABLE stage_executions (
     resume_requested_at timestamp with time zone,
     resume_transaction_id xid8,
     planner_llm_cost jsonb,
+    planner_token_reservation jsonb,
     CONSTRAINT stage_accepted_shape CHECK ((((accepted_result_schema_version IS NULL) = (accepted_stage_result IS NULL)) AND ((accepted_stage_result IS NULL) OR ((btrim(accepted_result_schema_version) <> ''::text) AND contractor_valid_stage_result(accepted_stage_result))))),
     CONSTRAINT stage_attempt_lineage_shape CHECK ((((attempt = 1) AND (previous_execution_id IS NULL)) OR ((attempt > 1) AND (previous_execution_id IS NOT NULL)))),
     CONSTRAINT stage_candidate_shape CHECK ((((candidate_result_schema_version IS NULL) = (candidate_stage_result IS NULL)) AND ((candidate_stage_result IS NULL) OR ((btrim(candidate_result_schema_version) <> ''::text) AND contractor_valid_stage_result(candidate_stage_result))))),
@@ -4207,6 +4472,7 @@ CREATE TABLE stage_executions (
     CONSTRAINT stage_executions_attempt_check CHECK ((attempt > 0)),
     CONSTRAINT stage_executions_output_publication_failures_check CHECK ((output_publication_failures >= 0)),
     CONSTRAINT stage_executions_planner_llm_cost_check CHECK (((planner_llm_cost IS NULL) OR (jsonb_typeof(planner_llm_cost) = 'object'::text))),
+    CONSTRAINT stage_executions_planner_token_reservation_check CHECK (((planner_token_reservation IS NULL) OR (jsonb_typeof(planner_token_reservation) = 'object'::text))),
     CONSTRAINT stage_executions_stage_context_schema_version_check CHECK ((btrim(stage_context_schema_version) <> ''::text)),
     CONSTRAINT stage_executions_stage_context_snapshot_check CHECK ((jsonb_typeof(stage_context_snapshot) = 'object'::text)),
     CONSTRAINT stage_executions_stage_execution_id_check CHECK ((btrim(stage_execution_id) <> ''::text)),
@@ -4330,8 +4596,23 @@ END) STORED,
     audit_input_materialization json,
     engagement_credential_ids text[] DEFAULT '{}'::text[] NOT NULL,
     llm_cost jsonb DEFAULT '{}'::jsonb,
+    token_budget jsonb,
+    input_stage_id text,
+    input_expires_at timestamp with time zone,
+    input_remaining_us bigint,
+    input_key_id text,
+    input_body bytea,
+    input_answered_at timestamp with time zone,
+    input_active_until timestamp with time zone,
+    awaiting_input boolean GENERATED ALWAYS AS (((input_stage_id IS NOT NULL) AND (input_answered_at IS NULL))) STORED,
+    worker_checkpoint jsonb,
     CONSTRAINT workflow_run_cancellation_shape CHECK ((((state = ANY (ARRAY['cancelling'::text, 'cancelled'::text])) = ((cancellation_schema_version IS NOT NULL) AND (btrim(cancellation_schema_version) <> ''::text) AND (run_cancellation IS NOT NULL) AND contractor_valid_run_cancellation(run_cancellation))) AND ((state = ANY (ARRAY['cancelling'::text, 'cancelled'::text])) OR ((cancellation_schema_version IS NULL) AND (run_cancellation IS NULL))))),
+    CONSTRAINT workflow_run_checkpoint_deadline CHECK (((worker_checkpoint IS NULL) OR ((NOT (jsonb_typeof((worker_checkpoint -> 'deadlineUs'::text)) IS DISTINCT FROM 'number'::text)) AND (((worker_checkpoint ->> 'deadlineUs'::text))::bigint > 0)))),
+    CONSTRAINT workflow_run_checkpoint_parts CHECK (((worker_checkpoint IS NULL) OR (NOT (worker_checkpoint ? 'parts'::text)) OR ((jsonb_typeof((worker_checkpoint -> 'parts'::text)) = 'array'::text) AND ((jsonb_array_length((worker_checkpoint -> 'parts'::text)) >= 1) AND (jsonb_array_length((worker_checkpoint -> 'parts'::text)) <= 2))))),
+    CONSTRAINT workflow_run_checkpoint_shape CHECK (((worker_checkpoint IS NULL) OR ((jsonb_typeof(worker_checkpoint) = 'object'::text) AND (octet_length((worker_checkpoint)::text) <= 8192) AND (worker_checkpoint ?& ARRAY['source'::text, 'holder'::text, 'phase'::text, 'artifact'::text, 'keyId'::text]) AND ((worker_checkpoint ->> 'phase'::text) = ANY (ARRAY['uploaded'::text, 'holding'::text, 'accepted'::text, 'waiting'::text, 'resume'::text])) AND (((worker_checkpoint ->> 'phase'::text) <> 'holding'::text) OR ((NOT (jsonb_typeof((worker_checkpoint -> 'holdUntilUs'::text)) IS DISTINCT FROM 'number'::text)) AND (((worker_checkpoint ->> 'holdUntilUs'::text))::bigint > 0) AND (input_stage_id IS NOT NULL))) AND ((worker_checkpoint #>> '{artifact,namespace}'::text[]) = 'checkpoints'::text) AND ((COALESCE(length((worker_checkpoint #>> '{artifact,name}'::text[])), 0) >= 1) AND (COALESCE(length((worker_checkpoint #>> '{artifact,name}'::text[])), 0) <= 128)) AND (COALESCE(length((worker_checkpoint #>> '{artifact,revision}'::text[])), 0) > 0)))),
     CONSTRAINT workflow_run_claim_shape CHECK ((((scheduler_claim_id IS NULL) AND (scheduler_claimed_at IS NULL) AND (scheduler_claim_expires_at IS NULL)) OR ((scheduler_claim_id IS NOT NULL) AND (btrim(scheduler_claim_id) <> ''::text) AND (scheduler_claimed_at IS NOT NULL) AND (scheduler_claim_expires_at IS NOT NULL) AND (scheduler_claim_expires_at > scheduler_claimed_at)))),
+    CONSTRAINT workflow_run_fork_shape CHECK (((worker_checkpoint IS NULL) OR (NOT (worker_checkpoint ? 'fork'::text)) OR ((jsonb_typeof((worker_checkpoint -> 'fork'::text)) = 'object'::text) AND ((worker_checkpoint -> 'fork'::text) ?& ARRAY['position'::text, 'count'::text, 'resume'::text]) AND (jsonb_typeof((worker_checkpoint #> '{fork,resume}'::text[])) = 'boolean'::text) AND ((((worker_checkpoint #>> '{fork,count}'::text[]))::integer >= 1) AND (((worker_checkpoint #>> '{fork,count}'::text[]))::integer <= 8)) AND ((((worker_checkpoint #>> '{fork,position}'::text[]))::integer >= 0) AND (((worker_checkpoint #>> '{fork,position}'::text[]))::integer <= (((worker_checkpoint #>> '{fork,count}'::text[]))::integer + (((worker_checkpoint #>> '{fork,resume}'::text[]))::boolean)::integer))) AND ((worker_checkpoint ->> 'phase'::text) = ANY (ARRAY['uploaded'::text, 'accepted'::text])) AND (NOT (worker_checkpoint ? 'parts'::text))))),
+    CONSTRAINT workflow_run_input_shape CHECK ((((input_stage_id IS NOT NULL) AND ((octet_length(input_stage_id) >= 1) AND (octet_length(input_stage_id) <= 256)) AND (input_answered_at IS NOT NULL) AND isfinite(input_answered_at) AND (input_body IS NULL) AND (input_key_id IS NULL) AND (input_expires_at IS NULL) AND (input_active_until IS NULL) AND (input_remaining_us IS NULL) AND (worker_checkpoint IS NULL) AND ((state = 'cancelling'::text) OR (state = ANY (ARRAY['succeeded'::text, 'failed'::text, 'cancelled'::text])))) OR ((input_stage_id IS NULL) AND (input_expires_at IS NULL) AND (input_key_id IS NULL) AND (input_remaining_us IS NULL) AND (input_body IS NULL) AND (input_answered_at IS NULL) AND (input_active_until IS NULL)) OR ((input_stage_id IS NOT NULL) AND ((octet_length(input_stage_id) >= 1) AND (octet_length(input_stage_id) <= 256)) AND (input_expires_at IS NOT NULL) AND isfinite(input_expires_at) AND (input_remaining_us IS NOT NULL) AND (input_remaining_us > 0) AND (input_key_id IS NOT NULL) AND (input_key_id ~ '^sha256:[0-9a-f]{64}$'::text) AND (input_body IS NOT NULL) AND ((octet_length(input_body) >= 29) AND (octet_length(input_body) <= 4380)) AND (((input_answered_at IS NULL) AND (input_active_until IS NULL) AND (state = 'running'::text)) OR ((input_answered_at IS NOT NULL) AND (input_answered_at < input_expires_at) AND ((input_active_until IS NULL) OR (input_active_until > input_answered_at))))))),
     CONSTRAINT workflow_run_terminal_shape CHECK (((state = ANY (ARRAY['succeeded'::text, 'failed'::text, 'cancelled'::text])) = (finished_at IS NOT NULL))),
     CONSTRAINT workflow_run_terminal_unclaimed CHECK (((state <> ALL (ARRAY['succeeded'::text, 'failed'::text, 'cancelled'::text])) OR (scheduler_claim_id IS NULL))),
     CONSTRAINT workflow_runs_audit_authority_shape CHECK ((((publication_mode = 'ordinary'::text) AND (audit_execution_id IS NULL) AND (audit_submission_key IS NULL)) OR ((publication_mode = 'audit-managed'::text) AND (project_id IS NOT NULL) AND (audit_execution_id IS NOT NULL) AND (audit_submission_key IS NOT NULL)))),
@@ -4356,6 +4637,7 @@ END) STORED,
     CONSTRAINT workflow_runs_skill_snapshot_array CHECK ((jsonb_typeof(skill_snapshot) = 'array'::text)),
     CONSTRAINT workflow_runs_state_check CHECK ((state = ANY (ARRAY['initializing'::text, 'pending'::text, 'running'::text, 'waiting'::text, 'cancelling'::text, 'succeeded'::text, 'failed'::text, 'cancelled'::text]))),
     CONSTRAINT workflow_runs_state_reason_code_check CHECK ((btrim(state_reason_code) <> ''::text)),
+    CONSTRAINT workflow_runs_token_budget_check CHECK (((token_budget IS NULL) OR (jsonb_typeof(token_budget) = 'object'::text))),
     CONSTRAINT workflow_runs_workflow_name_check CHECK ((btrim(workflow_name) <> ''::text)),
     CONSTRAINT workflow_runs_workflow_schema_version_check CHECK ((btrim(workflow_schema_version) <> ''::text)),
     CONSTRAINT workflow_runs_workflow_snapshot_check CHECK ((jsonb_typeof(workflow_snapshot) = 'object'::text)),
@@ -4368,7 +4650,8 @@ INSERT INTO runtime_config_versions VALUES ('contractor-empty', '1', 'sha256:80a
 
 INSERT INTO runtime_label_bindings VALUES ('default', 'contractor-empty', '1', 'sha256:80a1754c01f8443c29fdc8f650a2254b2461694819918b204a55a7ad3425dc5f', 1, 'contractor-bootstrap', '1970-01-01 03:00:00+03', 'contractor-bootstrap', '1970-01-01 03:00:00+03');
 
-INSERT INTO scheduler_settings (singleton, max_concurrent_runs, revision, max_concurrent_tool_runs) VALUES (true, 1, 1, 2);
+INSERT INTO scheduler_settings (singleton, revision, max_concurrent_tool_runs, model_limits, catalog_digest)
+VALUES (true, 1, 2, '{"*": 1}', 'sha256:3118e25af6483bcdd3cf7e932c5e68f9c369bdfe13f44047402f8ce2435956e1');
 
 -- Sequence Set: audit_artifact_links_material_ordinal_seq
 
@@ -4402,6 +4685,11 @@ ALTER TABLE ONLY artifact_blobs
 
 ALTER TABLE ONLY artifact_lineage
     ADD CONSTRAINT artifact_lineage_pkey PRIMARY KEY (target_scope_kind, target_scope_id, target_namespace, target_name, target_revision);
+
+-- Constraint: artifact_retired_bindings artifact_retired_bindings_pkey
+
+ALTER TABLE ONLY artifact_retired_bindings
+    ADD CONSTRAINT artifact_retired_bindings_pkey PRIMARY KEY (scope_kind, scope_id, namespace, name);
 
 -- Constraint: artifact_scopes artifact_scopes_pkey
 
@@ -4492,6 +4780,11 @@ ALTER TABLE ONLY audit_hypotheses
 
 ALTER TABLE ONLY audit_hypothesis_revisions
     ADD CONSTRAINT audit_hypothesis_revisions_pkey PRIMARY KEY (hypothesis_id, revision);
+
+-- Constraint: audit_report_pages audit_report_pages_pkey
+
+ALTER TABLE ONLY audit_report_pages
+    ADD CONSTRAINT audit_report_pages_pkey PRIMARY KEY (audit_id, audit_revision, project_revision, ordinal);
 
 -- Constraint: audit_tasks audit_tasks_audit_id_ordinal_key
 
@@ -4677,6 +4970,11 @@ ALTER TABLE ONLY finding_proposal_receipts
 
 ALTER TABLE ONLY finding_proposal_receipts
     ADD CONSTRAINT finding_proposal_receipts_proposal_id_key UNIQUE (proposal_id);
+
+-- Constraint: finding_source_history finding_source_history_pkey
+
+ALTER TABLE ONLY finding_source_history
+    ADD CONSTRAINT finding_source_history_pkey PRIMARY KEY (project_id, receipt_id, history_id);
 
 -- Constraint: git_ssh_keys git_ssh_keys_pkey
 
@@ -4975,6 +5273,14 @@ CREATE INDEX artifact_scopes_project_idx ON artifact_scopes USING btree (project
 
 CREATE INDEX artifact_scopes_run_idx ON artifact_scopes USING btree (run_id) WHERE (run_id IS NOT NULL);
 
+-- Index: artifact_temporary_closed_idx
+
+CREATE INDEX artifact_temporary_closed_idx ON artifact_binding_revisions USING btree (closed_at, scope_id, namespace, name) WHERE (closed_at IS NOT NULL);
+
+-- Index: artifact_temporary_identity_idx
+
+CREATE UNIQUE INDEX artifact_temporary_identity_idx ON artifact_binding_revisions USING btree (scope_id, namespace, name) WHERE temporary;
+
 -- Index: artifact_versions_blob_idx
 
 CREATE INDEX artifact_versions_blob_idx ON artifact_versions USING btree (blob_sha256);
@@ -4998,6 +5304,10 @@ CREATE INDEX audit_artifact_links_material_idx ON audit_artifact_links USING btr
 -- Index: audit_artifact_links_ordinal_idx
 
 CREATE UNIQUE INDEX audit_artifact_links_ordinal_idx ON audit_artifact_links USING btree (audit_id, material_ordinal);
+
+-- Index: audit_artifact_links_public_ordinal_idx
+
+CREATE INDEX audit_artifact_links_public_ordinal_idx ON audit_artifact_links USING btree (audit_id, material_ordinal) WHERE (logical_key !~~ 'finding-export/%'::text);
 
 -- Index: audit_artifact_links_receipt_order
 
@@ -5075,6 +5385,10 @@ CREATE INDEX audits_held_llm_credentials_idx ON audits USING gin (((baseline_sna
 
 CREATE INDEX audits_held_runtime_credentials_idx ON audits USING gin (((baseline_snapshot -> 'runtimeCredentialIds'::text))) WHERE (hold_state = 'held'::text);
 
+-- Index: audits_model_preflight_idx
+
+CREATE INDEX audits_model_preflight_idx ON audits USING btree (audit_id) WHERE (state = ANY (ARRAY['draft'::text, 'active'::text, 'paused'::text, 'finalizing'::text, 'cancelling'::text]));
+
 -- Index: audits_owner_created_idx
 
 CREATE INDEX audits_owner_created_idx ON audits USING btree (owner_id, created_at DESC, audit_id DESC);
@@ -5130,6 +5444,10 @@ CREATE INDEX eval_experiments_claim_paused_deadline_idx ON eval_experiments USIN
 -- Index: eval_experiments_dataset_revision_idx
 
 CREATE INDEX eval_experiments_dataset_revision_idx ON eval_experiments USING btree (project_id, dataset_id, dataset_revision) WHERE (dataset_id IS NOT NULL);
+
+-- Index: eval_experiments_model_preflight_idx
+
+CREATE INDEX eval_experiments_model_preflight_idx ON eval_experiments USING btree (experiment_id) WHERE ((control_mode = 'server'::text) AND (plan_document IS NOT NULL) AND (state <> ALL (ARRAY['finished'::text, 'cancelled'::text])));
 
 -- Index: eval_experiments_owner_created_page_idx
 
@@ -5191,6 +5509,18 @@ CREATE UNIQUE INDEX eval_submissions_workspace_idx ON eval_submissions USING btr
 
 CREATE INDEX eval_view_pairs_suite ON eval_view_pairs USING btree (experiment_id, generation, suite_id, ordinal);
 
+-- Index: finding_history_result
+
+CREATE UNIQUE INDEX finding_history_result ON finding_source_history USING btree (project_id, receipt_id, ((artifact -> 'ref'::text))) WHERE (kind = 'judgment'::text);
+
+-- Index: finding_history_run
+
+CREATE INDEX finding_history_run ON finding_source_history USING btree (project_id, receipt_id, run_id, history_id) WHERE (logical_key IS NOT NULL);
+
+-- Index: finding_history_submission
+
+CREATE UNIQUE INDEX finding_history_submission ON finding_source_history USING btree (project_id, receipt_id, run_id, logical_key) WHERE (logical_key IS NOT NULL);
+
 -- Index: finding_holds_admission_cutoff_idx
 
 CREATE INDEX finding_holds_admission_cutoff_idx ON finding_proposal_audit_holds USING btree (audit_id, created_at, receipt_id);
@@ -5213,7 +5543,7 @@ CREATE INDEX finding_proposal_receipts_execution_task_idx ON finding_proposal_re
 
 -- Index: finding_proposal_receipts_project_idx
 
-CREATE INDEX finding_proposal_receipts_project_idx ON finding_proposal_receipts USING btree (project_id, receipt_id) WHERE (project_id IS NOT NULL);
+CREATE UNIQUE INDEX finding_proposal_receipts_project_idx ON finding_proposal_receipts USING btree (project_id, receipt_id);
 
 -- Index: finding_proposal_receipts_run_idx
 
@@ -5242,6 +5572,10 @@ CREATE INDEX mutation_receipts_project_idx ON mutation_receipts USING btree (pro
 -- Index: mutation_receipts_project_mutations_idx
 
 CREATE INDEX mutation_receipts_project_mutations_idx ON mutation_receipts USING btree (project_id) WHERE (key_scope[1] = 'project'::text);
+
+-- Index: mutation_receipts_run_idx
+
+CREATE INDEX mutation_receipts_run_idx ON mutation_receipts USING btree (run_id) WHERE (run_id IS NOT NULL);
 
 -- Index: performance_minutes_expiry_idx
 
@@ -5347,6 +5681,10 @@ CREATE INDEX projects_deletion_claim_idx ON projects USING btree (deletion_reque
 
 CREATE INDEX projects_http_target_credential_idx ON projects USING btree (http_target_credential_id, project_id) WHERE (http_target_credential_id IS NOT NULL);
 
+-- Index: projects_model_preflight_idx
+
+CREATE INDEX projects_model_preflight_idx ON projects USING btree (model_id) WHERE (model_id IS NOT NULL);
+
 -- Index: projects_owner_kind_created_idx
 
 CREATE INDEX projects_owner_kind_created_idx ON projects USING btree (owner_id, kind, created_at DESC, project_id DESC);
@@ -5423,21 +5761,53 @@ CREATE INDEX workflow_run_output_publications_target_revision_idx ON workflow_ru
 
 CREATE INDEX workflow_runs_activity_idx ON workflow_runs USING btree (project_id, contractor_eval_labels(metadata_labels));
 
+-- Index: workflow_runs_author_hold_due_idx
+
+CREATE INDEX workflow_runs_author_hold_due_idx ON workflow_runs USING btree ((((worker_checkpoint ->> 'holdUntilUs'::text))::bigint), run_id) WHERE ((worker_checkpoint ? 'holdUntilUs'::text) AND ((worker_checkpoint ->> 'phase'::text) = ANY (ARRAY['holding'::text, 'accepted'::text])));
+
+-- Index: workflow_runs_checkpoint_due_idx
+
+CREATE INDEX workflow_runs_checkpoint_due_idx ON workflow_runs USING btree ((((worker_checkpoint ->> 'deadlineUs'::text))::bigint), run_id) WHERE ((worker_checkpoint ->> 'phase'::text) = 'uploaded'::text);
+
+-- Index: workflow_runs_checkpoint_key
+
+CREATE INDEX workflow_runs_checkpoint_key ON workflow_runs USING btree (((worker_checkpoint ->> 'keyId'::text))) WHERE (worker_checkpoint IS NOT NULL);
+
+-- Index: workflow_runs_checkpoint_owner_idx
+
+CREATE INDEX workflow_runs_checkpoint_owner_idx ON workflow_runs USING btree (owner_id) WHERE (worker_checkpoint IS NOT NULL);
+
 -- Index: workflow_runs_claim_idx
 
-CREATE INDEX workflow_runs_claim_idx ON workflow_runs USING btree (scheduler_lane_class, scheduler_claim_tier, updated_at, created_at, run_id) WHERE (scheduler_claim_tier IS NOT NULL);
+CREATE INDEX workflow_runs_claim_idx ON workflow_runs USING btree (scheduler_lane_class, scheduler_claim_tier, updated_at, created_at, run_id) WHERE ((scheduler_claim_tier IS NOT NULL) AND (NOT awaiting_input));
 
 -- Index: workflow_runs_deferred_claim_idx
 
-CREATE INDEX workflow_runs_deferred_claim_idx ON workflow_runs USING btree (scheduler_lane_class, updated_at, created_at, run_id) WHERE (scheduler_deferred AND (scheduler_claim_tier > 0));
+CREATE INDEX workflow_runs_deferred_claim_idx ON workflow_runs USING btree (scheduler_lane_class, updated_at, created_at, run_id) WHERE (scheduler_deferred AND (scheduler_claim_tier > 0) AND (NOT awaiting_input));
 
 -- Index: workflow_runs_engagement_credentials_idx
 
 CREATE INDEX workflow_runs_engagement_credentials_idx ON workflow_runs USING gin (engagement_credential_ids) WHERE (state = ANY (ARRAY['initializing'::text, 'pending'::text, 'running'::text, 'waiting'::text, 'cancelling'::text]));
 
+-- Index: workflow_runs_input_due_idx
+
+CREATE INDEX workflow_runs_input_due_idx ON workflow_runs USING btree (scheduler_lane_class, input_expires_at, run_id) WHERE awaiting_input;
+
+-- Index: workflow_runs_input_key_idx
+
+CREATE INDEX workflow_runs_input_key_idx ON workflow_runs USING btree (input_key_id) WHERE (input_key_id IS NOT NULL);
+
+-- Index: workflow_runs_input_owner_idx
+
+CREATE INDEX workflow_runs_input_owner_idx ON workflow_runs USING btree (owner_id) WHERE awaiting_input;
+
 -- Index: workflow_runs_metadata_labels_idx
 
 CREATE INDEX workflow_runs_metadata_labels_idx ON workflow_runs USING gin (metadata_labels jsonb_path_ops);
+
+-- Index: workflow_runs_model_preflight_idx
+
+CREATE INDEX workflow_runs_model_preflight_idx ON workflow_runs USING btree (run_id) WHERE (state = ANY (ARRAY['initializing'::text, 'pending'::text, 'running'::text, 'waiting'::text, 'cancelling'::text]));
 
 -- Index: workflow_runs_owner_created_idx
 
@@ -5501,7 +5871,7 @@ CREATE TRIGGER artifact_bindings_audit_admission BEFORE INSERT OR UPDATE ON arti
 
 -- Trigger: artifact_bindings artifact_bindings_project_admission
 
-CREATE TRIGGER artifact_bindings_project_admission BEFORE INSERT OR UPDATE ON artifact_bindings FOR EACH ROW WHEN ((new.scope_kind = 'project'::text)) EXECUTE FUNCTION contractor_guard_project_artifact_binding_admission();
+CREATE TRIGGER artifact_bindings_project_admission BEFORE INSERT OR UPDATE ON artifact_bindings FOR EACH ROW WHEN ((new.scope_kind = 'project'::text)) EXECUTE FUNCTION contractor_guard_project_artifact_admission();
 
 -- Trigger: artifact_bindings artifact_bindings_protect_identity
 
@@ -5527,17 +5897,41 @@ CREATE TRIGGER artifact_lineage_release AFTER DELETE ON artifact_lineage REFEREN
 
 CREATE TRIGGER artifact_lineage_require_source BEFORE INSERT ON artifact_lineage FOR EACH ROW EXECUTE FUNCTION contractor_require_lineage_source();
 
+-- Trigger: artifact_binding_revisions artifact_retired_identity
+
+CREATE TRIGGER artifact_retired_identity AFTER INSERT ON artifact_binding_revisions REFERENCING NEW TABLE AS inserted FOR EACH STATEMENT EXECUTE FUNCTION contractor_guard_retired_identity();
+
+-- Trigger: artifact_retired_bindings artifact_retired_immutable
+
+CREATE TRIGGER artifact_retired_immutable BEFORE DELETE OR UPDATE ON artifact_retired_bindings FOR EACH ROW EXECUTE FUNCTION contractor_protect_artifact_immutable();
+
 -- Trigger: artifact_scopes artifact_scopes_audit_admission
 
 CREATE TRIGGER artifact_scopes_audit_admission BEFORE INSERT ON artifact_scopes FOR EACH ROW WHEN ((new.scope_kind = 'audit'::text)) EXECUTE FUNCTION contractor_guard_audit_artifact_admission();
 
 -- Trigger: artifact_scopes artifact_scopes_project_admission
 
-CREATE TRIGGER artifact_scopes_project_admission BEFORE INSERT ON artifact_scopes FOR EACH ROW EXECUTE FUNCTION contractor_guard_project_artifact_scope_admission();
+CREATE TRIGGER artifact_scopes_project_admission BEFORE INSERT ON artifact_scopes FOR EACH ROW EXECUTE FUNCTION contractor_guard_project_artifact_admission();
 
 -- Trigger: artifact_scopes artifact_scopes_protect_creation
 
 CREATE TRIGGER artifact_scopes_protect_creation BEFORE UPDATE OF created_at ON artifact_scopes FOR EACH ROW EXECUTE FUNCTION contractor_protect_artifact_scope_created_at();
+
+-- Trigger: artifact_binding_revisions artifact_temporary_close
+
+CREATE TRIGGER artifact_temporary_close BEFORE UPDATE OF temporary, closed_at, hold_count ON artifact_binding_revisions FOR EACH ROW WHEN ((old.temporary OR new.temporary OR (new.closed_at IS NOT NULL))) EXECUTE FUNCTION contractor_close_temporary_revision();
+
+-- Trigger: artifact_binding_revisions artifact_temporary_creation
+
+CREATE CONSTRAINT TRIGGER artifact_temporary_creation AFTER INSERT ON artifact_binding_revisions DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (new.temporary) EXECUTE FUNCTION contractor_guard_temporary_creation();
+
+-- Trigger: artifact_retired_bindings artifact_temporary_removed
+
+CREATE CONSTRAINT TRIGGER artifact_temporary_removed AFTER INSERT ON artifact_retired_bindings DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION contractor_require_temporary_removal();
+
+-- Trigger: artifact_bindings artifact_temporary_retire
+
+CREATE TRIGGER artifact_temporary_retire BEFORE DELETE ON artifact_bindings FOR EACH ROW WHEN ((old.scope_kind = 'run'::text)) EXECUTE FUNCTION contractor_retire_temporary_binding();
 
 -- Trigger: artifact_versions artifact_versions_execution_origin_immutable
 
@@ -5546,6 +5940,10 @@ CREATE TRIGGER artifact_versions_execution_origin_immutable BEFORE UPDATE OF exe
 -- Trigger: artifact_versions artifact_versions_immutable
 
 CREATE TRIGGER artifact_versions_immutable BEFORE DELETE OR UPDATE ON artifact_versions FOR EACH ROW EXECUTE FUNCTION contractor_protect_artifact_version();
+
+-- Trigger: audit_artifact_links audit_document_identity
+
+CREATE TRIGGER audit_document_identity BEFORE UPDATE OF audit_id, logical_key, artifact_scope, artifact_ref, artifact_digest, media_type, size_bytes ON audit_artifact_links FOR EACH ROW WHEN (((old.logical_key = ANY (ARRAY['report/machine'::text, 'report/summary'::text, 'assertion-source'::text])) OR (old.logical_key ~~ 'finding-export/%'::text))) EXECUTE FUNCTION contractor_protect_immutable_history();
 
 -- Trigger: audit_events audit_events_protect_immutable
 
@@ -5590,6 +5988,10 @@ CREATE TRIGGER audit_items_protect_settled_findings BEFORE UPDATE OF finding_res
 -- Trigger: audit_execution_items audit_items_protect_settled_stop
 
 CREATE TRIGGER audit_items_protect_settled_stop BEFORE UPDATE OF stop_record ON audit_execution_items FOR EACH ROW WHEN ((old.state = 'settled'::text)) EXECUTE FUNCTION contractor_protect_immutable_history();
+
+-- Trigger: audit_report_pages audit_report_pages_immutable
+
+CREATE TRIGGER audit_report_pages_immutable BEFORE UPDATE ON audit_report_pages FOR EACH ROW EXECUTE FUNCTION contractor_protect_immutable_history();
 
 -- Trigger: audit_execution_items audit_task_attempt_protect_identity
 
@@ -5787,6 +6189,14 @@ CREATE TRIGGER finding_correlation_fences_protect_revision BEFORE UPDATE ON find
 
 CREATE TRIGGER finding_correlation_fences_retain BEFORE DELETE ON finding_correlation_fences FOR EACH ROW EXECUTE FUNCTION contractor_retain_finding_correlation_fence();
 
+-- Trigger: finding_source_history finding_history_immutable
+
+CREATE TRIGGER finding_history_immutable BEFORE UPDATE ON finding_source_history FOR EACH ROW EXECUTE FUNCTION contractor_protect_immutable_history();
+
+-- Trigger: finding_source_history finding_history_project_purge
+
+CREATE TRIGGER finding_history_project_purge BEFORE DELETE ON finding_source_history FOR EACH ROW EXECUTE FUNCTION contractor_protect_finding_proposal_receipt_retention();
+
 -- Trigger: finding_proposal_audit_holds finding_proposal_audit_holds_copy_receipt_time
 
 CREATE TRIGGER finding_proposal_audit_holds_copy_receipt_time BEFORE INSERT ON finding_proposal_audit_holds FOR EACH ROW EXECUTE FUNCTION contractor_copy_finding_hold_receipt_time();
@@ -5967,9 +6377,33 @@ CREATE TRIGGER workflow_runs_capture_lifecycle_event AFTER INSERT ON workflow_ru
 
 CREATE TRIGGER workflow_runs_capture_lifecycle_event_on_update AFTER UPDATE ON workflow_runs FOR EACH ROW WHEN ((old.state IS DISTINCT FROM new.state)) EXECUTE FUNCTION contractor_capture_workflow_run_lifecycle_event();
 
+-- Trigger: workflow_runs workflow_runs_checkpoint_hold
+
+CREATE TRIGGER workflow_runs_checkpoint_hold AFTER UPDATE ON workflow_runs FOR EACH ROW WHEN ((old.worker_checkpoint IS DISTINCT FROM new.worker_checkpoint)) EXECUTE FUNCTION contractor_hold_worker_checkpoint();
+
+-- Trigger: workflow_runs workflow_runs_checkpoint_release
+
+CREATE TRIGGER workflow_runs_checkpoint_release AFTER DELETE ON workflow_runs FOR EACH ROW WHEN ((old.worker_checkpoint IS NOT NULL)) EXECUTE FUNCTION contractor_hold_worker_checkpoint();
+
+-- Trigger: workflow_runs workflow_runs_close_checkpoint
+
+CREATE TRIGGER workflow_runs_close_checkpoint BEFORE UPDATE OF state ON workflow_runs FOR EACH ROW WHEN (((old.worker_checkpoint IS NOT NULL) AND (new.state = ANY (ARRAY['succeeded'::text, 'failed'::text, 'cancelled'::text, 'cancelling'::text])))) EXECUTE FUNCTION contractor_close_worker_checkpoint();
+
+-- Trigger: workflow_runs workflow_runs_close_input
+
+CREATE TRIGGER workflow_runs_close_input BEFORE UPDATE OF state ON workflow_runs FOR EACH ROW WHEN ((old.awaiting_input AND (new.state <> 'running'::text))) EXECUTE FUNCTION contractor_close_run_input();
+
 -- Trigger: workflow_runs workflow_runs_eval_tombstone
 
 CREATE TRIGGER workflow_runs_eval_tombstone BEFORE DELETE ON workflow_runs FOR EACH ROW WHEN (((old.project_id IS NOT NULL) AND (old.request_idempotency_key IS NOT NULL) AND (old.request_digest IS NOT NULL))) EXECUTE FUNCTION contractor_eval_retain_deleted_execution();
+
+-- Trigger: workflow_runs workflow_runs_fork_hold
+
+CREATE TRIGGER workflow_runs_fork_hold AFTER UPDATE ON workflow_runs FOR EACH ROW WHEN (((old.worker_checkpoint IS DISTINCT FROM new.worker_checkpoint) AND (old.worker_checkpoint ? 'fork'::text))) EXECUTE FUNCTION contractor_hold_fork_readers();
+
+-- Trigger: workflow_runs workflow_runs_fork_release
+
+CREATE TRIGGER workflow_runs_fork_release AFTER DELETE ON workflow_runs FOR EACH ROW WHEN ((old.worker_checkpoint ? 'fork'::text)) EXECUTE FUNCTION contractor_hold_fork_readers();
 
 -- Trigger: workflow_runs workflow_runs_hold_audit_inputs_on_insert
 
@@ -5986,6 +6420,10 @@ CREATE TRIGGER workflow_runs_hold_skill_sources AFTER INSERT ON workflow_runs FO
 -- Trigger: workflow_runs workflow_runs_hold_skill_sources_on_update
 
 CREATE TRIGGER workflow_runs_hold_skill_sources_on_update AFTER UPDATE OF skill_snapshot ON workflow_runs FOR EACH ROW WHEN ((old.skill_snapshot IS DISTINCT FROM new.skill_snapshot)) EXECUTE FUNCTION contractor_hold_run_skill_artifacts();
+
+-- Trigger: workflow_runs workflow_runs_notify_input
+
+CREATE TRIGGER workflow_runs_notify_input AFTER UPDATE OF input_stage_id, input_answered_at ON workflow_runs FOR EACH ROW WHEN (((old.awaiting_input IS DISTINCT FROM new.awaiting_input) AND (old.state = new.state))) EXECUTE FUNCTION contractor_notify_run_input();
 
 -- Trigger: workflow_runs workflow_runs_project_admission
 
@@ -6057,6 +6495,11 @@ ALTER TABLE ONLY artifact_bindings
 ALTER TABLE ONLY artifact_lineage
     ADD CONSTRAINT artifact_lineage_target_scope_kind_target_scope_id_target__fkey FOREIGN KEY (target_scope_kind, target_scope_id, target_namespace, target_name, target_revision) REFERENCES artifact_binding_revisions(scope_kind, scope_id, namespace, name, revision);
 
+-- Fk Constraint: artifact_retired_bindings artifact_retired_bindings_scope_kind_scope_id_fkey
+
+ALTER TABLE ONLY artifact_retired_bindings
+    ADD CONSTRAINT artifact_retired_bindings_scope_kind_scope_id_fkey FOREIGN KEY (scope_kind, scope_id) REFERENCES artifact_scopes(scope_kind, scope_id) ON DELETE CASCADE;
+
 -- Fk Constraint: artifact_scopes artifact_scopes_audit_id_fkey
 
 ALTER TABLE ONLY artifact_scopes
@@ -6116,6 +6559,11 @@ ALTER TABLE ONLY audit_hypotheses
 
 ALTER TABLE ONLY audit_hypothesis_revisions
     ADD CONSTRAINT audit_hypothesis_revisions_hypothesis_id_audit_id_fkey FOREIGN KEY (hypothesis_id, audit_id) REFERENCES audit_hypotheses(hypothesis_id, audit_id) ON DELETE CASCADE;
+
+-- Fk Constraint: audit_report_pages audit_report_pages_audit_id_fkey
+
+ALTER TABLE ONLY audit_report_pages
+    ADD CONSTRAINT audit_report_pages_audit_id_fkey FOREIGN KEY (audit_id) REFERENCES audits(audit_id) ON DELETE CASCADE;
 
 -- Fk Constraint: audit_tasks audit_tasks_audit_id_fkey
 
@@ -6247,6 +6695,16 @@ ALTER TABLE ONLY finding_proposal_audit_holds
 ALTER TABLE ONLY finding_proposal_audit_holds
     ADD CONSTRAINT finding_proposal_audit_holds_receipt_id_fkey FOREIGN KEY (receipt_id) REFERENCES finding_proposal_receipts(receipt_id) ON DELETE CASCADE;
 
+-- Fk Constraint: finding_source_history finding_source_history_project_id_fkey
+
+ALTER TABLE ONLY finding_source_history
+    ADD CONSTRAINT finding_source_history_project_id_fkey FOREIGN KEY (project_id) REFERENCES projects(project_id) ON DELETE RESTRICT;
+
+-- Fk Constraint: finding_source_history finding_source_history_project_id_receipt_id_fkey
+
+ALTER TABLE ONLY finding_source_history
+    ADD CONSTRAINT finding_source_history_project_id_receipt_id_fkey FOREIGN KEY (project_id, receipt_id) REFERENCES finding_proposal_receipts(project_id, receipt_id) ON DELETE RESTRICT;
+
 -- Fk Constraint: mutation_receipts mutation_receipts_audit_id_fkey
 
 ALTER TABLE ONLY mutation_receipts
@@ -6256,6 +6714,11 @@ ALTER TABLE ONLY mutation_receipts
 
 ALTER TABLE ONLY mutation_receipts
     ADD CONSTRAINT mutation_receipts_project_id_fkey FOREIGN KEY (project_id) REFERENCES projects(project_id) ON DELETE RESTRICT;
+
+-- Fk Constraint: mutation_receipts mutation_receipts_run_id_fkey
+
+ALTER TABLE ONLY mutation_receipts
+    ADD CONSTRAINT mutation_receipts_run_id_fkey FOREIGN KEY (run_id) REFERENCES workflow_runs(run_id) ON DELETE CASCADE;
 
 -- Fk Constraint: planner_execution_reports planner_execution_reports_session_id_fkey
 

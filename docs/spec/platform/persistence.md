@@ -642,8 +642,8 @@ or deleted. A later migration that redefines a function with `CREATE OR
 REPLACE` is a successive schema version, not a duplicate to remove: the
 installed schema holds one current definition.
 
-The pre-production fold of 2026-12-13 replaces the 2026-11-23 baseline
-and its migrations 000002–000010 with a single 000001 containing their
+The pre-production fold of 2026-12-17 replaces the 2026-12-13 baseline
+and its migrations 000002–000016 with a single 000001 containing their
 final objects and initial rows. It is for fresh databases. The same version
 number with the previous checksum is drift, even on a database with just
 one ledger row. The next schema change starts at 000002.
@@ -654,36 +654,14 @@ source reaches the exact final schema of the retired chain. Preserve the
 original store and ledger. Refuse cutover on any schema or data mismatch.
 There is no automatic conversion, ledger repair or old-format reader.
 
-A data-moving migration may need bytes in filesystem storage. The offline
-migrator opens the existing `--artifact-blob-path` (or
-`CONTRACTOR_ARTIFACT_BLOB_PATH`) only if that pending file needs such bytes.
-Under the same schema lock it reads at most 32 descriptors per keyset page
-and verifies one object at a time through the ordinary filesystem reader.
-Verified bytes enter transaction-local staging by SHA-256. The migration
-validates eligibility and linkage independently. Missing or corrupt data
-aborts the entire run. No file is written or unlinked by migration. Use the
-ordinary offline blob cleanup after cutover and backup verification.
-
-For private Audit report pages (REV-R196), cutover verifies the Project,
-server-reserved Audit namespace, build identity and original frozen revision.
-All generations move as exact bytes. The migration checks the compact page
-envelope, digest and length, ordinal continuity and active cursor accounting.
-It preserves the cursor unchanged. Ambiguous ownership, extra revisions,
-holds, links, missing data or inconsistent counts block cutover. Only after
-validation does it release the old page bindings and unreferenced versions
-and blobs. Independent bindings survive even when they share content.
-
-Private Audit documents (REV-R146, FND-R200) move once under the same
-migration lock. Cutover preserves revision IDs, timestamps, versions and
-blobs. It checks both report links against their original build and verifies
-each complete export against its original publication proof before dropping
-the redundant fourth binding. The converter reads at most one group of four
-bounded export documents at once. The existing assertion-source fork keeps
-its Audit owner. Its link must match both the baseline and the exact frozen
-input. Unknown owners, incomplete groups, mismatched data, conflicting
-destinations, held generations, lineage and exact Eval references to a
-moving revision block cutover. Resolve the cause on the previous deployment
-before retrying. No runtime reader probes the former Project location.
+The retired chain converted private Audit report pages, Audit documents
+and Finding history, and replaced the scalar Scheduler limit. Only the
+pre-fold migrator performs those conversions. The current baseline creates
+the final tables and initial settings directly. It does not open a blob
+directory or accept an allocation for a fresh database. Offline changes
+to an initialized model inventory remain governed by
+[OPS-R228](../operations/operations.md). See the
+[offline transfer procedure](../../deployment.md#postgresql-baseline-change).
 
 **PER-R31.** The migration budget is the operation budget (PER-R19) of the
 migrator's transaction. The operator chooses it for each run, with

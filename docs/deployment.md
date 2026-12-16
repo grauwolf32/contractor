@@ -332,7 +332,7 @@ required. The profile includes a RuntimeConfig example for the existing
 ## PostgreSQL baseline change
 
 For a fresh database follow [Start and verify](#start-and-verify). The
-2026-12-13 pre-production baseline installs version 1. **Stop if the
+2026-12-17 pre-production baseline installs version 1. **Stop if the
 database has the previous ledger**, including version 1 with a different
 checksum. The new Server and migrator reject it as drift
 ([PER-R30](spec/platform/persistence.md)). Never delete, edit or reseed
@@ -347,15 +347,20 @@ keep the original database and binaries together and stop the transfer.
 
 Retain a verified copy of the pre-fold migrator and its source revision
 with the private recovery materials before retiring the old Git history.
-The binary from release/v.2.2 alone cannot reach version 10.
+The binary from release/v.2.3 alone cannot reach version 16.
 
 1. Pause admission, drain allocations and stop all writers. Take and verify
    a recoverable backup, including [external blobs](operations/artifact-blob-storage.md),
    managed configuration and installation keys. Keep the original unchanged.
 2. On an isolated restore of the source, run the pre-fold migrator from
-   `587f6af73368dfe73c7839b3f10efa0b43d35920` to version 10. A release/v.2.2
-   database starts at version 5. Stop on drift or a failed upgrade. Confirm
-   all ten versions and checksums and verify replay applies zero.
+   `6704e5bf3e532b180898f5eeb362d607248c6c26` to version 16. A release/v.2.3
+   database starts at version 1. Use that revision’s deployment instructions.
+   For pending conversions supply the restored filesystem root to the old
+   migrator with `--artifact-blob-path` and the complete reviewed allocation
+   for the target model inventory with `--model-allocation` and matching
+   configuration roots. Stop on drift, missing blobs, unresolved holds or
+   failed preflight. Confirm all 16 checksums and a zero-application replay.
+   The new migrator cannot perform those conversions.
 3. On a separate empty reference database run the new migrator. Compare
    `pg_dump -Ox --schema-only --exclude-table=public.contractor_schema_migrations`
    from both databases with the same client, ignoring only the random
@@ -369,7 +374,7 @@ The binary from release/v.2.2 alone cannot reach version 10.
    | File | Source | pg_dump options |
    | --- | --- | --- |
    | `pre.sql` | Fresh reference | `-Ox --section=pre-data` |
-   | `rows.sql` | Restored version 10 | `-Ox --data-only --exclude-table=public.contractor_schema_migrations` |
+   | `rows.sql` | Restored version 16 | `-Ox --data-only --exclude-table=public.contractor_schema_migrations` |
    | `ledger.sql` | Fresh reference | `-Ox --data-only --table=public.contractor_schema_migrations` |
    | `post.sql` | Fresh reference | `-Ox --section=post-data` |
 

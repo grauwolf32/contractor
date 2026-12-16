@@ -51,12 +51,12 @@ type migration struct {
 // transaction advisory lock, verifies recorded checksums, and applies every
 // pending embedded migration under the operator-selected statement and lock
 // timeouts of budgets; zero fields keep the defaults.
-func ApplyMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationBudgets, prepare ...func(context.Context, pgx.Tx, string) error) (MigrationResult, error) {
+func ApplyMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationBudgets) (MigrationResult, error) {
 	available, err := loadMigrations()
 	if err != nil {
 		return MigrationResult{}, err
 	}
-	return applyMigrations(ctx, pool, budgets, available, prepare...)
+	return applyMigrations(ctx, pool, budgets, available)
 }
 
 // applyMigrations applies the migrations of available that the ledger lacks
@@ -64,14 +64,14 @@ func ApplyMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationB
 // deadline, while PostgreSQL applies the statement timeout to each statement
 // of the file; every other call of the run is one statement under the client
 // deadline of the statement timeout plus migrationQueryMargin (PER-R31).
-func applyMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationBudgets, available []migration, prepare ...func(context.Context, pgx.Tx, string) error) (MigrationResult, error) {
-	return runMigrations(ctx, pool, budgets, available, 0, nil, prepare...)
+func applyMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationBudgets, available []migration) (MigrationResult, error) {
+	return runMigrations(ctx, pool, budgets, available, 0, nil)
 }
 
 // ApplyOfflineMigrations fences the active Server for a deployment cutover.
 // Even with an up-to-date ledger, validate and apply the replacement under
 // the same schema lock, transaction and deadline as the schema changes.
-func ApplyOfflineMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationBudgets, serverKey int64, finish func(context.Context, pgx.Tx) error, prepare ...func(context.Context, pgx.Tx, string) error) (MigrationResult, error) {
+func ApplyOfflineMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationBudgets, serverKey int64, finish func(context.Context, pgx.Tx) error) (MigrationResult, error) {
 	available, err := loadMigrations()
 	if err != nil {
 		return MigrationResult{}, err
@@ -79,10 +79,10 @@ func ApplyOfflineMigrations(ctx context.Context, pool *pgxpool.Pool, budgets Mig
 	if finish == nil || serverKey == 0 {
 		return MigrationResult{}, errors.New("missing offline migration boundary")
 	}
-	return runMigrations(ctx, pool, budgets, available, serverKey, finish, prepare...)
+	return runMigrations(ctx, pool, budgets, available, serverKey, finish)
 }
 
-func runMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationBudgets, available []migration, serverKey int64, finish func(context.Context, pgx.Tx) error, prepare ...func(context.Context, pgx.Tx, string) error) (MigrationResult, error) {
+func runMigrations(ctx context.Context, pool *pgxpool.Pool, budgets MigrationBudgets, available []migration, serverKey int64, finish func(context.Context, pgx.Tx) error) (MigrationResult, error) {
 	ctx, cancel, err := WithMigrationBudgets(ctx, budgets)
 	if err != nil {
 		return MigrationResult{}, err
@@ -125,17 +125,10 @@ CREATE TABLE IF NOT EXISTS contractor_schema_migrations (
 			return err
 		}
 		result.CurrentVersion = state.currentVersion
-		if _, err := tx.Exec(ctx, `SELECT set_config('contractor.fresh_install', $1, true), set_config('contractor.model_allocation', '', true)`, fmt.Sprint(len(applied) == 0)); err != nil {
-			return fmt.Errorf("mark installation state: %w", err)
+		if finish != nil && len(applied) == 0 {
+			return errors.New("model allocation requires an initialized database")
 		}
 		for _, item := range state.pending {
-			// The composition root supplies any off-database inputs only for
-			// pending files, under the same schema lock and transaction.
-			for _, stage := range prepare {
-				if err := stage(ctx, tx, item.name); err != nil {
-					return fmt.Errorf("prepare migration %s: %w", item.name, err)
-				}
-			}
 			if _, err := tx.Exec(fileCtx, string(item.contents)); err != nil {
 				return fmt.Errorf("apply migration %s: %w", item.name, err)
 			}

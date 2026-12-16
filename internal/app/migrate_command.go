@@ -10,7 +10,6 @@ import (
 	"strings"
 	"time"
 
-	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
 	"github.com/grauwolf32/contractor/internal/config"
 	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
@@ -38,11 +37,10 @@ func runMigrateCLI(
 	}
 	defer pool.Close()
 	var result persistencepostgres.MigrationResult
-	blobs := artifactpostgres.StageMigrationBlobs(inputs.blobPath)
 	if plan == nil {
-		result, err = persistencepostgres.ApplyMigrations(ctx, pool, inputs.budgets, blobs)
+		result, err = persistencepostgres.ApplyMigrations(ctx, pool, inputs.budgets)
 	} else {
-		result, err = persistencepostgres.ApplyOfflineMigrations(ctx, pool, inputs.budgets, controlPlaneLeaseKey, plan.apply, blobs, settingsstore.StageModelAllocation(&plan.allocation))
+		result, err = persistencepostgres.ApplyOfflineMigrations(ctx, pool, inputs.budgets, controlPlaneLeaseKey, plan.apply)
 		if err == nil {
 			logger.Info("model allocation verified", "catalog_digest", plan.models.Inventory.Digest, "revision", plan.revision, "unavailable_project_defaults", plan.unavailable, "executable_pins", plan.checked)
 		}
@@ -63,7 +61,6 @@ type migrationInputs struct {
 	operatorRoot   string
 	managedRoot    string
 	databaseURL    string
-	blobPath       string
 	budgets        persistencepostgres.MigrationBudgets
 }
 
@@ -79,7 +76,6 @@ func parseMigrationInputs(args []string, getenv func(string) string) (migrationI
 	inputs := migrationInputs{
 		operatorRoot: getenv("CONTRACTOR_OPERATOR_CONFIG_ROOT"),
 		managedRoot:  getenv("CONTRACTOR_MANAGED_CONFIG_ROOT"),
-		blobPath:     getenv("CONTRACTOR_ARTIFACT_BLOB_PATH"),
 		databaseURL:  getenv("CONTRACTOR_DATABASE_URL"),
 		budgets:      persistencepostgres.DefaultMigrationBudgets(),
 	}
@@ -103,7 +99,6 @@ func parseMigrationInputs(args []string, getenv func(string) string) (migrationI
 	flags.StringVar(&inputs.allocationPath, "model-allocation", "", "complete model limits and expected revision for an initialized database")
 	flags.StringVar(&inputs.operatorRoot, "operator-config-root", inputs.operatorRoot, "target operator configuration root")
 	flags.StringVar(&inputs.managedRoot, "managed-config-root", inputs.managedRoot, "managed configuration root")
-	flags.StringVar(&inputs.blobPath, "artifact-blob-path", inputs.blobPath, "existing filesystem blob directory for offline migration")
 	flags.StringVar(&inputs.databaseURL, "database-url", inputs.databaseURL, "PostgreSQL connection URL")
 	flags.DurationVar(&inputs.budgets.StatementTimeout, "statement-timeout", inputs.budgets.StatementTimeout, "per-statement migration timeout")
 	flags.DurationVar(&inputs.budgets.LockTimeout, "lock-timeout", inputs.budgets.LockTimeout, "migration lock wait timeout")

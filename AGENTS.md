@@ -618,7 +618,7 @@ Notes:
 - Migrations live in `internal/persistence/migrations/NNNNNN_name.sql`,
   numbered sequentially. A migration that moves or folds data has a
   `*_migration_test.go` in `internal/persistence/postgres`.
-  `000001_baseline.sql` folds the schema through 2026-12-13. Retired
+  `000001_baseline.sql` folds the schema through 2026-12-17. Retired
   ledgers fail drift even at version 1 (PER-R30). See the offline transfer
   procedure in `docs/deployment.md` before updating an existing installation.
 - A table needs a named reader; a transaction-scoped lookup uses the

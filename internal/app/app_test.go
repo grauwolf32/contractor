@@ -664,20 +664,17 @@ func TestParseMigrationInputs(t *testing.T) {
 	t.Parallel()
 
 	fromEnvironment, err := parseMigrationInputs(nil, func(key string) string {
-		if key == "CONTRACTOR_ARTIFACT_BLOB_PATH" {
-			return "/blobs"
-		}
 		if key == "CONTRACTOR_DATABASE_URL" {
 			return "postgres://environment"
 		}
 		return ""
 	})
 	if err != nil || fromEnvironment.databaseURL != "postgres://environment" ||
-		fromEnvironment.blobPath != "/blobs" || fromEnvironment.budgets != persistencepostgres.DefaultMigrationBudgets() {
+		fromEnvironment.budgets != persistencepostgres.DefaultMigrationBudgets() {
 		t.Fatalf("environment migration inputs = (%+v, %v)", fromEnvironment, err)
 	}
 	fromFlag, err := parseMigrationInputs(
-		[]string{"--database-url", "postgres://flag", "--artifact-blob-path", "/objects"},
+		[]string{"--database-url", "postgres://flag"},
 		func(key string) string {
 			if key == "CONTRACTOR_DATABASE_URL" {
 				return "postgres://environment"
@@ -685,7 +682,7 @@ func TestParseMigrationInputs(t *testing.T) {
 			return ""
 		},
 	)
-	if err != nil || fromFlag.databaseURL != "postgres://flag" || fromFlag.blobPath != "/objects" {
+	if err != nil || fromFlag.databaseURL != "postgres://flag" {
 		t.Fatalf("flag database URL = (%+v, %v)", fromFlag, err)
 	}
 	if _, err := parseMigrationInputs(nil, func(string) string { return "" }); err == nil {
