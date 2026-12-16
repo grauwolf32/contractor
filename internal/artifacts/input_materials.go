@@ -11,6 +11,8 @@ import (
 // MaterialInput describes a caller-authorized input. The caller interprets
 // Workflow roles and exclusions; only Set asks to expand an explicit flat set.
 type MaterialInput struct {
+	// Selected is non-nil only for a Project selection without a descriptor ref.
+	Selected                []contracts.ArtifactRef
 	Name                    string
 	Source                  Scope
 	Ref                     contracts.ArtifactRef
@@ -22,10 +24,11 @@ type MaterialInput struct {
 
 type checkedMaterial struct{ physical, original contracts.MaterialDescriptor }
 type checkedInput struct {
-	spec     MaterialInput
-	exact    contracts.ExactArtifact
-	members  []checkedMaterial
-	original contracts.MaterialDescriptor
+	spec      MaterialInput
+	selection []byte
+	exact     contracts.ExactArtifact
+	members   []checkedMaterial
+	original  contracts.MaterialDescriptor
 }
 
 // CheckedInputs is a short-lived checked selection, never a durable registry.
@@ -93,7 +96,17 @@ func (s *Service) CheckInputMaterials(ctx context.Context, authority MaterialAut
 	sort.Slice(inputs, func(i, j int) bool { return inputs[i].Name < inputs[j].Name })
 	refs := map[Scope][]contracts.ArtifactRef{}
 	for i, input := range inputs {
-		if contracts.ValidateArtifactName(input.Name) != nil || ValidateRef(input.Ref) != nil || input.Set && input.Ref.Revision == nil || i > 0 && inputs[i-1].Name == input.Name {
+		if contracts.ValidateArtifactName(input.Name) != nil || i > 0 && inputs[i-1].Name == input.Name {
+			return nil, ErrInvalidName
+		}
+		if input.Selected != nil {
+			if !input.Set || !input.Research || input.Expected != nil || !input.Ref.Equal(contracts.ArtifactRef{}) || input.Source.Kind() != ScopeProject || input.Source.ID() != authority.ProjectID || authority.OwnerID == "" || budget == nil || len(input.Selected) > contracts.MaxSelectedMaterials || validateExactRefs(input.Selected) != nil {
+				return nil, ErrInvalidName
+			}
+			refs[input.Source] = append(refs[input.Source], input.Selected...)
+			continue
+		}
+		if ValidateRef(input.Ref) != nil || input.Set && input.Ref.Revision == nil {
 			return nil, ErrInvalidName
 		}
 		if input.Ref.Revision != nil {
@@ -119,7 +132,7 @@ func (s *Service) CheckInputMaterials(ctx context.Context, authority MaterialAut
 		exact := metadata[input.Source][input.Ref.Key()]
 		// Ordinary input selectors may name current; freeze that choice once.
 		// Explicit material sets always require an exact descriptor revision.
-		if input.Ref.Revision == nil {
+		if input.Selected == nil && input.Ref.Revision == nil {
 			store, err := s.Scoped(input.Source)
 			if err != nil {
 				return nil, err
@@ -140,7 +153,18 @@ func (s *Service) CheckInputMaterials(ctx context.Context, authority MaterialAut
 			if budget == nil {
 				return nil, ErrInvalidName
 			}
-			set, originals, err := s.checkMaterialSet(ctx, materialSetSelection{Authority: authority, Source: input.Source, Ref: input.Ref, MediaTypes: input.MediaTypes, Required: input.Required, Budget: budget}, exact)
+			p := materialSetSelection{Authority: authority, Source: input.Source, Ref: input.Ref, MediaTypes: input.MediaTypes, Required: input.Required, Budget: budget}
+			var set contracts.MaterialSet
+			var originals []contracts.MaterialDescriptor
+			var err error
+			if input.Selected == nil {
+				set, originals, err = s.checkMaterialSet(ctx, p, exact)
+			} else {
+				set, checked.selection, err = projectSelection(input, metadata[input.Source], budget)
+				if err == nil {
+					set, originals, err = s.checkSetMembers(ctx, p, set, metadata)
+				}
+			}
 			if err != nil {
 				return nil, err
 			}
@@ -287,7 +311,18 @@ func (s *Service) MaterializeInputs(ctx context.Context, runID string, checked *
 		if input.spec.Source.Kind() == ScopeAudit {
 			kind = LineageAuditInput
 		}
-		fork, err := s.Fork(ctx, Fork{Kind: kind, Source: input.spec.Source, SourceRef: input.exact.Ref, Target: run, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: input.spec.Name}})
+		source := input.spec.Source
+		if input.selection != nil {
+			// Keep the original descriptor in the owning Run. Only the exact
+			// selected members have Project input forks.
+			created, err := s.CreateFrozen(ctx, run, SelectionRef(input.spec.Name), Payload{MediaType: "application/json", Data: input.selection})
+			if err != nil {
+				return PreparedInputs{}, err
+			}
+			source = run
+			input.exact = contracts.ExactContent(created.Ref, created.MediaType, input.selection)
+		}
+		fork, err := s.Fork(ctx, Fork{Kind: kind, Source: source, SourceRef: input.exact.Ref, Target: run, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: input.spec.Name}})
 		if err != nil {
 			return PreparedInputs{}, err
 		}

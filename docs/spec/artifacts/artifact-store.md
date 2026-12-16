@@ -1748,6 +1748,18 @@ no source payload is repackaged or copied to another blob. The declared
 `inputs/<slot>` working copy carries a small local `contractor.material-set.v1`
 view with exact Run refs. Its original selection fork remains the repeat source.
 
+For the Project member-list form in PRJ-R23, batch-describe exact Project
+metadata and derive all descriptor fields on Server. Apply the same member
+checks and charge the canonical set document once per selected slot.
+After validation freeze the original document in the same Run under
+`material-inputs/selection-<hex SHA-256 of the UTF-8 slot name>`.
+Fork that exact revision into the ordinary input before replacing its
+working copy with the local view. This same-Run source is permitted only
+for that declared set and slot. The member forks preserve the actual
+Project sources. A repeat verifies the frozen document, its initial input
+fork, the local member correspondence and original Project metadata before
+returning the selection. Only a new Run can choose a different set.
+
 One Artifact-owned checking operation handles declared flat sets and singleton
 inputs, exact metadata, original retention lineage and the shared budget.
 Callers supply declarations and research exclusions; the Artifact owner does

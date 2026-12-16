@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-153 open tasks: 24 in progress, 107 pending, 4 partial, 18 deferred. 2462 finished: 2437 completed, 25 archived.
+152 open tasks: 26 in progress, 104 pending, 4 partial, 18 deferred. 2463 finished: 2438 completed, 25 archived.
 
 ## In progress
 
@@ -35,6 +35,8 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V584-004](v584-004-run-moex-strategy-pilot.yml) | evals | chore | P1 | Replay the fixed seven-stock momentum rule and measure costs on the demo |
+| [V584-005](v584-005-qualify-jump-research-cycle.yml) | workflows | feature | P1 | Qualify an open cycle for agent-written jump hypotheses on synthetic bars |
 
 ## Pending
 
@@ -104,8 +106,7 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V563-112](v563-112-compare-full-document-passes.yml) | chore | P2 | — | Separate one-pass quality from stopping and handoff quality on new documentation projects |
-| [V583-002](v583-002-cite-inquiry-materials.yml) | feature | P1 | V583-001 | Trace open inquiry observations to the exact selected Project documents |
-| [V584-005](v584-005-qualify-jump-research-cycle.yml) | feature | P1 | — | Qualify an open cycle for agent-written jump hypotheses on synthetic bars |
+| [V583-002](v583-002-cite-inquiry-materials.yml) | feature | P1 | — | Trace open inquiry observations to the exact selected Project documents |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -116,7 +117,6 @@ the epics are in [epics.yml](epics.yml).
 | [V572-009](v572-009-transfer-byte-budget.yml) | feature | P1 | V572-007, V572-008 | Bound simultaneous Artifact transfers by bytes and operation count |
 | [V572-011](v572-011-object-storage.yml) | feature | P2 | V572-010 | Store and restore large Artifacts in an optional S3-compatible backend |
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
-| [V583-001](v583-001-select-project-materials.yml) | feature | P1 | — | Select several exact Project materials for one Workflow input |
 
 ### Audits (`audits`)
 
@@ -176,7 +176,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-192](v564-192-explain-fork-stage-wait.yml) | chore | P1 | — | Attribute reader stage wait before Planner startup |
 | [V564-193](v564-193-compare-staggered-fork.yml) | chore | P1 | — | Compare a useful first reader followed by simultaneous remaining readers |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
-| [V584-004](v584-004-run-moex-strategy-pilot.yml) | chore | P1 | — | Replay the fixed seven-stock momentum rule and measure costs on the demo |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | chore | P1 | V584-005 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
 
 ### Podman sandbox (`sandbox`)
@@ -282,7 +281,7 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
 | Workflow catalog and document workflows (`workflows`) | 11 | 96 | 47 | 40 | 71 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 6 | 57 | 56 | 32 | 102 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 57 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 45 | 67 | 74 | 149 | 102 |
 | Podman sandbox (`sandbox`) | 6 | 21 | 2 | 6 | 7 |

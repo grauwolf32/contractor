@@ -293,6 +293,13 @@ value are rejected rather than guessed. A body is rejected with
 `400 invalid_request`; a frame is answered with an `invalid_frame` error frame
 and leaves the socket and its subscriptions unchanged.
 
+Project Run creation accepts `materialSets` as a map of declared set slots to
+arrays of exact Project refs ([PRJ-R23](../artifacts/projects.md)). A slot
+may occur in only one of `artifacts` and `materialSets`. Repeat setup returns
+the retained member metadata for a direct selection, including an explicit
+empty array for a selected empty set. A descriptor binding retains its
+ordinary source ref.
+
 JSON mutation metadata also excludes U+0000 in every string and member name:
 the JSON escape `\u0000` is rejected with the operation's permanent invalid
 request error before a service reads or claims a mutation receipt or writes

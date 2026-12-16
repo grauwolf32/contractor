@@ -7,6 +7,7 @@ import type {
   RunDraftEntry,
   RunDraftMemoryStore,
   RunDraftState,
+  SelectedMaterial,
 } from "../../run-drafts/memory";
 import { artifactOptionKey } from "../../run-drafts/validation";
 
@@ -180,6 +181,30 @@ export function useRunDraftState(
           : { repeat: { ...current.repeat, reviewed } }),
       }));
       if (reviewed) clearError("repeatReview");
+    },
+    selectMembers(
+      slot: string,
+      members: SelectedMaterial[] | undefined,
+      metadata: ArtifactMetadata[],
+    ) {
+      updateDraft((current) => {
+        const sets = { ...current.materialSets };
+        if (members === undefined) delete sets[slot];
+        else sets[slot] = members;
+        return {
+          ...current,
+          artifactSelections: updateRecord(
+            current.artifactSelections,
+            slot,
+            "",
+          ),
+          artifactReviews: updateRecord(current.artifactReviews, slot, ""),
+          materialSets: sets,
+          knownArtifacts: { ...current.knownArtifacts, [slot]: metadata },
+        };
+      });
+      clearError(`artifact:${slot}`);
+      clearError(`artifactReview:${slot}`);
     },
     /** Selects an exact ref; unresolved stored choices revoke its review. */
     selectArtifact(

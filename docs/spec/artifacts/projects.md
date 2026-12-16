@@ -368,10 +368,19 @@ domain input is an ordinary artifact that a Project Run selects for a declared
 slot from its owner-authorized ProjectScope.
 
 **PRJ-R23.** The Project endpoint verifies ownership, resolves every
-supplied versionless ref to its then-current exact revision, validates the
+supplied versionless singleton ref to its then-current exact revision, validates the
 Workflow input slot and forks that exact source to
 `RunScope(run_id): inputs/<slot>`. A versioned ref selects that retained
 revision directly.
+
+A Project Run may bind a declared material set with `materialSets[slot]`,
+an array of exact Project refs, in place of its `artifacts[slot]` descriptor.
+Reject dual binding, an unknown or singleton slot, a null value or list,
+a missing revision, an empty required set, or combination with a Finding
+check. Enforce LIM-ART-14 before and after normalization. An optional set
+may be omitted or explicitly empty. A submitted list creates only Run
+bindings through ART-R143, including its original selection document.
+No helper material is written to the Project.
 
 **PRJ-R24.** Recovery uses the recorded exact source; it never
 follows a later Project binding (FAIL-PRJ-2).
@@ -452,7 +461,7 @@ suitability or Runtime capacity.
 populated exact suggestion, without changing Server media-type validation.
 
 **PRJ-R39.** Confirmation is keyed by input slot and exact
-ArtifactRef. The same revision may be deliberately confirmed for several
+ArtifactRef, including each member of each selected set. The same revision may be deliberately confirmed for several
 slots.
 
 **PRJ-R40.** An unchanged inventory refetch preserves confirmation.

@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
+	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	"github.com/grauwolf32/contractor/internal/contracts"
 )
 
@@ -85,6 +86,85 @@ func (s *Service) DescribeInputMaterials(ctx context.Context, runID string, auth
 	return result, nil
 }
 
+// ProjectSelections verifies the original same-Run descriptor against
+// the prepared view, member forks and retained exact Project metadata.
+// It never consults a current Project binding to reconstruct a selection.
+func (s ScopedStore) ProjectSelections(ctx context.Context, authority MaterialAuthority, slots []MaterialInput) (map[string][]Metadata, error) {
+	if s.scope.Kind() != ScopeRun || authority.ProjectID == "" || authority.AuditID != "" || len(slots) > contracts.MaxSelectedMaterials {
+		return nil, ErrInvalidScope
+	}
+	project, err := s.service.Project(authority.ProjectID)
+	if err != nil {
+		return nil, err
+	}
+	refs := make([]ArtifactRef, len(slots))
+	for i, slot := range slots {
+		refs[i] = ArtifactRef{Namespace: "inputs", Name: slot.Name}
+	}
+	local, err := s.ResolveBindings(ctx, refs)
+	if err != nil {
+		return nil, err
+	}
+	for i, m := range local {
+		slots[i].Ref = m.Ref
+	}
+	inputs, err := s.service.DescribeInputMaterials(ctx, s.scope.ID(), authority, slots)
+	if err != nil {
+		return nil, err
+	}
+	originals := make([]ArtifactRef, len(slots))
+	var budget contracts.MaterialBudget
+	for i, slot := range slots {
+		input := inputs[slot.Name]
+		ref := SelectionRef(slot.Name)
+		if input.Source.ScopeKind != "run" || input.Source.ScopeID != s.scope.ID() || input.Source.Ref.Namespace != ref.Namespace || input.Source.Ref.Name != ref.Name {
+			return nil, blob.ErrIntegrity
+		}
+		originals[i] = input.Source.Ref
+		if e := budget.ChargeSetDocument(input.Source.SizeBytes); e != nil {
+			return nil, e
+		}
+		for _, m := range input.Members {
+			if m.ScopeKind != "project" || m.ScopeID != authority.ProjectID || budget.Add(m) != nil {
+				return nil, blob.ErrIntegrity
+			}
+		}
+	}
+	frozen, err := s.ExactMetadata(ctx, originals)
+	if err != nil {
+		return nil, err
+	}
+	for i, meta := range frozen {
+		if meta == nil || !meta.Frozen || inputs[slots[i].Name].Source.Exact().Verify(meta.Exact()) != nil {
+			return nil, blob.ErrIntegrity
+		}
+	}
+	members := budget.Materials()
+	refs = make([]ArtifactRef, len(members))
+	for i, m := range members {
+		refs[i] = m.Ref
+	}
+	metas, err := project.ExactMetadata(ctx, refs)
+	if err != nil {
+		return nil, err
+	}
+	byRef := make(map[string]Metadata, len(members))
+	for i, meta := range metas {
+		if meta == nil || members[i].Exact().Verify(meta.Exact()) != nil {
+			return nil, blob.ErrIntegrity
+		}
+		byRef[meta.Ref.Key()] = *meta
+	}
+	result := make(map[string][]Metadata, len(slots))
+	for slot, input := range inputs {
+		result[slot] = make([]Metadata, 0, len(input.Members))
+		for _, m := range input.Members {
+			result[slot] = append(result[slot], byRef[m.Ref.Key()])
+		}
+	}
+	return result, nil
+}
+
 // inputForks follows only the two ordinary input edge kinds for selected names.
 // Native, unlinked bindings are not inputs; ambiguous origins are never chosen.
 func (s *Service) inputForks(ctx context.Context, scope Scope, namespace string, names []string) ([]LineageEdge, error) {
@@ -141,7 +221,7 @@ func (s *Service) verifyInputSetView(ctx context.Context, runScope Scope, author
 	}
 	expected := map[string]contracts.MaterialDescriptor{}
 	for _, m := range originals {
-		if !(m.ScopeKind == "project" && m.ScopeID == authority.ProjectID || m.ScopeKind == "audit" && m.ScopeID == authority.AuditID || m.ScopeKind == "user" && m.ScopeID == authority.OwnerID && authority.ProjectID == "") || !contracts.AcceptsMediaType(spec.MediaTypes, m.MediaType) {
+		if artifactpolicy.IsModelHiddenBinding(m.Ref.Namespace, m.Ref.Name) || !(m.ScopeKind == "project" && m.ScopeID == authority.ProjectID || m.ScopeKind == "audit" && m.ScopeID == authority.AuditID || m.ScopeKind == "user" && m.ScopeID == authority.OwnerID && authority.ProjectID == "") || !contracts.AcceptsMediaType(spec.MediaTypes, m.MediaType) {
 			return ErrInvalidScope
 		}
 		expected[contracts.MaterialHandle(m)] = m

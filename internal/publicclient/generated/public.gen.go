@@ -9240,8 +9240,11 @@ type CreateProjectRunRequest struct {
 	FindingCheck *FindingCheck `json:"findingCheck,omitempty"`
 
 	// Labels Immutable ordinary key/value labels. cloud and local derive Runtime placement; an empty value selects the namespace and a non-empty value selects its provider/site child path. Other keys are descriptive.
-	Labels     *RunMetadataLabels                     `json:"labels,omitempty"`
-	Parameters nullable.Nullable[CreateRunParameters] `json:"parameters,omitempty"`
+	Labels *RunMetadataLabels `json:"labels,omitempty"`
+
+	// MaterialSets Project materialSet slots only. Select exact Project revisions instead of supplying an artifacts entry for the same slot. Order and duplicates do not matter. Required slots need at least one member. Optional sets may be omitted or empty. Up to 32 distinct materials in total including ordinary inputs.
+	MaterialSets *map[string][]ExactArtifactRef         `json:"materialSets,omitempty"`
+	Parameters   nullable.Nullable[CreateRunParameters] `json:"parameters,omitempty"`
 
 	// RuntimeLabels Runtime labels in any order: at most 32 labels of the label grammar, unique, never the reserved default label (RCF-R117 to RCF-R120). The Server stores and answers them in lexical order.
 	RuntimeLabels *CreateRunRuntimeLabels `json:"runtimeLabels,omitempty"`
@@ -12917,8 +12920,11 @@ type RunRepeatDraftResponseAuthority string
 
 // RunRepeatInput defines model for RunRepeatInput.
 type RunRepeatInput struct {
-	Artifact    *ExactArtifactRef          `json:"artifact,omitempty"`
-	Code        *string                    `json:"code,omitempty"`
+	Artifact *ExactArtifactRef `json:"artifact,omitempty"`
+	Code     *string           `json:"code,omitempty"`
+
+	// Members Original Project selection. Present even for a selected empty set. Excludes artifact and metadata.
+	Members     *[]ArtifactMetadata        `json:"members,omitempty"`
 	Message     *string                    `json:"message,omitempty"`
 	Metadata    *ArtifactMetadata          `json:"metadata,omitempty"`
 	SourceScope *RunRepeatInputSourceScope `json:"sourceScope,omitempty"`

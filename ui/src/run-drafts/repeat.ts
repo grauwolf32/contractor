@@ -68,6 +68,14 @@ export function prepareRepeatDraft(
     ...notice,
   }));
   const state = initialRunDraftState(selections, knownArtifacts);
+  for (const [slot, input] of Object.entries(response.draft.inputs)) {
+    if (input.status !== "available" || !input.members) continue;
+    state.materialSets[slot] = input.members.map((m) => ({
+      key: artifactOptionKey(m.artifact),
+      reviewed: false,
+    }));
+    state.knownArtifacts[slot] = structuredClone(input.members);
+  }
   state.parameters = { ...response.draft.parameters };
   state.runtimeLabels = [...response.draft.runtimeLabels];
   state.metadataLabels = metadataLabels(response.draft.labels);

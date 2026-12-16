@@ -275,15 +275,30 @@ export async function getRunRepeatDraft(
     (draft !== undefined &&
       (!canonicalOrder(draft.runtimeLabels) ||
         // An available input names the exact revision its metadata describes.
-        Object.values(draft.inputs).some(
-          (input) =>
-            input.status === "available" &&
-            (input.artifact === undefined ||
-              input.metadata === undefined ||
-              input.sourceScope === undefined ||
-              input.artifact.namespace !== input.metadata.artifact.namespace ||
-              input.artifact.name !== input.metadata.artifact.name ||
-              input.artifact.revision !== input.metadata.artifact.revision),
+        Object.values(draft.inputs).some((input) =>
+          input.members !== undefined
+            ? input.status !== "available" ||
+              repeat.projectId === undefined ||
+              input.sourceScope !== "project" ||
+              input.metadata !== undefined ||
+              input.artifact !== undefined ||
+              new Set(
+                input.members.map((m) =>
+                  JSON.stringify([
+                    m.artifact.namespace,
+                    m.artifact.name,
+                    m.artifact.revision,
+                  ]),
+                ),
+              ).size !== input.members.length
+            : input.status === "available" &&
+              (input.artifact === undefined ||
+                input.metadata === undefined ||
+                input.sourceScope === undefined ||
+                input.artifact.namespace !==
+                  input.metadata.artifact.namespace ||
+                input.artifact.name !== input.metadata.artifact.name ||
+                input.artifact.revision !== input.metadata.artifact.revision),
         )))
   ) {
     throw invalidRunResponse(result.response.status);
