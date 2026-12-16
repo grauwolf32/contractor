@@ -39,11 +39,24 @@ func (s *Scheduler) executeServerOperation(ctx context.Context, run runstore.Wor
 	if !ok || s.options.ServerOperations == nil {
 		return fail("server_operation_unavailable", "Server operation execution is unavailable", false)
 	}
-	// Terminal release may still be reconciling an unacknowledged edge.
-	// Its completion marker is monotone. A parked question keeps its
-	// original deadline while the fresh receiver waits for release.
+	// The owner deadline and resumed clock run independently of terminal
+	// cleanup. Only a fresh admission needs to wait for the release marker.
+	currentInput := run.InputStageID != nil && *run.InputStageID == execution.StageExecutionID
+	if currentInput {
+		if run.AwaitingInput {
+			// The indexed expiry probe is the only way to claim a pending question.
+			return fail("human_input_expired", "The owner did not answer before the deadline", false)
+		}
+		if run.InputActiveUntil == nil {
+			return runstore.ErrConflict
+		}
+		deadline = *run.InputActiveUntil
+		if !s.now().Before(deadline) {
+			return fail("stage_deadline_exceeded", "Stage execution deadline expired", true)
+		}
+	}
 	if h := run.WorkerCheckpoint; h != nil && h.Phase == "waiting" {
-		if (run.InputStageID == nil || *run.InputStageID != execution.StageExecutionID) && !s.now().Before(time.UnixMicro(h.DeadlineUS)) {
+		if !currentInput && !s.now().Before(time.UnixMicro(h.DeadlineUS)) {
 			return fail("stage_deadline_exceeded", "Stage execution deadline expired", false)
 		}
 		rows, err := s.store.ListStageAllocations(ctx, h.Source)
@@ -57,16 +70,6 @@ func (s *Scheduler) executeServerOperation(ctx context.Context, run runstore.Wor
 			return ErrDeferred
 		}
 	}
-	if run.InputStageID != nil && *run.InputStageID == execution.StageExecutionID {
-		if run.AwaitingInput {
-			// The indexed expiry probe is the only way to claim a pending question.
-			return fail("human_input_expired", "The owner did not answer before the deadline", false)
-		}
-		if run.InputActiveUntil == nil {
-			return runstore.ErrConflict
-		}
-		deadline = *run.InputActiveUntil
-	}
 	if execution.AdmittedAt == nil {
 		admissionContext, cancelAdmission := context.WithTimeout(ctx, s.options.OperationTimeout)
 		admitted, err := s.persistence.AdmitStage(admissionContext, run.RunID, execution.StageExecutionID)
@@ -75,7 +78,7 @@ func (s *Scheduler) executeServerOperation(ctx context.Context, run runstore.Wor
 			return err
 		}
 		execution = admitted
-		if run.InputStageID == nil || *run.InputStageID != execution.StageExecutionID {
+		if !currentInput {
 			deadline = s.stageDeadline(execution, workflow.stage)
 		}
 	}

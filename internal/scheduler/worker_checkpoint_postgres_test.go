@@ -37,7 +37,7 @@ func TestSharedLiveAuthorReply(t *testing.T) {
 }
 
 func TestLiveAuthor(t *testing.T) {
-	for _, mode := range []string{"live-cancel", "live-expire", "live-expired-answer", "live-restart", "live-lease", "live-release-recovery", "live-boundary", "live-admitted", "live-active-expired"} {
+	for _, mode := range []string{"live-cancel", "live-expire", "live-expired-answer", "live-restart", "live-lease", "live-release-recovery", "live-boundary", "live-admitted", "live-active-expired", "live-capacity", "live-release-expired", "live-release-answered"} {
 		t.Run(mode, func(t *testing.T) { runWorkerCheckpoint(t, mode) })
 	}
 }
@@ -267,6 +267,26 @@ func runWorkerCheckpoint(t *testing.T, fault string) {
 			}
 		}
 	}
+	if fault == "live-capacity" {
+		// Independent operation waits consume the owner limit without a checkpoint.
+		_, err = h.pool.Exec(ctx, `INSERT INTO workflow_runs (
+ run_id,owner_id,workflow_name,workflow_version,workflow_schema_version,workflow_snapshot,parameters,runtime_labels,runtime_config_snapshot,
+ state,state_reason_code,created_at,updated_at,started_at,scheduler_deferred,scheduler_lane_class,
+ input_stage_id,input_expires_at,input_remaining_us,input_key_id,input_body)
+ SELECT 'other-'||i,owner_id,workflow_name,workflow_version,workflow_schema_version,workflow_snapshot,parameters,runtime_labels,runtime_config_snapshot,
+ 'running','queued',created_at,updated_at,created_at,false,'tool',
+ 'wait-'||i,clock_timestamp()+interval '1 hour',5000000,'sha256:'||repeat('a',64),repeat('a',40)::bytea
+ FROM workflow_runs CROSS JOIN generate_series(1,32) i WHERE run_id='run-1'`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		step()
+		verifyClosed(runstore.RunFailed)
+		if run().StateReason.Code != "human_input_capacity" {
+			t.Fatal(run().StateReason)
+		}
+		return
+	}
 	if live {
 		step()
 		held("holding")
@@ -296,8 +316,12 @@ func runWorkerCheckpoint(t *testing.T, fault string) {
 			verifyClosed(runstore.RunCancelled)
 			return
 		}
-		if fault == "live-expire" || fault == "live-expired-answer" || fault == "live-release-recovery" {
-			if fault == "live-expired-answer" {
+		delayedRelease := fault == "live-release-expired" || fault == "live-release-answered"
+		if fault == "live-expire" || fault == "live-expired-answer" || fault == "live-release-recovery" || delayedRelease {
+			if delayedRelease {
+				h.workers.releaseError = errors.New("release unavailable")
+			}
+			if fault == "live-expired-answer" || fault == "live-release-expired" {
 				if _, err = store.UpdateOwnerQueueControl(ctx, runstore.UpdateOwnerQueueControlParams{OwnerID: r.OwnerID, Paused: true}); err != nil {
 					t.Fatal(err)
 				}
@@ -317,6 +341,43 @@ func runWorkerCheckpoint(t *testing.T, fault string) {
 				t.Fatal("expiry", err)
 			}
 			held("waiting")
+			if delayedRelease {
+				if len(h.workers.allocator.grants) != 1 {
+					t.Fatal("expected outstanding release")
+				}
+				claim := func() error {
+					worked, err := h.scheduler.progressOneClaim(ctx, run().SchedulerLaneClass, nil)
+					if !worked {
+						t.Fatal("expected a claim", err)
+					}
+					return err
+				}
+				code := "human_input_expired"
+				if fault == "live-release-answered" {
+					code = "stage_deadline_exceeded"
+					if _, err := store.AnswerHumanInput(ctx, r.OwnerID, r.RunID, "answer", runstore.InputReply{RequestID: q.RequestID, Choice: "both"}); err != nil {
+						t.Fatal(err)
+					}
+					if err := claim(); !errors.Is(err, ErrDeferred) || run().InputActiveUntil == nil {
+						t.Fatal("expected active wait for release", err)
+					}
+					_, err = h.pool.Exec(ctx, `UPDATE workflow_runs SET input_answered_at=clock_timestamp()-interval '2 seconds',input_active_until=clock_timestamp()-interval '1 second' WHERE run_id='run-1'`)
+				} else {
+					_, err = h.pool.Exec(ctx, `UPDATE workflow_runs SET input_expires_at=clock_timestamp()-interval '1 second' WHERE run_id='run-1'`)
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := claim(); err != nil {
+					t.Fatal("expired wait deferred", err)
+				}
+				h.workers.releaseError = nil
+				verifyClosed(runstore.RunFailed)
+				if run().StateReason.Code != code || h.invoker.calls != 1 {
+					t.Fatal(run().StateReason, h.invoker.calls)
+				}
+				return
+			}
 			after, err := store.PendingInput(ctx, r.OwnerID, r.RunID)
 			if err != nil || after.RequestID != q.RequestID || !after.ExpiresAt.Equal(q.ExpiresAt) || len(h.workers.allocator.grants) != 0 {
 				t.Fatal("deadline or slot after expiry", err)

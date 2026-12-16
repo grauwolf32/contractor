@@ -52,7 +52,10 @@ func (s *Scheduler) parkAuthor(ctx context.Context, r runstore.WorkflowRun, w ex
 		}
 		if current.InputStageID == nil || *current.InputStageID != id || current.WorkerCheckpoint == nil || current.WorkerCheckpoint.Phase != "holding" {
 			failure := planner.Failure{Code: "invalid_worker_result", Message: "The author question could not be opened"}
-			if errors.Is(err, context.DeadlineExceeded) {
+			switch {
+			case errors.Is(err, runstore.ErrInputCapacity):
+				failure = planner.Failure{Code: "human_input_capacity", Message: "Too many pending owner questions"}
+			case errors.Is(err, context.DeadlineExceeded):
 				failure = stageDeadlineFailure()
 			}
 			return s.beginAbort(ctx, r, w, e, p.reservations, failure)
