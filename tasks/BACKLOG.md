@@ -5,13 +5,12 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-149 open tasks: 25 in progress, 102 pending, 4 partial, 18 deferred. 2452 finished: 2427 completed, 25 archived.
+148 open tasks: 24 in progress, 102 pending, 4 partial, 18 deferred. 2453 finished: 2428 completed, 25 archived.
 
 ## In progress
 
 | Task | Epic | Kind | Priority | Title |
 | --- | --- | --- | --- | --- |
-| [V37-018](v37-018-assistant-review-tools.yml) | ui | feature | P1 | Let the Assistant compare existing project records and propose duplicate groups |
 | [V261-001](v261-001-stabilize-release-gate-process-tests.yml) | quality | chore | P1 | Restore the deterministic release process gate |
 | [V341-001](v341-001-investigate-ci-tolerance-bumps.yml) | quality | chore | P2 | Investigate tolerances raised to unblock CI |
 | [V401-007](v401-007-runtime-suite-on-macos.yml) | quality | chore | P3 | Make the Runtime suite pass on macOS: declare the Linux-only Podman tests, make the other tests portable and file the macOS defects |
@@ -282,7 +281,7 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 43 | 67 | 74 | 144 | 102 |
 | Podman sandbox (`sandbox`) | 6 | 18 | 2 | 6 | 7 |
-| Web UI (`ui`) | 3 | 97 | 108 | 58 | 116 |
+| Web UI (`ui`) | 2 | 97 | 108 | 58 | 116 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 57 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |

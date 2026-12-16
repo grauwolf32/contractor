@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: "0e3a7826655614d7bbfd5b9aa6ece7aaff851d13"
 depends_on: [V37-017]
 languages: [go, python, typescript, yaml, markdown]
 goal: >-
