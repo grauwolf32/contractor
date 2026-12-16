@@ -1,0 +1,35 @@
+schema_version: "1.0"
+id: V564-197
+title: "Qualify a separate Lean and SageMath sandbox with a public theorem"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: in_progress
+depends_on: [V564-196]
+languages: [python]
+goal: "Let the demo agent explore a medium mathematical question in SageMath and submit a Lean proof checked outside its editable workspace."
+context:
+  authority: >-
+    User 2026-12-16 asks for an isolated image, a nontrivial mathematical assignment
+    and openai/math or another open theorem set in the agent workspace.
+  specification: docs/spec/tools/code-execution.md#EXE-R17
+  design: docs/research/portfolio-search-20261216/README.md
+  finding: >-
+    Both policies reached the optimum in every G49 case. A proof with a fixed statement gives a separate,
+    machine-verifiable failure signal beyond the answer. The current Runtime pins exactly one image.
+scope:
+  in:
+    - "Build a versioned offline workload image with the existing supervisor and verify both tools under the ordinary rootless policy."
+    - "Pin an open licensed statement, keep proofs outside the Project, use prepared workspace inputs and verify the submitted theorem independently in a fresh container."
+    - "Use the existing demo with DeepSeek, capture traces and costs, preserve attempts, restore temporary placement and update the research map."
+  out:
+    - "No model-selected image, network access during proof execution, permanent switch of a shared runner, broad product change or claims of benchmark accuracy."
+acceptance_criteria:
+  - id: A1
+    text: "Reproduce the input from an attributed upstream source and check exact image, Lean and Sage versions plus a positive and a rejected proof."
+  - id: A2
+    text: "Record the native Run and proof outcomes separately, including failure, transport, tool evidence and whether the original deployment was restored."
+tests:
+  - command: "Targeted image, mathematical fixture, independent proof-checking and research map checks."
+    covers: [A1, A2]
