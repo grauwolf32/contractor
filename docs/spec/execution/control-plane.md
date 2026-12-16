@@ -2062,7 +2062,7 @@ rejection. Existing caller backoff and deadline bounds apply.
 **CTL-R176.** Runtime allocation-domain calls use the named `Allocation`
 protobuf service: PlannerOperation, GatewayRecovery, SubmitAuditEvidence,
 SubmitAuditJudgments, MutateSitemap, SnapshotSitemap, CollectSitemap,
-ReadReviewSummary, ListFindings, ReadFinding, SelectFindings, ListArtifacts,
+ReadReviewSummary, ReadAssistantView, ListFindings, ReadFinding, SelectFindings, ListArtifacts,
 ReadArtifactMetadata and CheckArtifactAccess. Their former HTTP routes are
 absent. The actual verified TLS Runtime principal, exactly one bounded Runtime
 instance metadata value and one allocation metadata value are checked before
@@ -2077,6 +2077,13 @@ grant from a nonexistent one. Denied rights within an owned grant retain
 ReadReviewSummary accepts an empty request. Its typed response carries
 only [selected aggregate counts](../tools/toolsets.md#tls-r52), a scope
 category and a UTC snapshot time. Unknown fields are invalid.
+
+ReadAssistantView accepts one selected [business tool](../tools/toolsets.md#tls-r53)
+and its typed period or directory filters. Reject unknown fields and invalid
+combinations. The live allocation determines owner, Project and read authority.
+Return one typed UTC snapshot with scope, note, partial flag, metrics, column
+names and matching rows. Apply LIM-CTL-29 and the same allocation checks as
+ReadReviewSummary. Neither operation grants new mutation authority.
 
 Planner arguments/results and stored finding claim documents retain their named
 JSON document types and existing validators. Lists, identities, pagination,

@@ -1,0 +1,21 @@
+{
+  "answer": "Run outcomes",
+  "calls": [
+    {
+      "tool": "get_runs",
+      "durationMs": 10,
+      "days": 7,
+      "view": {
+        "asOf": "2026-12-17T12:00:00Z",
+        "scope": "project",
+        "note": "7 days UTC",
+        "more": false,
+        "metrics": [{"label": "Succeeded", "value": "3"}],
+        "columns": ["Cause", "Failed"],
+        "rows": [{"cells": ["Timeout", "1"]}]
+      }
+    },
+    {"tool": "get_checks", "durationMs": 10, "days": 30}
+  ],
+  "omitted": false
+}

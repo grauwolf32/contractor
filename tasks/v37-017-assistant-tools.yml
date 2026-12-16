@@ -1,0 +1,83 @@
+schema_version: "1.0"
+id: V37-017
+title: Show eight groups of Assistant tools and their results in chat
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V37-016]
+languages: [go, python, typescript, yaml, markdown]
+goal: >-
+  Ask for business information across Projects, Checks, Runs, Review,
+  Materials, Reports, Analytics and Evals, and inspect actual tool results in chat.
+demonstration: >-
+  Ask for a weekly update, inspect the figures and links behind the answer,
+  reopen it from history and confirm saving the draft to Materials.
+context:
+  authority: >-
+    User 2026-12-17 requested all eight groups and inline tool calls and results.
+    Implementation choice uses existing owner queries and a bounded Runtime-authored
+    turn envelope so model output cannot create cards or actions. Revisit if chat
+    gains streaming or longer retention than the Run.
+  specification: docs/spec/ui/ui.md#UI-R264
+scope:
+  in:
+    - Read-only administrative tools, versioned chat workflow, both entry points and saved replies.
+  out:
+    - Technical testing, raw records or evidence, automatic writes, schema migrations and deployment.
+requirements:
+  - id: R1
+    text: Bind every read to selected tools and a live owner or Project allocation. Use existing aggregate sources.
+  - id: R2
+    text: Keep model text separate from bounded tool outcomes and use only UI-owned links and confirmed saves.
+  - id: R3
+    text: Offer the eight groups in both chat surfaces with scope guidance and accessible result cards.
+failure_outcomes:
+  - operation: Read administrative data
+    permanent: Reject stale grants and invalid arguments. Show unavailable for failed calls.
+    retryable: Bounded by existing store and transport budgets. No automatic replay.
+    ambiguous: No mutations. Reuse normal keyed confirmation for report saves.
+    cancelled: Propagate to storage and release the invocation resources.
+    timeout: Ten second Server budget per tool, bounded by allocation lifetime.
+cardinality:
+  - collection: Turn tool outputs
+    expected: One to three administrative views
+    maximum: 16 calls, 6 rows by 6 columns and 12 metrics per view, 64 KiB Worker result
+    bound: Mark partial pages and omitted cards explicitly. Never fetch content or all records.
+lifecycle:
+  - entity: Assistant tool activity
+    delete: Confirmed chat or Run deletion
+    cascade: No new persistence. Saved materials retain normal lifecycle.
+    retention: Same as parent Run. Never refetch current results to reconstruct old answers.
+acceptance_criteria:
+  - id: A1
+    given: An owner or Project chat
+    when: The Worker calls a selected tool
+    then: Return only allowed administrative data, with coverage, units, scope and dates.
+  - id: A2
+    given: Multiple calls, failed reads or adversarial model text
+    when: A turn finishes
+    then: The trusted envelope distinguishes calls and results from text, without inventing success.
+  - id: A3
+    given: A full chat or Project drawer
+    when: Selecting tools or reopening an answer
+    then: Show bounded results, source navigation and explicit report save in the correct context.
+tests:
+  - command: go test -tags=integration ./internal/httpapi/privateartifacts ./internal/findingintake ./internal/controlplane ./internal/config/resolved ./internal/runtimewire ./internal/artifacts/postgres ./internal/persistence ./internal/archtest -run 'Assistant|ReviewSummar|TestSharedMaterialKindMatchesUIFixtures|TestSharedToolsetDescriptorParity|TestAllocationRPCRejectsAuthorityBeforeBody|TestSharedAllocationProtobufShapes|TestSQLPlacementKeepsLongStatementsInSQLFiles|TestSQLAccessFollowsTableOwnership|TestLayerDependencies|TestLocalsDoNotShadowImportedPackages' -count=1 -v
+    covers: [A1, A2]
+  - command: go test -tags=integration ./internal/runstore ./internal/httpapi/public -run '^Test(PostgresRun(Spend|Performance|Failures)|SharedEvalPostgresLeaderboard(History)?)$' -count=1 -v
+    covers: [A1]
+  - command: cd runtime && uv run pytest tests/test_assistant_tools.py tests/test_review_summaries.py tests/test_capabilities.py tests/test_grpc_wire.py::test_shared_allocation_protobuf_shapes tests/test_adk_runtime.py::test_adk_worker_emits_content_free_model_tool_and_a2a_hooks
+    covers: [A1, A2]
+  - command: runtime/.venv/bin/python scripts/generate_runtime_wire.py --check
+    covers: [A2]
+  - command: go run ./cmd/contractor-server config validate --root ./configs
+    covers: [A1, A3]
+  - command: cd ui && corepack pnpm test --run src/modules/assistant src/routes/assistant
+    covers: [A2, A3]
+  - command: cd ui && corepack pnpm test --run src/routes/runs/runs.test.tsx -t 'shows only the Assistant|renders terminal attempts'
+    covers: [A2, A3]
+  - command: >-
+      cd ui && node --input-type=module -e 'import { runBrowserGate } from "./server/browser-gate.mjs";await runBrowserGate("assistant-tools","Assistant tools",["e2e/assistant.spec.ts"])'
+    covers: [A3]

@@ -6,15 +6,16 @@ import {
 } from "../../api/runs";
 import type { PublicAPI } from "../../api/client";
 import type { ArtifactMetadata } from "../../api/artifacts";
+import { assistantWorkflow, parseReply, type ToolCall } from "./tools";
 import type { Activity } from "./activity";
 import { createMutationIdempotencyKey } from "../../mutations/idempotency";
 
 export const maxTurns = 32;
 export const maxQuestion = 4000;
-export const workflow = "assistant-chat@2";
+export const workflow = assistantWorkflow;
 // History and deletion cover only exact, published Assistant workflows.
 export const isChatWorkflow = (ref: string) =>
-  ref === workflow || ref === "assistant-chat@1";
+  ref === workflow || ref === "assistant-chat@2" || ref === "assistant-chat@1";
 export const label = { key: "assistant.ui", value: "chat" };
 export const prompts = {
   brief: [
@@ -43,7 +44,7 @@ export const prompts = {
     "Compare the listed projects by spend and activity. Flag partial figures.",
   ],
 } as const;
-export type Intent = keyof typeof prompts | "message";
+export type Intent = keyof typeof prompts | "message" | "tools";
 export type Attachment = {
   name: string;
   text: string;
@@ -64,6 +65,8 @@ export interface Turn {
   runId: string;
   question: string;
   answer?: string;
+  calls?: ToolCall[];
+  omitted?: boolean;
   status?: string;
   activity?: Activity | undefined;
   documents?: string[];
@@ -156,7 +159,11 @@ export function readTurn(run: RunStatus, chat: Conversation): Turn {
       !result.summarized
         ? result.summary.trim()
         : "";
-    if (answer) t.answer = answer;
+    if (answer && run.workflow === workflow) {
+      const reply = parseReply(answer, chat.projectId);
+      if (reply) Object.assign(t, reply);
+      else t.status = "Invalid Assistant response";
+    } else if (answer) t.answer = answer;
     else
       t.status =
         run.state === "cancelled"

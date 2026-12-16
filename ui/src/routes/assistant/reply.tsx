@@ -8,6 +8,7 @@ import {
   prompts,
   type Turn,
 } from "../../modules/assistant/conversation";
+import { ToolResults } from "./tools";
 import { ActivityCard } from "./activity";
 import { Tool } from "./controls";
 import { Save } from "./pickers";
@@ -26,6 +27,9 @@ export function Reply({
     [copy, setCopy] = useState("");
   const intent = chat.projectId ? "handoff" : "compare";
   const { answer } = turn;
+  const activity = turn.activity && (
+    <ActivityCard data={turn.activity} projectId={chat.projectId} />
+  );
   async function copyAnswer() {
     try {
       await navigator.clipboard.writeText(answer!);
@@ -75,8 +79,14 @@ export function Reply({
               {answer}
             </Markdown>
           </div>
-          {turn.activity && (
-            <ActivityCard data={turn.activity} projectId={chat.projectId} />
+          <ToolResults turn={turn} projectId={chat.projectId} />
+          {activity && turn.calls?.length ? (
+            <details className="as-sent-context">
+              <summary>Context sent with your question · 7 days</summary>
+              {activity}
+            </details>
+          ) : (
+            activity
           )}
           <div className="actions">
             {turn.saved ? (

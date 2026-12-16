@@ -113,7 +113,9 @@ export function useConversation(projectId?: string) {
     try {
       if (!selected) {
         const activity =
-          intent === "review" || (chat.files.length && intent === "message")
+          intent === "review" ||
+          intent === "tools" ||
+          (chat.files.length && intent === "message")
             ? undefined
             : await readActivity(api, chat.projectId, job.signal);
         selected = submission(

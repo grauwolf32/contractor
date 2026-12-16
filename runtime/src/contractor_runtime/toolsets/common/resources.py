@@ -14,6 +14,7 @@ from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.telemetry.metrics import MetricsState
 from contractor_runtime.toolsets.common.artifact_images import ImageInputBudget
 from contractor_runtime.toolsets.common.artifact_read_cache import ExactArtifactReadCache
+from contractor_runtime.toolsets.common.assistant_trace import AssistantTrace
 from contractor_runtime.toolsets.common.execution import WorkerExecutionState
 from contractor_runtime.toolsets.common.http_capture import RecentHTTPCaptures
 from contractor_runtime.toolsets.common.http_observations import HTTPObservationSink
@@ -40,6 +41,7 @@ class ProposalCollector(Protocol):
 
 @dataclass(slots=True)
 class ToolResources:
+    assistant_trace: AssistantTrace = field(default_factory=AssistantTrace)
     source_evidence: Callable[[str, int, int], Awaitable[dict]] | None = None
     operation_sources: OperationSources = field(default_factory=OperationSources)
     selected_versions: SelectedVersions = field(default_factory=SelectedVersions)

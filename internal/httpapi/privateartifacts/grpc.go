@@ -57,7 +57,7 @@ func newAllocationGRPCHandler(owner *handler) (http.Handler, error) {
 	dependencies := owner.dependencies
 	rpc := &allocationRPCServer{owner: owner}
 	servers := make(map[int]*grpc.Server)
-	for _, limit := range []int{maximumRecoveryRequestBytes, maxReviewSummaryBytes, contracts.MaxPlannerOperationBytes, auditcontract.MaximumDocumentBytes, projectsitemap.MaxBatchBytes, 1 << 20} {
+	for _, limit := range []int{maximumRecoveryRequestBytes, maxReviewSummaryBytes, maxAssistantViewBytes, contracts.MaxPlannerOperationBytes, auditcontract.MaximumDocumentBytes, projectsitemap.MaxBatchBytes, 1 << 20} {
 		if servers[limit] != nil {
 			continue
 		}
@@ -161,6 +161,8 @@ func allocationRPCLimit(method string) int {
 		return projectsitemap.MaxBatchBytes
 	case pb.Allocation_CheckResultArtifacts_FullMethodName:
 		return contracts.MaxResultArtifactCheckBytes
+	case pb.Allocation_ReadAssistantView_FullMethodName:
+		return maxAssistantViewBytes
 	case pb.Allocation_ReadReviewSummary_FullMethodName:
 		return maxReviewSummaryBytes
 	case pb.Allocation_ListArtifacts_FullMethodName, pb.Allocation_ReadArtifactMetadata_FullMethodName, pb.Allocation_CheckArtifactAccess_FullMethodName, pb.Allocation_ListFindings_FullMethodName, pb.Allocation_ReadFinding_FullMethodName, pb.Allocation_SelectFindings_FullMethodName:

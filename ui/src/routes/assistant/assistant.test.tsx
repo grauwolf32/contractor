@@ -68,7 +68,11 @@ function completed(
             apiVersion: "contractor/v1alpha1",
             outcome: "succeeded",
             artifacts: {},
-            summary: "**Accepted answer**",
+            summary: JSON.stringify({
+              answer: "**Accepted answer**",
+              calls: [],
+              omitted: false,
+            }),
           },
         }),
       ],
@@ -103,7 +107,7 @@ describe("Assistant", () => {
     await user.click(action);
     expect(await screen.findByText("Accepted answer")).toBeVisible();
     expect(payload).toMatchObject({
-      workflow: "assistant-chat@2",
+      workflow: "assistant-chat@3",
       labels: { "assistant.intent": "review" },
       parameters: {
         scope: "All projects",

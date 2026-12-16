@@ -1,7 +1,8 @@
 import { lazy, Suspense } from "react";
 
 import type { components } from "../../api/generated/public";
-import type { StageAttempt, StageTransition } from "../../api/runs";
+import { assistantWorkflow, parseReply } from "../../modules/assistant/tools";
+import type { RunStatus, StageAttempt, StageTransition } from "../../api/runs";
 import { compactId, formatNumber, formatTimestamp } from "../../app/format";
 import {
   Facts,
@@ -340,10 +341,10 @@ function DiagnosticsView({ diagnostics }: { diagnostics: Diagnostics }) {
 }
 
 function ResultView({
-  runId,
+  run,
   attempt,
 }: {
-  runId: string;
+  run: RunStatus;
   attempt: StageAttempt;
 }) {
   if (attempt.result === undefined && attempt.termination === undefined) {
@@ -357,7 +358,17 @@ function ResultView({
           <p>
             <strong>Planner result: {attempt.result.outcome}</strong>
           </p>
-          <ResultSummary summary={attempt.result.summary} />
+          {run.workflow === assistantWorkflow &&
+          attempt.stage === "reply" &&
+          attempt.result.outcome === "succeeded" &&
+          !attempt.result.summarized ? (
+            <p className="result-summary-plain">
+              {parseReply(attempt.result.summary, run.projectId ?? "")
+                ?.answer ?? "Invalid Assistant response"}
+            </p>
+          ) : (
+            <ResultSummary summary={attempt.result.summary} />
+          )}
           {attempt.result.error === undefined ? null : (
             <p>
               Error <code>{attempt.result.error.code}</code> ·{" "}
@@ -372,7 +383,7 @@ function ResultView({
                 ([slot, artifact]) => (
                   <RunArtifactRef
                     key={slot}
-                    runId={runId}
+                    runId={run.runId}
                     slot={slot}
                     artifact={artifact}
                   />
@@ -457,7 +468,7 @@ function AttemptFacts({ attempt }: { attempt: StageAttempt }) {
 /** One Stage attempt of the Run page's Technical details. */
 export function StageAttemptView({
   diagnosticsEnabled,
-  runId,
+  run,
   attempt,
   active,
   projection,
@@ -465,7 +476,7 @@ export function StageAttemptView({
   disclosure,
   instructionDisclosure,
 }: {
-  runId: string;
+  run: RunStatus;
   diagnosticsEnabled: boolean;
   attempt: StageAttempt;
   active: boolean;
@@ -533,7 +544,7 @@ export function StageAttemptView({
         <RuntimeConfigurationView attempt={attempt} />
         <ResourceView attempt={attempt} />
         <RuntimeDiagnostics
-          runId={runId}
+          runId={run.runId}
           attempt={attempt}
           open={diagnosticsEnabled && disclosure.open}
         />
@@ -541,11 +552,11 @@ export function StageAttemptView({
           <DiagnosticsView diagnostics={attempt.diagnostics} />
         )}
         <ToolCallDiagnostics
-          runId={runId}
+          runId={run.runId}
           attempt={attempt}
           open={diagnosticsEnabled && disclosure.open}
         />
-        <ResultView runId={runId} attempt={attempt} />
+        <ResultView run={run} attempt={attempt} />
         {transitions.length === 0 ? null : (
           <div className="runs-block">
             <h4 className="runs-block-title">Scheduler decisions</h4>

@@ -6,6 +6,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { ToolPicker } from "./tools";
 import { Composer } from "./composer";
 import { Reply } from "./reply";
 import { Link, useNavigate } from "react-router";
@@ -242,6 +243,7 @@ function Workspace({
         close={close}
         show={setPanel}
       />
+      {panel === "tools" && <ToolPicker model={model} close={dismiss} />}
       {panel === "history" && (
         <Modal title="Chat history" close={dismiss}>
           <div className="assistant-ui">

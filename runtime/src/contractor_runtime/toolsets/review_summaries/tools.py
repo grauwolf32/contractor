@@ -13,9 +13,9 @@ from contractor_runtime.artifacts import ArtifactClient, ArtifactClientError
 from contractor_runtime.contracts.base import MAX_EXACT_INTEGER, WireModel, WireTimestamp
 from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.tool_errors import ToolResultDiagnostic
-from contractor_runtime.core.tool_metrics import RecordedToolCall, ToolMetrics
+from contractor_runtime.core.tool_metrics import RecordedToolCall
 from contractor_runtime.toolsets.common.artifacts import ArtifactClientFactory, _unconfigured_client
-from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
+from contractor_runtime.toolsets.common.factory import require_selected_tools
 from contractor_runtime.toolsets.common.resources import ToolResources
 
 Count = Annotated[int, Field(ge=0, le=MAX_EXACT_INTEGER)]
@@ -150,16 +150,53 @@ class _Session:
             return self.snapshot.model_dump(mode="json", by_alias=True, include=fields)
 
 
+_LABELS = {
+    "total": "Total",
+    "revisions": "Revisions",
+    "checksWithHypotheses": "Checks with hypotheses",
+    "inFinishedChecks": "In finished checks",
+    "needsReview": "Needs review",
+    "unassessedInfo": "Unassessed info",
+    "needsEvidence": "Needs evidence",
+    "confirmed": "Confirmed",
+    "rejected": "Rejected",
+    "duplicate": "Duplicate",
+    "analystRated": "Analyst rated",
+}
+
+
+def _summary_view(section: str, data: dict) -> dict:
+    note = {
+        "facts": "Informational subset already included in findings.",
+        "findings": "Includes facts. Severity uses the analyst rating when available.",
+        "hypotheses": "Revisions include originals. Finished includes cancellations and failures.",
+    }
+    return {
+        "scope": data["scope"],
+        "asOf": data["asOf"],
+        "note": note[section],
+        "metrics": [{"label": _LABELS[k], "value": str(v)} for k, v in data[section].items()],
+        "columns": ["Severity", "Count"] if "severity" in data else [],
+        "rows": [{"cells": [k.capitalize(), str(v)]} for k, v in data.get("severity", {}).items()],
+        "more": False,
+    }
+
+
 class _SummaryTool:
-    def __init__(self, name: str, session: _Session, metrics: ToolMetrics) -> None:
+    def __init__(self, name: str, session: _Session, resources: ToolResources) -> None:
         self.name = self.__name__ = name
         self.section, self.__doc__ = _SECTIONS[name]
         self.session = session
-        self.metrics = metrics
+        self.resources = resources
 
     async def __call__(self) -> dict:
-        with RecordedToolCall(self.metrics, self.name, {}) as call:
+        with (
+            RecordedToolCall(self.resources.metrics, self.name, {}) as call,
+            self.resources.assistant_trace.capture(self.name) as entry,
+        ):
             result = await self.session.read(self.section)
+            if self.resources.assistant_trace.enabled:
+                entry["view"] = _summary_view(self.section, result)
             call.succeed({})
             return result
 
@@ -192,5 +229,4 @@ class ReviewSummaryFactory:
         if "findings" in fields:
             fields.add("severity")
         session = _Session(self._clients(allocation_id, runtime_settings), fields)
-        metrics = require_metrics(resources, self.ref)
-        return {name: _SummaryTool(name, session, metrics) for name in selected}
+        return {name: _SummaryTool(name, session, resources) for name in selected}

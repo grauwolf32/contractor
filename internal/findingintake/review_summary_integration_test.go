@@ -3,9 +3,11 @@
 package findingintake
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	artifactpg "github.com/grauwolf32/contractor/internal/artifacts/postgres"
 	"strings"
 	"testing"
 
@@ -138,6 +140,32 @@ func TestReviewSummaryAllocationVisibility(t *testing.T) {
 			t.Fatalf("mismatched allocation: %v", err)
 		}
 	}
+	project.AssistantTools = []string{contracts.AssistantRuns}
+	calls := 0
+	read := func(ctx context.Context, s AssistantScope, db postgres.DBTX, _ *artifactpg.Storage) error {
+		calls++
+		if s.Owner != owner || s.Project == nil || *s.Project != "selected" || s.AsOf.IsZero() {
+			t.Fatal("unbound project")
+		}
+		var mode string
+		if err := db.QueryRow(ctx, "SHOW transaction_read_only").Scan(&mode); err != nil || mode != "on" {
+			t.Fatal("writable read")
+		}
+		return nil
+	}
+	if err := publisher.WithAssistantScope(ctx, project, contracts.AssistantRuns, read); err != nil {
+		t.Fatal(err)
+	}
+	stale := project
+	stale.RuntimeInstanceID = "wrong"
+	for _, g := range []controlplane.AllocationGrant{stale, global} {
+		if err := publisher.WithAssistantScope(ctx, g, contracts.AssistantRuns, read); !errors.Is(err, ErrAccessDenied) {
+			t.Fatal("invalid grant accepted")
+		}
+	}
+	if err := publisher.WithAssistantScope(ctx, project, contracts.AssistantProjects, read); !errors.Is(err, ErrAccessDenied) {
+		t.Fatal("unselected tool")
+	}
 	projects := projectstore.NewPostgresStore(pool)
 	current, err := projects.Get(ctx, owner, "selected")
 	if err != nil {
@@ -147,6 +175,9 @@ func TestReviewSummaryAllocationVisibility(t *testing.T) {
 		ProjectID: current.ProjectID, OwnerID: owner, ExpectedRevision: current.Revision,
 	}); err != nil {
 		t.Fatal(err)
+	}
+	if err := publisher.WithAssistantScope(ctx, project, contracts.AssistantRuns, read); !errors.Is(err, ErrAccessDenied) || calls != 1 {
+		t.Fatal("deleting scope widened")
 	}
 	if _, err := publisher.ReadReviewSummary(ctx, project); !errors.Is(err, ErrAccessDenied) {
 		t.Fatalf("inactive project must never widen to all projects: %v", err)

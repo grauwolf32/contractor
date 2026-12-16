@@ -1,5 +1,7 @@
 {
   "valid": [
+    {"type": "AssistantQuery", "value": {"tool": "get_runs", "days": 7}},
+    {"type": "AssistantView", "value": {"asOf": "2026-12-17T12:00:00Z", "scope": "project", "note": "7 days UTC", "more": false, "metrics": [{"label": "Succeeded", "value": "3"}], "columns": ["Cause", "Failed"], "rows": [{"cells": ["Timeout", "1"]}]}},
     {"type": "ReviewSummaryRequest", "value": {}},
     {
       "type": "ReviewSummaryResponse",

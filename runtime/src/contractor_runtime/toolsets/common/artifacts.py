@@ -61,6 +61,8 @@ class _UnavailableTransport:
 
     collect_sitemap = _unavailable
 
+    read_assistant_view = _unavailable
+
     read_review_summary = _unavailable
 
     list_findings = _unavailable

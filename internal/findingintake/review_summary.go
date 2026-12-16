@@ -6,6 +6,7 @@ import (
 	"slices"
 	"time"
 
+	artifactpg "github.com/grauwolf32/contractor/internal/artifacts/postgres"
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/controlplane"
@@ -65,17 +66,12 @@ func (p *CollectionPublisher) ReadReviewSummary(ctx context.Context, grant contr
 	var result ReviewSummary
 	err := postgres.InTxWithRetry(ctx, p.pool, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
 		result = ReviewSummary{Scope: "allProjects"}
-		var owner string
-		var project *string
-		err := tx.QueryRow(ctx, reviewSummaryScopeSQL, grant.AllocationID, grant.StageExecutionID, grant.RunID,
-			grant.LogicalAgentName, grant.Namespace, grant.RuntimeAgentID, grant.RuntimeInstanceID).Scan(&owner, &project, &result.AsOf)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return ErrAccessDenied
-		}
+		scope, err := currentScope(ctx, tx, grant)
 		if err != nil {
 			return err
 		}
-		result.AsOf = result.AsOf.UTC()
+		owner, project := scope.Owner, scope.Project
+		result.AsOf = scope.AsOf
 		if project != nil {
 			result.Scope = "project"
 		}
@@ -169,4 +165,39 @@ func (c *reviewCounts) add(group auditstore.ProjectFindingSummary, n uint64) err
 		return errors.New("invalid stored finding state")
 	}
 	return nil
+}
+
+// AssistantScope is bound to the exact live allocation, not to the prompt.
+type AssistantScope struct {
+	Owner   string
+	Project *string
+	AsOf    time.Time
+}
+
+func currentScope(ctx context.Context, tx pgx.Tx, grant controlplane.AllocationGrant) (AssistantScope, error) {
+	var s AssistantScope
+	err := tx.QueryRow(ctx, reviewSummaryScopeSQL, grant.AllocationID, grant.StageExecutionID, grant.RunID,
+		grant.LogicalAgentName, grant.Namespace, grant.RuntimeAgentID, grant.RuntimeInstanceID).Scan(&s.Owner, &s.Project, &s.AsOf)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return AssistantScope{}, ErrAccessDenied
+	}
+	s.AsOf = s.AsOf.UTC()
+	return s, err
+}
+
+// WithAssistantScope authorizes one selected view. The consumer must read
+// through the same bounded read-only transaction, including composed reports.
+func (p *CollectionPublisher) WithAssistantScope(ctx context.Context, grant controlplane.AllocationGrant, tool string, read func(context.Context, AssistantScope, postgres.DBTX, *artifactpg.Storage) error) error {
+	if grant.Lost || grant.WriteFenced || grant.ReadPolicy != controlplane.ReadCurrentRun || !slices.Contains(grant.AssistantTools, tool) {
+		return ErrAccessDenied
+	}
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	return postgres.InTxWithRetry(ctx, p.pool, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
+		scope, err := currentScope(ctx, tx, grant)
+		if err != nil {
+			return err
+		}
+		return read(ctx, scope, tx, p.storage)
+	})
 }

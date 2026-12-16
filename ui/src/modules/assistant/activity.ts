@@ -90,11 +90,3 @@ export async function readActivity(
   };
 }
 export type Activity = Awaited<ReturnType<typeof readActivity>>;
-export function sources(projectId: string) {
-  const filter = projectId ? "&projectId=" + encodeURIComponent(projectId) : "";
-  return {
-    spend: "/runs?view=spend&days=7" + filter,
-    checks: "/checks?view=efficiency&days=7" + filter,
-    review: "/issues?view=review&days=7" + filter,
-  };
-}

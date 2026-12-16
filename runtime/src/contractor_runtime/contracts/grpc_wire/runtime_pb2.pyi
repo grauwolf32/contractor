@@ -1707,3 +1707,63 @@ class SeverityCounts(_message.Message):
     informational: int
     unknown: int
     def __init__(self, critical: _Optional[int] = ..., high: _Optional[int] = ..., medium: _Optional[int] = ..., low: _Optional[int] = ..., informational: _Optional[int] = ..., unknown: _Optional[int] = ...) -> None: ...
+
+class AssistantQuery(_message.Message):
+    __slots__ = ("tool", "days", "query", "category", "revision", "experiment")
+    TOOL_FIELD_NUMBER: _ClassVar[int]
+    DAYS_FIELD_NUMBER: _ClassVar[int]
+    QUERY_FIELD_NUMBER: _ClassVar[int]
+    CATEGORY_FIELD_NUMBER: _ClassVar[int]
+    REVISION_FIELD_NUMBER: _ClassVar[int]
+    EXPERIMENT_FIELD_NUMBER: _ClassVar[int]
+    tool: str
+    days: int
+    query: str
+    category: str
+    revision: str
+    experiment: str
+    def __init__(self, tool: _Optional[str] = ..., days: _Optional[int] = ..., query: _Optional[str] = ..., category: _Optional[str] = ..., revision: _Optional[str] = ..., experiment: _Optional[str] = ...) -> None: ...
+
+class AssistantView(_message.Message):
+    __slots__ = ("as_of", "scope", "note", "more", "metrics", "columns", "rows")
+    AS_OF_FIELD_NUMBER: _ClassVar[int]
+    SCOPE_FIELD_NUMBER: _ClassVar[int]
+    NOTE_FIELD_NUMBER: _ClassVar[int]
+    MORE_FIELD_NUMBER: _ClassVar[int]
+    METRICS_FIELD_NUMBER: _ClassVar[int]
+    COLUMNS_FIELD_NUMBER: _ClassVar[int]
+    ROWS_FIELD_NUMBER: _ClassVar[int]
+    as_of: str
+    scope: str
+    note: str
+    more: bool
+    metrics: ListOfAssistantMetric
+    columns: ListOfString
+    rows: ListOfAssistantRow
+    def __init__(self, as_of: _Optional[str] = ..., scope: _Optional[str] = ..., note: _Optional[str] = ..., more: _Optional[bool] = ..., metrics: _Optional[_Union[ListOfAssistantMetric, _Mapping]] = ..., columns: _Optional[_Union[ListOfString, _Mapping]] = ..., rows: _Optional[_Union[ListOfAssistantRow, _Mapping]] = ...) -> None: ...
+
+class AssistantMetric(_message.Message):
+    __slots__ = ("label", "value")
+    LABEL_FIELD_NUMBER: _ClassVar[int]
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    label: str
+    value: str
+    def __init__(self, label: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
+
+class AssistantRow(_message.Message):
+    __slots__ = ("cells",)
+    CELLS_FIELD_NUMBER: _ClassVar[int]
+    cells: ListOfString
+    def __init__(self, cells: _Optional[_Union[ListOfString, _Mapping]] = ...) -> None: ...
+
+class ListOfAssistantMetric(_message.Message):
+    __slots__ = ("values",)
+    VALUES_FIELD_NUMBER: _ClassVar[int]
+    values: _containers.RepeatedCompositeFieldContainer[AssistantMetric]
+    def __init__(self, values: _Optional[_Iterable[_Union[AssistantMetric, _Mapping]]] = ...) -> None: ...
+
+class ListOfAssistantRow(_message.Message):
+    __slots__ = ("values",)
+    VALUES_FIELD_NUMBER: _ClassVar[int]
+    values: _containers.RepeatedCompositeFieldContainer[AssistantRow]
+    def __init__(self, values: _Optional[_Iterable[_Union[AssistantRow, _Mapping]]] = ...) -> None: ...

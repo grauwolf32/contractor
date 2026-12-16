@@ -372,6 +372,26 @@
       "findingProposalTools": [],
       "requiredWorkflowInputs": {}
     },
+    "project-assistant@1": {
+      "tools": [
+        "compare_activity",
+        "find_materials",
+        "find_projects",
+        "get_checks",
+        "get_eval_leaderboard",
+        "get_review_activity",
+        "get_runs",
+        "prepare_report"
+      ],
+      "infrastructureChannels": {},
+      "requiresWorkspace": false,
+      "workspaceObservationTools": [],
+      "requiredSandboxProfiles": [],
+      "activeCheckTools": [],
+      "sandboxActiveCheckTools": {},
+      "findingProposalTools": [],
+      "requiredWorkflowInputs": {}
+    },
     "review-summaries@1": {
       "tools": [
         "get_facts_summary",
