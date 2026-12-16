@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-150 open tasks: 24 in progress, 104 pending, 4 partial, 18 deferred. 2406 finished: 2381 completed, 25 archived.
+151 open tasks: 24 in progress, 105 pending, 4 partial, 18 deferred. 2407 finished: 2382 completed, 25 archived.
 
 ## In progress
 
@@ -62,7 +62,6 @@ the epics are in [epics.yml](epics.yml).
 | [V469-001](v469-001-opencode-audit-prototype.yml) | chore | P1 | — | Prove two ordinary Runs can reuse one OpenCode Audit container |
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
 | [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | — | Enforce the remaining cycle allowance before every paid model attempt |
-| [V564-175](v564-175-end-inquiry-design-on-write.yml) | feature | P1 | — | End open question design after the first verified decision |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
 | [V581-001](v581-001-worker-dialogue-demonstration.yml) | chore | P1 | — | Prove one question across two Worker processes and check ordinary Stage transitions |
 | [V581-004](v581-004-one-question-worker-resume.yml) | feature | P1 | V581-001, V581-002 | Resume one isolated author on a fresh allocation after ask_human |
@@ -172,6 +171,8 @@ the epics are in [epics.yml](epics.yml).
 | [V564-159](v564-159-compare-correcting-early-decisions.yml) | chore | P2 | — | Test preventing early errors against selective correction and recovery of abstentions |
 | [V564-162](v564-162-connect-open-inquiry-to-audit-evidence.yml) | feature | P2 | — | Carry open research across Runs through exact Audit hypotheses and evidence |
 | [V564-176](v564-176-test-open-evidence-coverage.yml) | chore | P1 | — | Isolate missing evidence from answer and abstention errors in open inquiry |
+| [V564-177](v564-177-isolate-question-schema-effect.yml) | chore | P1 | — | Isolate the effect of nested string patterns on open question generation |
+| [V564-178](v564-178-measure-inquiry-continuations.yml) | chore | P2 | — | Measure which open inquiry continuations can end at a confirmed write |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
 
 ### Podman sandbox (`sandbox`)
@@ -269,7 +270,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 12 | 74 | 110 | 73 | 152 |
-| Planners and the Worker model boundary (`planner-worker`) | 18 | 73 | 88 | 70 | 146 |
+| Planners and the Worker model boundary (`planner-worker`) | 17 | 73 | 88 | 70 | 146 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
@@ -281,7 +282,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 10 | 92 | 46 | 40 | 70 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 6 | 55 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
-| Evaluations (`evals`) | 35 | 65 | 74 | 124 | 100 |
+| Evaluations (`evals`) | 37 | 65 | 74 | 126 | 102 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 3 | 91 | 105 | 57 | 113 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 57 |

@@ -242,6 +242,21 @@
       "findingProposalTools": [],
       "requiredWorkflowInputs": {}
     },
+    "inquiry-design@1": {
+      "tools": [
+        "propose_questions",
+        "read_inquiry",
+        "request_review"
+      ],
+      "infrastructureChannels": {},
+      "requiresWorkspace": false,
+      "workspaceObservationTools": [],
+      "requiredSandboxProfiles": [],
+      "activeCheckTools": [],
+      "sandboxActiveCheckTools": {},
+      "findingProposalTools": [],
+      "requiredWorkflowInputs": {}
+    },
     "inquiry-review@1": {
       "tools": [
         "finish_inquiry",

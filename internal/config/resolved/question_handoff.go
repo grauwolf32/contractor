@@ -13,7 +13,7 @@ func (s ResolvedStage) inquiryTool(name string) bool {
 	}
 	for _, a := range s.Agents {
 		for _, ts := range a.Template.Toolsets {
-			if ts.Ref == (contracts.ToolsetRef{ToolsetID: "text-artifacts", Version: "1"}) && slices.Contains(ts.Tools, name) {
+			if ts.Ref.Version == "1" && (ts.Ref.ToolsetID == "text-artifacts" || ts.Ref.ToolsetID == "inquiry-design") && slices.Contains(ts.Tools, name) {
 				return true
 			}
 		}
@@ -30,6 +30,20 @@ func (s ResolvedStage) ProposesQuestions() bool {
 // A menu can be consumed by either reader. A review request has to leave
 // through the stop edge before either reader can see it.
 func (w ResolvedWorkflow) validateQuestionHandoff(s ResolvedStage) error {
+	for _, a := range s.Agents {
+		for _, ts := range a.Template.Toolsets {
+			if ts.Ref != (contracts.ToolsetRef{ToolsetID: "inquiry-design", Version: "1"}) {
+				continue
+			}
+			if !s.ProposesQuestions() || !slices.Contains(ts.Tools, "propose_questions") || !slices.Contains(ts.Tools, "request_review") {
+				return fmt.Errorf("inquiry design requires a single passthrough producer with both decision tools")
+			}
+			slot := s.Result.Artifacts["decision"]
+			if len(s.Result.Artifacts) != 1 || !slot.Required || s.ResultGate == nil || s.ResultGate.Artifact != "decision" {
+				return fmt.Errorf("inquiry design requires only the decision output")
+			}
+		}
+	}
 	if !s.ProposesQuestions() {
 		return nil
 	}

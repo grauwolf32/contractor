@@ -135,10 +135,13 @@ func TestOpenMenuAcrossProductionProcesses(t *testing.T) {
 	}{
 		{"research-open-hybrid@1", second, "Approval", 2},
 		{"research-open-llm@1", first, "Approval in the minutes", 1},
+		{"research-open-hybrid@3", second, "Approval", 2},
+		{"research-open-llm@3", first, "Approval in the minutes", 1},
 	}
 	var scripts []domainGatewayStage
 	add := inquiryStageBuilder(&scripts)
 	for _, tc := range cases {
+		start := len(scripts)
 		add("r1_ask", "propose", "propose_questions", menu, "venue decision", quote)
 		if tc.question == first {
 			add("r1_select", "select", "choose_question", fields{"number": 1}, second, quote)
@@ -147,14 +150,42 @@ func TestOpenMenuAcrossProductionProcesses(t *testing.T) {
 		add("r1_assess", "assess", "assess_evidence", fields{"reason": mark, "leader": "H1", "gap": "Look for a correction.", "citations": []int{1}}, claim, mark)
 		add("r2_ask", "propose", "request_review", fields{"reason": "No open question."}, mark, "original minutes")
 		add("r2_early", "review", "finish_inquiry", fields{"reason": "Approval confirmed.", "winner": "H1", "citations": []int{1}}, claim, mark)
+		if strings.HasSuffix(tc.workflow, "@3") {
+			// No scripted continuation after either decision or the terminal review.
+			for _, idx := range []int{start, len(scripts) - 2, len(scripts) - 1} {
+				scripts[idx].steps = scripts[idx].steps[:2]
+			}
+		}
 	}
-	h := startFindingsHarnessWithBudget(t, scripts, false, 5*time.Minute, nil)
+	// Each pair uses a five-minute harness budget at the normal registry heartbeat.
+	h := startFindingsHarnessWithBudget(t, scripts, false, 10*time.Minute, nil)
 	inputs := map[string]artifactRef{}
 	for name, data := range map[string]string{"goal": "Explain the venue decision", "material": "Secretary's original minutes. Board agreed."} {
 		inputs[name] = uploadProjectArtifact(t, h.client, h.baseURL, "menu-"+name, "text/plain", []byte(data))
 	}
 	for i, tc := range cases {
 		url := researchRun(t, h, tc.workflow, fmt.Sprintf("menu-%d", i), inputs)
+		if strings.HasSuffix(tc.workflow, "@3") {
+			var status runStatus
+			auditProgramGET(t, h.client, strings.TrimSuffix(url, "/artifacts/"), &status)
+			count := 0
+			for _, a := range status.Attempts {
+				if a.Stage != "r1_ask" && a.Stage != "r2_ask" {
+					continue
+				}
+				var result struct {
+					Summary   string
+					Artifacts map[string]artifactRef
+				}
+				if json.Unmarshal(a.Result, &result) != nil || result.Summary != "Inquiry decision saved." || result.Artifacts["decision"].Revision == nil || *result.Artifacts["decision"].Revision == "" || a.Metrics == nil || !a.Metrics.ReportsComplete || a.Metrics.ModelCalls != 2 || a.Metrics.TotalTokens != 32 || a.Metrics.ToolFailures != 0 {
+					t.Fatalf("%s %s unexpected decision %s or accounting %+v", tc.workflow, a.Stage, a.Result, a.Metrics)
+				}
+				count++
+			}
+			if count != 2 {
+				t.Fatalf("expected menu and stop, got %d", count)
+			}
+		}
 		data, _ := download(t, h.client, url+"outputs/result")
 		var got struct {
 			Decision, Conclusion, Winner string
