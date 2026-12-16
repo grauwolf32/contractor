@@ -1,7 +1,14 @@
 import "./shell.css";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, Outlet, useLocation } from "react-router";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { Link, Outlet, useLocation, useSearchParams } from "react-router";
 
 import contractorLogoUrl from "../assets/contractor-logo.png";
 import { useInboxSummary } from "../api/cross-project";
@@ -10,12 +17,16 @@ import { isApplePlatform, Kbd, modKeyLabel, useShortcuts } from "../ui";
 import { AccountMenu, AccountPanel } from "./account-menu";
 import { CommandPalette } from "./command-palette";
 import {
+  projectIdOf,
   activeDestination,
   type Destination,
   type DestinationId,
   destinationsFor,
 } from "./destinations";
 import { Icon } from "./icon";
+import { AssistantContext, AssistantSession } from "./assistant-session";
+import { blank } from "../modules/assistant/conversation";
+const AssistantPanel = lazy(() => import("../routes/assistant"));
 
 const NAVIGATION_ID = "primary-navigation";
 /** Above this width the rail shows and the phone drawer has no use. */
@@ -140,7 +151,39 @@ function CommandButton({ onOpen }: { onOpen: () => void }) {
  */
 export function ApplicationShell({ error }: { error?: ReactNode }) {
   const { session } = useSession();
+  return <SessionShell key={session?.principal.userId} error={error} />;
+}
+function SessionShell({ error }: { error?: ReactNode }) {
+  const { session } = useSession();
   const location = useLocation();
+  const [chats] = useState(() => new AssistantSession());
+  useEffect(() => () => chats.dispose(), [chats]);
+  const [params, setParams] = useSearchParams();
+  const projectId = projectIdOf(location.pathname);
+  const expanded = !!projectId && params.get("assistant") === "open";
+  function toggleAssistant() {
+    if (!projectId) return;
+    const next = new URLSearchParams(params);
+    if (expanded) next.delete("assistant");
+    else {
+      chats.select(chats.current(projectId) ?? blank(projectId));
+      next.set("assistant", "open");
+    }
+    setParams(next, { replace: true, preventScrollReset: true });
+  }
+  const ask =
+    projectId && !error ? (
+      <button
+        type="button"
+        className="shell-ask"
+        onClick={toggleAssistant}
+        aria-expanded={expanded}
+      >
+        <Icon name="assistant" size={17} />
+        Ask Assistant
+      </button>
+    ) : null;
+
   const active = activeDestination(location.pathname, location.search);
   const destinations = destinationsFor(session?.principal.capabilities);
   // Open for the location it was opened at, so any navigation closes it.
@@ -182,79 +225,92 @@ export function ApplicationShell({ error }: { error?: ReactNode }) {
   const bottom = group("bottom");
 
   return (
-    <div className="application" data-menu-open={menuOpen}>
-      <a className="skip-link" href="#main-content">
-        Skip to content
-      </a>
-      <div className="shell-rail">
-        <div className="shell-bar">
-          <Link className="shell-brand" to="/" onClick={closeMenu}>
-            <img src={contractorLogoUrl} alt="Contractor" />
-          </Link>
-          <button
-            className="shell-bar-button shell-bar-search"
-            type="button"
-            aria-label="Search or start a check"
-            onClick={() => setPaletteOpen(true)}
-          >
-            <Icon name="search" />
-          </button>
-          <button
-            ref={toggle}
-            className="shell-bar-button shell-menu-toggle"
-            type="button"
-            aria-expanded={menuOpen}
-            aria-controls={NAVIGATION_ID}
-            onClick={() => setMenuOpenAt(menuOpen ? null : location.key)}
-          >
-            <Icon name={menuOpen ? "close" : "menu"} />
-            <span>{menuOpen ? "Close menu" : "Menu"}</span>
-          </button>
-        </div>
-        <nav
-          ref={navigation}
-          id={NAVIGATION_ID}
-          className="shell-nav"
-          aria-label="Primary navigation"
-        >
-          <RailGroup
-            destinations={group("main")}
-            active={active}
-            onNavigate={closeMenu}
-          />
-          <RailGroup
-            className="shell-nav-group shell-nav-more"
-            destinations={group("more")}
-            active={active}
-            onNavigate={closeMenu}
-          />
-          <div className="shell-nav-bottom">
-            {bottom.length === 0 ? null : (
-              <RailGroup
-                destinations={bottom}
-                active={active}
-                onNavigate={closeMenu}
-              />
-            )}
-            <AccountMenu />
+    <AssistantContext value={chats}>
+      <div className="application" data-menu-open={menuOpen}>
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
+        <div className="shell-rail">
+          <div className="shell-bar">
+            <Link className="shell-brand" to="/" onClick={closeMenu}>
+              <img src={contractorLogoUrl} alt="Contractor" />
+            </Link>
+            {ask}
+            <button
+              className="shell-bar-button shell-bar-search"
+              type="button"
+              aria-label="Search or start a check"
+              onClick={() => setPaletteOpen(true)}
+            >
+              <Icon name="search" />
+            </button>
+            <button
+              ref={toggle}
+              className="shell-bar-button shell-menu-toggle"
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls={NAVIGATION_ID}
+              onClick={() => setMenuOpenAt(menuOpen ? null : location.key)}
+            >
+              <Icon name={menuOpen ? "close" : "menu"} />
+              <span>{menuOpen ? "Close menu" : "Menu"}</span>
+            </button>
           </div>
-          {menuOpen ? (
-            <div className="shell-drawer-account">
-              <AccountPanel onNavigate={closeMenu} />
+          <nav
+            ref={navigation}
+            id={NAVIGATION_ID}
+            className="shell-nav"
+            aria-label="Primary navigation"
+          >
+            <RailGroup
+              destinations={group("main")}
+              active={active}
+              onNavigate={closeMenu}
+            />
+            <RailGroup
+              className="shell-nav-group shell-nav-more"
+              destinations={group("more")}
+              active={active}
+              onNavigate={closeMenu}
+            />
+            <div className="shell-nav-bottom">
+              {bottom.length === 0 ? null : (
+                <RailGroup
+                  destinations={bottom}
+                  active={active}
+                  onNavigate={closeMenu}
+                />
+              )}
+              <AccountMenu />
             </div>
-          ) : null}
-        </nav>
-      </div>
-      {/* The open drawer covers the page; Tab must not reach what it hides. */}
-      <div className="shell-main" inert={menuOpen}>
-        <div className="shell-topbar">
-          <CommandButton onOpen={() => setPaletteOpen(true)} />
+            {menuOpen ? (
+              <div className="shell-drawer-account">
+                <AccountPanel onNavigate={closeMenu} />
+              </div>
+            ) : null}
+          </nav>
         </div>
-        <main id="main-content" className="content" tabIndex={-1}>
-          {error ?? <Outlet />}
-        </main>
+        {/* The open drawer covers the page; Tab must not reach what it hides. */}
+        <div className="shell-main" inert={menuOpen}>
+          <div className="shell-topbar">
+            <CommandButton onOpen={() => setPaletteOpen(true)} />
+            {ask}
+          </div>
+          <main id="main-content" className="content" tabIndex={-1}>
+            {error ?? <Outlet />}
+          </main>
+          {expanded && !error && (
+            <Suspense fallback={null}>
+              <AssistantPanel
+                key={projectId}
+                projectId={projectId}
+                onClose={toggleAssistant}
+              />
+            </Suspense>
+          )}
+        </div>
+        <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       </div>
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
-    </div>
+    </AssistantContext>
   );
 }

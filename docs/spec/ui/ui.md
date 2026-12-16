@@ -101,6 +101,7 @@ Library, Evals) and bottom (Operations and the Account menu).
 
 ```text
 Inbox (/)             Today and the review queue
+Assistant (/assistant) Chat about projects and selected documents
 Projects (/projects)
 Checks (/checks)      Audits across Projects
 Issues (/issues)      findings across Projects
@@ -347,6 +348,36 @@ bottom) with the destinations and routes shown in [Navigation](#navigation).
 
 **UI-R38.** The rail is the main navigation; the user journeys in
 [UI journeys](journeys.md) add no navigation items.
+
+**UI-R264.** Assistant opens from the rail or as a panel on a Project.
+Expanding a panel keeps the same Project, draft, attachments and pending Run.
+A scope change opens a separate conversation. The signed-in shell owns drafts
+and pins in memory only. Persist a submitted turn as an ordinary owner or
+Project Run of `assistant-chat@1`. Its labels identify a conversation and intent
+without question text. Messages and submitted files inherit Run visibility,
+cost and retention. Use paged Run history and load one selected response at a
+time. Only a successful reply with matching scope and conversation can be
+rendered as the model's answer. Display authored Markdown without embedded
+HTML, media or actionable links.
+
+Each chat view admits 32 turns. Send at most 4,000 question characters, six
+recent accepted question and answer pairs (12 KiB), four selected UTF-8 files
+(24 KiB total) and a bounded seven-day summary, within 64 KiB of serialized
+parameters. Only the owner selects files. Project text comes from the exact
+revision in the paged Project material list. Show the sources and partial or
+missing coverage of the submitted activity snapshot. Aggregate views exclude
+evaluation Runs. The browser has no Gateway credentials. The ordinary Worker
+uses configured model selection and scheduling. Retry an unconfirmed request
+with the same key and payload. Observe cancellation through the terminal state.
+
+The chat Worker has no tools. Only an explicit UI confirmation may save
+reviewed Markdown as a new Project material or launch a separate operation.
+Offer the Project overview check and the document composition, text comparison
+and architecture drafting Workflows. Show Project, selected action and exact
+inputs, apply UI-R261 and reuse normal keyed creation and draft start. Model
+text and attachments cannot initiate actions. Require a reviewed input and
+effect contract before adding a new action. Reconsider Run-backed storage if
+chat ever needs independent retention or access rules.
 
 **UI-R39.** The Inbox at `/` puts pending owner questions first, then optional
 Project Finding annotations, blocked work, finished results and running checks.
@@ -1669,6 +1700,7 @@ Client routes owned here:
 | Route | Destination | Requirements |
 | --- | --- | --- |
 | `/` | Inbox | UI-R39 |
+| `/assistant` | Owner chat and selected Project conversation | UI-R264 |
 | `/projects`, `/projects/:projectId` | Projects and Project sections | UI-R108 |
 | `/projects/:projectId/audits/:auditId` | Audit page | UI-R40, UI-R139 |
 | `/checks`, `/issues`, `/reports` | Audits, findings and Audit reports across Projects | UI-R37 |

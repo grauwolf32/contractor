@@ -1,0 +1,77 @@
+schema_version: "1.0"
+id: V37-013
+title: Ask Assistant from the workspace and a Project using the configured model
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: in_progress
+depends_on: []
+languages: [typescript, yaml, markdown]
+goal: >-
+  Discuss project activity, selected documents and weekly costs from both
+  Assistant and a Project, with a review step for saving the answer.
+demonstration: >-
+  Ask from a Project, expand the panel during processing and read the accepted
+  model answer. Start an all-project brief and explicitly save a reviewed draft.
+context:
+  authority: >-
+    User 2026-12-16 requested both entry points, real inference and the approved
+    Open Design prototype. Implementation choice uses ordinary labeled Runs so
+    configured model selection, scheduling, cancellation, cost and retained history
+    apply. User addition 2026-12-16 asks for workflow and check launching with project materials.
+    Use explicit, confirmed document operations and Project overview.
+    Direct browser or Server inference would bypass those controls.
+  specification: docs/spec/ui/ui.md#UI-R264
+  design: docs/design/ui/README.md
+scope:
+  in:
+    - Offer reviewed document and project overview launches with exact Project revisions.
+    - Shared chat, project panel, history, bounded attachments, analytics, citations and manual Markdown save.
+    - One tool-free Worker in a published Workflow with an ordinary accepted text result.
+  out:
+    - Autonomous actions, new model credentials, deployment and database changes.
+requirements:
+  - id: R1
+    text: Bind project requests to the selected Project and keep drafts separate by conversation and session.
+  - id: R2
+    text: Render the accepted answer and the original analytics snapshot, label incomplete data, require explicit create-only save.
+failure_outcomes:
+  - operation: Read context, create a Run, observe it and optionally save a material
+    permanent: Surface refused requests, missing data or failed Runs. Never synthesize answers.
+    retryable: Back off failed reads. Use manual recovery for writes.
+    ambiguous: Preserve the exact Run body and idempotency key. A create-only material cannot replace another revision.
+    cancelled: Abort stale reads and observe cancellation through terminal state.
+    timeout: Existing request and Runtime deadlines apply. No automatic replay of inference.
+cardinality:
+  - collection: Conversation and files
+    expected: A few turns with one document
+    maximum: Four text attachments, bounded recent conversation and paged inventories
+    bound: UI bounds bytes before creating a Run. Read one selected Run at a time from history.
+lifecycle:
+  - entity: Assistant conversation
+    delete: The owner can delete backing Runs with existing lifecycle rules.
+    cascade: Project Runs follow Project deletion. A saved material has its own lifecycle.
+    retention: Unsent content and pins stay in session memory. Submitted content is ordinary Run data.
+acceptance_criteria:
+  - id: A1
+    given: A selected Project
+    when: A user sends a message and expands the drawer
+    then: Both surfaces share a conversation, use the configured model, and isolate other project drafts.
+  - id: A3
+    given: A selected Project and a matching material
+    when: An owner opens a suggested launch
+    then: Require explicit review, preserve exact input revisions and use existing create and start semantics.
+  - id: A2
+    given: A response or a failed request
+    when: Viewing a brief, retrying or saving
+    then: Display sourced numbers and confirmed answers only, preserve write identity and avoid overwrites.
+tests:
+  - command: go run ./cmd/contractor server config validate --root ./configs
+    covers: [A1]
+  - command: cd ui && corepack pnpm test run src/routes/assistant src/modules/assistant
+    covers: [A1, A2, A3]
+  - command: cd ui && corepack pnpm exec playwright test e2e/assistant.spec.ts
+    covers: [A1, A2, A3]
+  - command: cd ui && corepack pnpm typecheck
+    covers: [A1, A2, A3]
