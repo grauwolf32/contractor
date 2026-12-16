@@ -5,7 +5,7 @@ milestone: artifact-transfer-reliability-2026-10
 epic: projects-artifacts
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V474-003, V479-001]
 languages: [python, go]
 goal: Let a Worker deliver a folder of proof files by relative path as an ordinary Run artifact.
@@ -76,3 +76,15 @@ tests:
       'TestSharedToolsetDescriptorParity|TestWorkspaceDirectoryRunOutput|TestSharedProjectMaterial|TestProjectMaterialSourceRoles|TestSharedWorkflowProjectMaterial|TestWorkerCheckpointReportTools|TestRegisteredDescriptorsNormalize|TestPodmanAuthoringChecksWithoutFleetLookup|TestWorkflowProjectMaterialRejectsConflictingMappings'
       -count=1
     covers: [A3]
+implementation_commit: d8adc8230a5c719a41285afac47ccedee8e34618
+verification:
+  date: '2026-12-16'
+  result: >-
+    The targeted Runtime selections passed on macOS (62 tests) and in a disposable
+    unprivileged Linux container (35 tests including the scripted Podman path).
+    These selections overlap. The ADK test used a scripted model. The two saved
+    G50 Lean files also round-tripped locally through the real workspace reader
+    and hydration with an in-memory client. The extra sibling was excluded.
+    Targeted Go configuration and descriptor tests, catalog validation, Ruff,
+    import-linter, specification and task checks passed. No live model, deployment
+    or full suite. Shipped templates remain unchanged.
