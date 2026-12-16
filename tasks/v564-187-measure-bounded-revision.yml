@@ -1,0 +1,46 @@
+schema_version: "1.0"
+id: V564-187
+title: "Measure when to stop revising a submitted answer"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: pending
+depends_on: [V564-185]
+languages: [python]
+goal: >-
+  Decide whether allowing one correction after a concrete disagreement can
+  retain gains from revision while reducing losses to repeated writes.
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-16 under the user's request to record
+    experimental problems and improvement proposals as tasks. Offline only.
+  design: docs/research/paired-intervention-20261216/README.md
+  finding: >-
+    G44 d15-S wrote thirteen revisions, including the correct code, then
+    failed at 340609 charged tokens against 327680 granted. Nine stages
+    turned an incorrect first write into an accepted correct outcome in G44.
+    Simply terminating at the first successful tool call can discard repairs.
+    V564-124 covers hard admission. V564-186 concerns answer type and format.
+    Here the question is how much additional revision is useful.
+scope:
+  in:
+    - "Use the frozen G44 and G44B write histories. Record first, last, accepted and failed revisions separately and preserve each initial answer."
+    - "Compare the first write, one revision, existing delivery, and one revision triggered by a checkable disagreement. Compare the earliest divergent state or cited record with a fresh recomputation before changing an otherwise supported answer."
+    - "Use G44 for development. Treat G44B as retrospective sensitivity only. Predeclare a future independent test with a random trigger of matched frequency and a common adjudication budget."
+  out:
+    - "No live runs, Runtime edits, automatic acceptance of partial artifacts, added retries, new persistence or changes to historical scores."
+acceptance_criteria:
+  - id: A1
+    given: "Each recorded write and the following terminal outcome"
+    when: "Replaying prefixes without making model requests"
+    then: "Report actual charged tokens between writes, paired correction and harm, missing decisions, and the cost of the terminal call. Mark unobserved follow-up decisions as unknown."
+  - id: A2
+    given: "A correct intermediate answer followed by a failed Stage, a corrected error and a new wrong answer"
+    when: "Scoring each stopping rule"
+    then: "Prove with fixtures that an unaccepted revision is never credited as an actual delivered result. Report the ceiling separately from deployment claims."
+tests:
+  - command: "python3 -B docs/research/paired-intervention-20261216/check.py"
+    covers: [A1]
+  - command: "Replay the revision fixtures and check inadmissible fallback, double-counted prefix and missing finalization costs."
+    covers: [A1, A2]

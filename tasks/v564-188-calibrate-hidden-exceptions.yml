@@ -1,0 +1,44 @@
+schema_version: "1.0"
+id: V564-188
+title: "Calibrate competing explanations before comparing repairs"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: pending
+depends_on: [V564-185]
+languages: [python]
+goal: >-
+  Find neutral tasks on which single-pass errors are reproducible and a
+  specific witness can discriminate a wrong explanation from the right one.
+context:
+  authority: >-
+    Proposed on 2026-12-16 after the user's request for frequent baseline
+    errors and a matched comparison of verification strategies. The next
+    calibration would need a separate live campaign decision.
+  design: docs/research/paired-intervention-20261216/README.md
+  finding: >-
+    G44 observed two baseline errors in sixteen documents. G44B changed
+    arithmetic and got zero in eight. Selecting only failures or mixing
+    intermediate drafts with delivered baseline answers would bias the rate.
+scope:
+  in:
+    - "Prepare offline cases with inverse reconstruction from observations, exceptions to a general rule and incomplete records that do or do not change the result. Add a matched counterfactual for each."
+    - "Use two independent solvers. Verify that every claimed unique conclusion follows from the visible records and every open one has two admissible witnesses."
+    - "Plan a small disjoint calibration before any paid continuation. Predefine an eligibility band for wrong answers, a minimum count of correct starts, and a holdout with new rules."
+  out:
+    - "No live resources, sorting the measured panel by observed mistakes, planted wrong answers presented as natural errors, or product changes."
+acceptance_criteria:
+  - id: A1
+    given: "A packet and the same packet with one decisive record changed"
+    when: "Solving under all admitted interpretations"
+    then: "Expose a concrete distinguishing witness, a control where the result cannot change and the first diverging step. The model input contains no answers or privileged labels."
+  - id: A2
+    given: "An eventual independent calibration and its preregistered gates"
+    when: "Reviewing eligibility before a continuation campaign"
+    then: "Require at least four natural content errors and four correct starts among twelve development projects before scaling. Record what to do if either gate fails. Freeze the final panel before seeing any of its answers."
+tests:
+  - command: "Check independent solvers and mutation fixtures on the neutral documents."
+    covers: [A1]
+  - command: "Verify disjoint project identifiers, scope rules, calibration gates and absence of privileged labels."
+    covers: [A1, A2]
