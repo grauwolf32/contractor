@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: ba9a34bd2484a1840a9dfcdd965afb20dbaa7e64
 depends_on: [V564-181]
 languages: [python, yaml]
 goal: >-
@@ -19,6 +20,17 @@ context:
     Use the G42 DeepSeek demo route. No ask_human or Pair Adaptive. The
     agent proposes a held-out panel of neutral interleaved records, a
     separate calibration, and trace-visible rereading for self-check.
+  verification: >-
+    On 2026-12-16 all 64 formal and four calibration ordinary demo Runs
+    succeeded. 392/392 model calls priced and traced. One reading gave
+    16/16, rereading 14/16, two readers 15/16 and the critic path 13/16
+    under the frozen rule. Five format losses and one wrong calculation.
+    Eight paired synthetic structures only. See
+    docs/research/long-reading-20261216/README.md and results.json.
+    Replayed score.py and check.py, checked the exact registered workflows,
+    source links, scoped Ruff, map build and check, 21 browser tests,
+    G43 search, filter and ten drawer links. Verified the additional
+    local viewer at 390, 760 and 1440 pixels.
   design: docs/research/branch-inquiry-20261216/README.md
   specification:
     - docs/spec/configuration/workflows.md#WFL-R115
